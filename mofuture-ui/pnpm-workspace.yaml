@@ -1,0 +1,4 @@
+onlyBuiltDependencies:
+  - '@tailwindcss/oxide'
+  - vue-demi
+  - vue-echarts

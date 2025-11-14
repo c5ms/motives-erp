@@ -1,0 +1,122 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+autonumber
+autoactivate on
+
+
+
+box "大货订单" #lightgreen
+    participant   报价单
+    participant   大货订单 as 大货订单
+    participant   销售合同
+    participant   加工合同
+end box
+
+box "采购" #LightBlue
+    participant   面料订购
+    participant   辅料订购
+    participant   面料合同  #Lightpink
+    participant   辅料合同  #Lightpink
+end box
+
+box "库存" #lightgreen
+    participant   面料登记
+    participant   辅料登记
+    participant   面料库存
+    participant   辅料库存
+end box
+
+box "出运" #LightBlue
+    participant   出运单
+    participant   出运成本 #Lightpink
+end box
+
+box "收款" #lightgreen
+    participant   应收款
+    participant   收款流水
+end box
+
+
+box "付款" #LightBlue
+     participant   费用登记
+     participant   面料结算
+     participant   辅料结算
+     participant   加工结算
+     participant   费用申请
+     participant   发票
+end box
+
+
+[o-> 报价单: 录入报价单
+return
+
+[o-> 大货订单: 大货订单做成
+
+    大货订单 ->  加工合同: 加工合同做成
+    return
+
+    大货订单 -> 面料订购: 面料订购单做成
+        面料订购 -> 面料合同: 面料合同生成
+            面料合同 -> 面料登记: 登记面料入库，出库
+                    面料登记 -> 面料库存:结转
+                    return 结余库存
+            return
+        return
+    return
+
+    大货订单 -> 辅料订购: 辅料订购单做成
+         辅料订购 -> 辅料合同: 辅料合同生成
+             辅料合同->辅料登记:登记辅料入库，出库
+                 辅料登记 -> 辅料库存:结转
+                   return 结余库存
+             return
+         return
+     return
+
+
+     大货订单 -> 销售合同: 销售合同生成
+         销售合同 -> 出运单: 出运单做成
+             出运单 -> 应收款 : 应收款生成
+             return
+             出运单 -> 出运成本: 出运成本生成
+             return
+         return
+
+     return
+
+return 出运完成
+
+
+[o->   收款流水:  记录收款流水
+    收款流水 ->  应收款: 收款流水分配
+    return
+return
+
+[o->  费用登记: 登记其他费用
+    费用登记 -> 费用申请: 提交其他费用付款申请
+    return
+return
+
+[o->  面料结算: 制作面料结算单
+    面料结算 -> 费用申请: 提交面料付款申请
+    return
+return
+
+[o->  辅料结算: 制作辅料结算单
+    辅料结算 -> 费用申请: 提交辅料付款申请
+    return
+return
+
+[o->  加工结算: 制作加工结算单
+    加工结算 -> 费用申请: 提交加工付款申请
+    return
+return
+
+[o->  发票: 登记发票
+    发票 -> 费用申请: 分配发票金额
+    return
+return
+
+
+@enduml

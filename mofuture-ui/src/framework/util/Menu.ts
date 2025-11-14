@@ -1,0 +1,16 @@
+/**
+ * 菜单
+ */
+export default interface Menu {
+  name?: string
+  path?: string
+  label?: string
+  openMode?: 'iframe' | 'blank' | 'component',
+  url?: string | null
+  icon?: any,
+  children?: Array<Menu>
+  component?: any
+  isDeveloping?: boolean
+}
+
+
