@@ -1,6 +1,7 @@
 package com.motiveschina.erp.domain.common.customer;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.google.common.collect.Lists;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Size;
@@ -212,7 +213,7 @@ public class Customer  {
      * 联系人信息
      */
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "customer")
-    private List<CustomerContact> contacts = new ArrayList<>();
+    private List<CustomerContact> contacts = Lists.newArrayList();
 
     //todo 讨论系统是否需要维护  币种 开发渠道 开发渠道说明  年营业额 注册资金  自营品牌  公司类型  **验货要求 验货具体要求 具体厂家要求 (验货情况、自由品牌、开发渠道都在备注里)
     //todo 创建一对多的附件结构 （是否上系统?）
