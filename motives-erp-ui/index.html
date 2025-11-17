@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh_CN">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" href="favicon.ico" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no" />
+  <title>蒙迪夫国际</title>
+  <meta name="title" content="蒙迪夫国际">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+    }
+
+    .loading {
+      background-color: #303133;
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      text-align: center;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .loading__icon {
+      height: 32px;
+      width: 32px;
+      margin-bottom: 20px;
+      animation: fadenum 1s infinite;
+    }
+
+    .loading__title {
+      color: #FFF;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .loading__subtitle {
+      color: #ABABAB;
+      font-size: 12px;
+    }
+
+    @keyframes fadenum {
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    #app {
+      overflow: auto;
+      margin: auto auto;
+      position: absolute;
+      height: 100%;
+      width: 100%;
+      border: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app">
+    <div class="loading">
+      <div class="loading__icon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="white">
+          <path opacity=".25"
+            d="M16 0 A16 16 0 0 0 16 32 A16 16 0 0 0 16 0 M16 4 A12 12 0 0 1 16 28 A12 12 0 0 1 16 4" />
+          <path d="M16 0 A16 16 0 0 1 32 16 L28 16 A12 12 0 0 0 16 4z" />
+        </svg>
+      </div>
+      <div>
+        <div class="loading__title">系统载入中</div>
+        <div class="loading__subtitle">正在加载系统资源...</div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+
+</html>
