@@ -1,24 +1,22 @@
-package com.motiveschina.erp.domain.common.customer;
+package com.motiveschina.erp.domain.common.partner;
 
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * 联系人抽象基类，包含所有联系人的通用字段
+ */
 @Getter
 @Setter
-@Entity
-@Table(name = "common_customer_contact")
-public class CustomerContact {
+@MappedSuperclass
+public abstract class AbstractContact {
 
-    //todo 可以考虑延续原逻辑 extends AbstractContact,工厂、供应商都有共同
     @Id
     @Column(name = "id")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id")
-    private Customer customer;
     /**
      *  联系人姓名
      */

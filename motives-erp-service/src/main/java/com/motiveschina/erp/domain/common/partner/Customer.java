@@ -1,26 +1,24 @@
-package com.motiveschina.erp.domain.common.customer;
+package com.motiveschina.erp.domain.common.partner;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.google.common.collect.Lists;
-import io.swagger.v3.oas.annotations.media.Schema;
+import com.motiveschina.erp.domain.dictionary.BizDictStatus;
+import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 @Getter
 @Setter
 @Entity
-//@Table(name = "common_customer")
+@Table(name = "customer")
 @FieldNameConstants
-public class Customer  {
+public class Customer extends AbstractDomainRoot {
 
-    //todo 缺少公共属性定义，如 ID 创建时间、更新时间、创建人、更新人
+
     /**
      * 客户代码（核心唯一标识,由经营管理部分配）// 非空、唯一
      */
@@ -34,13 +32,13 @@ public class Customer  {
     private LocalDateTime developmentDate;
 
     /**
-     * 客户名称-中文
+     * 客户名称 唯一性
      */
-    @Column(name = "customer_name_cn")
-    private String customerNameCn;
+    @Column(name = "customer_name")
+    private String customerName;
 
     /**
-     * 客户名称-英文
+     * 客户名称-英文 唯一性
      */
     @Column(name = "customer_name_en")
     private String customerNameEn;
@@ -52,22 +50,22 @@ public class Customer  {
     private String shortName;
 
     /**
-     * 所属地区ID
+     * 所属国家ID
      */
     @Column(name = "region_id")
     private Long regionId;
 
     /**
-     * 所属地区名称
+     * 所属国家名称
      */
     @Column(name = "region_name")
     private String regionName;
 
     /**
-     * 地址 -中文
+     * 地址
      */
-    @Column(name = "address_cn")
-    private String addressCn;
+    @Column(name = "address")
+    private String address;
 
     /**
      * 地址 -英文
@@ -93,25 +91,6 @@ public class Customer  {
     @Column(name = "establishment_date")
     private LocalDateTime establishmentDate;
 
-
-    /**
-     * 分管部门ID
-     */
-    @Column(name = "department_id")
-    private Long departmentId;
-
-    /**
-     * 分管部门名称
-     */
-    @Column(name = "department_name")
-    private String departmentName;
-
-    /**
-     * 网址
-     */
-    //todo : 是否考虑作废？
-    @Column(name = "website")
-    private String website;
 
     /**
      * 备注
@@ -148,6 +127,13 @@ public class Customer  {
      */
     @Column(name = "银行账号")
     private String accountNumber;
+
+    /**
+     * 联行号
+     */
+    @Column(name = "联行号")
+    private String SwiftCode;
+
     /**
      * 银行地址
      */
@@ -161,19 +147,7 @@ public class Customer  {
     private Boolean isInsured;
 
     /**
-     *  保险公司ID
-     */
-    @Column(name = "insurance_company_id")
-    private String insuranceCompanyId;
-
-    /**
-     *  保险公司名称
-     */
-    @Column(name = "insurance_company")
-    private String insuranceCompany;
-
-    /**
-     *  保险公司买方代码
+     *  中信宝保险公司买方代码
      */
     @Column(name = "insurance_buyer_Code")
     private String insuranceBuyerCode;
@@ -188,14 +162,13 @@ public class Customer  {
      * 保险生效额度
      */
     @Column(name = "insurance_limit", precision = 20, scale = 2)
-    private BigDecimal insurance_limit;
+    private BigDecimal insuranceLimit;
 
     /**
-     * 停用标志 （1=未停用，2=已停用）
+     * 状态
      */
-    //todo 在商榷 是否使用枚举
     @Column(name = "status")
-    private Integer status;
+    private BizDictStatus status = BizDictStatus.DRAFT;
 
     /**
      * 停用时间
@@ -204,19 +177,11 @@ public class Customer  {
     private LocalDateTime disableTime;
 
     /**
-     * 删除标识
-     */
-    @Column(name = "is_deleted")
-    private boolean deleted = false;
-
-    /**
      * 联系人信息
      */
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "customer")
     private List<CustomerContact> contacts = Lists.newArrayList();
 
-    //todo 讨论系统是否需要维护  币种 开发渠道 开发渠道说明  年营业额 注册资金  自营品牌  公司类型  **验货要求 验货具体要求 具体厂家要求 (验货情况、自由品牌、开发渠道都在备注里)
-    //todo 创建一对多的附件结构 （是否上系统?）
-
+    //todo 创建一对多的附件结构
 
 }
