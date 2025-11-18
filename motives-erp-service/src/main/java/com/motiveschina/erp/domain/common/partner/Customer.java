@@ -22,7 +22,7 @@ public class Customer extends AbstractDomainRoot {
     /**
      * 客户代码（核心唯一标识,由经营管理部分配）// 非空、唯一
      */
-    @Column(name = "customer_code", nullable = false, unique = true)
+    @Column(name = "customer_code", nullable = false, unique = true, length = 64)
     private String customerCode;
 
     /**
@@ -34,19 +34,19 @@ public class Customer extends AbstractDomainRoot {
     /**
      * 客户名称 唯一性
      */
-    @Column(name = "customer_name")
+    @Column(name = "customer_name", length = 200)
     private String customerName;
 
     /**
      * 客户名称-英文 唯一性
      */
-    @Column(name = "customer_name_en")
+    @Column(name = "customer_name_en", length = 200)
     private String customerNameEn;
 
     /**
      * 客户简称
      */
-    @Column(name = "short_name")
+    @Column(name = "short_name", length = 100)
     private String shortName;
 
     /**
@@ -58,31 +58,31 @@ public class Customer extends AbstractDomainRoot {
     /**
      * 所属国家名称
      */
-    @Column(name = "region_name")
+    @Column(name = "region_name", length = 100)
     private String regionName;
 
     /**
      * 地址
      */
-    @Column(name = "address")
+    @Column(name = "address", length = 500)
     private String address;
 
     /**
      * 地址 -英文
      */
-    @Column(name = "address_en")
+    @Column(name = "address_en", length = 500)
     private String addressEn;
 
     /**
      * 联系电话
      */
-    @Column(name = "phone")
+    @Column(name = "phone", length = 50)
     private String phone;
 
     /**
      * 电子邮件
      */
-    @Column(name = "email")
+    @Column(name = "email", length = 100)
     private String email;
 
     /**
@@ -95,13 +95,13 @@ public class Customer extends AbstractDomainRoot {
     /**
      * 备注
      */
-    @Column(name = "remark")
+    @Column(name = "remark", length = 500)
     private String remark;
 
     /**
      * 支付方式 DDP
      */
-    @Column(name = "payment_method")
+    @Column(name = "payment_method", length = 50)
     private String paymentMethod;
 
     /**
@@ -113,31 +113,31 @@ public class Customer extends AbstractDomainRoot {
     /**
      * 付款条款
      */
-    @Column(name = "payment_term")
+    @Column(name = "payment_term", length = 100)
     private String paymentTerm;
 
     /**
      * 银行名称
      */
-    @Column(name = "bank_name")
+    @Column(name = "bank_name", length = 200)
     private String bankName;
 
     /**
      * 银行账号
      */
-    @Column(name = "银行账号")
+    @Column(name = "银行账号", length = 100)
     private String accountNumber;
 
     /**
      * 联行号
      */
-    @Column(name = "联行号")
+    @Column(name = "联行号", length = 50)
     private String SwiftCode;
 
     /**
      * 银行地址
      */
-    @Column(name = "银行地址")
+    @Column(name = "银行地址", length = 500)
     private String bankAddress;
 
     /**
@@ -149,7 +149,7 @@ public class Customer extends AbstractDomainRoot {
     /**
      *  中信宝保险公司买方代码
      */
-    @Column(name = "insurance_buyer_Code")
+    @Column(name = "insurance_buyer_Code", length = 100)
     private String insuranceBuyerCode;
 
     /**
@@ -167,7 +167,8 @@ public class Customer extends AbstractDomainRoot {
     /**
      * 状态
      */
-    @Column(name = "status")
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 20)
     private BizDictStatus status = BizDictStatus.DRAFT;
 
     /**
