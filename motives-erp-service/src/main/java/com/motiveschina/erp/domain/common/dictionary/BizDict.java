@@ -12,6 +12,7 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.HashMap;
 import java.util.Map;
 
 
@@ -48,7 +49,7 @@ public class BizDict extends AbstractDomainRoot {
     // 业务字典项扩展字段
     @Column(name = "extension", nullable = false, columnDefinition = "json")
     @Convert(converter = StringMapConverter.class)
-    private Map<String, String> extension;
+    private Map<String, String> extension = new HashMap<>();
 
     // 状态：只有生效的数据可以被引用
     @Column(name = "status", nullable = false, length = 20)
