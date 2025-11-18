@@ -44,7 +44,6 @@ public class CompanyProfileConverter {
             .phone(companyProfile.getPhone())
             .fax(companyProfile.getFax())
             .contactPerson(companyProfile.getContactPerson())
-            .website(companyProfile.getWebsite())
             .email(companyProfile.getEmail())
             .bankName(companyProfile.getBankName())
             .bankAddress(companyProfile.getBankAddress())

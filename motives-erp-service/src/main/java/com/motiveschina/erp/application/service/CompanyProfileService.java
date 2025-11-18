@@ -35,7 +35,6 @@ public class CompanyProfileService {
         companyProfile.setPhone(dto.getPhone());
         companyProfile.setFax(dto.getFax());
         companyProfile.setContactPerson(dto.getContactPerson());
-        companyProfile.setWebsite(dto.getWebsite());
         companyProfile.setEmail(dto.getEmail());
         companyProfile.setBankName(dto.getBankName());
         companyProfile.setBankAddress(dto.getBankAddress());

@@ -1,0 +1,63 @@
+package com.motiveschina.erp.domain.common.dictionary;
+
+import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.core.ErrorCode;
+import com.motiveschina.erp.framework.core.SimpleErrorCode;
+import com.motiveschina.erp.framework.core.jpa.StringMapConverter;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.Map;
+
+
+/**
+ * 业务字典
+ * <li>用来动态管理一组业务字典，于业务代码无关，用来动态扩展业务数据分类属性</li>
+ *
+ * @see com.motiveschina.erp.framework.dict.Dictionary
+ * @see com.motiveschina.erp.framework.dict.DictionaryReader
+ */
+@Entity
+@Table(name = "biz_code")
+@Getter
+@Setter
+public class BizDict extends AbstractDomainRoot {
+    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
+
+    @Column(name = "code", nullable = false, length = 200)
+    private String code;
+
+    @Column(name = "label", nullable = false, length = 200)
+    private String label;
+
+    @Column(name = "description", length = 500)
+    private String description;
+
+    @Column(name = "extension", nullable = false, length = 200, columnDefinition = "json")
+    @Convert(converter = StringMapConverter.class)
+    private Map<String, String> extension;
+
+    @Column(name = "status", nullable = false, length = 20)
+    private BizDictStatus status = BizDictStatus.DRAFT;
+
+    public void enable() {
+        AssertionUtils.must(this.status == BizDictStatus.DRAFT, INVALID_STATUS);
+        this.status = BizDictStatus.ENABLED;
+    }
+
+    public void disable() {
+        AssertionUtils.must(this.status == BizDictStatus.ENABLED, INVALID_STATUS);
+        this.status = BizDictStatus.DISABLED;
+    }
+
+    public void submit() {
+        AssertionUtils.must(this.status == BizDictStatus.DRAFT, INVALID_STATUS);
+        this.status = BizDictStatus.ENABLED;
+    }
+
+}
