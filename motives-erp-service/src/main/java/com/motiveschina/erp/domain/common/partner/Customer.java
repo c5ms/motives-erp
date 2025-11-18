@@ -113,13 +113,13 @@ public class Customer extends AbstractDomainRoot {
     /**
      * 付款条款
      */
-    @Column(name = "付款条款")
+    @Column(name = "payment_term")
     private String paymentTerm;
 
     /**
      * 银行名称
      */
-    @Column(name = "银行名称")
+    @Column(name = "bank_name")
     private String bankName;
 
     /**
