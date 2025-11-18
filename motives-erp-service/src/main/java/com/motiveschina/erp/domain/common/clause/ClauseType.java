@@ -8,9 +8,9 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum ClauseType implements DomainEnum {
 
-    SALES_CONTRACT("SC", "销售合同"),
-    PRODUCTION_CONTRACT("PC", "加工合同"),
-    PURCHASE_CONTRACT("PC", "采购合同");
+    SALES_CONTRACT("SALES_CONTRACT", "销售合同"),
+    PRODUCTION_CONTRACT("PRODUCTION_CONTRACT", "加工合同"),
+    PURCHASE_CONTRACT("PURCHASE_CONTRACT", "采购合同");
 
     private final String code;
     private final String label;
