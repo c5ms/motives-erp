@@ -1,0 +1,69 @@
+package com.motiveschina.erp.domain.common.partner;
+
+import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+@Entity
+@Table(name = "third_party_company")
+@Getter
+@Setter
+public class ThirdPartyCompany extends AbstractDomainRoot {
+    @Column(name = "full_name", nullable = false, length = 200)
+    private String fullName; // 三方公司全称
+
+    @Column(name = "full_name_en", length = 200)
+    private String fullNameEn; // 三方公司全称（英文）
+
+    @Column(name = "short_name", length = 100)
+    private String shortName; // 三方公司简称
+
+    @Column(name = "country", length = 100)
+    private String country; // 国家
+
+    @Column(name = "region", length = 100)
+    private String region; // 地区
+
+    @Column(name = "legal_representative", length = 100)
+    private String legalRepresentative; // 法人代表
+
+    @Column(name = "unified_code", length = 100)
+    private String unifiedCode; // 统一信用代码
+
+    @Column(name = "address", nullable = false, length = 500)
+    private String address; // 地址
+
+    @Column(name = "address_en", length = 500)
+    private String addressEn; // 地址（英文）
+
+    @Column(name = "phone", nullable = false, length = 50)
+    private String phone; // 电话
+
+    @Column(name = "fax", length = 50)
+    private String fax; // 传真
+
+    @Column(name = "contact_person", nullable = false, length = 100)
+    private String contactPerson; // 联系人
+
+    @Column(name = "email", length = 100)
+    private String email; // 邮箱
+
+    @Column(name = "bank_name", length = 200)
+    private String bankName; // 开户行
+
+    @Column(name = "bank_address", length = 500)
+    private String bankAddress; // 银行地址
+
+    @Column(name = "swift_code", length = 50)
+    private String swiftCode; // SwiftCode
+
+    @Column(name = "bank_account", length = 100)
+    private String bankAccount; // 银行账户
+
+    @Column(name = "remarks", length = 1000)
+    private String remarks; // 备注
+
+    @Column(name = "is_disabled")
+    private Boolean isDisabled = false; // 停用标记（默认未停用）
+}
