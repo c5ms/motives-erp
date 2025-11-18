@@ -14,6 +14,7 @@ import java.util.Objects;
 @Builder
 public final class SupplierFilter implements DomainFilter<Supplier> {
 
+
     private String supplierCode;
     private String supplierName;
     private PartnerStatus status;

@@ -14,6 +14,7 @@ import lombok.Setter;
 @Table(name = "basic_supplier_contact")
 public class SupplierContact extends AbstractContact {
 
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supplier_id")
     private Supplier supplier;

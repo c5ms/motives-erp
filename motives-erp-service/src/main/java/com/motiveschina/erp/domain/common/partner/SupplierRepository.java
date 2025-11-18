@@ -7,6 +7,7 @@ import java.util.Optional;
 
 @Repository
 public interface SupplierRepository extends DomainRepository<Supplier, Long> {
+
     Optional<Supplier> findSupplierBySupplierName(String supplierName);
 }
 

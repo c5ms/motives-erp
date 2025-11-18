@@ -23,6 +23,7 @@ import java.util.Optional;
 public class Supplier extends AbstractDomainRoot {
     public final static ErrorCode ERROR_SUPPLIER_NAME_EXISTS = SimpleErrorCode.of("ERROR_SUPPLIER_NAME_EXISTS", "供应商名称已存在");
 
+
     @Column(name = "supplier_code", nullable = false, length = 20)
     private String supplierCode;
 
