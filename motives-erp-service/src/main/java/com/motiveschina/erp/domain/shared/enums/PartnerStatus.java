@@ -10,6 +10,7 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum PartnerStatus implements DomainEnum {
+
     DRAFT("DRAFT", "草稿", false, true),
     ENABLED("ENABLED", "已启用", true, false);
 
