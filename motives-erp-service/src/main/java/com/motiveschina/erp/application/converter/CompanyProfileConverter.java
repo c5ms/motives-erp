@@ -35,7 +35,7 @@ public class CompanyProfileConverter {
         return CompanyProfileDto.builder()
             .id(companyProfile.getId())
             .version(companyProfile.getVersion())
-            .nameCn(companyProfile.getNameCn())
+            .nameCn(companyProfile.getName())
             .nameEn(companyProfile.getNameEn())
             .unifiedCode(companyProfile.getUnifiedCode())
             .addressCn(companyProfile.getAddressCn())

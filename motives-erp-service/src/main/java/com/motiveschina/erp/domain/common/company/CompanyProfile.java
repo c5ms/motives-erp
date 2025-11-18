@@ -22,8 +22,8 @@ import lombok.Setter;
 public class CompanyProfile extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
 
-    @Column(name = "name_cn", nullable = false, length = 200)
-    private String nameCn;
+    @Column(name = "name", nullable = false, length = 200)
+    private String name;
 
     @Column(name = "name_en", length = 200)
     private String nameEn;

@@ -26,7 +26,7 @@ public class CompanyProfileService {
             .map(companyProfileRepository::require)
             .orElseGet(CompanyProfile::new);
 
-        companyProfile.setNameCn(dto.getNameCn());
+        companyProfile.setName(dto.getNameCn());
         companyProfile.setNameEn(dto.getNameEn());
         companyProfile.setUnifiedCode(dto.getUnifiedCode());
         companyProfile.setAddressCn(dto.getAddressCn());
