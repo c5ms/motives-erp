@@ -11,6 +11,7 @@ import com.motiveschina.erp.domain.dictionary.BizDictStatus;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
@@ -77,6 +78,37 @@ public class CustomerService {
             .status(query.getStatus())
             .build();
         return customerRepository.query(filter, pageable);
+    }
+
+    /**
+     * 分页查询封装，方便与参考项目保持方法命名一致
+     */
+    @Transactional(readOnly = true)
+    public Page<Customer> queryCustomers(CustomerQuery query, Pageable pageable) {
+        return query(query, pageable);
+    }
+
+    /**
+     * 列表查询（不分页），支持排序
+     */
+    @Transactional(readOnly = true)
+    public List<Customer> listCustomers(CustomerQuery query, Sort sort) {
+        var filter = CustomerFilter.builder()
+            .customerCode(query.getCustomerCode())
+            .customerName(query.getCustomerName())
+            .status(query.getStatus())
+            .build();
+        return customerRepository.query(filter, sort);
+    }
+
+    /**
+     * 提交：将客户从草稿状态提交为启用状态
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Customer submit(Long id) {
+        var customer = customerRepository.require(id);
+        customer.setStatus(BizDictStatus.ENABLED);
+        return customerRepository.save(customer);
     }
 
     private void syncContacts(Customer customer, List<CustomerContactDto> contactDtos) {
