@@ -29,19 +29,28 @@ import java.util.Map;
 public class BizDict extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
 
-    @Column(name = "code", nullable = false, length = 200)
+    // 对应字典编码
+    @Column(name = "dictionary", nullable = false, length = 100)
+    private String dictionary;
+
+    // 业务字典项编码
+    @Column(name = "code", nullable = false, length = 100)
     private String code;
 
+    // 业务字典
     @Column(name = "label", nullable = false, length = 200)
     private String label;
 
+    // 业务字典项描述
     @Column(name = "description", length = 500)
     private String description;
 
-    @Column(name = "extension", nullable = false, length = 200, columnDefinition = "json")
+    // 业务字典项扩展字段
+    @Column(name = "extension", nullable = false, columnDefinition = "json")
     @Convert(converter = StringMapConverter.class)
     private Map<String, String> extension;
 
+    // 状态：只有生效的数据可以被引用
     @Column(name = "status", nullable = false, length = 20)
     private BizDictStatus status = BizDictStatus.DRAFT;
 
