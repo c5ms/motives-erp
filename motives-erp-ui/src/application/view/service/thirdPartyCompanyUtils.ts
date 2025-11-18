@@ -1,4 +1,5 @@
 import type {ThirdPartyCompany} from "@/application/api/thirdPartyCompanyApi.ts";
+import {ThirdPartyCompanyStatus} from "@/application/common/enums.ts";
 
 export default {
 
@@ -11,11 +12,11 @@ export default {
   },
 
   canDisable(thirdPartyCompany: ThirdPartyCompany) {
-    return !!thirdPartyCompany.id && !thirdPartyCompany.isDisabled;
+    return !!thirdPartyCompany.id && thirdPartyCompany.status === ThirdPartyCompanyStatus.ENABLED;
   },
 
   canEnable(thirdPartyCompany: ThirdPartyCompany) {
-    return !!thirdPartyCompany.id && !!thirdPartyCompany.isDisabled;
+    return !!thirdPartyCompany.id && thirdPartyCompany.status === ThirdPartyCompanyStatus.DISABLED;
   },
 
 }

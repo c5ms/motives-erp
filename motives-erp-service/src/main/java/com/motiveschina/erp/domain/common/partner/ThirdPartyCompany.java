@@ -64,6 +64,7 @@ public class ThirdPartyCompany extends AbstractDomainRoot {
     @Column(name = "remarks", length = 1000)
     private String remarks; // 备注
 
-    @Column(name = "is_disabled")
-    private Boolean isDisabled = false; // 停用标记（默认未停用）
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false, length = 20)
+    private ThirdPartyCompanyStatus status = ThirdPartyCompanyStatus.ENABLED; // 默认启用
 }

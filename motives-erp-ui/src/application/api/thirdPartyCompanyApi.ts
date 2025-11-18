@@ -3,7 +3,7 @@ import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 
 export interface ThirdPartyCompanyQuery {
   fullName?: string;
-  isDisabled?: boolean;
+  status?: string;
 }
 
 export interface ThirdPartyCompany {
@@ -24,10 +24,10 @@ export interface ThirdPartyCompany {
   email?: string;
   bankName?: string;
   bankAddress?: string;
-  swiftCode?: string;
-  bankAccount?: string;
-  remarks?: string;
-  isDisabled?: boolean;
+    swiftCode?: string;
+    bankAccount?: string;
+    remarks?: string;
+    status?: string;
 }
 
 class ThirdPartyCompanyApi {

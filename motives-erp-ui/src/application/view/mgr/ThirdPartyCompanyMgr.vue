@@ -8,11 +8,8 @@
             <template #prepend>包含</template>
           </el-input>
         </app-grid-params-field>
-        <app-grid-params-field label="是否停用">
-          <el-select v-model="thirdPartyCompanyGridParams.query.isDisabled" clearable placeholder="全部">
-            <el-option label="否" :value="false"/>
-            <el-option label="是" :value="true"/>
-          </el-select>
+        <app-grid-params-field label="状态">
+          <app-dict-select v-model="thirdPartyCompanyGridParams.query.status" dict="ThirdPartyCompanyStatus" clearable placeholder="全部"/>
         </app-grid-params-field>
       </template>
 
@@ -35,7 +32,11 @@
           <el-table-column label="统一信用代码" prop="unifiedCode" width="160"/>
           <el-table-column label="电话" prop="phone" width="140"/>
           <el-table-column label="联系人" prop="contactPerson" width="140"/>
-          <el-table-column label="是否停用" prop="isDisabled" width="100" align="center" :formatter="appGridFormatter.yesOrNo('是','否')"/>
+          <el-table-column label="状态" prop="status" width="100" align="center">
+            <template #default="{row}">
+              <app-dict-render :dict="'ThirdPartyCompanyStatus'" :value="row.status"/>
+            </template>
+          </el-table-column>
           <el-table-column label="操作" width="200" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
               <el-button :icon="Copy" @click="handleCopyThirdPartyCompany(row)"/>
@@ -113,8 +114,8 @@
               <el-form-item label="备注" prop="remarks">
                 <el-input v-model.trim="thirdPartyCompanyEditor.data.remarks" maxlength="1000" clearable type="textarea" :rows="3"/>
               </el-form-item>
-              <el-form-item label="是否停用" prop="isDisabled">
-                <el-checkbox v-model="thirdPartyCompanyEditor.data.isDisabled"/>
+              <el-form-item label="状态" prop="status">
+                <app-dict-select v-model="thirdPartyCompanyEditor.data.status" dict="ThirdPartyCompanyStatus"/>
               </el-form-item>
             </el-form>
           </div>
