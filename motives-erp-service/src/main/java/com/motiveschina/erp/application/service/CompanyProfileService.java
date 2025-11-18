@@ -26,7 +26,7 @@ public class CompanyProfileService {
             .map(companyProfileRepository::require)
             .orElseGet(CompanyProfile::new);
 
-        companyProfile.setNameCn(dto.getNameCn());
+        companyProfile.setName(dto.getNameCn());
         companyProfile.setNameEn(dto.getNameEn());
         companyProfile.setUnifiedCode(dto.getUnifiedCode());
         companyProfile.setAddressCn(dto.getAddressCn());
@@ -35,7 +35,6 @@ public class CompanyProfileService {
         companyProfile.setPhone(dto.getPhone());
         companyProfile.setFax(dto.getFax());
         companyProfile.setContactPerson(dto.getContactPerson());
-        companyProfile.setWebsite(dto.getWebsite());
         companyProfile.setEmail(dto.getEmail());
         companyProfile.setBankName(dto.getBankName());
         companyProfile.setBankAddress(dto.getBankAddress());
