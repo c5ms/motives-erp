@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.domain.common.partner.ThirdPartyCompanyStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -97,8 +98,8 @@ public class ThirdPartyCompanyDto {
     @Schema(description = "备注")
     private String remarks;
 
-    @Schema(description = "是否停用")
-    private Boolean isDisabled;
+    @Schema(description = "状态")
+    private ThirdPartyCompanyStatus status;
 }
 
 

@@ -53,7 +53,7 @@ public class ThirdPartyCompanyConverter {
             .swiftCode(thirdPartyCompany.getSwiftCode())
             .bankAccount(thirdPartyCompany.getBankAccount())
             .remarks(thirdPartyCompany.getRemarks())
-            .isDisabled(thirdPartyCompany.getIsDisabled())
+            .status(thirdPartyCompany.getStatus())
             .build();
     }
 

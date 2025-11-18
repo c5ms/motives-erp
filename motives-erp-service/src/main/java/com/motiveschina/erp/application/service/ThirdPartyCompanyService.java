@@ -44,7 +44,7 @@ public class ThirdPartyCompanyService {
         thirdPartyCompany.setSwiftCode(dto.getSwiftCode());
         thirdPartyCompany.setBankAccount(dto.getBankAccount());
         thirdPartyCompany.setRemarks(dto.getRemarks());
-        thirdPartyCompany.setIsDisabled(dto.getIsDisabled());
+        thirdPartyCompany.setStatus(dto.getStatus());
 
         thirdPartyCompanyRepository.save(thirdPartyCompany);
         return thirdPartyCompany;
@@ -60,7 +60,7 @@ public class ThirdPartyCompanyService {
     public Page<ThirdPartyCompany> query(ThirdPartyCompanyQuery query, Pageable pageable) {
         var filter = ThirdPartyCompanyFilter.builder()
             .fullName(query.getFullName())
-            .isDisabled(query.getIsDisabled())
+            .status(query.getStatus())
             .build();
         return thirdPartyCompanyRepository.query(filter, pageable);
     }

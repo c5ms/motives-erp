@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.query;
 
+import com.motiveschina.erp.domain.common.partner.ThirdPartyCompanyStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -10,8 +11,8 @@ public class ThirdPartyCompanyQuery {
     @Schema(description = "三方公司全称")
     private String fullName;
 
-    @Schema(description = "是否停用")
-    private Boolean isDisabled;
+    @Schema(description = "状态")
+    private ThirdPartyCompanyStatus status;
 }
 
 

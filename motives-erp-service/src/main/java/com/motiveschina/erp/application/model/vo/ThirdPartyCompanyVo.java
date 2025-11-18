@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.vo;
 
+import com.motiveschina.erp.domain.common.partner.ThirdPartyCompanyStatus;
 import lombok.Data;
 
 @Data
@@ -23,7 +24,7 @@ public class ThirdPartyCompanyVo {
     private String swiftCode;
     private String bankAccount;
     private String remarks;
-    private Boolean isDisabled;
+    private ThirdPartyCompanyStatus status;
 }
 
 

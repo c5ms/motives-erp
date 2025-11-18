@@ -12,12 +12,12 @@ import org.springframework.data.jpa.domain.Specification;
 public final class ThirdPartyCompanyFilter implements DomainFilter<ThirdPartyCompany> {
 
     private String fullName;
-    private Boolean isDisabled;
+    private ThirdPartyCompanyStatus status;
 
     public Specification<ThirdPartyCompany> toSpec() {
         return Specifications.query(ThirdPartyCompany.class)
             .and(StringUtils.isNotBlank(this.fullName), (root, query, builder) -> builder.like(root.get("fullName"), "%" + this.fullName + "%"))
-            .and(this.isDisabled != null, (root, query, builder) -> builder.equal(root.get("isDisabled"), this.isDisabled))
+            .and(this.status != null, (root, query, builder) -> builder.equal(root.get("status"), this.status))
             .getSpec();
     }
 }
