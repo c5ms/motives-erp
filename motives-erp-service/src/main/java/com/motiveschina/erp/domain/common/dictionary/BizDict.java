@@ -23,7 +23,7 @@ import java.util.Map;
  * @see com.motiveschina.erp.framework.dict.DictionaryReader
  */
 @Entity
-@Table(name = "biz_code")
+@Table(name = "biz_dict")
 @Getter
 @Setter
 public class BizDict extends AbstractDomainRoot {

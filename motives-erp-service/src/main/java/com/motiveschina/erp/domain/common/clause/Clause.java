@@ -24,7 +24,7 @@ public class Clause extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
 
     @Column(name = "name", nullable = false)
-    private Long name;
+    private String name;
 
     @Column(name = "type", nullable = false)
     private ClauseType type;
