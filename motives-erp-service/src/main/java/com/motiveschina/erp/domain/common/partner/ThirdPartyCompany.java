@@ -80,4 +80,11 @@ public class ThirdPartyCompany extends AbstractDomainRoot {
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "third_party_company")
     private List<ThirdPartyCompanyContact> contacts = new ArrayList<>(); // 联系人列表
+
+    public ThirdPartyCompany setContacts(List<ThirdPartyCompanyContact> contacts) {
+        this.contacts.clear();
+        this.contacts.addAll(contacts);
+        this.contacts.forEach(contact -> contact.setThirdPartyCompany(this));
+        return this;
+    }
 }

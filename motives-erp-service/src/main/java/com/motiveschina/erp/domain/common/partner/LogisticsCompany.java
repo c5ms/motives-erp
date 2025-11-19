@@ -83,4 +83,11 @@ public class LogisticsCompany extends AbstractDomainRoot {
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "logistics_company")
     private List<LogisticsCompanyContact> contacts = new ArrayList<>(); // 联系人列表
+
+    public LogisticsCompany setContacts(List<LogisticsCompanyContact> contacts) {
+        this.contacts.clear();
+        this.contacts.addAll(contacts);
+        this.contacts.forEach(contact -> contact.setLogisticsCompany(this));
+        return this;
+    }
 }
