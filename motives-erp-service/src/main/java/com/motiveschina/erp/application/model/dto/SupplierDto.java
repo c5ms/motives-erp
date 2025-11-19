@@ -79,23 +79,10 @@ public class SupplierDto {
     @Schema(description = "法人代表")
     private String legalRepresentative;
 
-    @NotBlank(message = "联系电话不能为空")
-    @Size(max = 50, message = "联系电话长度不能超过50个字符")
-    @Schema(description = "联系电话")
-    private String phone;
-
     @NotBlank(message = "税号不能为空")
     @Size(max = 100, message = "税号长度不能超过100个字符")
     @Schema(description = "税号")
     private String taxNo;
-
-    @Size(max = 50, message = "传真长度不能超过50个字符")
-    @Schema(description = "传真")
-    private String fax;
-
-    @Size(max = 100, message = "邮箱长度不能超过100个字符")
-    @Schema(description = "邮箱")
-    private String email;
 
     @NotBlank(message = "地址不能为空")
     @Size(max = 500, message = "地址长度不能超过500个字符")
