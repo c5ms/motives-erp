@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.common.partner;
 
-import com.motiveschina.erp.domain.shared.enums.PartnerStatus;
+import com.motiveschina.erp.domain.common.dictionary.BizDictStatus;
 import com.motiveschina.erp.framework.core.DomainFilter;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.Builder;
@@ -17,7 +17,7 @@ public final class SupplierFilter implements DomainFilter<Supplier> {
 
     private String supplierCode;
     private String supplierName;
-    private PartnerStatus status;
+    private BizDictStatus status;
     private Boolean isDisabled;
 
     @Override
