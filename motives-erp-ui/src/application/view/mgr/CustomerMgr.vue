@@ -16,7 +16,7 @@
           <el-input v-model="customerGridParams.query.customerName" clearable placeholder="请输入客户名称"/>
         </app-grid-params-field>
         <app-grid-params-field label="状态">
-          <app-dict-select v-model="customerGridParams.query.status" :dictionary="dictionary.customerType" clearable placeholder="全部"/>
+          <app-dict-select v-model="customerGridParams.query.status" :dictionary="dictionary.CustomerType" clearable placeholder="全部"/>
         </app-grid-params-field>
       </template>
 
@@ -46,7 +46,7 @@
             :formatter="appGridFormatter.link(handleEditCustomer)"
           />
           <el-table-column label="简称" prop="shortName" width="140"/>
-          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(dictionary.customerType)"/>
+          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(dictionary.CustomerType)"/>
           <el-table-column label="所属国家" prop="regionName" width="140"/>
           <el-table-column label="联系电话" prop="phone" width="140"/>
           <el-table-column label="发展日期" prop="developmentDate" width="120" :formatter="appGridFormatter.date('YYYY-MM-DD')"/>
