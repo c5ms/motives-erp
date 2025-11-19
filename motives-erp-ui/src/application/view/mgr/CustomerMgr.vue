@@ -9,11 +9,11 @@
     >
 
       <template #form>
-        <app-grid-params-field label="客户名称">
-          <el-input v-model="customerGridParams.query.customerName" clearable placeholder="请输入客户名称"/>
-        </app-grid-params-field>
         <app-grid-params-field label="客户编码">
           <el-input v-model="customerGridParams.query.customerCode" clearable placeholder="请输入客户编码"/>
+        </app-grid-params-field>
+        <app-grid-params-field label="客户名称">
+          <el-input v-model="customerGridParams.query.customerName" clearable placeholder="请输入客户名称"/>
         </app-grid-params-field>
         <app-grid-params-field label="状态">
           <app-dict-select v-model="customerGridParams.query.status" :dictionary="dictionary.customerType" clearable placeholder="全部"/>
@@ -38,26 +38,23 @@
           highlight-current-row
           show-overflow-tooltip
         >
-          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(dictionary.customerType)"/>
+          <el-table-column label="客户编码" prop="customerCode" width="140"/>
           <el-table-column
             label="客户名称"
             prop="customerName"
-            min-width="220"
+            min-width="240"
             :formatter="appGridFormatter.link(handleEditCustomer)"
           />
-          <el-table-column label="客户编码" prop="customerCode" width="140"/>
           <el-table-column label="简称" prop="shortName" width="140"/>
+          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(dictionary.customerType)"/>
+          <el-table-column label="所属国家" prop="regionName" width="140"/>
           <el-table-column label="联系电话" prop="phone" width="140"/>
-          <el-table-column label="账期" prop="accountPeriod" width="100" align="right" :formatter="appGridFormatter.suffix('天')"/>
-          <el-table-column
-            label="保险额度"
-            prop="insuranceLimit"
-            width="140"
-            align="right"
-            :formatter="appGridFormatter.money('CNY')"
-          />
-          <el-table-column label="操作" width="180" align="center" fixed="right" v-slot="{row}">
+          <el-table-column label="发展日期" prop="developmentDate" width="120" :formatter="appGridFormatter.date('YYYY-MM-DD')"/>
+          <el-table-column label="支付方式" prop="paymentMethod" width="140"/>
+          <el-table-column label="是否投保" prop="isInsured" width="100" align="center" :formatter="appGridFormatter.yesOrNo('是','否')"/>
+          <el-table-column label="操作" width="240" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
+              <el-button v-if="row.status !== 'DRAFT'" :icon="Switch" @click="handleToggleStatus(row)">{{ row.status === 'ENABLED' ? '禁用' : '启用' }}</el-button>
               <el-button :icon="Copy" @click="handleCopyCustomer(row)" :disabled="!customerUtils.canEdit(row)"/>          
               <el-button :icon="Delete" @click="deleteCustomer(row)" :disabled="!customerUtils.canDelete(row)"/>
             </el-button-group>
@@ -352,7 +349,7 @@
 
 <script setup lang="ts">
 import {onMounted, useTemplateRef} from "vue";
-import {Add, Check, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Add, Check, Copy, Delete, Save, Search, Switch, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -440,6 +437,25 @@ const handleSubmitCustomer = async (customer: Customer) => {
     customerEditor.addError(e as Error);
   } finally {
     customerEditor.finishWriting();
+  }
+};
+
+const handleToggleStatus = async (customer: Customer) => {
+  if (!customer?.id) {
+    return;
+  }
+  const currentStatus = customer.status;
+  const action = currentStatus === "ENABLED" ? "禁用" : "启用";
+  await Notifier.messageConfirm(`您确定要${action}该客户吗？`);
+  try {
+    customerGrid.startLoading();
+    await customerApi.toggleStatus(customer.id);
+    await queryCustomer();
+    Notifier.messageSuccess(`客户已${action}`);
+  } catch (e) {
+    Notifier.messageError((e as Error).message || `${action}失败`);
+  } finally {
+    customerGrid.finishLoading();
   }
 };
 

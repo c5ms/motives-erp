@@ -1,13 +1,18 @@
 package com.motiveschina.erp.domain.common.partner;
 
 import com.google.common.collect.Lists;
+import com.motiveschina.erp.domain.common.clause.ClauseStatus;
 import com.motiveschina.erp.domain.dictionary.BizDictStatus;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.core.ErrorCode;
+import com.motiveschina.erp.framework.core.SimpleErrorCode;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -18,6 +23,8 @@ import java.util.List;
 @FieldNameConstants
 public class Customer extends AbstractDomainRoot {
 
+    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
+    public static final ErrorCode INVALID_CUSTOMER_CODE = SimpleErrorCode.of("INVALID_CUSTOMER_CODE", "客户编码已存在");
 
     /**
      * 客户代码（核心唯一标识,由经营管理部分配）// 非空、唯一
@@ -29,7 +36,7 @@ public class Customer extends AbstractDomainRoot {
      * 发展日期 yyyy-MM-dd
      */
     @Column(name = "development_date")
-    private LocalDateTime developmentDate;
+    private LocalDate developmentDate;
 
     /**
      * 客户名称 唯一性
@@ -89,7 +96,7 @@ public class Customer extends AbstractDomainRoot {
      * 成立日期
      */
     @Column(name = "establishment_date")
-    private LocalDateTime establishmentDate;
+    private LocalDate establishmentDate;
 
 
     /**
@@ -125,26 +132,26 @@ public class Customer extends AbstractDomainRoot {
     /**
      * 银行账号
      */
-    @Column(name = "银行账号", length = 100)
+    @Column(name = "account_number", length = 100)
     private String accountNumber;
 
     /**
      * 联行号
      */
-    @Column(name = "联行号", length = 50)
+    @Column(name = "swift_code", length = 50)
     private String SwiftCode;
 
     /**
      * 银行地址
      */
-    @Column(name = "银行地址", length = 500)
+    @Column(name = "bank_address", length = 500)
     private String bankAddress;
 
     /**
      * 是否投保
      */
     @Column(name = "is_insured")
-    private Boolean isInsured;
+    private Boolean isInsured= false;
 
     /**
      *  中信宝保险公司买方代码
@@ -182,6 +189,24 @@ public class Customer extends AbstractDomainRoot {
      */
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "customer")
     private List<CustomerContact> contacts = Lists.newArrayList();
+
+
+    public void enable() {
+        AssertionUtils.must(this.status == BizDictStatus.DISABLED, INVALID_STATUS);
+        this.status = BizDictStatus.ENABLED;
+        this.disableTime = null;
+    }
+
+    public void disable() {
+        AssertionUtils.must(this.status == BizDictStatus.ENABLED, INVALID_STATUS);
+        this.status = BizDictStatus.DISABLED;
+        this.disableTime = LocalDateTime.now();
+    }
+
+    public void checkStatus() {
+        AssertionUtils.must(this.status== BizDictStatus.DRAFT, INVALID_STATUS);
+    }
+
 
     //todo 创建一对多的附件结构
 

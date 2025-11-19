@@ -72,6 +72,13 @@ public class CustomerController {
         var customer = customerService.submit(id);
         return customerConverter.toDto(customer);
     }
+
+    @Operation(summary = "切换状态")
+    @PostMapping("customer.toggleStatus")
+    public CustomerDto toggleStatus(@Parameter(description = "ID") @RequestParam Long id) {
+        var customer = customerService.toggleStatus(id);
+        return customerConverter.toDto(customer);
+    }
 }
 
 

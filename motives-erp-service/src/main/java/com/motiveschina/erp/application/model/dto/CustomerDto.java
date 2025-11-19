@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.motiveschina.erp.domain.dictionary.BizDictStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -12,6 +13,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -34,7 +36,7 @@ public class CustomerDto {
     private String customerCode;
 
     @Schema(description = "发展日期")
-    private LocalDateTime developmentDate;
+    private LocalDate developmentDate;
 
     @NotBlank(message = "客户名称不能为空")
     @Size(max = 200, message = "客户名称长度不能超过200个字符")
@@ -73,7 +75,7 @@ public class CustomerDto {
     private String email;
 
     @Schema(description = "成立日期")
-    private LocalDateTime establishmentDate;
+    private LocalDate establishmentDate;
 
     @Size(max = 500, message = "备注长度不能超过500个字符")
     @Schema(description = "备注")

@@ -3,11 +3,13 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.dto.CustomerContactDto;
 import com.motiveschina.erp.application.model.dto.CustomerDto;
 import com.motiveschina.erp.application.model.query.CustomerQuery;
+import com.motiveschina.erp.domain.common.clause.ClauseStatus;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.CustomerContact;
 import com.motiveschina.erp.domain.common.partner.CustomerFilter;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.dictionary.BizDictStatus;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -31,7 +33,13 @@ public class CustomerService {
         var customer = Optional.ofNullable(dto.getId())
             .map(customerRepository::require)
             .orElseGet(Customer::new);
-
+        //检查客户编码的唯一性
+        if(dto.getId()==null) {
+            AssertionUtils.must(customerRepository.queryOne(
+                CustomerFilter.builder()
+                    .customerCode(dto.getCustomerCode())
+                    .build()).isEmpty(), Customer.INVALID_CUSTOMER_CODE);
+        }
         customer.setCustomerCode(dto.getCustomerCode());
         customer.setDevelopmentDate(dto.getDevelopmentDate());
         customer.setCustomerName(dto.getCustomerName());
@@ -67,6 +75,7 @@ public class CustomerService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var customer = customerRepository.require(id);
+        customer.checkStatus();
         customerRepository.delete(customer);
     }
 
@@ -108,6 +117,17 @@ public class CustomerService {
     public Customer submit(Long id) {
         var customer = customerRepository.require(id);
         customer.setStatus(BizDictStatus.ENABLED);
+        return customerRepository.save(customer);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public Customer toggleStatus(Long id) {
+        var customer = customerRepository.require(id);
+        if (customer.getStatus() == BizDictStatus.ENABLED) {
+            customer.disable();
+        } else if (customer.getStatus() == BizDictStatus.DISABLED) {
+            customer.enable();
+        }
         return customerRepository.save(customer);
     }
 

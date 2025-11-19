@@ -70,6 +70,10 @@ class CustomerApi {
   submit(id: number) {
     return http.post<Customer>(`customer.submit?id=${id}`);
   }
+
+  toggleStatus(id: number) {
+    return http.post<Customer>(`customer.toggleStatus?id=${id}`);
+  }
 }
 
 export default new CustomerApi();
