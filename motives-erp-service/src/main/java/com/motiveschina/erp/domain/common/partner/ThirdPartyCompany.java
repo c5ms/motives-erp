@@ -43,9 +43,6 @@ public class ThirdPartyCompany extends AbstractDomainRoot {
     @Column(name = "fax", length = 50)
     private String fax; // 传真
 
-    @Column(name = "contact_person", nullable = false, length = 100)
-    private String contactPerson; // 联系人
-
     @Column(name = "email", length = 100)
     private String email; // 邮箱
 
@@ -67,4 +64,7 @@ public class ThirdPartyCompany extends AbstractDomainRoot {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     private ThirdPartyCompanyStatus status = ThirdPartyCompanyStatus.DRAFT; // 默认草稿
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "third_party_company")
+    private List<ThirdPartyCompanyContact> contacts = Lists.newArrayList(); // 联系人列表
 }
