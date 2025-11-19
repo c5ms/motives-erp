@@ -23,7 +23,7 @@ import java.util.List;
 @FieldNameConstants
 public class Customer extends AbstractDomainRoot {
 
-    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
+    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "只有草稿状态可以删除");
     public static final ErrorCode INVALID_CUSTOMER_CODE = SimpleErrorCode.of("INVALID_CUSTOMER_CODE", "客户编码已存在");
 
     /**
