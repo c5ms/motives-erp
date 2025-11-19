@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.query;
 
-import com.motiveschina.erp.domain.shared.enums.PartnerStatus;
+import com.motiveschina.erp.domain.common.dictionary.BizDictStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -15,7 +15,7 @@ public class SupplierQuery {
     private String supplierName;
 
     @Schema(description = "状态")
-    private PartnerStatus status;
+    private BizDictStatus status;
 
     @Schema(description = "是否停用")
     private Boolean isDisabled;

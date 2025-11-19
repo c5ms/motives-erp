@@ -1,10 +1,10 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.SupplierDto;
+import com.motiveschina.erp.domain.common.dictionary.BizDictStatus;
 import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.common.partner.SupplierContact;
 import com.motiveschina.erp.domain.common.partner.SupplierRepository;
-import com.motiveschina.erp.domain.shared.enums.PartnerStatus;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
@@ -28,7 +28,7 @@ public class SupplierService {
 
         if (Objects.isNull(dto.getId())){
             AssertionUtils.mustNot(supplierRepository.findSupplierBySupplierName(dto.getSupplierName()).isPresent(), Supplier.ERROR_SUPPLIER_NAME_EXISTS);
-            supplier.setStatus(PartnerStatus.DRAFT);
+            supplier.setStatus(BizDictStatus.DRAFT);
         }
 
         supplier.setSupplierCode(dto.getSupplierCode());
@@ -41,10 +41,7 @@ public class SupplierService {
         supplier.setSupplierSource(dto.getSupplierSource());
         supplier.setSupplierNature(dto.getSupplierNature());
         supplier.setLegalRepresentative(dto.getLegalRepresentative());
-        supplier.setPhone(dto.getPhone());
         supplier.setTaxNo(dto.getTaxNo());
-        supplier.setFax(dto.getFax());
-        supplier.setEmail(dto.getEmail());
         supplier.setAddress(dto.getAddress());
         supplier.setAddressEn(dto.getAddressEn());
         supplier.setRegisterDate(dto.getRegisterDate());

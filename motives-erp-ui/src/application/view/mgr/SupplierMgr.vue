@@ -22,18 +22,18 @@
       </template>
       <template #data>
         <el-table height="100%" row-key="id" border :data="supplierGrid.rows" highlight-current-row show-overflow-tooltip>
-          <el-table-column label="供应商编码" prop="supplierCode" width="140" :formatter="appGridFormatter.link(handleEditSupplier)"/>
+          <el-table-column label="供应商编码" prop="supplierCode" width="120" :formatter="appGridFormatter.link(handleEditSupplier)"/>
           <el-table-column label="供应商名称" prop="supplierName" width="120"/>
           <el-table-column label="供应商类型" prop="supplierType" width="120"/>
           <el-table-column label="供应商分类" prop="supplierCategory" width="120"/>
           <el-table-column label="供应商来源" prop="supplierSource" width="120"/>
           <el-table-column label="供应商性质" prop="supplierNature" width="120"/>
-          <el-table-column label="所属地区" prop="region" width="160"/>
+          <el-table-column label="所属地区" prop="region" width="120"/>
           <el-table-column label="注册地址" prop="address" width="120"/>
           <el-table-column label="联系电话" prop="phone" width="120"/>
           <el-table-column label="状态" prop="status" width="120" v-slot="{row}"><app-dict-render :dictionary="dictionary.SupplierStatus" :value="row.status"/></el-table-column>
           <el-table-column label="是否停用" prop="isDisabled" width="120" align="center" :formatter="appGridFormatter.yesOrNo('是','否')"/>
-          <el-table-column label="注册时间" prop="registerDate" width="180" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="注册日期" prop="registerDate" width="180" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
               <el-button :icon="Copy" @click="handleCopySupplier(row)"/>
@@ -62,7 +62,7 @@
                 <el-form-item label="供应商名称" prop="supplierName" :rules="[{required:true,message:'供应商名称必填'}]"><el-input v-model.trim="supplierEditor.data.supplierName" maxlength="200" clearable/></el-form-item>
                 <el-form-item label="供应商英文名称" prop="supplierNameEn"><el-input v-model.trim="supplierEditor.data.supplierNameEn" maxlength="200" clearable/></el-form-item>
                 <el-form-item label="供应商简称" prop="supplierShortName" :rules="[{required:true,message:'供应商简称必填'}]"><el-input v-model.trim="supplierEditor.data.supplierShortName" maxlength="100" clearable/></el-form-item>
-                <el-form-item label="供应商类型" prop="supplierType" :rules="[{required:true,message:'供应商类型必填'}]"><el-input v-model.trim="supplierEditor.data.supplierType" maxlength="10" clearable/></el-form-item>
+                <el-form-item label="供应商类型" prop="supplierType" :rules="[{required:true,message:'供应商类型必填'}]"><app-dict-select :dictionary="dictionary.SupplierType" v-model="supplierEditor.data.supplierType" clearable/></el-form-item>
                 <el-form-item label="供应商分类" prop="supplierCategory" :rules="[{required:true,message:'供应商分类必填'}]"><el-input v-model.trim="supplierEditor.data.supplierCategory" maxlength="10" clearable/></el-form-item>
                 <el-form-item label="供应商来源" prop="supplierSource" :rules="[{required:true,message:'供应商来源必填'}]"><el-input v-model.trim="supplierEditor.data.supplierSource" maxlength="10" clearable/></el-form-item>
                 <el-form-item label="供应商性质" prop="supplierNature" :rules="[{required:true,message:'供应商性质必填'}]"><el-input v-model.trim="supplierEditor.data.supplierNature" maxlength="10" clearable/></el-form-item>
@@ -79,7 +79,7 @@
                 <el-form-item label="年销售额" prop="annualSales" :rules="[{required:true,message:'年销售额必填'}]"><el-input-number v-model="supplierEditor.data.annualSales" :precision="2" :min="0" class="w-full"/></el-form-item>
                 <el-form-item label="员工数量" prop="employeeNumber" :rules="[{required:true,message:'员工数量必填'}]"><el-input-number v-model="supplierEditor.data.employeeNumber" :min="0" class="w-full"/></el-form-item>
                 <el-form-item label="厂房面积" prop="companyArea"><el-input-number v-model="supplierEditor.data.companyArea" :precision="2" :min="0" class="w-full"/></el-form-item>
-                <el-form-item label="付款方式" prop="paymentMethod" :rules="[{required:true,message:'付款方式必填'}]"><el-input v-model.trim="supplierEditor.data.paymentMethod" maxlength="200" clearable/></el-form-item>
+                <el-form-item label="付款方式" prop="paymentMethod" :rules="[{required:true,message:'付款方式必填'}]"><app-dict-select :dictionary="dictionary.PaymentMethod" v-model="supplierEditor.data.paymentMethod" clearable/></el-form-item>
                 <el-form-item label="Swift-Code" prop="swiftCode" :rules="[{required:true,message:'Swift-Code必填'}]"><el-input v-model.trim="supplierEditor.data.swiftCode" maxlength="20" clearable/></el-form-item>
                 <el-form-item label="GRS认证" prop="grsCertification" :rules="[{required:true,message:'GRS认证必填'}]"><el-input v-model.trim="supplierEditor.data.grsCertification" maxlength="200" clearable/></el-form-item>
                 <el-form-item label="公司简介" prop="companyProfile" :rules="[{required:true,message:'公司简介必填'}]"><el-input v-model.trim="supplierEditor.data.companyProfile" type="textarea" maxlength="2000" :rows="4" clearable/></el-form-item>
