@@ -1,0 +1,76 @@
+package com.motiveschina.erp.domain.common.partner;
+
+import com.motiveschina.erp.domain.shared.enums.PartnerStatus;
+import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.FieldNameConstants;
+
+@Entity
+@Table(name = "logistics_company")
+@Getter
+@Setter
+@FieldNameConstants
+public class LogisticsCompany extends AbstractDomainRoot {
+    @Column(name = "name", nullable = false, length = 200)
+    private String name; // 物流公司名称
+
+    @Column(name = "name_en", length = 200)
+    private String nameEn; // 物流公司名称（英文）
+
+    @Column(name = "short_name", nullable = false, length = 100)
+    private String shortName; // 物流公司简称
+
+    @Column(name = "country", length = 100)
+    private String country; // 国家
+
+    @Column(name = "region", length = 100)
+    private String region; // 地区
+
+    @Column(name = "legal_representative", length = 100)
+    private String legalRepresentative; // 法人代表
+
+    @Column(name = "registered_capital", length = 20)
+    private String registeredCapital; // 注册资本
+
+    @Column(name = "unified_code", length = 100)
+    private String unifiedCode; // 统一信用代码
+
+    @Column(name = "address", nullable = false, length = 500)
+    private String address; // 地址
+
+    @Column(name = "address_en", length = 500)
+    private String addressEn; // 地址（英文）
+
+    @Column(name = "phone", nullable = false, length = 50)
+    private String phone; // 电话
+
+    @Column(name = "fax", length = 50)
+    private String fax; // 传真
+
+    @Column(name = "email", length = 100)
+    private String email; // 邮箱
+
+    @Column(name = "bank_name", length = 200)
+    private String bankName; // 开户行
+
+    @Column(name = "bank_address", length = 500)
+    private String bankAddress; // 银行地址
+
+    @Column(name = "swift_code", length = 50)
+    private String swiftCode; // SwiftCode
+
+    @Column(name = "bank_account", length = 100)
+    private String bankAccount; // 银行账户
+
+    @Column(name = "remarks", length = 1000)
+    private String remarks; // 备注
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false, length = 20)
+    private PartnerStatus status = PartnerStatus.DRAFT; // 默认草稿
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "logistics_company")
+    private List<LogisticsCompanyContact> contacts = Lists.newArrayList(); // 联系人列表
+}

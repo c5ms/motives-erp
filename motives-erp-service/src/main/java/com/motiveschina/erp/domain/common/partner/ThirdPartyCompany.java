@@ -1,14 +1,17 @@
 package com.motiveschina.erp.domain.common.partner;
 
+import com.motiveschina.erp.domain.shared.enums.PartnerStatus;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.experimental.FieldNameConstants;
 
 @Entity
 @Table(name = "third_party_company")
 @Getter
 @Setter
+@FieldNameConstants
 public class ThirdPartyCompany extends AbstractDomainRoot {
     @Column(name = "name", nullable = false, length = 200)
     private String name; // 三方公司名称
@@ -63,7 +66,7 @@ public class ThirdPartyCompany extends AbstractDomainRoot {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
-    private ThirdPartyCompanyStatus status = ThirdPartyCompanyStatus.DRAFT; // 默认草稿
+    private PartnerStatus status = PartnerStatus.DRAFT; // 默认草稿
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "third_party_company")
     private List<ThirdPartyCompanyContact> contacts = Lists.newArrayList(); // 联系人列表
