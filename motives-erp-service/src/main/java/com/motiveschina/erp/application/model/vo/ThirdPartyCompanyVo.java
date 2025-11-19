@@ -6,8 +6,8 @@ import lombok.Data;
 @Data
 public class ThirdPartyCompanyVo {
     private Long id;
-    private String fullName;
-    private String fullNameEn;
+    private String name;
+    private String nameEn;
     private String shortName;
     private String country;
     private String region;

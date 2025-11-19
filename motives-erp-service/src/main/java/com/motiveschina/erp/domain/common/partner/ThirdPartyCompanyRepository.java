@@ -6,9 +6,13 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ThirdPartyCompanyRepository extends DomainRepository<ThirdPartyCompany, Long> {
 
-    boolean existsByFullName(String fullName);
+    boolean existsByName(String name);
 
-    boolean existsByFullNameAndIdNot(String fullName, Long id);
+    boolean existsByNameAndIdNot(String name, Long id);
+
+    boolean existsByShortName(String shortName);
+
+    boolean existsByShortNameAndIdNot(String shortName, Long id);
 }
 
 

@@ -4,11 +4,15 @@ import {ThirdPartyCompanyStatus} from "@/application/common/enums.ts";
 export default {
 
   canDelete(thirdPartyCompany: ThirdPartyCompany) {
-    return !!thirdPartyCompany.id;
+    return !!thirdPartyCompany.id && thirdPartyCompany.status === ThirdPartyCompanyStatus.DRAFT;
   },
 
   canEdit(thirdPartyCompany: ThirdPartyCompany) {
     return true;
+  },
+
+  canSubmit(thirdPartyCompany: ThirdPartyCompany) {
+    return !!thirdPartyCompany.id && thirdPartyCompany.status === ThirdPartyCompanyStatus.DRAFT;
   },
 
   canDisable(thirdPartyCompany: ThirdPartyCompany) {

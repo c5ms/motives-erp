@@ -4,6 +4,7 @@ export enum SalesOrderType {
 }
 
 export enum ThirdPartyCompanyStatus {
+  DRAFT = 'DRAFT',
   ENABLED = 'ENABLED',
   DISABLED = 'DISABLED'
 }

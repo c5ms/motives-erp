@@ -4,12 +4,12 @@
 
       <template #form>
         <app-grid-params-field label="公司名称">
-          <el-input v-model="thirdPartyCompanyGridParams.query.fullName" clearable>
+          <el-input v-model="thirdPartyCompanyGridParams.query.name" clearable>
             <template #prepend>包含</template>
           </el-input>
         </app-grid-params-field>
         <app-grid-params-field label="状态">
-          <app-dict-select v-model="thirdPartyCompanyGridParams.query.status" dict="ThirdPartyCompanyStatus" clearable placeholder="全部"/>
+          <app-dict-select v-model="thirdPartyCompanyGridParams.query.status" :dictionary="dictionary.ThirdPartyCompanyStatus" clearable placeholder="全部"/>
         </app-grid-params-field>
       </template>
 
@@ -24,7 +24,7 @@
 
       <template #data>
         <el-table height="100%" row-key="id" border :data="thirdPartyCompanyGrid.rows" highlight-current-row show-overflow-tooltip>
-          <el-table-column label="公司全称" prop="fullName" width="220" :formatter="appGridFormatter.link(handleEditThirdPartyCompany)"/>
+          <el-table-column label="公司名称" prop="name" width="220" :formatter="appGridFormatter.link(handleEditThirdPartyCompany)"/>
           <el-table-column label="简称" prop="shortName" width="120"/>
           <el-table-column label="国家" prop="country" width="120"/>
           <el-table-column label="地区" prop="region" width="120"/>
@@ -34,7 +34,7 @@
           <el-table-column label="联系人" prop="contactPerson" width="140"/>
           <el-table-column label="状态" prop="status" width="100" align="center">
             <template #default="{row}">
-              <app-dict-render :dict="'ThirdPartyCompanyStatus'" :value="row.status"/>
+              <app-dict-render :dictionary="dictionary.ThirdPartyCompanyStatus" :value="row.status"/>
             </template>
           </el-table-column>
           <el-table-column label="操作" width="200" align="center" fixed="right" v-slot="{row}">
@@ -53,6 +53,9 @@
         <template #buttons>
           <el-button-group>
             <el-button :loading="thirdPartyCompanyEditor.isLoading" @click="saveThirdPartyCompany" :icon="Save" :disabled="!thirdPartyCompanyUtils.canEdit(thirdPartyCompanyEditor.data)">保存</el-button>
+            <el-button :loading="thirdPartyCompanyEditor.isLoading" @click="handleSubmit(thirdPartyCompanyEditor.data)" :icon="Check" :disabled="!thirdPartyCompanyUtils.canSubmit(thirdPartyCompanyEditor.data)">提交</el-button>
+            <el-button :loading="thirdPartyCompanyEditor.isLoading" @click="handleEnable(thirdPartyCompanyEditor.data)" :icon="CheckOne" :disabled="!thirdPartyCompanyUtils.canEnable(thirdPartyCompanyEditor.data)">启用</el-button>
+            <el-button :loading="thirdPartyCompanyEditor.isLoading" @click="handleDisable(thirdPartyCompanyEditor.data)" :icon="Close" :disabled="!thirdPartyCompanyUtils.canDisable(thirdPartyCompanyEditor.data)">禁用</el-button>
             <el-button :loading="thirdPartyCompanyEditor.isLoading" @click="deleteThirdPartyCompany(thirdPartyCompanyEditor.data)" :icon="Delete" :disabled="!thirdPartyCompanyUtils.canDelete(thirdPartyCompanyEditor.data)">删除</el-button>
           </el-button-group>
         </template>
@@ -60,13 +63,13 @@
         <template #default>
           <div class="p-2 space-y-2">
             <el-form ref="thirdPartyCompanyForm" :model="thirdPartyCompanyEditor.data" @submit.prevent label-width="10em" class="px-4">
-              <el-form-item label="公司全称" prop="fullName" :rules="[{required:true,message:'公司全称必填'}]">
-                <el-input v-model.trim="thirdPartyCompanyEditor.data.fullName" maxlength="200" clearable/>
+              <el-form-item label="公司名称" prop="name" :rules="[{required:true,message:'公司名称必填'}]">
+                <el-input v-model.trim="thirdPartyCompanyEditor.data.name" maxlength="200" clearable/>
               </el-form-item>
-              <el-form-item label="公司英文全称" prop="fullNameEn">
-                <el-input v-model.trim="thirdPartyCompanyEditor.data.fullNameEn" maxlength="200" clearable/>
+              <el-form-item label="公司英文名称" prop="nameEn">
+                <el-input v-model.trim="thirdPartyCompanyEditor.data.nameEn" maxlength="200" clearable/>
               </el-form-item>
-              <el-form-item label="公司简称" prop="shortName">
+              <el-form-item label="公司简称" prop="shortName" :rules="[{required:true,message:'公司简称必填'}]">
                 <el-input v-model.trim="thirdPartyCompanyEditor.data.shortName" maxlength="100" clearable/>
               </el-form-item>
               <el-form-item label="国家" prop="country">
@@ -114,8 +117,8 @@
               <el-form-item label="备注" prop="remarks">
                 <el-input v-model.trim="thirdPartyCompanyEditor.data.remarks" maxlength="1000" clearable type="textarea" :rows="3"/>
               </el-form-item>
-              <el-form-item label="状态" prop="status">
-                <app-dict-select v-model="thirdPartyCompanyEditor.data.status" dict="ThirdPartyCompanyStatus"/>
+              <el-form-item label="状态" prop="status" v-show="false">
+                <app-dict-select v-model="thirdPartyCompanyEditor.data.status" :dictionary="dictionary.ThirdPartyCompanyStatus"/>
               </el-form-item>
             </el-form>
           </div>
@@ -127,16 +130,20 @@
 
 <script setup lang="ts">
 import {onMounted, useTemplateRef} from "vue";
-import {Add, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Add, Copy, Delete, Save, Search, Undo, Check, CheckOne, Close} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import thirdPartyCompanyApi, {type ThirdPartyCompany, type ThirdPartyCompanyQuery} from "@/application/api/thirdPartyCompanyApi.ts";
+import dictionary from "@/application/common/dictionary.ts";
+import {ThirdPartyCompanyStatus} from "@/application/common/enums.ts";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
+import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import XEUtils from "xe-utils/ctor";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
@@ -159,6 +166,51 @@ const queryThirdPartyCompany = async (reset: boolean = false) => {
   }
 };
 
+const handleSubmit = async (thirdPartyCompany: ThirdPartyCompany) => {
+  await Notifier.messageConfirm('您确定要提交该三方公司吗？')
+  try {
+    thirdPartyCompanyEditor.startWriting();
+    const resp = await thirdPartyCompanyApi.submit(thirdPartyCompany.id!);
+    thirdPartyCompanyEditor.addSuccess("已提交");
+    thirdPartyCompanyEditor.merge(resp);
+    await queryThirdPartyCompany();
+  } catch (e) {
+    thirdPartyCompanyEditor.addError(e as Error);
+  } finally {
+    thirdPartyCompanyEditor.finishWriting();
+  }
+};
+
+const handleEnable = async (thirdPartyCompany: ThirdPartyCompany) => {
+  await Notifier.messageConfirm('您确定要启用该三方公司吗？')
+  try {
+    thirdPartyCompanyEditor.startWriting();
+    const resp = await thirdPartyCompanyApi.enable(thirdPartyCompany.id!);
+    thirdPartyCompanyEditor.addSuccess("已启用");
+    thirdPartyCompanyEditor.merge(resp);
+    await queryThirdPartyCompany();
+  } catch (e) {
+    thirdPartyCompanyEditor.addError(e as Error);
+  } finally {
+    thirdPartyCompanyEditor.finishWriting();
+  }
+};
+
+const handleDisable = async (thirdPartyCompany: ThirdPartyCompany) => {
+  await Notifier.messageConfirm('您确定要禁用该三方公司吗？')
+  try {
+    thirdPartyCompanyEditor.startWriting();
+    const resp = await thirdPartyCompanyApi.disable(thirdPartyCompany.id!);
+    thirdPartyCompanyEditor.addSuccess("已禁用");
+    thirdPartyCompanyEditor.merge(resp);
+    await queryThirdPartyCompany();
+  } catch (e) {
+    thirdPartyCompanyEditor.addError(e as Error);
+  } finally {
+    thirdPartyCompanyEditor.finishWriting();
+  }
+};
+
 const deleteThirdPartyCompany = async (thirdPartyCompany: ThirdPartyCompany) => {
   await Notifier.messageConfirm('您确定要删除该三方公司吗？')
   try {
@@ -175,7 +227,7 @@ const deleteThirdPartyCompany = async (thirdPartyCompany: ThirdPartyCompany) => 
 };
 
 const handleCreateThirdPartyCompany = async () => {
-  thirdPartyCompanyEditor.edit({});
+  thirdPartyCompanyEditor.edit({status: ThirdPartyCompanyStatus.DRAFT});
 };
 
 const handleEditThirdPartyCompany = async (thirdPartyCompany: ThirdPartyCompany) => {
@@ -200,9 +252,14 @@ const saveThirdPartyCompany = async () => {
   await thirdPartyCompanyForm.value?.validate();
   try {
     thirdPartyCompanyEditor.startWriting();
-    const exists = await thirdPartyCompanyApi.existsFullName(thirdPartyCompanyEditor.data.fullName!, thirdPartyCompanyEditor.data.id);
-    if (exists) {
-      Notifier.messageError("公司全称已存在，请修改后再保存");
+    const existsName = await thirdPartyCompanyApi.existsName(thirdPartyCompanyEditor.data.name!, thirdPartyCompanyEditor.data.id);
+    if (existsName) {
+      Notifier.messageError("公司名称已存在，请修改后再保存");
+      return;
+    }
+    const existsShortName = await thirdPartyCompanyApi.existsShortName(thirdPartyCompanyEditor.data.shortName!, thirdPartyCompanyEditor.data.id);
+    if (existsShortName) {
+      Notifier.messageError("公司简称已存在，请修改后再保存");
       return;
     }
     const response = await thirdPartyCompanyApi.save(thirdPartyCompanyEditor.data);

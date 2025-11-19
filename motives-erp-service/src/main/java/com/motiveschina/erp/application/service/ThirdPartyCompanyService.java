@@ -26,8 +26,8 @@ public class ThirdPartyCompanyService {
             .map(thirdPartyCompanyRepository::require)
             .orElseGet(ThirdPartyCompany::new);
 
-        thirdPartyCompany.setFullName(dto.getFullName());
-        thirdPartyCompany.setFullNameEn(dto.getFullNameEn());
+        thirdPartyCompany.setName(dto.getName());
+        thirdPartyCompany.setNameEn(dto.getNameEn());
         thirdPartyCompany.setShortName(dto.getShortName());
         thirdPartyCompany.setCountry(dto.getCountry());
         thirdPartyCompany.setRegion(dto.getRegion());
@@ -59,21 +59,32 @@ public class ThirdPartyCompanyService {
     @Transactional(readOnly = true)
     public Page<ThirdPartyCompany> query(ThirdPartyCompanyQuery query, Pageable pageable) {
         var filter = ThirdPartyCompanyFilter.builder()
-            .fullName(query.getFullName())
+            .name(query.getName())
             .status(query.getStatus())
             .build();
         return thirdPartyCompanyRepository.query(filter, pageable);
     }
 
     @Transactional(readOnly = true)
-    public boolean existsFullName(String fullName, Long id) {
-        if (StringUtils.isBlank(fullName)) {
+    public boolean existsName(String name, Long id) {
+        if (StringUtils.isBlank(name)) {
             return false;
         }
         if (id == null) {
-            return thirdPartyCompanyRepository.existsByFullName(fullName);
+            return thirdPartyCompanyRepository.existsByName(name);
         }
-        return thirdPartyCompanyRepository.existsByFullNameAndIdNot(fullName, id);
+        return thirdPartyCompanyRepository.existsByNameAndIdNot(name, id);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean existsShortName(String shortName, Long id) {
+        if (StringUtils.isBlank(shortName)) {
+            return false;
+        }
+        if (id == null) {
+            return thirdPartyCompanyRepository.existsByShortName(shortName);
+        }
+        return thirdPartyCompanyRepository.existsByShortNameAndIdNot(shortName, id);
     }
 }
 

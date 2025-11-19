@@ -8,6 +8,7 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum ThirdPartyCompanyStatus implements DomainEnum {
 
+    DRAFT("DRAFT", "草稿"),
     ENABLED("ENABLED", "已启用"),
     DISABLED("DISABLED", "已禁用");
 

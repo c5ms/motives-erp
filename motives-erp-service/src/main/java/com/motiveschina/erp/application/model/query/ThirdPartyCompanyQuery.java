@@ -8,8 +8,8 @@ import lombok.Data;
 @Schema(description = "三方公司查询条件")
 public class ThirdPartyCompanyQuery {
 
-    @Schema(description = "三方公司全称")
-    private String fullName;
+    @Schema(description = "三方公司名称")
+    private String name;
 
     @Schema(description = "状态")
     private ThirdPartyCompanyStatus status;

@@ -2,15 +2,15 @@ import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 
 export interface ThirdPartyCompanyQuery {
-  fullName?: string;
+  name?: string;
   status?: string;
 }
 
 export interface ThirdPartyCompany {
   id?: number;
   version?: number;
-  fullName?: string;
-  fullNameEn?: string;
+  name?: string;
+  nameEn?: string;
   shortName?: string;
   country?: string;
   region?: string;
@@ -24,10 +24,10 @@ export interface ThirdPartyCompany {
   email?: string;
   bankName?: string;
   bankAddress?: string;
-    swiftCode?: string;
-    bankAccount?: string;
-    remarks?: string;
-    status?: string;
+  swiftCode?: string;
+  bankAccount?: string;
+  remarks?: string;
+  status?: string;
 }
 
 class ThirdPartyCompanyApi {
@@ -48,8 +48,24 @@ class ThirdPartyCompanyApi {
     return http.post(`thirdPartyCompany.delete?id=${id}`)
   }
 
-  existsFullName(fullName: string, id?: number) {
-    return http.get<boolean>('thirdPartyCompany.existsFullName', {fullName, id})
+  existsName(name: string, id?: number) {
+    return http.get<boolean>('thirdPartyCompany.existsName', {name, id})
+  }
+
+  existsShortName(shortName: string, id?: number) {
+    return http.get<boolean>('thirdPartyCompany.existsShortName', {shortName, id})
+  }
+
+  submit(id: number) {
+    return http.post<ThirdPartyCompany>(`thirdPartyCompany.submit?id=${id}`)
+  }
+
+  enable(id: number) {
+    return http.post<ThirdPartyCompany>(`thirdPartyCompany.enable?id=${id}`)
+  }
+
+  disable(id: number) {
+    return http.post<ThirdPartyCompany>(`thirdPartyCompany.disable?id=${id}`)
   }
 }
 

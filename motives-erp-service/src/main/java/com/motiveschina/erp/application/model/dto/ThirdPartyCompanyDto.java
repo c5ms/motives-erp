@@ -22,15 +22,16 @@ public class ThirdPartyCompanyDto {
     @Schema(description = "版本号", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
 
-    @NotBlank(message = "三方公司全称不能为空")
-    @Size(max = 200, message = "三方公司全称长度不能超过200个字符")
-    @Schema(description = "三方公司全称")
-    private String fullName;
+    @NotBlank(message = "三方公司名称不能为空")
+    @Size(max = 200, message = "三方公司名称长度不能超过200个字符")
+    @Schema(description = "三方公司名称")
+    private String name;
 
-    @Size(max = 200, message = "三方公司英文全称长度不能超过200个字符")
-    @Schema(description = "三方公司全称（英文）")
-    private String fullNameEn;
+    @Size(max = 200, message = "三方公司英文名称长度不能超过200个字符")
+    @Schema(description = "三方公司名称（英文）")
+    private String nameEn;
 
+    @NotBlank(message = "三方公司简称不能为空")
     @Size(max = 100, message = "三方公司简称长度不能超过100个字符")
     @Schema(description = "三方公司简称")
     private String shortName;

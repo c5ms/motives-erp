@@ -10,13 +10,13 @@ import lombok.Setter;
 @Getter
 @Setter
 public class ThirdPartyCompany extends AbstractDomainRoot {
-    @Column(name = "full_name", nullable = false, length = 200)
-    private String fullName; // 三方公司全称
+    @Column(name = "name", nullable = false, length = 200)
+    private String name; // 三方公司名称
 
-    @Column(name = "full_name_en", length = 200)
-    private String fullNameEn; // 三方公司全称（英文）
+    @Column(name = "name_en", length = 200)
+    private String nameEn; // 三方公司名称（英文）
 
-    @Column(name = "short_name", length = 100)
+    @Column(name = "short_name", nullable = false, length = 100)
     private String shortName; // 三方公司简称
 
     @Column(name = "country", length = 100)
@@ -66,5 +66,5 @@ public class ThirdPartyCompany extends AbstractDomainRoot {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
-    private ThirdPartyCompanyStatus status = ThirdPartyCompanyStatus.ENABLED; // 默认启用
+    private ThirdPartyCompanyStatus status = ThirdPartyCompanyStatus.DRAFT; // 默认草稿
 }

@@ -57,11 +57,18 @@ public class ThirdPartyCompanyController {
         return PageResult.of(result.getContent(), result.getTotalElements()).map(thirdPartyCompanyConverter::toDto);
     }
 
-    @Operation(summary = "检查公司全称是否已存在")
-    @GetMapping("thirdPartyCompany.existsFullName")
-    public boolean existsFullName(@Parameter(description = "公司全称") @RequestParam String fullName,
-                                  @Parameter(description = "ID") @RequestParam(required = false) Long id) {
-        return thirdPartyCompanyService.existsFullName(fullName, id);
+    @Operation(summary = "检查公司名称是否已存在")
+    @GetMapping("thirdPartyCompany.existsName")
+    public boolean existsName(@Parameter(description = "公司名称") @RequestParam String name,
+                              @Parameter(description = "ID") @RequestParam(required = false) Long id) {
+        return thirdPartyCompanyService.existsName(name, id);
+    }
+
+    @Operation(summary = "检查公司简称是否已存在")
+    @GetMapping("thirdPartyCompany.existsShortName")
+    public boolean existsShortName(@Parameter(description = "公司简称") @RequestParam String shortName,
+                                   @Parameter(description = "ID") @RequestParam(required = false) Long id) {
+        return thirdPartyCompanyService.existsShortName(shortName, id);
     }
 }
 
