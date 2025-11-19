@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.motiveschina.erp.domain.shared.enums.PartnerStatus;
+import com.motiveschina.erp.domain.common.dictionary.BizDictStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -156,7 +156,7 @@ public class SupplierDto {
     private String swiftCode;
 
     @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
-    private PartnerStatus status;
+    private BizDictStatus status;
 
     @Schema(description = "是否停用", accessMode = Schema.AccessMode.READ_ONLY)
     private Boolean isDisabled;
