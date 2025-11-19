@@ -7,6 +7,7 @@ import Main from "@/application/view/page/Main.vue";
 import NotFound from "@/application/view/other/NotFound.vue";
 import {SystemPages} from "@/application/common/const.ts";
 import CompanyProfileMgr from "@/application/view/mgr/CompanyProfileMgr.vue";
+import SupplierMgr from "@/application/view/mgr/SupplierMgr.vue";
 import CustomerMgr from "@/application/view/mgr/CustomerMgr.vue";
 
 export default createApplication({
@@ -30,7 +31,7 @@ export default createApplication({
       icon: markRaw(Home),
       children: [
         {label: "客户", name: SystemPages.customer_mgr, path: "/CustomerMgr", component: CustomerMgr},
-        {label: "供应商", name: SystemPages.supplier_mgr, path: "/SupplierMgr", component: Todo, isDeveloping: true},
+        {label: "供应商", name: SystemPages.supplier_mgr, path: "/SupplierMgr", component: SupplierMgr},
         {label: "加工厂", name: SystemPages.factory_mgr, path: "/FactoryMgr", component: Todo, isDeveloping: true},
         {label: "物流商", name: SystemPages.logistics_company_mgr, path: "/LogisticsCompanyMgr", component: Todo, isDeveloping: true},
         {label: "三方公司", name: SystemPages.none, path: "/None", component: Todo, isDeveloping: true},
