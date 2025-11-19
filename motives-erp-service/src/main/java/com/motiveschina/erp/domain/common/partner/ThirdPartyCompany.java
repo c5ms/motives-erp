@@ -1,8 +1,18 @@
 package com.motiveschina.erp.domain.common.partner;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.motiveschina.erp.domain.shared.enums.PartnerStatus;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import jakarta.persistence.*;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
@@ -69,5 +79,5 @@ public class ThirdPartyCompany extends AbstractDomainRoot {
     private PartnerStatus status = PartnerStatus.DRAFT; // 默认草稿
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "third_party_company")
-    private List<ThirdPartyCompanyContact> contacts = Lists.newArrayList(); // 联系人列表
+    private List<ThirdPartyCompanyContact> contacts = new ArrayList<>(); // 联系人列表
 }
