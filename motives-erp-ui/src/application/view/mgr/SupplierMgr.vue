@@ -8,11 +8,8 @@
         <app-grid-params-field label="供应商简称">
           <el-input v-model="supplierGridParams.query.shortName" clearable><template #prepend>包含</template></el-input>
         </app-grid-params-field>
-        <app-grid-params-field label="是否面料">
-          <el-select v-model="supplierGridParams.query.isFabric" clearable placeholder="全部"><el-option label="是" :value="true"/><el-option label="否" :value="false"/></el-select>
-        </app-grid-params-field>
-        <app-grid-params-field label="是否辅料">
-          <el-select v-model="supplierGridParams.query.isAccessory" clearable placeholder="全部"><el-option label="是" :value="true"/><el-option label="否" :value="false"/></el-select>
+        <app-grid-params-field label="供应商类型">
+          <el-checkbox-group v-model="querySupplierType"><el-checkbox label="FABRIC">面料</el-checkbox><el-checkbox label="ACCESSORY">辅料</el-checkbox></el-checkbox-group>
         </app-grid-params-field>
         <app-grid-params-field label="所属国家">
           <el-input v-model="supplierGridParams.query.country" clearable><template #prepend>包含</template></el-input>
@@ -31,16 +28,25 @@
       </template>
       <template #data>
         <el-table height="100%" row-key="id" border :data="supplierGrid.rows" highlight-current-row show-overflow-tooltip>
-          <el-table-column label="供应商名称" prop="name" width="200" :formatter="appGridFormatter.link(handleEditSupplier)"/>
+          <el-table-column label="供应商名称" prop="name" width="180" :formatter="appGridFormatter.link(handleEditSupplier)"/>
           <el-table-column label="供应商简称" prop="shortName" width="120"/>
-          <el-table-column label="是否面料" prop="isFabric" width="100" align="center" :formatter="appGridFormatter.yesOrNo('是','否')"/>
-          <el-table-column label="是否辅料" prop="isAccessory" width="100" align="center" :formatter="appGridFormatter.yesOrNo('是','否')"/>
-          <el-table-column label="所属国家" prop="country" width="120"/>
-          <el-table-column label="所属地区" prop="region" width="160"/>
-          <el-table-column label="供应商类别" prop="category" width="120"/>
-          <el-table-column label="状态" prop="status" width="120" v-slot="{row}"><app-dict-render :dictionary="dictionary.SupplierStatus" :value="row.status"/></el-table-column>
-          <el-table-column label="注册日期" prop="registerDate" width="180" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="操作" width="260" align="center" fixed="right" v-slot="{row}">
+          <el-table-column label="供应商类型" width="100" align="center" v-slot="{row}">
+            <span v-if="row.isFabric && row.isAccessory">面料、辅料</span>
+            <span v-else-if="row.isFabric">面料</span>
+            <span v-else-if="row.isAccessory">辅料</span>
+            <span v-else class="text-gray-400">-</span>
+          </el-table-column>
+          <el-table-column label="所属国家" prop="country" width="100"/>
+          <el-table-column label="所属地区" prop="region" width="100"/>
+          <el-table-column label="供应商类别" prop="category" width="100"/>
+          <el-table-column label="供应商来源" prop="source" width="100"/>
+          <el-table-column label="供应商性质" prop="nature" width="100"/>
+          <el-table-column label="电话" prop="phone" width="120"/>
+          <el-table-column label="邮箱" prop="email" width="160"/>
+          <el-table-column label="是否GRS认证" prop="isGrsCertification" width="120" align="center" :formatter="appGridFormatter.yesOrNo('是','否')"/>
+          <el-table-column label="是否海外" prop="isOversea" width="100" align="center" :formatter="appGridFormatter.yesOrNo('是','否')"/>
+          <el-table-column label="状态" prop="status" width="100" v-slot="{row}"><app-dict-render :dictionary="dictionary.SupplierStatus" :value="row.status"/></el-table-column>
+          <el-table-column label="操作" width="200" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
               <el-button :icon="Copy" @click="handleCopySupplier(row)"/>
               <el-button :icon="Delete" @click="deleteSupplier(row)" :disabled="!supplierUtils.canDelete(row)"/>
@@ -186,6 +192,23 @@ const supplierType = computed({
   set: (value: string[]) => {
     supplierEditor.data.isFabric = value.includes('FABRIC');
     supplierEditor.data.isAccessory = value.includes('ACCESSORY');
+  }
+});
+
+const querySupplierType = computed({
+  get: () => {
+    const types: string[] = [];
+    if (supplierGridParams.query.isFabric === true) {
+      types.push('FABRIC');
+    }
+    if (supplierGridParams.query.isAccessory === true) {
+      types.push('ACCESSORY');
+    }
+    return types;
+  },
+  set: (value: string[]) => {
+    supplierGridParams.query.isFabric = value.includes('FABRIC') ? true : undefined;
+    supplierGridParams.query.isAccessory = value.includes('ACCESSORY') ? true : undefined;
   }
 });
 
