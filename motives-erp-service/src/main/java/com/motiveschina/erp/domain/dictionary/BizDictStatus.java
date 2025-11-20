@@ -4,6 +4,7 @@ import com.motiveschina.erp.framework.core.DomainEnum;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+@Deprecated
 @Getter
 @AllArgsConstructor
 public enum BizDictStatus implements DomainEnum {

@@ -1,7 +1,8 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.domain.common.material.MaterialStatus;
 import com.motiveschina.erp.domain.dictionary.BizDictStatus;
-import com.motiveschina.erp.domain.common.material.CategoryType;
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -26,7 +27,7 @@ public class MaterialDto {
 
     @NotNull(message = "类型不能为空")
     @Schema(description = "类型")
-    private CategoryType category;
+    private MaterialCategory category;
 
     @NotBlank(message = "二级分类不能为空")
     @Size(max = 100, message = "二级分类长度不能超过100个字符")
@@ -46,6 +47,6 @@ public class MaterialDto {
     private String remark;
 
     @Schema(description = "状态")
-    private BizDictStatus status;
+    private MaterialStatus status;
 }
 

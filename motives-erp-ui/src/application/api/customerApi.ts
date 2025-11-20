@@ -70,8 +70,13 @@ class CustomerApi {
     return http.post<Customer>(`customer.submit?id=${id}`);
   }
 
-  toggleStatus(id: number) {
-    return http.post<Customer>(`customer.toggleStatus?id=${id}`);
+
+  enable(id: number) {
+    return http.post<Customer>(`customer.enable?id=${id}`);
+  }
+
+  disable(id: number) {
+    return http.post<Customer>(`customer.disable?id=${id}`);
   }
 }
 
