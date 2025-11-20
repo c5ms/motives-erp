@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.common.partner;
 
-import com.motiveschina.erp.domain.shared.enums.PartnerStatus;
+import com.motiveschina.erp.domain.common.dictionary.BizDictStatus;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
@@ -54,17 +54,9 @@ public class Supplier extends AbstractDomainRoot {
     @Column(name = "legal_representative", nullable = false, length = 100)
     private String legalRepresentative;
 
-    @Column(name = "phone", nullable = false, length = 50)
-    private String phone;
 
     @Column(name = "tax_no", nullable = false, length = 100)
     private String taxNo;
-
-    @Column(name = "fax", length = 50)
-    private String fax;
-
-    @Column(name = "email", length = 100)
-    private String email;
 
     @Column(name = "address", nullable = false, length = 500)
     private String address;
@@ -87,10 +79,6 @@ public class Supplier extends AbstractDomainRoot {
     @Column(name = "company_area")
     private BigDecimal companyArea;
 
-    // 关联实体
-    @OneToMany(mappedBy = "supplier", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<SupplierContact> contacts = new ArrayList<>();
-
     @Column(name = "company_profile", nullable = false, length = 2000)
     private String companyProfile;
 
@@ -111,13 +99,18 @@ public class Supplier extends AbstractDomainRoot {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
-    private PartnerStatus status = PartnerStatus.DRAFT; // 供应商状态
+    private BizDictStatus status = BizDictStatus.DRAFT; // 供应商状态
 
     @Column(name = "is_disabled")
     private Boolean isDisabled;
 
     @Column(name = "disabled_date")
     private LocalDateTime disabledDate;
+
+    // 关联实体
+    @OneToMany(mappedBy = "supplier", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<SupplierContact> contacts = new ArrayList<>();
+
     public void disable() {
         this.isDisabled = true;
         this.disabledDate = LocalDateTime.now();
@@ -140,6 +133,6 @@ public class Supplier extends AbstractDomainRoot {
     }
 
     public void submit() {
-        this.status = PartnerStatus.ENABLED;
+        this.status = BizDictStatus.ENABLED;
     }
 }
