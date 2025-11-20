@@ -82,7 +82,7 @@
                   <el-form-item label="统一信用代码" prop="unifiedCode" :rules="[{required:true,message:'统一信用代码必填'}]"><el-input v-model.trim="supplierEditor.data.unifiedCode" maxlength="100" clearable/></el-form-item>
                   <el-form-item label="供应商地址" prop="address" :rules="[{required:true,message:'供应商地址必填'}]"><el-input v-model.trim="supplierEditor.data.address" maxlength="500" clearable/></el-form-item>
                   <el-form-item label="供应商英文地址" prop="addressEn"><el-input v-model.trim="supplierEditor.data.addressEn" maxlength="500" clearable/></el-form-item>
-                  <el-form-item label="注册日期" prop="registerDate" :rules="[{required:true,message:'注册日期必填'}]"><el-date-picker v-model="supplierEditor.data.registerDate" type="datetime" value-format="YYYY-MM-DD HH:mm:ss" clearable class="w-full"/></el-form-item>
+                  <el-form-item label="注册日期" prop="registerDate" :rules="[{required:true,message:'注册日期必填'}]"><el-date-picker v-model="supplierEditor.data.registerDate" type="date" value-format="YYYY-MM-DD" clearable class="w-full"/></el-form-item>
                 </div>
               </app-panel>
               <app-panel title="联系信息">
@@ -320,7 +320,7 @@ const removeContact = (index: number) => {
 };
 
 const sanitizeContacts = () => {
-  supplierEditor.data.contacts = (supplierEditor.data.contacts ?? []).filter(contact => contact.contactName || contact.contactPhone || contact.contactFax || contact.contactEmail);
+  supplierEditor.data.contacts = (supplierEditor.data.contacts ?? []).filter(contact => contact.contactName || contact.contactPhone || contact.contactFax || contact.contactEmail || contact.contactRemark);
 };
 
 const saveSupplier = async () => {

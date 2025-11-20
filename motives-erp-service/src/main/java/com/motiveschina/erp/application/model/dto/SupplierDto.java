@@ -11,7 +11,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.List;
 
 @Data
@@ -107,7 +107,7 @@ public class SupplierDto {
 
     @NotNull(message = "注册日期不能为空")
     @Schema(description = "注册日期")
-    private LocalDateTime registerDate;
+    private LocalDate registerDate;
 
     @NotNull(message = "注册资金不能为空")
     @Schema(description = "注册资金")

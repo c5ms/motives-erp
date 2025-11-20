@@ -9,7 +9,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -74,7 +74,7 @@ public class Supplier extends AbstractDomainRoot {
     private String addressEn;// 供应商英文地址
 
     @Column(name = "register_date", nullable = false)
-    private LocalDateTime registerDate;// 注册日期
+    private LocalDate registerDate;// 注册日期
 
     @Column(name = "registered_capital", nullable = false)
     private BigDecimal registeredCapital;// 注册资金
