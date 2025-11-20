@@ -1,7 +1,6 @@
 import {reactive} from "vue";
 import authApi, {type LoginCommand, type Subject} from "@/application/api/authApi.ts";
 import {AbstractStore} from "@/application/store/AbstractStore.ts";
-import type {User} from "@/application/api/userApi.ts";
 
 const anonymous: Subject = {
   principal: null,
@@ -12,9 +11,9 @@ const anonymous: Subject = {
   createAt: '',
 }
 
-export class AuthStore extends AbstractStore {
+export class AuthenticationStore extends AbstractStore {
   private subject: Subject = anonymous;
-  private user?: User;
+  private user?: any;
 
   public hasPermission(permission: string) {
     return this.subject.authorities?.includes(permission);
@@ -72,8 +71,4 @@ export class AuthStore extends AbstractStore {
   }
 }
 
-let authentication = reactive(new AuthStore()) as AuthStore
-
-export function useAuthentication() {
-  return authentication
-}
+export default reactive(new AuthenticationStore()) as AuthenticationStore

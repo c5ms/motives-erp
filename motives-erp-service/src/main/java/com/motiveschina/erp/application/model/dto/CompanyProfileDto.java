@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.domain.common.company.CompanyProfileStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -17,13 +18,10 @@ public class CompanyProfileDto {
     @Schema(description = "ID")
     private Long id;
 
-    @Schema(description = "版本号", accessMode = Schema.AccessMode.READ_ONLY)
-    private Long version;
-
     @NotBlank(message = "公司中文名称不能为空")
     @Size(max = 200, message = "公司中文名称长度不能超过200个字符")
     @Schema(description = "公司中文名称")
-    private String nameCn;
+    private String name;
 
     @Size(max = 200, message = "公司英文名称长度不能超过200个字符")
     @Schema(description = "公司英文名称")
@@ -36,7 +34,7 @@ public class CompanyProfileDto {
     @NotBlank(message = "中文地址不能为空")
     @Size(max = 500, message = "中文地址长度不能超过500个字符")
     @Schema(description = "中文地址")
-    private String addressCn;
+    private String address;
 
     @Size(max = 500, message = "英文地址长度不能超过500个字符")
     @Schema(description = "英文地址")
@@ -82,5 +80,8 @@ public class CompanyProfileDto {
 
     @Schema(description = "是否默认")
     private Boolean isDefault;
+
+    @Schema(description = "状态")
+    private CompanyProfileStatus status;
 }
 

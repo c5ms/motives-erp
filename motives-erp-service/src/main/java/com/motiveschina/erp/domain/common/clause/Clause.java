@@ -6,6 +6,7 @@ import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
@@ -21,7 +22,7 @@ import lombok.experimental.FieldNameConstants;
 @Setter
 @FieldNameConstants
 public class Clause extends AbstractDomainRoot {
-    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
+    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "只有草稿状态可以删除");
 
     @Column(name = "name", nullable = false)
     private String name;
@@ -29,6 +30,7 @@ public class Clause extends AbstractDomainRoot {
     @Column(name = "type", nullable = false)
     private ClauseType type;
 
+    @Lob
     @Column(name = "content", nullable = false)
     private String content;
 

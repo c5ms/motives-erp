@@ -34,11 +34,10 @@ public class CompanyProfileConverter {
         }
         return CompanyProfileDto.builder()
             .id(companyProfile.getId())
-            .version(companyProfile.getVersion())
-            .nameCn(companyProfile.getName())
+            .name(companyProfile.getName())
             .nameEn(companyProfile.getNameEn())
             .unifiedCode(companyProfile.getUnifiedCode())
-            .addressCn(companyProfile.getAddressCn())
+            .address(companyProfile.getAddress())
             .addressEn(companyProfile.getAddressEn())
             .signingLocation(companyProfile.getSigningLocation())
             .phone(companyProfile.getPhone())
@@ -49,7 +48,7 @@ public class CompanyProfileConverter {
             .bankAddress(companyProfile.getBankAddress())
             .swiftCode(companyProfile.getSwiftCode())
             .bankAccount(companyProfile.getBankAccount())
-            .isDefault(companyProfile.getIsDefault())
+            .status(companyProfile.getStatus())
             .build();
     }
 

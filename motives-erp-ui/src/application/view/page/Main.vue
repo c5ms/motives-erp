@@ -73,12 +73,11 @@ import {IndentLeft, Logout, Remind, Search, Setting} from '@icon-park/vue-next'
 import assets from "@/application/assets";
 import AppAdminLayout from "@/framework/component/AppAdminLayout.vue";
 import application from '@/application/AppDescriptor.ts'
-import {useAuthentication} from "@/application/store/AuthStore.ts";
+import auth from "@/application/store/Authentication.ts";
 import notifier from "@/framework/util/Notifier.ts";
 import useHtmlTitle from "@/framework/util/UseHtmlTitle.ts";
 
 const htmlTitle = useHtmlTitle()
-const authentication = useAuthentication()
 const size = ref<'small' | 'default'>('small');
 
 const state = reactive({
@@ -93,7 +92,7 @@ const handleSearch = () => {
 
 const handleLogout = async () => {
   await notifier.messageConfirm('您确定要退出系统吗？')
-  await authentication.logout();
+  await auth.logout();
 }
 
 

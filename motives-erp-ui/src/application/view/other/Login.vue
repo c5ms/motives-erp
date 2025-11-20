@@ -50,10 +50,9 @@ import type {FormInstance, FormRules} from 'element-plus'
 import {Lock, User} from '@icon-park/vue-next'
 import assets from '@/application/assets'
 import Notifier from "@/framework/util/Notifier.ts";
-import {useAuthentication} from "@/application/store/AuthStore.ts";
+import auth from "@/application/store/Authentication.ts";
 import type {LoginCommand} from "@/application/api/authApi.ts";
 
-const auth = useAuthentication()
 const loginFormRef = ref<FormInstance>()
 
 const loginForm = reactive<LoginCommand>({

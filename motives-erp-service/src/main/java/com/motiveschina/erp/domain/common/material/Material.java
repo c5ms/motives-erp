@@ -1,20 +1,16 @@
 package com.motiveschina.erp.domain.common.material;
 
-
 import com.motiveschina.erp.domain.dictionary.BizDictStatus;
-import com.motiveschina.erp.domain.shared.enums.CategoryType;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
 @Entity
-@Table(name = "material_category")
+@Table(name = "material")
 @Getter
 @Setter
-public class MaterialCategory extends AbstractDomainRoot {
+public class Material extends AbstractDomainRoot {
 
     /**
      * 类型 面料、辅料
@@ -23,12 +19,7 @@ public class MaterialCategory extends AbstractDomainRoot {
     private CategoryType category;
 
     /**
-     * 子分类 id
-     */
-    @Column(name = "subcategory_id", nullable = false)
-    private Long subcategoryId;
-    /**
-     * 子分类 名称
+     * 二级分类
      */
     @Column(name = "subcategory", nullable = false)
     private String subcategory;
@@ -54,7 +45,8 @@ public class MaterialCategory extends AbstractDomainRoot {
     /**
      * 状态
      */
+    @Enumerated(EnumType.STRING)
     @Column(name = "status")
-    private BizDictStatus status = BizDictStatus.DRAFT;
+    private BizDictStatus status = BizDictStatus.ENABLED;
 
 }

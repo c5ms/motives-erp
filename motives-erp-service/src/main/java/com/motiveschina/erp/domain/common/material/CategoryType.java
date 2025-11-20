@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.shared.enums;
+package com.motiveschina.erp.domain.common.material;
 
 import com.motiveschina.erp.framework.core.DomainEnum;
 import lombok.AllArgsConstructor;

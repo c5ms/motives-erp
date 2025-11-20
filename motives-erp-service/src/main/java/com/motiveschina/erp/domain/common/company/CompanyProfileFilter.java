@@ -13,13 +13,15 @@ import java.util.Objects;
 @Builder
 public final class CompanyProfileFilter implements DomainFilter<CompanyProfile> {
 
-    private String nameCn;
+    private String name;
     private Boolean isDefault;
+    private CompanyProfileStatus status;
 
     public Specification<CompanyProfile> toSpec() {
         return Specifications.query(CompanyProfile.class)
-            .and(StringUtils.isNotBlank(this.nameCn), (root, query, builder) -> builder.like(root.get("nameCn"), "%" + this.nameCn + "%"))
+            .and(StringUtils.isNotBlank(this.name), (root, query, builder) -> builder.like(root.get("name"), "%" + this.name + "%"))
             .and(Objects.nonNull(this.isDefault), (root, query, builder) -> builder.equal(root.get("isDefault"), this.isDefault))
+            .and(Objects.nonNull(this.status), (root, query, builder) -> builder.equal(root.get("status"), this.status))
             .getSpec();
     }
 }
