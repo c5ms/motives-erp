@@ -80,7 +80,7 @@
               <el-table-column label="类型" prop="category" width="100" align="center" :formatter="appGridFormatter.dict(dictionary.CategoryType)"/>
               <el-table-column label="二级分类" prop="subcategory" width="140"/>
               <el-table-column label="物料名称" prop="name" min-width="200" :formatter="appGridFormatter.link(handleEditMaterial)"/>
-              <el-table-column label="单位" prop="unit" width="100"/>
+              <el-table-column label="单位" prop="unit" width="100" :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit)" />
               <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(dictionary.BizDictStatus)"/>
               <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
               <el-table-column label="操作" width="240" align="center" fixed="right" v-slot="{row}">
@@ -156,17 +156,12 @@
                 </el-col>
                 <el-col :span="12">
                   <el-form-item label="单位" prop="unit">
-                    <el-input v-model.trim="materialEditor.data.unit" maxlength="50" clearable/>
+                    <app-dict-select v-model="materialEditor.data.unit" :dictionary="bizDictionary.MaterialUnit" placeholder="全部" clearable/>
                   </el-form-item>
                 </el-col>
               </el-row>
-
               <el-form-item label="备注" prop="remark">
                 <el-input v-model.trim="materialEditor.data.remark" maxlength="500" type="textarea" :rows="3" show-word-limit/>
-              </el-form-item>
-
-              <el-form-item label="状态" prop="status">
-                <app-dict-select v-model="materialEditor.data.status" :dictionary="dictionary.BizDictStatus" clearable placeholder="请选择状态"/>
               </el-form-item>
             </el-form>
           </div>
@@ -195,6 +190,7 @@ import XEUtils from "xe-utils/ctor";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import materialApi, {type MaterialDto as Material, type MaterialQuery, type MaterialCategory, type MaterialSubcategory} from "@/application/api/materialApi.ts";
 import dictionary from "@/application/common/dictionary.ts";
+import bizDictionary from "@/application/common/BizDictionary.ts";
 
 const materialForm = useTemplateRef<FormInstance>("materialForm");
 const materialEditor = useDataEditor<Material>();

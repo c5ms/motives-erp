@@ -47,10 +47,10 @@
           />
           <el-table-column label="简称" prop="shortName" width="140"/>
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(dictionary.PartnerStatus)"/>
-          <el-table-column label="所属国家" prop="country" width="140"/>
+          <el-table-column label="所属国家" prop="country" width="140" :formatter="appGridFormatter.dict(bizDictionary.Country)" />
           <el-table-column label="联系电话" prop="phone" width="140"/>
           <el-table-column label="发展日期" prop="developmentDate" width="120" :formatter="appGridFormatter.date('YYYY-MM-DD')"/>
-          <el-table-column label="支付方式" prop="paymentMethod" width="140"/>
+          <el-table-column label="支付方式" prop="paymentMethod" width="140" :formatter="appGridFormatter.dict(bizDictionary.PaymentMethod)" />
           <el-table-column label="是否投保" prop="isInsured" width="100" align="center" :formatter="appGridFormatter.yesOrNo('是','否')"/>
           <el-table-column label="操作" width="240" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
@@ -141,7 +141,7 @@
               <el-row :gutter="16">
                 <el-col :span="12">
                   <el-form-item label="所属国家" prop="country">
-                    <el-input v-model.trim="customerEditor.data.country" maxlength="100" clearable/>
+                    <app-dict-select v-model="customerEditor.data.country" :dictionary="bizDictionary.Country" placeholder="全部" clearable/>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
@@ -209,7 +209,7 @@
               <el-row :gutter="16">
                 <el-col :span="12">
                   <el-form-item label="支付方式" prop="paymentMethod">
-                    <el-input v-model.trim="customerEditor.data.paymentMethod" maxlength="50" clearable/>
+                    <app-dict-select v-model="customerEditor.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" placeholder="全部" clearable/>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
@@ -373,6 +373,7 @@ import customerApi, {type Customer, type CustomerContact, type CustomerQuery} fr
 import dictionary from "@/application/common/dictionary.ts";
 import {PartnerStatus} from "@/application/common/enums.ts";
 import customerUtils from "@/application/view/service/customerUtils.ts";
+import bizDictionary from "@/application/common/BizDictionary.ts";
 
 const customerForm = useTemplateRef<FormInstance>("customerForm");
 const customerEditor = useDataEditor<Customer>();
