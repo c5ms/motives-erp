@@ -3,7 +3,6 @@ package com.motiveschina.erp.domain.common.partner;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.motiveschina.erp.domain.shared.enums.PartnerStatus;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 
 import jakarta.persistence.CascadeType;
@@ -74,14 +73,14 @@ public class LogisticsCompany extends AbstractDomainRoot {
     @Column(name = "bank_account", length = 100)
     private String bankAccount; // 银行账户
 
-    @Column(name = "remarks", length = 1000)
-    private String remarks; // 备注
+    @Column(name = "remark", length = 1000)
+    private String remark; // 备注
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     private PartnerStatus status = PartnerStatus.DRAFT; // 默认草稿
 
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "logistics_company")
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "logisticsCompany")
     private List<LogisticsCompanyContact> contacts = new ArrayList<>(); // 联系人列表
 
     public LogisticsCompany setContacts(List<LogisticsCompanyContact> contacts) {
