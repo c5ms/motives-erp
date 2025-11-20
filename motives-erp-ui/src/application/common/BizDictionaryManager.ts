@@ -14,13 +14,16 @@ class BizDictionaryManager extends AbstractStore {
 
       // 后台所有业务字典
       const remoteDictionaries = await bizDictApi.listAll()
-      const defines = BizDictionary as Record<string, Dictionary>
+      const defines = new Map<string, Dictionary>();
+      for (let [_, value] of Object.entries(BizDictionary)) {
+        defines.set(value.schema?.code!, value)
+      }
 
       for (let remoteDictionary of remoteDictionaries) {
         if (remoteDictionary.status !== BizDictStatus.ENABLED) {
           continue;
         }
-        const find = defines[remoteDictionary.dictionary!];
+        const find = defines.get(remoteDictionary.dictionary!)
         if (find) {
           find.addEntries([{
             code: remoteDictionary.code!,
