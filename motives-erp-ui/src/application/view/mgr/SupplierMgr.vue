@@ -18,7 +18,7 @@
           <el-input v-model="supplierGridParams.query.region" clearable><template #prepend>包含</template></el-input>
         </app-grid-params-field>
         <app-grid-params-field label="状态">
-          <app-dict-select v-model="supplierGridParams.query.status" :dictionary="dictionary.SupplierStatus" placeholder="全部"/>
+          <app-dict-select v-model="supplierGridParams.query.status" :dictionary="dictionary.PartnerStatus" placeholder="全部"/>
         </app-grid-params-field>
       </template>
       <template #title><el-button type="primary" :icon="Add" @click="handleCreateSupplier()">新建</el-button></template>
@@ -45,7 +45,7 @@
           <el-table-column label="邮箱" prop="email" width="160"/>
           <el-table-column label="是否GRS认证" prop="isGrsCertification" width="120" align="center" :formatter="appGridFormatter.yesOrNo('是','否')"/>
           <el-table-column label="是否海外" prop="isOversea" width="100" align="center" :formatter="appGridFormatter.yesOrNo('是','否')"/>
-          <el-table-column label="状态" prop="status" width="100" v-slot="{row}"><app-dict-render :dictionary="dictionary.SupplierStatus" :value="row.status"/></el-table-column>
+          <el-table-column label="状态" prop="status" width="100" v-slot="{row}"><app-dict-render :dictionary="dictionary.PartnerStatus" :value="row.status"/></el-table-column>
           <el-table-column label="操作" width="200" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
               <el-button :icon="Copy" @click="handleCopySupplier(row)"/>
@@ -114,27 +114,32 @@
                 </template>
                 <el-table :data="supplierEditor.data.contacts" border stripe size="small">
                   <el-table-column label="#" type="index" width="100" align="center"/>
-                  <el-table-column label="联系人姓名" prop="contactName" width="200">
+                  <el-table-column label="联系人姓名" prop="contactName" width="180">
                     <template v-slot="{row}">
                       <el-input v-model.trim="row.contactName" maxlength="100" clearable size="small"/>
                     </template>
                   </el-table-column>
-                  <el-table-column label="联系电话" prop="contactPhone" width="200">
+                  <el-table-column label="联系电话" prop="contactPhone" width="180">
                     <template v-slot="{row}">
                       <el-input v-model.trim="row.contactPhone" maxlength="50" clearable size="small"/>
                     </template>
                   </el-table-column>
-                  <el-table-column label="传真" prop="contactFax" width="200">
+                  <el-table-column label="传真" prop="contactFax" width="180">
                     <template v-slot="{row}">
                       <el-input v-model.trim="row.contactFax" maxlength="50" clearable size="small"/>
                     </template>
                   </el-table-column>
-                  <el-table-column label="邮箱" prop="contactEmail" width="200">
+                  <el-table-column label="邮箱" prop="contactEmail" width="180">
                     <template v-slot="{row}">
                       <el-input v-model.trim="row.contactEmail" maxlength="100" clearable size="small"/>
                     </template>
                   </el-table-column>
-                  <el-table-column label="操作" width="200" align="center" fixed="right">
+                  <el-table-column label="备注" prop="contactRemark" width="180">
+                    <template v-slot="{row}">
+                      <el-input v-model.trim="row.contactRemark" maxlength="100" clearable size="small"/>
+                    </template>
+                  </el-table-column>
+                  <el-table-column label="操作" width="140" align="center" fixed="right">
                     <template v-slot="{row, $index}">
                       <el-button type="danger" size="small" :icon="Delete" @click="removeContact($index)">删除</el-button>
                     </template>
@@ -170,7 +175,6 @@ import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import dictionary from "@/application/common/dictionary.ts";
-import {SystemFormats} from "@/application/common/const.ts";
 import {PartnerStatus} from "@/application/common/enums";
 
 const supplierForm = useTemplateRef<FormInstance>('supplierForm')

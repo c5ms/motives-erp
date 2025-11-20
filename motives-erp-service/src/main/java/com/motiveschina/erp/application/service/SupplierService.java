@@ -65,6 +65,7 @@ public class SupplierService {
                 contact.setContactPhone(contactDto.getContactPhone());
                 contact.setContactFax(contactDto.getContactFax());
                 contact.setContactEmail(contactDto.getContactEmail());
+                contact.setRemark(contactDto.getContactRemark());
                 contacts.add(contact);
             }
             supplier.setContacts(contacts);

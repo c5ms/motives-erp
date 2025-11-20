@@ -42,6 +42,7 @@ public class SupplierConverter {
                     .contactPhone(contact.getContactPhone())
                     .contactFax(contact.getContactFax())
                     .contactEmail(contact.getContactEmail())
+                    .contactRemark(contact.getRemark())
                     .build());
             }
         }

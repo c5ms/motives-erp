@@ -23,6 +23,7 @@ export interface SupplierContact {
   contactPhone?: string;
   contactFax?: string;
   contactEmail?: string;
+  contactRemark?: string;
 }
 
 export interface Supplier {
