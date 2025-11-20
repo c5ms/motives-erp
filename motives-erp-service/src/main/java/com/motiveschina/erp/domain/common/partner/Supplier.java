@@ -55,6 +55,15 @@ public class Supplier extends AbstractDomainRoot {
     @Column(name = "legal_representative", nullable = false, length = 100)
     private String legalRepresentative;// 法定代表人
 
+    @Column(name = "phone", nullable = false, length = 50)
+    private String phone;
+
+    @Column(name = "fax", length = 50)
+    private String fax;
+
+    @Column(name = "email", length = 100)
+    private String email;
+
     @Column(name = "unified_code", nullable = false, length = 100)
     private String unifiedCode; // 统一信用代码
 

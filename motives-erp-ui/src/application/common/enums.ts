@@ -5,5 +5,6 @@ export enum SalesOrderType {
 
 export enum PartnerStatus {
   DRAFT = 'DRAFT',
-  ENABLED = 'ENABLED'
+  ENABLED = 'ENABLED',
+  DISABLED = 'DISABLED'
 }

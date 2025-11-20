@@ -3,10 +3,18 @@ import type {PageQuery, PageResult} from "@/framework/util/useApiClient";
 import {PartnerStatus} from "@/application/common/enums";
 
 export interface SupplierQuery {
-  supplierCode?: string;
-  supplierName?: string;
+  name?: string;
+  shortName?: string;
+  isFabric?: boolean;
+  isAccessory?: boolean;
+  country?: string;
+  region?: string;
+  category?: string;
+  source?: string;
+  nature?: string;
+  isGrsCertification?: boolean;
+  isOversea?: boolean;
   status?: PartnerStatus;
-  isDisabled?: boolean;
 }
 
 export interface SupplierContact {
@@ -20,20 +28,21 @@ export interface SupplierContact {
 export interface Supplier {
   id?: number;
   version?: number;
-  supplierCode?: string;
-  supplierName?: string;
-  supplierNameEn?: string;
-  supplierShortName?: string;
-  supplierType?: string;
+  name?: string;
+  nameEn?: string;
+  shortName?: string;
+  isFabric?: boolean;
+  isAccessory?: boolean;
+  country?: string;
   region?: string;
-  supplierCategory?: string;
-  supplierSource?: string;
-  supplierNature?: string;
+  category?: string;
+  source?: string;
+  nature?: string;
   legalRepresentative?: string;
   phone?: string;
-  taxNo?: string;
   fax?: string;
   email?: string;
+  unifiedCode?: string;
   address?: string;
   addressEn?: string;
   registerDate?: string;
@@ -41,15 +50,12 @@ export interface Supplier {
   annualSales?: number;
   employeeNumber?: number;
   companyArea?: number;
-  companyProfile?: string;
-  cooperationMainCustomer?: string;
-  ownedEquipment?: string;
-  grsCertification?: string;
+  remark?: string;
+  isGrsCertification?: boolean;
+  isOversea?: boolean;
   paymentMethod?: string;
   swiftCode?: string;
   status?: PartnerStatus;
-  isDisabled?: boolean;
-  disabledDate?: string;
   contacts?: SupplierContact[];
 }
 
