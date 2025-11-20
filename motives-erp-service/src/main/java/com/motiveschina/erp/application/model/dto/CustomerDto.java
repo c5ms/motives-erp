@@ -1,7 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.motiveschina.erp.domain.dictionary.BizDictStatus;
+import com.motiveschina.erp.domain.common.partner.CustomerStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -33,7 +32,7 @@ public class CustomerDto {
     @NotBlank(message = "客户编码不能为空")
     @Size(max = 64, message = "客户编码长度不能超过64个字符")
     @Schema(description = "客户编码")
-    private String customerCode;
+    private String code;
 
     @Schema(description = "发展日期")
     private LocalDate developmentDate;
@@ -41,11 +40,11 @@ public class CustomerDto {
     @NotBlank(message = "客户名称不能为空")
     @Size(max = 200, message = "客户名称长度不能超过200个字符")
     @Schema(description = "客户名称")
-    private String customerName;
+    private String name;
 
     @Size(max = 200, message = "客户英文名称长度不能超过200个字符")
     @Schema(description = "客户英文名称")
-    private String customerNameEn;
+    private String nameEn;
 
     @Size(max = 100, message = "客户简称长度不能超过100个字符")
     @Schema(description = "客户简称")
@@ -121,7 +120,7 @@ public class CustomerDto {
     @NotNull(message = "状态不能为空")
     @Schema(description = "状态")
     @Builder.Default
-    private BizDictStatus status = BizDictStatus.DRAFT;
+    private CustomerStatus status = CustomerStatus.DRAFT;
 
     @Schema(description = "停用时间")
     private LocalDateTime disableTime;

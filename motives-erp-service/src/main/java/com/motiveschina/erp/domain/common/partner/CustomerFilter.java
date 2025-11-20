@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.common.partner;
 
-import com.motiveschina.erp.domain.dictionary.BizDictStatus;
 import com.motiveschina.erp.framework.core.DomainFilter;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.Builder;
@@ -14,17 +13,17 @@ import java.util.Objects;
 @Builder
 public final class CustomerFilter implements DomainFilter<Customer> {
 
-    private String customerCode;
-    private String customerName;
-    private BizDictStatus status;
+    private String code;
+    private String name;
+    private CustomerStatus status;
 
     @Override
     public Specification<Customer> toSpec() {
         return Specifications.query(Customer.class)
-            .and(StringUtils.isNotBlank(customerCode),
-                (root, query, builder) -> builder.like(root.get("customerCode"), "%" + customerCode + "%"))
-            .and(StringUtils.isNotBlank(customerName),
-                (root, query, builder) -> builder.like(root.get("customerName"), "%" + customerName + "%"))
+            .and(StringUtils.isNotBlank(code),
+                (root, query, builder) -> builder.like(root.get("code"), "%" + code + "%"))
+            .and(StringUtils.isNotBlank(name),
+                (root, query, builder) -> builder.like(root.get("name"), "%" + name + "%"))
             .and(Objects.nonNull(status),
                 (root, query, builder) -> builder.equal(root.get("status"), status))
             .getSpec();

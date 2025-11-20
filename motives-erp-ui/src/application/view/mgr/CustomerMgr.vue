@@ -10,10 +10,10 @@
 
       <template #form>
         <app-grid-params-field label="客户编码">
-          <el-input v-model="customerGridParams.query.customerCode" clearable placeholder="请输入客户编码"/>
+          <el-input v-model="customerGridParams.query.code" clearable placeholder="请输入客户编码"/>
         </app-grid-params-field>
         <app-grid-params-field label="客户名称">
-          <el-input v-model="customerGridParams.query.customerName" clearable placeholder="请输入客户名称"/>
+          <el-input v-model="customerGridParams.query.name" clearable placeholder="请输入客户名称"/>
         </app-grid-params-field>
         <app-grid-params-field label="状态">
           <app-dict-select v-model="customerGridParams.query.status" :dictionary="dictionary.CustomerType" clearable placeholder="全部"/>
@@ -38,10 +38,10 @@
           highlight-current-row
           show-overflow-tooltip
         >
-          <el-table-column label="客户编码" prop="customerCode" width="140"/>
+          <el-table-column label="客户编码" prop="code" width="140"/>
           <el-table-column
             label="客户名称"
-            prop="customerName"
+            prop="name"
             min-width="240"
             :formatter="appGridFormatter.link(handleEditCustomer)"
           />
@@ -108,27 +108,27 @@
                 <el-col :span="12">
                   <el-form-item
                     label="客户编码"
-                    prop="customerCode"
+                    prop="code"
                     :rules="[{required: true, message: '客户编码必填'}]"
                   >
-                    <el-input v-model.trim="customerEditor.data.customerCode" maxlength="64" clearable/>
+                    <el-input v-model.trim="customerEditor.data.code" maxlength="64" :disabled="!!customerEditor.data.id" clearable/>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
                   <el-form-item
                     label="客户名称"
-                    prop="customerName"
+                    prop="name"
                     :rules="[{required: true, message: '客户名称必填'}]"
                   >
-                    <el-input v-model.trim="customerEditor.data.customerName" maxlength="200" clearable/>
+                    <el-input v-model.trim="customerEditor.data.name" maxlength="200" clearable/>
                   </el-form-item>
                 </el-col>
               </el-row>
 
               <el-row :gutter="16">
                 <el-col :span="12">
-                  <el-form-item label="客户英文名称" prop="customerNameEn">
-                    <el-input v-model.trim="customerEditor.data.customerNameEn" maxlength="200" clearable/>
+                  <el-form-item label="客户英文名称" prop="nameEn">
+                    <el-input v-model.trim="customerEditor.data.nameEn" maxlength="200" clearable/>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
@@ -332,6 +332,11 @@
                       <el-input v-model="row.contactEmail" maxlength="100" placeholder="邮箱"/>
                     </template>
                   </el-table-column>
+                  <el-table-column label="备注" min-width="150">
+                    <template #default="{row}">
+                      <el-input v-model="row.remark" maxlength="100" placeholder="备注"/>
+                    </template>
+                  </el-table-column>
                   <el-table-column label="操作" width="80" align="center">
                     <template #default="{ $index }">
                       <el-button text type="danger" @click="removeContact($index)">删除</el-button>
@@ -481,7 +486,7 @@ const handleCopyCustomer = (customer: Customer) => {
     delete copy.id;
     delete copy.version;
     copy.status = "DRAFT";
-    copy.customerCode = undefined;
+    copy.code = undefined;
     copy.contacts?.forEach((contact: CustomerContact) => {
       delete contact.id;
     });

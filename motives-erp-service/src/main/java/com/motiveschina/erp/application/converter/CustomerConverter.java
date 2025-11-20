@@ -35,10 +35,10 @@ public class CustomerConverter {
         return CustomerDto.builder()
             .id(customer.getId())
             .version(customer.getVersion())
-            .customerCode(customer.getCustomerCode())
+            .code(customer.getCode())
             .developmentDate(customer.getDevelopmentDate())
-            .customerName(customer.getCustomerName())
-            .customerNameEn(customer.getCustomerNameEn())
+            .name(customer.getName())
+            .nameEn(customer.getNameEn())
             .shortName(customer.getShortName())
             .country(customer.getCountry())
             .address(customer.getAddress())
@@ -75,6 +75,7 @@ public class CustomerConverter {
                 .contactPhone(contact.getContactPhone())
                 .contactFax(contact.getContactFax())
                 .contactEmail(contact.getContactEmail())
+                .remark(contact.getRemark())
                 .build())
             .collect(Collectors.toList());
     }

@@ -4,10 +4,7 @@ import com.motiveschina.erp.application.model.dto.CustomerContactDto;
 import com.motiveschina.erp.application.model.dto.CustomerDto;
 import com.motiveschina.erp.application.model.query.CustomerQuery;
 import com.motiveschina.erp.domain.common.clause.ClauseStatus;
-import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.common.partner.CustomerContact;
-import com.motiveschina.erp.domain.common.partner.CustomerFilter;
-import com.motiveschina.erp.domain.common.partner.CustomerRepository;
+import com.motiveschina.erp.domain.common.partner.*;
 import com.motiveschina.erp.domain.dictionary.BizDictStatus;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -37,13 +34,13 @@ public class CustomerService {
         if(dto.getId()==null) {
             AssertionUtils.must(customerRepository.queryOne(
                 CustomerFilter.builder()
-                    .customerCode(dto.getCustomerCode())
+                    .code(dto.getCode())
                     .build()).isEmpty(), Customer.INVALID_CUSTOMER_CODE);
         }
-        customer.setCustomerCode(dto.getCustomerCode());
+        customer.setCode(dto.getCode());
         customer.setDevelopmentDate(dto.getDevelopmentDate());
-        customer.setCustomerName(dto.getCustomerName());
-        customer.setCustomerNameEn(dto.getCustomerNameEn());
+        customer.setName(dto.getName());
+        customer.setNameEn(dto.getNameEn());
         customer.setShortName(dto.getShortName());
         customer.setCountry(dto.getCountry());
         customer.setAddress(dto.getAddress());
@@ -63,7 +60,7 @@ public class CustomerService {
         customer.setInsuranceBuyerCode(dto.getInsuranceBuyerCode());
         customer.setInsuranceRatio(dto.getInsuranceRatio());
         customer.setInsuranceLimit(dto.getInsuranceLimit());
-        customer.setStatus(Optional.ofNullable(dto.getStatus()).orElse(BizDictStatus.DRAFT));
+        customer.setStatus(Optional.ofNullable(dto.getStatus()).orElse(CustomerStatus.DRAFT));
         customer.setDisableTime(dto.getDisableTime());
 
         syncContacts(customer, dto.getContacts());
@@ -81,8 +78,8 @@ public class CustomerService {
     @Transactional(readOnly = true)
     public Page<Customer> query(CustomerQuery query, Pageable pageable) {
         var filter = CustomerFilter.builder()
-            .customerCode(query.getCustomerCode())
-            .customerName(query.getCustomerName())
+            .code(query.getCode())
+            .name(query.getName())
             .status(query.getStatus())
             .build();
         return customerRepository.query(filter, pageable);
@@ -102,8 +99,8 @@ public class CustomerService {
     @Transactional(readOnly = true)
     public List<Customer> listCustomers(CustomerQuery query, Sort sort) {
         var filter = CustomerFilter.builder()
-            .customerCode(query.getCustomerCode())
-            .customerName(query.getCustomerName())
+            .code(query.getCode())
+            .name(query.getName())
             .status(query.getStatus())
             .build();
         return customerRepository.query(filter, sort);
@@ -115,16 +112,16 @@ public class CustomerService {
     @Transactional(rollbackFor = Exception.class)
     public Customer submit(Long id) {
         var customer = customerRepository.require(id);
-        customer.setStatus(BizDictStatus.ENABLED);
+        customer.setStatus(CustomerStatus.ENABLED);
         return customerRepository.save(customer);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public Customer toggleStatus(Long id) {
         var customer = customerRepository.require(id);
-        if (customer.getStatus() == BizDictStatus.ENABLED) {
+        if (customer.getStatus() == CustomerStatus.ENABLED) {
             customer.disable();
-        } else if (customer.getStatus() == BizDictStatus.DISABLED) {
+        } else if (customer.getStatus() == CustomerStatus.DISABLED) {
             customer.enable();
         }
         return customerRepository.save(customer);
@@ -145,6 +142,7 @@ public class CustomerService {
             contact.setContactPhone(contactDto.getContactPhone());
             contact.setContactFax(contactDto.getContactFax());
             contact.setContactEmail(contactDto.getContactEmail());
+            contact.setRemark(contactDto.getRemark());
             contact.setCustomer(customer);
             customer.getContacts().add(contact);
         });

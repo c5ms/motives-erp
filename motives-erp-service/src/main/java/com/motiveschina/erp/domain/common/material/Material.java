@@ -2,7 +2,6 @@ package com.motiveschina.erp.domain.common.material;
 
 
 import com.motiveschina.erp.domain.dictionary.BizDictStatus;
-import com.motiveschina.erp.domain.shared.enums.CategoryType;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -11,7 +10,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 @Entity
-@Table(name = "material_category")
+@Table(name = "material")
 @Getter
 @Setter
 public class Material extends AbstractDomainRoot {

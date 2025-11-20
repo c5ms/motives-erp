@@ -4,8 +4,8 @@ import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 export type CustomerType = "DRAFT" | "ENABLED" | "DISABLED";
 
 export interface CustomerQuery {
-  customerCode?: string;
-  customerName?: string;
+  code?: string;
+  name?: string;
   status?: CustomerType;
 }
 
@@ -15,15 +15,16 @@ export interface CustomerContact {
   contactPhone?: string;
   contactFax?: string;
   contactEmail?: string;
+  remark?: string;
 }
 
 export interface Customer {
   id?: number;
   version?: number;
-  customerCode?: string;
+  code?: string;
   developmentDate?: string | null;
-  customerName?: string;
-  customerNameEn?: string;
+  name?: string;
+  nameEn?: string;
   shortName?: string;
   country?: string;
   address?: string;

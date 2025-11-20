@@ -1,8 +1,6 @@
 package com.motiveschina.erp.domain.common.partner;
 
 import com.google.common.collect.Lists;
-import com.motiveschina.erp.domain.common.clause.ClauseStatus;
-import com.motiveschina.erp.domain.dictionary.BizDictStatus;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
@@ -29,8 +27,8 @@ public class Customer extends AbstractDomainRoot {
     /**
      * 客户代码（核心唯一标识,由经营管理部分配）// 非空、唯一
      */
-    @Column(name = "customer_code", nullable = false, unique = true, length = 64)
-    private String customerCode;
+    @Column(name = "code", nullable = false, unique = true, length = 64)
+    private String code;
 
     /**
      * 发展日期 yyyy-MM-dd
@@ -41,14 +39,14 @@ public class Customer extends AbstractDomainRoot {
     /**
      * 客户名称 唯一性
      */
-    @Column(name = "customer_name", length = 200)
-    private String customerName;
+    @Column(name = "name", length = 200)
+    private String name;
 
     /**
      * 客户名称-英文 唯一性
      */
-    @Column(name = "customer_name_en", length = 200)
-    private String customerNameEn;
+    @Column(name = "name_en", length = 200)
+    private String nameEn;
 
     /**
      * 客户简称
@@ -169,7 +167,7 @@ public class Customer extends AbstractDomainRoot {
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
-    private BizDictStatus status = BizDictStatus.DRAFT;
+    private CustomerStatus status = CustomerStatus.DRAFT;
 
     /**
      * 停用时间
@@ -185,19 +183,19 @@ public class Customer extends AbstractDomainRoot {
 
 
     public void enable() {
-        AssertionUtils.must(this.status == BizDictStatus.DISABLED, INVALID_STATUS);
-        this.status = BizDictStatus.ENABLED;
+        AssertionUtils.must(this.status == CustomerStatus.DISABLED, INVALID_STATUS);
+        this.status = CustomerStatus.ENABLED;
         this.disableTime = null;
     }
 
     public void disable() {
-        AssertionUtils.must(this.status == BizDictStatus.ENABLED, INVALID_STATUS);
-        this.status = BizDictStatus.DISABLED;
+        AssertionUtils.must(this.status == CustomerStatus.ENABLED, INVALID_STATUS);
+        this.status = CustomerStatus.DISABLED;
         this.disableTime = LocalDateTime.now();
     }
 
     public void checkStatus() {
-        AssertionUtils.must(this.status== BizDictStatus.DRAFT, INVALID_STATUS);
+        AssertionUtils.must(this.status== CustomerStatus.DRAFT, INVALID_STATUS);
     }
 
 
