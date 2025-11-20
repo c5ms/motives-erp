@@ -15,7 +15,7 @@ public final class CustomerFilter implements DomainFilter<Customer> {
 
     private String code;
     private String name;
-    private CustomerStatus status;
+    private PartnerStatus status;
 
     @Override
     public Specification<Customer> toSpec() {

@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.domain.common.partner.CustomerStatus;
+import com.motiveschina.erp.domain.common.partner.PartnerStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -120,7 +120,7 @@ public class CustomerDto {
     @NotNull(message = "状态不能为空")
     @Schema(description = "状态")
     @Builder.Default
-    private CustomerStatus status = CustomerStatus.DRAFT;
+    private PartnerStatus status = PartnerStatus.DRAFT;
 
     @Schema(description = "停用时间")
     private LocalDateTime disableTime;

@@ -60,7 +60,7 @@ public class CustomerService {
         customer.setInsuranceBuyerCode(dto.getInsuranceBuyerCode());
         customer.setInsuranceRatio(dto.getInsuranceRatio());
         customer.setInsuranceLimit(dto.getInsuranceLimit());
-        customer.setStatus(Optional.ofNullable(dto.getStatus()).orElse(CustomerStatus.DRAFT));
+        customer.setStatus(Optional.ofNullable(dto.getStatus()).orElse(PartnerStatus.DRAFT));
         customer.setDisableTime(dto.getDisableTime());
 
         syncContacts(customer, dto.getContacts());
@@ -112,16 +112,16 @@ public class CustomerService {
     @Transactional(rollbackFor = Exception.class)
     public Customer submit(Long id) {
         var customer = customerRepository.require(id);
-        customer.setStatus(CustomerStatus.ENABLED);
+        customer.setStatus(PartnerStatus.ENABLED);
         return customerRepository.save(customer);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public Customer toggleStatus(Long id) {
         var customer = customerRepository.require(id);
-        if (customer.getStatus() == CustomerStatus.ENABLED) {
+        if (customer.getStatus() == PartnerStatus.ENABLED) {
             customer.disable();
-        } else if (customer.getStatus() == CustomerStatus.DISABLED) {
+        } else if (customer.getStatus() == PartnerStatus.DISABLED) {
             customer.enable();
         }
         return customerRepository.save(customer);

@@ -16,7 +16,7 @@
           <el-input v-model="customerGridParams.query.name" clearable placeholder="请输入客户名称"/>
         </app-grid-params-field>
         <app-grid-params-field label="状态">
-          <app-dict-select v-model="customerGridParams.query.status" :dictionary="dictionary.CustomerType" clearable placeholder="全部"/>
+          <app-dict-select v-model="customerGridParams.query.status" :dictionary="dictionary.PartnerStatus" clearable placeholder="全部"/>
         </app-grid-params-field>
       </template>
 
@@ -46,7 +46,7 @@
             :formatter="appGridFormatter.link(handleEditCustomer)"
           />
           <el-table-column label="简称" prop="shortName" width="140"/>
-          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(dictionary.CustomerType)"/>
+          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(dictionary.PartnerStatus)"/>
           <el-table-column label="所属国家" prop="country" width="140"/>
           <el-table-column label="联系电话" prop="phone" width="140"/>
           <el-table-column label="发展日期" prop="developmentDate" width="120" :formatter="appGridFormatter.date('YYYY-MM-DD')"/>
@@ -371,6 +371,7 @@ import XEUtils from "xe-utils/ctor";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import customerApi, {type Customer, type CustomerContact, type CustomerQuery} from "@/application/api/customerApi.ts";
 import dictionary from "@/application/common/dictionary.ts";
+import {PartnerStatus} from "@/application/common/enums.ts";
 import customerUtils from "@/application/view/service/customerUtils.ts";
 
 const customerForm = useTemplateRef<FormInstance>("customerForm");
@@ -466,7 +467,7 @@ const handleToggleStatus = async (customer: Customer) => {
 
 const handleCreateCustomer = () => {
   customerEditor.edit({
-    status: "DRAFT",
+    status: PartnerStatus.DRAFT,
     isInsured: false,
     contacts: [],
   });
@@ -485,7 +486,7 @@ const handleCopyCustomer = (customer: Customer) => {
     const copy = XEUtils.clone(customer, true) as Customer;
     delete copy.id;
     delete copy.version;
-    copy.status = "DRAFT";
+    copy.status = PartnerStatus.DRAFT;
     copy.code = undefined;
     copy.contacts?.forEach((contact: CustomerContact) => {
       delete contact.id;

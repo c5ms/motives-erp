@@ -9,7 +9,7 @@
           <el-input v-model="supplierGridParams.query.supplierName" clearable><template #prepend>包含</template></el-input>
         </app-grid-params-field>
         <app-grid-params-field label="状态">
-          <app-dict-select v-model="supplierGridParams.query.status" :dictionary="dictionary.SupplierStatus" placeholder="全部"/>
+          <app-dict-select v-model="supplierGridParams.query.status" :dictionary="dictionary.PartnerStatus" placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="是否停用">
           <el-select v-model="supplierGridParams.query.isDisabled" clearable placeholder="全部"><el-option label="是" :value="true"/><el-option label="否" :value="false"/></el-select>
@@ -31,7 +31,7 @@
           <el-table-column label="所属地区" prop="region" width="120"/>
           <el-table-column label="注册地址" prop="address" width="120"/>
           <el-table-column label="联系电话" prop="phone" width="120"/>
-          <el-table-column label="状态" prop="status" width="120" v-slot="{row}"><app-dict-render :dictionary="dictionary.SupplierStatus" :value="row.status"/></el-table-column>
+          <el-table-column label="状态" prop="status" width="120" v-slot="{row}"><app-dict-render :dictionary="dictionary.PartnerStatus" :value="row.status"/></el-table-column>
           <el-table-column label="是否停用" prop="isDisabled" width="120" align="center" :formatter="appGridFormatter.yesOrNo('是','否')"/>
           <el-table-column label="注册日期" prop="registerDate" width="180" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">

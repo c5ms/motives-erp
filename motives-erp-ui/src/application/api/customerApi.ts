@@ -1,12 +1,11 @@
 import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
-
-export type CustomerType = "DRAFT" | "ENABLED" | "DISABLED";
+import {PartnerStatus} from "@/application/common/enums";
 
 export interface CustomerQuery {
   code?: string;
   name?: string;
-  status?: CustomerType;
+  status?: PartnerStatus;
 }
 
 export interface CustomerContact {
@@ -44,7 +43,7 @@ export interface Customer {
   insuranceBuyerCode?: string;
   insuranceRatio?: number | null;
   insuranceLimit?: number | null;
-  status?: CustomerType;
+  status?: PartnerStatus;
   disableTime?: string | null;
   contacts?: CustomerContact[];
 }

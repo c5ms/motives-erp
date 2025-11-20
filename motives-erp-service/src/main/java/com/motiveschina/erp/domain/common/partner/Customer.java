@@ -167,7 +167,7 @@ public class Customer extends AbstractDomainRoot {
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
-    private CustomerStatus status = CustomerStatus.DRAFT;
+    private PartnerStatus status = PartnerStatus.DRAFT;
 
     /**
      * 停用时间
@@ -183,19 +183,19 @@ public class Customer extends AbstractDomainRoot {
 
 
     public void enable() {
-        AssertionUtils.must(this.status == CustomerStatus.DISABLED, INVALID_STATUS);
-        this.status = CustomerStatus.ENABLED;
+        AssertionUtils.must(this.status == PartnerStatus.DISABLED, INVALID_STATUS);
+        this.status = PartnerStatus.ENABLED;
         this.disableTime = null;
     }
 
     public void disable() {
-        AssertionUtils.must(this.status == CustomerStatus.ENABLED, INVALID_STATUS);
-        this.status = CustomerStatus.DISABLED;
+        AssertionUtils.must(this.status == PartnerStatus.ENABLED, INVALID_STATUS);
+        this.status = PartnerStatus.DISABLED;
         this.disableTime = LocalDateTime.now();
     }
 
     public void checkStatus() {
-        AssertionUtils.must(this.status== CustomerStatus.DRAFT, INVALID_STATUS);
+        AssertionUtils.must(this.status== PartnerStatus.DRAFT, INVALID_STATUS);
     }
 
 
