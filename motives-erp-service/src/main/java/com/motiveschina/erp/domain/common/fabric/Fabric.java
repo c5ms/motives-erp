@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.common.fabric;
 
-import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.dictionary.BizDictStatus;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
@@ -19,7 +19,7 @@ public class Fabric extends AbstractDomainRoot {
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_category_id")
-    private MaterialCategory category;
+    private Material category;
 
     /**
      * 物料编码

@@ -25,8 +25,7 @@ export interface Customer {
   customerName?: string;
   customerNameEn?: string;
   shortName?: string;
-  regionId?: number | null;
-  regionName?: string;
+  country?: string;
   address?: string;
   addressEn?: string;
   phone?: string;

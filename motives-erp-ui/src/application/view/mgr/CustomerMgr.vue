@@ -47,7 +47,7 @@
           />
           <el-table-column label="简称" prop="shortName" width="140"/>
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(dictionary.CustomerType)"/>
-          <el-table-column label="所属国家" prop="regionName" width="140"/>
+          <el-table-column label="所属国家" prop="country" width="140"/>
           <el-table-column label="联系电话" prop="phone" width="140"/>
           <el-table-column label="发展日期" prop="developmentDate" width="120" :formatter="appGridFormatter.date('YYYY-MM-DD')"/>
           <el-table-column label="支付方式" prop="paymentMethod" width="140"/>
@@ -140,8 +140,8 @@
 
               <el-row :gutter="16">
                 <el-col :span="12">
-                  <el-form-item label="所属国家" prop="regionName">
-                    <el-input v-model.trim="customerEditor.data.regionName" maxlength="100" clearable/>
+                  <el-form-item label="所属国家" prop="country">
+                    <el-input v-model.trim="customerEditor.data.country" maxlength="100" clearable/>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">

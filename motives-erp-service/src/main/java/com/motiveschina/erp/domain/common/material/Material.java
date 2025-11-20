@@ -14,7 +14,7 @@ import lombok.Setter;
 @Table(name = "material_category")
 @Getter
 @Setter
-public class MaterialCategory extends AbstractDomainRoot {
+public class Material extends AbstractDomainRoot {
 
     /**
      * 类型 面料、辅料
@@ -23,12 +23,7 @@ public class MaterialCategory extends AbstractDomainRoot {
     private CategoryType category;
 
     /**
-     * 子分类 id
-     */
-    @Column(name = "subcategory_id", nullable = false)
-    private Long subcategoryId;
-    /**
-     * 子分类 名称
+     * 二级分类
      */
     @Column(name = "subcategory", nullable = false)
     private String subcategory;

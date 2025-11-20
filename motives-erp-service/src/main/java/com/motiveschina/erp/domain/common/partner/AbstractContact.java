@@ -38,4 +38,10 @@ public abstract class AbstractContact {
     @Column(name = "contact_email", length = 100)
     private String contactEmail;
 
+    /**
+     *  备注
+     */
+    @Column(name = "remark", length = 100)
+    private String remark;
+
 }

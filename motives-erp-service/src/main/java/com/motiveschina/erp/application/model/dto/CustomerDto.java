@@ -51,12 +51,9 @@ public class CustomerDto {
     @Schema(description = "客户简称")
     private String shortName;
 
-    @Schema(description = "所属国家ID")
-    private Long regionId;
-
-    @Size(max = 100, message = "所属国家名称长度不能超过100个字符")
-    @Schema(description = "所属国家名称")
-    private String regionName;
+    @Size(max = 100, message = "所属国家长度不能超过100个字符")
+    @Schema(description = "所属国家")
+    private String country;
 
     @Size(max = 500, message = "地址长度不能超过500个字符")
     @Schema(description = "地址")

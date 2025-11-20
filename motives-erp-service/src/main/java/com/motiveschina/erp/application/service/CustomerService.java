@@ -45,8 +45,7 @@ public class CustomerService {
         customer.setCustomerName(dto.getCustomerName());
         customer.setCustomerNameEn(dto.getCustomerNameEn());
         customer.setShortName(dto.getShortName());
-        customer.setRegionId(dto.getRegionId());
-        customer.setRegionName(dto.getRegionName());
+        customer.setCountry(dto.getCountry());
         customer.setAddress(dto.getAddress());
         customer.setAddressEn(dto.getAddressEn());
         customer.setPhone(dto.getPhone());

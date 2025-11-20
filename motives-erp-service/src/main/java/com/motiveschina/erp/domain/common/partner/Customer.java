@@ -57,16 +57,10 @@ public class Customer extends AbstractDomainRoot {
     private String shortName;
 
     /**
-     * 所属国家ID
+     * 所属国家
      */
-    @Column(name = "region_id")
-    private Long regionId;
-
-    /**
-     * 所属国家名称
-     */
-    @Column(name = "region_name", length = 100)
-    private String regionName;
+    @Column(name = "country", length = 100)
+    private String country;
 
     /**
      * 地址
@@ -98,7 +92,6 @@ public class Customer extends AbstractDomainRoot {
     @Column(name = "establishment_date")
     private LocalDate establishmentDate;
 
-
     /**
      * 备注
      */
@@ -106,7 +99,7 @@ public class Customer extends AbstractDomainRoot {
     private String remark;
 
     /**
-     * 支付方式 DDP
+     * 支付方式 TT
      */
     @Column(name = "payment_method", length = 50)
     private String paymentMethod;
@@ -136,10 +129,10 @@ public class Customer extends AbstractDomainRoot {
     private String accountNumber;
 
     /**
-     * 联行号
+     * 银行国际代码
      */
     @Column(name = "swift_code", length = 50)
-    private String SwiftCode;
+    private String swiftCode;
 
     /**
      * 银行地址
