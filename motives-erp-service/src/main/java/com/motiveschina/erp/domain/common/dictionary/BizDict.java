@@ -5,10 +5,7 @@ import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.core.jpa.StringMapConverter;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
-import jakarta.persistence.Column;
-import jakarta.persistence.Convert;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -52,6 +49,7 @@ public class BizDict extends AbstractDomainRoot {
     private Map<String, String> extension = new HashMap<>();
 
     // 状态：只有生效的数据可以被引用
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     private BizDictStatus status = BizDictStatus.DRAFT;
 
