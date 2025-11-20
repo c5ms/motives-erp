@@ -6,6 +6,7 @@ import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.common.partner.SupplierContact;
 import com.motiveschina.erp.domain.common.partner.SupplierFilter;
 import com.motiveschina.erp.domain.common.partner.SupplierRepository;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -27,6 +28,8 @@ public class SupplierService {
         var supplier = Optional.ofNullable(dto.getId())
             .map(supplierRepository::require)
             .orElseGet(Supplier::new);
+
+        AssertionUtils.must(supplierRepository.findSupplierByName(dto.getName()).isEmpty(), Supplier.ERROR_SUPPLIER_NAME_EXISTS);
 
         supplier.setName(dto.getName());
         supplier.setNameEn(dto.getNameEn());
