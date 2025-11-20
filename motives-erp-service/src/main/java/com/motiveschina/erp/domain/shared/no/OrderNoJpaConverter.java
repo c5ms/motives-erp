@@ -1,6 +1,5 @@
-package com.motiveschina.erp.domain.shared.converter;
+package com.motiveschina.erp.domain.shared.no;
 
-import com.motiveschina.erp.domain.shared.values.OrderNo;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 

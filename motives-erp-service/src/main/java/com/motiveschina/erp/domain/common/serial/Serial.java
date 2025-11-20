@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.common.serial;
 
-import com.motiveschina.erp.domain.shared.enums.OrderType;
+import com.motiveschina.erp.domain.shared.no.OrderType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;

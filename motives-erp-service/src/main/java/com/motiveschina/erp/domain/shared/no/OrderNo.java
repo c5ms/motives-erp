@@ -1,8 +1,7 @@
-package com.motiveschina.erp.domain.shared.values;
+package com.motiveschina.erp.domain.shared.no;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import com.motiveschina.erp.domain.shared.enums.OrderType;
 import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;
 
