@@ -10,6 +10,8 @@ import CompanyProfileMgr from "@/application/view/mgr/CompanyProfileMgr.vue";
 import SupplierMgr from "@/application/view/mgr/SupplierMgr.vue";
 import CustomerMgr from "@/application/view/mgr/CustomerMgr.vue";
 import MaterialMgr from "@/application/view/mgr/MaterialMgr.vue";
+import ClauseMgr from "@/application/view/mgr/ClauseMgr.vue";
+import BizDictMgr from "@/application/view/mgr/BizDictMgr.vue";
 
 export default createApplication({
   useAuth: false,
@@ -38,6 +40,8 @@ export default createApplication({
         {label: "三方公司", name: SystemPages.none, path: "/None", component: Todo, isDeveloping: true},
         {label: "物料", name: SystemPages.material_mgr, path: "/MaterialMgr", component: MaterialMgr},
         {label: "抬头", name: SystemPages.company_profile_mgr, path: "/CompanyProfileMgr", component: CompanyProfileMgr},
+        {label: "条款", name: SystemPages.clause_mgr, path: "/ClauseMgr", component: ClauseMgr},
+        {label: "业务字典", name: SystemPages.biz_dict_mgr, path: "/BizDictMgr", component: BizDictMgr},
       ]
     },
     {

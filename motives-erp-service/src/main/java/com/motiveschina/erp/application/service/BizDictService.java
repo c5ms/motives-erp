@@ -1,0 +1,81 @@
+package com.motiveschina.erp.application.service;
+
+import com.motiveschina.erp.application.model.dto.BizDictDto;
+import com.motiveschina.erp.domain.common.dictionary.*;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+public class BizDictService {
+
+    private final BizDictRepository bizDictRepository;
+
+    @Transactional(rollbackFor = Exception.class)
+    public BizDict save(BizDictDto dto) {
+        var bizDict = Optional.ofNullable(dto.getId())
+            .map(bizDictRepository::require)
+            .orElseGet(BizDict::new);
+
+        bizDict.setDictionary(dto.getDictionary());
+        bizDict.setCode(dto.getCode());
+        bizDict.setLabel(dto.getLabel());
+        bizDict.setDescription(dto.getDescription());
+        if (dto.getExtension() != null) {
+            bizDict.setExtension(dto.getExtension());
+        } else {
+            bizDict.setExtension(new HashMap<>());
+        }
+
+        bizDictRepository.save(bizDict);
+        return bizDict;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BizDict submit(Long id) {
+        var bizDict = bizDictRepository.require(id);
+        bizDict.submit();
+        bizDictRepository.save(bizDict);
+        return bizDict;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BizDict enable(Long id) {
+        var bizDict = bizDictRepository.require(id);
+        bizDict.enable();
+        bizDictRepository.save(bizDict);
+        return bizDict;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BizDict disable(Long id) {
+        var bizDict = bizDictRepository.require(id);
+        bizDict.disable();
+        bizDictRepository.save(bizDict);
+        return bizDict;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void delete(Long id) {
+        var bizDict = bizDictRepository.require(id);
+        AssertionUtils.must(bizDict.getStatus() == BizDictStatus.DRAFT, BizDict.INVALID_STATUS);
+        bizDictRepository.delete(bizDict);
+    }
+
+    @Transactional(readOnly = true)
+    public List<BizDict> listByDictionary(String dictionary) {
+        return bizDictRepository.findByDictionary(dictionary);
+    }
+
+    @Transactional(readOnly = true)
+    public List<BizDict> listAll() {
+        return bizDictRepository.findAll();
+    }
+}
+

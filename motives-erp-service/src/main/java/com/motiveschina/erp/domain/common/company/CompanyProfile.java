@@ -13,7 +13,8 @@ import lombok.Setter;
  * 公司抬头
  * <li> 签订合同的时候用来描述我方是谁，因为公司可能有多个经营主体；</li>
  * <li> 记录费用的时候描述费用承担方，收款方，因为公司可能用多个经营主体来支付/收取费用</li>
- *  todo 我司的联系方式是否需要多个？
+ *
+ * <p>一个经营主体必然对应一套唯一的公司抬头（交易场景中），管理多个公司抬头，本质就是为每个经营主体维护其专属的对外交易信息</p>
  */
 @Entity
 @Table(name = "company_profile")
@@ -32,8 +33,8 @@ public class CompanyProfile extends AbstractDomainRoot {
     @Column(name = "unified_code", length = 100)
     private String unifiedCode;
 
-    @Column(name = "address_cn", nullable = false, length = 500)
-    private String addressCn;
+    @Column(name = "address", nullable = false, length = 500)
+    private String address;
 
     @Column(name = "address_en", length = 500)
     private String addressEn;
@@ -76,23 +77,10 @@ public class CompanyProfile extends AbstractDomainRoot {
 
     @Column(name = "bank_account", length = 100)
     private String bankAccount;
-
-    // 是否是默认抬头
-    @Column(name = "is_default")
-    private Boolean isDefault;
-
     // 状态
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     private CompanyProfileStatus status = CompanyProfileStatus.DRAFT;
-
-    public void asDefault() {
-        this.isDefault = true;
-    }
-
-    public void asNotDefault() {
-        this.isDefault = false;
-    }
 
     public void enable() {
         AssertionUtils.must(this.status == CompanyProfileStatus.DISABLED, INVALID_STATUS);

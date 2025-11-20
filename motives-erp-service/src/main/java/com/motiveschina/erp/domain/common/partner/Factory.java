@@ -1,16 +1,14 @@
 package com.motiveschina.erp.domain.common.partner;
 
-import com.motiveschina.erp.domain.common.dictionary.BizDictStatus;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.experimental.FieldNameConstants;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -19,22 +17,19 @@ import java.util.Optional;
 @Table(name = "factory")
 @Getter
 @Setter
-@FieldNameConstants
 public class Factory extends AbstractDomainRoot {
 
     public final static ErrorCode ERROR_FACTORY_NAME_EXISTS = SimpleErrorCode.of("ERROR_FACTORY_NAME_EXISTS", "加工厂名称已存在");
+    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
 
-    @Column(name = "factory_code", nullable = false, length = 20)
-    private String factoryCode;
+    @Column(name = "name", nullable = false, length = 100)
+    private String name;
 
-    @Column(name = "factory_name", nullable = false, length = 100)
-    private String factoryName;
+    @Column(name = "name_en", length = 100)
+    private String nameEn;
 
-    @Column(name = "factory_name_en", length = 100)
-    private String factoryNameEn;
-
-    @Column(name = "factory_short_name", nullable = false, length = 100)
-    private String factoryShortName;
+    @Column(name = "short_name", nullable = false, length = 100)
+    private String shortName;
 
     @Column(name = "address", nullable = false, length = 500)
     private String address;
@@ -51,14 +46,11 @@ public class Factory extends AbstractDomainRoot {
     @Column(name = "legal_representative", nullable = false, length = 100)
     private String legalRepresentative;
 
-    @Column(name = "tax_no", nullable = false, length = 100)
-    private String taxNo;
+    @Column(name = "unified_code", nullable = false, length = 100)
+    private String unifiedCode; // 统一信用代码
 
     @Column(name = "payment_method", nullable = false, length = 100)
     private String paymentMethod;
-
-    @Column(name = "rmb_bank", length = 100)
-    private String rmbBank;
 
     @Column(name = "factory_type", nullable = false, length = 100)
     private String factoryType;
@@ -81,45 +73,37 @@ public class Factory extends AbstractDomainRoot {
     @Column(name = "swift_code", nullable = false, length = 20)
     private String swiftCode;
 
-    @Column(name = "main_products", length = 500)
-    private String mainProducts;
+    @Column(name = "is_oversea" , nullable = false)
+    private Boolean isOversea;
 
-    @Column(name = "main_customer", length = 500)
-    private String mainCustomer;
+    @Column(name = "import_export_right", nullable = false)
+    private Boolean importExportRight;
 
-    @Column(name = "monthly_production", length = 100)
-    private String monthlyProduction;
-
-
-    @Column(name = "is_disabled")
-    private Boolean isDisabled;
-
-    @Column(name = "disabled_date")
-    private LocalDateTime disabledDate;
-
+    @Column(name = "payment_term", nullable = false)
+    private Integer paymentTerm;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
-    private BizDictStatus status = BizDictStatus.DRAFT; // 加工厂状态
+    private PartnerStatus status = PartnerStatus.DRAFT; // 加工厂状态
 
     // 关联实体
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "factory")
     private List<FactoryContact> contacts = new ArrayList<>();
 
 
-    public void submit() {
-        this.status = BizDictStatus.ENABLED;
+    public void enable() {
+        AssertionUtils.must(this.status == PartnerStatus.DISABLED, INVALID_STATUS);
+        this.status = PartnerStatus.ENABLED;
     }
-
 
     public void disable() {
-        this.isDisabled = true;
-        this.disabledDate = LocalDateTime.now();
+        AssertionUtils.must(this.status == PartnerStatus.ENABLED, INVALID_STATUS);
+        this.status = PartnerStatus.DISABLED;
     }
 
-    public void enable() {
-        this.isDisabled = false;
-        this.disabledDate = null;
+    public void submit() {
+        AssertionUtils.must(this.status == PartnerStatus.DRAFT, INVALID_STATUS);
+        this.status = PartnerStatus.ENABLED;
     }
 
     public Factory setContacts(List<FactoryContact> contacts) {

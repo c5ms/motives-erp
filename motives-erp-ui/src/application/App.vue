@@ -26,11 +26,12 @@
 
 <script setup lang="ts">
 import {computed, onMounted, reactive} from "vue";
-import {useAuthentication} from "@/application/store/AuthStore.ts";
+import auth from "@/application/store/Authentication.ts";
 import application from "@/application/AppDescriptor.ts";
 import Login from "@/application/view/other/Login.vue";
+import bizDictionaryManager from "@/application/common/BizDictionaryManager.ts";
 
-const auth = useAuthentication()
+
 const state = reactive({
   isLoading: true,
   err: null as any
@@ -39,6 +40,10 @@ const state = reactive({
 const initialize = async () => {
   state.isLoading = true
   try {
+
+    // 加载业务字典
+    await bizDictionaryManager.load()
+
     if (application.useAuth) {
       await auth.load()
     }

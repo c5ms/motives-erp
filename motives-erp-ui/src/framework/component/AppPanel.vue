@@ -61,7 +61,7 @@ const isFullScreen = ref(false)
 const isCollapsed = ref(props.collapsed)
 
 const shouldShowHeader = computed(() => {
-  return slots.buttons || props.title || props.icon || slots.title
+  return slots.buttons || props.title || props.icon || slots.title || props.allowMaximize || props.allowCollapse
 })
 
 const shouldShowFooter = computed(() => {

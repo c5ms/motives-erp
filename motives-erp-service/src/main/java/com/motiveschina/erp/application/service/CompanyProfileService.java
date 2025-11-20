@@ -2,9 +2,8 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.CompanyProfileDto;
 import com.motiveschina.erp.application.model.query.CompanyProfileQuery;
-import com.motiveschina.erp.domain.common.company.CompanyProfile;
-import com.motiveschina.erp.domain.common.company.CompanyProfileFilter;
-import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
+import com.motiveschina.erp.domain.common.company.*;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -26,10 +25,10 @@ public class CompanyProfileService {
             .map(companyProfileRepository::require)
             .orElseGet(CompanyProfile::new);
 
-        companyProfile.setName(dto.getNameCn());
+        companyProfile.setName(dto.getName());
         companyProfile.setNameEn(dto.getNameEn());
         companyProfile.setUnifiedCode(dto.getUnifiedCode());
-        companyProfile.setAddressCn(dto.getAddressCn());
+        companyProfile.setAddress(dto.getAddress());
         companyProfile.setAddressEn(dto.getAddressEn());
         companyProfile.setSigningLocation(dto.getSigningLocation());
         companyProfile.setPhone(dto.getPhone());
@@ -40,15 +39,31 @@ public class CompanyProfileService {
         companyProfile.setBankAddress(dto.getBankAddress());
         companyProfile.setSwiftCode(dto.getSwiftCode());
         companyProfile.setBankAccount(dto.getBankAccount());
-        companyProfile.setIsDefault(dto.getIsDefault());
 
-        if (Boolean.TRUE.equals(dto.getIsDefault())) {
-            companyProfileRepository.findAll()
-                .stream().filter(profile -> !Objects.equals(profile.getId(), companyProfile.getId()))
-                .peek(CompanyProfile::asNotDefault)
-                .forEach(companyProfileRepository::save);
-        }
+        companyProfileRepository.save(companyProfile);
+        return companyProfile;
+    }
 
+    @Transactional(rollbackFor = Exception.class)
+    public CompanyProfile submit(Long id) {
+        var companyProfile = companyProfileRepository.require(id);
+        companyProfile.submit();
+        companyProfileRepository.save(companyProfile);
+        return companyProfile;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public CompanyProfile enable(Long id) {
+        var companyProfile = companyProfileRepository.require(id);
+        companyProfile.enable();
+        companyProfileRepository.save(companyProfile);
+        return companyProfile;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public CompanyProfile disable(Long id) {
+        var companyProfile = companyProfileRepository.require(id);
+        companyProfile.disable();
         companyProfileRepository.save(companyProfile);
         return companyProfile;
     }
@@ -56,26 +71,16 @@ public class CompanyProfileService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var companyProfile = companyProfileRepository.require(id);
+        AssertionUtils.must(companyProfile.getStatus() == CompanyProfileStatus.DRAFT, CompanyProfile.INVALID_STATUS);
         companyProfileRepository.delete(companyProfile);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public CompanyProfile setAsDefault(Long id) {
-        var companyProfile = companyProfileRepository.require(id);
-        companyProfileRepository.findAll()
-            .stream().filter(profile -> !Objects.equals(profile.getId(), id))
-            .peek(CompanyProfile::asNotDefault)
-            .forEach(companyProfileRepository::save);
-        companyProfile.setIsDefault(true);
-        companyProfileRepository.save(companyProfile);
-        return companyProfile;
     }
 
     @Transactional(readOnly = true)
     public Page<CompanyProfile> query(CompanyProfileQuery query, Pageable pageable) {
         var filter = CompanyProfileFilter.builder()
-            .nameCn(query.getNameCn())
+            .name(query.getName())
             .isDefault(query.getIsDefault())
+            .status(query.getStatus())
             .build();
         return companyProfileRepository.query(filter, pageable);
     }

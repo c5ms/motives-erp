@@ -6,6 +6,7 @@ import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
@@ -29,6 +30,7 @@ public class Clause extends AbstractDomainRoot {
     @Column(name = "type", nullable = false)
     private ClauseType type;
 
+    @Lob
     @Column(name = "content", nullable = false)
     private String content;
 
