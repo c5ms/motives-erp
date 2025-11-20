@@ -1,3 +1,9 @@
+export enum BizDictStatus {
+  DRAFT = 'DRAFT',
+  ENABLED = 'ENABLED',
+  DISABLED = 'DISABLED'
+}
+
 export enum SalesOrderType {
   DOMESTIC = 'DOMESTIC',
   FOREIGN = 'FOREIGN'
@@ -21,8 +27,20 @@ export enum ClauseStatus {
   DISABLED = 'DISABLED'
 }
 
-export enum BizDictStatus {
+
+export enum PartnerStatus {
+   DRAFT = 'DRAFT',
+   ENABLED = 'ENABLED',
+   DISABLED = 'DISABLED'
+}
+
+export enum MaterialStatus {
   DRAFT = 'DRAFT',
   ENABLED = 'ENABLED',
   DISABLED = 'DISABLED'
+}
+
+export enum MaterialCategoryType {
+  FABRIC = 'FABRIC',
+  ACCESSORIES = 'ACCESSORIES'
 }
