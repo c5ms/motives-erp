@@ -16,7 +16,6 @@ class BizDictionaryManager extends AbstractStore {
       const remoteDictionaries = await bizDictApi.listAll()
       const defines = BizDictionary as Record<string, Dictionary>
 
-      // todo 应该只关心enabled
       for (let remoteDictionary of remoteDictionaries) {
         if (remoteDictionary.status !== BizDictStatus.ENABLED) {
           continue;
