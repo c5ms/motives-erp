@@ -29,7 +29,7 @@ public class SupplierService {
             .map(supplierRepository::require)
             .orElseGet(Supplier::new);
 
-        AssertionUtils.must(supplierRepository.findSupplierByName(dto.getName()).isEmpty(), Supplier.ERROR_SUPPLIER_NAME_EXISTS);
+        AssertionUtils.must(supplierRepository.findByIdNotEqualAndName(dto.getId(), dto.getName()).isEmpty(), Supplier.ERROR_SUPPLIER_NAME_EXISTS);
 
         supplier.setName(dto.getName());
         supplier.setNameEn(dto.getNameEn());
