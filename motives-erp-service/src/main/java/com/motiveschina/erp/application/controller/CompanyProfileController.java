@@ -45,10 +45,24 @@ public class CompanyProfileController {
         companyProfileService.delete(id);
     }
 
-    @Operation(summary = "设为默认")
-    @PostMapping("companyProfile.setAsDefault")
-    public CompanyProfileDto setAsDefault(@Parameter(description = "ID") @RequestParam Long id) {
-        var companyProfile = companyProfileService.setAsDefault(id);
+    @Operation(summary = "提交")
+    @PostMapping("companyProfile.submit")
+    public CompanyProfileDto submit(@Parameter(description = "ID") @RequestParam Long id) {
+        var companyProfile = companyProfileService.submit(id);
+        return companyProfileConverter.toDto(companyProfile);
+    }
+
+    @Operation(summary = "启用")
+    @PostMapping("companyProfile.enable")
+    public CompanyProfileDto enable(@Parameter(description = "ID") @RequestParam Long id) {
+        var companyProfile = companyProfileService.enable(id);
+        return companyProfileConverter.toDto(companyProfile);
+    }
+
+    @Operation(summary = "禁用")
+    @PostMapping("companyProfile.disable")
+    public CompanyProfileDto disable(@Parameter(description = "ID") @RequestParam Long id) {
+        var companyProfile = companyProfileService.disable(id);
         return companyProfileConverter.toDto(companyProfile);
     }
 

@@ -7,6 +7,8 @@ import Main from "@/application/view/page/Main.vue";
 import NotFound from "@/application/view/other/NotFound.vue";
 import {SystemPages} from "@/application/common/const.ts";
 import CompanyProfileMgr from "@/application/view/mgr/CompanyProfileMgr.vue";
+import ClauseMgr from "@/application/view/mgr/ClauseMgr.vue";
+import BizDictMgr from "@/application/view/mgr/BizDictMgr.vue";
 
 export default createApplication({
   useAuth: false,
@@ -36,6 +38,8 @@ export default createApplication({
         {label: "面料", name: SystemPages.fabric_mgr, path: "/FabricMgr", component: Todo},
         {label: "辅料", name: SystemPages.accessory_mgr, path: "/AccessoryMgr", component: Todo},
         {label: "抬头", name: SystemPages.company_profile_mgr, path: "/CompanyProfileMgr", component: CompanyProfileMgr},
+        {label: "条款", name: SystemPages.clause_mgr, path: "/ClauseMgr", component: ClauseMgr},
+        {label: "业务字典", name: SystemPages.biz_dict_mgr, path: "/BizDictMgr", component: BizDictMgr},
       ]
     },
     {

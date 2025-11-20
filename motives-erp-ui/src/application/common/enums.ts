@@ -2,3 +2,27 @@ export enum SalesOrderType {
   DOMESTIC = 'DOMESTIC',
   FOREIGN = 'FOREIGN'
 }
+
+export enum CompanyProfileStatus {
+  DRAFT = 'DRAFT',
+  ENABLED = 'ENABLED',
+  DISABLED = 'DISABLED'
+}
+
+export enum ClauseType {
+  SALES_CONTRACT = 'SALES_CONTRACT',
+  PRODUCTION_CONTRACT = 'PRODUCTION_CONTRACT',
+  PURCHASE_CONTRACT = 'PURCHASE_CONTRACT'
+}
+
+export enum ClauseStatus {
+  DRAFT = 'DRAFT',
+  ENABLED = 'ENABLED',
+  DISABLED = 'DISABLED'
+}
+
+export enum BizDictStatus {
+  DRAFT = 'DRAFT',
+  ENABLED = 'ENABLED',
+  DISABLED = 'DISABLED'
+}

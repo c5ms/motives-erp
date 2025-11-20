@@ -32,8 +32,8 @@ public class CompanyProfile extends AbstractDomainRoot {
     @Column(name = "unified_code", length = 100)
     private String unifiedCode;
 
-    @Column(name = "address_cn", nullable = false, length = 500)
-    private String addressCn;
+    @Column(name = "address", nullable = false, length = 500)
+    private String address;
 
     @Column(name = "address_en", length = 500)
     private String addressEn;
@@ -76,23 +76,10 @@ public class CompanyProfile extends AbstractDomainRoot {
 
     @Column(name = "bank_account", length = 100)
     private String bankAccount;
-
-    // 是否是默认抬头
-    @Column(name = "is_default")
-    private Boolean isDefault;
-
     // 状态
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     private CompanyProfileStatus status = CompanyProfileStatus.DRAFT;
-
-    public void asDefault() {
-        this.isDefault = true;
-    }
-
-    public void asNotDefault() {
-        this.isDefault = false;
-    }
 
     public void enable() {
         AssertionUtils.must(this.status == CompanyProfileStatus.DISABLED, INVALID_STATUS);

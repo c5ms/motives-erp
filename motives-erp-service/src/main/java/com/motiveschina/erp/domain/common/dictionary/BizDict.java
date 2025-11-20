@@ -56,7 +56,7 @@ public class BizDict extends AbstractDomainRoot {
     private BizDictStatus status = BizDictStatus.DRAFT;
 
     public void enable() {
-        AssertionUtils.must(this.status == BizDictStatus.DRAFT, INVALID_STATUS);
+        AssertionUtils.must(this.status == BizDictStatus.DISABLED, INVALID_STATUS);
         this.status = BizDictStatus.ENABLED;
     }
 

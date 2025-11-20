@@ -67,6 +67,8 @@ export const SystemPages = {
   fabric_mgr: 'fabric.mgr',
   accessory_mgr: 'accessory.mgr',
   company_profile_mgr: 'company.profile.mgr',
+  clause_mgr: 'clause.mgr',
+  biz_dict_mgr: 'biz.dict.mgr',
 
   // 库存管理
   warehouse_mgr: 'warehouse.mgr',
