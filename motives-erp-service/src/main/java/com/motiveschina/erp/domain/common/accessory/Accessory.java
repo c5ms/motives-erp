@@ -16,13 +16,6 @@ import java.math.BigDecimal;
 public class Accessory extends AbstractDomainRoot {
 
     /**
-     *  物料分类
-     */
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "material_category_id")
-    private Material category;
-
-    /**
      * 物料编码
      */
     @Column(name = "materialName", nullable = false, unique = true)
@@ -112,6 +105,7 @@ public class Accessory extends AbstractDomainRoot {
     /**
      * 状态
      */
+    @Enumerated(EnumType.STRING)
     @Column(name = "status")
     private BizDictStatus status = BizDictStatus.DRAFT;
 

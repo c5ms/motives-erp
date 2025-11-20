@@ -9,6 +9,7 @@ import {SystemPages} from "@/application/common/const.ts";
 import CompanyProfileMgr from "@/application/view/mgr/CompanyProfileMgr.vue";
 import SupplierMgr from "@/application/view/mgr/SupplierMgr.vue";
 import CustomerMgr from "@/application/view/mgr/CustomerMgr.vue";
+import MaterialMgr from "@/application/view/mgr/MaterialMgr.vue";
 
 export default createApplication({
   useAuth: false,
@@ -35,8 +36,7 @@ export default createApplication({
         {label: "加工厂", name: SystemPages.factory_mgr, path: "/FactoryMgr", component: Todo, isDeveloping: true},
         {label: "物流商", name: SystemPages.logistics_company_mgr, path: "/LogisticsCompanyMgr", component: Todo, isDeveloping: true},
         {label: "三方公司", name: SystemPages.none, path: "/None", component: Todo, isDeveloping: true},
-        {label: "面料", name: SystemPages.fabric_mgr, path: "/FabricMgr", component: Todo},
-        {label: "辅料", name: SystemPages.accessory_mgr, path: "/AccessoryMgr", component: Todo},
+        {label: "物料", name: SystemPages.material_mgr, path: "/MaterialMgr", component: MaterialMgr},
         {label: "抬头", name: SystemPages.company_profile_mgr, path: "/CompanyProfileMgr", component: CompanyProfileMgr},
       ]
     },

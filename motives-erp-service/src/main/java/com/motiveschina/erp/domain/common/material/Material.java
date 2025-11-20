@@ -1,11 +1,8 @@
 package com.motiveschina.erp.domain.common.material;
 
-
 import com.motiveschina.erp.domain.dictionary.BizDictStatus;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -48,7 +45,8 @@ public class Material extends AbstractDomainRoot {
     /**
      * 状态
      */
+    @Enumerated(EnumType.STRING)
     @Column(name = "status")
-    private BizDictStatus status = BizDictStatus.DRAFT;
+    private BizDictStatus status = BizDictStatus.ENABLED;
 
 }

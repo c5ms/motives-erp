@@ -14,12 +14,6 @@ import java.math.BigDecimal;
 @Setter
 public class Fabric extends AbstractDomainRoot {
 
-    /**
-     *  物料分类
-     */
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "material_category_id")
-    private Material category;
 
     /**
      * 物料编码
@@ -128,6 +122,7 @@ public class Fabric extends AbstractDomainRoot {
     /**
      * 状态
      */
+    @Enumerated(EnumType.STRING)
     @Column(name = "status")
     private BizDictStatus status = BizDictStatus.DRAFT;
 
