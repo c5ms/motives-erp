@@ -31,6 +31,9 @@ public class OrderNo {
     @JsonCreator
     public static OrderNo parse(String orderNo) {
         var partials = StringUtils.split(orderNo, SPLITTER);
+        if (partials.length < 3) {
+            throw new IllegalArgumentException("Invalid order no");
+        }
         var type = OrderType.ofCode(partials[0]).orElseThrow(() -> new IllegalArgumentException("Invalid order no"));
         var date = LocalDate.parse(partials[1], DateTimeFormatter.ofPattern(DATE_FORMAT));
         var seq = Integer.parseInt(partials[2]);
