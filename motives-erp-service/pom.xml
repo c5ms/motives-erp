@@ -30,7 +30,7 @@
         <app.output>${project.basedir}/target</app.output>
 
         <!-- application -->
-        <facility>local</facility>
+        <facility>dev</facility>
         <app.main>com.motiveschina.ErpApplication</app.main>
 
         <!-- docker -->
