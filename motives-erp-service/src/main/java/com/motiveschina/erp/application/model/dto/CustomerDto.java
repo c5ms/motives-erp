@@ -96,8 +96,8 @@ public class CustomerDto {
     @Schema(description = "银行账号")
     private String accountNumber;
 
-    @Size(max = 50, message = "联行号长度不能超过50个字符")
-    @Schema(description = "联行号")
+    @Size(max = 50, message = "swiftCode长度不能超过50个字符")
+    @Schema(description = "swiftCode")
     private String swiftCode;
 
     @Size(max = 500, message = "银行地址长度不能超过500个字符")
