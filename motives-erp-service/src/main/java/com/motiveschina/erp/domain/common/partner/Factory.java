@@ -80,17 +80,17 @@ public class Factory extends AbstractDomainRoot {
     @Column(name = "bank_account", nullable = false, length = 100)
     private String bankAccount;// 银行账号
 
-    @Column(name = "swift_code", nullable = false, length = 20)
+    @Column(name = "swift_code", length = 20)
     private String swiftCode;// SWIFT码
 
-    @Column(name = "is_oversea" , nullable = false)
-    private Boolean isOversea;// 是否海外
+    @Column(name = "is_oversea")
+    private Boolean isOversea = false;// 是否海外
 
-    @Column(name = "import_export_right", nullable = false)
-    private Boolean importExportRight;// 进出口权
+    @Column(name = "import_export_right")
+    private Boolean importExportRight = false;// 进出口权
 
     @Column(name = "payment_term", nullable = false)
-    private Integer paymentTerm;// 付款账期
+    private String paymentTerm;// 付款账期
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)

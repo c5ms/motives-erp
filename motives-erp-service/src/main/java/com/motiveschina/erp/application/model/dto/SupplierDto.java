@@ -132,7 +132,6 @@ public class SupplierDto {
     @Schema(description = "是否GRS认证")
     private Boolean isGrsCertification;
 
-    @NotNull(message = "是否海外不能为空")
     @Schema(description = "是否海外")
     private Boolean isOversea;
 
@@ -141,7 +140,6 @@ public class SupplierDto {
     @Schema(description = "付款方式")
     private String paymentMethod;
 
-    @NotBlank(message = "SWIFT码不能为空")
     @Size(max = 20, message = "SWIFT码长度不能超过20个字符")
     @Schema(description = "SWIFT码")
     private String swiftCode;

@@ -93,15 +93,15 @@ public class Supplier extends AbstractDomainRoot {
     private String remark;// 备注
 
     @Column(name = "is_grs_certification" , nullable = false)
-    private Boolean isGrsCertification;// 是否GRS认证
+    private Boolean isGrsCertification =  false;// 是否GRS认证
 
-    @Column(name = "is_oversea" , nullable = false)
-    private Boolean isOversea;// 是否海外
+    @Column(name = "is_oversea")
+    private Boolean isOversea =  false;// 是否海外
 
     @Column(name = "payment_method", nullable = false, length = 200)
     private String paymentMethod;// 付款方式
 
-    @Column(name = "swift_code", nullable = false, length = 20)
+    @Column(name = "swift_code", length = 20)
     private String swiftCode;// SWIFT码
 
     @Enumerated(EnumType.STRING)

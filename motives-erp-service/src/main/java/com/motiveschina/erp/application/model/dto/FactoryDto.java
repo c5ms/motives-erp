@@ -113,16 +113,13 @@ public class FactoryDto {
     @Schema(description = "银行账号")
     private String bankAccount;
 
-    @NotBlank(message = "SWIFT码不能为空")
     @Size(max = 20, message = "SWIFT码长度不能超过20个字符")
     @Schema(description = "SWIFT码")
     private String swiftCode;
 
-    @NotNull(message = "是否海外不能为空")
     @Schema(description = "是否海外")
     private Boolean isOversea;
 
-    @NotNull(message = "进出口权不能为空")
     @Schema(description = "进出口权")
     private Boolean importExportRight;
 
