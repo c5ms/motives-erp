@@ -21,11 +21,12 @@ import java.util.Map;
  * @see com.motiveschina.erp.framework.dict.DictionaryReader
  */
 @Entity
-@Table(name = "biz_dict")
+@Table(name = "biz_dict", uniqueConstraints = @UniqueConstraint(columnNames = {"dictionary", "code"}))
 @Getter
 @Setter
 public class BizDict extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
+    public static final ErrorCode DUPLICATE_CODE = SimpleErrorCode.of("DUPLICATE_CODE", "同一字典下的编码不能重复");
 
     // 对应字典编码
     @Column(name = "dictionary", nullable = false, length = 100)

@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.shared.values;
+package com.motiveschina.erp.domain.common.log;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 import com.motiveschina.erp.framework.core.DomainRoot;
@@ -43,7 +43,6 @@ public class BizData {
     public static boolean is(DomainRoot entity, BizData bizData) {
         return BizData.of(entity).equals(bizData);
     }
-
 
     @JsonValue
     @Override

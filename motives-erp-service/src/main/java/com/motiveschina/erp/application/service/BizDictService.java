@@ -23,15 +23,13 @@ public class BizDictService {
             .map(bizDictRepository::require)
             .orElseGet(BizDict::new);
 
+        AssertionUtils.must(bizDictRepository.findByIdNotEqualAndDictionaryAndCode(dto.getId(), dto.getDictionary(), dto.getCode()).isEmpty(), BizDict.DUPLICATE_CODE);
+
         bizDict.setDictionary(dto.getDictionary());
         bizDict.setCode(dto.getCode());
         bizDict.setLabel(dto.getLabel());
         bizDict.setDescription(dto.getDescription());
-        if (dto.getExtension() != null) {
-            bizDict.setExtension(dto.getExtension());
-        } else {
-            bizDict.setExtension(new HashMap<>());
-        }
+        bizDict.setExtension(Optional.ofNullable(dto.getExtension()).orElseGet(HashMap::new));
 
         bizDictRepository.save(bizDict);
         return bizDict;
