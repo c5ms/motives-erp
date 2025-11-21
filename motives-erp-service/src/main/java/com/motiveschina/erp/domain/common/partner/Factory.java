@@ -20,7 +20,8 @@ import java.util.Optional;
 public class Factory extends AbstractDomainRoot {
 
     public final static ErrorCode ERROR_FACTORY_NAME_EXISTS = SimpleErrorCode.of("ERROR_FACTORY_NAME_EXISTS", "加工厂名称已存在");
-    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
+    public final static ErrorCode ERROR_FACTORY_SHORT_NAME_EXISTS = SimpleErrorCode.of("ERROR_FACTORY_SHORT_NAME_EXISTS", "加工厂简称已存在");
+    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "只有草稿状态可以删除");
 
     @Column(name = "name", nullable = false, length = 100)
     private String name;// 加工厂名称
