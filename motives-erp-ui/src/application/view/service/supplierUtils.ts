@@ -1,10 +1,10 @@
-import type {Supplier} from "@/application/api/supplierApi";
+import type {Supplier} from "@/application/api/supplierApi.ts";
 import {PartnerStatus} from "@/application/common/enums";
 
 export default {
 
   canDelete(supplier: Supplier) {
-    return !!supplier.id;
+    return !!supplier.id && supplier.status === PartnerStatus.DRAFT;
   },
 
   canEdit(supplier: Supplier) {
@@ -12,15 +12,11 @@ export default {
   },
 
   canDisable(supplier: Supplier) {
-    return !!supplier.id && !supplier.isDisabled;
+    return !!supplier.id && supplier.status === PartnerStatus.ENABLED;
   },
 
   canEnable(supplier: Supplier) {
-    return !!supplier.id && !!supplier.isDisabled;
-  },
-
-  canSubmit(supplier: Supplier) {
-    return !!supplier.id && supplier.status === PartnerStatus.DRAFT && !supplier.isDisabled;
+    return !!supplier.id && (supplier.status === PartnerStatus.DISABLED || supplier.status === PartnerStatus.DRAFT);
   },
 
 }
