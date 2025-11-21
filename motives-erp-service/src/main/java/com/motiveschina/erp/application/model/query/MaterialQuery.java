@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.query;
 
 import com.motiveschina.erp.domain.dictionary.BizDictStatus;
-import com.motiveschina.erp.domain.common.material.CategoryType;
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -10,7 +10,7 @@ import lombok.Data;
 public class MaterialQuery {
 
     @Schema(description = "类型")
-    private CategoryType category;
+    private MaterialCategory category;
 
     @Schema(description = "二级分类")
     private String subcategory;

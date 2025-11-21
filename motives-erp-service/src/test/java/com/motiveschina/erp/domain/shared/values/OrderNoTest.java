@@ -1,6 +1,7 @@
 package com.motiveschina.erp.domain.shared.values;
 
-import com.motiveschina.erp.domain.shared.enums.OrderType;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.shared.no.OrderType;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

@@ -3,12 +3,12 @@
     <div class="flex h-full space-x-2">
 
       <app-panel title="字典组" :icon="Book" class="w-96">
-
         <el-table height="100%" row-key="id" border :data="schemas" highlight-current-row show-overflow-tooltip @row-click="handleSelectSchema">
           <el-table-column label="字典名称" prop="label"/>
           <el-table-column label="字典代码" prop="code"/>
         </el-table>
       </app-panel>
+
 
 
       <app-panel :title="selectedSchema ? `${selectedSchema.label}` : '请选择左侧的分组后编辑字典项'" class="grow" :is-loading="bizDictGrid.isLoading">
@@ -103,6 +103,7 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import type {DictionarySchema} from "@/framework/util/Dictionary.ts";
 import BizDictionary from "@/application/common/BizDictionary.ts";
+import bizDictionary from "@/application/common/BizDictionary.ts";
 
 const bizDictForm = useTemplateRef<FormInstance>('bizDictForm')
 const bizDictEditor = useDataEditor<BizDict>();
