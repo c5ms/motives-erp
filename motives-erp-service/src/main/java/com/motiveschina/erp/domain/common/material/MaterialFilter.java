@@ -14,7 +14,7 @@ import java.util.Objects;
 @Builder
 public final class MaterialFilter implements DomainFilter<Material> {
 
-    private CategoryType category;
+    private MaterialCategory category;
     private String subcategory;
     private String name;
     private BizDictStatus status;

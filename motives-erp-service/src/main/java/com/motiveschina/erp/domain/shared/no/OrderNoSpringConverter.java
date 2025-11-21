@@ -1,13 +1,12 @@
-package com.motiveschina.erp.domain.shared.converter;
+package com.motiveschina.erp.domain.shared.no;
 
 
-import com.motiveschina.erp.domain.shared.values.OrderNo;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
 
 @Component
-public class StringToOrderNoConverter implements Converter<String, OrderNo> {
+public class OrderNoSpringConverter implements Converter<String, OrderNo> {
 
     @Override
     public OrderNo convert(@NonNull String source) {

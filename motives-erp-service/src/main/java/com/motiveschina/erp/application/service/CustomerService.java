@@ -3,9 +3,7 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.dto.CustomerContactDto;
 import com.motiveschina.erp.application.model.dto.CustomerDto;
 import com.motiveschina.erp.application.model.query.CustomerQuery;
-import com.motiveschina.erp.domain.common.clause.ClauseStatus;
 import com.motiveschina.erp.domain.common.partner.*;
-import com.motiveschina.erp.domain.dictionary.BizDictStatus;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -117,13 +115,16 @@ public class CustomerService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Customer toggleStatus(Long id) {
+    public Customer enable(Long id) {
         var customer = customerRepository.require(id);
-        if (customer.getStatus() == PartnerStatus.ENABLED) {
-            customer.disable();
-        } else if (customer.getStatus() == PartnerStatus.DISABLED) {
-            customer.enable();
-        }
+        customer.enable();
+        return customerRepository.save(customer);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public Customer disable(Long id) {
+        var customer = customerRepository.require(id);
+        customer.disable();
         return customerRepository.save(customer);
     }
 

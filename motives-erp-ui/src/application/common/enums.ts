@@ -4,11 +4,6 @@ export enum BizDictStatus {
   DISABLED = 'DISABLED'
 }
 
-export enum SalesOrderType {
-  DOMESTIC = 'DOMESTIC',
-  FOREIGN = 'FOREIGN'
-}
-
 export enum CompanyProfileStatus {
   DRAFT = 'DRAFT',
   ENABLED = 'ENABLED',
@@ -40,7 +35,7 @@ export enum MaterialStatus {
   DISABLED = 'DISABLED'
 }
 
-export enum MaterialCategoryType {
+export enum MaterialCategory {
   FABRIC = 'FABRIC',
-  ACCESSORIES = 'ACCESSORIES'
+  ACCESSORY = 'ACCESSORY'
 }

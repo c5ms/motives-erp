@@ -5,10 +5,14 @@ import com.motiveschina.erp.application.model.dto.MaterialDto;
 import com.motiveschina.erp.application.model.query.MaterialQuery;
 import com.motiveschina.erp.application.model.vo.MaterialCategory;
 import com.motiveschina.erp.application.model.vo.MaterialSubcategory;
+import com.motiveschina.erp.domain.common.clause.Clause;
+import com.motiveschina.erp.domain.common.clause.ClauseStatus;
 import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.material.MaterialFilter;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
+import com.motiveschina.erp.domain.common.material.MaterialStatus;
 import com.motiveschina.erp.domain.dictionary.BizDictStatus;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -26,37 +30,56 @@ import java.util.stream.Collectors;
 public class MaterialService {
 
     private final MaterialRepository materialRepository;
-    private final MaterialConverter materialConverter;
 
     @Transactional(rollbackFor = Exception.class)
     public Material save(MaterialDto dto) {
         var material = Optional.ofNullable(dto.getId())
             .map(materialRepository::require)
             .orElseGet(Material::new);
+
+        if (material.isNew()) {
+            material.setStatus(MaterialStatus.DRAFT);
+        }
+
         material.setCategory(dto.getCategory());
         material.setSubcategory(dto.getSubcategory());
         material.setName(dto.getName());
         material.setUnit(dto.getUnit());
         material.setRemark(dto.getRemark());
-        material.setStatus(Optional.ofNullable(dto.getStatus()).orElse(BizDictStatus.ENABLED));
+
         return materialRepository.save(material);
     }
 
-    @Transactional(rollbackFor = Exception.class)
-    public Material toggleStatus(Long id) {
-        var material = materialRepository.require(id);
-        if (material.getStatus() == BizDictStatus.ENABLED) {
-            material.setStatus(BizDictStatus.DISABLED);
-        } else if (material.getStatus() == BizDictStatus.DISABLED) {
-            material.setStatus(BizDictStatus.ENABLED);
-        }
-        return materialRepository.save(material);
-    }
 
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var material = materialRepository.require(id);
+        AssertionUtils.must(material.getStatus() == MaterialStatus.DRAFT, Material.INVALID_STATUS);
         materialRepository.delete(material);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public Material submit(Long id) {
+        var material = materialRepository.require(id);
+        material.submit();
+        materialRepository.save(material);
+        return material;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public Material enable(Long id) {
+        var material = materialRepository.require(id);
+        material.enable();
+        materialRepository.save(material);
+        return material;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public Material disable(Long id) {
+        var material = materialRepository.require(id);
+        material.disable();
+        materialRepository.save(material);
+        return material;
     }
 
     @Transactional(readOnly = true)
@@ -81,51 +104,5 @@ public class MaterialService {
         return materialRepository.query(filter, sort);
     }
 
-    @Transactional(readOnly = true)
-    public List<MaterialCategory> buildCategoryTree(MaterialQuery query) {
-        var filter = MaterialFilter.builder()
-            .category(query.getCategory())
-            .subcategory(query.getSubcategory())
-            .name(query.getName())
-            .status(query.getStatus())
-            .build();
-        List<Material> materials = materialRepository.query(filter, Sort.by("category", "subcategory", "name"));
-        return buildTree(materials);
-    }
-
-    private List<MaterialCategory> buildTree(List<Material> materials) {
-        Map<com.motiveschina.erp.domain.common.material.CategoryType, List<Material>> categoryMap = materials.stream()
-            .collect(Collectors.groupingBy(Material::getCategory));
-        return categoryMap.entrySet().stream()
-            .map(entry -> {
-                var category = entry.getKey();
-                var categoryMaterials = entry.getValue();
-                Map<String, List<Material>> subcategoryMap = categoryMaterials.stream()
-                    .collect(Collectors.groupingBy(Material::getSubcategory));
-                List<MaterialSubcategory> subcategories = subcategoryMap.entrySet().stream()
-                    .map(subEntry -> {
-                        var subcategory = subEntry.getKey();
-                        var subcategoryMaterials = subEntry.getValue();
-                        List<MaterialDto> materialDtos = subcategoryMaterials.stream()
-                            .map(this::toDto)
-                            .collect(Collectors.toList());
-                        return MaterialSubcategory.builder()
-                            .subcategory(subcategory)
-                            .children(materialDtos)
-                            .build();
-                    })
-                    .collect(Collectors.toList());
-                return MaterialCategory.builder()
-                    .category(category)
-                    .categoryLabel(category.getLabel())
-                    .children(subcategories)
-                    .build();
-            })
-            .collect(Collectors.toList());
-    }
-
-    private MaterialDto toDto(Material material) {
-        return materialConverter.toDto(material);
-    }
 }
 
