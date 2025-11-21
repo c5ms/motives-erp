@@ -16,7 +16,11 @@ export default {
   },
 
   canEnable(factory: Factory) {
-    return !!factory.id && (factory.status === PartnerStatus.DISABLED || factory.status === PartnerStatus.DRAFT);
+    return !!factory.id && factory.status === PartnerStatus.DISABLED;
+  },
+
+  canSubmit(factory: Factory) {
+    return !!factory.id && factory.status === PartnerStatus.DRAFT;
   },
 
 }

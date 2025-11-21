@@ -79,7 +79,6 @@ public class CompanyProfileService {
     public Page<CompanyProfile> query(CompanyProfileQuery query, Pageable pageable) {
         var filter = CompanyProfileFilter.builder()
             .name(query.getName())
-            .isDefault(query.getIsDefault())
             .status(query.getStatus())
             .build();
         return companyProfileRepository.query(filter, pageable);

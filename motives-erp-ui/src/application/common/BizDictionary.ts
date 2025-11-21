@@ -18,7 +18,7 @@ const BizDictionary = {
   }),
   Country: Dictionary.fromSchema({
     code: 'Country',
-    label: '所属国家',
+    label: '国家',
     extension: [],
   }),
   MaterialUnit: Dictionary.fromSchema({

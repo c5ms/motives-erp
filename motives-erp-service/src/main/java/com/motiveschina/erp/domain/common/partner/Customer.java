@@ -13,6 +13,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Getter
 @Setter
@@ -21,8 +22,8 @@ import java.util.List;
 @FieldNameConstants
 public class Customer extends AbstractDomainRoot {
 
-    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "只有草稿状态可以删除");
-    public static final ErrorCode INVALID_CUSTOMER_CODE = SimpleErrorCode.of("INVALID_CUSTOMER_CODE", "客户编码已存在");
+    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
+    public static final ErrorCode DUPLICATED_CUSTOMER_CODE = SimpleErrorCode.of("DUPLICATED_CUSTOMER_CODE", "客户编码已存在");
 
     /**
      * 客户代码（核心唯一标识,由经营管理部分配）// 非空、唯一
@@ -39,7 +40,7 @@ public class Customer extends AbstractDomainRoot {
     /**
      * 客户名称 唯一性
      */
-    @Column(name = "name", length = 200)
+    @Column(name = "name", nullable = false, length = 200)
     private String name;
 
     /**
@@ -51,7 +52,7 @@ public class Customer extends AbstractDomainRoot {
     /**
      * 客户简称
      */
-    @Column(name = "short_name", length = 100)
+    @Column(name = "short_name", nullable = false, length = 100)
     private String shortName;
 
     /**
@@ -185,19 +186,28 @@ public class Customer extends AbstractDomainRoot {
     public void enable() {
         AssertionUtils.must(this.status == PartnerStatus.DISABLED, INVALID_STATUS);
         this.status = PartnerStatus.ENABLED;
-        this.disableTime = null;
     }
 
     public void disable() {
         AssertionUtils.must(this.status == PartnerStatus.ENABLED, INVALID_STATUS);
         this.status = PartnerStatus.DISABLED;
-        this.disableTime = LocalDateTime.now();
     }
 
-    public void checkStatus() {
-        AssertionUtils.must(this.status== PartnerStatus.DRAFT, INVALID_STATUS);
+    public void submit() {
+        AssertionUtils.must(this.status == PartnerStatus.DRAFT, INVALID_STATUS);
+        this.status = PartnerStatus.ENABLED;
     }
 
+    public Customer setContacts(List<CustomerContact> contacts) {
+        this.contacts.clear();
+        this.contacts.addAll(contacts);
+        this.contacts.forEach(contact -> contact.setCustomer(this));
+        return this;
+    }
+
+    public Optional<CustomerContact> findContact(Long id) {
+        return contacts.stream().filter(contact -> contact.getId().equals(id)).findFirst();
+    }
 
     //todo 创建一对多的附件结构
 

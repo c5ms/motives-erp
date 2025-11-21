@@ -3,6 +3,7 @@ import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 
 export interface LogisticsCompanyQuery {
   name?: string;
+  shortName?: string;
   status?: string;
 }
 

@@ -3,7 +3,6 @@ import http from "@/application/common/http";
 
 export interface CompanyProfileQuery {
   name?: string;
-  isDefault?: boolean;
   status?: string;
 }
 

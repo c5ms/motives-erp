@@ -11,6 +11,9 @@ public class ThirdPartyCompanyQuery {
     @Schema(description = "三方公司名称")
     private String name;
 
+    @Schema(description = "三方公司简称")
+    private String shortName;
+
     @Schema(description = "状态")
     private PartnerStatus status;
 }

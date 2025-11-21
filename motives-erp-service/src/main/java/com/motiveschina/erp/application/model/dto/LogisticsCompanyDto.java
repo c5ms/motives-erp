@@ -3,7 +3,6 @@ package com.motiveschina.erp.application.model.dto;
 import com.motiveschina.erp.domain.common.partner.PartnerStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -58,7 +57,6 @@ public class LogisticsCompanyDto {
     @Schema(description = "统一信用代码")
     private String unifiedCode;
 
-    @NotBlank(message = "地址不能为空")
     @Size(max = 500, message = "地址长度不能超过500个字符")
     @Schema(description = "地址")
     private String address;
@@ -67,7 +65,6 @@ public class LogisticsCompanyDto {
     @Schema(description = "地址（英文）")
     private String addressEn;
 
-    @NotBlank(message = "电话不能为空")
     @Size(max = 50, message = "电话长度不能超过50个字符")
     @Schema(description = "电话")
     private String phone;
@@ -100,7 +97,6 @@ public class LogisticsCompanyDto {
     @Schema(description = "备注")
     private String remark;
 
-    @NotNull(message = "状态不能为空")
     @Schema(description = "状态")
     private PartnerStatus status;
 

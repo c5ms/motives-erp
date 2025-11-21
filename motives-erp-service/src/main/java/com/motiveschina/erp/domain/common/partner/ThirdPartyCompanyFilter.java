@@ -20,8 +20,8 @@ public final class ThirdPartyCompanyFilter implements DomainFilter<ThirdPartyCom
 
     public Specification<ThirdPartyCompany> toSpec() {
         return Specifications.query(ThirdPartyCompany.class)
-            .and(StringUtils.isNotBlank(this.name), (root, query, builder) -> builder.equal(root.get(ThirdPartyCompany.Fields.name), this.name))
-            .and(StringUtils.isNotBlank(this.shortName), (root, query, builder) -> builder.equal(root.get(ThirdPartyCompany.Fields.shortName), this.shortName))
+            .and(StringUtils.isNotBlank(this.name), (root, query, builder) -> builder.like(root.get(ThirdPartyCompany.Fields.name), "%" + this.name + "%"))
+            .and(StringUtils.isNotBlank(this.shortName), (root, query, builder) -> builder.like(root.get(ThirdPartyCompany.Fields.shortName), "%" + this.shortName + "%"))
             .and(Objects.nonNull(this.excludeId), (root, query, builder) -> builder.notEqual(root.get("id"), this.excludeId))
             .and(Objects.nonNull(this.status), (root, query, builder) -> builder.equal(root.get(ThirdPartyCompany.Fields.status), this.status))
             .getSpec();
