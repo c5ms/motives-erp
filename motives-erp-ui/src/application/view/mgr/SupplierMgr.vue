@@ -31,10 +31,10 @@
           <el-table-column label="供应商名称" prop="name" width="180" :formatter="appGridFormatter.link(handleEditSupplier)"/>
           <el-table-column label="供应商简称" prop="shortName" width="120"/>
           <el-table-column label="供应商类型" width="100" align="center" v-slot="{row}">
-            <span v-if="row.isFabric && row.isAccessory">面料、辅料</span>
-            <span v-else-if="row.isFabric">面料</span>
-            <span v-else-if="row.isAccessory">辅料</span>
-            <span v-else class="text-gray-400">-</span>
+            <app-tag v-if="row.isFabric && row.isAccessory">面料、辅料</app-tag>
+            <app-tag v-else-if="row.isFabric">面料</app-tag>
+            <app-tag v-else-if="row.isAccessory">辅料</app-tag>
+            <app-tag v-else class="text-gray-400">-</app-tag>
           </el-table-column>
           <el-table-column label="所属国家" prop="country" width="100"/>
           <el-table-column label="所属地区" prop="region" width="100"/>
@@ -43,9 +43,9 @@
           <el-table-column label="供应商性质" prop="nature" width="100"/>
           <el-table-column label="电话" prop="phone" width="120"/>
           <el-table-column label="邮箱" prop="email" width="160"/>
-          <el-table-column label="是否GRS认证" prop="isGrsCertification" width="120" align="center" :formatter="appGridFormatter.yesOrNo('是','否')"/>
+          <el-table-column label="有无GRS认证" prop="isGrsCertification" width="120" align="center" :formatter="appGridFormatter.yesOrNo('有','无')"/>
           <el-table-column label="是否海外" prop="isOversea" width="100" align="center" :formatter="appGridFormatter.yesOrNo('是','否')"/>
-          <el-table-column label="状态" prop="status" width="100" v-slot="{row}"><app-dict-render :dictionary="dictionary.PartnerStatus" :value="row.status"/></el-table-column>
+          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(dictionary.PartnerStatus)"></el-table-column>
           <el-table-column label="操作" width="200" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
               <el-button :icon="Copy" @click="handleCopySupplier(row)"/>
@@ -101,7 +101,7 @@
                   <el-form-item label="公司面积" prop="companyArea"><el-input-number v-model="supplierEditor.data.companyArea" :precision="2" :min="0" class="w-full"/></el-form-item>
                   <el-form-item label="付款方式" prop="paymentMethod" :rules="[{required:true,message:'付款方式必填'}]"><el-input v-model.trim="supplierEditor.data.paymentMethod" maxlength="200" clearable/></el-form-item>
                   <el-form-item label="SWIFT码" prop="swiftCode" :rules="[{required:true,message:'SWIFT码必填'}]"><el-input v-model.trim="supplierEditor.data.swiftCode" maxlength="20" clearable/></el-form-item>
-                  <el-form-item label="是否GRS认证" prop="isGrsCertification" :rules="[{required:true,message:'是否GRS认证必填'}]"><el-checkbox v-model="supplierEditor.data.isGrsCertification"/></el-form-item>
+                  <el-form-item label="有无GRS认证" prop="isGrsCertification" :rules="[{required:true,message:'是否GRS认证必填'}]"><el-checkbox v-model="supplierEditor.data.isGrsCertification"/></el-form-item>
                   <el-form-item label="是否海外" prop="isOversea" :rules="[{required:true,message:'是否海外必填'}]"><el-checkbox v-model="supplierEditor.data.isOversea"/></el-form-item>
                 </div>
               </app-panel>
@@ -176,6 +176,7 @@ import AppDictRender from "@/framework/component/AppDictRender.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import dictionary from "@/application/common/dictionary.ts";
 import {PartnerStatus} from "@/application/common/enums";
+import AppTag from "@/framework/component/AppTag.vue";
 
 const supplierForm = useTemplateRef<FormInstance>('supplierForm')
 const supplierEditor = useDataEditor<Supplier>();
