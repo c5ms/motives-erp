@@ -20,7 +20,8 @@ import java.util.Optional;
 @Setter
 public class Supplier extends AbstractDomainRoot {
     public final static ErrorCode ERROR_SUPPLIER_NAME_EXISTS = SimpleErrorCode.of("ERROR_SUPPLIER_NAME_EXISTS", "供应商名称已存在");
-    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
+    public final static ErrorCode ERROR_SUPPLIER_SHORT_NAME_EXISTS = SimpleErrorCode.of("ERROR_SUPPLIER_SHORT_NAME_EXISTS", "供应商简称已存在");
+    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "只有草稿状态可以删除");
 
     @Column(name = "name", nullable = false, length = 200)
     private String name;// 供应商名称

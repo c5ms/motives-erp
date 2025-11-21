@@ -30,6 +30,7 @@ public class SupplierService {
             .orElseGet(Supplier::new);
 
         AssertionUtils.must(supplierRepository.findByIdNotEqualAndName(dto.getId(), dto.getName()).isEmpty(), Supplier.ERROR_SUPPLIER_NAME_EXISTS);
+        AssertionUtils.must(supplierRepository.findByIdNotEqualAndShortName(dto.getId(), dto.getShortName()).isEmpty(), Supplier.ERROR_SUPPLIER_SHORT_NAME_EXISTS);
 
         supplier.setName(dto.getName());
         supplier.setNameEn(dto.getNameEn());

@@ -4,7 +4,7 @@ import {PartnerStatus} from "@/application/common/enums";
 export default {
 
   canDelete(supplier: Supplier) {
-    return !!supplier.id;
+    return !!supplier.id && supplier.status === PartnerStatus.DRAFT;
   },
 
   canEdit(supplier: Supplier) {
