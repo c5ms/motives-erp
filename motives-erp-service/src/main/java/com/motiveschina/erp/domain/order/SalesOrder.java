@@ -186,17 +186,17 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 订单分色分码明细
      */
-    List<SalesOrderColorSizeQty> salesOrderColorSizeQty = Lists.newArrayList();
+    //List<SalesOrderColorSizeQty> salesOrderColorSizeQty = Lists.newArrayList();
 
     /**
      * 面料物料列表
      */
-    List<SalesOrderFabric> salesOrderFabrics = Lists.newArrayList();
+    //List<SalesOrderFabric> salesOrderFabrics = Lists.newArrayList();
 
     /**
      * 辅料物料列表
      */
-    List<SalesOrderAccessory> salesOrderAccessories = Lists.newArrayList();
+    //List<SalesOrderAccessory> salesOrderAccessories = Lists.newArrayList();
 
     //todo 3.工艺说明（新贝逐条添加、衣厨 直接富文本） 4.成衣尺码说明(依赖部位，我觉得有用)* 5.特殊工艺流程（咱家用处不大感觉--分为裁前工艺、裁后工艺） 6.其他成本
 

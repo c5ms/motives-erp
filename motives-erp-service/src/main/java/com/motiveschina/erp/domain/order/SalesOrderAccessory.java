@@ -15,7 +15,6 @@ import java.math.BigDecimal;
 @Setter
 public class SalesOrderAccessory extends AbstractDomainRoot {
 
-
     /**
      * 面料名称
      */
