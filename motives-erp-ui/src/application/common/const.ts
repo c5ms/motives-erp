@@ -85,6 +85,7 @@ export const SystemPages = {
   logistics_company_mgr: 'logistics.company.mgr',
   booking_commission: 'booking.commission',
   material_export: 'material.export',
+  third_party_company_mgr: 'third.party.company.mgr',
 
   // 财务管理
   payment_application: 'payment.application',

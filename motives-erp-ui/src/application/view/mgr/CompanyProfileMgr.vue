@@ -11,12 +11,6 @@
         <app-grid-params-field label="状态">
           <app-dict-select v-model="companyProfileGridParams.query.status" :dictionary="dictionary.CompanyProfileStatus" placeholder="全部"/>
         </app-grid-params-field>
-        <app-grid-params-field label="是否默认">
-          <el-select v-model="companyProfileGridParams.query.isDefault" clearable placeholder="全部">
-            <el-option label="是" :value="true"/>
-            <el-option label="否" :value="false"/>
-          </el-select>
-        </app-grid-params-field>
       </template>
 
       <template #title>
@@ -31,11 +25,11 @@
       <template #data>
         <el-table height="100%" row-key="id" border :data="companyProfileGrid.rows" highlight-current-row show-overflow-tooltip>
           <el-table-column label="公司名称" prop="name" :formatter="appGridFormatter.link(handleEditCompanyProfile)"/>
-          <el-table-column label="英文名称" prop="nameEn" />
+          <el-table-column label="英文名称" prop="nameEn"/>
           <el-table-column label="统一代码" prop="unifiedCode"/>
           <el-table-column label="电话" prop="phone" width="120"/>
           <el-table-column label="签约地" prop="signingLocation"/>
-          <el-table-column label="银行名称" prop="bankName" />
+          <el-table-column label="银行名称" prop="bankName"/>
           <el-table-column label="联系人" prop="contactPerson" width="100"/>
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(dictionary.CompanyProfileStatus)"/>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
@@ -82,7 +76,7 @@
               <el-form-item label="签约地" prop="signingLocation">
                 <el-input v-model.trim="companyProfileEditor.data.signingLocation" maxlength="200" clearable/>
               </el-form-item>
-              <el-form-item label="电话" prop="phone" :rules="[{required:true,message:'电话必填'}]">
+              <el-form-item label="电话" prop="phone" >
                 <el-input v-model.trim="companyProfileEditor.data.phone" maxlength="50" clearable/>
               </el-form-item>
               <el-form-item label="传真" prop="fax">
@@ -116,7 +110,7 @@
 
 <script setup lang="ts">
 import {onMounted, useTemplateRef} from "vue";
-import {Add, Check, Copy, Delete, Save, Search, Undo, Right, Close, CheckOne} from "@icon-park/vue-next";
+import {Add, Check, CheckOne, Close, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
@@ -223,26 +217,11 @@ const handleDisable = async (companyProfile: CompanyProfile) => {
   }
 };
 
-const handleSetAsDefault = async (companyProfile: CompanyProfile) => {
-  await Notifier.messageConfirm('您确定要将该公司抬头设为默认吗？')
-  try {
-    companyProfileEditor.startWriting();
-    const resp = await companyProfileApi.setAsDefault(companyProfile.id!);
-    companyProfileEditor.addSuccess("已设为默认");
-    companyProfileEditor.merge(resp);
-    await queryCompanyProfile();
-  } catch (e) {
-    companyProfileEditor.addError(e as Error);
-  } finally {
-    companyProfileEditor.finishWriting();
-  }
-};
 
 const handleCopyCompanyProfile = async (companyProfile: CompanyProfile) => {
   try {
     companyProfile = XEUtils.clone(companyProfile, true);
     delete companyProfile.id;
-    delete companyProfile.isDefault;
     delete companyProfile.status;
     delete companyProfile.name;
     delete companyProfile.nameEn;

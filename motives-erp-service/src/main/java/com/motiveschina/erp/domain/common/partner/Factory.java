@@ -19,68 +19,78 @@ import java.util.Optional;
 @Setter
 public class Factory extends AbstractDomainRoot {
 
-    public final static ErrorCode ERROR_FACTORY_NAME_EXISTS = SimpleErrorCode.of("ERROR_FACTORY_NAME_EXISTS", "加工厂名称已存在");
+    public final static ErrorCode DUPLICATED_FACTORY_NAME = SimpleErrorCode.of("DUPLICATED_FACTORY_NAME", "加工厂名称已存在");
+    public final static ErrorCode DUPLICATED_FACTORY_SHORT_NAME = SimpleErrorCode.of("DUPLICATED_FACTORY_SHORT_NAME", "加工厂简称已存在");
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
 
     @Column(name = "name", nullable = false, length = 100)
-    private String name;
+    private String name;// 加工厂名称
 
     @Column(name = "name_en", length = 100)
-    private String nameEn;
+    private String nameEn;// 加工厂英文名称
 
     @Column(name = "short_name", nullable = false, length = 100)
-    private String shortName;
+    private String shortName;// 加工厂简称
 
-    @Column(name = "address", nullable = false, length = 500)
-    private String address;
+    @Column(name = "address", length = 500)
+    private String address;// 加工厂地址
 
     @Column(name = "address_en", length = 500)
-    private String addressEn;
+    private String addressEn;// 加工厂英文地址
 
-    @Column(name = "country", nullable = false, length = 100)
-    private String country;
+    @Column(name = "country", length = 100)
+    private String country;// 所属国家
 
-    @Column(name = "region", nullable = false, length = 100)
-    private String region;
+    @Column(name = "region", length = 100)
+    private String region;// 所属地区
 
-    @Column(name = "legal_representative", nullable = false, length = 100)
-    private String legalRepresentative;
+    @Column(name = "legal_representative", length = 100)
+    private String legalRepresentative;// 法定代表人
 
-    @Column(name = "unified_code", nullable = false, length = 100)
+    @Column(name = "phone", length = 50)
+    private String phone;
+
+    @Column(name = "fax", length = 50)
+    private String fax;
+
+    @Column(name = "email", length = 100)
+    private String email;
+
+    @Column(name = "unified_code", length = 100)
     private String unifiedCode; // 统一信用代码
 
-    @Column(name = "payment_method", nullable = false, length = 100)
-    private String paymentMethod;
+    @Column(name = "payment_method", length = 100)
+    private String paymentMethod;// 付款方式
 
-    @Column(name = "factory_type", nullable = false, length = 100)
-    private String factoryType;
+    @Column(name = "type", length = 100)
+    private String type;// 加工厂类别
 
     @Column(name = "cooperation_date")
-    private LocalDate cooperationDate;
+    private LocalDate cooperationDate;// 合作日期
 
     @Column(name = "remark", length = 2000)
-    private String remark;
+    private String remark;// 备注
 
-    @Column(name = "bank", nullable = false, length = 100)
-    private String bank;
+    @Column(name = "bank", length = 100)
+    private String bank;// 开户银行
 
-    @Column(name = "bank_address", nullable = false, length = 100)
-    private String bankAddress;
+    @Column(name = "bank_address", length = 100)
+    private String bankAddress;// 开户银行地址
 
-    @Column(name = "bank_account", nullable = false, length = 100)
-    private String bankAccount;
+    @Column(name = "bank_account", length = 100)
+    private String bankAccount;// 银行账号
 
-    @Column(name = "swift_code", nullable = false, length = 20)
-    private String swiftCode;
+    @Column(name = "swift_code", length = 20)
+    private String swiftCode;// SWIFT码
 
-    @Column(name = "is_oversea" , nullable = false)
-    private Boolean isOversea;
+    @Column(name = "is_oversea")
+    private Boolean isOversea = false;// 是否海外
 
-    @Column(name = "import_export_right", nullable = false)
-    private Boolean importExportRight;
+    @Column(name = "import_export_right")
+    private Boolean importExportRight = false;// 进出口权
 
-    @Column(name = "payment_term", nullable = false)
-    private Integer paymentTerm;
+    @Column(name = "payment_term")
+    private String paymentTerm;// 付款账期
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)

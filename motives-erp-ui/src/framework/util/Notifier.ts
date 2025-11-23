@@ -73,10 +73,10 @@ export default {
    * @param message
    */
   async messageConfirm(message: string) {
-    if (!window.confirm(message)) {
-      throw "用户取消操作"
-    }
-    return;
+    // if (!window.confirm(message)) {
+    //   throw "用户取消操作"
+    // }
+    // return;
 
     let result;
     await ElMessageBox.confirm(message, '温馨提示',

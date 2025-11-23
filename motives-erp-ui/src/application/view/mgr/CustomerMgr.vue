@@ -33,6 +33,7 @@
           <el-table-column label="发展日期" prop="developmentDate" width="120" :formatter="appGridFormatter.date('YYYY-MM-DD')"/>
           <el-table-column label="支付方式" prop="paymentMethod" width="140" :formatter="appGridFormatter.dict(bizDictionary.PaymentMethod)"/>
           <el-table-column label="是否投保" prop="isInsured" width="100" align="center" :formatter="appGridFormatter.yesOrNo('是','否')"/>
+          <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(dictionary.PartnerStatus)"/>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
@@ -58,8 +59,9 @@
         </template>
 
         <template #default>
-          <div class="p-2 space-y-4">
+          <div class="px-1">
             <el-form ref="customerForm" :model="customerEditor.data" @submit.prevent label-width="10em" class="px-4">
+            <div class="space-y-1">
               <app-panel title="基础信息">
                 <el-row :gutter="16">
                   <el-col :span="12">
@@ -246,6 +248,7 @@
                   </el-table-column>
                 </el-table>
               </app-panel>
+            </div>
             </el-form>
           </div>
         </template>
