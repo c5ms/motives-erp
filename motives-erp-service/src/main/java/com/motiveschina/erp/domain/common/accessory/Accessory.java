@@ -36,8 +36,8 @@ public class Accessory extends AbstractDomainRoot {
     /**
      * 采购币种字典 (如 人民币、美元等)
      */
-    @Column(name = "purchase_currency_id")
-    private String purchaseCurrencyId;
+    @Column(name = "currency")
+    private String currency;
 
     /**
      * 单位字典 (如 米、个、箱等)
