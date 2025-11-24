@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.service;
 
-import com.motiveschina.erp.application.model.dto.CustomerContactDto;
 import com.motiveschina.erp.application.model.dto.CustomerDto;
 import com.motiveschina.erp.application.model.query.CustomerQuery;
 import com.motiveschina.erp.domain.common.partner.*;
@@ -11,9 +10,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.CollectionUtils;
 
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,40 +26,65 @@ public class CustomerService {
         var customer = Optional.ofNullable(dto.getId())
             .map(customerRepository::require)
             .orElseGet(Customer::new);
-        //检查客户编码的唯一性
-        if(dto.getId()==null) {
-            AssertionUtils.must(customerRepository.queryOne(
-                CustomerFilter.builder()
-                    .code(dto.getCode())
-                    .build()).isEmpty(), Customer.INVALID_CUSTOMER_CODE);
-        }
+
+        AssertionUtils.must(customerRepository.findByIdNotEqualAndCode(dto.getId(), dto.getCode()).isEmpty(), Customer.DUPLICATED_CUSTOMER_CODE);
+
+        // 基础信息
         customer.setCode(dto.getCode());
-        customer.setDevelopmentDate(dto.getDevelopmentDate());
         customer.setName(dto.getName());
         customer.setNameEn(dto.getNameEn());
         customer.setShortName(dto.getShortName());
         customer.setCountry(dto.getCountry());
-        customer.setAddress(dto.getAddress());
-        customer.setAddressEn(dto.getAddressEn());
+
+        // 联系信息
         customer.setPhone(dto.getPhone());
         customer.setEmail(dto.getEmail());
+
+        // 地址信息
+        customer.setAddress(dto.getAddress());
+        customer.setAddressEn(dto.getAddressEn());
+
+        // 公司信息
+        customer.setDevelopmentDate(dto.getDevelopmentDate());
         customer.setEstablishmentDate(dto.getEstablishmentDate());
-        customer.setRemark(dto.getRemark());
+
+        // 财务信息
         customer.setPaymentMethod(dto.getPaymentMethod());
         customer.setAccountPeriod(dto.getAccountPeriod());
         customer.setPaymentTerm(dto.getPaymentTerm());
         customer.setBankName(dto.getBankName());
+        customer.setBankAddress(dto.getBankAddress());
         customer.setAccountNumber(dto.getAccountNumber());
         customer.setSwiftCode(dto.getSwiftCode());
-        customer.setBankAddress(dto.getBankAddress());
+
+        // 保险信息
         customer.setIsInsured(dto.getIsInsured());
         customer.setInsuranceBuyerCode(dto.getInsuranceBuyerCode());
         customer.setInsuranceRatio(dto.getInsuranceRatio());
         customer.setInsuranceLimit(dto.getInsuranceLimit());
+
+        // 状态信息
         customer.setStatus(Optional.ofNullable(dto.getStatus()).orElse(PartnerStatus.DRAFT));
         customer.setDisableTime(dto.getDisableTime());
 
-        syncContacts(customer, dto.getContacts());
+        // 备注
+        customer.setRemark(dto.getRemark());
+
+        if (customer.isNew()) {
+            customer.setStatus(PartnerStatus.DRAFT);
+        }
+
+        customer.setContacts(Optional.ofNullable(dto.getContacts()).orElseGet(Collections::emptyList).stream().map(contactDto -> {
+            var contact = customer.findContact(contactDto.getId()).orElseGet(CustomerContact::new);
+
+            contact.setContactName(contactDto.getContactName());
+            contact.setContactPhone(contactDto.getContactPhone());
+            contact.setContactFax(contactDto.getContactFax());
+            contact.setContactEmail(contactDto.getContactEmail());
+            contact.setRemark(contactDto.getRemark());
+
+            return contact;
+        }).toList());
 
         return customerRepository.save(customer);
     }
@@ -69,7 +92,7 @@ public class CustomerService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var customer = customerRepository.require(id);
-        customer.checkStatus();
+        AssertionUtils.must(customer.getStatus() == PartnerStatus.DRAFT, Customer.INVALID_STATUS);
         customerRepository.delete(customer);
     }
 
@@ -128,26 +151,6 @@ public class CustomerService {
         return customerRepository.save(customer);
     }
 
-    private void syncContacts(Customer customer, List<CustomerContactDto> contactDtos) {
-        if (customer.getContacts() == null) {
-            customer.setContacts(new ArrayList<>());
-        }
-        customer.getContacts().clear();
-        if (CollectionUtils.isEmpty(contactDtos)) {
-            return;
-        }
-        contactDtos.forEach(contactDto -> {
-            var contact = new CustomerContact();
-            contact.setId(contactDto.getId());
-            contact.setContactName(contactDto.getContactName());
-            contact.setContactPhone(contactDto.getContactPhone());
-            contact.setContactFax(contactDto.getContactFax());
-            contact.setContactEmail(contactDto.getContactEmail());
-            contact.setRemark(contactDto.getRemark());
-            contact.setCustomer(customer);
-            customer.getContacts().add(contact);
-        });
-    }
 }
 
 

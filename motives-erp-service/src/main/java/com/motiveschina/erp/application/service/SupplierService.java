@@ -2,6 +2,8 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.SupplierDto;
 import com.motiveschina.erp.application.model.query.SupplierQuery;
+import com.motiveschina.erp.domain.common.material.MaterialStatus;
+import com.motiveschina.erp.domain.common.partner.PartnerStatus;
 import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.common.partner.SupplierContact;
 import com.motiveschina.erp.domain.common.partner.SupplierFilter;
@@ -13,8 +15,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Collections;
 import java.util.Optional;
 
 @Service
@@ -32,48 +33,62 @@ public class SupplierService {
         AssertionUtils.must(supplierRepository.findByIdNotEqualAndName(dto.getId(), dto.getName()).isEmpty(), Supplier.ERROR_SUPPLIER_NAME_EXISTS);
         AssertionUtils.must(supplierRepository.findByIdNotEqualAndShortName(dto.getId(), dto.getShortName()).isEmpty(), Supplier.ERROR_SUPPLIER_SHORT_NAME_EXISTS);
 
+        // 基础信息
         supplier.setName(dto.getName());
         supplier.setNameEn(dto.getNameEn());
         supplier.setShortName(dto.getShortName());
-        supplier.setIsFabric(dto.getIsFabric());
-        supplier.setIsAccessory(dto.getIsAccessory());
         supplier.setCountry(dto.getCountry());
         supplier.setRegion(dto.getRegion());
         supplier.setCategory(dto.getCategory());
         supplier.setSource(dto.getSource());
         supplier.setNature(dto.getNature());
+
+        // 联系信息
         supplier.setLegalRepresentative(dto.getLegalRepresentative());
         supplier.setPhone(dto.getPhone());
         supplier.setFax(dto.getFax());
         supplier.setEmail(dto.getEmail());
         supplier.setUnifiedCode(dto.getUnifiedCode());
+
+        // 地址信息
         supplier.setAddress(dto.getAddress());
         supplier.setAddressEn(dto.getAddressEn());
+
+        // 公司信息
         supplier.setRegisterDate(dto.getRegisterDate());
         supplier.setRegisteredCapital(dto.getRegisteredCapital());
         supplier.setAnnualSales(dto.getAnnualSales());
         supplier.setEmployeeNumber(dto.getEmployeeNumber());
         supplier.setCompanyArea(dto.getCompanyArea());
-        supplier.setRemark(dto.getRemark());
+
+        // 供应商特有字段
+        supplier.setIsFabric(dto.getIsFabric());
+        supplier.setIsAccessory(dto.getIsAccessory());
         supplier.setIsGrsCertification(dto.getIsGrsCertification());
         supplier.setIsOversea(dto.getIsOversea());
+
+        // 财务信息
         supplier.setPaymentMethod(dto.getPaymentMethod());
         supplier.setSwiftCode(dto.getSwiftCode());
 
-        if (dto.getContacts() != null) {
-            List<SupplierContact> contacts = new ArrayList<>();
-            for (var contactDto : dto.getContacts()) {
-                var contact = supplier.findContact(contactDto.getId())
-                    .orElseGet(SupplierContact::new);
-                contact.setContactName(contactDto.getContactName());
-                contact.setContactPhone(contactDto.getContactPhone());
-                contact.setContactFax(contactDto.getContactFax());
-                contact.setContactEmail(contactDto.getContactEmail());
-                contact.setRemark(contactDto.getContactRemark());
-                contacts.add(contact);
-            }
-            supplier.setContacts(contacts);
+        // 备注
+        supplier.setRemark(dto.getRemark());
+
+        if (supplier.isNew()) {
+            supplier.setStatus(PartnerStatus.DRAFT);
         }
+
+        supplier.setContacts(Optional.ofNullable(dto.getContacts()).orElseGet(Collections::emptyList).stream().map(contactDto -> {
+            var contact = supplier.findContact(contactDto.getId()).orElseGet(SupplierContact::new);
+
+            contact.setContactName(contactDto.getContactName());
+            contact.setContactPhone(contactDto.getContactPhone());
+            contact.setContactFax(contactDto.getContactFax());
+            contact.setContactEmail(contactDto.getContactEmail());
+            contact.setRemark(contactDto.getContactRemark());
+
+            return contact;
+        }).toList());
 
         supplierRepository.save(supplier);
         return supplier;
@@ -82,6 +97,7 @@ public class SupplierService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var supplier = supplierRepository.require(id);
+        AssertionUtils.must(supplier.getStatus() == PartnerStatus.DRAFT, Supplier.INVALID_STATUS);
         supplierRepository.delete(supplier);
     }
 
@@ -114,15 +130,6 @@ public class SupplierService {
         var filter = SupplierFilter.builder()
             .name(query.getName())
             .shortName(query.getShortName())
-            .isFabric(query.getIsFabric())
-            .isAccessory(query.getIsAccessory())
-            .country(query.getCountry())
-            .region(query.getRegion())
-            .category(query.getCategory())
-            .source(query.getSource())
-            .nature(query.getNature())
-            .isGrsCertification(query.getIsGrsCertification())
-            .isOversea(query.getIsOversea())
             .status(query.getStatus())
             .build();
         return supplierRepository.query(filter, pageable);

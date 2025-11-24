@@ -5,11 +5,6 @@ import {PartnerStatus} from "@/application/common/enums";
 export interface FactoryQuery {
   name?: string;
   shortName?: string;
-  country?: string;
-  region?: string;
-  type?: string;
-  isOversea?: boolean;
-  importExportRight?: boolean;
   status?: PartnerStatus;
 }
 

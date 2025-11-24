@@ -20,8 +20,8 @@ public final class LogisticsCompanyFilter implements DomainFilter<LogisticsCompa
 
     public Specification<LogisticsCompany> toSpec() {
         return Specifications.query(LogisticsCompany.class)
-            .and(StringUtils.isNotBlank(this.name), (root, query, builder) -> builder.equal(root.get(LogisticsCompany.Fields.name), this.name))
-            .and(StringUtils.isNotBlank(this.shortName), (root, query, builder) -> builder.equal(root.get(LogisticsCompany.Fields.shortName), this.shortName))
+            .and(StringUtils.isNotBlank(this.name), (root, query, builder) -> builder.like(root.get(LogisticsCompany.Fields.name), "%" + this.name + "%"))
+            .and(StringUtils.isNotBlank(this.shortName), (root, query, builder) -> builder.like(root.get(LogisticsCompany.Fields.shortName), "%" + this.shortName + "%"))
             .and(Objects.nonNull(this.excludeId), (root, query, builder) -> builder.notEqual(root.get("id"), this.excludeId))
             .and(Objects.nonNull(this.status), (root, query, builder) -> builder.equal(root.get(LogisticsCompany.Fields.status), this.status))
             .getSpec();

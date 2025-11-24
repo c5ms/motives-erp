@@ -16,7 +16,11 @@ export default {
   },
 
   canEnable(supplier: Supplier) {
-    return !!supplier.id && (supplier.status === PartnerStatus.DISABLED || supplier.status === PartnerStatus.DRAFT);
+    return !!supplier.id && supplier.status === PartnerStatus.DISABLED;
+  },
+
+  canSubmit(supplier: Supplier) {
+    return !!supplier.id && supplier.status === PartnerStatus.DRAFT;
   },
 
 }

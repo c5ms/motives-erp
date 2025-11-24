@@ -11,6 +11,9 @@ public class LogisticsCompanyQuery {
     @Schema(description = "物流公司名称")
     private String name;
 
+    @Schema(description = "物流公司简称")
+    private String shortName;
+
     @Schema(description = "状态")
     private PartnerStatus status;
 }

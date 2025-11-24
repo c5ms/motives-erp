@@ -3,13 +3,22 @@
     <app-grid-view :grid="logisticsCompanyGrid" @query="queryLogisticsCompany" query-form-label-width="5em" pagination show-query-form>
       <template #form>
         <app-grid-params-field label="公司名称">
-          <el-input v-model="logisticsCompanyGridParams.query.name" clearable><template #prepend>包含</template></el-input>
+          <el-input v-model="logisticsCompanyGridParams.query.name" clearable>
+            <template #prepend>包含</template>
+          </el-input>
+        </app-grid-params-field>
+        <app-grid-params-field label="公司简称">
+          <el-input v-model="logisticsCompanyGridParams.query.shortName" clearable>
+            <template #prepend>包含</template>
+          </el-input>
         </app-grid-params-field>
         <app-grid-params-field label="状态">
-          <app-dict-select v-model="logisticsCompanyGridParams.query.status" :dictionary="dictionary.PartnerStatus" clearable placeholder="全部"/>
+          <app-dict-select v-model="logisticsCompanyGridParams.query.status" :dictionary="dictionary.PartnerStatus" placeholder="全部"/>
         </app-grid-params-field>
       </template>
-      <template #title><el-button type="primary" :icon="Add" @click="handleCreateLogisticsCompany()">新建</el-button></template>
+      <template #title>
+        <el-button type="primary" :icon="Add" @click="handleCreateLogisticsCompany()">新建</el-button>
+      </template>
       <template #buttons>
         <el-button type="primary" :icon="Search" @click="queryLogisticsCompany()">查询</el-button>
         <el-button type="primary" :icon="Undo" @click="queryLogisticsCompany(true)">重置</el-button>
@@ -18,14 +27,15 @@
         <el-table height="100%" row-key="id" border :data="logisticsCompanyGrid.rows" highlight-current-row show-overflow-tooltip>
           <el-table-column label="公司名称" prop="name" width="200" :formatter="appGridFormatter.link(handleEditLogisticsCompany)"/>
           <el-table-column label="简称" prop="shortName" width="150"/>
-          <el-table-column label="国家" prop="country" width="150"/>
-          <el-table-column label="地区" prop="region" width="150"/>
-          <el-table-column label="法人代表" prop="legalRepresentative" width="150"/>
-          <el-table-column label="注册资本" prop="registeredCapital" width="150"/>
+          <el-table-column label="国家" prop="country" width="100" :formatter="appGridFormatter.dict(bizDictionary.Country)"/>
+          <el-table-column label="地区" prop="region" width="100"/>
+          <el-table-column label="法人代表" prop="legalRepresentative" width="120"/>
+          <el-table-column label="注册资本" prop="registeredCapital" width="120" align="right"/>
           <el-table-column label="统一信用代码" prop="unifiedCode" width="150"/>
           <el-table-column label="地址" prop="address" width="auto"/>
           <el-table-column label="电话" prop="phone" width="120"/>
-          <el-table-column label="状态" prop="status" width="100" align="center" v-slot="{row}"><app-dict-render :dictionary="dictionary.PartnerStatus" :value="row.status"/></el-table-column>
+          <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
+          <el-table-column label="状态" prop="status" width="90" fixed="right" align="center" :formatter="appGridFormatter.dict(dictionary.PartnerStatus)"></el-table-column>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
               <el-button :icon="Copy" @click="handleCopyLogisticsCompany(row)"/>
@@ -47,67 +57,73 @@
           </el-button-group>
         </template>
         <template #default>
-          <div class="px-4 pt-4">
-            <el-form ref="logisticsCompanyForm" :model="logisticsCompanyEditor.data" @submit.prevent label-width="11em" class="px-4">
-              <div class="grid grid-cols-2">
-                <el-form-item label="物流公司名称" prop="name" :rules="[{required:true,message:'物流公司名称必填'}]"><el-input v-model.trim="logisticsCompanyEditor.data.name" maxlength="200" clearable/></el-form-item>
-                <el-form-item label="英文名" prop="nameEn"><el-input v-model.trim="logisticsCompanyEditor.data.nameEn" maxlength="200" clearable/></el-form-item>
-                <el-form-item label="简称" prop="shortName" :rules="[{required:true,message:'物流公司简称必填'}]"><el-input v-model.trim="logisticsCompanyEditor.data.shortName" maxlength="100" clearable/></el-form-item>
-                <el-form-item label="国家" prop="country"><el-input v-model.trim="logisticsCompanyEditor.data.country" maxlength="100" clearable/></el-form-item>
-                <el-form-item label="地区" prop="region"><el-input v-model.trim="logisticsCompanyEditor.data.region" maxlength="100" clearable/></el-form-item>
-                <el-form-item label="法人代表" prop="legalRepresentative"><el-input v-model.trim="logisticsCompanyEditor.data.legalRepresentative" maxlength="100" clearable/></el-form-item>
-                <el-form-item label="注册资本" prop="registeredCapital"><el-input v-model.trim="logisticsCompanyEditor.data.registeredCapital" maxlength="20" clearable/></el-form-item>
-                <el-form-item label="统一信用代码" prop="unifiedCode"><el-input v-model.trim="logisticsCompanyEditor.data.unifiedCode" maxlength="100" clearable/></el-form-item>
-                <el-form-item label="地址" prop="address" :rules="[{required:true,message:'地址必填'}]" class="col-span-2"><el-input v-model.trim="logisticsCompanyEditor.data.address" maxlength="500" clearable/></el-form-item>
-                <el-form-item label="地址（英文）" prop="addressEn" class="col-span-2"><el-input v-model.trim="logisticsCompanyEditor.data.addressEn" maxlength="500" clearable/></el-form-item>
-                <el-form-item label="电话" prop="phone" :rules="[{required:true,message:'电话必填'}]"><el-input v-model.trim="logisticsCompanyEditor.data.phone" maxlength="50" clearable/></el-form-item>
-                <el-form-item label="传真" prop="fax"><el-input v-model.trim="logisticsCompanyEditor.data.fax" maxlength="50" clearable/></el-form-item>
-                <el-form-item label="邮箱" prop="email"><el-input v-model.trim="logisticsCompanyEditor.data.email" maxlength="100" clearable/></el-form-item>
-                <el-form-item label="开户行" prop="bankName"><el-input v-model.trim="logisticsCompanyEditor.data.bankName" maxlength="200" clearable/></el-form-item>
-                <el-form-item label="银行账户" prop="bankAccount"><el-input v-model.trim="logisticsCompanyEditor.data.bankAccount" maxlength="100" clearable/></el-form-item>
-                <el-form-item label="SwiftCode" prop="swiftCode"><el-input v-model.trim="logisticsCompanyEditor.data.swiftCode" maxlength="50" clearable/></el-form-item>
-                <el-form-item label="银行地址" prop="bankAddress" class="col-span-2"><el-input v-model.trim="logisticsCompanyEditor.data.bankAddress" maxlength="500" clearable/></el-form-item>
-                <el-form-item label="备注" prop="remark" class="col-span-2"><el-input v-model.trim="logisticsCompanyEditor.data.remark" type="textarea" :rows="3" maxlength="1000" clearable/></el-form-item>
-              </div>
-              <app-panel title="联系人管理">
-                <template #buttons>
-                  <el-button type="primary" size="small" :icon="Add" @click="handleAddContact">添加联系人</el-button>
-                </template>
-                <div>
-                  <el-table :data="logisticsCompanyEditor.data.contacts || []" border stripe size="small">
-                    <el-table-column label="联系人姓名" prop="contactName" width="120">
-                      <template v-slot="{row, $index}">
-                        <el-input v-model.trim="row.contactName" maxlength="100" clearable size="small"/>
-                      </template>
+          <div class="px-1">
+            <el-form ref="logisticsCompanyForm" :model="logisticsCompanyEditor.data" @submit.prevent label-width="11em">
+              <div class="space-y-1">
+                <app-panel title="基本信息">
+                  <div class="grid grid-cols-2">
+                    <el-form-item label="物流公司名称" prop="name" :rules="[{required:true,message:'物流公司名称必填'}]"><el-input v-model.trim="logisticsCompanyEditor.data.name" maxlength="200" clearable/></el-form-item>
+                    <el-form-item label="英文名" prop="nameEn"><el-input v-model.trim="logisticsCompanyEditor.data.nameEn" maxlength="200" clearable/></el-form-item>
+                    <el-form-item label="简称" prop="shortName" :rules="[{required:true,message:'物流公司简称必填'}]"><el-input v-model.trim="logisticsCompanyEditor.data.shortName" maxlength="100" clearable/></el-form-item>
+                    <el-form-item label="国家" prop="country"><app-dict-select v-model="logisticsCompanyEditor.data.country" :dictionary="bizDictionary.Country" placeholder="请选择" clearable/></el-form-item>
+                    <el-form-item label="地区" prop="region"><el-input v-model.trim="logisticsCompanyEditor.data.region" maxlength="100" clearable/></el-form-item>
+                    <el-form-item label="法人代表" prop="legalRepresentative"><el-input v-model.trim="logisticsCompanyEditor.data.legalRepresentative" maxlength="100" clearable/></el-form-item>
+                    <el-form-item label="注册资本" prop="registeredCapital"><el-input v-model.trim="logisticsCompanyEditor.data.registeredCapital" maxlength="20" clearable/></el-form-item>
+                    <el-form-item label="统一信用代码" prop="unifiedCode"><el-input v-model.trim="logisticsCompanyEditor.data.unifiedCode" maxlength="100" clearable/></el-form-item>
+                  </div>
+                  <el-form-item label="地址" prop="address">
+                    <el-input v-model.trim="logisticsCompanyEditor.data.address" maxlength="500" clearable/>
+                  </el-form-item>
+                  <el-form-item label="英文地址" prop="addressEn">
+                    <el-input v-model.trim="logisticsCompanyEditor.data.addressEn" maxlength="500" clearable/>
+                  </el-form-item>
+                  <el-form-item label="备注" prop="remark">
+                    <el-input v-model.trim="logisticsCompanyEditor.data.remark" type="textarea" :rows="4" maxlength="1000" clearable/>
+                  </el-form-item>
+                </app-panel>
+                <app-panel title="联系信息">
+                  <div class="grid grid-cols-2">
+                    <el-form-item label="电话" prop="phone" ><el-input v-model.trim="logisticsCompanyEditor.data.phone" maxlength="50" clearable/></el-form-item>
+                    <el-form-item label="传真" prop="fax"><el-input v-model.trim="logisticsCompanyEditor.data.fax" maxlength="50" clearable/></el-form-item>
+                    <el-form-item label="邮箱" prop="email"><el-input v-model.trim="logisticsCompanyEditor.data.email" maxlength="100" clearable/></el-form-item>
+                  </div>
+                </app-panel>
+                <app-panel title="银行信息">
+                  <div class="grid grid-cols-2">
+                    <el-form-item label="开户行" prop="bankName"><el-input v-model.trim="logisticsCompanyEditor.data.bankName" maxlength="200" clearable/></el-form-item>
+                    <el-form-item label="银行账户" prop="bankAccount"><el-input v-model.trim="logisticsCompanyEditor.data.bankAccount" maxlength="100" clearable/></el-form-item>
+                    <el-form-item label="SwiftCode" prop="swiftCode"><el-input v-model.trim="logisticsCompanyEditor.data.swiftCode" maxlength="50" clearable/></el-form-item>
+                  </div>
+                  <el-form-item label="银行地址" prop="bankAddress">
+                    <el-input v-model.trim="logisticsCompanyEditor.data.bankAddress" maxlength="500" clearable/>
+                  </el-form-item>
+                </app-panel>
+                <app-panel title="联系人管理">
+                  <template #buttons>
+                    <el-button type="primary" size="small" :icon="Add" @click="addContact">添加联系人</el-button>
+                  </template>
+                  <el-table :data="logisticsCompanyEditor.data.contacts" border stripe size="small">
+                    <el-table-column label="联系人姓名" prop="contactName" width="180" v-slot="{row}">
+                      <el-input v-model.trim="row.contactName" maxlength="100" clearable size="small"/>
                     </el-table-column>
-                    <el-table-column label="联系电话" prop="contactPhone" width="130">
-                      <template v-slot="{row, $index}">
-                        <el-input v-model.trim="row.contactPhone" maxlength="50" clearable size="small"/>
-                      </template>
+                    <el-table-column label="联系电话" prop="contactPhone" width="180" v-slot="{row}">
+                      <el-input v-model.trim="row.contactPhone" maxlength="50" clearable size="small"/>
                     </el-table-column>
-                    <el-table-column label="传真" prop="contactFax" width="120">
-                      <template v-slot="{row, $index}">
-                        <el-input v-model.trim="row.contactFax" maxlength="50" clearable size="small"/>
-                      </template>
+                    <el-table-column label="传真" prop="contactFax" width="180" v-slot="{row}">
+                      <el-input v-model.trim="row.contactFax" maxlength="50" clearable size="small"/>
                     </el-table-column>
-                    <el-table-column label="邮箱" prop="contactEmail" min-width="180">
-                      <template v-slot="{row, $index}">
-                        <el-input v-model.trim="row.contactEmail" maxlength="100" clearable size="small"/>
-                      </template>
+                    <el-table-column label="邮箱" prop="contactEmail" width="180" v-slot="{row}">
+                      <el-input v-model.trim="row.contactEmail" maxlength="100" clearable size="small"/>
                     </el-table-column>
-                    <el-table-column label="备注" prop="remark" min-width="150">
-                      <template v-slot="{row, $index}">
-                        <el-input v-model.trim="row.remark" maxlength="100" clearable size="small"/>
-                      </template>
+                    <el-table-column label="备注" prop="remark" v-slot="{row}">
+                      <el-input v-model.trim="row.remark" maxlength="100" clearable size="small"/>
                     </el-table-column>
-                    <el-table-column label="操作" width="80" align="center">
-                      <template v-slot="{row, $index}">
-                        <el-button type="danger" size="small" :icon="Delete" @click="handleRemoveContact($index)">删除</el-button>
-                      </template>
+                    <el-table-column label="操作" width="140" align="center" fixed="right" v-slot="{row, $index}">
+                      <el-button type="danger" size="small" :icon="Delete" @click="removeContact($index)">删除</el-button>
                     </el-table-column>
                   </el-table>
-                </div>
-              </app-panel>
+                </app-panel>
+              </div>
             </el-form>
           </div>
         </template>
@@ -122,7 +138,7 @@ import {Add, Check, Close, Copy, Delete, Save, Search, Undo} from "@icon-park/vu
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
-import logisticsCompanyApi, {type LogisticsCompany, type LogisticsCompanyQuery} from '@/application/api/logisticsCompanyApi.ts';
+import logisticsCompanyApi, {type LogisticsCompany, type LogisticsCompanyContact, type LogisticsCompanyQuery} from '@/application/api/logisticsCompanyApi.ts';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
@@ -134,9 +150,10 @@ import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import dictionary from "@/application/common/dictionary.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import logisticsCompanyUtils from "@/application/view/service/logisticsCompanyUtils.ts";
+import bizDictionary from "@/application/common/BizDictionary.ts";
+import {PartnerStatus} from "@/application/common/enums";
 
 const logisticsCompanyForm = useTemplateRef<FormInstance>('logisticsCompanyForm')
 const logisticsCompanyEditor = useDataEditor<LogisticsCompany>();
@@ -170,7 +187,7 @@ const deleteLogisticsCompany = async (logisticsCompany: LogisticsCompany) => {
 };
 
 const handleCreateLogisticsCompany = async () => {
-  logisticsCompanyEditor.edit({status: 'DRAFT', contacts: []});
+  logisticsCompanyEditor.edit({status: PartnerStatus.DRAFT, contacts: []});
 };
 
 const handleEditLogisticsCompany = async (logisticsCompany: LogisticsCompany) => {
@@ -220,7 +237,7 @@ const handleEnable = async (logisticsCompany: LogisticsCompany) => {
 };
 
 const handleSubmit = async (logisticsCompany: LogisticsCompany) => {
-  await Notifier.messageConfirm('您确定要提交该物流公司吗？提交后状态将变为已启用')
+  await Notifier.messageConfirm('您确定要提交该物流公司吗？')
   try {
     logisticsCompanyEditor.startWriting();
     const resp = await logisticsCompanyApi.submit(logisticsCompany.id!);
@@ -240,8 +257,8 @@ const handleCopyLogisticsCompany = async (logisticsCompany: LogisticsCompany) =>
   try {
     const cloned = XEUtils.clone(logisticsCompany, true) as LogisticsCompany;
     delete cloned.id;
-    delete cloned.version;
-    cloned.contacts = (cloned.contacts ?? []).map((contact) => {
+    cloned.status = PartnerStatus.DRAFT;
+    cloned.contacts = (cloned.contacts ?? []).map((contact: LogisticsCompanyContact) => {
       const next = {...contact};
       delete next.id;
       return next;
@@ -252,28 +269,31 @@ const handleCopyLogisticsCompany = async (logisticsCompany: LogisticsCompany) =>
   }
 };
 
-const handleAddContact = () => {
+const addContact = () => {
   if (!logisticsCompanyEditor.data.contacts) {
     logisticsCompanyEditor.data.contacts = [];
   }
-  const newContact = {
-    contactName: ""
-  };
-  logisticsCompanyEditor.data.contacts.push(newContact);
+  logisticsCompanyEditor.data.contacts.push({});
 };
 
-const handleRemoveContact = (index: number) => {
+const removeContact = (index: number) => {
   logisticsCompanyEditor.data.contacts?.splice(index, 1);
+};
+
+const sanitizeContacts = () => {
+  logisticsCompanyEditor.data.contacts = (logisticsCompanyEditor.data.contacts ?? []).filter(contact => contact.contactName || contact.contactPhone || contact.contactFax || contact.contactEmail || contact.remark);
 };
 
 const saveLogisticsCompany = async () => {
   await logisticsCompanyForm.value?.validate();
+  sanitizeContacts();
+  if (!logisticsCompanyEditor.data.id && !logisticsCompanyEditor.data.status) {
+    logisticsCompanyEditor.data.status = PartnerStatus.DRAFT;
+  }
   try {
     logisticsCompanyEditor.startWriting();
-    if (!logisticsCompanyEditor.data.status) {
-      logisticsCompanyEditor.data.status = 'DRAFT';
-    }
     const response = await logisticsCompanyApi.save(logisticsCompanyEditor.data);
+    response.contacts = response.contacts ?? [];
     logisticsCompanyEditor.merge(response);
     logisticsCompanyEditor.addSuccess("物流公司已保存");
     await queryLogisticsCompany();
