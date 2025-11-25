@@ -2,9 +2,7 @@ package com.motiveschina.erp.domain.order;
 
 
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
@@ -15,22 +13,37 @@ import lombok.experimental.FieldNameConstants;
 @Setter
 @FieldNameConstants
 public class SalesOrderColorSizeQty extends AbstractDomainRoot {
+
     /**
-     * 订单号
+     * 订单主信息ID
      */
     @Column (name = "sales_order_id", nullable = false)
     private String salesOrderId;
+
+    /**
+     * 订单POID
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "sales_order_item_id",nullable = false,referencedColumnName = "id")
+    private SalesOrderItem salesOrderItem;
     /**
      * 颜色
      */
-    //todo考虑补充一个色号？
     @Column (name = "color", nullable = false, length = 50)
     private String color;
+
+    /**
+     * 色码
+     */
+    @Column (name = "color_code", nullable = false, length = 50)
+    private String colorCode;
+
     /**
      * 尺码
      */
     @Column (name = "size", nullable = false, length = 50)
     private String size;
+
     /**
      * 数量
      */

@@ -19,7 +19,7 @@ import java.util.List;
 public class SalesOrder extends AbstractDomainRoot {
 
     /**
-     * 订单编号
+     * 订单编号(系统生成)
      */
     @Column(name = "order_no", unique = true, length = 50)
     private String orderNo;
@@ -33,9 +33,14 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 款号
      */
-    //todo 款号==PO号？目前不能唯一，如果用于po概念，因为可能下多个？ 正常款号是本公司的，根据样衣来的设定的款号，po应该再有个客户的外部订单号?
     @Column(nullable = false, length = 50)
     private String styleNo;
+
+    /**
+     * 预算项
+     */
+    //todo 有个字典配置项目，这里存对应key和值
+
 
     /**
      * 订单类型 内外贸
@@ -50,7 +55,7 @@ public class SalesOrder extends AbstractDomainRoot {
     private String image;
 
     /**
-     * 客户信息
+     * 客户ID
      */
     @Column(name = "customer_id")
     private Long customerId;
@@ -58,19 +63,11 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 品名
      */
-    //todo 个人觉得手填就行
     @Column(name = "product_name", nullable = false, length = 50)
     private String productName;
 
     /**
-     * 主品牌
-     */
-    //todo 附加字段，非必须，不太重要
-    @Column(name = "main_brand", length = 50)
-    private String mainBrand;
-
-    /**
-     * 单价
+     * 单价 -- 展示使用
      */
     @Column(name = "unit_price",nullable = false, precision = 10, scale = 2)
     private BigDecimal unitPrice;
@@ -97,45 +94,34 @@ public class SalesOrder extends AbstractDomainRoot {
      * 船样数量（可选）
      */
     @Column(name = "ship_sample_quantity")
-    private Integer shipSampleQuantity; // 船样数量（可选）
+    private Integer shipSampleQuantity;
 
     /**
      * 船样备注（可选）
      */
     @Column(length = 500, name = "ship_sample_remark")
-    private String shipSampleRemark; // 船样备注（可选）
+    private String shipSampleRemark;
 
     /**
-     * 大货交期日期
+     * 大货交期日期 -- 展示使用
      */
     @Column(name = "bulk_delivery_date",nullable = false)
     private LocalDate bulkDeliveryDate;
 
-    /**
-     * 交货地址
-     */
-    @Column(name = "delivery_address", length = 500)
-    private String deliveryAddress;
-
-    /**
-     * 大货尺码（分号分隔，如“S;M”）
-     */
-    //todo 颜色和尺码考虑字典？还是手输入
-    @Convert(converter = StringListConverter.class)
-    @Column(name = "bulk_sizes", columnDefinition = "JSON")
-    private List<String> bulkSizes;
-
-    /**
-     * 大货件数总数（自动合计分色用量）
-     */
-    @Column(name = "bulk_quantity")
-    private Integer bulkQuantity;
 
     /**
      * 单位（如 件、套）
      */
     @Column (name = "unit")
     private String unit;
+
+    /**
+     * 大货尺码（分号分隔，如“S;M”）
+     */
+    @Convert(converter = StringListConverter.class)
+    @Column(name = "bulk_sizes", columnDefinition = "JSON")
+    private List<String> bulkSizes;
+
 
     /**
      *  颜色（分号分隔，如“红色;蓝色”）--根据分色明细数据汇总内容颜色字段
@@ -145,9 +131,14 @@ public class SalesOrder extends AbstractDomainRoot {
     private List<String> colors;
 
     /**
+     * 大货件数总数（自动合计分色用量）
+     */
+    @Column(name = "bulk_quantity")
+    private Integer bulkQuantity;
+
+    /**
      * 季节（如“春”“秋”）
      */
-    //todo 枚举还是自定义填写？ 参考丁贝 季节字段，后面跟一个自定义字段再 春 - 001 夏 - 002
     @Column(name="season", length = 50)
     private String season;
 
@@ -164,14 +155,6 @@ public class SalesOrder extends AbstractDomainRoot {
     private String settlementMethod;
 
     /**
-     * 产地国（如“中国”）
-     */
-    //todo 建议删除没什么用感觉
-    // 该批批量生产的货物（大货）最终完成全部生产制造工序的国家 / 地区，核心是明确 “货物的生产来源地”，与原材料产地、设计地无关
-    @Column(length = 50, name = "origin_country")
-    private String originCountry;
-
-    /**
      * 订单备注
      */
     @Column(length = 500)
@@ -180,25 +163,27 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 订单状态
      */
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private SalesOrderStatus status;
 
     /**
-     * 订单分色分码明细
+     * 订单明细列表
      */
-    //List<SalesOrderColorSizeQty> salesOrderColorSizeQty = Lists.newArrayList();
+    @OneToMany(mappedBy = "salesOrder")
+    List<SalesOrderItem> salesOrderItem = Lists.newArrayList();
 
     /**
-     * 面料物料列表
+     * 物料列表
      */
-    //List<SalesOrderFabric> salesOrderFabrics = Lists.newArrayList();
+    @OneToMany(mappedBy = "salesOrder")
+    List<SalesOrderMaterial> salesOrderMaterialList = Lists.newArrayList();
 
     /**
-     * 辅料物料列表
+     * 工艺说明
      */
-    //List<SalesOrderAccessory> salesOrderAccessories = Lists.newArrayList();
-
-    //todo 3.工艺说明（新贝逐条添加、衣厨 直接富文本） 4.成衣尺码说明(依赖部位，我觉得有用)* 5.特殊工艺流程（咱家用处不大感觉--分为裁前工艺、裁后工艺） 6.其他成本
+    @OneToMany(mappedBy = "salesOrder")
+    List<SalesOrderProcessDescription> salesOrderProcessDescriptionList = Lists.newArrayList();
 
     //todo 订单可能有各种附件
 }
