@@ -134,6 +134,11 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     @Column(name = "purchase_qty", precision = 5, scale = 2)
     private BigDecimal purchaseQty;
 
+    /**
+     * 排序
+     */
+    @Column(name = "sort")
+    private Integer sort;
 
     /**
      * 物料分色、分码、分量明细
