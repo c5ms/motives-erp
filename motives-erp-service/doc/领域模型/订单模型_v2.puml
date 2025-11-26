@@ -1,0 +1,149 @@
+@startuml
+
+title 订单业务模型
+left to right direction
+skinparam linetype ortho
+
+package 基础域 #lightcyan{
+    object Material{
+        物料类型:面料/辅料
+        ---
+        其他属性...
+    }
+}
+
+
+package 订单域 #lightblue{
+
+    object  SalesOrder {
+        * 内部订单号
+        * 客户ID
+        * 款式号
+
+        --
+        状态:草稿|已生效|已取消
+        --
+        尺码组:[string]
+        颜色组:[string]
+        --
+        ... 其他属性
+        币种
+        结算方式
+        备注
+    }
+
+    object  SalesOrderPo {
+        * 客户订单号
+        * 客户订单项
+        单价
+        交期
+        目的地
+        备注
+    }
+
+   object SalesOrderPoItem {
+            颜色
+            尺码
+            数量
+        }
+
+   object  SalesOrderBudget {
+           总费用:decimal
+           加工费:decimal
+           面料费:decimal
+           运输费:decimal
+           管理费:decimal
+           ...
+       }
+
+    object  SalesOrderMaterial {
+        部位
+        物料类型:面料/辅料
+        ---
+        是否分色:boolean
+        是否分码:boolean
+        单耗:decimal
+        规格，成分，幅宽，克重
+        损耗率:number
+        预算单价:decimal
+        是否超预算:boolean
+        --
+        确认状态:未确认|已确认
+        获取方式:自行自采|工厂采购|客户提供
+        下单状态:未下单、已下单、无需下单
+        采购进展:未采购、采购中、已采购、部分采购、无需采购
+        需求数量:decimal
+        已采数量:decimal
+        ---
+        配色:[订单物料配色]
+        配码:[订单物料配码]
+        配量:[订单物料配量]
+        ---
+        备注
+        --
+        + calculateMaterialRequirement(订单项目): 订单物料需求（domain value）
+    }
+
+
+    object SalesOrderMaterialColor {
+        成衣颜色
+        用料颜色
+    }
+
+    object SalesOrderMaterialSize {
+        成衣尺码
+        用料尺码
+    }
+
+    object  SalesOrderMaterialConsumption {
+        成衣尺码
+        成衣颜色
+        物料单耗
+    }
+}
+
+
+package 采购域 #lightgreen{
+    object MaterialRequirement {
+            * 内部订单号
+            * 客户订单号
+            * 客户订单项
+            * 客户ID
+            * 款式号
+            * 订单物料ID
+            ---
+            物料类型:面料/辅料
+            物料颜色，物料尺码
+            ---
+            下单状态:未下单、已下单、无需下单
+            采购状态:未采购、采购中、已采购、部分采购、无需采购
+            需求数量
+            已采数量
+    }
+    note bottom: SalesOrderPo x SalesOrderMaterial => MaterialRequirement
+}
+
+diamond dia
+
+
+SalesOrder  "1"--*"n" SalesOrderPo
+SalesOrderPo  "1"--*"n" SalesOrderPoItem
+SalesOrder  "1"--*"n" SalesOrderMaterial
+SalesOrder  "1"--*"1" SalesOrderBudget
+
+Material "1"*--"n" SalesOrderMaterial
+
+SalesOrderMaterial "1"--*"n" SalesOrderMaterialColor
+SalesOrderMaterial "1"--*"n" SalesOrderMaterialSize
+SalesOrderMaterial "1"--*"n" SalesOrderMaterialConsumption
+
+SalesOrderMaterial --> dia
+SalesOrderPoItem --> dia
+dia --> MaterialRequirement : 生成物料需求
+
+
+
+@enduml
+Order
+OrderItem
+OrderItemGood
