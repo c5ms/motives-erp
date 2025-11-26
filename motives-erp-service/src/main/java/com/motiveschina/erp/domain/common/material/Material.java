@@ -19,6 +19,7 @@ public class Material extends AbstractDomainRoot {
     /**
      * 类型 面料、辅料
      */
+    @Enumerated(EnumType.STRING)
     @Column(name = "category", nullable = false)
     private MaterialCategory category;
 
