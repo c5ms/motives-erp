@@ -10,7 +10,6 @@
       </app-panel>
 
 
-
       <app-panel :title="selectedSchema ? `${selectedSchema.label}` : '请选择左侧的分组后编辑字典项'" class="grow" :is-loading="bizDictGrid.isLoading">
         <template #title>
           <el-button type="primary" :icon="Add" :disabled="!canEditBizDict" @click="handleCreateBizDict()">新建</el-button>
@@ -22,12 +21,20 @@
           <el-table-column label="名称" prop="label" width="200" :formatter="appGridFormatter.link(handleEditBizDict)"/>
           <template v-for="property in selectedSchema?.extension">
             <el-table-column :label="property.label" width="150" v-slot="{row}">
-              {{ row.extension[property.name] }}
+              {{ row.extension[property.code] }}
             </el-table-column>
           </template>
           <el-table-column label="描述" prop="description"/>
-          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(dictionary.BizDictStatus)"/>
-          <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
+          <el-table-column label="状态" prop="status" width="200" align="center" :formatter="appGridFormatter.dict(dictionary.BizDictStatus)" v-slot="{row}">
+            <div class=" space-x-1">
+              <app-dict-render :dictionary="dictionary.BizDictStatus" :value="row.status"/>
+              <el-button-group>
+                <el-button :loading="bizDictEditor.isLoading" @click="handleEnable(row)" :icon="CheckOne" :disabled="!bizDictUtils.canEnable(row)">启用</el-button>
+                <el-button :loading="bizDictEditor.isLoading" @click="handleDisable(row)" :icon="Close" :disabled="!bizDictUtils.canDisable(row)">禁用</el-button>
+              </el-button-group>
+            </div>
+          </el-table-column>
+          <el-table-column label="操作" width="60" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
               <el-button :icon="Delete" @click="deleteBizDict(row)" :disabled="!bizDictUtils.canDelete(row)"/>
             </el-button-group>
@@ -99,11 +106,9 @@ import bizDictUtils from "@/application/view/service/bizDictUtils.ts";
 import dictionary from "@/application/common/dictionary.ts";
 import {BizDictStatus} from "@/application/common/enums.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
-
-import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import type {DictionarySchema} from "@/framework/util/Dictionary.ts";
 import BizDictionary from "@/application/common/BizDictionary.ts";
-import bizDictionary from "@/application/common/BizDictionary.ts";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
 
 const bizDictForm = useTemplateRef<FormInstance>('bizDictForm')
 const bizDictEditor = useDataEditor<BizDict>();
