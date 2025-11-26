@@ -8,7 +8,7 @@ import jakarta.persistence.Converter;
 import java.util.HashMap;
 import java.util.Map;
 
-@Converter(autoApply = true)
+@Converter
 public class StringMapConverter implements AttributeConverter<Map<String, String>, String> {
 
     private final ObjectMapper objectMapper = new ObjectMapper();

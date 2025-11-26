@@ -5,7 +5,7 @@ import cn.hutool.json.JSONUtil;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
-@Converter(autoApply = true)
+@Converter
 public class JSONObjectConverter implements AttributeConverter<JSONObject, String> {
 
     @Override

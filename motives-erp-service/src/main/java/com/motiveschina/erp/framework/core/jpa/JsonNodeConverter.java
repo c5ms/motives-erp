@@ -9,7 +9,7 @@ import jakarta.persistence.Converter;
  * JsonNode类型转换器
  * 用于在JPA实体中使用JsonNode类型，自动转换为数据库的TEXT类型存储
  */
-@Converter(autoApply = true)
+@Converter
 public class JsonNodeConverter implements AttributeConverter<JsonNode, String> {
 
     private static final ObjectMapper objectMapper = new ObjectMapper();
