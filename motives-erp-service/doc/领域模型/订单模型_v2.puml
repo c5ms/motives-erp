@@ -5,8 +5,8 @@ left to right direction
 skinparam linetype ortho
 
 package 基础域 #lightcyan{
-    object 物料{
-        物料类型： 面料/辅料
+    object Material{
+        物料类型:面料/辅料
         ---
         其他属性...
     }
@@ -15,16 +15,16 @@ package 基础域 #lightcyan{
 
 package 订单域 #lightblue{
 
-    object  销售订单 {
+    object  SalesOrder {
         * 内部订单号
         * 客户ID
         * 款式号
 
         --
-        状态：草稿|已生效|已取消
+        状态:草稿|已生效|已取消
         --
         尺码组:[string]
-        颜色组：[string]
+        颜色组:[string]
         --
         ... 其他属性
         币种
@@ -32,7 +32,7 @@ package 订单域 #lightblue{
         备注
     }
 
-    object  订单条目 {
+    object  SalesOrderItem {
         * 客户订单号
         * 客户订单项
         单价
@@ -41,58 +41,61 @@ package 订单域 #lightblue{
         备注
     }
 
-    object  订单项目 {
+   object SalesOrderProduct {
             颜色
             尺码
             数量
         }
-   object  订单预算 {
-           总费用：decimal
-           加工费：decimal
-           面料费：decimal
-           运输费：decimal
-           管理费：decimal
+
+   object  SalesOrderBudget {
+           总费用:decimal
+           加工费:decimal
+           面料费:decimal
+           运输费:decimal
+           管理费:decimal
            ...
        }
 
-    object  订单物料 {
+    object  SalesOrderMaterial {
         部位
-        物料类型： 面料/辅料
+        物料类型:面料/辅料
         ---
-        是否分色：boolean
-        是否分码：boolean
-        单耗： decimal
+        是否分色:boolean
+        是否分码:boolean
+        单耗:decimal
         规格，成分，幅宽，克重
         损耗率:number
+        预算单价:decimal
+        是否超预算:boolean
         --
-        确认状态：未确认|已确认
-        获取方式：自行自采|工厂采购|客户提供
-        下单状态：未下单、已下单、无需下单
-        采购状态：未采购、采购中、已采购、部分采购、无需采购
-        需求数量： decimal
-        已采数量： decimal
+        确认状态:未确认|已确认
+        获取方式:自行自采|工厂采购|客户提供
+        下单状态:未下单、已下单、无需下单
+        采购状态:未采购、采购中、已采购、部分采购、无需采购
+        需求数量:decimal
+        已采数量:decimal
         ---
-        配色：[订单物料配色]
-        配码：[订单物料配码]
-        配量：[订单物料配量]
+        配色:[订单物料配色]
+        配码:[订单物料配码]
+        配量:[订单物料配量]
         ---
         备注
         --
-        + calculateMaterialRequirement(订单项目): 订单物料需求（Dto）
+        + calculateMaterialRequirement(订单项目): 订单物料需求（domain value）
     }
 
 
-    object  订单物料配色 {
+    object SalesOrderMaterialColor {
         成衣颜色
         用料颜色
     }
 
-    object  订单物料配码 {
+    object SalesOrderMaterialSize {
         成衣尺码
         用料尺码
     }
 
-    object  订单物料配量 {
+    object  SalesOrderMaterialConsumption {
         成衣尺码
         成衣颜色
         物料单耗
@@ -101,7 +104,7 @@ package 订单域 #lightblue{
 
 
 package 采购域 #lightgreen{
-    object  物料需求 {
+    object MaterialRequirement {
             * 内部订单号
             * 客户订单号
             * 客户订单项
@@ -109,38 +112,38 @@ package 采购域 #lightgreen{
             * 款式号
             * 订单物料ID
             ---
-            物料类型： 面料/辅料
+            物料类型:面料/辅料
             物料颜色，物料尺码
             ---
-            下单状态：未下单、已下单、无需下单
-            采购状态：未采购、采购中、已采购、部分采购、无需采购
+            下单状态:未下单、已下单、无需下单
+            采购状态:未采购、采购中、已采购、部分采购、无需采购
             需求数量
             已采数量
     }
-    note bottom: 由订单项目 x （已确认）订单物料 => 生成需求明细
-
+    note bottom: SalesOrderItem x SalesOrderMaterial => MaterialRequirement
 }
-
 
 diamond dia
 
 
-销售订单  "1"--*"n" 订单条目
-订单条目  "1"--*"n" 订单项目
-销售订单  "1"--*"n" 订单物料
-销售订单  "1"--*"1" 订单预算
+SalesOrder  "1"--*"n" SalesOrderItem
+SalesOrderItem  "1"--*"n" SalesOrderProduct
+SalesOrder  "1"--*"n" SalesOrderMaterial
+SalesOrder  "1"--*"1" SalesOrderBudget
 
+Material "1"*--"n" SalesOrderMaterial
 
-物料 "1"*--"n" 订单物料
+SalesOrderMaterial "1"--*"n" SalesOrderMaterialColor
+SalesOrderMaterial "1"--*"n" SalesOrderMaterialSize
+SalesOrderMaterial "1"--*"n" SalesOrderMaterialConsumption
 
-订单物料 "1"--*"n" 订单物料配色
-订单物料 "1"--*"n" 订单物料配码
-订单物料 "1"--*"n" 订单物料配量
-
-订单物料 --> dia
-订单项目 --> dia
-dia --> 物料需求 : 订单物料需求
+SalesOrderMaterial --> dia
+SalesOrderProduct --> dia
+dia --> MaterialRequirement : 生成物料需求
 
 
 
 @enduml
+Order
+OrderItem
+OrderItemGood
