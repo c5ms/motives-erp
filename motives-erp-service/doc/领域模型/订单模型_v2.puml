@@ -32,7 +32,7 @@ package 订单域 #lightblue{
         备注
     }
 
-    object  SalesOrderItem {
+    object  SalesOrderPo {
         * 客户订单号
         * 客户订单项
         单价
@@ -41,7 +41,7 @@ package 订单域 #lightblue{
         备注
     }
 
-   object SalesOrderProduct {
+   object SalesOrderPoItem {
             颜色
             尺码
             数量
@@ -120,14 +120,14 @@ package 采购域 #lightgreen{
             需求数量
             已采数量
     }
-    note bottom: SalesOrderItem x SalesOrderMaterial => MaterialRequirement
+    note bottom: SalesOrderPo x SalesOrderMaterial => MaterialRequirement
 }
 
 diamond dia
 
 
-SalesOrder  "1"--*"n" SalesOrderItem
-SalesOrderItem  "1"--*"n" SalesOrderProduct
+SalesOrder  "1"--*"n" SalesOrderPo
+SalesOrderPo  "1"--*"n" SalesOrderPoItem
 SalesOrder  "1"--*"n" SalesOrderMaterial
 SalesOrder  "1"--*"1" SalesOrderBudget
 
@@ -138,7 +138,7 @@ SalesOrderMaterial "1"--*"n" SalesOrderMaterialSize
 SalesOrderMaterial "1"--*"n" SalesOrderMaterialConsumption
 
 SalesOrderMaterial --> dia
-SalesOrderProduct --> dia
+SalesOrderPoItem --> dia
 dia --> MaterialRequirement : 生成物料需求
 
 
