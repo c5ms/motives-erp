@@ -33,7 +33,13 @@ public class SalesOrderItem extends AbstractDomainRoot {
     private String customerOrderNo;
 
     /**
-     * 单价
+     * 客户子单号
+     */
+    @Column(name = "item_no", nullable = false, length = 50)
+    private String itemNo;
+
+    /**
+     * 成衣单价
      */
     @Column(name = "unit_price",nullable = false, precision = 10, scale = 2)
     private BigDecimal unitPrice;
@@ -41,8 +47,20 @@ public class SalesOrderItem extends AbstractDomainRoot {
     /**
      * 大货交期日期
      */
-    @Column(name = "bulk_delivery_date",nullable = false)
-    private LocalDate bulkDeliveryDate;
+    @Column(name = "delivery_date",nullable = false)
+    private LocalDate deliveryDate;
+
+    /**
+     * 交货地址
+     */
+    @Column(name = "delivery_address",nullable = false)
+    private LocalDate deliveryAddress;
+
+    /**
+     * 备注
+     */
+    @Column(name = "remark",nullable = false)
+    private LocalDate remark;
 
     /**
      * 订单色码数量明细

@@ -22,6 +22,12 @@ public class SalesOrderProcessDescription extends AbstractDomainRoot {
     private SalesOrder salesOrder;
 
     /**
+     * 工艺说明描述
+     */
+    @Column (name = "description", length = 500)
+    private String description;
+
+    /**
      * 工艺说明文件
      */
     @Column (name = "image", length = 500)

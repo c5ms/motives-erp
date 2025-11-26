@@ -27,13 +27,19 @@ public class SalesOrderColorSizeQty extends AbstractDomainRoot {
     @JoinColumn(name = "sales_order_item_id",nullable = false,referencedColumnName = "id")
     private SalesOrderItem salesOrderItem;
     /**
-     * 颜色
+     * 大货颜色
      */
     @Column (name = "color", nullable = false, length = 50)
     private String color;
 
     /**
-     * 色码
+     * 外文颜色
+     */
+    @Column (name = "color_en", nullable = false, length = 50)
+    private String colorEn;
+
+    /**
+     * 色号
      */
     @Column (name = "color_code", nullable = false, length = 50)
     private String colorCode;

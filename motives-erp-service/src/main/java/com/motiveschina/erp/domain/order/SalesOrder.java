@@ -6,7 +6,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -37,10 +36,10 @@ public class SalesOrder extends AbstractDomainRoot {
     private String styleNo;
 
     /**
-     * 预算项
+     * 成衣单件预算项构成
      */
-    //todo 有个字典配置项目，这里存对应key和值
-
+    @OneToOne(mappedBy = "salesOrder")
+    private SalesOrderBudget salesOrderBudget;
 
     /**
      * 订单类型 内外贸
@@ -66,11 +65,6 @@ public class SalesOrder extends AbstractDomainRoot {
     @Column(name = "product_name", nullable = false, length = 50)
     private String productName;
 
-    /**
-     * 单价 -- 展示使用
-     */
-    @Column(name = "unit_price",nullable = false, precision = 10, scale = 2)
-    private BigDecimal unitPrice;
 
     /**
      * 币种 (人民币、美元等)
@@ -81,17 +75,17 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 首件样交期日期
      */
-    @Column (name = "first_sample_delivery_date", nullable = false)
+    @Column (name = "first_sample_delivery_date")
     private LocalDate firstSampleDeliveryDate;
 
     /**
      * 船样交期日期
      */
-    @Column(name = "ship_sample_delivery_date", nullable = false)
+    @Column(name = "ship_sample_delivery_date")
     private LocalDate shipSampleDeliveryDate;
 
     /**
-     * 船样数量（可选）
+     * 船样数量，不参与计算（可选）
      */
     @Column(name = "ship_sample_quantity")
     private Integer shipSampleQuantity;
@@ -103,13 +97,6 @@ public class SalesOrder extends AbstractDomainRoot {
     private String shipSampleRemark;
 
     /**
-     * 大货交期日期 -- 展示使用
-     */
-    @Column(name = "bulk_delivery_date",nullable = false)
-    private LocalDate bulkDeliveryDate;
-
-
-    /**
      * 单位（如 件、套）
      */
     @Column (name = "unit")
@@ -119,12 +106,12 @@ public class SalesOrder extends AbstractDomainRoot {
      * 大货尺码（分号分隔，如“S;M”）
      */
     @Convert(converter = StringListConverter.class)
-    @Column(name = "bulk_sizes", columnDefinition = "JSON")
-    private List<String> bulkSizes;
+    @Column(name = "sizes", columnDefinition = "JSON")
+    private List<String> sizes;
 
 
     /**
-     *  颜色（分号分隔，如“红色;蓝色”）--根据分色明细数据汇总内容颜色字段
+     * 颜色（分号分隔，如“红色;蓝色”）--根据分色明细数据汇总内容颜色字段
      */
     @Convert(converter = StringListConverter.class)
     @Column(name = "colors", columnDefinition = "JSON")
@@ -145,8 +132,8 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 价格条款（如FOB、CIF）
      */
-    @Column(name = "price_term", length = 50)
-    private String priceTerm;
+    @Column(name = "incoterm", length = 50)
+    private String incoterm;
 
     /**
      * 结汇方式（如 电汇TT、信用证LC”）
@@ -165,7 +152,7 @@ public class SalesOrder extends AbstractDomainRoot {
      */
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private SalesOrderStatus status;
+    private SalesOrderStatus status = SalesOrderStatus.DRAFT;
 
     /**
      * 订单明细列表
@@ -185,5 +172,4 @@ public class SalesOrder extends AbstractDomainRoot {
     @OneToMany(mappedBy = "salesOrder")
     List<SalesOrderProcessDescription> salesOrderProcessDescriptionList = Lists.newArrayList();
 
-    //todo 订单可能有各种附件
 }

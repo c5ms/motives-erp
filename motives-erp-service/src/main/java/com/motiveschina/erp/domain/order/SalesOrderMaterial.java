@@ -33,8 +33,8 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     /**
      * 部位
      */
-    @Column(name = "Part")
-    private String Part;
+    @Column(name = "part")
+    private String part;
 
     /**
      * 二级分类
@@ -43,10 +43,10 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     private String subcategory;
 
     /**
-     * 名称
+     * 物料名称
      */
-    @Column(name = "name")
-    private String name;
+    @Column(name = "material_id")
+    private String materialId;
 
     /**
      * 规格说明
@@ -79,10 +79,10 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     private String unit;
 
     /**
-     * 采购类型 (采购、客供、预下、工厂采购)
+     * 采购类型 (采购、客供、工厂采购)
      */
     @Column(name = "purchase_type", length = 50)
-    private SalesOrderPurchaseType purchaseType;
+    private SalesOrderAcquireType acquireType;
 
     /**
      * 备注
@@ -97,12 +97,20 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     @Column(name = "order_status", length = 50)
     private SalesOrderMaterialStatus orderStatus;
 
+
     /**
      * 采购状态
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "purchase_status", length = 50)
     private SalesOrderPurchaseStatus purchaseStatus;
+
+    /**
+     * 提交锁定状态
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "is_submitted", length = 50)
+    private MaterialSubmitStatus isSubmitted = MaterialSubmitStatus.NOT_SUBMITTED;
 
     /**
      * 是否分色
@@ -123,16 +131,10 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     private BigDecimal lossRate;
 
     /**
-     * 需求数量
+     * 需求数量和(统计物料需求总数)
      */
     @Column(name = "demand_qty", precision = 5, scale = 2)
     private BigDecimal demandQty;
-
-    /**
-     * 采购数量
-     */
-    @Column(name = "purchase_qty", precision = 5, scale = 2)
-    private BigDecimal purchaseQty;
 
     /**
      * 排序

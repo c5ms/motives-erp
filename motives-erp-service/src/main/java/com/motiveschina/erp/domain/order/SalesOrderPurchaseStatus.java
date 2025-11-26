@@ -11,6 +11,8 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum SalesOrderPurchaseStatus implements DomainEnum {
     UNPLACED_PURCHASE("UNPLACED_PURCHASE", "未采购"),
+    PURCHASE_IN_PROGRESS("PURCHASE_IN_PROGRESS", "采购中"),
+    PARTIAL_PURCHASE("PARTIAL_PURCHASE", "部分采购"),
     PURCHASE_CONFIRMED("PURCHASE_CONFIRMED", "已采购"),
     NO_NEED_TO_PURCHASE ("NO_NEED_TO_PURCHASE", "无需采购");
 
