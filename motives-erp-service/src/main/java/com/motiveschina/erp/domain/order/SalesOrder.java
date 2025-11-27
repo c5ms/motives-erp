@@ -133,13 +133,13 @@ public class SalesOrder extends AbstractDomainRoot {
     private LocalDate shipSampleDeliveryDate;
 
     /**
-     * 船样数量，不参与计算（可选）
+     * 船样数量，不参与计算
      */
     @Column(name = "ship_sample_quantity")
     private Integer shipSampleQuantity;
 
     /**
-     * 船样备注（可选）
+     * 船样备注
      */
     @Column(name = "ship_sample_remark",length = 500)
     private String shipSampleRemark;
