@@ -15,7 +15,6 @@ package 基础域 #lightcyan{
 package 订单域 #lightblue{
 
     object   SalesOrderExecution {
-        * 内部订单号
         * 客户ID
         * 款式号
         命名
@@ -33,6 +32,7 @@ package 订单域 #lightblue{
     }
 
     object   SalesOrder {
+        * 内部订单号
         * 客户订单号
         * 客户订单项
         单价
