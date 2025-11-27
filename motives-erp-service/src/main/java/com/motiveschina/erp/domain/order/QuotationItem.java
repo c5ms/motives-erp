@@ -1,0 +1,56 @@
+package com.motiveschina.erp.domain.order;
+
+import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+
+
+@Getter
+@Setter
+@Entity
+@Table(name = "quotation_item")
+public class QuotationItem extends AbstractDomainRoot {
+
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "quotation_id")
+    private Quotation quotation;
+
+    @Column(name = "color", length = 100)
+    private String color;// 颜色
+
+    @Column(name = "quantity")
+    private Integer quantity;// 数量
+
+    @Column(name = "unit_cost", precision = 20, scale = 2)
+    private BigDecimal unitCost;// 单件成本
+
+    @Column(name = "unit_price", precision = 20, scale = 2)
+    private BigDecimal unitPrice;// 单价报价
+
+    @Column(name = "gp", precision = 20, scale = 2)
+    private BigDecimal gp;// GP
+
+    @Column(name = "currency", length = 50)
+    private String currency;// 币种
+
+    @Column(name = "is_return")
+    private Boolean isReturn = false;// 是否返单
+
+    @Column(name = "incoterms", length = 500)
+    private String incoterms ;// 价格条款
+
+    // 计算GP
+    public void calculateGp (){
+        if (this.unitPrice != null && this.unitCost != null && this.unitPrice.compareTo(BigDecimal.ZERO) > 0){
+            var subtract = this.unitPrice.subtract(this.unitCost);
+            this.gp = subtract.divide(this.unitPrice, 4, BigDecimal.ROUND_HALF_UP).multiply(BigDecimal.valueOf(100));
+        }
+    }
+
+
+
+}

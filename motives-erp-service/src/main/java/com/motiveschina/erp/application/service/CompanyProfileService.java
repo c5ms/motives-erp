@@ -2,7 +2,10 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.CompanyProfileDto;
 import com.motiveschina.erp.application.model.query.CompanyProfileQuery;
-import com.motiveschina.erp.domain.common.company.*;
+import com.motiveschina.erp.domain.common.company.CompanyProfile;
+import com.motiveschina.erp.domain.common.company.CompanyProfileFilter;
+import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
+import com.motiveschina.erp.domain.common.company.CompanyProfileStatus;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -10,7 +13,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Objects;
 import java.util.Optional;
 
 @Service

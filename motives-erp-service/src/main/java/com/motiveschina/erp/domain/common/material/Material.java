@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.common.material;
 
-import com.motiveschina.erp.domain.dictionary.BizDictStatus;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;

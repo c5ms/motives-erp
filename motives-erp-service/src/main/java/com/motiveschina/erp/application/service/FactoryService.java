@@ -2,11 +2,7 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.FactoryDto;
 import com.motiveschina.erp.application.model.query.FactoryQuery;
-import com.motiveschina.erp.domain.common.partner.Factory;
-import com.motiveschina.erp.domain.common.partner.FactoryContact;
-import com.motiveschina.erp.domain.common.partner.FactoryFilter;
-import com.motiveschina.erp.domain.common.partner.FactoryRepository;
-import com.motiveschina.erp.domain.common.partner.PartnerStatus;
+import com.motiveschina.erp.domain.common.partner.*;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;

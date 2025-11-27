@@ -1,8 +1,6 @@
 package com.motiveschina.erp.domain.common.user;
 
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.ErrorCode;
-import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.core.jpa.StringListConverter;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;

@@ -2,7 +2,10 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.ClauseDto;
 import com.motiveschina.erp.application.model.query.ClauseQuery;
-import com.motiveschina.erp.domain.common.clause.*;
+import com.motiveschina.erp.domain.common.clause.Clause;
+import com.motiveschina.erp.domain.common.clause.ClauseFilter;
+import com.motiveschina.erp.domain.common.clause.ClauseRepository;
+import com.motiveschina.erp.domain.common.clause.ClauseStatus;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;

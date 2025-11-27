@@ -1,0 +1,34 @@
+@startuml
+
+!theme plain
+top to bottom direction
+skinparam linetype ortho
+
+entity 报价单 {
+    报价单ID
+    报价单号
+    部门ID
+    客户ID
+    季节
+    款式号
+    品名
+    附件
+    备注
+    报价轮数
+    报价单状态
+}
+
+entity 报价单条目 {
+    报价单条目ID
+    颜色
+    数量
+    单件成本
+    单件报价
+    GP
+    币种
+    是否返单
+    价格条款
+}
+
+报价单  "1"--*"n" 报价单条目
+@enduml
