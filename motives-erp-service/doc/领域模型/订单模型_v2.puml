@@ -15,10 +15,9 @@ package 基础域 #lightcyan{
 package 订单域 #lightblue{
 
     object   SalesOrderExecution {
-        * 内部订单号
         * 客户ID
         * 款式号
-
+        命名
         --
         状态:草稿|已生效|已取消
         --
@@ -29,13 +28,11 @@ package 订单域 #lightblue{
         加工进展
         出运进展
         --
-        ... 其他属性
-        币种
-        结算方式
         备注
     }
 
     object   SalesOrder {
+        * 内部订单号
         * 客户订单号
         * 客户订单项
         单价
@@ -135,25 +132,21 @@ package 采购域 #lightgreen{
 diamond dia
 
 
- SalesOrderExecution  "1"--*"n"  SalesOrder
- SalesOrder  "1"--*"n"  SalesOrderItem
- SalesOrder  "1"--*"1"  SalesOrderBudget
- SalesOrderExecution  "1"--*"n"  SalesOrderMaterial
-
+SalesOrderExecution  "1"--*"n"  SalesOrder
+SalesOrder  "1"--*"n"  SalesOrderItem
+SalesOrder  "1"--*"1"  SalesOrderBudget
+SalesOrderExecution  "1"--*"n"  SalesOrderMaterial
 
 Material "1"*--"n"  SalesOrderMaterial
 
- SalesOrderMaterial "1"--*"n"  SalesOrderMaterialColor
- SalesOrderMaterial "1"--*"n"  SalesOrderMaterialSize
- SalesOrderMaterial "1"--*"n"  SalesOrderMaterialConsumption
+SalesOrderMaterial "1"--*"n"  SalesOrderMaterialColor
+SalesOrderMaterial "1"--*"n"  SalesOrderMaterialSize
+SalesOrderMaterial "1"--*"n"  SalesOrderMaterialConsumption
 
- SalesOrderMaterial --> dia
- SalesOrderItem --> dia
+SalesOrderMaterial --> dia
+SalesOrderItem --> dia
 dia --> MaterialRequirement : 生成物料需求
 
 
 
 @enduml
-Order
-OrderItem
-OrderItemGood

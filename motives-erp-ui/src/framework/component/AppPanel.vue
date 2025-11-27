@@ -122,6 +122,7 @@ watch(() => props.collapsed, (newValue) => {
 }
 
 .app-panel-container {
+  @apply flex flex-col size-full;
   &.is-full {
     @apply rounded  overflow-hidden border border-gray-300 h-full;
   }
@@ -147,7 +148,7 @@ watch(() => props.collapsed, (newValue) => {
 }
 
 .app-panel-body {
-  @apply p-3 transition-all duration-300 ease-in-out;
+  @apply p-3 transition-all duration-300 ease-in-out flex-1;
 }
 
 .app-panel-footer {
