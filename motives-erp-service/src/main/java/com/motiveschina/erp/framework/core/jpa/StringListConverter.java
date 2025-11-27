@@ -1,24 +1,22 @@
 package com.motiveschina.erp.framework.core.jpa;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import cn.hutool.json.JSONUtil;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 
 @Converter
 public class StringListConverter implements AttributeConverter<List<String>, String> {
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
-
     @Override
     public String convertToDatabaseColumn(List<String> attribute) {
-        if (attribute == null || attribute.isEmpty()) {
-            return "[]";
-        }
         try {
-            return objectMapper.writeValueAsString(attribute);
+            if (attribute == null || attribute.isEmpty()) {
+                return "[]";
+            }
+            return JSONUtil.toJsonStr(attribute);
         } catch (Exception e) {
             throw new IllegalArgumentException("Error converting list to JSON", e);
         }
@@ -26,11 +24,11 @@ public class StringListConverter implements AttributeConverter<List<String>, Str
 
     @Override
     public List<String> convertToEntityAttribute(String dbData) {
-        if (dbData == null || dbData.trim().isEmpty()) {
-            return List.of();
-        }
         try {
-            return Arrays.asList(objectMapper.readValue(dbData, String[].class));
+            if (dbData == null || dbData.trim().isEmpty()) {
+                return new ArrayList<>();
+            }
+            return JSONUtil.toList(dbData, String.class);
         } catch (Exception e) {
             throw new IllegalArgumentException("Error converting JSON to list", e);
         }

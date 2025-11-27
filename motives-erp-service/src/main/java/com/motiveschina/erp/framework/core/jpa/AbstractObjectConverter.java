@@ -1,37 +1,16 @@
 package com.motiveschina.erp.framework.core.jpa;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import cn.hutool.core.util.TypeUtil;
+import cn.hutool.json.JSONUtil;
 import jakarta.persistence.AttributeConverter;
+import jakarta.persistence.Converter;
 
-import java.lang.reflect.ParameterizedType;
-import java.lang.reflect.Type;
-
+@Converter
 public abstract class AbstractObjectConverter<Entity> implements AttributeConverter<Entity, String> {
 
-    protected static final ObjectMapper objectMapper = new ObjectMapper();
-
-    private volatile Class<Entity> entityClass;
-
     @SuppressWarnings("unchecked")
-    protected Class<Entity> getEntityClass() {
-        if (entityClass == null) {
-            synchronized (this) {
-                if (entityClass == null) {
-                    Type genericSuperclass = this.getClass().getGenericSuperclass();
-                    if (genericSuperclass instanceof ParameterizedType parameterizedType) {
-                        Type[] actualTypeArguments = parameterizedType.getActualTypeArguments();
-                        if (actualTypeArguments.length > 0 && actualTypeArguments[0] instanceof Class) {
-                            entityClass = (Class<Entity>) actualTypeArguments[0];
-                        } else {
-                            throw new IllegalStateException("Cannot determine entity class from generic type");
-                        }
-                    } else {
-                        throw new IllegalStateException("Cannot determine entity class from generic type");
-                    }
-                }
-            }
-        }
-        return entityClass;
+    private Class<Entity> getCLass() {
+        return (Class<Entity>) TypeUtil.getClass(TypeUtil.getTypeArgument(this.getClass(), 0));
     }
 
     @Override
@@ -40,7 +19,7 @@ public abstract class AbstractObjectConverter<Entity> implements AttributeConver
             if (attribute == null) {
                 return null;
             }
-            return objectMapper.writeValueAsString(attribute);
+            return JSONUtil.toJsonStr(attribute);
         } catch (Exception e) {
             throw new IllegalArgumentException("Error converting entity to database column", e);
         }
@@ -52,7 +31,7 @@ public abstract class AbstractObjectConverter<Entity> implements AttributeConver
             if (dbData == null || dbData.trim().isEmpty()) {
                 return null;
             }
-            return objectMapper.readValue(dbData, getEntityClass());
+            return JSONUtil.toBean(dbData, getCLass());
         } catch (Exception e) {
             throw new IllegalArgumentException("Error converting database column to entity", e);
         }
