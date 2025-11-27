@@ -9,6 +9,7 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @Table(name = "sales_order_execution")
@@ -22,7 +23,7 @@ public class SalesOrderExecution extends AbstractDomainRoot {
      * 客户信息
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id",nullable = false)
+    @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
 
     /**
@@ -47,7 +48,7 @@ public class SalesOrderExecution extends AbstractDomainRoot {
     /**
      * 备注
      */
-    @Column(name = "remark",nullable = false)
+    @Column(name = "remark", nullable = false)
     private LocalDate remark;
 
     /**
@@ -55,13 +56,13 @@ public class SalesOrderExecution extends AbstractDomainRoot {
      */
     @Convert(converter = StringListConverter.class)
     @Column(name = "sizes", columnDefinition = "JSON")
-    private List<String> sizes;
+    private List<String> sizes = new ArrayList<>();
 
     /**
      * 颜色组
      */
     @Convert(converter = StringListConverter.class)
     @Column(name = "colors", columnDefinition = "JSON")
-    private List<String> colors;
+    private List<String> colors = new ArrayList<>();
 
 }
