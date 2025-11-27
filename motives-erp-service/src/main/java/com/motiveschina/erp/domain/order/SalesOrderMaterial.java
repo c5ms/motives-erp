@@ -27,6 +27,13 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     private MaterialCategory category;
 
     /**
+     * 订单执行计划
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "execution_id", nullable = false)
+    private SalesOrderExecution execution;
+
+    /**
      * 部位
      */
     @Column(name = "part")

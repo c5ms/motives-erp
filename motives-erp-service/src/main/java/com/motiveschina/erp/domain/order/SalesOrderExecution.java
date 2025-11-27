@@ -12,6 +12,9 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 订单执行计划：用于管理一组大货订单的执行，会为其创建物料清单，预算。
+ */
 @Table(name = "sales_order_execution")
 @Entity
 @Getter
