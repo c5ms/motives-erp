@@ -6,13 +6,13 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public enum SalesOrderMaterialColorSizeType implements DomainEnum {
+public enum SalesOrderExecutionStatus implements DomainEnum {
 
-    GENERAL("GENERAL", "通用"),
-    SIZE_ONLY("SIZE_ONLY", "分码"),
-    COLOR_ONLY("COLOR_ONLY", "分色"),
-    COLOR_AND_SIZE("COLOR_AND_SIZE", "分色分码");
+    DRAFT("DRAFT", "草稿"),
+    ENABLED("ENABLED", "已启用"),
+    DISABLED("DISABLED", "已禁用");
 
     private final String code;
     private final String label;
+
 }

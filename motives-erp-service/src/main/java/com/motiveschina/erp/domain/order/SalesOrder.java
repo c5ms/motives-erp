@@ -97,6 +97,18 @@ public class SalesOrder extends AbstractDomainRoot {
     private Customer customer;
 
     /**
+     * 报价单ID
+     */
+    @Column(name = "sales_order_quotation_id")
+    private Long salesOrderQuotationId;
+
+    /**
+     * 执行规划ID
+     */
+    @Column(name = "sales_order_execution_id")
+    private Long SalesOrderExecutionId;
+
+    /**
      * 品名
      */
     @Column(name = "product_name", nullable = false, length = 50)
