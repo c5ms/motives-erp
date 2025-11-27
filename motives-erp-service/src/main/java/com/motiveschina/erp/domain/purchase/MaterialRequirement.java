@@ -73,8 +73,8 @@ public class MaterialRequirement {
     private String size;
 
     // 需求数量
-    @Column(name = "required_qty", nullable = false, precision = 22, scale = 4)
-    private BigDecimal requiredQty = BigDecimal.valueOf(0);
+    @Column(name = "demand_qty", nullable = false, precision = 22, scale = 4)
+    private BigDecimal demandQty = BigDecimal.valueOf(0);
 
     // 已采数量
     @Column(name = "purchased_qty", nullable = false, precision = 22, scale = 4)

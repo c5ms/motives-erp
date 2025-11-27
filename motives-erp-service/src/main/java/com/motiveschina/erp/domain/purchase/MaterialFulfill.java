@@ -28,7 +28,6 @@ public class MaterialFulfill {
     @Column(name = "type", nullable = false, length = 20)
     private MaterialFulfillType type;
 
-    // TODO 研究下，是用采购订单id，还是采购订单no，抑或设计一个类似OrderNo的值对象来处理？
     @Column(name = "purchase_order_id")
     private Long purchaseOrderId;
 
