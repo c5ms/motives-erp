@@ -1,11 +1,12 @@
 package com.motiveschina.erp.domain.common.fabric;
 
-import com.motiveschina.erp.domain.common.material.Material;
-import com.motiveschina.erp.domain.dictionary.BizDictStatus;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
+
 import java.math.BigDecimal;
 
 @Entity
@@ -122,9 +123,10 @@ public class Fabric extends AbstractDomainRoot {
     /**
      * 状态
      */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "status")
-    private BizDictStatus status = BizDictStatus.DRAFT;
+    // todo 定义面料状态枚举
+//    @Enumerated(EnumType.STRING)
+//    @Column(name = "status")
+//    private BizDictStatus status = BizDictStatus.DRAFT;
 
     /**
      * 采购单位
