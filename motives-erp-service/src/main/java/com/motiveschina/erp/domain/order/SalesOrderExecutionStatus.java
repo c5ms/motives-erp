@@ -9,8 +9,7 @@ import lombok.Getter;
 public enum SalesOrderExecutionStatus implements DomainEnum {
 
     DRAFT("DRAFT", "草稿"),
-    ENABLED("ENABLED", "已启用"),
-    DISABLED("DISABLED", "已禁用");
+    ENABLED("EFFECTIVE", "已生效");
 
     private final String code;
     private final String label;

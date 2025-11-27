@@ -9,7 +9,7 @@ import lombok.Getter;
  */
 @Getter
 @AllArgsConstructor
-public enum SalesOrderAcquireType implements DomainEnum {
+public enum SalesOrderMaterialAcquireType implements DomainEnum {
     SELF_PURCHASE("SELF_PURCHASE", "自主采购"),
     CUSTOMER_ASSIGNED("CUSTOMER_ASSIGNED", "客户指定"),
     FACTORY_PURCHASE ("FACTORY_PURCHASE", "工厂采购");

@@ -9,7 +9,7 @@ import lombok.Getter;
  */
 @Getter
 @AllArgsConstructor
-public enum SalesOrderPurchaseStatus implements DomainEnum {
+public enum SalesOrderMaterialProgress implements DomainEnum {
     UNPLACED_PURCHASE("UNPLACED_PURCHASE", "未采购"),
     PURCHASE_IN_PROGRESS("PURCHASE_IN_PROGRESS", "采购中"),
     PARTIAL_PURCHASE("PARTIAL_PURCHASE", "部分采购"),

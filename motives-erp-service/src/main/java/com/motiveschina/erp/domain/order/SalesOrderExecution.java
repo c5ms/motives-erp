@@ -22,7 +22,7 @@ public class SalesOrderExecution extends AbstractDomainRoot {
      * 客户信息
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id")
+    @JoinColumn(name = "customer_id",nullable = false)
     private Customer customer;
 
     /**

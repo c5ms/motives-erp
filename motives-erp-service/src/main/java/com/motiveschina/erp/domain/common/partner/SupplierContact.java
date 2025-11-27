@@ -16,6 +16,6 @@ public class SupplierContact extends AbstractContact {
 
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "supplier_id")
+    @JoinColumn(name = "supplier_id",nullable = false)
     private Supplier supplier;
 }

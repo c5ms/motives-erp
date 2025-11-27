@@ -18,7 +18,7 @@ public class SalesOrderProcessDescription extends AbstractDomainRoot {
      * 主订单ID
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "sales_order_id", nullable = false,referencedColumnName = "id")
+    @JoinColumn(name = "sales_order_id", nullable = false)
     private SalesOrder salesOrder;
 
     /**

@@ -98,7 +98,7 @@ public class Customer extends AbstractDomainRoot {
     private String remark;
 
     /**
-     * 支付方式 TT
+     *  结汇方式（如 电汇TT、信用证LC”）
      */
     @Column(name = "payment_method", length = 50)
     private String paymentMethod;

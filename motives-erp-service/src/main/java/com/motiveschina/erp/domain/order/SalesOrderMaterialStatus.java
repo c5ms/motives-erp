@@ -10,9 +10,8 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum SalesOrderMaterialStatus implements DomainEnum {
-    UNPLACED_ORDER("UNPLACED_ORDER", "未下单"),
-    ORDER_CONFIRMED("ORDER_CONFIRMED", "已下单"),
-    NO_NEED_TO_ORDER ("NO_NEED_TO_ORDER", "无需下单");
+    DRAFT("DRAFT", "草稿"),
+    SUBMITTED ("submitted", "已提交");
 
     private final String code;
     private final String label;

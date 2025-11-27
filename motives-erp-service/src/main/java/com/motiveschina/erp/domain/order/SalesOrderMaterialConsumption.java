@@ -23,7 +23,7 @@ public class SalesOrderMaterialConsumption {
      * 物料信息
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "sales_order_material_id",nullable = false,referencedColumnName = "id")
+    @JoinColumn(name = "sales_order_material_id",nullable = false)
     private SalesOrderMaterial salesOrderMaterial;
 
     /**

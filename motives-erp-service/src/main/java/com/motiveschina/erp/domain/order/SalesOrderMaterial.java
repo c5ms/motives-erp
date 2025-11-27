@@ -20,7 +20,7 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
      * 主订单ID
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "sales_order_id", nullable = false,referencedColumnName = "id")
+    @JoinColumn(name = "sales_order_id", nullable = false)
     private SalesOrder salesOrder;
 
     /**
@@ -82,13 +82,13 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
      * 采购类型 (采购、客供、工厂采购)
      */
     @Column(name = "purchase_type", length = 50)
-    private SalesOrderAcquireType acquireType;
+    private SalesOrderMaterialAcquireType acquireType;
 
     /**
-     * po订单号(指定某一个物料仅此po使用，其他po不使用)
+     * po订单号(指定某一个物料仅此订单使用)
      */
-    @Column(name = "order_no", length = 50)
-    private String orderNo;
+    @Column(name = "sales_order_id", length = 50)
+    private Long orderId;
 
     /**
      * 预算单价  -预留字段
@@ -108,27 +108,20 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     @Column(name = "remark", length = 500)
     private String remark;
 
-    /**
-     * 下单状态
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "order_status", length = 50)
-    private SalesOrderMaterialStatus orderStatus;
-
 
     /**
      * 采购进展
      */
     @Enumerated(EnumType.STRING)
-    @Column(name = "purchase_status", length = 50)
-    private SalesOrderPurchaseStatus purchaseStatus;
+    @Column(name = "progress", length = 50)
+    private SalesOrderMaterialProgress progress;
 
     /**
-     * 提交锁定状态
+     * 状态
      */
     @Enumerated(EnumType.STRING)
-    @Column(name = "is_submitted", length = 50)
-    private MaterialSubmitStatus isSubmitted = MaterialSubmitStatus.NOT_SUBMITTED;
+    @Column(name = "status", length = 50)
+    private SalesOrderMaterialStatus status = SalesOrderMaterialStatus.DRAFT;
 
     /**
      * 用量（如果是分用量,此值无效）
@@ -169,20 +162,20 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     /**
      * 排序
      */
-    @Column(name = "sort")
-    private Integer sort;
+    @Column(name = "sort_num")
+    private Integer sortNum;
 
     /**
      * 物料分色明细
      */
     @OneToMany(mappedBy = "salesOrderMaterial")
-    private List<SalesOrderMaterialColor> salesOrderMaterialColors = Lists.newArrayList();
+    private List<SalesOrderMaterialColor> colors = Lists.newArrayList();
 
     /**
      * 物料分码明细
      */
     @OneToMany(mappedBy = "salesOrderMaterial")
-    private List<SalesOrderMaterialSize> salesOrderMaterialSizes = Lists.newArrayList();
+    private List<SalesOrderMaterialSize> sizes = Lists.newArrayList();
 
     /**
      * 物料分码分量明细

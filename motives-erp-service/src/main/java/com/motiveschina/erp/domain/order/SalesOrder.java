@@ -3,6 +3,8 @@ package com.motiveschina.erp.domain.order;
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.order.support.SalesOrderBudgetConverter;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.jpa.StringListConverter;
 import jakarta.persistence.*;
@@ -24,8 +26,9 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 订单编号(系统生成)
      */
+    @Convert(converter = OrderNoJpaConverter.class)
     @Column(name = "order_no", unique = true, length = 50)
-    private String orderNo;
+    private OrderNo orderNo;
 
     /**
      * 订单日期
@@ -55,11 +58,11 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 客户子单号
      */
-    @Column(name = "item_no", nullable = false, length = 50)
-    private String itemNo;
+    @Column (name = "customer_order_item_no", nullable = false, length = 50)
+    private String customerOrderItemNo;
 
     /**
-     * 成衣单件预算项构成JSON
+     * 成衣单件预算项构成
      */
     @Convert(converter = SalesOrderBudgetConverter.class)
     @Column(name = "budget")
@@ -84,7 +87,7 @@ public class SalesOrder extends AbstractDomainRoot {
     private LocalDate deliveryAddress;
 
     /**
-     * 订单样图
+     * 订单样图 (可选)
      */
     @Column (name = "image", length = 500)
     private String image;
@@ -93,20 +96,20 @@ public class SalesOrder extends AbstractDomainRoot {
      * 客户信息
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id")
+    @JoinColumn(name = "customer_id",nullable = false)
     private Customer customer;
 
     /**
      * 报价单ID
      */
-    @Column(name = "sales_order_quotation_id")
-    private Long salesOrderQuotationId;
+    @Column(name = "quotation_id")
+    private Long quotationId;
 
     /**
      * 执行规划ID
      */
-    @Column(name = "sales_order_execution_id")
-    private Long SalesOrderExecutionId;
+    @Column(name = "execution_id")
+    private Long executionId;
 
     /**
      * 品名
@@ -151,14 +154,14 @@ public class SalesOrder extends AbstractDomainRoot {
     private String unit;
 
     /**
-     * 大货尺码（分号分隔，如“S;M”）
+     * 尺码
      */
     @Convert(converter = StringListConverter.class)
     @Column(name = "sizes", columnDefinition = "JSON")
     private List<String> sizes;
 
     /**
-     * 颜色（分号分隔，如“红色;蓝色”）
+     * 颜色
      */
     @Convert(converter = StringListConverter.class)
     @Column(name = "colors", columnDefinition = "JSON")
@@ -167,8 +170,8 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 大货件数总数（自动合计分色用量）
      */
-    @Column(name = "bulk_quantity")
-    private Integer bulkQuantity;
+    @Column(name = "total_quantity")
+    private Integer totalQuantity;
 
     /**
      * 季节（如“春”“秋”）
@@ -179,14 +182,14 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 价格条款（如FOB、CIF）
      */
-    @Column(name = "incoterm", length = 50)
-    private String incoterm;
+    @Column(name = "incoterms", length = 50)
+    private String incoterms;
 
     /**
      * 结汇方式（如 电汇TT、信用证LC”）
      */
-    @Column(name= "settlement_method",length = 50)
-    private String settlementMethod;
+    @Column(name= "payment_method",length = 50)
+    private String paymentMethod;
 
     /**
      * 订单状态
@@ -205,11 +208,11 @@ public class SalesOrder extends AbstractDomainRoot {
      * 订单色码数量明细
      */
     @OneToMany(mappedBy = "salesOrder")
-    private List<SalesOrderItem> salesOrderPoItems = Lists.newArrayList();
+    private List<SalesOrder> items = Lists.newArrayList();
 
     /**
      * 工艺说明
      */
     @OneToMany(mappedBy = "salesOrder")
-    List<SalesOrderProcessDescription> salesOrderProcessDescriptionList = Lists.newArrayList();
+    List<SalesOrderProcessDescription> processDescriptions = Lists.newArrayList();
 }
