@@ -59,13 +59,13 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     /**
      * 幅宽(m)
      */
-    @Column(name = "width", precision = 5, scale = 2)
-    private BigDecimal width;
+    @Column(name = "width")
+    private String width;
 
     /**
      * 克重g/m²
      */
-    @Column(name = "gram_weight", precision = 5, scale = 2)
+    @Column(name = "gram_weight")
     private BigDecimal gramWeight;
 
     /**
