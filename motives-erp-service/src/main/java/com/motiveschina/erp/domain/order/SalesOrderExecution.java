@@ -2,6 +2,8 @@ package com.motiveschina.erp.domain.order;
 
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.core.ErrorCode;
+import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.core.jpa.StringListConverter;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -21,6 +23,8 @@ import java.util.List;
 @Setter
 @FieldNameConstants
 public class SalesOrderExecution extends AbstractDomainRoot {
+
+    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
 
     /**
      * 客户信息
@@ -52,7 +56,7 @@ public class SalesOrderExecution extends AbstractDomainRoot {
      * 备注
      */
     @Column(name = "remark", nullable = false)
-    private LocalDate remark;
+    private String remark;
 
     /**
      * 尺码组

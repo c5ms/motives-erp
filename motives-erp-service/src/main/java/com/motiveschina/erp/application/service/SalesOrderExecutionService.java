@@ -1,0 +1,66 @@
+package com.motiveschina.erp.application.service;
+
+import com.motiveschina.erp.application.model.command.SalesOrderExecutionSaveCommand;
+import com.motiveschina.erp.application.model.query.SalesOrderExecutionQuery;
+import com.motiveschina.erp.domain.common.partner.Customer;
+import com.motiveschina.erp.domain.common.partner.CustomerRepository;
+import com.motiveschina.erp.domain.order.*;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+public class SalesOrderExecutionService {
+
+    private final SalesOrderExecutionRepository salesOrderExecutionRepository;
+    private final CustomerRepository customerRepository;
+
+    @Transactional(rollbackFor = Exception.class)
+    public SalesOrderExecution save(SalesOrderExecutionSaveCommand command) {
+        var execution = Optional.ofNullable(command.getId())
+            .map(salesOrderExecutionRepository::require)
+            .orElseGet(SalesOrderExecution::new);
+
+        Customer customer = customerRepository.require(command.getCustomerId());
+        execution.setCustomer(customer);
+
+        execution.setStyleNo(command.getStyleNo());
+        execution.setName(command.getName());
+        execution.setRemark(command.getRemark());
+
+        if (execution.isNew()) {
+            execution.setStatus(SalesOrderExecutionStatus.DRAFT);
+        }
+
+        return salesOrderExecutionRepository.save(execution);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void delete(Long id) {
+        var execution = salesOrderExecutionRepository.require(id);
+        AssertionUtils.must(execution.getStatus() == SalesOrderExecutionStatus.DRAFT, SalesOrderExecution.INVALID_STATUS);
+        salesOrderExecutionRepository.delete(execution);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<SalesOrderExecution> query(SalesOrderExecutionQuery query, Pageable pageable) {
+        var filter = SalesOrderExecutionFilter.builder()
+            .customerId(query.getCustomerId())
+            .styleNo(query.getStyleNo())
+            .name(query.getName())
+            .status(query.getStatus())
+            .build();
+        return salesOrderExecutionRepository.query(filter, pageable);
+    }
+
+
+}
+

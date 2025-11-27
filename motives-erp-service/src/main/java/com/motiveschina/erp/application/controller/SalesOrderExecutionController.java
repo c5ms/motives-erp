@@ -1,0 +1,62 @@
+package com.motiveschina.erp.application.controller;
+
+import com.motiveschina.erp.application.converter.SalesOrderExecutionConverter;
+import com.motiveschina.erp.application.model.command.SalesOrderExecutionSaveCommand;
+import com.motiveschina.erp.application.model.dto.SalesOrderExecutionDto;
+import com.motiveschina.erp.application.model.query.SalesOrderExecutionQuery;
+import com.motiveschina.erp.application.service.SalesOrderExecutionService;
+import com.motiveschina.erp.framework.core.PageResult;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.SortDefault;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+@RestController
+@Tag(name = "订单执行计划管理", description = "订单执行计划的管理接口")
+@RequiredArgsConstructor
+public class SalesOrderExecutionController {
+
+    private final SalesOrderExecutionService salesOrderExecutionService;
+    private final SalesOrderExecutionConverter salesOrderExecutionConverter;
+
+    @Operation(summary = "保存")
+    @PostMapping("salesOrderExecution.save")
+    public SalesOrderExecutionDto save(@Valid @RequestBody SalesOrderExecutionSaveCommand command) {
+        var execution = salesOrderExecutionService.save(command);
+        return salesOrderExecutionConverter.toDto(execution);
+    }
+
+    @Operation(summary = "根据ID获取")
+    @GetMapping("salesOrderExecution.getById")
+    public Optional<SalesOrderExecutionDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
+        return salesOrderExecutionConverter.toDto(id);
+    }
+
+    @Operation(summary = "删除")
+    @PostMapping("salesOrderExecution.delete")
+    public void delete(@Parameter(description = "ID") @RequestParam Long id) {
+        salesOrderExecutionService.delete(id);
+    }
+
+    @Operation(summary = "分页查询")
+    @GetMapping("salesOrderExecution.query")
+    public PageResult<SalesOrderExecutionDto> query(@ParameterObject SalesOrderExecutionQuery query,
+                                                    @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+        var result = salesOrderExecutionService.query(query, pageable);
+        return PageResult.of(result.getContent(), result.getTotalElements())
+            .map(salesOrderExecutionConverter::toDto);
+    }
+
+}
+
