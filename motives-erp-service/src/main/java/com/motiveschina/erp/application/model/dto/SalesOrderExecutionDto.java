@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.domain.order.SalesOrderExecutionStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -25,8 +26,8 @@ public class SalesOrderExecutionDto {
     @Schema(description = "客户ID")
     private Long customerId;
 
-    @Schema(description = "客户名称")
-    private String customerName;
+    @Schema(description = "客户信息")
+    private CustomerVo customer;
 
     @Schema(description = "款号")
     private String styleNo;

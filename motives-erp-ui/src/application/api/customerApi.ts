@@ -6,6 +6,7 @@ export interface CustomerQuery {
   code?: string;
   name?: string;
   status?: PartnerStatus;
+  deleted?: boolean;
 }
 
 export interface CustomerContact {
@@ -48,6 +49,13 @@ export interface Customer {
   contacts?: CustomerContact[];
 }
 
+export interface CustomerVo {
+  id?: number;
+  code?: string;
+  name?: string;
+  shortName?: string;
+}
+
 class CustomerApi {
 
   query(params: CustomerQuery, page: PageQuery) {
@@ -77,6 +85,10 @@ class CustomerApi {
 
   disable(id: number) {
     return http.post<Customer>(`customer.disable?id=${id}`);
+  }
+
+  list(params: CustomerQuery) {
+    return http.get<Customer[]>("customer.list", params);
   }
 }
 

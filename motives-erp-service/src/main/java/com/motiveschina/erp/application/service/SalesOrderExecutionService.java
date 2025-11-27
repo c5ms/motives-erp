@@ -83,5 +83,10 @@ public class SalesOrderExecutionService {
         var execution = salesOrderExecutionRepository.require(executionId);
         return salesOrderRepository.findOrdersForCustomer(execution.getCustomerId(), List.of(SalesOrderStatus.EFFECTIVE));
     }
+
+    @Transactional(readOnly = true)
+    public List<SalesOrder> listBoundOrders(Long executionId) {
+        return salesOrderRepository.findByExecutionId(executionId);
+    }
 }
 

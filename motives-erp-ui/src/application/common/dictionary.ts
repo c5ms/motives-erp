@@ -6,6 +6,8 @@ import PartnerStatus from "@/application/common/dictionary/PartnerStatus.ts";
 import CompanyProfileStatus from "@/application/common/dictionary/CompanyProfileStatus.ts";
 import ClauseType from "@/application/common/dictionary/ClauseType.ts";
 import ClauseStatus from "@/application/common/dictionary/ClauseStatus.ts";
+import SalesOrderExecutionStatus from "@/application/common/dictionary/SalesOrderExecutionStatus.ts";
+import SalesOrderStatus from "@/application/common/dictionary/SalesOrderStatus.ts";
 
 const dictionary = {
   BizDictStatus,
@@ -16,6 +18,8 @@ const dictionary = {
   CompanyProfileStatus,
   ClauseType,
   ClauseStatus,
+  SalesOrderExecutionStatus,
+  SalesOrderStatus,
 };
 
 export default dictionary;

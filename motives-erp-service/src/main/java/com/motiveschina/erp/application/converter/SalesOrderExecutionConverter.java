@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.converter;
 
+import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.SalesOrderExecutionDto;
 import com.motiveschina.erp.domain.order.SalesOrderExecution;
 import com.motiveschina.erp.domain.order.SalesOrderExecutionRepository;
@@ -27,11 +28,16 @@ public class SalesOrderExecutionConverter {
         if (execution == null) {
             return null;
         }
+
+        var customerVo = execution.getCustomerId() != null
+            ? SpringUtil.getBean(CustomerConverter.class).toVo(execution.getCustomerId()).orElse(null)
+            : null;
+
         return SalesOrderExecutionDto.builder()
             .id(execution.getId())
             .version(execution.getVersion())
-            .customerId(execution.getCustomerId() != null ? execution.getCustomerId().getId() : null)
-            .customerName(execution.getCustomerId() != null ? execution.getCustomerId().getName() : null)
+            .customerId(execution.getCustomerId())
+            .customer(customerVo)
             .styleNo(execution.getStyleNo())
             .name(execution.getName())
             .status(execution.getStatus())

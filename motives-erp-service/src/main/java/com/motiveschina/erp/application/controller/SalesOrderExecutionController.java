@@ -81,5 +81,12 @@ public class SalesOrderExecutionController {
         var orders = salesOrderExecutionService.listAvailableOrders(executionId);
         return orders.stream().map(salesOrderConverter::toDto).toList();
     }
+
+    @Operation(summary = "查询已绑定到执行计划的订单列表")
+    @GetMapping("salesOrderExecution.listBoundOrders")
+    public List<SalesOrderDto> listBoundOrders(@Parameter(description = "执行计划ID") @RequestParam Long executionId) {
+        var orders = salesOrderExecutionService.listBoundOrders(executionId);
+        return orders.stream().map(salesOrderConverter::toDto).toList();
+    }
 }
 

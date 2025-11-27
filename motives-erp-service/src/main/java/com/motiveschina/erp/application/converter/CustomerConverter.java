@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.CustomerContactDto;
 import com.motiveschina.erp.application.model.dto.CustomerDto;
+import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.CustomerContact;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
@@ -61,6 +62,25 @@ public class CustomerConverter {
             .status(customer.getStatus())
             .disableTime(customer.getDisableTime())
             .contacts(toContactDtos(customer.getContacts()))
+            .build();
+    }
+
+    public Optional<CustomerVo> toVo(Long id) {
+        if (id == null) {
+            return Optional.empty();
+        }
+        return customerRepository.findById(id).map(this::toVo);
+    }
+
+    public CustomerVo toVo(Customer customer) {
+        if (customer == null) {
+            return null;
+        }
+        return CustomerVo.builder()
+            .id(customer.getId())
+            .code(customer.getCode())
+            .name(customer.getName())
+            .shortName(customer.getShortName())
             .build();
     }
 

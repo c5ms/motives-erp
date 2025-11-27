@@ -1,0 +1,97 @@
+<template>
+  <app-page :is-loading="loading.isLoading" use-scroll>
+    <div class="space-y-1" v-if="isReady">
+      <app-panel title="执行计划信息" :icon="FileText" :is-loading="loading.isLoading">
+        <template #buttons>
+          <el-button-group>
+            <el-button type="danger" :icon="Delete" @click="handleDelete()" :disabled="!executionUtils.canDelete(state.execution!)" :loading="loading.isLoading">删除</el-button>
+          </el-button-group>
+        </template>
+        <el-descriptions :column="2" border>
+          <el-descriptions-item label="款号">
+            <span class="font-medium">{{ state.execution!.styleNo || '未设置' }}</span>
+          </el-descriptions-item>
+          <el-descriptions-item label="名称">
+            <span class="font-medium">{{ state.execution!.name || '未设置' }}</span>
+          </el-descriptions-item>
+          <el-descriptions-item label="状态">
+            <app-dict-render :dictionary="dictionary.SalesOrderExecutionStatus" :value="state.execution!.status"/>
+          </el-descriptions-item>
+          <el-descriptions-item label="客户">
+            <span class="font-medium">{{ state.execution!.customer?.name || '未选择' }}</span>
+          </el-descriptions-item>
+          <el-descriptions-item label="备注" :span="2">
+            <span class="font-medium">{{ state.execution!.remark || '无' }}</span>
+          </el-descriptions-item>
+        </el-descriptions>
+      </app-panel>
+      <sales-order-execution-orders :execution="state.execution!" v-model:orders="state.orders"/>
+    </div>
+  </app-page>
+</template>
+
+<script setup lang="ts">
+import {computed, reactive} from "vue";
+import AppPage from "@/framework/component/AppPage.vue";
+import type {SalesOrderExecution} from "@/application/api/salesOrderExecutionApi.ts";
+import salesOrderExecutionApi from "@/application/api/salesOrderExecutionApi.ts";
+import {useLoading} from "@/framework/util/UseLoading.ts";
+import notifier from "@/framework/util/Notifier.ts";
+import {Delete, FileText} from "@icon-park/vue-next";
+import AppPanel from "@/framework/component/AppPanel.vue";
+import dictionary from "@/application/common/dictionary.ts";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
+import SalesOrderExecutionOrders from "@/application/view/component/sales/SalesOrderExecutionOrders.vue";
+import type {SalesOrder} from "@/application/api/salesOrderApi.ts";
+
+const props = defineProps<{
+  id: number;
+}>()
+
+const emits = defineEmits(['saved', 'deleted'])
+const loading = useLoading(false)
+
+const executionUtils = {
+  canDelete: (execution: SalesOrderExecution) => {
+    return execution.status === 'DRAFT';
+  }
+}
+
+const state = reactive({
+  execution: null as SalesOrderExecution | null,
+  orders: [] as SalesOrder[],
+})
+
+const loadExecution = async () => {
+  try {
+    loading.startLoading();
+    state.execution = await salesOrderExecutionApi.getById(props.id);
+  } catch (error) {
+    console.error('加载执行计划失败:', error);
+    notifier.messageError('加载执行计划失败');
+  } finally {
+    loading.finishLoading();
+  }
+};
+
+const handleDelete = async () => {
+  try {
+    await notifier.messageConfirm('确认删除该执行计划吗？');
+    loading.startLoading();
+    await salesOrderExecutionApi.delete(state.execution!.id!);
+    notifier.messageSuccess('执行计划删除成功');
+    emits('deleted');
+  } catch (error) {
+    console.error('删除执行计划失败:', error);
+  } finally {
+    loading.finishLoading();
+  }
+};
+
+const isReady = computed(() => {
+  return !!state.execution
+})
+
+loadExecution()
+</script>
+
