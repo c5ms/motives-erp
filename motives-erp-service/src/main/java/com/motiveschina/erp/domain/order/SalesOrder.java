@@ -215,6 +215,6 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 工艺说明
      */
-    @OneToMany(mappedBy = "salesOrder")
+    @OneToMany(mappedBy = "salesOrder", cascade = CascadeType.ALL)
     private List<SalesOrderProcessDescription> processDescriptions = Lists.newArrayList();
 }
