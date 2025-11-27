@@ -165,21 +165,21 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
      * 物料分色明细
      */
     @Convert(converter = SalesOrderMaterialColorConverter.class)
-    @Column(name = "color_config")
+    @Column(name = "color_config", columnDefinition = "JSON")
     private List<SalesOrderMaterialColor> colors = Lists.newArrayList();
 
     /**
      * 物料分码明细
      */
     @Convert(converter = SalesOrderMaterialSizeConverter.class)
-    @Column(name = "size_config")
+    @Column(name = "size_config", columnDefinition = "JSON")
     private List<SalesOrderMaterialSize> sizes = Lists.newArrayList();
 
     /**
      * 物料分码分量明细
      */
     @Convert(converter = SalesOrderMaterialConsumptionConverter.class)
-    @Column(name = "consumption_config")
+    @Column(name = "consumption_config", columnDefinition = "JSON")
     private List<SalesOrderMaterialConsumption> consumptions = Lists.newArrayList();
 
 
