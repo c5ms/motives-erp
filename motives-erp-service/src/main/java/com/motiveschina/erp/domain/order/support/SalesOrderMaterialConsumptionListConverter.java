@@ -4,7 +4,7 @@ import com.motiveschina.erp.domain.order.SalesOrderMaterialConsumption;
 import com.motiveschina.erp.framework.core.jpa.AbstractListConverter;
 import jakarta.persistence.Converter;
 
-@Converter(autoApply = false)
+@Converter
 public class SalesOrderMaterialConsumptionListConverter extends AbstractListConverter<SalesOrderMaterialConsumption> {
 }
 
