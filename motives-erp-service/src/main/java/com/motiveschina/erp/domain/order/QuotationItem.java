@@ -40,8 +40,8 @@ public class QuotationItem extends AbstractDomainRoot {
     @Column(name = "is_return")
     private Boolean isReturn = false;// 是否返单
 
-    @Column(name = "price_term", length = 500)
-    private String priceTerm;// 价格条款
+    @Column(name = "incoterms", length = 500)
+    private String incoterms ;// 价格条款
 
     // 计算GP
     public void calculateGp (){
