@@ -9,8 +9,8 @@ import lombok.Getter;
 public enum QuotationStatus implements DomainEnum {
 
     DRAFT("DRAFT", "草稿"),
-    ENABLED("ENABLED", "已启用"),
-    DISABLED("DISABLED", "已禁用");
+    EFFECTIVE("EFFECTIVE", "已生效"),
+    DISABLED("DISABLED", "已失效");
 
     private final String code;
     private final String label;

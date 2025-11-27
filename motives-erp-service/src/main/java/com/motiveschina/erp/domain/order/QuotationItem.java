@@ -19,10 +19,6 @@ public class QuotationItem extends AbstractDomainRoot {
     @JoinColumn(name = "quotation_id")
     private Quotation quotation;
 
-
-    @Column(name = "item_no", length = 50)
-    private String itemNo;// 明细编号
-
     @Column(name = "color", length = 100)
     private String color;// 颜色
 
@@ -43,6 +39,17 @@ public class QuotationItem extends AbstractDomainRoot {
 
     @Column(name = "is_return")
     private Boolean isReturn = false;// 是否返单
+
+    @Column(name = "price_term", length = 500)
+    private String priceTerm;// 价格条款
+
+    // 计算GP
+    public void calculateGp (){
+        if (this.unitPrice != null && this.unitCost != null && this.unitPrice.compareTo(BigDecimal.ZERO) > 0){
+            var subtract = this.unitPrice.subtract(this.unitCost);
+            this.gp = subtract.divide(this.unitPrice, 4, BigDecimal.ROUND_HALF_UP).multiply(BigDecimal.valueOf(100));
+        }
+    }
 
 
 

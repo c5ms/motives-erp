@@ -1,6 +1,8 @@
 package com.motiveschina.erp.domain.order;
 
 import com.motiveschina.erp.domain.common.partner.Customer;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
@@ -19,21 +21,22 @@ import java.util.List;
 public class Quotation extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
 
-    @Column(name = "no", nullable = false, length = 50)
-    private String no;// 编号
+    @Convert(converter = OrderNoJpaConverter.class)
+    @Column(name = "no", unique = true, length = 50)
+    private OrderNo no;// 编号
 
     @Column(name = "department_id", nullable = false, length = 50)
     private Long departmentId;// 部门id
 
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_code")
+    @JoinColumn(name = "customer_id")
     private Customer customer;// 客户
 
     @Column(name = "season", length = 50)
     private String season;// 季节
 
-    @Column(name = "style_number", length = 50)
-    private String styleNumber;// 款号
+    @Column(name = "style_no", length = 50)
+    private String styleNo;// 款号
 
     @Column(name = "product_name", length = 100)
     private String productName;// 品名
@@ -41,8 +44,8 @@ public class Quotation extends AbstractDomainRoot {
     @Column(name = "attachment", length = 500)
     private String attachment;// 附件
 
-    @Column(name = "other_instructions", length = 500)
-    private String otherInstructions;// 其他说明
+    @Column(name = "remark", length = 500)
+    private String remark;// 备注
 
     // 关联实体
     @OneToMany(mappedBy = "quotation", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -53,21 +56,21 @@ public class Quotation extends AbstractDomainRoot {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
-    private QuotationStatus status = QuotationStatus.DRAFT; // 供应商状态
+    private QuotationStatus status = QuotationStatus.DRAFT; // 报价单状态
 
 
     public void enable() {
         AssertionUtils.must(this.status == QuotationStatus.DISABLED, INVALID_STATUS);
-        this.status = QuotationStatus.ENABLED;
+        this.status = QuotationStatus.EFFECTIVE;
     }
 
     public void disable() {
-        AssertionUtils.must(this.status == QuotationStatus.ENABLED, INVALID_STATUS);
+        AssertionUtils.must(this.status == QuotationStatus.EFFECTIVE, INVALID_STATUS);
         this.status = QuotationStatus.DISABLED;
     }
 
     public void submit() {
         AssertionUtils.must(this.status == QuotationStatus.DRAFT, INVALID_STATUS);
-        this.status = QuotationStatus.ENABLED;
+        this.status = QuotationStatus.EFFECTIVE;
     }
 }
