@@ -44,6 +44,10 @@ class BizDictApi {
   disable(id: number) {
     return http.post<BizDict>(`bizDict.disable?id=${id}`)
   }
+
+  saveBatch(bizDicts: BizDict[]) {
+    return http.post<Array<BizDict>>('bizDict.saveBatch', bizDicts)
+  }
 }
 
 export default new BizDictApi();

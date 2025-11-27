@@ -140,19 +140,27 @@ const handleImport = async () => {
   isImporting.value = true;
   importResult.value = {success: 0, failed: 0};
 
-  const promises = previewData.value.map(async (item) => {
-    try {
-      await bizDictApi.save(item);
+  try {
+    const itemsToImport = previewData.value.map(item => ({
+      dictionary: item.dictionary,
+      code: item.code,
+      label: item.label,
+      description: item.description,
+      status: item.status,
+      extension: item.extension
+    }));
+    await bizDictApi.saveBatch(itemsToImport);
+    previewData.value.forEach(item => {
       item.importStatus = 'success';
       importResult.value!.success++;
-    } catch (error: any) {
+    });
+  } catch (error: any) {
+    previewData.value.forEach(item => {
       item.importStatus = 'error';
-      item.errorMessage = error?.message || '保存失败';
+      item.errorMessage = error?.message || '批量保存失败';
       importResult.value!.failed++;
-    }
-  });
-
-  await Promise.all(promises);
+    });
+  }
 
   isImporting.value = false;
 

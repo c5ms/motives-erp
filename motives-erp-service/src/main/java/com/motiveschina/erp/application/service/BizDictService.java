@@ -75,5 +75,10 @@ public class BizDictService {
     public List<BizDict> listAll() {
         return bizDictRepository.findAll();
     }
+
+    @Transactional(rollbackFor = Exception.class)
+    public List<BizDict> saveBatch(List<BizDictDto> dtos) {
+        return dtos.stream().map(this::save).toList();
+    }
 }
 

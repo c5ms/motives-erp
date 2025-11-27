@@ -78,5 +78,13 @@ public class BizDictController {
             .map(bizDictConverter::toDto)
             .collect(Collectors.toList());
     }
+
+    @Operation(summary = "批量保存")
+    @PostMapping("bizDict.saveBatch")
+    public List<BizDictDto> saveBatch(@Valid @RequestBody List<BizDictDto> dtos) {
+        return bizDictService.saveBatch(dtos).stream()
+            .map(bizDictConverter::toDto)
+            .collect(Collectors.toList());
+    }
 }
 

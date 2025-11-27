@@ -10,16 +10,16 @@
       </app-panel>
 
 
-      <app-panel :title="selectedSchema ? `${selectedSchema.label}` : '请选择左侧的分组后编辑字典项'" class="flex-1" :is-loading="bizDictGrid.isLoading">
+      <app-grid-view :grid="bizDictGrid" class="grow">
+
         <template #title>
           <el-button type="primary" :icon="Add" :disabled="!canEditBizDict" @click="handleCreateBizDict()">新建</el-button>
           <el-button type="primary" :icon="Upload" :disabled="!canEditBizDict" @click="handleImport()">快速导入</el-button>
           <el-button type="primary" :icon="Undo" @click="queryBizDict()" :disabled="!canEditBizDict">刷新</el-button>
         </template>
 
-        <app-block>
-          <el-empty v-if="!canEditBizDict" description="请选择左侧的分组后编辑字典项" :image-size="200"/>
-          <el-table v-if="canEditBizDict" row-key="id" border height="100%" :data="bizDictGrid.rows" highlight-current-row show-overflow-tooltip>
+        <template #data>
+          <el-table  row-key="id" border height="100%" :data="bizDictGrid.rows" highlight-current-row show-overflow-tooltip>
             <el-table-column label="编码" prop="code" width="150"/>
             <el-table-column label="名称" prop="label" width="200" :formatter="appGridFormatter.link(handleEditBizDict)"/>
             <template v-for="property in selectedSchema?.extension">
@@ -38,8 +38,9 @@
               </el-button-group>
             </el-table-column>
           </el-table>
-        </app-block>
-      </app-panel>
+        </template>
+      </app-grid-view>
+
     </div>
 
 
@@ -110,6 +111,7 @@ import type {DictionarySchema} from "@/framework/util/Dictionary.ts";
 import BizDictionary from "@/application/common/BizDictionary.ts";
 import BizDictImport from "@/application/view/component/bizdict/BizDictImport.vue";
 import AppBlock from "@/framework/component/AppBlock.vue";
+import AppGridView from "@/framework/component/AppGridView.vue";
 
 const bizDictForm = useTemplateRef<FormInstance>('bizDictForm')
 const bizDictEditor = useDataEditor<BizDict>();
