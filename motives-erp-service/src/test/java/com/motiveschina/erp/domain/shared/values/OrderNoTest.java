@@ -11,7 +11,7 @@ class OrderNoTest {
 
     @Test
     void parse() {
-        OrderNo no = OrderNo.parse("BLK-20250701-00001");
+        OrderNo no = OrderNo.parse("UNK25070100001");
         Assertions.assertEquals(LocalDate.parse("2025-07-01"), no.getDate());
         Assertions.assertEquals(1L, no.getNo());
     }
@@ -19,6 +19,6 @@ class OrderNoTest {
     @Test
     void testToString() {
         OrderNo no = OrderNo.of(OrderType.UNK, LocalDate.parse("2025-07-01"), 1L);
-        Assertions.assertEquals("BLK-20250701-00001", no.toString());
+        Assertions.assertEquals("UNK25070100001", no.toString());
     }
 }
