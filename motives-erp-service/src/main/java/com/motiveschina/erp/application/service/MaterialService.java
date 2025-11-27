@@ -1,17 +1,11 @@
 package com.motiveschina.erp.application.service;
 
-import com.motiveschina.erp.application.converter.MaterialConverter;
 import com.motiveschina.erp.application.model.dto.MaterialDto;
 import com.motiveschina.erp.application.model.query.MaterialQuery;
-import com.motiveschina.erp.application.model.vo.MaterialCategory;
-import com.motiveschina.erp.application.model.vo.MaterialSubcategory;
-import com.motiveschina.erp.domain.common.clause.Clause;
-import com.motiveschina.erp.domain.common.clause.ClauseStatus;
 import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.material.MaterialFilter;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
 import com.motiveschina.erp.domain.common.material.MaterialStatus;
-import com.motiveschina.erp.domain.dictionary.BizDictStatus;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -21,9 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor

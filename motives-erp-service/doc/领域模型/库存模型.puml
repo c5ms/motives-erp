@@ -44,7 +44,6 @@ class InventoryLog {
    fromQty: BigDecimal
    operTime: LocalDateTime
 }
-class InventoryManager
 class InventoryQty {
    lockedQty: BigDecimal
    totalQty: BigDecimal
