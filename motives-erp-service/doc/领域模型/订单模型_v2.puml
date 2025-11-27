@@ -132,25 +132,21 @@ package 采购域 #lightgreen{
 diamond dia
 
 
- SalesOrderExecution  "1"--*"n"  SalesOrder
- SalesOrder  "1"--*"n"  SalesOrderItem
- SalesOrder  "1"--*"1"  SalesOrderBudget
- SalesOrderExecution  "1"--*"n"  SalesOrderMaterial
-
+SalesOrderExecution  "1"--*"n"  SalesOrder
+SalesOrder  "1"--*"n"  SalesOrderItem
+SalesOrder  "1"--*"1"  SalesOrderBudget
+SalesOrderExecution  "1"--*"n"  SalesOrderMaterial
 
 Material "1"*--"n"  SalesOrderMaterial
 
- SalesOrderMaterial "1"--*"n"  SalesOrderMaterialColor
- SalesOrderMaterial "1"--*"n"  SalesOrderMaterialSize
- SalesOrderMaterial "1"--*"n"  SalesOrderMaterialConsumption
+SalesOrderMaterial "1"--*"n"  SalesOrderMaterialColor
+SalesOrderMaterial "1"--*"n"  SalesOrderMaterialSize
+SalesOrderMaterial "1"--*"n"  SalesOrderMaterialConsumption
 
- SalesOrderMaterial --> dia
- SalesOrderItem --> dia
+SalesOrderMaterial --> dia
+SalesOrderItem --> dia
 dia --> MaterialRequirement : 生成物料需求
 
 
 
 @enduml
-Order
-OrderItem
-OrderItemGood
