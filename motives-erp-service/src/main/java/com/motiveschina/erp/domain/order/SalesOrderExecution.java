@@ -68,4 +68,11 @@ public class SalesOrderExecution extends AbstractDomainRoot {
     @Column(name = "colors", columnDefinition = "JSON")
     private List<String> colors = new ArrayList<>();
 
+    /**
+     * 物料清单
+     */
+    @OneToMany(mappedBy = "execution", cascade = CascadeType.ALL)
+    @OrderBy("sortNum")
+    private List<SalesOrderMaterial> materials= new ArrayList<>();
+
 }
