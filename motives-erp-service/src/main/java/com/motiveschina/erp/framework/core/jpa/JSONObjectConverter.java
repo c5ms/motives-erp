@@ -5,6 +5,8 @@ import cn.hutool.json.JSONUtil;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
+import java.util.ArrayList;
+
 @Converter
 public class JSONObjectConverter implements AttributeConverter<JSONObject, String> {
 
@@ -20,6 +22,9 @@ public class JSONObjectConverter implements AttributeConverter<JSONObject, Strin
     @Override
     public JSONObject convertToEntityAttribute(String dbData) {
         try {
+            if (dbData == null || dbData.trim().isEmpty()) {
+                return null;
+            }
             return JSONUtil.parseObj(dbData);
         } catch (Exception e) {
             throw new IllegalArgumentException("Error converting object to JSON", e);
