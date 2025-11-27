@@ -19,7 +19,7 @@ public class SalesOrderItem extends AbstractDomainRoot {
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sales_order_id", nullable = false)
-    private String salesOrderId;
+    private SalesOrder salesOrder;
 
 
     /**

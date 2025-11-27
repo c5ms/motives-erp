@@ -90,7 +90,7 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     /**
      * po订单号(指定某一个物料仅此订单使用)
      */
-    @Column(name = "sales_order_id", length = 50)
+    @Column(name = "order_id", length = 50)
     private Long orderId;
 
     /**

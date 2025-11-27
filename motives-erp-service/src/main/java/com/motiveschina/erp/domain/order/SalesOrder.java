@@ -84,7 +84,7 @@ public class SalesOrder extends AbstractDomainRoot {
      * 交货地址
      */
     @Column(name = "delivery_address",nullable = false)
-    private LocalDate deliveryAddress;
+    private String deliveryAddress;
 
     /**
      * 订单样图 (可选)
@@ -202,17 +202,17 @@ public class SalesOrder extends AbstractDomainRoot {
      * 备注
      */
     @Column(name = "remark",nullable = false)
-    private LocalDate remark;
+    private String remark;
 
     /**
      * 订单色码数量明细
      */
     @OneToMany(mappedBy = "salesOrder")
-    private List<SalesOrder> items = Lists.newArrayList();
+    private List<SalesOrderItem> items = Lists.newArrayList();
 
     /**
      * 工艺说明
      */
     @OneToMany(mappedBy = "salesOrder")
-    List<SalesOrderProcessDescription> processDescriptions = Lists.newArrayList();
+    private List<SalesOrderProcessDescription> processDescriptions = Lists.newArrayList();
 }
