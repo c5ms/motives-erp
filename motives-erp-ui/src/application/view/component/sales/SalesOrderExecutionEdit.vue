@@ -4,6 +4,7 @@
       <app-panel title="执行计划信息" :icon="FileText" :is-loading="loading.isLoading">
         <template #buttons>
           <el-button-group>
+            <el-button type="success" :icon="Check" @click="handleSubmit()" :disabled="!executionUtils.canSubmit(state.execution!)" :loading="loading.isLoading">提交</el-button>
             <el-button type="danger" :icon="Delete" @click="handleDelete()" :disabled="!executionUtils.canDelete(state.execution!)" :loading="loading.isLoading">删除</el-button>
           </el-button-group>
         </template>
@@ -37,21 +38,25 @@ import type {SalesOrderExecution} from "@/application/api/salesOrderExecutionApi
 import salesOrderExecutionApi from "@/application/api/salesOrderExecutionApi.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import notifier from "@/framework/util/Notifier.ts";
-import {Delete, FileText} from "@icon-park/vue-next";
+import {Check, Delete, FileText} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import dictionary from "@/application/common/dictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SalesOrderExecutionOrders from "@/application/view/component/sales/SalesOrderExecutionOrders.vue";
 import type {SalesOrder} from "@/application/api/salesOrderApi.ts";
+import XEUtils from "xe-utils/ctor";
 
 const props = defineProps<{
   id: number;
 }>()
 
-const emits = defineEmits(['saved', 'deleted'])
+const emits = defineEmits(['saved', 'submit', 'deleted'])
 const loading = useLoading(false)
 
 const executionUtils = {
+  canSubmit: (execution: SalesOrderExecution) => {
+    return execution.status === 'DRAFT';
+  },
   canDelete: (execution: SalesOrderExecution) => {
     return execution.status === 'DRAFT';
   }
@@ -69,6 +74,21 @@ const loadExecution = async () => {
   } catch (error) {
     console.error('加载执行计划失败:', error);
     notifier.messageError('加载执行计划失败');
+  } finally {
+    loading.finishLoading();
+  }
+};
+
+const handleSubmit = async () => {
+  try {
+    await notifier.messageConfirm('确认提交该执行计划吗？');
+    loading.startLoading();
+    const resp = await salesOrderExecutionApi.submit(state.execution!.id!);
+    XEUtils.merge(state.execution, resp);
+    notifier.messageSuccess('执行计划提交成功');
+    emits('submit');
+  } catch (error) {
+    console.error('提交执行计划失败:', error);
   } finally {
     loading.finishLoading();
   }

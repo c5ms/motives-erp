@@ -88,5 +88,12 @@ public class SalesOrderExecutionController {
         var orders = salesOrderExecutionService.listBoundOrders(executionId);
         return orders.stream().map(salesOrderConverter::toDto).toList();
     }
+
+    @Operation(summary = "提交")
+    @PostMapping("salesOrderExecution.submit")
+    public SalesOrderExecutionDto submit(@Parameter(description = "ID") @RequestParam Long id) {
+        var execution = salesOrderExecutionService.submit(id);
+        return salesOrderExecutionConverter.toDto(execution);
+    }
 }
 

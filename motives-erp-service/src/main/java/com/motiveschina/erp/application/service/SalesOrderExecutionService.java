@@ -88,5 +88,13 @@ public class SalesOrderExecutionService {
     public List<SalesOrder> listBoundOrders(Long executionId) {
         return salesOrderRepository.findByExecutionId(executionId);
     }
+
+    @Transactional(rollbackFor = Exception.class)
+    public SalesOrderExecution submit(Long id) {
+        var execution = salesOrderExecutionRepository.require(id);
+        AssertionUtils.must(execution.getStatus() == SalesOrderExecutionStatus.DRAFT, SalesOrderExecution.INVALID_STATUS);
+        execution.setStatus(SalesOrderExecutionStatus.ENABLED);
+        return salesOrderExecutionRepository.save(execution);
+    }
 }
 

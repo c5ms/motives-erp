@@ -25,8 +25,8 @@
 
       <template #data>
         <el-table height="100%" row-key="id" border :data="executionGrid.rows" highlight-current-row show-overflow-tooltip>
-          <el-table-column label="款号" prop="styleNo" width="150" :formatter="appGridFormatter.link(handleOpenExecution)"/>
-          <el-table-column label="名称" prop="name" width="200"/>
+          <el-table-column label="名称" prop="name" width="200" :formatter="appGridFormatter.link(handleOpenExecution)"/>
+          <el-table-column label="款号" prop="styleNo" width="150" />
           <el-table-column label="客户" width="150" v-slot="{row}">
             <span>{{ row.customer?.name || '-' }}</span>
           </el-table-column>
@@ -130,11 +130,7 @@ const deleteExecution = async (execution: SalesOrderExecution) => {
 };
 
 const handleCreateExecution = async () => {
-  executionCreator.edit({
-    styleNo: '',
-    name: '',
-    remark: ''
-  })
+  executionCreator.edit({})
 };
 
 const saveExecution = async () => {

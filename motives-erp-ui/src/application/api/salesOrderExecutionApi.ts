@@ -5,7 +5,7 @@ import type {CustomerVo} from "@/application/api/customerApi.ts";
 
 export interface SalesOrderExecutionSaveCommand {
   id?: number;
-  customerId: number;
+  customerId?: number;
   styleNo: string;
   name?: string;
   remark?: string;
@@ -65,6 +65,10 @@ class SalesOrderExecutionApi {
 
   listBoundOrders(executionId: number) {
     return http.get<SalesOrder[]>(`salesOrderExecution.listBoundOrders?executionId=${executionId}`)
+  }
+
+  submit(id: number) {
+    return http.post<SalesOrderExecution>(`salesOrderExecution.submit?id=${id}`)
   }
 }
 
