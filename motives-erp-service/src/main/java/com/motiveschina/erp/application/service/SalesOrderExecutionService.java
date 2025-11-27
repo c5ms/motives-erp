@@ -1,9 +1,7 @@
 package com.motiveschina.erp.application.service;
 
-import com.motiveschina.erp.application.config.SystemConstants;
 import com.motiveschina.erp.application.model.command.SalesOrderExecutionSaveCommand;
 import com.motiveschina.erp.application.model.query.SalesOrderExecutionQuery;
-import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.order.*;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -83,7 +81,7 @@ public class SalesOrderExecutionService {
     @Transactional(readOnly = true)
     public List<SalesOrder> listAvailableOrders(Long executionId) {
         var execution = salesOrderExecutionRepository.require(executionId);
-        return salesOrderRepository.findAvailableOrdersByCustomerId(execution.getCustomerId());
+        return salesOrderRepository.findOrdersForCustomer(execution.getCustomerId(), List.of(SalesOrderStatus.EFFECTIVE));
     }
 }
 

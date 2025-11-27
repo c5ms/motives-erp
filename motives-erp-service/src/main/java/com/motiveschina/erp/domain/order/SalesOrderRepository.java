@@ -10,7 +10,8 @@ import java.util.List;
 @Repository
 public interface SalesOrderRepository extends DomainRepository<SalesOrder, Long> {
 
-    @Query("SELECT s FROM SalesOrder s WHERE s.executionId IS NULL AND s.customer.id = :customerId")
-    List<SalesOrder> findAvailableOrdersByCustomerId(@Param("customerId") Long customerId);
+    // todo is this a good idea to query theme?
+    @Query("SELECT s FROM SalesOrder s WHERE s.executionId IS NULL AND s.customer.id = :customerId AND s.status IN :statuses")
+    List<SalesOrder> findOrdersForCustomer(@Param("customerId") Long customerId, @Param("statuses") List<SalesOrderStatus> statuses);
 }
 
