@@ -1,7 +1,9 @@
 package com.motiveschina.erp.application.controller;
 
+import com.motiveschina.erp.application.converter.SalesOrderConverter;
 import com.motiveschina.erp.application.converter.SalesOrderExecutionConverter;
 import com.motiveschina.erp.application.model.command.SalesOrderExecutionSaveCommand;
+import com.motiveschina.erp.application.model.dto.SalesOrderDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderExecutionDto;
 import com.motiveschina.erp.application.model.query.SalesOrderExecutionQuery;
 import com.motiveschina.erp.application.service.SalesOrderExecutionService;
@@ -27,6 +29,7 @@ public class SalesOrderExecutionController {
 
     private final SalesOrderExecutionService salesOrderExecutionService;
     private final SalesOrderExecutionConverter salesOrderExecutionConverter;
+    private final SalesOrderConverter salesOrderConverter;
 
     @Operation(summary = "保存")
     @PostMapping("salesOrderExecution.save")
@@ -62,6 +65,21 @@ public class SalesOrderExecutionController {
                                            @RequestBody List<Long> orderIds) {
         var execution = salesOrderExecutionService.addOrders(executionId, orderIds);
         return salesOrderExecutionConverter.toDto(execution);
+    }
+
+    @Operation(summary = "移除订单")
+    @PostMapping("salesOrderExecution.removeOrders")
+    public SalesOrderExecutionDto removeOrders(@Parameter(description = "执行计划ID") @RequestParam Long executionId,
+                                              @RequestBody List<Long> orderIds) {
+        var execution = salesOrderExecutionService.removeOrders(executionId, orderIds);
+        return salesOrderExecutionConverter.toDto(execution);
+    }
+
+    @Operation(summary = "查询可以绑定到执行计划的订单列表")
+    @GetMapping("salesOrderExecution.listAvailableOrders")
+    public List<SalesOrderDto> listAvailableOrders(@Parameter(description = "执行计划ID") @RequestParam Long executionId) {
+        var orders = salesOrderExecutionService.listAvailableOrders(executionId);
+        return orders.stream().map(salesOrderConverter::toDto).toList();
     }
 }
 

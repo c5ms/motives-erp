@@ -19,6 +19,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 
 @Table(name = "sales_order")
@@ -222,8 +223,14 @@ public class SalesOrder extends AbstractDomainRoot {
     @OneToMany(mappedBy = "salesOrder", cascade = CascadeType.ALL)
     private List<SalesOrderProcessDescription> processDescriptions = Lists.newArrayList();
 
-    public void execute(Long executionId){
+    public void bindExecution(Long executionId){
         AssertionUtils.must(this.status == SalesOrderStatus.EFFECTIVE, INVALID_STATUS);
         this.executionId = executionId;
+    }
+
+    public void unbindExecution(Long executionId){
+        if(Objects.equals(this.executionId ,executionId)){
+            this.executionId = null;
+        }
     }
 }

@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.config.SystemConstants;
 import com.motiveschina.erp.application.model.command.SalesOrderExecutionSaveCommand;
 import com.motiveschina.erp.application.model.query.SalesOrderExecutionQuery;
 import com.motiveschina.erp.domain.common.partner.Customer;
@@ -29,8 +30,8 @@ public class SalesOrderExecutionService {
             .map(salesOrderExecutionRepository::require)
             .orElseGet(SalesOrderExecution::new);
 
-        Customer customer = customerRepository.require(command.getCustomerId());
-        execution.setCustomer(customer);
+        var customer = customerRepository.require(command.getCustomerId());
+        execution.setCustomerId(customer.getId());
 
         execution.setStyleNo(command.getStyleNo());
         execution.setName(command.getName());
@@ -65,9 +66,24 @@ public class SalesOrderExecutionService {
     public SalesOrderExecution addOrders(Long executionId, List<Long> orderIds) {
         var execution = salesOrderExecutionRepository.require(executionId);
         var orders = salesOrderRepository.findAllById(orderIds);
-        orders.forEach(order -> order.execute(executionId));
+        orders.forEach(order -> order.bindExecution(executionId));
         salesOrderRepository.saveAll(orders);
         return execution;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public SalesOrderExecution removeOrders(Long executionId, List<Long> orderIds) {
+        var execution = salesOrderExecutionRepository.require(executionId);
+        var orders = salesOrderRepository.findAllById(orderIds);
+        orders.forEach(order -> order.unbindExecution(executionId));
+        salesOrderRepository.saveAll(orders);
+        return execution;
+    }
+
+    @Transactional(readOnly = true)
+    public List<SalesOrder> listAvailableOrders(Long executionId) {
+        var execution = salesOrderExecutionRepository.require(executionId);
+        return salesOrderRepository.findAvailableOrdersByCustomerId(execution.getCustomerId());
     }
 }
 
