@@ -1,16 +1,11 @@
 package com.motiveschina.erp.domain.order;
 
-import com.google.common.collect.Lists;
+
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
-
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.List;
-
 
 @Table(name = "sales_order_item")
 @Entity
@@ -20,52 +15,41 @@ import java.util.List;
 public class SalesOrderItem extends AbstractDomainRoot {
 
     /**
-     * 主订单ID
+     * 订单主信息ID
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sales_order_id", nullable = false,referencedColumnName = "id")
-    private SalesOrder salesOrder;
+    private String salesOrderId;
+
 
     /**
-     * 客户单号
+     * 大货颜色
      */
-    @Column(nullable = false, length = 50)
-    private String customerOrderNo;
+    @Column (name = "color", nullable = false, length = 50)
+    private String color;
 
     /**
-     * 客户子单号
+     * 外文颜色
      */
-    @Column(name = "item_no", nullable = false, length = 50)
-    private String itemNo;
+    @Column (name = "color_en", nullable = false, length = 50)
+    private String colorEn;
 
     /**
-     * 成衣单价
+     * 色号
      */
-    @Column(name = "unit_price",nullable = false, precision = 10, scale = 2)
-    private BigDecimal unitPrice;
+    @Column (name = "color_code", nullable = false, length = 50)
+    private String colorCode;
 
     /**
-     * 大货交期日期
+     * 尺码
      */
-    @Column(name = "delivery_date",nullable = false)
-    private LocalDate deliveryDate;
+    @Column (name = "size", nullable = false, length = 50)
+    private String size;
 
     /**
-     * 交货地址
+     * 数量
      */
-    @Column(name = "delivery_address",nullable = false)
-    private LocalDate deliveryAddress;
-
-    /**
-     * 备注
-     */
-    @Column(name = "remark",nullable = false)
-    private LocalDate remark;
-
-    /**
-     * 订单色码数量明细
-     */
-    @OneToMany(mappedBy = "salesOrderItem")
-    private List<SalesOrderColorSizeQty> salesOrderColorSizeQtyList = Lists.newArrayList();
+    @Column (name = "quantity", nullable = false)
+    private Integer quantity;
 
 }

@@ -7,17 +7,17 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
-@Table(name = "sales_order_material_color_size_qty")
+@Table(name = "sales_order_material_size")
 @Entity
 @Getter
 @Setter
 @FieldNameConstants
-public class SalesOrderMaterialColorSizeQty extends AbstractDomainRoot {
+public class SalesOrderMaterialSize extends AbstractDomainRoot {
 
     /**
      * 订单主信息ID
      */
-    @Column (name = "sales_order_id", nullable = false)
+    @Column(name = "sales_order_id", nullable = false)
     private String salesOrderId;
 
     /**
@@ -28,21 +28,15 @@ public class SalesOrderMaterialColorSizeQty extends AbstractDomainRoot {
     private SalesOrderMaterial salesOrderMaterial;
 
     /**
-     * 色码用量分类
+     * 成衣尺码
      */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "type", length = 50)
-    private SalesOrderMaterialColorSizeType type;
+    @Column(name = "garment_size", length = 50)
+    private String garmentSize;
 
     /**
-     * 名称
+     * 物料尺码
      */
-    private String name;
-
-    /**
-     * 含义值
-     */
-    private String value;
-
+    @Column(name = "material_size", length = 50)
+    private String materialSize;
 
 }

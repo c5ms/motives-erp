@@ -85,6 +85,24 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     private SalesOrderAcquireType acquireType;
 
     /**
+     * po订单号(指定某一个物料仅此po使用，其他po不使用)
+     */
+    @Column(name = "order_no", length = 50)
+    private String orderNo;
+
+    /**
+     * 预算单价  -预留字段
+     */
+    @Column(name = "budget_price", precision = 5, scale = 2)
+    private BigDecimal budgetPrice;
+
+    /**
+     * 是否超预算 -预留字段
+     */
+    @Column(name = "is_over_budget")
+    private Boolean isOverBudget;
+
+    /**
      * 备注
      */
     @Column(name = "remark", length = 500)
@@ -99,7 +117,7 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
 
 
     /**
-     * 采购状态
+     * 采购进展
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "purchase_status", length = 50)
@@ -113,16 +131,28 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     private MaterialSubmitStatus isSubmitted = MaterialSubmitStatus.NOT_SUBMITTED;
 
     /**
+     * 用量（如果是分用量,此值无效）
+     */
+    @Column(name = "consumption", precision = 5, scale = 2)
+    private BigDecimal consumption;
+
+    /**
      * 是否分色
      */
-    //todo 不太关注？？
+    @Column(name = "is_color_separated")
     private Boolean isColorSeparated;
 
     /**
      * 是否分码
      */
-    //todo 不太关注？？ 辅料其实需要进行通用，分色分码等情况,按照尺码和颜色，没有的值要不要存？
+    @Column(name = "is_size_separated")
     private Boolean isSizeSeparated;
+
+    /**
+     * 是否分用量
+     */
+    @Column(name = "is_consumption_separated")
+    private Boolean isConsumptionSeparated;
 
     /**
      * 损耗(%)
@@ -143,9 +173,22 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     private Integer sort;
 
     /**
-     * 物料分色、分码、分量明细
+     * 物料分色明细
      */
     @OneToMany(mappedBy = "salesOrderMaterial")
-    private List<SalesOrderMaterialColorSizeQty> salesOrderMaterialColorSizeQtyList = Lists.newArrayList();
+    private List<SalesOrderMaterialColor> salesOrderMaterialColors = Lists.newArrayList();
+
+    /**
+     * 物料分码明细
+     */
+    @OneToMany(mappedBy = "salesOrderMaterial")
+    private List<SalesOrderMaterialSize> salesOrderMaterialSizes = Lists.newArrayList();
+
+    /**
+     * 物料分码分量明细
+     */
+    @OneToMany(mappedBy = "salesOrderMaterial")
+    private List<SalesOrderMaterialConsumption> consumptions = Lists.newArrayList();
+
 
 }

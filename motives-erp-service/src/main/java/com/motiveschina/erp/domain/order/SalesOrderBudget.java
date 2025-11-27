@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.order;
 
-import jakarta.persistence.Converter;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
@@ -17,9 +16,9 @@ public class SalesOrderBudget {
     private BigDecimal processingFee;
 
     /**
-     * 单件面料费
+     * 单件物料费
      */
-    private BigDecimal fabricFee;
+    private BigDecimal materialFee;
 
     /**
      * 单件运输费
