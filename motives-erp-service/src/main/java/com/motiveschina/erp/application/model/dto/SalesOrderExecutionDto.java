@@ -7,7 +7,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDate;
 import java.util.List;
 
 @Data
@@ -39,7 +38,7 @@ public class SalesOrderExecutionDto {
     private SalesOrderExecutionStatus status;
 
     @Schema(description = "备注")
-    private LocalDate remark;
+    private String remark;
 
     @Schema(description = "尺码组")
     private List<String> sizes;

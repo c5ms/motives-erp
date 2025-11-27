@@ -6,7 +6,10 @@ import com.motiveschina.erp.domain.order.support.SalesOrderBudgetConverter;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.core.ErrorCode;
+import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.core.jpa.StringListConverter;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -24,6 +27,7 @@ import java.util.List;
 @Setter
 @FieldNameConstants
 public class SalesOrder extends AbstractDomainRoot {
+    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
 
     /**
      * 订单编号(系统生成)
@@ -217,4 +221,9 @@ public class SalesOrder extends AbstractDomainRoot {
      */
     @OneToMany(mappedBy = "salesOrder", cascade = CascadeType.ALL)
     private List<SalesOrderProcessDescription> processDescriptions = Lists.newArrayList();
+
+    public void execute(Long executionId){
+        AssertionUtils.must(this.status == SalesOrderStatus.EFFECTIVE, INVALID_STATUS);
+        this.executionId = executionId;
+    }
 }

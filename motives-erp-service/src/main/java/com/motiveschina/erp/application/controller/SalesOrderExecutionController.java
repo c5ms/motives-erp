@@ -15,12 +15,10 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.data.web.SortDefault;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @RestController
 @Tag(name = "订单执行计划管理", description = "订单执行计划的管理接口")
@@ -58,5 +56,12 @@ public class SalesOrderExecutionController {
             .map(salesOrderExecutionConverter::toDto);
     }
 
+    @Operation(summary = "添加订单")
+    @PostMapping("salesOrderExecution.addOrders")
+    public SalesOrderExecutionDto addOrders(@Parameter(description = "执行计划ID") @RequestParam Long executionId,
+                                           @RequestBody List<Long> orderIds) {
+        var execution = salesOrderExecutionService.addOrders(executionId, orderIds);
+        return salesOrderExecutionConverter.toDto(execution);
+    }
 }
 

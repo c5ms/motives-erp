@@ -9,7 +9,6 @@ import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +21,7 @@ public class SalesOrderExecutionService {
 
     private final SalesOrderExecutionRepository salesOrderExecutionRepository;
     private final CustomerRepository customerRepository;
+    private final SalesOrderRepository salesOrderRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public SalesOrderExecution save(SalesOrderExecutionSaveCommand command) {
@@ -61,6 +61,13 @@ public class SalesOrderExecutionService {
         return salesOrderExecutionRepository.query(filter, pageable);
     }
 
-
+    @Transactional(rollbackFor = Exception.class)
+    public SalesOrderExecution addOrders(Long executionId, List<Long> orderIds) {
+        var execution = salesOrderExecutionRepository.require(executionId);
+        var orders = salesOrderRepository.findAllById(orderIds);
+        orders.forEach(order -> order.execute(executionId));
+        salesOrderRepository.saveAll(orders);
+        return execution;
+    }
 }
 
