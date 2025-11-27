@@ -3,10 +3,12 @@ package com.motiveschina.erp.framework.core.jpa;
 import cn.hutool.core.util.TypeUtil;
 import cn.hutool.json.JSONUtil;
 import jakarta.persistence.AttributeConverter;
+import jakarta.persistence.Converter;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Converter
 public abstract class AbstractObjectListConverter<Entity> implements AttributeConverter<List<Entity>, String> {
 
     @SuppressWarnings("unchecked")

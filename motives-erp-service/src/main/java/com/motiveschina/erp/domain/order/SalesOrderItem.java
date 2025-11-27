@@ -15,11 +15,11 @@ import lombok.experimental.FieldNameConstants;
 public class SalesOrderItem extends AbstractDomainRoot {
 
     /**
-     * 订单主信息ID
+     * 订单主信息
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sales_order_id", nullable = false)
-    private String salesOrderId;
+    private SalesOrder salesOrder;
 
 
     /**

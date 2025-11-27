@@ -11,8 +11,10 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -58,7 +60,7 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 客户子单号
      */
-    @Column (name = "customer_order_item_no", nullable = false, length = 50)
+    @Column(name = "customer_order_item_no", nullable = false, length = 50)
     private String customerOrderItemNo;
 
     /**
@@ -71,32 +73,32 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 成衣单价
      */
-    @Column(name = "unit_price",nullable = false, precision = 10, scale = 2)
+    @Column(name = "unit_price", nullable = false, precision = 10, scale = 2)
     private BigDecimal unitPrice;
 
     /**
      * 大货交期日期
      */
-    @Column(name = "delivery_date",nullable = false)
+    @Column(name = "delivery_date", nullable = false)
     private LocalDate deliveryDate;
 
     /**
      * 交货地址
      */
-    @Column(name = "delivery_address",nullable = false)
+    @Column(name = "delivery_address", nullable = false)
     private LocalDate deliveryAddress;
 
     /**
      * 订单样图 (可选)
      */
-    @Column (name = "image", length = 500)
+    @Column(name = "image", length = 500)
     private String image;
 
     /**
      * 客户信息
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id",nullable = false)
+    @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
 
     /**
@@ -126,7 +128,7 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 首件样交期日期
      */
-    @Column (name = "first_sample_delivery_date")
+    @Column(name = "first_sample_delivery_date")
     private LocalDate firstSampleDeliveryDate;
 
     /**
@@ -144,13 +146,13 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 船样备注
      */
-    @Column(name = "ship_sample_remark",length = 500)
+    @Column(name = "ship_sample_remark", length = 500)
     private String shipSampleRemark;
 
     /**
      * 单位（如 件、套）
      */
-    @Column (name = "unit")
+    @Column(name = "unit")
     private String unit;
 
     /**
@@ -158,14 +160,14 @@ public class SalesOrder extends AbstractDomainRoot {
      */
     @Convert(converter = StringListConverter.class)
     @Column(name = "sizes", columnDefinition = "JSON")
-    private List<String> sizes;
+    private List<String> sizes = new ArrayList<>();
 
     /**
      * 颜色
      */
     @Convert(converter = StringListConverter.class)
     @Column(name = "colors", columnDefinition = "JSON")
-    private List<String> colors;
+    private List<String> colors = new ArrayList<>();
 
     /**
      * 大货件数总数（自动合计分色用量）
@@ -176,7 +178,7 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 季节（如“春”“秋”）
      */
-    @Column(name="season", length = 50)
+    @Column(name = "season", length = 50)
     private String season;
 
     /**
@@ -188,7 +190,7 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 结汇方式（如 电汇TT、信用证LC”）
      */
-    @Column(name= "payment_method",length = 50)
+    @Column(name = "payment_method", length = 50)
     private String paymentMethod;
 
     /**
@@ -201,18 +203,18 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 备注
      */
-    @Column(name = "remark",nullable = false)
+    @Column(name = "remark", nullable = false)
     private LocalDate remark;
 
     /**
      * 订单色码数量明细
      */
-    @OneToMany(mappedBy = "salesOrder")
-    private List<SalesOrder> items = Lists.newArrayList();
+    @OneToMany(mappedBy = "salesOrder", cascade = CascadeType.ALL)
+    private List<SalesOrderItem> items = Lists.newArrayList();
 
     /**
      * 工艺说明
      */
     @OneToMany(mappedBy = "salesOrder")
-    List<SalesOrderProcessDescription> processDescriptions = Lists.newArrayList();
+    private List<SalesOrderProcessDescription> processDescriptions = Lists.newArrayList();
 }

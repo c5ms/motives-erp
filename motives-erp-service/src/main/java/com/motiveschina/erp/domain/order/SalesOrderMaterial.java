@@ -2,6 +2,9 @@ package com.motiveschina.erp.domain.order;
 
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.domain.order.support.SalesOrderMaterialColorConverter;
+import com.motiveschina.erp.domain.order.support.SalesOrderMaterialConsumptionConverter;
+import com.motiveschina.erp.domain.order.support.SalesOrderMaterialSizeConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -15,13 +18,6 @@ import java.util.List;
 @Getter
 @Setter
 public class SalesOrderMaterial extends AbstractDomainRoot {
-
-    /**
-     * 主订单ID
-     */
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "sales_order_id", nullable = false)
-    private SalesOrder salesOrder;
 
     /**
      * 类型 面料、辅料
@@ -168,19 +164,22 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     /**
      * 物料分色明细
      */
-    @OneToMany(mappedBy = "salesOrderMaterial")
+    @Convert(converter = SalesOrderMaterialColorConverter.class)
+    @Column(name = "color_config")
     private List<SalesOrderMaterialColor> colors = Lists.newArrayList();
 
     /**
      * 物料分码明细
      */
-    @OneToMany(mappedBy = "salesOrderMaterial")
+    @Convert(converter = SalesOrderMaterialSizeConverter.class)
+    @Column(name = "size_config")
     private List<SalesOrderMaterialSize> sizes = Lists.newArrayList();
 
     /**
      * 物料分码分量明细
      */
-    @OneToMany(mappedBy = "salesOrderMaterial")
+    @Convert(converter = SalesOrderMaterialConsumptionConverter.class)
+    @Column(name = "consumption_config")
     private List<SalesOrderMaterialConsumption> consumptions = Lists.newArrayList();
 
 
