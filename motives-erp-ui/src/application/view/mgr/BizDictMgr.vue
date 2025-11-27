@@ -10,36 +10,35 @@
       </app-panel>
 
 
-      <app-panel :title="selectedSchema ? `${selectedSchema.label}` : '请选择左侧的分组后编辑字典项'" class="grow" :is-loading="bizDictGrid.isLoading">
+      <app-panel :title="selectedSchema ? `${selectedSchema.label}` : '请选择左侧的分组后编辑字典项'" class="flex-1" :is-loading="bizDictGrid.isLoading">
         <template #title>
           <el-button type="primary" :icon="Add" :disabled="!canEditBizDict" @click="handleCreateBizDict()">新建</el-button>
+          <el-button type="primary" :icon="Upload" :disabled="!canEditBizDict" @click="handleImport()">快速导入</el-button>
           <el-button type="primary" :icon="Undo" @click="queryBizDict()" :disabled="!canEditBizDict">刷新</el-button>
         </template>
-        <el-empty v-if="!canEditBizDict" description="请选择左侧的分组后编辑字典项" :image-size="200"/>
-        <el-table v-if="canEditBizDict" height="100%" row-key="id" border :data="bizDictGrid.rows" highlight-current-row show-overflow-tooltip>
-          <el-table-column label="编码" prop="code" width="150"/>
-          <el-table-column label="名称" prop="label" width="200" :formatter="appGridFormatter.link(handleEditBizDict)"/>
-          <template v-for="property in selectedSchema?.extension">
-            <el-table-column :label="property.label" width="150" v-slot="{row}">
-              {{ row.extension[property.code] }}
-            </el-table-column>
-          </template>
-          <el-table-column label="描述" prop="description"/>
-          <el-table-column label="状态" prop="status" width="200" align="center" :formatter="appGridFormatter.dict(dictionary.BizDictStatus)" v-slot="{row}">
-            <div class=" space-x-1">
-              <app-dict-render :dictionary="dictionary.BizDictStatus" :value="row.status"/>
+
+        <app-block>
+          <el-empty v-if="!canEditBizDict" description="请选择左侧的分组后编辑字典项" :image-size="200"/>
+          <el-table v-if="canEditBizDict" row-key="id" border height="100%" :data="bizDictGrid.rows" highlight-current-row show-overflow-tooltip>
+            <el-table-column label="编码" prop="code" width="150"/>
+            <el-table-column label="名称" prop="label" width="200" :formatter="appGridFormatter.link(handleEditBizDict)"/>
+            <template v-for="property in selectedSchema?.extension">
+              <el-table-column :label="property.label" width="150" v-slot="{row}">
+                {{ row.extension[property.code] }}
+              </el-table-column>
+            </template>
+            <el-table-column label="描述" prop="description"/>
+            <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(dictionary.BizDictStatus)" v-slot="{row}"/>
+            <el-table-column label="操作" width="140" align="center" fixed="right" v-slot="{row}">
               <el-button-group>
-                <el-button :loading="bizDictEditor.isLoading" @click="handleEnable(row)" :icon="CheckOne" :disabled="!bizDictUtils.canEnable(row)">启用</el-button>
-                <el-button :loading="bizDictEditor.isLoading" @click="handleDisable(row)" :icon="Close" :disabled="!bizDictUtils.canDisable(row)">禁用</el-button>
+                <el-button :icon="Check" @click="handleSubmit(row)" v-if="bizDictUtils.canSubmit(row)">提交</el-button>
+                <el-button :icon="CheckOne" @click="handleEnable(row)" v-if="bizDictUtils.canEnable(row)">启用</el-button>
+                <el-button :icon="Close" @click="handleDisable(row)" v-if="bizDictUtils.canDisable(row)">禁用</el-button>
+                <el-button :icon="Delete" @click="deleteBizDict(row)" :disabled="!bizDictUtils.canDelete(row)">删除</el-button>
               </el-button-group>
-            </div>
-          </el-table-column>
-          <el-table-column label="操作" width="60" align="center" fixed="right" v-slot="{row}">
-            <el-button-group>
-              <el-button :icon="Delete" @click="deleteBizDict(row)" :disabled="!bizDictUtils.canDelete(row)"/>
-            </el-button-group>
-          </el-table-column>
-        </el-table>
+            </el-table-column>
+          </el-table>
+        </app-block>
       </app-panel>
     </div>
 
@@ -86,13 +85,14 @@
       </app-editor-view>
     </app-editor-window>
 
+    <biz-dict-import v-model="bizDictImporter.isVisible" :dictionary="bizDictImporter.data" @imported="queryBizDict()"/>
 
   </app-page>
 </template>
 
 <script setup lang="ts">
 import {computed, onMounted, ref, useTemplateRef} from "vue";
-import {Add, Book, Check, CheckOne, Close, Delete, Save, Undo} from "@icon-park/vue-next";
+import {Add, Book, Check, CheckOne, Close, Delete, Save, Undo, Upload} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
@@ -108,7 +108,8 @@ import {BizDictStatus} from "@/application/common/enums.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {DictionarySchema} from "@/framework/util/Dictionary.ts";
 import BizDictionary from "@/application/common/BizDictionary.ts";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
+import BizDictImport from "@/application/view/component/bizdict/BizDictImport.vue";
+import AppBlock from "@/framework/component/AppBlock.vue";
 
 const bizDictForm = useTemplateRef<FormInstance>('bizDictForm')
 const bizDictEditor = useDataEditor<BizDict>();
@@ -117,6 +118,7 @@ const bizDictGrid = useDataGrid<BizDict>();
 const schemas = Object.values(BizDictionary).map(item => item.schema) as DictionarySchema[];
 const selectedSchema = ref<DictionarySchema | null>(null);
 const canEditBizDict = computed(() => selectedSchema.value !== null);
+const bizDictImporter = useDataEditor<DictionarySchema>();
 
 const handleSelectSchema = (row: DictionarySchema) => {
   selectedSchema.value = row;
@@ -126,7 +128,6 @@ const handleSelectSchema = (row: DictionarySchema) => {
 const queryBizDict = async () => {
   try {
     bizDictGrid.startLoading();
-    debugger
     const group = selectedSchema.value?.code
     const result = await bizDictApi.listByDictionary(group!);
     bizDictGrid.updateRows(result)
@@ -225,6 +226,11 @@ const saveBizDict = async () => {
     bizDictEditor.finishWriting();
   }
 };
+
+const handleImport = () => {
+  bizDictImporter.edit(selectedSchema.value!)
+}
+
 
 onMounted(queryBizDict)
 </script>
