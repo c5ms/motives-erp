@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.order;
 
+import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
@@ -24,8 +25,9 @@ public class Quotation extends AbstractDomainRoot {
     @Column(name = "department_id", nullable = false, length = 50)
     private Long departmentId;// 部门id
 
-    @Column(name = "customer_name", nullable = false, length = 100)
-    private String customerName;// 客户名称
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_code")
+    private Customer customer;// 客户
 
     @Column(name = "season", length = 50)
     private String season;// 季节
