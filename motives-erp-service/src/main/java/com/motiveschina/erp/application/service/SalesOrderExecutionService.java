@@ -18,9 +18,9 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class SalesOrderExecutionService {
 
-    private final SalesOrderExecutionRepository salesOrderExecutionRepository;
     private final CustomerRepository customerRepository;
     private final SalesOrderRepository salesOrderRepository;
+    private final SalesOrderExecutionRepository salesOrderExecutionRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public SalesOrderExecution save(SalesOrderExecutionSaveCommand command) {
