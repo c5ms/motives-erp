@@ -11,7 +11,7 @@ import lombok.Setter;
 public class FactoryContact extends AbstractContact {
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "factory_id")
+    @JoinColumn(name = "factory_id",nullable = false)
     private Factory factory;
 
 

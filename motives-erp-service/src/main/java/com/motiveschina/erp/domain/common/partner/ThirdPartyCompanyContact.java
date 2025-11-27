@@ -11,7 +11,7 @@ import lombok.Setter;
 public class ThirdPartyCompanyContact extends AbstractContact{
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "third_party_company_id")
+    @JoinColumn(name = "third_party_company_id",nullable = false)
     private ThirdPartyCompany thirdPartyCompany;
 
 }
