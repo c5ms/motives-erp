@@ -7,7 +7,7 @@ import jakarta.persistence.Converter;
 import java.util.Arrays;
 import java.util.List;
 
-@Converter(autoApply = true)
+@Converter
 public class StringListConverter implements AttributeConverter<List<String>, String> {
 
     private final ObjectMapper objectMapper = new ObjectMapper();

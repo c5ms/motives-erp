@@ -2,7 +2,6 @@
 
 title 订单业务模型
 left to right direction
-skinparam linetype ortho
 
 package 基础域 #lightcyan{
     object Material{
@@ -15,7 +14,7 @@ package 基础域 #lightcyan{
 
 package 订单域 #lightblue{
 
-    object  SalesOrder {
+    object   SalesOrderExecution {
         * 内部订单号
         * 客户ID
         * 款式号
@@ -26,37 +25,47 @@ package 订单域 #lightblue{
         尺码组:[string]
         颜色组:[string]
         --
+        采购进展
+        加工进展
+        出运进展
+        --
         ... 其他属性
         币种
         结算方式
         备注
     }
 
-    object  SalesOrderPo {
+    object   SalesOrder {
         * 客户订单号
         * 客户订单项
         单价
         交期
+        颜色
         目的地
+        报价
+        预算
         备注
+        ---
+        采购进展
+        加工进展
+        出运进展
     }
 
-   object SalesOrderPoItem {
-            颜色
-            尺码
-            数量
+   object  SalesOrderItem {
+            color ： 成衣颜色
+            size ： 成衣尺码
+            consumption ： 用料单耗
         }
 
-   object  SalesOrderBudget {
+   object   SalesOrderBudget {
            总费用:decimal
            加工费:decimal
-           面料费:decimal
            运输费:decimal
            管理费:decimal
            ...
        }
 
-    object  SalesOrderMaterial {
+    object   SalesOrderMaterial {
         部位
         物料类型:面料/辅料
         ---
@@ -85,20 +94,20 @@ package 订单域 #lightblue{
     }
 
 
-    object SalesOrderMaterialColor {
-        成衣颜色
-        用料颜色
+    object  SalesOrderMaterialColor {
+        garmentColor ： 成衣颜色
+        materialColor : 用料颜色
     }
 
-    object SalesOrderMaterialSize {
-        成衣尺码
-        用料尺码
+    object  SalesOrderMaterialSize {
+         garmentSize ： 成衣尺码
+        materialSize : 用料尺码
     }
 
-    object  SalesOrderMaterialConsumption {
-        成衣尺码
-        成衣颜色
-        物料单耗
+    object   SalesOrderMaterialConsumption {
+         garmentSize ： 成衣尺码
+        garmentColor ： 成衣颜色
+            materialConsumption ： 用料单耗
     }
 }
 
@@ -120,25 +129,26 @@ package 采购域 #lightgreen{
             需求数量
             已采数量
     }
-    note bottom: SalesOrderPo x SalesOrderMaterial => MaterialRequirement
+    note bottom:  SalesOrder x  SalesOrderMaterial => MaterialRequirement
 }
 
 diamond dia
 
 
-SalesOrder  "1"--*"n" SalesOrderPo
-SalesOrderPo  "1"--*"n" SalesOrderPoItem
-SalesOrder  "1"--*"n" SalesOrderMaterial
-SalesOrder  "1"--*"1" SalesOrderBudget
+ SalesOrderExecution  "1"--*"n"  SalesOrder
+ SalesOrder  "1"--*"n"  SalesOrderItem
+ SalesOrder  "1"--*"1"  SalesOrderBudget
+ SalesOrderExecution  "1"--*"n"  SalesOrderMaterial
 
-Material "1"*--"n" SalesOrderMaterial
 
-SalesOrderMaterial "1"--*"n" SalesOrderMaterialColor
-SalesOrderMaterial "1"--*"n" SalesOrderMaterialSize
-SalesOrderMaterial "1"--*"n" SalesOrderMaterialConsumption
+Material "1"*--"n"  SalesOrderMaterial
 
-SalesOrderMaterial --> dia
-SalesOrderPoItem --> dia
+ SalesOrderMaterial "1"--*"n"  SalesOrderMaterialColor
+ SalesOrderMaterial "1"--*"n"  SalesOrderMaterialSize
+ SalesOrderMaterial "1"--*"n"  SalesOrderMaterialConsumption
+
+ SalesOrderMaterial --> dia
+ SalesOrderItem --> dia
 dia --> MaterialRequirement : 生成物料需求
 
 
