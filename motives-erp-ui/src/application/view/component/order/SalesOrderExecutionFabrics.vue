@@ -7,17 +7,18 @@
        <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addNew()">添加</el-button>
      </template>
     <el-table :data="editableItems" border empty-text="暂无面料项目" :row-class-name="getRowClass" @row-dblclick="(row:EditableItem<SalesOrderMaterial>)=>startEdit(row)" native-scrollbar>
-      <el-table-column label="ID" width="60" prop="item.id" :formatter="appGridFormatter.onEmpty('未保存')" fixed="left"/>
+      <el-table-column label="ID" width="60" prop="item.id" :formatter="appGridFormatter.onEmpty('新')" fixed="left"/>
       <el-table-column label="部位" prop="item.part" width="100" v-slot="{row}" fixed="left">
         <input class="app-table-input" v-model="row.item.part" v-if="row.isEditing" @change="markChanged(row)"/>
         <span v-else>{{ row.item.part || '-' }}</span>
       </el-table-column>
-      <el-table-column label="二级分类" prop="item.subcategory" width="120" v-slot="{row}" fixed="left">
-        <span>{{ bizDictionary.FabricType.findLabel(row.item.subcategory) }} {{row.item.subcategory}}</span>
-      </el-table-column>
+
       <el-table-column label="物料" prop="item.materialId" width="200" v-slot="{row}" fixed="left">
         <material-select v-if="row.isEditing" v-model="row.item.materialId" :category="MaterialCategory.FABRIC" @change="handleMaterialChange(row)"/>
         <span v-else>{{ row.item.material?.name || row.item.materialId || '-' }}</span>
+      </el-table-column>
+      <el-table-column label="物料分类" prop="item.subcategory" width="120" v-slot="{row}" fixed="left">
+        <span>{{ bizDictionary.FabricType.findLabel(row.item.subcategory) }}</span>
       </el-table-column>
       <el-table-column label="规格说明" prop="item.specification" width="150" v-slot="{row}" fixed="left">
         <input class="app-table-input" v-model="row.item.specification" v-if="row.isEditing" @change="markChanged(row)"/>

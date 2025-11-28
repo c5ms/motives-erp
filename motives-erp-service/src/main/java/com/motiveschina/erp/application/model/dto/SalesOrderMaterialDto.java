@@ -40,7 +40,7 @@ public class SalesOrderMaterialDto {
     private String subcategory;
 
     @Schema(description = "物料ID")
-    private String materialId;
+    private Long materialId;
 
     @Schema(description = "物料信息")
     private MaterialVo material;

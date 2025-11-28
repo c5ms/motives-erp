@@ -106,51 +106,42 @@ public class SalesOrderExecutionService {
         var execution = salesOrderExecutionRepository.require(executionId);
         var saved = new ArrayList<SalesOrderMaterial>();
 
-        for (SalesOrderMaterialDto materialDto : materialDtos) {
-            var material = Optional.ofNullable(materialDto.getId())
+        for (SalesOrderMaterialDto dto : materialDtos) {
+            var soMat = Optional.ofNullable(dto.getId())
                 .flatMap(execution::findMaterial)
                 .orElseGet(execution::createNewMaterial);
 
-            material.setCategory(materialDto.getCategory());
-            material.setPart(materialDto.getPart());
-            material.setMaterialId(materialDto.getMaterialId());
-            
-            if (materialDto.getMaterialId() != null && !materialDto.getMaterialId().isEmpty()) {
-                try {
-                    Long materialId = Long.parseLong(materialDto.getMaterialId());
-                    materialRepository.findById(materialId).ifPresent(m -> {
-                        material.setSubcategory(m.getSubcategory());
-                    });
-                } catch (NumberFormatException e) {
-                }
-            } else {
-                material.setSubcategory(materialDto.getSubcategory());
-            }
-            material.setSpecification(materialDto.getSpecification());
-            material.setComposition(materialDto.getComposition());
-            material.setWidth(materialDto.getWidth());
-            material.setGramWeight(materialDto.getGramWeight());
-            material.setUnit(materialDto.getUnit());
-            material.setAcquireType(materialDto.getAcquireType());
-            material.setOrderId(materialDto.getOrderId());
-            material.setBudgetPrice(materialDto.getBudgetPrice());
-            material.setIsOverBudget(materialDto.getIsOverBudget());
-            material.setRemark(materialDto.getRemark());
-            material.setProgress(materialDto.getProgress());
-            material.setStatus(materialDto.getStatus());
-            material.setConsumption(materialDto.getConsumption());
-            material.setIsColorSeparated(materialDto.getIsColorSeparated());
-            material.setIsSizeSeparated(materialDto.getIsSizeSeparated());
-            material.setIsConsumptionSeparated(materialDto.getIsConsumptionSeparated());
-            material.setLossRate(materialDto.getLossRate());
-            material.setDemandQty(materialDto.getDemandQty());
-            material.setSortNum(materialDto.getSortNum());
-            material.setColors(materialDto.getColors());
-            material.setSizes(materialDto.getSizes());
-            material.setConsumptions(materialDto.getConsumptions());
+            var material = materialRepository.require(dto.getMaterialId());
 
-            saved.add(material);
-            salesOrderMaterialRepository.save(material);
+            soMat.setCategory(dto.getCategory());
+            soMat.setPart(dto.getPart());
+            soMat.setMaterialId(dto.getMaterialId());
+            soMat.setSubcategory(material.getSubcategory());
+            soMat.setSpecification(dto.getSpecification());
+            soMat.setComposition(dto.getComposition());
+            soMat.setWidth(dto.getWidth());
+            soMat.setGramWeight(dto.getGramWeight());
+            soMat.setUnit(dto.getUnit());
+            soMat.setAcquireType(dto.getAcquireType());
+            soMat.setOrderId(dto.getOrderId());
+            soMat.setBudgetPrice(dto.getBudgetPrice());
+            soMat.setIsOverBudget(dto.getIsOverBudget());
+            soMat.setRemark(dto.getRemark());
+            soMat.setProgress(dto.getProgress());
+            soMat.setStatus(dto.getStatus());
+            soMat.setConsumption(dto.getConsumption());
+            soMat.setIsColorSeparated(dto.getIsColorSeparated());
+            soMat.setIsSizeSeparated(dto.getIsSizeSeparated());
+            soMat.setIsConsumptionSeparated(dto.getIsConsumptionSeparated());
+            soMat.setLossRate(dto.getLossRate());
+            soMat.setDemandQty(dto.getDemandQty());
+            soMat.setSortNum(dto.getSortNum());
+            soMat.setColors(dto.getColors());
+            soMat.setSizes(dto.getSizes());
+            soMat.setConsumptions(dto.getConsumptions());
+
+            saved.add(soMat);
+            salesOrderMaterialRepository.save(soMat);
         }
 
         return saved;

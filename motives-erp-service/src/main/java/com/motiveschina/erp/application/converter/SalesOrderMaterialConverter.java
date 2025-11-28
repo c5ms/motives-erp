@@ -29,15 +29,6 @@ public class SalesOrderMaterialConverter {
             return null;
         }
 
-        com.motiveschina.erp.application.model.vo.MaterialVo materialVo = null;
-        if (material.getMaterialId() != null && !material.getMaterialId().isEmpty()) {
-            try {
-                Long materialId = Long.parseLong(material.getMaterialId());
-                materialVo = SpringUtil.getBean(MaterialConverter.class).toVo(materialId).orElse(null);
-            } catch (NumberFormatException e) {
-            }
-        }
-
         return SalesOrderMaterialDto.builder()
             .id(material.getId())
             .version(material.getVersion())
@@ -45,7 +36,7 @@ public class SalesOrderMaterialConverter {
             .part(material.getPart())
             .subcategory(material.getSubcategory())
             .materialId(material.getMaterialId())
-            .material(materialVo)
+            .material(SpringUtil.getBean(MaterialConverter.class).toVo(material.getMaterialId()).orElse(null))
             .specification(material.getSpecification())
             .composition(material.getComposition())
             .width(material.getWidth())
