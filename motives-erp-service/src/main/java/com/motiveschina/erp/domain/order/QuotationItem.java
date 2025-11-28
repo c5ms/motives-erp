@@ -29,7 +29,7 @@ public class QuotationItem extends AbstractDomainRoot {
     private BigDecimal unitCost;// 单件成本
 
     @Column(name = "unit_price", precision = 20, scale = 2)
-    private BigDecimal unitPrice;// 单价报价
+    private BigDecimal unitPrice;// 单件报价
 
     @Column(name = "gp", precision = 20, scale = 2)
     private BigDecimal gp;// GP

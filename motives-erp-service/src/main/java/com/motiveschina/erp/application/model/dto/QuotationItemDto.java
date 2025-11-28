@@ -32,7 +32,7 @@ public class QuotationItemDto {
     @Schema(description = "单件成本")
     private BigDecimal unitCost;
 
-    @Schema(description = "单价报价")
+    @Schema(description = "单件报价")
     private BigDecimal unitPrice;
 
     @Schema(description = "GP", accessMode = Schema.AccessMode.READ_ONLY)
