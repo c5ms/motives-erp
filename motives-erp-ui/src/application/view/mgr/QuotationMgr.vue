@@ -106,7 +106,6 @@ import customerApi, {type Customer} from '@/application/api/customerApi.ts';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
-import notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
 import AppPage from "@/framework/component/AppPage.vue";
@@ -191,7 +190,7 @@ const handleCopyQuotation = async (quotation: Quotation) => {
     });
   } catch (e) {
     console.error('复制报价单失败:', e);
-    notifier.messageError('复制报价单失败');
+    Notifier.messageError('复制报价单失败');
   }
 };
 
@@ -208,7 +207,7 @@ const saveQuotation = async () => {
   try {
     quotationCreator.startWriting();
     const newQuotation = await quotationApi.save(quotationCreator.data);
-    notifier.messageSuccess("报价单已创建")
+    Notifier.messageSuccess("报价单已创建")
     quotationCreator.close();
     handleOpenQuotation(newQuotation);
   } catch (e) {
