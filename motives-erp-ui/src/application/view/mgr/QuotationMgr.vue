@@ -118,7 +118,7 @@ import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import {get} from "@vueuse/core";
 import quotationUtils from "@/application/view/service/quotationUtils.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
-import QuotationEdit from "@/application/view/mgr/quotation/QuotationEdit.vue";
+import QuotationEdit from "@/application/view/component/quotation/QuotationEdit.vue";
 import {QuotationStatus} from "@/application/common/enums.ts";
 import XEUtils from "xe-utils/ctor";
 

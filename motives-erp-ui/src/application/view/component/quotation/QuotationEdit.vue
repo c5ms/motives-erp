@@ -95,7 +95,7 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import XEUtils from "xe-utils/ctor";
 import dictionary from "@/application/common/dictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import QuotationItems from "@/application/view/mgr/quotation/QuotationItems.vue";
+import QuotationItems from "@/application/view/component/quotation/QuotationItems.vue";
 import customerApi, {type Customer} from "@/application/api/customerApi.ts";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
