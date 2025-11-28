@@ -11,7 +11,7 @@ import java.util.Optional;
 public enum OrderType implements DomainEnum {
     UNK("UNK", "未知"),
     SALES_ORDER("SO", "销售订单"),
-    QUOTATION("QU", "报价单");
+    QUOTATION("BJD", "报价单");
 
     private final String code;
     private final String label;

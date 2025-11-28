@@ -36,6 +36,11 @@ const BizDictionary = {
     label: '币种',
     extension: [],
   }),
+  GarmentUnit: Dictionary.fromSchema({
+    code: 'GarmentUnit',
+    label: '成衣单位',
+    extension: [],
+  })
 }
 
 export default BizDictionary;

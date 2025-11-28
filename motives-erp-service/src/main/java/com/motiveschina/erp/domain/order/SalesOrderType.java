@@ -8,7 +8,7 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum SalesOrderType implements DomainEnum {
 
-    DOMESTIC("DOMESTIC", "内贸"),
+    DOMESTIC("DOMESTIC", "内销"),
     FOREIGN("FOREIGN", "外贸");
 
     private final String code;

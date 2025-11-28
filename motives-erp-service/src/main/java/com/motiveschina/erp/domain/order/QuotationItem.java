@@ -22,14 +22,14 @@ public class QuotationItem extends AbstractDomainRoot {
     @Column(name = "color", length = 100)
     private String color;// 颜色
 
-    @Column(name = "quantity")
-    private Integer quantity;// 数量
+    @Column(name = "qty")
+    private Integer qty;// 数量
 
     @Column(name = "unit_cost", precision = 20, scale = 2)
     private BigDecimal unitCost;// 单件成本
 
     @Column(name = "unit_price", precision = 20, scale = 2)
-    private BigDecimal unitPrice;// 单价报价
+    private BigDecimal unitPrice;// 单件报价
 
     @Column(name = "gp", precision = 20, scale = 2)
     private BigDecimal gp;// GP
@@ -48,6 +48,8 @@ public class QuotationItem extends AbstractDomainRoot {
         if (this.unitPrice != null && this.unitCost != null && this.unitPrice.compareTo(BigDecimal.ZERO) > 0){
             var subtract = this.unitPrice.subtract(this.unitCost);
             this.gp = subtract.divide(this.unitPrice, 4, BigDecimal.ROUND_HALF_UP).multiply(BigDecimal.valueOf(100));
+        }else{
+            this.gp = BigDecimal.ZERO;
         }
     }
 

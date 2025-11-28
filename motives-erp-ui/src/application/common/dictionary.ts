@@ -9,18 +9,20 @@ import ClauseStatus from "@/application/common/dictionary/ClauseStatus.ts";
 import SalesOrderExecutionStatus from "@/application/common/dictionary/SalesOrderExecutionStatus.ts";
 import SalesOrderStatus from "@/application/common/dictionary/SalesOrderStatus.ts";
 import MaterialCategory from "@/application/common/dictionary/MaterialCategory.ts";
+import QuotationStatus from "@/application/common/dictionary/QuotationStatus.ts";
 
 const dictionary = {
   BizDictStatus,
   SalesOrderType,
+  SalesOrderStatus,
   PaymentMethod,
   SupplierType,
   PartnerStatus,
   CompanyProfileStatus,
   ClauseType,
   ClauseStatus,
+  QuotationStatus,
   SalesOrderExecutionStatus,
-  SalesOrderStatus,
   MaterialCategory,
 };
 
