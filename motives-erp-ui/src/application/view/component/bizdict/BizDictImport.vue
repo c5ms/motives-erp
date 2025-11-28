@@ -17,6 +17,10 @@
         <el-input v-model="csvContent" type="textarea" :rows="8" placeholder="请粘贴CSV格式的内容，支持逗号或空格分隔" @input="handleInput"/>
       </div>
 
+      <div>
+        <el-checkbox v-model="autoSubmit">自动提交导入的字典项</el-checkbox>
+      </div>
+
       <div v-if="previewData.length > 0">
         <div class="mb-2 font-semibold">导入预览（共 {{ previewData.length }} 条）：</div>
         <el-table :data="previewData" border max-height="300" highlight-current-row>
@@ -83,6 +87,7 @@ const csvContent = ref('');
 const previewData = ref<PreviewItem[]>([]);
 const isImporting = ref(false);
 const importResult = ref<ImportResult | null>(null);
+const autoSubmit = ref(true);
 
 const hasError = computed(() => previewData.value.some(item => item.importStatus === 'error'));
 
@@ -149,7 +154,7 @@ const handleImport = async () => {
       status: item.status,
       extension: item.extension
     }));
-    await bizDictApi.saveBatch(itemsToImport);
+    await bizDictApi.batchImport(itemsToImport, autoSubmit.value);
     previewData.value.forEach(item => {
       item.importStatus = 'success';
       importResult.value!.success++;
@@ -177,6 +182,7 @@ const handleClose = () => {
   csvContent.value = '';
   previewData.value = [];
   importResult.value = null;
+  autoSubmit.value = true;
   visible.value = false;
 };
 

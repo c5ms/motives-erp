@@ -45,8 +45,8 @@ class BizDictApi {
     return http.post<BizDict>(`bizDict.disable?id=${id}`)
   }
 
-  saveBatch(bizDicts: BizDict[]) {
-    return http.post<Array<BizDict>>('bizDict.saveBatch', bizDicts)
+  batchImport(items: BizDict[], autoSubmit: boolean = true) {
+    return http.post<Array<BizDict>>('bizDict.batchImport', {items, autoSubmit})
   }
 }
 

@@ -13,7 +13,7 @@ const BizDictionary = {
   }),
   Incoterms: Dictionary.fromSchema({
     code: 'Incoterms',
-    label: '成交方式',
+    label: '国际贸易术语',
     extension: [],
   }),
   Country: Dictionary.fromSchema({
@@ -30,7 +30,12 @@ const BizDictionary = {
     code: 'PaymentMethod',
     label: '支付方式',
     extension: [],
-  })
+  }),
+  Currency: Dictionary.fromSchema({
+    code: 'Currency',
+    label: '币种',
+    extension: [],
+  }),
 }
 
 export default BizDictionary;

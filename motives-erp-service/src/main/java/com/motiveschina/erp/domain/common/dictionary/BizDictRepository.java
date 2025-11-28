@@ -16,5 +16,8 @@ public interface BizDictRepository extends DomainRepository<BizDict, Long> {
     @Query("SELECT b FROM BizDict b WHERE b.dictionary = :dictionary AND b.code = :code AND (:id IS NULL OR b.id != :id)")
     Optional<BizDict> findByIdNotEqualAndDictionaryAndCode(@Param("id") Long id, @Param("dictionary") String dictionary, @Param("code") String code);
 
+    @Query("SELECT b FROM BizDict b WHERE b.dictionary = :dictionary AND b.code = :code")
+    Optional<BizDict> findByDictionaryAndCode(@Param("dictionary") String dictionary, @Param("code") String code);
+
 }
 
