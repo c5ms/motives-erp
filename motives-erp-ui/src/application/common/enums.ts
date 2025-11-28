@@ -39,3 +39,8 @@ export enum MaterialCategory {
   FABRIC = 'FABRIC',
   ACCESSORY = 'ACCESSORY'
 }
+
+export enum SalesOrderStatus {
+  DRAFT = 'DRAFT',
+  EFFECTIVE = 'EFFECTIVE'
+}

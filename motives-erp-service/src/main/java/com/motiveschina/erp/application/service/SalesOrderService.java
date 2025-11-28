@@ -3,9 +3,11 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.dto.SalesOrderDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderItemDto;
 import com.motiveschina.erp.application.model.query.SalesOrderQuery;
+import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.order.*;
+import com.motiveschina.erp.domain.shared.no.OrderType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -14,9 +16,11 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -33,8 +37,11 @@ public class SalesOrderService {
             .orElseGet(SalesOrder::new);
 
         var customer = customerRepository.require(dto.getCustomerId());
+        if (salesOrder.isNew()) {
+            salesOrder.setOrderNo(ServiceUtils.nextNo(OrderType.SALES_ORDER));
+            salesOrder.setStatus(SalesOrderStatus.DRAFT);
+        }
         salesOrder.setCustomer(customer);
-
         salesOrder.setOrderDate(dto.getOrderDate());
         salesOrder.setStyleNo(dto.getStyleNo());
         salesOrder.setOrderType(dto.getOrderType());
@@ -61,10 +68,6 @@ public class SalesOrderService {
         salesOrder.setPaymentMethod(dto.getPaymentMethod());
         salesOrder.setRemark(dto.getRemark());
 
-        if (salesOrder.isNew()) {
-            salesOrder.setStatus(SalesOrderStatus.DRAFT);
-        }
-
         salesOrder = salesOrderRepository.save(salesOrder);
 
         SalesOrder finalSalesOrder = salesOrder;
@@ -78,7 +81,7 @@ public class SalesOrderService {
             item.setSize(itemDto.getSize());
             item.setQuantity(itemDto.getQuantity());
             return salesOrderItemRepository.save(item);
-        }).toList();
+        }).collect(Collectors.toCollection(ArrayList::new));
         salesOrder.setItems(savedItems);
 
         var totalQuantity = savedItems.stream()

@@ -49,6 +49,7 @@ public class SalesOrderConverter {
             .deliveryAddress(salesOrder.getDeliveryAddress())
             .image(salesOrder.getImage())
             .customerId(salesOrder.getCustomer() != null ? salesOrder.getCustomer().getId() : null)
+            .customerName(salesOrder.getCustomer() != null ? salesOrder.getCustomer().getName() : null)
             .quotationId(salesOrder.getQuotationId())
             .executionId(salesOrder.getExecutionId())
             .productName(salesOrder.getProductName())

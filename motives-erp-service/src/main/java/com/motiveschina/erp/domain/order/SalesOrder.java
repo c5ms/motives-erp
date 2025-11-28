@@ -64,7 +64,7 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 客户子单号
      */
-    @Column(name = "customer_order_item_no", nullable = false, length = 50)
+    @Column(name = "customer_order_item_no", length = 50)
     private String customerOrderItemNo;
 
     /**
@@ -77,7 +77,7 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 成衣单价
      */
-    @Column(name = "unit_price", nullable = false, precision = 10, scale = 2)
+    @Column(name = "unit_price", precision = 10, scale = 2)
     private BigDecimal unitPrice;
 
     /**
@@ -89,7 +89,7 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 交货地址
      */
-    @Column(name = "delivery_address", nullable = false)
+    @Column(name = "delivery_address")
     private String deliveryAddress;
 
     /**
@@ -120,7 +120,7 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 品名
      */
-    @Column(name = "product_name", nullable = false, length = 50)
+    @Column(name = "product_name",  length = 50)
     private String productName;
 
     /**
@@ -207,18 +207,18 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 备注
      */
-    @Column(name = "remark", nullable = false)
+    @Column(name = "remark")
     private String remark;
 
     /**
      * 订单色码数量明细
      */
-    @OneToMany(mappedBy = "salesOrder", cascade = CascadeType.ALL)
-    private List<SalesOrderItem> items = Lists.newArrayList();
+    @OneToMany(mappedBy = "salesOrder", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<SalesOrderItem> items = new ArrayList<>();
 
     /**
      * 工艺说明
      */
-    @OneToMany(mappedBy = "salesOrder", cascade = CascadeType.ALL)
-    private List<SalesOrderProcessDescription> processDescriptions = Lists.newArrayList();
+    @OneToMany(mappedBy = "salesOrder", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<SalesOrderProcessDescription> processDescriptions =  new ArrayList<>();
 }

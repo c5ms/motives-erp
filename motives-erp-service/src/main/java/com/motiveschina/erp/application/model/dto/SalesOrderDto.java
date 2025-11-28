@@ -51,7 +51,6 @@ public class SalesOrderDto {
     @Schema(description = "客户单号")
     private String customerOrderNo;
 
-    @NotBlank(message = "客户子单号不能为空")
     @Size(max = 50, message = "客户子单号长度不能超过50个字符")
     @Schema(description = "客户子单号")
     private String customerOrderItemNo;
@@ -60,7 +59,6 @@ public class SalesOrderDto {
     @Schema(description = "成衣单件预算项构成")
     private SalesOrderBudget budget;
 
-    @NotNull(message = "成衣单价不能为空")
     @Schema(description = "成衣单价")
     private BigDecimal unitPrice;
 
@@ -68,7 +66,6 @@ public class SalesOrderDto {
     @Schema(description = "大货交期日期")
     private LocalDate deliveryDate;
 
-    @NotBlank(message = "交货地址不能为空")
     @Size(max = 500, message = "交货地址长度不能超过500个字符")
     @Schema(description = "交货地址")
     private String deliveryAddress;
@@ -81,18 +78,20 @@ public class SalesOrderDto {
     @Schema(description = "客户ID")
     private Long customerId;
 
+    @Schema(description = "客户名称", accessMode = Schema.AccessMode.READ_ONLY)
+    private String customerName;
+
     @Schema(description = "报价单ID")
     private Long quotationId;
 
     @Schema(description = "执行规划ID")
     private Long executionId;
 
-    @NotBlank(message = "品名不能为空")
     @Size(max = 50, message = "品名长度不能超过50个字符")
     @Schema(description = "品名")
     private String productName;
 
-    @NotBlank(message = "币种不能为空")
+    @NotBlank(message = "款号不能为空")
     @Size(max = 20, message = "币种长度不能超过20个字符")
     @Schema(description = "币种")
     private String currency;
@@ -139,7 +138,6 @@ public class SalesOrderDto {
     @Builder.Default
     private SalesOrderStatus status = SalesOrderStatus.DRAFT;
 
-    @NotBlank(message = "备注不能为空")
     @Size(max = 500, message = "备注长度不能超过500个字符")
     @Schema(description = "备注")
     private String remark;
