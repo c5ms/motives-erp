@@ -120,6 +120,7 @@ import quotationUtils from "@/application/view/service/quotationUtils.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import QuotationEdit from "@/application/view/mgr/quotation/QuotationEdit.vue";
 import {QuotationStatus} from "@/application/common/enums.ts";
+import XEUtils from "xe-utils/ctor";
 
 const quotationGrid = useDataGrid<Quotation>();
 const quotationGridQuery = useDataGridParams<QuotationQuery>()
@@ -165,20 +166,39 @@ const deleteQuotation = async (quotation: Quotation) => {
 };
 
 const handleCopyQuotation = async (quotation: Quotation) => {
-  quotationCreator.edit({
-    customerId: quotation.customerId,
-    departmentId: quotation.departmentId,
-    season: quotation.season,
-    styleNo: quotation.styleNo,
-    productName: quotation.productName,
-    remark: quotation.remark,
-    status: QuotationStatus.DRAFT,
-  })
+  try {
+    // 获取完整的报价单数据（包括报价明细）
+    const fullQuotation = await quotationApi.getById(quotation.id!);
+    
+    // 复制报价明细，清除id和version
+    const copiedItems = (fullQuotation.items || []).map(item => {
+      const copied = XEUtils.clone(item, true) as typeof item;
+      delete copied.id;
+      delete copied.version;
+      return copied;
+    });
+    
+    quotationCreator.edit({
+      customerId: fullQuotation.customerId,
+      departmentId: fullQuotation.departmentId,
+      quotationRound: 1,
+      season: fullQuotation.season,
+      styleNo: fullQuotation.styleNo,
+      productName: fullQuotation.productName,
+      remark: fullQuotation.remark,
+      items: copiedItems,
+      status: QuotationStatus.DRAFT,
+    });
+  } catch (e) {
+    console.error('复制报价单失败:', e);
+    notifier.messageError('复制报价单失败');
+  }
 };
 
 const handleCreateQuotation = async () => {
   quotationCreator.edit({
     departmentId: 1,
+    quotationRound: 1,
     status: QuotationStatus.DRAFT,
   })
 };
