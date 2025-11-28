@@ -48,6 +48,8 @@ public class QuotationItem extends AbstractDomainRoot {
         if (this.unitPrice != null && this.unitCost != null && this.unitPrice.compareTo(BigDecimal.ZERO) > 0){
             var subtract = this.unitPrice.subtract(this.unitCost);
             this.gp = subtract.divide(this.unitPrice, 4, BigDecimal.ROUND_HALF_UP).multiply(BigDecimal.valueOf(100));
+        }else{
+            this.gp = BigDecimal.ZERO;
         }
     }
 

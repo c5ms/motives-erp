@@ -15,6 +15,7 @@ import BizDictMgr from "@/application/view/mgr/BizDictMgr.vue";
 import FactoryMgr from "@/application/view/mgr/FactoryMgr.vue";
 import ThirdPartyCompanyMgr from "./view/mgr/ThirdPartyCompanyMgr.vue";
 import LogisticsCompanyMgr from "@/application/view/mgr/LogisticsCompanyMgr.vue";
+import QuotationMgr from "@/application/view/mgr/QuotationMgr.vue";
 
 export default createApplication({
   useAuth: false,
@@ -51,7 +52,7 @@ export default createApplication({
       label: "销售管理",
       icon: markRaw(Order),
       children: [
-        {label: "报价单", name: SystemPages.bulk_quotation, path: "/BulkQuotation", component: Todo, isDeveloping: true},
+        {label: "报价单", name: SystemPages.bulk_quotation, path: "/QuotationMgr", component: QuotationMgr},
         {label: "销售订单", name: SystemPages.sales_order_mgr, path: "/SalesOrderMgr", component: Todo, isDeveloping: true},
         {label: "预算单", name: SystemPages.budget_mgr, path: "/BudgetMgr", component: Todo, isDeveloping: true},
       ]

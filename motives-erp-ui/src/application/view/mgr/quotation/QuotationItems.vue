@@ -1,0 +1,166 @@
+<template>
+  <app-panel title="报价明细" :icon="TableFile">
+    <template #buttons>
+      <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing">保存</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Edit" @click="startEditAll()" v-if="!isAnyEditing && quotationUtils.canEdit(quotation)">编辑</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addNew()" v-if="quotationUtils.canEdit(quotation)">添加</el-button>
+    </template>
+    <el-table :data="editableItems" border empty-text="暂无报价明细" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick" native-scrollbar>
+      <el-table-column label="颜色" prop="item.color" width="120" header-align="center" v-slot="{row}" fixed="left">
+        <input class="app-table-input" v-model="row.item.color" v-if="row.isEditing && quotationUtils.canEdit(quotation)" @change="markChanged(row)"/>
+        <span v-else>{{ row.item.color || '-' }}</span>
+      </el-table-column>
+      <el-table-column label="数量" prop="item.quantity" width="140" align="right" header-align="center" v-slot="{row}">
+        <input type="number" class="app-table-input" min="0" v-model="row.item.quantity" v-if="row.isEditing && quotationUtils.canEdit(quotation)" @change="markChanged(row)"/>
+        <span v-else>{{ row.item.quantity != null ? formatNumber(row.item.quantity, 0) : '-' }}</span>
+      </el-table-column>
+      <el-table-column label="单件成本" prop="item.unitCost" width="140" align="right" header-align="center" v-slot="{row}">
+        <input type="number" class="app-table-input" min="0" step="0.01" v-model="row.item.unitCost" v-if="row.isEditing && quotationUtils.canEdit(quotation)" @change="handleUnitCostChange(row)"/>
+        <span v-else>{{ row.item.unitCost != null ? formatNumber(row.item.unitCost, 2) : '-' }}</span>
+      </el-table-column>
+      <el-table-column label="单价报价" prop="item.unitPrice" width="140" align="right" header-align="center" v-slot="{row}">
+        <input type="number" class="app-table-input" min="0" step="0.01" v-model="row.item.unitPrice" v-if="row.isEditing && quotationUtils.canEdit(quotation)" @change="handleUnitPriceChange(row)"/>
+        <span v-else>{{ row.item.unitPrice != null ? formatNumber(row.item.unitPrice, 2) : '-' }}</span>
+      </el-table-column>
+      <el-table-column label="GP%" prop="item.gp" width="140" align="right" header-align="center" v-slot="{row}">
+        <span>{{ row.item.gp != null ? row.item.gp.toFixed(2) + '%' : '-' }}</span>
+      </el-table-column>
+      <el-table-column label="币种" prop="item.currency" width="140" align="center" header-align="center" v-slot="{row}">
+        <app-dict-select v-model="row.item.currency" :dictionary="bizDictionary.Currency" v-if="row.isEditing && quotationUtils.canEdit(quotation)" @change="markChanged(row)" placeholder="全部" clearable/>
+        <app-dict-render v-else :dictionary="bizDictionary.Currency" :value="row.item.currency"/>
+      </el-table-column>
+      <el-table-column label="是否返单" prop="item.isReturn" width="140" align="center" header-align="center" v-slot="{row}">
+        <input type="checkbox" v-model="row.item.isReturn" :disabled="!row.isEditing || !quotationUtils.canEdit(quotation)" @change="markChanged(row)"/>
+      </el-table-column>
+      <el-table-column label="价格条款" prop="item.incoterms" min-width="80" align="center" header-align="center" v-slot="{row}">
+        <app-dict-select v-model="row.item.incoterms" :dictionary="bizDictionary.Incoterms" v-if="row.isEditing && quotationUtils.canEdit(quotation)" @change="markChanged(row)" placeholder="全部" clearable/>
+        <app-dict-render v-else :dictionary="bizDictionary.Incoterms" :value="row.item.incoterms"/>
+      </el-table-column>
+      <el-table-column label="操作" width="160" align="center" header-align="center" v-slot="{row,$index}" fixed="right">
+        <app-array-editor-state :item="row"/>
+        <el-button-group>
+          <el-button type="primary" :icon="Edit" @click="startEdit(row)" :disabled="row.isEditing || !quotationUtils.canEdit(quotation)"/>
+          <el-button type="primary" :icon="Copy" @click="copyOne($index,row.item)" :disabled="!quotationUtils.canEdit(quotation)"/>
+          <el-button type="warning" :icon="Delete" @click="markDeleted(row)" :disabled="!quotationUtils.canEdit(quotation)"/>
+        </el-button-group>
+      </el-table-column>
+    </el-table>
+  </app-panel>
+</template>
+
+<script setup lang="ts">
+import {Back, Check, Copy, Delete, Edit, Plus, TableFile} from "@icon-park/vue-next";
+import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
+import AppPanel from "@/framework/component/AppPanel.vue";
+import quotationApi, {type Quotation, type QuotationItem} from "@/application/api/quotationApi.ts";
+import notifier from "@/framework/util/Notifier.ts";
+import {useLoading} from "@/framework/util/UseLoading.ts";
+import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
+import XEUtils from "xe-utils/ctor";
+import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
+import quotationUtils from "@/application/view/service/quotationUtils.ts";
+import bizDictionary from "@/application/common/BizDictionary.ts";
+import AppDictSelect from "@/framework/component/AppDictSelect.vue";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
+import utils from "@/framework/util/Utils.ts";
+
+const props = defineProps<{
+  quotation: Quotation
+}>()
+
+const loading = useLoading()
+const emits = defineEmits(['saved'])
+const {id, items} = props.quotation
+
+const {
+  markChanged,
+  markDeleted,
+  startEdit,
+  startEditAll,
+  addItem,
+  insertItem,
+  restore,
+  editableItems,
+  isAnyEditing,
+  isAnyChange
+} = useArrayEditor<QuotationItem>(items || [])
+
+const cancelEdit = async () => {
+  if (isAnyChange.value) {
+    await notifier.messageConfirm('您对报价明细有更改未保存，您确认要取消编辑吗？')
+  }
+  restore()
+}
+
+const saveAll = async () => {
+  try {
+    loading.startLoading()
+
+    const allItems = editableItems.filter(item => !item.isDeleted).map(item => item.item)
+
+    // 保存整个报价单（包括所有项目）
+    await quotationApi.save({
+      ...props.quotation,
+      items: allItems
+    })
+
+    notifier.messageSuccess("报价明细已保存")
+    // 通知父组件重新加载数据，组件会因 key 变化而重建
+    emits('saved')
+  } catch (e) {
+    console.error('保存报价明细失败:', e)
+    notifier.messageError("保存失败: " + (e as Error).message)
+  } finally {
+    loading.finishLoading();
+  }
+}
+
+const addNew = () => {
+  addItem({
+    isReturn: false,
+    currency: 'USD'
+  } as QuotationItem);
+}
+
+const copyOne = (idx: number, from: QuotationItem) => {
+  const cloned = XEUtils.clone(from, true) as QuotationItem
+  delete cloned.id
+  delete cloned.version
+  insertItem(idx + 1, cloned)
+}
+
+const formatNumber = (value: number, digits: number = 2): string => {
+  return utils.formatter.number(value, {digits})
+}
+
+const calculateGp = (item: QuotationItem) => {
+  if (item.unitPrice != null && item.unitCost != null && item.unitPrice > 0) {
+    const gp = ((item.unitPrice - item.unitCost) / item.unitPrice) * 100
+    item.gp = Number(gp.toFixed(2))
+  } else {
+    item.gp = undefined
+  }
+}
+
+const handleUnitCostChange = (row: EditableItem<QuotationItem>) => {
+  calculateGp(row.item)
+  markChanged(row)
+}
+
+const handleUnitPriceChange = (row: EditableItem<QuotationItem>) => {
+  calculateGp(row.item)
+  markChanged(row)
+}
+
+const handleRowDblClick = (row: EditableItem<QuotationItem>) => {
+  if (quotationUtils.canEdit(quotation) && !row.isEditing) {
+    startEdit(row)
+  }
+}
+
+const getRowClass = ({row}: { row: EditableItem<QuotationItem> }) => {
+  return row.isDeleted ? 'text-gray-300 line-through' : ''
+}
+</script>
+
