@@ -5,10 +5,13 @@ import com.motiveschina.erp.application.model.dto.SalesOrderExecutionDto;
 import com.motiveschina.erp.domain.order.SalesOrderExecution;
 import com.motiveschina.erp.domain.order.SalesOrderExecutionRepository;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -16,6 +19,7 @@ import java.util.Optional;
 public class SalesOrderExecutionConverter {
 
     private final SalesOrderExecutionRepository salesOrderExecutionRepository;
+    private final SalesOrderMaterialConverter salesOrderMaterialConverter;
 
     public Optional<SalesOrderExecutionDto> toDto(Long id) {
         if (id == null) {
@@ -33,6 +37,13 @@ public class SalesOrderExecutionConverter {
             ? SpringUtil.getBean(CustomerConverter.class).toVo(execution.getCustomerId()).orElse(null)
             : null;
 
+        List<com.motiveschina.erp.application.model.dto.SalesOrderMaterialDto> materials = null;
+        if (CollectionUtils.isNotEmpty(execution.getMaterials())) {
+            materials = execution.getMaterials().stream()
+                .map(salesOrderMaterialConverter::toDto)
+                .collect(Collectors.toList());
+        }
+
         return SalesOrderExecutionDto.builder()
             .id(execution.getId())
             .version(execution.getVersion())
@@ -44,6 +55,7 @@ public class SalesOrderExecutionConverter {
             .remark(execution.getRemark())
             .sizes(execution.getSizes())
             .colors(execution.getColors())
+            .materials(materials)
             .build();
     }
 }

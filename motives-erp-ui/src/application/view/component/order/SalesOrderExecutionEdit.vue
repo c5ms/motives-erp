@@ -27,6 +27,7 @@
         </el-descriptions>
       </app-panel>
       <sales-order-execution-orders :execution="state.execution!" v-model:orders="state.orders"/>
+      <sales-order-execution-materials :execution="state.execution!" @saved="loadExecution"/>
     </div>
   </app-page>
 </template>
@@ -43,6 +44,7 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import dictionary from "@/application/common/dictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SalesOrderExecutionOrders from "@/application/view/component/order/SalesOrderExecutionOrders.vue";
+import SalesOrderExecutionMaterials from "@/application/view/component/order/SalesOrderExecutionMaterials.vue";
 import type {SalesOrder} from "@/application/api/salesOrderApi.ts";
 import XEUtils from "xe-utils/ctor";
 

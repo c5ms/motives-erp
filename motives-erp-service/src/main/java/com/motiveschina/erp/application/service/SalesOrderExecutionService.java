@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.command.SalesOrderExecutionSaveCommand;
+import com.motiveschina.erp.application.model.dto.SalesOrderMaterialDto;
 import com.motiveschina.erp.application.model.query.SalesOrderExecutionQuery;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.order.*;
@@ -11,6 +12,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,6 +23,7 @@ public class SalesOrderExecutionService {
     private final CustomerRepository customerRepository;
     private final SalesOrderRepository salesOrderRepository;
     private final SalesOrderExecutionRepository salesOrderExecutionRepository;
+    private final SalesOrderMaterialRepository salesOrderMaterialRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public SalesOrderExecution save(SalesOrderExecutionSaveCommand command) {
@@ -92,9 +95,61 @@ public class SalesOrderExecutionService {
     @Transactional(rollbackFor = Exception.class)
     public SalesOrderExecution submit(Long id) {
         var execution = salesOrderExecutionRepository.require(id);
-        AssertionUtils.must(execution.getStatus() == SalesOrderExecutionStatus.DRAFT, SalesOrderExecution.INVALID_STATUS);
-        execution.setStatus(SalesOrderExecutionStatus.ENABLED);
+        execution.submit();
         return salesOrderExecutionRepository.save(execution);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public List<SalesOrderMaterial> saveMaterials(Long executionId, List<SalesOrderMaterialDto> materialDtos) {
+        var execution = salesOrderExecutionRepository.require(executionId);
+        var saved = new ArrayList<SalesOrderMaterial>();
+
+        for (SalesOrderMaterialDto materialDto : materialDtos) {
+            var material = Optional.ofNullable(materialDto.getId())
+                .flatMap(execution::findMaterial)
+                .orElseGet(execution::createNewMaterial);
+
+            material.setCategory(materialDto.getCategory());
+            material.setPart(materialDto.getPart());
+            material.setSubcategory(materialDto.getSubcategory());
+            material.setMaterialId(materialDto.getMaterialId());
+            material.setSpecification(materialDto.getSpecification());
+            material.setComposition(materialDto.getComposition());
+            material.setWidth(materialDto.getWidth());
+            material.setGramWeight(materialDto.getGramWeight());
+            material.setUnit(materialDto.getUnit());
+            material.setAcquireType(materialDto.getAcquireType());
+            material.setOrderId(materialDto.getOrderId());
+            material.setBudgetPrice(materialDto.getBudgetPrice());
+            material.setIsOverBudget(materialDto.getIsOverBudget());
+            material.setRemark(materialDto.getRemark());
+            material.setProgress(materialDto.getProgress());
+            material.setStatus(materialDto.getStatus());
+            material.setConsumption(materialDto.getConsumption());
+            material.setIsColorSeparated(materialDto.getIsColorSeparated());
+            material.setIsSizeSeparated(materialDto.getIsSizeSeparated());
+            material.setIsConsumptionSeparated(materialDto.getIsConsumptionSeparated());
+            material.setLossRate(materialDto.getLossRate());
+            material.setDemandQty(materialDto.getDemandQty());
+            material.setSortNum(materialDto.getSortNum());
+            material.setColors(materialDto.getColors());
+            material.setSizes(materialDto.getSizes());
+            material.setConsumptions(materialDto.getConsumptions());
+
+            saved.add(material);
+            salesOrderMaterialRepository.save(material);
+        }
+
+        return saved;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteMaterials(Long executionId, List<Long> materialIds) {
+        var execution = salesOrderExecutionRepository.require(executionId);
+        var materialsToDelete = execution.getMaterials().stream()
+            .filter(m -> materialIds.contains(m.getId()))
+            .toList();
+        salesOrderMaterialRepository.deleteAll(materialsToDelete);
     }
 }
 

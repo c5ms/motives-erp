@@ -4,6 +4,7 @@ import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.core.jpa.StringListConverter;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -11,6 +12,7 @@ import lombok.experimental.FieldNameConstants;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 订单执行计划：用于管理一组大货订单的执行，会为其创建物料清单，预算。
@@ -74,6 +76,26 @@ public class SalesOrderExecution extends AbstractDomainRoot {
      */
     @OneToMany(mappedBy = "execution", cascade = CascadeType.ALL)
     @OrderBy("sortNum")
-    private List<SalesOrderMaterial> materials= new ArrayList<>();
+    private List<SalesOrderMaterial> materials = new ArrayList<>();
 
+    public void submit() {
+        AssertionUtils.must(this.status == SalesOrderExecutionStatus.DRAFT, SalesOrderExecution.INVALID_STATUS);
+        this.status = SalesOrderExecutionStatus.EFFECTIVE;
+    }
+
+    public Optional<SalesOrderMaterial> findMaterial(Long materialId) {
+        if (materialId == null) {
+            return Optional.empty();
+        }
+        return materials.stream()
+            .filter(m -> materialId.equals(m.getId()))
+            .findFirst();
+    }
+
+    public SalesOrderMaterial createNewMaterial() {
+        var material = new SalesOrderMaterial();
+        material.setExecution(this);
+        materials.add(material);
+        return material;
+    }
 }

@@ -2,9 +2,11 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.SalesOrderConverter;
 import com.motiveschina.erp.application.converter.SalesOrderExecutionConverter;
+import com.motiveschina.erp.application.converter.SalesOrderMaterialConverter;
 import com.motiveschina.erp.application.model.command.SalesOrderExecutionSaveCommand;
 import com.motiveschina.erp.application.model.dto.SalesOrderDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderExecutionDto;
+import com.motiveschina.erp.application.model.dto.SalesOrderMaterialDto;
 import com.motiveschina.erp.application.model.query.SalesOrderExecutionQuery;
 import com.motiveschina.erp.application.service.SalesOrderExecutionService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -30,6 +32,7 @@ public class SalesOrderExecutionController {
     private final SalesOrderExecutionService salesOrderExecutionService;
     private final SalesOrderExecutionConverter salesOrderExecutionConverter;
     private final SalesOrderConverter salesOrderConverter;
+    private final SalesOrderMaterialConverter salesOrderMaterialConverter;
 
     @Operation(summary = "保存")
     @PostMapping("salesOrderExecution.save")
@@ -94,6 +97,21 @@ public class SalesOrderExecutionController {
     public SalesOrderExecutionDto submit(@Parameter(description = "ID") @RequestParam Long id) {
         var execution = salesOrderExecutionService.submit(id);
         return salesOrderExecutionConverter.toDto(execution);
+    }
+
+    @Operation(summary = "保存物料清单")
+    @PostMapping("salesOrderExecution.saveMaterials")
+    public List<SalesOrderMaterialDto> saveMaterials(@Parameter(description = "执行计划ID") @RequestParam Long executionId,
+                                                     @RequestBody List<SalesOrderMaterialDto> materialDtos) {
+        var materials = salesOrderExecutionService.saveMaterials(executionId, materialDtos);
+        return materials.stream().map(salesOrderMaterialConverter::toDto).toList();
+    }
+
+    @Operation(summary = "删除物料清单")
+    @PostMapping("salesOrderExecution.deleteMaterials")
+    public void deleteMaterials(@Parameter(description = "执行计划ID") @RequestParam Long executionId,
+                                @RequestBody List<Long> materialIds) {
+        salesOrderExecutionService.deleteMaterials(executionId, materialIds);
     }
 }
 
