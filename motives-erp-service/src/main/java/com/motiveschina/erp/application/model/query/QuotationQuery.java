@@ -1,0 +1,29 @@
+package com.motiveschina.erp.application.model.query;
+
+import com.motiveschina.erp.domain.order.QuotationStatus;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
+@Data
+@Schema(description = "报价单查询条件")
+public class QuotationQuery {
+
+    @Schema(description = "编号")
+    private String no;
+
+    @Schema(description = "客户ID")
+    private Long customerId;
+
+    @Schema(description = "季节")
+    private String season;
+
+    @Schema(description = "款号")
+    private String styleNo;
+
+    @Schema(description = "品名")
+    private String productName;
+
+    @Schema(description = "状态")
+    private QuotationStatus status;
+}
+

@@ -28,7 +28,7 @@ public class Quotation extends AbstractDomainRoot {
     @Column(name = "department_id", nullable = false, length = 50)
     private Long departmentId;// 部门id
 
-    @OneToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;// 客户
 

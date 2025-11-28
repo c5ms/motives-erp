@@ -40,7 +40,7 @@ const BizDictionary = {
     code: 'GarmentUnit',
     label: '成衣单位',
     extension: [],
-  }),
+  })
 }
 
 export default BizDictionary;

@@ -211,7 +211,6 @@ import supplierApi, {type Supplier, type SupplierContact, type SupplierQuery} fr
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
-import notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
 import XEUtils from "xe-utils/ctor";
@@ -360,7 +359,7 @@ const saveSupplier = async () => {
   await supplierForm.value?.validate();
   sanitizeContacts();
   if (!supplierEditor.data.isFabric && !supplierEditor.data.isAccessory) {
-    notifier.messageWarning('请选择供应商类型')
+    Notifier.messageWarning('请选择供应商类型')
     return
   }
   if (!supplierEditor.data.id && !supplierEditor.data.status) {
