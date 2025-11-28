@@ -1,7 +1,9 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.BizDictDto;
-import com.motiveschina.erp.domain.common.dictionary.*;
+import com.motiveschina.erp.domain.common.dictionary.BizDict;
+import com.motiveschina.erp.domain.common.dictionary.BizDictRepository;
+import com.motiveschina.erp.domain.common.dictionary.BizDictStatus;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

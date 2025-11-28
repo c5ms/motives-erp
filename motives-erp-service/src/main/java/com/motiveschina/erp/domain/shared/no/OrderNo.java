@@ -1,5 +1,7 @@
 package com.motiveschina.erp.domain.shared.no;
 
+import cn.hutool.core.lang.Assert;
+import cn.hutool.core.util.StrUtil;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.Getter;
@@ -10,8 +12,7 @@ import java.time.format.DateTimeFormatter;
 
 @Getter
 public class OrderNo {
-    public static final String DATE_FORMAT = "yyyyMMdd";
-    private static final String SPLITTER = "-";
+    public static final String DATE_FORMAT = "yyMMdd";
 
     private final OrderType type;
     private final LocalDate date;
@@ -29,15 +30,23 @@ public class OrderNo {
 
     @JsonCreator
     public static OrderNo parse(String orderNo) {
-        var partials = StringUtils.split(orderNo, SPLITTER);
-        if (partials.length < 3) {
-            throw new IllegalArgumentException("Invalid order no");
+        if (orderNo.contains("-")) {
+            orderNo = orderNo.replaceFirst("-", "");
         }
-        var type = OrderType.ofCode(partials[0]).orElseThrow(() -> new IllegalArgumentException("Invalid order no"));
-        var date = LocalDate.parse(partials[1], DateTimeFormatter.ofPattern(DATE_FORMAT));
-        var seq = Integer.parseInt(partials[2]);
+        Assert.notBlank(orderNo, "Invalid order no, blank");
+        var type = getOrderType(orderNo);
+        if (null == type) {
+            throw new IllegalArgumentException("Invalid order no, no such type");
+        }
+        var codeLength = type.getCode().length();
+        if (orderNo.length() != codeLength + DATE_FORMAT.length() + 5) {
+            throw new IllegalArgumentException("Invalid order no, length");
+        }
+        var date = LocalDate.parse(orderNo.substring(codeLength, codeLength + DATE_FORMAT.length()), DateTimeFormatter.ofPattern(DATE_FORMAT));
+        var seq = Integer.parseInt(orderNo.substring(codeLength + DATE_FORMAT.length()));
         return new OrderNo(type, date, seq);
     }
+
 
     @JsonValue
     @Override
@@ -45,6 +54,17 @@ public class OrderNo {
         String orderTypeCode = type.getCode();
         String dateStr = date.format(DateTimeFormatter.ofPattern(DATE_FORMAT));
         String sequenceStr = String.format("%05d", no);
-        return String.join(SPLITTER, orderTypeCode, dateStr, sequenceStr);
+        return String.join("", orderTypeCode, dateStr, sequenceStr);
+    }
+
+
+    private static OrderType getOrderType(String orderNo) {
+        OrderType type = null;
+        for (OrderType value : OrderType.values()) {
+            if (orderNo.startsWith(value.getCode())) {
+                type = value;
+            }
+        }
+        return type;
     }
 }

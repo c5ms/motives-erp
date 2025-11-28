@@ -1,7 +1,5 @@
 package com.motiveschina.erp.domain.common.accessory;
 
-import com.motiveschina.erp.domain.common.material.Material;
-import com.motiveschina.erp.domain.dictionary.BizDictStatus;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -36,8 +34,8 @@ public class Accessory extends AbstractDomainRoot {
     /**
      * 采购币种字典 (如 人民币、美元等)
      */
-    @Column(name = "purchase_currency_id")
-    private String purchaseCurrencyId;
+    @Column(name = "currency")
+    private String currency;
 
     /**
      * 单位字典 (如 米、个、箱等)
@@ -105,9 +103,10 @@ public class Accessory extends AbstractDomainRoot {
     /**
      * 状态
      */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "status")
-    private BizDictStatus status = BizDictStatus.DRAFT;
+    // todo 定义辅料状态枚举
+//    @Enumerated(EnumType.STRING)
+//    @Column(name = "status")
+//    private BizDictStatus status = BizDictStatus.DRAFT;
 
     /**
      * 采购单位

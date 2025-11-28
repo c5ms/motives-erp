@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.common.material;
 
-import com.motiveschina.erp.domain.dictionary.BizDictStatus;
 import com.motiveschina.erp.framework.core.DomainFilter;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.Builder;
@@ -17,7 +16,7 @@ public final class MaterialFilter implements DomainFilter<Material> {
     private MaterialCategory category;
     private String subcategory;
     private String name;
-    private BizDictStatus status;
+    private MaterialStatus status;
 
     @Override
     public Specification<Material> toSpec() {

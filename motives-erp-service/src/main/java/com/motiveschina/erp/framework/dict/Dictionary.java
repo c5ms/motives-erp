@@ -6,7 +6,10 @@ import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @Getter
 public class Dictionary {

@@ -1,7 +1,6 @@
 package com.motiveschina.erp.application.model.query;
 
 import com.motiveschina.erp.domain.common.partner.PartnerStatus;
-import com.motiveschina.erp.domain.dictionary.BizDictStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

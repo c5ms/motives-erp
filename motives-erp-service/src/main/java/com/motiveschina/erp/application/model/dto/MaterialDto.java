@@ -1,8 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.domain.common.material.MaterialStatus;
-import com.motiveschina.erp.domain.dictionary.BizDictStatus;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.domain.common.material.MaterialStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

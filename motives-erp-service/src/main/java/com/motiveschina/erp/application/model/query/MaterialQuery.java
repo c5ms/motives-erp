@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.query;
 
-import com.motiveschina.erp.domain.dictionary.BizDictStatus;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.domain.common.material.MaterialStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -19,6 +19,6 @@ public class MaterialQuery {
     private String name;
 
     @Schema(description = "状态")
-    private BizDictStatus status;
+    private MaterialStatus status;
 }
 

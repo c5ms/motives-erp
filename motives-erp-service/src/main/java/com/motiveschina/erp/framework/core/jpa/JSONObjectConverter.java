@@ -20,6 +20,9 @@ public class JSONObjectConverter implements AttributeConverter<JSONObject, Strin
     @Override
     public JSONObject convertToEntityAttribute(String dbData) {
         try {
+            if (dbData == null || dbData.trim().isEmpty()) {
+                return null;
+            }
             return JSONUtil.parseObj(dbData);
         } catch (Exception e) {
             throw new IllegalArgumentException("Error converting object to JSON", e);
