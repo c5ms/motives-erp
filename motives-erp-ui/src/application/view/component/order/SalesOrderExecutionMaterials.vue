@@ -1,55 +1,110 @@
 <template>
-  <app-panel>
+  <app-panel :icon="List">
+    <template #title>
+      <span v-if="category===MaterialCategory.ACCESSORY">辅料清单</span>
+      <span v-if="category===MaterialCategory.FABRIC">面料清单</span>
+    </template>
     <template #buttons>
       <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing">保存</el-button>
       <el-button type="primary" :loading="loading.isLoading" :icon="Edit" @click="startEditAll()" v-if="!isAnyEditing">编辑</el-button>
       <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消</el-button>
       <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addNew()">添加</el-button>
     </template>
-    <el-table :data="editableItems" border empty-text="暂无面料项目" :row-class-name="getRowClass" @row-dblclick="(row:EditableItem<SalesOrderMaterial>)=>startEdit(row)" native-scrollbar>
+    <el-table :data="editableItems" border empty-text="暂无面料项目" :row-class-name="getRowClass" @row-dblclick="(row:EditableItem<SalesOrderMaterial>)=>startEdit(row)" native-scrollbar key="item.id">
       <el-table-column label="ID" width="60" prop="item.id" :formatter="appGridFormatter.onEmpty('新')"/>
       <el-table-column label="部位" prop="item.part" width="100" v-slot="{row}">
-        <input class="app-table-input" v-model="row.item.part" v-if="row.isEditing" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.part || '-' }}</span>
+        <textarea class="app-table-input" rows="2" v-model="row.item.part" v-if="row.isEditing" @change="markChanged(row)"/>
+        <span v-else class="font-bold text-blue-600">{{ row.item.part || '-' }}</span>
       </el-table-column>
-      <el-table-column label="物料" prop="item.materialId" width="200" v-slot="{row}">
-        <material-select v-if="row.isEditing" v-model="row.item.materialId" :category="props.category" @change="mat=>handleMaterialChange( row,mat)"/>
-        <span v-else>{{ row.item.material?.name || row.item.materialId || '-' }}</span>
+      <el-table-column label="物料" prop="item.materialId" width="230" v-slot="{row}">
+        <el-descriptions :column="1" border label-width="4em">
+          <el-descriptions-item label="物料" label-align="right">
+            <material-select v-if="row.isEditing" v-model="row.item.materialId" :category="props.category" @change="mat=>handleMaterialChange( row,mat)"/>
+            <span v-else class="font-bold text-blue-600">{{ row.item.material?.name || '-' }}</span>
+          </el-descriptions-item>
+          <el-descriptions-item label="分类" label-align="right">
+            <app-dict-render :dictionary="bizDictionary.FabricType" v-if="category===MaterialCategory.FABRIC && row.item.material" :value="row.item.material!.subcategory" plain/>
+            <app-dict-render :dictionary="bizDictionary.AccessoryType" v-if="category===MaterialCategory.ACCESSORY && row.item.material" :value="row.item.material!.subcategory" plain/>
+          </el-descriptions-item>
+        </el-descriptions>
       </el-table-column>
-      <el-table-column label="分类" prop="item.subcategory" width="80" v-slot="{row}">
-        <app-dict-render :dictionary="bizDictionary.FabricType" v-if="category===MaterialCategory.FABRIC && row.item.material" :value="row.item.material!.subcategory"/>
-        <app-dict-render :dictionary="bizDictionary.AccessoryType" v-if="category===MaterialCategory.ACCESSORY && row.item.material" :value="row.item.material!.subcategory"/>
+      <el-table-column label="规格" width="400" v-slot="{row}">
+        <div class="flex space-x-1">
+          <el-descriptions :column="1" border label-width="4em" class="flex-3">
+            <el-descriptions-item label="规格" label-align="right">
+              <input class="app-table-input" v-model="row.item.specification" v-if="row.isEditing" @change="markChanged(row)"/>
+              <span v-else class="font-bold text-blue-600">{{ row.item.specification || '-' }}</span>
+            </el-descriptions-item>
+
+            <el-descriptions-item label="成分" label-align="right">
+              <input class="app-table-input" v-model="row.item.composition" v-if="row.isEditing" @change="markChanged(row)"/>
+              <span v-else class="font-bold text-blue-600">{{ row.item.composition || '-' }}</span>
+            </el-descriptions-item>
+          </el-descriptions>
+
+          <el-descriptions :column="1" border label-width="4em" class="flex-2">
+            <el-descriptions-item label="幅宽" label-align="right">
+              <input class="app-table-input" v-model="row.item.width" v-if="row.isEditing" @change="markChanged(row)"/>
+              <span v-else class="font-bold text-blue-600">{{ row.item.width || '-' }}</span>
+            </el-descriptions-item>
+
+            <el-descriptions-item label="克重" label-align="right">
+              <input type="number" class="app-table-input" v-model="row.item.gramWeight" v-if="row.isEditing" @change="markChanged(row)"/>
+              <span v-else class="font-bold text-blue-600">{{ row.item.gramWeight || '-' }}</span>
+            </el-descriptions-item>
+          </el-descriptions>
+        </div>
+
       </el-table-column>
-      <el-table-column label="单位" prop="item.unit" width="80" v-slot="{row}" align="center">
-        <app-dict-render :dictionary="bizDictionary.MaterialUnit" v-if="row.item.material" :value="row.item.material.unit"/>
+      <el-table-column label="配置" prop="item.consumption" width="400" v-slot="{row}">
+        <div class="flex space-x-1">
+          <el-descriptions :column="1" border label-width="4em" class="flex-1">
+            <el-descriptions-item label="损耗" label-align="right">
+              <div class="flex  items-center space-x-1">
+                <input type="number" class="app-table-input" v-model="row.item.lossRate" v-if="row.isEditing" @change="markChanged(row)"/>
+                <span v-else class="font-bold text-blue-600">{{ row.item.lossRate || '-' }}</span>
+                <span>%</span>
+              </div>
+            </el-descriptions-item>
+            <el-descriptions-item label="单耗" label-align="right">
+              <div class="flex items-center space-x-1">
+                <div v-if="row.isEditing" class="flex justify-center items-center ">
+                  <input type="number" class="app-table-input" :disabled="row.item.isConsumptionSeparated" v-model="row.item.consumption" @change="markChanged(row)"/>
+                  <app-dict-render :dictionary="bizDictionary.MaterialUnit" v-if="row.item.material" :value="row.item.material.unit" plain/>
+                </div>
+                <div v-else class="grow">
+                  <span class="font-bold text-blue-600">{{ row.item.consumption || '-' }}</span>
+                  <app-dict-render :dictionary="bizDictionary.MaterialUnit" v-if="row.item.material" :value="row.item.material.unit" plain/>
+                </div>
+                <el-checkbox v-model="row.item.isConsumptionSeparated" :disabled="!row.isEditing " @change="markChanged(row)">分量</el-checkbox>
+              </div>
+            </el-descriptions-item>
+          </el-descriptions>
+
+          <el-descriptions :column="1" border label-width="4em" class="flex-1">
+            <el-descriptions-item label="颜色" label-align="right">
+              <div class="flex  items-center space-x-1">
+                <input class="app-table-input" v-model="row.item.color" :disabled="row.item.isColorSeparated" v-if="row.isEditing" @change="markChanged(row)"/>
+                <span v-else class="font-bold text-blue-600 grow">{{ row.item.color || '-' }}</span>
+                <el-checkbox v-model="row.item.isColorSeparated" :disabled="!row.isEditing " @change="markChanged(row)">分色</el-checkbox>
+              </div>
+            </el-descriptions-item>
+            <el-descriptions-item label="尺码" label-align="right">
+              <div class="flex  items-center space-x-1">
+                <input class="app-table-input" v-model="row.item.size" :disabled="row.item.isSizeSeparated" v-if="row.isEditing" @change="markChanged(row)"/>
+                <span v-else class="font-bold text-blue-600 grow">{{ row.item.size || '-' }}</span>
+                <el-checkbox v-model="row.item.isSizeSeparated" :disabled="!row.isEditing" @change="markChanged(row)">分码</el-checkbox>
+              </div>
+            </el-descriptions-item>
+          </el-descriptions>
+        </div>
       </el-table-column>
-      <el-table-column label="规格" prop="item.specification" v-slot="{row}">
-        <input class="app-table-input" v-model="row.item.specification" v-if="row.isEditing" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.specification || '-' }}</span>
-      </el-table-column>
-      <el-table-column label="成分" prop="item.composition" width="100" v-slot="{row}">
-        <input class="app-table-input" v-model="row.item.composition" v-if="row.isEditing" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.composition || '-' }}</span>
-      </el-table-column>
-      <el-table-column label="幅宽(m)" prop="item.width" width="100" v-slot="{row}">
-        <input class="app-table-input" v-model="row.item.width" v-if="row.isEditing" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.width || '-' }}</span>
-      </el-table-column>
-      <el-table-column label="克重" prop="item.gramWeight" width="100" align="right" v-slot="{row}">
-        <input type="number" class="app-table-input" v-model="row.item.gramWeight" v-if="row.isEditing" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.gramWeight || '-' }}</span>
-      </el-table-column>
-      <el-table-column label="用量" prop="item.consumption" width="100" align="right" v-slot="{row}">
-        <input type="number" class="app-table-input" v-model="row.item.consumption" v-if="row.isEditing" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.consumption || '-' }}</span>
-      </el-table-column>
-      <el-table-column label="损耗率%" prop="item.lossRate" width="80" align="right" v-slot="{row}" :formatter="appGridFormatter.suffix('%')">
-        <input type="number" class="app-table-input" v-model="row.item.lossRate" v-if="row.isEditing" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.lossRate || '-' }}</span>
-      </el-table-column>
-      <el-table-column label="备注" prop="item.remark" min-width="100" v-slot="{row}">
-        <input class="app-table-input" v-model="row.item.remark" v-if="row.isEditing" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.remark || '-' }}</span>
+
+      <el-table-column label="配码" align="center" label-class-name="bg-blue-100">
+        <el-table-column v-for="color in props.execution.colors" :label="color">
+
+
+        </el-table-column>
       </el-table-column>
       <el-table-column label="操作" width="120" align="center" v-slot="{row}" fixed="right">
         <app-array-editor-state :item="row"/>
@@ -63,7 +118,7 @@
 </template>
 
 <script setup lang="ts">
-import {Back, Check, Delete, Edit, Plus} from "@icon-park/vue-next";
+import {Back, Check, Delete, Edit, List, Plus} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import type {SalesOrderExecution, SalesOrderMaterial} from "@/application/api/salesOrderExecutionApi.ts";
 import salesOrderExecutionApi from "@/application/api/salesOrderExecutionApi.ts";

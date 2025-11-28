@@ -148,12 +148,8 @@ public class SalesOrderExecutionService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void deleteMaterials(Long executionId, List<Long> materialIds) {
-        var execution = salesOrderExecutionRepository.require(executionId);
-        var materialsToDelete = execution.getMaterials().stream()
-            .filter(m -> materialIds.contains(m.getId()))
-            .toList();
-        salesOrderMaterialRepository.deleteAll(materialsToDelete);
+    public void deleteMaterials( List<Long> materialIds) {
+        salesOrderMaterialRepository.deleteAllByIdInBatch(materialIds);
     }
 }
 

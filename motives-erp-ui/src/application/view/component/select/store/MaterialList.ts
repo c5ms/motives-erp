@@ -1,6 +1,6 @@
-import {ref} from "vue";
+import {computed, ref} from "vue";
 import materialApi, {type Material, type MaterialQuery} from "@/application/api/materialApi.ts";
-import {MaterialStatus, MaterialCategory} from "@/application/common/enums.ts";
+import {MaterialCategory, MaterialStatus} from "@/application/common/enums.ts";
 import {useThrottleFn} from "@vueuse/core"
 
 const items = ref<Material[]>([])
@@ -17,9 +17,6 @@ export default function useMaterialList(category?: MaterialCategory) {
       const query: MaterialQuery = {
         status: MaterialStatus.ENABLED,
       }
-      if (category) {
-        query.category = category
-      }
       const result = await materialApi.list(query)
       items.value = result || []
     } finally {
@@ -29,7 +26,7 @@ export default function useMaterialList(category?: MaterialCategory) {
 
   return {
     load: useThrottleFn(load),
-    items,
+    items: computed(() => items.value.filter(item => item.category === category)),
     loading
   }
 }
