@@ -51,7 +51,6 @@
 
 <script setup lang="ts">
 import {Back, Check, Copy, Delete, Edit, Plus, TableFile} from "@icon-park/vue-next";
-import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import quotationApi, {type Quotation, type QuotationItem} from "@/application/api/quotationApi.ts";
 import notifier from "@/framework/util/Notifier.ts";

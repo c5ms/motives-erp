@@ -89,7 +89,7 @@ import type {Quotation} from "@/application/api/quotationApi.ts";
 import quotationApi from "@/application/api/quotationApi.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import notifier from "@/framework/util/Notifier.ts";
-import {Back, Check, Close, Delete, Edit, FileText} from "@icon-park/vue-next";
+import {Back, Check, Delete, Edit, FileText} from "@icon-park/vue-next";
 import quotationUtils from "@/application/view/service/quotationUtils.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import XEUtils from "xe-utils/ctor";
