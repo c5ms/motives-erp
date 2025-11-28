@@ -100,12 +100,17 @@
         </div>
       </el-table-column>
 
-      <el-table-column label="配码" align="center" label-class-name="bg-blue-100">
-        <el-table-column v-for="color in props.execution.colors" :label="color">
 
-
+      <el-table-column label="配色" align="center" label-class-name="bg-blue-100">
+        <el-table-column v-for="color in props.execution.colors" :label="color" width="80">
         </el-table-column>
       </el-table-column>
+
+      <el-table-column label="配码" align="center" label-class-name="bg-blue-100">
+        <el-table-column v-for="size in props.execution.sizes" :label="size" width="80">
+        </el-table-column>
+      </el-table-column>
+
       <el-table-column label="操作" width="120" align="center" v-slot="{row}" fixed="right">
         <app-array-editor-state :item="row"/>
         <el-button-group>
