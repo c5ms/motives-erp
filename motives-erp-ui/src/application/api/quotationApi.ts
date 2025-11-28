@@ -59,14 +59,6 @@ class QuotationApi {
     return http.post(`quotation.delete?id=${id}`)
   }
 
-  disable(id: number) {
-    return http.post<Quotation>(`quotation.disable?id=${id}`)
-  }
-
-  enable(id: number) {
-    return http.post<Quotation>(`quotation.enable?id=${id}`)
-  }
-
   submit(id: number) {
     return http.post<Quotation>(`quotation.submit?id=${id}`)
   }
