@@ -39,6 +39,8 @@
           <el-table-column label="客户单号" prop="customerOrderNo" width="140"/>
           <el-table-column label="客户子单号" prop="customerOrderItemNo" width="140"/>
           <el-table-column label="品名" prop="productName" width="140"/>
+          <el-table-column label="尺码" prop="sizes" width="150" :formatter="formatArray"/>
+          <el-table-column label="颜色" prop="colors" width="150" :formatter="formatArray"/>
           <el-table-column label="大货件数" prop="totalQuantity" width="100" align="right"/>
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(dictionary.SalesOrderStatus)"/>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
@@ -69,7 +71,7 @@
               <app-panel title="订单信息">
                 <el-col :span="6" v-if="salesOrderEditor.data.id">
                   <el-form-item label="订单编号" prop="orderNo">
-                    <el-input v-model.trim="salesOrderEditor.data.orderNo" :disabled="!!salesOrderEditor.data.orderNo" />
+                    <el-input v-model.trim="salesOrderEditor.data.orderNo" :disabled="!!salesOrderEditor.data.orderNo" class="no-border-input" />
                   </el-form-item>
                 </el-col>
                 <el-row :gutter="16">
@@ -162,10 +164,12 @@
                 </el-row>
                 <el-row :gutter="16">
                   <el-col :span="8">
-                    <el-form-item label="尺码" prop="sizes">
-                      <el-select v-model="salesOrderEditor.data.sizes" multiple filterable allow-create default-first-option placeholder="请选择或输入尺码" clearable style="width: 100%">
-                        <el-option v-for="size in sizesOptions" :key="size" :label="size" :value="size"/>
-                      </el-select>
+                    <el-form-item label="大货尺码" prop="sizes">
+                      <el-input :model-value="salesOrderEditor.data.sizes?.join(';') || ''" readonly style="width: calc(100% - 40px);">
+                        <template #suffix>
+                          <el-button :icon="Add" circle size="small" @click="openSizeDialog"/>
+                        </template>
+                      </el-input>
                     </el-form-item>
                   </el-col>
                   <el-col :span="8">
@@ -242,11 +246,27 @@
         </template>
       </app-editor-view>
     </app-editor-window>
+
+    <el-dialog v-model="sizeDialogVisible" title="添加大货尺码" width="500px" append-to-body :z-index="3000" @close="handleSizeDialogClose">
+      <div class="mb-4">
+        <el-button type="primary" :icon="Add" @click="handleAddSize">添加</el-button>
+        <el-button type="danger" :icon="Delete" @click="handleDeleteSize" :disabled="selectedSizeIndex === null || selectedSizeIndex < 0">删除</el-button>
+        <el-button type="success" :icon="Save" @click="handleSaveSizes">保存</el-button>
+      </div>
+      <el-table :data="tempSizes" border highlight-current-row @current-change="handleSizeRowChange" style="width: 100%">
+        <el-table-column type="index" label="序号" width="60" align="center"/>
+        <el-table-column label="尺码">
+          <template #default="{row, $index}">
+            <el-input v-model="row.size" placeholder="请输入尺码" @blur="handleSizeInputBlur($index)"/>
+          </template>
+        </el-table-column>
+      </el-table>
+    </el-dialog>
   </app-page>
 </template>
 
 <script setup lang="ts">
-import {computed, onMounted, useTemplateRef} from "vue";
+import {computed, onMounted, ref, useTemplateRef} from "vue";
 import {Add, Check, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
@@ -276,6 +296,63 @@ const salesOrderGridParams = useDataGridParams<SalesOrderQuery>({});
 
 const sizesOptions : string[] = [];
 const colorsOptions: string[] = [];
+
+const sizeDialogVisible = ref(false);
+const tempSizes = ref<Array<{size: string}>>([]);
+const selectedSizeIndex = ref<number | null>(null);
+
+const openSizeDialog = () => {
+  const currentSizes = salesOrderEditor.data.sizes || [];
+  tempSizes.value = currentSizes.map(size => ({size}));
+  if (tempSizes.value.length === 0) {
+    tempSizes.value.push({size: ''});
+  }
+  sizeDialogVisible.value = true;
+};
+
+const handleSizeDialogClose = () => {
+  tempSizes.value = [];
+  selectedSizeIndex.value = null;
+};
+
+const handleAddSize = () => {
+  tempSizes.value.push({size: ''});
+};
+
+const handleDeleteSize = () => {
+  if (selectedSizeIndex.value !== null && selectedSizeIndex.value >= 0 && selectedSizeIndex.value < tempSizes.value.length) {
+    tempSizes.value.splice(selectedSizeIndex.value, 1);
+    selectedSizeIndex.value = null;
+  }
+};
+
+const handleSaveSizes = () => {
+  const sizes = tempSizes.value.map(item => item.size?.trim()).filter(size => size && size.length > 0);
+  salesOrderEditor.data.sizes = sizes;
+  sizeDialogVisible.value = false;
+  handleSizeDialogClose();
+};
+
+const handleSizeRowChange = (currentRow: {size: string} | null, oldRow: {size: string} | null) => {
+  if (currentRow) {
+    selectedSizeIndex.value = tempSizes.value.indexOf(currentRow);
+  } else {
+    selectedSizeIndex.value = null;
+  }
+};
+
+const handleSizeInputBlur = (index: number) => {
+  if (index === tempSizes.value.length - 1 && tempSizes.value[index].size?.trim()) {
+    handleAddSize();
+  }
+};
+
+const formatArray = (row: any, column: any, cellValue: any) => {
+  if (!cellValue || !Array.isArray(cellValue) || cellValue.length === 0) {
+    return '-';
+  }
+  return cellValue.join(', ');
+};
 
 const ensureItems = () => {
   if (!salesOrderEditor.data.items) {
@@ -381,6 +458,15 @@ const handleCreateSalesOrder = () => {
 
 const handleEditSalesOrder = (salesOrder: SalesOrder) => {
   try {
+    if (!salesOrder.sizes) {
+      salesOrder.sizes = [];
+    }
+    if (!salesOrder.colors) {
+      salesOrder.colors = [];
+    }
+    if (!salesOrder.items) {
+      salesOrder.items = [];
+    }
     salesOrderEditor.edit(salesOrder);
   } catch (e) {
     salesOrderEditor.addError(e as Error);
@@ -407,7 +493,25 @@ const saveSalesOrder = async () => {
   await salesOrderForm.value?.validate();
   try {
     salesOrderEditor.startWriting();
+    if (!salesOrderEditor.data.sizes) {
+      salesOrderEditor.data.sizes = [];
+    }
+    if (!salesOrderEditor.data.colors) {
+      salesOrderEditor.data.colors = [];
+    }
+    if (!salesOrderEditor.data.items) {
+      salesOrderEditor.data.items = [];
+    }
     const response = await salesOrderApi.save(salesOrderEditor.data);
+    if (!response.sizes) {
+      response.sizes = [];
+    }
+    if (!response.colors) {
+      response.colors = [];
+    }
+    if (!response.items) {
+      response.items = [];
+    }
     salesOrderEditor.merge(response);
     salesOrderEditor.addSuccess("订单已保存");
     await querySalesOrder();
@@ -420,4 +524,20 @@ const saveSalesOrder = async () => {
 
 onMounted(querySalesOrder);
 </script>
+
+<style scoped>
+:deep(.no-border-input .el-input__wrapper) {
+  border: none;
+  box-shadow: none;
+}
+:deep(.no-border-input .el-input__wrapper:hover) {
+  border: none;
+  box-shadow: none;
+}
+:deep(.no-border-input.is-disabled .el-input__wrapper) {
+  border: none;
+  box-shadow: none;
+  background-color: transparent;
+}
+</style>
 
