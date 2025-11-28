@@ -5,8 +5,6 @@ import cn.hutool.json.JSONUtil;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
-import java.util.ArrayList;
-
 @Converter
 public class JSONObjectConverter implements AttributeConverter<JSONObject, String> {
 

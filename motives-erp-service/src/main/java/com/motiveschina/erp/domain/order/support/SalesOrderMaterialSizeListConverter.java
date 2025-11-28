@@ -5,5 +5,5 @@ import com.motiveschina.erp.framework.core.jpa.AbstractObjectListConverter;
 import jakarta.persistence.Converter;
 
 @Converter
-public class SalesOrderMaterialSizeConverter extends AbstractObjectListConverter<SalesOrderMaterialSize> {
+public class SalesOrderMaterialSizeListConverter extends AbstractObjectListConverter<SalesOrderMaterialSize> {
 }
