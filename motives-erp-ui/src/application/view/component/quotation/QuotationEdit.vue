@@ -88,7 +88,7 @@ import AppPage from "@/framework/component/AppPage.vue";
 import type {Quotation} from "@/application/api/quotationApi.ts";
 import quotationApi from "@/application/api/quotationApi.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
-import notifier from "@/framework/util/Notifier.ts";
+import Notifier from "@/framework/util/Notifier.ts";
 import {Back, Check, Delete, Edit, FileText} from "@icon-park/vue-next";
 import quotationUtils from "@/application/view/service/quotationUtils.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
@@ -133,7 +133,7 @@ const loadQuotation = async () => {
     cancelEditQuotation(); // 重置编辑状态
   } catch (error) {
     console.error('加载报价单失败:', error);
-    notifier.messageError('加载报价单失败');
+    Notifier.messageError('加载报价单失败');
   } finally {
     loading.finishLoading();
   }
@@ -183,12 +183,12 @@ const handleSaveQuotation = async () => {
     });
     
     XEUtils.merge(state.quotation, savedQuotation);
-    notifier.messageSuccess("报价单信息已保存");
+    Notifier.messageSuccess("报价单信息已保存");
     cancelEditQuotation();
   } catch (e) {
     if (e !== 'cancel') {
       console.error('保存报价单失败:', e);
-      notifier.messageError("保存失败: " + (e as Error).message);
+      Notifier.messageError("保存失败: " + (e as Error).message);
     }
   } finally {
     loading.finishLoading();
@@ -197,11 +197,11 @@ const handleSaveQuotation = async () => {
 
 const handleSubmit = async () => {
   try {
-    await notifier.messageConfirm('确认提交该报价单吗？');
+    await Notifier.messageConfirm('确认提交该报价单吗？');
     loading.startLoading();
     const resp = await quotationApi.submit(state.quotation!.id!);
     XEUtils.merge(state.quotation, resp)
-    notifier.messageSuccess('报价单提交成功');
+    Notifier.messageSuccess('报价单提交成功');
     emits('submit');
   } catch (error) {
     console.error('提交报价单失败:', error);
@@ -212,10 +212,10 @@ const handleSubmit = async () => {
 
 const handleDelete = async () => {
   try {
-    await notifier.messageConfirm('确认删除该报价单吗？');
+    await Notifier.messageConfirm('确认删除该报价单吗？');
     loading.startLoading();
     await quotationApi.delete(state.quotation!.id!);
-    notifier.messageSuccess('报价单删除成功');
+    Notifier.messageSuccess('报价单删除成功');
     emits('deleted');
   } catch (error) {
     console.error('删除报价单失败:', error);

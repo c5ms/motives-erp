@@ -53,7 +53,7 @@
 import {Back, Check, Copy, Delete, Edit, Plus, TableFile} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import quotationApi, {type Quotation, type QuotationItem} from "@/application/api/quotationApi.ts";
-import notifier from "@/framework/util/Notifier.ts";
+import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import XEUtils from "xe-utils/ctor";
@@ -87,7 +87,7 @@ const {
 
 const cancelEdit = async () => {
   if (isAnyChange.value) {
-    await notifier.messageConfirm('您对报价明细有更改未保存，您确认要取消编辑吗？')
+    await Notifier.messageConfirm('您对报价明细有更改未保存，您确认要取消编辑吗？')
   }
   restore()
 }
@@ -104,12 +104,12 @@ const saveAll = async () => {
       items: allItems
     })
 
-    notifier.messageSuccess("报价明细已保存")
+    Notifier.messageSuccess("报价明细已保存")
     // 通知父组件重新加载数据，组件会因 key 变化而重建
     emits('saved')
   } catch (e) {
     console.error('保存报价明细失败:', e)
-    notifier.messageError("保存失败: " + (e as Error).message)
+    Notifier.messageError("保存失败: " + (e as Error).message)
   } finally {
     loading.finishLoading();
   }
