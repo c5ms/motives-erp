@@ -27,7 +27,7 @@ public class QuotationItemDto {
     private String color;
 
     @Schema(description = "数量")
-    private Integer quantity;
+    private Integer qty;
 
     @Schema(description = "单件成本")
     private BigDecimal unitCost;

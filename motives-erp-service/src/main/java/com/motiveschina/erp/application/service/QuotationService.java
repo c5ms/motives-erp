@@ -54,7 +54,7 @@ public class QuotationService {
                     .orElseGet(QuotationItem::new);
 
                 item.setColor(itemDto.getColor());
-                item.setQuantity(itemDto.getQuantity());
+                item.setQty(itemDto.getQty());
                 item.setUnitCost(itemDto.getUnitCost());
                 item.setUnitPrice(itemDto.getUnitPrice());
                 item.setCurrency(itemDto.getCurrency());
