@@ -6,7 +6,7 @@ import type {CustomerVo} from "@/application/api/customerApi.ts";
 export interface SalesOrderExecutionSaveCommand {
   id?: number;
   customerId?: number;
-  styleNo: string;
+  styleNo?: string;
   name?: string;
   remark?: string;
 }

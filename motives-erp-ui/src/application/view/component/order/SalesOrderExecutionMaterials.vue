@@ -1,147 +1,43 @@
 <template>
-  <app-panel title="用料清单" :icon="Material">
-    <template #buttons>
-      <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing">保存</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Edit" @click="startEditAll()" v-if="!isAnyEditing">编辑</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addNew()">添加</el-button>
-    </template>
-    <el-table :data="editableItems" border empty-text="暂无物料项目" :row-class-name="getRowClass" @row-dblclick="(row:EditableItem<SalesOrderMaterial>)=>startEdit(row)" native-scrollbar>
-      <el-table-column label="物料ID" width="60" prop="item.id" :formatter="appGridFormatter.onEmpty('未保存')" fixed="left"/>
-      <el-table-column label="类型" prop="item.category" width="80" align="center" fixed="left" :formatter="appGridFormatter.dict(dictionary.MaterialCategory)"/>
-      <el-table-column label="部位" prop="item.part" width="100" v-slot="{row}" fixed="left">
-        <input class="app-table-input" v-model="row.item.part" v-if="row.isEditing" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.part || '-' }}</span>
-      </el-table-column>
-      <el-table-column label="二级分类" prop="item.subcategory" width="120" v-slot="{row}" fixed="left">
-        <input class="app-table-input" v-model="row.item.subcategory" v-if="row.isEditing" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.subcategory || '-' }}</span>
-      </el-table-column>
-      <el-table-column label="物料ID" prop="item.materialId" width="120" v-slot="{row}" fixed="left">
-        <input class="app-table-input" v-model="row.item.materialId" v-if="row.isEditing" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.materialId || '-' }}</span>
-      </el-table-column>
-      <el-table-column label="规格说明" prop="item.specification" width="150" v-slot="{row}" fixed="left">
-        <input class="app-table-input" v-model="row.item.specification" v-if="row.isEditing" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.specification || '-' }}</span>
-      </el-table-column>
-      <el-table-column label="成分" prop="item.composition" width="100" v-slot="{row}">
-        <input class="app-table-input" v-model="row.item.composition" v-if="row.isEditing" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.composition || '-' }}</span>
-      </el-table-column>
-      <el-table-column label="幅宽(m)" prop="item.width" width="100" v-slot="{row}">
-        <input class="app-table-input" v-model="row.item.width" v-if="row.isEditing" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.width || '-' }}</span>
-      </el-table-column>
-      <el-table-column label="克重" prop="item.gramWeight" width="100" align="right" v-slot="{row}">
-        <input type="number" class="app-table-input" v-model="row.item.gramWeight" v-if="row.isEditing" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.gramWeight || '-' }}</span>
-      </el-table-column>
-      <el-table-column label="单位" prop="item.unit" width="80" v-slot="{row}">
-        <input class="app-table-input" v-model="row.item.unit" v-if="row.isEditing" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.unit || '-' }}</span>
-      </el-table-column>
-      <el-table-column label="用量" prop="item.consumption" width="100" align="right" v-slot="{row}">
-        <input type="number" class="app-table-input" v-model="row.item.consumption" v-if="row.isEditing" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.consumption || '-' }}</span>
-      </el-table-column>
-      <el-table-column label="损耗率" prop="item.lossRate" width="80" align="right" v-slot="{row}" :formatter="appGridFormatter.suffix('%')">
-        <input type="number" class="app-table-input" v-model="row.item.lossRate" v-if="row.isEditing" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.lossRate || '-' }}</span>
-      </el-table-column>
-      <el-table-column label="备注" prop="item.remark" min-width="150" v-slot="{row}">
-        <input class="app-table-input" v-model="row.item.remark" v-if="row.isEditing" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.remark || '-' }}</span>
-      </el-table-column>
-      <el-table-column label="操作" width="120" align="center" v-slot="{row,$index}" fixed="right">
-        <app-array-editor-state :item="row"/>
-        <el-button-group>
-          <el-button type="primary" :icon="Edit" @click="startEdit(row)" :disabled="row.isEditing"/>
-          <el-button type="warning" :icon="Delete" @click="markDeleted(row)"/>
-        </el-button-group>
-      </el-table-column>
-    </el-table>
-  </app-panel>
+  <el-tabs v-model="activeTab" type="border-card">
+    <el-tab-pane :name="MaterialCategory.FABRIC">
+      <template #label>
+        <span>面料清单</span>
+        <el-badge :value="fabricCount" class="ml-2" type="success" :hidden="fabricCount === 0"/>
+      </template>
+      <sales-order-execution-fabrics :execution="execution" @saved="handleSaved"/>
+    </el-tab-pane>
+    <el-tab-pane :name="MaterialCategory.ACCESSORY">
+      <template #label>
+        <span>辅料清单</span>
+        <el-badge :value="accessoryCount" class="ml-2" type="success" :hidden="accessoryCount === 0"/>
+      </template>
+      <sales-order-execution-accessories :execution="execution" @saved="handleSaved"/>
+    </el-tab-pane>
+  </el-tabs>
 </template>
 
 <script setup lang="ts">
-import {Back, Check, Delete, Edit, Material, Plus} from "@icon-park/vue-next";
-import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import AppPanel from "@/framework/component/AppPanel.vue";
-import type {SalesOrderMaterial, SalesOrderExecution} from "@/application/api/salesOrderExecutionApi.ts";
-import salesOrderExecutionApi from "@/application/api/salesOrderExecutionApi.ts";
-import Notifier from "@/framework/util/Notifier.ts";
-import {useLoading} from "@/framework/util/UseLoading.ts";
-import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
-import XEUtils from "xe-utils/ctor";
-import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
-import dictionary from "@/application/common/dictionary.ts";
+import type {SalesOrderExecution} from "@/application/api/salesOrderExecutionApi.ts";
+import {computed, ref} from "vue";
+import SalesOrderExecutionFabrics from "@/application/view/component/order/SalesOrderExecutionFabrics.vue";
+import SalesOrderExecutionAccessories from "@/application/view/component/order/SalesOrderExecutionAccessories.vue";
+import {MaterialCategory} from "@/application/common/enums.ts";
 
 const props = defineProps<{
   execution: SalesOrderExecution
 }>()
 
-const loading = useLoading()
 const emits = defineEmits(['saved'])
 
-const materials = props.execution.materials || []
+const activeTab = ref(MaterialCategory.FABRIC)
 
-const {
-  markChanged,
-  markDeleted,
-  startEdit,
-  startEditAll,
-  addItem,
-  getChangedItems,
-  merge,
-  restore,
-  editableItems,
-  isAnyEditing,
-  isAnyChange
-} = useArrayEditor<SalesOrderMaterial>(materials)
+const materials = computed(() => props.execution.materials || [])
+const fabricCount = computed(() => materials.value.filter(m => m.category === MaterialCategory.FABRIC).length)
+const accessoryCount = computed(() => materials.value.filter(m => m.category === MaterialCategory.ACCESSORY).length)
 
-const cancelEdit = async () => {
-  if (isAnyChange.value) {
-    await Notifier.messageConfirm('您对物料项目有更改未保存，您确认要取消编辑吗？')
-  }
-  restore()
-}
-
-const saveAll = async () => {
-  try {
-    loading.startLoading()
-
-    const {deleted, changed} = getChangedItems()
-
-    if (deleted.length > 0) {
-      const ids = deleted.map(item => item!.id!).filter(id => id != null);
-      await salesOrderExecutionApi.deleteMaterials(props.execution.id!, ids)
-    }
-
-    if (changed.length > 0) {
-      const savedMaterials = await salesOrderExecutionApi.saveMaterials(props.execution.id!, changed);
-      XEUtils.merge(changed!, savedMaterials)
-    }
-
-    emits('saved')
-    merge()
-    Notifier.messageSuccess("条目已保存")
-  } finally {
-    loading.finishLoading();
-  }
-}
-
-const addNew = () => {
-  addItem({
-    category: 'FABRIC',
-    lossRate: 3
-  } as SalesOrderMaterial);
-}
-
-const getRowClass = ({row}: { row: EditableItem<SalesOrderMaterial> }) => {
-  return row.isDeleted ?
-    'text-gray-300 line-through' :
-    ''
+const handleSaved = () => {
+  emits('saved')
 }
 </script>
 
