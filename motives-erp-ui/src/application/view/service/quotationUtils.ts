@@ -13,15 +13,6 @@ export default {
 
   canSubmit(quotation: Quotation) {
     return !!quotation.id && quotation.status === QuotationStatus.DRAFT;
-  },
-
-  canEnable(quotation: Quotation) {
-    return !!quotation.id && quotation.status === QuotationStatus.DISABLED;
-  },
-
-  canDisable(quotation: Quotation) {
-    return !!quotation.id && quotation.status === QuotationStatus.EFFECTIVE;
-  },
-
+  }
 }
 

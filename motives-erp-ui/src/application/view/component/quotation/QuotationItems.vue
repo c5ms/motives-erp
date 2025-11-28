@@ -154,7 +154,7 @@ const handleUnitPriceChange = (row: EditableItem<QuotationItem>) => {
 }
 
 const handleRowDblClick = (row: EditableItem<QuotationItem>) => {
-  if (quotationUtils.canEdit(quotation) && !row.isEditing) {
+  if (quotationUtils.canEdit(props.quotation) && !row.isEditing) {
     startEdit(row)
   }
 }
