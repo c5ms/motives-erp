@@ -30,6 +30,8 @@ import java.util.Objects;
 public class SalesOrder extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
 
+    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("SALES_ORDER_INVALID_STATUS", "订单状态无效");
+
     /**
      * 订单编号(系统生成)
      */
@@ -254,4 +256,5 @@ public class SalesOrder extends AbstractDomainRoot {
             .mapToInt(SalesOrderItem::getQuantity)
             .sum();
     }
+
 }

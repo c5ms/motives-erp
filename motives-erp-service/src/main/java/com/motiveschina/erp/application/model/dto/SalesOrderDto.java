@@ -136,7 +136,8 @@ public class SalesOrderDto {
     private String paymentMethod;
 
     @Schema(description = "订单状态")
-    private SalesOrderStatus status;
+    @Builder.Default
+    private SalesOrderStatus status = SalesOrderStatus.DRAFT;
 
     @Size(max = 500, message = "备注长度不能超过500个字符")
     @Schema(description = "备注")
