@@ -12,11 +12,11 @@
     </template>
     <el-table :data="editableItems" border empty-text="暂无面料项目" :row-class-name="getRowClass" @row-dblclick="(row:EditableItem<SalesOrderMaterial>)=>startEdit(row)" native-scrollbar key="item.id">
       <el-table-column label="ID" width="60" prop="item.id" :formatter="appGridFormatter.onEmpty('新')"/>
-      <el-table-column label="部位" prop="item.part" width="100" v-slot="{row}">
+      <el-table-column label="部位" width="60" v-slot="{row}">
         <textarea class="app-table-input" rows="2" v-model="row.item.part" v-if="row.isEditing" @change="markChanged(row)"/>
         <span v-else class="font-bold text-blue-600">{{ row.item.part || '-' }}</span>
       </el-table-column>
-      <el-table-column label="物料" prop="item.materialId" width="230" v-slot="{row}">
+      <el-table-column label="物料" width="200" v-slot="{row}" fixed="left">
         <el-descriptions :column="1" border label-width="4em">
           <el-descriptions-item label="物料" label-align="right">
             <material-select v-if="row.isEditing" v-model="row.item.materialId" :category="props.category" @change="mat=>handleMaterialChange( row,mat)"/>
@@ -28,7 +28,7 @@
           </el-descriptions-item>
         </el-descriptions>
       </el-table-column>
-      <el-table-column label="规格" width="400" v-slot="{row}">
+      <el-table-column label="规格" width="200" v-slot="{row}" fixed="left">
         <div class="flex space-x-1">
           <el-descriptions :column="1" border label-width="4em" class="flex-3">
             <el-descriptions-item label="规格" label-align="right">
@@ -41,22 +41,22 @@
               <span v-else class="font-bold text-blue-600">{{ row.item.composition || '-' }}</span>
             </el-descriptions-item>
           </el-descriptions>
-
-          <el-descriptions :column="1" border label-width="4em" class="flex-2">
-            <el-descriptions-item label="幅宽" label-align="right">
-              <input class="app-table-input" v-model="row.item.width" v-if="row.isEditing" @change="markChanged(row)"/>
-              <span v-else class="font-bold text-blue-600">{{ row.item.width || '-' }}</span>
-            </el-descriptions-item>
-
-            <el-descriptions-item label="克重" label-align="right">
-              <input type="number" class="app-table-input" v-model="row.item.gramWeight" v-if="row.isEditing" @change="markChanged(row)"/>
-              <span v-else class="font-bold text-blue-600">{{ row.item.gramWeight || '-' }}</span>
-            </el-descriptions-item>
-          </el-descriptions>
         </div>
-
       </el-table-column>
-      <el-table-column label="配置" prop="item.consumption" width="400" v-slot="{row}">
+      <el-table-column label="参数" width="200" v-slot="{row}" >
+        <el-descriptions :column="1" border label-width="4em" class="flex-2">
+          <el-descriptions-item label="幅宽" label-align="right">
+            <input class="app-table-input" v-model="row.item.width" v-if="row.isEditing" @change="markChanged(row)"/>
+            <span v-else class="font-bold text-blue-600">{{ row.item.width || '-' }}</span>
+          </el-descriptions-item>
+
+          <el-descriptions-item label="克重" label-align="right">
+            <input type="number" class="app-table-input" v-model="row.item.gramWeight" v-if="row.isEditing" @change="markChanged(row)"/>
+            <span v-else class="font-bold text-blue-600">{{ row.item.gramWeight || '-' }}</span>
+          </el-descriptions-item>
+        </el-descriptions>
+      </el-table-column>
+      <el-table-column label="配置" width="400" v-slot="{row}">
         <div class="flex space-x-1">
           <el-descriptions :column="1" border label-width="4em" class="flex-1">
             <el-descriptions-item label="损耗" label-align="right">
@@ -99,13 +99,10 @@
           </el-descriptions>
         </div>
       </el-table-column>
-
-
       <el-table-column label="配色" align="center" label-class-name="bg-blue-100">
         <el-table-column v-for="color in props.execution.colors" :label="color" width="80">
         </el-table-column>
       </el-table-column>
-
       <el-table-column label="配码" align="center" label-class-name="bg-blue-100">
         <el-table-column v-for="size in props.execution.sizes" :label="size" width="80">
         </el-table-column>
