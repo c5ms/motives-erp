@@ -11,9 +11,9 @@
         <input class="app-table-input" v-model="row.item.color" v-if="row.isEditing && quotationUtils.canEdit(quotation)" @change="markChanged(row)"/>
         <span v-else>{{ row.item.color || '-' }}</span>
       </el-table-column>
-      <el-table-column label="数量" prop="item.quantity" width="140" align="right" header-align="center" v-slot="{row}">
-        <input type="number" class="app-table-input" min="0" v-model="row.item.quantity" v-if="row.isEditing && quotationUtils.canEdit(quotation)" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.quantity != null ? formatNumber(row.item.quantity, 0) : '-' }}</span>
+      <el-table-column label="数量" prop="item.qty" width="140" align="right" header-align="center" v-slot="{row}">
+        <input type="number" class="app-table-input" min="0" v-model="row.item.qty" v-if="row.isEditing && quotationUtils.canEdit(quotation)" @change="markChanged(row)"/>
+        <span v-else>{{ row.item.qty != null ? formatNumber(row.item.qty, 0) : '-' }}</span>
       </el-table-column>
       <el-table-column label="单件成本" prop="item.unitCost" width="140" align="right" header-align="center" v-slot="{row}">
         <input type="number" class="app-table-input" min="0" step="0.01" v-model="row.item.unitCost" v-if="row.isEditing && quotationUtils.canEdit(quotation)" @change="handleUnitCostChange(row)"/>

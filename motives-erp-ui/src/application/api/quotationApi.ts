@@ -15,7 +15,7 @@ export interface QuotationItem {
   id?: number;
   version?: number;
   color?: string;
-  quantity?: number;
+  qty?: number;
   unitCost?: number;
   unitPrice?: number;
   gp?: number;
