@@ -6,6 +6,8 @@ import com.motiveschina.erp.domain.order.support.SalesOrderBudgetConverter;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.core.ErrorCode;
+import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.core.jpa.StringListConverter;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -24,6 +26,8 @@ import java.util.List;
 @Setter
 @FieldNameConstants
 public class SalesOrder extends AbstractDomainRoot {
+
+    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("SALES_ORDER_INVALID_STATUS", "订单状态无效");
 
     /**
      * 订单编号(系统生成)
