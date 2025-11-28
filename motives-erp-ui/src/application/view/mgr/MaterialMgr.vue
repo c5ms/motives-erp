@@ -111,7 +111,7 @@ import useDataEditor from "@/framework/util/useDataEditor.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import materialApi, {type MaterialDto as Material, type MaterialQuery} from "@/application/api/materialApi.ts";
+import materialApi, {type Material as Material, type MaterialQuery} from "@/application/api/materialApi.ts";
 import dictionary from "@/application/common/dictionary.ts";
 import bizDictionary from "@/application/common/BizDictionary.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";

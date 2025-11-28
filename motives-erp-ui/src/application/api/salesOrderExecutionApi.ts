@@ -48,7 +48,7 @@ export interface SalesOrderMaterial {
   category?: string;
   part?: string;
   subcategory?: string;
-  materialId?: string;
+  materialId?: number;
   material?: MaterialVo;
   specification?: string;
   composition?: string;

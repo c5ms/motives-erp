@@ -1,4 +1,4 @@
-import type {MaterialDto as Material} from "@/application/api/materialApi.ts";
+import type {Material as Material} from "@/application/api/materialApi.ts";
 import {MaterialStatus} from "@/application/common/enums.ts";
 
 export default {

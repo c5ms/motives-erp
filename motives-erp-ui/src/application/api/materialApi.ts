@@ -9,7 +9,7 @@ export interface MaterialQuery {
   status?: string;
 }
 
-export interface MaterialDto {
+export interface Material {
   id?: number;
   category?: string;
   subcategory?: string;
@@ -23,15 +23,15 @@ export interface MaterialDto {
 class MaterialApi {
 
   query(params: MaterialQuery, page: PageQuery) {
-    return http.get<PageResult<MaterialDto>>("material.query", {...params, ...page});
+    return http.get<PageResult<Material>>("material.query", {...params, ...page});
   }
 
   getById(id: number) {
-    return http.get<MaterialDto>(`material.getById?id=${id}`);
+    return http.get<Material>(`material.getById?id=${id}`);
   }
 
-  save(material: MaterialDto) {
-    return http.post<MaterialDto>("material.save", material);
+  save(material: Material) {
+    return http.post<Material>("material.save", material);
   }
 
   delete(id: number) {
@@ -39,19 +39,19 @@ class MaterialApi {
   }
 
   submit(id: number) {
-    return http.post<MaterialDto>(`material.submit?id=${id}`);
+    return http.post<Material>(`material.submit?id=${id}`);
   }
 
   enable(id: number) {
-    return http.post<MaterialDto>(`material.enable?id=${id}`);
+    return http.post<Material>(`material.enable?id=${id}`);
   }
 
   disable(id: number) {
-    return http.post<MaterialDto>(`material.disable?id=${id}`);
+    return http.post<Material>(`material.disable?id=${id}`);
   }
 
   list(params: MaterialQuery, sort?: any) {
-    return http.get<MaterialDto[]>("material.list", {...params, ...sort});
+    return http.get<Material[]>("material.list", {...params, ...sort});
   }
 
 }

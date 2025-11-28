@@ -1,9 +1,9 @@
 import {ref} from "vue";
-import materialApi, {type MaterialDto, type MaterialQuery} from "@/application/api/materialApi.ts";
+import materialApi, {type Material, type MaterialQuery} from "@/application/api/materialApi.ts";
 import {MaterialStatus, MaterialCategory} from "@/application/common/enums.ts";
 import {useThrottleFn} from "@vueuse/core"
 
-const items = ref<MaterialDto[]>([])
+const items = ref<Material[]>([])
 const loading = ref(false)
 
 export default function useMaterialList(category?: MaterialCategory) {

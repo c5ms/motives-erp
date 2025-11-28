@@ -33,14 +33,18 @@
             <span>面料清单</span>
             <el-badge :value="fabricCount" class="ml-2" type="success" :hidden="fabricCount === 0"/>
           </template>
-          <sales-order-execution-fabrics :execution="state.execution!" @saved="loadExecution"/>
+          <sales-order-execution-materials :execution="state.execution!"
+                                           :category="MaterialCategory.FABRIC"
+                                           @saved="loadExecution"/>
         </el-tab-pane>
         <el-tab-pane :name="MaterialCategory.ACCESSORY">
           <template #label>
             <span>辅料清单</span>
             <el-badge :value="accessoryCount" class="ml-2" type="success" :hidden="accessoryCount === 0"/>
           </template>
-          <sales-order-execution-accessories :execution="state.execution!" @saved="loadExecution"/>
+          <sales-order-execution-materials :execution="state.execution!"
+                                           :category="MaterialCategory.ACCESSORY"
+                                           @saved="loadExecution"/>
         </el-tab-pane>
       </el-tabs>
     </div>
@@ -59,11 +63,10 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import dictionary from "@/application/common/dictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SalesOrderExecutionOrders from "@/application/view/component/order/SalesOrderExecutionOrders.vue";
-import SalesOrderExecutionFabrics from "@/application/view/component/order/SalesOrderExecutionFabrics.vue";
-import SalesOrderExecutionAccessories from "@/application/view/component/order/SalesOrderExecutionAccessories.vue";
 import type {SalesOrder} from "@/application/api/salesOrderApi.ts";
 import XEUtils from "xe-utils/ctor";
 import {MaterialCategory} from "@/application/common/enums.ts";
+import SalesOrderExecutionMaterials from "@/application/view/component/order/SalesOrderExecutionMaterials.vue";
 
 const props = defineProps<{
   id: number;
@@ -82,7 +85,7 @@ const executionUtils = {
 }
 
 const state = reactive({
-  execution: null as SalesOrderExecution | null,
+  execution: null as SalesOrderExecution||null,
   orders: [] as SalesOrder[],
 })
 
