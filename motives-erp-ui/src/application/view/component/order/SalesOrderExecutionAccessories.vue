@@ -7,7 +7,7 @@
        <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addNew()">添加</el-button>
      </template>
     <el-table :data="editor.editableItems" border empty-text="暂无辅料项目" :row-class-name="getRowClass" @row-dblclick="(row:EditableItem<SalesOrderMaterial>)=>editor.startEdit(row)" native-scrollbar>
-      <el-table-column label="物料ID" width="60" prop="item.id" :formatter="appGridFormatter.onEmpty('未保存')" fixed="left"/>
+      <el-table-column label="ID" width="60" prop="item.id" :formatter="appGridFormatter.onEmpty('未保存')" fixed="left"/>
       <el-table-column label="部位" prop="item.part" width="100" v-slot="{row}" fixed="left">
         <input class="app-table-input" v-model="row.item.part" v-if="row.isEditing" @change="editor.markChanged(row)"/>
         <span v-else>{{ row.item.part || '-' }}</span>
@@ -16,9 +16,9 @@
         <input class="app-table-input" v-model="row.item.subcategory" v-if="row.isEditing" @change="editor.markChanged(row)"/>
         <span v-else>{{ row.item.subcategory || '-' }}</span>
       </el-table-column>
-      <el-table-column label="物料ID" prop="item.materialId" width="120" v-slot="{row}" fixed="left">
-        <input class="app-table-input" v-model="row.item.materialId" v-if="row.isEditing" @change="editor.markChanged(row)"/>
-        <span v-else>{{ row.item.materialId || '-' }}</span>
+      <el-table-column label="物料" prop="item.materialId" width="200" v-slot="{row}" fixed="left">
+        <material-select v-if="row.isEditing" v-model="row.item.materialId" :category="MaterialCategory.ACCESSORY" @change="editor.markChanged(row)"/>
+        <span v-else>{{ getMaterialName(row.item.materialId) || row.item.materialId || '-' }}</span>
       </el-table-column>
       <el-table-column label="规格说明" prop="item.specification" width="150" v-slot="{row}" fixed="left">
         <input class="app-table-input" v-model="row.item.specification" v-if="row.isEditing" @change="editor.markChanged(row)"/>
@@ -75,8 +75,9 @@ import XEUtils from "xe-utils/ctor";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import {computed, watch} from "vue";
 import {MaterialCategory} from "@/application/common/enums.ts";
-import AppToolbar from "@/framework/component/AppToolbar.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
+import MaterialSelect from "@/application/view/component/select/MaterialSelect.vue";
+import useMaterialList from "@/application/view/component/select/store/MaterialList.ts";
 
 const props = defineProps<{
   execution: SalesOrderExecution
@@ -89,6 +90,19 @@ const materials = computed(() => props.execution.materials || [])
 const accessoryMaterials = computed(() => materials.value.filter(m => m.category === MaterialCategory.ACCESSORY))
 
 const editor = useArrayEditor<SalesOrderMaterial>(accessoryMaterials)
+const {items: materialItems, load: loadMaterials} = useMaterialList(MaterialCategory.ACCESSORY)
+
+watch(() => props.execution?.materials, () => {
+  loadMaterials()
+}, {immediate: true})
+
+const getMaterialName = (materialId: string | undefined) => {
+  if (!materialId) return null
+  const id = typeof materialId === 'string' ? parseInt(materialId) : materialId
+  if (isNaN(id)) return null
+  const material = materialItems.value.find(m => m.id === id)
+  return material?.name
+}
 
 watch(accessoryMaterials, (newVal) => {
   if (!editor.isAnyEditing.value && !editor.isAnyChange.value) {
