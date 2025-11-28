@@ -65,27 +65,20 @@ public class SalesOrderService {
         salesOrder.setPaymentMethod(dto.getPaymentMethod());
         salesOrder.setRemark(dto.getRemark());
 
-        salesOrder = salesOrderRepository.save(salesOrder);
-
-        SalesOrder finalSalesOrder = salesOrder;
         var savedItems = Optional.ofNullable(dto.getItems()).orElseGet(Collections::emptyList).stream().map(itemDto -> {
-            var item = Optional.ofNullable(itemDto.getId()).flatMap(salesOrderItemRepository::findById)
-                .orElseGet(SalesOrderItem::new);
-            item.setSalesOrder(finalSalesOrder);
+            var item = new SalesOrderItem();
+            item.setSalesOrder(salesOrder);
             item.setColor(itemDto.getColor());
             item.setColorEn(itemDto.getColorEn());
             item.setColorCode(itemDto.getColorCode());
             item.setSize(itemDto.getSize());
             item.setQuantity(itemDto.getQuantity());
-            return salesOrderItemRepository.save(item);
+            return item;
         }).collect(Collectors.toCollection(ArrayList::new));
-        salesOrder.setItems(savedItems);
-
-        var totalQuantity = savedItems.stream()
-            .mapToInt(SalesOrderItem::getQuantity)
-            .sum();
-        salesOrder.setTotalQuantity(totalQuantity);
-
+        //覆盖更新SKU数据
+        salesOrder.addItems(savedItems);
+        //计算SKU汇总的大货订单总数
+        salesOrder.calculateTotalQuantity();
         return salesOrderRepository.save(salesOrder);
     }
 

@@ -219,6 +219,27 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 工艺说明
      */
-    @OneToMany(mappedBy = "salesOrder", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "salesOrder", cascade = CascadeType.ALL)
     private List<SalesOrderProcessDescription> processDescriptions =  new ArrayList<>();
+
+    /**
+     * 更新订单明细项
+     * 如果是已存在的订单，先清空原有数据，然后添加新的明细项
+     */
+    public void addItems(List<SalesOrderItem> items) {
+        if (!isNew()) {
+            this.items.clear();
+        }
+        this.items.addAll(items);
+    }
+
+    /**
+     * 计算并设置大货件数总数
+     * 根据订单明细项的数量自动合计
+     */
+    public void calculateTotalQuantity() {
+        this.totalQuantity = this.items.stream()
+            .mapToInt(SalesOrderItem::getQuantity)
+            .sum();
+    }
 }

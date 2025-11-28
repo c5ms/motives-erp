@@ -24,12 +24,10 @@ public class SalesOrderItemDto {
     @Schema(description = "大货颜色")
     private String color;
 
-    @NotBlank(message = "外文颜色不能为空")
     @Size(max = 50, message = "外文颜色长度不能超过50个字符")
     @Schema(description = "外文颜色")
     private String colorEn;
 
-    @NotBlank(message = "色号不能为空")
     @Size(max = 50, message = "色号长度不能超过50个字符")
     @Schema(description = "色号")
     private String colorCode;
