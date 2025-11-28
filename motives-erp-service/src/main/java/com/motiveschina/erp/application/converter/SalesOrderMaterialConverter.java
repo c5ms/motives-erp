@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.converter;
 
+import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.SalesOrderMaterialDto;
 import com.motiveschina.erp.domain.order.SalesOrderMaterial;
 import com.motiveschina.erp.domain.order.SalesOrderMaterialRepository;
@@ -28,6 +29,15 @@ public class SalesOrderMaterialConverter {
             return null;
         }
 
+        com.motiveschina.erp.application.model.vo.MaterialVo materialVo = null;
+        if (material.getMaterialId() != null && !material.getMaterialId().isEmpty()) {
+            try {
+                Long materialId = Long.parseLong(material.getMaterialId());
+                materialVo = SpringUtil.getBean(MaterialConverter.class).toVo(materialId).orElse(null);
+            } catch (NumberFormatException e) {
+            }
+        }
+
         return SalesOrderMaterialDto.builder()
             .id(material.getId())
             .version(material.getVersion())
@@ -35,6 +45,7 @@ public class SalesOrderMaterialConverter {
             .part(material.getPart())
             .subcategory(material.getSubcategory())
             .materialId(material.getMaterialId())
+            .material(materialVo)
             .specification(material.getSpecification())
             .composition(material.getComposition())
             .width(material.getWidth())

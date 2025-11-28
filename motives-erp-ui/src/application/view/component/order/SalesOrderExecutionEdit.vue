@@ -133,9 +133,8 @@ const isReady = computed(() => {
 
 const activeTab = ref(MaterialCategory.FABRIC)
 
-const materials = computed(() => state.execution?.materials || [])
-const fabricCount = computed(() => materials.value.filter(m => m.category === MaterialCategory.FABRIC).length)
-const accessoryCount = computed(() => materials.value.filter(m => m.category === MaterialCategory.ACCESSORY).length)
+const fabricCount = computed(() => state.execution?.fabrics?.length || 0)
+const accessoryCount = computed(() => state.execution?.accessories?.length || 0)
 
 loadExecution()
 </script>

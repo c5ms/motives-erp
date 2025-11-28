@@ -13,12 +13,11 @@
         <span v-else>{{ row.item.part || '-' }}</span>
       </el-table-column>
       <el-table-column label="二级分类" prop="item.subcategory" width="120" v-slot="{row}" fixed="left">
-        <input class="app-table-input" v-model="row.item.subcategory" v-if="row.isEditing" @change="editor.markChanged(row)"/>
-        <span v-else>{{ row.item.subcategory || '-' }}</span>
+        <span>{{ row.item.material?.subcategory || row.item.subcategory || '-' }}</span>
       </el-table-column>
       <el-table-column label="物料" prop="item.materialId" width="200" v-slot="{row}" fixed="left">
-        <material-select v-if="row.isEditing" v-model="row.item.materialId" :category="MaterialCategory.ACCESSORY" @change="editor.markChanged(row)"/>
-        <span v-else>{{ getMaterialName(row.item.materialId) || row.item.materialId || '-' }}</span>
+        <material-select v-if="row.isEditing" v-model="row.item.materialId" :category="MaterialCategory.ACCESSORY" @change="handleMaterialChange(row)"/>
+        <span v-else>{{ row.item.material?.name || row.item.materialId || '-' }}</span>
       </el-table-column>
       <el-table-column label="规格说明" prop="item.specification" width="150" v-slot="{row}" fixed="left">
         <input class="app-table-input" v-model="row.item.specification" v-if="row.isEditing" @change="editor.markChanged(row)"/>
@@ -86,23 +85,10 @@ const props = defineProps<{
 const loading = useLoading()
 const emits = defineEmits(['saved'])
 
-const materials = computed(() => props.execution.materials || [])
-const accessoryMaterials = computed(() => materials.value.filter(m => m.category === MaterialCategory.ACCESSORY))
+const accessoryMaterials = computed(() => props.execution.accessories || [])
 
 const editor = useArrayEditor<SalesOrderMaterial>(accessoryMaterials)
-const {items: materialItems, load: loadMaterials} = useMaterialList(MaterialCategory.ACCESSORY)
-
-watch(() => props.execution?.materials, () => {
-  loadMaterials()
-}, {immediate: true})
-
-const getMaterialName = (materialId: string | undefined) => {
-  if (!materialId) return null
-  const id = typeof materialId === 'string' ? parseInt(materialId) : materialId
-  if (isNaN(id)) return null
-  const material = materialItems.value.find(m => m.id === id)
-  return material?.name
-}
+const {items: materialItems} = useMaterialList(MaterialCategory.ACCESSORY)
 
 watch(accessoryMaterials, (newVal) => {
   if (!editor.isAnyEditing.value && !editor.isAnyChange.value) {
@@ -138,6 +124,19 @@ const saveAll = async () => {
     Notifier.messageSuccess("条目已保存")
   } finally {
     loading.finishLoading();
+  }
+}
+
+const handleMaterialChange = (row: EditableItem<SalesOrderMaterial>) => {
+  editor.markChanged(row)
+  if (row.item.materialId) {
+    const materialId = parseInt(row.item.materialId)
+    if (!isNaN(materialId)) {
+      const material = materialItems.value.find(m => m.id === materialId)
+      if (material) {
+        row.item.subcategory = material.subcategory
+      }
+    }
   }
 }
 

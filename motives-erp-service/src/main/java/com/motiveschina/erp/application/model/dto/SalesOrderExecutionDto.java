@@ -47,7 +47,10 @@ public class SalesOrderExecutionDto {
     @Schema(description = "颜色组")
     private List<String> colors;
 
-    @Schema(description = "物料清单")
-    private List<SalesOrderMaterialDto> materials;
+    @Schema(description = "面料清单")
+    private List<SalesOrderMaterialDto> fabrics;
+
+    @Schema(description = "辅料清单")
+    private List<SalesOrderMaterialDto> accessories;
 }
 

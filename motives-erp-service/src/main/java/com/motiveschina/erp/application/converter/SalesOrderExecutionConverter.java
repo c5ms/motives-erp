@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.SalesOrderExecutionDto;
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.order.SalesOrderExecution;
 import com.motiveschina.erp.domain.order.SalesOrderExecutionRepository;
 import lombok.RequiredArgsConstructor;
@@ -37,10 +38,19 @@ public class SalesOrderExecutionConverter {
             ? SpringUtil.getBean(CustomerConverter.class).toVo(execution.getCustomerId()).orElse(null)
             : null;
 
-        List<com.motiveschina.erp.application.model.dto.SalesOrderMaterialDto> materials = null;
+        List<com.motiveschina.erp.application.model.dto.SalesOrderMaterialDto> fabrics = null;
+        List<com.motiveschina.erp.application.model.dto.SalesOrderMaterialDto> accessories = null;
         if (CollectionUtils.isNotEmpty(execution.getMaterials())) {
-            materials = execution.getMaterials().stream()
+            var materialDtos = execution.getMaterials().stream()
                 .map(salesOrderMaterialConverter::toDto)
+                .collect(Collectors.toList());
+            
+            fabrics = materialDtos.stream()
+                .filter(m -> m.getCategory() == MaterialCategory.FABRIC)
+                .collect(Collectors.toList());
+            
+            accessories = materialDtos.stream()
+                .filter(m -> m.getCategory() == MaterialCategory.ACCESSORY)
                 .collect(Collectors.toList());
         }
 
@@ -55,7 +65,8 @@ public class SalesOrderExecutionConverter {
             .remark(execution.getRemark())
             .sizes(execution.getSizes())
             .colors(execution.getColors())
-            .materials(materials)
+            .fabrics(fabrics)
+            .accessories(accessories)
             .build();
     }
 }

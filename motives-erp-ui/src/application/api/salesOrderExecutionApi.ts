@@ -31,7 +31,15 @@ export interface SalesOrderExecution {
   remark?: string;
   sizes?: string[];
   colors?: string[];
-  materials?: SalesOrderMaterial[];
+  fabrics?: SalesOrderMaterial[];
+  accessories?: SalesOrderMaterial[];
+}
+
+export interface MaterialVo {
+  id?: number;
+  name?: string;
+  subcategory?: string;
+  unit?: string;
 }
 
 export interface SalesOrderMaterial {
@@ -41,6 +49,7 @@ export interface SalesOrderMaterial {
   part?: string;
   subcategory?: string;
   materialId?: string;
+  material?: MaterialVo;
   specification?: string;
   composition?: string;
   width?: string;

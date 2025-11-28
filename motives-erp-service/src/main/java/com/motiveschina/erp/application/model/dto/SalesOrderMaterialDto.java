@@ -7,6 +7,7 @@ import com.motiveschina.erp.domain.order.SalesOrderMaterialStatus;
 import com.motiveschina.erp.domain.order.SalesOrderMaterialColor;
 import com.motiveschina.erp.domain.order.SalesOrderMaterialSize;
 import com.motiveschina.erp.domain.order.SalesOrderMaterialConsumption;
+import com.motiveschina.erp.application.model.vo.MaterialVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -40,6 +41,9 @@ public class SalesOrderMaterialDto {
 
     @Schema(description = "物料ID")
     private String materialId;
+
+    @Schema(description = "物料信息")
+    private MaterialVo material;
 
     @Schema(description = "规格说明")
     private String specification;

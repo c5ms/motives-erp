@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.command.SalesOrderExecutionSaveCommand;
 import com.motiveschina.erp.application.model.dto.SalesOrderMaterialDto;
 import com.motiveschina.erp.application.model.query.SalesOrderExecutionQuery;
+import com.motiveschina.erp.domain.common.material.MaterialRepository;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.order.*;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -24,6 +25,7 @@ public class SalesOrderExecutionService {
     private final SalesOrderRepository salesOrderRepository;
     private final SalesOrderExecutionRepository salesOrderExecutionRepository;
     private final SalesOrderMaterialRepository salesOrderMaterialRepository;
+    private final MaterialRepository materialRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public SalesOrderExecution save(SalesOrderExecutionSaveCommand command) {
@@ -111,8 +113,19 @@ public class SalesOrderExecutionService {
 
             material.setCategory(materialDto.getCategory());
             material.setPart(materialDto.getPart());
-            material.setSubcategory(materialDto.getSubcategory());
             material.setMaterialId(materialDto.getMaterialId());
+            
+            if (materialDto.getMaterialId() != null && !materialDto.getMaterialId().isEmpty()) {
+                try {
+                    Long materialId = Long.parseLong(materialDto.getMaterialId());
+                    materialRepository.findById(materialId).ifPresent(m -> {
+                        material.setSubcategory(m.getSubcategory());
+                    });
+                } catch (NumberFormatException e) {
+                }
+            } else {
+                material.setSubcategory(materialDto.getSubcategory());
+            }
             material.setSpecification(materialDto.getSpecification());
             material.setComposition(materialDto.getComposition());
             material.setWidth(materialDto.getWidth());
