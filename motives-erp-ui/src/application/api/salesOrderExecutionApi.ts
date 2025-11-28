@@ -31,6 +31,38 @@ export interface SalesOrderExecution {
   remark?: string;
   sizes?: string[];
   colors?: string[];
+  materials?: SalesOrderMaterial[];
+}
+
+export interface SalesOrderMaterial {
+  id?: number;
+  version?: number;
+  category?: string;
+  part?: string;
+  subcategory?: string;
+  materialId?: string;
+  specification?: string;
+  composition?: string;
+  width?: string;
+  gramWeight?: number;
+  unit?: string;
+  acquireType?: string;
+  orderId?: number;
+  budgetPrice?: number;
+  isOverBudget?: boolean;
+  remark?: string;
+  progress?: string;
+  status?: string;
+  consumption?: number;
+  isColorSeparated?: boolean;
+  isSizeSeparated?: boolean;
+  isConsumptionSeparated?: boolean;
+  lossRate?: number;
+  demandQty?: number;
+  sortNum?: number;
+  colors?: any[];
+  sizes?: any[];
+  consumptions?: any[];
 }
 
 class SalesOrderExecutionApi {
@@ -69,6 +101,14 @@ class SalesOrderExecutionApi {
 
   submit(id: number) {
     return http.post<SalesOrderExecution>(`salesOrderExecution.submit?id=${id}`)
+  }
+
+  saveMaterials(executionId: number, materials: SalesOrderMaterial[]) {
+    return http.post<SalesOrderMaterial[]>(`salesOrderExecution.saveMaterials?executionId=${executionId}`, materials)
+  }
+
+  deleteMaterials(executionId: number, materialIds: number[]) {
+    return http.post(`salesOrderExecution.deleteMaterials?executionId=${executionId}`, materialIds)
   }
 }
 
