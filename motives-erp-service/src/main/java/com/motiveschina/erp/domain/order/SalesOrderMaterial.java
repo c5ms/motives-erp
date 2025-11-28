@@ -20,18 +20,18 @@ import java.util.List;
 public class SalesOrderMaterial extends AbstractDomainRoot {
 
     /**
-     * 主订单ID
-     */
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "sales_order_id", nullable = false)
-    private SalesOrder salesOrder;
-
-    /**
      * 类型 面料、辅料
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "category", nullable = false)
     private MaterialCategory category;
+
+    /**
+     * 订单执行计划
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "execution_id", nullable = false)
+    private SalesOrderExecution execution;
 
     /**
      * 部位
@@ -66,13 +66,13 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     /**
      * 幅宽(m)
      */
-    @Column(name = "width", precision = 5, scale = 2)
-    private BigDecimal width;
+    @Column(name = "width")
+    private String width;
 
     /**
      * 克重g/m²
      */
-    @Column(name = "gram_weight", precision = 5, scale = 2)
+    @Column(name = "gram_weight")
     private BigDecimal gramWeight;
 
     /**

@@ -5,7 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * 采购类型枚举
+ * 销售订单物料状态
  */
 @Getter
 @AllArgsConstructor
