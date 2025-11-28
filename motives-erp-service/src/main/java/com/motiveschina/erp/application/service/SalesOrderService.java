@@ -123,7 +123,7 @@ public class SalesOrderService {
     @Transactional(rollbackFor = Exception.class)
     public SalesOrder submit(Long id) {
         var salesOrder = salesOrderRepository.require(id);
-        salesOrder.setStatus(SalesOrderStatus.ENABLED);
+        salesOrder.setStatus(SalesOrderStatus.EFFECTIVE);
         return salesOrderRepository.save(salesOrder);
     }
 }
