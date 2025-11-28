@@ -19,7 +19,7 @@
         <input type="number" class="app-table-input" min="0" step="0.01" v-model="row.item.unitCost" v-if="row.isEditing && quotationUtils.canEdit(quotation)" @change="handleUnitCostChange(row)"/>
         <span v-else>{{ row.item.unitCost != null ? formatNumber(row.item.unitCost, 2) : '-' }}</span>
       </el-table-column>
-      <el-table-column label="单价报价" prop="item.unitPrice" width="140" align="right" header-align="center" v-slot="{row}">
+      <el-table-column label="单件报价" prop="item.unitPrice" width="140" align="right" header-align="center" v-slot="{row}">
         <input type="number" class="app-table-input" min="0" step="0.01" v-model="row.item.unitPrice" v-if="row.isEditing && quotationUtils.canEdit(quotation)" @change="handleUnitPriceChange(row)"/>
         <span v-else>{{ row.item.unitPrice != null ? formatNumber(row.item.unitPrice, 2) : '-' }}</span>
       </el-table-column>
