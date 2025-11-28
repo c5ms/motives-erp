@@ -109,9 +109,8 @@ public class SalesOrderExecutionController {
 
     @Operation(summary = "删除物料清单")
     @PostMapping("salesOrderExecution.deleteMaterials")
-    public void deleteMaterials(@Parameter(description = "执行计划ID") @RequestParam Long executionId,
-                                @RequestBody List<Long> materialIds) {
-        salesOrderExecutionService.deleteMaterials(executionId, materialIds);
+    public void deleteMaterials(@RequestBody List<Long> materialIds) {
+        salesOrderExecutionService.deleteMaterials( materialIds);
     }
 }
 
