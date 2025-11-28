@@ -54,7 +54,7 @@ export default createApplication({
       children: [
         {label: "报价单", name: SystemPages.bulk_quotation, path: "/BulkQuotation", component: Todo, isDeveloping: true},
         {label: "订单", name: SystemPages.sales_order_mgr, path: "/SalesOrderMgr", component: Todo, isDeveloping: true},
-        {label: "执行计划", name: SystemPages.sales_order_mgr, path: "/SalesOrderExecutionMgr", component: SalesOrderExecutionMgr},
+        {label: "执行计划", name: SystemPages.sales_order_execution_mgr, path: "/SalesOrderExecutionMgr", component: SalesOrderExecutionMgr},
         {label: "预算单", name: SystemPages.budget_mgr, path: "/BudgetMgr", component: Todo, isDeveloping: true},
       ]
     },
