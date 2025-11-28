@@ -6,6 +6,8 @@ import com.motiveschina.erp.domain.order.support.SalesOrderBudgetConverter;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.core.ErrorCode;
+import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.core.jpa.StringListConverter;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -24,6 +26,8 @@ import java.util.List;
 @Setter
 @FieldNameConstants
 public class SalesOrder extends AbstractDomainRoot {
+
+    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("SALES_ORDER_INVALID_STATUS", "订单状态无效");
 
     /**
      * 订单编号(系统生成)
@@ -60,7 +64,7 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 客户子单号
      */
-    @Column(name = "customer_order_item_no", nullable = false, length = 50)
+    @Column(name = "customer_order_item_no", length = 50)
     private String customerOrderItemNo;
 
     /**
@@ -73,7 +77,7 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 成衣单价
      */
-    @Column(name = "unit_price", nullable = false, precision = 10, scale = 2)
+    @Column(name = "unit_price", precision = 10, scale = 2)
     private BigDecimal unitPrice;
 
     /**
@@ -85,7 +89,7 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 交货地址
      */
-    @Column(name = "delivery_address", nullable = false)
+    @Column(name = "delivery_address")
     private String deliveryAddress;
 
     /**
@@ -116,7 +120,7 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 品名
      */
-    @Column(name = "product_name", nullable = false, length = 50)
+    @Column(name = "product_name",  length = 50)
     private String productName;
 
     /**
@@ -203,18 +207,39 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 备注
      */
-    @Column(name = "remark", nullable = false)
+    @Column(name = "remark")
     private String remark;
 
     /**
      * 订单色码数量明细
      */
-    @OneToMany(mappedBy = "salesOrder", cascade = CascadeType.ALL)
-    private List<SalesOrderItem> items = Lists.newArrayList();
+    @OneToMany(mappedBy = "salesOrder", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<SalesOrderItem> items = new ArrayList<>();
 
     /**
      * 工艺说明
      */
     @OneToMany(mappedBy = "salesOrder", cascade = CascadeType.ALL)
-    private List<SalesOrderProcessDescription> processDescriptions = Lists.newArrayList();
+    private List<SalesOrderProcessDescription> processDescriptions =  new ArrayList<>();
+
+    /**
+     * 更新订单明细项
+     * 如果是已存在的订单，先清空原有数据，然后添加新的明细项
+     */
+    public void addItems(List<SalesOrderItem> items) {
+        if (!isNew()) {
+            this.items.clear();
+        }
+        this.items.addAll(items);
+    }
+
+    /**
+     * 计算并设置大货件数总数
+     * 根据订单明细项的数量自动合计
+     */
+    public void calculateTotalQuantity() {
+        this.totalQuantity = this.items.stream()
+            .mapToInt(SalesOrderItem::getQuantity)
+            .sum();
+    }
 }
