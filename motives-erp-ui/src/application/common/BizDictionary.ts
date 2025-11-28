@@ -30,6 +30,11 @@ const BizDictionary = {
     code: 'PaymentMethod',
     label: '支付方式',
     extension: [],
+  }),
+  Currency: Dictionary.fromSchema({
+    code: 'Currency',
+    label: '币种',
+    extension: [],
   })
 }
 
