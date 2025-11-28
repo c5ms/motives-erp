@@ -59,7 +59,6 @@ public class SalesOrderService {
         salesOrder.setSeason(dto.getSeason());
         salesOrder.setIncoterms(dto.getIncoterms());
         salesOrder.setPaymentMethod(dto.getPaymentMethod());
-        salesOrder.setStatus(Optional.ofNullable(dto.getStatus()).orElse(SalesOrderStatus.DRAFT));
         salesOrder.setRemark(dto.getRemark());
 
         if (salesOrder.isNew()) {
@@ -70,9 +69,7 @@ public class SalesOrderService {
 
         SalesOrder finalSalesOrder = salesOrder;
         var savedItems = Optional.ofNullable(dto.getItems()).orElseGet(Collections::emptyList).stream().map(itemDto -> {
-            var item = Optional.ofNullable(itemDto.getId())
-                .map(salesOrderItemRepository::findById)
-                .orElse(Optional.empty())
+            var item = Optional.ofNullable(itemDto.getId()).flatMap(salesOrderItemRepository::findById)
                 .orElseGet(SalesOrderItem::new);
             item.setSalesOrder(finalSalesOrder);
             item.setColor(itemDto.getColor());
@@ -85,7 +82,7 @@ public class SalesOrderService {
         salesOrder.setItems(savedItems);
 
         var totalQuantity = savedItems.stream()
-            .mapToInt(item -> Optional.ofNullable(item.getQuantity()).orElse(0))
+            .mapToInt(SalesOrderItem::getQuantity)
             .sum();
         salesOrder.setTotalQuantity(totalQuantity);
 
