@@ -49,7 +49,7 @@ export default createApplication({
       ]
     },
     {
-      label: "销售管理",
+      label: "订单管理",
       icon: markRaw(Order),
       children: [
         {label: "报价单", name: SystemPages.bulk_quotation, path: "/BulkQuotation", component: Todo, isDeveloping: true},

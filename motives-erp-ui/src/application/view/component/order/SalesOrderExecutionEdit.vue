@@ -42,7 +42,7 @@ import {Check, Delete, FileText} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import dictionary from "@/application/common/dictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import SalesOrderExecutionOrders from "@/application/view/component/sales/SalesOrderExecutionOrders.vue";
+import SalesOrderExecutionOrders from "@/application/view/component/order/SalesOrderExecutionOrders.vue";
 import type {SalesOrder} from "@/application/api/salesOrderApi.ts";
 import XEUtils from "xe-utils/ctor";
 

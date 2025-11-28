@@ -83,7 +83,7 @@ import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
-import SalesOrderExecutionEdit from "@/application/view/component/sales/SalesOrderExecutionEdit.vue";
+import SalesOrderExecutionEdit from "@/application/view/component/order/SalesOrderExecutionEdit.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
