@@ -28,7 +28,7 @@
               </el-table-column>
             </template>
             <el-table-column label="描述" prop="description"/>
-            <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.BizDictStatus)" v-slot="{row}"/>
+            <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysEnums.BizDictStatus)" v-slot="{row}"/>
             <el-table-column label="操作" width="140" align="center" fixed="right" v-slot="{row}">
               <el-button-group>
                 <el-button :icon="Check" @click="handleSubmit(row)" v-if="bizDictUtils.canSubmit(row)">提交</el-button>
@@ -105,7 +105,7 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import bizDictUtils from "@/application/service/bizDictUtils.ts";
-import SysDictionary from "@/application/model/SysDictionary.ts";
+import SysEnums from "@/application/model/SysEnums.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {DictionarySchema} from "@/framework/util/Dictionary.ts";
 import BizDictionary from "@/application/model/BizDictionary.ts";

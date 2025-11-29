@@ -13,7 +13,7 @@
           </el-input>
         </app-grid-params-field>
         <app-grid-params-field label="状态">
-          <app-dict-select v-model="factoryGridParams.query.status" :dictionary="SysDictionary.PartnerStatus" placeholder="全部"/>
+          <app-dict-select v-model="factoryGridParams.query.status" :dictionary="SysEnums.PartnerStatus" placeholder="全部"/>
         </app-grid-params-field>
       </template>
       <template #title>
@@ -37,7 +37,7 @@
           <el-table-column label="付款账期" prop="paymentTerm" width="100" align="right"/>
           <el-table-column label="合作日期" prop="cooperationDate" width="120" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
-          <el-table-column label="状态" prop="status" width="90" fixed="right" align="center" :formatter="appGridFormatter.dict(SysDictionary.PartnerStatus)"></el-table-column>
+          <el-table-column label="状态" prop="status" width="90" fixed="right" align="center" :formatter="appGridFormatter.dict(SysEnums.PartnerStatus)"></el-table-column>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
               <el-button :icon="Copy" @click="handleCopyFactory(row)"/>
@@ -205,7 +205,7 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import factoryUtils from "@/application/service/factoryUtils.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import SysDictionary from "@/application/model/SysDictionary.ts";
+import SysEnums from "@/application/model/SysEnums.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import bizDictionary from "@/application/model/BizDictionary.ts";
 import {PartnerStatus} from "@/application/model/enum/PartnerStatus.ts";

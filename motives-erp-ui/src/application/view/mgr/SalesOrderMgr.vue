@@ -13,10 +13,10 @@
           <el-input v-model="salesOrderGridParams.query.customerOrderNo" clearable placeholder="请输入客户单号"/>
         </app-grid-params-field>
         <app-grid-params-field label="订单类型">
-          <app-dict-select v-model="salesOrderGridParams.query.orderType" :dictionary="SysDictionary.SalesOrderType" clearable placeholder="全部"/>
+          <app-dict-select v-model="salesOrderGridParams.query.orderType" :dictionary="SysEnums.SalesOrderType" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="状态">
-          <app-dict-select v-model="salesOrderGridParams.query.status" :dictionary="SysDictionary.SalesOrderStatus" clearable placeholder="全部"/>
+          <app-dict-select v-model="salesOrderGridParams.query.status" :dictionary="SysEnums.SalesOrderStatus" clearable placeholder="全部"/>
         </app-grid-params-field>
       </template>
 
@@ -35,14 +35,14 @@
           <el-table-column label="订单日期" prop="orderDate" width="120" :formatter="appGridFormatter.date('YYYY-MM-DD')"/>
           <el-table-column label="款号" prop="styleNo" width="140" :formatter="appGridFormatter.link(handleEditSalesOrder)"/>
           <el-table-column label="客户" prop="customerName" width="180"/>
-          <el-table-column label="订单类型" prop="orderType" width="100" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderType)"/>
+          <el-table-column label="订单类型" prop="orderType" width="100" :formatter="appGridFormatter.dict(SysEnums.SalesOrderType)"/>
           <el-table-column label="客户单号" prop="customerOrderNo" width="140"/>
           <el-table-column label="客户子单号" prop="customerOrderItemNo" width="140"/>
           <el-table-column label="品名" prop="productName" width="140"/>
           <el-table-column label="尺码" prop="sizes" width="150" :formatter="formatArray"/>
           <el-table-column label="颜色" prop="colors" width="150" :formatter="formatArray"/>
           <el-table-column label="大货件数" prop="totalQuantity" width="100" align="right"/>
-          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderStatus)"/>
+          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysEnums.SalesOrderStatus)"/>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
               <el-button :icon="Copy" @click="handleCopySalesOrder(row)"/>
@@ -95,7 +95,7 @@
                 <el-row :gutter="16">
                   <el-col :span="8">
                     <el-form-item label="订单类型" prop="orderType" :rules="[{required: true, message: '订单类型必填'}]">
-                      <app-dict-select v-model="salesOrderEditor.data.orderType" :dictionary="SysDictionary.SalesOrderType" placeholder="请选择" clearable/>
+                      <app-dict-select v-model="salesOrderEditor.data.orderType" :dictionary="SysEnums.SalesOrderType" placeholder="请选择" clearable/>
                     </el-form-item>
                   </el-col>
                   <el-col :span="8">
@@ -318,7 +318,7 @@ import salesOrderApi from "@/application/api/salesOrderApi.ts";
 import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto";
 import type {SalesOrderItemDto} from "@/application/model/dto/SalesOrderItemDto";
 import type {SalesOrderQuery} from "@/application/model/query/SalesOrderQuery";
-import SysDictionary from "@/application/model/SysDictionary.ts";
+import SysEnums from "@/application/model/SysEnums.ts";
 import salesOrderUtils from "@/application/service/salesOrderUtils.ts";
 import bizDictionary from "@/application/model/BizDictionary.ts";
 import {SalesOrderStatus} from "@/application/model/enum/SalesOrderStatus.ts";

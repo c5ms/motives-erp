@@ -13,7 +13,7 @@
           </el-input>
         </app-grid-params-field>
         <app-grid-params-field label="状态">
-          <app-dict-select v-model="supplierGridParams.query.status" :dictionary="SysDictionary.PartnerStatus" placeholder="全部"/>
+          <app-dict-select v-model="supplierGridParams.query.status" :dictionary="SysEnums.PartnerStatus" placeholder="全部"/>
         </app-grid-params-field>
       </template>
       <template #title>
@@ -43,7 +43,7 @@
           <el-table-column label="GRS认证" prop="isGrsCertification" width="90" align="center" :formatter="appGridFormatter.yesOrNo('有','无')"/>
           <el-table-column label="是否海外" prop="isOversea" width="90" align="center" :formatter="appGridFormatter.yesOrNo('是','否')"/>
           <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
-          <el-table-column label="状态" prop="status" width="90" fixed="right" align="center" :formatter="appGridFormatter.dict(SysDictionary.PartnerStatus)"></el-table-column>
+          <el-table-column label="状态" prop="status" width="90" fixed="right" align="center" :formatter="appGridFormatter.dict(SysEnums.PartnerStatus)"></el-table-column>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
               <el-button :icon="Copy" @click="handleCopySupplier(row)"/>
@@ -223,7 +223,7 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import supplierUtils from "@/application/service/supplierUtils.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import SysDictionary from "@/application/model/SysDictionary.ts";
+import SysEnums from "@/application/model/SysEnums.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 import bizDictionary from "@/application/model/BizDictionary.ts";
 import {PartnerStatus} from "@/application/model/enum/PartnerStatus.ts";

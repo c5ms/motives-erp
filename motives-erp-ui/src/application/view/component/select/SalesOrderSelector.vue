@@ -20,7 +20,7 @@
       <el-table-column label="客户" prop="customerName" width="120" :formatter="appGridFormatter.onEmpty('未知')"/>
       <el-table-column label="款号" prop="styleNo" width="120"/>
       <el-table-column label="品名" prop="productName" width="120"/>
-      <el-table-column label="状态" prop="status" width="100" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderStatus)" sortable/>
+      <el-table-column label="状态" prop="status" width="100" :formatter="appGridFormatter.dict(SysEnums.SalesOrderStatus)" sortable/>
       <el-table-column label="交货日期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
       <el-table-column label="单价" prop="unitPrice" align="right" width="100" :formatter="appGridFormatter.money('CNY')"/>
       <el-table-column label="备注" prop="remark" min-width="200"/>
@@ -43,7 +43,7 @@ import {useTemplateRef, watch} from 'vue'
 import {Refresh} from "@icon-park/vue-next"
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx"
 import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto"
-import SysDictionary from "@/application/model/SysDictionary.ts"
+import SysEnums from "@/application/model/SysEnums.ts"
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import type {TableInstance} from 'element-plus'
 import {get} from "@vueuse/core";
