@@ -202,13 +202,13 @@ import XEUtils from "xe-utils/ctor";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import factoryUtils from "@/application/view/service/factoryUtils.ts";
+import factoryUtils from "@/application/service/factoryUtils.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import dictionary from "@/application/common/dictionary.ts";
+import dictionary from "@/application/model/Dictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
-import {PartnerStatus} from "@/application/common/enums";
-import bizDictionary from "@/application/common/BizDictionary.ts";
+import bizDictionary from "@/application/model/BizDictionary.ts";
+import {PartnerStatus} from "@/application/model/enum/PartnerStatus.ts";
 
 const factoryForm = useTemplateRef<FormInstance>('factoryForm')
 const factoryEditor = useDataEditor<Factory>();

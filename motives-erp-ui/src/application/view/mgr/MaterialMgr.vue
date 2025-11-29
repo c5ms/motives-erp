@@ -114,14 +114,15 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import materialApi from "@/application/api/materialApi.ts";
 import type {MaterialDto} from "@/application/model/dto/MaterialDto";
 import type {MaterialQuery} from "@/application/model/query/MaterialQuery";
-import dictionary from "@/application/common/dictionary.ts";
-import bizDictionary from "@/application/common/BizDictionary.ts";
+import dictionary from "@/application/model/Dictionary.ts";
+import bizDictionary from "@/application/model/BizDictionary.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import {MaterialCategory, MaterialStatus} from "@/application/common/enums.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import XEUtils from "xe-utils/ctor";
-import materialUtils from "@/application/view/service/materialUtils.ts";
+import materialUtils from "@/application/service/materialUtils.ts";
+import {MaterialStatus} from "@/application/model/enum/MaterialStatus.ts";
+import {MaterialCategory} from "@/application/model/enum/MaterialCategory.ts";
 
 declare interface MaterialTypeNode {
   label: string;

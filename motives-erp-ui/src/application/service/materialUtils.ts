@@ -1,5 +1,6 @@
-import type {MaterialDto} from "@/application/model/dto/MaterialDto";
-import {MaterialStatus} from "@/application/common/enums.ts";
+import type {MaterialDto} from "@/application/model/dto/MaterialDto.ts";
+
+import {MaterialStatus} from "@/application/model/enum/MaterialStatus.ts";
 
 export default {
 

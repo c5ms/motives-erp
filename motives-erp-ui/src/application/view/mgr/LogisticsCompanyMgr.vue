@@ -151,12 +151,13 @@ import XEUtils from "xe-utils/ctor";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import dictionary from "@/application/common/dictionary.ts";
+import dictionary from "@/application/model/Dictionary.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import logisticsCompanyUtils from "@/application/view/service/logisticsCompanyUtils.ts";
-import bizDictionary from "@/application/common/BizDictionary.ts";
-import {PartnerStatus} from "@/application/common/enums";
+import logisticsCompanyUtils from "@/application/service/logisticsCompanyUtils.ts";
+import bizDictionary from "@/application/model/BizDictionary.ts";
+
+import {PartnerStatus} from "@/application/model/enum/PartnerStatus.ts";
 
 const logisticsCompanyForm = useTemplateRef<FormInstance>('logisticsCompanyForm')
 const logisticsCompanyEditor = useDataEditor<LogisticsCompany>();

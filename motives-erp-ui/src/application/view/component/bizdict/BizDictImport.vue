@@ -54,9 +54,9 @@
 import {computed, ref, watch} from "vue";
 import type {BizDictDto} from "@/application/model/dto/BizDictDto";
 import bizDictApi from "@/application/api/bizDictApi.ts";
-import {BizDictStatus} from "@/application/common/enums.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import type {DictionarySchema} from "@/framework/util/Dictionary.ts";
+import {BizDictStatus} from "@/application/model/enum/BizDictStatus.ts";
 
 interface PreviewItem extends BizDict {
   importStatus?: 'pending' | 'success' | 'error';

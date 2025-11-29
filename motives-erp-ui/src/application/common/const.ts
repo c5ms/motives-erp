@@ -1,9 +1,3 @@
-export enum SystemConstants {
-
-}
-
-export const permissions = {}
-
 export const SystemFormats = {
   date: 'YYYY-MM-DD',
   datetime: 'YYYY-MM-DD HH:mm:ss',

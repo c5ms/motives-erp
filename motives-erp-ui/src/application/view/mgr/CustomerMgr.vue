@@ -278,10 +278,10 @@ import customerApi from "@/application/api/customerApi.ts";
 import type {CustomerDto} from "@/application/model/dto/CustomerDto";
 import type {CustomerContactDto} from "@/application/model/dto/CustomerContactDto";
 import type {CustomerQuery} from "@/application/model/query/CustomerQuery";
-import dictionary from "@/application/common/dictionary.ts";
-import {PartnerStatus} from "@/application/common/enums.ts";
-import customerUtils from "@/application/view/service/customerUtils.ts";
-import bizDictionary from "@/application/common/BizDictionary.ts";
+import dictionary from "@/application/model/Dictionary.ts";
+import customerUtils from "@/application/service/customerUtils.ts";
+import bizDictionary from "@/application/model/BizDictionary.ts";
+import {PartnerStatus} from "@/application/model/enum/PartnerStatus.ts";
 
 const customerForm = useTemplateRef<FormInstance>("customerForm");
 const customerEditor = useDataEditor<CustomerDto>();

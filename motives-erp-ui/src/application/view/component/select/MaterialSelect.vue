@@ -32,11 +32,11 @@
 import useMaterialList from "@/application/view/component/select/store/MaterialList.ts"
 import {onMounted} from "vue";
 import {Refresh} from "@icon-park/vue-next";
-import {MaterialCategory} from "@/application/common/enums.ts";
 import type {MaterialDto} from "@/application/model/dto/MaterialDto";
 import {get} from "@vueuse/core";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import bizDictionary from "@/application/common/BizDictionary.ts";
+import bizDictionary from "@/application/model/BizDictionary.ts";
+import {MaterialCategory} from "@/application/model/enum/MaterialCategory.ts";
 
 const props = defineProps<{
   disabled?: boolean

@@ -1,5 +1,6 @@
-import type {BizDictDto} from "@/application/model/dto/BizDictDto";
-import {BizDictStatus} from "@/application/common/enums.ts";
+import type {BizDictDto} from "@/application/model/dto/BizDictDto.ts";
+
+import {BizDictStatus} from "@/application/model/enum/BizDictStatus.ts";
 
 export default {
 

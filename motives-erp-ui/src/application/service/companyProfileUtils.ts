@@ -1,5 +1,6 @@
-import type {CompanyProfileDto} from "@/application/model/dto/CompanyProfileDto";
-import {CompanyProfileStatus} from "@/application/common/enums.ts";
+import type {CompanyProfileDto} from "@/application/model/dto/CompanyProfileDto.ts";
+
+import {CompanyProfileStatus} from "@/application/model/enum/CompanyProfileStatus.ts";
 
 export default {
 

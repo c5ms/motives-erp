@@ -1,4 +1,4 @@
-import {PartnerStatus} from "@/application/common/enums";
+import {PartnerStatus} from "@/application/model/enum/PartnerStatus.ts";
 
 export interface CustomerQuery {
   code?: string;

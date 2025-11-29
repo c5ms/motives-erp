@@ -2,8 +2,9 @@ import {computed, ref} from "vue";
 import materialApi from "@/application/api/materialApi.ts";
 import type {MaterialDto} from "@/application/model/dto/MaterialDto";
 import type {MaterialQuery} from "@/application/model/query/MaterialQuery";
-import {MaterialCategory, MaterialStatus} from "@/application/common/enums.ts";
 import {useThrottleFn} from "@vueuse/core"
+import {MaterialStatus} from "@/application/model/enum/MaterialStatus.ts";
+import {MaterialCategory} from "@/application/model/enum/MaterialCategory.ts";
 
 const items = ref<MaterialDto[]>([])
 const loading = ref(false)

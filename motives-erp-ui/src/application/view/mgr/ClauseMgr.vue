@@ -95,12 +95,12 @@ import XEUtils from "xe-utils/ctor";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import clauseUtils from "@/application/view/service/clauseUtils.ts";
-import dictionary from "@/application/common/dictionary.ts";
-import {ClauseStatus} from "@/application/common/enums.ts";
+import clauseUtils from "@/application/service/clauseUtils.ts";
+import dictionary from "@/application/model/Dictionary.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import {Editor, Toolbar} from '@wangeditor-next/editor-for-vue2'
 import RichTextEditor from "@/application/view/component/common/RichTextEditor.vue";
+import {ClauseStatus} from "@/application/model/enum/ClauseStatus.ts";
 
 const clauseForm = useTemplateRef<FormInstance>('clauseForm')
 const clauseEditor = useDataEditor<Clause>();

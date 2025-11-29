@@ -60,13 +60,13 @@ import {useLoading} from "@/framework/util/UseLoading.ts";
 import notifier from "@/framework/util/Notifier.ts";
 import {Check, Delete, FileText} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import dictionary from "@/application/common/dictionary.ts";
+import dictionary from "@/application/model/Dictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SalesOrderExecutionOrders from "@/application/view/component/order/SalesOrderExecutionOrders.vue";
 import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto";
 import XEUtils from "xe-utils/ctor";
-import {MaterialCategory} from "@/application/common/enums.ts";
 import SalesOrderExecutionMaterials from "@/application/view/component/order/SalesOrderExecutionMaterials.vue";
+import {MaterialCategory} from "@/application/model/enum/MaterialCategory.ts";
 
 const props = defineProps<{
   id: number;

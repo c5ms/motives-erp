@@ -1,4 +1,4 @@
-import {SalesOrderStatus} from "@/application/common/enums";
+import {SalesOrderStatus} from "@/application/model/enum/SalesOrderStatus.ts";
 
 export interface SalesOrderQuery {
   orderNo?: string;

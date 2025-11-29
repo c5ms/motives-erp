@@ -1,5 +1,6 @@
-import type {CustomerDto} from "@/application/model/dto/CustomerDto";
-import {PartnerStatus} from "@/application/common/enums.ts";
+import type {CustomerDto} from "@/application/model/dto/CustomerDto.ts";
+
+import {PartnerStatus} from "@/application/model/enum/PartnerStatus.ts";
 
 export default {
 

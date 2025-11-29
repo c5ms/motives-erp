@@ -318,10 +318,10 @@ import salesOrderApi from "@/application/api/salesOrderApi.ts";
 import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto";
 import type {SalesOrderItemDto} from "@/application/model/dto/SalesOrderItemDto";
 import type {SalesOrderQuery} from "@/application/model/query/SalesOrderQuery";
-import dictionary from "@/application/common/dictionary.ts";
-import {SalesOrderStatus} from "@/application/common/enums.ts";
-import salesOrderUtils from "@/application/view/service/salesOrderUtils.ts";
-import bizDictionary from "@/application/common/BizDictionary.ts";
+import dictionary from "@/application/model/Dictionary.ts";
+import salesOrderUtils from "@/application/service/salesOrderUtils.ts";
+import bizDictionary from "@/application/model/BizDictionary.ts";
+import {SalesOrderStatus} from "@/application/model/enum/SalesOrderStatus.ts";
 
 const salesOrderForm = useTemplateRef<FormInstance>("salesOrderForm");
 const salesOrderEditor = useDataEditor<SalesOrderDto>();

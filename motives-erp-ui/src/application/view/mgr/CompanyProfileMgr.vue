@@ -126,10 +126,10 @@ import XEUtils from "xe-utils/ctor";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import companyProfileUtils from "@/application/view/service/companyProfileUtils.ts";
-import dictionary from "@/application/common/dictionary.ts";
-import {CompanyProfileStatus} from "@/application/common/enums.ts";
+import companyProfileUtils from "@/application/service/companyProfileUtils.ts";
+import dictionary from "@/application/model/Dictionary.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
+import {CompanyProfileStatus} from "@/application/model/enum/CompanyProfileStatus.ts";
 
 const companyProfileForm = useTemplateRef<FormInstance>('companyProfileForm')
 const companyProfileEditor = useDataEditor<CompanyProfile>();

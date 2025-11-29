@@ -130,13 +130,13 @@ import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import XEUtils from "xe-utils/ctor";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
-import {MaterialCategory} from "@/application/common/enums.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import MaterialSelect from "@/application/view/component/select/MaterialSelect.vue";
-import bizDictionary from "@/application/common/BizDictionary.ts";
+import bizDictionary from "@/application/model/BizDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import type {MaterialDto} from "@/application/model/dto/MaterialDto";
 import {computed} from "vue";
+import {MaterialCategory} from "@/application/model/enum/MaterialCategory.ts";
 
 const props = defineProps<{
   execution: SalesOrderExecution;

@@ -1,5 +1,6 @@
-import type {ThirdPartyCompanyDto} from "@/application/model/dto/ThirdPartyCompanyDto";
-import {PartnerStatus} from "@/application/common/enums";
+import type {ThirdPartyCompanyDto} from "@/application/model/dto/ThirdPartyCompanyDto.ts";
+
+import {PartnerStatus} from "@/application/model/enum/PartnerStatus.ts";
 
 export default {
 

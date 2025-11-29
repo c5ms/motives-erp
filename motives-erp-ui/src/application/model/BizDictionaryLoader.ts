@@ -1,9 +1,10 @@
 import bizDictApi from "@/application/api/bizDictApi.ts";
 import {Dictionary} from "@/framework/util/Dictionary.ts";
-import BizDictionary from "@/application/common/BizDictionary.ts";
-import {BizDictStatus} from "@/application/common/enums.ts";
+import BizDictionary from "@/application/model/BizDictionary.ts";
 
-class BizDictionaryManager {
+import {BizDictStatus} from "@/application/model/enum/BizDictStatus.ts";
+
+class BizDictionaryLoader {
 
   async load() {
     // 后台所有业务字典
@@ -29,7 +30,7 @@ class BizDictionaryManager {
   }
 }
 
-const bizDictionaryManager = new BizDictionaryManager()
+const bizDictionaryManager = new BizDictionaryLoader()
 
 
 export default bizDictionaryManager;

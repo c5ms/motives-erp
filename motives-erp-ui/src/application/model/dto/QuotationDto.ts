@@ -1,5 +1,5 @@
-import {QuotationStatus} from "@/application/common/enums";
 import type {QuotationItemDto} from "./QuotationItemDto";
+import {QuotationStatus} from "@/application/model/enum/QuotationStatus.ts";
 
 export interface QuotationDto {
   id?: number;

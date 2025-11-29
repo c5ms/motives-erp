@@ -43,7 +43,7 @@ import {useTemplateRef, watch} from 'vue'
 import {Refresh} from "@icon-park/vue-next"
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx"
 import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto"
-import dictionary from "@/application/common/dictionary.ts"
+import dictionary from "@/application/model/Dictionary.ts"
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import type {TableInstance} from 'element-plus'
 import {get} from "@vueuse/core";

@@ -1,6 +1,6 @@
-import {SalesOrderStatus} from "@/application/common/enums";
 import type {SalesOrderBudget} from "./SalesOrderBudget";
 import type {SalesOrderItemDto} from "./SalesOrderItemDto";
+import {SalesOrderStatus} from "@/application/model/enum/SalesOrderStatus.ts";
 
 export interface SalesOrderDto {
   id?: number;

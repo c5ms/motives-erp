@@ -29,7 +29,7 @@ import {computed, onMounted, reactive} from "vue";
 import auth from "@/application/store/Authentication.ts";
 import application from "@/application/AppDescriptor.ts";
 import Login from "@/application/view/other/Login.vue";
-import bizDictionaryManager from "@/application/common/BizDictionaryManager.ts";
+import bizDictionaryManager from "@/application/model/BizDictionaryLoader.ts";
 
 
 const state = reactive({

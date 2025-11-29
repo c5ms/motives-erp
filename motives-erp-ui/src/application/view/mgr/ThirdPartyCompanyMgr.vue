@@ -149,12 +149,13 @@ import XEUtils from "xe-utils/ctor";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import dictionary from "@/application/common/dictionary.ts";
+import dictionary from "@/application/model/Dictionary.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import thirdPartyCompanyUtils from "@/application/view/service/thirdPartyCompanyUtils.ts";
-import bizDictionary from "@/application/common/BizDictionary.ts";
-import {PartnerStatus} from "@/application/common/enums";
+import thirdPartyCompanyUtils from "@/application/service/thirdPartyCompanyUtils.ts";
+import bizDictionary from "@/application/model/BizDictionary.ts";
+
+import {PartnerStatus} from "@/application/model/enum/PartnerStatus.ts";
 
 const thirdPartyCompanyForm = useTemplateRef<FormInstance>('thirdPartyCompanyForm')
 const thirdPartyCompanyEditor = useDataEditor<ThirdPartyCompany>();

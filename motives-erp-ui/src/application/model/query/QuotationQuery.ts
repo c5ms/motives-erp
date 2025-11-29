@@ -1,4 +1,4 @@
-import {QuotationStatus} from "@/application/common/enums";
+import {QuotationStatus} from "@/application/model/enum/QuotationStatus.ts";
 
 export interface QuotationQuery {
   no?: string;

@@ -1,5 +1,6 @@
-import type {ClauseDto} from "@/application/model/dto/ClauseDto";
-import {ClauseStatus} from "@/application/common/enums.ts";
+import type {ClauseDto} from "@/application/model/dto/ClauseDto.ts";
+
+import {ClauseStatus} from "@/application/model/enum/ClauseStatus.ts";
 
 export default {
 

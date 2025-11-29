@@ -1,5 +1,5 @@
-import {PartnerStatus} from "@/application/common/enums";
 import type {CustomerContactDto} from "./CustomerContactDto";
+import {PartnerStatus} from "@/application/model/enum/PartnerStatus.ts";
 
 export interface CustomerDto {
   id?: number;

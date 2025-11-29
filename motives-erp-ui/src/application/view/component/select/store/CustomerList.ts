@@ -1,8 +1,8 @@
 import {ref} from "vue";
 import customerApi from "@/application/api/customerApi.ts";
 import type {CustomerDto} from "@/application/model/dto/CustomerDto";
-import {PartnerStatus} from "@/application/common/enums.ts";
 import {useThrottleFn} from "@vueuse/core"
+import {PartnerStatus} from "@/application/model/enum/PartnerStatus.ts";
 
 const items = ref<CustomerDto[]>([])
 const loading = ref(false)

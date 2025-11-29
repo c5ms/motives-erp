@@ -112,17 +112,17 @@ import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
 import AppPage from "@/framework/component/AppPage.vue";
-import dictionary from "@/application/common/dictionary.ts";
+import dictionary from "@/application/model/Dictionary.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import {get} from "@vueuse/core";
-import quotationUtils from "@/application/view/service/quotationUtils.ts";
+import quotationUtils from "@/application/service/quotationUtils.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import QuotationEdit from "@/application/view/component/quotation/QuotationEdit.vue";
-import {QuotationStatus} from "@/application/common/enums.ts";
 import XEUtils from "xe-utils/ctor";
+import {QuotationStatus} from "@/application/model/enum/QuotationStatus.ts";
 
 const quotationGrid = useDataGrid<Quotation>();
 const quotationGridQuery = useDataGridParams<QuotationQuery>()

@@ -104,15 +104,15 @@ import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
-import bizDictUtils from "@/application/view/service/bizDictUtils.ts";
-import dictionary from "@/application/common/dictionary.ts";
-import {BizDictStatus} from "@/application/common/enums.ts";
+import bizDictUtils from "@/application/service/bizDictUtils.ts";
+import dictionary from "@/application/model/Dictionary.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {DictionarySchema} from "@/framework/util/Dictionary.ts";
-import BizDictionary from "@/application/common/BizDictionary.ts";
+import BizDictionary from "@/application/model/BizDictionary.ts";
 import BizDictImport from "@/application/view/component/bizdict/BizDictImport.vue";
 import AppBlock from "@/framework/component/AppBlock.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
+import {BizDictStatus} from "@/application/model/enum/BizDictStatus.ts";
 
 const bizDictForm = useTemplateRef<FormInstance>('bizDictForm')
 const bizDictEditor = useDataEditor<BizDict>();
