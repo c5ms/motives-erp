@@ -1,0 +1,40 @@
+import {SalesOrderStatus} from "@/application/common/enums";
+import type {SalesOrderBudget} from "./SalesOrderBudget";
+import type {SalesOrderItemDto} from "./SalesOrderItemDto";
+
+export interface SalesOrderDto {
+  id?: number;
+  version?: number;
+  orderNo?: string;
+  orderDate?: string | null;
+  styleNo?: string;
+  orderType?: string;
+  customerOrderNo?: string;
+  customerOrderItemNo?: string;
+  budget?: SalesOrderBudget;
+  unitPrice?: number | null;
+  deliveryDate?: string | null;
+  deliveryAddress?: string;
+  image?: string;
+  customerId?: number;
+  customerName?: string;
+  quotationId?: number | null;
+  executionId?: number | null;
+  productName?: string;
+  currency?: string;
+  firstSampleDeliveryDate?: string | null;
+  shipSampleDeliveryDate?: string | null;
+  shipSampleQuantity?: number | null;
+  shipSampleRemark?: string;
+  unit?: string;
+  sizes?: string[];
+  colors?: string[];
+  totalQuantity?: number | null;
+  season?: string;
+  incoterms?: string;
+  paymentMethod?: string;
+  status?: SalesOrderStatus;
+  remark?: string;
+  items?: SalesOrderItemDto[];
+}
+
