@@ -1,17 +1,17 @@
-import type {Quotation} from "@/application/api/quotationApi.ts";
+import type {QuotationDto} from "@/application/model/dto/QuotationDto";
 import {QuotationStatus} from "@/application/common/enums";
 
 export default {
 
-  canDelete(quotation: Quotation) {
+  canDelete(quotation: QuotationDto) {
     return !!quotation.id && (!quotation.status || quotation.status === QuotationStatus.DRAFT);
   },
 
-  canEdit(quotation: Quotation) {
+  canEdit(quotation: QuotationDto) {
     return !quotation.id || !quotation.status || quotation.status === QuotationStatus.DRAFT;
   },
 
-  canSubmit(quotation: Quotation) {
+  canSubmit(quotation: QuotationDto) {
     return !!quotation.id && quotation.status === QuotationStatus.DRAFT;
   }
 }

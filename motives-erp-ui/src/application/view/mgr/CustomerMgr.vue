@@ -274,15 +274,18 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import XEUtils from "xe-utils/ctor";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import customerApi, {type Customer, type CustomerContact, type CustomerQuery} from "@/application/api/customerApi.ts";
+import customerApi from "@/application/api/customerApi.ts";
+import type {CustomerDto} from "@/application/model/dto/CustomerDto";
+import type {CustomerContactDto} from "@/application/model/dto/CustomerContactDto";
+import type {CustomerQuery} from "@/application/model/query/CustomerQuery";
 import dictionary from "@/application/common/dictionary.ts";
 import {PartnerStatus} from "@/application/common/enums.ts";
 import customerUtils from "@/application/view/service/customerUtils.ts";
 import bizDictionary from "@/application/common/BizDictionary.ts";
 
 const customerForm = useTemplateRef<FormInstance>("customerForm");
-const customerEditor = useDataEditor<Customer>();
-const customerGrid = useDataGrid<Customer>();
+const customerEditor = useDataEditor<CustomerDto>();
+const customerGrid = useDataGrid<CustomerDto>();
 const customerGridParams = useDataGridParams<CustomerQuery>({});
 
 const ensureContacts = () => {
@@ -293,7 +296,7 @@ const ensureContacts = () => {
 
 const addContact = () => {
   ensureContacts();
-  customerEditor.data.contacts!.push({} as CustomerContact);
+    customerEditor.data.contacts!.push({} as CustomerContactDto);
 };
 
 const removeContact = (index: number) => {
@@ -312,7 +315,7 @@ const queryCustomer = async (reset: boolean = false) => {
   }
 };
 
-const deleteCustomer = async (customer: Customer) => {
+const deleteCustomer = async (customer: CustomerDto) => {
   if (!customer?.id) {
     return;
   }
@@ -332,7 +335,7 @@ const deleteCustomer = async (customer: Customer) => {
   }
 };
 
-const handleSubmit = async (customer: Customer) => {
+const handleSubmit = async (customer: CustomerDto) => {
   if (!customer?.id) {
     return;
   }
@@ -350,7 +353,7 @@ const handleSubmit = async (customer: Customer) => {
   }
 };
 
-const handleEnable = async (customer: Customer) => {
+const handleEnable = async (customer: CustomerDto) => {
   if (!customer?.id) {
     return;
   }
@@ -368,7 +371,7 @@ const handleEnable = async (customer: Customer) => {
   }
 };
 
-const handleDisable = async (customer: Customer) => {
+const handleDisable = async (customer: CustomerDto) => {
   if (!customer?.id) {
     return;
   }
@@ -394,7 +397,7 @@ const handleCreateCustomer = () => {
   });
 };
 
-const handleEditCustomer = (customer: Customer) => {
+const handleEditCustomer = (customer: CustomerDto) => {
   try {
     customerEditor.edit(customer);
   } catch (e) {
@@ -404,12 +407,12 @@ const handleEditCustomer = (customer: Customer) => {
 
 const handleCopyCustomer = (customer: Customer) => {
   try {
-    const copy = XEUtils.clone(customer, true) as Customer;
+    const copy = XEUtils.clone(customer, true) as CustomerDto;
     delete copy.id;
     delete copy.version;
     copy.status = PartnerStatus.DRAFT;
     copy.code = undefined;
-    copy.contacts?.forEach((contact: CustomerContact) => {
+    copy.contacts?.forEach((contact: CustomerContactDto) => {
       delete contact.id;
     });
     customerEditor.edit(copy);

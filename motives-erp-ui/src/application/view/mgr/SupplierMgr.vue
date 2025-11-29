@@ -207,7 +207,10 @@ import {Add, Check, Close, Copy, Delete, Save, Search, Undo} from "@icon-park/vu
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
-import supplierApi, {type Supplier, type SupplierContact, type SupplierQuery} from '@/application/api/supplierApi.ts';
+import supplierApi from '@/application/api/supplierApi.ts';
+import type {SupplierDto} from '@/application/model/dto/SupplierDto';
+import type {SupplierContactDto} from '@/application/model/dto/SupplierContactDto';
+import type {SupplierQuery} from '@/application/model/query/SupplierQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";

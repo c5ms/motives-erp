@@ -136,7 +136,10 @@ import {Add, Check, Close, Copy, Delete, Save, Search, Undo} from "@icon-park/vu
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
-import thirdPartyCompanyApi, {type ThirdPartyCompany, type ThirdPartyCompanyContact, type ThirdPartyCompanyQuery} from '@/application/api/thirdPartyCompanyApi.ts';
+import thirdPartyCompanyApi from '@/application/api/thirdPartyCompanyApi.ts';
+import type {ThirdPartyCompanyDto} from '@/application/model/dto/ThirdPartyCompanyDto';
+import type {ThirdPartyCompanyContactDto} from '@/application/model/dto/ThirdPartyCompanyContactDto';
+import type {ThirdPartyCompanyQuery} from '@/application/model/query/ThirdPartyCompanyQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";

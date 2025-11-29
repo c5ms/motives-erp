@@ -54,7 +54,7 @@
 <script setup lang="ts">
 import {computed, reactive, ref} from "vue";
 import AppPage from "@/framework/component/AppPage.vue";
-import type {SalesOrderExecution} from "@/application/api/salesOrderExecutionApi.ts";
+import type {SalesOrderExecutionDto} from "@/application/model/dto/SalesOrderExecutionDto";
 import salesOrderExecutionApi from "@/application/api/salesOrderExecutionApi.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import notifier from "@/framework/util/Notifier.ts";
@@ -63,7 +63,7 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import dictionary from "@/application/common/dictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SalesOrderExecutionOrders from "@/application/view/component/order/SalesOrderExecutionOrders.vue";
-import type {SalesOrder} from "@/application/api/salesOrderApi.ts";
+import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto";
 import XEUtils from "xe-utils/ctor";
 import {MaterialCategory} from "@/application/common/enums.ts";
 import SalesOrderExecutionMaterials from "@/application/view/component/order/SalesOrderExecutionMaterials.vue";

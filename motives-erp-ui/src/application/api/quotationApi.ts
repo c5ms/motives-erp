@@ -1,58 +1,20 @@
 import http from "@/application/common/http";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient";
-import {QuotationStatus} from "@/application/common/enums";
-
-export interface QuotationQuery {
-  no?: string;
-  customerId?: number;
-  season?: string;
-  styleNo?: string;
-  productName?: string;
-  status?: QuotationStatus;
-}
-
-export interface QuotationItem {
-  id?: number;
-  version?: number;
-  color?: string;
-  qty?: number;
-  unitCost?: number;
-  unitPrice?: number;
-  gp?: number;
-  currency?: string;
-  isReturn?: boolean;
-  incoterms?: string;
-}
-
-export interface Quotation {
-  id?: number;
-  version?: number;
-  no?: string;
-  departmentId?: number;
-  customerId?: number;
-  customerName?: string;
-  season?: string;
-  styleNo?: string;
-  productName?: string;
-  attachment?: string;
-  remark?: string;
-  quotationRound?: number;
-  status?: QuotationStatus;
-  items?: QuotationItem[];
-}
+import type {QuotationQuery} from "@/application/model/query/QuotationQuery";
+import type {QuotationDto} from "@/application/model/dto/QuotationDto";
 
 class QuotationApi {
 
   query(params: QuotationQuery, page: PageQuery) {
-    return http.get<PageResult<Quotation>>('quotation.query', {...params, ...page})
+    return http.get<PageResult<QuotationDto>>('quotation.query', {...params, ...page})
   }
 
   getById(id: number) {
-    return http.get<Quotation>(`quotation.getById?id=${id}`)
+    return http.get<QuotationDto>(`quotation.getById?id=${id}`)
   }
 
-  save(quotation: Quotation) {
-    return http.post<Quotation>('quotation.save', quotation)
+  save(quotation: QuotationDto) {
+    return http.post<QuotationDto>('quotation.save', quotation)
   }
 
   delete(id: number) {
@@ -60,7 +22,7 @@ class QuotationApi {
   }
 
   submit(id: number) {
-    return http.post<Quotation>(`quotation.submit?id=${id}`)
+    return http.post<QuotationDto>(`quotation.submit?id=${id}`)
   }
 }
 

@@ -1,42 +1,20 @@
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 import http from "@/application/common/http";
-
-export interface CompanyProfileQuery {
-  name?: string;
-  status?: string;
-}
-
-export interface CompanyProfile {
-  id?: number;
-  name?: string;
-  nameEn?: string;
-  unifiedCode?: string;
-  address?: string;
-  addressEn?: string;
-  signingLocation?: string;
-  phone?: string;
-  fax?: string;
-  contactPerson?: string;
-  email?: string;
-  bankName?: string;
-  bankAddress?: string;
-  swiftCode?: string;
-  bankAccount?: string;
-  status?: string;
-}
+import type {CompanyProfileQuery} from "@/application/model/query/CompanyProfileQuery";
+import type {CompanyProfileDto} from "@/application/model/dto/CompanyProfileDto";
 
 class CompanyProfileApi {
 
   query(params: CompanyProfileQuery, page: PageQuery) {
-    return http.get<PageResult<CompanyProfile>>('companyProfile.query', {...params, ...page})
+    return http.get<PageResult<CompanyProfileDto>>('companyProfile.query', {...params, ...page})
   }
 
   getById(id: number) {
-    return http.get<CompanyProfile>(`companyProfile.getById?id=${id}`)
+    return http.get<CompanyProfileDto>(`companyProfile.getById?id=${id}`)
   }
 
-  save(companyProfile: CompanyProfile) {
-    return http.post<CompanyProfile>('companyProfile.save', companyProfile)
+  save(companyProfile: CompanyProfileDto) {
+    return http.post<CompanyProfileDto>('companyProfile.save', companyProfile)
   }
 
   delete(id: number) {
@@ -44,15 +22,15 @@ class CompanyProfileApi {
   }
 
   submit(id: number) {
-    return http.post<CompanyProfile>(`companyProfile.submit?id=${id}`)
+    return http.post<CompanyProfileDto>(`companyProfile.submit?id=${id}`)
   }
 
   enable(id: number) {
-    return http.post<CompanyProfile>(`companyProfile.enable?id=${id}`)
+    return http.post<CompanyProfileDto>(`companyProfile.enable?id=${id}`)
   }
 
   disable(id: number) {
-    return http.post<CompanyProfile>(`companyProfile.disable?id=${id}`)
+    return http.post<CompanyProfileDto>(`companyProfile.disable?id=${id}`)
   }
 }
 

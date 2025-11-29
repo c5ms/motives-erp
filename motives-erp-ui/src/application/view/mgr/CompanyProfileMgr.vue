@@ -114,7 +114,9 @@ import {Add, Check, CheckOne, Close, Copy, Delete, Save, Search, Undo} from "@ic
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
-import companyProfileApi, {type CompanyProfile, type CompanyProfileQuery} from '@/application/api/companyProfileApi.ts';
+import companyProfileApi from '@/application/api/companyProfileApi.ts';
+import type {CompanyProfileDto} from '@/application/model/dto/CompanyProfileDto';
+import type {CompanyProfileQuery} from '@/application/model/query/CompanyProfileQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";

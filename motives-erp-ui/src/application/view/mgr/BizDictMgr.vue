@@ -97,7 +97,8 @@ import {Add, Book, Check, CheckOne, Close, Delete, Save, Undo, Upload} from "@ic
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
-import bizDictApi, {type BizDict} from '@/application/api/bizDictApi.ts';
+import bizDictApi from '@/application/api/bizDictApi.ts';
+import type {BizDictDto} from '@/application/model/dto/BizDictDto';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";

@@ -1,37 +1,20 @@
 import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
-
-
-export interface MaterialQuery {
-  category?: string;
-  subcategory?: string;
-  name?: string;
-  status?: string;
-}
-
-export interface Material {
-  id?: number;
-  category?: string;
-  subcategory?: string;
-  name?: string;
-  unit?: string;
-  remark?: string;
-  status?: string;
-}
-
+import type {MaterialQuery} from "@/application/model/query/MaterialQuery";
+import type {MaterialDto} from "@/application/model/dto/MaterialDto";
 
 class MaterialApi {
 
   query(params: MaterialQuery, page: PageQuery) {
-    return http.get<PageResult<Material>>("material.query", {...params, ...page});
+    return http.get<PageResult<MaterialDto>>("material.query", {...params, ...page});
   }
 
   getById(id: number) {
-    return http.get<Material>(`material.getById?id=${id}`);
+    return http.get<MaterialDto>(`material.getById?id=${id}`);
   }
 
-  save(material: Material) {
-    return http.post<Material>("material.save", material);
+  save(material: MaterialDto) {
+    return http.post<MaterialDto>("material.save", material);
   }
 
   delete(id: number) {
@@ -39,19 +22,19 @@ class MaterialApi {
   }
 
   submit(id: number) {
-    return http.post<Material>(`material.submit?id=${id}`);
+    return http.post<MaterialDto>(`material.submit?id=${id}`);
   }
 
   enable(id: number) {
-    return http.post<Material>(`material.enable?id=${id}`);
+    return http.post<MaterialDto>(`material.enable?id=${id}`);
   }
 
   disable(id: number) {
-    return http.post<Material>(`material.disable?id=${id}`);
+    return http.post<MaterialDto>(`material.disable?id=${id}`);
   }
 
   list(params: MaterialQuery, sort?: any) {
-    return http.get<Material[]>("material.list", {...params, ...sort});
+    return http.get<MaterialDto[]>("material.list", {...params, ...sort});
   }
 
 }

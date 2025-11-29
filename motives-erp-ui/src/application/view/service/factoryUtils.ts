@@ -1,25 +1,25 @@
-import type {Factory} from "@/application/api/factoryApi.ts";
+import type {FactoryDto} from "@/application/model/dto/FactoryDto";
 import {PartnerStatus} from "@/application/common/enums";
 
 export default {
 
-  canDelete(factory: Factory) {
+  canDelete(factory: FactoryDto) {
     return !!factory.id && factory.status === PartnerStatus.DRAFT;
   },
 
-  canEdit(factory: Factory) {
+  canEdit(factory: FactoryDto) {
     return true;
   },
 
-  canDisable(factory: Factory) {
+  canDisable(factory: FactoryDto) {
     return !!factory.id && factory.status === PartnerStatus.ENABLED;
   },
 
-  canEnable(factory: Factory) {
+  canEnable(factory: FactoryDto) {
     return !!factory.id && factory.status === PartnerStatus.DISABLED;
   },
 
-  canSubmit(factory: Factory) {
+  canSubmit(factory: FactoryDto) {
     return !!factory.id && factory.status === PartnerStatus.DRAFT;
   },
 

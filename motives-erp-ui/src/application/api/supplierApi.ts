@@ -1,77 +1,20 @@
 import http from "@/application/common/http";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient";
-import {PartnerStatus} from "@/application/common/enums";
-
-export interface SupplierQuery {
-  name?: string;
-  shortName?: string;
-  isFabric?: boolean;
-  isAccessory?: boolean;
-  country?: string;
-  region?: string;
-  category?: string;
-  source?: string;
-  nature?: string;
-  isGrsCertification?: boolean;
-  isOversea?: boolean;
-  status?: PartnerStatus;
-}
-
-export interface SupplierContact {
-  id?: number;
-  contactName?: string;
-  contactPhone?: string;
-  contactFax?: string;
-  contactEmail?: string;
-  contactRemark?: string;
-}
-
-export interface Supplier {
-  id?: number;
-  version?: number;
-  name?: string;
-  nameEn?: string;
-  shortName?: string;
-  isFabric?: boolean;
-  isAccessory?: boolean;
-  country?: string;
-  region?: string;
-  category?: string;
-  source?: string;
-  nature?: string;
-  legalRepresentative?: string;
-  phone?: string;
-  fax?: string;
-  email?: string;
-  unifiedCode?: string;
-  address?: string;
-  addressEn?: string;
-  registerDate?: string;
-  registeredCapital?: number;
-  annualSales?: number;
-  employeeNumber?: number;
-  companyArea?: number;
-  remark?: string;
-  isGrsCertification?: boolean;
-  isOversea?: boolean;
-  paymentMethod?: string;
-  swiftCode?: string;
-  status?: PartnerStatus;
-  contacts?: SupplierContact[];
-}
+import type {SupplierQuery} from "@/application/model/query/SupplierQuery";
+import type {SupplierDto} from "@/application/model/dto/SupplierDto";
 
 class SupplierApi {
 
   query(params: SupplierQuery, page: PageQuery) {
-    return http.get<PageResult<Supplier>>('supplier.query', {...params, ...page})
+    return http.get<PageResult<SupplierDto>>('supplier.query', {...params, ...page})
   }
 
   getById(id: number) {
-    return http.get<Supplier>(`supplier.getById?id=${id}`)
+    return http.get<SupplierDto>(`supplier.getById?id=${id}`)
   }
 
-  save(supplier: Supplier) {
-    return http.post<Supplier>('supplier.save', supplier)
+  save(supplier: SupplierDto) {
+    return http.post<SupplierDto>('supplier.save', supplier)
   }
 
   delete(id: number) {
@@ -79,15 +22,15 @@ class SupplierApi {
   }
 
   disable(id: number) {
-    return http.post<Supplier>(`supplier.disable?id=${id}`)
+    return http.post<SupplierDto>(`supplier.disable?id=${id}`)
   }
 
   enable(id: number) {
-    return http.post<Supplier>(`supplier.enable?id=${id}`)
+    return http.post<SupplierDto>(`supplier.enable?id=${id}`)
   }
 
   submit(id: number) {
-    return http.post<Supplier>(`supplier.submit?id=${id}`)
+    return http.post<SupplierDto>(`supplier.submit?id=${id}`)
   }
 }
 

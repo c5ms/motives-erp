@@ -33,7 +33,9 @@
 
 <script setup lang="ts">
 import {Search, Undo} from "@icon-park/vue-next";
-import customerApi, {type Customer, type CustomerQuery} from "@/application/api/customerApi.ts";
+import customerApi from "@/application/api/customerApi.ts";
+import type {CustomerDto} from "@/application/model/dto/CustomerDto";
+import type {CustomerQuery} from "@/application/model/query/CustomerQuery";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";

@@ -52,7 +52,7 @@
 
 <script setup lang="ts">
 import {computed, ref, watch} from "vue";
-import type {BizDict} from "@/application/api/bizDictApi.ts";
+import type {BizDictDto} from "@/application/model/dto/BizDictDto";
 import bizDictApi from "@/application/api/bizDictApi.ts";
 import {BizDictStatus} from "@/application/common/enums.ts";
 import Notifier from "@/framework/util/Notifier.ts";

@@ -122,7 +122,8 @@
 <script setup lang="ts">
 import {Back, Check, Delete, Edit, List, Plus} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import type {SalesOrderExecution, SalesOrderMaterial} from "@/application/api/salesOrderExecutionApi.ts";
+import type {SalesOrderExecutionDto} from "@/application/model/dto/SalesOrderExecutionDto";
+import type {SalesOrderMaterialDto} from "@/application/model/dto/SalesOrderMaterialDto";
 import salesOrderExecutionApi from "@/application/api/salesOrderExecutionApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
@@ -134,7 +135,7 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import MaterialSelect from "@/application/view/component/select/MaterialSelect.vue";
 import bizDictionary from "@/application/common/BizDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import type {Material} from "@/application/api/materialApi.ts";
+import type {MaterialDto} from "@/application/model/dto/MaterialDto";
 import {computed} from "vue";
 
 const props = defineProps<{

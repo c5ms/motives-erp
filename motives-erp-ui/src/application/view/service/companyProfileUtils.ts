@@ -1,25 +1,25 @@
-import type {CompanyProfile} from "@/application/api/companyProfileApi.ts";
+import type {CompanyProfileDto} from "@/application/model/dto/CompanyProfileDto";
 import {CompanyProfileStatus} from "@/application/common/enums.ts";
 
 export default {
 
-  canDelete(companyProfile: CompanyProfile) {
+  canDelete(companyProfile: CompanyProfileDto) {
     return !!companyProfile.id && companyProfile.status === CompanyProfileStatus.DRAFT;
   },
 
-  canEdit(companyProfile: CompanyProfile) {
+  canEdit(companyProfile: CompanyProfileDto) {
     return true;
   },
 
-  canSubmit(companyProfile: CompanyProfile) {
+  canSubmit(companyProfile: CompanyProfileDto) {
     return !!companyProfile.id && companyProfile.status === CompanyProfileStatus.DRAFT;
   },
 
-  canEnable(companyProfile: CompanyProfile) {
+  canEnable(companyProfile: CompanyProfileDto) {
     return !!companyProfile.id && companyProfile.status === CompanyProfileStatus.DISABLED;
   },
 
-  canDisable(companyProfile: CompanyProfile) {
+  canDisable(companyProfile: CompanyProfileDto) {
     return !!companyProfile.id && companyProfile.status === CompanyProfileStatus.ENABLED;
   },
 

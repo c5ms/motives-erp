@@ -1,25 +1,25 @@
-import type {BizDict} from "@/application/api/bizDictApi.ts";
+import type {BizDictDto} from "@/application/model/dto/BizDictDto";
 import {BizDictStatus} from "@/application/common/enums.ts";
 
 export default {
 
-  canDelete(bizDict: BizDict) {
+  canDelete(bizDict: BizDictDto) {
     return !!bizDict.id && bizDict.status === BizDictStatus.DRAFT;
   },
 
-  canEdit(bizDict: BizDict) {
+  canEdit(bizDict: BizDictDto) {
     return true;
   },
 
-  canSubmit(bizDict: BizDict) {
+  canSubmit(bizDict: BizDictDto) {
     return !!bizDict.id && bizDict.status === BizDictStatus.DRAFT;
   },
 
-  canEnable(bizDict: BizDict) {
+  canEnable(bizDict: BizDictDto) {
     return !!bizDict.id && bizDict.status === BizDictStatus.DISABLED;
   },
 
-  canDisable(bizDict: BizDict) {
+  canDisable(bizDict: BizDictDto) {
     return !!bizDict.id && bizDict.status === BizDictStatus.ENABLED;
   },
 

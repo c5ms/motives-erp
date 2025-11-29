@@ -33,7 +33,7 @@ import useMaterialList from "@/application/view/component/select/store/MaterialL
 import {onMounted} from "vue";
 import {Refresh} from "@icon-park/vue-next";
 import {MaterialCategory} from "@/application/common/enums.ts";
-import type {Material} from "@/application/api/materialApi.ts";
+import type {MaterialDto} from "@/application/model/dto/MaterialDto";
 import {get} from "@vueuse/core";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import bizDictionary from "@/application/common/BizDictionary.ts";

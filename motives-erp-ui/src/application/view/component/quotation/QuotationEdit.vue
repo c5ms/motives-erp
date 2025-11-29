@@ -85,7 +85,7 @@
 <script setup lang="ts">
 import {computed, reactive, ref, useTemplateRef} from "vue";
 import AppPage from "@/framework/component/AppPage.vue";
-import type {Quotation} from "@/application/api/quotationApi.ts";
+import type {QuotationDto} from "@/application/model/dto/QuotationDto";
 import quotationApi from "@/application/api/quotationApi.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import Notifier from "@/framework/util/Notifier.ts";
@@ -96,7 +96,8 @@ import XEUtils from "xe-utils/ctor";
 import dictionary from "@/application/common/dictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import QuotationItems from "@/application/view/component/quotation/QuotationItems.vue";
-import customerApi, {type Customer} from "@/application/api/customerApi.ts";
+import customerApi from "@/application/api/customerApi.ts";
+import type {CustomerDto} from "@/application/model/dto/CustomerDto";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 

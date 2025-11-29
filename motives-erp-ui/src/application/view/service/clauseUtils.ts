@@ -1,25 +1,25 @@
-import type {Clause} from "@/application/api/clauseApi.ts";
+import type {ClauseDto} from "@/application/model/dto/ClauseDto";
 import {ClauseStatus} from "@/application/common/enums.ts";
 
 export default {
 
-  canDelete(clause: Clause) {
+  canDelete(clause: ClauseDto) {
     return !!clause.id && clause.status === ClauseStatus.DRAFT;
   },
 
-  canEdit(clause: Clause) {
+  canEdit(clause: ClauseDto) {
     return true;
   },
 
-  canSubmit(clause: Clause) {
+  canSubmit(clause: ClauseDto) {
     return !!clause.id && clause.status === ClauseStatus.DRAFT;
   },
 
-  canEnable(clause: Clause) {
+  canEnable(clause: ClauseDto) {
     return !!clause.id && clause.status === ClauseStatus.DISABLED;
   },
 
-  canDisable(clause: Clause) {
+  canDisable(clause: ClauseDto) {
     return !!clause.id && clause.status === ClauseStatus.ENABLED;
   },
 

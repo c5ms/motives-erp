@@ -1,17 +1,17 @@
-import type {SalesOrder} from "@/application/api/salesOrderApi.ts";
+import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto";
 import {SalesOrderStatus} from "@/application/common/enums.ts";
 
 export default {
 
-  canEdit(salesOrder: SalesOrder) {
+  canEdit(salesOrder: SalesOrderDto) {
     return true;
   },
 
-  canDelete(salesOrder: SalesOrder) {
+  canDelete(salesOrder: SalesOrderDto) {
     return !!salesOrder.id && salesOrder.status === SalesOrderStatus.DRAFT;
   },
 
-  canSubmit(salesOrder: SalesOrder) {
+  canSubmit(salesOrder: SalesOrderDto) {
     return !!salesOrder?.id && salesOrder?.status === SalesOrderStatus.DRAFT;
   },
 };

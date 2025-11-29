@@ -83,7 +83,9 @@ import {Add, Check, Copy, Delete, Save, Search, Undo, Close, CheckOne} from "@ic
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
-import clauseApi, {type Clause, type ClauseQuery} from '@/application/api/clauseApi.ts';
+import clauseApi from '@/application/api/clauseApi.ts';
+import type {ClauseDto} from '@/application/model/dto/ClauseDto';
+import type {ClauseQuery} from '@/application/model/query/ClauseQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";

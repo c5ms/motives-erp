@@ -189,7 +189,10 @@ import {Add, Check, Close, Copy, Delete, Save, Search, Undo} from "@icon-park/vu
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
-import factoryApi, {type Factory, type FactoryContact, type FactoryQuery} from '@/application/api/factoryApi.ts';
+import factoryApi from '@/application/api/factoryApi.ts';
+import type {FactoryDto} from '@/application/model/dto/FactoryDto';
+import type {FactoryContactDto} from '@/application/model/dto/FactoryContactDto';
+import type {FactoryQuery} from '@/application/model/query/FactoryQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";

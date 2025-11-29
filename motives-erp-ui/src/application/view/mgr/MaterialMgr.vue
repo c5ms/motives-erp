@@ -111,7 +111,9 @@ import useDataEditor from "@/framework/util/useDataEditor.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import materialApi, {type Material as Material, type MaterialQuery} from "@/application/api/materialApi.ts";
+import materialApi from "@/application/api/materialApi.ts";
+import type {MaterialDto} from "@/application/model/dto/MaterialDto";
+import type {MaterialQuery} from "@/application/model/query/MaterialQuery";
 import dictionary from "@/application/common/dictionary.ts";
 import bizDictionary from "@/application/common/BizDictionary.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
@@ -129,8 +131,8 @@ declare interface MaterialTypeNode {
 }
 
 const materialForm = useTemplateRef<FormInstance>("materialForm");
-const materialEditor = useDataEditor<Material>();
-const materialGrid = useDataGrid<Material>();
+const materialEditor = useDataEditor<MaterialDto>();
+const materialGrid = useDataGrid<MaterialDto>();
 const materialGridParams = useDataGridParams<MaterialQuery>({});
 const selectedType = ref<MaterialTypeNode>()
 const materialTypes = [
@@ -178,7 +180,7 @@ const queryMaterial = async (reset: boolean = false) => {
   }
 };
 
-const deleteMaterial = async (material: Material) => {
+const deleteMaterial = async (material: MaterialDto) => {
   if (!material?.id) {
     return;
   }
@@ -198,7 +200,7 @@ const deleteMaterial = async (material: Material) => {
   }
 };
 
-const handleEditMaterial = (material: Material) => {
+const handleEditMaterial = (material: MaterialDto) => {
   try {
     materialEditor.edit(material);
   } catch (e) {

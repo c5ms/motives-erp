@@ -1,25 +1,25 @@
-import type {Customer} from "@/application/api/customerApi.ts";
+import type {CustomerDto} from "@/application/model/dto/CustomerDto";
 import {PartnerStatus} from "@/application/common/enums.ts";
 
 export default {
 
-  canEdit(customer: Customer) {
+  canEdit(customer: CustomerDto) {
     return true;
   },
 
-  canDelete(customer: Customer) {
+  canDelete(customer: CustomerDto) {
     return !!customer.id && customer.status === PartnerStatus.DRAFT;
   },
 
-  canSubmit(customer: Customer) {
+  canSubmit(customer: CustomerDto) {
     return !!customer?.id && customer?.status === PartnerStatus.DRAFT;
   },
 
-  canEnable(customer: Customer) {
+  canEnable(customer: CustomerDto) {
     return !!customer?.id && customer?.status === PartnerStatus.DISABLED;
   },
 
-  canDisable(customer: Customer) {
+  canDisable(customer: CustomerDto) {
     return !!customer?.id && customer?.status === PartnerStatus.ENABLED;
   },
 };

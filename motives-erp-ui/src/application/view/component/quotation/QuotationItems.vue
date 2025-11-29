@@ -52,7 +52,9 @@
 <script setup lang="ts">
 import {Back, Check, Copy, Delete, Edit, Plus, TableFile} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import quotationApi, {type Quotation, type QuotationItem} from "@/application/api/quotationApi.ts";
+import quotationApi from "@/application/api/quotationApi.ts";
+import type {QuotationDto} from "@/application/model/dto/QuotationDto";
+import type {QuotationItemDto} from "@/application/model/dto/QuotationItemDto";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";

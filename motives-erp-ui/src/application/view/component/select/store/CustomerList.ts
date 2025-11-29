@@ -1,9 +1,10 @@
 import {ref} from "vue";
-import customerApi, {type Customer} from "@/application/api/customerApi.ts";
+import customerApi from "@/application/api/customerApi.ts";
+import type {CustomerDto} from "@/application/model/dto/CustomerDto";
 import {PartnerStatus} from "@/application/common/enums.ts";
 import {useThrottleFn} from "@vueuse/core"
 
-const items = ref<Customer[]>([])
+const items = ref<CustomerDto[]>([])
 const loading = ref(false)
 
 export default function useCustomerList() {

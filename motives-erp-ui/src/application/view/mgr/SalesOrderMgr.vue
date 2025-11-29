@@ -314,15 +314,18 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import XEUtils from "xe-utils/ctor";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import salesOrderApi, {type SalesOrder, type SalesOrderItem, type SalesOrderQuery} from "@/application/api/salesOrderApi.ts";
+import salesOrderApi from "@/application/api/salesOrderApi.ts";
+import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto";
+import type {SalesOrderItemDto} from "@/application/model/dto/SalesOrderItemDto";
+import type {SalesOrderQuery} from "@/application/model/query/SalesOrderQuery";
 import dictionary from "@/application/common/dictionary.ts";
 import {SalesOrderStatus} from "@/application/common/enums.ts";
 import salesOrderUtils from "@/application/view/service/salesOrderUtils.ts";
 import bizDictionary from "@/application/common/BizDictionary.ts";
 
 const salesOrderForm = useTemplateRef<FormInstance>("salesOrderForm");
-const salesOrderEditor = useDataEditor<SalesOrder>();
-const salesOrderGrid = useDataGrid<SalesOrder>();
+const salesOrderEditor = useDataEditor<SalesOrderDto>();
+const salesOrderGrid = useDataGrid<SalesOrderDto>();
 const salesOrderGridParams = useDataGridParams<SalesOrderQuery>({});
 
 
@@ -531,7 +534,7 @@ const updateColorInfo = (index: number) => {
         quantity: getItemQuantity(colorInfo.color, size),
         colorEn: colorInfo.colorEn,
         colorCode: colorInfo.colorCode
-      } as SalesOrderItem;
+      } as SalesOrderItemDto;
       items.push(item);
     }
   });
@@ -549,7 +552,7 @@ const formatArray = (row: any, column: any, cellValue: any) => {
 
 const ensureItems = () => {
   if (!salesOrderEditor.data.items) {
-    salesOrderEditor.data.items = [] as SalesOrderItem[];
+    salesOrderEditor.data.items = [] as SalesOrderItemDto[];
   }
 };
 
@@ -572,7 +575,7 @@ const updateItem = (color: string, size: string, quantity: number | null) => {
         quantity: qty,
         colorEn: colorInfo?.colorEn || '',
         colorCode: colorInfo?.colorCode || ''
-      } as SalesOrderItem;
+      } as SalesOrderItemDto;
       salesOrderEditor.data.items!.push(item);
     } else {
       item.quantity = qty;
@@ -617,7 +620,7 @@ const querySalesOrder = async (reset: boolean = false) => {
   }
 };
 
-const deleteSalesOrder = async (salesOrder: SalesOrder) => {
+const deleteSalesOrder = async (salesOrder: SalesOrderDto) => {
   if (!salesOrder?.id) {
     return;
   }
@@ -637,7 +640,7 @@ const deleteSalesOrder = async (salesOrder: SalesOrder) => {
   }
 };
 
-const handleSubmit = async (salesOrder: SalesOrder) => {
+const handleSubmit = async (salesOrder: SalesOrderDto) => {
   if (!salesOrder?.id) {
     return;
   }
@@ -665,7 +668,7 @@ const handleCreateSalesOrder = () => {
   updateEditableColorInfos();
 };
 
-const handleEditSalesOrder = (salesOrder: SalesOrder) => {
+const handleEditSalesOrder = (salesOrder: SalesOrderDto) => {
   try {
     if (!salesOrder.sizes) {
       salesOrder.sizes = [];
@@ -690,12 +693,12 @@ const handleEditSalesOrder = (salesOrder: SalesOrder) => {
 
 const handleCopySalesOrder = (salesOrder: SalesOrder) => {
   try {
-    const copy = XEUtils.clone(salesOrder, true) as SalesOrder;
+    const copy = XEUtils.clone(salesOrder, true) as SalesOrderDto;
     delete copy.id;
     delete copy.version;
     copy.status = SalesOrderStatus.DRAFT;
     copy.orderNo = undefined;
-    copy.items?.forEach((item: SalesOrderItem) => {
+    copy.items?.forEach((item: SalesOrderItemDto) => {
       delete item.id;
     });
     salesOrderEditor.edit(copy);

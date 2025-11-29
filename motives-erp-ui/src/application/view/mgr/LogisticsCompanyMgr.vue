@@ -138,7 +138,10 @@ import {Add, Check, Close, Copy, Delete, Save, Search, Undo} from "@icon-park/vu
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
-import logisticsCompanyApi, {type LogisticsCompany, type LogisticsCompanyContact, type LogisticsCompanyQuery} from '@/application/api/logisticsCompanyApi.ts';
+import logisticsCompanyApi from '@/application/api/logisticsCompanyApi.ts';
+import type {LogisticsCompanyDto} from '@/application/model/dto/LogisticsCompanyDto';
+import type {LogisticsCompanyContactDto} from '@/application/model/dto/LogisticsCompanyContactDto';
+import type {LogisticsCompanyQuery} from '@/application/model/query/LogisticsCompanyQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";

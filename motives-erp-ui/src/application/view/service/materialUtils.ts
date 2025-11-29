@@ -1,25 +1,25 @@
-import type {Material as Material} from "@/application/api/materialApi.ts";
+import type {MaterialDto} from "@/application/model/dto/MaterialDto";
 import {MaterialStatus} from "@/application/common/enums.ts";
 
 export default {
 
-  canDelete(material: Material) {
+  canDelete(material: MaterialDto) {
     return !!material.id && material.status === MaterialStatus.DRAFT;
   },
 
-  canEdit(material: Material) {
+  canEdit(material: MaterialDto) {
     return true;
   },
 
-  canSubmit(material: Material) {
+  canSubmit(material: MaterialDto) {
     return !!material.id && material.status === MaterialStatus.DRAFT;
   },
 
-  canEnable(material: Material) {
+  canEnable(material: MaterialDto) {
     return !!material.id && material.status === MaterialStatus.DISABLED;
   },
 
-  canDisable(material: Material) {
+  canDisable(material: MaterialDto) {
     return !!material.id && material.status === MaterialStatus.ENABLED;
   },
 

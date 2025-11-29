@@ -1,25 +1,25 @@
-import type {Supplier} from "@/application/api/supplierApi.ts";
+import type {SupplierDto} from "@/application/model/dto/SupplierDto";
 import {PartnerStatus} from "@/application/common/enums";
 
 export default {
 
-  canDelete(supplier: Supplier) {
+  canDelete(supplier: SupplierDto) {
     return !!supplier.id && supplier.status === PartnerStatus.DRAFT;
   },
 
-  canEdit(supplier: Supplier) {
+  canEdit(supplier: SupplierDto) {
     return true;
   },
 
-  canDisable(supplier: Supplier) {
+  canDisable(supplier: SupplierDto) {
     return !!supplier.id && supplier.status === PartnerStatus.ENABLED;
   },
 
-  canEnable(supplier: Supplier) {
+  canEnable(supplier: SupplierDto) {
     return !!supplier.id && supplier.status === PartnerStatus.DISABLED;
   },
 
-  canSubmit(supplier: Supplier) {
+  canSubmit(supplier: SupplierDto) {
     return !!supplier.id && supplier.status === PartnerStatus.DRAFT;
   },
 

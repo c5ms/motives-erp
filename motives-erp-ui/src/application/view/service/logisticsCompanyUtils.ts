@@ -1,25 +1,25 @@
-import type {LogisticsCompany} from "@/application/api/logisticsCompanyApi";
+import type {LogisticsCompanyDto} from "@/application/model/dto/LogisticsCompanyDto";
 import {PartnerStatus} from "@/application/common/enums";
 
 export default {
 
-  canDelete(logisticsCompany: LogisticsCompany) {
+  canDelete(logisticsCompany: LogisticsCompanyDto) {
     return !!logisticsCompany.id && logisticsCompany.status === PartnerStatus.DRAFT;
   },
 
-  canEdit(logisticsCompany: LogisticsCompany) {
+  canEdit(logisticsCompany: LogisticsCompanyDto) {
     return true;
   },
 
-  canDisable(logisticsCompany: LogisticsCompany) {
+  canDisable(logisticsCompany: LogisticsCompanyDto) {
     return !!logisticsCompany.id && logisticsCompany.status === PartnerStatus.ENABLED;
   },
 
-  canEnable(logisticsCompany: LogisticsCompany) {
+  canEnable(logisticsCompany: LogisticsCompanyDto) {
     return !!logisticsCompany.id && logisticsCompany.status === PartnerStatus.DISABLED;
   },
 
-  canSubmit(logisticsCompany: LogisticsCompany) {
+  canSubmit(logisticsCompany: LogisticsCompanyDto) {
     return !!logisticsCompany.id && logisticsCompany.status === PartnerStatus.DRAFT;
   },
 
