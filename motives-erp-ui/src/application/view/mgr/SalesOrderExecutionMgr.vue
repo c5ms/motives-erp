@@ -30,7 +30,7 @@
           <el-table-column label="客户" width="150" v-slot="{row}">
             <span>{{ row.customer?.name || '-' }}</span>
           </el-table-column>
-          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(dictionary.SalesOrderExecutionStatus)"/>
+          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderExecutionStatus)"/>
           <el-table-column label="备注" prop="remark" min-width="200"/>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
             <el-button type="warning" :icon="Delete" @click="deleteExecution(row)" :disabled="!executionUtils.canDelete(row)">删除</el-button>
@@ -91,7 +91,7 @@ import {useOpenById} from "@/framework/util/useOpenById.ts";
 import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import {get} from "@vueuse/core";
-import dictionary from "@/application/model/Dictionary.ts";
+import SysDictionary from "@/application/model/SysDictionary.ts";
 
 const executionGrid = useDataGrid<SalesOrderExecution>();
 const executionGridQuery = useDataGridParams<SalesOrderExecutionQuery>()

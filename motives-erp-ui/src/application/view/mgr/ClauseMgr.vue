@@ -9,10 +9,10 @@
           </el-input>
         </app-grid-params-field>
         <app-grid-params-field label="类型">
-          <app-dict-select v-model="clauseGridParams.query.type" :dictionary="dictionary.ClauseType" placeholder="全部"/>
+          <app-dict-select v-model="clauseGridParams.query.type" :dictionary="SysDictionary.ClauseType" placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="状态">
-          <app-dict-select v-model="clauseGridParams.query.status" :dictionary="dictionary.ClauseStatus" placeholder="全部"/>
+          <app-dict-select v-model="clauseGridParams.query.status" :dictionary="SysDictionary.ClauseStatus" placeholder="全部"/>
         </app-grid-params-field>
       </template>
 
@@ -28,8 +28,8 @@
       <template #data>
         <el-table height="100%" row-key="id" border :data="clauseGrid.rows" highlight-current-row show-overflow-tooltip>
           <el-table-column label="名称" prop="name" :formatter="appGridFormatter.link(handleEditClause)"/>
-          <el-table-column label="类型" prop="type" width="120" align="center" :formatter="appGridFormatter.dict(dictionary.ClauseType)"/>
-          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(dictionary.ClauseStatus)"/>
+          <el-table-column label="类型" prop="type" width="120" align="center" :formatter="appGridFormatter.dict(SysDictionary.ClauseType)"/>
+          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ClauseStatus)"/>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
               <el-button :icon="Copy" @click="handleCopyClause(row)"/>
@@ -61,7 +61,7 @@
                   <el-input v-model.trim="clauseEditor.data.name" maxlength="200" clearable/>
                 </el-form-item>
                 <el-form-item class="flex-1" label="类型" prop="type" :rules="[{required:true,message:'类型必填'}]">
-                  <app-dict-select v-model="clauseEditor.data.type" :dictionary="dictionary.ClauseType" placeholder="请选择类型"/>
+                  <app-dict-select v-model="clauseEditor.data.type" :dictionary="SysDictionary.ClauseType" placeholder="请选择类型"/>
                 </el-form-item>
               </div>
               <el-form-item label="内容" prop="content" :rules="[{required:true,message:'内容必填'}]">
@@ -96,7 +96,7 @@ import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import clauseUtils from "@/application/service/clauseUtils.ts";
-import dictionary from "@/application/model/Dictionary.ts";
+import SysDictionary from "@/application/model/SysDictionary.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import {Editor, Toolbar} from '@wangeditor-next/editor-for-vue2'
 import RichTextEditor from "@/application/view/component/common/RichTextEditor.vue";

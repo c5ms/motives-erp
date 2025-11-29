@@ -16,7 +16,7 @@
             <span class="font-medium">{{ state.execution!.name || '未设置' }}</span>
           </el-descriptions-item>
           <el-descriptions-item label="状态">
-            <app-dict-render :dictionary="dictionary.SalesOrderExecutionStatus" :value="state.execution!.status"/>
+            <app-dict-render :dictionary="SysDictionary.SalesOrderExecutionStatus" :value="state.execution!.status"/>
           </el-descriptions-item>
           <el-descriptions-item label="客户">
             <span class="font-medium">{{ state.execution!.customer?.name || '未选择' }}</span>
@@ -60,7 +60,7 @@ import {useLoading} from "@/framework/util/UseLoading.ts";
 import notifier from "@/framework/util/Notifier.ts";
 import {Check, Delete, FileText} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import dictionary from "@/application/model/Dictionary.ts";
+import SysDictionary from "@/application/model/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SalesOrderExecutionOrders from "@/application/view/component/order/SalesOrderExecutionOrders.vue";
 import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto";

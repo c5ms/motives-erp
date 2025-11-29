@@ -9,7 +9,7 @@
           </el-input>
         </app-grid-params-field>
         <app-grid-params-field label="状态">
-          <app-dict-select v-model="companyProfileGridParams.query.status" :dictionary="dictionary.CompanyProfileStatus" placeholder="全部"/>
+          <app-dict-select v-model="companyProfileGridParams.query.status" :dictionary="SysDictionary.CompanyProfileStatus" placeholder="全部"/>
         </app-grid-params-field>
       </template>
 
@@ -31,7 +31,7 @@
           <el-table-column label="签约地" prop="signingLocation"/>
           <el-table-column label="银行名称" prop="bankName"/>
           <el-table-column label="联系人" prop="contactPerson" width="100"/>
-          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(dictionary.CompanyProfileStatus)"/>
+          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.CompanyProfileStatus)"/>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
               <el-button :icon="Copy" @click="handleCopyCompanyProfile(row)"/>
@@ -127,7 +127,7 @@ import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import companyProfileUtils from "@/application/service/companyProfileUtils.ts";
-import dictionary from "@/application/model/Dictionary.ts";
+import SysDictionary from "@/application/model/SysDictionary.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import {CompanyProfileStatus} from "@/application/model/enum/CompanyProfileStatus.ts";
 

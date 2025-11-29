@@ -11,7 +11,7 @@ import SalesOrderExecutionStatus from "@/application/model/dictionary/SalesOrder
 import SalesOrderStatus from "@/application/model/dictionary/SalesOrderStatus.ts";
 import MaterialCategory from "@/application/model/dictionary/MaterialCategory.ts";
 
-const dictionary = {
+const SysDictionary = {
   BizDictStatus,
   SalesOrderType,
   SalesOrderStatus,
@@ -26,4 +26,4 @@ const dictionary = {
   MaterialCategory,
 };
 
-export default dictionary;
+export default SysDictionary;

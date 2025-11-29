@@ -10,7 +10,7 @@
     </template>
     <el-table row-key="id" border :data="ordersGrid.rows" show-overflow-tooltip empty-text="暂无相关订单">
       <el-table-column label="订单编号" prop="orderNo" width="150" :formatter="appGridFormatter.onEmpty('待生成')"/>
-      <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(dictionary.SalesOrderStatus)"/>
+      <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderStatus)"/>
       <el-table-column label="客户订单号" prop="customerOrderNo" width="120"/>
       <el-table-column label="客户子单号" prop="customerOrderItemNo" width="120"/>
       <el-table-column label="款号" prop="styleNo" width="120"/>
@@ -37,7 +37,7 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto";
 import type {SalesOrderExecutionDto} from "@/application/model/dto/SalesOrderExecutionDto";
 import salesOrderExecutionApi from "@/application/api/salesOrderExecutionApi.ts";
-import dictionary from "@/application/model/Dictionary.ts";
+import SysDictionary from "@/application/model/SysDictionary.ts";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import SalesOrderSelector from "@/application/view/component/select/SalesOrderSelector.vue";
 import Notifier from "@/framework/util/Notifier.ts";
