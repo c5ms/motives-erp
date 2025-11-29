@@ -2,7 +2,7 @@ import {ref} from "vue";
 import customerApi from "@/application/api/customerApi.ts";
 import type {CustomerDto} from "@/application/model/dto/CustomerDto";
 import {useThrottleFn} from "@vueuse/core"
-import {PartnerStatus} from "@/application/model/enum/PartnerStatus.ts";
+import SysEnums from "@/application/model/SysEnums.ts";
 
 const items = ref<CustomerDto[]>([])
 const loading = ref(false)
@@ -16,7 +16,7 @@ export default function useCustomerList() {
     try {
       loading.value = true
       const result = await customerApi.list({
-        status: PartnerStatus.ENABLED,
+        status: SysEnums.PartnerStatus.ENABLED,
       })
       items.value = result || []
     } finally {

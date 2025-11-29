@@ -1,11 +1,10 @@
 import type {LogisticsCompanyDto} from "@/application/model/dto/LogisticsCompanyDto.ts";
-
-import {PartnerStatus} from "@/application/model/enum/PartnerStatus.ts";
+import SysEnums from "@/application/model/SysEnums.ts";
 
 export default {
 
   canDelete(logisticsCompany: LogisticsCompanyDto) {
-    return !!logisticsCompany.id && logisticsCompany.status === PartnerStatus.DRAFT;
+    return !!logisticsCompany.id && logisticsCompany.status === SysEnums.PartnerStatus.DRAFT;
   },
 
   canEdit(logisticsCompany: LogisticsCompanyDto) {
@@ -13,15 +12,15 @@ export default {
   },
 
   canDisable(logisticsCompany: LogisticsCompanyDto) {
-    return !!logisticsCompany.id && logisticsCompany.status === PartnerStatus.ENABLED;
+    return !!logisticsCompany.id && logisticsCompany.status === SysEnums.PartnerStatus.ENABLED;
   },
 
   canEnable(logisticsCompany: LogisticsCompanyDto) {
-    return !!logisticsCompany.id && logisticsCompany.status === PartnerStatus.DISABLED;
+    return !!logisticsCompany.id && logisticsCompany.status === SysEnums.PartnerStatus.DISABLED;
   },
 
   canSubmit(logisticsCompany: LogisticsCompanyDto) {
-    return !!logisticsCompany.id && logisticsCompany.status === PartnerStatus.DRAFT;
+    return !!logisticsCompany.id && logisticsCompany.status === SysEnums.PartnerStatus.DRAFT;
   },
 
 }

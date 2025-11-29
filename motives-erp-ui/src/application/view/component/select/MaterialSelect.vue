@@ -20,8 +20,8 @@
       <div class="flex justify-between items-center">
         <div>{{ item.name }}</div>
         <div>
-          <app-dict-render v-if="props.category === MaterialCategory.FABRIC" :dictionary="bizDictionary.FabricType" :value="item.subcategory" plain/>
-          <app-dict-render v-if="props.category === MaterialCategory.ACCESSORY" :dictionary="bizDictionary.AccessoryType" :value="item.subcategory" plain/>
+          <app-dict-render v-if="props.category === SysEnums.MaterialCategory.FABRIC" :dictionary="bizDictionary.FabricType" :value="item.subcategory" plain/>
+          <app-dict-render v-if="props.category === SysEnums.MaterialCategory.ACCESSORY" :dictionary="bizDictionary.AccessoryType" :value="item.subcategory" plain/>
         </div>
       </div>
     </el-option>
@@ -32,22 +32,22 @@
 import useMaterialList from "@/application/view/component/select/store/MaterialList.ts"
 import {onMounted} from "vue";
 import {Refresh} from "@icon-park/vue-next";
-import type {MaterialDto} from "@/application/model/dto/MaterialDto";
 import {get} from "@vueuse/core";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import bizDictionary from "@/application/model/BizDictionary.ts";
-import {MaterialCategory} from "@/application/model/enum/MaterialCategory.ts";
+import SysEnums from "@/application/model/SysEnums.ts";
+import type {MaterialDto} from "@/application/model/dto/MaterialDto.ts";
 
 const props = defineProps<{
   disabled?: boolean
-  category?: MaterialCategory
+  category?: string
 }>()
 
 const emits = defineEmits(['change'])
 const input = defineModel<any>()
 const {load, items, loading} = useMaterialList(props.category)
 
-const onSelect = (id: Material) => {
+const onSelect = (id: MaterialDto) => {
   input.value = id
   const dto = items.value.filter(item => item.id === id)[0]!
   emits('change', get(dto))

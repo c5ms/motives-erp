@@ -1,11 +1,10 @@
 import type {FactoryDto} from "@/application/model/dto/FactoryDto.ts";
-
-import {PartnerStatus} from "@/application/model/enum/PartnerStatus.ts";
+import SysEnums from "@/application/model/SysEnums.ts";
 
 export default {
 
   canDelete(factory: FactoryDto) {
-    return !!factory.id && factory.status === PartnerStatus.DRAFT;
+    return !!factory.id && factory.status === SysEnums.PartnerStatus.DRAFT;
   },
 
   canEdit(factory: FactoryDto) {
@@ -13,15 +12,15 @@ export default {
   },
 
   canDisable(factory: FactoryDto) {
-    return !!factory.id && factory.status === PartnerStatus.ENABLED;
+    return !!factory.id && factory.status === SysEnums.PartnerStatus.ENABLED;
   },
 
   canEnable(factory: FactoryDto) {
-    return !!factory.id && factory.status === PartnerStatus.DISABLED;
+    return !!factory.id && factory.status === SysEnums.PartnerStatus.DISABLED;
   },
 
   canSubmit(factory: FactoryDto) {
-    return !!factory.id && factory.status === PartnerStatus.DRAFT;
+    return !!factory.id && factory.status === SysEnums.PartnerStatus.DRAFT;
   },
 
 }

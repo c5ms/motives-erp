@@ -1,11 +1,10 @@
 import type {CompanyProfileDto} from "@/application/model/dto/CompanyProfileDto.ts";
-
-import {CompanyProfileStatus} from "@/application/model/enum/CompanyProfileStatus.ts";
+import SysEnums from "@/application/model/SysEnums.ts";
 
 export default {
 
   canDelete(companyProfile: CompanyProfileDto) {
-    return !!companyProfile.id && companyProfile.status === CompanyProfileStatus.DRAFT;
+    return !!companyProfile.id && companyProfile.status === SysEnums.CompanyProfileStatus.DRAFT;
   },
 
   canEdit(companyProfile: CompanyProfileDto) {
@@ -13,15 +12,15 @@ export default {
   },
 
   canSubmit(companyProfile: CompanyProfileDto) {
-    return !!companyProfile.id && companyProfile.status === CompanyProfileStatus.DRAFT;
+    return !!companyProfile.id && companyProfile.status === SysEnums.CompanyProfileStatus.DRAFT;
   },
 
   canEnable(companyProfile: CompanyProfileDto) {
-    return !!companyProfile.id && companyProfile.status === CompanyProfileStatus.DISABLED;
+    return !!companyProfile.id && companyProfile.status === SysEnums.CompanyProfileStatus.DISABLED;
   },
 
   canDisable(companyProfile: CompanyProfileDto) {
-    return !!companyProfile.id && companyProfile.status === CompanyProfileStatus.ENABLED;
+    return !!companyProfile.id && companyProfile.status === SysEnums.CompanyProfileStatus.ENABLED;
   },
 
 }

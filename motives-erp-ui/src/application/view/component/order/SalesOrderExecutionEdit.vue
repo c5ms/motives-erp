@@ -28,22 +28,22 @@
       </app-panel>
       <sales-order-execution-orders :execution="state.execution!" v-model:orders="state.orders"/>
       <el-tabs v-model="activeTab" type="border-card">
-        <el-tab-pane :name="MaterialCategory.FABRIC">
+        <el-tab-pane :name="SysEnums.MaterialCategory.FABRIC">
           <template #label>
             <span>面料清单</span>
             <el-badge :value="fabricCount" class="ml-2" type="success" :hidden="fabricCount === 0"/>
           </template>
           <sales-order-execution-materials :execution="state.execution!"
-                                           :category="MaterialCategory.FABRIC"
+                                           :category="SysEnums.MaterialCategory.FABRIC"
                                            @saved="loadExecution"/>
         </el-tab-pane>
-        <el-tab-pane :name="MaterialCategory.ACCESSORY">
+        <el-tab-pane :name="SysEnums.MaterialCategory.ACCESSORY">
           <template #label>
             <span>辅料清单</span>
             <el-badge :value="accessoryCount" class="ml-2" type="success" :hidden="accessoryCount === 0"/>
           </template>
           <sales-order-execution-materials :execution="state.execution!"
-                                           :category="MaterialCategory.ACCESSORY"
+                                           :category="SysEnums.MaterialCategory.ACCESSORY"
                                            @saved="loadExecution"/>
         </el-tab-pane>
       </el-tabs>
@@ -60,13 +60,12 @@ import {useLoading} from "@/framework/util/UseLoading.ts";
 import notifier from "@/framework/util/Notifier.ts";
 import {Check, Delete, FileText} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import SysEnums from "@/application/model/SysEnums.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SalesOrderExecutionOrders from "@/application/view/component/order/SalesOrderExecutionOrders.vue";
 import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto";
 import XEUtils from "xe-utils/ctor";
 import SalesOrderExecutionMaterials from "@/application/view/component/order/SalesOrderExecutionMaterials.vue";
-import {MaterialCategory} from "@/application/model/enum/MaterialCategory.ts";
+import SysEnums from "@/application/model/SysEnums.ts";
 
 const props = defineProps<{
   id: number;
@@ -76,17 +75,17 @@ const emits = defineEmits(['saved', 'submit', 'deleted'])
 const loading = useLoading(false)
 
 const executionUtils = {
-  canSubmit: (execution: SalesOrderExecution) => {
+  canSubmit: (execution: SalesOrderExecutionDto) => {
     return execution.status === 'DRAFT';
   },
-  canDelete: (execution: SalesOrderExecution) => {
+  canDelete: (execution: SalesOrderExecutionDto) => {
     return execution.status === 'DRAFT';
   }
 }
 
 const state = reactive({
-  execution: null as SalesOrderExecution||null,
-  orders: [] as SalesOrder[],
+  execution: null as SalesOrderExecutionDto|null,
+  orders: [] as SalesOrderDto[],
 })
 
 const loadExecution = async () => {
@@ -134,7 +133,7 @@ const isReady = computed(() => {
   return !!state.execution
 })
 
-const activeTab = ref(MaterialCategory.FABRIC)
+const activeTab = ref(SysEnums.MaterialCategory.FABRIC)
 
 const fabricCount = computed(() => state.execution?.fabrics?.length || 0)
 const accessoryCount = computed(() => state.execution?.accessories?.length || 0)

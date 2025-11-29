@@ -226,11 +226,10 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import SysEnums from "@/application/model/SysEnums.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 import bizDictionary from "@/application/model/BizDictionary.ts";
-import {PartnerStatus} from "@/application/model/enum/PartnerStatus.ts";
 
 const supplierForm = useTemplateRef<FormInstance>('supplierForm')
-const supplierEditor = useDataEditor<Supplier>();
-const supplierGrid = useDataGrid<Supplier>();
+const supplierEditor = useDataEditor<SupplierDto>();
+const supplierGrid = useDataGrid<SupplierDto>();
 const supplierGridParams = useDataGridParams<SupplierQuery>({})
 
 
@@ -245,7 +244,7 @@ const querySupplier = async (reset: boolean = false) => {
   }
 };
 
-const deleteSupplier = async (supplier: Supplier) => {
+const deleteSupplier = async (supplier: SupplierDto) => {
   await Notifier.messageConfirm('您确定要删除该供应商吗？')
   try {
     supplierEditor.startWriting();
@@ -261,10 +260,10 @@ const deleteSupplier = async (supplier: Supplier) => {
 };
 
 const handleCreateSupplier = async () => {
-  supplierEditor.edit({status: PartnerStatus.DRAFT, contacts: []});
+  supplierEditor.edit({status: SysEnums.PartnerStatus.DRAFT, contacts: []});
 };
 
-const handleEditSupplier = async (supplier: Supplier) => {
+const handleEditSupplier = async (supplier: SupplierDto) => {
   supplierEditor.open();
   try {
     const detail = await supplierApi.getById(supplier.id!);
@@ -276,7 +275,7 @@ const handleEditSupplier = async (supplier: Supplier) => {
   }
 };
 
-const handleDisable = async (supplier: Supplier) => {
+const handleDisable = async (supplier: SupplierDto) => {
   await Notifier.messageConfirm('您确定要停用该供应商吗？')
   try {
     supplierEditor.startWriting();
@@ -293,7 +292,7 @@ const handleDisable = async (supplier: Supplier) => {
   }
 };
 
-const handleSubmit = async (supplier: Supplier) => {
+const handleSubmit = async (supplier: SupplierDto) => {
   await Notifier.messageConfirm('您确定要提交该供应商吗？')
   try {
     supplierEditor.startWriting();
@@ -310,7 +309,7 @@ const handleSubmit = async (supplier: Supplier) => {
   }
 };
 
-const handleEnable = async (supplier: Supplier) => {
+const handleEnable = async (supplier: SupplierDto) => {
   await Notifier.messageConfirm('您确定要启用该供应商吗？')
   try {
     supplierEditor.startWriting();
@@ -327,12 +326,12 @@ const handleEnable = async (supplier: Supplier) => {
   }
 };
 
-const handleCopySupplier = async (supplier: Supplier) => {
+const handleCopySupplier = async (supplier: SupplierDto) => {
   try {
-    const cloned = XEUtils.clone(supplier, true) as Supplier;
+    const cloned = XEUtils.clone(supplier, true) as SupplierDto;
     delete cloned.id;
-    cloned.status = PartnerStatus.DRAFT;
-    cloned.contacts = (cloned.contacts ?? []).map((contact: SupplierContact) => {
+    cloned.status = SysEnums.PartnerStatus.DRAFT;
+    cloned.contacts = (cloned.contacts ?? []).map((contact: SupplierContactDto) => {
       const next = {...contact};
       delete next.id;
       return next;
@@ -366,7 +365,7 @@ const saveSupplier = async () => {
     return
   }
   if (!supplierEditor.data.id && !supplierEditor.data.status) {
-    supplierEditor.data.status = PartnerStatus.DRAFT;
+    supplierEditor.data.status = SysEnums.PartnerStatus.DRAFT;
   }
   try {
     supplierEditor.startWriting();

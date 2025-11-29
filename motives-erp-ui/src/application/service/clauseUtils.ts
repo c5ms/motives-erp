@@ -1,11 +1,10 @@
 import type {ClauseDto} from "@/application/model/dto/ClauseDto.ts";
-
-import {ClauseStatus} from "@/application/model/enum/ClauseStatus.ts";
+import SysEnums from "@/application/model/SysEnums.ts";
 
 export default {
 
   canDelete(clause: ClauseDto) {
-    return !!clause.id && clause.status === ClauseStatus.DRAFT;
+    return !!clause.id && clause.status === SysEnums.ClauseStatus.DRAFT;
   },
 
   canEdit(clause: ClauseDto) {
@@ -13,15 +12,15 @@ export default {
   },
 
   canSubmit(clause: ClauseDto) {
-    return !!clause.id && clause.status === ClauseStatus.DRAFT;
+    return !!clause.id && clause.status === SysEnums.ClauseStatus.DRAFT;
   },
 
   canEnable(clause: ClauseDto) {
-    return !!clause.id && clause.status === ClauseStatus.DISABLED;
+    return !!clause.id && clause.status === SysEnums.ClauseStatus.DISABLED;
   },
 
   canDisable(clause: ClauseDto) {
-    return !!clause.id && clause.status === ClauseStatus.ENABLED;
+    return !!clause.id && clause.status === SysEnums.ClauseStatus.ENABLED;
   },
 
 }

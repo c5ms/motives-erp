@@ -1,5 +1,5 @@
 import type {FactoryContactDto} from "./FactoryContactDto";
-import {PartnerStatus} from "@/application/model/enum/PartnerStatus.ts";
+import SysEnums from "@/application/model/SysEnums.ts";
 
 export interface FactoryDto {
   id?: number;
@@ -27,7 +27,7 @@ export interface FactoryDto {
   isOversea?: boolean;
   importExportRight?: boolean;
   paymentTerm?: number;
-  status?: PartnerStatus;
+  status?: string;
   contacts?: FactoryContactDto[];
 }
 

@@ -1,4 +1,4 @@
-import {PartnerStatus} from "@/application/model/enum/PartnerStatus.ts";
+import SysEnums from "@/application/model/SysEnums.ts";
 
 export interface SupplierQuery {
   name?: string;
@@ -12,6 +12,6 @@ export interface SupplierQuery {
   nature?: string;
   isGrsCertification?: boolean;
   isOversea?: boolean;
-  status?: PartnerStatus;
+  status?: SysEnums.PartnerStatus;
 }
 

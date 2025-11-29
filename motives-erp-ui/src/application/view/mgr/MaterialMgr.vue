@@ -121,7 +121,6 @@ import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import XEUtils from "xe-utils/ctor";
 import materialUtils from "@/application/service/materialUtils.ts";
-import {MaterialStatus} from "@/application/model/enum/MaterialStatus.ts";
 
 declare interface MaterialTypeNode {
   label: string;
@@ -210,7 +209,7 @@ const handleEditMaterial = (material: MaterialDto) => {
 
 const handleCreateMaterial = () => {
   materialEditor.edit({
-    status: MaterialStatus.DRAFT,
+    status: SysEnums.MaterialStatus.DRAFT,
     category: selectedType.value!.category,
     subcategory: selectedType.value!.subcategory!,
   });

@@ -51,9 +51,9 @@ const props = defineProps<{
   disabled?: boolean;
 }>()
 
-const selector = useDataSelector<Customer>()
+const selector = useDataSelector<CustomerDto>()
 const dataQuery = useDataGridParams<CustomerQuery>({})
-const dataGrid = useDataGrid<Customer>();
+const dataGrid = useDataGrid<CustomerDto>();
 
 const resetQuery = () => {
   dataQuery.reset()
@@ -63,7 +63,7 @@ const resetQuery = () => {
 const handleQuery = async () => {
   try {
     dataGrid.startLoading();
-    const result = await customerApi.query(dataQuery.query, dataGrid.paginationQuery);
+    const result = await customerApi.query(dataQuery.query, dataGrid.page);
     dataGrid.updatePage(result)
   } finally {
     dataGrid.finishLoading();

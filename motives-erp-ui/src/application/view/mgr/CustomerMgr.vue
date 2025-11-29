@@ -281,7 +281,6 @@ import type {CustomerQuery} from "@/application/model/query/CustomerQuery";
 import SysEnums from "@/application/model/SysEnums.ts";
 import customerUtils from "@/application/service/customerUtils.ts";
 import bizDictionary from "@/application/model/BizDictionary.ts";
-import {PartnerStatus} from "@/application/model/enum/PartnerStatus.ts";
 
 const customerForm = useTemplateRef<FormInstance>("customerForm");
 const customerEditor = useDataEditor<CustomerDto>();
@@ -290,7 +289,7 @@ const customerGridParams = useDataGridParams<CustomerQuery>({});
 
 const ensureContacts = () => {
   if (!customerEditor.data.contacts) {
-    customerEditor.data.contacts = [] as CustomerContact[];
+    customerEditor.data.contacts = [] as CustomerContactDto[];
   }
 };
 
@@ -391,7 +390,7 @@ const handleDisable = async (customer: CustomerDto) => {
 
 const handleCreateCustomer = () => {
   customerEditor.edit({
-    status: PartnerStatus.DRAFT,
+    status: SysEnums.PartnerStatus.DRAFT,
     isInsured: false,
     contacts: [],
   });
@@ -405,12 +404,12 @@ const handleEditCustomer = (customer: CustomerDto) => {
   }
 };
 
-const handleCopyCustomer = (customer: Customer) => {
+const handleCopyCustomer = (customer: CustomerDto) => {
   try {
     const copy = XEUtils.clone(customer, true) as CustomerDto;
     delete copy.id;
     delete copy.version;
-    copy.status = PartnerStatus.DRAFT;
+    copy.status = SysEnums.PartnerStatus.DRAFT;
     copy.code = undefined;
     copy.contacts?.forEach((contact: CustomerContactDto) => {
       delete contact.id;

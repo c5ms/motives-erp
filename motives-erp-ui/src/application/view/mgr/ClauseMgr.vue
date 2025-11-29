@@ -100,11 +100,10 @@ import SysEnums from "@/application/model/SysEnums.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import {Editor, Toolbar} from '@wangeditor-next/editor-for-vue2'
 import RichTextEditor from "@/application/view/component/common/RichTextEditor.vue";
-import {ClauseStatus} from "@/application/model/enum/ClauseStatus.ts";
 
 const clauseForm = useTemplateRef<FormInstance>('clauseForm')
-const clauseEditor = useDataEditor<Clause>();
-const clauseGrid = useDataGrid<Clause>();
+const clauseEditor = useDataEditor<ClauseDto>();
+const clauseGrid = useDataGrid<ClauseDto>();
 const clauseGridParams = useDataGridParams<ClauseQuery>({})
 
 const queryClause = async (reset: boolean = false) => {
@@ -118,7 +117,7 @@ const queryClause = async (reset: boolean = false) => {
   }
 };
 
-const deleteClause = async (clause: Clause) => {
+const deleteClause = async (clause:ClauseDto) => {
   await Notifier.messageConfirm('您确定要删除该条款吗？')
   try {
     clauseEditor.startWriting();
@@ -134,10 +133,10 @@ const deleteClause = async (clause: Clause) => {
 };
 
 const handleCreateClause = async () => {
-  clauseEditor.edit({status: ClauseStatus.DRAFT});
+  clauseEditor.edit({status: SysEnums.ClauseStatus.DRAFT});
 };
 
-const handleEditClause = async (clause: Clause) => {
+const handleEditClause = async (clause:ClauseDto) => {
   try {
     clauseEditor.edit(clause)
   } catch (e) {
@@ -145,7 +144,7 @@ const handleEditClause = async (clause: Clause) => {
   }
 };
 
-const handleSubmit = async (clause: Clause) => {
+const handleSubmit = async (clause:ClauseDto) => {
   await Notifier.messageConfirm('您确定要提交该条款吗？')
   try {
     clauseEditor.startWriting();
@@ -160,7 +159,7 @@ const handleSubmit = async (clause: Clause) => {
   }
 };
 
-const handleEnable = async (clause: Clause) => {
+const handleEnable = async (clause:ClauseDto) => {
   await Notifier.messageConfirm('您确定要启用该条款吗？')
   try {
     clauseEditor.startWriting();
@@ -175,7 +174,7 @@ const handleEnable = async (clause: Clause) => {
   }
 };
 
-const handleDisable = async (clause: Clause) => {
+const handleDisable = async (clause:ClauseDto) => {
   await Notifier.messageConfirm('您确定要禁用该条款吗？')
   try {
     clauseEditor.startWriting();
@@ -190,13 +189,13 @@ const handleDisable = async (clause: Clause) => {
   }
 };
 
-const handleCopyClause = async (clause: Clause) => {
+const handleCopyClause = async (clause:ClauseDto) => {
   try {
     clause = XEUtils.clone(clause, true);
     delete clause.id;
     delete clause.status;
     delete clause.name;
-    clause.status = ClauseStatus.DRAFT;
+    clause.status = SysEnums.ClauseStatus.DRAFT;
     clauseEditor.edit(clause)
   } catch (e) {
     clauseEditor.addError(e as Error);

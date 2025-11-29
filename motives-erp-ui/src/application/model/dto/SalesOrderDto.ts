@@ -1,6 +1,6 @@
 import type {SalesOrderBudget} from "./SalesOrderBudget";
 import type {SalesOrderItemDto} from "./SalesOrderItemDto";
-import {SalesOrderStatus} from "@/application/model/enum/SalesOrderStatus.ts";
+import SysEnums from "@/application/model/SysEnums.ts";
 
 export interface SalesOrderDto {
   id?: number;
@@ -33,7 +33,7 @@ export interface SalesOrderDto {
   season?: string;
   incoterms?: string;
   paymentMethod?: string;
-  status?: SalesOrderStatus;
+  status?: string;
   remark?: string;
   items?: SalesOrderItemDto[];
 }

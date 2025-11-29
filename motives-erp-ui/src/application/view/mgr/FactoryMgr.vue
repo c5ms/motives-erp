@@ -208,11 +208,10 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import SysEnums from "@/application/model/SysEnums.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import bizDictionary from "@/application/model/BizDictionary.ts";
-import {PartnerStatus} from "@/application/model/enum/PartnerStatus.ts";
 
 const factoryForm = useTemplateRef<FormInstance>('factoryForm')
-const factoryEditor = useDataEditor<Factory>();
-const factoryGrid = useDataGrid<Factory>();
+const factoryEditor = useDataEditor<FactoryDto>();
+const factoryGrid = useDataGrid<FactoryDto>();
 const factoryGridParams = useDataGridParams<FactoryQuery>({})
 
 const queryFactory = async (reset: boolean = false) => {
@@ -226,7 +225,7 @@ const queryFactory = async (reset: boolean = false) => {
   }
 };
 
-const deleteFactory = async (factory: Factory) => {
+const deleteFactory = async (factory: FactoryDto) => {
   await Notifier.messageConfirm('您确定要删除该加工厂吗？')
   try {
     factoryEditor.startWriting();
@@ -242,10 +241,10 @@ const deleteFactory = async (factory: Factory) => {
 };
 
 const handleCreateFactory = async () => {
-  factoryEditor.edit({status: PartnerStatus.DRAFT, contacts: []});
+  factoryEditor.edit({status: SysEnums.PartnerStatus.DRAFT, contacts: []});
 };
 
-const handleEditFactory = async (factory: Factory) => {
+const handleEditFactory = async (factory: FactoryDto) => {
   factoryEditor.open();
   try {
     const detail = await factoryApi.getById(factory.id!);
@@ -257,7 +256,7 @@ const handleEditFactory = async (factory: Factory) => {
   }
 };
 
-const handleDisable = async (factory: Factory) => {
+const handleDisable = async (factory: FactoryDto) => {
   await Notifier.messageConfirm('您确定要停用该加工厂吗？')
   try {
     factoryEditor.startWriting();
@@ -274,7 +273,7 @@ const handleDisable = async (factory: Factory) => {
   }
 };
 
-const handleSubmit = async (factory: Factory) => {
+const handleSubmit = async (factory: FactoryDto) => {
   await Notifier.messageConfirm('您确定要提交该加工厂吗？')
   try {
     factoryEditor.startWriting();
@@ -291,7 +290,7 @@ const handleSubmit = async (factory: Factory) => {
   }
 };
 
-const handleEnable = async (factory: Factory) => {
+const handleEnable = async (factory: FactoryDto) => {
   await Notifier.messageConfirm('您确定要启用该加工厂吗？')
   try {
     factoryEditor.startWriting();
@@ -308,12 +307,12 @@ const handleEnable = async (factory: Factory) => {
   }
 };
 
-const handleCopyFactory = async (factory: Factory) => {
+const handleCopyFactory = async (factory: FactoryDto) => {
   try {
-    const cloned = XEUtils.clone(factory, true) as Factory;
+    const cloned = XEUtils.clone(factory, true) as FactoryDto;
     delete cloned.id;
-    cloned.status = PartnerStatus.DRAFT;
-    cloned.contacts = (cloned.contacts ?? []).map((contact: FactoryContact) => {
+    cloned.status = SysEnums.PartnerStatus.DRAFT;
+    cloned.contacts = (cloned.contacts ?? []).map((contact: FactoryContactDto) => {
       const next = {...contact};
       delete next.id;
       return next;
@@ -343,7 +342,7 @@ const saveFactory = async () => {
   await factoryForm.value?.validate();
   sanitizeContacts();
   if (!factoryEditor.data.id && !factoryEditor.data.status) {
-    factoryEditor.data.status = PartnerStatus.DRAFT;
+    factoryEditor.data.status = SysEnums.PartnerStatus.DRAFT;
   }
   try {
     factoryEditor.startWriting();

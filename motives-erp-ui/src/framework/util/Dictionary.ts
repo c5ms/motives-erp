@@ -17,18 +17,14 @@ export interface DictionarySchema {
   }>
 }
 
-type EnumConfig<T extends string = string> = {
+type EnumConfig<T extends string = string> ={
   [K in T]: {
     name?: string,
     label: string,
     type?: DictionaryType
     attributes?: Record<string, any>
   };
-};
-
-type Enum<T extends string = string> = {
-  [K in T]: string
-};
+}
 
 export class Dictionary {
   private _store: Map<string, DictionaryEntry>;
@@ -54,10 +50,10 @@ export class Dictionary {
     return dictionary
   }
 
-  public static fromEnums<T extends string>(e: EnumConfig<T>): Enum<T> & Dictionary {
+  public static fromEnums<T extends EnumConfig>(e: T): T & Dictionary {
     // 创建Dictionary实例
     const entries: DictionaryEntry[] = [];
-    for (const key of Object.keys(e) as T[]) { // 断言为具体键名类型T[]
+    for (const key of Object.keys(e) ) { // 断言为具体键名类型T[]
       const entry = e[key];
       entries.push({
         code: entry.name || key,
@@ -69,22 +65,21 @@ export class Dictionary {
     const dict = new Dictionary(entries);
 
     // 构建枚举对象（保留具体键名）
-    const en = {} as Enum<T>;
-    for (const key of Object.keys(e) as T[]) {
+    for (const key of Object.keys(e) ) {
       const entry = e[key];
-      en[key] = entry.name || key;
+      entry.name = entry.name || key;
     }
 
     // 合并Dictionary的方法到枚举对象
-    Object.assign(en, {
+    Object.assign(e, {
       findEntry: dict.findEntry.bind(dict),
       findLabel: dict.findLabel.bind(dict),
       entries: dict.entries,
     });
 
     // 冻结对象确保不可修改
-    Object.freeze(en);
-    return en as Enum<T> & Dictionary;
+    Object.freeze(e);
+    return e as  T & Dictionary;
   }
 
   constructor(entries: DictionaryEntry[]) {

@@ -1,5 +1,5 @@
 import type {SupplierContactDto} from "./SupplierContactDto";
-import {PartnerStatus} from "@/application/model/enum/PartnerStatus.ts";
+import SysEnums from "@/application/model/SysEnums.ts";
 
 export interface SupplierDto {
   id?: number;
@@ -31,7 +31,7 @@ export interface SupplierDto {
   isOversea?: boolean;
   paymentMethod?: string;
   swiftCode?: string;
-  status?: PartnerStatus;
+  status?: string;
   contacts?: SupplierContactDto[];
 }
 

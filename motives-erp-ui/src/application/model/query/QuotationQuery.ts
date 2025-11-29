@@ -1,4 +1,4 @@
-import {QuotationStatus} from "@/application/model/enum/QuotationStatus.ts";
+import SysEnums from "@/application/model/SysEnums.ts";
 
 export interface QuotationQuery {
   no?: string;
@@ -6,6 +6,6 @@ export interface QuotationQuery {
   season?: string;
   styleNo?: string;
   productName?: string;
-  status?: QuotationStatus;
+  status?: SysEnums.QuotationStatus;
 }
 

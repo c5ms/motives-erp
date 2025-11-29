@@ -109,13 +109,13 @@ const emits = defineEmits(['saved', 'submit', 'deleted'])
 const loading = useLoading(false)
 
 const state = reactive({
-  quotation: null as Quotation | null,
+  quotation: null as QuotationDto | null,
 })
 
 const isEditing = ref(false)
-const quotationData = reactive<Partial<Quotation>>({})
-const originalQuotationData = reactive<Partial<Quotation>>({})
-const customers = ref<Customer[]>([])
+const quotationData = reactive<Partial<QuotationDto>>({})
+const originalQuotationData = reactive<Partial<QuotationDto>>({})
+const customers = ref<CustomerDto[]>([])
 const quotationForm = useTemplateRef<FormInstance>('quotationForm')
 
 const loadCustomers = async () => {
@@ -164,10 +164,10 @@ const startEditQuotation = () => {
 const cancelEditQuotation = () => {
   isEditing.value = false;
   Object.keys(quotationData).forEach(key => {
-    delete quotationData[key as keyof Quotation];
+    delete quotationData[key as keyof QuotationDto];
   });
   Object.keys(originalQuotationData).forEach(key => {
-    delete originalQuotationData[key as keyof Quotation];
+    delete originalQuotationData[key as keyof QuotationDto];
   });
 }
 

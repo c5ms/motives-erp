@@ -1,5 +1,5 @@
 import type {QuotationItemDto} from "./QuotationItemDto";
-import {QuotationStatus} from "@/application/model/enum/QuotationStatus.ts";
+import SysEnums from "@/application/model/SysEnums.ts";
 
 export interface QuotationDto {
   id?: number;
@@ -14,7 +14,7 @@ export interface QuotationDto {
   attachment?: string;
   remark?: string;
   quotationRound?: number;
-  status?: QuotationStatus;
+  status?: string;
   items?: QuotationItemDto[];
 }
 

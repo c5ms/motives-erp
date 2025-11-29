@@ -129,11 +129,10 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import companyProfileUtils from "@/application/service/companyProfileUtils.ts";
 import SysEnums from "@/application/model/SysEnums.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import {CompanyProfileStatus} from "@/application/model/enum/CompanyProfileStatus.ts";
 
 const companyProfileForm = useTemplateRef<FormInstance>('companyProfileForm')
-const companyProfileEditor = useDataEditor<CompanyProfile>();
-const companyProfileGrid = useDataGrid<CompanyProfile>();
+const companyProfileEditor = useDataEditor<CompanyProfileDto>();
+const companyProfileGrid = useDataGrid<CompanyProfileDto>();
 const companyProfileGridParams = useDataGridParams<CompanyProfileQuery>({})
 
 const queryCompanyProfile = async (reset: boolean = false) => {
@@ -147,7 +146,7 @@ const queryCompanyProfile = async (reset: boolean = false) => {
   }
 };
 
-const deleteCompanyProfile = async (companyProfile: CompanyProfile) => {
+const deleteCompanyProfile = async (companyProfile: CompanyProfileDto) => {
   await Notifier.messageConfirm('您确定要删除该公司抬头吗？')
   try {
     companyProfileEditor.startWriting();
@@ -163,10 +162,10 @@ const deleteCompanyProfile = async (companyProfile: CompanyProfile) => {
 };
 
 const handleCreateCompanyProfile = async () => {
-  companyProfileEditor.edit({status: CompanyProfileStatus.DRAFT});
+  companyProfileEditor.edit({status: SysEnums.CompanyProfileStatus.DRAFT});
 };
 
-const handleEditCompanyProfile = async (companyProfile: CompanyProfile) => {
+const handleEditCompanyProfile = async (companyProfile: CompanyProfileDto) => {
   try {
     companyProfileEditor.edit(companyProfile)
   } catch (e) {
@@ -174,7 +173,7 @@ const handleEditCompanyProfile = async (companyProfile: CompanyProfile) => {
   }
 };
 
-const handleSubmit = async (companyProfile: CompanyProfile) => {
+const handleSubmit = async (companyProfile: CompanyProfileDto) => {
   await Notifier.messageConfirm('您确定要提交该公司抬头吗？')
   try {
     companyProfileEditor.startWriting();
@@ -189,7 +188,7 @@ const handleSubmit = async (companyProfile: CompanyProfile) => {
   }
 };
 
-const handleEnable = async (companyProfile: CompanyProfile) => {
+const handleEnable = async (companyProfile: CompanyProfileDto) => {
   await Notifier.messageConfirm('您确定要启用该公司抬头吗？')
   try {
     companyProfileEditor.startWriting();
@@ -204,7 +203,7 @@ const handleEnable = async (companyProfile: CompanyProfile) => {
   }
 };
 
-const handleDisable = async (companyProfile: CompanyProfile) => {
+const handleDisable = async (companyProfile: CompanyProfileDto) => {
   await Notifier.messageConfirm('您确定要禁用该公司抬头吗？')
   try {
     companyProfileEditor.startWriting();
@@ -220,7 +219,7 @@ const handleDisable = async (companyProfile: CompanyProfile) => {
 };
 
 
-const handleCopyCompanyProfile = async (companyProfile: CompanyProfile) => {
+const handleCopyCompanyProfile = async (companyProfile: CompanyProfileDto) => {
   try {
     companyProfile = XEUtils.clone(companyProfile, true);
     delete companyProfile.id;
@@ -235,7 +234,7 @@ const handleCopyCompanyProfile = async (companyProfile: CompanyProfile) => {
     delete companyProfile.bankName;
     delete companyProfile.bankAddress;
     delete companyProfile.swiftCode;
-    companyProfile.status = CompanyProfileStatus.DRAFT;
+    companyProfile.status = SysEnums.CompanyProfileStatus.DRAFT;
     companyProfileEditor.edit(companyProfile)
   } catch (e) {
     companyProfileEditor.addError(e as Error);

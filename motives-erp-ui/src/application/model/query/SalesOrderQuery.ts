@@ -1,4 +1,4 @@
-import {SalesOrderStatus} from "@/application/model/enum/SalesOrderStatus.ts";
+import SysEnums from "@/application/model/SysEnums.ts";
 
 export interface SalesOrderQuery {
   orderNo?: string;
@@ -6,6 +6,6 @@ export interface SalesOrderQuery {
   customerOrderNo?: string;
   customerId?: number;
   orderType?: string;
-  status?: SalesOrderStatus;
+  status?: SysEnums.SalesOrderStatus;
 }
 

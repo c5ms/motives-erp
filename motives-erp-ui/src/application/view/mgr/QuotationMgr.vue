@@ -122,12 +122,11 @@ import quotationUtils from "@/application/service/quotationUtils.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import QuotationEdit from "@/application/view/component/quotation/QuotationEdit.vue";
 import XEUtils from "xe-utils/ctor";
-import {QuotationStatus} from "@/application/model/enum/QuotationStatus.ts";
 
-const quotationGrid = useDataGrid<Quotation>();
+const quotationGrid = useDataGrid<QuotationDto>();
 const quotationGridQuery = useDataGridParams<QuotationQuery>()
-const quotationCreator = useDataEditor<Quotation>();
-const customers = ref<Customer[]>([])
+const quotationCreator = useDataEditor<QuotationDto>();
+const customers = ref<CustomerDto[]>([])
 
 const quotationCreateForm = useTemplateRef<FormInstance>('quotationCreateForm')
 const {id, backToList, openById, onBackToList} = useOpenById()
@@ -152,7 +151,7 @@ const queryQuotation = async (reset: boolean = false) => {
   }
 };
 
-const deleteQuotation = async (quotation: Quotation) => {
+const deleteQuotation = async (quotation: QuotationDto) => {
   await Notifier.messageConfirm('请注意，该操作不可逆，您确定要删除该报价单吗？')
   try {
     quotationCreator.startWriting();
@@ -167,7 +166,7 @@ const deleteQuotation = async (quotation: Quotation) => {
   }
 };
 
-const handleCopyQuotation = async (quotation: Quotation) => {
+const handleCopyQuotation = async (quotation: QuotationDto) => {
   try {
     // 获取完整的报价单数据（包括报价明细）
     const fullQuotation = await quotationApi.getById(quotation.id!);
@@ -189,7 +188,7 @@ const handleCopyQuotation = async (quotation: Quotation) => {
       productName: fullQuotation.productName,
       remark: fullQuotation.remark,
       items: copiedItems,
-      status: QuotationStatus.DRAFT,
+      status: SysEnums.QuotationStatus.DRAFT,
     });
   } catch (e) {
     console.error('复制报价单失败:', e);
@@ -201,7 +200,7 @@ const handleCreateQuotation = async () => {
   quotationCreator.edit({
     departmentId: 1,
     quotationRound: 1,
-    status: QuotationStatus.DRAFT,
+    status: SysEnums.QuotationStatus.DRAFT,
   })
 };
 
@@ -220,7 +219,7 @@ const saveQuotation = async () => {
   }
 };
 
-const handleOpenQuotation = (quotation: Quotation) => {
+const handleOpenQuotation = (quotation: QuotationDto) => {
   openById(quotation.id)
 };
 

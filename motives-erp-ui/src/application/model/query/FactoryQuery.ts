@@ -1,8 +1,8 @@
-import {PartnerStatus} from "@/application/model/enum/PartnerStatus.ts";
+import SysEnums from "@/application/model/SysEnums.ts";
 
 export interface FactoryQuery {
   name?: string;
   shortName?: string;
-  status?: PartnerStatus;
+  status?: SysEnums.PartnerStatus;
 }
 

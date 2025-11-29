@@ -112,11 +112,10 @@ import BizDictionary from "@/application/model/BizDictionary.ts";
 import BizDictImport from "@/application/view/component/bizdict/BizDictImport.vue";
 import AppBlock from "@/framework/component/AppBlock.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
-import {BizDictStatus} from "@/application/model/enum/BizDictStatus.ts";
 
 const bizDictForm = useTemplateRef<FormInstance>('bizDictForm')
-const bizDictEditor = useDataEditor<BizDict>();
-const bizDictGrid = useDataGrid<BizDict>();
+const bizDictEditor = useDataEditor<BizDictDto>();
+const bizDictGrid = useDataGrid<BizDictDto>();
 
 const schemas = Object.values(BizDictionary).map(item => item.schema) as DictionarySchema[];
 const selectedSchema = ref<DictionarySchema | null>(null);
@@ -139,7 +138,7 @@ const queryBizDict = async () => {
   }
 };
 
-const deleteBizDict = async (bizDict: BizDict) => {
+const deleteBizDict = async (bizDict: BizDictDto) => {
   await Notifier.messageConfirm('您确定要删除该业务字典吗？')
   try {
     bizDictEditor.startWriting();
@@ -157,12 +156,12 @@ const deleteBizDict = async (bizDict: BizDict) => {
 const handleCreateBizDict = async () => {
   bizDictEditor.edit({
     dictionary: selectedSchema.value?.code,
-    status: BizDictStatus.DRAFT,
+    status: SysEnums.BizDictStatus.DRAFT,
     extension: {}
   });
 };
 
-const handleEditBizDict = async (bizDict: BizDict) => {
+const handleEditBizDict = async (bizDict: BizDictDto) => {
   try {
     bizDictEditor.edit(bizDict)
   } catch (e) {
@@ -170,7 +169,7 @@ const handleEditBizDict = async (bizDict: BizDict) => {
   }
 };
 
-const handleSubmit = async (bizDict: BizDict) => {
+const handleSubmit = async (bizDict: BizDictDto) => {
   await Notifier.messageConfirm('您确定要提交该业务字典吗？')
   try {
     bizDictEditor.startWriting();
@@ -185,7 +184,7 @@ const handleSubmit = async (bizDict: BizDict) => {
   }
 };
 
-const handleEnable = async (bizDict: BizDict) => {
+const handleEnable = async (bizDict: BizDictDto) => {
   await Notifier.messageConfirm('您确定要启用该业务字典吗？')
   try {
     bizDictEditor.startWriting();
@@ -200,7 +199,7 @@ const handleEnable = async (bizDict: BizDict) => {
   }
 };
 
-const handleDisable = async (bizDict: BizDict) => {
+const handleDisable = async (bizDict: BizDictDto) => {
   await Notifier.messageConfirm('您确定要禁用该业务字典吗？')
   try {
     bizDictEditor.startWriting();

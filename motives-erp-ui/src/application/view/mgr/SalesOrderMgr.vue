@@ -321,7 +321,6 @@ import type {SalesOrderQuery} from "@/application/model/query/SalesOrderQuery";
 import SysEnums from "@/application/model/SysEnums.ts";
 import salesOrderUtils from "@/application/service/salesOrderUtils.ts";
 import bizDictionary from "@/application/model/BizDictionary.ts";
-import {SalesOrderStatus} from "@/application/model/enum/SalesOrderStatus.ts";
 
 const salesOrderForm = useTemplateRef<FormInstance>("salesOrderForm");
 const salesOrderEditor = useDataEditor<SalesOrderDto>();
@@ -660,7 +659,7 @@ const handleSubmit = async (salesOrder: SalesOrderDto) => {
 
 const handleCreateSalesOrder = () => {
   salesOrderEditor.edit({
-    status: SalesOrderStatus.DRAFT,
+    status: SysEnums.SalesOrderStatus.DRAFT,
     sizes: [],
     colors: [],
     items: [],
@@ -691,12 +690,12 @@ const handleEditSalesOrder = (salesOrder: SalesOrderDto) => {
   }
 };
 
-const handleCopySalesOrder = (salesOrder: SalesOrder) => {
+const handleCopySalesOrder = (salesOrder: SalesOrderDto) => {
   try {
     const copy = XEUtils.clone(salesOrder, true) as SalesOrderDto;
     delete copy.id;
     delete copy.version;
-    copy.status = SalesOrderStatus.DRAFT;
+    copy.status = SysEnums.SalesOrderStatus.DRAFT;
     copy.orderNo = undefined;
     copy.items?.forEach((item: SalesOrderItemDto) => {
       delete item.id;

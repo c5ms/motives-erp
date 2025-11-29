@@ -1,8 +1,8 @@
 <template>
   <app-panel :icon="List">
     <template #title>
-      <span v-if="category===MaterialCategory.ACCESSORY">辅料清单</span>
-      <span v-if="category===MaterialCategory.FABRIC">面料清单</span>
+      <span v-if="category===SysEnums.MaterialCategory.ACCESSORY">辅料清单</span>
+      <span v-if="category===SysEnums.MaterialCategory.FABRIC">面料清单</span>
     </template>
     <template #buttons>
       <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing">保存</el-button>
@@ -23,8 +23,8 @@
             <span v-else class="font-bold text-blue-600">{{ row.item.material?.name || '-' }}</span>
           </el-descriptions-item>
           <el-descriptions-item label="分类" label-align="right">
-            <app-dict-render :dictionary="bizDictionary.FabricType" v-if="category===MaterialCategory.FABRIC && row.item.material" :value="row.item.material!.subcategory" plain/>
-            <app-dict-render :dictionary="bizDictionary.AccessoryType" v-if="category===MaterialCategory.ACCESSORY && row.item.material" :value="row.item.material!.subcategory" plain/>
+            <app-dict-render :dictionary="bizDictionary.FabricType" v-if="category===SysEnums.MaterialCategory.FABRIC && row.item.material" :value="row.item.material!.subcategory" plain/>
+            <app-dict-render :dictionary="bizDictionary.AccessoryType" v-if="category===SysEnums.MaterialCategory.ACCESSORY && row.item.material" :value="row.item.material!.subcategory" plain/>
           </el-descriptions-item>
         </el-descriptions>
       </el-table-column>
@@ -136,17 +136,17 @@ import bizDictionary from "@/application/model/BizDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import type {MaterialDto} from "@/application/model/dto/MaterialDto";
 import {computed} from "vue";
-import {MaterialCategory} from "@/application/model/enum/MaterialCategory.ts";
+import SysEnums from "@/application/model/SysEnums.ts";
 
 const props = defineProps<{
-  execution: SalesOrderExecution;
-  category: MaterialCategory
+  execution: SalesOrderExecutionDto;
+  category: string
 }>()
 
 const loading = useLoading()
 const emits = defineEmits(['saved'])
 const materials = computed(() => {
-  return props.category === MaterialCategory.FABRIC
+  return props.category === SysEnums.MaterialCategory.FABRIC
     ? props.execution.fabrics || []
     : props.execution.accessories || []
 })
@@ -164,7 +164,7 @@ const {
   editableItems,
   isAnyEditing,
   isAnyChange
-} = useArrayEditor<SalesOrderMaterial>(materials)
+} = useArrayEditor<SalesOrderMaterialDto>(materials)
 
 
 const cancelEdit = async () => {
@@ -198,7 +198,7 @@ const saveAll = async () => {
   }
 }
 
-const handleMaterialChange = (row: EditableItem<SalesOrderMaterial>, mat: Material) => {
+const handleMaterialChange = (row: EditableItem<SalesOrderMaterialDto>, mat: MaterialDto) => {
   row.item.material = mat
   markChanged(row)
 }
@@ -207,10 +207,10 @@ const addNew = () => {
   addItem({
     category: props.category,
     lossRate: 3
-  } as SalesOrderMaterial);
+  } as SalesOrderMaterialDto);
 }
 
-const getRowClass = ({row}: { row: EditableItem<SalesOrderMaterial> }) => {
+const getRowClass = ({row}: { row: EditableItem<SalesOrderMaterialDto> }) => {
   return row.isDeleted ? 'text-gray-300 line-through' : ''
 }
 </script>

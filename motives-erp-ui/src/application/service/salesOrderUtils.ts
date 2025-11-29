@@ -1,6 +1,5 @@
 import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto.ts";
-
-import {SalesOrderStatus} from "@/application/model/enum/SalesOrderStatus.ts";
+import SysEnums from "@/application/model/SysEnums.ts";
 
 export default {
 
@@ -9,11 +8,11 @@ export default {
   },
 
   canDelete(salesOrder: SalesOrderDto) {
-    return !!salesOrder.id && salesOrder.status === SalesOrderStatus.DRAFT;
+    return !!salesOrder.id && salesOrder.status === SysEnums.SalesOrderStatus.DRAFT;
   },
 
   canSubmit(salesOrder: SalesOrderDto) {
-    return !!salesOrder?.id && salesOrder?.status === SalesOrderStatus.DRAFT;
+    return !!salesOrder?.id && salesOrder?.status === SysEnums.SalesOrderStatus.DRAFT;
   },
 };
 

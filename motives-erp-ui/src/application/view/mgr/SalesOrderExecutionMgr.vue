@@ -93,7 +93,7 @@ import AppEditorView from "@/framework/component/AppEditorView.vue";
 import {get} from "@vueuse/core";
 import SysEnums from "@/application/model/SysEnums.ts";
 
-const executionGrid = useDataGrid<SalesOrderExecution>();
+const executionGrid = useDataGrid<SalesOrderExecutionDto>();
 const executionGridQuery = useDataGridParams<SalesOrderExecutionQuery>()
 const executionCreator = useDataEditor<SalesOrderExecutionSaveCommand>();
 
@@ -101,7 +101,7 @@ const executionCreateForm = useTemplateRef<FormInstance>('ExecutionCreateForm')
 const {id, backToList, openById, onBackToList} = useOpenById()
 
 const executionUtils = {
-  canDelete: (execution: SalesOrderExecution) => {
+  canDelete: (execution: SalesOrderExecutionDto) => {
     return execution.status === 'DRAFT';
   }
 }
@@ -117,7 +117,7 @@ const queryExecution = async (reset: boolean = false) => {
   }
 };
 
-const deleteExecution = async (execution: SalesOrderExecution) => {
+const deleteExecution = async (execution: SalesOrderExecutionDto) => {
   await Notifier.messageConfirm('请注意，该操作不可逆,您确定要删除该订单执行计划么? ')
   try {
     executionCreator.startWriting();
@@ -152,7 +152,7 @@ const saveExecution = async () => {
   }
 };
 
-const handleOpenExecution = (execution: SalesOrderExecution) => {
+const handleOpenExecution = (execution: SalesOrderExecutionDto) => {
   openById(execution.id)
 };
 

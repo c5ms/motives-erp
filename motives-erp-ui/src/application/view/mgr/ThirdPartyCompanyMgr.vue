@@ -155,11 +155,10 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import thirdPartyCompanyUtils from "@/application/service/thirdPartyCompanyUtils.ts";
 import bizDictionary from "@/application/model/BizDictionary.ts";
 
-import {PartnerStatus} from "@/application/model/enum/PartnerStatus.ts";
 
 const thirdPartyCompanyForm = useTemplateRef<FormInstance>('thirdPartyCompanyForm')
-const thirdPartyCompanyEditor = useDataEditor<ThirdPartyCompany>();
-const thirdPartyCompanyGrid = useDataGrid<ThirdPartyCompany>();
+const thirdPartyCompanyEditor = useDataEditor<ThirdPartyCompanyDto>();
+const thirdPartyCompanyGrid = useDataGrid<ThirdPartyCompanyDto>();
 const thirdPartyCompanyGridParams = useDataGridParams<ThirdPartyCompanyQuery>({})
 
 const queryThirdPartyCompany = async (reset: boolean = false) => {
@@ -173,7 +172,7 @@ const queryThirdPartyCompany = async (reset: boolean = false) => {
   }
 };
 
-const deleteThirdPartyCompany = async (thirdPartyCompany: ThirdPartyCompany) => {
+const deleteThirdPartyCompany = async (thirdPartyCompany: ThirdPartyCompanyDto) => {
   await Notifier.messageConfirm('您确定要删除该三方公司吗？')
   try {
     thirdPartyCompanyEditor.startWriting();
@@ -189,10 +188,10 @@ const deleteThirdPartyCompany = async (thirdPartyCompany: ThirdPartyCompany) => 
 };
 
 const handleCreateThirdPartyCompany = async () => {
-  thirdPartyCompanyEditor.edit({status: PartnerStatus.DRAFT, contacts: []});
+  thirdPartyCompanyEditor.edit({status: SysEnums.PartnerStatus.DRAFT, contacts: []});
 };
 
-const handleEditThirdPartyCompany = async (thirdPartyCompany: ThirdPartyCompany) => {
+const handleEditThirdPartyCompany = async (thirdPartyCompany: ThirdPartyCompanyDto) => {
   thirdPartyCompanyEditor.open();
   try {
     const detail = await thirdPartyCompanyApi.getById(thirdPartyCompany.id!);
@@ -204,7 +203,7 @@ const handleEditThirdPartyCompany = async (thirdPartyCompany: ThirdPartyCompany)
   }
 };
 
-const handleDisable = async (thirdPartyCompany: ThirdPartyCompany) => {
+const handleDisable = async (thirdPartyCompany: ThirdPartyCompanyDto) => {
   await Notifier.messageConfirm('您确定要禁用该三方公司吗？')
   try {
     thirdPartyCompanyEditor.startWriting();
@@ -221,7 +220,7 @@ const handleDisable = async (thirdPartyCompany: ThirdPartyCompany) => {
   }
 };
 
-const handleEnable = async (thirdPartyCompany: ThirdPartyCompany) => {
+const handleEnable = async (thirdPartyCompany: ThirdPartyCompanyDto) => {
   await Notifier.messageConfirm('您确定要启用该三方公司吗？')
   try {
     thirdPartyCompanyEditor.startWriting();
@@ -238,7 +237,7 @@ const handleEnable = async (thirdPartyCompany: ThirdPartyCompany) => {
   }
 };
 
-const handleSubmit = async (thirdPartyCompany: ThirdPartyCompany) => {
+const handleSubmit = async (thirdPartyCompany: ThirdPartyCompanyDto) => {
   await Notifier.messageConfirm('您确定要提交该三方公司吗？')
   try {
     thirdPartyCompanyEditor.startWriting();
@@ -255,12 +254,12 @@ const handleSubmit = async (thirdPartyCompany: ThirdPartyCompany) => {
   }
 };
 
-const handleCopyThirdPartyCompany = async (thirdPartyCompany: ThirdPartyCompany) => {
+const handleCopyThirdPartyCompany = async (thirdPartyCompany: ThirdPartyCompanyDto) => {
   try {
-    const cloned = XEUtils.clone(thirdPartyCompany, true) as ThirdPartyCompany;
+    const cloned = XEUtils.clone(thirdPartyCompany, true) as ThirdPartyCompanyDto;
     delete cloned.id;
-    cloned.status = PartnerStatus.DRAFT;
-    cloned.contacts = (cloned.contacts ?? []).map((contact: ThirdPartyCompanyContact) => {
+    cloned.status = SysEnums.PartnerStatus.DRAFT;
+    cloned.contacts = (cloned.contacts ?? []).map((contact: ThirdPartyCompanyContactDto) => {
       const next = {...contact};
       delete next.id;
       return next;
@@ -290,7 +289,7 @@ const saveThirdPartyCompany = async () => {
   await thirdPartyCompanyForm.value?.validate();
   sanitizeContacts();
   if (!thirdPartyCompanyEditor.data.id && !thirdPartyCompanyEditor.data.status) {
-    thirdPartyCompanyEditor.data.status = PartnerStatus.DRAFT;
+    thirdPartyCompanyEditor.data.status = SysEnums.PartnerStatus.DRAFT.label
   }
   try {
     thirdPartyCompanyEditor.startWriting();

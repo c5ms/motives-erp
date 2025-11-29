@@ -10,7 +10,7 @@
               :data="orderGrid.rows"
               show-overflow-tooltip
               empty-text="暂无可绑定的订单"
-              @selection-change="(selection:SalesOrder[])=>orderGrid.select(selection)"
+              @selection-change="(selection:SalesOrderDto[])=>orderGrid.select(selection)"
               @row-click="handleRowClick"
               :default-sort="{ prop: 'id', order: 'descending' }">
       <el-table-column type="selection" width="55" align="center"/>
@@ -50,16 +50,16 @@ import {get} from "@vueuse/core";
 import {SystemFormats} from "@/application/common/const.ts";
 
 const props = defineProps<{
-  orderLoader: () => Promise<SalesOrder[]>
+  orderLoader: () => Promise<SalesOrderDto[]>
 }>()
 
 const emit = defineEmits<{
-  'confirm': [orders: SalesOrder[]]
+  'confirm': [orders: SalesOrderDto[]]
 }>()
 
 const salesOrderTable = useTemplateRef<TableInstance>('salesOrderTable')
 const visible = defineModel<boolean>('modelValue')
-const orderGrid = useDataGrid<SalesOrder>()
+const orderGrid = useDataGrid<SalesOrderDto>()
 
 const loadOrders = async () => {
   try {
@@ -82,7 +82,7 @@ const handleConfirm = () => {
   visible.value = false
 }
 
-const handleRowClick = (row: SalesOrder) => {
+const handleRowClick = (row: SalesOrderDto) => {
   get(salesOrderTable)?.toggleRowSelection(row)
 }
 

@@ -1,5 +1,5 @@
 import type {CustomerContactDto} from "./CustomerContactDto";
-import {PartnerStatus} from "@/application/model/enum/PartnerStatus.ts";
+import SysEnums from "@/application/model/SysEnums.ts";
 
 export interface CustomerDto {
   id?: number;
@@ -27,7 +27,7 @@ export interface CustomerDto {
   insuranceBuyerCode?: string;
   insuranceRatio?: number | null;
   insuranceLimit?: number | null;
-  status?: PartnerStatus;
+  status?: string;
   disableTime?: string | null;
   contacts?: CustomerContactDto[];
 }

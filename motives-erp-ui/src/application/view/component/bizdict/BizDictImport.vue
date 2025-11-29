@@ -56,9 +56,9 @@ import type {BizDictDto} from "@/application/model/dto/BizDictDto";
 import bizDictApi from "@/application/api/bizDictApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import type {DictionarySchema} from "@/framework/util/Dictionary.ts";
-import {BizDictStatus} from "@/application/model/enum/BizDictStatus.ts";
+import SysEnums from "@/application/model/SysEnums.ts";
 
-interface PreviewItem extends BizDict {
+interface PreviewItem extends BizDictDto {
   importStatus?: 'pending' | 'success' | 'error';
   errorMessage?: string;
 }
@@ -115,7 +115,7 @@ const parseCSV = (content: string): PreviewItem[] => {
         code: parts[0],
         label: parts[1],
         description: parts[2] || '',
-        status: BizDictStatus.DRAFT,
+        status: SysEnums.BizDictStatus.DRAFT,
         extension: {},
         importStatus: 'pending'
       };
@@ -154,7 +154,7 @@ const handleImport = async () => {
       status: item.status,
       extension: item.extension
     }));
-    await bizDictApi.batchImport(itemsToImport, autoSubmit.value);
+    await bizDictApi.batchImport({items: itemsToImport, autoSubmit: autoSubmit.value});
     previewData.value.forEach(item => {
       item.importStatus = 'success';
       importResult.value!.success++;
@@ -189,7 +189,7 @@ const handleClose = () => {
 watch(() => props.dictionary, () => {
   if (props.dictionary && previewData.value.length > 0) {
     previewData.value.forEach(item => {
-      item.dictionary = props.dictionary;
+      item.dictionary = props.dictionary.code;
     });
   }
 });

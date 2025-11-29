@@ -157,11 +157,10 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import logisticsCompanyUtils from "@/application/service/logisticsCompanyUtils.ts";
 import bizDictionary from "@/application/model/BizDictionary.ts";
 
-import {PartnerStatus} from "@/application/model/enum/PartnerStatus.ts";
 
 const logisticsCompanyForm = useTemplateRef<FormInstance>('logisticsCompanyForm')
-const logisticsCompanyEditor = useDataEditor<LogisticsCompany>();
-const logisticsCompanyGrid = useDataGrid<LogisticsCompany>();
+const logisticsCompanyEditor = useDataEditor<LogisticsCompanyDto>();
+const logisticsCompanyGrid = useDataGrid<LogisticsCompanyDto>();
 const logisticsCompanyGridParams = useDataGridParams<LogisticsCompanyQuery>({})
 
 const queryLogisticsCompany = async (reset: boolean = false) => {
@@ -175,7 +174,7 @@ const queryLogisticsCompany = async (reset: boolean = false) => {
   }
 };
 
-const deleteLogisticsCompany = async (logisticsCompany: LogisticsCompany) => {
+const deleteLogisticsCompany = async (logisticsCompany: LogisticsCompanyDto) => {
   await Notifier.messageConfirm('您确定要删除该物流公司吗？')
   try {
     logisticsCompanyEditor.startWriting();
@@ -191,10 +190,10 @@ const deleteLogisticsCompany = async (logisticsCompany: LogisticsCompany) => {
 };
 
 const handleCreateLogisticsCompany = async () => {
-  logisticsCompanyEditor.edit({status: PartnerStatus.DRAFT, contacts: []});
+  logisticsCompanyEditor.edit({status: SysEnums.PartnerStatus.DRAFT, contacts: []});
 };
 
-const handleEditLogisticsCompany = async (logisticsCompany: LogisticsCompany) => {
+const handleEditLogisticsCompany = async (logisticsCompany: LogisticsCompanyDto) => {
   logisticsCompanyEditor.open();
   try {
     const detail = await logisticsCompanyApi.getById(logisticsCompany.id!);
@@ -206,7 +205,7 @@ const handleEditLogisticsCompany = async (logisticsCompany: LogisticsCompany) =>
   }
 };
 
-const handleDisable = async (logisticsCompany: LogisticsCompany) => {
+const handleDisable = async (logisticsCompany: LogisticsCompanyDto) => {
   await Notifier.messageConfirm('您确定要禁用该物流公司吗？')
   try {
     logisticsCompanyEditor.startWriting();
@@ -223,7 +222,7 @@ const handleDisable = async (logisticsCompany: LogisticsCompany) => {
   }
 };
 
-const handleEnable = async (logisticsCompany: LogisticsCompany) => {
+const handleEnable = async (logisticsCompany: LogisticsCompanyDto) => {
   await Notifier.messageConfirm('您确定要启用该物流公司吗？')
   try {
     logisticsCompanyEditor.startWriting();
@@ -240,7 +239,7 @@ const handleEnable = async (logisticsCompany: LogisticsCompany) => {
   }
 };
 
-const handleSubmit = async (logisticsCompany: LogisticsCompany) => {
+const handleSubmit = async (logisticsCompany: LogisticsCompanyDto) => {
   await Notifier.messageConfirm('您确定要提交该物流公司吗？')
   try {
     logisticsCompanyEditor.startWriting();
@@ -257,11 +256,11 @@ const handleSubmit = async (logisticsCompany: LogisticsCompany) => {
   }
 };
 
-const handleCopyLogisticsCompany = async (logisticsCompany: LogisticsCompany) => {
+const handleCopyLogisticsCompany = async (logisticsCompany: LogisticsCompanyDto) => {
   try {
-    const cloned = XEUtils.clone(logisticsCompany, true) as LogisticsCompany;
+    const cloned = XEUtils.clone(logisticsCompany, true) as LogisticsCompanyDto;
     delete cloned.id;
-    cloned.status = PartnerStatus.DRAFT;
+    cloned.status = SysEnums.PartnerStatus.DRAFT;
     cloned.contacts = (cloned.contacts ?? []).map((contact: LogisticsCompanyContact) => {
       const next = {...contact};
       delete next.id;
@@ -292,7 +291,7 @@ const saveLogisticsCompany = async () => {
   await logisticsCompanyForm.value?.validate();
   sanitizeContacts();
   if (!logisticsCompanyEditor.data.id && !logisticsCompanyEditor.data.status) {
-    logisticsCompanyEditor.data.status = PartnerStatus.DRAFT;
+    logisticsCompanyEditor.data.status = SysEnums.PartnerStatus.DRAFT;
   }
   try {
     logisticsCompanyEditor.startWriting();

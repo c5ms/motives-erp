@@ -43,13 +43,13 @@ import SalesOrderSelector from "@/application/view/component/select/SalesOrderSe
 import Notifier from "@/framework/util/Notifier.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 
-const orders = defineModel<SalesOrder[]>('orders')
+const orders = defineModel<SalesOrderDto[]>('orders')
 
 const props = defineProps<{
-  execution: SalesOrderExecution
+  execution: SalesOrderExecutionDto
 }>()
 
-const ordersGrid = useDataGrid<SalesOrder>()
+const ordersGrid = useDataGrid<SalesOrderDto>()
 const showOrderSelector = ref(false)
 
 const loadOrders = async () => {
@@ -70,7 +70,7 @@ const loadUnboundOrders = async () => {
   return await salesOrderExecutionApi.listAvailableOrders(props.execution.id!)
 }
 
-const handleBindOrders = async (selectedOrders: SalesOrder[]) => {
+const handleBindOrders = async (selectedOrders: SalesOrderDto[]) => {
   if (selectedOrders.length === 0) {
     Notifier.messageWarning('请选择要绑定的订单')
     return
@@ -86,7 +86,7 @@ const handleBindOrders = async (selectedOrders: SalesOrder[]) => {
   }
 }
 
-const handleUnbindOrder = async (order: SalesOrder) => {
+const handleUnbindOrder = async (order: SalesOrderDto) => {
   await Notifier.messageConfirm(`确定要移除订单 ${order.orderNo} 的绑定关系吗？`)
   try {
     await salesOrderExecutionApi.removeOrders(props.execution.id!, [order.id!])

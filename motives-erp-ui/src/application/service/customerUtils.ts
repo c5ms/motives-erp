@@ -1,6 +1,5 @@
 import type {CustomerDto} from "@/application/model/dto/CustomerDto.ts";
-
-import {PartnerStatus} from "@/application/model/enum/PartnerStatus.ts";
+import SysEnums from "@/application/model/SysEnums.ts";
 
 export default {
 
@@ -9,19 +8,19 @@ export default {
   },
 
   canDelete(customer: CustomerDto) {
-    return !!customer.id && customer.status === PartnerStatus.DRAFT;
+    return !!customer.id && customer.status === SysEnums.PartnerStatus.DRAFT;
   },
 
   canSubmit(customer: CustomerDto) {
-    return !!customer?.id && customer?.status === PartnerStatus.DRAFT;
+    return !!customer?.id && customer?.status === SysEnums.PartnerStatus.DRAFT;
   },
 
   canEnable(customer: CustomerDto) {
-    return !!customer?.id && customer?.status === PartnerStatus.DISABLED;
+    return !!customer?.id && customer?.status === SysEnums.PartnerStatus.DISABLED;
   },
 
   canDisable(customer: CustomerDto) {
-    return !!customer?.id && customer?.status === PartnerStatus.ENABLED;
+    return !!customer?.id && customer?.status === SysEnums.PartnerStatus.ENABLED;
   },
 };
 

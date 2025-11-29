@@ -7,4 +7,3 @@ const BizDictStatus = Dictionary.fromEnums({
 });
 
 export default BizDictStatus;
-
