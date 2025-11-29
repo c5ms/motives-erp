@@ -3,36 +3,35 @@ import type {PageQuery, PageResult} from "@/framework/util/useApiClient";
 import type {FactoryQuery} from "@/application/model/query/FactoryQuery";
 import type {FactoryDto} from "@/application/model/dto/FactoryDto";
 
-class FactoryApi {
-
+const factoryApi = {
   query(params: FactoryQuery, page: PageQuery) {
     return http.get<PageResult<FactoryDto>>('factory.query', {...params, ...page})
-  }
+  },
 
   getById(id: number) {
     return http.get<FactoryDto>(`factory.getById?id=${id}`)
-  }
+  },
 
   save(factory: FactoryDto) {
     return http.post<FactoryDto>('factory.save', factory)
-  }
+  },
 
   delete(id: number) {
     return http.post(`factory.delete?id=${id}`)
-  }
+  },
 
   disable(id: number) {
     return http.post<FactoryDto>(`factory.disable?id=${id}`)
-  }
+  },
 
   enable(id: number) {
     return http.post<FactoryDto>(`factory.enable?id=${id}`)
-  }
+  },
 
   submit(id: number) {
     return http.post<FactoryDto>(`factory.submit?id=${id}`)
   }
-}
+};
 
-export default new FactoryApi();
+export default factoryApi;
 

@@ -28,8 +28,6 @@ import java.util.Objects;
 @Setter
 @FieldNameConstants
 public class SalesOrder extends AbstractDomainRoot {
-    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
-
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("SALES_ORDER_INVALID_STATUS", "订单状态无效");
 
     /**
