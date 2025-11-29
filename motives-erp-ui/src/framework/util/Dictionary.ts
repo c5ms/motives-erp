@@ -17,22 +17,18 @@ export interface DictionarySchema {
   }>
 }
 
-type DictionaryEnumEntryType = {
-  label: string,
-  type?: DictionaryType
-  attributes?: Record<string, any>
-}
-
-type DictionaryEnumType<T extends string = string> = {
-  [K in T]: DictionaryEnumEntryType;
+type EnumConfig<T extends string = string> = {
+  [K in T]: {
+    name?: string,
+    label: string,
+    type?: DictionaryType
+    attributes?: Record<string, any>
+  };
 };
 
-type DictionaryEnum = DictionaryEnumType & {
-
-  findEntry(value: string | null): DictionaryEntry | null
-
-  findLabel(value: string): string | null
-}
+type Enum<T extends string = string> = {
+  [K in T]: string
+};
 
 export class Dictionary {
   private _store: Map<string, DictionaryEntry>;
@@ -58,18 +54,37 @@ export class Dictionary {
     return dictionary
   }
 
-  public static fromEnums<T extends DictionaryEnumType>(e: T): Readonly<T & DictionaryEnum> {
-    const entries = Object.entries(e).map(entry => {
-      return {
-        code: entry[0],
-        label: entry[1].label,
-        type: entry[1].type,
-        attributes: entry[1].attributes
-      }
-    })
-    const dict = Dictionary.fromEntries(entries)
-    const en = Object.assign({}, dict, e)
-    return en as T & DictionaryEnum;
+  public static fromEnums<T extends string>(e: EnumConfig<T>): Enum<T> & Dictionary {
+    // 创建Dictionary实例
+    const entries: DictionaryEntry[] = [];
+    for (const key of Object.keys(e) as T[]) { // 断言为具体键名类型T[]
+      const entry = e[key];
+      entries.push({
+        code: entry.name || key,
+        label: entry.label,
+        type: entry.type,
+        attributes: entry.attributes,
+      });
+    }
+    const dict = new Dictionary(entries);
+
+    // 构建枚举对象（保留具体键名）
+    const en = {} as Enum<T>;
+    for (const key of Object.keys(e) as T[]) {
+      const entry = e[key];
+      en[key] = entry.name || key;
+    }
+
+    // 合并Dictionary的方法到枚举对象
+    Object.assign(en, {
+      findEntry: dict.findEntry.bind(dict),
+      findLabel: dict.findLabel.bind(dict),
+      entries: dict.entries,
+    });
+
+    // 冻结对象确保不可修改
+    Object.freeze(en);
+    return en as Enum<T> & Dictionary;
   }
 
   constructor(entries: DictionaryEntry[]) {

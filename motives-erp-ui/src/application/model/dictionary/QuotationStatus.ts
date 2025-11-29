@@ -1,9 +1,9 @@
 import {Dictionary} from "@/framework/util/Dictionary.ts";
 
-const QuotationStatus = Dictionary.fromEntries([
-  {code: "DRAFT", label: "草稿", type: "primary"},
-  {code: "EFFECTIVE", label: "已生效", type: "success"},
-]);
+const QuotationStatus = Dictionary.fromEnums({
+  DRAFT: {label: "草稿",type: "primary", },
+  EFFECTIVE: {label: "已生效", type: "success"},
+});
 
 export default QuotationStatus;
 

@@ -1,6 +1,5 @@
 import BizDictStatus from "@/application/model/dictionary/BizDictStatus.ts";
 import SalesOrderType from "@/application/model/dictionary/SalesOrderType.ts";
-import PaymentMethod from "@/application/model/dictionary/PaymentMethod.ts";
 import SupplierType from "@/application/model/dictionary/SupplierType.ts";
 import PartnerStatus from "@/application/model/dictionary/PartnerStatus.ts";
 import CompanyProfileStatus from "@/application/model/dictionary/CompanyProfileStatus.ts";
@@ -15,7 +14,6 @@ const SysDictionary = {
   BizDictStatus,
   SalesOrderType,
   SalesOrderStatus,
-  PaymentMethod,
   SupplierType,
   PartnerStatus,
   CompanyProfileStatus,

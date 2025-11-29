@@ -1,0 +1,6 @@
+export enum SupplierType {
+  FABRIC = 'FABRIC',
+  ACCESSORY = 'ACCESSORY',
+  FABRIC_AND_ACCESSORY = 'FABRIC_AND_ACCESSORY'
+}
+
