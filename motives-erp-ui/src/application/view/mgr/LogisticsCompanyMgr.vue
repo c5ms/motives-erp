@@ -261,7 +261,7 @@ const handleCopyLogisticsCompany = async (logisticsCompany: LogisticsCompanyDto)
     const cloned = XEUtils.clone(logisticsCompany, true) as LogisticsCompanyDto;
     delete cloned.id;
     cloned.status = SysEnums.PartnerStatus.DRAFT.name;
-    cloned.contacts = (cloned.contacts ?? []).map((contact: LogisticsCompanyContact) => {
+    cloned.contacts = (cloned.contacts ?? []).map((contact: LogisticsCompanyContactDto) => {
       const next = {...contact};
       delete next.id;
       return next;

@@ -10,18 +10,19 @@ import SalesOrderType from "@/application/model/enums/SalesOrderType.ts";
 import SupplierType from "@/application/model/enums/SupplierType.ts";
 import ClauseType from "@/application/model/enums/ClauseType.ts";
 import SalesOrderExecutionStatus from "@/application/model/enums/SalesOrderExecutionStatus.ts";
+import {Dictionary} from "@/framework/util/Dictionary.ts";
 
-export default  {
-  BizDictStatus,
-  SalesOrderType,
-  SalesOrderStatus,
-  SupplierType,
-  PartnerStatus,
-  CompanyProfileStatus,
-  ClauseType,
-  ClauseStatus,
-  QuotationStatus,
-  SalesOrderExecutionStatus,
-  MaterialCategory,
-  MaterialStatus,
+export default {
+  BizDictStatus: Dictionary.fromObject(BizDictStatus),
+  SalesOrderType: Dictionary.fromObject(SalesOrderType),
+  SalesOrderStatus: Dictionary.fromObject(SalesOrderStatus),
+  SupplierType: Dictionary.fromObject(SupplierType),
+  PartnerStatus: Dictionary.fromObject(PartnerStatus),
+  CompanyProfileStatus: Dictionary.fromObject(CompanyProfileStatus),
+  ClauseType: Dictionary.fromObject(ClauseType),
+  ClauseStatus: Dictionary.fromObject(ClauseStatus),
+  QuotationStatus: Dictionary.fromObject(QuotationStatus),
+  SalesOrderExecutionStatus: Dictionary.fromObject(SalesOrderExecutionStatus),
+  MaterialCategory: Dictionary.fromObject(MaterialCategory),
+  MaterialStatus: Dictionary.fromObject(MaterialStatus),
 };

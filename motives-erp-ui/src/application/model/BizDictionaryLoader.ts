@@ -1,7 +1,7 @@
 import bizDictApi from "@/application/api/bizDictApi.ts";
 import {Dictionary} from "@/framework/util/Dictionary.ts";
 import BizDictionary from "@/application/model/BizDictionary.ts";
-import SysEnums from "@/application/model/SysEnums.ts";
+import BizDictStatus from "@/application/model/enums/BizDictStatus.ts";
 
 class BizDictionaryLoader {
 
@@ -14,7 +14,7 @@ class BizDictionaryLoader {
     }
 
     for (let remoteDictionary of remoteDictionaries) {
-      if (remoteDictionary.status !== SysEnums.BizDictStatus.ENABLED) {
+      if (remoteDictionary.status !== BizDictStatus.ENABLED.name) {
         continue;
       }
       const find = defines.get(remoteDictionary.dictionary!)

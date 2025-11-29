@@ -31,8 +31,8 @@
 
           <template #data>
             <el-table height="100%" row-key="id" border :data="materialGrid.rows" highlight-current-row show-overflow-tooltip>
-              <el-table-column label="面料类型" prop="subcategory" v-if="selectedType?.category===SysEnums.MaterialCategory.FABRIC.name" width="140" :formatter="appGridFormatter.dict(bizDictionary.FabricType)"/>
-              <el-table-column label="辅料类型" prop="subcategory" v-if="selectedType?.category===SysEnums.MaterialCategory.ACCESSORY.name" width="140" :formatter="appGridFormatter.dict(bizDictionary.AccessoryType)"/>
+              <el-table-column label="面料类型" prop="subcategory" v-if="selectedType?.category===SysEnums.MaterialCategory.ACCESSORY.name" width="140" :formatter="appGridFormatter.dict(bizDictionary.FabricType)"/>
+              <el-table-column label="辅料类型" prop="subcategory" v-if="selectedType?.category===SysEnums.MaterialCategory.FABRIC.name" width="140" :formatter="appGridFormatter.dict(bizDictionary.AccessoryType)"/>
               <el-table-column label="物料名称" prop="name" min-width="200" :formatter="appGridFormatter.link(handleEditMaterial)"/>
               <el-table-column label="单位" prop="unit" width="100" :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit)"/>
               <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
