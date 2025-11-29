@@ -188,7 +188,7 @@ const deleteThirdPartyCompany = async (thirdPartyCompany: ThirdPartyCompanyDto) 
 };
 
 const handleCreateThirdPartyCompany = async () => {
-  thirdPartyCompanyEditor.edit({status: SysEnums.PartnerStatus.DRAFT, contacts: []});
+  thirdPartyCompanyEditor.edit({status: SysEnums.PartnerStatus.DRAFT.name, contacts: []});
 };
 
 const handleEditThirdPartyCompany = async (thirdPartyCompany: ThirdPartyCompanyDto) => {
@@ -258,7 +258,7 @@ const handleCopyThirdPartyCompany = async (thirdPartyCompany: ThirdPartyCompanyD
   try {
     const cloned = XEUtils.clone(thirdPartyCompany, true) as ThirdPartyCompanyDto;
     delete cloned.id;
-    cloned.status = SysEnums.PartnerStatus.DRAFT;
+    cloned.status = SysEnums.PartnerStatus.DRAFT.name;
     cloned.contacts = (cloned.contacts ?? []).map((contact: ThirdPartyCompanyContactDto) => {
       const next = {...contact};
       delete next.id;
@@ -289,7 +289,7 @@ const saveThirdPartyCompany = async () => {
   await thirdPartyCompanyForm.value?.validate();
   sanitizeContacts();
   if (!thirdPartyCompanyEditor.data.id && !thirdPartyCompanyEditor.data.status) {
-    thirdPartyCompanyEditor.data.status = SysEnums.PartnerStatus.DRAFT.label
+    thirdPartyCompanyEditor.data.status = SysEnums.PartnerStatus.DRAFT.name
   }
   try {
     thirdPartyCompanyEditor.startWriting();

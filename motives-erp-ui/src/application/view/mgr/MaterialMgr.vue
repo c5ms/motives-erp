@@ -31,8 +31,8 @@
 
           <template #data>
             <el-table height="100%" row-key="id" border :data="materialGrid.rows" highlight-current-row show-overflow-tooltip>
-              <el-table-column label="面料类型" prop="subcategory" v-if="selectedType?.category===SysEnums.MaterialCategory.FABRIC" width="140" :formatter="appGridFormatter.dict(bizDictionary.FabricType)"/>
-              <el-table-column label="辅料类型" prop="subcategory" v-if="selectedType?.category===SysEnums.MaterialCategory.ACCESSORY" width="140" :formatter="appGridFormatter.dict(bizDictionary.AccessoryType)"/>
+              <el-table-column label="面料类型" prop="subcategory" v-if="selectedType?.category===SysEnums.MaterialCategory.FABRIC.name" width="140" :formatter="appGridFormatter.dict(bizDictionary.FabricType)"/>
+              <el-table-column label="辅料类型" prop="subcategory" v-if="selectedType?.category===SysEnums.MaterialCategory.ACCESSORY.name" width="140" :formatter="appGridFormatter.dict(bizDictionary.AccessoryType)"/>
               <el-table-column label="物料名称" prop="name" min-width="200" :formatter="appGridFormatter.link(handleEditMaterial)"/>
               <el-table-column label="单位" prop="unit" width="100" :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit)"/>
               <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
@@ -68,11 +68,11 @@
           <div class="p-2 space-y-4">
             <el-form ref="materialForm" :model="materialEditor.data" @submit.prevent label-width="10em" class="px-4">
 
-              <el-form-item label="面料分类" prop="subcategory" :rules="[{required: true, message: '面料分类必须选择'}]" v-if="selectedType?.category===SysEnums.MaterialCategory.FABRIC">
+              <el-form-item label="面料分类" prop="subcategory" :rules="[{required: true, message: '面料分类必须选择'}]" v-if="selectedType?.category===SysEnums.MaterialCategory.FABRIC.name">
                 <app-dict-select v-model.trim="materialEditor.data.subcategory" :dictionary="bizDictionary.FabricType"/>
               </el-form-item>
 
-              <el-form-item label="辅料分类" prop="subcategory" :rules="[{required: true, message: '辅料分类必须选择'}]" v-if="selectedType?.category===SysEnums.MaterialCategory.ACCESSORY">
+              <el-form-item label="辅料分类" prop="subcategory" :rules="[{required: true, message: '辅料分类必须选择'}]" v-if="selectedType?.category===SysEnums.MaterialCategory.ACCESSORY.name">
                 <app-dict-select v-model.trim="materialEditor.data.subcategory" :dictionary="bizDictionary.AccessoryType"/>
               </el-form-item>
 
@@ -137,21 +137,21 @@ const selectedType = ref<MaterialTypeNode>()
 const materialTypes = [
   {
     label: bizDictionary.FabricType.schema?.label,
-    category: SysEnums.MaterialCategory.FABRIC,
+    category: SysEnums.MaterialCategory.FABRIC.name,
     subcategory: null,
     children: bizDictionary.FabricType.entries.map(dictionary => ({
-      category: SysEnums.MaterialCategory.FABRIC,
+      category: SysEnums.MaterialCategory.FABRIC.name,
       label: dictionary.label,
       subcategory: dictionary.code,
     }))
   },
   {
     label: bizDictionary.AccessoryType.schema?.label,
-    category: SysEnums.MaterialCategory.ACCESSORY,
+    category: SysEnums.MaterialCategory.ACCESSORY.name,
     subcategory: null,
     children: bizDictionary.AccessoryType.entries.map(dictionary => ({
       label: dictionary.label,
-      category: SysEnums.MaterialCategory.ACCESSORY,
+      category: SysEnums.MaterialCategory.ACCESSORY.name,
       subcategory: dictionary.code,
     }))
   }
@@ -209,7 +209,7 @@ const handleEditMaterial = (material: MaterialDto) => {
 
 const handleCreateMaterial = () => {
   materialEditor.edit({
-    status: SysEnums.MaterialStatus.DRAFT,
+    status: SysEnums.MaterialStatus.DRAFT.name,
     category: selectedType.value!.category,
     subcategory: selectedType.value!.subcategory!,
   });
