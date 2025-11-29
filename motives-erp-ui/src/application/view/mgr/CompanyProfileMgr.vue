@@ -162,7 +162,7 @@ const deleteCompanyProfile = async (companyProfile: CompanyProfileDto) => {
 };
 
 const handleCreateCompanyProfile = async () => {
-  companyProfileEditor.edit({status: SysEnums.CompanyProfileStatus.DRAFT});
+  companyProfileEditor.edit({status: SysEnums.CompanyProfileStatus.DRAFT.name});
 };
 
 const handleEditCompanyProfile = async (companyProfile: CompanyProfileDto) => {
@@ -234,7 +234,7 @@ const handleCopyCompanyProfile = async (companyProfile: CompanyProfileDto) => {
     delete companyProfile.bankName;
     delete companyProfile.bankAddress;
     delete companyProfile.swiftCode;
-    companyProfile.status = SysEnums.CompanyProfileStatus.DRAFT;
+    companyProfile.status = SysEnums.CompanyProfileStatus.DRAFT.name;
     companyProfileEditor.edit(companyProfile)
   } catch (e) {
     companyProfileEditor.addError(e as Error);

@@ -659,7 +659,7 @@ const handleSubmit = async (salesOrder: SalesOrderDto) => {
 
 const handleCreateSalesOrder = () => {
   salesOrderEditor.edit({
-    status: SysEnums.SalesOrderStatus.DRAFT,
+    status: SysEnums.SalesOrderStatus.DRAFT.name,
     sizes: [],
     colors: [],
     items: [],
@@ -695,7 +695,7 @@ const handleCopySalesOrder = (salesOrder: SalesOrderDto) => {
     const copy = XEUtils.clone(salesOrder, true) as SalesOrderDto;
     delete copy.id;
     delete copy.version;
-    copy.status = SysEnums.SalesOrderStatus.DRAFT;
+    copy.status = SysEnums.SalesOrderStatus.DRAFT.name;
     copy.orderNo = undefined;
     copy.items?.forEach((item: SalesOrderItemDto) => {
       delete item.id;

@@ -20,8 +20,8 @@
       <div class="flex justify-between items-center">
         <div>{{ item.name }}</div>
         <div>
-          <app-dict-render v-if="props.category === SysEnums.MaterialCategory.FABRIC" :dictionary="bizDictionary.FabricType" :value="item.subcategory" plain/>
-          <app-dict-render v-if="props.category === SysEnums.MaterialCategory.ACCESSORY" :dictionary="bizDictionary.AccessoryType" :value="item.subcategory" plain/>
+          <app-dict-render v-if="props.category === SysEnums.MaterialCategory.FABRIC.name" :dictionary="bizDictionary.FabricType" :value="item.subcategory" plain/>
+          <app-dict-render v-if="props.category === SysEnums.MaterialCategory.ACCESSORY.name" :dictionary="bizDictionary.AccessoryType" :value="item.subcategory" plain/>
         </div>
       </div>
     </el-option>

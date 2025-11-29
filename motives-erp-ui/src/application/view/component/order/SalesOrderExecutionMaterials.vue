@@ -1,8 +1,8 @@
 <template>
   <app-panel :icon="List">
     <template #title>
-      <span v-if="category===SysEnums.MaterialCategory.ACCESSORY">辅料清单</span>
-      <span v-if="category===SysEnums.MaterialCategory.FABRIC">面料清单</span>
+      <span v-if="category===SysEnums.MaterialCategory.ACCESSORY.name">辅料清单</span>
+      <span v-if="category===SysEnums.MaterialCategory.FABRIC.name">面料清单</span>
     </template>
     <template #buttons>
       <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing">保存</el-button>
@@ -23,8 +23,8 @@
             <span v-else class="font-bold text-blue-600">{{ row.item.material?.name || '-' }}</span>
           </el-descriptions-item>
           <el-descriptions-item label="分类" label-align="right">
-            <app-dict-render :dictionary="bizDictionary.FabricType" v-if="category===SysEnums.MaterialCategory.FABRIC && row.item.material" :value="row.item.material!.subcategory" plain/>
-            <app-dict-render :dictionary="bizDictionary.AccessoryType" v-if="category===SysEnums.MaterialCategory.ACCESSORY && row.item.material" :value="row.item.material!.subcategory" plain/>
+            <app-dict-render :dictionary="bizDictionary.FabricType" v-if="category===SysEnums.MaterialCategory.FABRIC.name && row.item.material" :value="row.item.material!.subcategory" plain/>
+            <app-dict-render :dictionary="bizDictionary.AccessoryType" v-if="category===SysEnums.MaterialCategory.ACCESSORY.name && row.item.material" :value="row.item.material!.subcategory" plain/>
           </el-descriptions-item>
         </el-descriptions>
       </el-table-column>
@@ -146,7 +146,7 @@ const props = defineProps<{
 const loading = useLoading()
 const emits = defineEmits(['saved'])
 const materials = computed(() => {
-  return props.category === SysEnums.MaterialCategory.FABRIC
+  return props.category === SysEnums.MaterialCategory.FABRIC.name
     ? props.execution.fabrics || []
     : props.execution.accessories || []
 })

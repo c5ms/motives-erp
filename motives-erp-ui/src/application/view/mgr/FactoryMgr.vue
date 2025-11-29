@@ -241,7 +241,7 @@ const deleteFactory = async (factory: FactoryDto) => {
 };
 
 const handleCreateFactory = async () => {
-  factoryEditor.edit({status: SysEnums.PartnerStatus.DRAFT, contacts: []});
+  factoryEditor.edit({status: SysEnums.PartnerStatus.DRAFT.name, contacts: []});
 };
 
 const handleEditFactory = async (factory: FactoryDto) => {
@@ -311,7 +311,7 @@ const handleCopyFactory = async (factory: FactoryDto) => {
   try {
     const cloned = XEUtils.clone(factory, true) as FactoryDto;
     delete cloned.id;
-    cloned.status = SysEnums.PartnerStatus.DRAFT;
+    cloned.status = SysEnums.PartnerStatus.DRAFT.name;
     cloned.contacts = (cloned.contacts ?? []).map((contact: FactoryContactDto) => {
       const next = {...contact};
       delete next.id;
@@ -342,7 +342,7 @@ const saveFactory = async () => {
   await factoryForm.value?.validate();
   sanitizeContacts();
   if (!factoryEditor.data.id && !factoryEditor.data.status) {
-    factoryEditor.data.status = SysEnums.PartnerStatus.DRAFT;
+    factoryEditor.data.status = SysEnums.PartnerStatus.DRAFT.name;
   }
   try {
     factoryEditor.startWriting();

@@ -28,22 +28,22 @@
       </app-panel>
       <sales-order-execution-orders :execution="state.execution!" v-model:orders="state.orders"/>
       <el-tabs v-model="activeTab" type="border-card">
-        <el-tab-pane :name="SysEnums.MaterialCategory.FABRIC">
+        <el-tab-pane :name="SysEnums.MaterialCategory.FABRIC.name">
           <template #label>
             <span>面料清单</span>
             <el-badge :value="fabricCount" class="ml-2" type="success" :hidden="fabricCount === 0"/>
           </template>
           <sales-order-execution-materials :execution="state.execution!"
-                                           :category="SysEnums.MaterialCategory.FABRIC"
+                                           :category="SysEnums.MaterialCategory.FABRIC.name"
                                            @saved="loadExecution"/>
         </el-tab-pane>
-        <el-tab-pane :name="SysEnums.MaterialCategory.ACCESSORY">
+        <el-tab-pane :name="SysEnums.MaterialCategory.ACCESSORY.name">
           <template #label>
             <span>辅料清单</span>
             <el-badge :value="accessoryCount" class="ml-2" type="success" :hidden="accessoryCount === 0"/>
           </template>
           <sales-order-execution-materials :execution="state.execution!"
-                                           :category="SysEnums.MaterialCategory.ACCESSORY"
+                                           :category="SysEnums.MaterialCategory.ACCESSORY.name"
                                            @saved="loadExecution"/>
         </el-tab-pane>
       </el-tabs>
@@ -133,7 +133,7 @@ const isReady = computed(() => {
   return !!state.execution
 })
 
-const activeTab = ref(SysEnums.MaterialCategory.FABRIC)
+const activeTab = ref(SysEnums.MaterialCategory.FABRIC.name)
 
 const fabricCount = computed(() => state.execution?.fabrics?.length || 0)
 const accessoryCount = computed(() => state.execution?.accessories?.length || 0)

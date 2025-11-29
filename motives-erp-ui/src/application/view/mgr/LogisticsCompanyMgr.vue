@@ -190,7 +190,7 @@ const deleteLogisticsCompany = async (logisticsCompany: LogisticsCompanyDto) => 
 };
 
 const handleCreateLogisticsCompany = async () => {
-  logisticsCompanyEditor.edit({status: SysEnums.PartnerStatus.DRAFT, contacts: []});
+  logisticsCompanyEditor.edit({status: SysEnums.PartnerStatus.DRAFT.name, contacts: []});
 };
 
 const handleEditLogisticsCompany = async (logisticsCompany: LogisticsCompanyDto) => {
@@ -260,7 +260,7 @@ const handleCopyLogisticsCompany = async (logisticsCompany: LogisticsCompanyDto)
   try {
     const cloned = XEUtils.clone(logisticsCompany, true) as LogisticsCompanyDto;
     delete cloned.id;
-    cloned.status = SysEnums.PartnerStatus.DRAFT;
+    cloned.status = SysEnums.PartnerStatus.DRAFT.name;
     cloned.contacts = (cloned.contacts ?? []).map((contact: LogisticsCompanyContact) => {
       const next = {...contact};
       delete next.id;
@@ -291,7 +291,7 @@ const saveLogisticsCompany = async () => {
   await logisticsCompanyForm.value?.validate();
   sanitizeContacts();
   if (!logisticsCompanyEditor.data.id && !logisticsCompanyEditor.data.status) {
-    logisticsCompanyEditor.data.status = SysEnums.PartnerStatus.DRAFT;
+    logisticsCompanyEditor.data.status = SysEnums.PartnerStatus.DRAFT.name;
   }
   try {
     logisticsCompanyEditor.startWriting();

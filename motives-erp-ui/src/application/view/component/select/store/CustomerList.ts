@@ -16,7 +16,7 @@ export default function useCustomerList() {
     try {
       loading.value = true
       const result = await customerApi.list({
-        status: SysEnums.PartnerStatus.ENABLED,
+        status: SysEnums.PartnerStatus.ENABLED.name,
       })
       items.value = result || []
     } finally {

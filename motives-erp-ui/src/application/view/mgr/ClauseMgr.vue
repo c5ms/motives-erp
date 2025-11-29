@@ -133,7 +133,7 @@ const deleteClause = async (clause:ClauseDto) => {
 };
 
 const handleCreateClause = async () => {
-  clauseEditor.edit({status: SysEnums.ClauseStatus.DRAFT});
+  clauseEditor.edit({status: SysEnums.ClauseStatus.DRAFT.name});
 };
 
 const handleEditClause = async (clause:ClauseDto) => {
@@ -195,7 +195,7 @@ const handleCopyClause = async (clause:ClauseDto) => {
     delete clause.id;
     delete clause.status;
     delete clause.name;
-    clause.status = SysEnums.ClauseStatus.DRAFT;
+    clause.status = SysEnums.ClauseStatus.DRAFT.name;
     clauseEditor.edit(clause)
   } catch (e) {
     clauseEditor.addError(e as Error);

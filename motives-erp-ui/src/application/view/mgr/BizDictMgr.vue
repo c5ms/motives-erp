@@ -156,7 +156,7 @@ const deleteBizDict = async (bizDict: BizDictDto) => {
 const handleCreateBizDict = async () => {
   bizDictEditor.edit({
     dictionary: selectedSchema.value?.code,
-    status: SysEnums.BizDictStatus.DRAFT,
+    status: SysEnums.BizDictStatus.DRAFT.name,
     extension: {}
   });
 };

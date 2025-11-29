@@ -17,7 +17,7 @@ export default function useMaterialList(category?: SysEnums.MaterialCategory) {
     try {
       loading.value = true
       const query: MaterialQuery = {
-        status: SysEnums.MaterialStatus.ENABLED,
+        status: SysEnums.MaterialStatus.ENABLED.name,
       }
       const result = await materialApi.list(query)
       items.value = result || []

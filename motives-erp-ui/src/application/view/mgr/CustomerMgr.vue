@@ -390,7 +390,7 @@ const handleDisable = async (customer: CustomerDto) => {
 
 const handleCreateCustomer = () => {
   customerEditor.edit({
-    status: SysEnums.PartnerStatus.DRAFT,
+    status: SysEnums.PartnerStatus.DRAFT.name,
     isInsured: false,
     contacts: [],
   });
@@ -409,7 +409,7 @@ const handleCopyCustomer = (customer: CustomerDto) => {
     const copy = XEUtils.clone(customer, true) as CustomerDto;
     delete copy.id;
     delete copy.version;
-    copy.status = SysEnums.PartnerStatus.DRAFT;
+    copy.status = SysEnums.PartnerStatus.DRAFT.name;
     copy.code = undefined;
     copy.contacts?.forEach((contact: CustomerContactDto) => {
       delete contact.id;

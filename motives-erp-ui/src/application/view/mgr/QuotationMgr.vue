@@ -188,7 +188,7 @@ const handleCopyQuotation = async (quotation: QuotationDto) => {
       productName: fullQuotation.productName,
       remark: fullQuotation.remark,
       items: copiedItems,
-      status: SysEnums.QuotationStatus.DRAFT,
+      status: SysEnums.QuotationStatus.DRAFT.name,
     });
   } catch (e) {
     console.error('复制报价单失败:', e);
@@ -200,7 +200,7 @@ const handleCreateQuotation = async () => {
   quotationCreator.edit({
     departmentId: 1,
     quotationRound: 1,
-    status: SysEnums.QuotationStatus.DRAFT,
+    status: SysEnums.QuotationStatus.DRAFT.name,
   })
 };
 

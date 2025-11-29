@@ -260,7 +260,7 @@ const deleteSupplier = async (supplier: SupplierDto) => {
 };
 
 const handleCreateSupplier = async () => {
-  supplierEditor.edit({status: SysEnums.PartnerStatus.DRAFT, contacts: []});
+  supplierEditor.edit({status: SysEnums.PartnerStatus.DRAFT.name, contacts: []});
 };
 
 const handleEditSupplier = async (supplier: SupplierDto) => {
@@ -330,7 +330,7 @@ const handleCopySupplier = async (supplier: SupplierDto) => {
   try {
     const cloned = XEUtils.clone(supplier, true) as SupplierDto;
     delete cloned.id;
-    cloned.status = SysEnums.PartnerStatus.DRAFT;
+    cloned.status = SysEnums.PartnerStatus.DRAFT.name;
     cloned.contacts = (cloned.contacts ?? []).map((contact: SupplierContactDto) => {
       const next = {...contact};
       delete next.id;
@@ -365,7 +365,7 @@ const saveSupplier = async () => {
     return
   }
   if (!supplierEditor.data.id && !supplierEditor.data.status) {
-    supplierEditor.data.status = SysEnums.PartnerStatus.DRAFT;
+    supplierEditor.data.status = SysEnums.PartnerStatus.DRAFT.name;
   }
   try {
     supplierEditor.startWriting();

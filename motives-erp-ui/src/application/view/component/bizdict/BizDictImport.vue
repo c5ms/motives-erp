@@ -115,7 +115,7 @@ const parseCSV = (content: string): PreviewItem[] => {
         code: parts[0],
         label: parts[1],
         description: parts[2] || '',
-        status: SysEnums.BizDictStatus.DRAFT,
+        status: SysEnums.BizDictStatus.DRAFT.name,
         extension: {},
         importStatus: 'pending'
       };

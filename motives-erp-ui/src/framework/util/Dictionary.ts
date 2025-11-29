@@ -17,7 +17,7 @@ export interface DictionarySchema {
   }>
 }
 
-type EnumConfig<T extends string = string> ={
+type Enum<T extends string = string> ={
   [K in T]: {
     name?: string,
     label: string,
@@ -50,7 +50,7 @@ export class Dictionary {
     return dictionary
   }
 
-  public static fromEnums<T extends EnumConfig>(e: T): T & Dictionary {
+  public static fromEnums<T extends Enum>(e: T): T & Dictionary {
     // 创建Dictionary实例
     const entries: DictionaryEntry[] = [];
     for (const key of Object.keys(e) ) { // 断言为具体键名类型T[]
