@@ -105,7 +105,8 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import bizDictUtils from "@/application/service/bizDictUtils.ts";
-import SysEnums from "@/application/model/SysEnums.ts";
+import SysEnums from "@/application/model/SysDictionary.ts";
+import BizDictStatus from "@/application/model/enums/BizDictStatus.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {DictionarySchema} from "@/framework/util/Dictionary.ts";
 import BizDictionary from "@/application/model/BizDictionary.ts";
@@ -156,7 +157,7 @@ const deleteBizDict = async (bizDict: BizDictDto) => {
 const handleCreateBizDict = async () => {
   bizDictEditor.edit({
     dictionary: selectedSchema.value?.code,
-    status: SysEnums.BizDictStatus.DRAFT.name,
+    status: BizDictStatus.DRAFT.name,
     extension: {}
   });
 };

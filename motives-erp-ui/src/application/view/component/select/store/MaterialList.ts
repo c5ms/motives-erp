@@ -3,12 +3,12 @@ import materialApi from "@/application/api/materialApi.ts";
 import type {MaterialDto} from "@/application/model/dto/MaterialDto";
 import type {MaterialQuery} from "@/application/model/query/MaterialQuery";
 import {useThrottleFn} from "@vueuse/core"
-import SysEnums from "@/application/model/SysEnums.ts";
+import MaterialStatus from "@/application/model/enums/MaterialStatus.ts";
 
 const items = ref<MaterialDto[]>([])
 const loading = ref(false)
 
-export default function useMaterialList(category?: SysEnums.MaterialCategory) {
+export default function useMaterialList(category?: string) {
 
   const load = async (force: boolean = false) => {
     if (!force && (loading.value || items.value.length > 0)) {
@@ -17,7 +17,7 @@ export default function useMaterialList(category?: SysEnums.MaterialCategory) {
     try {
       loading.value = true
       const query: MaterialQuery = {
-        status: SysEnums.MaterialStatus.ENABLED.name,
+        status: MaterialStatus.ENABLED.name,
       }
       const result = await materialApi.list(query)
       items.value = result || []

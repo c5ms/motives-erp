@@ -56,7 +56,8 @@ import type {BizDictDto} from "@/application/model/dto/BizDictDto";
 import bizDictApi from "@/application/api/bizDictApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import type {DictionarySchema} from "@/framework/util/Dictionary.ts";
-import SysEnums from "@/application/model/SysEnums.ts";
+import SysEnums from "@/application/model/SysDictionary.ts";
+import BizDictStatus from "@/application/model/enums/BizDictStatus.ts";
 
 interface PreviewItem extends BizDictDto {
   importStatus?: 'pending' | 'success' | 'error';
@@ -115,7 +116,7 @@ const parseCSV = (content: string): PreviewItem[] => {
         code: parts[0],
         label: parts[1],
         description: parts[2] || '',
-        status: SysEnums.BizDictStatus.DRAFT.name,
+        status: BizDictStatus.DRAFT.name,
         extension: {},
         importStatus: 'pending'
       };

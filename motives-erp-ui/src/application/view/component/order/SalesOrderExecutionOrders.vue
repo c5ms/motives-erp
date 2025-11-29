@@ -37,7 +37,7 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto";
 import type {SalesOrderExecutionDto} from "@/application/model/dto/SalesOrderExecutionDto";
 import salesOrderExecutionApi from "@/application/api/salesOrderExecutionApi.ts";
-import SysEnums from "@/application/model/SysEnums.ts";
+import SysEnums from "@/application/model/SysDictionary.ts";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import SalesOrderSelector from "@/application/view/component/select/SalesOrderSelector.vue";
 import Notifier from "@/framework/util/Notifier.ts";

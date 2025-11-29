@@ -1,10 +1,10 @@
 import type {BizDictDto} from "@/application/model/dto/BizDictDto.ts";
-import SysEnums from "@/application/model/SysEnums.ts";
+import BizDictStatus from "@/application/model/enums/BizDictStatus.ts";
 
 export default {
 
   canDelete(bizDict: BizDictDto) {
-    return !!bizDict.id && bizDict.status === SysEnums.BizDictStatus.DRAFT;
+    return !!bizDict.id && bizDict.status === BizDictStatus.DRAFT.name;
   },
 
   canEdit(bizDict: BizDictDto) {
@@ -12,15 +12,15 @@ export default {
   },
 
   canSubmit(bizDict: BizDictDto) {
-    return !!bizDict.id && bizDict.status === SysEnums.BizDictStatus.DRAFT;
+    return !!bizDict.id && bizDict.status === BizDictStatus.DRAFT.name;
   },
 
   canEnable(bizDict: BizDictDto) {
-    return !!bizDict.id && bizDict.status === SysEnums.BizDictStatus.DISABLED;
+    return !!bizDict.id && bizDict.status === BizDictStatus.DISABLED.name;
   },
 
   canDisable(bizDict: BizDictDto) {
-    return !!bizDict.id && bizDict.status === SysEnums.BizDictStatus.ENABLED;
+    return !!bizDict.id && bizDict.status === BizDictStatus.ENABLED.name;
   },
 
 }

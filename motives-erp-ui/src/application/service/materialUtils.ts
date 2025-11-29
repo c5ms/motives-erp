@@ -1,10 +1,10 @@
 import type {MaterialDto} from "@/application/model/dto/MaterialDto.ts";
-import SysEnums from "@/application/model/SysEnums.ts";
+import MaterialStatus from "@/application/model/enums/MaterialStatus.ts";
 
 export default {
 
   canDelete(material: MaterialDto) {
-    return !!material.id && material.status === SysEnums.MaterialStatus.DRAFT;
+    return !!material.id && material.status === MaterialStatus.DRAFT.name;
   },
 
   canEdit(material: MaterialDto) {
@@ -12,15 +12,15 @@ export default {
   },
 
   canSubmit(material: MaterialDto) {
-    return !!material.id && material.status === SysEnums.MaterialStatus.DRAFT;
+    return !!material.id && material.status === MaterialStatus.DRAFT.name;
   },
 
   canEnable(material: MaterialDto) {
-    return !!material.id && material.status === SysEnums.MaterialStatus.DISABLED;
+    return !!material.id && material.status === MaterialStatus.DISABLED.name;
   },
 
   canDisable(material: MaterialDto) {
-    return !!material.id && material.status === SysEnums.MaterialStatus.ENABLED;
+    return !!material.id && material.status === MaterialStatus.ENABLED.name;
   },
 
 }

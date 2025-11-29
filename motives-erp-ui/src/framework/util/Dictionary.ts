@@ -44,9 +44,9 @@ export class Dictionary {
   public static fromObject(obj: Object): Dictionary {
     const entries: DictionaryEntry[] = []
     for (const [key, value] of Object.entries(obj)) {
-      const { label, type, ...rest } = value
+      const {name, label, type, ...rest} = value
       const entry: DictionaryEntry = {
-        code: key,
+        code: name || key,
         label,
         type,
         attributes: Object.keys(rest).length > 0 ? rest : undefined

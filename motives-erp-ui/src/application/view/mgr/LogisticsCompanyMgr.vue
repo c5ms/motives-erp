@@ -151,7 +151,8 @@ import XEUtils from "xe-utils/ctor";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import SysEnums from "@/application/model/SysEnums.ts";
+import SysEnums from "@/application/model/SysDictionary.ts";
+import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import logisticsCompanyUtils from "@/application/service/logisticsCompanyUtils.ts";
@@ -190,7 +191,7 @@ const deleteLogisticsCompany = async (logisticsCompany: LogisticsCompanyDto) => 
 };
 
 const handleCreateLogisticsCompany = async () => {
-  logisticsCompanyEditor.edit({status: SysEnums.PartnerStatus.DRAFT.name, contacts: []});
+  logisticsCompanyEditor.edit({status: PartnerStatus.DRAFT.name, contacts: []});
 };
 
 const handleEditLogisticsCompany = async (logisticsCompany: LogisticsCompanyDto) => {
@@ -260,7 +261,7 @@ const handleCopyLogisticsCompany = async (logisticsCompany: LogisticsCompanyDto)
   try {
     const cloned = XEUtils.clone(logisticsCompany, true) as LogisticsCompanyDto;
     delete cloned.id;
-    cloned.status = SysEnums.PartnerStatus.DRAFT.name;
+    cloned.status = PartnerStatus.DRAFT.name;
     cloned.contacts = (cloned.contacts ?? []).map((contact: LogisticsCompanyContactDto) => {
       const next = {...contact};
       delete next.id;
@@ -291,7 +292,7 @@ const saveLogisticsCompany = async () => {
   await logisticsCompanyForm.value?.validate();
   sanitizeContacts();
   if (!logisticsCompanyEditor.data.id && !logisticsCompanyEditor.data.status) {
-    logisticsCompanyEditor.data.status = SysEnums.PartnerStatus.DRAFT.name;
+    logisticsCompanyEditor.data.status = PartnerStatus.DRAFT.name;
   }
   try {
     logisticsCompanyEditor.startWriting();

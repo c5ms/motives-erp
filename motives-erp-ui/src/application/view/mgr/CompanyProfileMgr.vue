@@ -127,7 +127,8 @@ import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import companyProfileUtils from "@/application/service/companyProfileUtils.ts";
-import SysEnums from "@/application/model/SysEnums.ts";
+import SysEnums from "@/application/model/SysDictionary.ts";
+import CompanyProfileStatus from "@/application/model/enums/CompanyProfileStatus.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 
 const companyProfileForm = useTemplateRef<FormInstance>('companyProfileForm')
@@ -162,7 +163,7 @@ const deleteCompanyProfile = async (companyProfile: CompanyProfileDto) => {
 };
 
 const handleCreateCompanyProfile = async () => {
-  companyProfileEditor.edit({status: SysEnums.CompanyProfileStatus.DRAFT.name});
+  companyProfileEditor.edit({status: CompanyProfileStatus.DRAFT.name});
 };
 
 const handleEditCompanyProfile = async (companyProfile: CompanyProfileDto) => {
@@ -234,7 +235,7 @@ const handleCopyCompanyProfile = async (companyProfile: CompanyProfileDto) => {
     delete companyProfile.bankName;
     delete companyProfile.bankAddress;
     delete companyProfile.swiftCode;
-    companyProfile.status = SysEnums.CompanyProfileStatus.DRAFT.name;
+    companyProfile.status = CompanyProfileStatus.DRAFT.name;
     companyProfileEditor.edit(companyProfile)
   } catch (e) {
     companyProfileEditor.addError(e as Error);

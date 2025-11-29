@@ -20,8 +20,8 @@
       <div class="flex justify-between items-center">
         <div>{{ item.name }}</div>
         <div>
-          <app-dict-render v-if="props.category === SysEnums.MaterialCategory.FABRIC.name" :dictionary="bizDictionary.FabricType" :value="item.subcategory" plain/>
-          <app-dict-render v-if="props.category === SysEnums.MaterialCategory.ACCESSORY.name" :dictionary="bizDictionary.AccessoryType" :value="item.subcategory" plain/>
+          <app-dict-render v-if="props.category === MaterialCategory.FABRIC.name" :dictionary="bizDictionary.FabricType" :value="item.subcategory" plain/>
+          <app-dict-render v-if="props.category === MaterialCategory.ACCESSORY.name" :dictionary="bizDictionary.AccessoryType" :value="item.subcategory" plain/>
         </div>
       </div>
     </el-option>
@@ -35,7 +35,8 @@ import {Refresh} from "@icon-park/vue-next";
 import {get} from "@vueuse/core";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import bizDictionary from "@/application/model/BizDictionary.ts";
-import SysEnums from "@/application/model/SysEnums.ts";
+import SysEnums from "@/application/model/SysDictionary.ts";
+import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 import type {MaterialDto} from "@/application/model/dto/MaterialDto.ts";
 
 const props = defineProps<{

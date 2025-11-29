@@ -1,18 +1,18 @@
 import type {QuotationDto} from "@/application/model/dto/QuotationDto.ts";
-import SysEnums from "@/application/model/SysEnums.ts";
+import QuotationStatus from "@/application/model/enums/QuotationStatus.ts";
 
 export default {
 
   canDelete(quotation: QuotationDto) {
-    return !!quotation.id && (!quotation.status || quotation.status === SysEnums.QuotationStatus.DRAFT);
+    return !!quotation.id && (!quotation.status || quotation.status === QuotationStatus.DRAFT.name);
   },
 
   canEdit(quotation: QuotationDto) {
-    return !quotation.id || !quotation.status || quotation.status === SysEnums.QuotationStatus.DRAFT;
+    return !quotation.id || !quotation.status || quotation.status === QuotationStatus.DRAFT.name;
   },
 
   canSubmit(quotation: QuotationDto) {
-    return !!quotation.id && quotation.status === SysEnums.QuotationStatus.DRAFT;
+    return !!quotation.id && quotation.status === QuotationStatus.DRAFT.name;
   }
 }
 

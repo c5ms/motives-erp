@@ -91,7 +91,7 @@ import {useOpenById} from "@/framework/util/useOpenById.ts";
 import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import {get} from "@vueuse/core";
-import SysEnums from "@/application/model/SysEnums.ts";
+import SysEnums from "@/application/model/SysDictionary.ts";
 
 const executionGrid = useDataGrid<SalesOrderExecutionDto>();
 const executionGridQuery = useDataGridParams<SalesOrderExecutionQuery>()

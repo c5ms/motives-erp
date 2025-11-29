@@ -149,7 +149,8 @@ import XEUtils from "xe-utils/ctor";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import SysEnums from "@/application/model/SysEnums.ts";
+import SysEnums from "@/application/model/SysDictionary.ts";
+import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import thirdPartyCompanyUtils from "@/application/service/thirdPartyCompanyUtils.ts";
@@ -188,7 +189,7 @@ const deleteThirdPartyCompany = async (thirdPartyCompany: ThirdPartyCompanyDto) 
 };
 
 const handleCreateThirdPartyCompany = async () => {
-  thirdPartyCompanyEditor.edit({status: SysEnums.PartnerStatus.DRAFT.name, contacts: []});
+  thirdPartyCompanyEditor.edit({status: PartnerStatus.DRAFT.name, contacts: []});
 };
 
 const handleEditThirdPartyCompany = async (thirdPartyCompany: ThirdPartyCompanyDto) => {
@@ -258,7 +259,7 @@ const handleCopyThirdPartyCompany = async (thirdPartyCompany: ThirdPartyCompanyD
   try {
     const cloned = XEUtils.clone(thirdPartyCompany, true) as ThirdPartyCompanyDto;
     delete cloned.id;
-    cloned.status = SysEnums.PartnerStatus.DRAFT.name;
+    cloned.status = PartnerStatus.DRAFT.name;
     cloned.contacts = (cloned.contacts ?? []).map((contact: ThirdPartyCompanyContactDto) => {
       const next = {...contact};
       delete next.id;
@@ -289,7 +290,7 @@ const saveThirdPartyCompany = async () => {
   await thirdPartyCompanyForm.value?.validate();
   sanitizeContacts();
   if (!thirdPartyCompanyEditor.data.id && !thirdPartyCompanyEditor.data.status) {
-    thirdPartyCompanyEditor.data.status = SysEnums.PartnerStatus.DRAFT.name
+    thirdPartyCompanyEditor.data.status = PartnerStatus.DRAFT.name
   }
   try {
     thirdPartyCompanyEditor.startWriting();

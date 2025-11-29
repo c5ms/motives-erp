@@ -93,7 +93,7 @@ import {Back, Check, Delete, Edit, FileText} from "@icon-park/vue-next";
 import quotationUtils from "@/application/service/quotationUtils.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import XEUtils from "xe-utils/ctor";
-import SysEnums from "@/application/model/SysEnums.ts";
+import SysEnums from "@/application/model/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import QuotationItems from "@/application/view/component/quotation/QuotationItems.vue";
 import customerApi from "@/application/api/customerApi.ts";

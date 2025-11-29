@@ -205,7 +205,8 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import factoryUtils from "@/application/service/factoryUtils.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import SysEnums from "@/application/model/SysEnums.ts";
+import SysEnums from "@/application/model/SysDictionary.ts";
+import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import bizDictionary from "@/application/model/BizDictionary.ts";
 
@@ -241,7 +242,7 @@ const deleteFactory = async (factory: FactoryDto) => {
 };
 
 const handleCreateFactory = async () => {
-  factoryEditor.edit({status: SysEnums.PartnerStatus.DRAFT.name, contacts: []});
+  factoryEditor.edit({status: PartnerStatus.DRAFT.name, contacts: []});
 };
 
 const handleEditFactory = async (factory: FactoryDto) => {
@@ -311,7 +312,7 @@ const handleCopyFactory = async (factory: FactoryDto) => {
   try {
     const cloned = XEUtils.clone(factory, true) as FactoryDto;
     delete cloned.id;
-    cloned.status = SysEnums.PartnerStatus.DRAFT.name;
+    cloned.status = PartnerStatus.DRAFT.name;
     cloned.contacts = (cloned.contacts ?? []).map((contact: FactoryContactDto) => {
       const next = {...contact};
       delete next.id;
@@ -342,7 +343,7 @@ const saveFactory = async () => {
   await factoryForm.value?.validate();
   sanitizeContacts();
   if (!factoryEditor.data.id && !factoryEditor.data.status) {
-    factoryEditor.data.status = SysEnums.PartnerStatus.DRAFT.name;
+    factoryEditor.data.status = PartnerStatus.DRAFT.name;
   }
   try {
     factoryEditor.startWriting();

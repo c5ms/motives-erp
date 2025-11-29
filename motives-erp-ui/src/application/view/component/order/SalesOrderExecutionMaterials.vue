@@ -1,8 +1,8 @@
 <template>
   <app-panel :icon="List">
     <template #title>
-      <span v-if="category===SysEnums.MaterialCategory.ACCESSORY.name">辅料清单</span>
-      <span v-if="category===SysEnums.MaterialCategory.FABRIC.name">面料清单</span>
+      <span v-if="category===MaterialCategory.ACCESSORY.name">辅料清单</span>
+      <span v-if="category===MaterialCategory.FABRIC.name">面料清单</span>
     </template>
     <template #buttons>
       <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing">保存</el-button>
@@ -10,7 +10,7 @@
       <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消</el-button>
       <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addNew()">添加</el-button>
     </template>
-    <el-table :data="editableItems" border empty-text="暂无面料项目" :row-class-name="getRowClass" @row-dblclick="(row:EditableItem<SalesOrderMaterial>)=>startEdit(row)" native-scrollbar key="item.id">
+    <el-table :data="editableItems" border empty-text="暂无面料项目" :row-class-name="getRowClass" @row-dblclick="(row:EditableItem<SalesOrderMaterialDto>)=>startEdit(row)" native-scrollbar key="item.id">
       <el-table-column label="ID" width="60" prop="item.id" :formatter="appGridFormatter.onEmpty('新')"/>
       <el-table-column label="部位" width="60" v-slot="{row}">
         <textarea class="app-table-input" rows="2" v-model="row.item.part" v-if="row.isEditing" @change="markChanged(row)"/>
@@ -23,8 +23,8 @@
             <span v-else class="font-bold text-blue-600">{{ row.item.material?.name || '-' }}</span>
           </el-descriptions-item>
           <el-descriptions-item label="分类" label-align="right">
-            <app-dict-render :dictionary="bizDictionary.FabricType" v-if="category===SysEnums.MaterialCategory.FABRIC.name && row.item.material" :value="row.item.material!.subcategory" plain/>
-            <app-dict-render :dictionary="bizDictionary.AccessoryType" v-if="category===SysEnums.MaterialCategory.ACCESSORY.name && row.item.material" :value="row.item.material!.subcategory" plain/>
+            <app-dict-render :dictionary="bizDictionary.FabricType" v-if="category===MaterialCategory.FABRIC.name && row.item.material" :value="row.item.material!.subcategory" plain/>
+            <app-dict-render :dictionary="bizDictionary.AccessoryType" v-if="category===MaterialCategory.ACCESSORY.name && row.item.material" :value="row.item.material!.subcategory" plain/>
           </el-descriptions-item>
         </el-descriptions>
       </el-table-column>
@@ -136,7 +136,8 @@ import bizDictionary from "@/application/model/BizDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import type {MaterialDto} from "@/application/model/dto/MaterialDto";
 import {computed} from "vue";
-import SysEnums from "@/application/model/SysEnums.ts";
+import SysEnums from "@/application/model/SysDictionary.ts";
+import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 
 const props = defineProps<{
   execution: SalesOrderExecutionDto;
@@ -146,7 +147,7 @@ const props = defineProps<{
 const loading = useLoading()
 const emits = defineEmits(['saved'])
 const materials = computed(() => {
-  return props.category === SysEnums.MaterialCategory.FABRIC.name
+  return props.category === MaterialCategory.FABRIC.name
     ? props.execution.fabrics || []
     : props.execution.accessories || []
 })

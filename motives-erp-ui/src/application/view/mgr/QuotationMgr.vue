@@ -112,7 +112,8 @@ import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
 import AppPage from "@/framework/component/AppPage.vue";
-import SysEnums from "@/application/model/SysEnums.ts";
+import SysEnums from "@/application/model/SysDictionary.ts";
+import QuotationStatus from "@/application/model/enums/QuotationStatus.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
@@ -188,7 +189,7 @@ const handleCopyQuotation = async (quotation: QuotationDto) => {
       productName: fullQuotation.productName,
       remark: fullQuotation.remark,
       items: copiedItems,
-      status: SysEnums.QuotationStatus.DRAFT.name,
+      status: QuotationStatus.DRAFT.name,
     });
   } catch (e) {
     console.error('复制报价单失败:', e);
@@ -200,7 +201,7 @@ const handleCreateQuotation = async () => {
   quotationCreator.edit({
     departmentId: 1,
     quotationRound: 1,
-    status: SysEnums.QuotationStatus.DRAFT.name,
+    status: QuotationStatus.DRAFT.name,
   })
 };
 

@@ -1,4 +1,4 @@
-import SysEnums from "@/application/model/SysEnums.ts";
+import SysEnums from "@/application/model/SysDictionary.ts";
 
 export interface CustomerQuery {
   code?: string;

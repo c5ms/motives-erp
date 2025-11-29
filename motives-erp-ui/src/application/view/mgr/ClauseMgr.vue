@@ -96,7 +96,8 @@ import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import clauseUtils from "@/application/service/clauseUtils.ts";
-import SysEnums from "@/application/model/SysEnums.ts";
+import SysEnums from "@/application/model/SysDictionary.ts";
+import ClauseStatus from "@/application/model/enums/ClauseStatus.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import {Editor, Toolbar} from '@wangeditor-next/editor-for-vue2'
 import RichTextEditor from "@/application/view/component/common/RichTextEditor.vue";
@@ -133,7 +134,7 @@ const deleteClause = async (clause:ClauseDto) => {
 };
 
 const handleCreateClause = async () => {
-  clauseEditor.edit({status: SysEnums.ClauseStatus.DRAFT.name});
+  clauseEditor.edit({status: ClauseStatus.DRAFT.name});
 };
 
 const handleEditClause = async (clause:ClauseDto) => {
@@ -195,7 +196,7 @@ const handleCopyClause = async (clause:ClauseDto) => {
     delete clause.id;
     delete clause.status;
     delete clause.name;
-    clause.status = SysEnums.ClauseStatus.DRAFT.name;
+    clause.status = ClauseStatus.DRAFT.name;
     clauseEditor.edit(clause)
   } catch (e) {
     clauseEditor.addError(e as Error);

@@ -223,7 +223,8 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import supplierUtils from "@/application/service/supplierUtils.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import SysEnums from "@/application/model/SysEnums.ts";
+import SysEnums from "@/application/model/SysDictionary.ts";
+import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 import bizDictionary from "@/application/model/BizDictionary.ts";
 
@@ -260,7 +261,7 @@ const deleteSupplier = async (supplier: SupplierDto) => {
 };
 
 const handleCreateSupplier = async () => {
-  supplierEditor.edit({status: SysEnums.PartnerStatus.DRAFT.name, contacts: []});
+  supplierEditor.edit({status: PartnerStatus.DRAFT.name, contacts: []});
 };
 
 const handleEditSupplier = async (supplier: SupplierDto) => {
@@ -330,7 +331,7 @@ const handleCopySupplier = async (supplier: SupplierDto) => {
   try {
     const cloned = XEUtils.clone(supplier, true) as SupplierDto;
     delete cloned.id;
-    cloned.status = SysEnums.PartnerStatus.DRAFT.name;
+    cloned.status = PartnerStatus.DRAFT.name;
     cloned.contacts = (cloned.contacts ?? []).map((contact: SupplierContactDto) => {
       const next = {...contact};
       delete next.id;
@@ -365,7 +366,7 @@ const saveSupplier = async () => {
     return
   }
   if (!supplierEditor.data.id && !supplierEditor.data.status) {
-    supplierEditor.data.status = SysEnums.PartnerStatus.DRAFT.name;
+    supplierEditor.data.status = PartnerStatus.DRAFT.name;
   }
   try {
     supplierEditor.startWriting();

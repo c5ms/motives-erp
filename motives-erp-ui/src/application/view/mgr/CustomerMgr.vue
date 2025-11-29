@@ -278,7 +278,8 @@ import customerApi from "@/application/api/customerApi.ts";
 import type {CustomerDto} from "@/application/model/dto/CustomerDto";
 import type {CustomerContactDto} from "@/application/model/dto/CustomerContactDto";
 import type {CustomerQuery} from "@/application/model/query/CustomerQuery";
-import SysEnums from "@/application/model/SysEnums.ts";
+import SysEnums from "@/application/model/SysDictionary.ts";
+import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
 import customerUtils from "@/application/service/customerUtils.ts";
 import bizDictionary from "@/application/model/BizDictionary.ts";
 
@@ -390,7 +391,7 @@ const handleDisable = async (customer: CustomerDto) => {
 
 const handleCreateCustomer = () => {
   customerEditor.edit({
-    status: SysEnums.PartnerStatus.DRAFT.name,
+    status: PartnerStatus.DRAFT.name,
     isInsured: false,
     contacts: [],
   });
@@ -409,7 +410,7 @@ const handleCopyCustomer = (customer: CustomerDto) => {
     const copy = XEUtils.clone(customer, true) as CustomerDto;
     delete copy.id;
     delete copy.version;
-    copy.status = SysEnums.PartnerStatus.DRAFT.name;
+    copy.status = PartnerStatus.DRAFT.name;
     copy.code = undefined;
     copy.contacts?.forEach((contact: CustomerContactDto) => {
       delete contact.id;

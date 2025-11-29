@@ -1,10 +1,10 @@
 import type {ThirdPartyCompanyDto} from "@/application/model/dto/ThirdPartyCompanyDto.ts";
-import SysEnums from "@/application/model/SysEnums.ts";
+import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
 
 export default {
 
   canDelete(thirdPartyCompany: ThirdPartyCompanyDto) {
-    return !!thirdPartyCompany.id && thirdPartyCompany.status === SysEnums.PartnerStatus.DRAFT;
+    return !!thirdPartyCompany.id && thirdPartyCompany.status === PartnerStatus.DRAFT.name;
   },
 
   canEdit(thirdPartyCompany: ThirdPartyCompanyDto) {
@@ -12,15 +12,15 @@ export default {
   },
 
   canDisable(thirdPartyCompany: ThirdPartyCompanyDto) {
-    return !!thirdPartyCompany.id && thirdPartyCompany.status === SysEnums.PartnerStatus.ENABLED;
+    return !!thirdPartyCompany.id && thirdPartyCompany.status === PartnerStatus.ENABLED.name;
   },
 
   canEnable(thirdPartyCompany: ThirdPartyCompanyDto) {
-    return !!thirdPartyCompany.id && thirdPartyCompany.status === SysEnums.PartnerStatus.DISABLED;
+    return !!thirdPartyCompany.id && thirdPartyCompany.status === PartnerStatus.DISABLED.name;
   },
 
   canSubmit(thirdPartyCompany: ThirdPartyCompanyDto) {
-    return !!thirdPartyCompany.id && thirdPartyCompany.status === SysEnums.PartnerStatus.DRAFT;
+    return !!thirdPartyCompany.id && thirdPartyCompany.status === PartnerStatus.DRAFT.name;
   },
 
 }

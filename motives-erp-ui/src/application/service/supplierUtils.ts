@@ -1,10 +1,10 @@
 import type {SupplierDto} from "@/application/model/dto/SupplierDto.ts";
-import SysEnums from "@/application/model/SysEnums.ts";
+import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
 
 export default {
 
   canDelete(supplier: SupplierDto) {
-    return !!supplier.id && supplier.status === SysEnums.PartnerStatus.DRAFT;
+    return !!supplier.id && supplier.status === PartnerStatus.DRAFT.name;
   },
 
   canEdit(supplier: SupplierDto) {
@@ -12,15 +12,15 @@ export default {
   },
 
   canDisable(supplier: SupplierDto) {
-    return !!supplier.id && supplier.status === SysEnums.PartnerStatus.ENABLED;
+    return !!supplier.id && supplier.status === PartnerStatus.ENABLED.name;
   },
 
   canEnable(supplier: SupplierDto) {
-    return !!supplier.id && supplier.status === SysEnums.PartnerStatus.DISABLED;
+    return !!supplier.id && supplier.status === PartnerStatus.DISABLED.name;
   },
 
   canSubmit(supplier: SupplierDto) {
-    return !!supplier.id && supplier.status === SysEnums.PartnerStatus.DRAFT;
+    return !!supplier.id && supplier.status === PartnerStatus.DRAFT.name;
   },
 
 }
