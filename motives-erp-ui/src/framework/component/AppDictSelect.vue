@@ -18,7 +18,7 @@
         <span class="font-medium text-sky-700">{{ value }}</span>
       </template>
 
-      <el-option v-for="entry in entries" :disabled="entry.disabled" :value="entry.code" :label="entry.label">
+      <el-option v-for="entry in entries" :value="entry.code" :label="entry.label">
         <span>{{ entry.label }}</span>
         <span v-if="showDetail"> : </span>
         <span v-if="showDetail">{{ entry.code }}</span>

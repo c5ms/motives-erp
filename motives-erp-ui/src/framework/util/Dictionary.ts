@@ -3,7 +3,6 @@ export  type DictionaryType = "info" | "primary" | "success" | "warning" | "dang
 export interface DictionaryEntry {
   code: string,
   label: string,
-  disabled?: boolean,
   type?: DictionaryType
   attributes?: Record<string, any>
 }
@@ -18,9 +17,22 @@ export interface DictionarySchema {
   }>
 }
 
+type DictionaryEnumEntryType = {
+  label: string,
+  type?: DictionaryType
+  attributes?: Record<string, any>
+}
+
 type DictionaryEnumType<T extends string = string> = {
-  [K in T]: DictionaryEntry;
+  [K in T]: DictionaryEnumEntryType;
 };
+
+type DictionaryEnum = DictionaryEnumType & {
+
+  findEntry(value: string | null): DictionaryEntry | null
+
+  findLabel(value: string): string | null
+}
 
 export class Dictionary {
   private _store: Map<string, DictionaryEntry>;
@@ -46,10 +58,18 @@ export class Dictionary {
     return dictionary
   }
 
-  public static fromEnums<T extends DictionaryEnumType>(e: T): Readonly<T> {
-    const dict = Dictionary.fromEntries(Object.values(e))
+  public static fromEnums<T extends DictionaryEnumType>(e: T): Readonly<T & DictionaryEnum> {
+    const entries = Object.entries(e).map(entry => {
+      return {
+        code: entry[0],
+        label: entry[1].label,
+        type: entry[1].type,
+        attributes: entry[1].attributes
+      }
+    })
+    const dict = Dictionary.fromEntries(entries)
     const en = Object.assign({}, dict, e)
-    return en as T;
+    return en as T & DictionaryEnum;
   }
 
   constructor(entries: DictionaryEntry[]) {
