@@ -12,7 +12,7 @@ import ClauseType from "@/application/model/enums/ClauseType.ts";
 import SalesOrderExecutionStatus from "@/application/model/enums/SalesOrderExecutionStatus.ts";
 import {Dictionary} from "@/framework/util/Dictionary.ts";
 
-export default {
+export  default  {
   BizDictStatus: Dictionary.fromObject(BizDictStatus),
   SalesOrderType: Dictionary.fromObject(SalesOrderType),
   SalesOrderStatus: Dictionary.fromObject(SalesOrderStatus),
@@ -26,3 +26,4 @@ export default {
   MaterialCategory: Dictionary.fromObject(MaterialCategory),
   MaterialStatus: Dictionary.fromObject(MaterialStatus),
 };
+
