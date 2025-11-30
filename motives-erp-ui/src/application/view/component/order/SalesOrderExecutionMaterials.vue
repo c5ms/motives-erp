@@ -1,8 +1,8 @@
 <template>
   <app-panel :icon="List">
     <template #title>
-      <span v-if="category===MaterialCategory.ACCESSORY.name">辅料清单</span>
-      <span v-if="category===MaterialCategory.FABRIC.name">面料清单</span>
+      <span v-if="isAccessory">辅料清单</span>
+      <span v-if="isFabric">面料清单</span>
     </template>
     <template #buttons>
       <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing">保存</el-button>
@@ -23,8 +23,8 @@
             <span v-else class="font-bold text-blue-600">{{ row.item.material?.name || '-' }}</span>
           </el-descriptions-item>
           <el-descriptions-item label="分类" label-align="right">
-            <app-dict-render :dictionary="bizDictionary.FabricType" v-if="category===MaterialCategory.FABRIC.name && row.item.material" :value="row.item.material!.subcategory" plain/>
-            <app-dict-render :dictionary="bizDictionary.AccessoryType" v-if="category===MaterialCategory.ACCESSORY.name && row.item.material" :value="row.item.material!.subcategory" plain/>
+            <app-dict-render :dictionary="bizDictionary.FabricType" v-if="isFabric && row.item.material" :value="row.item.material!.subcategory" plain/>
+            <app-dict-render :dictionary="bizDictionary.AccessoryType" v-if="isAccessory && row.item.material" :value="row.item.material!.subcategory" plain/>
           </el-descriptions-item>
         </el-descriptions>
       </el-table-column>
@@ -43,7 +43,7 @@
           </el-descriptions>
         </div>
       </el-table-column>
-      <el-table-column label="参数" width="200" v-slot="{row}" >
+      <el-table-column label="参数" width="200" v-slot="{row}">
         <el-descriptions :column="1" border label-width="4em" class="flex-2">
           <el-descriptions-item label="幅宽" label-align="right">
             <input class="app-table-input" v-model="row.item.width" v-if="row.isEditing" @change="markChanged(row)"/>
@@ -151,13 +151,15 @@ const materials = computed(() => {
     : props.execution.accessories || []
 })
 
+const isAccessory = computed(() => props.category === MaterialCategory.ACCESSORY.name)
+const isFabric = computed(() => props.category === MaterialCategory.FABRIC.name)
+
 const {
   markChanged,
   markDeleted,
   startEdit,
   startEditAll,
   addItem,
-  insertItem,
   getChangedItems,
   merge,
   restore,

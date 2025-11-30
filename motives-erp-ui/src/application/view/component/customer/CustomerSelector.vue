@@ -84,7 +84,7 @@ const handleLoad = async () => {
   }
 }
 
-const handleSelect = (customer: Customer) => {
+const handleSelect = (customer: CustomerDto) => {
   selector.select(customer)
   set(input, customer.id)
 }

@@ -1,5 +1,6 @@
 import {computed, type ComputedRef, type MaybeRef, reactive, toValue} from 'vue'
 import XEUtils from 'xe-utils/ctor'
+import type {SalesOrderMaterialDto} from "@/application/model/dto/SalesOrderMaterialDto.ts";
 
 export class EditableItem<T> {
   isNew?: boolean
