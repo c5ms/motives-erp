@@ -32,10 +32,10 @@ public class Supplier extends AbstractDomainRoot {
     @Column(name = "short_name", nullable = false, length = 100)
     private String shortName;// 供应商简称
 
-    @Column(name = "is_fabric" , nullable = false)
+    @Column(name = "is_fabric" )
     private Boolean isFabric;// 供应商是否为面料供应商
 
-    @Column(name = "is_accessory" , nullable = false)
+    @Column(name = "is_accessory" )
     private Boolean isAccessory;// 供应商是否为辅料供应商
 
     @Column(name = "country", length = 100)

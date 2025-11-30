@@ -126,8 +126,8 @@ import XEUtils from "xe-utils/ctor";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import companyProfileUtils from "@/application/service/companyProfileUtils.ts";
-import SysEnums from "@/application/model/SysDictionary.ts";
+import companyProfileUtils from "@/application/service/CompanyProfileService.ts";
+import SysEnums from "@/application/model/dictionary/SysDictionary.ts";
 import CompanyProfileStatus from "@/application/model/enums/CompanyProfileStatus.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 

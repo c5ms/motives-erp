@@ -65,7 +65,7 @@ import SalesOrderExecutionOrders from "@/application/view/component/order/SalesO
 import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto";
 import XEUtils from "xe-utils/ctor";
 import SalesOrderExecutionMaterials from "@/application/view/component/order/SalesOrderExecutionMaterials.vue";
-import SysEnums from "@/application/model/SysDictionary.ts";
+import SysEnums from "@/application/model/dictionary/SysDictionary.ts";
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 
 const props = defineProps<{

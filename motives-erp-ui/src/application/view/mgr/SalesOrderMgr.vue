@@ -297,7 +297,7 @@
 </template>
 
 <script setup lang="ts">
-import {computed, onMounted, ref, useTemplateRef, watch} from "vue";
+import {onMounted, ref, useTemplateRef, watch} from "vue";
 import {Add, Check, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
@@ -318,10 +318,10 @@ import salesOrderApi from "@/application/api/salesOrderApi.ts";
 import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto";
 import type {SalesOrderItemDto} from "@/application/model/dto/SalesOrderItemDto";
 import type {SalesOrderQuery} from "@/application/model/query/SalesOrderQuery";
-import SysEnums from "@/application/model/SysDictionary.ts";
+import SysEnums from "@/application/model/dictionary/SysDictionary.ts";
 import SalesOrderStatus from "@/application/model/enums/SalesOrderStatus.ts";
-import salesOrderUtils from "@/application/service/salesOrderUtils.ts";
-import bizDictionary from "@/application/model/BizDictionary.ts";
+import salesOrderUtils from "@/application/service/SalesOrderService.ts";
+import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 
 const salesOrderForm = useTemplateRef<FormInstance>("salesOrderForm");
 const salesOrderEditor = useDataEditor<SalesOrderDto>();

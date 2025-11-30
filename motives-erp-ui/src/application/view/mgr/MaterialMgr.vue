@@ -114,13 +114,13 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import materialApi from "@/application/api/materialApi.ts";
 import type {MaterialDto} from "@/application/model/dto/MaterialDto";
 import type {MaterialQuery} from "@/application/model/query/MaterialQuery";
-import SysEnums from "@/application/model/SysDictionary.ts";
-import bizDictionary from "@/application/model/BizDictionary.ts";
+import SysEnums from "@/application/model/dictionary/SysDictionary.ts";
+import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import XEUtils from "xe-utils/ctor";
-import materialUtils from "@/application/service/materialUtils.ts";
+import materialUtils from "@/application/service/MaterialService.ts";
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 import MaterialStatus from "@/application/model/enums/MaterialStatus.ts";
 

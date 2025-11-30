@@ -13,7 +13,7 @@ const anonymous: Subject = {
   createAt: '',
 }
 
-export class AuthenticationStore extends AbstractStore {
+export class AuthStore extends AbstractStore {
   private subject: Subject = anonymous;
   private user?: any;
 
@@ -73,4 +73,4 @@ export class AuthenticationStore extends AbstractStore {
   }
 }
 
-export default reactive(new AuthenticationStore()) as AuthenticationStore
+export default reactive(new AuthStore()) as AuthStore

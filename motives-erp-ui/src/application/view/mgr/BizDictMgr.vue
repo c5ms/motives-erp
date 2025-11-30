@@ -104,24 +104,23 @@ import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
-import bizDictUtils from "@/application/service/bizDictUtils.ts";
-import SysEnums from "@/application/model/SysDictionary.ts";
+import bizDictUtils from "@/application/service/BizDictService.ts";
+import SysEnums from "@/application/model/dictionary/SysDictionary.ts";
 import BizDictStatus from "@/application/model/enums/BizDictStatus.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {DictionarySchema} from "@/framework/util/Dictionary.ts";
-import BizDictionary from "@/application/model/BizDictionary.ts";
+import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import BizDictImport from "@/application/view/component/bizdict/BizDictImport.vue";
-import AppBlock from "@/framework/component/AppBlock.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 
 const bizDictForm = useTemplateRef<FormInstance>('bizDictForm')
 const bizDictEditor = useDataEditor<BizDictDto>();
+const bizDictImporter = useDataEditor<DictionarySchema>();
 const bizDictGrid = useDataGrid<BizDictDto>();
 
 const schemas = Object.values(BizDictionary).map(item => item.schema) as DictionarySchema[];
 const selectedSchema = ref<DictionarySchema | null>(null);
 const canEditBizDict = computed(() => selectedSchema.value !== null);
-const bizDictImporter = useDataEditor<DictionarySchema>();
 
 const handleSelectSchema = (row: DictionarySchema) => {
   selectedSchema.value = row;

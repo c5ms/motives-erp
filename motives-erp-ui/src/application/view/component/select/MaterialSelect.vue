@@ -34,8 +34,7 @@ import {onMounted} from "vue";
 import {Refresh} from "@icon-park/vue-next";
 import {get} from "@vueuse/core";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import bizDictionary from "@/application/model/BizDictionary.ts";
-import SysEnums from "@/application/model/SysDictionary.ts";
+import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 import type {MaterialDto} from "@/application/model/dto/MaterialDto.ts";
 

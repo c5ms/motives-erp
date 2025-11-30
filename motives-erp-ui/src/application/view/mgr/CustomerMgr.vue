@@ -259,7 +259,7 @@
 
 <script setup lang="ts">
 import {onMounted, useTemplateRef} from "vue";
-import {Add, Check, Copy, Delete, Save, Search, Undo, Close, CheckOne} from "@icon-park/vue-next";
+import {Add, Check, CheckOne, Close, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -278,10 +278,10 @@ import customerApi from "@/application/api/customerApi.ts";
 import type {CustomerDto} from "@/application/model/dto/CustomerDto";
 import type {CustomerContactDto} from "@/application/model/dto/CustomerContactDto";
 import type {CustomerQuery} from "@/application/model/query/CustomerQuery";
-import SysEnums from "@/application/model/SysDictionary.ts";
+import SysEnums from "@/application/model/dictionary/SysDictionary.ts";
 import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
-import customerUtils from "@/application/service/customerUtils.ts";
-import bizDictionary from "@/application/model/BizDictionary.ts";
+import customerUtils from "@/application/service/CustomerService.ts";
+import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 
 const customerForm = useTemplateRef<FormInstance>("customerForm");
 const customerEditor = useDataEditor<CustomerDto>();

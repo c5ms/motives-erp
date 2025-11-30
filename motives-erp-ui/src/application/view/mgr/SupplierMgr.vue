@@ -220,13 +220,13 @@ import XEUtils from "xe-utils/ctor";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import supplierUtils from "@/application/service/supplierUtils.ts";
+import supplierUtils from "@/application/service/SupplierService.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import SysEnums from "@/application/model/SysDictionary.ts";
+import SysEnums from "@/application/model/dictionary/SysDictionary.ts";
 import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
 import AppTag from "@/framework/component/AppTag.vue";
-import bizDictionary from "@/application/model/BizDictionary.ts";
+import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 
 const supplierForm = useTemplateRef<FormInstance>('supplierForm')
 const supplierEditor = useDataEditor<SupplierDto>();

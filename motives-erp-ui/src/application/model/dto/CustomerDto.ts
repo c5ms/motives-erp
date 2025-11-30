@@ -1,5 +1,5 @@
 import type {CustomerContactDto} from "./CustomerContactDto";
-import SysEnums from "@/application/model/SysDictionary.ts";
+import SysEnums from "@/application/model/dictionary/SysDictionary.ts";
 
 export interface CustomerDto {
   id?: number;

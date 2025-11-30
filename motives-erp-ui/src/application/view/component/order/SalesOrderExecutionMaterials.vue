@@ -132,11 +132,10 @@ import XEUtils from "xe-utils/ctor";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import MaterialSelect from "@/application/view/component/select/MaterialSelect.vue";
-import bizDictionary from "@/application/model/BizDictionary.ts";
+import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import type {MaterialDto} from "@/application/model/dto/MaterialDto";
 import {computed} from "vue";
-import SysEnums from "@/application/model/SysDictionary.ts";
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 
 const props = defineProps<{

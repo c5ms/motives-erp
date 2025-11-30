@@ -2,7 +2,6 @@ import http from "@/application/common/http.ts";
 import type {LoginCommand} from "@/application/model/command/LoginCommand";
 import type {LoginResult} from "@/application/model/dto/LoginResult";
 import type {AuthenticationDto} from "@/application/model/dto/AuthenticationDto";
-import type {UserDto} from "@/application/model/dto/UserDto";
 
 const authApi = {
   login(command: LoginCommand) {

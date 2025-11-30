@@ -2,7 +2,6 @@ import {ref} from "vue";
 import customerApi from "@/application/api/customerApi.ts";
 import type {CustomerDto} from "@/application/model/dto/CustomerDto";
 import {useThrottleFn} from "@vueuse/core"
-import SysEnums from "@/application/model/SysDictionary.ts";
 import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
 
 const items = ref<CustomerDto[]>([])

@@ -79,7 +79,7 @@
 
 <script setup lang="ts">
 import {onMounted, useTemplateRef} from "vue";
-import {Add, Check, Copy, Delete, Save, Search, Undo, Close, CheckOne} from "@icon-park/vue-next";
+import {Add, Check, CheckOne, Close, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
@@ -95,11 +95,10 @@ import XEUtils from "xe-utils/ctor";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import clauseUtils from "@/application/service/clauseUtils.ts";
-import SysEnums from "@/application/model/SysDictionary.ts";
+import clauseUtils from "@/application/service/ClauseService.ts";
+import SysEnums from "@/application/model/dictionary/SysDictionary.ts";
 import ClauseStatus from "@/application/model/enums/ClauseStatus.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import {Editor, Toolbar} from '@wangeditor-next/editor-for-vue2'
 import RichTextEditor from "@/application/view/component/common/RichTextEditor.vue";
 
 const clauseForm = useTemplateRef<FormInstance>('clauseForm')
