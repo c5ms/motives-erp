@@ -23,7 +23,7 @@
           </el-input>
         </app-grid-params-field>
         <app-grid-params-field label="状态">
-          <app-dict-select :dictionary="SysEnums.QuotationStatus" v-model="quotationGridQuery.query.status" clearable placeholder="全部"/>
+          <app-dict-select :dictionary="SysDictionary.QuotationStatus" v-model="quotationGridQuery.query.status" clearable placeholder="全部"/>
         </app-grid-params-field>
       </template>
 
@@ -39,7 +39,7 @@
       <template #data>
         <el-table height="100%" row-key="id" border :data="quotationGrid.rows" highlight-current-row show-overflow-tooltip>
           <el-table-column label="报价单编号" prop="no" :formatter="appGridFormatter.link(handleOpenQuotation)" width="180" align="center" header-align="center"/>
-          <el-table-column label="状态" prop="status" width="100" :formatter="appGridFormatter.dict(SysEnums.QuotationStatus)" align="center" header-align="center"/>
+          <el-table-column label="状态" prop="status" width="100" :formatter="appGridFormatter.dict(SysDictionary.QuotationStatus)" align="center" header-align="center"/>
           <el-table-column label="客户" prop="customerName" width="150" header-align="center"/>
           <el-table-column label="季节" prop="season" width="100" header-align="center"/>
           <el-table-column label="款号" prop="styleNo" width="120" header-align="center"/>
@@ -112,7 +112,7 @@ import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
 import AppPage from "@/framework/component/AppPage.vue";
-import SysEnums from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import QuotationStatus from "@/application/model/enums/QuotationStatus.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";

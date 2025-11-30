@@ -1,6 +1,6 @@
 import type {SalesOrderBudget} from "./SalesOrderBudget";
 import type {SalesOrderItemDto} from "./SalesOrderItemDto";
-import SysEnums from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 
 export interface SalesOrderDto {
   id?: number;

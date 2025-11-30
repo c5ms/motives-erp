@@ -1,4 +1,4 @@
-import SysEnums from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 
 export interface QuotationQuery {
   no?: string;
@@ -6,6 +6,6 @@ export interface QuotationQuery {
   season?: string;
   styleNo?: string;
   productName?: string;
-  status?: SysEnums.QuotationStatus;
+  status?: SysDictionary.QuotationStatus;
 }
 

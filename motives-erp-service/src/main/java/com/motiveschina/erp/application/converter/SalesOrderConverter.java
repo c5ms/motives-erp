@@ -76,15 +76,22 @@ public class SalesOrderConverter {
             return Collections.emptyList();
         }
         return items.stream()
-            .map(item -> SalesOrderItemDto.builder()
-                .id(item.getId())
-                .color(item.getColor())
-                .colorEn(item.getColorEn())
-                .colorCode(item.getColorCode())
-                .size(item.getSize())
-                .quantity(item.getQuantity())
-                .build())
+            .map(this::toItemDto)
             .collect(Collectors.toList());
+    }
+
+    public SalesOrderItemDto toItemDto(SalesOrderItem item) {
+        if (item == null) {
+            return null;
+        }
+        return SalesOrderItemDto.builder()
+            .id(item.getId())
+            .color(item.getColor())
+            .colorEn(item.getColorEn())
+            .colorCode(item.getColorCode())
+            .size(item.getSize())
+            .quantity(item.getQuantity())
+            .build();
     }
 }
 

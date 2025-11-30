@@ -18,7 +18,7 @@
                 <span class="font-medium">{{ state.quotation!.no || '待生成' }}</span>
               </el-form-item>
               <el-form-item label="状态">
-                <app-dict-render :dictionary="SysEnums.QuotationStatus" :value="state.quotation!.status"/>
+                <app-dict-render :dictionary="SysDictionary.QuotationStatus" :value="state.quotation!.status"/>
               </el-form-item>
               <el-form-item label="客户" prop="customerId" :rules="[{required:true,message:'请选择客户'}]">
                 <el-select v-model="quotationData.customerId" placeholder="请选择客户" filterable class="w-full">
@@ -50,7 +50,7 @@
               <span class="font-medium">{{ state.quotation!.no || '待生成' }}</span>
             </el-descriptions-item>
             <el-descriptions-item label="状态">
-              <app-dict-render :dictionary="SysEnums.QuotationStatus" :value="state.quotation!.status"/>
+              <app-dict-render :dictionary="SysDictionary.QuotationStatus" :value="state.quotation!.status"/>
             </el-descriptions-item>
             <el-descriptions-item label="客户">
               <span class="font-medium">{{ state.quotation!.customerName || '未选择' }}</span>
@@ -93,7 +93,7 @@ import {Back, Check, Delete, Edit, FileText} from "@icon-park/vue-next";
 import quotationUtils from "@/application/service/QuotationService.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import XEUtils from "xe-utils/ctor";
-import SysEnums from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import QuotationItems from "@/application/view/component/quotation/QuotationItems.vue";
 import customerApi from "@/application/api/customerApi.ts";

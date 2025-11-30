@@ -16,7 +16,7 @@
             <span class="font-medium">{{ state.execution!.name || '未设置' }}</span>
           </el-descriptions-item>
           <el-descriptions-item label="状态">
-            <app-dict-render :dictionary="SysEnums.SalesOrderExecutionStatus" :value="state.execution!.status"/>
+            <app-dict-render :dictionary="SysDictionary.SalesOrderExecutionStatus" :value="state.execution!.status"/>
           </el-descriptions-item>
           <el-descriptions-item label="客户">
             <span class="font-medium">{{ state.execution!.customer?.name || '未选择' }}</span>
@@ -65,7 +65,7 @@ import SalesOrderExecutionOrders from "@/application/view/component/order/SalesO
 import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto";
 import XEUtils from "xe-utils/ctor";
 import SalesOrderExecutionMaterials from "@/application/view/component/order/SalesOrderExecutionMaterials.vue";
-import SysEnums from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 
 const props = defineProps<{

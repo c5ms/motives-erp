@@ -1,4 +1,4 @@
-import SysEnums from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 
 export interface SalesOrderQuery {
   orderNo?: string;
@@ -6,6 +6,6 @@ export interface SalesOrderQuery {
   customerOrderNo?: string;
   customerId?: number;
   orderType?: string;
-  status?: SysEnums.SalesOrderStatus;
+  status?: SysDictionary.SalesOrderStatus;
 }
 

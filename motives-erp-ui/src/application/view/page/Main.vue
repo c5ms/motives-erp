@@ -54,7 +54,7 @@
 
           <template #menuFooter>
             <div class="text-white p-2 text-center w-full">
-              <el-button type="text" plain size="large" @click="state.collapseMenu=!state.collapseMenu">
+              <el-button link plain size="large" @click="state.collapseMenu=!state.collapseMenu">
                 <IndentLeft size="22px"/>
               </el-button>
             </div>

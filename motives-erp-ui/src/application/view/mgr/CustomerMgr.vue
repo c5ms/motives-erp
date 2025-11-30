@@ -10,7 +10,7 @@
           <el-input v-model="customerGridParams.query.name" clearable placeholder="请输入客户名称"/>
         </app-grid-params-field>
         <app-grid-params-field label="状态">
-          <app-dict-select v-model="customerGridParams.query.status" :dictionary="SysEnums.PartnerStatus" clearable placeholder="全部"/>
+          <app-dict-select v-model="customerGridParams.query.status" :dictionary="SysDictionary.PartnerStatus" clearable placeholder="全部"/>
         </app-grid-params-field>
       </template>
 
@@ -34,7 +34,7 @@
           <el-table-column label="支付方式" prop="paymentMethod" width="140" :formatter="appGridFormatter.dict(bizDictionary.PaymentMethod)"/>
           <el-table-column label="是否投保" prop="isInsured" width="100" align="center" :formatter="appGridFormatter.yesOrNo('是','否')"/>
           <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
-          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysEnums.PartnerStatus)"/>
+          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.PartnerStatus)"/>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
               <el-button :icon="Copy" @click="handleCopyCustomer(row)"/>
@@ -278,7 +278,7 @@ import customerApi from "@/application/api/customerApi.ts";
 import type {CustomerDto} from "@/application/model/dto/CustomerDto";
 import type {CustomerContactDto} from "@/application/model/dto/CustomerContactDto";
 import type {CustomerQuery} from "@/application/model/query/CustomerQuery";
-import SysEnums from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
 import customerUtils from "@/application/service/CustomerService.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";

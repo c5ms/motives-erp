@@ -1,4 +1,4 @@
-import SysEnums from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 
 export interface SupplierQuery {
   name?: string;
@@ -12,6 +12,6 @@ export interface SupplierQuery {
   nature?: string;
   isGrsCertification?: boolean;
   isOversea?: boolean;
-  status?: SysEnums.PartnerStatus;
+  status?: SysDictionary.PartnerStatus;
 }
 

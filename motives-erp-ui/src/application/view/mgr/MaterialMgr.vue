@@ -16,7 +16,7 @@
               <el-input v-model="materialGridParams.query.name" clearable placeholder="请输入物料名称"/>
             </app-grid-params-field>
             <app-grid-params-field label="状态">
-              <app-dict-select v-model="materialGridParams.query.status" :dictionary="SysEnums.BizDictStatus" clearable placeholder="全部"/>
+              <app-dict-select v-model="materialGridParams.query.status" :dictionary="SysDictionary.BizDictStatus" clearable placeholder="全部"/>
             </app-grid-params-field>
           </template>
 
@@ -36,7 +36,7 @@
               <el-table-column label="物料名称" prop="name" min-width="200" :formatter="appGridFormatter.link(handleEditMaterial)"/>
               <el-table-column label="单位" prop="unit" width="100" :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit)"/>
               <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
-              <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysEnums.BizDictStatus)"/>
+              <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.BizDictStatus)"/>
               <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
                 <el-button-group>
                   <el-button :icon="Copy" @click="handleCopyMaterial(row)"/>
@@ -114,7 +114,7 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import materialApi from "@/application/api/materialApi.ts";
 import type {MaterialDto} from "@/application/model/dto/MaterialDto";
 import type {MaterialQuery} from "@/application/model/query/MaterialQuery";
-import SysEnums from "@/application/model/dictionary/SysDictionary.ts";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";

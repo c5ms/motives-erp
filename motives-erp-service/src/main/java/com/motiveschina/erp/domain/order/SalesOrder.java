@@ -20,6 +20,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 
 @Table(name = "sales_order")
@@ -253,6 +255,52 @@ public class SalesOrder extends AbstractDomainRoot {
         this.totalQuantity = this.items.stream()
             .mapToInt(SalesOrderItem::getQuantity)
             .sum();
+    }
+
+    // 计算订单所有的颜色集合
+    public void summarizeColors() {
+        this.colors = this.items.stream()
+            .map(SalesOrderItem::getColor)
+            .distinct()
+            .toList();
+    }
+
+    // 计算订单所有的尺码集合
+    public void summarizeSizes() {
+        this.sizes = this.items.stream()
+            .map(SalesOrderItem::getSize)
+            .distinct()
+            .toList();
+    }
+
+    @PrePersist
+    @PreUpdate
+    public void tidyState(){
+        this.calculateTotalQuantity();
+        this.summarizeColors();
+        this.summarizeSizes();
+    }
+
+
+    public Optional<SalesOrderItem> findItem(Long itemId) {
+        if (itemId == null) {
+            return Optional.empty();
+        }
+        return this.items.stream()
+            .filter(item -> Objects.equals(item.getId(), itemId))
+            .findFirst();
+    }
+
+    public SalesOrderItem createNewItem() {
+        var item = new SalesOrderItem();
+        item.setSalesOrder(this);
+        this.items.add(item);
+        return item;
+    }
+
+    public void removeItems(List<Long> itemIds) {
+        this.items.removeIf(item -> itemIds.contains(item.getId()));
+        calculateTotalQuantity();
     }
 
 }
