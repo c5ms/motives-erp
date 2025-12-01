@@ -10,9 +10,9 @@ import lombok.experimental.FieldNameConstants;
 public class SalesOrderMaterialConsumption {
 
     /**
-     * 成衣用量
+     * 成衣尺码
      */
-    private String garmentConsumption;
+    private String garmentSize;
 
     /**
      * 物料用量

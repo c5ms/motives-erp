@@ -88,6 +88,7 @@
         </div>
       </el-table-column>
       <el-table-column label="配色" align="center" label-class-name="bg-blue-100">
+        <div v-if="props.execution.colors?.length==0" >无订单可配置</div>
         <el-table-column v-for="(color) in props.execution.colors" :label="color" width="80" v-slot="{row}">
           <inline-editor :is-editing="row.isEditing && row.item.isColorSeparated"
                                 @input="(value:string)=>handleConfigColor(row,value,color)"
@@ -96,10 +97,21 @@
         </el-table-column>
       </el-table-column>
       <el-table-column label="配码" align="center" label-class-name="bg-blue-100">
+        <div v-if="props.execution.sizes?.length==0" >无订单可配置</div>
         <el-table-column v-for="(size) in props.execution.sizes" :label="size" width="80" v-slot="{row}">
           <inline-editor :is-editing="row.isEditing && row.item.isSizeSeparated"
                                 @input="(value:string)=>handleConfigSize(row,value,size)"
                                 :display="readConfigSize(row, size)"/>
+        </el-table-column>
+      </el-table-column>
+      <el-table-column label="单耗" align="center" label-class-name="bg-green-100">
+        <div v-if="props.execution.sizes?.length==0" >无订单可配置</div>
+        <el-table-column v-for="(size) in props.execution.sizes" :label="size" width="80" v-slot="{row}">
+          <inline-editor :is-editing="row.isEditing && row.item.isConsumptionSeparated"
+                                type="number"
+                                :precision="2"
+                                @input="(value:string)=>handleConfigConsumption(row,value,size)"
+                                :display="readConfigConsumption(row, size)"/>
         </el-table-column>
       </el-table-column>
       <el-table-column label="操作" width="120" align="center" v-slot="{row}" fixed="right">
@@ -149,12 +161,6 @@ const materials = computed(() => {
 const isAccessory = computed(() => props.category === MaterialCategory.ACCESSORY.name)
 const isFabric = computed(() => props.category === MaterialCategory.FABRIC.name)
 
-const allow=computed(()=>{
-  return {
-    configColor: isFabric || isAccessory,
-    configSize:  isAccessory,
-  }
-})
 
 const {
   markChanged,
@@ -278,6 +284,40 @@ const readConfigSize = (row: EditableItem<SalesOrderMaterialDto>, garmentSize: s
     return
   }
   return cfg.materialSize || ''
+}
+
+const handleConfigConsumption = (row: EditableItem<SalesOrderMaterialDto>, materialConsumption: string, garmentSize: string) => {
+  markChanged(row)
+  if (!row.item.consumptions) {
+    row.item.consumptions = []
+  }
+  const cfg = row.item.consumptions.filter(item => item.garmentSize === garmentSize)[0]
+  if (!cfg) {
+    row.item.consumptions.push({
+      garmentSize,
+      materialConsumption: materialConsumption
+    })
+    return
+  }
+  cfg.materialConsumption = materialConsumption
+}
+
+const readConfigConsumption = (row: EditableItem<SalesOrderMaterialDto>, garmentSize: string) => {
+  if (!row.item.isConsumptionSeparated) {
+    return row.item.consumption
+  }
+  if (!row.item.consumptions) {
+    row.item.consumptions = []
+  }
+  const cfg = row.item.consumptions.filter(item => item.garmentSize === garmentSize)[0]
+  if (!cfg) {
+    row.item.consumptions.push({
+      garmentSize,
+      materialConsumption: ''
+    })
+    return
+  }
+  return cfg.materialConsumption || ''
 }
 
 const getRowClass = ({row}: { row: EditableItem<SalesOrderMaterialDto> }) => {

@@ -2,10 +2,12 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.SalesOrderMaterialColorDto;
+import com.motiveschina.erp.application.model.dto.SalesOrderMaterialConsumptionDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderMaterialDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderMaterialSizeDto;
 import com.motiveschina.erp.domain.order.SalesOrderMaterial;
 import com.motiveschina.erp.domain.order.SalesOrderMaterialColor;
+import com.motiveschina.erp.domain.order.SalesOrderMaterialConsumption;
 import com.motiveschina.erp.domain.order.SalesOrderMaterialRepository;
 import com.motiveschina.erp.domain.order.SalesOrderMaterialSize;
 import lombok.RequiredArgsConstructor;
@@ -66,7 +68,7 @@ public class SalesOrderMaterialConverter {
             .size(material.getSize())
             .colors(toColorDtos(material.getColors()))
             .sizes(toSizeDtos(material.getSizes()))
-            .consumptions(material.getConsumptions())
+            .consumptions(toConsumptionDtos(material.getConsumptions()))
             .build();
     }
 
@@ -90,6 +92,18 @@ public class SalesOrderMaterialConverter {
             .map(size -> SalesOrderMaterialSizeDto.builder()
                 .garmentSize(size.getGarmentSize())
                 .materialSize(size.getMaterialSize())
+                .build())
+            .collect(Collectors.toList());
+    }
+
+    private List<SalesOrderMaterialConsumptionDto> toConsumptionDtos(List<SalesOrderMaterialConsumption> consumptions) {
+        if (consumptions == null) {
+            return null;
+        }
+        return consumptions.stream()
+            .map(consumption -> SalesOrderMaterialConsumptionDto.builder()
+                .garmentSize(consumption.getGarmentSize())
+                .materialConsumption(consumption.getMaterialConsumption())
                 .build())
             .collect(Collectors.toList());
     }

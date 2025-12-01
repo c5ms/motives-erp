@@ -6,7 +6,7 @@ import com.motiveschina.erp.domain.order.SalesOrderMaterialProgress;
 import com.motiveschina.erp.domain.order.SalesOrderMaterialStatus;
 import com.motiveschina.erp.application.model.dto.SalesOrderMaterialColorDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderMaterialSizeDto;
-import com.motiveschina.erp.domain.order.SalesOrderMaterialConsumption;
+import com.motiveschina.erp.application.model.dto.SalesOrderMaterialConsumptionDto;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -114,7 +114,7 @@ public class SalesOrderMaterialDto {
     @Schema(description = "物料分码明细")
     private List<SalesOrderMaterialSizeDto> sizes;
 
-    @Schema(description = "物料分码分量明细")
-    private List<SalesOrderMaterialConsumption> consumptions;
+    @Schema(description = "物料分用量明细")
+    private List<SalesOrderMaterialConsumptionDto> consumptions;
 }
 
