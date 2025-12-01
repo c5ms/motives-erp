@@ -1,12 +1,14 @@
 <script setup lang="ts">
 
-import {useTemplateRef} from "vue";
+import {useTemplateRef, computed, nextTick} from "vue";
+import utils from "@/framework/util/Utils.ts";
 
 const input = useTemplateRef('input')
 
 const emits = defineEmits<{
   (e: 'update:modelValue', value: string): void;
   (e: 'input', value: string): void;
+  (e: 'change'): void;
 }>()
 
 const props = withDefaults(
@@ -15,13 +17,15 @@ const props = withDefaults(
     isEditing: boolean;
     disabled?: boolean;
     display?: any;
-    type?: 'text' | 'textarea' | 'number'
+    type?: 'text' | 'textarea' | 'number';
+    precision?: number;
   }>(),
   {
     isEditing: false,
     disabled: false,
     display: null,
-    type: 'text'
+    type: 'text',
+    precision: undefined
   }
 )
 
@@ -30,36 +34,69 @@ const handleInput = (value: string) => {
   emits('input', value)
 }
 
-const handleDblCLick = () => {
-  input.value.focus()
+const handleChange = () => {
+  emits('change')
 }
 
+const handleDblCLick = () => {
+  nextTick(()=>{
+    setTimeout(()=>{
+      (input.value as HTMLInputElement).focus()
+      (input.value as HTMLInputElement).select();
+    },100)
+  })
+}
+
+const step = computed(() => {
+  if (props.type === 'number' && props.precision !== undefined) {
+    return Math.pow(10, -props.precision)
+  }
+  return undefined
+})
+
+
+const showInput = computed(() => {
+  return props.isEditing && !props.disabled
+})
+
+const formattedDisplay = computed(() => {
+  const value = props.display || props.modelValue
+  if (props.type === 'number' && props.precision !== undefined && value !== null && value !== undefined && value !== '') {
+    const numValue = typeof value === 'string' ? parseFloat(value) : value
+    if (!isNaN(numValue)) {
+      return utils.formatter.number(numValue, {digits: props.precision})
+    }
+  }
+  return value
+})
 
 </script>
 
 <template>
-  <div @dblclick="handleDblCLick">
+  <div @dblclick="handleDblCLick" class="inline-block w-full">
 
-    <template v-if="props.isEditing">
+    <template v-if="showInput">
       <input class="app-table-column-input"
              ref="input"
              :disabled="props.disabled"
              :value="props.display||props.modelValue"
              @input="e=>{handleInput((e.target as HTMLInputElement)?.value!)}"
+             @change="handleChange"
              v-if="props.type==='text'||props.type==='number'"
-
-             :type="props.type"/>
+             :type="props.type"
+             :step="step"/>
       <textarea class="app-table-column-input"
                 ref="input"
                 :disabled="props.disabled"
                 :value="props.display||props.modelValue"
                 @input="e=>{handleInput((e.target as HTMLInputElement)?.value!)}"
+                @change="handleChange"
                 v-if="props.type==='textarea'"/>
     </template>
 
-    <span v-if="!props.isEditing"
+    <span v-if="!showInput"
           class="font-bold text-blue-600 grow"
-          :class="{'line-through  line-through text-gray-300': props.disabled}">{{ props.display || props.modelValue }}</span>
+          :class="{'line-through  line-through text-gray-300': props.disabled}">{{ formattedDisplay || '-' }}</span>
   </div>
 </template>
 

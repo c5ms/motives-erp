@@ -11,11 +11,10 @@
       <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addNew()">添加</el-button>
     </template>
 
-    {{ editableItems.map(item => item.item) }}
     <el-table :data="editableItems" border empty-text="暂无面料项目" :row-class-name="getRowClass" @row-dblclick="(row:EditableItem<SalesOrderMaterialDto>)=>startEdit(row)" native-scrollbar key="item.id">
       <el-table-column label="ID" width="60" prop="item.id" :formatter="appGridFormatter.onEmpty('新')" fixed="left"/>
       <el-table-column label="部位" width="60" v-slot="{row}" fixed="left">
-        <editable-array-input :is-editing="row.isEditing" v-model="row.item.part" @change="markChanged(row)"/>
+        <inline-editor type="textarea" :is-editing="row.isEditing" v-model="row.item.part" @change="markChanged(row)"/>
       </el-table-column>
       <el-table-column label="物料" width="200" v-slot="{row}" fixed="left">
         <el-descriptions :column="1" border label-width="4em">
@@ -33,11 +32,10 @@
         <div class="flex space-x-1">
           <el-descriptions :column="1" border label-width="4em" class="flex-3">
             <el-descriptions-item label="规格" label-align="right">
-              <editable-array-input :is-editing="row.isEditing" v-model="row.item.specification" @change="markChanged(row)"/>
+              <inline-editor :is-editing="row.isEditing" v-model="row.item.specification" @change="markChanged(row)"/>
             </el-descriptions-item>
-
             <el-descriptions-item label="成分" label-align="right">
-              <editable-array-input :is-editing="row.isEditing" v-model="row.item.composition" @change="markChanged(row)"/>
+              <inline-editor :is-editing="row.isEditing" v-model="row.item.composition" @change="markChanged(row)"/>
             </el-descriptions-item>
           </el-descriptions>
         </div>
@@ -45,10 +43,10 @@
       <el-table-column label="参数" width="200" v-slot="{row}">
         <el-descriptions :column="1" border label-width="4em" class="flex-2">
           <el-descriptions-item label="幅宽" label-align="right">
-            <editable-array-input :is-editing="row.isEditing" v-model="row.item.width" @change="markChanged(row)"/>
+            <inline-editor :is-editing="row.isEditing" v-model="row.item.width" @change="markChanged(row)"/>
           </el-descriptions-item>
           <el-descriptions-item label="克重" label-align="right">
-            <editable-array-input :is-editing="row.isEditing" type="number"  v-model="row.item.gramWeight" @change="markChanged(row)"/>
+            <inline-editor :is-editing="row.isEditing" type="number"  :precision="2" v-model="row.item.gramWeight" @change="markChanged(row)"/>
           </el-descriptions-item>
         </el-descriptions>
       </el-table-column>
@@ -57,13 +55,13 @@
           <el-descriptions :column="1" border label-width="4em" class="flex-1">
             <el-descriptions-item label="损耗" label-align="right">
               <div class="flex  items-center space-x-1">
-                <editable-array-input :is-editing="row.isEditing" type="number" v-model="row.item.lossRate" @change="markChanged(row)"/>
+                <inline-editor :is-editing="row.isEditing" type="number" v-model="row.item.lossRate" @change="markChanged(row)"/>
                 <span>%</span>
               </div>
             </el-descriptions-item>
             <el-descriptions-item label="单耗" label-align="right">
               <div class="flex items-center space-x-1">
-                <editable-array-input :is-editing="row.isEditing" type="number" :disabled="row.item.isConsumptionSeparated" v-model="row.item.consumption" @change="markChanged(row)"/>
+                <inline-editor :is-editing="row.isEditing" type="number" :disabled="row.item.isConsumptionSeparated" v-model="row.item.consumption" @change="markChanged(row)"/>
                 <app-dict-render :dictionary="bizDictionary.MaterialUnit" v-if="row.item.material" :value="row.item.material.unit" plain/>
                 <el-checkbox v-model="row.item.isConsumptionSeparated" :disabled="!row.isEditing " @change="markChanged(row)">分量</el-checkbox>
               </div>
@@ -73,7 +71,7 @@
           <el-descriptions :column="1" border label-width="4em" class="flex-1">
             <el-descriptions-item label="颜色" label-align="right">
               <div class="flex  items-center space-x-1">
-                <editable-array-input :is-editing="row.isEditing"
+                <inline-editor :is-editing="row.isEditing"
                                       :disabled="row.item.isColorSeparated"
                                       v-model="row.item.color"
                                       @change="markChanged(row)"/>
@@ -82,7 +80,7 @@
             </el-descriptions-item>
             <el-descriptions-item label="尺码" label-align="right">
               <div class="flex  items-center space-x-1">
-                <editable-array-input :is-editing="row.isEditing" :disabled="row.item.isSizeSeparated" v-model="row.item.size" @change="markChanged(row)"/>
+                <inline-editor :is-editing="row.isEditing" :disabled="row.item.isSizeSeparated" v-model="row.item.size" @change="markChanged(row)"/>
                 <el-checkbox v-model="row.item.isSizeSeparated" :disabled="!row.isEditing" @change="markChanged(row)">分码</el-checkbox>
               </div>
             </el-descriptions-item>
@@ -90,16 +88,16 @@
         </div>
       </el-table-column>
       <el-table-column label="配色" align="center" label-class-name="bg-blue-100">
-        <el-table-column v-for="(color,idx) in props.execution.colors" :label="color" width="80" v-slot="{row}">
-          <editable-array-input :is-editing="row.isEditing && row.item.isColorSeparated"
+        <el-table-column v-for="(color) in props.execution.colors" :label="color" width="80" v-slot="{row}">
+          <inline-editor :is-editing="row.isEditing && row.item.isColorSeparated"
                                 @input="(value:string)=>handleConfigColor(row,value,color)"
                                 :display="readConfigColor(row, color)"/>
 
         </el-table-column>
       </el-table-column>
       <el-table-column label="配码" align="center" label-class-name="bg-blue-100">
-        <el-table-column v-for="(size,idx) in props.execution.sizes" :label="size" width="80" v-slot="{row}">
-          <editable-array-input :is-editing="row.isEditing && row.item.isSizeSeparated"
+        <el-table-column v-for="(size) in props.execution.sizes" :label="size" width="80" v-slot="{row}">
+          <inline-editor :is-editing="row.isEditing && row.item.isSizeSeparated"
                                 @input="(value:string)=>handleConfigSize(row,value,size)"
                                 :display="readConfigSize(row, size)"/>
         </el-table-column>
@@ -133,7 +131,7 @@ import AppDictRender from "@/framework/component/AppDictRender.vue";
 import type {MaterialDto} from "@/application/model/dto/MaterialDto";
 import {computed} from "vue";
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
-import EditableArrayInput from "@/application/view/component/common/EditableArrayInput.vue";
+import InlineEditor from "@/application/view/component/common/InlineEditor.vue";
 
 const props = defineProps<{
   execution: SalesOrderExecutionDto;
