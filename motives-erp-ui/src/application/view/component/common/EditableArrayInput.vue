@@ -1,33 +1,66 @@
 <script setup lang="ts">
 
+import {useTemplateRef} from "vue";
+
+const input = useTemplateRef('input')
+
 const emits = defineEmits<{
   (e: 'update:modelValue', value: string): void;
   (e: 'input', value: string): void;
 }>()
 
-const props = defineProps<{
-  input?: string;
-  isEditing: boolean;
-  disabled?: boolean;
-  displayValue?: any;
-}>()
+const props = withDefaults(
+  defineProps<{
+    modelValue?: string;
+    isEditing: boolean;
+    disabled?: boolean;
+    display?: any;
+    type?: 'text' | 'textarea' | 'number'
+  }>(),
+  {
+    isEditing: false,
+    disabled: false,
+    display: null,
+    type: 'text'
+  }
+)
 
 const handleInput = (value: string) => {
   emits('update:modelValue', value);
   emits('input', value)
 }
 
+const handleDblCLick = () => {
+  input.value.focus()
+}
+
+
 </script>
 
 <template>
-  <input class="app-table-column-input"
-         :disabled="props.disabled"
-         :value="props.displayValue"
-         @input="e=>{handleInput((e.target as HTMLInputElement)?.value!)}"
-         v-if="props.isEditing"/>
-  <span v-if="!props.isEditing"
-        class="font-bold text-blue-600 grow"
-        :class="{'line-through  line-through text-gray-300': props.disabled}">{{ props.displayValue }}</span>
+  <div @dblclick="handleDblCLick">
+
+    <template v-if="props.isEditing">
+      <input class="app-table-column-input"
+             ref="input"
+             :disabled="props.disabled"
+             :value="props.display||props.modelValue"
+             @input="e=>{handleInput((e.target as HTMLInputElement)?.value!)}"
+             v-if="props.type==='text'||props.type==='number'"
+
+             :type="props.type"/>
+      <textarea class="app-table-column-input"
+                ref="input"
+                :disabled="props.disabled"
+                :value="props.display||props.modelValue"
+                @input="e=>{handleInput((e.target as HTMLInputElement)?.value!)}"
+                v-if="props.type==='textarea'"/>
+    </template>
+
+    <span v-if="!props.isEditing"
+          class="font-bold text-blue-600 grow"
+          :class="{'line-through  line-through text-gray-300': props.disabled}">{{ props.display || props.modelValue }}</span>
+  </div>
 </template>
 
 <style>
