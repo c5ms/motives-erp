@@ -35,7 +35,7 @@ public class SalesOrderExecutionConverter {
         var salesOrderMaterialConverter = SpringUtil.getBean(SalesOrderMaterialConverter.class);
 
         // todo 删除这些开发用的临时数据
-        execution.setSizes(List.of("s", "m", "l"));
+        execution.setSizes(List.of("s", "m", "l", "xl", "xxl"));
         execution.setColors(List.of("红", "蓝", "绿"));
 
         return SalesOrderExecutionDto.builder()
