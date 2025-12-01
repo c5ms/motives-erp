@@ -22,8 +22,8 @@ public class QuotationItem extends AbstractDomainRoot {
     @Column(name = "color", length = 100)
     private String color;// 颜色
 
-    @Column(name = "quantity")
-    private Integer quantity;// 数量
+    @Column(name = "qty")
+    private Integer qty;// 数量
 
     @Column(name = "unit_cost", precision = 20, scale = 2)
     private BigDecimal unitCost;// 单件成本
