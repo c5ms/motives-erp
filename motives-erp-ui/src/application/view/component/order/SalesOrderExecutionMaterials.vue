@@ -53,17 +53,17 @@
       <el-table-column label="配置" width="400" v-slot="{row}">
         <div class="flex space-x-1">
           <el-descriptions :column="1" border label-width="4em" class="flex-1">
-            <el-descriptions-item label="损耗" label-align="right">
-              <div class="flex  items-center space-x-1">
-                <inline-editor :is-editing="row.isEditing" type="number" v-model="row.item.lossRate" @change="markChanged(row)"/>
-                <span>%</span>
-              </div>
-            </el-descriptions-item>
             <el-descriptions-item label="单耗" label-align="right">
               <div class="flex items-center space-x-1">
                 <inline-editor :is-editing="row.isEditing" type="number" :disabled="row.item.isConsumptionSeparated" v-model="row.item.consumption" @change="markChanged(row)"/>
                 <app-dict-render :dictionary="bizDictionary.MaterialUnit" v-if="row.item.material" :value="row.item.material.unit" plain/>
                 <el-checkbox v-model="row.item.isConsumptionSeparated" :disabled="!row.isEditing " @change="markChanged(row)">分量</el-checkbox>
+              </div>
+            </el-descriptions-item>
+            <el-descriptions-item label="损耗" label-align="right">
+              <div class="flex  items-center space-x-1">
+                <inline-editor :is-editing="row.isEditing" type="number" v-model="row.item.lossRate" @change="markChanged(row)"/>
+                <span>%</span>
               </div>
             </el-descriptions-item>
           </el-descriptions>
@@ -91,7 +91,7 @@
         <div v-if="props.execution.colors?.length==0" >无订单可配置</div>
         <el-table-column v-for="(color) in props.execution.colors" :label="color" width="80" v-slot="{row}">
           <inline-editor :is-editing="row.isEditing && row.item.isColorSeparated"
-                                @input="(value:string)=>handleConfigColor(row,value,color)"
+                                @input="(value)=>handleConfigColor(row,value as string,color)"
                                 :display="readConfigColor(row, color)"/>
 
         </el-table-column>
@@ -100,7 +100,7 @@
         <div v-if="props.execution.sizes?.length==0" >无订单可配置</div>
         <el-table-column v-for="(size) in props.execution.sizes" :label="size" width="80" v-slot="{row}">
           <inline-editor :is-editing="row.isEditing && row.item.isSizeSeparated"
-                                @input="(value:string)=>handleConfigSize(row,value,size)"
+                         @input="(value)=>handleConfigSize(row,value as string,size)"
                                 :display="readConfigSize(row, size)"/>
         </el-table-column>
       </el-table-column>
@@ -110,7 +110,7 @@
           <inline-editor :is-editing="row.isEditing && row.item.isConsumptionSeparated"
                                 type="number"
                                 :precision="2"
-                                @input="(value:string)=>handleConfigConsumption(row,value,size)"
+                                @input="(value)=>handleConfigConsumption(row,value as number,size)"
                                 :display="readConfigConsumption(row, size)"/>
         </el-table-column>
       </el-table-column>
@@ -286,7 +286,7 @@ const readConfigSize = (row: EditableItem<SalesOrderMaterialDto>, garmentSize: s
   return cfg.materialSize || ''
 }
 
-const handleConfigConsumption = (row: EditableItem<SalesOrderMaterialDto>, materialConsumption: string, garmentSize: string) => {
+const handleConfigConsumption = (row: EditableItem<SalesOrderMaterialDto>, materialConsumption: number, garmentSize: string) => {
   markChanged(row)
   if (!row.item.consumptions) {
     row.item.consumptions = []
