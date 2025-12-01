@@ -21,7 +21,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 
 @Table(name = "sales_order")
@@ -214,6 +213,13 @@ public class SalesOrder extends AbstractDomainRoot {
     private SalesOrderStatus status = SalesOrderStatus.DRAFT;
 
     /**
+     * 预算状态
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "budget_status", nullable = false, length = 20)
+    private BudgetStatus budgetStatus = BudgetStatus.NONE;
+
+    /**
      * 备注
      */
     @Column(name = "remark")
@@ -308,5 +314,25 @@ public class SalesOrder extends AbstractDomainRoot {
         this.items.removeIf(item -> itemIds.contains(item.getId()));
         calculateTotalQuantity();
     }
+
+    public void calculateBudget() {
+        if (this.budget == null) {
+            return;
+        }
+        if (BudgetStatus.DRAFT.equals(this.budgetStatus)) {
+            BigDecimal managementFee = this.budget.getManagementFee() == null ? BigDecimal.ZERO : this.budget.getManagementFee();
+            BigDecimal processingFee = this.budget.getProcessingFee() == null ? BigDecimal.ZERO : this.budget.getProcessingFee();
+            BigDecimal materialFee = this.budget.getMaterialFee() == null ? BigDecimal.ZERO : this.budget.getMaterialFee();
+            BigDecimal shippingFee = this.budget.getShippingFee() == null ? BigDecimal.ZERO : this.budget.getShippingFee();
+            BigDecimal otherFee = this.budget.getOtherFee() == null ? BigDecimal.ZERO : this.budget.getOtherFee();
+
+            BigDecimal totalFee = managementFee.add(processingFee)
+                .add(materialFee)
+                .add(shippingFee)
+                .add(otherFee);
+            this.budget.setTotalFee(totalFee);
+        }
+    }
+
 
 }

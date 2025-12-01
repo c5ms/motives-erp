@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.domain.order.SalesOrderBudget;
+import com.motiveschina.erp.domain.order.BudgetStatus;
 import com.motiveschina.erp.domain.order.SalesOrderStatus;
 import com.motiveschina.erp.domain.order.SalesOrderType;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
@@ -58,7 +58,7 @@ public class SalesOrderDto {
 
     @Valid
     @Schema(description = "成衣单件预算项构成")
-    private SalesOrderBudget budget;
+    private SalesOrderBudgetDto budget;
 
     @Schema(description = "成衣单价")
     private BigDecimal unitPrice;
@@ -146,5 +146,9 @@ public class SalesOrderDto {
     @Valid
     @Schema(description = "订单色码数量明细")
     private List<SalesOrderItemDto> items;
+
+    @Schema(description = "预算状态")
+    @Builder.Default
+    private BudgetStatus budgetStatus = BudgetStatus.NONE;
 }
 

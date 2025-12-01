@@ -31,6 +31,11 @@ public class SalesOrderBudget {
     private BigDecimal managementFee;
 
     /**
+     * 单件其他费
+     */
+    private BigDecimal otherFee;
+
+    /**
      * 单件总费用
      */
     private BigDecimal totalFee;
