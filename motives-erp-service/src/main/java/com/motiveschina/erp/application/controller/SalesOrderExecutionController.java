@@ -3,7 +3,6 @@ package com.motiveschina.erp.application.controller;
 import com.motiveschina.erp.application.converter.SalesOrderConverter;
 import com.motiveschina.erp.application.converter.SalesOrderExecutionConverter;
 import com.motiveschina.erp.application.converter.SalesOrderMaterialConverter;
-import com.motiveschina.erp.application.model.command.SalesOrderExecutionSaveCommand;
 import com.motiveschina.erp.application.model.dto.SalesOrderDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderExecutionDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderMaterialDto;
@@ -36,8 +35,8 @@ public class SalesOrderExecutionController {
 
     @Operation(summary = "保存")
     @PostMapping("salesOrderExecution.save")
-    public SalesOrderExecutionDto save(@Valid @RequestBody SalesOrderExecutionSaveCommand command) {
-        var execution = salesOrderExecutionService.save(command);
+    public SalesOrderExecutionDto save(@Valid @RequestBody SalesOrderExecutionDto dto) {
+        var execution = salesOrderExecutionService.save(dto);
         return salesOrderExecutionConverter.toDto(execution);
     }
 

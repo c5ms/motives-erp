@@ -132,6 +132,7 @@ import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import SalesOrderEdit from "@/application/view/component/order/SalesOrderEdit.vue";
 import {get} from "@vueuse/core";
+import SalesOrderType from "@/application/model/enums/SalesOrderType.ts";
 
 const salesOrderCreateForm = useTemplateRef<FormInstance>("salesOrderCreateForm");
 const salesOrderCreator = useDataEditor<SalesOrderDto>();
@@ -174,6 +175,7 @@ const handleCreateSalesOrder = () => {
     sizes: [],
     colors: [],
     items: [],
+    orderType: SalesOrderType.FOREIGN.name
   });
 };
 

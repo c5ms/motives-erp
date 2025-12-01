@@ -92,7 +92,7 @@
                   <div class="grid grid-cols-2">
                     <el-form-item label="开户行" prop="bankName"><el-input v-model.trim="logisticsCompanyEditor.data.bankName" maxlength="200" clearable/></el-form-item>
                     <el-form-item label="银行账户" prop="bankAccount"><el-input v-model.trim="logisticsCompanyEditor.data.bankAccount" maxlength="100" clearable/></el-form-item>
-                    <el-form-item label="SwiftCode" prop="swiftCode"><el-input v-model.trim="logisticsCompanyEditor.data.swiftCode" maxlength="50" clearable/></el-form-item>
+                    <el-form-item label="Swift code" prop="swiftCode"><el-input v-model.trim="logisticsCompanyEditor.data.swiftCode" maxlength="50" clearable/></el-form-item>
                   </div>
                   <el-form-item label="银行地址" prop="bankAddress">
                     <el-input v-model.trim="logisticsCompanyEditor.data.bankAddress" maxlength="500" clearable/>

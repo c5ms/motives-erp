@@ -76,14 +76,14 @@
               <el-form-item label="签约地" prop="signingLocation">
                 <el-input v-model.trim="companyProfileEditor.data.signingLocation" maxlength="200" clearable/>
               </el-form-item>
-              <el-form-item label="电话" prop="phone" >
+              <el-form-item label="联系人" prop="contactPerson" :rules="[{required:true,message:'联系人必填'}]">
+                <el-input v-model.trim="companyProfileEditor.data.contactPerson" maxlength="100" clearable/>
+              </el-form-item>
+              <el-form-item label="电话" prop="phone" :rules="[{required:true,message:'电话必填'}]">
                 <el-input v-model.trim="companyProfileEditor.data.phone" maxlength="50" clearable/>
               </el-form-item>
               <el-form-item label="传真" prop="fax">
                 <el-input v-model.trim="companyProfileEditor.data.fax" maxlength="50" clearable/>
-              </el-form-item>
-              <el-form-item label="联系人" prop="contactPerson" :rules="[{required:true,message:'联系人必填'}]">
-                <el-input v-model.trim="companyProfileEditor.data.contactPerson" maxlength="100" clearable/>
               </el-form-item>
               <el-form-item label="电子邮箱" prop="email">
                 <el-input v-model.trim="companyProfileEditor.data.email" maxlength="100" clearable/>

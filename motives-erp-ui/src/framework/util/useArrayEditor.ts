@@ -1,6 +1,5 @@
 import {computed, type ComputedRef, type MaybeRef, reactive, toValue} from 'vue'
 import XEUtils from 'xe-utils/ctor'
-import type {SalesOrderMaterialDto} from "@/application/model/dto/SalesOrderMaterialDto.ts";
 
 export class EditableItem<T> {
   isNew?: boolean
@@ -52,6 +51,10 @@ export function useArrayEditor<T>(items: MaybeRef<T[]>) {
     item.isDeleted = true
     item.isChanged = false;
     item.isEditing = false;
+    // todo 仔细测试这个功能：如果编辑项目是新增的，则直接删除掉
+    if (item.isNew) {
+      XEUtils.remove(editableItems, g => item === g)
+    }
   }
 
   const startEdit = (item: MaybeRef<EditableItem<T>>) => {

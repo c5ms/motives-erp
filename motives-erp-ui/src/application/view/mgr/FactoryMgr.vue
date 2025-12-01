@@ -123,7 +123,7 @@
                     <el-form-item label="银行账号" prop="bankAccount">
                       <el-input v-model.trim="factoryEditor.data.bankAccount" maxlength="100" clearable/>
                     </el-form-item>
-                    <el-form-item label="Swift-Code" prop="swiftCode">
+                    <el-form-item label="Swift code" prop="swiftCode">
                       <el-input v-model.trim="factoryEditor.data.swiftCode" maxlength="20" clearable/>
                     </el-form-item>
                   </div>

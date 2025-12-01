@@ -157,6 +157,12 @@ public class SalesOrder extends AbstractDomainRoot {
     private String shipSampleRemark;
 
     /**
+     * 销售样，不参与计算
+     */
+    @Column(name = "sales_quantity")
+    private Integer SalesQuantity;
+
+    /**
      * 单位（如 件、套）
      */
     @Column(name = "unit")

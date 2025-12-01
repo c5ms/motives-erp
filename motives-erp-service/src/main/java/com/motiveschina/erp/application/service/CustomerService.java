@@ -28,6 +28,8 @@ public class CustomerService {
             .orElseGet(Customer::new);
 
         AssertionUtils.must(customerRepository.findByIdNotEqualAndCode(dto.getId(), dto.getCode()).isEmpty(), Customer.DUPLICATED_CUSTOMER_CODE);
+        AssertionUtils.must(customerRepository.findByIdNotEqualAndName(dto.getId(), dto.getName()).isEmpty(), Customer.DUPLICATED_CUSTOMER_NAME);
+        AssertionUtils.must(customerRepository.findByIdNotEqualAndShortName(dto.getId(), dto.getShortName()).isEmpty(), Customer.DUPLICATED_CUSTOMER_SHORT_NAME);
 
         // 基础信息
         customer.setCode(dto.getCode());

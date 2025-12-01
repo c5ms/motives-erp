@@ -43,6 +43,9 @@ public class QuotationService {
         quotation.setProductName(dto.getProductName());
         quotation.setAttachment(dto.getAttachment());
         quotation.setRemark(dto.getRemark());
+        if (dto.getQuotationRound() != null) {
+            quotation.setQuotationRound(dto.getQuotationRound());
+        }
 
         if (dto.getItems() != null) {
             List<QuotationItem> items = new ArrayList<>();

@@ -169,6 +169,18 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     private Integer sortNum;
 
     /**
+     * 统配颜色
+     */
+    @Column(name = "color", length = 50)
+    private String color;
+
+    /**
+     * 统配尺码
+     */
+    @Column(name = "size", length = 50)
+    private String size;
+
+    /**
      * 物料分色明细
      */
     @Convert(converter = SalesOrderMaterialColorListConverter.class)
