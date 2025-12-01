@@ -9,5 +9,6 @@ export interface QuotationItemDto {
   currency?: string;
   isReturn?: boolean;
   incoterms?: string;
+  remark?: string;
 }
 
