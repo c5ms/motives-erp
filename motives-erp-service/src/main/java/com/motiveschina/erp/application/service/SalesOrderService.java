@@ -2,6 +2,8 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.SalesOrderDto;
 import com.motiveschina.erp.application.model.query.SalesOrderQuery;
+import com.motiveschina.erp.application.service.support.ColorUtils;
+import com.motiveschina.erp.application.service.support.SizeUtils;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.order.*;
@@ -10,7 +12,6 @@ import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
@@ -18,14 +19,15 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import com.motiveschina.erp.application.model.dto.SalesOrderItemDto;
 
 @Service
 @RequiredArgsConstructor
 public class SalesOrderService {
 
+    private final CustomerRepository customerRepository;
     private final SalesOrderRepository salesOrderRepository;
     private final SalesOrderItemRepository salesOrderItemRepository;
-    private final CustomerRepository customerRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public SalesOrder save(SalesOrderDto dto) {
@@ -64,21 +66,6 @@ public class SalesOrderService {
         salesOrder.setIncoterms(dto.getIncoterms());
         salesOrder.setPaymentMethod(dto.getPaymentMethod());
         salesOrder.setRemark(dto.getRemark());
-
-        var savedItems = Optional.ofNullable(dto.getItems()).orElseGet(Collections::emptyList).stream().map(itemDto -> {
-            var item = new SalesOrderItem();
-            item.setSalesOrder(salesOrder);
-            item.setColor(itemDto.getColor());
-            item.setColorEn(itemDto.getColorEn());
-            item.setColorCode(itemDto.getColorCode());
-            item.setSize(itemDto.getSize());
-            item.setQuantity(itemDto.getQuantity());
-            return item;
-        }).collect(Collectors.toCollection(ArrayList::new));
-        //覆盖更新SKU数据
-        salesOrder.addItems(savedItems);
-        //计算SKU汇总的大货订单总数
-        salesOrder.calculateTotalQuantity();
         return salesOrderRepository.save(salesOrder);
     }
 
@@ -107,24 +94,43 @@ public class SalesOrderService {
         return query(query, pageable);
     }
 
-    @Transactional(readOnly = true)
-    public List<SalesOrder> listSalesOrders(SalesOrderQuery query, Sort sort) {
-        var filter = SalesOrderFilter.builder()
-            .orderNo(query.getOrderNo())
-            .styleNo(query.getStyleNo())
-            .customerOrderNo(query.getCustomerOrderNo())
-            .customerId(query.getCustomerId())
-            .orderType(query.getOrderType())
-            .status(query.getStatus())
-            .build();
-        return salesOrderRepository.query(filter, sort);
-    }
-
     @Transactional(rollbackFor = Exception.class)
     public SalesOrder submit(Long id) {
         var salesOrder = salesOrderRepository.require(id);
         salesOrder.setStatus(SalesOrderStatus.EFFECTIVE);
         return salesOrderRepository.save(salesOrder);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public List<SalesOrderItem> saveItems(Long orderId, List<SalesOrderItemDto> itemDtos) {
+        var salesOrder = salesOrderRepository.require(orderId);
+        var saved = new ArrayList<SalesOrderItem>();
+
+        for (SalesOrderItemDto dto : itemDtos) {
+            var item = Optional.ofNullable(dto.getId())
+                .flatMap(salesOrder::findItem)
+                .orElseGet(salesOrder::createNewItem);
+
+            item.setColor(ColorUtils.normalizeChineseColor(dto.getColor()));
+            item.setColorEn(ColorUtils.normalizeEnglishColor(dto.getColorEn()));
+            item.setColorCode(ColorUtils.normalizeColorCode(dto.getColorCode()));
+            item.setSize(SizeUtils.normalizeAndUpperCase(dto.getSize()));
+            item.setQuantity(dto.getQuantity());
+
+            saved.add(item);
+            salesOrderItemRepository.save(item);
+        }
+
+        salesOrderRepository.save(salesOrder);
+
+        return saved;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteItems(Long orderId, List<Long> itemIds) {
+        var salesOrder = salesOrderRepository.require(orderId);
+        salesOrder.removeItems(itemIds);
+        salesOrderRepository.save(salesOrder);
     }
 }
 

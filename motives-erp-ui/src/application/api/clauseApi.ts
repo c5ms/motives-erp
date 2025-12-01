@@ -1,50 +1,37 @@
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 import http from "@/application/common/http";
+import type {ClauseQuery} from "@/application/model/query/ClauseQuery";
+import type {ClauseDto} from "@/application/model/dto/ClauseDto";
 
-export interface ClauseQuery {
-  name?: string;
-  type?: string;
-  status?: string;
-}
-
-export interface Clause {
-  id?: number;
-  name?: string;
-  type?: string;
-  content?: string;
-  status?: string;
-}
-
-class ClauseApi {
-
+const clauseApi = {
   query(params: ClauseQuery, page: PageQuery) {
-    return http.get<PageResult<Clause>>('clause.query', {...params, ...page})
-  }
+    return http.get<PageResult<ClauseDto>>('clause.query', {...params, ...page})
+  },
 
   getById(id: number) {
-    return http.get<Clause>(`clause.getById?id=${id}`)
-  }
+    return http.get<ClauseDto>(`clause.getById?id=${id}`)
+  },
 
-  save(clause: Clause) {
-    return http.post<Clause>('clause.save', clause)
-  }
+  save(clause: ClauseDto) {
+    return http.post<ClauseDto>('clause.save', clause)
+  },
 
   delete(id: number) {
     return http.post(`clause.delete?id=${id}`)
-  }
+  },
 
   submit(id: number) {
-    return http.post<Clause>(`clause.submit?id=${id}`)
-  }
+    return http.post<ClauseDto>(`clause.submit?id=${id}`)
+  },
 
   enable(id: number) {
-    return http.post<Clause>(`clause.enable?id=${id}`)
-  }
+    return http.post<ClauseDto>(`clause.enable?id=${id}`)
+  },
 
   disable(id: number) {
-    return http.post<Clause>(`clause.disable?id=${id}`)
+    return http.post<ClauseDto>(`clause.disable?id=${id}`)
   }
-}
+};
 
-export default new ClauseApi();
+export default clauseApi;
 

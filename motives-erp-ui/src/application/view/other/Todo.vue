@@ -4,7 +4,6 @@
 
 <script setup lang="ts">
 import {ref} from 'vue';
-import MoInput from "@/framework/component/MoInput.vue";
 
 const refTest = ref({
   user: {

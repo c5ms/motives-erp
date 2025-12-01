@@ -28,7 +28,7 @@
               </el-table-column>
             </template>
             <el-table-column label="描述" prop="description"/>
-            <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(dictionary.BizDictStatus)" v-slot="{row}"/>
+            <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.BizDictStatus)" v-slot="{row}"/>
             <el-table-column label="操作" width="140" align="center" fixed="right" v-slot="{row}">
               <el-button-group>
                 <el-button :icon="Check" @click="handleSubmit(row)" v-if="bizDictUtils.canSubmit(row)">提交</el-button>
@@ -97,30 +97,30 @@ import {Add, Book, Check, CheckOne, Close, Delete, Save, Undo, Upload} from "@ic
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
-import bizDictApi, {type BizDict} from '@/application/api/bizDictApi.ts';
+import bizDictApi from '@/application/api/bizDictApi.ts';
+import type {BizDictDto} from '@/application/model/dto/BizDictDto';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
-import bizDictUtils from "@/application/view/service/bizDictUtils.ts";
-import dictionary from "@/application/common/dictionary.ts";
-import {BizDictStatus} from "@/application/common/enums.ts";
+import bizDictUtils from "@/application/service/BizDictService.ts";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import BizDictStatus from "@/application/model/enums/BizDictStatus.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {DictionarySchema} from "@/framework/util/Dictionary.ts";
-import BizDictionary from "@/application/common/BizDictionary.ts";
+import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import BizDictImport from "@/application/view/component/bizdict/BizDictImport.vue";
-import AppBlock from "@/framework/component/AppBlock.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 
 const bizDictForm = useTemplateRef<FormInstance>('bizDictForm')
-const bizDictEditor = useDataEditor<BizDict>();
-const bizDictGrid = useDataGrid<BizDict>();
+const bizDictEditor = useDataEditor<BizDictDto>();
+const bizDictImporter = useDataEditor<DictionarySchema>();
+const bizDictGrid = useDataGrid<BizDictDto>();
 
 const schemas = Object.values(BizDictionary).map(item => item.schema) as DictionarySchema[];
 const selectedSchema = ref<DictionarySchema | null>(null);
 const canEditBizDict = computed(() => selectedSchema.value !== null);
-const bizDictImporter = useDataEditor<DictionarySchema>();
 
 const handleSelectSchema = (row: DictionarySchema) => {
   selectedSchema.value = row;
@@ -138,7 +138,7 @@ const queryBizDict = async () => {
   }
 };
 
-const deleteBizDict = async (bizDict: BizDict) => {
+const deleteBizDict = async (bizDict: BizDictDto) => {
   await Notifier.messageConfirm('您确定要删除该业务字典吗？')
   try {
     bizDictEditor.startWriting();
@@ -156,12 +156,12 @@ const deleteBizDict = async (bizDict: BizDict) => {
 const handleCreateBizDict = async () => {
   bizDictEditor.edit({
     dictionary: selectedSchema.value?.code,
-    status: BizDictStatus.DRAFT,
+    status: BizDictStatus.DRAFT.name,
     extension: {}
   });
 };
 
-const handleEditBizDict = async (bizDict: BizDict) => {
+const handleEditBizDict = async (bizDict: BizDictDto) => {
   try {
     bizDictEditor.edit(bizDict)
   } catch (e) {
@@ -169,7 +169,7 @@ const handleEditBizDict = async (bizDict: BizDict) => {
   }
 };
 
-const handleSubmit = async (bizDict: BizDict) => {
+const handleSubmit = async (bizDict: BizDictDto) => {
   await Notifier.messageConfirm('您确定要提交该业务字典吗？')
   try {
     bizDictEditor.startWriting();
@@ -184,7 +184,7 @@ const handleSubmit = async (bizDict: BizDict) => {
   }
 };
 
-const handleEnable = async (bizDict: BizDict) => {
+const handleEnable = async (bizDict: BizDictDto) => {
   await Notifier.messageConfirm('您确定要启用该业务字典吗？')
   try {
     bizDictEditor.startWriting();
@@ -199,7 +199,7 @@ const handleEnable = async (bizDict: BizDict) => {
   }
 };
 
-const handleDisable = async (bizDict: BizDict) => {
+const handleDisable = async (bizDict: BizDictDto) => {
   await Notifier.messageConfirm('您确定要禁用该业务字典吗？')
   try {
     bizDictEditor.startWriting();

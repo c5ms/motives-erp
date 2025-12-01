@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.SalesOrderConverter;
 import com.motiveschina.erp.application.model.dto.SalesOrderDto;
+import com.motiveschina.erp.application.model.dto.SalesOrderItemDto;
 import com.motiveschina.erp.application.model.query.SalesOrderQuery;
 import com.motiveschina.erp.application.service.SalesOrderService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -12,9 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.data.web.SortDefault;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -51,13 +50,6 @@ public class SalesOrderController {
             .map(salesOrderConverter::toDto);
     }
 
-    @Operation(summary = "列表查询")
-    @GetMapping("salesOrder.list")
-    public List<SalesOrderDto> list(@ParameterObject SalesOrderQuery query,
-                                    @ParameterObject @SortDefault(sort = "id", direction = Direction.DESC) Sort sort) {
-        var salesOrders = salesOrderService.listSalesOrders(query, sort);
-        return salesOrders.stream().map(salesOrderConverter::toDto).toList();
-    }
 
     @Operation(summary = "删除")
     @PostMapping("salesOrder.delete")
@@ -70,6 +62,21 @@ public class SalesOrderController {
     public SalesOrderDto submit(@Parameter(description = "ID") @RequestParam Long id) {
         var salesOrder = salesOrderService.submit(id);
         return salesOrderConverter.toDto(salesOrder);
+    }
+
+    @Operation(summary = "保存订单明细")
+    @PostMapping("salesOrder.saveItems")
+    public List<SalesOrderItemDto> saveItems(@Parameter(description = "订单ID") @RequestParam Long orderId,
+                                              @RequestBody List<SalesOrderItemDto> itemDtos) {
+        var items = salesOrderService.saveItems(orderId, itemDtos);
+        return items.stream().map(salesOrderConverter::toItemDto).toList();
+    }
+
+    @Operation(summary = "删除订单明细")
+    @PostMapping("salesOrder.deleteItems")
+    public void deleteItems(@Parameter(description = "订单ID") @RequestParam Long orderId,
+                            @RequestBody List<Long> itemIds) {
+        salesOrderService.deleteItems(orderId, itemIds);
     }
 }
 

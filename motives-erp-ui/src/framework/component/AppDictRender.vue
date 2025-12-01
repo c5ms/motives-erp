@@ -6,7 +6,6 @@
     'is-warning': props.type=='warning'||entry.type == 'warning'  && !props.plain,
     'is-danger': props.type=='danger'||entry.type == 'danger'  && !props.plain ,
     'is-success':props.type=='success'|| entry.type == 'success'   && !props.plain,
-    'is-disabled': props.disabled || entry.disabled
   }">
     <span v-if="showValue">{{ entry.code }} - </span>
     <span>{{ entry.label }}</span>

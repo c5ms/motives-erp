@@ -13,7 +13,7 @@
           </el-input>
         </app-grid-params-field>
         <app-grid-params-field label="状态">
-          <app-dict-select v-model="logisticsCompanyGridParams.query.status" :dictionary="dictionary.PartnerStatus" placeholder="全部"/>
+          <app-dict-select v-model="logisticsCompanyGridParams.query.status" :dictionary="SysDictionary.PartnerStatus" placeholder="全部"/>
         </app-grid-params-field>
       </template>
       <template #title>
@@ -35,7 +35,7 @@
           <el-table-column label="地址" prop="address" width="auto"/>
           <el-table-column label="电话" prop="phone" width="120"/>
           <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
-          <el-table-column label="状态" prop="status" width="90" fixed="right" align="center" :formatter="appGridFormatter.dict(dictionary.PartnerStatus)"></el-table-column>
+          <el-table-column label="状态" prop="status" width="90" fixed="right" align="center" :formatter="appGridFormatter.dict(SysDictionary.PartnerStatus)"></el-table-column>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
               <el-button :icon="Copy" @click="handleCopyLogisticsCompany(row)"/>
@@ -138,7 +138,10 @@ import {Add, Check, Close, Copy, Delete, Save, Search, Undo} from "@icon-park/vu
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
-import logisticsCompanyApi, {type LogisticsCompany, type LogisticsCompanyContact, type LogisticsCompanyQuery} from '@/application/api/logisticsCompanyApi.ts';
+import logisticsCompanyApi from '@/application/api/logisticsCompanyApi.ts';
+import type {LogisticsCompanyDto} from '@/application/model/dto/LogisticsCompanyDto';
+import type {LogisticsCompanyContactDto} from '@/application/model/dto/LogisticsCompanyContactDto';
+import type {LogisticsCompanyQuery} from '@/application/model/query/LogisticsCompanyQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
@@ -148,16 +151,17 @@ import XEUtils from "xe-utils/ctor";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import dictionary from "@/application/common/dictionary.ts";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import logisticsCompanyUtils from "@/application/view/service/logisticsCompanyUtils.ts";
-import bizDictionary from "@/application/common/BizDictionary.ts";
-import {PartnerStatus} from "@/application/common/enums";
+import logisticsCompanyUtils from "@/application/service/LogisticsCompanyService.ts";
+import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+
 
 const logisticsCompanyForm = useTemplateRef<FormInstance>('logisticsCompanyForm')
-const logisticsCompanyEditor = useDataEditor<LogisticsCompany>();
-const logisticsCompanyGrid = useDataGrid<LogisticsCompany>();
+const logisticsCompanyEditor = useDataEditor<LogisticsCompanyDto>();
+const logisticsCompanyGrid = useDataGrid<LogisticsCompanyDto>();
 const logisticsCompanyGridParams = useDataGridParams<LogisticsCompanyQuery>({})
 
 const queryLogisticsCompany = async (reset: boolean = false) => {
@@ -171,7 +175,7 @@ const queryLogisticsCompany = async (reset: boolean = false) => {
   }
 };
 
-const deleteLogisticsCompany = async (logisticsCompany: LogisticsCompany) => {
+const deleteLogisticsCompany = async (logisticsCompany: LogisticsCompanyDto) => {
   await Notifier.messageConfirm('您确定要删除该物流公司吗？')
   try {
     logisticsCompanyEditor.startWriting();
@@ -187,10 +191,10 @@ const deleteLogisticsCompany = async (logisticsCompany: LogisticsCompany) => {
 };
 
 const handleCreateLogisticsCompany = async () => {
-  logisticsCompanyEditor.edit({status: PartnerStatus.DRAFT, contacts: []});
+  logisticsCompanyEditor.edit({status: PartnerStatus.DRAFT.name, contacts: []});
 };
 
-const handleEditLogisticsCompany = async (logisticsCompany: LogisticsCompany) => {
+const handleEditLogisticsCompany = async (logisticsCompany: LogisticsCompanyDto) => {
   logisticsCompanyEditor.open();
   try {
     const detail = await logisticsCompanyApi.getById(logisticsCompany.id!);
@@ -202,7 +206,7 @@ const handleEditLogisticsCompany = async (logisticsCompany: LogisticsCompany) =>
   }
 };
 
-const handleDisable = async (logisticsCompany: LogisticsCompany) => {
+const handleDisable = async (logisticsCompany: LogisticsCompanyDto) => {
   await Notifier.messageConfirm('您确定要禁用该物流公司吗？')
   try {
     logisticsCompanyEditor.startWriting();
@@ -219,7 +223,7 @@ const handleDisable = async (logisticsCompany: LogisticsCompany) => {
   }
 };
 
-const handleEnable = async (logisticsCompany: LogisticsCompany) => {
+const handleEnable = async (logisticsCompany: LogisticsCompanyDto) => {
   await Notifier.messageConfirm('您确定要启用该物流公司吗？')
   try {
     logisticsCompanyEditor.startWriting();
@@ -236,7 +240,7 @@ const handleEnable = async (logisticsCompany: LogisticsCompany) => {
   }
 };
 
-const handleSubmit = async (logisticsCompany: LogisticsCompany) => {
+const handleSubmit = async (logisticsCompany: LogisticsCompanyDto) => {
   await Notifier.messageConfirm('您确定要提交该物流公司吗？')
   try {
     logisticsCompanyEditor.startWriting();
@@ -253,12 +257,12 @@ const handleSubmit = async (logisticsCompany: LogisticsCompany) => {
   }
 };
 
-const handleCopyLogisticsCompany = async (logisticsCompany: LogisticsCompany) => {
+const handleCopyLogisticsCompany = async (logisticsCompany: LogisticsCompanyDto) => {
   try {
-    const cloned = XEUtils.clone(logisticsCompany, true) as LogisticsCompany;
+    const cloned = XEUtils.clone(logisticsCompany, true) as LogisticsCompanyDto;
     delete cloned.id;
-    cloned.status = PartnerStatus.DRAFT;
-    cloned.contacts = (cloned.contacts ?? []).map((contact: LogisticsCompanyContact) => {
+    cloned.status = PartnerStatus.DRAFT.name;
+    cloned.contacts = (cloned.contacts ?? []).map((contact: LogisticsCompanyContactDto) => {
       const next = {...contact};
       delete next.id;
       return next;
@@ -288,7 +292,7 @@ const saveLogisticsCompany = async () => {
   await logisticsCompanyForm.value?.validate();
   sanitizeContacts();
   if (!logisticsCompanyEditor.data.id && !logisticsCompanyEditor.data.status) {
-    logisticsCompanyEditor.data.status = PartnerStatus.DRAFT;
+    logisticsCompanyEditor.data.status = PartnerStatus.DRAFT.name;
   }
   try {
     logisticsCompanyEditor.startWriting();

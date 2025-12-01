@@ -54,7 +54,7 @@
 
           <template #menuFooter>
             <div class="text-white p-2 text-center w-full">
-              <el-button type="text" plain size="large" @click="state.collapseMenu=!state.collapseMenu">
+              <el-button link plain size="large" @click="state.collapseMenu=!state.collapseMenu">
                 <IndentLeft size="22px"/>
               </el-button>
             </div>
@@ -73,7 +73,7 @@ import {IndentLeft, Logout, Remind, Search, Setting} from '@icon-park/vue-next'
 import assets from "@/application/assets";
 import AppAdminLayout from "@/framework/component/AppAdminLayout.vue";
 import application from '@/application/AppDescriptor.ts'
-import auth from "@/application/store/Authentication.ts";
+import auth from "@/application/store/AuthStore.ts";
 import notifier from "@/framework/util/Notifier.ts";
 import useHtmlTitle from "@/framework/util/UseHtmlTitle.ts";
 

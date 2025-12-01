@@ -9,10 +9,10 @@
           </el-input>
         </app-grid-params-field>
         <app-grid-params-field label="类型">
-          <app-dict-select v-model="clauseGridParams.query.type" :dictionary="dictionary.ClauseType" placeholder="全部"/>
+          <app-dict-select v-model="clauseGridParams.query.type" :dictionary="SysDictionary.ClauseType" placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="状态">
-          <app-dict-select v-model="clauseGridParams.query.status" :dictionary="dictionary.ClauseStatus" placeholder="全部"/>
+          <app-dict-select v-model="clauseGridParams.query.status" :dictionary="SysDictionary.ClauseStatus" placeholder="全部"/>
         </app-grid-params-field>
       </template>
 
@@ -28,8 +28,8 @@
       <template #data>
         <el-table height="100%" row-key="id" border :data="clauseGrid.rows" highlight-current-row show-overflow-tooltip>
           <el-table-column label="名称" prop="name" :formatter="appGridFormatter.link(handleEditClause)"/>
-          <el-table-column label="类型" prop="type" width="120" align="center" :formatter="appGridFormatter.dict(dictionary.ClauseType)"/>
-          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(dictionary.ClauseStatus)"/>
+          <el-table-column label="类型" prop="type" width="120" align="center" :formatter="appGridFormatter.dict(SysDictionary.ClauseType)"/>
+          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ClauseStatus)"/>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
               <el-button :icon="Copy" @click="handleCopyClause(row)"/>
@@ -61,7 +61,7 @@
                   <el-input v-model.trim="clauseEditor.data.name" maxlength="200" clearable/>
                 </el-form-item>
                 <el-form-item class="flex-1" label="类型" prop="type" :rules="[{required:true,message:'类型必填'}]">
-                  <app-dict-select v-model="clauseEditor.data.type" :dictionary="dictionary.ClauseType" placeholder="请选择类型"/>
+                  <app-dict-select v-model="clauseEditor.data.type" :dictionary="SysDictionary.ClauseType" placeholder="请选择类型"/>
                 </el-form-item>
               </div>
               <el-form-item label="内容" prop="content" :rules="[{required:true,message:'内容必填'}]">
@@ -79,11 +79,13 @@
 
 <script setup lang="ts">
 import {onMounted, useTemplateRef} from "vue";
-import {Add, Check, Copy, Delete, Save, Search, Undo, Close, CheckOne} from "@icon-park/vue-next";
+import {Add, Check, CheckOne, Close, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
-import clauseApi, {type Clause, type ClauseQuery} from '@/application/api/clauseApi.ts';
+import clauseApi from '@/application/api/clauseApi.ts';
+import type {ClauseDto} from '@/application/model/dto/ClauseDto';
+import type {ClauseQuery} from '@/application/model/query/ClauseQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
@@ -93,16 +95,15 @@ import XEUtils from "xe-utils/ctor";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import clauseUtils from "@/application/view/service/clauseUtils.ts";
-import dictionary from "@/application/common/dictionary.ts";
-import {ClauseStatus} from "@/application/common/enums.ts";
+import clauseUtils from "@/application/service/ClauseService.ts";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import ClauseStatus from "@/application/model/enums/ClauseStatus.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import {Editor, Toolbar} from '@wangeditor-next/editor-for-vue2'
 import RichTextEditor from "@/application/view/component/common/RichTextEditor.vue";
 
 const clauseForm = useTemplateRef<FormInstance>('clauseForm')
-const clauseEditor = useDataEditor<Clause>();
-const clauseGrid = useDataGrid<Clause>();
+const clauseEditor = useDataEditor<ClauseDto>();
+const clauseGrid = useDataGrid<ClauseDto>();
 const clauseGridParams = useDataGridParams<ClauseQuery>({})
 
 const queryClause = async (reset: boolean = false) => {
@@ -116,7 +117,7 @@ const queryClause = async (reset: boolean = false) => {
   }
 };
 
-const deleteClause = async (clause: Clause) => {
+const deleteClause = async (clause:ClauseDto) => {
   await Notifier.messageConfirm('您确定要删除该条款吗？')
   try {
     clauseEditor.startWriting();
@@ -132,10 +133,10 @@ const deleteClause = async (clause: Clause) => {
 };
 
 const handleCreateClause = async () => {
-  clauseEditor.edit({status: ClauseStatus.DRAFT});
+  clauseEditor.edit({status: ClauseStatus.DRAFT.name});
 };
 
-const handleEditClause = async (clause: Clause) => {
+const handleEditClause = async (clause:ClauseDto) => {
   try {
     clauseEditor.edit(clause)
   } catch (e) {
@@ -143,7 +144,7 @@ const handleEditClause = async (clause: Clause) => {
   }
 };
 
-const handleSubmit = async (clause: Clause) => {
+const handleSubmit = async (clause:ClauseDto) => {
   await Notifier.messageConfirm('您确定要提交该条款吗？')
   try {
     clauseEditor.startWriting();
@@ -158,7 +159,7 @@ const handleSubmit = async (clause: Clause) => {
   }
 };
 
-const handleEnable = async (clause: Clause) => {
+const handleEnable = async (clause:ClauseDto) => {
   await Notifier.messageConfirm('您确定要启用该条款吗？')
   try {
     clauseEditor.startWriting();
@@ -173,7 +174,7 @@ const handleEnable = async (clause: Clause) => {
   }
 };
 
-const handleDisable = async (clause: Clause) => {
+const handleDisable = async (clause:ClauseDto) => {
   await Notifier.messageConfirm('您确定要禁用该条款吗？')
   try {
     clauseEditor.startWriting();
@@ -188,13 +189,13 @@ const handleDisable = async (clause: Clause) => {
   }
 };
 
-const handleCopyClause = async (clause: Clause) => {
+const handleCopyClause = async (clause:ClauseDto) => {
   try {
     clause = XEUtils.clone(clause, true);
     delete clause.id;
     delete clause.status;
     delete clause.name;
-    clause.status = ClauseStatus.DRAFT;
+    clause.status = ClauseStatus.DRAFT.name;
     clauseEditor.edit(clause)
   } catch (e) {
     clauseEditor.addError(e as Error);

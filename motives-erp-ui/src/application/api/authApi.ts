@@ -1,42 +1,20 @@
 import http from "@/application/common/http.ts";
-import type {User} from "@/application/api/userApi.ts";
+import type {LoginCommand} from "@/application/model/command/LoginCommand";
+import type {LoginResult} from "@/application/model/dto/LoginResult";
+import type {AuthenticationDto} from "@/application/model/dto/AuthenticationDto";
 
-export interface LoginCommand {
-  username?: string;
-  password?: string;
-}
-
-export interface LoginResult {
-  ok?: boolean;
-}
-
-export interface Subject {
-  principal?: any;
-  userId?: string;
-  nickName?: string;
-  authorities?: string[];
-  createAt?: string;
-  anonymous?: boolean;
-}
-
-export interface Authentication {
-  subject?: Subject;
-  user?: User;
-}
-
-class AuthApi {
-
+const authApi = {
   login(command: LoginCommand) {
     return http.post<LoginResult>('auth.login', command)
-  }
+  },
 
   logout() {
     return http.post('auth.logout')
-  }
+  },
 
   current() {
-    return http.get<Authentication>('auth.current')
+    return http.get<AuthenticationDto>('auth.current')
   }
-}
+};
 
-export default new AuthApi(); 
+export default authApi; 

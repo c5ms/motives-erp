@@ -33,7 +33,9 @@
 
 <script setup lang="ts">
 import {Search, Undo} from "@icon-park/vue-next";
-import customerApi, {type Customer, type CustomerQuery} from "@/application/api/customerApi.ts";
+import customerApi from "@/application/api/customerApi.ts";
+import type {CustomerDto} from "@/application/model/dto/CustomerDto";
+import type {CustomerQuery} from "@/application/model/query/CustomerQuery";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
@@ -49,9 +51,9 @@ const props = defineProps<{
   disabled?: boolean;
 }>()
 
-const selector = useDataSelector<Customer>()
+const selector = useDataSelector<CustomerDto>()
 const dataQuery = useDataGridParams<CustomerQuery>({})
-const dataGrid = useDataGrid<Customer>();
+const dataGrid = useDataGrid<CustomerDto>();
 
 const resetQuery = () => {
   dataQuery.reset()
@@ -61,7 +63,7 @@ const resetQuery = () => {
 const handleQuery = async () => {
   try {
     dataGrid.startLoading();
-    const result = await customerApi.query(dataQuery.query, dataGrid.paginationQuery);
+    const result = await customerApi.query(dataQuery.query, dataGrid.page);
     dataGrid.updatePage(result)
   } finally {
     dataGrid.finishLoading();
@@ -82,7 +84,7 @@ const handleLoad = async () => {
   }
 }
 
-const handleSelect = (customer: Customer) => {
+const handleSelect = (customer: CustomerDto) => {
   selector.select(customer)
   set(input, customer.id)
 }

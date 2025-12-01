@@ -16,7 +16,7 @@
               <el-input v-model="materialGridParams.query.name" clearable placeholder="请输入物料名称"/>
             </app-grid-params-field>
             <app-grid-params-field label="状态">
-              <app-dict-select v-model="materialGridParams.query.status" :dictionary="dictionary.BizDictStatus" clearable placeholder="全部"/>
+              <app-dict-select v-model="materialGridParams.query.status" :dictionary="SysDictionary.BizDictStatus" clearable placeholder="全部"/>
             </app-grid-params-field>
           </template>
 
@@ -31,12 +31,12 @@
 
           <template #data>
             <el-table height="100%" row-key="id" border :data="materialGrid.rows" highlight-current-row show-overflow-tooltip>
-              <el-table-column label="面料类型" prop="subcategory" v-if="selectedType?.category===MaterialCategory.FABRIC" width="140" :formatter="appGridFormatter.dict(bizDictionary.FabricType)"/>
-              <el-table-column label="辅料类型" prop="subcategory" v-if="selectedType?.category===MaterialCategory.ACCESSORY" width="140" :formatter="appGridFormatter.dict(bizDictionary.AccessoryType)"/>
+              <el-table-column label="面料类型" prop="subcategory" v-if="selectedType?.category===MaterialCategory.FABRIC.name" width="140" :formatter="appGridFormatter.dict(bizDictionary.FabricType)"/>
+              <el-table-column label="辅料类型" prop="subcategory" v-if="selectedType?.category===MaterialCategory.ACCESSORY.name" width="140" :formatter="appGridFormatter.dict(bizDictionary.AccessoryType)"/>
               <el-table-column label="物料名称" prop="name" min-width="200" :formatter="appGridFormatter.link(handleEditMaterial)"/>
               <el-table-column label="单位" prop="unit" width="100" :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit)"/>
               <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
-              <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(dictionary.BizDictStatus)"/>
+              <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.BizDictStatus)"/>
               <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
                 <el-button-group>
                   <el-button :icon="Copy" @click="handleCopyMaterial(row)"/>
@@ -68,11 +68,11 @@
           <div class="p-2 space-y-4">
             <el-form ref="materialForm" :model="materialEditor.data" @submit.prevent label-width="10em" class="px-4">
 
-              <el-form-item label="面料分类" prop="subcategory" :rules="[{required: true, message: '面料分类必须选择'}]" v-if="selectedType?.category===MaterialCategory.FABRIC">
+              <el-form-item label="面料分类" prop="subcategory" :rules="[{required: true, message: '面料分类必须选择'}]" v-if="selectedType?.category===MaterialCategory.FABRIC.name">
                 <app-dict-select v-model.trim="materialEditor.data.subcategory" :dictionary="bizDictionary.FabricType"/>
               </el-form-item>
 
-              <el-form-item label="辅料分类" prop="subcategory" :rules="[{required: true, message: '辅料分类必须选择'}]" v-if="selectedType?.category===MaterialCategory.ACCESSORY">
+              <el-form-item label="辅料分类" prop="subcategory" :rules="[{required: true, message: '辅料分类必须选择'}]" v-if="selectedType?.category===MaterialCategory.ACCESSORY.name">
                 <app-dict-select v-model.trim="materialEditor.data.subcategory" :dictionary="bizDictionary.AccessoryType"/>
               </el-form-item>
 
@@ -100,7 +100,7 @@
 
 <script setup lang="ts">
 import {ref, useTemplateRef} from "vue";
-import {Add, Book, Delete, Save, Copy, Search, Check, Close, CheckOne, Undo} from "@icon-park/vue-next";
+import {Add, Book, Check, CheckOne, Close, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import type {ElTree, FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -111,15 +111,18 @@ import useDataEditor from "@/framework/util/useDataEditor.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import materialApi, {type MaterialDto as Material, type MaterialQuery} from "@/application/api/materialApi.ts";
-import dictionary from "@/application/common/dictionary.ts";
-import bizDictionary from "@/application/common/BizDictionary.ts";
+import materialApi from "@/application/api/materialApi.ts";
+import type {MaterialDto} from "@/application/model/dto/MaterialDto";
+import type {MaterialQuery} from "@/application/model/query/MaterialQuery";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import {MaterialCategory, MaterialStatus} from "@/application/common/enums.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import XEUtils from "xe-utils/ctor";
-import materialUtils from "@/application/view/service/materialUtils.ts";
+import materialUtils from "@/application/service/MaterialService.ts";
+import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
+import MaterialStatus from "@/application/model/enums/MaterialStatus.ts";
 
 declare interface MaterialTypeNode {
   label: string;
@@ -129,28 +132,28 @@ declare interface MaterialTypeNode {
 }
 
 const materialForm = useTemplateRef<FormInstance>("materialForm");
-const materialEditor = useDataEditor<Material>();
-const materialGrid = useDataGrid<Material>();
+const materialEditor = useDataEditor<MaterialDto>();
+const materialGrid = useDataGrid<MaterialDto>();
 const materialGridParams = useDataGridParams<MaterialQuery>({});
 const selectedType = ref<MaterialTypeNode>()
 const materialTypes = [
   {
     label: bizDictionary.FabricType.schema?.label,
-    category: MaterialCategory.FABRIC,
+    category: MaterialCategory.FABRIC.name,
     subcategory: null,
     children: bizDictionary.FabricType.entries.map(dictionary => ({
-      category: MaterialCategory.FABRIC,
+      category: MaterialCategory.FABRIC.name,
       label: dictionary.label,
       subcategory: dictionary.code,
     }))
   },
   {
     label: bizDictionary.AccessoryType.schema?.label,
-    category: MaterialCategory.ACCESSORY,
+    category: MaterialCategory.ACCESSORY.name,
     subcategory: null,
     children: bizDictionary.AccessoryType.entries.map(dictionary => ({
       label: dictionary.label,
-      category: MaterialCategory.ACCESSORY,
+      category: MaterialCategory.ACCESSORY.name,
       subcategory: dictionary.code,
     }))
   }
@@ -169,7 +172,7 @@ const queryMaterial = async (reset: boolean = false) => {
     reset && materialGridParams.reset();
     materialGrid.startLoading();
     const type = selectedType.value as MaterialTypeNode;
-    materialGridParams.query.category = type.category as MaterialCategory;
+    materialGridParams.query.category = type.category;
     materialGridParams.query.subcategory = type.subcategory!;
     const result = await materialApi.query(materialGridParams.query, materialGrid.pagination);
     materialGrid.updatePage(result);
@@ -178,7 +181,7 @@ const queryMaterial = async (reset: boolean = false) => {
   }
 };
 
-const deleteMaterial = async (material: Material) => {
+const deleteMaterial = async (material: MaterialDto) => {
   if (!material?.id) {
     return;
   }
@@ -198,7 +201,7 @@ const deleteMaterial = async (material: Material) => {
   }
 };
 
-const handleEditMaterial = (material: Material) => {
+const handleEditMaterial = (material: MaterialDto) => {
   try {
     materialEditor.edit(material);
   } catch (e) {
@@ -208,15 +211,15 @@ const handleEditMaterial = (material: Material) => {
 
 const handleCreateMaterial = () => {
   materialEditor.edit({
-    status: MaterialStatus.DRAFT,
-    category: selectedType.value!.category as MaterialCategory,
+    status: MaterialStatus.DRAFT.name,
+    category: selectedType.value!.category,
     subcategory: selectedType.value!.subcategory!,
   });
 };
 
-const handleCopyMaterial = (material: Material) => {
+const handleCopyMaterial = (material: MaterialDto) => {
   try {
-    const copy = XEUtils.clone(material, true) as Material;
+    const copy = XEUtils.clone(material, true) as MaterialDto;
     delete copy.id;
     delete copy.status;
     materialEditor.edit(copy);
@@ -225,7 +228,7 @@ const handleCopyMaterial = (material: Material) => {
   }
 };
 
-const handleSubmit = async (material: Material) => {
+const handleSubmit = async (material: MaterialDto) => {
   await Notifier.messageConfirm('您确定要提交该物料吗？')
   try {
     materialEditor.startWriting();
@@ -240,7 +243,7 @@ const handleSubmit = async (material: Material) => {
   }
 };
 
-const handleEnable = async (material: Material) => {
+const handleEnable = async (material: MaterialDto) => {
   await Notifier.messageConfirm('您确定要启用该物料吗？')
   try {
     materialEditor.startWriting();
@@ -255,7 +258,7 @@ const handleEnable = async (material: Material) => {
   }
 };
 
-const handleDisable = async (material: Material) => {
+const handleDisable = async (material: MaterialDto) => {
   await Notifier.messageConfirm('您确定要禁用该物料吗？')
   try {
     materialEditor.startWriting();
@@ -274,7 +277,7 @@ const saveMaterial = async () => {
   await materialForm.value?.validate();
   try {
     materialEditor.startWriting();
-    materialEditor.data.category = selectedType.value!.category as MaterialCategory;
+    materialEditor.data.category = selectedType.value!.category;
     const response = await materialApi.save(materialEditor.data);
     materialEditor.merge(response);
     materialEditor.addSuccess("物料已保存");

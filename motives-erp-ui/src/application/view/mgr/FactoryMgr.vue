@@ -13,7 +13,7 @@
           </el-input>
         </app-grid-params-field>
         <app-grid-params-field label="状态">
-          <app-dict-select v-model="factoryGridParams.query.status" :dictionary="dictionary.PartnerStatus" placeholder="全部"/>
+          <app-dict-select v-model="factoryGridParams.query.status" :dictionary="SysDictionary.PartnerStatus" placeholder="全部"/>
         </app-grid-params-field>
       </template>
       <template #title>
@@ -37,7 +37,7 @@
           <el-table-column label="付款账期" prop="paymentTerm" width="100" align="right"/>
           <el-table-column label="合作日期" prop="cooperationDate" width="120" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
-          <el-table-column label="状态" prop="status" width="90" fixed="right" align="center" :formatter="appGridFormatter.dict(dictionary.PartnerStatus)"></el-table-column>
+          <el-table-column label="状态" prop="status" width="90" fixed="right" align="center" :formatter="appGridFormatter.dict(SysDictionary.PartnerStatus)"></el-table-column>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
               <el-button :icon="Copy" @click="handleCopyFactory(row)"/>
@@ -189,7 +189,10 @@ import {Add, Check, Close, Copy, Delete, Save, Search, Undo} from "@icon-park/vu
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
-import factoryApi, {type Factory, type FactoryContact, type FactoryQuery} from '@/application/api/factoryApi.ts';
+import factoryApi from '@/application/api/factoryApi.ts';
+import type {FactoryDto} from '@/application/model/dto/FactoryDto';
+import type {FactoryContactDto} from '@/application/model/dto/FactoryContactDto';
+import type {FactoryQuery} from '@/application/model/query/FactoryQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
@@ -199,17 +202,17 @@ import XEUtils from "xe-utils/ctor";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import factoryUtils from "@/application/view/service/factoryUtils.ts";
+import factoryUtils from "@/application/service/FactoryService.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import dictionary from "@/application/common/dictionary.ts";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
 import {SystemFormats} from "@/application/common/const.ts";
-import {PartnerStatus} from "@/application/common/enums";
-import bizDictionary from "@/application/common/BizDictionary.ts";
+import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 
 const factoryForm = useTemplateRef<FormInstance>('factoryForm')
-const factoryEditor = useDataEditor<Factory>();
-const factoryGrid = useDataGrid<Factory>();
+const factoryEditor = useDataEditor<FactoryDto>();
+const factoryGrid = useDataGrid<FactoryDto>();
 const factoryGridParams = useDataGridParams<FactoryQuery>({})
 
 const queryFactory = async (reset: boolean = false) => {
@@ -223,7 +226,7 @@ const queryFactory = async (reset: boolean = false) => {
   }
 };
 
-const deleteFactory = async (factory: Factory) => {
+const deleteFactory = async (factory: FactoryDto) => {
   await Notifier.messageConfirm('您确定要删除该加工厂吗？')
   try {
     factoryEditor.startWriting();
@@ -239,10 +242,10 @@ const deleteFactory = async (factory: Factory) => {
 };
 
 const handleCreateFactory = async () => {
-  factoryEditor.edit({status: PartnerStatus.DRAFT, contacts: []});
+  factoryEditor.edit({status: PartnerStatus.DRAFT.name, contacts: []});
 };
 
-const handleEditFactory = async (factory: Factory) => {
+const handleEditFactory = async (factory: FactoryDto) => {
   factoryEditor.open();
   try {
     const detail = await factoryApi.getById(factory.id!);
@@ -254,7 +257,7 @@ const handleEditFactory = async (factory: Factory) => {
   }
 };
 
-const handleDisable = async (factory: Factory) => {
+const handleDisable = async (factory: FactoryDto) => {
   await Notifier.messageConfirm('您确定要停用该加工厂吗？')
   try {
     factoryEditor.startWriting();
@@ -271,7 +274,7 @@ const handleDisable = async (factory: Factory) => {
   }
 };
 
-const handleSubmit = async (factory: Factory) => {
+const handleSubmit = async (factory: FactoryDto) => {
   await Notifier.messageConfirm('您确定要提交该加工厂吗？')
   try {
     factoryEditor.startWriting();
@@ -288,7 +291,7 @@ const handleSubmit = async (factory: Factory) => {
   }
 };
 
-const handleEnable = async (factory: Factory) => {
+const handleEnable = async (factory: FactoryDto) => {
   await Notifier.messageConfirm('您确定要启用该加工厂吗？')
   try {
     factoryEditor.startWriting();
@@ -305,12 +308,12 @@ const handleEnable = async (factory: Factory) => {
   }
 };
 
-const handleCopyFactory = async (factory: Factory) => {
+const handleCopyFactory = async (factory: FactoryDto) => {
   try {
-    const cloned = XEUtils.clone(factory, true) as Factory;
+    const cloned = XEUtils.clone(factory, true) as FactoryDto;
     delete cloned.id;
-    cloned.status = PartnerStatus.DRAFT;
-    cloned.contacts = (cloned.contacts ?? []).map((contact: FactoryContact) => {
+    cloned.status = PartnerStatus.DRAFT.name;
+    cloned.contacts = (cloned.contacts ?? []).map((contact: FactoryContactDto) => {
       const next = {...contact};
       delete next.id;
       return next;
@@ -340,7 +343,7 @@ const saveFactory = async () => {
   await factoryForm.value?.validate();
   sanitizeContacts();
   if (!factoryEditor.data.id && !factoryEditor.data.status) {
-    factoryEditor.data.status = PartnerStatus.DRAFT;
+    factoryEditor.data.status = PartnerStatus.DRAFT.name;
   }
   try {
     factoryEditor.startWriting();
