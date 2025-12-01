@@ -6,36 +6,39 @@
       <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消</el-button>
       <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addNew()" v-if="salesOrderUtils.canEdit(salesOrder)">添加</el-button>
     </template>
-    <el-table :data="editableItems" border empty-text="暂无订单明细" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick" native-scrollbar>
-      <el-table-column label="颜色" prop="item.color" width="120" header-align="center" v-slot="{row}" fixed="left">
-        <input class="app-table-input" v-model="row.item.color" v-if="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.color || '-' }}</span>
-      </el-table-column>
-      <el-table-column label="外文颜色" prop="item.colorEn" width="120" header-align="center" v-slot="{row}">
-        <input class="app-table-input" v-model="row.item.colorEn" v-if="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.colorEn || '-' }}</span>
-      </el-table-column>
-      <el-table-column label="色号" prop="item.colorCode" width="120" header-align="center" v-slot="{row}">
-        <input class="app-table-input" v-model="row.item.colorCode" v-if="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.colorCode || '-' }}</span>
-      </el-table-column>
-      <el-table-column label="尺码" prop="item.size" width="120" header-align="center" v-slot="{row}">
-        <input class="app-table-input" v-model="row.item.size" v-if="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.size || '-' }}</span>
-      </el-table-column>
-      <el-table-column label="数量" prop="item.quantity" width="140" align="right" header-align="center" v-slot="{row}">
-        <input type="number" class="app-table-input" min="0" v-model.number="row.item.quantity" v-if="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.quantity != null ? row.item.quantity : '-' }}</span>
-      </el-table-column>
-      <el-table-column label="操作" width="160" align="center" header-align="center" v-slot="{row,$index}" fixed="right">
-        <app-array-editor-state :item="row"/>
-        <el-button-group>
-          <el-button type="primary" :icon="Edit" @click="startEdit(row)" :disabled="row.isEditing || !salesOrderUtils.canEdit(salesOrder)"/>
-          <el-button type="primary" :icon="Copy" @click="copyOne($index,row.item)" :disabled="!salesOrderUtils.canEdit(salesOrder)"/>
-          <el-button type="warning" :icon="Delete" @click="markDeleted(row)" :disabled="!salesOrderUtils.canEdit(salesOrder)"/>
-        </el-button-group>
-      </el-table-column>
-    </el-table>
+    <div class="relative">
+      <el-table :data="editableItems" border empty-text="暂无订单明细" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick" native-scrollbar>
+        <el-table-column label="颜色" prop="item.color" width="120" header-align="center" v-slot="{row}" fixed="left">
+          <input class="app-table-input" v-model="row.item.color" v-if="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
+          <span v-else>{{ row.item.color || '-' }}</span>
+        </el-table-column>
+        <el-table-column label="外文颜色" prop="item.colorEn" width="120" header-align="center" v-slot="{row}">
+          <input class="app-table-input" v-model="row.item.colorEn" v-if="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
+          <span v-else>{{ row.item.colorEn || '-' }}</span>
+        </el-table-column>
+        <el-table-column label="色号" prop="item.colorCode" width="120" header-align="center" v-slot="{row}">
+          <input class="app-table-input" v-model="row.item.colorCode" v-if="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
+          <span v-else>{{ row.item.colorCode || '-' }}</span>
+        </el-table-column>
+        <el-table-column label="尺码" prop="item.size" width="120" header-align="center" v-slot="{row}">
+          <input class="app-table-input" v-model="row.item.size" v-if="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
+          <span v-else>{{ row.item.size || '-' }}</span>
+        </el-table-column>
+        <el-table-column label="数量" prop="item.quantity" width="140" align="right" header-align="center" v-slot="{row}">
+          <input type="number" class="app-table-input" min="0" v-model.number="row.item.quantity" v-if="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
+          <span v-else>{{ row.item.quantity != null ? row.item.quantity : '-' }}</span>
+        </el-table-column>
+        <el-table-column label="操作" width="160" align="center" header-align="center" v-slot="{row,$index}" fixed="right">
+          <app-array-editor-state :item="row"/>
+          <el-button-group>
+            <el-button type="primary" :icon="Edit" @click="startEdit(row)" :disabled="row.isEditing || !salesOrderUtils.canEdit(salesOrder)"/>
+            <el-button type="primary" :icon="Copy" @click="copyOne($index,row.item)" :disabled="!salesOrderUtils.canEdit(salesOrder)"/>
+            <el-button type="warning" :icon="Delete" @click="markDeleted(row)" :disabled="!salesOrderUtils.canEdit(salesOrder)"/>
+          </el-button-group>
+        </el-table-column>
+      </el-table>
+      <sales-order-items-stat-line :sales-order="salesOrder"/>
+    </div>
   </app-panel>
 </template>
 
@@ -51,7 +54,7 @@ import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import XEUtils from "xe-utils/ctor";
 import salesOrderUtils from "@/application/service/SalesOrderService.ts";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
-import {computed} from "vue";
+import SalesOrderItemsStatLine from "@/application/view/component/order/SalesOrderItemsStatLine.vue";
 
 const props = defineProps<{
   salesOrder: SalesOrderDto
@@ -59,8 +62,6 @@ const props = defineProps<{
 
 const loading = useLoading()
 const emits = defineEmits(['saved'])
-
-const items = computed(() => props.salesOrder.items || [])
 
 const {
   markChanged,
@@ -75,7 +76,7 @@ const {
   editableItems,
   isAnyEditing,
   isAnyChange
-} = useArrayEditor<SalesOrderItemDto>(items)
+} = useArrayEditor<SalesOrderItemDto>(props.salesOrder.items!)
 
 const cancelEdit = async () => {
   if (isAnyChange.value) {
