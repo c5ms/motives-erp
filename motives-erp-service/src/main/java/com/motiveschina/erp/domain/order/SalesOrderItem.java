@@ -31,13 +31,13 @@ public class SalesOrderItem extends AbstractDomainRoot {
     /**
      * 外文颜色
      */
-    @Column (name = "color_en", nullable = false, length = 50)
+    @Column (name = "color_en", length = 50)
     private String colorEn;
 
     /**
      * 色号
      */
-    @Column (name = "color_code", nullable = false, length = 50)
+    @Column (name = "color_code",length = 50)
     private String colorCode;
 
     /**

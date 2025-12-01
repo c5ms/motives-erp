@@ -22,7 +22,6 @@ export enum ClauseStatus {
   DISABLED = 'DISABLED'
 }
 
-
 export enum PartnerStatus {
    DRAFT = 'DRAFT',
    ENABLED = 'ENABLED',
@@ -41,6 +40,11 @@ export enum MaterialCategory {
 }
 
 export enum QuotationStatus {
+  DRAFT = 'DRAFT',
+  EFFECTIVE = 'EFFECTIVE'
+}
+
+export enum SalesOrderStatus {
   DRAFT = 'DRAFT',
   EFFECTIVE = 'EFFECTIVE'
 }
