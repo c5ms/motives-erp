@@ -155,7 +155,7 @@
                     <el-form-item label="付款方式" prop="paymentMethod">
                       <el-input v-model.trim="supplierEditor.data.paymentMethod" maxlength="200" clearable/>
                     </el-form-item>
-                    <el-form-item label="Swift-Code" prop="swiftCode">
+                    <el-form-item label="Swift code" prop="swiftCode">
                       <el-input v-model.trim="supplierEditor.data.swiftCode" maxlength="20" clearable/>
                     </el-form-item>
                     <el-form-item label="有无GRS认证" prop="isGrsCertification">
