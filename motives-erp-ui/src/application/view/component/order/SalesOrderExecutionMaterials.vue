@@ -86,14 +86,11 @@
           <el-descriptions :column="1" border label-width="4em" class="flex-1">
             <el-descriptions-item label="颜色" label-align="right">
               <div class="flex  items-center space-x-1">
-                <!--                <input class="app-table-input" v-model="row.item.color" :disabled="row.item.isColorSeparated" v-if="row.isEditing" @change="markChanged(row)"/>-->
-                <!--                <span v-else class="font-bold text-blue-600 grow">{{ row.item.color || '-' }}</span>-->
-
-                <table-column-input :is-editing="row.isEditing"
-                                    :disabled="row.item.isColorSeparated"
-                                    v-model="row.item.color"
-                                    :display-value="row.item.color"/>
-
+                <editable-array-input :is-editing="row.isEditing"
+                                      :disabled="row.item.isColorSeparated"
+                                      :display-value="row.item.color"
+                                      v-model="row.item.color"
+                                      @change="markChanged(row)"/>
                 <el-checkbox v-model="row.item.isColorSeparated" :disabled="!row.isEditing " @change="markChanged(row)">分色</el-checkbox>
               </div>
             </el-descriptions-item>
@@ -112,8 +109,8 @@
           <!--          <input class="app-table-input" v-if="row.isEditing && row.item.isColorSeparated" :value="readConfigColor(row,color)" @input="field=>handleConfigColor(field,row,color)"/>-->
           <!--          <span v-else class="font-bold text-blue-600 grow">{{ readConfigColor(row, color) }}</span>-->
 
-          <table-column-input :is-editing="row.isEditing && row.item.isColorSeparated"
-                              @input="(value:string)=>handleConfigColorV2(row,value,color)"
+          <editable-array-input :is-editing="row.isEditing && row.item.isColorSeparated"
+                              @input="(value:string)=>handleConfigColor(row,value,color)"
                               :display-value="readConfigColor(row, color)"/>
 
         </el-table-column>
@@ -151,7 +148,7 @@ import AppDictRender from "@/framework/component/AppDictRender.vue";
 import type {MaterialDto} from "@/application/model/dto/MaterialDto";
 import {computed} from "vue";
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
-import TableColumnInput from "@/application/view/component/common/TableColumnInput.vue";
+import EditableArrayInput from "@/application/view/component/common/EditableArrayInput.vue";
 
 const props = defineProps<{
   execution: SalesOrderExecutionDto;
@@ -229,23 +226,8 @@ const addNew = () => {
   } as SalesOrderMaterialDto);
 }
 
-// todo can we extract this to a separate component?
-const handleConfigColor = (input: Event, row: EditableItem<SalesOrderMaterialDto>, garmentColor: string) => {
-  markChanged(row)
-  const materialColor = (input.target as HTMLInputElement)!.value;
-  const cfg = row.item.colors?.filter(item => item.garmentColor === garmentColor)[0]
-  if (!cfg) {
-    row.item.colors?.push({
-      garmentColor,
-      materialColor: materialColor
-    })
-    return
-  }
-  cfg.materialColor = materialColor
-}
 
-
-const handleConfigColorV2 = (row: EditableItem<SalesOrderMaterialDto>, materialColor: string, garmentColor: string) => {
+const handleConfigColor = (row: EditableItem<SalesOrderMaterialDto>, materialColor: string, garmentColor: string) => {
   markChanged(row)
   const cfg = row.item.colors?.filter(item => item.garmentColor === garmentColor)[0]
   if (!cfg) {
