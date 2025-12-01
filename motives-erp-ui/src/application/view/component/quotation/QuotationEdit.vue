@@ -12,62 +12,34 @@
           </el-button-group>
         </template>
         <div v-if="isReady">
-          <el-form ref="quotationForm" :model="quotationData" label-width="8em" v-if="isEditing">
-            <div class="grid grid-cols-2 gap-4 p-4">
-              <el-form-item label="报价单编号">
+          <el-form ref="quotationForm" :model="formData" label-width="10em" class="px-4">
+            <div class="grid grid-cols-4 gap-4">
+              <el-form-item label="报价单编号" v-if="state.quotation!.no">
                 <span class="font-medium">{{ state.quotation!.no || '待生成' }}</span>
               </el-form-item>
-              <el-form-item label="状态">
+              <el-form-item label="报价状态">
                 <app-dict-render :dictionary="SysDictionary.QuotationStatus" :value="state.quotation!.status"/>
               </el-form-item>
-              <el-form-item label="客户" prop="customerId" :rules="[{required:true,message:'请选择客户'}]">
-                <el-select v-model="quotationData.customerId" placeholder="请选择客户" filterable class="w-full">
-                  <el-option v-for="c in customers" :key="c.id" :label="c.name" :value="c.id"/>
-                </el-select>
+              <el-form-item label="客户名称" prop="customerId" :rules="[{required:true,message:'客户名称必填'}]">
+                <customer-select v-model="formData.customerId" :disabled="!isEditing"/>
               </el-form-item>
-              <el-form-item label="报价轮数" prop="quotationRound">
-                <el-input-number v-model="quotationData.quotationRound" :min="1" :controls="false" class="w-full"/>
+              <el-form-item label="报价轮数">
+                <span class="font-medium">{{ state.quotation!.quotationRound || '-' }}</span>
               </el-form-item>
-              <el-form-item label="季节" prop="season">
-                <el-input v-model.trim="quotationData.season" maxlength="50" clearable placeholder="请输入季节"/>
+              <el-form-item label="产品季节" prop="season">
+                <el-input v-model.trim="formData.season" maxlength="50" clearable placeholder="请输入季节" :disabled="!isEditing"/>
               </el-form-item>
-              <el-form-item label="款号" prop="styleNo">
-                <el-input v-model.trim="quotationData.styleNo" maxlength="50" clearable placeholder="请输入款号"/>
+              <el-form-item label="订单款号" prop="styleNo">
+                <el-input v-model.trim="formData.styleNo" maxlength="50" clearable placeholder="请输入款号" :disabled="!isEditing"/>
               </el-form-item>
-              <el-form-item label="品名" prop="productName">
-                <el-input v-model.trim="quotationData.productName" maxlength="100" clearable placeholder="请输入品名"/>
+              <el-form-item label="产品品名" prop="productName">
+                <el-input v-model.trim="formData.productName" maxlength="100" clearable placeholder="请输入品名" :disabled="!isEditing"/>
               </el-form-item>
-              <el-form-item label="备注" prop="remark" class="col-span-2">
-                <el-input v-model.trim="quotationData.remark" type="textarea" :rows="3" maxlength="500" clearable placeholder="请输入备注信息"/>
+              <el-form-item label="报价备注" prop="remark" class="col-span-4">
+                <el-input v-model.trim="formData.remark" type="textarea" :rows="3" maxlength="500" clearable placeholder="请输入备注信息" :disabled="!isEditing"/>
               </el-form-item>
             </div>
           </el-form>
-          <el-descriptions :column="2" border v-else>
-            <el-descriptions-item label="报价单编号">
-              <span class="font-medium">{{ state.quotation!.no || '待生成' }}</span>
-            </el-descriptions-item>
-            <el-descriptions-item label="状态">
-              <app-dict-render :dictionary="SysDictionary.QuotationStatus" :value="state.quotation!.status"/>
-            </el-descriptions-item>
-            <el-descriptions-item label="客户">
-              <span class="font-medium">{{ state.quotation!.customerName || '未选择' }}</span>
-            </el-descriptions-item>
-            <el-descriptions-item label="报价轮数">
-              <span class="font-medium">{{ state.quotation!.quotationRound || '-' }}</span>
-            </el-descriptions-item>
-            <el-descriptions-item label="季节">
-              <span class="font-medium">{{ state.quotation!.season || '-' }}</span>
-            </el-descriptions-item>
-            <el-descriptions-item label="款号">
-              <span class="font-medium">{{ state.quotation!.styleNo || '-' }}</span>
-            </el-descriptions-item>
-            <el-descriptions-item label="品名">
-              <span class="font-medium">{{ state.quotation!.productName || '-' }}</span>
-            </el-descriptions-item>
-            <el-descriptions-item label="备注" :span="2">
-              <span class="font-medium">{{ state.quotation!.remark || '无' }}</span>
-            </el-descriptions-item>
-          </el-descriptions>
         </div>
       </app-panel>
 
@@ -90,8 +62,7 @@ import XEUtils from "xe-utils/ctor";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import QuotationItems from "@/application/view/component/quotation/QuotationItems.vue";
-import customerApi from "@/application/api/customerApi.ts";
-import type {CustomerDto} from "@/application/model/dto/CustomerDto";
+import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 
@@ -109,23 +80,16 @@ const state = reactive({
 const isEditing = ref(false)
 const quotationData = reactive<Partial<QuotationDto>>({})
 const originalQuotationData = reactive<Partial<QuotationDto>>({})
-const customers = ref<CustomerDto[]>([])
 const quotationForm = useTemplateRef<FormInstance>('quotationForm')
 
-const loadCustomers = async () => {
-  try {
-    const result = await customerApi.query({}, {page: 0, size: 1000});
-    customers.value = result.items || [];
-  } catch (e) {
-    console.error('Failed to load customers:', e);
-  }
-}
+const formData = reactive<Partial<QuotationDto>>({})
 
 const loadQuotation = async () => {
   try {
     loading.startLoading();
     state.quotation = await quotationApi.getById(props.id);
-    cancelEditQuotation(); // 重置编辑状态
+    updateFormData();
+    cancelEditQuotation();
   } catch (error) {
     console.error('加载报价单失败:', error);
     Notifier.messageError('加载报价单失败');
@@ -134,27 +98,29 @@ const loadQuotation = async () => {
   }
 };
 
+const updateFormData = () => {
+  if (state.quotation) {
+    Object.assign(formData, {
+      customerId: state.quotation.customerId,
+      season: state.quotation.season,
+      styleNo: state.quotation.styleNo,
+      productName: state.quotation.productName,
+      remark: state.quotation.remark
+    })
+  }
+}
+
 const startEditQuotation = () => {
   if (!state.quotation) return;
-  originalQuotationData.customerId = state.quotation.customerId;
-  originalQuotationData.quotationRound = state.quotation.quotationRound ?? 1;
-  originalQuotationData.season = state.quotation.season;
-  originalQuotationData.styleNo = state.quotation.styleNo;
-  originalQuotationData.productName = state.quotation.productName;
-  originalQuotationData.remark = state.quotation.remark;
-  
-  quotationData.customerId = state.quotation.customerId;
-  quotationData.quotationRound = state.quotation.quotationRound ?? 1;
-  quotationData.season = state.quotation.season;
-  quotationData.styleNo = state.quotation.styleNo;
-  quotationData.productName = state.quotation.productName;
-  quotationData.remark = state.quotation.remark;
-  
+  Object.assign(originalQuotationData, formData);
+  Object.assign(quotationData, formData);
+  Object.assign(formData, quotationData);
   isEditing.value = true;
 }
 
 const cancelEditQuotation = () => {
   isEditing.value = false;
+  updateFormData();
   Object.keys(quotationData).forEach(key => {
     delete quotationData[key as keyof QuotationDto];
   });
@@ -172,10 +138,11 @@ const handleSaveQuotation = async () => {
     
     const savedQuotation = await quotationApi.save({
       ...state.quotation,
-      ...quotationData
+      ...formData
     });
     
     XEUtils.merge(state.quotation, savedQuotation);
+    updateFormData();
     Notifier.messageSuccess("报价单信息已保存");
     cancelEditQuotation();
   } catch (e) {
@@ -221,7 +188,6 @@ const isReady = computed(() => {
   return !!state.quotation
 })
 
-loadCustomers()
 loadQuotation()
 </script>
 

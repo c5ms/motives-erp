@@ -76,7 +76,6 @@ import {Add, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import salesOrderExecutionApi from '@/application/api/salesOrderExecutionApi.ts';
 import type {SalesOrderExecutionDto} from '@/application/model/dto/SalesOrderExecutionDto';
-import type {SalesOrderExecutionSaveCommand} from '@/application/model/command/SalesOrderExecutionSaveCommand';
 import type {SalesOrderExecutionQuery} from '@/application/model/query/SalesOrderExecutionQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -95,7 +94,7 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 
 const executionGrid = useDataGrid<SalesOrderExecutionDto>();
 const executionGridQuery = useDataGridParams<SalesOrderExecutionQuery>()
-const executionCreator = useDataEditor<SalesOrderExecutionSaveCommand>();
+const executionCreator = useDataEditor<SalesOrderExecutionDto>();
 
 const executionCreateForm = useTemplateRef<FormInstance>('ExecutionCreateForm')
 const {id, backToList, openById, onBackToList} = useOpenById()
@@ -139,7 +138,7 @@ const handleCreateExecution = async () => {
 const saveExecution = async () => {
   await get(executionCreateForm)?.validate();
   try {
-    const saveData = {...executionCreator.data} as SalesOrderExecutionSaveCommand;
+    const saveData = {...executionCreator.data} as SalesOrderExecutionDto;
     executionCreator.startWriting();
     const newExecution = await salesOrderExecutionApi.save(saveData);
     Notifier.messageSuccess("订单执行计划已保存")
