@@ -100,14 +100,15 @@
         </div>
       </el-table-column>
       <el-table-column label="配色" align="center" label-class-name="bg-blue-100">
-        <el-table-column v-for="color in props.execution.colors" :label="color" width="80">
+        <el-table-column v-for="(color,idx) in props.execution.colors" :label="color" width="80" v-slot="{row}">
+          <input class="app-table-input" v-if="row.isEditing && row.item.isColorSeparated" :value="readConfigColor(row,color)" @input="field=>handleConfigColor(field,row,color)"/>
+          <span v-else class="font-bold text-blue-600 grow">{{ readConfigColor(row, color) }}</span>
         </el-table-column>
       </el-table-column>
       <el-table-column label="配码" align="center" label-class-name="bg-blue-100">
-        <el-table-column v-for="size in props.execution.sizes" :label="size" width="80">
+        <el-table-column v-for="(size,idx) in props.execution.sizes" :label="size" width="80" v-slot="{row}">
         </el-table-column>
       </el-table-column>
-
       <el-table-column label="操作" width="120" align="center" v-slot="{row}" fixed="right">
         <app-array-editor-state :item="row"/>
         <el-button-group>
@@ -208,8 +209,42 @@ const handleMaterialChange = (row: EditableItem<SalesOrderMaterialDto>, mat: Mat
 const addNew = () => {
   addItem({
     category: props.category,
-    lossRate: 3
+    lossRate: 3,
+    colors:[],
+    sizes:[]
   } as SalesOrderMaterialDto);
+}
+
+// todo can we extract this to a separate component?
+const handleConfigColor = (input: Event, row: EditableItem<SalesOrderMaterialDto>, garmentColor: string) => {
+  markChanged(row)
+  const materialColor = (input.target as HTMLInputElement)!.value;
+  const cfg = row.item.colors?.filter(item => item.garmentColor === garmentColor)[0]
+  if (!cfg) {
+    row.item.colors?.push({
+      garmentColor,
+      materialColor: materialColor
+    })
+    return
+  }
+  cfg.materialColor = materialColor
+}
+
+
+
+const readConfigColor = (row: EditableItem<SalesOrderMaterialDto>, garmentColor: string) => {
+  if (!row.item.isColorSeparated) {
+    return row.item.color
+  }
+  const cfg = row.item.colors?.filter(item => item.garmentColor === garmentColor)[0]
+  if (!cfg) {
+    row.item.colors?.push({
+      garmentColor,
+      materialColor: ''
+    })
+    return
+  }
+  return cfg.materialColor || ''
 }
 
 const getRowClass = ({row}: { row: EditableItem<SalesOrderMaterialDto> }) => {
