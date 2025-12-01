@@ -48,5 +48,9 @@ public class QuotationItemDto {
     @Size(max = 500, message = "价格条款长度不能超过500个字符")
     @Schema(description = "价格条款")
     private String incoterms;
+
+    @Size(max = 500, message = "备注长度不能超过500个字符")
+    @Schema(description = "备注")
+    private String remark;
 }
 

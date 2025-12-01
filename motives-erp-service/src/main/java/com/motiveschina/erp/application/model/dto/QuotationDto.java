@@ -27,10 +27,6 @@ public class QuotationDto {
     @Schema(description = "编号", accessMode = Schema.AccessMode.READ_ONLY)
     private String no;
 
-    @NotNull(message = "部门不能为空")
-    @Schema(description = "部门ID")
-    private Long departmentId;
-
     @NotNull(message = "客户不能为空")
     @Schema(description = "客户ID")
     private Long customerId;
