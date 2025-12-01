@@ -2,6 +2,11 @@
   <app-page :is-loading="executionDetail.isLoading" use-scroll>
     <div class="space-y-1" v-if="executionDetail.isReady">
       <app-panel title="执行计划信息" :icon="FileText" :is-loading="executionDetail.isLoading">
+        <template #title>
+          <span>执行计划</span>
+          <span v-if="executionDetail.data!.name" class="ml-2">{{ executionDetail.data!.name }}</span>
+          <app-dict-render class="ml-2" :dictionary="SysDictionary.SalesOrderExecutionStatus" :value="executionDetail.data!.status"/>
+        </template>
         <template #buttons>
           <el-button-group>
             <el-button type="success" :icon="Check" @click="handleSaveExecution()" v-if="executionDetail.isEditing" :loading="executionDetail.isWriting">保存</el-button>
@@ -17,18 +22,16 @@
         <div v-if="executionDetail.isReady">
           <el-form ref="executionForm" :model="executionDetail.data" label-width="10em" class="px-4">
             <div class="grid grid-cols-4 ">
-              <el-form-item label="执行状态">
-                <app-dict-render :dictionary="SysDictionary.SalesOrderExecutionStatus" :value="executionDetail.data!.status"/>
-              </el-form-item>
-              <el-form-item label="客户名称" prop="customerId" :rules="[{required: true, message: '客户名称必填'}]">
-                <customer-select v-model="executionDetail.data.customerId" :disabled="!executionDetail.isEditing"/>
-              </el-form-item>
-              <el-form-item label="订单款号" prop="styleNo" :rules="[{required: true, message: '订单款号必填'}]">
-                <el-input v-model.trim="executionDetail.data.styleNo" maxlength="50" clearable :disabled="!executionDetail.isEditing"/>
-              </el-form-item>
-              <el-form-item label="计划名称" prop="name">
+              <el-form-item label="计划名称" prop="name" >
                 <el-input v-model.trim="executionDetail.data.name" maxlength="50" clearable :disabled="!executionDetail.isEditing"/>
               </el-form-item>
+              <el-form-item label="客户名称" prop="customerId" :rules="[{required: true, message: '客户名称必填'}]">
+                <customer-select v-model="executionDetail.data.customerId" disabled />
+              </el-form-item>
+              <el-form-item label="订单款号" prop="styleNo" :rules="[{required: true, message: '订单款号必填'}]">
+                <el-input v-model.trim="executionDetail.data.styleNo" maxlength="50" clearable disabled/>
+              </el-form-item>
+              <div class="col-span-4 grid grid-cols-4">
               <el-form-item label="成衣尺码">
                 <div class="flex flex-wrap gap-1">
                   <app-tag v-for="(size, index) in executionDetail.data!.sizes" :key="index" size="small">{{ size }}</app-tag>
@@ -41,6 +44,7 @@
                   <span v-if="!executionDetail.data!.colors || executionDetail.data!.colors.length === 0" class="text-gray-400">-</span>
                 </div>
               </el-form-item>
+              </div>
               <el-form-item label="计划备注" prop="remark" class="col-span-4">
                 <el-input v-model.trim="executionDetail.data.remark" type="textarea" :rows="3" maxlength="500" clearable :disabled="!executionDetail.isEditing"/>
               </el-form-item>

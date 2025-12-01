@@ -2,6 +2,11 @@
   <app-page :is-loading="salesOrderDetail.isLoading" use-scroll>
     <div class="space-y-1" v-if="salesOrderDetail.isReady">
       <app-panel title="订单信息" :icon="FileText" :is-loading="salesOrderDetail.isLoading">
+        <template #title>
+          <span>订单</span>
+          <span v-if="salesOrderDetail.data!.orderNo" class="ml-2">{{ salesOrderDetail.data!.orderNo }}</span>
+          <app-dict-render class="ml-2" :dictionary="SysDictionary.SalesOrderStatus" :value="salesOrderDetail.data!.status"/>
+        </template>
         <template #buttons>
           <el-button-group>
             <el-button type="success" :icon="Check" @click="handleSaveOrder()" v-if="salesOrderDetail.isEditing" :loading="salesOrderDetail.isWriting">保存</el-button>
@@ -17,17 +22,11 @@
         <div v-if="salesOrderDetail.isReady">
           <el-form ref="salesOrderForm" :model="salesOrderDetail.data" label-width="10em" class="px-4">
             <div class="grid grid-cols-4">
-              <el-form-item label="订单编号" v-if="salesOrderDetail.data!.orderNo">
-                <span class="font-medium">{{ salesOrderDetail.data!.orderNo || '待生成' }}</span>
-              </el-form-item>
-              <el-form-item label="订单状态">
-                <app-dict-render :dictionary="SysDictionary.SalesOrderStatus" :value="salesOrderDetail.data!.status"/>
-              </el-form-item>
               <el-form-item label="客户名称" prop="customerId" :rules="[{required: true, message: '客户名称必填'}]">
                 <customer-select v-model="salesOrderDetail.data.customerId" disabled/>
               </el-form-item>
               <el-form-item label="订单款号" prop="styleNo" :rules="[{required: true, message: '订单款号必填'}]">
-                <el-input v-model.trim="salesOrderDetail.data.styleNo" maxlength="50" clearable :disabled="!salesOrderDetail.isEditing"/>
+                <el-input v-model.trim="salesOrderDetail.data.styleNo" maxlength="50" clearable disabled/>
               </el-form-item>
               <el-form-item label="来单日期" prop="orderDate" :rules="[{required: true, message: '来单日期必填'}]">
                 <el-date-picker v-model="salesOrderDetail.data.orderDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日期" clearable style="width: 100%" :disabled="!salesOrderDetail.isEditing"/>
@@ -80,16 +79,18 @@
               <el-form-item label="价格条款" prop="incoterms">
                 <app-dict-select v-model="salesOrderDetail.data.incoterms" :dictionary="bizDictionary.Incoterms" placeholder="请选择" clearable :disabled="!salesOrderDetail.isEditing"/>
               </el-form-item>
-              <el-form-item label="成衣尺码">
-                <div class="flex flex-wrap gap-1">
-                  <app-tag v-for="(size, index) in salesOrderDetail.data!.sizes" :key="index">{{ size }}</app-tag>
-                </div>
-              </el-form-item>
-              <el-form-item label="成衣颜色">
-                <div class="flex flex-wrap gap-1">
-                  <app-tag v-for="(color, index) in salesOrderDetail.data!.colors" :key="index">{{ color }}</app-tag>
-                </div>
-              </el-form-item>
+         <div class="col-span-4 grid grid-cols-4">
+           <el-form-item label="成衣尺码">
+             <div class="flex flex-wrap gap-1">
+               <app-tag v-for="(size, index) in salesOrderDetail.data!.sizes" :key="index">{{ size }}</app-tag>
+             </div>
+           </el-form-item>
+           <el-form-item label="成衣颜色">
+             <div class="flex flex-wrap gap-1">
+               <app-tag v-for="(color, index) in salesOrderDetail.data!.colors" :key="index">{{ color }}</app-tag>
+             </div>
+           </el-form-item>
+         </div>
               <el-form-item label="订单备注" prop="remark" class="col-span-4">
                 <el-input v-model.trim="salesOrderDetail.data.remark" maxlength="500" type="textarea" :rows="3" show-word-limit :disabled="!salesOrderDetail.isEditing"/>
               </el-form-item>
