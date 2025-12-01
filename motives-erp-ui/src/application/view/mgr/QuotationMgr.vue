@@ -67,9 +67,6 @@
               <el-option v-for="c in customers" :key="c.id" :label="c.name" :value="c.id"/>
             </el-select>
           </el-form-item>
-          <el-form-item label="部门ID" prop="departmentId" :rules="[{required:true,message:'请输入部门ID'}]">
-            <el-input-number v-model="quotationCreator.data.departmentId" :min="1" :controls="false" class="w-full"/>
-          </el-form-item>
           <el-form-item label="季节" prop="season">
             <el-input v-model.trim="quotationCreator.data.season" maxlength="50" clearable placeholder="请输入季节"/>
           </el-form-item>
@@ -182,7 +179,6 @@ const handleCopyQuotation = async (quotation: QuotationDto) => {
     
     quotationCreator.edit({
       customerId: fullQuotation.customerId,
-      departmentId: fullQuotation.departmentId,
       quotationRound: 1,
       season: fullQuotation.season,
       styleNo: fullQuotation.styleNo,
@@ -199,7 +195,6 @@ const handleCopyQuotation = async (quotation: QuotationDto) => {
 
 const handleCreateQuotation = async () => {
   quotationCreator.edit({
-    departmentId: 1,
     quotationRound: 1,
     status: QuotationStatus.DRAFT.name,
   })

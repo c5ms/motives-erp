@@ -45,6 +45,7 @@ public class QuotationConverter {
                     .currency(item.getCurrency())
                     .isReturn(item.getIsReturn())
                     .incoterms(item.getIncoterms())
+                    .remark(item.getRemark())
                     .build());
             }
         }
@@ -52,7 +53,6 @@ public class QuotationConverter {
             .id(quotation.getId())
             .version(quotation.getVersion())
             .no(quotation.getNo() != null ? quotation.getNo().toString() : null)
-            .departmentId(quotation.getDepartmentId())
             .customerId(quotation.getCustomer() != null ? quotation.getCustomer().getId() : null)
             .customerName(quotation.getCustomer() != null ? quotation.getCustomer().getName() : null)
             .season(quotation.getSeason())
