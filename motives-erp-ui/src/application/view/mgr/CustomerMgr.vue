@@ -166,7 +166,7 @@
                     </el-form-item>
                   </el-col>
                   <el-col :span="12">
-                    <el-form-item label="SwiftCode" prop="swiftCode">
+                    <el-form-item label="Swift code" prop="swiftCode">
                       <el-input v-model.trim="customerEditor.data.swiftCode" maxlength="50" clearable/>
                     </el-form-item>
                   </el-col>
