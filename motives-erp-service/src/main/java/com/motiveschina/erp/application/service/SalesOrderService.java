@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.model.dto.SalesOrderDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderItemDto;
 import com.motiveschina.erp.application.model.query.SalesOrderQuery;
 import com.motiveschina.erp.application.service.support.ColorUtils;
+import com.motiveschina.erp.application.service.support.SalesOrderTemplate;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.application.service.support.SizeUtils;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
@@ -28,6 +29,7 @@ public class SalesOrderService {
     private final SalesOrderRepository salesOrderRepository;
     private final SalesOrderItemRepository salesOrderItemRepository;
     private final SalesOrderExecutionRepository salesOrderExecutionRepository;
+    private final SalesOrderTemplate salesOrderTemplate;
 
     @Transactional(rollbackFor = Exception.class)
     public SalesOrder save(SalesOrderDto dto) {
@@ -122,6 +124,7 @@ public class SalesOrderService {
             salesOrderItemRepository.save(item);
         }
 
+        // todo 整理订单状态方法
         salesOrder.tidyState();
         salesOrderRepository.save(salesOrder);
 
@@ -129,10 +132,10 @@ public class SalesOrderService {
         // 更新执行计划相关属性
         if (null != salesOrder.getExecutionId()) {
             var execution = salesOrderExecutionRepository.require(salesOrder.getExecutionId());
-            var allOrders = salesOrderRepository.findByExecutionId(salesOrder.getExecutionId());
-            execution.update(allOrders);
+            var boundOrders = salesOrderRepository.findByExecutionId(execution.getId());
+            execution.update(boundOrders);
+            salesOrderExecutionRepository.save(execution);
         }
-
 
         return saved;
     }
@@ -148,8 +151,9 @@ public class SalesOrderService {
         // 更新执行计划相关属性
         if (null != salesOrder.getExecutionId()) {
             var execution = salesOrderExecutionRepository.require(salesOrder.getExecutionId());
-            var allOrders = salesOrderRepository.findByExecutionId(salesOrder.getExecutionId());
-            execution.update(allOrders);
+            var boundOrders = salesOrderRepository.findByExecutionId(execution.getId());
+            execution.update(boundOrders);
+            salesOrderExecutionRepository.save(execution);
         }
     }
 }
