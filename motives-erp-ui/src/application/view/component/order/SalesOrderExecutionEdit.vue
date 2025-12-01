@@ -21,12 +21,22 @@
           <el-descriptions-item label="客户">
             <span class="font-medium">{{ state.execution!.customer?.name || '未选择' }}</span>
           </el-descriptions-item>
+          <el-descriptions-item label="尺码">
+            <div class="flex flex-wrap gap-1">
+              <app-tag v-for="(size, index) in state.execution!.sizes" :key="index" size="small">{{ size }}</app-tag>
+            </div>
+          </el-descriptions-item>
+          <el-descriptions-item label="颜色">
+            <div class="flex flex-wrap gap-1">
+              <app-tag v-for="(color, index) in state.execution!.colors"  >{{color}}</app-tag>
+            </div>
+          </el-descriptions-item>
           <el-descriptions-item label="备注" :span="2">
             <span class="font-medium">{{ state.execution!.remark || '无' }}</span>
           </el-descriptions-item>
         </el-descriptions>
       </app-panel>
-      <sales-order-execution-orders :execution="state.execution!" v-model:orders="state.orders"/>
+      <sales-order-execution-orders :execution="state.execution!" v-model:orders="state.orders" @orders-changed="loadExecution"/>
       <el-tabs v-model="activeTab" type="border-card">
         <el-tab-pane :name="MaterialCategory.FABRIC.name">
           <template #label>
@@ -67,6 +77,7 @@ import XEUtils from "xe-utils/ctor";
 import SalesOrderExecutionMaterials from "@/application/view/component/order/SalesOrderExecutionMaterials.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
+import AppTag from "@/framework/component/AppTag.vue";
 
 const props = defineProps<{
   id: number;

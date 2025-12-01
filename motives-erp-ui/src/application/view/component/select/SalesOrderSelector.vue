@@ -7,6 +7,7 @@
     <el-table row-key="id"
               ref="salesOrderTable"
               border
+              native-scrollbar
               :data="orderGrid.rows"
               show-overflow-tooltip
               empty-text="暂无可绑定的订单"
@@ -20,6 +21,8 @@
       <el-table-column label="客户" prop="customerName" width="120" :formatter="appGridFormatter.onEmpty('未知')"/>
       <el-table-column label="款号" prop="styleNo" width="120"/>
       <el-table-column label="品名" prop="productName" width="120"/>
+      <el-table-column label="尺码" prop="sizes" width="150" :formatter="appGridFormatter.array()"/>
+      <el-table-column label="颜色" prop="colors" width="150" :formatter="appGridFormatter.array()"/>
       <el-table-column label="状态" prop="status" width="100" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderStatus)" sortable/>
       <el-table-column label="交货日期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
       <el-table-column label="单价" prop="unitPrice" align="right" width="100" :formatter="appGridFormatter.money('CNY')"/>

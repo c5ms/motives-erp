@@ -15,6 +15,8 @@
       <el-table-column label="客户子单号" prop="customerOrderItemNo" width="120"/>
       <el-table-column label="款号" prop="styleNo" width="120"/>
       <el-table-column label="品名" prop="productName" width="120"/>
+      <el-table-column label="尺码" prop="sizes" width="150" :formatter="appGridFormatter.array()"/>
+      <el-table-column label="颜色" prop="colors" width="150" :formatter="appGridFormatter.array()"/>
       <el-table-column label="单价" prop="unitPrice" align="right" width="100" :formatter="appGridFormatter.money('CNY')"/>
       <el-table-column label="交期" prop="deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
       <el-table-column label="备注" prop="remark" min-width="200"/>
@@ -49,6 +51,8 @@ const props = defineProps<{
   execution: SalesOrderExecutionDto
 }>()
 
+const emits = defineEmits(['orders-changed'])
+
 const ordersGrid = useDataGrid<SalesOrderDto>()
 const showOrderSelector = ref(false)
 
@@ -80,6 +84,7 @@ const handleBindOrders = async (selectedOrders: SalesOrderDto[]) => {
     await salesOrderExecutionApi.addOrders(props.execution.id!, selectedOrders.map(order => order.id!))
     Notifier.messageSuccess('绑定成功')
     await loadOrders()
+    emits('orders-changed')
   } catch (error) {
     console.error('绑定订单失败:', error)
     Notifier.messageError('绑定订单失败')
@@ -92,6 +97,7 @@ const handleUnbindOrder = async (order: SalesOrderDto) => {
     await salesOrderExecutionApi.removeOrders(props.execution.id!, [order.id!])
     Notifier.messageSuccess('移除成功')
     await loadOrders()
+    emits('orders-changed')
   } catch (error) {
     console.error('移除订单绑定失败:', error)
     Notifier.messageError('移除失败')

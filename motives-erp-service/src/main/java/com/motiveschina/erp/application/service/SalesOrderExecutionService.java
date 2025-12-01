@@ -1,7 +1,10 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.command.SalesOrderExecutionSaveCommand;
+import com.motiveschina.erp.application.model.dto.SalesOrderMaterialColorDto;
+import com.motiveschina.erp.application.model.dto.SalesOrderMaterialConsumptionDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderMaterialDto;
+import com.motiveschina.erp.application.model.dto.SalesOrderMaterialSizeDto;
 import com.motiveschina.erp.application.model.query.SalesOrderExecutionQuery;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
@@ -16,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -71,6 +75,9 @@ public class SalesOrderExecutionService {
         var orders = salesOrderRepository.findAllById(orderIds);
         orders.forEach(order -> order.bindExecution(executionId));
         salesOrderRepository.saveAll(orders);
+        // 根据所有订单，更新执行计划的基本属性
+        var allOrders = salesOrderRepository.findByExecutionId(executionId);
+        execution.update(allOrders);
         return execution;
     }
 
@@ -80,13 +87,16 @@ public class SalesOrderExecutionService {
         var orders = salesOrderRepository.findAllById(orderIds);
         orders.forEach(order -> order.unbindExecution(executionId));
         salesOrderRepository.saveAll(orders);
+        // 根据所有订单，更新执行计划的基本属性
+        var allOrders = salesOrderRepository.findByExecutionId(executionId);
+        execution.update(allOrders);
         return execution;
     }
 
     @Transactional(readOnly = true)
     public List<SalesOrder> listAvailableOrders(Long executionId) {
         var execution = salesOrderExecutionRepository.require(executionId);
-        return salesOrderRepository.findOrdersForCustomer(execution.getCustomerId(), List.of(SalesOrderStatus.EFFECTIVE));
+        return salesOrderRepository.findOrdersForCustomer(execution.getCustomerId(), execution.getStyleNo(), List.of(SalesOrderStatus.EFFECTIVE));
     }
 
     @Transactional(readOnly = true)
@@ -136,9 +146,11 @@ public class SalesOrderExecutionService {
             soMat.setLossRate(dto.getLossRate());
             soMat.setDemandQty(dto.getDemandQty());
             soMat.setSortNum(dto.getSortNum());
-            soMat.setColors(dto.getColors());
-            soMat.setSizes(dto.getSizes());
-            soMat.setConsumptions(dto.getConsumptions());
+            soMat.setColor(dto.getColor());
+            soMat.setSize(dto.getSize());
+            soMat.setColors(toColors(dto.getColors()));
+            soMat.setSizes(toSizes(dto.getSizes()));
+            soMat.setConsumptions(toConsumptions(dto.getConsumptions()));
 
             saved.add(soMat);
             salesOrderMaterialRepository.save(soMat);
@@ -148,8 +160,50 @@ public class SalesOrderExecutionService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void deleteMaterials( List<Long> materialIds) {
+    public void deleteMaterials(List<Long> materialIds) {
         salesOrderMaterialRepository.deleteAllByIdInBatch(materialIds);
+    }
+
+    private List<SalesOrderMaterialColor> toColors(List<SalesOrderMaterialColorDto> colorDtos) {
+        if (colorDtos == null) {
+            return null;
+        }
+        return colorDtos.stream()
+            .map(dto -> {
+                var color = new SalesOrderMaterialColor();
+                color.setGarmentColor(dto.getGarmentColor());
+                color.setMaterialColor(dto.getMaterialColor());
+                return color;
+            })
+            .collect(Collectors.toList());
+    }
+
+    private List<SalesOrderMaterialSize> toSizes(List<SalesOrderMaterialSizeDto> sizeDtos) {
+        if (sizeDtos == null) {
+            return null;
+        }
+        return sizeDtos.stream()
+            .map(dto -> {
+                var size = new SalesOrderMaterialSize();
+                size.setGarmentSize(dto.getGarmentSize());
+                size.setMaterialSize(dto.getMaterialSize());
+                return size;
+            })
+            .collect(Collectors.toList());
+    }
+
+    private List<SalesOrderMaterialConsumption> toConsumptions(List<SalesOrderMaterialConsumptionDto> consumptionDtos) {
+        if (consumptionDtos == null) {
+            return null;
+        }
+        return consumptionDtos.stream()
+            .map(dto -> {
+                var consumption = new SalesOrderMaterialConsumption();
+                consumption.setGarmentSize(dto.getGarmentSize());
+                consumption.setMaterialConsumption(dto.getMaterialConsumption());
+                return consumption;
+            })
+            .collect(Collectors.toList());
     }
 }
 

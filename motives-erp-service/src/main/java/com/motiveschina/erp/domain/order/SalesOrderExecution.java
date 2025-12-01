@@ -54,7 +54,7 @@ public class SalesOrderExecution extends AbstractDomainRoot {
     /**
      * 备注
      */
-    @Column(name = "remark", nullable = false)
+    @Column(name = "remark")
     private String remark;
 
     /**
@@ -97,5 +97,20 @@ public class SalesOrderExecution extends AbstractDomainRoot {
         material.setExecution(this);
         materials.add(material);
         return material;
+    }
+
+    public void update(List<SalesOrder> orders) {
+        this.setSizes(
+            orders.stream()
+                .flatMap(order->order.getSizes().stream())
+                .distinct()
+                .toList()
+        );
+        this.setColors(
+            orders.stream()
+                .flatMap(order->order.getColors().stream())
+                .distinct()
+                .toList()
+        );
     }
 }
