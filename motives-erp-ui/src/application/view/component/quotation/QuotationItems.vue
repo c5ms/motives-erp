@@ -33,9 +33,13 @@
       <el-table-column label="是否返单" prop="item.isReturn" width="140" align="center" header-align="center" v-slot="{row}">
         <input type="checkbox" v-model="row.item.isReturn" :disabled="!row.isEditing || !quotationUtils.canEdit(quotation)" @change="markChanged(row)"/>
       </el-table-column>
-      <el-table-column label="价格条款" prop="item.incoterms" min-width="80" align="center" header-align="center" v-slot="{row}">
+      <el-table-column label="价格条款" prop="item.incoterms" width="140" align="center" header-align="center" v-slot="{row}">
         <app-dict-select v-model="row.item.incoterms" :dictionary="bizDictionary.Incoterms" v-if="row.isEditing && quotationUtils.canEdit(quotation)" @change="markChanged(row)" placeholder="全部" clearable/>
         <app-dict-render v-else :dictionary="bizDictionary.Incoterms" :value="row.item.incoterms"/>
+      </el-table-column>
+      <el-table-column label="备注" prop="item.remark" min-width="140" align="left" header-align="center" v-slot="{row}">
+        <input class="app-table-input" v-model="row.item.remark" v-if="row.isEditing && quotationUtils.canEdit(quotation)" @change="markChanged(row)"/>
+        <span v-else>{{ row.item.remark || '' }}</span>
       </el-table-column>
       <el-table-column label="操作" width="160" align="center" header-align="center" v-slot="{row,$index}" fixed="right">
         <app-array-editor-state :item="row"/>

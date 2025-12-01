@@ -5,7 +5,6 @@ export interface QuotationDto {
   id?: number;
   version?: number;
   no?: string;
-  departmentId?: number;
   customerId?: number;
   customerName?: string;
   season?: string;

@@ -25,9 +25,6 @@
                   <el-option v-for="c in customers" :key="c.id" :label="c.name" :value="c.id"/>
                 </el-select>
               </el-form-item>
-              <el-form-item label="部门ID" prop="departmentId" :rules="[{required:true,message:'请输入部门ID'}]">
-                <el-input-number v-model="quotationData.departmentId" :min="1" :controls="false" class="w-full"/>
-              </el-form-item>
               <el-form-item label="报价轮数" prop="quotationRound">
                 <el-input-number v-model="quotationData.quotationRound" :min="1" :controls="false" class="w-full"/>
               </el-form-item>
@@ -54,9 +51,6 @@
             </el-descriptions-item>
             <el-descriptions-item label="客户">
               <span class="font-medium">{{ state.quotation!.customerName || '未选择' }}</span>
-            </el-descriptions-item>
-            <el-descriptions-item label="部门ID">
-              <span class="font-medium">{{ state.quotation!.departmentId || '-' }}</span>
             </el-descriptions-item>
             <el-descriptions-item label="报价轮数">
               <span class="font-medium">{{ state.quotation!.quotationRound || '-' }}</span>
@@ -143,7 +137,6 @@ const loadQuotation = async () => {
 const startEditQuotation = () => {
   if (!state.quotation) return;
   originalQuotationData.customerId = state.quotation.customerId;
-  originalQuotationData.departmentId = state.quotation.departmentId;
   originalQuotationData.quotationRound = state.quotation.quotationRound ?? 1;
   originalQuotationData.season = state.quotation.season;
   originalQuotationData.styleNo = state.quotation.styleNo;
@@ -151,7 +144,6 @@ const startEditQuotation = () => {
   originalQuotationData.remark = state.quotation.remark;
   
   quotationData.customerId = state.quotation.customerId;
-  quotationData.departmentId = state.quotation.departmentId;
   quotationData.quotationRound = state.quotation.quotationRound ?? 1;
   quotationData.season = state.quotation.season;
   quotationData.styleNo = state.quotation.styleNo;

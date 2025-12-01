@@ -37,7 +37,6 @@ public class QuotationService {
             quotation.setQuotationRound(1);
         }
 
-        quotation.setDepartmentId(dto.getDepartmentId());
         quotation.setCustomer(customerRepository.require(dto.getCustomerId()));
         quotation.setSeason(dto.getSeason());
         quotation.setStyleNo(dto.getStyleNo());
