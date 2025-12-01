@@ -23,7 +23,7 @@ public class SalesOrderItem extends AbstractDomainRoot {
 
 
     /**
-     * 大货颜色
+     *  颜色
      */
     @Column (name = "color", nullable = false, length = 50)
     private String color;

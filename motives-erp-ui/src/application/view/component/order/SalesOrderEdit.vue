@@ -55,18 +55,6 @@
               <el-form-item label="大货交期" prop="deliveryDate" :rules="[{required: true, message: '大货交期必填'}]">
                 <el-date-picker v-model="salesOrderDetail.data.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日期" clearable style="width: 100%" :disabled="!salesOrderDetail.isEditing"/>
               </el-form-item>
-              <el-form-item label="首样交期" prop="firstSampleDeliveryDate">
-                <el-date-picker v-model="salesOrderDetail.data.firstSampleDeliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日期" clearable style="width: 100%" :disabled="!salesOrderDetail.isEditing"/>
-              </el-form-item>
-              <el-form-item label="船样交期" prop="shipSampleDeliveryDate">
-                <el-date-picker v-model="salesOrderDetail.data.shipSampleDeliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日期" clearable style="width: 100%" :disabled="!salesOrderDetail.isEditing"/>
-              </el-form-item>
-              <el-form-item label="船样数量" prop="shipSampleQuantity">
-                <el-input-number align="left" v-model="salesOrderDetail.data.shipSampleQuantity" :precision="0" :step="1" :controls="false" :min="0" placeholder="数量" style="width: 100%" :disabled="!salesOrderDetail.isEditing"/>
-              </el-form-item>
-              <el-form-item label="船样备注" prop="shipSampleRemark">
-                <el-input v-model.trim="salesOrderDetail.data.shipSampleRemark" maxlength="500" clearable :disabled="!salesOrderDetail.isEditing"/>
-              </el-form-item>
               <el-form-item label="成衣单价" prop="unitPrice">
                 <el-input-number align="left" v-model="salesOrderDetail.data.unitPrice" :precision="2" :step="1" :controls="false" :min="0" placeholder="单价" style="width: 100%" :disabled="!salesOrderDetail.isEditing"/>
               </el-form-item>

@@ -22,10 +22,6 @@ export interface SalesOrderDto {
   executionId?: number | null;
   productName?: string;
   currency?: string;
-  firstSampleDeliveryDate?: string | null;
-  shipSampleDeliveryDate?: string | null;
-  shipSampleQuantity?: number | null;
-  shipSampleRemark?: string;
   unit?: string;
   sizes?: string[];
   colors?: string[];

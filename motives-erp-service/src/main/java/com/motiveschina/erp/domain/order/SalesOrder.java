@@ -133,36 +133,6 @@ public class SalesOrder extends AbstractDomainRoot {
     private String currency;
 
     /**
-     * 首件样交期日期
-     */
-    @Column(name = "first_sample_delivery_date")
-    private LocalDate firstSampleDeliveryDate;
-
-    /**
-     * 船样交期日期
-     */
-    @Column(name = "ship_sample_delivery_date")
-    private LocalDate shipSampleDeliveryDate;
-
-    /**
-     * 船样数量，不参与计算
-     */
-    @Column(name = "ship_sample_quantity")
-    private Integer shipSampleQuantity;
-
-    /**
-     * 船样备注
-     */
-    @Column(name = "ship_sample_remark", length = 500)
-    private String shipSampleRemark;
-
-    /**
-     * 销售样，不参与计算
-     */
-    @Column(name = "sales_quantity")
-    private Integer SalesQuantity;
-
-    /**
      * 单位（如 件、套）
      */
     @Column(name = "unit")
@@ -224,6 +194,12 @@ public class SalesOrder extends AbstractDomainRoot {
      */
     @OneToMany(mappedBy = "salesOrder", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<SalesOrderItem> items = new ArrayList<>();
+
+    /**
+     * 订单样品色码明细
+     */
+    @OneToMany(mappedBy = "salesOrder", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<SalesOrderSample> samples = new ArrayList<>();
 
     /**
      * 工艺说明
