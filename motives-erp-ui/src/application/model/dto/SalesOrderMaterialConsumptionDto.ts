@@ -1,5 +1,5 @@
 export interface SalesOrderMaterialConsumptionDto {
   garmentSize?: string;
-  materialConsumption?: string;
+  materialConsumption?: number;
 }
 
