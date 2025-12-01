@@ -1,7 +1,6 @@
 import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto";
-import type {SalesOrderExecutionSaveCommand} from "@/application/model/command/SalesOrderExecutionSaveCommand";
 import type {SalesOrderExecutionQuery} from "@/application/model/query/SalesOrderExecutionQuery";
 import type {SalesOrderExecutionDto} from "@/application/model/dto/SalesOrderExecutionDto";
 import type {SalesOrderMaterialDto} from "@/application/model/dto/SalesOrderMaterialDto";
@@ -15,8 +14,8 @@ const salesOrderExecutionApi = {
     return http.get<SalesOrderExecutionDto>(`salesOrderExecution.getById?id=${id}`)
   },
 
-  save(command: SalesOrderExecutionSaveCommand) {
-    return http.post<SalesOrderExecutionDto>('salesOrderExecution.save', command)
+  save(dto: SalesOrderExecutionDto) {
+    return http.post<SalesOrderExecutionDto>('salesOrderExecution.save', dto)
   },
 
   delete(id: number) {

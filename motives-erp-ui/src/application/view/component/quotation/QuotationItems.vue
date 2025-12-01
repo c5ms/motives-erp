@@ -8,20 +8,16 @@
     </template>
     <el-table :data="editableItems" border empty-text="暂无报价明细" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick" native-scrollbar>
       <el-table-column label="颜色" prop="item.color" width="120" header-align="center" v-slot="{row}" fixed="left">
-        <input class="app-table-input" v-model="row.item.color" v-if="row.isEditing && quotationUtils.canEdit(quotation)" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.color || '-' }}</span>
+        <inline-editor v-model="row.item.color" :is-editing="row.isEditing && quotationUtils.canEdit(quotation)" @change="markChanged(row)"/>
       </el-table-column>
       <el-table-column label="数量" prop="item.qty" width="140" align="right" header-align="center" v-slot="{row}">
-        <input type="number" class="app-table-input" min="0" v-model="row.item.qty" v-if="row.isEditing && quotationUtils.canEdit(quotation)" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.qty != null ? formatNumber(row.item.qty, 0) : '-' }}</span>
+        <inline-editor v-model="row.item.qty" type="number" :precision="0" :is-editing="row.isEditing && quotationUtils.canEdit(quotation)" @change="markChanged(row)"/>
       </el-table-column>
       <el-table-column label="单件成本" prop="item.unitCost" width="140" align="right" header-align="center" v-slot="{row}">
-        <input type="number" class="app-table-input" min="0" step="0.01" v-model="row.item.unitCost" v-if="row.isEditing && quotationUtils.canEdit(quotation)" @change="handleUnitCostChange(row)"/>
-        <span v-else>{{ row.item.unitCost != null ? formatNumber(row.item.unitCost, 2) : '-' }}</span>
+        <inline-editor v-model="row.item.unitCost" type="number" :precision="2" :is-editing="row.isEditing && quotationUtils.canEdit(quotation)" @change="handleUnitCostChange(row)"/>
       </el-table-column>
       <el-table-column label="单件报价" prop="item.unitPrice" width="140" align="right" header-align="center" v-slot="{row}">
-        <input type="number" class="app-table-input" min="0" step="0.01" v-model="row.item.unitPrice" v-if="row.isEditing && quotationUtils.canEdit(quotation)" @change="handleUnitPriceChange(row)"/>
-        <span v-else>{{ row.item.unitPrice != null ? formatNumber(row.item.unitPrice, 2) : '-' }}</span>
+        <inline-editor v-model="row.item.unitPrice" type="number" :precision="2" :is-editing="row.isEditing && quotationUtils.canEdit(quotation)" @change="handleUnitPriceChange(row)"/>
       </el-table-column>
       <el-table-column label="GP%" prop="item.gp" width="140" align="right" header-align="center" v-slot="{row}">
         <span>{{ row.item.gp != null ? row.item.gp.toFixed(2) + '%' : '-' }}</span>
@@ -38,8 +34,7 @@
         <app-dict-render v-else :dictionary="bizDictionary.Incoterms" :value="row.item.incoterms"/>
       </el-table-column>
       <el-table-column label="备注" prop="item.remark" min-width="140" align="left" header-align="center" v-slot="{row}">
-        <input class="app-table-input" v-model="row.item.remark" v-if="row.isEditing && quotationUtils.canEdit(quotation)" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.remark || '' }}</span>
+        <inline-editor v-model="row.item.remark" :is-editing="row.isEditing && quotationUtils.canEdit(quotation)" @change="markChanged(row)"/>
       </el-table-column>
       <el-table-column label="操作" width="160" align="center" header-align="center" v-slot="{row,$index}" fixed="right">
         <app-array-editor-state :item="row"/>
@@ -69,6 +64,7 @@ import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import utils from "@/framework/util/Utils.ts";
+import InlineEditor from "@/application/view/component/common/InlineEditor.vue";
 
 const props = defineProps<{
   quotation: QuotationDto

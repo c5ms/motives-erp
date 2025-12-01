@@ -8,6 +8,7 @@
       <el-button type="primary" :icon="Plus" @click="showOrderSelector = true">添加订单</el-button>
       <el-button type="primary" :icon="Refresh" @click="loadOrders()">刷新</el-button>
     </template>
+
     <el-table row-key="id" border :data="ordersGrid.rows" show-overflow-tooltip empty-text="暂无相关订单">
       <el-table-column label="订单编号" prop="orderNo" width="150" :formatter="appGridFormatter.onEmpty('待生成')"/>
       <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderStatus)"/>
@@ -17,7 +18,9 @@
       <el-table-column label="品名" prop="productName" width="120"/>
       <el-table-column label="尺码" prop="sizes" width="150" :formatter="appGridFormatter.array()"/>
       <el-table-column label="颜色" prop="colors" width="150" :formatter="appGridFormatter.array()"/>
-      <el-table-column label="单价" prop="unitPrice" align="right" width="100" :formatter="appGridFormatter.money('CNY')"/>
+      <el-table-column label="单价" prop="unitPrice" align="right" width="100" v-slot="{row}">
+        <span v-if="row.unitPrice" size="small">{{ Utils.formatter.money(row.unitPrice, {currency: row.currency}) }}</span>
+      </el-table-column>
       <el-table-column label="交期" prop="deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
       <el-table-column label="备注" prop="remark" min-width="200"/>
       <el-table-column label="操作" width="100" fixed="right" align="center">
@@ -26,7 +29,7 @@
         </template>
       </el-table-column>
     </el-table>
-
+    <sales-order-stat-line :sales-orders="ordersGrid.rows"/>
     <sales-order-selector v-model="showOrderSelector" :order-loader="loadUnboundOrders" @confirm="handleBindOrders"/>
   </app-panel>
 </template>
@@ -44,6 +47,8 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import SalesOrderSelector from "@/application/view/component/select/SalesOrderSelector.vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import {SystemFormats} from "@/application/common/const.ts";
+import SalesOrderStatLine from "@/application/view/component/order/SalesOrderStatLine.vue";
+import Utils from "@/framework/util/Utils.ts";
 
 const orders = defineModel<SalesOrderDto[]>('orders')
 

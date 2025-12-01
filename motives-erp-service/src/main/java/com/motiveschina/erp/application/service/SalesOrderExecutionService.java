@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.service;
 
-import com.motiveschina.erp.application.model.command.SalesOrderExecutionSaveCommand;
+import com.motiveschina.erp.application.model.dto.SalesOrderExecutionDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderMaterialColorDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderMaterialConsumptionDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderMaterialDto;
@@ -32,17 +32,17 @@ public class SalesOrderExecutionService {
     private final MaterialRepository materialRepository;
 
     @Transactional(rollbackFor = Exception.class)
-    public SalesOrderExecution save(SalesOrderExecutionSaveCommand command) {
-        var execution = Optional.ofNullable(command.getId())
+    public SalesOrderExecution save(SalesOrderExecutionDto dto) {
+        var execution = Optional.ofNullable(dto.getId())
             .map(salesOrderExecutionRepository::require)
             .orElseGet(SalesOrderExecution::new);
 
-        var customer = customerRepository.require(command.getCustomerId());
+        var customer = customerRepository.require(dto.getCustomerId());
         execution.setCustomerId(customer.getId());
 
-        execution.setStyleNo(command.getStyleNo());
-        execution.setName(command.getName());
-        execution.setRemark(command.getRemark());
+        execution.setStyleNo(dto.getStyleNo());
+        execution.setName(dto.getName());
+        execution.setRemark(dto.getRemark());
 
         if (execution.isNew()) {
             execution.setStatus(SalesOrderExecutionStatus.DRAFT);
