@@ -22,28 +22,28 @@
         <div v-if="executionDetail.isReady">
           <el-form ref="executionForm" :model="executionDetail.data" label-width="10em" class="px-4">
             <div class="grid grid-cols-4 ">
-              <el-form-item label="计划名称" prop="name" >
+              <el-form-item label="计划名称" prop="name">
                 <el-input v-model.trim="executionDetail.data.name" maxlength="50" clearable :disabled="!executionDetail.isEditing"/>
               </el-form-item>
               <el-form-item label="客户名称" prop="customerId" :rules="[{required: true, message: '客户名称必填'}]">
-                <customer-select v-model="executionDetail.data.customerId" disabled />
+                <customer-select v-model="executionDetail.data.customerId" disabled/>
               </el-form-item>
               <el-form-item label="订单款号" prop="styleNo" :rules="[{required: true, message: '订单款号必填'}]">
                 <el-input v-model.trim="executionDetail.data.styleNo" maxlength="50" clearable disabled/>
               </el-form-item>
               <div class="col-span-4 grid grid-cols-4">
-              <el-form-item label="成衣尺码">
-                <div class="flex flex-wrap gap-1">
-                  <app-tag v-for="(size, index) in executionDetail.data!.sizes" :key="index" size="small">{{ size }}</app-tag>
-                  <span v-if="!executionDetail.data!.sizes || executionDetail.data!.sizes.length === 0" class="text-gray-400">-</span>
-                </div>
-              </el-form-item>
-              <el-form-item label="成衣颜色">
-                <div class="flex flex-wrap gap-1">
-                  <app-tag v-for="(color, index) in executionDetail.data!.colors" :key="index" size="small">{{ color }}</app-tag>
-                  <span v-if="!executionDetail.data!.colors || executionDetail.data!.colors.length === 0" class="text-gray-400">-</span>
-                </div>
-              </el-form-item>
+                <el-form-item label="成衣尺码">
+                  <div class="flex flex-wrap gap-1">
+                    <app-tag v-for="(size, index) in executionDetail.data!.sizes" :key="index" size="small">{{ size }}</app-tag>
+                    <span v-if="!executionDetail.data!.sizes || executionDetail.data!.sizes.length === 0" class="text-gray-400">-</span>
+                  </div>
+                </el-form-item>
+                <el-form-item label="成衣颜色">
+                  <div class="flex flex-wrap gap-1">
+                    <app-tag v-for="(color, index) in executionDetail.data!.colors" :key="index" size="small">{{ color }}</app-tag>
+                    <span v-if="!executionDetail.data!.colors || executionDetail.data!.colors.length === 0" class="text-gray-400">-</span>
+                  </div>
+                </el-form-item>
               </div>
               <el-form-item label="计划备注" prop="remark" class="col-span-4">
                 <el-input v-model.trim="executionDetail.data.remark" type="textarea" :rows="3" maxlength="500" clearable :disabled="!executionDetail.isEditing"/>

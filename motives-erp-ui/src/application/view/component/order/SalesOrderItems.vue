@@ -37,7 +37,7 @@
           </el-button-group>
         </el-table-column>
       </el-table>
-      <sales-order-items-stat-line :sales-order="salesOrder"/>
+      <sales-order-stat-line :sales-orders="[salesOrder]"/>
     </div>
   </app-panel>
 </template>
@@ -54,7 +54,7 @@ import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import XEUtils from "xe-utils/ctor";
 import salesOrderUtils from "@/application/service/SalesOrderService.ts";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
-import SalesOrderItemsStatLine from "@/application/view/component/order/SalesOrderItemsStatLine.vue";
+import SalesOrderStatLine from "@/application/view/component/order/SalesOrderStatLine.vue";
 
 const props = defineProps<{
   salesOrder: SalesOrderDto
