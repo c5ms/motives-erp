@@ -52,20 +52,22 @@
 <script setup lang="ts">
 import {Back, Check, Copy, Delete, Edit, Plus, TableFile} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import quotationApi, {type Quotation, type QuotationItem} from "@/application/api/quotationApi.ts";
+import quotationApi from "@/application/api/quotationApi.ts";
+import type {QuotationDto} from "@/application/model/dto/QuotationDto";
+import type {QuotationItemDto} from "@/application/model/dto/QuotationItemDto";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import XEUtils from "xe-utils/ctor";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
-import quotationUtils from "@/application/view/service/quotationUtils.ts";
-import bizDictionary from "@/application/common/BizDictionary.ts";
+import quotationUtils from "@/application/service/QuotationService.ts";
+import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import utils from "@/framework/util/Utils.ts";
 
 const props = defineProps<{
-  quotation: Quotation
+  quotation: QuotationDto
 }>()
 
 const loading = useLoading()
@@ -83,7 +85,7 @@ const {
   editableItems,
   isAnyEditing,
   isAnyChange
-} = useArrayEditor<QuotationItem>(items || [])
+} = useArrayEditor<QuotationItemDto>(items || [])
 
 const cancelEdit = async () => {
   if (isAnyChange.value) {
@@ -119,11 +121,11 @@ const addNew = () => {
   addItem({
     isReturn: false,
     currency: 'USD'
-  } as QuotationItem);
+  } as QuotationItemDto);
 }
 
-const copyOne = (idx: number, from: QuotationItem) => {
-  const cloned = XEUtils.clone(from, true) as QuotationItem
+const copyOne = (idx: number, from: QuotationItemDto) => {
+  const cloned = XEUtils.clone(from, true) as QuotationItemDto
   delete cloned.id
   delete cloned.version
   insertItem(idx + 1, cloned)
@@ -133,7 +135,7 @@ const formatNumber = (value: number, digits: number = 2): string => {
   return utils.formatter.number(value, {digits})
 }
 
-const calculateGp = (item: QuotationItem) => {
+const calculateGp = (item: QuotationItemDto) => {
   if (item.unitPrice != null && item.unitCost != null && item.unitPrice > 0) {
     const gp = ((item.unitPrice - item.unitCost) / item.unitPrice) * 100
     item.gp = Number(gp.toFixed(2))
@@ -142,23 +144,23 @@ const calculateGp = (item: QuotationItem) => {
   }
 }
 
-const handleUnitCostChange = (row: EditableItem<QuotationItem>) => {
+const handleUnitCostChange = (row: EditableItem<QuotationItemDto>) => {
   calculateGp(row.item)
   markChanged(row)
 }
 
-const handleUnitPriceChange = (row: EditableItem<QuotationItem>) => {
+const handleUnitPriceChange = (row: EditableItem<QuotationItemDto>) => {
   calculateGp(row.item)
   markChanged(row)
 }
 
-const handleRowDblClick = (row: EditableItem<QuotationItem>) => {
+const handleRowDblClick = (row: EditableItem<QuotationItemDto>) => {
   if (quotationUtils.canEdit(props.quotation) && !row.isEditing) {
     startEdit(row)
   }
 }
 
-const getRowClass = ({row}: { row: EditableItem<QuotationItem> }) => {
+const getRowClass = ({row}: { row: EditableItem<QuotationItemDto> }) => {
   return row.isDeleted ? 'text-gray-300 line-through' : ''
 }
 </script>

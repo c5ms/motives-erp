@@ -11,6 +11,14 @@ alwaysApply: true
 
 # 前端开发编码规范
 
+## 后台模型关系
+- 后台的应用层的model包是所有应用层对外接口，这些模型都在前端的model文件夹下做对应，跟后台保持一样的结构
+- model包下的dto包是业务实体的接口模型
+- model包下的vo包是业务实体的view模型，主要用来去掉dto包函其他dto的问题，vo下的属性都是一层的属性，不会有第二层，用于在dto中输出关联实体
+- model包下的command包是一些特殊指令操作的应用模型
+- model包下的query包是用来解决前端查询数据的场景的
+- motives-erp-ui/src/application/common/dictionary 用来定义后台的枚举在前端的下拉选择，然而这些枚举通常都会在代码中经常使用，所以需要enums.ts搭配
+
 
 ## 一、具体编码步骤
 - 分析后台Controller接口，创建对应API、dictionary和enums

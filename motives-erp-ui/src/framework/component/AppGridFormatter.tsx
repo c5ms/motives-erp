@@ -122,4 +122,19 @@ export default {
     }
   },
 
+  array() {
+    return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
+      if (!cellValue || !Array.isArray(cellValue) || cellValue.length === 0) {
+        return '';
+      }
+      return (
+        <div class={'space-x-1'}>
+          {cellValue.map((item: any, index: number) => (
+            <AppTag key={index}>{item}</AppTag>
+          ))}
+        </div>
+      )
+    }
+  },
+
 }

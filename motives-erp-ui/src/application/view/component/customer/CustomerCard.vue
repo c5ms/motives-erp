@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import AppCard from "@/framework/component/AppCard.vue";
-import type {Customer} from "@/application/api/customerApi.ts";
+import type {CustomerDto} from "@/application/model/dto/CustomerDto";
 
 const props = defineProps<{
-  customer: Customer
+  customer: CustomerDto
 }>()
 </script>
 

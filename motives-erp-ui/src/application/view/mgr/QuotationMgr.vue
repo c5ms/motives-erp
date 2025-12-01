@@ -23,7 +23,7 @@
           </el-input>
         </app-grid-params-field>
         <app-grid-params-field label="状态">
-          <app-dict-select :dictionary="dictionary.QuotationStatus" v-model="quotationGridQuery.query.status" clearable placeholder="全部"/>
+          <app-dict-select :dictionary="SysDictionary.QuotationStatus" v-model="quotationGridQuery.query.status" clearable placeholder="全部"/>
         </app-grid-params-field>
       </template>
 
@@ -39,7 +39,7 @@
       <template #data>
         <el-table height="100%" row-key="id" border :data="quotationGrid.rows" highlight-current-row show-overflow-tooltip>
           <el-table-column label="报价单编号" prop="no" :formatter="appGridFormatter.link(handleOpenQuotation)" width="180" align="center" header-align="center"/>
-          <el-table-column label="状态" prop="status" width="100" :formatter="appGridFormatter.dict(dictionary.QuotationStatus)" align="center" header-align="center"/>
+          <el-table-column label="状态" prop="status" width="100" :formatter="appGridFormatter.dict(SysDictionary.QuotationStatus)" align="center" header-align="center"/>
           <el-table-column label="客户" prop="customerName" width="150" header-align="center"/>
           <el-table-column label="季节" prop="season" width="100" header-align="center"/>
           <el-table-column label="款号" prop="styleNo" width="120" header-align="center"/>
@@ -101,30 +101,33 @@ import {onMounted, ref, useTemplateRef} from "vue";
 import type {FormInstance} from "element-plus";
 import {Add, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
-import quotationApi, {type Quotation, type QuotationQuery} from '@/application/api/quotationApi.ts';
-import customerApi, {type Customer} from '@/application/api/customerApi.ts';
+import quotationApi from '@/application/api/quotationApi.ts';
+import customerApi from '@/application/api/customerApi.ts';
+import type {QuotationDto} from '@/application/model/dto/QuotationDto';
+import type {QuotationQuery} from '@/application/model/query/QuotationQuery';
+import type {CustomerDto} from '@/application/model/dto/CustomerDto';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
 import AppPage from "@/framework/component/AppPage.vue";
-import dictionary from "@/application/common/dictionary.ts";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import QuotationStatus from "@/application/model/enums/QuotationStatus.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import {get} from "@vueuse/core";
-import quotationUtils from "@/application/view/service/quotationUtils.ts";
+import quotationUtils from "@/application/service/QuotationService.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import QuotationEdit from "@/application/view/component/quotation/QuotationEdit.vue";
-import {QuotationStatus} from "@/application/common/enums.ts";
 import XEUtils from "xe-utils/ctor";
 
-const quotationGrid = useDataGrid<Quotation>();
+const quotationGrid = useDataGrid<QuotationDto>();
 const quotationGridQuery = useDataGridParams<QuotationQuery>()
-const quotationCreator = useDataEditor<Quotation>();
-const customers = ref<Customer[]>([])
+const quotationCreator = useDataEditor<QuotationDto>();
+const customers = ref<CustomerDto[]>([])
 
 const quotationCreateForm = useTemplateRef<FormInstance>('quotationCreateForm')
 const {id, backToList, openById, onBackToList} = useOpenById()
@@ -149,7 +152,7 @@ const queryQuotation = async (reset: boolean = false) => {
   }
 };
 
-const deleteQuotation = async (quotation: Quotation) => {
+const deleteQuotation = async (quotation: QuotationDto) => {
   await Notifier.messageConfirm('请注意，该操作不可逆，您确定要删除该报价单吗？')
   try {
     quotationCreator.startWriting();
@@ -164,7 +167,7 @@ const deleteQuotation = async (quotation: Quotation) => {
   }
 };
 
-const handleCopyQuotation = async (quotation: Quotation) => {
+const handleCopyQuotation = async (quotation: QuotationDto) => {
   try {
     // 获取完整的报价单数据（包括报价明细）
     const fullQuotation = await quotationApi.getById(quotation.id!);
@@ -186,7 +189,7 @@ const handleCopyQuotation = async (quotation: Quotation) => {
       productName: fullQuotation.productName,
       remark: fullQuotation.remark,
       items: copiedItems,
-      status: QuotationStatus.DRAFT,
+      status: QuotationStatus.DRAFT.name,
     });
   } catch (e) {
     console.error('复制报价单失败:', e);
@@ -198,7 +201,7 @@ const handleCreateQuotation = async () => {
   quotationCreator.edit({
     departmentId: 1,
     quotationRound: 1,
-    status: QuotationStatus.DRAFT,
+    status: QuotationStatus.DRAFT.name,
   })
 };
 
@@ -217,7 +220,7 @@ const saveQuotation = async () => {
   }
 };
 
-const handleOpenQuotation = (quotation: Quotation) => {
+const handleOpenQuotation = (quotation: QuotationDto) => {
   openById(quotation.id)
 };
 

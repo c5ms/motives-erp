@@ -13,7 +13,7 @@
           </el-input>
         </app-grid-params-field>
         <app-grid-params-field label="状态">
-          <app-dict-select v-model="supplierGridParams.query.status" :dictionary="dictionary.PartnerStatus" placeholder="全部"/>
+          <app-dict-select v-model="supplierGridParams.query.status" :dictionary="SysDictionary.PartnerStatus" placeholder="全部"/>
         </app-grid-params-field>
       </template>
       <template #title>
@@ -43,7 +43,7 @@
           <el-table-column label="GRS认证" prop="isGrsCertification" width="90" align="center" :formatter="appGridFormatter.yesOrNo('有','无')"/>
           <el-table-column label="是否海外" prop="isOversea" width="90" align="center" :formatter="appGridFormatter.yesOrNo('是','否')"/>
           <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
-          <el-table-column label="状态" prop="status" width="90" fixed="right" align="center" :formatter="appGridFormatter.dict(dictionary.PartnerStatus)"></el-table-column>
+          <el-table-column label="状态" prop="status" width="90" fixed="right" align="center" :formatter="appGridFormatter.dict(SysDictionary.PartnerStatus)"></el-table-column>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
               <el-button :icon="Copy" @click="handleCopySupplier(row)"/>
@@ -207,7 +207,10 @@ import {Add, Check, Close, Copy, Delete, Save, Search, Undo} from "@icon-park/vu
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
-import supplierApi, {type Supplier, type SupplierContact, type SupplierQuery} from '@/application/api/supplierApi.ts';
+import supplierApi from '@/application/api/supplierApi.ts';
+import type {SupplierDto} from '@/application/model/dto/SupplierDto';
+import type {SupplierContactDto} from '@/application/model/dto/SupplierContactDto';
+import type {SupplierQuery} from '@/application/model/query/SupplierQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
@@ -217,17 +220,17 @@ import XEUtils from "xe-utils/ctor";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import supplierUtils from "@/application/view/service/supplierUtils.ts";
+import supplierUtils from "@/application/service/SupplierService.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import dictionary from "@/application/common/dictionary.ts";
-import {PartnerStatus} from "@/application/common/enums";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
 import AppTag from "@/framework/component/AppTag.vue";
-import bizDictionary from "@/application/common/BizDictionary.ts";
+import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 
 const supplierForm = useTemplateRef<FormInstance>('supplierForm')
-const supplierEditor = useDataEditor<Supplier>();
-const supplierGrid = useDataGrid<Supplier>();
+const supplierEditor = useDataEditor<SupplierDto>();
+const supplierGrid = useDataGrid<SupplierDto>();
 const supplierGridParams = useDataGridParams<SupplierQuery>({})
 
 
@@ -242,7 +245,7 @@ const querySupplier = async (reset: boolean = false) => {
   }
 };
 
-const deleteSupplier = async (supplier: Supplier) => {
+const deleteSupplier = async (supplier: SupplierDto) => {
   await Notifier.messageConfirm('您确定要删除该供应商吗？')
   try {
     supplierEditor.startWriting();
@@ -258,10 +261,10 @@ const deleteSupplier = async (supplier: Supplier) => {
 };
 
 const handleCreateSupplier = async () => {
-  supplierEditor.edit({status: PartnerStatus.DRAFT, contacts: []});
+  supplierEditor.edit({status: PartnerStatus.DRAFT.name, contacts: []});
 };
 
-const handleEditSupplier = async (supplier: Supplier) => {
+const handleEditSupplier = async (supplier: SupplierDto) => {
   supplierEditor.open();
   try {
     const detail = await supplierApi.getById(supplier.id!);
@@ -273,7 +276,7 @@ const handleEditSupplier = async (supplier: Supplier) => {
   }
 };
 
-const handleDisable = async (supplier: Supplier) => {
+const handleDisable = async (supplier: SupplierDto) => {
   await Notifier.messageConfirm('您确定要停用该供应商吗？')
   try {
     supplierEditor.startWriting();
@@ -290,7 +293,7 @@ const handleDisable = async (supplier: Supplier) => {
   }
 };
 
-const handleSubmit = async (supplier: Supplier) => {
+const handleSubmit = async (supplier: SupplierDto) => {
   await Notifier.messageConfirm('您确定要提交该供应商吗？')
   try {
     supplierEditor.startWriting();
@@ -307,7 +310,7 @@ const handleSubmit = async (supplier: Supplier) => {
   }
 };
 
-const handleEnable = async (supplier: Supplier) => {
+const handleEnable = async (supplier: SupplierDto) => {
   await Notifier.messageConfirm('您确定要启用该供应商吗？')
   try {
     supplierEditor.startWriting();
@@ -324,12 +327,12 @@ const handleEnable = async (supplier: Supplier) => {
   }
 };
 
-const handleCopySupplier = async (supplier: Supplier) => {
+const handleCopySupplier = async (supplier: SupplierDto) => {
   try {
-    const cloned = XEUtils.clone(supplier, true) as Supplier;
+    const cloned = XEUtils.clone(supplier, true) as SupplierDto;
     delete cloned.id;
-    cloned.status = PartnerStatus.DRAFT;
-    cloned.contacts = (cloned.contacts ?? []).map((contact: SupplierContact) => {
+    cloned.status = PartnerStatus.DRAFT.name;
+    cloned.contacts = (cloned.contacts ?? []).map((contact: SupplierContactDto) => {
       const next = {...contact};
       delete next.id;
       return next;
@@ -363,7 +366,7 @@ const saveSupplier = async () => {
     return
   }
   if (!supplierEditor.data.id && !supplierEditor.data.status) {
-    supplierEditor.data.status = PartnerStatus.DRAFT;
+    supplierEditor.data.status = PartnerStatus.DRAFT.name;
   }
   try {
     supplierEditor.startWriting();

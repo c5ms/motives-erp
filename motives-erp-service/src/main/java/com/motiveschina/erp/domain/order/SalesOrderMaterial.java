@@ -40,16 +40,16 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     private String part;
 
     /**
-     * 二级分类
-     */
-    @Column(name = "subcategory", nullable = false)
-    private String subcategory;
-
-    /**
      * 物料名称
      */
     @Column(name = "material_id")
-    private String materialId;
+    private Long materialId;
+
+    /**
+     * 物料分类
+     */
+    @Column(name = "subcategory", nullable = false)
+    private String subcategory;
 
     /**
      * 规格说明
