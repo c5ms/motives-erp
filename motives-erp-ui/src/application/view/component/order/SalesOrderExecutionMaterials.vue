@@ -11,7 +11,7 @@
       <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addNew()">添加</el-button>
     </template>
 
-    {{editableItems.map(item=>item.item)}}
+    {{ editableItems.map(item => item.item) }}
     <el-table :data="editableItems" border empty-text="暂无面料项目" :row-class-name="getRowClass" @row-dblclick="(row:EditableItem<SalesOrderMaterialDto>)=>startEdit(row)" native-scrollbar key="item.id">
       <el-table-column label="ID" width="60" prop="item.id" :formatter="appGridFormatter.onEmpty('新')"/>
       <el-table-column label="部位" width="60" v-slot="{row}">
@@ -86,12 +86,13 @@
           <el-descriptions :column="1" border label-width="4em" class="flex-1">
             <el-descriptions-item label="颜色" label-align="right">
               <div class="flex  items-center space-x-1">
-<!--                <input class="app-table-input" v-model="row.item.color" :disabled="row.item.isColorSeparated" v-if="row.isEditing" @change="markChanged(row)"/>-->
-<!--                <span v-else class="font-bold text-blue-600 grow">{{ row.item.color || '-' }}</span>-->
+                <!--                <input class="app-table-input" v-model="row.item.color" :disabled="row.item.isColorSeparated" v-if="row.isEditing" @change="markChanged(row)"/>-->
+                <!--                <span v-else class="font-bold text-blue-600 grow">{{ row.item.color || '-' }}</span>-->
 
-                <table-column-input :is-editing="row.isEditing && row.item.isColorSeparated"
+                <table-column-input :is-editing="row.isEditing"
                                     :disabled="row.item.isColorSeparated"
-                                    v-model:input="row.item.color" />
+                                    v-model="row.item.color"
+                                    :display-value="row.item.color"/>
 
                 <el-checkbox v-model="row.item.isColorSeparated" :disabled="!row.isEditing " @change="markChanged(row)">分色</el-checkbox>
               </div>
@@ -108,12 +109,12 @@
       </el-table-column>
       <el-table-column label="配色" align="center" label-class-name="bg-blue-100">
         <el-table-column v-for="(color,idx) in props.execution.colors" :label="color" width="80" v-slot="{row}">
-<!--          <input class="app-table-input" v-if="row.isEditing && row.item.isColorSeparated" :value="readConfigColor(row,color)" @input="field=>handleConfigColor(field,row,color)"/>-->
-<!--          <span v-else class="font-bold text-blue-600 grow">{{ readConfigColor(row, color) }}</span>-->
+          <!--          <input class="app-table-input" v-if="row.isEditing && row.item.isColorSeparated" :value="readConfigColor(row,color)" @input="field=>handleConfigColor(field,row,color)"/>-->
+          <!--          <span v-else class="font-bold text-blue-600 grow">{{ readConfigColor(row, color) }}</span>-->
 
           <table-column-input :is-editing="row.isEditing && row.item.isColorSeparated"
                               @input="(value:string)=>handleConfigColorV2(row,value,color)"
-                              :display-value="readConfigColor(row, color)" />
+                              :display-value="readConfigColor(row, color)"/>
 
         </el-table-column>
       </el-table-column>
@@ -223,8 +224,8 @@ const addNew = () => {
   addItem({
     category: props.category,
     lossRate: 3,
-    colors:[],
-    sizes:[]
+    colors: [],
+    sizes: []
   } as SalesOrderMaterialDto);
 }
 
@@ -244,8 +245,7 @@ const handleConfigColor = (input: Event, row: EditableItem<SalesOrderMaterialDto
 }
 
 
-
-const handleConfigColorV2 = ( row: EditableItem<SalesOrderMaterialDto>,materialColor: string, garmentColor: string) => {
+const handleConfigColorV2 = (row: EditableItem<SalesOrderMaterialDto>, materialColor: string, garmentColor: string) => {
   markChanged(row)
   const cfg = row.item.colors?.filter(item => item.garmentColor === garmentColor)[0]
   if (!cfg) {
@@ -257,7 +257,6 @@ const handleConfigColorV2 = ( row: EditableItem<SalesOrderMaterialDto>,materialC
   }
   cfg.materialColor = materialColor
 }
-
 
 
 const readConfigColor = (row: EditableItem<SalesOrderMaterialDto>, garmentColor: string) => {

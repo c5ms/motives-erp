@@ -1,9 +1,7 @@
 <script setup lang="ts">
 
-import {computed} from "vue";
-
 const emits = defineEmits<{
-  (e: 'update:input', value: string): void;
+  (e: 'update:modelValue', value: string): void;
   (e: 'input', value: string): void;
 }>()
 
@@ -15,28 +13,21 @@ const props = defineProps<{
 }>()
 
 const handleInput = (value: string) => {
-  emits('update:input', value);
+  emits('update:modelValue', value);
   emits('input', value)
 }
-
-
-const display= computed(() => {
-  if (props.displayValue) {
-    return props.displayValue
-  }
-  return props.input
-})
 
 </script>
 
 <template>
   <input class="app-table-column-input"
          :disabled="props.disabled"
-         :value="display"
+         :value="props.displayValue"
          @input="e=>{handleInput((e.target as HTMLInputElement)?.value!)}"
          v-if="props.isEditing"/>
   <span v-if="!props.isEditing"
-        class="font-bold text-blue-600 grow">{{ display }}</span>
+        class="font-bold text-blue-600 grow"
+        :class="{'line-through  line-through text-gray-300': props.disabled}">{{ props.displayValue }}</span>
 </template>
 
 <style>
