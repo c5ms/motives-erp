@@ -52,7 +52,6 @@ public class SalesOrderService {
         salesOrder.setDeliveryAddress(dto.getDeliveryAddress());
         salesOrder.setImage(dto.getImage());
         salesOrder.setQuotationId(dto.getQuotationId());
-        salesOrder.setExecutionId(dto.getExecutionId());
         salesOrder.setProductName(dto.getProductName());
         salesOrder.setCurrency(dto.getCurrency());
         salesOrder.setFirstSampleDeliveryDate(dto.getFirstSampleDeliveryDate());
