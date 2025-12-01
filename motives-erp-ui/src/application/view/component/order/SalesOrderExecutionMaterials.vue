@@ -80,8 +80,8 @@
             </el-descriptions-item>
             <el-descriptions-item label="尺码" label-align="right">
               <div class="flex  items-center space-x-1">
-                <inline-editor :is-editing="row.isEditing" :disabled="row.item.isSizeSeparated" v-model="row.item.size" @change="markChanged(row)"/>
-                <el-checkbox v-model="row.item.isSizeSeparated" :disabled="!row.isEditing" @change="markChanged(row)">分码</el-checkbox>
+                <inline-editor :is-editing="row.isEditing" :disabled="row.item.isSizeSeparated || !isAccessory" v-model="row.item.size" @change="markChanged(row)"/>
+                <el-checkbox v-model="row.item.isSizeSeparated" :disabled="!row.isEditing || !isAccessory " @change="markChanged(row)">分码</el-checkbox>
               </div>
             </el-descriptions-item>
           </el-descriptions>
@@ -148,6 +148,13 @@ const materials = computed(() => {
 
 const isAccessory = computed(() => props.category === MaterialCategory.ACCESSORY.name)
 const isFabric = computed(() => props.category === MaterialCategory.FABRIC.name)
+
+const allow=computed(()=>{
+  return {
+    configColor: isFabric || isAccessory,
+    configSize:  isAccessory,
+  }
+})
 
 const {
   markChanged,

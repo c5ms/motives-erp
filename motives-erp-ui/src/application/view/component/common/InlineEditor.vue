@@ -76,7 +76,7 @@ const formattedDisplay = computed(() => {
   <div @dblclick="handleDblCLick" class="inline-block w-full">
 
     <template v-if="showInput">
-      <input class="app-table-column-input"
+      <input class="app-inline-editor"
              ref="input"
              :disabled="props.disabled"
              :value="props.display||props.modelValue"
@@ -85,7 +85,7 @@ const formattedDisplay = computed(() => {
              v-if="props.type==='text'||props.type==='number'"
              :type="props.type"
              :step="step"/>
-      <textarea class="app-table-column-input"
+      <textarea class="app-inline-editor"
                 ref="input"
                 :disabled="props.disabled"
                 :value="props.display||props.modelValue"
@@ -95,15 +95,15 @@ const formattedDisplay = computed(() => {
     </template>
 
     <span v-if="!showInput"
-          class="font-bold text-blue-600 grow"
-          :class="{'line-through  line-through text-gray-300': props.disabled}">{{ formattedDisplay || '-' }}</span>
+          class="app-inline-editor-display"
+          :class="{'is-disabled': props.disabled}">{{ formattedDisplay || '-' }}</span>
   </div>
 </template>
 
 <style>
 @import "tailwindcss";
 
-.app-table-column-input {
+.app-inline-editor {
   @apply w-full outline-none focus:bg-yellow-200 bg-yellow-50 resize-none  border border-gray-200 px-1;
 
   &:disabled {
@@ -115,6 +115,14 @@ const formattedDisplay = computed(() => {
     -webkit-appearance: none;
     margin: 0; /* 移除默认边距，避免布局偏移 */
   }
+}
+
+.app-inline-editor-display{
+ @apply font-bold text-blue-600 grow;
+  &.is-disabled{
+    @apply line-through text-gray-300;
+  }
+
 }
 
 </style>
