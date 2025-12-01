@@ -83,7 +83,7 @@
                     </el-form-item>
                   </el-col>
                   <el-col :span="12">
-                    <el-form-item label="客户简称" prop="shortName">
+                    <el-form-item label="客户简称" prop="shortName" :rules="[{required: true, message: '客户简称必填'}]">
                       <el-input v-model.trim="customerEditor.data.shortName" maxlength="100" clearable/>
                     </el-form-item>
                   </el-col>

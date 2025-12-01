@@ -25,7 +25,8 @@ public class Customer extends AbstractDomainRoot {
 
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
     public static final ErrorCode DUPLICATED_CUSTOMER_CODE = SimpleErrorCode.of("DUPLICATED_CUSTOMER_CODE", "客户编码已存在");
-
+    public final static ErrorCode DUPLICATED_CUSTOMER_NAME = SimpleErrorCode.of("DUPLICATED_CUSTOMER_NAME", "客户名称已存在");
+    public final static ErrorCode DUPLICATED_CUSTOMER_SHORT_NAME = SimpleErrorCode.of("DUPLICATED_CUSTOMER_SHORT_NAME", "客户简称已存在");
     /**
      * 客户代码（核心唯一标识,由经营管理部分配）// 非空、唯一
      */
