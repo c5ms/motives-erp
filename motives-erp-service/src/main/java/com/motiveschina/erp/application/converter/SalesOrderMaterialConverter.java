@@ -1,14 +1,20 @@
 package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
+import com.motiveschina.erp.application.model.dto.SalesOrderMaterialColorDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderMaterialDto;
+import com.motiveschina.erp.application.model.dto.SalesOrderMaterialSizeDto;
 import com.motiveschina.erp.domain.order.SalesOrderMaterial;
+import com.motiveschina.erp.domain.order.SalesOrderMaterialColor;
 import com.motiveschina.erp.domain.order.SalesOrderMaterialRepository;
+import com.motiveschina.erp.domain.order.SalesOrderMaterialSize;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -56,10 +62,36 @@ public class SalesOrderMaterialConverter {
             .lossRate(material.getLossRate())
             .demandQty(material.getDemandQty())
             .sortNum(material.getSortNum())
-            .colors(material.getColors())
-            .sizes(material.getSizes())
+            .color(material.getColor())
+            .size(material.getSize())
+            .colors(toColorDtos(material.getColors()))
+            .sizes(toSizeDtos(material.getSizes()))
             .consumptions(material.getConsumptions())
             .build();
+    }
+
+    private List<SalesOrderMaterialColorDto> toColorDtos(List<SalesOrderMaterialColor> colors) {
+        if (colors == null) {
+            return null;
+        }
+        return colors.stream()
+            .map(color -> SalesOrderMaterialColorDto.builder()
+                .garmentColor(color.getGarmentColor())
+                .materialColor(color.getMaterialColor())
+                .build())
+            .collect(Collectors.toList());
+    }
+
+    private List<SalesOrderMaterialSizeDto> toSizeDtos(List<SalesOrderMaterialSize> sizes) {
+        if (sizes == null) {
+            return null;
+        }
+        return sizes.stream()
+            .map(size -> SalesOrderMaterialSizeDto.builder()
+                .garmentSize(size.getGarmentSize())
+                .materialSize(size.getMaterialSize())
+                .build())
+            .collect(Collectors.toList());
     }
 }
 

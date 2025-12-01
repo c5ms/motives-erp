@@ -10,6 +10,8 @@
       <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消</el-button>
       <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addNew()">添加</el-button>
     </template>
+
+    {{editableItems.map(item=>item.item)}}
     <el-table :data="editableItems" border empty-text="暂无面料项目" :row-class-name="getRowClass" @row-dblclick="(row:EditableItem<SalesOrderMaterialDto>)=>startEdit(row)" native-scrollbar key="item.id">
       <el-table-column label="ID" width="60" prop="item.id" :formatter="appGridFormatter.onEmpty('新')"/>
       <el-table-column label="部位" width="60" v-slot="{row}">
@@ -84,8 +86,13 @@
           <el-descriptions :column="1" border label-width="4em" class="flex-1">
             <el-descriptions-item label="颜色" label-align="right">
               <div class="flex  items-center space-x-1">
-                <input class="app-table-input" v-model="row.item.color" :disabled="row.item.isColorSeparated" v-if="row.isEditing" @change="markChanged(row)"/>
-                <span v-else class="font-bold text-blue-600 grow">{{ row.item.color || '-' }}</span>
+<!--                <input class="app-table-input" v-model="row.item.color" :disabled="row.item.isColorSeparated" v-if="row.isEditing" @change="markChanged(row)"/>-->
+<!--                <span v-else class="font-bold text-blue-600 grow">{{ row.item.color || '-' }}</span>-->
+
+                <table-column-input :is-editing="row.isEditing && row.item.isColorSeparated"
+                                    :disabled="row.item.isColorSeparated"
+                                    v-model:input="row.item.color" />
+
                 <el-checkbox v-model="row.item.isColorSeparated" :disabled="!row.isEditing " @change="markChanged(row)">分色</el-checkbox>
               </div>
             </el-descriptions-item>
@@ -101,8 +108,13 @@
       </el-table-column>
       <el-table-column label="配色" align="center" label-class-name="bg-blue-100">
         <el-table-column v-for="(color,idx) in props.execution.colors" :label="color" width="80" v-slot="{row}">
-          <input class="app-table-input" v-if="row.isEditing && row.item.isColorSeparated" :value="readConfigColor(row,color)" @input="field=>handleConfigColor(field,row,color)"/>
-          <span v-else class="font-bold text-blue-600 grow">{{ readConfigColor(row, color) }}</span>
+<!--          <input class="app-table-input" v-if="row.isEditing && row.item.isColorSeparated" :value="readConfigColor(row,color)" @input="field=>handleConfigColor(field,row,color)"/>-->
+<!--          <span v-else class="font-bold text-blue-600 grow">{{ readConfigColor(row, color) }}</span>-->
+
+          <table-column-input :is-editing="row.isEditing && row.item.isColorSeparated"
+                              @input="(value:string)=>handleConfigColorV2(row,value,color)"
+                              :display-value="readConfigColor(row, color)" />
+
         </el-table-column>
       </el-table-column>
       <el-table-column label="配码" align="center" label-class-name="bg-blue-100">
@@ -138,6 +150,7 @@ import AppDictRender from "@/framework/component/AppDictRender.vue";
 import type {MaterialDto} from "@/application/model/dto/MaterialDto";
 import {computed} from "vue";
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
+import TableColumnInput from "@/application/view/component/common/TableColumnInput.vue";
 
 const props = defineProps<{
   execution: SalesOrderExecutionDto;
@@ -219,6 +232,21 @@ const addNew = () => {
 const handleConfigColor = (input: Event, row: EditableItem<SalesOrderMaterialDto>, garmentColor: string) => {
   markChanged(row)
   const materialColor = (input.target as HTMLInputElement)!.value;
+  const cfg = row.item.colors?.filter(item => item.garmentColor === garmentColor)[0]
+  if (!cfg) {
+    row.item.colors?.push({
+      garmentColor,
+      materialColor: materialColor
+    })
+    return
+  }
+  cfg.materialColor = materialColor
+}
+
+
+
+const handleConfigColorV2 = ( row: EditableItem<SalesOrderMaterialDto>,materialColor: string, garmentColor: string) => {
+  markChanged(row)
   const cfg = row.item.colors?.filter(item => item.garmentColor === garmentColor)[0]
   if (!cfg) {
     row.item.colors?.push({

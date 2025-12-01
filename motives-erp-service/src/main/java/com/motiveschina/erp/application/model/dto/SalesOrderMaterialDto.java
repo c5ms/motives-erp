@@ -4,8 +4,8 @@ import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.order.SalesOrderMaterialAcquireType;
 import com.motiveschina.erp.domain.order.SalesOrderMaterialProgress;
 import com.motiveschina.erp.domain.order.SalesOrderMaterialStatus;
-import com.motiveschina.erp.domain.order.SalesOrderMaterialColor;
-import com.motiveschina.erp.domain.order.SalesOrderMaterialSize;
+import com.motiveschina.erp.application.model.dto.SalesOrderMaterialColorDto;
+import com.motiveschina.erp.application.model.dto.SalesOrderMaterialSizeDto;
 import com.motiveschina.erp.domain.order.SalesOrderMaterialConsumption;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -102,11 +102,17 @@ public class SalesOrderMaterialDto {
     @Schema(description = "排序")
     private Integer sortNum;
 
+    @Schema(description = "统配颜色")
+    private String color;
+
+    @Schema(description = "统配尺码")
+    private String size;
+
     @Schema(description = "物料分色明细")
-    private List<SalesOrderMaterialColor> colors;
+    private List<SalesOrderMaterialColorDto> colors;
 
     @Schema(description = "物料分码明细")
-    private List<SalesOrderMaterialSize> sizes;
+    private List<SalesOrderMaterialSizeDto> sizes;
 
     @Schema(description = "物料分码分量明细")
     private List<SalesOrderMaterialConsumption> consumptions;
