@@ -6,14 +6,14 @@ import utils from "@/framework/util/Utils.ts";
 const input = useTemplateRef('input')
 
 const emits = defineEmits<{
-  (e: 'update:modelValue', value: string): void;
-  (e: 'input', value: string): void;
+  (e: 'update:modelValue', value: string | number): void;
+  (e: 'input', value: string | number): void;
   (e: 'change'): void;
 }>()
 
 const props = withDefaults(
   defineProps<{
-    modelValue?: string;
+    modelValue?: string | number;
     isEditing: boolean;
     disabled?: boolean;
     display?: any;
@@ -30,8 +30,15 @@ const props = withDefaults(
 )
 
 const handleInput = (value: string) => {
-  emits('update:modelValue', value);
-  emits('input', value)
+  let outputValue: string | number = value
+  if (props.type === 'number' && value !== '') {
+    const numValue = parseFloat(value)
+    if (!isNaN(numValue)) {
+      outputValue = numValue
+    }
+  }
+  emits('update:modelValue', outputValue);
+  emits('input', outputValue)
 }
 
 const handleChange = () => {
@@ -79,7 +86,7 @@ const formattedDisplay = computed(() => {
       <input class="app-inline-editor"
              ref="input"
              :disabled="props.disabled"
-             :value="props.display||props.modelValue"
+             :value="props.display != null ? props.display : (props.modelValue != null ? String(props.modelValue) : '')"
              @input="e=>{handleInput((e.target as HTMLInputElement)?.value!)}"
              @change="handleChange"
              v-if="props.type==='text'||props.type==='number'"
