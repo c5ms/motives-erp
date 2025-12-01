@@ -54,7 +54,7 @@ public class SalesOrderExecution extends AbstractDomainRoot {
     /**
      * 备注
      */
-    @Column(name = "remark", nullable = false)
+    @Column(name = "remark")
     private String remark;
 
     /**
