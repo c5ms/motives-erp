@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.model.dto;
 import com.motiveschina.erp.domain.order.SalesOrderBudget;
 import com.motiveschina.erp.domain.order.SalesOrderStatus;
 import com.motiveschina.erp.domain.order.SalesOrderType;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -30,8 +31,8 @@ public class SalesOrderDto {
     @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
 
-    @Schema(description = "订单编号", accessMode = Schema.AccessMode.READ_ONLY)
-    private String orderNo;
+    @Schema(description = "订单编号")
+    private OrderNo orderNo;
 
     @NotNull(message = "订单日期不能为空")
     @Schema(description = "订单日期")

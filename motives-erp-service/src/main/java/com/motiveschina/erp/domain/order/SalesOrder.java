@@ -9,6 +9,7 @@ import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.core.jpa.StringListConverter;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -18,6 +19,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 
 @Table(name = "sales_order")
@@ -26,7 +30,6 @@ import java.util.List;
 @Setter
 @FieldNameConstants
 public class SalesOrder extends AbstractDomainRoot {
-
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("SALES_ORDER_INVALID_STATUS", "订单状态无效");
 
     /**
@@ -220,7 +223,18 @@ public class SalesOrder extends AbstractDomainRoot {
      * 工艺说明
      */
     @OneToMany(mappedBy = "salesOrder", cascade = CascadeType.ALL)
-    private List<SalesOrderProcessDescription> processDescriptions =  new ArrayList<>();
+    private List<SalesOrderProcessDescription> processDescriptions = Lists.newArrayList();
+
+    public void bindExecution(Long executionId){
+        AssertionUtils.must(this.status == SalesOrderStatus.EFFECTIVE, INVALID_STATUS);
+        this.executionId = executionId;
+    }
+
+    public void unbindExecution(Long executionId){
+        if(Objects.equals(this.executionId ,executionId)){
+            this.executionId = null;
+        }
+    }
 
     /**
      * 更新订单明细项
@@ -242,4 +256,51 @@ public class SalesOrder extends AbstractDomainRoot {
             .mapToInt(SalesOrderItem::getQuantity)
             .sum();
     }
+
+    // 计算订单所有的颜色集合
+    public void summarizeColors() {
+        this.colors = this.items.stream()
+            .map(SalesOrderItem::getColor)
+            .distinct()
+            .toList();
+    }
+
+    // 计算订单所有的尺码集合
+    public void summarizeSizes() {
+        this.sizes = this.items.stream()
+            .map(SalesOrderItem::getSize)
+            .distinct()
+            .toList();
+    }
+
+    @PrePersist
+    @PreUpdate
+    public void tidyState(){
+        this.calculateTotalQuantity();
+        this.summarizeColors();
+        this.summarizeSizes();
+    }
+
+
+    public Optional<SalesOrderItem> findItem(Long itemId) {
+        if (itemId == null) {
+            return Optional.empty();
+        }
+        return this.items.stream()
+            .filter(item -> Objects.equals(item.getId(), itemId))
+            .findFirst();
+    }
+
+    public SalesOrderItem createNewItem() {
+        var item = new SalesOrderItem();
+        item.setSalesOrder(this);
+        this.items.add(item);
+        return item;
+    }
+
+    public void removeItems(List<Long> itemIds) {
+        this.items.removeIf(item -> itemIds.contains(item.getId()));
+        calculateTotalQuantity();
+    }
+
 }

@@ -126,7 +126,10 @@ html {
 
 
 .app-table-input {
-  @apply w-full border-b border-b-gray-300 outline-none focus:bg-yellow-200 bg-yellow-50;
+  @apply w-full outline-none focus:bg-yellow-200 bg-yellow-50 resize-none  border border-gray-200 px-1;
+  &:disabled {
+    @apply bg-gray-100 line-through text-gray-300;
+  }
 
   &::-webkit-outer-spin-button,
   &::-webkit-inner-spin-button {

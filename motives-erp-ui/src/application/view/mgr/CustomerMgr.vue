@@ -10,7 +10,7 @@
           <el-input v-model="customerGridParams.query.name" clearable placeholder="请输入客户名称"/>
         </app-grid-params-field>
         <app-grid-params-field label="状态">
-          <app-dict-select v-model="customerGridParams.query.status" :dictionary="dictionary.PartnerStatus" clearable placeholder="全部"/>
+          <app-dict-select v-model="customerGridParams.query.status" :dictionary="SysDictionary.PartnerStatus" clearable placeholder="全部"/>
         </app-grid-params-field>
       </template>
 
@@ -34,7 +34,7 @@
           <el-table-column label="支付方式" prop="paymentMethod" width="140" :formatter="appGridFormatter.dict(bizDictionary.PaymentMethod)"/>
           <el-table-column label="是否投保" prop="isInsured" width="100" align="center" :formatter="appGridFormatter.yesOrNo('是','否')"/>
           <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
-          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(dictionary.PartnerStatus)"/>
+          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.PartnerStatus)"/>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
               <el-button :icon="Copy" @click="handleCopyCustomer(row)"/>
@@ -259,7 +259,7 @@
 
 <script setup lang="ts">
 import {onMounted, useTemplateRef} from "vue";
-import {Add, Check, Copy, Delete, Save, Search, Undo, Close, CheckOne} from "@icon-park/vue-next";
+import {Add, Check, CheckOne, Close, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -274,26 +274,29 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import XEUtils from "xe-utils/ctor";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import customerApi, {type Customer, type CustomerContact, type CustomerQuery} from "@/application/api/customerApi.ts";
-import dictionary from "@/application/common/dictionary.ts";
-import {PartnerStatus} from "@/application/common/enums.ts";
-import customerUtils from "@/application/view/service/customerUtils.ts";
-import bizDictionary from "@/application/common/BizDictionary.ts";
+import customerApi from "@/application/api/customerApi.ts";
+import type {CustomerDto} from "@/application/model/dto/CustomerDto";
+import type {CustomerContactDto} from "@/application/model/dto/CustomerContactDto";
+import type {CustomerQuery} from "@/application/model/query/CustomerQuery";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
+import customerUtils from "@/application/service/CustomerService.ts";
+import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 
 const customerForm = useTemplateRef<FormInstance>("customerForm");
-const customerEditor = useDataEditor<Customer>();
-const customerGrid = useDataGrid<Customer>();
+const customerEditor = useDataEditor<CustomerDto>();
+const customerGrid = useDataGrid<CustomerDto>();
 const customerGridParams = useDataGridParams<CustomerQuery>({});
 
 const ensureContacts = () => {
   if (!customerEditor.data.contacts) {
-    customerEditor.data.contacts = [] as CustomerContact[];
+    customerEditor.data.contacts = [] as CustomerContactDto[];
   }
 };
 
 const addContact = () => {
   ensureContacts();
-  customerEditor.data.contacts!.push({} as CustomerContact);
+    customerEditor.data.contacts!.push({} as CustomerContactDto);
 };
 
 const removeContact = (index: number) => {
@@ -312,7 +315,7 @@ const queryCustomer = async (reset: boolean = false) => {
   }
 };
 
-const deleteCustomer = async (customer: Customer) => {
+const deleteCustomer = async (customer: CustomerDto) => {
   if (!customer?.id) {
     return;
   }
@@ -332,7 +335,7 @@ const deleteCustomer = async (customer: Customer) => {
   }
 };
 
-const handleSubmit = async (customer: Customer) => {
+const handleSubmit = async (customer: CustomerDto) => {
   if (!customer?.id) {
     return;
   }
@@ -350,7 +353,7 @@ const handleSubmit = async (customer: Customer) => {
   }
 };
 
-const handleEnable = async (customer: Customer) => {
+const handleEnable = async (customer: CustomerDto) => {
   if (!customer?.id) {
     return;
   }
@@ -368,7 +371,7 @@ const handleEnable = async (customer: Customer) => {
   }
 };
 
-const handleDisable = async (customer: Customer) => {
+const handleDisable = async (customer: CustomerDto) => {
   if (!customer?.id) {
     return;
   }
@@ -388,13 +391,13 @@ const handleDisable = async (customer: Customer) => {
 
 const handleCreateCustomer = () => {
   customerEditor.edit({
-    status: PartnerStatus.DRAFT,
+    status: PartnerStatus.DRAFT.name,
     isInsured: false,
     contacts: [],
   });
 };
 
-const handleEditCustomer = (customer: Customer) => {
+const handleEditCustomer = (customer: CustomerDto) => {
   try {
     customerEditor.edit(customer);
   } catch (e) {
@@ -402,14 +405,14 @@ const handleEditCustomer = (customer: Customer) => {
   }
 };
 
-const handleCopyCustomer = (customer: Customer) => {
+const handleCopyCustomer = (customer: CustomerDto) => {
   try {
-    const copy = XEUtils.clone(customer, true) as Customer;
+    const copy = XEUtils.clone(customer, true) as CustomerDto;
     delete copy.id;
     delete copy.version;
-    copy.status = PartnerStatus.DRAFT;
+    copy.status = PartnerStatus.DRAFT.name;
     copy.code = undefined;
-    copy.contacts?.forEach((contact: CustomerContact) => {
+    copy.contacts?.forEach((contact: CustomerContactDto) => {
       delete contact.id;
     });
     customerEditor.edit(copy);

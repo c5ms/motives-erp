@@ -9,7 +9,7 @@
           </el-input>
         </app-grid-params-field>
         <app-grid-params-field label="状态">
-          <app-dict-select v-model="companyProfileGridParams.query.status" :dictionary="dictionary.CompanyProfileStatus" placeholder="全部"/>
+          <app-dict-select v-model="companyProfileGridParams.query.status" :dictionary="SysDictionary.CompanyProfileStatus" placeholder="全部"/>
         </app-grid-params-field>
       </template>
 
@@ -31,7 +31,7 @@
           <el-table-column label="签约地" prop="signingLocation"/>
           <el-table-column label="银行名称" prop="bankName"/>
           <el-table-column label="联系人" prop="contactPerson" width="100"/>
-          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(dictionary.CompanyProfileStatus)"/>
+          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.CompanyProfileStatus)"/>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
               <el-button :icon="Copy" @click="handleCopyCompanyProfile(row)"/>
@@ -114,7 +114,9 @@ import {Add, Check, CheckOne, Close, Copy, Delete, Save, Search, Undo} from "@ic
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
-import companyProfileApi, {type CompanyProfile, type CompanyProfileQuery} from '@/application/api/companyProfileApi.ts';
+import companyProfileApi from '@/application/api/companyProfileApi.ts';
+import type {CompanyProfileDto} from '@/application/model/dto/CompanyProfileDto';
+import type {CompanyProfileQuery} from '@/application/model/query/CompanyProfileQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
@@ -124,14 +126,14 @@ import XEUtils from "xe-utils/ctor";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import companyProfileUtils from "@/application/view/service/companyProfileUtils.ts";
-import dictionary from "@/application/common/dictionary.ts";
-import {CompanyProfileStatus} from "@/application/common/enums.ts";
+import companyProfileUtils from "@/application/service/CompanyProfileService.ts";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import CompanyProfileStatus from "@/application/model/enums/CompanyProfileStatus.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 
 const companyProfileForm = useTemplateRef<FormInstance>('companyProfileForm')
-const companyProfileEditor = useDataEditor<CompanyProfile>();
-const companyProfileGrid = useDataGrid<CompanyProfile>();
+const companyProfileEditor = useDataEditor<CompanyProfileDto>();
+const companyProfileGrid = useDataGrid<CompanyProfileDto>();
 const companyProfileGridParams = useDataGridParams<CompanyProfileQuery>({})
 
 const queryCompanyProfile = async (reset: boolean = false) => {
@@ -145,7 +147,7 @@ const queryCompanyProfile = async (reset: boolean = false) => {
   }
 };
 
-const deleteCompanyProfile = async (companyProfile: CompanyProfile) => {
+const deleteCompanyProfile = async (companyProfile: CompanyProfileDto) => {
   await Notifier.messageConfirm('您确定要删除该公司抬头吗？')
   try {
     companyProfileEditor.startWriting();
@@ -161,10 +163,10 @@ const deleteCompanyProfile = async (companyProfile: CompanyProfile) => {
 };
 
 const handleCreateCompanyProfile = async () => {
-  companyProfileEditor.edit({status: CompanyProfileStatus.DRAFT});
+  companyProfileEditor.edit({status: CompanyProfileStatus.DRAFT.name});
 };
 
-const handleEditCompanyProfile = async (companyProfile: CompanyProfile) => {
+const handleEditCompanyProfile = async (companyProfile: CompanyProfileDto) => {
   try {
     companyProfileEditor.edit(companyProfile)
   } catch (e) {
@@ -172,7 +174,7 @@ const handleEditCompanyProfile = async (companyProfile: CompanyProfile) => {
   }
 };
 
-const handleSubmit = async (companyProfile: CompanyProfile) => {
+const handleSubmit = async (companyProfile: CompanyProfileDto) => {
   await Notifier.messageConfirm('您确定要提交该公司抬头吗？')
   try {
     companyProfileEditor.startWriting();
@@ -187,7 +189,7 @@ const handleSubmit = async (companyProfile: CompanyProfile) => {
   }
 };
 
-const handleEnable = async (companyProfile: CompanyProfile) => {
+const handleEnable = async (companyProfile: CompanyProfileDto) => {
   await Notifier.messageConfirm('您确定要启用该公司抬头吗？')
   try {
     companyProfileEditor.startWriting();
@@ -202,7 +204,7 @@ const handleEnable = async (companyProfile: CompanyProfile) => {
   }
 };
 
-const handleDisable = async (companyProfile: CompanyProfile) => {
+const handleDisable = async (companyProfile: CompanyProfileDto) => {
   await Notifier.messageConfirm('您确定要禁用该公司抬头吗？')
   try {
     companyProfileEditor.startWriting();
@@ -218,7 +220,7 @@ const handleDisable = async (companyProfile: CompanyProfile) => {
 };
 
 
-const handleCopyCompanyProfile = async (companyProfile: CompanyProfile) => {
+const handleCopyCompanyProfile = async (companyProfile: CompanyProfileDto) => {
   try {
     companyProfile = XEUtils.clone(companyProfile, true);
     delete companyProfile.id;
@@ -233,7 +235,7 @@ const handleCopyCompanyProfile = async (companyProfile: CompanyProfile) => {
     delete companyProfile.bankName;
     delete companyProfile.bankAddress;
     delete companyProfile.swiftCode;
-    companyProfile.status = CompanyProfileStatus.DRAFT;
+    companyProfile.status = CompanyProfileStatus.DRAFT.name;
     companyProfileEditor.edit(companyProfile)
   } catch (e) {
     companyProfileEditor.addError(e as Error);

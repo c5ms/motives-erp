@@ -18,7 +18,7 @@
                 <span class="font-medium">{{ state.quotation!.no || '待生成' }}</span>
               </el-form-item>
               <el-form-item label="状态">
-                <app-dict-render :dictionary="dictionary.QuotationStatus" :value="state.quotation!.status"/>
+                <app-dict-render :dictionary="SysDictionary.QuotationStatus" :value="state.quotation!.status"/>
               </el-form-item>
               <el-form-item label="客户" prop="customerId" :rules="[{required:true,message:'请选择客户'}]">
                 <el-select v-model="quotationData.customerId" placeholder="请选择客户" filterable class="w-full">
@@ -50,7 +50,7 @@
               <span class="font-medium">{{ state.quotation!.no || '待生成' }}</span>
             </el-descriptions-item>
             <el-descriptions-item label="状态">
-              <app-dict-render :dictionary="dictionary.QuotationStatus" :value="state.quotation!.status"/>
+              <app-dict-render :dictionary="SysDictionary.QuotationStatus" :value="state.quotation!.status"/>
             </el-descriptions-item>
             <el-descriptions-item label="客户">
               <span class="font-medium">{{ state.quotation!.customerName || '未选择' }}</span>
@@ -85,18 +85,19 @@
 <script setup lang="ts">
 import {computed, reactive, ref, useTemplateRef} from "vue";
 import AppPage from "@/framework/component/AppPage.vue";
-import type {Quotation} from "@/application/api/quotationApi.ts";
+import type {QuotationDto} from "@/application/model/dto/QuotationDto";
 import quotationApi from "@/application/api/quotationApi.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {Back, Check, Delete, Edit, FileText} from "@icon-park/vue-next";
-import quotationUtils from "@/application/view/service/quotationUtils.ts";
+import quotationUtils from "@/application/service/QuotationService.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import XEUtils from "xe-utils/ctor";
-import dictionary from "@/application/common/dictionary.ts";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import QuotationItems from "@/application/view/component/quotation/QuotationItems.vue";
-import customerApi, {type Customer} from "@/application/api/customerApi.ts";
+import customerApi from "@/application/api/customerApi.ts";
+import type {CustomerDto} from "@/application/model/dto/CustomerDto";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 
@@ -108,13 +109,13 @@ const emits = defineEmits(['saved', 'submit', 'deleted'])
 const loading = useLoading(false)
 
 const state = reactive({
-  quotation: null as Quotation | null,
+  quotation: null as QuotationDto | null,
 })
 
 const isEditing = ref(false)
-const quotationData = reactive<Partial<Quotation>>({})
-const originalQuotationData = reactive<Partial<Quotation>>({})
-const customers = ref<Customer[]>([])
+const quotationData = reactive<Partial<QuotationDto>>({})
+const originalQuotationData = reactive<Partial<QuotationDto>>({})
+const customers = ref<CustomerDto[]>([])
 const quotationForm = useTemplateRef<FormInstance>('quotationForm')
 
 const loadCustomers = async () => {
@@ -163,10 +164,10 @@ const startEditQuotation = () => {
 const cancelEditQuotation = () => {
   isEditing.value = false;
   Object.keys(quotationData).forEach(key => {
-    delete quotationData[key as keyof Quotation];
+    delete quotationData[key as keyof QuotationDto];
   });
   Object.keys(originalQuotationData).forEach(key => {
-    delete originalQuotationData[key as keyof Quotation];
+    delete originalQuotationData[key as keyof QuotationDto];
   });
 }
 

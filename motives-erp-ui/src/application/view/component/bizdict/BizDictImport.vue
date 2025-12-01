@@ -17,6 +17,10 @@
         <el-input v-model="csvContent" type="textarea" :rows="8" placeholder="请粘贴CSV格式的内容，支持逗号或空格分隔" @input="handleInput"/>
       </div>
 
+      <div>
+        <el-checkbox v-model="autoSubmit">自动提交导入的字典项</el-checkbox>
+      </div>
+
       <div v-if="previewData.length > 0">
         <div class="mb-2 font-semibold">导入预览（共 {{ previewData.length }} 条）：</div>
         <el-table :data="previewData" border max-height="300" highlight-current-row>
@@ -48,13 +52,13 @@
 
 <script setup lang="ts">
 import {computed, ref, watch} from "vue";
-import type {BizDict} from "@/application/api/bizDictApi.ts";
+import type {BizDictDto} from "@/application/model/dto/BizDictDto";
 import bizDictApi from "@/application/api/bizDictApi.ts";
-import {BizDictStatus} from "@/application/common/enums.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import type {DictionarySchema} from "@/framework/util/Dictionary.ts";
+import BizDictStatus from "@/application/model/enums/BizDictStatus.ts";
 
-interface PreviewItem extends BizDict {
+interface PreviewItem extends BizDictDto {
   importStatus?: 'pending' | 'success' | 'error';
   errorMessage?: string;
 }
@@ -83,6 +87,7 @@ const csvContent = ref('');
 const previewData = ref<PreviewItem[]>([]);
 const isImporting = ref(false);
 const importResult = ref<ImportResult | null>(null);
+const autoSubmit = ref(true);
 
 const hasError = computed(() => previewData.value.some(item => item.importStatus === 'error'));
 
@@ -110,7 +115,7 @@ const parseCSV = (content: string): PreviewItem[] => {
         code: parts[0],
         label: parts[1],
         description: parts[2] || '',
-        status: BizDictStatus.DRAFT,
+        status: BizDictStatus.DRAFT.name,
         extension: {},
         importStatus: 'pending'
       };
@@ -149,7 +154,7 @@ const handleImport = async () => {
       status: item.status,
       extension: item.extension
     }));
-    await bizDictApi.saveBatch(itemsToImport);
+    await bizDictApi.batchImport({items: itemsToImport, autoSubmit: autoSubmit.value});
     previewData.value.forEach(item => {
       item.importStatus = 'success';
       importResult.value!.success++;
@@ -177,13 +182,14 @@ const handleClose = () => {
   csvContent.value = '';
   previewData.value = [];
   importResult.value = null;
+  autoSubmit.value = true;
   visible.value = false;
 };
 
 watch(() => props.dictionary, () => {
   if (props.dictionary && previewData.value.length > 0) {
     previewData.value.forEach(item => {
-      item.dictionary = props.dictionary;
+      item.dictionary = props.dictionary.code;
     });
   }
 });

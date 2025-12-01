@@ -1,0 +1,135 @@
+<template>
+  <app-panel title="订单明细" :icon="TableFile">
+    <template #buttons>
+      <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing">保存</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Edit" @click="startEditAll()" v-if="!isAnyEditing && salesOrderUtils.canEdit(salesOrder)">编辑</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addNew()" v-if="salesOrderUtils.canEdit(salesOrder)">添加</el-button>
+    </template>
+    <el-table :data="editableItems" border empty-text="暂无订单明细" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick" native-scrollbar>
+      <el-table-column label="颜色" prop="item.color" width="120" header-align="center" v-slot="{row}" fixed="left">
+        <input class="app-table-input" v-model="row.item.color" v-if="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
+        <span v-else>{{ row.item.color || '-' }}</span>
+      </el-table-column>
+      <el-table-column label="外文颜色" prop="item.colorEn" width="120" header-align="center" v-slot="{row}">
+        <input class="app-table-input" v-model="row.item.colorEn" v-if="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
+        <span v-else>{{ row.item.colorEn || '-' }}</span>
+      </el-table-column>
+      <el-table-column label="色号" prop="item.colorCode" width="120" header-align="center" v-slot="{row}">
+        <input class="app-table-input" v-model="row.item.colorCode" v-if="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
+        <span v-else>{{ row.item.colorCode || '-' }}</span>
+      </el-table-column>
+      <el-table-column label="尺码" prop="item.size" width="120" header-align="center" v-slot="{row}">
+        <input class="app-table-input" v-model="row.item.size" v-if="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
+        <span v-else>{{ row.item.size || '-' }}</span>
+      </el-table-column>
+      <el-table-column label="数量" prop="item.quantity" width="140" align="right" header-align="center" v-slot="{row}">
+        <input type="number" class="app-table-input" min="0" v-model.number="row.item.quantity" v-if="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
+        <span v-else>{{ row.item.quantity != null ? row.item.quantity : '-' }}</span>
+      </el-table-column>
+      <el-table-column label="操作" width="160" align="center" header-align="center" v-slot="{row,$index}" fixed="right">
+        <app-array-editor-state :item="row"/>
+        <el-button-group>
+          <el-button type="primary" :icon="Edit" @click="startEdit(row)" :disabled="row.isEditing || !salesOrderUtils.canEdit(salesOrder)"/>
+          <el-button type="primary" :icon="Copy" @click="copyOne($index,row.item)" :disabled="!salesOrderUtils.canEdit(salesOrder)"/>
+          <el-button type="warning" :icon="Delete" @click="markDeleted(row)" :disabled="!salesOrderUtils.canEdit(salesOrder)"/>
+        </el-button-group>
+      </el-table-column>
+    </el-table>
+  </app-panel>
+</template>
+
+<script setup lang="ts">
+import {Back, Check, Copy, Delete, Edit, Plus, TableFile} from "@icon-park/vue-next";
+import AppPanel from "@/framework/component/AppPanel.vue";
+import salesOrderApi from "@/application/api/salesOrderApi.ts";
+import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto";
+import type {SalesOrderItemDto} from "@/application/model/dto/SalesOrderItemDto";
+import Notifier from "@/framework/util/Notifier.ts";
+import {useLoading} from "@/framework/util/UseLoading.ts";
+import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
+import XEUtils from "xe-utils/ctor";
+import salesOrderUtils from "@/application/service/SalesOrderService.ts";
+import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
+import {computed} from "vue";
+
+const props = defineProps<{
+  salesOrder: SalesOrderDto
+}>()
+
+const loading = useLoading()
+const emits = defineEmits(['saved'])
+
+const items = computed(() => props.salesOrder.items || [])
+
+const {
+  markChanged,
+  markDeleted,
+  startEdit,
+  startEditAll,
+  addItem,
+  insertItem,
+  getChangedItems,
+  merge,
+  restore,
+  editableItems,
+  isAnyEditing,
+  isAnyChange
+} = useArrayEditor<SalesOrderItemDto>(items)
+
+const cancelEdit = async () => {
+  if (isAnyChange.value) {
+    await Notifier.messageConfirm('您对订单明细有更改未保存，您确认要取消编辑吗？')
+  }
+  restore()
+}
+
+const saveAll = async () => {
+  try {
+    loading.startLoading()
+
+    const {deleted, changed} = getChangedItems()
+
+    if (deleted.length > 0) {
+      const ids = deleted.map(item => item!.id!).filter(id => id != null);
+      await salesOrderApi.deleteItems(props.salesOrder.id!, ids)
+    }
+
+    if (changed.length > 0) {
+      const savedItems = await salesOrderApi.saveItems(props.salesOrder.id!, changed);
+      XEUtils.merge(changed!, savedItems)
+    }
+
+    emits('saved')
+    merge()
+    Notifier.messageSuccess("订单明细已保存")
+  } catch (e) {
+    console.error('保存订单明细失败:', e)
+    Notifier.messageError("保存失败: " + (e as Error).message)
+  } finally {
+    loading.finishLoading();
+  }
+}
+
+const addNew = () => {
+  addItem({
+    quantity: 0
+  } as SalesOrderItemDto);
+}
+
+const copyOne = (idx: number, from: SalesOrderItemDto) => {
+  const cloned = XEUtils.clone(from, true) as SalesOrderItemDto
+  delete cloned.id
+  insertItem(idx + 1, cloned)
+}
+
+const handleRowDblClick = (row: EditableItem<SalesOrderItemDto>) => {
+  if (salesOrderUtils.canEdit(props.salesOrder) && !row.isEditing) {
+    startEdit(row)
+  }
+}
+
+const getRowClass = ({row}: { row: EditableItem<SalesOrderItemDto> }) => {
+  return row.isDeleted ? 'text-gray-300 line-through' : ''
+}
+</script>

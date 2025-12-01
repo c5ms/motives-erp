@@ -1,75 +1,37 @@
 import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
+import type {ThirdPartyCompanyQuery} from "@/application/model/query/ThirdPartyCompanyQuery";
+import type {ThirdPartyCompanyDto} from "@/application/model/dto/ThirdPartyCompanyDto";
 
-export interface ThirdPartyCompanyQuery {
-  name?: string;
-  shortName?: string;
-  status?: string;
-}
-
-export interface ThirdPartyCompanyContact {
-  id?: number;
-  contactName?: string;
-  contactPhone?: string;
-  contactFax?: string;
-  contactEmail?: string;
-  remark?: string;
-}
-
-export interface ThirdPartyCompany {
-  id?: number;
-  version?: number;
-  name?: string;
-  nameEn?: string;
-  shortName?: string;
-  country?: string;
-  region?: string;
-  legalRepresentative?: string;
-  unifiedCode?: string;
-  address?: string;
-  addressEn?: string;
-  phone?: string;
-  fax?: string;
-  email?: string;
-  bankName?: string;
-  bankAddress?: string;
-  swiftCode?: string;
-  bankAccount?: string;
-  remark?: string;
-  status?: string;
-  contacts?: ThirdPartyCompanyContact[];
-}
-
-class ThirdPartyCompanyApi {
-
+const thirdPartyCompanyApi = {
   query(params: ThirdPartyCompanyQuery, page: PageQuery) {
-    return http.get<PageResult<ThirdPartyCompany>>('thirdPartyCompany.query', {...params, ...page})
-  }
+    return http.get<PageResult<ThirdPartyCompanyDto>>('thirdPartyCompany.query', {...params, ...page})
+  },
 
   getById(id: number) {
-    return http.get<ThirdPartyCompany>(`thirdPartyCompany.getById?id=${id}`)
-  }
+    return http.get<ThirdPartyCompanyDto>(`thirdPartyCompany.getById?id=${id}`)
+  },
 
-  save(thirdPartyCompany: ThirdPartyCompany) {
-    return http.post<ThirdPartyCompany>('thirdPartyCompany.save', thirdPartyCompany)
-  }
+  save(thirdPartyCompany: ThirdPartyCompanyDto) {
+    return http.post<ThirdPartyCompanyDto>('thirdPartyCompany.save', thirdPartyCompany)
+  },
 
   delete(id: number) {
     return http.post(`thirdPartyCompany.delete?id=${id}`)
-  }
+  },
 
   submit(id: number) {
-    return http.post<ThirdPartyCompany>(`thirdPartyCompany.submit?id=${id}`)
-  }
+    return http.post<ThirdPartyCompanyDto>(`thirdPartyCompany.submit?id=${id}`)
+  },
 
   enable(id: number) {
-    return http.post<ThirdPartyCompany>(`thirdPartyCompany.enable?id=${id}`)
-  }
+    return http.post<ThirdPartyCompanyDto>(`thirdPartyCompany.enable?id=${id}`)
+  },
 
   disable(id: number) {
-    return http.post<ThirdPartyCompany>(`thirdPartyCompany.disable?id=${id}`)
+    return http.post<ThirdPartyCompanyDto>(`thirdPartyCompany.disable?id=${id}`)
   }
-}
+};
 
-export default new ThirdPartyCompanyApi();
+export default thirdPartyCompanyApi;
 

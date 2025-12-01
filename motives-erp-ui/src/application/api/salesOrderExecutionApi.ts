@@ -1,0 +1,56 @@
+import http from "@/application/common/http.ts";
+import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
+import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto";
+import type {SalesOrderExecutionSaveCommand} from "@/application/model/command/SalesOrderExecutionSaveCommand";
+import type {SalesOrderExecutionQuery} from "@/application/model/query/SalesOrderExecutionQuery";
+import type {SalesOrderExecutionDto} from "@/application/model/dto/SalesOrderExecutionDto";
+import type {SalesOrderMaterialDto} from "@/application/model/dto/SalesOrderMaterialDto";
+
+const salesOrderExecutionApi = {
+  query(params: SalesOrderExecutionQuery, page: PageQuery) {
+    return http.get<PageResult<SalesOrderExecutionDto>>('salesOrderExecution.query', {...params, ...page})
+  },
+
+  getById(id: number) {
+    return http.get<SalesOrderExecutionDto>(`salesOrderExecution.getById?id=${id}`)
+  },
+
+  save(command: SalesOrderExecutionSaveCommand) {
+    return http.post<SalesOrderExecutionDto>('salesOrderExecution.save', command)
+  },
+
+  delete(id: number) {
+    return http.post(`salesOrderExecution.delete?id=${id}`)
+  },
+
+  addOrders(executionId: number, orderIds: number[]) {
+    return http.post<SalesOrderExecutionDto>(`salesOrderExecution.addOrders?executionId=${executionId}`, orderIds)
+  },
+
+  removeOrders(executionId: number, orderIds: number[]) {
+    return http.post<SalesOrderExecutionDto>(`salesOrderExecution.removeOrders?executionId=${executionId}`, orderIds)
+  },
+
+  listAvailableOrders(executionId: number) {
+    return http.get<SalesOrderDto[]>(`salesOrderExecution.listAvailableOrders?executionId=${executionId}`)
+  },
+
+  listBoundOrders(executionId: number) {
+    return http.get<SalesOrderDto[]>(`salesOrderExecution.listBoundOrders?executionId=${executionId}`)
+  },
+
+  submit(id: number) {
+    return http.post<SalesOrderExecutionDto>(`salesOrderExecution.submit?id=${id}`)
+  },
+
+  saveMaterials(executionId: number, materials: SalesOrderMaterialDto[]) {
+    return http.post<SalesOrderMaterialDto[]>(`salesOrderExecution.saveMaterials?executionId=${executionId}`, materials)
+  },
+
+  deleteMaterials(executionId: number, materialIds: number[]) {
+    return http.post(`salesOrderExecution.deleteMaterials?executionId=${executionId}`, materialIds)
+  }
+};
+
+export default salesOrderExecutionApi;
+

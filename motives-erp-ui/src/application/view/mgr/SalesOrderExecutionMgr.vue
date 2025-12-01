@@ -1,0 +1,161 @@
+<template>
+  <app-page v-show="!id">
+    <app-grid-view :grid="executionGrid" @query="queryExecution" query-form-label-width="4em" pagination show-query-form>
+
+      <template #form>
+        <app-grid-params-field label="客户">
+          <customer-select v-model="executionGridQuery.query.customerId" clearable/>
+        </app-grid-params-field>
+        <app-grid-params-field label="款号">
+          <el-input v-model.trim="executionGridQuery.query.styleNo" clearable placeholder="请输入款号"/>
+        </app-grid-params-field>
+        <app-grid-params-field label="名称">
+          <el-input v-model.trim="executionGridQuery.query.name" clearable placeholder="请输入名称"/>
+        </app-grid-params-field>
+      </template>
+
+      <template #title>
+        <el-button type="primary" :icon="Add" @click="handleCreateExecution()">新建</el-button>
+      </template>
+
+      <template #buttons>
+        <el-button type="primary" :icon="Search" @click="queryExecution()">查询</el-button>
+        <el-button type="primary" :icon="Undo" @click="queryExecution(true)">重置</el-button>
+      </template>
+
+      <template #data>
+        <el-table height="100%" row-key="id" border :data="executionGrid.rows" highlight-current-row show-overflow-tooltip>
+          <el-table-column label="名称" prop="name" width="200" :formatter="appGridFormatter.link(handleOpenExecution)"/>
+          <el-table-column label="款号" prop="styleNo" width="150" />
+          <el-table-column label="客户" width="150" v-slot="{row}">
+            <span>{{ row.customer?.name || '-' }}</span>
+          </el-table-column>
+          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderExecutionStatus)"/>
+          <el-table-column label="备注" prop="remark" min-width="200"/>
+          <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
+            <el-button type="warning" :icon="Delete" @click="deleteExecution(row)" :disabled="!executionUtils.canDelete(row)">删除</el-button>
+          </el-table-column>
+        </el-table>
+      </template>
+    </app-grid-view>
+  </app-page>
+
+  <app-editor-window width="600px" height="500px" :editor="executionCreator" title="创建订单执行计划">
+    <app-editor-view :editor="executionCreator" @save="saveExecution" show-logs>
+      <el-form ref="ExecutionCreateForm" :model="executionCreator.data" @submit.prevent label-width="8em">
+        <div class="grid grid-cols-1 p-4 pr-8">
+          <el-form-item label="客户" prop="customerId" :rules="[{required:true,message:'请选择客户'}]">
+            <customer-select v-model="executionCreator.data.customerId" :disabled="executionCreator.isEdit" placeholder="请选择客户"/>
+          </el-form-item>
+          <el-form-item label="款号" prop="styleNo" :rules="[{required:true,message:'请输入款号'}]">
+            <el-input v-model.trim="executionCreator.data.styleNo" :disabled="executionCreator.isEdit" maxlength="50" clearable placeholder="请输入款号"/>
+          </el-form-item>
+          <el-form-item label="名称" prop="name">
+            <el-input v-model.trim="executionCreator.data.name" maxlength="50" clearable placeholder="请输入名称"/>
+          </el-form-item>
+          <el-form-item label="备注" prop="remark">
+            <el-input v-model.trim="executionCreator.data.remark" type="textarea" :rows="3" maxlength="500" clearable placeholder="请输入备注信息"/>
+          </el-form-item>
+        </div>
+      </el-form>
+      <div class="text-center">
+        <el-button type="primary" size="default" :loading="executionCreator.isLoading" @click="saveExecution" :icon="Save">保存</el-button>
+      </div>
+    </app-editor-view>
+  </app-editor-window>
+
+  <app-page v-if="!!id" use-scroll animated>
+    <sales-order-execution-edit :id="id" @deleted="backToList"/>
+  </app-page>
+</template>
+
+<script setup lang="ts">
+import {useTemplateRef} from "vue";
+import type {FormInstance} from "element-plus";
+import {Add, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import useDataEditor from "@/framework/util/useDataEditor.ts";
+import salesOrderExecutionApi from '@/application/api/salesOrderExecutionApi.ts';
+import type {SalesOrderExecutionDto} from '@/application/model/dto/SalesOrderExecutionDto';
+import type {SalesOrderExecutionSaveCommand} from '@/application/model/command/SalesOrderExecutionSaveCommand';
+import type {SalesOrderExecutionQuery} from '@/application/model/query/SalesOrderExecutionQuery';
+import useDataGrid from "@/framework/util/useDataGrid.ts";
+import AppGridView from "@/framework/component/AppGridView.vue";
+import Notifier from "@/framework/util/Notifier.ts";
+import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
+import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppPage from "@/framework/component/AppPage.vue";
+import useDataGridParams from "@/framework/util/useDataGridParams.ts";
+import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
+import SalesOrderExecutionEdit from "@/application/view/component/order/SalesOrderExecutionEdit.vue";
+import {useOpenById} from "@/framework/util/useOpenById.ts";
+import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
+import AppEditorView from "@/framework/component/AppEditorView.vue";
+import {get} from "@vueuse/core";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+
+const executionGrid = useDataGrid<SalesOrderExecutionDto>();
+const executionGridQuery = useDataGridParams<SalesOrderExecutionQuery>()
+const executionCreator = useDataEditor<SalesOrderExecutionSaveCommand>();
+
+const executionCreateForm = useTemplateRef<FormInstance>('ExecutionCreateForm')
+const {id, backToList, openById, onBackToList} = useOpenById()
+
+const executionUtils = {
+  canDelete: (execution: SalesOrderExecutionDto) => {
+    return execution.status === 'DRAFT';
+  }
+}
+
+const queryExecution = async (reset: boolean = false) => {
+  try {
+    reset && executionGridQuery.reset();
+    executionGrid.startLoading();
+    const result = await salesOrderExecutionApi.query(executionGridQuery.query, executionGrid.pagination);
+    executionGrid.updatePage(result)
+  } finally {
+    executionGrid.finishLoading();
+  }
+};
+
+const deleteExecution = async (execution: SalesOrderExecutionDto) => {
+  await Notifier.messageConfirm('请注意，该操作不可逆,您确定要删除该订单执行计划么? ')
+  try {
+    executionCreator.startWriting();
+    await salesOrderExecutionApi.delete(execution.id!);
+    executionCreator.addWarning("订单执行计划已删除");
+    executionCreator.close();
+    await queryExecution();
+  } catch (e) {
+    executionCreator.addError(e as Error);
+  } finally {
+    executionCreator.finishWriting();
+  }
+};
+
+const handleCreateExecution = async () => {
+  executionCreator.edit({})
+};
+
+const saveExecution = async () => {
+  await get(executionCreateForm)?.validate();
+  try {
+    const saveData = {...executionCreator.data} as SalesOrderExecutionSaveCommand;
+    executionCreator.startWriting();
+    const newExecution = await salesOrderExecutionApi.save(saveData);
+    Notifier.messageSuccess("订单执行计划已保存")
+    executionCreator.close();
+    handleOpenExecution(newExecution);
+  } catch (e) {
+    executionCreator.addError(e as Error);
+  } finally {
+    executionCreator.finishWriting();
+  }
+};
+
+const handleOpenExecution = (execution: SalesOrderExecutionDto) => {
+  openById(execution.id)
+};
+
+onBackToList(() => queryExecution())
+</script>
+

@@ -37,7 +37,7 @@ public class SalesOrderConverter {
         return SalesOrderDto.builder()
             .id(salesOrder.getId())
             .version(salesOrder.getVersion())
-            .orderNo(salesOrder.getOrderNo() != null ? salesOrder.getOrderNo().toString() : null)
+            .orderNo(salesOrder.getOrderNo())
             .orderDate(salesOrder.getOrderDate())
             .styleNo(salesOrder.getStyleNo())
             .orderType(salesOrder.getOrderType())
@@ -76,15 +76,22 @@ public class SalesOrderConverter {
             return Collections.emptyList();
         }
         return items.stream()
-            .map(item -> SalesOrderItemDto.builder()
-                .id(item.getId())
-                .color(item.getColor())
-                .colorEn(item.getColorEn())
-                .colorCode(item.getColorCode())
-                .size(item.getSize())
-                .quantity(item.getQuantity())
-                .build())
+            .map(this::toItemDto)
             .collect(Collectors.toList());
+    }
+
+    public SalesOrderItemDto toItemDto(SalesOrderItem item) {
+        if (item == null) {
+            return null;
+        }
+        return SalesOrderItemDto.builder()
+            .id(item.getId())
+            .color(item.getColor())
+            .colorEn(item.getColorEn())
+            .colorCode(item.getColorCode())
+            .size(item.getSize())
+            .quantity(item.getQuantity())
+            .build();
     }
 }
 

@@ -3,11 +3,9 @@ export  type DictionaryType = "info" | "primary" | "success" | "warning" | "dang
 export interface DictionaryEntry {
   code: string,
   label: string,
-  disabled?: boolean,
   type?: DictionaryType
   attributes?: Record<string, any>
 }
-
 
 export interface DictionarySchema {
   code: string,
@@ -19,40 +17,57 @@ export interface DictionarySchema {
   }>
 }
 
-
 export class Dictionary {
+  private _store: Map<string, DictionaryEntry>;
+  private readonly _entries: DictionaryEntry[] = []
+  private _schema?: DictionarySchema;
 
-  private readonly store: Map<string, DictionaryEntry>;
-  public readonly entries: DictionaryEntry[] = []
-  public schema?: DictionarySchema;
+  public get entries(): DictionaryEntry[] {
+    return this._entries
+  }
+
+  public get schema(): DictionarySchema | undefined {
+    return this._schema
+  }
 
   public static fromEntries(entries: DictionaryEntry[]): Dictionary {
     return new Dictionary(entries)
   }
 
-
   public static fromSchema(schema: DictionarySchema) {
     schema.extension = schema.extension || []
     const dictionary = new Dictionary([])
-    dictionary.schema = schema;
+    dictionary._schema = schema;
     return dictionary
   }
 
-  public static empty(): Dictionary {
-    return new Dictionary([])
+  public static fromObject(obj: Object): Dictionary {
+    const entries: DictionaryEntry[] = []
+    for (const [key, value] of Object.entries(obj)) {
+      const {name, label, type, ...rest} = value
+      const entry: DictionaryEntry = {
+        code: name || key,
+        label,
+        type,
+        attributes: Object.keys(rest).length > 0 ? rest : undefined
+      }
+      entries.push(entry)
+    }
+    return new Dictionary(entries)
   }
 
+
   constructor(entries: DictionaryEntry[]) {
-    this.store = new Map<string, DictionaryEntry>();
-    this.entries = entries;
+    this._store = new Map<string, DictionaryEntry>();
+    this._entries = entries;
     for (let entry of entries) {
-      this.store.set(entry.code, entry)
+      this._store.set(entry.code, entry)
     }
   }
 
   private addEntry(entry: DictionaryEntry) {
-    this.store.set(entry.code, entry)
-    this.entries.push(entry)
+    this._store.set(entry.code, entry)
+    this._entries.push(entry)
   }
 
   addEntries(entries: Array<DictionaryEntry>) {
@@ -65,11 +80,11 @@ export class Dictionary {
     if (!value) {
       return null;
     }
-    return this.store.get(value) || null
+    return this._store.get(value) || null
   }
 
   findLabel(value: string): string | null {
-    const entry = this.store.get(value) || null
+    const entry = this._store.get(value) || null
     return entry ? entry.label : null
   }
 }
