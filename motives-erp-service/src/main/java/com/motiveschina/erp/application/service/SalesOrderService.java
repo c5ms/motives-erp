@@ -41,6 +41,7 @@ public class SalesOrderService {
         if (salesOrder.isNew()) {
             salesOrder.setOrderNo(ServiceUtils.nextNo(OrderType.SALES_ORDER));
             salesOrder.setStatus(SalesOrderStatus.DRAFT);
+            salesOrder.setOrderBudgetStatus(OrderBudgetStatus.NONE);
         }
         salesOrder.setCustomer(customer);
         salesOrder.setOrderDate(dto.getOrderDate());
@@ -62,7 +63,7 @@ public class SalesOrderService {
         salesOrder.setIncoterms(dto.getIncoterms());
         salesOrder.setPaymentMethod(dto.getPaymentMethod());
         salesOrder.setRemark(dto.getRemark());
-        salesOrder.setOrderBudgetStatus(OrderBudgetStatus.NONE);
+
         salesOrder.tidyState();
         return salesOrderRepository.save(salesOrder);
     }
