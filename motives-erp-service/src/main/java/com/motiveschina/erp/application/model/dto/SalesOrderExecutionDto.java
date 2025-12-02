@@ -48,6 +48,12 @@ public class SalesOrderExecutionDto {
     @Schema(description = "颜色组")
     private List<String> colors;
 
+    @Schema(description = "待处理物料数量")
+    private Integer materialDemandCount = 0;
+
+    @Schema(description = "待完成物料数量")
+    private Integer materialCompletedCount = 0;
+
     @Schema(description = "面料清单")
     private List<SalesOrderMaterialDto> fabrics;
 

@@ -52,7 +52,7 @@ public class MaterialRequirementDto {
     private BigDecimal demandQty;
 
     @Schema(description = "已采数量")
-    private BigDecimal purchasedQty;
+    private BigDecimal acquiredQty;
 
     @Schema(description = "可采数量")
     private BigDecimal purchasableQty;

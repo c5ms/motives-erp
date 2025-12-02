@@ -46,7 +46,7 @@ public class MaterialRequirementConverter {
             .color(requirement.getColor())
             .size(requirement.getSize())
             .demandQty(requirement.getDemandQty())
-            .purchasedQty(requirement.getAcquiredQty())
+            .acquiredQty(requirement.getAcquiredQty())
             .purchasableQty(requirement.getPurchasableQty())
             .status(requirement.getStatus())
             .build();

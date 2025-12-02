@@ -74,6 +74,7 @@ public class SalesOrderExecutionService {
         var addedOrders = salesOrderRepository.findAllById(orderIds);
         execution.addOrders(addedOrders);
         salesOrderExecutionRepository.save(execution);
+        execution.getMaterials().forEach(materialRequirementManager::createFor);
         return execution;
     }
 
@@ -82,6 +83,7 @@ public class SalesOrderExecutionService {
         var execution = salesOrderExecutionRepository.require(executionId);
         execution.removeOrders(orderIds);
         salesOrderExecutionRepository.save(execution);
+        execution.getMaterials().forEach(materialRequirementManager::createFor);
         return execution;
     }
 
@@ -109,7 +111,6 @@ public class SalesOrderExecutionService {
     public List<SalesOrderMaterial> saveMaterials(Long executionId, List<SalesOrderMaterialDto> materialDtos) {
         var execution = salesOrderExecutionRepository.require(executionId);
         var saved = new ArrayList<SalesOrderMaterial>();
-
         for (SalesOrderMaterialDto dto : materialDtos) {
             var soMat = Optional.ofNullable(dto.getId())
                 .flatMap(execution::findMaterial)
@@ -141,7 +142,7 @@ public class SalesOrderExecutionService {
         var material = salesOrderMaterialRepository.require(materialId);
         material.revoke();
         salesOrderMaterialRepository.save(material);
-        materialRequirementManager.cancel(material);
+        materialRequirementManager.revokeFor(material);
         return material;
     }
 

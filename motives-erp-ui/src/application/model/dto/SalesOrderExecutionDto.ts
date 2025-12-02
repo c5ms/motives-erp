@@ -12,6 +12,8 @@ export interface SalesOrderExecutionDto {
   remark?: string;
   sizes?: string[];
   colors?: string[];
+  materialDemandCount?: number;
+  materialCompletedCount?: number;
   fabrics?: SalesOrderMaterialDto[];
   accessories?: SalesOrderMaterialDto[];
   createAt?: string;

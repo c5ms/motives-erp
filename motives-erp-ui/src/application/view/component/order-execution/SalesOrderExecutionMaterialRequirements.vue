@@ -37,7 +37,7 @@
         <app-dict-render v-if="row.materialCategory === MaterialCategory.ACCESSORY.name && row.material" :dictionary="bizDictionary.AccessoryType" :value="row.material.subcategory" plain/>
         <span v-if="!row.material" class="text-gray-400">-</span>
       </el-table-column>
-      <el-table-column label="物料" min-width="150" v-slot="{row}">
+      <el-table-column label="物料名称" min-width="150" v-slot="{row}">
         <div v-if="row.material">
           <div class="font-bold text-blue-600">{{ row.material.name }}</div>
         </div>

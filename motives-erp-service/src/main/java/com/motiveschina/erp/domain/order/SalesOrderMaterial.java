@@ -25,7 +25,6 @@ import java.util.Optional;
 public class SalesOrderMaterial extends AbstractDomainRoot {
 
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
-    public static final ErrorCode CAN_NOT_CANCEL = SimpleErrorCode.of("CAN_NOT_CANCEL", "不可撤销");
 
     /**
      * 类型 面料、辅料
@@ -105,34 +104,13 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
      * 是否超预算 -预留字段
      */
     @Column(name = "is_over_budget")
-    private Boolean isOverBudget;
+    private boolean isOverBudget;
 
     /**
      * 备注
      */
     @Column(name = "remark", length = 500)
     private String remark;
-
-
-    /**
-     * 采购进展
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "progress", length = 50)
-    private SalesOrderMaterialProgress progress = SalesOrderMaterialProgress.UNPLACED_PURCHASE;
-
-    /**
-     * 采购类型 (采购、客供、工厂采购)
-     */
-    @Column(name = "purchase_type", length = 50)
-    private SalesOrderMaterialAcquireType acquireType = SalesOrderMaterialAcquireType.SELF_PURCHASE;
-
-    /**
-     * 状态
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "status", length = 50)
-    private SalesOrderMaterialStatus status = SalesOrderMaterialStatus.DRAFT;
 
     /**
      * 用量（如果是分用量,此值无效）
@@ -177,6 +155,11 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     private BigDecimal acquiredQty = BigDecimal.valueOf(0);
 
     /**
+     * 是否满足需求
+     */
+    private boolean isCompleted = false;
+
+    /**
      * 排序
      */
     @Column(name = "sort_num")
@@ -215,8 +198,29 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     @Column(name = "consumptions", columnDefinition = "JSON")
     private List<SalesOrderMaterialConsumption> consumptions = Lists.newArrayList();
 
+
+    /**
+     * 采购进展
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "progress", length = 50)
+    private SalesOrderMaterialProgress progress = SalesOrderMaterialProgress.UNPLACED_PURCHASE;
+
+    /**
+     * 采购类型 (采购、客供、工厂采购)
+     */
+    @Column(name = "purchase_type", length = 50)
+    private SalesOrderMaterialAcquireType acquireType = SalesOrderMaterialAcquireType.SELF_PURCHASE;
+
+    /**
+     * 状态
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 50)
+    private SalesOrderMaterialStatus status = SalesOrderMaterialStatus.DRAFT;
+
     public void submit() {
-        AssertionUtils.must(this.status == SalesOrderMaterialStatus.DRAFT, INVALID_STATUS);
+        AssertionUtils.mustNot(this.status == SalesOrderMaterialStatus.SUBMITTED, INVALID_STATUS);
         this.status = SalesOrderMaterialStatus.SUBMITTED;
     }
 
@@ -225,9 +229,9 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
      */
     public void revoke() {
         AssertionUtils.must(this.status == SalesOrderMaterialStatus.SUBMITTED, INVALID_STATUS);
-        if(this.isPurchased()){
+        if (this.isPurchased()) {
             this.status = SalesOrderMaterialStatus.CANCELED;
-        }else{
+        } else {
             this.status = SalesOrderMaterialStatus.DRAFT;
         }
     }
@@ -290,22 +294,29 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
         return this.acquireType == SalesOrderMaterialAcquireType.SELF_PURCHASE;
     }
 
-    public boolean isPurchased() {
+    private boolean isPurchased() {
         return this.progress == SalesOrderMaterialProgress.PURCHASE_CONFIRMED
-            || this.progress == SalesOrderMaterialProgress.PARTIAL_PURCHASE;
+            || this.progress == SalesOrderMaterialProgress.PARTIAL_PURCHASE
+            || this.progress == SalesOrderMaterialProgress.PURCHASE_IN_PROGRESS;
     }
 
     @PrePersist
     @PreUpdate
     public void tidyState() {
-        switch (this.acquireType) {
-            case FACTORY_PURCHASE:
-            case CUSTOMER_PROVIDED:
-                this.progress = SalesOrderMaterialProgress.NO_NEED_TO_PURCHASE;
-                break;
-            case SELF_PURCHASE:
-                this.progress = SalesOrderMaterialProgress.UNPLACED_PURCHASE;
-                break;
+        // 整理采购进展
+        this.isCompleted = this.acquiredQty.compareTo(this.demandQty) >= 0;
+
+        // 整理状态
+        if(this.isNew()){
+            switch (this.acquireType ) {
+                case FACTORY_PURCHASE:
+                case CUSTOMER_PROVIDED:
+                    this.progress = SalesOrderMaterialProgress.NO_NEED_TO_PURCHASE;
+                    break;
+                case SELF_PURCHASE:
+                    this.progress = SalesOrderMaterialProgress.UNPLACED_PURCHASE;
+                    break;
+            }
         }
     }
 }

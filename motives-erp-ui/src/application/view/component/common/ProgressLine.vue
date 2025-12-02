@@ -23,9 +23,10 @@ const percentage = computed(() => {
       <div class="w-full bg-neutral-200 relative">
         &nbsp;
         <div class="absolute left-0 top-0 h-full duration-300 border-l border-l-gray-300" :class="{'bg-green-400':percentage>=100,'bg-sky-400':percentage<100}" :style="{'width': percentage + '%'}">
-          <div class="px-1">
-            {{ props.value }}
-          </div>
+        &nbsp;
+        </div>
+        <div class="px-1 text-right absolute right-0 z-10 top-0">
+          {{ props.value }}/{{ props.total }}
         </div>
       </div>
     </div>

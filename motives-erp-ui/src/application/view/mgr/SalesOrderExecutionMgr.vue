@@ -32,6 +32,9 @@
           <el-table-column label="尺码" prop="sizes" width="150" :formatter="appGridFormatter.array()"/>
           <el-table-column label="面料数" prop="fabrics.length" width="80" align="right" :formatter="appGridFormatter.decimal()"/>
           <el-table-column label="辅料数" prop="accessories.length" width="80" align="right" :formatter="appGridFormatter.decimal()"/>
+          <el-table-column label="采购进度" width="100" v-slot="{row}">
+            <progress-line :value="row.materialCompletedCount || 0" :total="row.materialDemandCount || 0"/>
+          </el-table-column>
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderExecutionStatus)"/>
           <el-table-column label="创建于" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="更新于" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
@@ -103,6 +106,7 @@ import salesOrderExecutionUtils from "@/application/service/SalesOrderExecutionS
 import {SystemFormats} from "@/application/common/const.ts";
 import SalesOrderExecutionStatus from "@/application/model/enums/SalesOrderExecutionStatus.ts";
 import type {SalesOrderMaterialDto} from "@/application/model/dto/SalesOrderMaterialDto.ts";
+import ProgressLine from "@/application/view/component/common/ProgressLine.vue";
 
 const executionGrid = useDataGrid<SalesOrderExecutionDto>();
 const executionGridQuery = useDataGridParams<SalesOrderExecutionQuery>()
