@@ -123,7 +123,7 @@ const saveAll = async () => {
         return;
       }
       if (item.quantity === null || item.quantity === undefined || item.quantity <= 0) {
-        Notifier.messageWarning(`第${i + 1}行：数量不能为空且必须大于0`);
+        Notifier.messageWarning(`第${i + 1}行：订单数量不能为空且必须大于0`);
         return;
       }
     }
@@ -152,7 +152,8 @@ const saveAll = async () => {
 
 const addNew = () => {
   addItem({
-    quantity: 0
+    quantity: 0,
+    cuttingQuantity : 0
   } as SalesOrderItemDto);
 }
 
