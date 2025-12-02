@@ -137,10 +137,7 @@ const formatMoney = (amount: number | null | undefined, currency?: string) => {
 }
 
 const handleConfirm = () => {
-  emits('confirm', {
-    quotationId: currentQuotation.value?.id,
-    items: currentQuotationItems.value
-  })
+  emits('confirm', currentQuotation.value?.id || null)
   visible.value = false
 }
 

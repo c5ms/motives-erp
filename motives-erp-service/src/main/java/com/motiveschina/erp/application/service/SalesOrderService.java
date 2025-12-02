@@ -4,7 +4,6 @@ import com.motiveschina.erp.application.model.dto.SalesOrderDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderItemDto;
 import com.motiveschina.erp.application.model.query.SalesOrderQuery;
 import com.motiveschina.erp.application.service.support.ColorUtils;
-import com.motiveschina.erp.application.service.support.SalesOrderTemplate;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.application.service.support.SizeUtils;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
@@ -114,6 +113,9 @@ public class SalesOrderService {
             item.setColorCode(ColorUtils.normalizeColorCode(dto.getColorCode()));
             item.setSize(SizeUtils.normalizeAndUpperCase(dto.getSize()));
             item.setQuantity(dto.getQuantity());
+            item.setCuttingQuantity(dto.getCuttingQuantity());
+            //计算数量和裁剪率
+            item.calculateQuantityAndRate();
 
             saved.add(item);
             salesOrderItemRepository.save(item);
@@ -165,6 +167,8 @@ public class SalesOrderService {
             item.setColor(dto.getColor());
             item.setSize(SizeUtils.normalizeAndUpperCase(dto.getSize()));
             item.setQuantity(dto.getQuantity());
+            //样品没有裁剪数量 总数 = 数量
+            item.setTotalQuantity(dto.getQuantity());
 
             saved.add(item);
             salesOrderItemRepository.save(item);

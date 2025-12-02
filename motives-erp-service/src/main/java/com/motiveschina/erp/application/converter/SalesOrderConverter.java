@@ -90,6 +90,9 @@ public class SalesOrderConverter {
             .colorCode(item.getColorCode())
             .size(item.getSize())
             .quantity(item.getQuantity())
+            .cuttingQuantity(item.getCuttingQuantity())
+            .cuttingRate(item.getCuttingRate())
+            .totalQuantity(item.getTotalQuantity())
             .remark(item.getRemark())
             .build();
     }

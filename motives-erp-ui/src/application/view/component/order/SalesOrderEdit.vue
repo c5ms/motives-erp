@@ -31,9 +31,7 @@
                   :customer-id="salesOrderDetail.data.customerId"
                   :customer-name="salesOrderDetail.data.customerName"
                   :style-no="salesOrderDetail.data.styleNo"
-                  :sales-order-id="salesOrderDetail.data.id"
                   :disabled="!salesOrderDetail.isEditing"
-                  @items-saved="loadSalesOrder()"
                 />
               </el-form-item>
               <el-form-item label="订单款号" prop="styleNo" :rules="[{required: true, message: '订单款号必填'}]">

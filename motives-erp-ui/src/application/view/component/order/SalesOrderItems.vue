@@ -9,19 +9,28 @@
     <div class="relative">
       <el-table :data="editableItems" border empty-text="暂无订单明细" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick" native-scrollbar>
         <el-table-column label="颜色" prop="item.color" width="120" header-align="center" v-slot="{row}" fixed="left" >
-          <inline-editor v-model="row.item.color" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
+          <inline-editor v-model="row.item.color" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="() => onItemChanged(row)"/>
         </el-table-column>
         <el-table-column label="外文颜色" prop="item.colorEn" width="120" header-align="center" v-slot="{row}">
-          <inline-editor v-model="row.item.colorEn" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
+          <inline-editor v-model="row.item.colorEn" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="() => onItemChanged(row)"/>
         </el-table-column>
         <el-table-column label="色号" prop="item.colorCode" width="120" header-align="center" v-slot="{row}">
-          <inline-editor v-model="row.item.colorCode" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
+          <inline-editor v-model="row.item.colorCode" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="() => onItemChanged(row)"/>
         </el-table-column>
         <el-table-column label="尺码" prop="item.size" width="120" header-align="center" v-slot="{row}">
-          <inline-editor v-model="row.item.size" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
+          <inline-editor v-model="row.item.size" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="() => onItemChanged(row)"/>
         </el-table-column>
-        <el-table-column label="数量" prop="item.quantity" width="140" align="right" header-align="center" v-slot="{row}">
-          <inline-editor v-model="row.item.quantity" type="number" :precision="0" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
+        <el-table-column label="订单数量" prop="item.quantity" width="120" align="right" header-align="center" v-slot="{row}">
+          <inline-editor v-model="row.item.quantity" type="number" :precision="0" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="() => onItemChanged(row)"/>
+        </el-table-column>
+        <el-table-column label="加裁数量" prop="item.cuttingQuantity" width="120" align="right" header-align="center" v-slot="{row}">
+          <inline-editor v-model="row.item.cuttingQuantity" type="number" :precision="0" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="() => onItemChanged(row)"/>
+        </el-table-column>
+        <el-table-column label="总数量" prop="item.totalQuantity" width="120" align="right" header-align="center" v-slot="{row}">
+          <span>{{ row.item.totalQuantity ?? '-' }}</span>
+        </el-table-column>
+        <el-table-column label="加裁率(%)" prop="item.cuttingRate" width="120" align="right" header-align="center" v-slot="{row}">
+          <span>{{ row.item.cuttingRate ?? '-' }}%</span>
         </el-table-column>
         <el-table-column label="操作" width="160" align="center" header-align="center" v-slot="{row,$index}" fixed="right">
           <app-array-editor-state :item="row"/>
@@ -73,6 +82,22 @@ const {
   isAnyEditing,
   isAnyChange
 } = useArrayEditor<SalesOrderItemDto>(props.salesOrder.items!)
+
+const updateItemDerivedValues = (item: SalesOrderItemDto) => {
+  const quantity = item.quantity || 0
+  const cuttingQuantity = item.cuttingQuantity || 0
+  item.totalQuantity = quantity + cuttingQuantity
+  if (quantity > 0 && cuttingQuantity) {
+    item.cuttingRate = Number(((cuttingQuantity / quantity) * 100).toFixed(2))
+  } else {
+    item.cuttingRate = 0
+  }
+}
+
+const onItemChanged = (row: EditableItem<SalesOrderItemDto>) => {
+  updateItemDerivedValues(row.item)
+  markChanged(row)
+}
 
 const cancelEdit = async () => {
   if (isAnyChange.value) {

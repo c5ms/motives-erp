@@ -5,6 +5,9 @@ export interface SalesOrderItemDto {
   colorCode?: string;
   size?: string;
   quantity?: number;
+  cuttingQuantity?: number;
+  cuttingRate?: number;
+  totalQuantity?: number;
   remark?: string;
 }
 

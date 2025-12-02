@@ -225,7 +225,7 @@ public class SalesOrder extends AbstractDomainRoot {
      */
     public void calculateTotalQuantity() {
         this.totalQuantity = this.items.stream()
-            .mapToInt(SalesOrderItem::getQuantity)
+            .mapToInt(SalesOrderItem::getTotalQuantity)
             .sum();
     }
 

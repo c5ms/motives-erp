@@ -7,6 +7,8 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 
 @Table(name = "sales_order_item")
@@ -55,10 +57,28 @@ public class SalesOrderItem extends AbstractDomainRoot {
     private String size;
 
     /**
-     * 数量
+     * 总数量
+     */
+    @Column (name = "total_quantity", nullable = false)
+    private Integer totalQuantity;
+
+    /**
+     * 订单数量
      */
     @Column (name = "quantity", nullable = false)
     private Integer quantity;
+
+    /**
+     * 加裁数量（存在负值）
+     */
+    @Column (name = "cuttingQuantity")
+    private Integer cuttingQuantity = BigDecimal.ZERO.intValue();
+
+    /**
+     * 加裁率
+     */
+    @Column (name = "cutting_rate")
+    private BigDecimal cuttingRate = BigDecimal.ZERO;
 
     /**
      * 样品类型名称
@@ -77,4 +97,12 @@ public class SalesOrderItem extends AbstractDomainRoot {
      */
     @Column (name = "remark", length = 100)
     private String remark;
+
+    public void calculateQuantityAndRate() {
+        this.totalQuantity = this.quantity + this.cuttingQuantity;
+        this.cuttingRate = BigDecimal.valueOf(this.cuttingQuantity)
+            .divide(BigDecimal.valueOf(this.quantity), 4, RoundingMode.HALF_UP)
+            .multiply(BigDecimal.valueOf(100));
+    }
+
 }
