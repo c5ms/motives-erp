@@ -2,9 +2,12 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.SalesOrderDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderItemDto;
+import com.motiveschina.erp.application.model.vo.SalesOrderItemVo;
+import com.motiveschina.erp.application.model.vo.SalesOrderVo;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.order.SalesOrder;
 import com.motiveschina.erp.domain.order.SalesOrderItem;
+import com.motiveschina.erp.domain.order.SalesOrderItemRepository;
 import com.motiveschina.erp.domain.order.SalesOrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -21,6 +24,7 @@ import java.util.stream.Collectors;
 public class SalesOrderConverter {
 
     private final SalesOrderRepository salesOrderRepository;
+    private final SalesOrderItemRepository salesOrderItemRepository;
     private final CustomerRepository customerRepository;
 
     public Optional<SalesOrderDto> toDto(Long id) {
@@ -68,6 +72,8 @@ public class SalesOrderConverter {
             .status(salesOrder.getStatus())
             .remark(salesOrder.getRemark())
             .items(toItemDtos(salesOrder.getItems()))
+            .createAt(salesOrder.getCreateAt())
+            .updateAt(salesOrder.getUpdateAt())
             .build();
     }
 
@@ -89,6 +95,48 @@ public class SalesOrderConverter {
             .color(item.getColor())
             .colorEn(item.getColorEn())
             .colorCode(item.getColorCode())
+            .size(item.getSize())
+            .quantity(item.getQuantity())
+            .build();
+    }
+
+    public Optional<SalesOrderVo> toVo(Long id) {
+        if (id == null) {
+            return Optional.empty();
+        }
+        return salesOrderRepository.findById(id).map(this::toVo);
+    }
+
+    public SalesOrderVo toVo(SalesOrder salesOrder) {
+        if (salesOrder == null) {
+            return null;
+        }
+        return SalesOrderVo.builder()
+            .id(salesOrder.getId())
+            .orderNo(salesOrder.getOrderNo())
+            .customerOrderNo(salesOrder.getCustomerOrderNo())
+            .customerOrderItemNo(salesOrder.getCustomerOrderItemNo())
+            .styleNo(salesOrder.getStyleNo())
+            .orderDate(salesOrder.getOrderDate())
+            .deliveryDate(salesOrder.getDeliveryDate())
+            .unit(salesOrder.getUnit())
+            .build();
+    }
+
+    public Optional<SalesOrderItemVo> toItemVo(Long id) {
+        if (id == null) {
+            return Optional.empty();
+        }
+        return salesOrderItemRepository.findById(id).map(this::toItemVo);
+    }
+
+    public SalesOrderItemVo toItemVo(SalesOrderItem item) {
+        if (item == null) {
+            return null;
+        }
+        return SalesOrderItemVo.builder()
+            .id(item.getId())
+            .color(item.getColor())
             .size(item.getSize())
             .quantity(item.getQuantity())
             .build();

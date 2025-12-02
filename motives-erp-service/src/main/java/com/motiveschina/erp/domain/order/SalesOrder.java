@@ -287,6 +287,10 @@ public class SalesOrder extends AbstractDomainRoot {
         this.summarizeSizes();
     }
 
+    public boolean isEffective() {
+        return this.status == SalesOrderStatus.EFFECTIVE;
+    }
+
 
     public Optional<SalesOrderItem> findItem(Long itemId) {
         if (itemId == null) {

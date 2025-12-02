@@ -57,6 +57,8 @@ public class SalesOrderExecutionConverter {
                     .map(salesOrderMaterialConverter::toDto)
                     .toList()
             )
+            .createAt(execution.getCreateAt())
+            .updateAt(execution.getUpdateAt())
             .build();
     }
 }

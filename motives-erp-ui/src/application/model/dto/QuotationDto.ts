@@ -15,5 +15,7 @@ export interface QuotationDto {
   quotationRound?: number;
   status?: string;
   items?: QuotationItemDto[];
+  createAt?: string;
+  updateAt?: string;
 }
 

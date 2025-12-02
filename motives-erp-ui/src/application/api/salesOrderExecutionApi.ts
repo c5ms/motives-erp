@@ -48,6 +48,14 @@ const salesOrderExecutionApi = {
 
   deleteMaterials(executionId: number, materialIds: number[]) {
     return http.post(`salesOrderExecution.deleteMaterials?executionId=${executionId}`, materialIds)
+  },
+
+  submitMaterial(materialId: number) {
+    return http.post<SalesOrderMaterialDto>(`salesOrderExecution.submitMaterial?materialId=${materialId}`)
+  },
+
+  revokeMaterial(materialId: number) {
+    return http.post<SalesOrderMaterialDto>(`salesOrderExecution.revokeMaterial?materialId=${materialId}`)
   }
 };
 

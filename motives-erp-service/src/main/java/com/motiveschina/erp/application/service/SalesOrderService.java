@@ -132,8 +132,6 @@ public class SalesOrderService {
         // 更新执行计划相关属性
         if (null != salesOrder.getExecutionId()) {
             var execution = salesOrderExecutionRepository.require(salesOrder.getExecutionId());
-            var boundOrders = salesOrderRepository.findByExecutionId(execution.getId());
-            execution.update(boundOrders);
             salesOrderExecutionRepository.save(execution);
         }
 
@@ -151,8 +149,6 @@ public class SalesOrderService {
         // 更新执行计划相关属性
         if (null != salesOrder.getExecutionId()) {
             var execution = salesOrderExecutionRepository.require(salesOrder.getExecutionId());
-            var boundOrders = salesOrderRepository.findByExecutionId(execution.getId());
-            execution.update(boundOrders);
             salesOrderExecutionRepository.save(execution);
         }
     }

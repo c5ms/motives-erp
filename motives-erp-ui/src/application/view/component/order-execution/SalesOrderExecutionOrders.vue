@@ -39,8 +39,8 @@ import {ref} from 'vue'
 import {Delete, List, Plus, Refresh} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto";
-import type {SalesOrderExecutionDto} from "@/application/model/dto/SalesOrderExecutionDto";
+import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto.ts";
+import type {SalesOrderExecutionDto} from "@/application/model/dto/SalesOrderExecutionDto.ts";
 import salesOrderExecutionApi from "@/application/api/salesOrderExecutionApi.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import useDataGrid from "@/framework/util/useDataGrid.ts";

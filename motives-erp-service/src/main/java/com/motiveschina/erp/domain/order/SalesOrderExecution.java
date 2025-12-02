@@ -12,6 +12,7 @@ import lombok.experimental.FieldNameConstants;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -78,17 +79,21 @@ public class SalesOrderExecution extends AbstractDomainRoot {
     @OrderBy("sortNum")
     private List<SalesOrderMaterial> materials = new ArrayList<>();
 
+    /**
+     * 相关订单
+     */
+    @JoinColumn(name = "execution_id")
+    @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    private List<SalesOrder> orders = new ArrayList<>();
+
     public void submit() {
         AssertionUtils.must(this.status == SalesOrderExecutionStatus.DRAFT, SalesOrderExecution.INVALID_STATUS);
         this.status = SalesOrderExecutionStatus.EFFECTIVE;
     }
 
     public Optional<SalesOrderMaterial> findMaterial(Long materialId) {
-        if (materialId == null) {
-            return Optional.empty();
-        }
         return materials.stream()
-            .filter(m -> materialId.equals(m.getId()))
+            .filter(m -> Objects.equals(m.getId(), materialId))
             .findFirst();
     }
 
@@ -99,19 +104,36 @@ public class SalesOrderExecution extends AbstractDomainRoot {
         return material;
     }
 
-    public void update(List<SalesOrder> orders) {
+    @PreUpdate
+    @PrePersist
+    void tidyState() {
         this.setSizes(
             orders.stream()
-                .flatMap(order->order.getSizes().stream())
+                .flatMap(order -> order.getSizes().stream())
                 .distinct()
                 .toList()
         );
         this.setColors(
             orders.stream()
-                .flatMap(order->order.getColors().stream())
+                .flatMap(order -> order.getColors().stream())
                 .distinct()
                 .toList()
         );
     }
 
+    public void removeOrders(List<Long> orderIds) {
+        orders.removeIf(order -> orderIds.contains(order.getId()));
+    }
+
+    public void addOrders(List<SalesOrder> addedOrders) {
+        for (SalesOrder addedOrder : addedOrders) {
+            if (Objects.isNull(addedOrder.getExecutionId())) {
+                orders.add(addedOrder);
+            }
+        }
+    }
+
+    public Boolean isEffective() {
+        return this.status == SalesOrderExecutionStatus.EFFECTIVE;
+    }
 }

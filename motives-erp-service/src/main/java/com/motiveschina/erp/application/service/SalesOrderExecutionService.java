@@ -3,8 +3,8 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.dto.SalesOrderExecutionDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderMaterialDto;
 import com.motiveschina.erp.application.model.query.SalesOrderExecutionQuery;
+import com.motiveschina.erp.application.service.support.MaterialRequirementManager;
 import com.motiveschina.erp.application.service.support.SalesOrderTemplate;
-import com.motiveschina.erp.domain.common.material.MaterialRepository;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.order.*;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -26,8 +26,9 @@ public class SalesOrderExecutionService {
     private final SalesOrderRepository salesOrderRepository;
     private final SalesOrderExecutionRepository salesOrderExecutionRepository;
     private final SalesOrderMaterialRepository salesOrderMaterialRepository;
-    private final MaterialRepository materialRepository;
+
     private final SalesOrderTemplate salesOrderTemplate;
+    private final MaterialRequirementManager materialRequirementManager;
 
     @Transactional(rollbackFor = Exception.class)
     public SalesOrderExecution save(SalesOrderExecutionDto dto) {
@@ -70,30 +71,17 @@ public class SalesOrderExecutionService {
     @Transactional(rollbackFor = Exception.class)
     public SalesOrderExecution addOrders(Long executionId, List<Long> orderIds) {
         var execution = salesOrderExecutionRepository.require(executionId);
-
         var addedOrders = salesOrderRepository.findAllById(orderIds);
-        addedOrders.forEach(order -> order.bindExecution(executionId));
-        salesOrderRepository.saveAll(addedOrders);
-
-        var boundOrders = salesOrderRepository.findByExecutionId(execution.getId());
-        execution.update(boundOrders);
+        execution.addOrders(addedOrders);
         salesOrderExecutionRepository.save(execution);
-
         return execution;
     }
 
     @Transactional(rollbackFor = Exception.class)
     public SalesOrderExecution removeOrders(Long executionId, List<Long> orderIds) {
         var execution = salesOrderExecutionRepository.require(executionId);
-
-        var removedOrders = salesOrderRepository.findAllById(orderIds);
-        removedOrders.forEach(order -> order.unbindExecution(executionId));
-        salesOrderRepository.saveAll(removedOrders);
-
-        var boundOrders = salesOrderRepository.findByExecutionId(execution.getId());
-        execution.update(boundOrders);
+        execution.removeOrders(orderIds);
         salesOrderExecutionRepository.save(execution);
-
         return execution;
     }
 
@@ -105,13 +93,15 @@ public class SalesOrderExecutionService {
 
     @Transactional(readOnly = true)
     public List<SalesOrder> listBoundOrders(Long executionId) {
-        return salesOrderRepository.findByExecutionId(executionId);
+        var execution = salesOrderExecutionRepository.require(executionId);
+        return execution.getOrders();
     }
 
     @Transactional(rollbackFor = Exception.class)
     public SalesOrderExecution submit(Long id) {
         var execution = salesOrderExecutionRepository.require(id);
         execution.submit();
+        execution.getMaterials().forEach(materialRequirementManager::createFor);
         return salesOrderExecutionRepository.save(execution);
     }
 
@@ -124,18 +114,35 @@ public class SalesOrderExecutionService {
             var soMat = Optional.ofNullable(dto.getId())
                 .flatMap(execution::findMaterial)
                 .orElseGet(execution::createNewMaterial);
-
             salesOrderTemplate.merge(soMat, dto);
             salesOrderMaterialRepository.save(soMat);
             saved.add(soMat);
         }
-
         return saved;
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void deleteMaterials(List<Long> materialIds) {
         salesOrderMaterialRepository.deleteAllByIdInBatch(materialIds);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public SalesOrderMaterial submitMaterial(Long materialId) {
+        var material = salesOrderMaterialRepository.require(materialId);
+        material.submit();
+        salesOrderMaterialRepository.save(material);
+        materialRequirementManager.createFor(material);
+        return material;
+    }
+
+
+    @Transactional(rollbackFor = Exception.class)
+    public SalesOrderMaterial revokeMaterial(Long materialId) {
+        var material = salesOrderMaterialRepository.require(materialId);
+        material.revoke();
+        salesOrderMaterialRepository.save(material);
+        materialRequirementManager.cancel(material);
+        return material;
     }
 
 }

@@ -1,15 +1,16 @@
 package com.motiveschina.erp.domain.shared.no;
 
 import cn.hutool.core.lang.Assert;
-import cn.hutool.core.util.StrUtil;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.Getter;
-import org.apache.commons.lang3.StringUtils;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
+/**
+ * 表示订单编号的值对象，可以在vo中直接使用。
+ */
 @Getter
 public class OrderNo {
     public static final String DATE_FORMAT = "yyMMdd";

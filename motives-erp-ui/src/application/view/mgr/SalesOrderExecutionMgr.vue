@@ -25,15 +25,22 @@
 
       <template #data>
         <el-table height="100%" row-key="id" border :data="executionGrid.rows" highlight-current-row show-overflow-tooltip>
-          <el-table-column label="名称" prop="name" width="200" :formatter="appGridFormatter.link(handleOpenExecution)"/>
-          <el-table-column label="款号" prop="styleNo" width="150" />
-          <el-table-column label="客户" width="150" v-slot="{row}">
-            <span>{{ row.customer?.name || '-' }}</span>
-          </el-table-column>
+          <el-table-column label="名称" prop="name" min-width="150" :formatter="appGridFormatter.link(handleOpenExecution)"/>
+          <el-table-column label="客户" prop="customer.name" width="150"/>
+          <el-table-column label="款号" prop="styleNo" width="150"/>
+          <el-table-column label="颜色" prop="colors" width="150" :formatter="appGridFormatter.array()"/>
+          <el-table-column label="尺码" prop="sizes" width="150" :formatter="appGridFormatter.array()"/>
+          <el-table-column label="面料数" prop="fabrics.length" width="80" align="right" :formatter="appGridFormatter.decimal()"/>
+          <el-table-column label="辅料数" prop="accessories.length" width="80" align="right" :formatter="appGridFormatter.decimal()"/>
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderExecutionStatus)"/>
+          <el-table-column label="创建于" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="更新于" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="备注" prop="remark" min-width="200"/>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
-            <el-button type="warning" :icon="Delete" @click="deleteExecution(row)" :disabled="!executionUtils.canDelete(row)">删除</el-button>
+            <el-button-group>
+              <el-button :icon="Copy" @click="handleCopyExecution(row)"/>
+              <el-button :icon="Delete" @click="deleteExecution(row)" :disabled="!salesOrderExecutionUtils.canDelete(row)"/>
+            </el-button-group>
           </el-table-column>
         </el-table>
       </template>
@@ -43,17 +50,17 @@
   <app-editor-window width="600px" height="500px" :editor="executionCreator" title="创建订单执行计划">
     <app-editor-view :editor="executionCreator" @save="saveExecution" show-logs>
       <el-form ref="ExecutionCreateForm" :model="executionCreator.data" @submit.prevent label-width="8em">
-        <div class="grid grid-cols-1 p-4 pr-8">
+        <div class="grid grid-cols-2 p-4 pr-8">
+          <el-form-item label="计划名称" prop="name" class="col-span-2">
+            <el-input v-model.trim="executionCreator.data.name" maxlength="50" clearable placeholder="请输入名称"/>
+          </el-form-item>
           <el-form-item label="客户" prop="customerId" :rules="[{required:true,message:'请选择客户'}]">
             <customer-select v-model="executionCreator.data.customerId" :disabled="executionCreator.isEdit" placeholder="请选择客户"/>
           </el-form-item>
           <el-form-item label="款号" prop="styleNo" :rules="[{required:true,message:'请输入款号'}]">
             <el-input v-model.trim="executionCreator.data.styleNo" :disabled="executionCreator.isEdit" maxlength="50" clearable placeholder="请输入款号"/>
           </el-form-item>
-          <el-form-item label="名称" prop="name">
-            <el-input v-model.trim="executionCreator.data.name" maxlength="50" clearable placeholder="请输入名称"/>
-          </el-form-item>
-          <el-form-item label="备注" prop="remark">
+          <el-form-item label="备注" prop="remark" class="col-span-2">
             <el-input v-model.trim="executionCreator.data.remark" type="textarea" :rows="3" maxlength="500" clearable placeholder="请输入备注信息"/>
           </el-form-item>
         </div>
@@ -72,7 +79,8 @@
 <script setup lang="ts">
 import {useTemplateRef} from "vue";
 import type {FormInstance} from "element-plus";
-import {Add, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Add, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import XEUtils from "xe-utils/ctor";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import salesOrderExecutionApi from '@/application/api/salesOrderExecutionApi.ts';
 import type {SalesOrderExecutionDto} from '@/application/model/dto/SalesOrderExecutionDto';
@@ -85,12 +93,16 @@ import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
-import SalesOrderExecutionEdit from "@/application/view/component/order/SalesOrderExecutionEdit.vue";
+import SalesOrderExecutionEdit from "@/application/view/component/order-execution/SalesOrderExecutionEdit.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import {get} from "@vueuse/core";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import salesOrderExecutionUtils from "@/application/service/SalesOrderExecutionService.ts";
+import {SystemFormats} from "@/application/common/const.ts";
+import SalesOrderExecutionStatus from "@/application/model/enums/SalesOrderExecutionStatus.ts";
+import type {SalesOrderMaterialDto} from "@/application/model/dto/SalesOrderMaterialDto.ts";
 
 const executionGrid = useDataGrid<SalesOrderExecutionDto>();
 const executionGridQuery = useDataGridParams<SalesOrderExecutionQuery>()
@@ -98,12 +110,6 @@ const executionCreator = useDataEditor<SalesOrderExecutionDto>();
 
 const executionCreateForm = useTemplateRef<FormInstance>('ExecutionCreateForm')
 const {id, backToList, openById, onBackToList} = useOpenById()
-
-const executionUtils = {
-  canDelete: (execution: SalesOrderExecutionDto) => {
-    return execution.status === 'DRAFT';
-  }
-}
 
 const queryExecution = async (reset: boolean = false) => {
   try {
@@ -153,6 +159,28 @@ const saveExecution = async () => {
 
 const handleOpenExecution = (execution: SalesOrderExecutionDto) => {
   openById(execution.id)
+};
+
+const handleCopyExecution = (execution: SalesOrderExecutionDto) => {
+  try {
+    const copy = XEUtils.clone(execution, true) as SalesOrderExecutionDto;
+    delete copy.id;
+    delete copy.version;
+    copy.status = SalesOrderExecutionStatus.DRAFT.name;
+    copy.createAt = undefined;
+    copy.updateAt = undefined;
+    copy.fabrics?.forEach((fabric: SalesOrderMaterialDto) => {
+      delete fabric.id;
+      delete fabric.version;
+    });
+    copy.accessories?.forEach((accessory: SalesOrderMaterialDto) => {
+      delete accessory.id;
+      delete accessory.version;
+    });
+    executionCreator.edit(copy);
+  } catch (e) {
+    executionCreator.addError(e as Error);
+  }
 };
 
 onBackToList(() => queryExecution())

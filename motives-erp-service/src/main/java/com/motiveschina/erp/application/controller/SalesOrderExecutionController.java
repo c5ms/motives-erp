@@ -18,6 +18,7 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -29,8 +30,8 @@ import java.util.Optional;
 public class SalesOrderExecutionController {
 
     private final SalesOrderExecutionService salesOrderExecutionService;
-    private final SalesOrderExecutionConverter salesOrderExecutionConverter;
     private final SalesOrderConverter salesOrderConverter;
+    private final SalesOrderExecutionConverter salesOrderExecutionConverter;
     private final SalesOrderMaterialConverter salesOrderMaterialConverter;
 
     @Operation(summary = "保存")
@@ -101,6 +102,7 @@ public class SalesOrderExecutionController {
     @Operation(summary = "保存物料清单")
     @PostMapping("salesOrderExecution.saveMaterials")
     public List<SalesOrderMaterialDto> saveMaterials(@Parameter(description = "执行计划ID") @RequestParam Long executionId,
+                                                     @Valid
                                                      @RequestBody List<SalesOrderMaterialDto> materialDtos) {
         var materials = salesOrderExecutionService.saveMaterials(executionId, materialDtos);
         return materials.stream().map(salesOrderMaterialConverter::toDto).toList();
@@ -110,6 +112,20 @@ public class SalesOrderExecutionController {
     @PostMapping("salesOrderExecution.deleteMaterials")
     public void deleteMaterials(@RequestBody List<Long> materialIds) {
         salesOrderExecutionService.deleteMaterials( materialIds);
+    }
+
+    @Operation(summary = "提交物料")
+    @PostMapping("salesOrderExecution.submitMaterial")
+    public SalesOrderMaterialDto submitMaterial(@Parameter(description = "物料ID") @RequestParam Long materialId) {
+        var material = salesOrderExecutionService.submitMaterial(materialId);
+        return salesOrderMaterialConverter.toDto(material);
+    }
+
+    @Operation(summary = "撤销物料")
+    @PostMapping("salesOrderExecution.revokeMaterial")
+    public SalesOrderMaterialDto revokeMaterial(@Parameter(description = "物料ID") @RequestParam Long materialId) {
+        var material = salesOrderExecutionService.revokeMaterial(materialId);
+        return salesOrderMaterialConverter.toDto(material);
     }
 }
 
