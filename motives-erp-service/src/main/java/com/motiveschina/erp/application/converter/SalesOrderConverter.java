@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.converter;
 
+import com.motiveschina.erp.application.model.dto.SalesOrderBudgetDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderItemDto;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
@@ -43,7 +44,14 @@ public class SalesOrderConverter {
             .orderType(salesOrder.getOrderType())
             .customerOrderNo(salesOrder.getCustomerOrderNo())
             .customerOrderItemNo(salesOrder.getCustomerOrderItemNo())
-            .budget(salesOrder.getBudget())
+            .budget(SalesOrderBudgetDto.builder()
+                .processingFee(salesOrder.getBudget().getProcessingFee())
+                .materialFee(salesOrder.getBudget().getMaterialFee())
+                .shippingFee(salesOrder.getBudget().getShippingFee())
+                .managementFee(salesOrder.getBudget().getManagementFee())
+                .otherFee(salesOrder.getBudget().getOtherFee())
+                .totalFee(salesOrder.getBudget().getTotalFee())
+                .build())
             .unitPrice(salesOrder.getUnitPrice())
             .deliveryDate(salesOrder.getDeliveryDate())
             .deliveryAddress(salesOrder.getDeliveryAddress())
