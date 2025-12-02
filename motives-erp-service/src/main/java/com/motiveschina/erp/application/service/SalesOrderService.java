@@ -66,46 +66,8 @@ public class SalesOrderService {
         salesOrder.setPaymentMethod(dto.getPaymentMethod());
         salesOrder.setRemark(dto.getRemark());
         salesOrder.setOrderBudgetStatus(OrderBudgetStatus.NONE);
-        // 处理订单预算
-        Optional.ofNullable(dto.getBudget()).ifPresent(budgetDto -> {
-            var budget = SalesOrderBudget.builder()
-                .managementFee(budgetDto.getProcessingFee())
-                .materialFee(budgetDto.getMaterialFee())
-                .shippingFee(budgetDto.getShippingFee())
-                .processingFee(budgetDto.getProcessingFee())
-                .otherFee(budgetDto.getOtherFee())
-                .build()
-                .calculateGP(salesOrder.getUnitPrice());
-            salesOrder.setBudget(budget);
-            salesOrder.setOrderBudgetStatus(OrderBudgetStatus.DRAFT);
-        });
         salesOrder.tidyState();
         return salesOrderRepository.save(salesOrder);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public void batchSaveBudget(List<SalesOrderDto> salesOrderDtoList) {
-        if (CollectionUtils.isEmpty(salesOrderDtoList)){
-            return;
-        }
-
-        Long executionId = null;
-        for (SalesOrderDto dto : salesOrderDtoList) {
-            var salesOrder = salesOrderRepository.require(dto.getId());
-            var budgetDto = dto.getBudget();
-            var budget = SalesOrderBudget.of(budgetDto.getProcessingFee(), budgetDto.getMaterialFee(), budgetDto.getShippingFee(), budgetDto.getManagementFee(), budgetDto.getOtherFee());
-            salesOrder.setBudget(budget);
-            salesOrder.setOrderBudgetStatus(OrderBudgetStatus.DRAFT);
-            salesOrderRepository.save(salesOrder);
-            executionId = salesOrder.getExecutionId();
-        }
-
-        var execution = salesOrderExecutionRepository.require(executionId);
-        var boundOrders = salesOrderRepository.findByExecutionId(execution.getId());
-        // 更新预算状态
-        execution.updateBudgetStatus(boundOrders);
-        salesOrderExecutionRepository.save(execution);
-
     }
 
 

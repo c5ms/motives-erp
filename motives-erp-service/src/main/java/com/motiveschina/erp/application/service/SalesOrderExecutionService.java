@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.model.dto.SalesOrderDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderExecutionDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderMaterialDto;
 import com.motiveschina.erp.application.model.query.SalesOrderExecutionQuery;
@@ -13,6 +14,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -157,6 +159,29 @@ public class SalesOrderExecutionService {
         salesOrderMaterialRepository.save(material);
         materialRequirementManager.cancel(material);
         return material;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void batchSaveBudget(Long executionId, List<SalesOrderDto> salesOrderDtoList) {
+        if (CollectionUtils.isEmpty(salesOrderDtoList)){
+            return;
+        }
+
+        for (SalesOrderDto dto : salesOrderDtoList) {
+            var salesOrder = salesOrderRepository.require(dto.getId());
+            var budgetDto = dto.getBudget();
+            var budget = SalesOrderBudget.of(budgetDto.getProcessingFee(), budgetDto.getMaterialFee(), budgetDto.getShippingFee(), budgetDto.getManagementFee(), budgetDto.getOtherFee());
+            salesOrder.setBudget(budget);
+            salesOrder.setOrderBudgetStatus(OrderBudgetStatus.DRAFT);
+            salesOrderRepository.save(salesOrder);
+        }
+
+        var execution = salesOrderExecutionRepository.require(executionId);
+        var boundOrders = salesOrderRepository.findByExecutionId(execution.getId());
+        // 更新预算状态
+        execution.updateBudgetStatus(boundOrders);
+        salesOrderExecutionRepository.save(execution);
+
     }
 
 }

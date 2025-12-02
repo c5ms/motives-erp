@@ -201,7 +201,7 @@ const saveAllBudgets = async () => {
       id: editableOrder.id,
       budget: editableOrder.budget
     } as SalesOrderDto))
-    await salesOrderApi.batchSaveBudget(ordersToSave)
+    await salesOrderExecutionApi.batchSaveBudget(props.execution.id!, ordersToSave)
     Notifier.messageSuccess('保存成功')
     cancelEdit()
     emits('orders-changed')
