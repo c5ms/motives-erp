@@ -172,7 +172,14 @@ public class SalesOrderExecutionService {
             var budgetDto = dto.getBudget();
             var budget = SalesOrderBudget.of(budgetDto.getProcessingFee(), budgetDto.getMaterialFee(), budgetDto.getShippingFee(), budgetDto.getManagementFee(), budgetDto.getOtherFee());
             salesOrder.setBudget(budget);
-            salesOrder.setOrderBudgetStatus(OrderBudgetStatus.DRAFT);
+            // 校验SalesOrderBudget中的字段值 从而判断OrderBudgetStatus状态
+            if (budgetDto.getProcessingFee() != null || budgetDto.getMaterialFee() != null ||
+                budgetDto.getShippingFee() != null || budgetDto.getManagementFee() != null ||
+                budgetDto.getOtherFee() != null) {
+                salesOrder.setOrderBudgetStatus(OrderBudgetStatus.DRAFT);
+            } else {
+                salesOrder.setOrderBudgetStatus(OrderBudgetStatus.NONE);
+            }
             salesOrderRepository.save(salesOrder);
         }
 
