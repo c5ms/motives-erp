@@ -98,7 +98,7 @@ const saveAll = async () => {
     const {deleted, changed} = getChangedItems()
     for (let i = 0; i < changed.length; i++) {
       const item = changed[i];
-      if (!item.color || item.color.trim() === '') {
+      if (!item.name || item.name.trim() === '') {
         Notifier.messageWarning(`第${i + 1}行：样品类型不能为空`);
         return;
       }
