@@ -1,10 +1,12 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.SalesOrderDto;
+import com.motiveschina.erp.application.model.dto.SalesOrderItemDto;
 import com.motiveschina.erp.application.model.query.SalesOrderQuery;
 import com.motiveschina.erp.application.service.support.ColorUtils;
-import com.motiveschina.erp.application.service.support.SizeUtils;
+import com.motiveschina.erp.application.service.support.SalesOrderTemplate;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.application.service.support.SizeUtils;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.order.*;
 import com.motiveschina.erp.domain.shared.no.OrderType;
@@ -28,6 +30,8 @@ public class SalesOrderService {
     private final SalesOrderRepository salesOrderRepository;
     private final SalesOrderItemRepository salesOrderItemRepository;
     private final SalesOrderSampleRepository salesOrderSampleRepository;
+    private final SalesOrderExecutionRepository salesOrderExecutionRepository;
+    private final SalesOrderTemplate salesOrderTemplate;
 
     @Transactional(rollbackFor = Exception.class)
     public SalesOrder save(SalesOrderDto dto) {
@@ -61,6 +65,8 @@ public class SalesOrderService {
         salesOrder.setIncoterms(dto.getIncoterms());
         salesOrder.setPaymentMethod(dto.getPaymentMethod());
         salesOrder.setRemark(dto.getRemark());
+
+        salesOrder.tidyState();
         return salesOrderRepository.save(salesOrder);
     }
 
@@ -116,7 +122,18 @@ public class SalesOrderService {
             salesOrderItemRepository.save(item);
         }
 
+        // todo 整理订单状态方法
+        salesOrder.tidyState();
         salesOrderRepository.save(salesOrder);
+
+
+        // 更新执行计划相关属性
+        if (null != salesOrder.getExecutionId()) {
+            var execution = salesOrderExecutionRepository.require(salesOrder.getExecutionId());
+            var boundOrders = salesOrderRepository.findByExecutionId(execution.getId());
+            execution.update(boundOrders);
+            salesOrderExecutionRepository.save(execution);
+        }
 
         return saved;
     }
@@ -125,7 +142,17 @@ public class SalesOrderService {
     public void deleteItems(Long orderId, List<Long> itemIds) {
         var salesOrder = salesOrderRepository.require(orderId);
         salesOrder.removeItems(itemIds);
+
+        salesOrder.tidyState();
         salesOrderRepository.save(salesOrder);
+
+        // 更新执行计划相关属性
+        if (null != salesOrder.getExecutionId()) {
+            var execution = salesOrderExecutionRepository.require(salesOrder.getExecutionId());
+            var boundOrders = salesOrderRepository.findByExecutionId(execution.getId());
+            execution.update(boundOrders);
+            salesOrderExecutionRepository.save(execution);
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)

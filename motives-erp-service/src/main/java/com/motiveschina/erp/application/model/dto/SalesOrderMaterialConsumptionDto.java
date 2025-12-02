@@ -7,6 +7,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -20,6 +22,6 @@ public class SalesOrderMaterialConsumptionDto {
 
     @Size(max = 50, message = "物料用量长度不能超过50个字符")
     @Schema(description = "物料用量")
-    private String materialConsumption;
+    private BigDecimal materialConsumption;
 }
 

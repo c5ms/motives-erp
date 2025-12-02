@@ -18,7 +18,7 @@
       </el-table-column>
       <el-table-column label="物料" width="200" v-slot="{row}" fixed="left">
         <el-descriptions :column="1" border label-width="4em">
-          <el-descriptions-item label="物料" label-align="right">
+          <el-descriptions-item label="物料" label-align="right" :class-name="!row.item.materialId?'bg-red-200':''">
             <material-select v-if="row.isEditing" v-model="row.item.materialId" :category="props.category" @change="mat=>handleMaterialChange( row,mat)"/>
             <span v-else class="font-bold text-blue-600">{{ row.item.material?.name || '-' }}</span>
           </el-descriptions-item>
@@ -46,7 +46,7 @@
             <inline-editor :is-editing="row.isEditing" v-model="row.item.width" @change="markChanged(row)"/>
           </el-descriptions-item>
           <el-descriptions-item label="克重" label-align="right">
-            <inline-editor :is-editing="row.isEditing" type="number"  :precision="2" v-model="row.item.gramWeight" @change="markChanged(row)"/>
+            <inline-editor :is-editing="row.isEditing" type="number" :precision="2" v-model="row.item.gramWeight" @change="markChanged(row)"/>
           </el-descriptions-item>
         </el-descriptions>
       </el-table-column>
@@ -72,9 +72,9 @@
             <el-descriptions-item label="颜色" label-align="right">
               <div class="flex  items-center space-x-1">
                 <inline-editor :is-editing="row.isEditing"
-                                      :disabled="row.item.isColorSeparated"
-                                      v-model="row.item.color"
-                                      @change="markChanged(row)"/>
+                               :disabled="row.item.isColorSeparated"
+                               v-model="row.item.color"
+                               @change="markChanged(row)"/>
                 <el-checkbox v-model="row.item.isColorSeparated" :disabled="!row.isEditing " @change="markChanged(row)">分色</el-checkbox>
               </div>
             </el-descriptions-item>
@@ -88,30 +88,30 @@
         </div>
       </el-table-column>
       <el-table-column label="配色" align="center" label-class-name="bg-blue-100">
-        <div v-if="props.execution.colors?.length==0" >无订单可配置</div>
+        <div v-if="props.execution.colors?.length==0">无订单可配置</div>
         <el-table-column v-for="(color) in props.execution.colors" :label="color" width="80" v-slot="{row}">
           <inline-editor :is-editing="row.isEditing && row.item.isColorSeparated"
-                                @input="(value)=>handleConfigColor(row,value as string,color)"
-                                :display="readConfigColor(row, color)"/>
+                         @input="(value)=>handleConfigColor(row,value as string,color)"
+                         :display="readConfigColor(row, color)"/>
 
         </el-table-column>
       </el-table-column>
       <el-table-column label="配码" align="center" label-class-name="bg-blue-100">
-        <div v-if="props.execution.sizes?.length==0" >无订单可配置</div>
+        <div v-if="props.execution.sizes?.length==0">无订单可配置</div>
         <el-table-column v-for="(size) in props.execution.sizes" :label="size" width="80" v-slot="{row}">
           <inline-editor :is-editing="row.isEditing && row.item.isSizeSeparated"
                          @input="(value)=>handleConfigSize(row,value as string,size)"
-                                :display="readConfigSize(row, size)"/>
+                         :display="readConfigSize(row, size)"/>
         </el-table-column>
       </el-table-column>
       <el-table-column label="单耗" align="center" label-class-name="bg-green-100">
-        <div v-if="props.execution.sizes?.length==0" >无订单可配置</div>
+        <div v-if="props.execution.sizes?.length==0">无订单可配置</div>
         <el-table-column v-for="(size) in props.execution.sizes" :label="size" width="80" v-slot="{row}">
           <inline-editor :is-editing="row.isEditing && row.item.isConsumptionSeparated"
-                                type="number"
-                                :precision="2"
-                                @input="(value)=>handleConfigConsumption(row,value as number,size)"
-                                :display="readConfigConsumption(row, size)"/>
+                         type="number"
+                         :precision="2"
+                         @input="(value)=>handleConfigConsumption(row,value as number,size)"
+                         :display="readConfigConsumption(row, size)"/>
         </el-table-column>
       </el-table-column>
       <el-table-column label="操作" width="120" align="center" v-slot="{row}" fixed="right">
@@ -313,7 +313,7 @@ const readConfigConsumption = (row: EditableItem<SalesOrderMaterialDto>, garment
   if (!cfg) {
     row.item.consumptions.push({
       garmentSize,
-      materialConsumption: ''
+      materialConsumption: null
     })
     return
   }

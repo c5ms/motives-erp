@@ -4,6 +4,8 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
+import java.math.BigDecimal;
+
 @Getter
 @Setter
 @FieldNameConstants
@@ -17,5 +19,5 @@ public class SalesOrderMaterialConsumption {
     /**
      * 物料用量
      */
-    private String materialConsumption;
+    private BigDecimal materialConsumption;
 }
