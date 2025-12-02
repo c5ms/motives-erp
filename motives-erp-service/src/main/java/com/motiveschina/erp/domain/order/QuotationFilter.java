@@ -26,7 +26,7 @@ public final class QuotationFilter implements DomainFilter<Quotation> {
             .and(StringUtils.isNotBlank(this.no), (root, query, builder) -> builder.like(builder.toString(root.get("no")), "%" + this.no + "%"))
             .and(Objects.nonNull(this.customerId), (root, query, builder) -> builder.equal(root.get("customer").get("id"), this.customerId))
             .and(StringUtils.isNotBlank(this.season), (root, query, builder) -> builder.like(root.get("season"), "%" + this.season + "%"))
-            .and(StringUtils.isNotBlank(this.styleNo), (root, query, builder) -> builder.like(root.get("styleNo"), "%" + this.styleNo + "%"))
+            .and(StringUtils.isNotBlank(this.styleNo), (root, query, builder) -> builder.equal(root.get("styleNo"), this.styleNo))
             .and(StringUtils.isNotBlank(this.productName), (root, query, builder) -> builder.like(root.get("productName"), "%" + this.productName + "%"))
             .and(Objects.nonNull(this.status), (root, query, builder) -> builder.equal(root.get("status"), this.status))
             .getSpec();

@@ -32,7 +32,7 @@
           </el-button-group>
         </el-table-column>
       </el-table>
-      <sales-order-stat-line :sales-orders="[salesOrder]"/>
+      <sales-order-item-stat-line :items="editableItems.filter(item => !item.isDeleted).map(item => item.item)" :unit-price="salesOrder.unitPrice" :currency="salesOrder.currency"/>
     </div>
   </app-panel>
 </template>
@@ -49,9 +49,8 @@ import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import XEUtils from "xe-utils/ctor";
 import salesOrderUtils from "@/application/service/SalesOrderService.ts";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
-import SalesOrderStatLine from "@/application/view/component/order/SalesOrderStatLine.vue";
+import SalesOrderItemStatLine from "@/application/view/component/order/SalesOrderItemStatLine.vue";
 import InlineEditor from "@/application/view/component/common/InlineEditor.vue";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 
 const props = defineProps<{
   salesOrder: SalesOrderDto

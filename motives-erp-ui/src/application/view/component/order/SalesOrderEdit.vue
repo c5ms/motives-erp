@@ -25,6 +25,17 @@
               <el-form-item label="客户名称" prop="customerId" :rules="[{required: true, message: '客户名称必填'}]">
                 <customer-select v-model="salesOrderDetail.data.customerId" disabled/>
               </el-form-item>
+              <el-form-item label="报价单" prop="quotationId">
+                <quotation-select
+                  v-model="salesOrderDetail.data.quotationId"
+                  :customer-id="salesOrderDetail.data.customerId"
+                  :customer-name="salesOrderDetail.data.customerName"
+                  :style-no="salesOrderDetail.data.styleNo"
+                  :sales-order-id="salesOrderDetail.data.id"
+                  :disabled="!salesOrderDetail.isEditing"
+                  @items-saved="loadSalesOrder()"
+                />
+              </el-form-item>
               <el-form-item label="订单款号" prop="styleNo" :rules="[{required: true, message: '订单款号必填'}]">
                 <el-input v-model.trim="salesOrderDetail.data.styleNo" maxlength="50" clearable disabled/>
               </el-form-item>
@@ -108,6 +119,7 @@ import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SalesOrderItems from "@/application/view/component/order/SalesOrderItems.vue";
 import SalesOrderSamples from "@/application/view/component/order/SalesOrderSamples.vue";
 import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
+import QuotationSelect from "@/application/view/component/select/QuotationSelect.vue";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";

@@ -8,6 +8,10 @@ const quotationApi = {
     return http.get<PageResult<QuotationDto>>('quotation.query', {...params, ...page})
   },
 
+  list(params: QuotationQuery) {
+    return http.get<QuotationDto[]>('quotation.list', params)
+  },
+
   getById(id: number) {
     return http.get<QuotationDto>(`quotation.getById?id=${id}`)
   },

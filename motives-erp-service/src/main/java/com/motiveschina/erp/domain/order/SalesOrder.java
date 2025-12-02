@@ -21,7 +21,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 
 @Table(name = "sales_order")
@@ -114,6 +113,12 @@ public class SalesOrder extends AbstractDomainRoot {
      */
     @Column(name = "quotation_id")
     private Long quotationId;
+
+    /**
+     * 报价单明细ID
+     */
+    @Column(name = "quotation_item_id")
+    private Long quotationItemId;
 
     /**
      * 执行规划ID

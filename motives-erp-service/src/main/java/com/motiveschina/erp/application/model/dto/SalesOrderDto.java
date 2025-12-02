@@ -5,6 +5,7 @@ import com.motiveschina.erp.domain.order.SalesOrderStatus;
 import com.motiveschina.erp.domain.order.SalesOrderType;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.persistence.Column;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -84,6 +85,9 @@ public class SalesOrderDto {
 
     @Schema(description = "报价单ID")
     private Long quotationId;
+
+    @Schema(description = "报价单明细ID")
+    private Long quotationItemId;
 
     @Schema(description = "执行规划ID")
     private Long executionId;

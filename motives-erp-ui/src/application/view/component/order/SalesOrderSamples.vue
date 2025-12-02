@@ -43,6 +43,7 @@
           </el-button-group>
         </el-table-column>
       </el-table>
+      <sales-order-item-stat-line :items="editableSamples.filter(item => !item.isDeleted).map(item => item.item)" :unit-price="salesOrder.unitPrice" :currency="salesOrder.currency"/>
     </div>
   </app-panel>
 </template>
@@ -60,8 +61,8 @@ import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import XEUtils from "xe-utils/ctor";
 import salesOrderUtils from "@/application/service/SalesOrderService.ts";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
+import SalesOrderItemStatLine from "@/application/view/component/order/SalesOrderItemStatLine.vue";
 import InlineEditor from "@/application/view/component/common/InlineEditor.vue";
-import {SalesOrderItemType} from "@/application/model/enums/SalesOrderItemType.ts";
 
 const props = defineProps<{
   salesOrder: SalesOrderDto
@@ -160,12 +161,6 @@ const handleRowDblClick = (row: EditableItem<SalesOrderSampleDto>) => {
 const getRowClass = ({row}: { row: EditableItem<SalesOrderSampleDto> }) => {
   return row.isDeleted ? 'text-gray-300 line-through' : ''
 }
-
-const sampleTotalQuantity = computed<number>(() => {
-  return editableSamples
-    .filter((sample: EditableItem<SalesOrderSampleDto>) => !sample.isDeleted)
-    .reduce((sum: number, sample: EditableItem<SalesOrderSampleDto>) => sum + (sample.item.quantity || 0), 0)
-})
 </script>
 
 
