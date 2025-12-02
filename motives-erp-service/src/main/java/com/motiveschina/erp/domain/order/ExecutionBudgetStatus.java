@@ -6,10 +6,10 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public enum BudgetStatus implements DomainEnum {
+public enum ExecutionBudgetStatus implements DomainEnum {
 
-    NONE("NONE", "未做预算"),
-    DRAFT("DRAFT", "草稿"),
+    UNFINISHED("UNFINISHED", "未完成"),
+    PARTIALLY_DONE("PARTIALLY_DONE", "部分完成"),
     DONE("DONE", "已完成");
 
     private final String code;

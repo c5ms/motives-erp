@@ -16,7 +16,6 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -218,7 +217,7 @@ public class SalesOrder extends AbstractDomainRoot {
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "budget_status", nullable = false, length = 20)
-    private BudgetStatus budgetStatus = BudgetStatus.NONE;
+    private OrderBudgetStatus orderBudgetStatus = OrderBudgetStatus.NONE;
 
     /**
      * 备注

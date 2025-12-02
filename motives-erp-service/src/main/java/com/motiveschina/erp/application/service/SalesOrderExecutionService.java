@@ -76,6 +76,8 @@ public class SalesOrderExecutionService {
         salesOrderRepository.saveAll(addedOrders);
 
         var boundOrders = salesOrderRepository.findByExecutionId(execution.getId());
+        // 更新预算状态
+        execution.updateBudgetStatus(boundOrders);
         execution.update(boundOrders);
         salesOrderExecutionRepository.save(execution);
 
@@ -91,6 +93,8 @@ public class SalesOrderExecutionService {
         salesOrderRepository.saveAll(removedOrders);
 
         var boundOrders = salesOrderRepository.findByExecutionId(execution.getId());
+        // 更新预算状态
+        execution.updateBudgetStatus(boundOrders);
         execution.update(boundOrders);
         salesOrderExecutionRepository.save(execution);
 

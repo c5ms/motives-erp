@@ -8,7 +8,6 @@ import com.motiveschina.erp.domain.order.SalesOrder;
 import com.motiveschina.erp.domain.order.SalesOrderBudget;
 import com.motiveschina.erp.domain.order.SalesOrderItem;
 import com.motiveschina.erp.domain.order.SalesOrderRepository;
-import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -52,7 +51,7 @@ public class SalesOrderConverter {
             .customerOrderNo(salesOrder.getCustomerOrderNo())
             .customerOrderItemNo(salesOrder.getCustomerOrderItemNo())
             .budget(budget)
-            .budgetStatus(salesOrder.getBudgetStatus())
+            .orderBudgetStatus(salesOrder.getOrderBudgetStatus())
             .unitPrice(salesOrder.getUnitPrice())
             .deliveryDate(salesOrder.getDeliveryDate())
             .deliveryAddress(salesOrder.getDeliveryAddress())

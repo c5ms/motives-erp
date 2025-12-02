@@ -78,5 +78,11 @@ public class SalesOrderController {
                             @RequestBody List<Long> itemIds) {
         salesOrderService.deleteItems(orderId, itemIds);
     }
+
+    @Operation(summary = "批量变更订单预算详情")
+    @PostMapping("salesOrder.batchSaveBudget")
+    public void batchSaveBudget(@RequestBody List<SalesOrderDto> salesOrderDtoList) {
+        salesOrderService.batchSaveBudget(salesOrderDtoList);
+    }
 }
 

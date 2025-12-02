@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.domain.order.BudgetStatus;
+import com.motiveschina.erp.domain.order.OrderBudgetStatus;
 import com.motiveschina.erp.domain.order.SalesOrderStatus;
 import com.motiveschina.erp.domain.order.SalesOrderType;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
@@ -149,6 +149,6 @@ public class SalesOrderDto {
 
     @Schema(description = "预算状态")
     @Builder.Default
-    private BudgetStatus budgetStatus = BudgetStatus.NONE;
+    private OrderBudgetStatus orderBudgetStatus = OrderBudgetStatus.NONE;
 }
 

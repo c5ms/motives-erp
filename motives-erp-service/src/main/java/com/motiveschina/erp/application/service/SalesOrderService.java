@@ -4,7 +4,6 @@ import com.motiveschina.erp.application.model.dto.SalesOrderDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderItemDto;
 import com.motiveschina.erp.application.model.query.SalesOrderQuery;
 import com.motiveschina.erp.application.service.support.ColorUtils;
-import com.motiveschina.erp.application.service.support.SalesOrderTemplate;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.application.service.support.SizeUtils;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
@@ -16,6 +15,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -79,6 +79,22 @@ public class SalesOrderService {
 
         salesOrder.tidyState();
         return salesOrderRepository.save(salesOrder);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void batchSaveBudget(List<SalesOrderDto> salesOrderDtoList) {
+        if (CollectionUtils.isEmpty(salesOrderDtoList)){
+            return;
+        }
+
+        for (SalesOrderDto dto : salesOrderDtoList) {
+            var salesOrder = salesOrderRepository.require(dto.getId());
+            var budgetDto = dto.getBudget();
+            var budget = SalesOrderBudget.of(budgetDto.getProcessingFee(), budgetDto.getMaterialFee(), budgetDto.getShippingFee(), budgetDto.getManagementFee(), budgetDto.getOtherFee());
+            salesOrder.setBudget(budget);
+            salesOrder.setOrderBudgetStatus(OrderBudgetStatus.DRAFT);
+            salesOrderRepository.save(salesOrder);
+        }
     }
 
 
