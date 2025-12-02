@@ -31,13 +31,13 @@ export default {
     }
   },
 
-  dict(dict: Dictionary) {
+  dict(dict: Dictionary,plain: boolean = false) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue) {
         return <span>-</span>
       }
       const entry = dict.findEntry(cellValue)
-      return (<AppDictRender dictionary={dict} value={cellValue}/>)
+      return (<AppDictRender dictionary={dict} value={cellValue} plain={plain}/>)
     }
   },
 

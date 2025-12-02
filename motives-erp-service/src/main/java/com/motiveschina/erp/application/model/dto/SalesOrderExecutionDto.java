@@ -8,6 +8,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
@@ -47,10 +48,22 @@ public class SalesOrderExecutionDto {
     @Schema(description = "颜色组")
     private List<String> colors;
 
+    @Schema(description = "待处理物料数量")
+    private Integer materialDemandCount = 0;
+
+    @Schema(description = "待完成物料数量")
+    private Integer materialCompletedCount = 0;
+
     @Schema(description = "面料清单")
     private List<SalesOrderMaterialDto> fabrics;
 
     @Schema(description = "辅料清单")
     private List<SalesOrderMaterialDto> accessories;
+
+    @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime createAt;
+
+    @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime updateAt;
 }
 

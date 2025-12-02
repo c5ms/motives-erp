@@ -33,5 +33,7 @@ export interface SalesOrderDto {
   remark?: string;
   items?: SalesOrderItemDto[];
   samples?: SalesOrderSampleDto[];
+  createAt?: string;
+  updateAt?: string;
 }
 

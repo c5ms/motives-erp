@@ -39,6 +39,9 @@ public class MaterialRequirement {
     @Column(name = "order_material_id", nullable = false)
     private Long orderMaterialId;
 
+    @Column(name = "execution_id", nullable = false)
+    private Long executionId;
+
     @Convert(converter = OrderNoJpaConverter.class)
     @Column(name = "order_no")
     private OrderNo orderNo;
@@ -76,9 +79,9 @@ public class MaterialRequirement {
     @Column(name = "demand_qty", nullable = false, precision = 22, scale = 4)
     private BigDecimal demandQty = BigDecimal.valueOf(0);
 
-    // 已采数量
-    @Column(name = "purchased_qty", nullable = false, precision = 22, scale = 4)
-    private BigDecimal purchasedQty = BigDecimal.valueOf(0);
+    // 已获取数量
+    @Column(name = "acquired_qty", nullable = false, precision = 22, scale = 4)
+    private BigDecimal acquiredQty = BigDecimal.valueOf(0);
 
     // 可采数量
     @Column(name = "purchasable_qty", nullable = false, precision = 22, scale = 4)
@@ -93,4 +96,12 @@ public class MaterialRequirement {
     @Column(name = "status", length = 20)
     private MaterialRequirementStatus status = MaterialRequirementStatus.PENDING;
 
+    public void cancel() {
+        setStatus(MaterialRequirementStatus.CANCELED);
+    }
+
+    // todo 分析下，什么情况下，物料需求算是已经采购过？
+    public boolean isPurchased() {
+        return this.getAcquiredQty().compareTo(BigDecimal.ZERO) > 0;
+    }
 }

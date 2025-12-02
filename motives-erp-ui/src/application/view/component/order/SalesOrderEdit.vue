@@ -20,61 +20,75 @@
           </el-button-group>
         </template>
         <div v-if="salesOrderDetail.isReady">
-          <el-form ref="salesOrderForm" :model="salesOrderDetail.data" label-width="10em" class="px-4">
+          <el-form ref="salesOrderForm" :model="salesOrderDetail.data" label-width="10em">
             <div class="grid grid-cols-4">
-              <el-form-item label="客户名称" prop="customerId" :rules="[{required: true, message: '客户名称必填'}]">
-                <customer-select v-model="salesOrderDetail.data.customerId" disabled/>
-              </el-form-item>
-              <el-form-item label="报价单" prop="quotationId">
-                <quotation-select
-                  v-model="salesOrderDetail.data.quotationId"
-                  :customer-id="salesOrderDetail.data.customerId"
-                  :customer-name="salesOrderDetail.data.customerName"
-                  :style-no="salesOrderDetail.data.styleNo"
-                  :disabled="!salesOrderDetail.isEditing"
-                />
-              </el-form-item>
+               <el-form-item label="客户" prop="customerId" :rules="[{required: true, message: '客户名称必填'}]">
+                           {{salesOrderDetail.data.customerName}}
+                </el-form-item>
+                 <el-form-item label="报价单" prop="quotationId">
+                                <quotation-select
+                                  v-model="salesOrderDetail.data.quotationId"
+                                  :customer-id="salesOrderDetail.data.customerId"
+                                  :customer-name="salesOrderDetail.data.customerName"
+                                  :style-no="salesOrderDetail.data.styleNo"
+                                  :disabled="!salesOrderDetail.isEditing"
+                                />
+                              </el-form-item>
               <el-form-item label="订单款号" prop="styleNo" :rules="[{required: true, message: '订单款号必填'}]">
-                <el-input v-model.trim="salesOrderDetail.data.styleNo" maxlength="50" clearable disabled/>
+                <el-input v-model.trim="salesOrderDetail.data.styleNo" maxlength="50" clearable v-if="salesOrderDetail.isEditing"/>
+                <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.styleNo || '-' }}</span>
               </el-form-item>
               <el-form-item label="来单日期" prop="orderDate" :rules="[{required: true, message: '来单日期必填'}]">
-                <el-date-picker v-model="salesOrderDetail.data.orderDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日期" clearable style="width: 100%" :disabled="!salesOrderDetail.isEditing"/>
+                <el-date-picker v-model="salesOrderDetail.data.orderDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日期" clearable style="width: 100%" v-if="salesOrderDetail.isEditing"/>
+                <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.orderDate || '-' }}</span>
               </el-form-item>
               <el-form-item label="订单类型" prop="orderType" :rules="[{required: true, message: '订单类型必填'}]">
-                <app-dict-select v-model="salesOrderDetail.data.orderType" :dictionary="SysDictionary.SalesOrderType" placeholder="请选择" clearable :disabled="!salesOrderDetail.isEditing"/>
+                <app-dict-select v-model="salesOrderDetail.data.orderType" :dictionary="SysDictionary.SalesOrderType" placeholder="请选择" clearable v-if="salesOrderDetail.isEditing"/>
+                <app-dict-render v-if="!salesOrderDetail.isEditing" :dictionary="SysDictionary.SalesOrderType" :value="salesOrderDetail.data.orderType"/>
               </el-form-item>
               <el-form-item label="客户单号" prop="customerOrderNo" :rules="[{required: true, message: '客户单号必填'}]">
-                <el-input v-model.trim="salesOrderDetail.data.customerOrderNo" maxlength="50" clearable :disabled="!salesOrderDetail.isEditing"/>
+                <el-input v-model.trim="salesOrderDetail.data.customerOrderNo" maxlength="50" clearable v-if="salesOrderDetail.isEditing"/>
+                <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.customerOrderNo || '-' }}</span>
               </el-form-item>
               <el-form-item label="客户子单号" prop="customerOrderItemNo">
-                <el-input v-model.trim="salesOrderDetail.data.customerOrderItemNo" maxlength="50" clearable :disabled="!salesOrderDetail.isEditing"/>
+                <el-input v-model.trim="salesOrderDetail.data.customerOrderItemNo" maxlength="50" clearable v-if="salesOrderDetail.isEditing"/>
+                <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.customerOrderItemNo || '-' }}</span>
               </el-form-item>
               <el-form-item label="产品品名" prop="productName">
-                <el-input v-model.trim="salesOrderDetail.data.productName" maxlength="50" clearable :disabled="!salesOrderDetail.isEditing"/>
+                <el-input v-model.trim="salesOrderDetail.data.productName" maxlength="50" clearable v-if="salesOrderDetail.isEditing"/>
+                <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.productName || '-' }}</span>
               </el-form-item>
               <el-form-item label="产品季节" prop="season">
-                <el-input v-model.trim="salesOrderDetail.data.season" maxlength="50" clearable :disabled="!salesOrderDetail.isEditing"/>
+                <el-input v-model.trim="salesOrderDetail.data.season" maxlength="50" clearable v-if="salesOrderDetail.isEditing"/>
+                <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.season || '-' }}</span>
               </el-form-item>
               <el-form-item label="成衣单位" prop="unit">
-                <app-dict-select v-model="salesOrderDetail.data.unit" :dictionary="bizDictionary.GarmentUnit" placeholder="全部" clearable :disabled="!salesOrderDetail.isEditing"/>
+                <app-dict-select v-model="salesOrderDetail.data.unit" :dictionary="bizDictionary.GarmentUnit" placeholder="全部" clearable v-if="salesOrderDetail.isEditing"/>
+                <app-dict-render v-if="!salesOrderDetail.isEditing" :dictionary="bizDictionary.GarmentUnit" :value="salesOrderDetail.data.unit"/>
               </el-form-item>
               <el-form-item label="交货地址" prop="deliveryAddress">
-                <el-input v-model.trim="salesOrderDetail.data.deliveryAddress" maxlength="500" clearable :disabled="!salesOrderDetail.isEditing"/>
+                <el-input v-model.trim="salesOrderDetail.data.deliveryAddress" maxlength="500" clearable v-if="salesOrderDetail.isEditing"/>
+                <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.deliveryAddress || '-' }}</span>
               </el-form-item>
               <el-form-item label="大货交期" prop="deliveryDate" :rules="[{required: true, message: '大货交期必填'}]">
-                <el-date-picker v-model="salesOrderDetail.data.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日期" clearable style="width: 100%" :disabled="!salesOrderDetail.isEditing"/>
+                <el-date-picker v-model="salesOrderDetail.data.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日期" clearable style="width: 100%" v-if="salesOrderDetail.isEditing"/>
+                <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.deliveryDate || '-' }}</span>
               </el-form-item>
               <el-form-item label="成衣单价" prop="unitPrice">
-                <el-input-number align="left" v-model="salesOrderDetail.data.unitPrice" :precision="2" :step="1" :controls="false" :min="0" placeholder="单价" style="width: 100%" :disabled="!salesOrderDetail.isEditing"/>
+                <el-input-number align="left" v-model="salesOrderDetail.data.unitPrice" :precision="2" :step="1" :controls="false" :min="0" placeholder="单价" style="width: 100%" v-if="salesOrderDetail.isEditing"/>
+                <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.unitPrice || '-' }}</span>
               </el-form-item>
               <el-form-item label="结算币种" prop="currency" :rules="[{required: true, message: '结算币种必填'}]">
-                <app-dict-select v-model="salesOrderDetail.data.currency" :dictionary="bizDictionary.Currency" placeholder="全部" clearable :disabled="!salesOrderDetail.isEditing"/>
+                <app-dict-select v-model="salesOrderDetail.data.currency" :dictionary="bizDictionary.Currency" placeholder="全部" clearable v-if="salesOrderDetail.isEditing"/>
+                <app-dict-render v-if="!salesOrderDetail.isEditing" :dictionary="bizDictionary.Currency" :value="salesOrderDetail.data.currency" />
               </el-form-item>
               <el-form-item label="支付方式" prop="paymentMethod">
-                <app-dict-select v-model="salesOrderDetail.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" placeholder="全部" clearable :disabled="!salesOrderDetail.isEditing"/>
+                <app-dict-select v-model="salesOrderDetail.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" placeholder="全部" clearable v-if="salesOrderDetail.isEditing"/>
+                <app-dict-render v-if="!salesOrderDetail.isEditing" :dictionary="bizDictionary.PaymentMethod" :value="salesOrderDetail.data.paymentMethod"/>
               </el-form-item>
               <el-form-item label="价格条款" prop="incoterms">
-                <app-dict-select v-model="salesOrderDetail.data.incoterms" :dictionary="bizDictionary.Incoterms" placeholder="请选择" clearable :disabled="!salesOrderDetail.isEditing"/>
+                <app-dict-select v-model="salesOrderDetail.data.incoterms" :dictionary="bizDictionary.Incoterms" placeholder="请选择" clearable v-if="salesOrderDetail.isEditing"/>
+                <app-dict-render v-if="!salesOrderDetail.isEditing" :dictionary="bizDictionary.Incoterms" :value="salesOrderDetail.data.incoterms"/>
               </el-form-item>
          <div class="col-span-4 grid grid-cols-4">
            <el-form-item label="成衣尺码">
@@ -89,7 +103,8 @@
            </el-form-item>
          </div>
               <el-form-item label="订单备注" prop="remark" class="col-span-4">
-                <el-input v-model.trim="salesOrderDetail.data.remark" maxlength="500" type="textarea" :rows="3" show-word-limit :disabled="!salesOrderDetail.isEditing"/>
+                <el-input v-model.trim="salesOrderDetail.data.remark" maxlength="500" type="textarea" :rows="3" show-word-limit v-if="salesOrderDetail.isEditing"/>
+                <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.remark || '-' }}</span>
               </el-form-item>
             </div>
 
