@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import com.motiveschina.erp.application.model.dto.SalesOrderItemDto;
+import com.motiveschina.erp.application.model.dto.SalesOrderSampleDto;
 
 @Service
 @RequiredArgsConstructor
@@ -28,6 +29,7 @@ public class SalesOrderService {
     private final CustomerRepository customerRepository;
     private final SalesOrderRepository salesOrderRepository;
     private final SalesOrderItemRepository salesOrderItemRepository;
+    private final SalesOrderSampleRepository salesOrderSampleRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public SalesOrder save(SalesOrderDto dto) {
@@ -54,10 +56,6 @@ public class SalesOrderService {
         salesOrder.setQuotationId(dto.getQuotationId());
         salesOrder.setProductName(dto.getProductName());
         salesOrder.setCurrency(dto.getCurrency());
-        salesOrder.setFirstSampleDeliveryDate(dto.getFirstSampleDeliveryDate());
-        salesOrder.setShipSampleDeliveryDate(dto.getShipSampleDeliveryDate());
-        salesOrder.setShipSampleQuantity(dto.getShipSampleQuantity());
-        salesOrder.setShipSampleRemark(dto.getShipSampleRemark());
         salesOrder.setUnit(dto.getUnit());
         salesOrder.setSizes(dto.getSizes());
         salesOrder.setColors(dto.getColors());
@@ -129,6 +127,39 @@ public class SalesOrderService {
     public void deleteItems(Long orderId, List<Long> itemIds) {
         var salesOrder = salesOrderRepository.require(orderId);
         salesOrder.removeItems(itemIds);
+        salesOrderRepository.save(salesOrder);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public List<SalesOrderSample> saveSamples(Long orderId, List<SalesOrderSampleDto> sampleDtos) {
+        var salesOrder = salesOrderRepository.require(orderId);
+        var saved = new ArrayList<SalesOrderSample>();
+
+        for (SalesOrderSampleDto dto : sampleDtos) {
+            var sample = Optional.ofNullable(dto.getId())
+                .flatMap(salesOrder::findSample)
+                .orElseGet(salesOrder::createNewSample);
+
+            sample.setName(dto.getName());
+            sample.setDeliveryTime(dto.getDeliveryTime());
+            sample.setRemark(dto.getRemark());
+            sample.setColor(dto.getColor());
+            sample.setSize(SizeUtils.normalizeAndUpperCase(dto.getSize()));
+            sample.setQuantity(dto.getQuantity());
+
+            saved.add(sample);
+            salesOrderSampleRepository.save(sample);
+        }
+
+        salesOrderRepository.save(salesOrder);
+
+        return saved;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteSamples(Long orderId, List<Long> sampleIds) {
+        var salesOrder = salesOrderRepository.require(orderId);
+        salesOrder.removeSamples(sampleIds);
         salesOrderRepository.save(salesOrder);
     }
 }

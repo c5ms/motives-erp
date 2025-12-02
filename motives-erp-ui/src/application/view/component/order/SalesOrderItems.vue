@@ -8,7 +8,7 @@
     </template>
     <div class="relative">
       <el-table :data="editableItems" border empty-text="暂无订单明细" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick" native-scrollbar>
-        <el-table-column label="颜色" prop="item.color" width="120" header-align="center" v-slot="{row}" fixed="left">
+        <el-table-column label="颜色" prop="item.color" width="120" header-align="center" v-slot="{row}" fixed="left" >
           <inline-editor v-model="row.item.color" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
         </el-table-column>
         <el-table-column label="外文颜色" prop="item.colorEn" width="120" header-align="center" v-slot="{row}">
@@ -86,6 +86,22 @@ const saveAll = async () => {
     loading.startLoading()
 
     const {deleted, changed} = getChangedItems()
+
+    for (let i = 0; i < changed.length; i++) {
+      const item = changed[i];
+      if (!item.color || item.color.trim() === '') {
+        Notifier.messageWarning(`第${i + 1}行：颜色不能为空`);
+        return;
+      }
+      if (!item.size || item.size.trim() === '') {
+        Notifier.messageWarning(`第${i + 1}行：尺码不能为空`);
+        return;
+      }
+      if (item.quantity === null || item.quantity === undefined || item.quantity <= 0) {
+        Notifier.messageWarning(`第${i + 1}行：数量不能为空且必须大于0`);
+        return;
+      }
+    }
 
     if (deleted.length > 0) {
       const ids = deleted.map(item => item!.id!).filter(id => id != null);

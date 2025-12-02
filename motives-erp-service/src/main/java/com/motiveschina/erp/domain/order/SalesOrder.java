@@ -236,6 +236,9 @@ public class SalesOrder extends AbstractDomainRoot {
     public void calculateTotalQuantity() {
         this.totalQuantity = this.items.stream()
             .mapToInt(SalesOrderItem::getQuantity)
+            .sum()
+            +this.samples.stream()
+            .mapToInt(SalesOrderSample::getQuantity)
             .sum();
     }
 
@@ -283,6 +286,26 @@ public class SalesOrder extends AbstractDomainRoot {
     public void removeItems(List<Long> itemIds) {
         this.items.removeIf(item -> itemIds.contains(item.getId()));
         calculateTotalQuantity();
+    }
+
+    public Optional<SalesOrderSample> findSample(Long sampleId) {
+        if (sampleId == null) {
+            return Optional.empty();
+        }
+        return this.samples.stream()
+            .filter(sample -> Objects.equals(sample.getId(), sampleId))
+            .findFirst();
+    }
+
+    public SalesOrderSample createNewSample() {
+        var sample = new SalesOrderSample();
+        sample.setSalesOrder(this);
+        this.samples.add(sample);
+        return sample;
+    }
+
+    public void removeSamples(List<Long> sampleIds) {
+        this.samples.removeIf(sample -> sampleIds.contains(sample.getId()));
     }
 
 }

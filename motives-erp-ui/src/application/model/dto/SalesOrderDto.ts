@@ -1,5 +1,6 @@
 import type {SalesOrderBudget} from "./SalesOrderBudget";
 import type {SalesOrderItemDto} from "./SalesOrderItemDto";
+import type {SalesOrderSampleDto} from "./SalesOrderSampleDto";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 
 export interface SalesOrderDto {
@@ -32,5 +33,6 @@ export interface SalesOrderDto {
   status?: string;
   remark?: string;
   items?: SalesOrderItemDto[];
+  samples?: SalesOrderSampleDto[];
 }
 

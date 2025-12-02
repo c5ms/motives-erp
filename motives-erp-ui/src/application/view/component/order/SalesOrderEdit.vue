@@ -89,6 +89,7 @@
       </app-panel>
 
       <sales-order-items :key="salesOrderDetail.data!.id + '-' + salesOrderDetail.data!.version" :sales-order="salesOrderDetail.data!" @saved="loadSalesOrder()"/>
+      <sales-order-samples :sales-order="salesOrderDetail.data!" @saved="loadSalesOrder()"/>
     </div>
   </app-page>
 </template>
@@ -105,6 +106,7 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SalesOrderItems from "@/application/view/component/order/SalesOrderItems.vue";
+import SalesOrderSamples from "@/application/view/component/order/SalesOrderSamples.vue";
 import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";

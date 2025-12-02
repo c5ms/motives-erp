@@ -24,7 +24,7 @@ public class SalesOrderSample extends AbstractDomainRoot {
     private SalesOrder salesOrder;
 
     /**
-     * 样品说明
+     * 样品类型
      */
     @Column (name = "name", nullable = false, length = 50)
     private String name;

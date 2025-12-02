@@ -2,9 +2,11 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.SalesOrderDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderItemDto;
+import com.motiveschina.erp.application.model.dto.SalesOrderSampleDto;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.order.SalesOrder;
 import com.motiveschina.erp.domain.order.SalesOrderItem;
+import com.motiveschina.erp.domain.order.SalesOrderSample;
 import com.motiveschina.erp.domain.order.SalesOrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -64,6 +66,7 @@ public class SalesOrderConverter {
             .status(salesOrder.getStatus())
             .remark(salesOrder.getRemark())
             .items(toItemDtos(salesOrder.getItems()))
+            .samples(toSampleDtos(salesOrder.getSamples()))
             .build();
     }
 
@@ -87,6 +90,30 @@ public class SalesOrderConverter {
             .colorCode(item.getColorCode())
             .size(item.getSize())
             .quantity(item.getQuantity())
+            .build();
+    }
+
+    private List<SalesOrderSampleDto> toSampleDtos(List<SalesOrderSample> samples) {
+        if (samples == null || samples.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return samples.stream()
+            .map(this::toSampleDto)
+            .collect(Collectors.toList());
+    }
+
+    public SalesOrderSampleDto toSampleDto(SalesOrderSample sample) {
+        if (sample == null) {
+            return null;
+        }
+        return SalesOrderSampleDto.builder()
+            .id(sample.getId())
+            .name(sample.getName())
+            .deliveryTime(sample.getDeliveryTime())
+            .remark(sample.getRemark())
+            .color(sample.getColor())
+            .size(sample.getSize())
+            .quantity(sample.getQuantity())
             .build();
     }
 }

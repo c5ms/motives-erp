@@ -133,5 +133,9 @@ public class SalesOrderDto {
     @Valid
     @Schema(description = "订单色码数量明细")
     private List<SalesOrderItemDto> items;
+
+    @Valid
+    @Schema(description = "订单样品明细")
+    private List<SalesOrderSampleDto> samples;
 }
 
