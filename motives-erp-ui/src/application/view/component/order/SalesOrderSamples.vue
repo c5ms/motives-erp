@@ -22,7 +22,7 @@
                           style="width: 100%"/>
           <span v-else>{{ row.item.deliveryTime }}</span>
         </el-table-column>
-        <el-table-column label="颜色" prop="item.color" width="100" header-align="center" v-slot="{row}">
+        <el-table-column label="颜色"  prop="item.color" width="100" header-align="center" v-slot="{row}">
           <inline-editor v-model="row.item.color" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
         </el-table-column>
         <el-table-column label="尺码" prop="item.size" width="100" header-align="center" v-slot="{row}">
@@ -61,6 +61,7 @@ import XEUtils from "xe-utils/ctor";
 import salesOrderUtils from "@/application/service/SalesOrderService.ts";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import InlineEditor from "@/application/view/component/common/InlineEditor.vue";
+import {SalesOrderItemType} from "@/application/model/enums/SalesOrderItemType.ts";
 
 const props = defineProps<{
   salesOrder: SalesOrderDto
@@ -122,7 +123,8 @@ const saveAll = async () => {
     }
 
     if (changed.length > 0) {
-      const saved = await salesOrderApi.saveSamples(props.salesOrder.id!, changed);
+      const samplesWithType = changed.map(item => ({ ...item}));
+      const saved = await salesOrderApi.saveSamples(props.salesOrder.id!, samplesWithType);
       XEUtils.merge(changed!, saved)
     }
 

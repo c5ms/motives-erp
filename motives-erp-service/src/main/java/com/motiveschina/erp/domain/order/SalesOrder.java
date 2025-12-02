@@ -55,6 +55,7 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 订单类型 内外贸
      */
+    @Enumerated(EnumType.STRING)
     @Column(name = "order_type", nullable = false, length = 20)
     private SalesOrderType orderType;
 
@@ -196,12 +197,6 @@ public class SalesOrder extends AbstractDomainRoot {
     private List<SalesOrderItem> items = new ArrayList<>();
 
     /**
-     * 订单样品色码明细
-     */
-    @OneToMany(mappedBy = "salesOrder", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<SalesOrderSample> samples = new ArrayList<>();
-
-    /**
      * 工艺说明
      */
     @OneToMany(mappedBy = "salesOrder", cascade = CascadeType.ALL)
@@ -218,16 +213,6 @@ public class SalesOrder extends AbstractDomainRoot {
         }
     }
 
-    /**
-     * 更新订单明细项
-     * 如果是已存在的订单，先清空原有数据，然后添加新的明细项
-     */
-    public void addItems(List<SalesOrderItem> items) {
-        if (!isNew()) {
-            this.items.clear();
-        }
-        this.items.addAll(items);
-    }
 
     /**
      * 计算并设置大货件数总数
@@ -236,9 +221,6 @@ public class SalesOrder extends AbstractDomainRoot {
     public void calculateTotalQuantity() {
         this.totalQuantity = this.items.stream()
             .mapToInt(SalesOrderItem::getQuantity)
-            .sum()
-            +this.samples.stream()
-            .mapToInt(SalesOrderSample::getQuantity)
             .sum();
     }
 
@@ -258,8 +240,6 @@ public class SalesOrder extends AbstractDomainRoot {
             .toList();
     }
 
-    @PrePersist
-    @PreUpdate
     public void tidyState(){
         this.calculateTotalQuantity();
         this.summarizeColors();
@@ -286,26 +266,6 @@ public class SalesOrder extends AbstractDomainRoot {
     public void removeItems(List<Long> itemIds) {
         this.items.removeIf(item -> itemIds.contains(item.getId()));
         calculateTotalQuantity();
-    }
-
-    public Optional<SalesOrderSample> findSample(Long sampleId) {
-        if (sampleId == null) {
-            return Optional.empty();
-        }
-        return this.samples.stream()
-            .filter(sample -> Objects.equals(sample.getId(), sampleId))
-            .findFirst();
-    }
-
-    public SalesOrderSample createNewSample() {
-        var sample = new SalesOrderSample();
-        sample.setSalesOrder(this);
-        this.samples.add(sample);
-        return sample;
-    }
-
-    public void removeSamples(List<Long> sampleIds) {
-        this.samples.removeIf(sample -> sampleIds.contains(sample.getId()));
     }
 
 }

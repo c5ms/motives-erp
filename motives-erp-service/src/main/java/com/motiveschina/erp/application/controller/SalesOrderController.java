@@ -85,8 +85,8 @@ public class SalesOrderController {
     @PostMapping("salesOrder.saveSamples")
     public List<SalesOrderSampleDto> saveSamples(@Parameter(description = "订单ID") @RequestParam Long orderId,
                                                  @RequestBody List<SalesOrderSampleDto> sampleDtos) {
-        var samples = salesOrderService.saveSamples(orderId, sampleDtos);
-        return samples.stream().map(salesOrderConverter::toSampleDto).toList();
+        var items = salesOrderService.saveSamples(orderId, sampleDtos);
+        return items.stream().map(salesOrderConverter::toSampleDto).toList();
     }
 
     @Operation(summary = "删除订单样品明细")

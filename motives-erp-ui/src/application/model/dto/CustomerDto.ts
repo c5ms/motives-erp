@@ -1,5 +1,4 @@
 import type {CustomerContactDto} from "./CustomerContactDto";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 
 export interface CustomerDto {
   id?: number;

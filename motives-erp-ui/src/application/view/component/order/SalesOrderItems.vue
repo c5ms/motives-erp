@@ -51,6 +51,7 @@ import salesOrderUtils from "@/application/service/SalesOrderService.ts";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import SalesOrderStatLine from "@/application/view/component/order/SalesOrderStatLine.vue";
 import InlineEditor from "@/application/view/component/common/InlineEditor.vue";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 
 const props = defineProps<{
   salesOrder: SalesOrderDto
@@ -109,7 +110,8 @@ const saveAll = async () => {
     }
 
     if (changed.length > 0) {
-      const savedItems = await salesOrderApi.saveItems(props.salesOrder.id!, changed);
+      const itemsWithType = changed.map(item => ({ ...item }));
+      const savedItems = await salesOrderApi.saveItems(props.salesOrder.id!, itemsWithType);
       XEUtils.merge(changed!, savedItems)
     }
 

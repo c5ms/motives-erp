@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.domain.order.SalesOrderItemType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -17,6 +18,9 @@ public class SalesOrderSampleDto {
 
     @Schema(description = "ID")
     private Long id;
+
+    @Schema(description = "产品类型")
+    private SalesOrderItemType type;
 
     @Schema(description = "样品类型")
     private String name;

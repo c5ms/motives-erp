@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.domain.order.SalesOrderItemType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -8,6 +9,8 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.time.LocalDate;
 
 @Data
 @Builder
@@ -18,6 +21,10 @@ public class SalesOrderItemDto {
 
     @Schema(description = "ID")
     private Long id;
+
+    @NotNull(message = "产品类型不能为空")
+    @Schema(description = "产品类型")
+    private SalesOrderItemType type;
 
     @NotBlank(message = "大货颜色不能为空")
     @Size(max = 50, message = "大货颜色长度不能超过50个字符")
@@ -40,5 +47,10 @@ public class SalesOrderItemDto {
     @NotNull(message = "数量不能为空")
     @Schema(description = "数量")
     private Integer quantity;
+
+
+    @Size(max = 100, message = "备注长度不能超过100个字符")
+    @Schema(description = "备注")
+    private String remark;
 }
 

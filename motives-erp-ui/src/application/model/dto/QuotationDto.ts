@@ -1,5 +1,4 @@
 import type {QuotationItemDto} from "./QuotationItemDto";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 
 export interface QuotationDto {
   id?: number;

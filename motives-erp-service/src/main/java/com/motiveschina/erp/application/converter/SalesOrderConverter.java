@@ -3,15 +3,13 @@ package com.motiveschina.erp.application.converter;
 import com.motiveschina.erp.application.model.dto.SalesOrderDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderItemDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderSampleDto;
-import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.order.SalesOrder;
 import com.motiveschina.erp.domain.order.SalesOrderItem;
-import com.motiveschina.erp.domain.order.SalesOrderSample;
+import com.motiveschina.erp.domain.order.SalesOrderItemType;
 import com.motiveschina.erp.domain.order.SalesOrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -23,7 +21,7 @@ import java.util.stream.Collectors;
 public class SalesOrderConverter {
 
     private final SalesOrderRepository salesOrderRepository;
-    private final CustomerRepository customerRepository;
+
 
     public Optional<SalesOrderDto> toDto(Long id) {
         if (id == null) {
@@ -66,7 +64,7 @@ public class SalesOrderConverter {
             .status(salesOrder.getStatus())
             .remark(salesOrder.getRemark())
             .items(toItemDtos(salesOrder.getItems()))
-            .samples(toSampleDtos(salesOrder.getSamples()))
+            .samples(toSampleDtos(salesOrder.getItems()))
             .build();
     }
 
@@ -75,6 +73,7 @@ public class SalesOrderConverter {
             return Collections.emptyList();
         }
         return items.stream()
+            .filter(item -> item.getType() == SalesOrderItemType.PRODUCT)
             .map(this::toItemDto)
             .collect(Collectors.toList());
     }
@@ -85,35 +84,39 @@ public class SalesOrderConverter {
         }
         return SalesOrderItemDto.builder()
             .id(item.getId())
+            .type(item.getType())
             .color(item.getColor())
             .colorEn(item.getColorEn())
             .colorCode(item.getColorCode())
             .size(item.getSize())
             .quantity(item.getQuantity())
+            .remark(item.getRemark())
             .build();
     }
 
-    private List<SalesOrderSampleDto> toSampleDtos(List<SalesOrderSample> samples) {
-        if (samples == null || samples.isEmpty()) {
+    private List<SalesOrderSampleDto> toSampleDtos(List<SalesOrderItem> items) {
+        if (items == null || items.isEmpty()) {
             return Collections.emptyList();
         }
-        return samples.stream()
+        return items.stream()
+            .filter(item -> item.getType() == SalesOrderItemType.SAMPLE)
             .map(this::toSampleDto)
             .collect(Collectors.toList());
     }
 
-    public SalesOrderSampleDto toSampleDto(SalesOrderSample sample) {
-        if (sample == null) {
+    public SalesOrderSampleDto toSampleDto(SalesOrderItem item) {
+        if (item == null) {
             return null;
         }
         return SalesOrderSampleDto.builder()
-            .id(sample.getId())
-            .name(sample.getName())
-            .deliveryTime(sample.getDeliveryTime())
-            .remark(sample.getRemark())
-            .color(sample.getColor())
-            .size(sample.getSize())
-            .quantity(sample.getQuantity())
+            .id(item.getId())
+            .type(item.getType())
+            .name(item.getName())
+            .deliveryTime(item.getDeliveryTime())
+            .remark(item.getRemark())
+            .color(item.getColor())
+            .size(item.getSize())
+            .quantity(item.getQuantity())
             .build();
     }
 }

@@ -19,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import com.motiveschina.erp.application.model.dto.SalesOrderItemDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderSampleDto;
 
 @Service
@@ -29,9 +28,7 @@ public class SalesOrderService {
     private final CustomerRepository customerRepository;
     private final SalesOrderRepository salesOrderRepository;
     private final SalesOrderItemRepository salesOrderItemRepository;
-    private final SalesOrderSampleRepository salesOrderSampleRepository;
     private final SalesOrderExecutionRepository salesOrderExecutionRepository;
-    private final SalesOrderTemplate salesOrderTemplate;
 
     @Transactional(rollbackFor = Exception.class)
     public SalesOrder save(SalesOrderDto dto) {
@@ -66,7 +63,6 @@ public class SalesOrderService {
         salesOrder.setPaymentMethod(dto.getPaymentMethod());
         salesOrder.setRemark(dto.getRemark());
 
-        salesOrder.tidyState();
         return salesOrderRepository.save(salesOrder);
     }
 
@@ -112,6 +108,7 @@ public class SalesOrderService {
                 .flatMap(salesOrder::findItem)
                 .orElseGet(salesOrder::createNewItem);
 
+            item.setType(SalesOrderItemType.PRODUCT);
             item.setColor(ColorUtils.normalizeChineseColor(dto.getColor()));
             item.setColorEn(ColorUtils.normalizeEnglishColor(dto.getColorEn()));
             item.setColorCode(ColorUtils.normalizeColorCode(dto.getColorCode()));
@@ -121,13 +118,10 @@ public class SalesOrderService {
             saved.add(item);
             salesOrderItemRepository.save(item);
         }
-
-        // todo 整理订单状态方法
+        //更新色码用量汇总
         salesOrder.tidyState();
         salesOrderRepository.save(salesOrder);
 
-
-        // 更新执行计划相关属性
         if (null != salesOrder.getExecutionId()) {
             var execution = salesOrderExecutionRepository.require(salesOrder.getExecutionId());
             var boundOrders = salesOrderRepository.findByExecutionId(execution.getId());
@@ -142,7 +136,6 @@ public class SalesOrderService {
     public void deleteItems(Long orderId, List<Long> itemIds) {
         var salesOrder = salesOrderRepository.require(orderId);
         salesOrder.removeItems(itemIds);
-
         salesOrder.tidyState();
         salesOrderRepository.save(salesOrder);
 
@@ -156,26 +149,28 @@ public class SalesOrderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public List<SalesOrderSample> saveSamples(Long orderId, List<SalesOrderSampleDto> sampleDtos) {
+    public List<SalesOrderItem> saveSamples(Long orderId, List<SalesOrderSampleDto> sampleDtos) {
         var salesOrder = salesOrderRepository.require(orderId);
-        var saved = new ArrayList<SalesOrderSample>();
+        var saved = new ArrayList<SalesOrderItem>();
 
         for (SalesOrderSampleDto dto : sampleDtos) {
-            var sample = Optional.ofNullable(dto.getId())
-                .flatMap(salesOrder::findSample)
-                .orElseGet(salesOrder::createNewSample);
+            var item = Optional.ofNullable(dto.getId())
+                .flatMap(salesOrder::findItem)
+                .orElseGet(salesOrder::createNewItem);
 
-            sample.setName(dto.getName());
-            sample.setDeliveryTime(dto.getDeliveryTime());
-            sample.setRemark(dto.getRemark());
-            sample.setColor(dto.getColor());
-            sample.setSize(SizeUtils.normalizeAndUpperCase(dto.getSize()));
-            sample.setQuantity(dto.getQuantity());
+            item.setType(SalesOrderItemType.SAMPLE);
+            item.setName(dto.getName());
+            item.setDeliveryTime(dto.getDeliveryTime());
+            item.setRemark(dto.getRemark());
+            item.setColor(dto.getColor());
+            item.setSize(SizeUtils.normalizeAndUpperCase(dto.getSize()));
+            item.setQuantity(dto.getQuantity());
 
-            saved.add(sample);
-            salesOrderSampleRepository.save(sample);
+            saved.add(item);
+            salesOrderItemRepository.save(item);
         }
-
+        //更新色码用量汇总
+        salesOrder.tidyState();
         salesOrderRepository.save(salesOrder);
 
         return saved;
@@ -184,7 +179,9 @@ public class SalesOrderService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteSamples(Long orderId, List<Long> sampleIds) {
         var salesOrder = salesOrderRepository.require(orderId);
-        salesOrder.removeSamples(sampleIds);
+        salesOrder.removeItems(sampleIds);
+        //更新色码用量汇总
+        salesOrder.tidyState();
         salesOrderRepository.save(salesOrder);
     }
 }
