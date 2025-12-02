@@ -127,5 +127,12 @@ public class SalesOrderExecutionController {
         var material = salesOrderExecutionService.revokeMaterial(materialId);
         return salesOrderMaterialConverter.toDto(material);
     }
+
+    @Operation(summary = "批量变更订单预算详情")
+    @PostMapping("salesOrderExecution.batchSaveBudget")
+    public void batchSaveBudget(@Parameter(description = "执行计划ID") @RequestParam Long executionId,
+                                @RequestBody List<SalesOrderDto> salesOrderDtoList) {
+        salesOrderExecutionService.batchSaveBudget(executionId, salesOrderDtoList);
+    }
 }
 

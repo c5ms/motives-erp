@@ -4,7 +4,6 @@ import com.motiveschina.erp.application.model.dto.SalesOrderDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderItemDto;
 import com.motiveschina.erp.application.model.query.SalesOrderQuery;
 import com.motiveschina.erp.application.service.support.ColorUtils;
-import com.motiveschina.erp.application.service.support.SalesOrderTemplate;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.application.service.support.SizeUtils;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
@@ -16,6 +15,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,7 +29,6 @@ public class SalesOrderService {
     private final SalesOrderRepository salesOrderRepository;
     private final SalesOrderItemRepository salesOrderItemRepository;
     private final SalesOrderExecutionRepository salesOrderExecutionRepository;
-    private final SalesOrderTemplate salesOrderTemplate;
 
     @Transactional(rollbackFor = Exception.class)
     public SalesOrder save(SalesOrderDto dto) {
@@ -48,7 +47,6 @@ public class SalesOrderService {
         salesOrder.setOrderType(dto.getOrderType());
         salesOrder.setCustomerOrderNo(dto.getCustomerOrderNo());
         salesOrder.setCustomerOrderItemNo(dto.getCustomerOrderItemNo());
-        salesOrder.setBudget(dto.getBudget());
         salesOrder.setUnitPrice(dto.getUnitPrice());
         salesOrder.setDeliveryDate(dto.getDeliveryDate());
         salesOrder.setDeliveryAddress(dto.getDeliveryAddress());
@@ -67,10 +65,11 @@ public class SalesOrderService {
         salesOrder.setIncoterms(dto.getIncoterms());
         salesOrder.setPaymentMethod(dto.getPaymentMethod());
         salesOrder.setRemark(dto.getRemark());
-
+        salesOrder.setOrderBudgetStatus(OrderBudgetStatus.NONE);
         salesOrder.tidyState();
         return salesOrderRepository.save(salesOrder);
     }
+
 
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {

@@ -78,5 +78,6 @@ public class SalesOrderController {
                             @RequestBody List<Long> itemIds) {
         salesOrderService.deleteItems(orderId, itemIds);
     }
+
 }
 

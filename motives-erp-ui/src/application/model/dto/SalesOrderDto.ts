@@ -34,6 +34,7 @@ export interface SalesOrderDto {
   incoterms?: string;
   paymentMethod?: string;
   status?: string;
+  orderBudgetStatus?: string;
   remark?: string;
   items?: SalesOrderItemDto[];
   createAt?: string;

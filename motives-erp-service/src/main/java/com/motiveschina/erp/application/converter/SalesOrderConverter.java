@@ -1,11 +1,13 @@
 package com.motiveschina.erp.application.converter;
 
+import com.motiveschina.erp.application.model.dto.SalesOrderBudgetDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderItemDto;
 import com.motiveschina.erp.application.model.vo.SalesOrderItemVo;
 import com.motiveschina.erp.application.model.vo.SalesOrderVo;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.order.SalesOrder;
+import com.motiveschina.erp.domain.order.SalesOrderBudget;
 import com.motiveschina.erp.domain.order.SalesOrderItem;
 import com.motiveschina.erp.domain.order.SalesOrderItemRepository;
 import com.motiveschina.erp.domain.order.SalesOrderRepository;
@@ -17,6 +19,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import static java.util.Optional.ofNullable;
 
 @Component
 @RequiredArgsConstructor
@@ -38,6 +42,9 @@ public class SalesOrderConverter {
         if (salesOrder == null) {
             return null;
         }
+        var budget = ofNullable(salesOrder.getBudget())
+            .map(this::toBudgetDto)
+            .orElse(null);
         return SalesOrderDto.builder()
             .id(salesOrder.getId())
             .version(salesOrder.getVersion())
@@ -47,7 +54,8 @@ public class SalesOrderConverter {
             .orderType(salesOrder.getOrderType())
             .customerOrderNo(salesOrder.getCustomerOrderNo())
             .customerOrderItemNo(salesOrder.getCustomerOrderItemNo())
-            .budget(salesOrder.getBudget())
+            .budget(budget)
+            .orderBudgetStatus(salesOrder.getOrderBudgetStatus())
             .unitPrice(salesOrder.getUnitPrice())
             .deliveryDate(salesOrder.getDeliveryDate())
             .deliveryAddress(salesOrder.getDeliveryAddress())
@@ -74,6 +82,18 @@ public class SalesOrderConverter {
             .items(toItemDtos(salesOrder.getItems()))
             .createAt(salesOrder.getCreateAt())
             .updateAt(salesOrder.getUpdateAt())
+            .build();
+    }
+
+    public SalesOrderBudgetDto toBudgetDto( SalesOrderBudget budget) {
+        return SalesOrderBudgetDto.builder()
+            .processingFee(budget.getProcessingFee())
+            .materialFee(budget.getMaterialFee())
+            .shippingFee(budget.getShippingFee())
+            .managementFee(budget.getManagementFee())
+            .otherFee(budget.getOtherFee())
+            .totalFee(budget.getTotalFee())
+            .gp(budget.getGp())
             .build();
     }
 

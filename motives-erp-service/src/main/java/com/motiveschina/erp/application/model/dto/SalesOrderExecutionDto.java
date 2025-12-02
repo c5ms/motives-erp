@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.domain.order.ExecutionBudgetStatus;
 import com.motiveschina.erp.domain.order.SalesOrderExecutionStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -38,6 +39,9 @@ public class SalesOrderExecutionDto {
 
     @Schema(description = "订单状态")
     private SalesOrderExecutionStatus status;
+
+    @Schema(description = "预算状态")
+    private ExecutionBudgetStatus budgetStatus;
 
     @Schema(description = "备注")
     private String remark;
