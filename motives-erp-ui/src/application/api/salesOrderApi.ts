@@ -3,6 +3,7 @@ import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 import type {SalesOrderQuery} from "@/application/model/query/SalesOrderQuery";
 import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto";
 import type {SalesOrderItemDto} from "@/application/model/dto/SalesOrderItemDto";
+import type {SalesOrderSampleDto} from "@/application/model/dto/SalesOrderSampleDto";
 
 const salesOrderApi = {
   query(params: SalesOrderQuery, page: PageQuery) {
@@ -31,6 +32,14 @@ const salesOrderApi = {
 
   deleteItems(orderId: number, itemIds: number[]) {
     return http.post(`salesOrder.deleteItems?orderId=${orderId}`, itemIds);
+  },
+
+  saveSamples(orderId: number, samples: SalesOrderSampleDto[]) {
+    return http.post<SalesOrderSampleDto[]>(`salesOrder.saveSamples?orderId=${orderId}`, samples);
+  },
+
+  deleteSamples(orderId: number, sampleIds: number[]) {
+    return http.post(`salesOrder.deleteSamples?orderId=${orderId}`, sampleIds);
   }
 };
 

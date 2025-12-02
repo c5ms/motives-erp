@@ -86,6 +86,9 @@ public class SalesOrderDto {
     @Schema(description = "报价单ID")
     private Long quotationId;
 
+    @Schema(description = "报价单明细ID")
+    private Long quotationItemId;
+
     @Schema(description = "执行规划ID")
     private Long executionId;
 
@@ -97,19 +100,6 @@ public class SalesOrderDto {
     @Size(max = 20, message = "币种长度不能超过20个字符")
     @Schema(description = "币种")
     private String currency;
-
-    @Schema(description = "首件样交期日期")
-    private LocalDate firstSampleDeliveryDate;
-
-    @Schema(description = "船样交期日期")
-    private LocalDate shipSampleDeliveryDate;
-
-    @Schema(description = "船样数量")
-    private Integer shipSampleQuantity;
-
-    @Size(max = 500, message = "船样备注长度不能超过500个字符")
-    @Schema(description = "船样备注")
-    private String shipSampleRemark;
 
     @Size(max = 20, message = "单位长度不能超过20个字符")
     @Schema(description = "单位")
@@ -148,6 +138,10 @@ public class SalesOrderDto {
     @Schema(description = "订单色码数量明细")
     private List<SalesOrderItemDto> items;
 
+    @Valid
+    @Schema(description = "订单样品明细")
+    private List<SalesOrderSampleDto> samples;
+
     @Schema(description = "预算状态")
     @Builder.Default
     private OrderBudgetStatus orderBudgetStatus = OrderBudgetStatus.NONE;
@@ -157,5 +151,7 @@ public class SalesOrderDto {
 
     @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime updateAt;
+
+
 }
 

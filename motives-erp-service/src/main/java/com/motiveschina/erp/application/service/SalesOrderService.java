@@ -20,6 +20,7 @@ import org.springframework.util.CollectionUtils;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import com.motiveschina.erp.application.model.dto.SalesOrderSampleDto;
 
 @Service
 @RequiredArgsConstructor
@@ -40,6 +41,7 @@ public class SalesOrderService {
         if (salesOrder.isNew()) {
             salesOrder.setOrderNo(ServiceUtils.nextNo(OrderType.SALES_ORDER));
             salesOrder.setStatus(SalesOrderStatus.DRAFT);
+            salesOrder.setOrderBudgetStatus(OrderBudgetStatus.NONE);
         }
         salesOrder.setCustomer(customer);
         salesOrder.setOrderDate(dto.getOrderDate());
@@ -54,10 +56,6 @@ public class SalesOrderService {
         salesOrder.setQuotationId(dto.getQuotationId());
         salesOrder.setProductName(dto.getProductName());
         salesOrder.setCurrency(dto.getCurrency());
-        salesOrder.setFirstSampleDeliveryDate(dto.getFirstSampleDeliveryDate());
-        salesOrder.setShipSampleDeliveryDate(dto.getShipSampleDeliveryDate());
-        salesOrder.setShipSampleQuantity(dto.getShipSampleQuantity());
-        salesOrder.setShipSampleRemark(dto.getShipSampleRemark());
         salesOrder.setUnit(dto.getUnit());
         salesOrder.setSizes(dto.getSizes());
         salesOrder.setColors(dto.getColors());
@@ -65,7 +63,7 @@ public class SalesOrderService {
         salesOrder.setIncoterms(dto.getIncoterms());
         salesOrder.setPaymentMethod(dto.getPaymentMethod());
         salesOrder.setRemark(dto.getRemark());
-        salesOrder.setOrderBudgetStatus(OrderBudgetStatus.NONE);
+
         salesOrder.tidyState();
         return salesOrderRepository.save(salesOrder);
     }
@@ -113,22 +111,23 @@ public class SalesOrderService {
                 .flatMap(salesOrder::findItem)
                 .orElseGet(salesOrder::createNewItem);
 
+            item.setType(SalesOrderItemType.PRODUCT);
             item.setColor(ColorUtils.normalizeChineseColor(dto.getColor()));
             item.setColorEn(ColorUtils.normalizeEnglishColor(dto.getColorEn()));
             item.setColorCode(ColorUtils.normalizeColorCode(dto.getColorCode()));
             item.setSize(SizeUtils.normalizeAndUpperCase(dto.getSize()));
             item.setQuantity(dto.getQuantity());
+            item.setCuttingQuantity(dto.getCuttingQuantity());
+            //计算数量和裁剪率
+            item.calculateQuantityAndRate();
 
             saved.add(item);
             salesOrderItemRepository.save(item);
         }
-
-        // todo 整理订单状态方法
+        //更新色码用量汇总
         salesOrder.tidyState();
         salesOrderRepository.save(salesOrder);
 
-
-        // 更新执行计划相关属性
         if (null != salesOrder.getExecutionId()) {
             var execution = salesOrderExecutionRepository.require(salesOrder.getExecutionId());
             salesOrderExecutionRepository.save(execution);
@@ -141,7 +140,6 @@ public class SalesOrderService {
     public void deleteItems(Long orderId, List<Long> itemIds) {
         var salesOrder = salesOrderRepository.require(orderId);
         salesOrder.removeItems(itemIds);
-
         salesOrder.tidyState();
         salesOrderRepository.save(salesOrder);
 
@@ -150,6 +148,45 @@ public class SalesOrderService {
             var execution = salesOrderExecutionRepository.require(salesOrder.getExecutionId());
             salesOrderExecutionRepository.save(execution);
         }
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public List<SalesOrderItem> saveSamples(Long orderId, List<SalesOrderSampleDto> sampleDtos) {
+        var salesOrder = salesOrderRepository.require(orderId);
+        var saved = new ArrayList<SalesOrderItem>();
+
+        for (SalesOrderSampleDto dto : sampleDtos) {
+            var item = Optional.ofNullable(dto.getId())
+                .flatMap(salesOrder::findItem)
+                .orElseGet(salesOrder::createNewItem);
+
+            item.setType(SalesOrderItemType.SAMPLE);
+            item.setName(dto.getName());
+            item.setDeliveryTime(dto.getDeliveryTime());
+            item.setRemark(dto.getRemark());
+            item.setColor(dto.getColor());
+            item.setSize(SizeUtils.normalizeAndUpperCase(dto.getSize()));
+            item.setQuantity(dto.getQuantity());
+            //样品没有裁剪数量 总数 = 数量
+            item.setTotalQuantity(dto.getQuantity());
+
+            saved.add(item);
+            salesOrderItemRepository.save(item);
+        }
+        //更新色码用量汇总
+        salesOrder.tidyState();
+        salesOrderRepository.save(salesOrder);
+
+        return saved;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteSamples(Long orderId, List<Long> sampleIds) {
+        var salesOrder = salesOrderRepository.require(orderId);
+        salesOrder.removeItems(sampleIds);
+        //更新色码用量汇总
+        salesOrder.tidyState();
+        salesOrderRepository.save(salesOrder);
     }
 }
 

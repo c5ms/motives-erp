@@ -54,6 +54,7 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 订单类型 内外贸
      */
+    @Enumerated(EnumType.STRING)
     @Column(name = "order_type", nullable = false, length = 20)
     private SalesOrderType orderType;
 
@@ -114,6 +115,12 @@ public class SalesOrder extends AbstractDomainRoot {
     private Long quotationId;
 
     /**
+     * 报价单明细ID
+     */
+    @Column(name = "quotation_item_id")
+    private Long quotationItemId;
+
+    /**
      * 执行规划ID
      */
     @Column(name = "execution_id")
@@ -130,36 +137,6 @@ public class SalesOrder extends AbstractDomainRoot {
      */
     @Column(name = "currency", nullable = false, length = 20)
     private String currency;
-
-    /**
-     * 首件样交期日期
-     */
-    @Column(name = "first_sample_delivery_date")
-    private LocalDate firstSampleDeliveryDate;
-
-    /**
-     * 船样交期日期
-     */
-    @Column(name = "ship_sample_delivery_date")
-    private LocalDate shipSampleDeliveryDate;
-
-    /**
-     * 船样数量，不参与计算
-     */
-    @Column(name = "ship_sample_quantity")
-    private Integer shipSampleQuantity;
-
-    /**
-     * 船样备注
-     */
-    @Column(name = "ship_sample_remark", length = 500)
-    private String shipSampleRemark;
-
-    /**
-     * 销售样，不参与计算
-     */
-    @Column(name = "sales_quantity")
-    private Integer SalesQuantity;
 
     /**
      * 单位（如 件、套）
@@ -248,16 +225,6 @@ public class SalesOrder extends AbstractDomainRoot {
         }
     }
 
-    /**
-     * 更新订单明细项
-     * 如果是已存在的订单，先清空原有数据，然后添加新的明细项
-     */
-    public void addItems(List<SalesOrderItem> items) {
-        if (!isNew()) {
-            this.items.clear();
-        }
-        this.items.addAll(items);
-    }
 
     /**
      * 计算并设置大货件数总数
@@ -265,7 +232,7 @@ public class SalesOrder extends AbstractDomainRoot {
      */
     public void calculateTotalQuantity() {
         this.totalQuantity = this.items.stream()
-            .mapToInt(SalesOrderItem::getQuantity)
+            .mapToInt(SalesOrderItem::getTotalQuantity)
             .sum();
     }
 
@@ -285,8 +252,6 @@ public class SalesOrder extends AbstractDomainRoot {
             .toList();
     }
 
-    @PrePersist
-    @PreUpdate
     public void tidyState(){
         this.calculateTotalQuantity();
         this.summarizeColors();

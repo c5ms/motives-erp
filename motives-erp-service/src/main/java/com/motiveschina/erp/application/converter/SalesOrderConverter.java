@@ -6,15 +6,16 @@ import com.motiveschina.erp.application.model.dto.SalesOrderItemDto;
 import com.motiveschina.erp.application.model.vo.SalesOrderItemVo;
 import com.motiveschina.erp.application.model.vo.SalesOrderVo;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
+import com.motiveschina.erp.application.model.dto.SalesOrderSampleDto;
 import com.motiveschina.erp.domain.order.SalesOrder;
 import com.motiveschina.erp.domain.order.SalesOrderBudget;
 import com.motiveschina.erp.domain.order.SalesOrderItem;
 import com.motiveschina.erp.domain.order.SalesOrderItemRepository;
+import com.motiveschina.erp.domain.order.SalesOrderItemType;
 import com.motiveschina.erp.domain.order.SalesOrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -66,10 +67,6 @@ public class SalesOrderConverter {
             .executionId(salesOrder.getExecutionId())
             .productName(salesOrder.getProductName())
             .currency(salesOrder.getCurrency())
-            .firstSampleDeliveryDate(salesOrder.getFirstSampleDeliveryDate())
-            .shipSampleDeliveryDate(salesOrder.getShipSampleDeliveryDate())
-            .shipSampleQuantity(salesOrder.getShipSampleQuantity())
-            .shipSampleRemark(salesOrder.getShipSampleRemark())
             .unit(salesOrder.getUnit())
             .sizes(salesOrder.getSizes())
             .colors(salesOrder.getColors())
@@ -80,6 +77,7 @@ public class SalesOrderConverter {
             .status(salesOrder.getStatus())
             .remark(salesOrder.getRemark())
             .items(toItemDtos(salesOrder.getItems()))
+            .samples(toSampleDtos(salesOrder.getItems()))
             .createAt(salesOrder.getCreateAt())
             .updateAt(salesOrder.getUpdateAt())
             .build();
@@ -102,6 +100,7 @@ public class SalesOrderConverter {
             return Collections.emptyList();
         }
         return items.stream()
+            .filter(item -> item.getType() == SalesOrderItemType.PRODUCT)
             .map(this::toItemDto)
             .collect(Collectors.toList());
     }
@@ -112,9 +111,40 @@ public class SalesOrderConverter {
         }
         return SalesOrderItemDto.builder()
             .id(item.getId())
+            .type(item.getType())
             .color(item.getColor())
             .colorEn(item.getColorEn())
             .colorCode(item.getColorCode())
+            .size(item.getSize())
+            .quantity(item.getQuantity())
+            .cuttingQuantity(item.getCuttingQuantity())
+            .cuttingRate(item.getCuttingRate())
+            .totalQuantity(item.getTotalQuantity())
+            .remark(item.getRemark())
+            .build();
+    }
+
+    private List<SalesOrderSampleDto> toSampleDtos(List<SalesOrderItem> items) {
+        if (items == null || items.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return items.stream()
+            .filter(item -> item.getType() == SalesOrderItemType.SAMPLE)
+            .map(this::toSampleDto)
+            .collect(Collectors.toList());
+    }
+
+    public SalesOrderSampleDto toSampleDto(SalesOrderItem item) {
+        if (item == null) {
+            return null;
+        }
+        return SalesOrderSampleDto.builder()
+            .id(item.getId())
+            .type(item.getType())
+            .name(item.getName())
+            .deliveryTime(item.getDeliveryTime())
+            .remark(item.getRemark())
+            .color(item.getColor())
             .size(item.getSize())
             .quantity(item.getQuantity())
             .build();

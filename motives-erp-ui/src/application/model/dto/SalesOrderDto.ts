@@ -1,6 +1,6 @@
 import type {SalesOrderBudget} from "./SalesOrderBudget";
 import type {SalesOrderItemDto} from "./SalesOrderItemDto";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import type {SalesOrderSampleDto} from "./SalesOrderSampleDto";
 
 export interface SalesOrderDto {
   id?: number;
@@ -22,10 +22,6 @@ export interface SalesOrderDto {
   executionId?: number | null;
   productName?: string;
   currency?: string;
-  firstSampleDeliveryDate?: string | null;
-  shipSampleDeliveryDate?: string | null;
-  shipSampleQuantity?: number | null;
-  shipSampleRemark?: string;
   unit?: string;
   sizes?: string[];
   colors?: string[];
@@ -37,6 +33,7 @@ export interface SalesOrderDto {
   orderBudgetStatus?: string;
   remark?: string;
   items?: SalesOrderItemDto[];
+  samples?: SalesOrderSampleDto[];
   createAt?: string;
   updateAt?: string;
 }

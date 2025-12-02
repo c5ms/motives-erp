@@ -8,20 +8,29 @@
     </template>
     <div class="relative">
       <el-table :data="editableItems" border empty-text="暂无订单明细" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick" native-scrollbar>
-        <el-table-column label="颜色" prop="item.color" width="120" header-align="center" v-slot="{row}" fixed="left">
-          <inline-editor v-model="row.item.color" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
+        <el-table-column label="颜色" prop="item.color" width="120" header-align="center" v-slot="{row}" fixed="left" >
+          <inline-editor v-model="row.item.color" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="() => onItemChanged(row)"/>
         </el-table-column>
         <el-table-column label="外文颜色" prop="item.colorEn" width="120" header-align="center" v-slot="{row}">
-          <inline-editor v-model="row.item.colorEn" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
+          <inline-editor v-model="row.item.colorEn" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="() => onItemChanged(row)"/>
         </el-table-column>
         <el-table-column label="色号" prop="item.colorCode" width="120" header-align="center" v-slot="{row}">
-          <inline-editor v-model="row.item.colorCode" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
+          <inline-editor v-model="row.item.colorCode" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="() => onItemChanged(row)"/>
         </el-table-column>
         <el-table-column label="尺码" prop="item.size" width="120" header-align="center" v-slot="{row}">
-          <inline-editor v-model="row.item.size" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
+          <inline-editor v-model="row.item.size" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="() => onItemChanged(row)"/>
         </el-table-column>
-        <el-table-column label="数量" prop="item.quantity" width="140" align="right" header-align="center" v-slot="{row}">
-          <inline-editor v-model="row.item.quantity" type="number" :precision="0" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
+        <el-table-column label="订单数量" prop="item.quantity" width="120" align="right" header-align="center" v-slot="{row}">
+          <inline-editor v-model="row.item.quantity" type="number" :precision="0" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="() => onItemChanged(row)"/>
+        </el-table-column>
+        <el-table-column label="加裁数量" prop="item.cuttingQuantity" width="120" align="right" header-align="center" v-slot="{row}">
+          <inline-editor v-model="row.item.cuttingQuantity" type="number" :precision="0" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="() => onItemChanged(row)"/>
+        </el-table-column>
+        <el-table-column label="总数量" prop="item.totalQuantity" width="120" align="right" header-align="center" v-slot="{row}">
+          <span>{{ row.item.totalQuantity ?? '-' }}</span>
+        </el-table-column>
+        <el-table-column label="加裁率(%)" prop="item.cuttingRate" width="120" align="right" header-align="center" v-slot="{row}">
+          <span>{{ row.item.cuttingRate ?? '-' }}%</span>
         </el-table-column>
         <el-table-column label="操作" width="160" align="center" header-align="center" v-slot="{row,$index}" fixed="right">
           <app-array-editor-state :item="row"/>
@@ -32,7 +41,7 @@
           </el-button-group>
         </el-table-column>
       </el-table>
-      <sales-order-stat-line :sales-orders="[salesOrder]"/>
+      <sales-order-item-stat-line :items="editableItems.filter(item => !item.isDeleted).map(item => item.item)" :unit-price="salesOrder.unitPrice" :currency="salesOrder.currency"/>
     </div>
   </app-panel>
 </template>
@@ -49,7 +58,7 @@ import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import XEUtils from "xe-utils/ctor";
 import salesOrderUtils from "@/application/service/SalesOrderService.ts";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
-import SalesOrderStatLine from "@/application/view/component/order/SalesOrderStatLine.vue";
+import SalesOrderItemStatLine from "@/application/view/component/order/SalesOrderItemStatLine.vue";
 import InlineEditor from "@/application/view/component/common/InlineEditor.vue";
 
 const props = defineProps<{
@@ -74,6 +83,22 @@ const {
   isAnyChange
 } = useArrayEditor<SalesOrderItemDto>(props.salesOrder.items!)
 
+const updateItemDerivedValues = (item: SalesOrderItemDto) => {
+  const quantity = item.quantity || 0
+  const cuttingQuantity = item.cuttingQuantity || 0
+  item.totalQuantity = quantity + cuttingQuantity
+  if (quantity > 0 && cuttingQuantity) {
+    item.cuttingRate = Number(((cuttingQuantity / quantity) * 100).toFixed(2))
+  } else {
+    item.cuttingRate = 0
+  }
+}
+
+const onItemChanged = (row: EditableItem<SalesOrderItemDto>) => {
+  updateItemDerivedValues(row.item)
+  markChanged(row)
+}
+
 const cancelEdit = async () => {
   if (isAnyChange.value) {
     await Notifier.messageConfirm('您对订单明细有更改未保存，您确认要取消编辑吗？')
@@ -87,13 +112,30 @@ const saveAll = async () => {
 
     const {deleted, changed} = getChangedItems()
 
+    for (let i = 0; i < changed.length; i++) {
+      const item = changed[i];
+      if (!item.color || item.color.trim() === '') {
+        Notifier.messageWarning(`第${i + 1}行：颜色不能为空`);
+        return;
+      }
+      if (!item.size || item.size.trim() === '') {
+        Notifier.messageWarning(`第${i + 1}行：尺码不能为空`);
+        return;
+      }
+      if (item.quantity === null || item.quantity === undefined || item.quantity <= 0) {
+        Notifier.messageWarning(`第${i + 1}行：订单数量不能为空且必须大于0`);
+        return;
+      }
+    }
+
     if (deleted.length > 0) {
       const ids = deleted.map(item => item!.id!).filter(id => id != null);
       await salesOrderApi.deleteItems(props.salesOrder.id!, ids)
     }
 
     if (changed.length > 0) {
-      const savedItems = await salesOrderApi.saveItems(props.salesOrder.id!, changed);
+      const itemsWithType = changed.map(item => ({ ...item }));
+      const savedItems = await salesOrderApi.saveItems(props.salesOrder.id!, itemsWithType);
       XEUtils.merge(changed!, savedItems)
     }
 
@@ -110,7 +152,8 @@ const saveAll = async () => {
 
 const addNew = () => {
   addItem({
-    quantity: 0
+    quantity: 0,
+    cuttingQuantity : 0
   } as SalesOrderItemDto);
 }
 
