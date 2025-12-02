@@ -9,6 +9,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -51,6 +52,13 @@ public class SalesOrderExecution extends AbstractDomainRoot {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     private SalesOrderExecutionStatus status = SalesOrderExecutionStatus.DRAFT;
+
+    /**
+     * 执行计划预算状态
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "budget_status", nullable = false, length = 20)
+    private ExecutionBudgetStatus budgetStatus = ExecutionBudgetStatus.UNFINISHED;
 
     /**
      * 备注
@@ -120,6 +128,26 @@ public class SalesOrderExecution extends AbstractDomainRoot {
                 .toList()
         );
     }
+
+    public void updateBudgetStatus(List<SalesOrder> orderList) {
+        if (CollectionUtils.isEmpty(orderList)) {
+            this.budgetStatus = ExecutionBudgetStatus.DONE;
+            return;
+        }
+
+        long noBudgetOrderCount = orderList.stream()
+                .filter(item -> OrderBudgetStatus.NONE.equals(item.getOrderBudgetStatus()))
+                .count();
+
+        if (noBudgetOrderCount == 0) {
+            this.budgetStatus = ExecutionBudgetStatus.DONE;
+        } else if (noBudgetOrderCount == orderList.size()) {
+            this.budgetStatus = ExecutionBudgetStatus.UNFINISHED;
+        } else {
+            this.budgetStatus = ExecutionBudgetStatus.PARTIALLY_DONE;
+        }
+    }
+
 
     public void removeOrders(List<Long> orderIds) {
         orders.removeIf(order -> orderIds.contains(order.getId()));

@@ -56,6 +56,10 @@ const salesOrderExecutionApi = {
 
   revokeMaterial(materialId: number) {
     return http.post<SalesOrderMaterialDto>(`salesOrderExecution.revokeMaterial?materialId=${materialId}`)
+  },
+
+  batchSaveBudget(executionId: number, salesOrders: SalesOrderDto[]) {
+    return http.post(`salesOrderExecution.batchSaveBudget?executionId=${executionId}`, salesOrders);
   }
 };
 

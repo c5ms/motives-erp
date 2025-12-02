@@ -94,5 +94,6 @@ public class SalesOrderController {
                               @RequestBody List<Long> sampleIds) {
         salesOrderService.deleteSamples(orderId, sampleIds);
     }
+
 }
 
