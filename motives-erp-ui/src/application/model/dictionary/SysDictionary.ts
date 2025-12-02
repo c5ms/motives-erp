@@ -10,6 +10,7 @@ import SalesOrderType from "@/application/model/enums/SalesOrderType.ts";
 import SupplierType from "@/application/model/enums/SupplierType.ts";
 import ClauseType from "@/application/model/enums/ClauseType.ts";
 import SalesOrderExecutionStatus from "@/application/model/enums/SalesOrderExecutionStatus.ts";
+import BudgetStatus from "@/application/model/enums/BudgetStatus.ts";
 import {Dictionary} from "@/framework/util/Dictionary.ts";
 
 export  default  {
@@ -25,5 +26,6 @@ export  default  {
   SalesOrderExecutionStatus: Dictionary.fromObject(SalesOrderExecutionStatus),
   MaterialCategory: Dictionary.fromObject(MaterialCategory),
   MaterialStatus: Dictionary.fromObject(MaterialStatus),
+  BudgetStatus: Dictionary.fromObject(BudgetStatus),
 };
 

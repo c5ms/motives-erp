@@ -40,4 +40,9 @@ public class SalesOrderBudget {
      */
     private BigDecimal totalFee;
 
+    /**
+     * gp
+     */
+    private BigDecimal gp;
+
 }

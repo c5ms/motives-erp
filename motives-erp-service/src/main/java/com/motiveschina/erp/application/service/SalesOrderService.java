@@ -55,10 +55,15 @@ public class SalesOrderService {
             budget.setShippingFee(dto.getBudget().getShippingFee());
             budget.setManagementFee(dto.getBudget().getManagementFee());
             budget.setOtherFee(dto.getBudget().getOtherFee());
+            budget.setTotalFee(dto.getBudget().getTotalFee());
+            budget.setGp(dto.getBudget().getGp());
         }
         salesOrder.setBudget(budget);
-        salesOrder.calculateBudget();
+        if (dto.getBudget() != null && hasBudgetData(dto.getBudget()) && salesOrder.getBudgetStatus() == BudgetStatus.NONE) {
+            salesOrder.setBudgetStatus(BudgetStatus.DRAFT);
+        }
         salesOrder.setUnitPrice(dto.getUnitPrice());
+        salesOrder.calculateBudget();
         salesOrder.setDeliveryDate(dto.getDeliveryDate());
         salesOrder.setDeliveryAddress(dto.getDeliveryAddress());
         salesOrder.setImage(dto.getImage());
@@ -79,6 +84,12 @@ public class SalesOrderService {
 
         salesOrder.tidyState();
         return salesOrderRepository.save(salesOrder);
+    }
+
+    private boolean hasBudgetData(com.motiveschina.erp.application.model.dto.SalesOrderBudgetDto budget) {
+        return budget.getProcessingFee() != null || budget.getMaterialFee() != null
+            || budget.getShippingFee() != null || budget.getManagementFee() != null
+            || budget.getOtherFee() != null;
     }
 
     @Transactional(rollbackFor = Exception.class)

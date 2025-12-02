@@ -16,6 +16,7 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -331,6 +332,19 @@ public class SalesOrder extends AbstractDomainRoot {
                 .add(shippingFee)
                 .add(otherFee);
             this.budget.setTotalFee(totalFee);
+            calculateGP();
+        }
+    }
+
+    public void calculateGP() {
+        if (this.budget == null) {
+            return;
+        }
+        if (this.unitPrice != null && this.budget.getTotalFee() != null && this.unitPrice.compareTo(BigDecimal.ZERO) > 0) {
+            var subtract = this.unitPrice.subtract(this.budget.getTotalFee());
+            this.budget.setGp(subtract.divide(this.unitPrice, 4, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(100)));
+        } else {
+            this.budget.setGp(null);
         }
     }
 

@@ -52,6 +52,7 @@ public class SalesOrderConverter {
             .customerOrderNo(salesOrder.getCustomerOrderNo())
             .customerOrderItemNo(salesOrder.getCustomerOrderItemNo())
             .budget(budget)
+            .budgetStatus(salesOrder.getBudgetStatus())
             .unitPrice(salesOrder.getUnitPrice())
             .deliveryDate(salesOrder.getDeliveryDate())
             .deliveryAddress(salesOrder.getDeliveryAddress())
@@ -87,6 +88,7 @@ public class SalesOrderConverter {
             .managementFee(budget.getManagementFee())
             .otherFee(budget.getOtherFee())
             .totalFee(budget.getTotalFee())
+            .gp(budget.getGp())
             .build();
     }
 
