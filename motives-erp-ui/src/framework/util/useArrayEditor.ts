@@ -17,6 +17,14 @@ export class EditableItem<T> {
     this.isChanged = false;
     this.isDeleted = false;
   }
+
+  merge(data: T) {
+    XEUtils.merge(this.original, data)
+    this.isEditing = false
+    this.isChanged = false
+    this.isDeleted = false
+    this.isNew = false
+  }
 }
 
 interface useArrayEditorReturn<T> {

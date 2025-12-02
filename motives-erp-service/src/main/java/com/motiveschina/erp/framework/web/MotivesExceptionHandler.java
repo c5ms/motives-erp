@@ -13,14 +13,18 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageConversionException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.core.MethodParameter;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
+import org.springframework.validation.ObjectError;
+import org.springframework.validation.method.ParameterErrors;
 import org.springframework.web.HttpMediaTypeException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.ServletRequestBindingException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
@@ -48,7 +52,16 @@ public class MotivesExceptionHandler {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Problem.badRequest(ExceptionUtils.getRootCauseMessage(e)));
         } else if (e instanceof ServletRequestBindingException) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Problem.badRequest(ExceptionUtils.getRootCauseMessage(e)));
-        } else if (e instanceof BindException ex) {
+        } else if (e instanceof HandlerMethodValidationException ex) {
+            var problem = ValidationProblem.empty();
+            for (ParameterErrors beanResult : ex.getBeanResults()) {
+                for (ObjectError allError : beanResult.getAllErrors()) {
+                    problem.addField(new ValidationProblem.Field(allError.getObjectName(), allError.getCode(), allError.getDefaultMessage()));
+                }
+            }
+            return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(problem);
+        }
+        else if (e instanceof BindException ex) {
             var problem = ValidationProblem.empty();
             ex.getAllErrors()
                 .stream()

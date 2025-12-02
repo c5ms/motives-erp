@@ -17,6 +17,7 @@ const props = withDefaults(
     isEditing: boolean;
     disabled?: boolean;
     display?: any;
+    suffix?: string;
     type?: 'text' | 'textarea' | 'number';
     precision?: number;
   }>(),
@@ -103,7 +104,10 @@ const formattedDisplay = computed(() => {
 
     <span v-if="!showInput"
           class="app-inline-editor-display"
-          :class="{'is-disabled': props.disabled}">{{ formattedDisplay || '-' }}</span>
+          :class="{'is-disabled': props.disabled}">
+      {{ formattedDisplay || '-' }}
+      {{suffix}}
+    </span>
   </div>
 </template>
 

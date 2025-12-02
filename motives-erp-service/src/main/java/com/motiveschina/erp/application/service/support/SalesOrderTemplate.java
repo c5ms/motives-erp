@@ -38,11 +38,10 @@ public class SalesOrderTemplate {
         soMat.setIsOverBudget(dto.getIsOverBudget());
         soMat.setRemark(dto.getRemark());
         soMat.setProgress(dto.getProgress());
-        soMat.setStatus(dto.getStatus());
         soMat.setConsumption(dto.getConsumption());
-        soMat.setIsColorSeparated(dto.getIsColorSeparated());
-        soMat.setIsSizeSeparated(dto.getIsSizeSeparated());
-        soMat.setIsConsumptionSeparated(dto.getIsConsumptionSeparated());
+        soMat.setColorSeparated(Boolean.TRUE.equals(dto.getIsColorSeparated()));
+        soMat.setSizeSeparated(Boolean.TRUE.equals(dto.getIsSizeSeparated()));
+        soMat.setConsumptionSeparated(Boolean.TRUE.equals(dto.getIsConsumptionSeparated()));
         soMat.setLossRate(dto.getLossRate());
         soMat.setDemandQty(dto.getDemandQty());
         soMat.setSortNum(dto.getSortNum());

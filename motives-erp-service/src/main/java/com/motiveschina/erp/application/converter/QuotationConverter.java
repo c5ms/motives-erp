@@ -63,6 +63,8 @@ public class QuotationConverter {
             .quotationRound(quotation.getQuotationRound())
             .status(quotation.getStatus())
             .items(itemDtos)
+            .createAt(quotation.getCreateAt())
+            .updateAt(quotation.getUpdateAt())
             .build();
     }
 }

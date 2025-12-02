@@ -78,8 +78,8 @@ import {computed, ref} from 'vue'
 import {Back, Check, Delete, Edit, List, Plus, Refresh} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto";
-import type {SalesOrderExecutionDto} from "@/application/model/dto/SalesOrderExecutionDto";
+import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto.ts";
+import type {SalesOrderExecutionDto} from "@/application/model/dto/SalesOrderExecutionDto.ts";
 import salesOrderExecutionApi from "@/application/api/salesOrderExecutionApi.ts";
 import salesOrderApi from "@/application/api/salesOrderApi.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";

@@ -46,6 +46,8 @@
           <el-table-column label="品名" prop="productName" width="150" header-align="center"/>
           <el-table-column label="报价轮数" prop="quotationRound" width="100" align="right" header-align="center"/>
           <el-table-column label="备注" prop="remark" min-width="200" header-align="center"/>
+          <el-table-column label="创建于" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)" header-align="center"/>
+          <el-table-column label="更新于" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)" header-align="center"/>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}" header-align="center">
             <el-button-group>
               <el-button type="primary" :icon="Copy" @click="handleCopyQuotation(row)"/>
@@ -63,9 +65,7 @@
       <el-form ref="quotationCreateForm" :model="quotationCreator.data" @submit.prevent label-width="8em">
         <div class="grid grid-cols-2 p-4 pr-8">
           <el-form-item label="客户" prop="customerId" :rules="[{required:true,message:'请选择客户'}]">
-            <el-select v-model="quotationCreator.data.customerId" placeholder="请选择客户" filterable :disabled="quotationCreator.isEdit" class="w-full">
-              <el-option v-for="c in customers" :key="c.id" :label="c.name" :value="c.id"/>
-            </el-select>
+            <customer-select v-model="quotationCreator.data.customerId" :disabled="quotationCreator.isEdit"/>
           </el-form-item>
           <el-form-item label="季节" prop="season">
             <el-input v-model.trim="quotationCreator.data.season" maxlength="50" clearable placeholder="请输入季节"/>
@@ -120,6 +120,8 @@ import quotationUtils from "@/application/service/QuotationService.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import QuotationEdit from "@/application/view/component/quotation/QuotationEdit.vue";
 import XEUtils from "xe-utils/ctor";
+import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
+import {SystemFormats} from "@/application/common/const.ts";
 
 const quotationGrid = useDataGrid<QuotationDto>();
 const quotationGridQuery = useDataGridParams<QuotationQuery>()

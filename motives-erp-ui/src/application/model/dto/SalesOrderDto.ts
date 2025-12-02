@@ -37,5 +37,7 @@ export interface SalesOrderDto {
   orderBudgetStatus?: string;
   remark?: string;
   items?: SalesOrderItemDto[];
+  createAt?: string;
+  updateAt?: string;
 }
 

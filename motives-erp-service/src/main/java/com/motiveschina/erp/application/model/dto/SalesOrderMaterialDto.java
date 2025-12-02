@@ -9,6 +9,8 @@ import com.motiveschina.erp.application.model.dto.SalesOrderMaterialSizeDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderMaterialConsumptionDto;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -39,6 +41,7 @@ public class SalesOrderMaterialDto {
     @Schema(description = "二级分类")
     private String subcategory;
 
+    @NotNull(message = "物料ID不能为空")
     @Schema(description = "物料ID")
     private Long materialId;
 
