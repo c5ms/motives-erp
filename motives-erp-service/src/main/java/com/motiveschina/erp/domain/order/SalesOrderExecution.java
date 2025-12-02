@@ -54,6 +54,13 @@ public class SalesOrderExecution extends AbstractDomainRoot {
     private SalesOrderExecutionStatus status = SalesOrderExecutionStatus.DRAFT;
 
     /**
+     * 执行计划预算状态
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "budget_status", nullable = false, length = 20)
+    private ExecutionBudgetStatus budgetStatus = ExecutionBudgetStatus.UNFINISHED;
+
+    /**
      * 备注
      */
     @Column(name = "remark")
