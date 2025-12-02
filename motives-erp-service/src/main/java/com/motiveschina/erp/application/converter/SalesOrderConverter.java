@@ -5,8 +5,10 @@ import com.motiveschina.erp.application.model.dto.SalesOrderDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderItemDto;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.order.SalesOrder;
+import com.motiveschina.erp.domain.order.SalesOrderBudget;
 import com.motiveschina.erp.domain.order.SalesOrderItem;
 import com.motiveschina.erp.domain.order.SalesOrderRepository;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,6 +17,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import static java.util.Optional.ofNullable;
 
 @Component
 @RequiredArgsConstructor
@@ -35,6 +39,9 @@ public class SalesOrderConverter {
         if (salesOrder == null) {
             return null;
         }
+        var budget = ofNullable(salesOrder.getBudget())
+            .map(this::toBudgetDto)
+            .orElse(null);
         return SalesOrderDto.builder()
             .id(salesOrder.getId())
             .version(salesOrder.getVersion())
@@ -44,14 +51,7 @@ public class SalesOrderConverter {
             .orderType(salesOrder.getOrderType())
             .customerOrderNo(salesOrder.getCustomerOrderNo())
             .customerOrderItemNo(salesOrder.getCustomerOrderItemNo())
-            .budget(SalesOrderBudgetDto.builder()
-                .processingFee(salesOrder.getBudget().getProcessingFee())
-                .materialFee(salesOrder.getBudget().getMaterialFee())
-                .shippingFee(salesOrder.getBudget().getShippingFee())
-                .managementFee(salesOrder.getBudget().getManagementFee())
-                .otherFee(salesOrder.getBudget().getOtherFee())
-                .totalFee(salesOrder.getBudget().getTotalFee())
-                .build())
+            .budget(budget)
             .unitPrice(salesOrder.getUnitPrice())
             .deliveryDate(salesOrder.getDeliveryDate())
             .deliveryAddress(salesOrder.getDeliveryAddress())
@@ -76,6 +76,17 @@ public class SalesOrderConverter {
             .status(salesOrder.getStatus())
             .remark(salesOrder.getRemark())
             .items(toItemDtos(salesOrder.getItems()))
+            .build();
+    }
+
+    public SalesOrderBudgetDto toBudgetDto( SalesOrderBudget budget) {
+        return SalesOrderBudgetDto.builder()
+            .processingFee(budget.getProcessingFee())
+            .materialFee(budget.getMaterialFee())
+            .shippingFee(budget.getShippingFee())
+            .managementFee(budget.getManagementFee())
+            .otherFee(budget.getOtherFee())
+            .totalFee(budget.getTotalFee())
             .build();
     }
 

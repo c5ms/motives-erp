@@ -49,11 +49,13 @@ public class SalesOrderService {
         salesOrder.setCustomerOrderNo(dto.getCustomerOrderNo());
         salesOrder.setCustomerOrderItemNo(dto.getCustomerOrderItemNo());
         var budget = new SalesOrderBudget();
-        budget.setProcessingFee(dto.getBudget().getProcessingFee());
-        budget.setMaterialFee(dto.getBudget().getMaterialFee());
-        budget.setShippingFee(dto.getBudget().getShippingFee());
-        budget.setManagementFee(dto.getBudget().getManagementFee());
-        budget.setOtherFee(dto.getBudget().getOtherFee());
+        if (dto.getBudget() != null){
+            budget.setProcessingFee(dto.getBudget().getProcessingFee());
+            budget.setMaterialFee(dto.getBudget().getMaterialFee());
+            budget.setShippingFee(dto.getBudget().getShippingFee());
+            budget.setManagementFee(dto.getBudget().getManagementFee());
+            budget.setOtherFee(dto.getBudget().getOtherFee());
+        }
         salesOrder.setBudget(budget);
         salesOrder.calculateBudget();
         salesOrder.setUnitPrice(dto.getUnitPrice());
