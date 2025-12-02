@@ -8,10 +8,10 @@
     </template>
     <div class="relative">
       <el-table :data="editableSamples" border empty-text="暂无样品明细" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick" native-scrollbar>
-        <el-table-column label="样品类型" prop="item.name" width="100" header-align="center" v-slot="{row}" fixed="left">
+        <el-table-column label="样品类型" prop="item.name" width="120" header-align="center" v-slot="{row}" fixed="left">
           <inline-editor v-model="row.item.name" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
         </el-table-column>
-        <el-table-column label="交付时间" prop="item.deliveryTime" width="100" header-align="center" v-slot="{row}">
+        <el-table-column label="交付时间" prop="item.deliveryTime" width="120" header-align="center" v-slot="{row}">
           <el-date-picker v-if="row.isEditing && salesOrderUtils.canEdit(salesOrder)"
                           v-model="row.item.deliveryTime"
                           type="date"
@@ -22,16 +22,16 @@
                           style="width: 100%"/>
           <span v-else>{{ row.item.deliveryTime }}</span>
         </el-table-column>
-        <el-table-column label="颜色"  prop="item.color" width="100" header-align="center" v-slot="{row}">
+        <el-table-column label="颜色"  prop="item.color" width="120" header-align="center" v-slot="{row}">
           <inline-editor v-model="row.item.color" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
         </el-table-column>
-        <el-table-column label="尺码" prop="item.size" width="100" header-align="center" v-slot="{row}">
+        <el-table-column label="尺码" prop="item.size" width="120" header-align="center" v-slot="{row}">
           <inline-editor v-model="row.item.size" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
         </el-table-column>
-        <el-table-column label="数量" prop="item.quantity" width="140" align="right" header-align="center" v-slot="{row}">
+        <el-table-column label="数量" prop="item.quantity" width="120" align="right" header-align="center" v-slot="{row}">
           <inline-editor v-model="row.item.quantity" type="number" :precision="0" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
         </el-table-column>
-        <el-table-column label="备注" prop="item.remark" width="80" header-align="center" v-slot="{row}">
+        <el-table-column label="备注" prop="item.remark" width="360" header-align="center" v-slot="{row}">
           <inline-editor v-model="row.item.remark" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
         </el-table-column>
         <el-table-column label="操作" width="160" align="center" header-align="center" v-slot="{row,$index}" fixed="right">

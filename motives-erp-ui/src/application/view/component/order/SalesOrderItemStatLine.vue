@@ -14,7 +14,7 @@ import {computed} from "vue";
 import utils from "@/framework/util/Utils.ts";
 
 const props = defineProps<{
-  items?: Array<{ quantity?: number; totalQuantity?: number }>;
+  items?: Array<{ quantity?: number }>;
   unitPrice?: number | null;
   currency?: string;
 }>()
@@ -23,10 +23,7 @@ const totalQuantity = computed(() => {
   if (!props.items || !Array.isArray(props.items)) {
     return 0
   }
-  return props.items.reduce((sum, item) => {
-    const base = typeof item.totalQuantity === 'number' ? item.totalQuantity : item.quantity || 0
-    return sum + (base || 0)
-  }, 0)
+  return props.items.reduce((sum, item) => sum + (item.quantity || 0), 0)
 })
 
 const formattedTotalAmount = computed(() => {
