@@ -9,6 +9,7 @@ export interface SalesOrderExecutionDto {
   styleNo?: string;
   name?: string;
   status?: string;
+  budgetStatus?: string;
   remark?: string;
   sizes?: string[];
   colors?: string[];

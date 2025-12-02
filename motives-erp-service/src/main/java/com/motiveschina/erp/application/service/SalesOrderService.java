@@ -65,18 +65,20 @@ public class SalesOrderService {
         salesOrder.setIncoterms(dto.getIncoterms());
         salesOrder.setPaymentMethod(dto.getPaymentMethod());
         salesOrder.setRemark(dto.getRemark());
-
+        salesOrder.setOrderBudgetStatus(OrderBudgetStatus.NONE);
         // 处理订单预算
-        var budget = SalesOrderBudget.builder()
-            .managementFee(dto.getBudget().getProcessingFee())
-            .materialFee(dto.getBudget().getMaterialFee())
-            .shippingFee(dto.getBudget().getShippingFee())
-            .processingFee(dto.getBudget().getProcessingFee())
-            .otherFee(dto.getBudget().getOtherFee())
-            .build()
-            .calculateGP(salesOrder.getUnitPrice());
-        salesOrder.setBudget(budget);
-
+        Optional.ofNullable(dto.getBudget()).ifPresent(budgetDto -> {
+            var budget = SalesOrderBudget.builder()
+                .managementFee(budgetDto.getProcessingFee())
+                .materialFee(budgetDto.getMaterialFee())
+                .shippingFee(budgetDto.getShippingFee())
+                .processingFee(budgetDto.getProcessingFee())
+                .otherFee(budgetDto.getOtherFee())
+                .build()
+                .calculateGP(salesOrder.getUnitPrice());
+            salesOrder.setBudget(budget);
+            salesOrder.setOrderBudgetStatus(OrderBudgetStatus.DRAFT);
+        });
         salesOrder.tidyState();
         return salesOrderRepository.save(salesOrder);
     }
@@ -87,6 +89,7 @@ public class SalesOrderService {
             return;
         }
 
+        Long executionId = null;
         for (SalesOrderDto dto : salesOrderDtoList) {
             var salesOrder = salesOrderRepository.require(dto.getId());
             var budgetDto = dto.getBudget();
@@ -94,7 +97,15 @@ public class SalesOrderService {
             salesOrder.setBudget(budget);
             salesOrder.setOrderBudgetStatus(OrderBudgetStatus.DRAFT);
             salesOrderRepository.save(salesOrder);
+            executionId = salesOrder.getExecutionId();
         }
+
+        var execution = salesOrderExecutionRepository.require(executionId);
+        var boundOrders = salesOrderRepository.findByExecutionId(execution.getId());
+        // 更新预算状态
+        execution.updateBudgetStatus(boundOrders);
+        salesOrderExecutionRepository.save(execution);
+
     }
 
 

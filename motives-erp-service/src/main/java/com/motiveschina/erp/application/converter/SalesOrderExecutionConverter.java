@@ -9,7 +9,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Optional;
 
 @Component
@@ -42,6 +41,7 @@ public class SalesOrderExecutionConverter {
             .styleNo(execution.getStyleNo())
             .name(execution.getName())
             .status(execution.getStatus())
+            .budgetStatus(execution.getBudgetStatus())
             .remark(execution.getRemark())
             .sizes(execution.getSizes())
             .colors(execution.getColors())

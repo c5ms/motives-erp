@@ -31,6 +31,10 @@ const salesOrderApi = {
 
   deleteItems(orderId: number, itemIds: number[]) {
     return http.post(`salesOrder.deleteItems?orderId=${orderId}`, itemIds);
+  },
+
+  batchSaveBudget(salesOrders: SalesOrderDto[]) {
+    return http.post("salesOrder.batchSaveBudget", salesOrders);
   }
 };
 

@@ -31,6 +31,7 @@
             <span>{{ row.customer?.name || '-' }}</span>
           </el-table-column>
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderExecutionStatus)"/>
+          <el-table-column label="预算状态" prop="budgetStatus" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ExecutionBudgetStatus)"/>
           <el-table-column label="备注" prop="remark" min-width="200"/>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
             <el-button type="warning" :icon="Delete" @click="deleteExecution(row)" :disabled="!executionUtils.canDelete(row)">删除</el-button>

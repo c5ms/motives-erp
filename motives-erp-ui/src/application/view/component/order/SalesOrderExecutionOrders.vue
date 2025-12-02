@@ -26,25 +26,40 @@
       </el-table-column>
       <el-table-column label="交期" prop="deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
       <el-table-column label="加工费" align="right" width="100" header-align="center" v-slot="{row}">
-        <inline-editor v-model="row.budget.processingFee" type="number" :precision="2" :is-editing="row.isEditing" @input="handleBudgetChange(row)" @change="handleBudgetChange(row)"/>
+        <template v-if="row.isEditing">
+          <inline-editor v-model="row.budget.processingFee" type="number" :precision="2" :is-editing="row.isEditing" @input="handleBudgetChange(row)" @change="handleBudgetChange(row)"/>
+        </template>
+        <span v-else-if="row.budget?.processingFee" size="small">{{ Utils.formatter.money(row.budget.processingFee, {currency: row.currency}) }}</span>
       </el-table-column>
       <el-table-column label="物料费" align="right" width="100" header-align="center" v-slot="{row}">
-        <inline-editor v-model="row.budget.materialFee" type="number" :precision="2" :is-editing="row.isEditing" @input="handleBudgetChange(row)" @change="handleBudgetChange(row)"/>
+        <template v-if="row.isEditing">
+          <inline-editor v-model="row.budget.materialFee" type="number" :precision="2" :is-editing="row.isEditing" @input="handleBudgetChange(row)" @change="handleBudgetChange(row)"/>
+        </template>
+        <span v-else-if="row.budget?.materialFee" size="small">{{ Utils.formatter.money(row.budget.materialFee, {currency: row.currency}) }}</span>
       </el-table-column>
       <el-table-column label="运输费" align="right" width="100" header-align="center" v-slot="{row}">
-        <inline-editor v-model="row.budget.shippingFee" type="number" :precision="2" :is-editing="row.isEditing" @input="handleBudgetChange(row)" @change="handleBudgetChange(row)"/>
+        <template v-if="row.isEditing">
+          <inline-editor v-model="row.budget.shippingFee" type="number" :precision="2" :is-editing="row.isEditing" @input="handleBudgetChange(row)" @change="handleBudgetChange(row)"/>
+        </template>
+        <span v-else-if="row.budget?.shippingFee" size="small">{{ Utils.formatter.money(row.budget.shippingFee, {currency: row.currency}) }}</span>
       </el-table-column>
       <el-table-column label="管理费" align="right" width="100" header-align="center" v-slot="{row}">
-        <inline-editor v-model="row.budget.managementFee" type="number" :precision="2" :is-editing="row.isEditing" @input="handleBudgetChange(row)" @change="handleBudgetChange(row)"/>
+        <template v-if="row.isEditing">
+          <inline-editor v-model="row.budget.managementFee" type="number" :precision="2" :is-editing="row.isEditing" @input="handleBudgetChange(row)" @change="handleBudgetChange(row)"/>
+        </template>
+        <span v-else-if="row.budget?.managementFee" size="small">{{ Utils.formatter.money(row.budget.managementFee, {currency: row.currency}) }}</span>
       </el-table-column>
       <el-table-column label="其他费" align="right" width="100" header-align="center" v-slot="{row}">
-        <inline-editor v-model="row.budget.otherFee" type="number" :precision="2" :is-editing="row.isEditing" @input="handleBudgetChange(row)" @change="handleBudgetChange(row)"/>
+        <template v-if="row.isEditing">
+          <inline-editor v-model="row.budget.otherFee" type="number" :precision="2" :is-editing="row.isEditing" @input="handleBudgetChange(row)" @change="handleBudgetChange(row)"/>
+        </template>
+        <span v-else-if="row.budget?.otherFee" size="small">{{ Utils.formatter.money(row.budget.otherFee, {currency: row.currency}) }}</span>
       </el-table-column>
       <el-table-column label="总费用" align="right" width="100" header-align="center" v-slot="{row}">
-        <span class="font-bold text-blue-600">{{ formatMoney(row.budget?.totalFee) }}</span>
+        <span v-if="row.budget?.totalFee" size="small">{{ Utils.formatter.money(row.budget.totalFee, {currency: row.currency}) }}</span>
       </el-table-column>
       <el-table-column label="GP" align="right" width="100" header-align="center" v-slot="{row}">
-        <span class="font-bold text-green-600">{{ formatGp(row.budget?.gp) }}</span>
+        <span v-if="row.budget?.gp != null" size="small">{{ Utils.formatter.number(row.budget.gp, {digits: 2}) }}%</span>
       </el-table-column>
       <el-table-column label="备注" prop="remark" min-width="200"/>
       <el-table-column label="操作" width="100" fixed="right" align="center">
@@ -182,10 +197,11 @@ const saveAllBudgets = async () => {
 
   try {
     saving.startLoading()
-    for (const editableOrder of changedOrders) {
-      const {isEditing, isChanged, ...orderData} = editableOrder
-      await salesOrderApi.save(orderData as SalesOrderDto)
-    }
+    const ordersToSave = changedOrders.map(editableOrder => ({
+      id: editableOrder.id,
+      budget: editableOrder.budget
+    } as SalesOrderDto))
+    await salesOrderApi.batchSaveBudget(ordersToSave)
     Notifier.messageSuccess('保存成功')
     cancelEdit()
     emits('orders-changed')
