@@ -9,7 +9,7 @@ import lombok.Getter;
 public enum BudgetStatus implements DomainEnum {
 
     NONE("NONE", "未做预算"),
-    DRAFT("DRAFT", "草稿（未完成）"),
+    DRAFT("DRAFT", "草稿"),
     DONE("DONE", "已完成");
 
     private final String code;

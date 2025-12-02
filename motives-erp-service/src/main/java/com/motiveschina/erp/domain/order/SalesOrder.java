@@ -316,37 +316,5 @@ public class SalesOrder extends AbstractDomainRoot {
         calculateTotalQuantity();
     }
 
-    public void calculateBudget() {
-        if (this.budget == null) {
-            return;
-        }
-        if (BudgetStatus.DRAFT.equals(this.budgetStatus)) {
-            BigDecimal managementFee = this.budget.getManagementFee() == null ? BigDecimal.ZERO : this.budget.getManagementFee();
-            BigDecimal processingFee = this.budget.getProcessingFee() == null ? BigDecimal.ZERO : this.budget.getProcessingFee();
-            BigDecimal materialFee = this.budget.getMaterialFee() == null ? BigDecimal.ZERO : this.budget.getMaterialFee();
-            BigDecimal shippingFee = this.budget.getShippingFee() == null ? BigDecimal.ZERO : this.budget.getShippingFee();
-            BigDecimal otherFee = this.budget.getOtherFee() == null ? BigDecimal.ZERO : this.budget.getOtherFee();
-
-            BigDecimal totalFee = managementFee.add(processingFee)
-                .add(materialFee)
-                .add(shippingFee)
-                .add(otherFee);
-            this.budget.setTotalFee(totalFee);
-            calculateGP();
-        }
-    }
-
-    public void calculateGP() {
-        if (this.budget == null) {
-            return;
-        }
-        if (this.unitPrice != null && this.budget.getTotalFee() != null && this.unitPrice.compareTo(BigDecimal.ZERO) > 0) {
-            var subtract = this.unitPrice.subtract(this.budget.getTotalFee());
-            this.budget.setGp(subtract.divide(this.unitPrice, 4, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(100)));
-        } else {
-            this.budget.setGp(null);
-        }
-    }
-
 
 }

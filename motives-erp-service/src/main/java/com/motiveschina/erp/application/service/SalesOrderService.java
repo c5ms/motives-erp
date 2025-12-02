@@ -29,7 +29,6 @@ public class SalesOrderService {
     private final SalesOrderRepository salesOrderRepository;
     private final SalesOrderItemRepository salesOrderItemRepository;
     private final SalesOrderExecutionRepository salesOrderExecutionRepository;
-    private final SalesOrderTemplate salesOrderTemplate;
 
     @Transactional(rollbackFor = Exception.class)
     public SalesOrder save(SalesOrderDto dto) {
@@ -48,22 +47,7 @@ public class SalesOrderService {
         salesOrder.setOrderType(dto.getOrderType());
         salesOrder.setCustomerOrderNo(dto.getCustomerOrderNo());
         salesOrder.setCustomerOrderItemNo(dto.getCustomerOrderItemNo());
-        var budget = new SalesOrderBudget();
-        if (dto.getBudget() != null){
-            budget.setProcessingFee(dto.getBudget().getProcessingFee());
-            budget.setMaterialFee(dto.getBudget().getMaterialFee());
-            budget.setShippingFee(dto.getBudget().getShippingFee());
-            budget.setManagementFee(dto.getBudget().getManagementFee());
-            budget.setOtherFee(dto.getBudget().getOtherFee());
-            budget.setTotalFee(dto.getBudget().getTotalFee());
-            budget.setGp(dto.getBudget().getGp());
-        }
-        salesOrder.setBudget(budget);
-        if (dto.getBudget() != null && hasBudgetData(dto.getBudget()) && salesOrder.getBudgetStatus() == BudgetStatus.NONE) {
-            salesOrder.setBudgetStatus(BudgetStatus.DRAFT);
-        }
         salesOrder.setUnitPrice(dto.getUnitPrice());
-        salesOrder.calculateBudget();
         salesOrder.setDeliveryDate(dto.getDeliveryDate());
         salesOrder.setDeliveryAddress(dto.getDeliveryAddress());
         salesOrder.setImage(dto.getImage());
@@ -82,15 +66,21 @@ public class SalesOrderService {
         salesOrder.setPaymentMethod(dto.getPaymentMethod());
         salesOrder.setRemark(dto.getRemark());
 
+        // 处理订单预算
+        var budget = SalesOrderBudget.builder()
+            .managementFee(dto.getBudget().getProcessingFee())
+            .materialFee(dto.getBudget().getMaterialFee())
+            .shippingFee(dto.getBudget().getShippingFee())
+            .processingFee(dto.getBudget().getProcessingFee())
+            .otherFee(dto.getBudget().getOtherFee())
+            .build()
+            .calculateGP(salesOrder.getUnitPrice());
+        salesOrder.setBudget(budget);
+
         salesOrder.tidyState();
         return salesOrderRepository.save(salesOrder);
     }
 
-    private boolean hasBudgetData(com.motiveschina.erp.application.model.dto.SalesOrderBudgetDto budget) {
-        return budget.getProcessingFee() != null || budget.getMaterialFee() != null
-            || budget.getShippingFee() != null || budget.getManagementFee() != null
-            || budget.getOtherFee() != null;
-    }
 
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
