@@ -190,6 +190,13 @@ public class SalesOrder extends AbstractDomainRoot {
     private SalesOrderStatus status = SalesOrderStatus.DRAFT;
 
     /**
+     * 预算状态
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "budget_status", nullable = false, length = 20)
+    private OrderBudgetStatus orderBudgetStatus = OrderBudgetStatus.NONE;
+
+    /**
      * 备注
      */
     @Column(name = "remark")
@@ -276,5 +283,6 @@ public class SalesOrder extends AbstractDomainRoot {
         this.items.removeIf(item -> itemIds.contains(item.getId()));
         calculateTotalQuantity();
     }
+
 
 }

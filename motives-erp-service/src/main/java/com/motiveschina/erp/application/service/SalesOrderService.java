@@ -15,6 +15,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -39,6 +41,7 @@ public class SalesOrderService {
         if (salesOrder.isNew()) {
             salesOrder.setOrderNo(ServiceUtils.nextNo(OrderType.SALES_ORDER));
             salesOrder.setStatus(SalesOrderStatus.DRAFT);
+            salesOrder.setOrderBudgetStatus(OrderBudgetStatus.NONE);
         }
         salesOrder.setCustomer(customer);
         salesOrder.setOrderDate(dto.getOrderDate());
@@ -46,7 +49,6 @@ public class SalesOrderService {
         salesOrder.setOrderType(dto.getOrderType());
         salesOrder.setCustomerOrderNo(dto.getCustomerOrderNo());
         salesOrder.setCustomerOrderItemNo(dto.getCustomerOrderItemNo());
-        salesOrder.setBudget(dto.getBudget());
         salesOrder.setUnitPrice(dto.getUnitPrice());
         salesOrder.setDeliveryDate(dto.getDeliveryDate());
         salesOrder.setDeliveryAddress(dto.getDeliveryAddress());
@@ -64,6 +66,7 @@ public class SalesOrderService {
 
         return salesOrderRepository.save(salesOrder);
     }
+
 
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
