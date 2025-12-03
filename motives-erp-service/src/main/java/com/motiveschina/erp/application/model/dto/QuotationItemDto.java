@@ -22,6 +22,8 @@ public class QuotationItemDto {
     @Schema(description = "版本号", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
 
+    private Long quotationId;
+
     @Size(max = 100, message = "颜色长度不能超过100个字符")
     @Schema(description = "颜色")
     private String color;

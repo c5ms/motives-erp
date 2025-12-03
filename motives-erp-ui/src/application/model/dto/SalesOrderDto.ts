@@ -1,6 +1,7 @@
 import type {SalesOrderBudget} from "./SalesOrderBudget";
 import type {SalesOrderItemDto} from "./SalesOrderItemDto";
 import type {SalesOrderSampleDto} from "./SalesOrderSampleDto";
+import type {QuotationItemVo} from "../vo/QuotationItemVo";
 
 export interface SalesOrderDto {
   id?: number;
@@ -18,7 +19,9 @@ export interface SalesOrderDto {
   image?: string;
   customerId?: number;
   customerName?: string;
+  quotation?: QuotationItemVo | null;
   quotationId?: number | null;
+  quotationItemId?: number | null;
   executionId?: number | null;
   productName?: string;
   currency?: string;

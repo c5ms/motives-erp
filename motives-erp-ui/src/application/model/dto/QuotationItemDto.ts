@@ -1,6 +1,7 @@
 export interface QuotationItemDto {
   id?: number;
   version?: number;
+  quotationId?: number;
   color?: string;
   qty?: number;
   unitCost?: number;

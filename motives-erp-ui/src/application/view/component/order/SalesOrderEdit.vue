@@ -22,18 +22,20 @@
         <div v-if="salesOrderDetail.isReady">
           <el-form ref="salesOrderForm" :model="salesOrderDetail.data" label-width="10em">
             <div class="grid grid-cols-4">
-               <el-form-item label="客户" prop="customerId" :rules="[{required: true, message: '客户名称必填'}]">
-                           {{salesOrderDetail.data.customerName}}
-                </el-form-item>
-                 <el-form-item label="报价单" prop="quotationId">
-                                <quotation-select
-                                  v-model="salesOrderDetail.data.quotationId"
-                                  :customer-id="salesOrderDetail.data.customerId"
-                                  :customer-name="salesOrderDetail.data.customerName"
-                                  :style-no="salesOrderDetail.data.styleNo"
-                                  :disabled="!salesOrderDetail.isEditing"
-                                />
-                              </el-form-item>
+              <el-form-item label="客户" prop="customerId" :rules="[{required: true, message: '客户名称必填'}]">
+                {{salesOrderDetail.data.customerName}}
+              </el-form-item>
+              <el-form-item label="报价" prop="quotationItemId">
+                <div class="flex gap-2 items-center">
+                  <div v-if="salesOrderDetail.data.quotation">
+                    {{ salesOrderDetail.data.quotation?.color + '-' + utils.formatter.money(salesOrderDetail.data.quotation?.unitPrice, salesOrderDetail.data.quotation?.currency) + '-' + salesOrderDetail.data.quotation?.gp + '%' }}
+                  </div>
+                  <div v-else>
+                    未选择
+                  </div>
+                  <quotation-item-selector v-if="salesOrderDetail.isEditing" :customer-id="salesOrderDetail.data.customerId!" :style-no="salesOrderDetail.data.styleNo" @confirm="handleQuotationItemConfirm"/>
+                </div>
+              </el-form-item>
               <el-form-item label="订单款号" prop="styleNo" :rules="[{required: true, message: '订单款号必填'}]">
                 <el-input v-model.trim="salesOrderDetail.data.styleNo" maxlength="50" clearable v-if="salesOrderDetail.isEditing"/>
                 <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.styleNo || '-' }}</span>
@@ -80,7 +82,7 @@
               </el-form-item>
               <el-form-item label="结算币种" prop="currency" :rules="[{required: true, message: '结算币种必填'}]">
                 <app-dict-select v-model="salesOrderDetail.data.currency" :dictionary="bizDictionary.Currency" placeholder="全部" clearable v-if="salesOrderDetail.isEditing"/>
-                <app-dict-render v-if="!salesOrderDetail.isEditing" :dictionary="bizDictionary.Currency" :value="salesOrderDetail.data.currency" />
+                <app-dict-render v-if="!salesOrderDetail.isEditing" :dictionary="bizDictionary.Currency" :value="salesOrderDetail.data.currency"/>
               </el-form-item>
               <el-form-item label="支付方式" prop="paymentMethod">
                 <app-dict-select v-model="salesOrderDetail.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" placeholder="全部" clearable v-if="salesOrderDetail.isEditing"/>
@@ -90,18 +92,18 @@
                 <app-dict-select v-model="salesOrderDetail.data.incoterms" :dictionary="bizDictionary.Incoterms" placeholder="请选择" clearable v-if="salesOrderDetail.isEditing"/>
                 <app-dict-render v-if="!salesOrderDetail.isEditing" :dictionary="bizDictionary.Incoterms" :value="salesOrderDetail.data.incoterms"/>
               </el-form-item>
-         <div class="col-span-4 grid grid-cols-4">
-           <el-form-item label="成衣尺码">
-             <div class="flex flex-wrap gap-1">
-               <app-tag v-for="(size, index) in salesOrderDetail.data!.sizes" :key="index">{{ size }}</app-tag>
-             </div>
-           </el-form-item>
-           <el-form-item label="成衣颜色">
-             <div class="flex flex-wrap gap-1">
-               <app-tag v-for="(color, index) in salesOrderDetail.data!.colors" :key="index">{{ color }}</app-tag>
-             </div>
-           </el-form-item>
-         </div>
+              <div class="col-span-4 grid grid-cols-4">
+                <el-form-item label="成衣尺码">
+                  <div class="flex flex-wrap gap-1">
+                    <app-tag v-for="(size, index) in salesOrderDetail.data!.sizes" :key="index">{{ size }}</app-tag>
+                  </div>
+                </el-form-item>
+                <el-form-item label="成衣颜色">
+                  <div class="flex flex-wrap gap-1">
+                    <app-tag v-for="(color, index) in salesOrderDetail.data!.colors" :key="index">{{ color }}</app-tag>
+                  </div>
+                </el-form-item>
+              </div>
               <el-form-item label="订单备注" prop="remark" class="col-span-4">
                 <el-input v-model.trim="salesOrderDetail.data.remark" maxlength="500" type="textarea" :rows="3" show-word-limit v-if="salesOrderDetail.isEditing"/>
                 <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.remark || '-' }}</span>
@@ -131,14 +133,14 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SalesOrderItems from "@/application/view/component/order/SalesOrderItems.vue";
 import SalesOrderSamples from "@/application/view/component/order/SalesOrderSamples.vue";
-import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
-import QuotationSelect from "@/application/view/component/select/QuotationSelect.vue";
+import QuotationItemSelector from "@/application/view/component/select/QuotationItemSelector.vue";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
+import utils from "@/framework/util/Utils.ts";
 
 const props = defineProps<{
   id: number;
@@ -211,6 +213,15 @@ const handleDelete = async () => {
   }
 };
 
+const handleQuotationItemConfirm = (items: Array<QuotationItemDto>) => {
+  const item = items[0] ?? null
+  if (!item) {
+    return
+  }
+  salesOrderDetail.data!.quotation = item
+  salesOrderDetail.data!.quotationItemId = item.id || null
+  salesOrderDetail.data!.quotationId = item.quotationId || null
+}
 
 loadSalesOrder()
 </script>

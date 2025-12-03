@@ -121,8 +121,16 @@ public class QuotationService {
     }
 
     @Transactional(readOnly = true)
-    public List<Quotation> listQuotations(QuotationQuery query, Sort sort) {
-        return quotationRepository.findByCustomerIdAndStyleNo(query.getCustomerId(), query.getStyleNo(), sort);
+    public List<Quotation> list(QuotationQuery query, Sort sort) {
+        var filter = QuotationFilter.builder()
+            .no(query.getNo())
+            .customerId(query.getCustomerId())
+            .season(query.getSeason())
+            .styleNo(query.getStyleNo())
+            .productName(query.getProductName())
+            .status(query.getStatus())
+            .build();
+        return quotationRepository.query(filter,sort);
     }
 }
 

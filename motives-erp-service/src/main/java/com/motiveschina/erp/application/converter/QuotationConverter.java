@@ -38,6 +38,7 @@ public class QuotationConverter {
                     .id(item.getId())
                     .version(item.getVersion())
                     .color(item.getColor())
+                    .quotationId(quotation.getId())
                     .qty(item.getQty())
                     .unitCost(item.getUnitCost())
                     .unitPrice(item.getUnitPrice())

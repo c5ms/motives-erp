@@ -13,6 +13,8 @@ import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 @Entity
 @Table(name = "quotation")
@@ -69,5 +71,11 @@ public class Quotation extends AbstractDomainRoot {
     public void submit() {
         AssertionUtils.must(this.status == QuotationStatus.DRAFT, INVALID_STATUS);
         this.status = QuotationStatus.EFFECTIVE;
+    }
+
+    public Optional<QuotationItem> findItem(Long quotationItemId) {
+        return  this.items.stream()
+            .filter(item -> Objects.equals(item.getId(), quotationItemId))
+            .findFirst();
     }
 }

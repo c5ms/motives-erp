@@ -5,7 +5,9 @@ import com.motiveschina.erp.application.model.dto.SalesOrderDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderItemDto;
 import com.motiveschina.erp.application.model.vo.SalesOrderItemVo;
 import com.motiveschina.erp.application.model.vo.SalesOrderVo;
+import com.motiveschina.erp.application.model.vo.QuotationItemVo;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
+import com.motiveschina.erp.domain.order.QuotationRepository;
 import com.motiveschina.erp.application.model.dto.SalesOrderSampleDto;
 import com.motiveschina.erp.domain.order.SalesOrder;
 import com.motiveschina.erp.domain.order.SalesOrderBudget;
@@ -31,6 +33,7 @@ public class SalesOrderConverter {
     private final SalesOrderRepository salesOrderRepository;
     private final SalesOrderItemRepository salesOrderItemRepository;
     private final CustomerRepository customerRepository;
+    private final QuotationRepository quotationRepository;
 
     public Optional<SalesOrderDto> toDto(Long id) {
         if (id == null) {
@@ -64,6 +67,8 @@ public class SalesOrderConverter {
             .customerId(salesOrder.getCustomer() != null ? salesOrder.getCustomer().getId() : null)
             .customerName(salesOrder.getCustomer() != null ? salesOrder.getCustomer().getName() : null)
             .quotationId(salesOrder.getQuotationId())
+            .quotationItemId(salesOrder.getQuotationItemId())
+            .quotation(toQuotationItemVo(salesOrder.getQuotationId(), salesOrder.getQuotationItemId()))
             .executionId(salesOrder.getExecutionId())
             .productName(salesOrder.getProductName())
             .currency(salesOrder.getCurrency())
@@ -190,6 +195,30 @@ public class SalesOrderConverter {
             .size(item.getSize())
             .originalQuantity(item.getOriginalQuantity())
             .build();
+    }
+
+    private QuotationItemVo toQuotationItemVo(Long quotationId, Long quotationItemId) {
+        if (quotationId == null || quotationItemId == null) {
+            return null;
+        }
+        return quotationRepository.findById(quotationId)
+            .flatMap(quotation -> quotation.getItems().stream()
+                .filter(item -> item.getId() != null && item.getId().equals(quotationItemId))
+                .findFirst()
+                .map(item -> QuotationItemVo.builder()
+                    .id(item.getId())
+                    .quotationNo(quotation.getNo() != null ? quotation.getNo().toString() : null)
+                    .color(item.getColor())
+                    .qty(item.getQty())
+                    .unitCost(item.getUnitCost())
+                    .unitPrice(item.getUnitPrice())
+                    .gp(item.getGp())
+                    .currency(item.getCurrency())
+                    .isReturn(item.getIsReturn())
+                    .incoterms(item.getIncoterms())
+                    .remark(item.getRemark())
+                    .build()))
+            .orElse(null);
     }
 }
 
