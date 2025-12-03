@@ -144,7 +144,7 @@ public class SalesOrderDto {
 
     @Schema(description = "预算状态")
     @Builder.Default
-    private OrderBudgetStatus orderBudgetStatus = OrderBudgetStatus.NONE;
+    private OrderBudgetStatus budgetStatus = OrderBudgetStatus.PENDING;
 
     @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime createAt;

@@ -75,7 +75,7 @@ public class SalesOrder extends AbstractDomainRoot {
      */
     @Convert(converter = SalesOrderBudgetConverter.class)
     @Column(name = "budget")
-    private SalesOrderBudget budget;
+    private SalesOrderBudget budget = SalesOrderBudget.empty();
 
     /**
      * 成衣单价
@@ -129,7 +129,7 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 品名
      */
-    @Column(name = "product_name",  length = 50)
+    @Column(name = "product_name", length = 50)
     private String productName;
 
     /**
@@ -194,7 +194,7 @@ public class SalesOrder extends AbstractDomainRoot {
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "budget_status", nullable = false, length = 20)
-    private OrderBudgetStatus orderBudgetStatus = OrderBudgetStatus.NONE;
+    private OrderBudgetStatus budgetStatus = OrderBudgetStatus.PENDING;
 
     /**
      * 备注
@@ -213,18 +213,6 @@ public class SalesOrder extends AbstractDomainRoot {
      */
     @OneToMany(mappedBy = "salesOrder", cascade = CascadeType.ALL)
     private List<SalesOrderProcessDescription> processDescriptions = Lists.newArrayList();
-
-    public void bindExecution(Long executionId){
-        AssertionUtils.must(this.status == SalesOrderStatus.EFFECTIVE, INVALID_STATUS);
-        this.executionId = executionId;
-    }
-
-    public void unbindExecution(Long executionId){
-        if(Objects.equals(this.executionId ,executionId)){
-            this.executionId = null;
-        }
-    }
-
 
     /**
      * 计算并设置大货件数总数
@@ -252,7 +240,8 @@ public class SalesOrder extends AbstractDomainRoot {
             .toList();
     }
 
-    public void tidyState(){
+    public void tidyState() {
+        this.budgetStatus = this.budget.isEffective() ? OrderBudgetStatus.DRAFT : OrderBudgetStatus.PENDING;
         this.calculateTotalQuantity();
         this.summarizeColors();
         this.summarizeSizes();

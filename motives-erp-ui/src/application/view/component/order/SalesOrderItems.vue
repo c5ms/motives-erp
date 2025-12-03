@@ -21,8 +21,8 @@
         <el-table-column label="尺码" prop="item.size" width="120" header-align="center" v-slot="{row}">
           <inline-editor v-model="row.item.size" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="() => onItemChanged(row)"/>
         </el-table-column>
-        <el-table-column label="订单数量" prop="item.quantity" width="120" align="right" header-align="center" v-slot="{row}">
-          <inline-editor v-model="row.item.quantity" type="number" :precision="0" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="() => onItemChanged(row)"/>
+        <el-table-column label="订单数量" prop="item.originalQuantity" width="120" align="right" header-align="center" v-slot="{row}">
+          <inline-editor v-model="row.item.originalQuantity" type="number" :precision="0" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="() => onItemChanged(row)"/>
         </el-table-column>
         <el-table-column label="加裁数量" prop="item.cuttingQuantity" width="120" align="right" header-align="center" v-slot="{row}">
           <inline-editor v-model="row.item.cuttingQuantity" type="number" :precision="0" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="() => onItemChanged(row)"/>
@@ -89,11 +89,11 @@ const {
 } = useArrayEditor<SalesOrderItemDto>(props.salesOrder.items!)
 
 const updateItemDerivedValues = (item: SalesOrderItemDto) => {
-  const quantity = item.quantity || 0
+  const originalQuantity = item.originalQuantity || 0
   const cuttingQuantity = item.cuttingQuantity || 0
-  item.totalQuantity = quantity + cuttingQuantity
-  if (quantity > 0 && cuttingQuantity) {
-    item.cuttingRate = Number(((cuttingQuantity / quantity) * 100).toFixed(2))
+  item.totalQuantity = originalQuantity + cuttingQuantity
+  if (originalQuantity > 0 && cuttingQuantity) {
+    item.cuttingRate = Number(((cuttingQuantity / originalQuantity) * 100).toFixed(2))
   } else {
     item.cuttingRate = 0
   }
@@ -125,8 +125,8 @@ const saveAll = async () => {
         Notifier.messageWarning(`第${i+1}行：尺码不能为空`);
         return;
       }
-      if (item.quantity === null || item.quantity === undefined || item.quantity <= 0) {
-        Notifier.messageWarning(`第${i+1}行：订单数量不能为空且必须大于0`);
+      if (item.originalQuantity === null || item.originalQuantity === undefined || item.originalQuantity <= 0) {
+        Notifier.messageWarning(`第${i + 1}行：订单数量不能为空且必须大于0`);
         return;
       }
     }
@@ -155,7 +155,7 @@ const saveAll = async () => {
 
 const addNew = () => {
   addItem({
-    quantity: 0,
+    originalQuantity: 0,
     cuttingQuantity : 0
   } as SalesOrderItemDto);
 }

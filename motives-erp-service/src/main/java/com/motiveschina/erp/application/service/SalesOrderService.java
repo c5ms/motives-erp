@@ -41,7 +41,7 @@ public class SalesOrderService {
         if (salesOrder.isNew()) {
             salesOrder.setOrderNo(ServiceUtils.nextNo(OrderType.SALES_ORDER));
             salesOrder.setStatus(SalesOrderStatus.DRAFT);
-            salesOrder.setOrderBudgetStatus(OrderBudgetStatus.NONE);
+            salesOrder.setBudgetStatus(OrderBudgetStatus.PENDING);
         }
         salesOrder.setCustomer(customer);
         salesOrder.setOrderDate(dto.getOrderDate());
@@ -116,7 +116,7 @@ public class SalesOrderService {
             item.setColorEn(ColorUtils.normalizeEnglishColor(dto.getColorEn()));
             item.setColorCode(ColorUtils.normalizeColorCode(dto.getColorCode()));
             item.setSize(SizeUtils.normalizeAndUpperCase(dto.getSize()));
-            item.setQuantity(dto.getQuantity());
+            item.setOriginalQuantity(dto.getOriginalQuantity());
             item.setCuttingQuantity(dto.getCuttingQuantity());
             //计算数量和裁剪率
             item.calculateQuantityAndRate();
@@ -166,9 +166,9 @@ public class SalesOrderService {
             item.setRemark(dto.getRemark());
             item.setColor(dto.getColor());
             item.setSize(SizeUtils.normalizeAndUpperCase(dto.getSize()));
-            item.setQuantity(dto.getQuantity());
+            item.setOriginalQuantity(dto.getOriginalQuantity());
             //样品没有裁剪数量 总数 = 数量
-            item.setTotalQuantity(dto.getQuantity());
+            item.setTotalQuantity(dto.getOriginalQuantity());
 
             saved.add(item);
             salesOrderItemRepository.save(item);

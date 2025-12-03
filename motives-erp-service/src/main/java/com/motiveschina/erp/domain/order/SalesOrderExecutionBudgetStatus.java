@@ -6,7 +6,7 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public enum ExecutionBudgetStatus implements DomainEnum {
+public enum SalesOrderExecutionBudgetStatus implements DomainEnum {
 
     UNFINISHED("UNFINISHED", "未完成"),
     PARTIALLY_DONE("PARTIALLY_DONE", "部分完成"),

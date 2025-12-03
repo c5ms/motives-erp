@@ -1,104 +1,86 @@
 <template>
-  <app-panel title="" :icon="List" :is-loading="ordersGrid.isLoading">
+  <app-panel title="" :icon="List" :is-loading="loading.isLoading">
     <template #title>
       <span>相关订单</span>
-      （<span>{{ ordersGrid.rows.length }}个</span>）
+      （<span>{{ editableOrders.length }}个</span>）
     </template>
     <template #buttons>
-      <el-button type="success" :icon="Check" @click="saveAllBudgets()" v-if="isAnyEditing && hasOrders" :loading="saving.isLoading">保存</el-button>
-      <el-button type="primary" :icon="Edit" @click="startEditAll()" v-if="!isAnyEditing && hasOrders">编辑预算</el-button>
-      <el-button type="primary" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing && hasOrders">取消</el-button>
+      <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing">保存</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Edit" @click="startEditAll()" v-if="!isAnyEditing">编辑预算</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消</el-button>
       <el-button type="primary" :icon="Plus" @click="showOrderSelector = true">添加订单</el-button>
       <el-button type="primary" :icon="Refresh" @click="loadOrders()">刷新</el-button>
     </template>
 
-    <el-table row-key="id" border :data="editableOrders" show-overflow-tooltip empty-text="暂无相关订单" @row-dblclick="handleRowDblClick">
-      <el-table-column label="订单编号" prop="orderNo" width="150" :formatter="appGridFormatter.onEmpty('待生成')"/>
-      <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderStatus)"/>
-      <el-table-column label="客户订单号" prop="customerOrderNo" width="120"/>
-      <el-table-column label="客户子单号" prop="customerOrderItemNo" width="120"/>
-      <el-table-column label="款号" prop="styleNo" width="120"/>
-      <el-table-column label="品名" prop="productName" width="120"/>
-      <el-table-column label="尺码" prop="sizes" width="150" :formatter="appGridFormatter.array()"/>
-      <el-table-column label="颜色" prop="colors" width="150" :formatter="appGridFormatter.array()"/>
-      <el-table-column label="单价" prop="unitPrice" align="right" width="100" v-slot="{row}">
-        <span v-if="row.unitPrice" size="small">{{ Utils.formatter.money(row.unitPrice, {currency: row.currency}) }}</span>
+    <el-table row-key="id" border :data="editableOrders" show-overflow-tooltip native-scrollbar empty-text="暂无相关订单" @row-dblclick="handleRowDblClick">
+      <el-table-column label="订单编号" prop="item.orderNo" width="150" :formatter="appGridFormatter.onEmpty('待生成')"/>
+      <el-table-column label="状态" prop="item.status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderStatus)"/>
+      <el-table-column label="客户订单号" prop="item.customerOrderNo" width="120"/>
+      <el-table-column label="客户子单号" prop="item.customerOrderItemNo" width="120"/>
+      <el-table-column label="款号" prop="item.styleNo" width="120"/>
+      <el-table-column label="品名" prop="item.productName" width="120"/>
+      <el-table-column label="尺码" prop="item.sizes" width="150" :formatter="appGridFormatter.array()"/>
+      <el-table-column label="颜色" prop="item.colors" width="150" :formatter="appGridFormatter.array()"/>
+      <el-table-column label="单价" prop="item.unitPrice" width="100" v-slot="{row}">
+        <span v-if="row.item.unitPrice" size="small">{{ Utils.formatter.money(row.item.unitPrice, {currency: row.item.currency}) }}</span>
       </el-table-column>
-      <el-table-column label="交期" prop="deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-      <el-table-column label="加工费" align="right" width="100" header-align="center" v-slot="{row}">
-        <template v-if="row.isEditing">
-          <inline-editor v-model="row.budget.processingFee" type="number" :precision="2" :is-editing="row.isEditing" @input="handleBudgetChange(row)" @change="handleBudgetChange(row)"/>
-        </template>
-        <span v-else-if="row.budget?.processingFee" size="small">{{ Utils.formatter.money(row.budget.processingFee, {currency: row.currency}) }}</span>
+      <el-table-column label="加工费" prop="item.budget.processingFee" width="80" v-slot="{row}">
+        <inline-editor v-if="row.isEditing" v-model="row.item.budget!.processingFee" type="number" :precision="2" :is-editing="row.isEditing" @change="() => markChanged(row)"/>
+        <span v-else-if="row.item.budget?.processingFee != null" size="small">{{ Utils.formatter.money(row.item.budget.processingFee, {currency: row.item.currency}) }}</span>
       </el-table-column>
-      <el-table-column label="物料费" align="right" width="100" header-align="center" v-slot="{row}">
-        <template v-if="row.isEditing">
-          <inline-editor v-model="row.budget.materialFee" type="number" :precision="2" :is-editing="row.isEditing" @input="handleBudgetChange(row)" @change="handleBudgetChange(row)"/>
-        </template>
-        <span v-else-if="row.budget?.materialFee" size="small">{{ Utils.formatter.money(row.budget.materialFee, {currency: row.currency}) }}</span>
+      <el-table-column label="物料费" prop="item.budget.materialFee" width="80" v-slot="{row}">
+        <inline-editor v-if="row.isEditing" v-model="row.item.budget!.materialFee" type="number" :precision="2" :is-editing="row.isEditing" @change="() => markChanged(row)"/>
+        <span v-else-if="row.item.budget?.materialFee != null" size="small">{{ Utils.formatter.money(row.item.budget.materialFee, {currency: row.item.currency}) }}</span>
       </el-table-column>
-      <el-table-column label="运输费" align="right" width="100" header-align="center" v-slot="{row}">
-        <template v-if="row.isEditing">
-          <inline-editor v-model="row.budget.shippingFee" type="number" :precision="2" :is-editing="row.isEditing" @input="handleBudgetChange(row)" @change="handleBudgetChange(row)"/>
-        </template>
-        <span v-else-if="row.budget?.shippingFee" size="small">{{ Utils.formatter.money(row.budget.shippingFee, {currency: row.currency}) }}</span>
+      <el-table-column label="运输费" prop="item.budget.shippingFee" width="80" v-slot="{row}">
+        <inline-editor v-if="row.isEditing" v-model="row.item.budget!.shippingFee" type="number" :precision="2" :is-editing="row.isEditing" @change="() => markChanged(row)"/>
+        <span v-else-if="row.item.budget?.shippingFee != null" size="small">{{ Utils.formatter.money(row.item.budget.shippingFee, {currency: row.item.currency}) }}</span>
       </el-table-column>
-      <el-table-column label="管理费" align="right" width="100" header-align="center" v-slot="{row}">
-        <template v-if="row.isEditing">
-          <inline-editor v-model="row.budget.managementFee" type="number" :precision="2" :is-editing="row.isEditing" @input="handleBudgetChange(row)" @change="handleBudgetChange(row)"/>
-        </template>
-        <span v-else-if="row.budget?.managementFee" size="small">{{ Utils.formatter.money(row.budget.managementFee, {currency: row.currency}) }}</span>
+      <el-table-column label="管理费" prop="item.budget.managementFee" width="80" v-slot="{row}">
+        <inline-editor v-if="row.isEditing" v-model="row.item.budget!.managementFee" type="number" :precision="2" :is-editing="row.isEditing" @change="() => markChanged(row)"/>
+        <span v-else-if="row.item.budget?.managementFee != null" size="small">{{ Utils.formatter.money(row.item.budget.managementFee, {currency: row.item.currency}) }}</span>
       </el-table-column>
-      <el-table-column label="其他费" align="right" width="100" header-align="center" v-slot="{row}">
-        <template v-if="row.isEditing">
-          <inline-editor v-model="row.budget.otherFee" type="number" :precision="2" :is-editing="row.isEditing" @input="handleBudgetChange(row)" @change="handleBudgetChange(row)"/>
-        </template>
-        <span v-else-if="row.budget?.otherFee" size="small">{{ Utils.formatter.money(row.budget.otherFee, {currency: row.currency}) }}</span>
+      <el-table-column label="其他费" prop="item.budget.otherFee" width="80" v-slot="{row}">
+        <inline-editor v-if="row.isEditing" v-model="row.item.budget!.otherFee" type="number" :precision="2" :is-editing="row.isEditing" @change="() => markChanged(row)"/>
+        <span v-else-if="row.item.budget?.otherFee != null" size="small">{{ Utils.formatter.money(row.item.budget.otherFee, {currency: row.item.currency}) }}</span>
       </el-table-column>
-      <el-table-column label="总费用" align="right" width="100" header-align="center" v-slot="{row}">
-        <span v-if="row.budget?.totalFee" size="small">{{ Utils.formatter.money(row.budget.totalFee, {currency: row.currency}) }}</span>
+      <el-table-column label="总费用" prop="item.budget.totalFee" width="80" v-slot="{row}">
+        <span v-if="row.item.budget?.totalFee != null" size="small">{{ Utils.formatter.money(row.item.budget.totalFee, {currency: row.item.currency}) }}</span>
       </el-table-column>
-      <el-table-column label="GP" align="right" width="100" header-align="center" v-slot="{row}">
-        <span v-if="row.budget?.gp != null" size="small">{{ Utils.formatter.number(row.budget.gp, {digits: 2}) }}%</span>
+      <el-table-column label="GP(%)" prop="item.budget.gp" width="100" v-slot="{row}">
+        <span>{{ row.item.budget?.gp != null ? Utils.formatter.number(row.item.budget.gp, {digits: 2}) + '%' : '-' }}</span>
       </el-table-column>
-      <el-table-column label="备注" prop="remark" min-width="200"/>
+      <el-table-column label="交期" prop="item.deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+      <el-table-column label="备注" prop="item.remark" min-width="200"/>
       <el-table-column label="操作" width="100" fixed="right" align="center">
         <template #default="{row}">
-          <el-button type="danger" size="small" :icon="Delete" @click="handleUnbindOrder(row)">移除</el-button>
+          <el-button type="danger" size="small" :icon="Delete" @click="handleUnbindOrder(row.item)">移除</el-button>
         </template>
       </el-table-column>
     </el-table>
-    <sales-order-stat-line :sales-orders="ordersGrid.rows"/>
+    <sales-order-stat-line :sales-orders="editableOrders.map(item => item.item)"/>
     <sales-order-selector v-model="showOrderSelector" :order-loader="loadUnboundOrders" @confirm="handleBindOrders"/>
   </app-panel>
 </template>
 
 <script setup lang="ts">
-import {computed, ref} from 'vue'
+import {ref} from 'vue'
 import {Back, Check, Delete, Edit, List, Plus, Refresh} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto.ts";
 import type {SalesOrderExecutionDto} from "@/application/model/dto/SalesOrderExecutionDto.ts";
 import salesOrderExecutionApi from "@/application/api/salesOrderExecutionApi.ts";
-import salesOrderApi from "@/application/api/salesOrderApi.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import useDataGrid from "@/framework/util/useDataGrid.ts";
 import SalesOrderSelector from "@/application/view/component/select/SalesOrderSelector.vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import SalesOrderStatLine from "@/application/view/component/order/SalesOrderStatLine.vue";
 import Utils from "@/framework/util/Utils.ts";
-import InlineEditor from "@/application/view/component/common/InlineEditor.vue";
+import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
-
-interface EditableOrder extends SalesOrderDto {
-  isEditing: boolean;
-  isChanged: boolean;
-  budget: NonNullable<SalesOrderDto['budget']>;
-}
-
-const orders = defineModel<SalesOrderDto[]>('orders')
+import InlineEditor from "@/application/view/component/common/InlineEditor.vue";
+import type {BudgetSaveCommand} from "@/application/model/command/BudgetSaveCommand.ts";
 
 const props = defineProps<{
   execution: SalesOrderExecutionDto
@@ -106,148 +88,29 @@ const props = defineProps<{
 
 const emits = defineEmits(['orders-changed'])
 
-const ordersGrid = useDataGrid<SalesOrderDto>()
 const showOrderSelector = ref(false)
-const editableOrders = ref<EditableOrder[]>([])
-const saving = useLoading()
+const loading = useLoading()
 
-const hasOrders = computed(() => editableOrders.value.length > 0)
-const isAnyEditing = computed(() => editableOrders.value.some(item => item.isEditing))
-
-const formatMoney = (value: number | null | undefined) => {
-  if (value == null) return '-'
-  return Utils.formatter.number(value, {digits: 2})
-}
-
-const formatGp = (value: number | null | undefined) => {
-  if (value == null) return '-'
-  return Utils.formatter.number(value, {digits: 2}) + '%'
-}
-
-const calculateTotalFee = (order: EditableOrder) => {
-  if (!order.budget) {
-    order.budget = {}
-  }
-  const processingFee = order.budget.processingFee || 0
-  const materialFee = order.budget.materialFee || 0
-  const shippingFee = order.budget.shippingFee || 0
-  const managementFee = order.budget.managementFee || 0
-  const otherFee = order.budget.otherFee || 0
-  order.budget.totalFee = processingFee + materialFee + shippingFee + managementFee + otherFee
-  calculateGp(order)
-}
-
-const calculateGp = (order: EditableOrder) => {
-  if (!order.budget) {
-    order.budget = {}
-  }
-  const unitPrice = order.unitPrice
-  const totalFee = order.budget.totalFee
-  if (unitPrice != null && totalFee != null && unitPrice > 0) {
-    const gp = ((unitPrice - totalFee) / unitPrice) * 100
-    order.budget = {
-      ...order.budget,
-      gp: Number(gp.toFixed(2))
-    }
-  } else {
-    order.budget = {
-      ...order.budget,
-      gp: null
-    }
-  }
-}
-
-const handleBudgetChange = (order: EditableOrder) => {
-  order.isChanged = true
-  calculateTotalFee(order)
-}
-
-const startEditAll = () => {
-  editableOrders.value.forEach(order => {
-    order.isEditing = true
-    if (!order.budget) {
-      order.budget = {}
-    }
-  })
-}
-
-const cancelEdit = () => {
-  editableOrders.value.forEach(order => {
-    order.isEditing = false
-    order.isChanged = false
-  })
-  loadOrders()
-}
-
-const handleRowDblClick = (row: EditableOrder) => {
-  if (!row.isEditing) {
-    row.isEditing = true
-    if (!row.budget) {
-      row.budget = {}
-    }
-  }
-}
-
-const saveAllBudgets = async () => {
-  const changedOrders = editableOrders.value.filter(order => order.isChanged && order.isEditing)
-  if (changedOrders.length === 0) {
-    Notifier.messageWarning('没有需要保存的变更')
-    return
-  }
-
-  try {
-    saving.startLoading()
-    const ordersToSave = changedOrders.map(editableOrder => ({
-      id: editableOrder.id,
-      budget: editableOrder.budget
-    } as SalesOrderDto))
-    await salesOrderExecutionApi.batchSaveBudget(props.execution.id!, ordersToSave)
-    Notifier.messageSuccess('保存成功')
-    cancelEdit()
-    emits('orders-changed')
-  } catch (error) {
-    console.error('保存订单预算失败:', error)
-    const errorMessage = error instanceof Error ? error.message : '保存失败'
-    Notifier.messageError(`保存失败: ${errorMessage}`)
-  } finally {
-    saving.finishLoading()
-  }
-}
+const {
+  markChanged,
+  startEdit,
+  startEditAll,
+  getChangedItems,
+  merge,
+  initial,
+  restore,
+  editableItems: editableOrders,
+  isAnyEditing,
+  isAnyChange
+} = useArrayEditor<SalesOrderDto>([])
 
 const loadOrders = async () => {
   try {
-    ordersGrid.startLoading()
+    loading.startLoading()
     const result = await salesOrderExecutionApi.listBoundOrders(props.execution.id!)
-    ordersGrid.updateRows(result)
-    orders.value = result
-    editableOrders.value = result.map(order => {
-      const orderCopy = {...order}
-      if (orderCopy.budget) {
-        orderCopy.budget = {
-          processingFee: orderCopy.budget.processingFee,
-          materialFee: orderCopy.budget.materialFee,
-          shippingFee: orderCopy.budget.shippingFee,
-          managementFee: orderCopy.budget.managementFee,
-          otherFee: orderCopy.budget.otherFee,
-          totalFee: orderCopy.budget.totalFee,
-          gp: orderCopy.budget.gp
-        }
-      } else {
-        orderCopy.budget = {}
-      }
-      calculateTotalFee(orderCopy as EditableOrder)
-      return {
-        ...orderCopy,
-        isEditing: false,
-        isChanged: false
-      } as EditableOrder
-    })
-  } catch (error) {
-    console.error('加载订单失败:', error)
-    ordersGrid.updateRows([])
-    editableOrders.value = []
+    initial(result)
   } finally {
-    ordersGrid.finishLoading()
+    loading.finishLoading()
   }
 }
 
@@ -285,6 +148,45 @@ const handleUnbindOrder = async (order: SalesOrderDto) => {
   }
 }
 
+const cancelEdit = async () => {
+  if (isAnyChange.value) {
+    await Notifier.messageConfirm('您对订单预算有更改未保存，您确认要取消编辑吗？')
+  }
+  restore()
+}
+
+const saveAll = async () => {
+  try {
+    loading.startLoading()
+    const {changed} = getChangedItems()
+
+    if (changed.length === 0) {
+      merge()
+      Notifier.messageWarning('没有需要保存的更改')
+      return
+    }
+
+    const commands: BudgetSaveCommand[] = changed.map(order => ({
+      salesOrderId: order.id!,
+      budget: order.budget!
+    }))
+    await salesOrderExecutionApi.saveBudgets(props.execution.id!, commands)
+    Notifier.messageSuccess('保存成功')
+    await loadOrders()
+    merge()
+    emits('orders-changed')
+  } finally {
+    loading.finishLoading()
+  }
+}
+
+const handleRowDblClick = (row: EditableItem<SalesOrderDto>) => {
+  if (!row.isEditing) {
+    startEdit(row)
+  }
+}
+
 loadOrders();
 </script>
+
 

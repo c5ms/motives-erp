@@ -4,8 +4,10 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Objects;
 
 @Getter
 @Setter
@@ -15,68 +17,82 @@ public class SalesOrderBudget {
     /**
      * 单件加工费
      */
-    private BigDecimal processingFee;
+    private BigDecimal processingFee = BigDecimal.ZERO;
 
     /**
      * 单件物料费
      */
-    private BigDecimal materialFee;
+    private BigDecimal materialFee = BigDecimal.ZERO;
 
     /**
      * 单件运输费
      */
-    private BigDecimal shippingFee;
+    private BigDecimal shippingFee = BigDecimal.ZERO;
 
     /**
      * 单件管理费
      */
-    private BigDecimal managementFee;
+    private BigDecimal managementFee = BigDecimal.ZERO;
 
     /**
      * 单件其他费
      */
-    private BigDecimal otherFee;
+    private BigDecimal otherFee = BigDecimal.ZERO;
 
     /**
      * 单件总费用
      */
-    private BigDecimal totalFee;
+    private BigDecimal totalFee = BigDecimal.ZERO;
 
     /**
      * gp
      */
-    private BigDecimal gp;
+    private BigDecimal gp = BigDecimal.ZERO;
 
+    public static SalesOrderBudget empty() {
+        return SalesOrderBudget.builder().build();
+    }
 
     @Builder
-    public static SalesOrderBudget of(BigDecimal processingFee, BigDecimal materialFee, BigDecimal shippingFee, BigDecimal managementFee, BigDecimal otherFee) {
+    public static SalesOrderBudget of(BigDecimal processingFee,
+                                      BigDecimal materialFee,
+                                      BigDecimal shippingFee,
+                                      BigDecimal managementFee,
+                                      BigDecimal otherFee,
+                                      BigDecimal unitPrice) {
+
         var budget = new SalesOrderBudget();
         budget.setProcessingFee(processingFee);
         budget.setMaterialFee(materialFee);
         budget.setShippingFee(shippingFee);
         budget.setManagementFee(managementFee);
         budget.setOtherFee(otherFee);
-        budget.calculateTotalFee();
+
+        // 计算总成本
+        budget.totalFee = BigDecimal.ZERO;
+        budget.totalFee = budget.totalFee.add(processingFee == null ? BigDecimal.ZERO : processingFee);
+        budget.totalFee = budget.totalFee.add(materialFee == null ? BigDecimal.ZERO : materialFee);
+        budget.totalFee = budget.totalFee.add(shippingFee == null ? BigDecimal.ZERO : shippingFee);
+        budget.totalFee = budget.totalFee.add(managementFee == null ? BigDecimal.ZERO : managementFee);
+        budget.totalFee = budget.totalFee.add(otherFee == null ? BigDecimal.ZERO : otherFee);
+
+        // 计算毛利率
+        if (null != unitPrice) {
+            var subtract = unitPrice.subtract(budget.totalFee);
+            budget.gp = subtract.divide(unitPrice, 4, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(100));
+        }
+
         return budget;
     }
 
-    private void calculateTotalFee() {
-        BigDecimal totalFee = processingFee == null ? BigDecimal.ZERO : processingFee;
-        totalFee = totalFee.add(materialFee == null ? BigDecimal.ZERO : materialFee);
-        totalFee = totalFee.add(shippingFee == null ? BigDecimal.ZERO : shippingFee);
-        totalFee = totalFee.add(managementFee == null ? BigDecimal.ZERO : managementFee);
-        totalFee = totalFee.add(otherFee == null ? BigDecimal.ZERO : otherFee);
-        this.totalFee = totalFee;
+    // todo 检查预算的有效性逻辑是否合理
+    public boolean isEffective() {
+        return !Objects.equals(this.totalFee, BigDecimal.ZERO) &&
+               !Objects.equals(this.gp, BigDecimal.ZERO) &&
+               !Objects.equals(this.processingFee, BigDecimal.ZERO) &&
+               !Objects.equals(this.materialFee, BigDecimal.ZERO) &&
+               !Objects.equals(this.shippingFee, BigDecimal.ZERO) &&
+               !Objects.equals(this.managementFee, BigDecimal.ZERO) &&
+               !Objects.equals(this.otherFee, BigDecimal.ZERO);
     }
-
-    public SalesOrderBudget calculateGP(BigDecimal unitPrice) {
-        if (unitPrice != null && totalFee != null && unitPrice.compareTo(BigDecimal.ZERO) > 0) {
-            var subtract = unitPrice.subtract(totalFee);
-            this.gp = subtract.divide(unitPrice, 4, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(100));
-        } else {
-            this.gp = null;
-        }
-        return this;
-    }
-
 }
