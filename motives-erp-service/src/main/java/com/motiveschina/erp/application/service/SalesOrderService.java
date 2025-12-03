@@ -64,6 +64,7 @@ public class SalesOrderService {
         salesOrder.setPaymentMethod(dto.getPaymentMethod());
         salesOrder.setRemark(dto.getRemark());
 
+        salesOrder.tidyState();
         return salesOrderRepository.save(salesOrder);
     }
 
