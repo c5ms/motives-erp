@@ -29,7 +29,7 @@ public class SerialTemplate {
         var today = LocalDate.now();
 
         // 使用悲观锁获取或创建当天的流水号记录
-        var serialNumber = serialRepository.findByOrderTypeAndDateWithLock(noType, today).orElseGet(() -> createNewSerialNumber(noType, today));
+        var serialNumber = serialRepository.findByTypeAndDateWithLock(noType, today).orElseGet(() -> createNewSerialNumber(noType, today));
 
         // 递增序列号
         serialNumber.incrementSequence();
