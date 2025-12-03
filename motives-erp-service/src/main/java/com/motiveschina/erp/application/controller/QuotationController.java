@@ -81,7 +81,7 @@ public class QuotationController {
     @GetMapping("quotation.list")
     public List<QuotationDto> list(@ParameterObject QuotationQuery query,
                                    @ParameterObject @SortDefault(sort = "id", direction = Direction.DESC) Sort sort) {
-        var quotations = quotationService.listQuotations(query, sort);
+        var quotations = quotationService.list(query, sort);
         return quotations.stream().map(quotationConverter::toDto).toList();
     }
 }

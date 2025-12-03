@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.application.model.vo.QuotationItemVo;
 import com.motiveschina.erp.domain.order.OrderBudgetStatus;
 import com.motiveschina.erp.domain.order.SalesOrderStatus;
 import com.motiveschina.erp.domain.order.SalesOrderType;
@@ -88,6 +89,9 @@ public class SalesOrderDto {
 
     @Schema(description = "报价单明细ID")
     private Long quotationItemId;
+
+    @Schema(description = "报价项信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private QuotationItemVo quotation;
 
     @Schema(description = "执行规划ID")
     private Long executionId;

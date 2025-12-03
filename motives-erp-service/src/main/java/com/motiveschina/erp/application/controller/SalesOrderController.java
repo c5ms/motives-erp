@@ -46,9 +46,8 @@ public class SalesOrderController {
     @GetMapping("salesOrder.query")
     public PageResult<SalesOrderDto> query(@ParameterObject SalesOrderQuery query,
                                            @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
-        var result = salesOrderService.querySalesOrders(query, pageable);
-        return PageResult.of(result.getContent(), result.getTotalElements())
-            .map(salesOrderConverter::toDto);
+        var result = salesOrderService.query(query, pageable);
+        return PageResult.of(result.getContent(), result.getTotalElements()).map(salesOrderConverter::toDto);
     }
 
 

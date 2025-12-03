@@ -274,4 +274,13 @@ public class SalesOrder extends AbstractDomainRoot {
     }
 
 
+    public void applyQuotation(QuotationItem item) {
+        this.quotationId = item.getQuotation().getId();
+        this.quotationItemId = item.getId();
+    }
+
+    public void applyQuotation(Quotation quotation, Long quotationItemId) {
+        var quotationItem = quotation.findItem(quotationItemId);
+        quotationItem.ifPresent(this::applyQuotation);
+    }
 }
