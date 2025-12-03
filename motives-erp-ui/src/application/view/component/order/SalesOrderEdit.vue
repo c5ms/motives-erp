@@ -4,7 +4,7 @@
       <app-panel title="订单信息" :icon="FileText" :is-loading="salesOrderDetail.isLoading">
         <template #title>
           <span>订单</span>
-          <span v-if="salesOrderDetail.data!.orderNo" class="ml-2">{{ salesOrderDetail.data!.orderNo }}</span>
+          <span v-if="salesOrderDetail.data!.no" class="ml-2">{{ salesOrderDetail.data!.no }}</span>
           <app-dict-render class="ml-2" :dictionary="SysDictionary.SalesOrderStatus" :value="salesOrderDetail.data!.status"/>
         </template>
         <template #buttons>

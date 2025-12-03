@@ -4,7 +4,7 @@
 
       <template #form>
         <app-grid-params-field label="订单编号">
-          <el-input v-model="salesOrderGridParams.query.orderNo" clearable placeholder="请输入订单编号"/>
+          <el-input v-model="salesOrderGridParams.query.no" clearable placeholder="请输入订单编号"/>
         </app-grid-params-field>
         <app-grid-params-field label="款号">
           <el-input v-model="salesOrderGridParams.query.styleNo" clearable placeholder="请输入款号"/>
@@ -31,7 +31,7 @@
 
       <template #data>
         <el-table height="100%" row-key="id" border :data="salesOrderGrid.rows" highlight-current-row show-overflow-tooltip>
-          <el-table-column label="订单编号" prop="orderNo" width="140" :formatter="appGridFormatter.link(handleOpenSalesOrder)"/>
+          <el-table-column label="订单编号" prop="no" width="140" :formatter="appGridFormatter.link(handleOpenSalesOrder)"/>
           <el-table-column label="订单日期" prop="orderDate" width="120" :formatter="appGridFormatter.date('YYYY-MM-DD')"/>
           <el-table-column label="款号" prop="styleNo" width="140" />
           <el-table-column label="客户" prop="customerName" width="180"/>
@@ -193,7 +193,7 @@ const handleCopySalesOrder = (salesOrder: SalesOrderDto) => {
     delete copy.id;
     delete copy.version;
     copy.status = SalesOrderStatus.DRAFT.name;
-    copy.orderNo = undefined;
+    copy.no = undefined;
     copy.items?.forEach((item: SalesOrderItemDto) => {
       delete item.id;
     });

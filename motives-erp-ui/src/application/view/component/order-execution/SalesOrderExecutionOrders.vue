@@ -13,7 +13,7 @@
     </template>
 
     <el-table row-key="id" border :data="editableOrders" show-overflow-tooltip native-scrollbar empty-text="暂无相关订单" @row-dblclick="handleRowDblClick">
-      <el-table-column label="订单编号" prop="item.orderNo" width="150" :formatter="appGridFormatter.onEmpty('待生成')"/>
+      <el-table-column label="订单编号" prop="item.no" width="150" :formatter="appGridFormatter.onEmpty('待生成')"/>
       <el-table-column label="状态" prop="item.status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderStatus)"/>
       <el-table-column label="客户订单号" prop="item.customerOrderNo" width="120"/>
       <el-table-column label="客户子单号" prop="item.customerOrderItemNo" width="120"/>
@@ -136,7 +136,7 @@ const handleBindOrders = async (selectedOrders: SalesOrderDto[]) => {
 }
 
 const handleUnbindOrder = async (order: SalesOrderDto) => {
-  await Notifier.messageConfirm(`确定要移除订单 ${order.orderNo} 的绑定关系吗？`)
+  await Notifier.messageConfirm(`确定要移除订单 ${order.no} 的绑定关系吗？`)
   try {
     await salesOrderExecutionApi.removeOrders(props.execution.id!, [order.id!])
     Notifier.messageSuccess('移除成功')
