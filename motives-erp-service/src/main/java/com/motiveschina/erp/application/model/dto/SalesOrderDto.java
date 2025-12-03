@@ -151,7 +151,5 @@ public class SalesOrderDto {
 
     @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime updateAt;
-
-
 }
 
