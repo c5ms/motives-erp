@@ -8,9 +8,9 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum OrderBudgetStatus implements DomainEnum {
 
-    NONE("NONE", "未做预算"),
+    PENDING("PENDING", "未做预算"),
     DRAFT("DRAFT", "草稿"),
-    DONE("DONE", "已完成");
+    EFFECTIVE("EFFECTIVE", "已完成");
 
     private final String code;
     private final String label;

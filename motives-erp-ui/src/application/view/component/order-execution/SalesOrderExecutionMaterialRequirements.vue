@@ -19,7 +19,7 @@
       </el-table-column>
       <el-table-column label="订单项" width="130" v-slot="{row}">
         <span v-if="row.orderItem && row.order">
-          {{ row.orderItem.color || '-' }}-{{ row.orderItem.size || '-' }}-{{ row.orderItem.quantity || 0 }}
+          {{ row.orderItem.color || '-' }}-{{ row.orderItem.size || '-' }}-{{ row.orderItem.originalQuantity || 0 }}
           <app-dict-render v-if="row.order.unit" :dictionary="bizDictionary.GarmentUnit" :value="row.order.unit" plain class="ml-1"/>
         </span>
         <span v-else class="text-gray-400">-</span>

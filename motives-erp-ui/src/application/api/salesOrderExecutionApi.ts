@@ -4,6 +4,7 @@ import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto";
 import type {SalesOrderExecutionQuery} from "@/application/model/query/SalesOrderExecutionQuery";
 import type {SalesOrderExecutionDto} from "@/application/model/dto/SalesOrderExecutionDto";
 import type {SalesOrderMaterialDto} from "@/application/model/dto/SalesOrderMaterialDto";
+import type {BudgetSaveCommand} from "@/application/model/command/BudgetSaveCommand";
 
 const salesOrderExecutionApi = {
   query(params: SalesOrderExecutionQuery, page: PageQuery) {
@@ -58,8 +59,8 @@ const salesOrderExecutionApi = {
     return http.post<SalesOrderMaterialDto>(`salesOrderExecution.revokeMaterial?materialId=${materialId}`)
   },
 
-  batchSaveBudget(executionId: number, salesOrders: SalesOrderDto[]) {
-    return http.post(`salesOrderExecution.batchSaveBudget?executionId=${executionId}`, salesOrders);
+  saveBudgets(executionId: number, commands: BudgetSaveCommand[]) {
+    return http.post(`salesOrderExecution.saveBudgets?executionId=${executionId}`, commands);
   }
 };
 

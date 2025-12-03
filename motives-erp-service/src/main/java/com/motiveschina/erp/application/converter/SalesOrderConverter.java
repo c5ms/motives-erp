@@ -56,7 +56,7 @@ public class SalesOrderConverter {
             .customerOrderNo(salesOrder.getCustomerOrderNo())
             .customerOrderItemNo(salesOrder.getCustomerOrderItemNo())
             .budget(budget)
-            .orderBudgetStatus(salesOrder.getOrderBudgetStatus())
+            .budgetStatus(salesOrder.getBudgetStatus())
             .unitPrice(salesOrder.getUnitPrice())
             .deliveryDate(salesOrder.getDeliveryDate())
             .deliveryAddress(salesOrder.getDeliveryAddress())
@@ -116,7 +116,7 @@ public class SalesOrderConverter {
             .colorEn(item.getColorEn())
             .colorCode(item.getColorCode())
             .size(item.getSize())
-            .quantity(item.getQuantity())
+            .originalQuantity(item.getOriginalQuantity())
             .cuttingQuantity(item.getCuttingQuantity())
             .cuttingRate(item.getCuttingRate())
             .totalQuantity(item.getTotalQuantity())
@@ -146,7 +146,7 @@ public class SalesOrderConverter {
             .remark(item.getRemark())
             .color(item.getColor())
             .size(item.getSize())
-            .quantity(item.getQuantity())
+            .originalQuantity(item.getOriginalQuantity())
             .build();
     }
 
@@ -188,7 +188,7 @@ public class SalesOrderConverter {
             .id(item.getId())
             .color(item.getColor())
             .size(item.getSize())
-            .quantity(item.getQuantity())
+            .originalQuantity(item.getOriginalQuantity())
             .build();
     }
 }

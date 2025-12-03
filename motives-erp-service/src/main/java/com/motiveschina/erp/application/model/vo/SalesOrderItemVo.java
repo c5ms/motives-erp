@@ -23,6 +23,6 @@ public class SalesOrderItemVo {
     private String size;
 
     @Schema(description = "数量")
-    private Integer quantity;
+    private Integer originalQuantity;
 }
 

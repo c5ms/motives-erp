@@ -65,8 +65,8 @@ public class SalesOrderItem extends AbstractDomainRoot {
     /**
      * 订单数量
      */
-    @Column (name = "quantity", nullable = false)
-    private Integer quantity;
+    @Column (name = "original_quantity", nullable = false)
+    private Integer originalQuantity;
 
     /**
      * 加裁数量（存在负值）
@@ -99,9 +99,9 @@ public class SalesOrderItem extends AbstractDomainRoot {
     private String remark;
 
     public void calculateQuantityAndRate() {
-        this.totalQuantity = this.quantity + this.cuttingQuantity;
+        this.totalQuantity = this.originalQuantity + this.cuttingQuantity;
         this.cuttingRate = BigDecimal.valueOf(this.cuttingQuantity)
-            .divide(BigDecimal.valueOf(this.quantity), 4, RoundingMode.HALF_UP)
+            .divide(BigDecimal.valueOf(this.originalQuantity), 4, RoundingMode.HALF_UP)
             .multiply(BigDecimal.valueOf(100));
     }
 

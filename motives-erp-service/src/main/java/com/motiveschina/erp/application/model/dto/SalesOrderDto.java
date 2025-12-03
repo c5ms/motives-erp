@@ -157,7 +157,7 @@ public class SalesOrderDto {
 
     @Schema(description = "预算状态")
     @Builder.Default
-    private OrderBudgetStatus orderBudgetStatus = OrderBudgetStatus.NONE;
+    private OrderBudgetStatus budgetStatus = OrderBudgetStatus.PENDING;
 
     @Schema(description = "预算状态")
     @Builder.Default

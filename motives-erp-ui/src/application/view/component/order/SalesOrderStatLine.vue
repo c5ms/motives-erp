@@ -33,7 +33,7 @@ const totalQuantity = computed(() => {
   for (const order of orders.value) {
     const items = order.items || []
     if (Array.isArray(items) && items.length > 0) {
-      total += items.reduce((sum, item) => sum + (item.quantity || 0), 0)
+      total += items.reduce((sum, item) => sum + (item.originalQuantity || 0), 0)
     }
   }
   return total
@@ -47,7 +47,7 @@ const amountByCurrency = computed(() => {
     if (!Array.isArray(items) || items.length === 0) {
       continue
     }
-    const quantity = items.reduce((sum, item) => sum + (item.quantity || 0), 0)
+    const quantity = items.reduce((sum, item) => sum + (item.originalQuantity || 0), 0)
     const unitPrice = order.unitPrice || 0
     const amount = quantity * unitPrice
     const currency = order.currency || 'CNY'
