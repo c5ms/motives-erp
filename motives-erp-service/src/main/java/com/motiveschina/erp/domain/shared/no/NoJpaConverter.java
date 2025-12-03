@@ -4,10 +4,10 @@ import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
 @Converter(autoApply = true)
-public class OrderNoJpaConverter implements AttributeConverter<OrderNo, String> {
+public class NoJpaConverter implements AttributeConverter<No, String> {
 
     @Override
-    public String convertToDatabaseColumn(OrderNo attribute) {
+    public String convertToDatabaseColumn(No attribute) {
         if (attribute == null) {
             return null;
         }
@@ -15,10 +15,10 @@ public class OrderNoJpaConverter implements AttributeConverter<OrderNo, String> 
     }
 
     @Override
-    public OrderNo convertToEntityAttribute(String dbData) {
+    public No convertToEntityAttribute(String dbData) {
         if (dbData == null) {
             return null;
         }
-        return OrderNo.parse(dbData);
+        return No.parse(dbData);
     }
 }

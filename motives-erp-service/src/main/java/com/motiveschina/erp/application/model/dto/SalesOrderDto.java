@@ -4,7 +4,7 @@ import com.motiveschina.erp.application.model.vo.QuotationItemVo;
 import com.motiveschina.erp.domain.order.OrderBudgetStatus;
 import com.motiveschina.erp.domain.order.SalesOrderStatus;
 import com.motiveschina.erp.domain.order.SalesOrderType;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -34,7 +34,7 @@ public class SalesOrderDto {
     private Long version;
 
     @Schema(description = "订单编号")
-    private OrderNo orderNo;
+    private No no;
 
     @NotNull(message = "订单日期不能为空")
     @Schema(description = "订单日期")

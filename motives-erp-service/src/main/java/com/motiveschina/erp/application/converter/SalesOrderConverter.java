@@ -52,7 +52,7 @@ public class SalesOrderConverter {
         return SalesOrderDto.builder()
             .id(salesOrder.getId())
             .version(salesOrder.getVersion())
-            .orderNo(salesOrder.getOrderNo())
+            .no(salesOrder.getNo())
             .orderDate(salesOrder.getOrderDate())
             .styleNo(salesOrder.getStyleNo())
             .orderType(salesOrder.getOrderType())
@@ -168,7 +168,7 @@ public class SalesOrderConverter {
         }
         return SalesOrderVo.builder()
             .id(salesOrder.getId())
-            .orderNo(salesOrder.getOrderNo())
+            .no(salesOrder.getNo())
             .customerOrderNo(salesOrder.getCustomerOrderNo())
             .customerOrderItemNo(salesOrder.getCustomerOrderItemNo())
             .styleNo(salesOrder.getStyleNo())

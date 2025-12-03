@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.common.serial;
 
-import com.motiveschina.erp.domain.shared.no.OrderType;
+import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.core.DomainRepository;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Lock;
@@ -16,6 +16,6 @@ public interface SerialRepository extends DomainRepository<Serial, Long> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT sn FROM Serial sn WHERE sn.orderType = :orderType AND sn.date = :date")
-    Optional<Serial> findByOrderTypeAndDateWithLock(@Param("orderType") OrderType orderType, @Param("date") LocalDate date);
+    Optional<Serial> findByOrderTypeAndDateWithLock(@Param("orderType") NoType noType, @Param("date") LocalDate date);
 
 }

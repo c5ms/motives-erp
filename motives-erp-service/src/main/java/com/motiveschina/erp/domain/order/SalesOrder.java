@@ -3,13 +3,12 @@ package com.motiveschina.erp.domain.order;
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.order.support.SalesOrderBudgetConverter;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
-import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.core.jpa.StringListConverter;
-import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -34,9 +33,9 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 订单编号(系统生成)
      */
-    @Convert(converter = OrderNoJpaConverter.class)
+    @Convert(converter = NoJpaConverter.class)
     @Column(name = "order_no", unique = true, length = 50)
-    private OrderNo orderNo;
+    private No no;
 
     /**
      * 订单日期

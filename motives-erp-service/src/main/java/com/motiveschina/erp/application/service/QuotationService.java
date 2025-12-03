@@ -4,7 +4,7 @@ import com.motiveschina.erp.application.model.dto.QuotationDto;
 import com.motiveschina.erp.application.model.query.QuotationQuery;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.order.*;
-import com.motiveschina.erp.domain.shared.no.OrderType;
+import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.application.service.support.SerialTemplate;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -33,7 +33,7 @@ public class QuotationService {
             .orElseGet(Quotation::new);
 
         if (quotation.isNew()) {
-            quotation.setNo(serialTemplate.nextSerialNumberString(OrderType.QUOTATION));
+            quotation.setNo(serialTemplate.nextSerialNumberString(NoType.QUOTATION));
             quotation.setStatus(QuotationStatus.DRAFT);
             quotation.setQuotationRound(1);
         }
