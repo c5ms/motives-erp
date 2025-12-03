@@ -100,6 +100,7 @@ export default {
     }
   },
 
+  // todo 重构 decimal 方法为number
   decimal(digits: number = 2) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue && cellValue !== 0) {
