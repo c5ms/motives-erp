@@ -7,6 +7,10 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+
 @Table(name = "sales_order_item")
 @Entity
 @Getter
@@ -21,9 +25,15 @@ public class SalesOrderItem extends AbstractDomainRoot {
     @JoinColumn(name = "sales_order_id", nullable = false)
     private SalesOrder salesOrder;
 
+    /**
+     *  产品类型
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "type", nullable = false, length = 20)
+    private SalesOrderItemType type;
 
     /**
-     * 大货颜色
+     *  颜色
      */
     @Column (name = "color", nullable = false, length = 50)
     private String color;
@@ -47,9 +57,52 @@ public class SalesOrderItem extends AbstractDomainRoot {
     private String size;
 
     /**
-     * 数量
+     * 总数量
+     */
+    @Column (name = "total_quantity", nullable = false)
+    private Integer totalQuantity;
+
+    /**
+     * 订单数量
      */
     @Column (name = "quantity", nullable = false)
     private Integer quantity;
+
+    /**
+     * 加裁数量（存在负值）
+     */
+    @Column (name = "cuttingQuantity")
+    private Integer cuttingQuantity = BigDecimal.ZERO.intValue();
+
+    /**
+     * 加裁率
+     */
+    @Column (name = "cutting_rate")
+    private BigDecimal cuttingRate = BigDecimal.ZERO;
+
+    /**
+     * 样品类型名称
+     */
+    @Column (name = "name", length = 50)
+    private String name;
+
+    /**
+     * 交付时间
+     */
+    @Column (name = "delivery_time", length = 50)
+    private LocalDate deliveryTime;
+
+    /**
+     * 备注
+     */
+    @Column (name = "remark", length = 100)
+    private String remark;
+
+    public void calculateQuantityAndRate() {
+        this.totalQuantity = this.quantity + this.cuttingQuantity;
+        this.cuttingRate = BigDecimal.valueOf(this.cuttingQuantity)
+            .divide(BigDecimal.valueOf(this.quantity), 4, RoundingMode.HALF_UP)
+            .multiply(BigDecimal.valueOf(100));
+    }
 
 }

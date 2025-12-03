@@ -82,6 +82,7 @@ public class SalesOrderExecutionService {
         // 更新预算状态
         execution.updateBudgetStatus(boundOrders);
         salesOrderExecutionRepository.save(execution);
+        execution.getMaterials().forEach(materialRequirementManager::createFor);
         return execution;
     }
 
@@ -98,6 +99,7 @@ public class SalesOrderExecutionService {
         // 更新预算状态
         execution.updateBudgetStatus(boundOrders);
         salesOrderExecutionRepository.save(execution);
+        execution.getMaterials().forEach(materialRequirementManager::createFor);
         return execution;
     }
 
@@ -125,7 +127,6 @@ public class SalesOrderExecutionService {
     public List<SalesOrderMaterial> saveMaterials(Long executionId, List<SalesOrderMaterialDto> materialDtos) {
         var execution = salesOrderExecutionRepository.require(executionId);
         var saved = new ArrayList<SalesOrderMaterial>();
-
         for (SalesOrderMaterialDto dto : materialDtos) {
             var soMat = Optional.ofNullable(dto.getId())
                 .flatMap(execution::findMaterial)
@@ -157,7 +158,7 @@ public class SalesOrderExecutionService {
         var material = salesOrderMaterialRepository.require(materialId);
         material.revoke();
         salesOrderMaterialRepository.save(material);
-        materialRequirementManager.cancel(material);
+        materialRequirementManager.revokeFor(material);
         return material;
     }
 

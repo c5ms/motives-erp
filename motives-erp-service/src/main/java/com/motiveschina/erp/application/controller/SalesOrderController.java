@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.controller;
 import com.motiveschina.erp.application.converter.SalesOrderConverter;
 import com.motiveschina.erp.application.model.dto.SalesOrderDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderItemDto;
+import com.motiveschina.erp.application.model.dto.SalesOrderSampleDto;
 import com.motiveschina.erp.application.model.query.SalesOrderQuery;
 import com.motiveschina.erp.application.service.SalesOrderService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -67,7 +68,7 @@ public class SalesOrderController {
     @Operation(summary = "保存订单明细")
     @PostMapping("salesOrder.saveItems")
     public List<SalesOrderItemDto> saveItems(@Parameter(description = "订单ID") @RequestParam Long orderId,
-                                              @RequestBody List<SalesOrderItemDto> itemDtos) {
+                                             @RequestBody List<SalesOrderItemDto> itemDtos) {
         var items = salesOrderService.saveItems(orderId, itemDtos);
         return items.stream().map(salesOrderConverter::toItemDto).toList();
     }
@@ -77,6 +78,21 @@ public class SalesOrderController {
     public void deleteItems(@Parameter(description = "订单ID") @RequestParam Long orderId,
                             @RequestBody List<Long> itemIds) {
         salesOrderService.deleteItems(orderId, itemIds);
+    }
+
+    @Operation(summary = "保存订单样品明细")
+    @PostMapping("salesOrder.saveSamples")
+    public List<SalesOrderSampleDto> saveSamples(@Parameter(description = "订单ID") @RequestParam Long orderId,
+                                                 @RequestBody List<SalesOrderSampleDto> sampleDtos) {
+        var items = salesOrderService.saveSamples(orderId, sampleDtos);
+        return items.stream().map(salesOrderConverter::toSampleDto).toList();
+    }
+
+    @Operation(summary = "删除订单样品明细")
+    @PostMapping("salesOrder.deleteSamples")
+    public void deleteSamples(@Parameter(description = "订单ID") @RequestParam Long orderId,
+                              @RequestBody List<Long> sampleIds) {
+        salesOrderService.deleteSamples(orderId, sampleIds);
     }
 
 }

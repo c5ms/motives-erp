@@ -14,7 +14,7 @@ export interface MaterialRequirementDto {
   color?: string;
   size?: string;
   demandQty?: number;
-  purchasedQty?: number;
+  acquiredQty?: number;
   purchasableQty?: number;
   status?: string;
 }

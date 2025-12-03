@@ -28,6 +28,8 @@ export interface SalesOrderMaterialDto {
   isConsumptionSeparated?: boolean;
   lossRate?: number;
   demandQty?: number;
+  acquiredQty?: number;
+  isCompleted?: boolean;
   sortNum?: number;
   color?: string;
   colors?: SalesOrderMaterialColorDto[];

@@ -72,7 +72,7 @@
           </template>
           <sales-order-execution-materials :execution="executionDetail.data!"
                                            :category="MaterialCategory.ACCESSORY.name"
-                                           @saved="handleMaterialsSaved"/>
+                                           @saved="loadExecution()"/>
         </el-tab-pane>
       </el-tabs>
 

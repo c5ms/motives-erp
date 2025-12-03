@@ -22,9 +22,18 @@
         <div v-if="salesOrderDetail.isReady">
           <el-form ref="salesOrderForm" :model="salesOrderDetail.data" label-width="10em">
             <div class="grid grid-cols-4">
-              <el-form-item label="客户" prop="customerId" :rules="[{required: true, message: '客户名称必填'}]">
-                 {{salesOrderDetail.data.customerName}}
-              </el-form-item>
+               <el-form-item label="客户" prop="customerId" :rules="[{required: true, message: '客户名称必填'}]">
+                           {{salesOrderDetail.data.customerName}}
+                </el-form-item>
+                 <el-form-item label="报价单" prop="quotationId">
+                                <quotation-select
+                                  v-model="salesOrderDetail.data.quotationId"
+                                  :customer-id="salesOrderDetail.data.customerId"
+                                  :customer-name="salesOrderDetail.data.customerName"
+                                  :style-no="salesOrderDetail.data.styleNo"
+                                  :disabled="!salesOrderDetail.isEditing"
+                                />
+                              </el-form-item>
               <el-form-item label="订单款号" prop="styleNo" :rules="[{required: true, message: '订单款号必填'}]">
                 <el-input v-model.trim="salesOrderDetail.data.styleNo" maxlength="50" clearable v-if="salesOrderDetail.isEditing"/>
                 <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.styleNo || '-' }}</span>
@@ -65,22 +74,6 @@
                 <el-date-picker v-model="salesOrderDetail.data.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日期" clearable style="width: 100%" v-if="salesOrderDetail.isEditing"/>
                 <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.deliveryDate || '-' }}</span>
               </el-form-item>
-              <el-form-item label="首样交期" prop="firstSampleDeliveryDate">
-                <el-date-picker v-model="salesOrderDetail.data.firstSampleDeliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日期" clearable style="width: 100%" v-if="salesOrderDetail.isEditing"/>
-                <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.firstSampleDeliveryDate || '-' }}</span>
-              </el-form-item>
-              <el-form-item label="船样交期" prop="shipSampleDeliveryDate">
-                <el-date-picker v-model="salesOrderDetail.data.shipSampleDeliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日期" clearable style="width: 100%" v-if="salesOrderDetail.isEditing"/>
-                <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.shipSampleDeliveryDate || '-' }}</span>
-              </el-form-item>
-              <el-form-item label="船样数量" prop="shipSampleQuantity">
-                <el-input-number align="left" v-model="salesOrderDetail.data.shipSampleQuantity" :precision="0" :step="1" :controls="false" :min="0" placeholder="数量" style="width: 100%" v-if="salesOrderDetail.isEditing"/>
-                <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.shipSampleQuantity || '-' }}</span>
-              </el-form-item>
-              <el-form-item label="船样备注" prop="shipSampleRemark">
-                <el-input v-model.trim="salesOrderDetail.data.shipSampleRemark" maxlength="500" clearable v-if="salesOrderDetail.isEditing"/>
-                <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.shipSampleRemark || '-' }}</span>
-              </el-form-item>
               <el-form-item label="成衣单价" prop="unitPrice">
                 <el-input-number align="left" v-model="salesOrderDetail.data.unitPrice" :precision="2" :step="1" :controls="false" :min="0" placeholder="单价" style="width: 100%" v-if="salesOrderDetail.isEditing"/>
                 <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.unitPrice || '-' }}</span>
@@ -120,6 +113,7 @@
       </app-panel>
 
       <sales-order-items :key="salesOrderDetail.data!.id + '-' + salesOrderDetail.data!.version" :sales-order="salesOrderDetail.data!" @saved="loadSalesOrder()"/>
+      <sales-order-samples :sales-order="salesOrderDetail.data!" @saved="loadSalesOrder()"/>
     </div>
   </app-page>
 </template>
@@ -136,7 +130,9 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SalesOrderItems from "@/application/view/component/order/SalesOrderItems.vue";
+import SalesOrderSamples from "@/application/view/component/order/SalesOrderSamples.vue";
 import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
+import QuotationSelect from "@/application/view/component/select/QuotationSelect.vue";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";

@@ -86,6 +86,9 @@ public class SalesOrderDto {
     @Schema(description = "报价单ID")
     private Long quotationId;
 
+    @Schema(description = "报价单明细ID")
+    private Long quotationItemId;
+
     @Schema(description = "执行规划ID")
     private Long executionId;
 
@@ -148,6 +151,14 @@ public class SalesOrderDto {
     @Schema(description = "订单色码数量明细")
     private List<SalesOrderItemDto> items;
 
+    @Valid
+    @Schema(description = "订单样品明细")
+    private List<SalesOrderSampleDto> samples;
+
+    @Schema(description = "预算状态")
+    @Builder.Default
+    private OrderBudgetStatus orderBudgetStatus = OrderBudgetStatus.NONE;
+
     @Schema(description = "预算状态")
     @Builder.Default
     private OrderBudgetStatus orderBudgetStatus = OrderBudgetStatus.NONE;
@@ -157,5 +168,7 @@ public class SalesOrderDto {
 
     @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime updateAt;
+
+
 }
 

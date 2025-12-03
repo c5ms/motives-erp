@@ -35,7 +35,7 @@ public class SalesOrderTemplate {
         soMat.setAcquireType(dto.getAcquireType());
         soMat.setOrderId(dto.getOrderId());
         soMat.setBudgetPrice(dto.getBudgetPrice());
-        soMat.setIsOverBudget(dto.getIsOverBudget());
+        soMat.setOverBudget(Boolean.TRUE.equals(dto.getIsOverBudget()));
         soMat.setRemark(dto.getRemark());
         soMat.setProgress(dto.getProgress());
         soMat.setConsumption(dto.getConsumption());
@@ -43,7 +43,6 @@ public class SalesOrderTemplate {
         soMat.setSizeSeparated(Boolean.TRUE.equals(dto.getIsSizeSeparated()));
         soMat.setConsumptionSeparated(Boolean.TRUE.equals(dto.getIsConsumptionSeparated()));
         soMat.setLossRate(dto.getLossRate());
-        soMat.setDemandQty(dto.getDemandQty());
         soMat.setSortNum(dto.getSortNum());
         soMat.setColor(dto.getColor());
         soMat.setSize(dto.getSize());

@@ -4,7 +4,10 @@ import SalesOrderMaterialStatus from "@/application/model/enums/SalesOrderMateri
 export default {
 
   canSubmit(material: SalesOrderMaterialDto) {
-    return !!material.id && material.status === SalesOrderMaterialStatus.DRAFT.name;
+    return !!material.id && (
+      material.status === SalesOrderMaterialStatus.DRAFT.name ||
+      material.status === SalesOrderMaterialStatus.CANCELED.name
+    );
   },
 
   canRevoke(material: SalesOrderMaterialDto) {

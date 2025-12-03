@@ -4,12 +4,8 @@ import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.order.SalesOrderMaterialAcquireType;
 import com.motiveschina.erp.domain.order.SalesOrderMaterialProgress;
 import com.motiveschina.erp.domain.order.SalesOrderMaterialStatus;
-import com.motiveschina.erp.application.model.dto.SalesOrderMaterialColorDto;
-import com.motiveschina.erp.application.model.dto.SalesOrderMaterialSizeDto;
-import com.motiveschina.erp.application.model.dto.SalesOrderMaterialConsumptionDto;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -101,6 +97,12 @@ public class SalesOrderMaterialDto {
 
     @Schema(description = "需求数量")
     private BigDecimal demandQty;
+
+    @Schema(description = "已获取数量")
+    private BigDecimal acquiredQty;
+
+    @Schema(description = "是否满足需求")
+    private Boolean isCompleted;
 
     @Schema(description = "排序")
     private Integer sortNum;

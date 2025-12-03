@@ -10,6 +10,7 @@ import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -64,6 +65,7 @@ public class QuotationService {
                 item.setIncoterms(itemDto.getIncoterms());
                 item.calculateGp();
                 item.setQuotation(quotation);
+                item.setRemark(itemDto.getRemark());
                 items.add(item);
             }
             quotation.getItems().clear();
@@ -116,6 +118,11 @@ public class QuotationService {
             .status(query.getStatus())
             .build();
         return quotationRepository.query(filter, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Quotation> listQuotations(QuotationQuery query, Sort sort) {
+        return quotationRepository.findByCustomerIdAndStyleNo(query.getCustomerId(), query.getStyleNo(), sort);
     }
 }
 

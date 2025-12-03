@@ -44,29 +44,21 @@ public class MaterialRequirementManager {
 
         // 读取该物料的所有需求，统计满足情况
         // todo 优化统计满足情况的逻辑，减少数据加载量
-      var requirements=  materialRequirementRepository.findByOrderMaterialId(material.getId());
-        var demandQty = BigDecimal.valueOf(0);
-        var acquiredQty = BigDecimal.valueOf(0);
-        for (MaterialRequirement requirement : requirements) {
-            demandQty = demandQty.add(requirement.getDemandQty());
-            acquiredQty = acquiredQty.add(requirement.getAcquiredQty());
-        }
-        material.setDemandQty(demandQty);
-        material.setAcquiredQty(acquiredQty);
-        salesOrderMaterialRepository.save( material);
+        tidyStateFor(material);
     }
 
 
-    public void cancel(SalesOrderMaterial material) {
+    public void revokeFor(SalesOrderMaterial material) {
         var requirements = materialRequirementRepository.findByOrderMaterialId(material.getId());
 
         for (MaterialRequirement requirement : requirements) {
-            if (!requirement.isPurchased()) {
-                materialRequirementRepository.delete(requirement);
-            } else {
-                requirement.cancel();
-                materialRequirementRepository.save(requirement);
-            }
+//            if (!requirement.isPurchased()) {
+//                materialRequirementRepository.delete(requirement);
+//            } else {
+//                requirement.cancel();
+//                materialRequirementRepository.save(requirement);
+//            }
+            requirement.cancel();
         }
     }
 
@@ -80,6 +72,20 @@ public class MaterialRequirementManager {
             .toList();
     }
 
+    private void tidyStateFor(SalesOrderMaterial material) {
+        // 更新需求变化
+        var requirements = materialRequirementRepository.findByOrderMaterialId(material.getId());
+        var demandQty = BigDecimal.valueOf(0);
+        var acquiredQty = BigDecimal.valueOf(0);
+        for (MaterialRequirement requirement : requirements) {
+            demandQty = demandQty.add(requirement.getDemandQty());
+            acquiredQty = acquiredQty.add(requirement.getAcquiredQty());
+        }
+        material.setDemandQty(demandQty);
+        material.setAcquiredQty(acquiredQty);
+        salesOrderMaterialRepository.save(material);
+    }
+
 
     private Optional<MaterialRequirement> createRequirement(SalesOrderMaterial salesOrderMaterial, SalesOrderItem item) {
         var order = item.getSalesOrder();
@@ -87,6 +93,7 @@ public class MaterialRequirementManager {
         var demandQtyOpt = salesOrderMaterial.calculateDemandQty(item);
 
         return demandQtyOpt.map(demandQty -> {
+            // todo 提取物料需求的构造方法
 
             var requirement = new MaterialRequirement();
             requirement.setOrderId(order.getId());
@@ -103,6 +110,7 @@ public class MaterialRequirementManager {
             requirement.setDemandQty(demandQty);
             requirement.setExecutionId(salesOrderMaterial.getExecution().getId());
             requirement.setAcquiredQty(BigDecimal.ZERO);
+            requirement.setDemandQty(demandQty);
             requirement.setPurchasableQty(demandQty);
             requirement.setStatus(MaterialRequirementStatus.PENDING);
 
