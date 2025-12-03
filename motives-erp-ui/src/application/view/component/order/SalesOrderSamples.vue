@@ -28,8 +28,8 @@
         <el-table-column label="尺码" prop="item.size" width="120" header-align="center" v-slot="{row}">
           <inline-editor v-model="row.item.size" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
         </el-table-column>
-        <el-table-column label="数量" prop="item.quantity" width="120" align="right" header-align="center" v-slot="{row}">
-          <inline-editor v-model="row.item.quantity" type="number" :precision="0" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
+        <el-table-column label="数量" prop="item.originalQuantity" width="120" align="right" header-align="center" v-slot="{row}">
+          <inline-editor v-model="row.item.originalQuantity" type="number" :precision="0" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
         </el-table-column>
         <el-table-column label="备注" prop="item.remark" width="360" header-align="center" v-slot="{row}">
           <inline-editor v-model="row.item.remark" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
@@ -112,7 +112,7 @@ const saveAll = async () => {
         Notifier.messageWarning(`第${i + 1}行：尺码不能为空`);
         return;
       }
-      if (item.quantity === null || item.quantity === undefined || item.quantity <= 0) {
+      if (item.originalQuantity === null || item.originalQuantity === undefined || item.originalQuantity <= 0) {
         Notifier.messageWarning(`第${i + 1}行：数量不能为空且必须大于0`);
         return;
       }
@@ -142,7 +142,7 @@ const saveAll = async () => {
 
 const addNew = () => {
   addItem({
-    quantity: 0
+    originalQuantity: 0
   } as SalesOrderSampleDto);
 }
 

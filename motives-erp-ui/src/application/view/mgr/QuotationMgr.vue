@@ -38,7 +38,7 @@
 
       <template #data>
         <el-table height="100%" row-key="id" border :data="quotationGrid.rows" highlight-current-row show-overflow-tooltip>
-          <el-table-column label="报价单编号" prop="no" :formatter="appGridFormatter.link(handleOpenQuotation)" width="180" align="center" header-align="center"/>
+          <el-table-column label="报价单编号" prop="no" :formatter="appGridFormatter.link(handleOpenQuotation)" width="120"  />
           <el-table-column label="状态" prop="status" width="100" :formatter="appGridFormatter.dict(SysDictionary.QuotationStatus)" align="center" header-align="center"/>
           <el-table-column label="客户" prop="customerName" width="150" header-align="center"/>
           <el-table-column label="季节" prop="season" width="100" header-align="center"/>

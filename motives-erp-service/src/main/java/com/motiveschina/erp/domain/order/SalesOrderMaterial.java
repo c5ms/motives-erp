@@ -151,7 +151,7 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     /**
      * 已获取数量
      */
-    @Column(name = "acquired_qty", nullable = false, precision = 22, scale = 2)
+    @Column(name = "acquired_qty", nullable = false, precision = 22, scale = 4)
     private BigDecimal acquiredQty = BigDecimal.valueOf(0);
 
     /**
@@ -274,6 +274,7 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
             .filter(consumption -> consumption.compareTo(BigDecimal.ZERO) > 0);
     }
 
+    // todo 调查下需求数量计算逻辑是否合理
     public Optional<BigDecimal> calculateDemandQty(SalesOrderItem item) {
         var consumptionOpt = getConsumptionBy(item);
 
@@ -282,7 +283,7 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
                 ? getLossRate().divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP)
                 : BigDecimal.ZERO;
 
-            return BigDecimal.valueOf(item.getQuantity())
+            return BigDecimal.valueOf(item.getTotalQuantity())
                 .multiply(consumption)
                 .multiply(BigDecimal.ONE.add(lossRate))
                 .setScale(4, RoundingMode.HALF_UP);
@@ -296,19 +297,22 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
 
     private boolean isPurchased() {
         return this.progress == SalesOrderMaterialProgress.PURCHASE_CONFIRMED
-            || this.progress == SalesOrderMaterialProgress.PARTIAL_PURCHASE
-            || this.progress == SalesOrderMaterialProgress.PURCHASE_IN_PROGRESS;
+               || this.progress == SalesOrderMaterialProgress.PARTIAL_PURCHASE
+               || this.progress == SalesOrderMaterialProgress.PURCHASE_IN_PROGRESS;
     }
 
     @PrePersist
     @PreUpdate
     public void tidyState() {
         // 整理采购进展
-        this.isCompleted = this.acquiredQty.compareTo(this.demandQty) >= 0;
+        this.isCompleted = this.progress == SalesOrderMaterialProgress.PURCHASE_CONFIRMED;
+        if (this.getStatus() == SalesOrderMaterialStatus.DRAFT) {
+            this.isCompleted = false;
+        }
 
         // 整理状态
-        if(this.isNew()){
-            switch (this.acquireType ) {
+        if (this.isNew()) {
+            switch (this.acquireType) {
                 case FACTORY_PURCHASE:
                 case CUSTOMER_PROVIDED:
                     this.progress = SalesOrderMaterialProgress.NO_NEED_TO_PURCHASE;

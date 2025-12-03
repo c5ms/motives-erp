@@ -128,11 +128,11 @@ public class SalesOrderExecutionController {
         return salesOrderMaterialConverter.toDto(material);
     }
 
-    @Operation(summary = "批量变更订单预算详情")
-    @PostMapping("salesOrderExecution.batchSaveBudget")
-    public void batchSaveBudget(@Parameter(description = "执行计划ID") @RequestParam Long executionId,
-                                @RequestBody List<SalesOrderDto> salesOrderDtoList) {
-        salesOrderExecutionService.batchSaveBudget(executionId, salesOrderDtoList);
+    @Operation(summary = "保存订单预算")
+    @PostMapping("salesOrderExecution.saveBudgets")
+    public void saveBudgets(@Parameter(description = "执行计划ID") @RequestParam Long executionId,
+                            @Valid @RequestBody List<com.motiveschina.erp.application.model.command.BudgetSaveCommand> commands) {
+        salesOrderExecutionService.saveBudgets(executionId, commands);
     }
 }
 

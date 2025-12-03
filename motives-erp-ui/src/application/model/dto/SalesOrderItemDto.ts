@@ -4,7 +4,7 @@ export interface SalesOrderItemDto {
   colorEn?: string;
   colorCode?: string;
   size?: string;
-  quantity?: number;
+  originalQuantity?: number;
   cuttingQuantity?: number;
   cuttingRate?: number;
   totalQuantity?: number;

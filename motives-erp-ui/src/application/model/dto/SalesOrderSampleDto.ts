@@ -5,7 +5,7 @@ export interface SalesOrderSampleDto {
   remark?: string;
   color?: string;
   size?: string;
-  quantity?: number;
+  originalQuantity?: number;
 }
 
 

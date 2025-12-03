@@ -46,7 +46,7 @@ public class SalesOrderItemDto {
 
     @NotNull(message = "数量不能为空")
     @Schema(description = "数量")
-    private Integer quantity;
+    private Integer originalQuantity;
 
     @Schema(description = "加裁数量")
     private Integer cuttingQuantity;
@@ -56,7 +56,6 @@ public class SalesOrderItemDto {
 
     @Schema(description = "总数量")
     private Integer totalQuantity;
-
 
     @Size(max = 100, message = "备注长度不能超过100个字符")
     @Schema(description = "备注")
