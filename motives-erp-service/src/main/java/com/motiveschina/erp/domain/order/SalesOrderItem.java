@@ -72,7 +72,7 @@ public class SalesOrderItem extends AbstractDomainRoot {
      * 加裁数量（存在负值）
      */
     @Column (name = "cuttingQuantity")
-    private Integer cuttingQuantity = BigDecimal.ZERO.intValue();
+    private Integer cuttingQuantity;
 
     /**
      * 加裁率
@@ -99,6 +99,7 @@ public class SalesOrderItem extends AbstractDomainRoot {
     private String remark;
 
     public void calculateQuantityAndRate() {
+        this.cuttingQuantity = this.cuttingQuantity == null ? 0 : this.cuttingQuantity;
         this.totalQuantity = this.quantity + this.cuttingQuantity;
         this.cuttingRate = BigDecimal.valueOf(this.cuttingQuantity)
             .divide(BigDecimal.valueOf(this.quantity), 4, RoundingMode.HALF_UP)
