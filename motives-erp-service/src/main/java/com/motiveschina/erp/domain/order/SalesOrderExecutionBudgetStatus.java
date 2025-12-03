@@ -9,7 +9,6 @@ import lombok.Getter;
 public enum SalesOrderExecutionBudgetStatus implements DomainEnum {
 
     UNFINISHED("UNFINISHED", "未完成"),
-    PARTIALLY_DONE("PARTIALLY_DONE", "部分完成"),
     DONE("DONE", "已完成");
 
     private final String code;

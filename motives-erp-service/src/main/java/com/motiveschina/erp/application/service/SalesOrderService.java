@@ -42,7 +42,7 @@ public class SalesOrderService {
         if (salesOrder.isNew()) {
             salesOrder.setNo(ServiceUtils.nextNo(NoType.SALES_ORDER));
             salesOrder.setStatus(SalesOrderStatus.DRAFT);
-            salesOrder.setBudgetStatus(OrderBudgetStatus.PENDING);
+            salesOrder.setBudgetStatus(SalesOrderBudgetStatus.PENDING);
         }
 
         salesOrder.setCustomer(customer);

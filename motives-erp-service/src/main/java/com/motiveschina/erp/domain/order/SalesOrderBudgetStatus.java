@@ -6,10 +6,10 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public enum OrderBudgetStatus implements DomainEnum {
+public enum SalesOrderBudgetStatus implements DomainEnum {
 
-    PENDING("PENDING", "未做预算"),
-    DRAFT("DRAFT", "草稿"),
+    PENDING("PENDING", "未制作"),
+    DRAFT("DRAFT", "制作中"),
     EFFECTIVE("EFFECTIVE", "已完成");
 
     private final String code;

@@ -8,4 +8,5 @@ import lombok.experimental.UtilityClass;
 public final class SystemConstants {
 
     public final static ErrorCode ERROR_USER_NOT_EXIST = SimpleErrorCode.of("ERROR_USER_NOT_EXIST", "用户不存在");
+
 }

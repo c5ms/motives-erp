@@ -9,7 +9,7 @@
         </div>
         <div class="flex items-center gap-2">
           <span class="text-gray-600">报价款号：</span>
-          <el-input v-model="searchStyleNo" placeholder="请输入款号" style="width: 200px" clearable @keyup.enter="loadQuotations" :disabled="!canSearch"/>
+          <el-input v-model="searchStyleNo" placeholder="请输入款号" style="width: 200px" clearable @keyup.enter="loadQuotations" />
           <el-button type="primary" :icon="Search" @click="loadQuotations" :loading="quotationGrid.isLoading" :disabled="!canSearch">搜索</el-button>
         </div>
         <el-button :icon="Refresh" @click="loadQuotations" :loading="quotationGrid.isLoading" :disabled="!canSearch">刷新</el-button>
@@ -28,7 +28,7 @@
                 @row-dblclick="handleRowDblClick"
                 @row-click="handleRowClick">
         <el-table-column type="selection" width="55" align="center" v-if="props.multiSelect"/>
-        <el-table-column label="报价号" prop="quotation.no" width="140"/>
+        <el-table-column label="报价单号" prop="quotation.no" width="140"/>
         <el-table-column label="款号" prop="quotation.styleNo" width="80"/>
         <el-table-column label="品名" prop="quotation.productName" width="80"/>
         <el-table-column label="季节" prop="quotation.season" width="100"/>

@@ -32,7 +32,7 @@
       <template #data>
         <el-table height="100%" row-key="id" border :data="salesOrderGrid.rows" highlight-current-row show-overflow-tooltip>
           <el-table-column label="订单编号" prop="no" width="140" :formatter="appGridFormatter.link(handleOpenSalesOrder)"/>
-          <el-table-column label="订单日期" prop="orderDate" width="120" :formatter="appGridFormatter.date('YYYY-MM-DD')"/>
+          <el-table-column label="来单日期" prop="orderDate" width="120" :formatter="appGridFormatter.date('YYYY-MM-DD')"/>
           <el-table-column label="款号" prop="styleNo" width="140" />
           <el-table-column label="客户" prop="customerName" width="180"/>
           <el-table-column label="类型" prop="orderType" width="100" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderType)"/>
@@ -42,9 +42,9 @@
           <el-table-column label="尺码" prop="sizes" width="150" :formatter="appGridFormatter.array()"/>
           <el-table-column label="颜色" prop="colors" width="150" :formatter="appGridFormatter.array()"/>
           <el-table-column label="大货件数" prop="totalQuantity" width="100" align="right"/>
-          <el-table-column label="创建于" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="更新于" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="预算" prop="budgetStatus" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.BudgetStatus)"/>
+          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="预算" prop="budgetStatus" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.OrderBudgetStatus)"/>
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderStatus)"/>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
@@ -67,7 +67,7 @@
           <el-form-item label="订单款号" prop="styleNo" :rules="[{required: true, message: '款号必填'}]">
             <el-input v-model.trim="salesOrderCreator.data.styleNo" maxlength="50" clearable placeholder="请输入款号"/>
           </el-form-item>
-          <el-form-item label="订单日期" prop="orderDate" :rules="[{required: true, message: '订单日期必填'}]">
+          <el-form-item label="来单日期" prop="orderDate" :rules="[{required: true, message: '订单日期必填'}]">
             <el-date-picker v-model="salesOrderCreator.data.orderDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日期" clearable style="width: 100%"/>
           </el-form-item>
           <el-form-item label="订单类型" prop="orderType" :rules="[{required: true, message: '订单类型必填'}]">

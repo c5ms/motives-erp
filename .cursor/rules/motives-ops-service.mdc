@@ -32,3 +32,4 @@ alwaysApply: true
 - 优先使用apache 的commons包，尽量避免自己写逻辑，尤其是判断字符串，数组，集合等检查工作，
 - 仔细检查你的代码，不要出现任何当前业务不需要的方法。
 - 用来负责跟前端交互的dto要添加上openapi和jackson还有java validate api的注解。
+- JPA中如果字段是BigDecimal的时候，精度为 precision = 18, scale = 8

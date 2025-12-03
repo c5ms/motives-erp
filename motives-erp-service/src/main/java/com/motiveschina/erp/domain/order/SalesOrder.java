@@ -79,7 +79,7 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 成衣单价
      */
-    @Column(name = "unit_price", precision = 10, scale = 2)
+    @Column(name = "unit_price", precision = 18, scale = 8)
     private BigDecimal unitPrice;
 
     /**
@@ -193,7 +193,7 @@ public class SalesOrder extends AbstractDomainRoot {
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "budget_status", nullable = false, length = 20)
-    private OrderBudgetStatus budgetStatus = OrderBudgetStatus.PENDING;
+    private SalesOrderBudgetStatus budgetStatus = SalesOrderBudgetStatus.PENDING;
 
     /**
      * 备注
@@ -240,7 +240,7 @@ public class SalesOrder extends AbstractDomainRoot {
     }
 
     public void tidyState() {
-        this.budgetStatus = this.budget.isEffective() ? OrderBudgetStatus.DRAFT : OrderBudgetStatus.PENDING;
+        this.budgetStatus = this.budget.isEffective() ? SalesOrderBudgetStatus.DRAFT : SalesOrderBudgetStatus.PENDING;
         this.calculateTotalQuantity();
         this.summarizeColors();
         this.summarizeSizes();
