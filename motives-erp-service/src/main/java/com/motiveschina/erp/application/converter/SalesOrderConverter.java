@@ -60,6 +60,7 @@ public class SalesOrderConverter {
             .customerOrderNo(salesOrder.getCustomerOrderNo())
             .customerOrderItemNo(salesOrder.getCustomerOrderItemNo())
             .budget(budget)
+            .quotationStatus(salesOrder.getQuotationStatus())
             .budgetStatus(salesOrder.getBudgetStatus())
             .unitPrice(salesOrder.getUnitPrice())
             .deliveryDate(salesOrder.getDeliveryDate())

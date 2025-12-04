@@ -38,11 +38,6 @@ public class SalesOrderService {
         var salesOrder = Optional.ofNullable(dto.getId()).map(salesOrderRepository::require).orElseGet(SalesOrder::new);
 
         var customer = customerRepository.require(dto.getCustomerId());
-        if (salesOrder.isNew()) {
-            salesOrder.setNo(ServiceUtils.nextNo(NoType.SALES_ORDER));
-            salesOrder.setStatus(SalesOrderStatus.DRAFT);
-            salesOrder.setBudgetStatus(SalesOrderBudgetStatus.PENDING);
-        }
 
         salesOrder.setCustomer(customer);
         salesOrder.setOrderDate(dto.getOrderDate());
@@ -68,6 +63,7 @@ public class SalesOrderService {
         if (salesOrder.isNew()) {
             salesOrder.setNo(ServiceUtils.nextNo(NoType.SALES_ORDER));
             salesOrder.setStatus(SalesOrderStatus.DRAFT);
+            salesOrder.setQuotationStatus(SalesOrderQuotationStatus.PENDING);
             salesOrder.setBudgetStatus(SalesOrderBudgetStatus.PENDING);
             //复制订单时触发
             if (!dto.getItems().isEmpty()) {
@@ -90,6 +86,7 @@ public class SalesOrderService {
             var quotation = quotationRepository.require(dto.getQuotationId());
             salesOrder.applyQuotation(quotation, dto.getQuotationItemId());
             quotation.findItem(dto.getQuotationItemId()).ifPresent(salesOrder::applyQuotation);
+            salesOrder.setQuotationStatus(SalesOrderQuotationStatus.EFFECTIVE);
         }
 
         salesOrder.tidyState();
@@ -120,6 +117,7 @@ public class SalesOrderService {
     @Transactional(rollbackFor = Exception.class)
     public SalesOrder submit(Long id) {
         var salesOrder = salesOrderRepository.require(id);
+        AssertionUtils.must(salesOrder.getQuotationStatus() == SalesOrderQuotationStatus.EFFECTIVE, SalesOrder.QUOTATION_STATUS_NOT_COMPLETED);
         salesOrder.setStatus(SalesOrderStatus.EFFECTIVE);
         return salesOrderRepository.save(salesOrder);
     }
