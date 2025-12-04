@@ -135,11 +135,16 @@ const handleConfirm = () => {
   visible.value = false
 }
 
-const handleRowClick = (row: QuotationDto) => {
-  get(quotationTable)?.toggleRowSelection(row)
+const handleRowClick = (row: QuotationSelection) => {
+  if (props.multiSelect) {
+    get(quotationTable)?.toggleRowSelection(row)
+  } else {
+    get(quotationTable)?.clearSelection()
+    get(quotationTable)?.toggleRowSelection(row, true)
+  }
 }
 
-const handleRowDblClick = (row: QuotationDto) => {
+const handleRowDblClick = (row: QuotationSelection) => {
   handleRowClick(row)
   handleConfirm()
 }

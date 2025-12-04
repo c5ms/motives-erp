@@ -29,6 +29,7 @@ import java.util.Optional;
 @FieldNameConstants
 public class SalesOrder extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("SALES_ORDER_INVALID_STATUS", "订单状态无效");
+    public static final ErrorCode QUOTATION_STATUS_NOT_COMPLETED = SimpleErrorCode.of("QUOTATION_STATUS_NOT_COMPLETED", "订单需要绑定报价才能提交");
 
     /**
      * 订单编号(系统生成)
@@ -194,10 +195,17 @@ public class SalesOrder extends AbstractDomainRoot {
     private SalesOrderStatus status = SalesOrderStatus.DRAFT;
 
     /**
-     * 预算状态
+     * 报价状态
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "budget_status", nullable = false, length = 20)
+    private SalesOrderQuotationStatus quotationStatus = SalesOrderQuotationStatus.PENDING;
+
+    /**
+     * 预算状态
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "quotation_status", nullable = false, length = 20)
     private SalesOrderBudgetStatus budgetStatus = SalesOrderBudgetStatus.PENDING;
 
     /**
@@ -281,6 +289,7 @@ public class SalesOrder extends AbstractDomainRoot {
     public void applyQuotation(QuotationItem item) {
         this.quotationId = item.getQuotation().getId();
         this.quotationItemId = item.getId();
+        this.quotationStatus = SalesOrderQuotationStatus.EFFECTIVE;
     }
 
     public void applyQuotation(Quotation quotation, Long quotationItemId) {

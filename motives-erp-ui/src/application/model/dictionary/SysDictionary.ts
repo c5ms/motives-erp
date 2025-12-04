@@ -11,6 +11,7 @@ import SupplierType from "@/application/model/enums/SupplierType.ts";
 import ClauseType from "@/application/model/enums/ClauseType.ts";
 import SalesOrderExecutionStatus from "@/application/model/enums/SalesOrderExecutionStatus.ts";
 import OrderBudgetStatus from "@/application/model/enums/OrderBudgetStatus.ts";
+import SalesOrderQuotationStatus from "@/application/model/enums/SalesOrderQuotationStatus.ts";
 import SalesOrderExecutionBudgetStatus from "@/application/model/enums/SalesOrderExecutionBudgetStatus.ts";
 import SalesOrderMaterialStatus from "@/application/model/enums/SalesOrderMaterialStatus.ts";
 import SalesOrderMaterialAcquireType from "@/application/model/enums/SalesOrderMaterialAcquireType.ts";
@@ -32,6 +33,7 @@ export  default  {
   MaterialCategory: Dictionary.fromObject(MaterialCategory),
   MaterialStatus: Dictionary.fromObject(MaterialStatus),
   OrderBudgetStatus: Dictionary.fromObject(OrderBudgetStatus),
+  SalesOrderQuotationStatus: Dictionary.fromObject(SalesOrderQuotationStatus),
   SalesOrderExecutionBudgetStatus: Dictionary.fromObject(SalesOrderExecutionBudgetStatus),
   SalesOrderMaterialStatus: Dictionary.fromObject(SalesOrderMaterialStatus),
   SalesOrderMaterialAcquireType: Dictionary.fromObject(SalesOrderMaterialAcquireType),

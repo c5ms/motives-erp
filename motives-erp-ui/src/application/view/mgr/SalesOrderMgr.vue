@@ -34,6 +34,7 @@
           <el-table-column label="订单编号" prop="no" width="120" :formatter="appGridFormatter.link(handleOpenSalesOrder)"/>
           <el-table-column label="状态" prop="status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderStatus)"/>
           <el-table-column label="类型" prop="orderType" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderType)"/>
+          <el-table-column label="报价" prop="quotationStatus" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderQuotationStatus)"/>
           <el-table-column label="预算" prop="budgetStatus" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.OrderBudgetStatus)"/>
           <el-table-column label="客户" prop="customerName" width="120"/>
           <el-table-column label="客户单号" prop="customerOrderNo" width="140" v-slot="{row}">

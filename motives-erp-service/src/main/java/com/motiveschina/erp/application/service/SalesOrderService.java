@@ -38,11 +38,6 @@ public class SalesOrderService {
         var salesOrder = Optional.ofNullable(dto.getId()).map(salesOrderRepository::require).orElseGet(SalesOrder::new);
 
         var customer = customerRepository.require(dto.getCustomerId());
-        if (salesOrder.isNew()) {
-            salesOrder.setNo(ServiceUtils.nextNo(NoType.SALES_ORDER));
-            salesOrder.setStatus(SalesOrderStatus.DRAFT);
-            salesOrder.setBudgetStatus(SalesOrderBudgetStatus.PENDING);
-        }
 
         salesOrder.setCustomer(customer);
         salesOrder.setOrderDate(dto.getOrderDate());
@@ -68,6 +63,7 @@ public class SalesOrderService {
         if (salesOrder.isNew()) {
             salesOrder.setNo(ServiceUtils.nextNo(NoType.SALES_ORDER));
             salesOrder.setStatus(SalesOrderStatus.DRAFT);
+            salesOrder.setQuotationStatus(SalesOrderQuotationStatus.PENDING);
             salesOrder.setBudgetStatus(SalesOrderBudgetStatus.PENDING);
             //复制订单时触发
             if (!dto.getItems().isEmpty()) {
@@ -80,6 +76,7 @@ public class SalesOrderService {
                     item.setSize(SizeUtils.normalizeAndUpperCase(dt.getSize()));
                     item.setOriginalQuantity(dt.getOriginalQuantity());
                     item.setCuttingQuantity(dt.getCuttingQuantity());
+                    item.setIsCharge(Boolean.TRUE);
                     //计算数量和裁剪率
                     item.calculateQuantityAndRate();
                 }
@@ -118,6 +115,7 @@ public class SalesOrderService {
     @Transactional(rollbackFor = Exception.class)
     public SalesOrder submit(Long id) {
         var salesOrder = salesOrderRepository.require(id);
+        AssertionUtils.must(salesOrder.getQuotationStatus() == SalesOrderQuotationStatus.EFFECTIVE, SalesOrder.QUOTATION_STATUS_NOT_COMPLETED);
         salesOrder.setStatus(SalesOrderStatus.EFFECTIVE);
         return salesOrderRepository.save(salesOrder);
     }
@@ -139,6 +137,7 @@ public class SalesOrderService {
             item.setSize(SizeUtils.normalizeAndUpperCase(dto.getSize()));
             item.setOriginalQuantity(dto.getOriginalQuantity());
             item.setCuttingQuantity(dto.getCuttingQuantity());
+            item.setIsCharge(Boolean.TRUE);
             //计算数量和裁剪率
             item.calculateQuantityAndRate();
 
@@ -188,6 +187,7 @@ public class SalesOrderService {
             item.setColor(dto.getColor());
             item.setSize(SizeUtils.normalizeAndUpperCase(dto.getSize()));
             item.setOriginalQuantity(dto.getOriginalQuantity());
+            item.setIsCharge(dto.getIsCharge()==null?Boolean.FALSE:dto.getIsCharge());
             //样品没有裁剪数量 总数 = 数量
             item.setTotalQuantity(dto.getOriginalQuantity());
 
