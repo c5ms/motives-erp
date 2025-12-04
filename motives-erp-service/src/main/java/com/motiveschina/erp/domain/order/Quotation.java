@@ -1,8 +1,8 @@
 package com.motiveschina.erp.domain.order;
 
 import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
-import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
@@ -23,9 +23,9 @@ import java.util.Optional;
 public class Quotation extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
 
-    @Convert(converter = OrderNoJpaConverter.class)
+    @Convert(converter = NoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
-    private OrderNo no;// 编号
+    private No no;// 编号
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
@@ -74,8 +74,24 @@ public class Quotation extends AbstractDomainRoot {
     }
 
     public Optional<QuotationItem> findItem(Long quotationItemId) {
-        return  this.items.stream()
+        return this.items.stream()
             .filter(item -> Objects.equals(item.getId(), quotationItemId))
             .findFirst();
+    }
+
+    public QuotationItem createNewItem() {
+        var item = new QuotationItem();
+        item.setQuotation(this);
+        this.items.add(item);
+        return item;
+    }
+
+    @PreUpdate
+    @PrePersist
+    public void tidy() {
+        int no = 0;
+        for (QuotationItem item : this.items) {
+            item.setNo(this.no.withSub(++no));
+        }
     }
 }

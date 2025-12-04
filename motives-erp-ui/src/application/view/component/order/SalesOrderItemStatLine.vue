@@ -24,7 +24,7 @@ const totalQuantity = computed(() => {
   if (!props.items || !Array.isArray(props.items)) {
     return 0
   }
-  return props.items.reduce((sum, item) => sum + (item.totalQuantity??0), 0)
+  return props.items.reduce((sum, item) => sum + ((item.originalQuantity ?? 0) + (item.cuttingQuantity ?? 0)), 0)
 })
 
 const formattedTotalAmount = computed(() => {

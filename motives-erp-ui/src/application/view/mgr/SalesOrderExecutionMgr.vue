@@ -3,14 +3,17 @@
     <app-grid-view :grid="executionGrid" @query="queryExecution" query-form-label-width="4em" pagination show-query-form>
 
       <template #form>
+        <app-grid-params-field label="计划名称">
+          <el-input v-model.trim="executionGridQuery.query.name" clearable placeholder="请输入计划名称"/>
+        </app-grid-params-field>
         <app-grid-params-field label="客户">
-          <customer-select v-model="executionGridQuery.query.customerId" clearable/>
+          <customer-select v-model="executionGridQuery.query.customerId" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="款号">
           <el-input v-model.trim="executionGridQuery.query.styleNo" clearable placeholder="请输入款号"/>
         </app-grid-params-field>
-        <app-grid-params-field label="名称">
-          <el-input v-model.trim="executionGridQuery.query.name" clearable placeholder="请输入名称"/>
+        <app-grid-params-field label="状态">
+          <app-dict-select v-model="executionGridQuery.query.status" :dictionary="SysDictionary.SalesOrderExecutionStatus" clearable placeholder="全部"/>
         </app-grid-params-field>
       </template>
 
@@ -25,20 +28,20 @@
 
       <template #data>
         <el-table height="100%" row-key="id" border :data="executionGrid.rows" highlight-current-row show-overflow-tooltip>
-          <el-table-column label="名称" prop="name" min-width="150" :formatter="appGridFormatter.link(handleOpenExecution)"/>
-          <el-table-column label="客户" prop="customer.name" width="150"/>
-          <el-table-column label="款号" prop="styleNo" width="150"/>
+          <el-table-column label="计划名称" prop="name" min-width="150" :formatter="appGridFormatter.link(handleOpenExecution)"/>
+          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderExecutionStatus)"/>
+          <el-table-column label="预算" prop="budgetStatus" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderExecutionBudgetStatus)"/>
+          <el-table-column label="客户" prop="customer.name" width="100"/>
+          <el-table-column label="款号" prop="styleNo" width="100"/>
           <el-table-column label="颜色" prop="colors" width="150" :formatter="appGridFormatter.array()"/>
           <el-table-column label="尺码" prop="sizes" width="150" :formatter="appGridFormatter.array()"/>
-          <el-table-column label="面料数" prop="fabrics.length" width="80" align="right" :formatter="appGridFormatter.decimal()"/>
-          <el-table-column label="辅料数" prop="accessories.length" width="80" align="right" :formatter="appGridFormatter.decimal()"/>
+<!--          <el-table-column label="面料数" prop="fabrics.length" width="80" align="right" :formatter="appGridFormatter.number()"/>-->
+<!--          <el-table-column label="辅料数" prop="accessories.length" width="80" align="right" :formatter="appGridFormatter.number()"/>-->
           <el-table-column label="采购进度" width="100" v-slot="{row}">
             <progress-line :value="row.materialCompletedCount || 0" :total="row.materialDemandCount || 0"/>
           </el-table-column>
-          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderExecutionStatus)"/>
-          <el-table-column label="预算" prop="budgetStatus" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderExecutionBudgetStatus)"/>
-          <el-table-column label="创建于" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="更新于" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="备注" prop="remark" min-width="200"/>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
@@ -101,6 +104,7 @@ import SalesOrderExecutionEdit from "@/application/view/component/order-executio
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
+import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import {get} from "@vueuse/core";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import salesOrderExecutionUtils from "@/application/service/SalesOrderExecutionService.ts";

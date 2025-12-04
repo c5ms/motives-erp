@@ -1,6 +1,6 @@
 export interface SalesOrderVo {
   id?: number;
-  orderNo?: string;
+  no?: string;
   customerOrderNo?: string;
   styleNo?: string;
   orderDate?: string;

@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.common.serial;
 
-import com.motiveschina.erp.domain.shared.no.OrderType;
+import com.motiveschina.erp.domain.shared.no.NoType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -21,7 +21,7 @@ public class Serial {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "order_type", nullable = false, length = 20, columnDefinition = "varchar(50)")
-    private OrderType orderType;
+    private NoType noType;
 
     @Column(name = "date", nullable = false)
     private LocalDate date;

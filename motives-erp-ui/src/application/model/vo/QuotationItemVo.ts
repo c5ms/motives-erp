@@ -1,6 +1,7 @@
 export interface QuotationItemVo {
   id?: number;
   quotationNo?: string;
+  no?: string;
   color?: string;
   qty?: number;
   unitCost?: number;

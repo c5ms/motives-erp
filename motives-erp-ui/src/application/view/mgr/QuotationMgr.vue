@@ -3,24 +3,15 @@
     <app-grid-view :grid="quotationGrid" @query="queryQuotation" query-form-label-width="4em" pagination show-query-form>
       <template #form>
         <app-grid-params-field label="编号">
-          <el-input v-model="quotationGridQuery.query.no" clearable>
-            <template #prepend>包含</template>
-          </el-input>
+          <el-input v-model="quotationGridQuery.query.no" clearable placeholder="请输入编号"/>
         </app-grid-params-field>
         <app-grid-params-field label="客户">
           <el-select v-model="quotationGridQuery.query.customerId" clearable placeholder="全部" filterable>
             <el-option v-for="c in customers" :key="c.id" :label="c.name" :value="c.id"/>
           </el-select>
         </app-grid-params-field>
-        <app-grid-params-field label="季节">
-          <el-input v-model="quotationGridQuery.query.season" clearable>
-            <template #prepend>包含</template>
-          </el-input>
-        </app-grid-params-field>
         <app-grid-params-field label="款号">
-          <el-input v-model="quotationGridQuery.query.styleNo" clearable>
-            <template #prepend>包含</template>
-          </el-input>
+          <el-input v-model="quotationGridQuery.query.styleNo" clearable placeholder="请输入款号"/>
         </app-grid-params-field>
         <app-grid-params-field label="状态">
           <app-dict-select :dictionary="SysDictionary.QuotationStatus" v-model="quotationGridQuery.query.status" clearable placeholder="全部"/>
@@ -41,13 +32,13 @@
           <el-table-column label="报价单编号" prop="no" :formatter="appGridFormatter.link(handleOpenQuotation)" width="120"  />
           <el-table-column label="状态" prop="status" width="100" :formatter="appGridFormatter.dict(SysDictionary.QuotationStatus)" align="center" header-align="center"/>
           <el-table-column label="客户" prop="customerName" width="150" header-align="center"/>
-          <el-table-column label="季节" prop="season" width="100" header-align="center"/>
+          <el-table-column label="款季" prop="season" width="100" header-align="center"/>
           <el-table-column label="款号" prop="styleNo" width="120" header-align="center"/>
           <el-table-column label="品名" prop="productName" width="150" header-align="center"/>
           <el-table-column label="报价轮数" prop="quotationRound" width="100" align="right" header-align="center"/>
           <el-table-column label="备注" prop="remark" min-width="200" header-align="center"/>
-          <el-table-column label="创建于" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)" header-align="center"/>
-          <el-table-column label="更新于" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)" header-align="center"/>
+          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)" header-align="center"/>
+          <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)" header-align="center"/>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}" header-align="center">
             <el-button-group>
               <el-button type="primary" :icon="Copy" @click="handleCopyQuotation(row)"/>
@@ -67,10 +58,10 @@
           <el-form-item label="客户" prop="customerId" :rules="[{required:true,message:'请选择客户'}]">
             <customer-select v-model="quotationCreator.data.customerId" :disabled="quotationCreator.isEdit"/>
           </el-form-item>
-          <el-form-item label="季节" prop="season">
-            <el-input v-model.trim="quotationCreator.data.season" maxlength="50" clearable placeholder="请输入季节"/>
+          <el-form-item label="款季" prop="season">
+            <el-input v-model.trim="quotationCreator.data.season" maxlength="50" clearable placeholder="请输入款季"/>
           </el-form-item>
-          <el-form-item label="款号" prop="styleNo">
+          <el-form-item label="款号" prop="styleNo" :rules="[{required: true, message: '款号必填'}]">
             <el-input v-model.trim="quotationCreator.data.styleNo" maxlength="50" clearable placeholder="请输入款号"/>
           </el-form-item>
           <el-form-item label="品名" prop="productName">

@@ -3,8 +3,8 @@ package com.motiveschina.erp.domain.purchase;
 import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
-import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -42,9 +42,9 @@ public class MaterialRequirement {
     @Column(name = "execution_id", nullable = false)
     private Long executionId;
 
-    @Convert(converter = OrderNoJpaConverter.class)
+    @Convert(converter = NoJpaConverter.class)
     @Column(name = "order_no")
-    private OrderNo orderNo;
+    private No no;
 
     @Column(name = "customer_order_no", nullable = false)
     private String customerOrderNo;

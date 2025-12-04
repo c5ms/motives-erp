@@ -128,9 +128,12 @@ public class SalesOrderExecution extends AbstractDomainRoot {
         );
 
         this.budgetStatus = this.getOrders().stream()
-            .allMatch(order -> order.getBudgetStatus() == OrderBudgetStatus.EFFECTIVE) ?
+            .allMatch(order -> order.getBudgetStatus() == SalesOrderBudgetStatus.EFFECTIVE) ?
             SalesOrderExecutionBudgetStatus.DONE :
             SalesOrderExecutionBudgetStatus.UNFINISHED;
+        if (this.getOrders().isEmpty()) {
+            this.budgetStatus = SalesOrderExecutionBudgetStatus.UNFINISHED;
+        }
     }
 
 

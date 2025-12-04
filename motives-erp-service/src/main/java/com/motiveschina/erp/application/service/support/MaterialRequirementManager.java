@@ -99,7 +99,7 @@ public class MaterialRequirementManager {
             requirement.setOrderId(order.getId());
             requirement.setOrderItemId(item.getId());
             requirement.setOrderMaterialId(salesOrderMaterial.getId());
-            requirement.setOrderNo(order.getOrderNo());
+            requirement.setNo(order.getNo());
             requirement.setCustomerOrderNo(order.getCustomerOrderNo());
             requirement.setStyleNo(order.getStyleNo());
             requirement.setMaterial(material);

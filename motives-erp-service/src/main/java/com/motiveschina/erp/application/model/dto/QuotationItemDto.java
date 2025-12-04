@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -23,6 +24,10 @@ public class QuotationItemDto {
     private Long version;
 
     private Long quotationId;
+
+    @Size(max = 50, message = "报价编号长度不能超过50个字符")
+    @Schema(description = "报价编号")
+    private No no;
 
     @Size(max = 100, message = "颜色长度不能超过100个字符")
     @Schema(description = "颜色")

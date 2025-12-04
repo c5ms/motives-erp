@@ -12,6 +12,7 @@ import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.apache.commons.lang3.BooleanUtils;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -229,7 +230,7 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
      */
     public void revoke() {
         AssertionUtils.must(this.status == SalesOrderMaterialStatus.SUBMITTED, INVALID_STATUS);
-        if (this.isPurchased()) {
+        if (this.progress.isPurchased()) {
             this.status = SalesOrderMaterialStatus.CANCELED;
         } else {
             this.status = SalesOrderMaterialStatus.DRAFT;
@@ -295,20 +296,15 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
         return this.acquireType == SalesOrderMaterialAcquireType.SELF_PURCHASE;
     }
 
-    private boolean isPurchased() {
-        return this.progress == SalesOrderMaterialProgress.PURCHASE_CONFIRMED
-               || this.progress == SalesOrderMaterialProgress.PARTIAL_PURCHASE
-               || this.progress == SalesOrderMaterialProgress.PURCHASE_IN_PROGRESS;
-    }
 
     @PrePersist
     @PreUpdate
     public void tidyState() {
         // 整理采购进展
-        this.isCompleted = this.progress == SalesOrderMaterialProgress.PURCHASE_CONFIRMED;
-        if (this.getStatus() == SalesOrderMaterialStatus.DRAFT) {
-            this.isCompleted = false;
-        }
+        this.isCompleted = BooleanUtils.and(new boolean[]{
+            this.status.isCanBeCompleted(),
+            this.progress.isCompleted()
+        });
 
         // 整理状态
         if (this.isNew()) {

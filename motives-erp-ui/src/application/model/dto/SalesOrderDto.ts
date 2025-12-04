@@ -6,7 +6,7 @@ import type {QuotationItemVo} from "../vo/QuotationItemVo";
 export interface SalesOrderDto {
   id?: number;
   version?: number;
-  orderNo?: string;
+  no?: string;
   orderDate?: string | null;
   styleNo?: string;
   styleDescription?: string;
