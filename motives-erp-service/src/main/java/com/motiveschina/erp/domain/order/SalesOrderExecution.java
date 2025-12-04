@@ -26,7 +26,7 @@ import java.util.Optional;
 public class SalesOrderExecution extends AbstractDomainRoot {
 
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
-    public static final ErrorCode EXECUTION_BUDGET_NOT_DONE = SimpleErrorCode.of("EXECUTION_BUDGET_NOT_DONE", "请完成相关订单的预算录入");
+//    public static final ErrorCode EXECUTION_BUDGET_NOT_DONE = SimpleErrorCode.of("EXECUTION_BUDGET_NOT_DONE", "请完成相关订单的预算录入");
 
     /**
      * 对应客户
@@ -156,16 +156,8 @@ public class SalesOrderExecution extends AbstractDomainRoot {
 
 
     public void submitBudgets() {
-        if (this.getOrders().isEmpty()) {
-            return;
-        }
-        boolean allEffective = this.getOrders().stream()
-            .allMatch(order -> order.getBudgetStatus() == SalesOrderBudgetStatus.DRAFT || order.getBudgetStatus() == SalesOrderBudgetStatus.EFFECTIVE);
-
-        AssertionUtils.must(allEffective, SalesOrderExecution.EXECUTION_BUDGET_NOT_DONE);
-
         for (SalesOrder order : this.getOrders()) {
-            order.setBudgetStatus(SalesOrderBudgetStatus.EFFECTIVE);
+            order.submitBudget();
         }
     }
 }
