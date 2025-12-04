@@ -10,13 +10,15 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum SalesOrderMaterialProgress implements DomainEnum {
-    UNPLACED_PURCHASE("UNPLACED_PURCHASE", "未采购",false,false),
-    PURCHASE_IN_PROGRESS("PURCHASE_IN_PROGRESS", "采购中",true,false),
-    PURCHASE_CONFIRMED("PURCHASE_CONFIRMED", "已采购",true,true),
-    NO_NEED_TO_PURCHASE("NO_NEED_TO_PURCHASE", "无需采购",false,true);
+    /** 未采购 */
+    UNPLACED_PURCHASE(false, false),
+    /** 采购中 */
+    PURCHASE_IN_PROGRESS(true, false),
+    /** 已采购 */
+    PURCHASE_CONFIRMED(true, true),
+    /** 无需采购 */
+    NO_NEED_TO_PURCHASE(false, true);
 
-    private final String code;
-    private final String label;
     private final boolean isPurchased;
     private final boolean isCompleted;
 }
