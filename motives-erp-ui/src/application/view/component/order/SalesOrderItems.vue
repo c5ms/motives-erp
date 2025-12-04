@@ -33,6 +33,9 @@
         <el-table-column label="加裁率(%)" prop="item.cuttingRate" width="120" align="right" header-align="center" v-slot="{row}">
           <span>{{ row.item.cuttingRate ?? '-' }}%</span>
         </el-table-column>
+        <el-table-column label="备注" prop="item.remark" width="245" header-align="center" v-slot="{row}">
+          <inline-editor v-model="row.item.remark" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="() => onItemChanged(row)"/>
+        </el-table-column>
         <el-table-column label="操作" width="160" align="center" header-align="center" v-slot="{row,$index}" fixed="right">
           <app-array-editor-state :item="row"/>
           <el-button-group>
@@ -180,7 +183,7 @@ const handleCartesianConfirm = (sizes: string[]) => {
   sizes.forEach(size => {
     addItem({
       size: size,
-      quantity: 0,
+      originalQuantity: 0,
       cuttingQuantity: 0
     } as SalesOrderItemDto);
   })

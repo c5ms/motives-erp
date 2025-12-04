@@ -12,7 +12,15 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 
-@Table(name = "sales_order_item")
+@Table(name = "sales_order_item",
+    indexes = {
+        @Index(
+            name = "idx_color_and_size",
+            columnList = "sales_order_id, type,color,size",
+            unique = true
+            )
+        }
+    )
 @Entity
 @Getter
 @Setter

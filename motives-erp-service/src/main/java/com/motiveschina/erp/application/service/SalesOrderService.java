@@ -18,7 +18,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -37,9 +36,7 @@ public class SalesOrderService {
     public SalesOrder save(SalesOrderDto dto) {
         var salesOrder = Optional.ofNullable(dto.getId()).map(salesOrderRepository::require).orElseGet(SalesOrder::new);
 
-        var customer = customerRepository.require(dto.getCustomerId());
-
-        salesOrder.setCustomer(customer);
+        salesOrder.setCustomer(customerRepository.require(dto.getCustomerId()));
         salesOrder.setOrderDate(dto.getOrderDate());
         salesOrder.setStyleNo(dto.getStyleNo());
         salesOrder.setStyleDescription(dto.getStyleDescription());
@@ -76,6 +73,7 @@ public class SalesOrderService {
                     item.setSize(SizeUtils.normalizeAndUpperCase(dt.getSize()));
                     item.setOriginalQuantity(dt.getOriginalQuantity());
                     item.setCuttingQuantity(dt.getCuttingQuantity());
+                    item.setRemark(dt.getRemark());
                     item.setIsCharge(Boolean.TRUE);
                     //计算数量和裁剪率
                     item.calculateQuantityAndRate();
@@ -138,6 +136,7 @@ public class SalesOrderService {
             item.setSize(SizeUtils.normalizeAndUpperCase(dto.getSize()));
             item.setOriginalQuantity(dto.getOriginalQuantity());
             item.setCuttingQuantity(dto.getCuttingQuantity());
+            item.setRemark(dto.getRemark());
             item.setIsCharge(Boolean.TRUE);
             //计算数量和裁剪率
             item.calculateQuantityAndRate();

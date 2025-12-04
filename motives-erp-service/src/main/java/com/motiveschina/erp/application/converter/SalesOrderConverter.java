@@ -32,7 +32,6 @@ public class SalesOrderConverter {
 
     private final SalesOrderRepository salesOrderRepository;
     private final SalesOrderItemRepository salesOrderItemRepository;
-    private final CustomerRepository customerRepository;
     private final QuotationRepository quotationRepository;
 
     public Optional<SalesOrderDto> toDto(Long id) {
