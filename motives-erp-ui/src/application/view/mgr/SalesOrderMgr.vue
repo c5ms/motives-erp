@@ -199,7 +199,6 @@ const handleCopySalesOrder = (salesOrder: SalesOrderDto) => {
     const copy = XEUtils.clone(salesOrder, true) as SalesOrderDto;
     delete copy.id;
     delete copy.version;
-    copy.status = SalesOrderStatus.DRAFT.name;
     copy.no = undefined;
     copy.items?.forEach((item: SalesOrderItemDto) => {
       delete item.id;

@@ -82,11 +82,12 @@ public class SalesOrderService {
                 }
             }
         }
-        if (null != dto.getQuotationId()) {
-            var quotation = quotationRepository.require(dto.getQuotationId());
-            salesOrder.applyQuotation(quotation, dto.getQuotationItemId());
+        if(!salesOrder.isNew()) {
+            if (null != dto.getQuotationId()) {
+                var quotation = quotationRepository.require(dto.getQuotationId());
+                salesOrder.applyQuotation(quotation, dto.getQuotationItemId());
+            }
         }
-
         salesOrder.tidyState();
         return salesOrderRepository.save(salesOrder);
     }
