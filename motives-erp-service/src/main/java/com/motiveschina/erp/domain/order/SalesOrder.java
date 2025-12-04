@@ -9,6 +9,7 @@ import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.core.jpa.StringListConverter;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -30,6 +31,7 @@ import java.util.Optional;
 public class SalesOrder extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("SALES_ORDER_INVALID_STATUS", "订单状态无效");
     public static final ErrorCode QUOTATION_STATUS_NOT_COMPLETED = SimpleErrorCode.of("QUOTATION_STATUS_NOT_COMPLETED", "订单需要绑定报价才能提交");
+    public static final ErrorCode INVALID_BUDGET = SimpleErrorCode.of("INVALID_BUDGET", "预算录入无效");
 
     /**
      * 订单编号(系统生成)
@@ -295,5 +297,10 @@ public class SalesOrder extends AbstractDomainRoot {
     public void applyQuotation(Quotation quotation, Long quotationItemId) {
         var quotationItem = quotation.findItem(quotationItemId);
         quotationItem.ifPresent(this::applyQuotation);
+    }
+
+    public void submitBudget() {
+        AssertionUtils.must(this.budgetStatus != SalesOrderBudgetStatus.PENDING, SalesOrder.INVALID_BUDGET);
+        this.budgetStatus = SalesOrderBudgetStatus.EFFECTIVE;
     }
 }

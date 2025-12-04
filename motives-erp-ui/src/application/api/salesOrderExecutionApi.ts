@@ -61,6 +61,10 @@ const salesOrderExecutionApi = {
 
   saveBudgets(executionId: number, commands: BudgetSaveCommand[]) {
     return http.post(`salesOrderExecution.saveBudgets?executionId=${executionId}`, commands);
+  },
+
+  submitBudgets(executionId: number) {
+    return http.post(`salesOrderExecution.submitBudgets?executionId=${executionId}`);
   }
 };
 

@@ -18,7 +18,6 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -133,6 +132,12 @@ public class SalesOrderExecutionController {
     public void saveBudgets(@Parameter(description = "执行计划ID") @RequestParam Long executionId,
                             @Valid @RequestBody List<com.motiveschina.erp.application.model.command.BudgetSaveCommand> commands) {
         salesOrderExecutionService.saveBudgets(executionId, commands);
+    }
+
+    @Operation(summary = "提交订单预算")
+    @PostMapping("salesOrderExecution.submitBudgets")
+    public void submitBudgets(@Parameter(description = "执行计划ID") @RequestParam Long executionId) {
+        salesOrderExecutionService.submitBudgets(executionId);
     }
 }
 

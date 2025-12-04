@@ -169,4 +169,11 @@ public class SalesOrderExecution extends AbstractDomainRoot {
             .findFirst();
 
     }
+
+
+    public void submitBudgets() {
+        for (SalesOrder order : this.getOrders()) {
+            order.submitBudget();
+        }
+    }
 }

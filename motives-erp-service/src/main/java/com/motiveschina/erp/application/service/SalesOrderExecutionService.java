@@ -173,5 +173,13 @@ public class SalesOrderExecutionService {
         salesOrderExecutionRepository.save(execution);
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    public void submitBudgets(Long executionId) {
+        var execution = salesOrderExecutionRepository.require(executionId);
+        execution.submitBudgets();
+        execution.tidyState();
+        salesOrderExecutionRepository.save(execution);
+    }
+
 }
 
