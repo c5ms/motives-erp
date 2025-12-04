@@ -153,4 +153,19 @@ public class SalesOrderExecution extends AbstractDomainRoot {
     public Boolean isEffective() {
         return this.status == SalesOrderExecutionStatus.EFFECTIVE;
     }
+
+
+    public void submitExecutionBudgets() {
+        if (this.getOrders().isEmpty()) {
+            return;
+        }
+        boolean allEffective = this.getOrders().stream()
+            .allMatch(order -> order.getBudgetStatus() == SalesOrderBudgetStatus.DRAFT || order.getBudgetStatus() == SalesOrderBudgetStatus.EFFECTIVE);
+
+        AssertionUtils.must(allEffective, SalesOrderExecution.EXECUTION_BUDGET_NOT_DONE);
+
+        for (SalesOrder order : this.getOrders()) {
+            order.setBudgetStatus(SalesOrderBudgetStatus.EFFECTIVE);
+        }
+    }
 }

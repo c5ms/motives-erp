@@ -213,20 +213,7 @@ const handleStartEditAll = () => {
 }
 
 const submitBudgets = async () => {
-  if (editableOrders.length === 0) {
-    Notifier.messageWarning('没有相关订单')
-    return
-  }
-
-  const allBudgetStatusDone = editableOrders.every(order => order.item.budgetStatus === 'DRAFT' || order.item.budgetStatus === 'EFFECTIVE')
-  
-  if (!allBudgetStatusDone) {
-    Notifier.messageError('请完成相关订单的预算')
-    return
-  }
-
   await Notifier.messageConfirm(`请确认所有预算已填写正确，并确认是否要提交预算？`)
-
   try {
     loading.startLoading()
     await salesOrderExecutionApi.submitBudgets(props.execution.id!)
@@ -235,8 +222,6 @@ const submitBudgets = async () => {
     emits('orders-changed')
   } catch (error) {
     console.error('提交预算失败:', error)
-    const errorMessage = error instanceof Error ? error.message : '提交失败'
-    Notifier.messageError(`提交失败: ${errorMessage}`)
   } finally {
     loading.finishLoading()
   }
