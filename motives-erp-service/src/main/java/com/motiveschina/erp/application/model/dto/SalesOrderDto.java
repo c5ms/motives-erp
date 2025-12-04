@@ -110,19 +110,6 @@ public class SalesOrderDto {
     @Schema(description = "币种")
     private String currency;
 
-    @Schema(description = "首件样交期日期")
-    private LocalDate firstSampleDeliveryDate;
-
-    @Schema(description = "船样交期日期")
-    private LocalDate shipSampleDeliveryDate;
-
-    @Schema(description = "船样数量")
-    private Integer shipSampleQuantity;
-
-    @Size(max = 500, message = "船样备注长度不能超过500个字符")
-    @Schema(description = "船样备注")
-    private String shipSampleRemark;
-
     @Size(max = 20, message = "单位长度不能超过20个字符")
     @Schema(description = "单位")
     private String unit;
