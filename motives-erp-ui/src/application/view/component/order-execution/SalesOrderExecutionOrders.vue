@@ -13,13 +13,10 @@
 
     <el-table row-key="id" border :data="editableOrders" show-overflow-tooltip native-scrollbar empty-text="暂无相关订单" @row-dblclick="handleRowDblClick">
       <el-table-column label="订单编号" prop="item.no" width="120" :formatter="appGridFormatter.onEmpty('待生成')"/>
-      <!--      <el-table-column label="状态" prop="item.status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderStatus)"/>-->
       <el-table-column label="客户订单号" prop="item.customerOrderNo" width="120" v-slot="{row}">
         <span>{{ row.item.customerOrderNo + '' + (row.item.customerOrderItemNo ? '-' + row.item.customerOrderItemNo : '') }} </span>
       </el-table-column>
       <el-table-column label="款号" prop="item.styleNo" width="100"/>
-      <!--      <el-table-column label="品名" prop="item.productName" width="100"/>-->
-      <!--      <el-table-column label="尺码" prop="item.sizes" width="120" :formatter="appGridFormatter.array()"/>-->
       <el-table-column label="颜色" prop="item.colors" width="120" :formatter="appGridFormatter.array()"/>
       <el-table-column label="件数" prop="item.totalQuantity" width="80" :formatter="appGridFormatter.number()"/>
       <el-table-column label="单价" prop="item.unitPrice" width="100" v-slot="{row}" align="right">
