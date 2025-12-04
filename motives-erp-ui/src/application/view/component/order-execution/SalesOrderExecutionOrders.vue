@@ -12,49 +12,49 @@
     </template>
 
     <el-table row-key="id" border :data="editableOrders" show-overflow-tooltip native-scrollbar empty-text="暂无相关订单" @row-dblclick="handleRowDblClick">
-      <el-table-column label="订单编号" prop="item.no" width="150" :formatter="appGridFormatter.onEmpty('待生成')"/>
-      <el-table-column label="状态" prop="item.status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderStatus)"/>
+      <el-table-column label="订单编号" prop="item.no" width="120" :formatter="appGridFormatter.onEmpty('待生成')"/>
+<!--      <el-table-column label="状态" prop="item.status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderStatus)"/>-->
       <el-table-column label="客户订单号" prop="item.customerOrderNo" width="120" v-slot="{row}">
         <span>{{ row.item.customerOrderNo + '' + (row.item.customerOrderItemNo ? '-' + row.item.customerOrderItemNo : '') }} </span>
       </el-table-column>
       <el-table-column label="款号" prop="item.styleNo" width="100"/>
-      <el-table-column label="品名" prop="item.productName" width="100"/>
-      <el-table-column label="尺码" prop="item.sizes" width="120" :formatter="appGridFormatter.array()"/>
+      <!--      <el-table-column label="品名" prop="item.productName" width="100"/>-->
+      <!--      <el-table-column label="尺码" prop="item.sizes" width="120" :formatter="appGridFormatter.array()"/>-->
       <el-table-column label="颜色" prop="item.colors" width="120" :formatter="appGridFormatter.array()"/>
-      <el-table-column label="件数" prop="item.totalQuantity" width="80" :formatter="appGridFormatter.decimal()"/>
-      <el-table-column label="单价" prop="item.unitPrice" width="100" v-slot="{row}">
+      <el-table-column label="件数" prop="item.totalQuantity" width="80" :formatter="appGridFormatter.number()"/>
+      <el-table-column label="单价" prop="item.unitPrice" width="100" v-slot="{row}" align="right">
         <span v-if="row.item.unitPrice">{{ Utils.formatter.money(row.item.unitPrice, {currency: row.item.currency}) }}</span>
       </el-table-column>
       <el-table-column label="预算" align="center">
         <template #header>
           <el-button :loading="loading.isLoading" :icon="Check" @click="saveAll()" :disabled="!isAnyEditing">保存预算</el-button>
-          <el-button :loading="loading.isLoading" :icon="Edit" @click="startEditAll()" :disabled="isAnyEditing">编辑预算</el-button>
-          <el-button :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" :disabled="!isAnyEditing">取消编辑</el-button>
+          <el-button :loading="loading.isLoading" :icon="Edit" @click="startEditAll()" v-if="!isAnyEditing">编辑预算</el-button>
+          <el-button :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消编辑</el-button>
         </template>
-        <el-table-column label="加工费" prop="item.budget.processingFee" width="80" v-slot="{row}">
+        <el-table-column label="加工费" prop="item.budget.processingFee" width="80" v-slot="{row}" align="right">
           <inline-editor v-if="row.isEditing" v-model="row.item.budget!.processingFee" type="number" :precision="2" :is-editing="row.isEditing" @change="() => markChanged(row)"/>
           <span class="font-bold text-blue-600" v-else-if="row.item.budget?.processingFee != null">{{ Utils.formatter.money(row.item.budget.processingFee, {currency: row.item.currency}) }}</span>
         </el-table-column>
-        <el-table-column label="物料费" prop="item.budget.materialFee" width="80" v-slot="{row}">
+        <el-table-column label="物料费" prop="item.budget.materialFee" width="80" v-slot="{row}" align="right">
           <inline-editor v-if="row.isEditing" v-model="row.item.budget!.materialFee" type="number" :precision="2" :is-editing="row.isEditing" @change="() => markChanged(row)"/>
           <span class="font-bold text-blue-600" v-else-if="row.item.budget?.materialFee != null">{{ Utils.formatter.money(row.item.budget.materialFee, {currency: row.item.currency}) }}</span>
         </el-table-column>
-        <el-table-column label="运输费" prop="item.budget.shippingFee" width="80" v-slot="{row}">
+        <el-table-column label="运输费" prop="item.budget.shippingFee" width="80" v-slot="{row}" align="right">
           <inline-editor v-if="row.isEditing" v-model="row.item.budget!.shippingFee" type="number" :precision="2" :is-editing="row.isEditing" @change="() => markChanged(row)"/>
           <span class="font-bold text-blue-600" v-else-if="row.item.budget?.shippingFee != null">{{ Utils.formatter.money(row.item.budget.shippingFee, {currency: row.item.currency}) }}</span>
         </el-table-column>
-        <el-table-column label="管理费" prop="item.budget.managementFee" width="80" v-slot="{row}">
+        <el-table-column label="管理费" prop="item.budget.managementFee" width="80" v-slot="{row}" align="right">
           <inline-editor v-if="row.isEditing" v-model="row.item.budget!.managementFee" type="number" :precision="2" :is-editing="row.isEditing" @change="() => markChanged(row)"/>
           <span class="font-bold text-blue-600" v-else-if="row.item.budget?.managementFee != null">{{ Utils.formatter.money(row.item.budget.managementFee, {currency: row.item.currency}) }}</span>
         </el-table-column>
-        <el-table-column label="其他费" prop="item.budget.otherFee" width="80" v-slot="{row}">
+        <el-table-column label="其他费" prop="item.budget.otherFee" width="80" v-slot="{row}" align="right">
           <inline-editor v-if="row.isEditing" v-model="row.item.budget!.otherFee" type="number" :precision="2" :is-editing="row.isEditing" @change="() => markChanged(row)"/>
           <span class="font-bold text-blue-600" v-else-if="row.item.budget?.otherFee != null">{{ Utils.formatter.money(row.item.budget.otherFee, {currency: row.item.currency}) }}</span>
         </el-table-column>
-        <el-table-column label="总费用" prop="item.budget.totalFee" width="80" v-slot="{row}">
+        <el-table-column label="总费用" prop="item.budget.totalFee" width="80" v-slot="{row}" align="right">
           <span class="font-bold text-blue-600" v-if="row.item.budget?.totalFee != null">{{ Utils.formatter.money(row.item.budget.totalFee, {currency: row.item.currency}) }}</span>
         </el-table-column>
-        <el-table-column label="GP(%)" prop="item.budget.gp" width="100" v-slot="{row}">
+        <el-table-column label="GP(%)" prop="item.budget.gp" width="100" v-slot="{row}" align="right">
           <span class="font-bold text-blue-600">{{ row.item.budget?.gp != null ? Utils.formatter.number(row.item.budget.gp, {digits: 2}) + '%' : '-' }}</span>
         </el-table-column>
       </el-table-column>

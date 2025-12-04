@@ -19,18 +19,17 @@
           </el-button-group>
         </template>
         <div v-if="executionDetail.isReady">
-          <el-form ref="executionForm" :model="executionDetail.data" label-width="10em" class="px-4">
+          <el-form ref="executionForm" :model="executionDetail.data" label-width="6em" class="pr-8">
             <div class="grid grid-cols-4 ">
-              <el-form-item label="计划名称" prop="name">
+              <el-form-item label="计划名称" prop="name" >
                 <el-input v-model.trim="executionDetail.data.name" maxlength="50" clearable v-if="executionDetail.isEditing"/>
                 <span v-if="!executionDetail.isEditing">{{ executionDetail.data.name }}</span>
               </el-form-item>
-              <el-form-item label="客户名称" prop="customerId" :rules="[{required: true, message: '客户名称必填'}]">
+              <el-form-item label="客户" prop="customerId" :rules="[{required: true, message: '客户必填'}]">
                 {{ executionDetail.data.customer!.name }}
               </el-form-item>
-              <el-form-item label="订单款号" prop="styleNo" :rules="[{required: true, message: '订单款号必填'}]">
-                <el-input v-model.trim="executionDetail.data.styleNo" maxlength="50" clearable v-if="executionDetail.isEditing"/>
-                <span v-if="!executionDetail.isEditing">{{ executionDetail.data.styleNo || '-' }}</span>
+              <el-form-item label="款号" prop="styleNo" :rules="[{required: true, message: '订单款号必填'}]">
+                <span>{{ executionDetail.data.styleNo || '-' }}</span>
               </el-form-item>
               <div class="col-span-4 grid grid-cols-4">
                 <el-form-item label="成衣尺码">

@@ -11,7 +11,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -75,8 +74,24 @@ public class Quotation extends AbstractDomainRoot {
     }
 
     public Optional<QuotationItem> findItem(Long quotationItemId) {
-        return  this.items.stream()
+        return this.items.stream()
             .filter(item -> Objects.equals(item.getId(), quotationItemId))
             .findFirst();
+    }
+
+    public QuotationItem createNewItem() {
+        var item = new QuotationItem();
+        item.setQuotation(this);
+        this.items.add(item);
+        return item;
+    }
+
+    @PreUpdate
+    @PrePersist
+    public void tidy() {
+        int no = 0;
+        for (QuotationItem item : this.items) {
+            item.setNo(this.no.withSub(++no));
+        }
     }
 }

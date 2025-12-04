@@ -2,19 +2,22 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.QuotationDto;
 import com.motiveschina.erp.application.model.query.QuotationQuery;
-import com.motiveschina.erp.domain.common.partner.CustomerRepository;
-import com.motiveschina.erp.domain.order.*;
-import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.application.service.support.SerialTemplate;
+import com.motiveschina.erp.domain.common.partner.CustomerRepository;
+import com.motiveschina.erp.domain.order.Quotation;
+import com.motiveschina.erp.domain.order.QuotationFilter;
+import com.motiveschina.erp.domain.order.QuotationRepository;
+import com.motiveschina.erp.domain.order.QuotationStatus;
+import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,43 +36,31 @@ public class QuotationService {
             .orElseGet(Quotation::new);
 
         if (quotation.isNew()) {
+            quotation.setCustomer(customerRepository.require(dto.getCustomerId()));
             quotation.setNo(serialTemplate.nextSerialNumberString(NoType.QUOTATION));
             quotation.setStatus(QuotationStatus.DRAFT);
             quotation.setQuotationRound(1);
         }
 
-        quotation.setCustomer(customerRepository.require(dto.getCustomerId()));
         quotation.setSeason(dto.getSeason());
         quotation.setStyleNo(dto.getStyleNo());
         quotation.setProductName(dto.getProductName());
         quotation.setAttachment(dto.getAttachment());
         quotation.setRemark(dto.getRemark());
-        if (dto.getQuotationRound() != null) {
-            quotation.setQuotationRound(dto.getQuotationRound());
-        }
+        quotation.setQuotationRound(dto.getQuotationRound());
 
-        if (dto.getItems() != null) {
-            List<QuotationItem> items = new ArrayList<>();
-            for (var itemDto : dto.getItems()) {
-                var item = quotation.getItems().stream()
-                    .filter(i -> i.getId() != null && i.getId().equals(itemDto.getId()))
-                    .findFirst()
-                    .orElseGet(QuotationItem::new);
-
-                item.setColor(itemDto.getColor());
-                item.setQty(itemDto.getQty());
-                item.setUnitCost(itemDto.getUnitCost());
-                item.setUnitPrice(itemDto.getUnitPrice());
-                item.setCurrency(itemDto.getCurrency());
-                item.setIsReturn(itemDto.getIsReturn());
-                item.setIncoterms(itemDto.getIncoterms());
-                item.calculateGp();
-                item.setQuotation(quotation);
-                item.setRemark(itemDto.getRemark());
-                items.add(item);
-            }
-            quotation.getItems().clear();
-            quotation.getItems().addAll(items);
+        for (var itemDto : CollectionUtils.emptyIfNull(dto.getItems())) {
+            var item = quotation.findItem(itemDto.getId()).orElseGet(quotation::createNewItem);
+            item.setColor(itemDto.getColor());
+            item.setQty(itemDto.getQty());
+            item.setUnitCost(itemDto.getUnitCost());
+            item.setUnitPrice(itemDto.getUnitPrice());
+            item.setCurrency(itemDto.getCurrency());
+            item.setIsReturn(itemDto.getIsReturn());
+            item.setIncoterms(itemDto.getIncoterms());
+            item.calculateGp();
+            item.setQuotation(quotation);
+            item.setRemark(itemDto.getRemark());
         }
 
         quotationRepository.save(quotation);
@@ -130,7 +121,7 @@ public class QuotationService {
             .productName(query.getProductName())
             .status(query.getStatus())
             .build();
-        return quotationRepository.query(filter,sort);
+        return quotationRepository.query(filter, sort);
     }
 }
 

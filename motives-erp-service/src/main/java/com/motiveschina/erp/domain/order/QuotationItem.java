@@ -1,5 +1,8 @@
 package com.motiveschina.erp.domain.order;
 
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -14,10 +17,14 @@ import java.math.BigDecimal;
 @Table(name = "quotation_item")
 public class QuotationItem extends AbstractDomainRoot {
 
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "quotation_id")
     private Quotation quotation;
+
+    // 报价编号
+    @Convert(converter = NoJpaConverter.class)
+    @Column(name = "no", length = 50)
+    private No no;
 
     @Column(name = "color", length = 100)
     private String color;// 颜色
@@ -50,7 +57,7 @@ public class QuotationItem extends AbstractDomainRoot {
     public void calculateGp (){
         if (this.unitPrice != null && this.unitCost != null && this.unitPrice.compareTo(BigDecimal.ZERO) > 0){
             var subtract = this.unitPrice.subtract(this.unitCost);
-            this.gp = subtract.divide(this.unitPrice, 4, BigDecimal.ROUND_HALF_UP).multiply(BigDecimal.valueOf(100));
+            this.gp = subtract.divide(this.unitPrice, DomainConstants.DECIMAL_SCALE, BigDecimal.ROUND_HALF_UP).multiply(BigDecimal.valueOf(100));
         }else{
             this.gp = BigDecimal.ZERO;
         }

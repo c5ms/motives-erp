@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.vo;
 
+import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -20,6 +21,9 @@ public class QuotationItemVo {
 
     @Schema(description = "报价单号")
     private String quotationNo;
+
+    @Schema(description = "报价编号")
+    private No no;
 
     @Schema(description = "颜色")
     private String color;

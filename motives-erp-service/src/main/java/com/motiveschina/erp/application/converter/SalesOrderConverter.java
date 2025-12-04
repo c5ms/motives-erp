@@ -96,6 +96,7 @@ public class SalesOrderConverter {
             .managementFee(budget.getManagementFee())
             .otherFee(budget.getOtherFee())
             .totalFee(budget.getTotalFee())
+            .unitPrice(budget.getUnitPrice())
             .gp(budget.getGp())
             .build();
     }
@@ -208,6 +209,7 @@ public class SalesOrderConverter {
                 .map(item -> QuotationItemVo.builder()
                     .id(item.getId())
                     .quotationNo(quotation.getNo() != null ? quotation.getNo().toString() : null)
+                    .no(item.getNo())
                     .color(item.getColor())
                     .qty(item.getQty())
                     .unitCost(item.getUnitCost())

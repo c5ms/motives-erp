@@ -23,22 +23,28 @@
           <el-form ref="quotationForm" :model="quotationDetail.data" label-width="10em" class="px-4">
             <div class="grid grid-cols-4 ">
               <el-form-item label="客户名称" prop="customerId" :rules="[{required:true,message:'客户名称必填'}]">
-                <customer-select v-model="quotationDetail.data.customerId" :disabled="!quotationDetail.isEditing"/>
+                <customer-select v-if="quotationDetail.isEditing" v-model="quotationDetail.data.customerId"/>
+                <span v-if="!quotationDetail.isEditing">{{ quotationDetail.data.customerName || '-' }}</span>
               </el-form-item>
               <el-form-item label="报价轮数" prop="quotationRound">
-                <el-input-number align="left" v-model="quotationDetail.data.quotationRound" :min="1" :precision="0" :step="1" :controls="false" style="width: 100%" :disabled="!quotationDetail.isEditing"/>
+                <el-input-number align="left" v-if="quotationDetail.isEditing" v-model="quotationDetail.data.quotationRound" :min="1" :precision="0" :step="1" :controls="false" style="width: 100%"/>
+                <span v-if="!quotationDetail.isEditing">{{ quotationDetail.data.quotationRound || '-' }}</span>
               </el-form-item>
-              <el-form-item label="产品季节" prop="season">
-                <el-input v-model.trim="quotationDetail.data.season" maxlength="50" clearable placeholder="请输入季节" :disabled="!quotationDetail.isEditing"/>
+              <el-form-item label="款号" prop="styleNo" :rules="[{required: true, message: '款号必填'}]">
+                <el-input v-if="quotationDetail.isEditing" v-model.trim="quotationDetail.data.styleNo" maxlength="50" clearable placeholder="请输入款号"/>
+                <span v-if="!quotationDetail.isEditing">{{ quotationDetail.data.styleNo || '-' }}</span>
               </el-form-item>
-              <el-form-item label="订单款号" prop="styleNo">
-                <el-input v-model.trim="quotationDetail.data.styleNo" maxlength="50" clearable placeholder="请输入款号" :disabled="!quotationDetail.isEditing"/>
+              <el-form-item label="款季" prop="season">
+                <el-input v-if="quotationDetail.isEditing" v-model.trim="quotationDetail.data.season" maxlength="50" clearable placeholder="请输入款季"/>
+                <span v-if="!quotationDetail.isEditing">{{ quotationDetail.data.season || '-' }}</span>
               </el-form-item>
-              <el-form-item label="产品品名" prop="productName">
-                <el-input v-model.trim="quotationDetail.data.productName" maxlength="100" clearable placeholder="请输入品名" :disabled="!quotationDetail.isEditing"/>
+              <el-form-item label="品名" prop="productName">
+                <el-input v-if="quotationDetail.isEditing" v-model.trim="quotationDetail.data.productName" maxlength="100" clearable placeholder="请输入品名"/>
+                <span v-if="!quotationDetail.isEditing">{{ quotationDetail.data.productName || '-' }}</span>
               </el-form-item>
-              <el-form-item label="报价备注" prop="remark" class="col-span-4">
-                <el-input v-model.trim="quotationDetail.data.remark" type="textarea" :rows="3" maxlength="500" clearable placeholder="请输入备注信息" :disabled="!quotationDetail.isEditing"/>
+              <el-form-item label="备注" prop="remark" class="col-span-4">
+                <el-input v-if="quotationDetail.isEditing" v-model.trim="quotationDetail.data.remark" type="textarea" :rows="3" maxlength="500" clearable placeholder="请输入备注信息"/>
+                <span v-if="!quotationDetail.isEditing">{{ quotationDetail.data.remark || '-' }}</span>
               </el-form-item>
             </div>
           </el-form>

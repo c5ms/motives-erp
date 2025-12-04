@@ -14,7 +14,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,12 +39,11 @@ public class SalesOrderExecutionService {
 
         var customer = customerRepository.require(dto.getCustomerId());
         execution.setCustomerId(customer.getId());
-
-        execution.setStyleNo(dto.getStyleNo());
         execution.setName(dto.getName());
         execution.setRemark(dto.getRemark());
 
         if (execution.isNew()) {
+            execution.setStyleNo(dto.getStyleNo());
             execution.setStatus(SalesOrderExecutionStatus.DRAFT);
         }
 

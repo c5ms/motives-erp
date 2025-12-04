@@ -62,6 +62,7 @@ public class SalesOrderDto {
     @Schema(description = "成衣单件预算项构成")
     private SalesOrderBudgetDto budget;
 
+    @NotNull(message = "成衣单价不能为空")
     @Schema(description = "成衣单价")
     private BigDecimal unitPrice;
 

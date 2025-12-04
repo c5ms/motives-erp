@@ -3,20 +3,20 @@
     <app-grid-view :grid="salesOrderGrid" @query="querySalesOrder" query-form-label-width="5em" pagination show-query-form>
 
       <template #form>
-        <app-grid-params-field label="订单编号">
-          <el-input v-model="salesOrderGridParams.query.no" clearable placeholder="请输入订单编号"/>
+        <app-grid-params-field label="编号">
+          <el-input v-model="salesOrderGridParams.query.no" clearable placeholder="请输入编号"/>
+        </app-grid-params-field>
+        <app-grid-params-field label="客户">
+          <customer-select v-model="salesOrderGridParams.query.customerId" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="款号">
           <el-input v-model="salesOrderGridParams.query.styleNo" clearable placeholder="请输入款号"/>
         </app-grid-params-field>
-        <app-grid-params-field label="客户单号">
-          <el-input v-model="salesOrderGridParams.query.customerOrderNo" clearable placeholder="请输入客户单号"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="订单类型">
-          <app-dict-select v-model="salesOrderGridParams.query.orderType" :dictionary="SysDictionary.SalesOrderType" clearable placeholder="全部"/>
-        </app-grid-params-field>
         <app-grid-params-field label="状态">
           <app-dict-select v-model="salesOrderGridParams.query.status" :dictionary="SysDictionary.SalesOrderStatus" clearable placeholder="全部"/>
+        </app-grid-params-field>
+        <app-grid-params-field label="客户订单号">
+          <el-input v-model="salesOrderGridParams.query.customerOrderNo" clearable placeholder="请输入客户订单号"/>
         </app-grid-params-field>
       </template>
 
@@ -31,21 +31,22 @@
 
       <template #data>
         <el-table height="100%" row-key="id" border :data="salesOrderGrid.rows" highlight-current-row show-overflow-tooltip>
-          <el-table-column label="订单编号" prop="no" width="140" :formatter="appGridFormatter.link(handleOpenSalesOrder)"/>
-          <el-table-column label="来单日期" prop="orderDate" width="120" :formatter="appGridFormatter.date('YYYY-MM-DD')"/>
-          <el-table-column label="款号" prop="styleNo" width="140" />
-          <el-table-column label="客户" prop="customerName" width="180"/>
-          <el-table-column label="类型" prop="orderType" width="100" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderType)"/>
-          <el-table-column label="客户单号" prop="customerOrderNo" width="140"/>
-          <el-table-column label="客户子单号" prop="customerOrderItemNo" width="140"/>
-          <el-table-column label="品名" prop="productName" width="140"/>
-          <el-table-column label="尺码" prop="sizes" width="150" :formatter="appGridFormatter.array()"/>
+          <el-table-column label="订单编号" prop="no" width="120" :formatter="appGridFormatter.link(handleOpenSalesOrder)"/>
+          <el-table-column label="状态" prop="status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderStatus)"/>
+          <el-table-column label="类型" prop="orderType" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderType)"/>
+          <el-table-column label="预算" prop="budgetStatus" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.OrderBudgetStatus)"/>
+          <el-table-column label="客户" prop="customerName" width="120"/>
+          <el-table-column label="客户单号" prop="customerOrderNo" width="140" v-slot="{row}">
+            <span>{{ row.customerOrderNo + '' + (row.customerOrderItemNo ? '-' + row.customerOrderItemNo : '') }} </span>
+          </el-table-column>
+          <el-table-column label="来单日期" prop="orderDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="款号" prop="styleNo" width="100"/>
+          <el-table-column label="品名" prop="productName" width="100"/>
+          <el-table-column label="件数" prop="totalQuantity" width="100" align="right"/>
           <el-table-column label="颜色" prop="colors" width="150" :formatter="appGridFormatter.array()"/>
-          <el-table-column label="大货件数" prop="totalQuantity" width="100" align="right"/>
+          <el-table-column label="尺码" prop="sizes" width="150" :formatter="appGridFormatter.array()"/>
           <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="预算" prop="budgetStatus" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.OrderBudgetStatus)"/>
-          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderStatus)"/>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
               <el-button :icon="Copy" @click="handleCopySalesOrder(row)"/>
@@ -59,19 +60,25 @@
 
   <app-editor-window width="800px" height="500px" :editor="salesOrderCreator" title="创建销售订单">
     <app-editor-view :editor="salesOrderCreator" @save="saveSalesOrder" show-logs>
-      <el-form ref="salesOrderCreateForm" :model="salesOrderCreator.data" @submit.prevent label-width="10em">
+      <el-form ref="salesOrderCreateForm" :model="salesOrderCreator.data" @submit.prevent label-width="8em">
         <div class="grid grid-cols-2 p-4 pr-8">
-           <el-form-item label="客户名称" prop="customerId" :rules="[{required: true, message: '客户必填'}]">
-             <customer-select v-model="salesOrderCreator.data.customerId"/>
-           </el-form-item>
+          <el-form-item label="客户名称" prop="customerId" :rules="[{required: true, message: '客户必填'}]">
+            <customer-select v-model="salesOrderCreator.data.customerId"/>
+          </el-form-item>
+          <el-form-item label="订单类型" prop="orderType" :rules="[{required: true, message: '订单类型必填'}]">
+            <app-dict-select v-model="salesOrderCreator.data.orderType" :dictionary="SysDictionary.SalesOrderType" placeholder="请选择" clearable/>
+          </el-form-item>
           <el-form-item label="订单款号" prop="styleNo" :rules="[{required: true, message: '款号必填'}]">
             <el-input v-model.trim="salesOrderCreator.data.styleNo" maxlength="50" clearable placeholder="请输入款号"/>
+          </el-form-item>
+          <el-form-item label="订单款季" prop="season">
+            <el-input v-model.trim="salesOrderCreator.data.season" maxlength="50" clearable placeholder="请输入款季"/>
           </el-form-item>
           <el-form-item label="来单日期" prop="orderDate" :rules="[{required: true, message: '订单日期必填'}]">
             <el-date-picker v-model="salesOrderCreator.data.orderDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日期" clearable style="width: 100%"/>
           </el-form-item>
-          <el-form-item label="订单类型" prop="orderType" :rules="[{required: true, message: '订单类型必填'}]">
-            <app-dict-select v-model="salesOrderCreator.data.orderType" :dictionary="SysDictionary.SalesOrderType" placeholder="请选择" clearable/>
+          <el-form-item label="大货交期" prop="deliveryDate" :rules="[{required: true, message: '大货交期必填'}]">
+            <el-date-picker v-model="salesOrderCreator.data.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日期" clearable style="width: 100%"/>
           </el-form-item>
           <el-form-item label="客户单号" prop="customerOrderNo" :rules="[{required: true, message: '客户单号必填'}]">
             <el-input v-model.trim="salesOrderCreator.data.customerOrderNo" maxlength="50" clearable placeholder="请输入客户单号"/>
@@ -82,11 +89,9 @@
           <el-form-item label="品名" prop="productName">
             <el-input v-model.trim="salesOrderCreator.data.productName" maxlength="50" clearable placeholder="请输入品名"/>
           </el-form-item>
-          <el-form-item label="季节" prop="season">
-            <el-input v-model.trim="salesOrderCreator.data.season" maxlength="50" clearable placeholder="请输入季节"/>
-          </el-form-item>
-          <el-form-item label="大货交期" prop="deliveryDate" :rules="[{required: true, message: '大货交期必填'}]">
-            <el-date-picker v-model="salesOrderCreator.data.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日期" clearable style="width: 100%"/>
+          <br>
+          <el-form-item label="成衣单价" prop="unitPrice" :rules="[{required: true, message: '成衣单价必填'}]">
+            <el-input-number align="left" v-model="salesOrderCreator.data.unitPrice" :precision="2" :step="1" :controls="false" :min="0" placeholder="单价" style="width: 100%"/>
           </el-form-item>
           <el-form-item label="币种" prop="currency" :rules="[{required: true, message: '币种必填'}]">
             <app-dict-select v-model="salesOrderCreator.data.currency" :dictionary="bizDictionary.Currency" placeholder="全部" clearable/>
@@ -137,6 +142,7 @@ import SalesOrderEdit from "@/application/view/component/order/SalesOrderEdit.vu
 import {get} from "@vueuse/core";
 import SalesOrderType from "@/application/model/enums/SalesOrderType.ts";
 import {SystemFormats} from "@/application/common/const.ts";
+import utils from "@/framework/util/Utils.ts";
 
 const salesOrderCreateForm = useTemplateRef<FormInstance>("salesOrderCreateForm");
 const salesOrderCreator = useDataEditor<SalesOrderDto>();
@@ -179,7 +185,8 @@ const handleCreateSalesOrder = () => {
     sizes: [],
     colors: [],
     items: [],
-    orderType: SalesOrderType.FOREIGN.name
+    orderType: SalesOrderType.FOREIGN.name,
+    orderDate: utils.formatter.date(new Date(), SystemFormats.date)
   });
 };
 

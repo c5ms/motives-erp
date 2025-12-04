@@ -1,7 +1,7 @@
 export interface SalesOrderExecutionQuery {
+  name?: string;
   customerId?: number;
   styleNo?: string;
-  name?: string;
   status?: string;
 }
 

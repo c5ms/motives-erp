@@ -1,7 +1,7 @@
 <template>
   <app-panel :icon="List">
     <template #title>
-      <span>物料需求计划</span>
+      <span>物料需求</span>
     </template>
 
     <el-table :data="props.requirements" border empty-text="暂无物料需求" native-scrollbar>
@@ -51,9 +51,9 @@
         <span v-if="row.size" class="font-bold text-blue-600">{{ row.size }}</span>
         <span v-else class="text-gray-400">-</span>
       </el-table-column>
-      <el-table-column label="需求数量" prop="demandQty" width="90" align="right" :formatter="appGridFormatter.decimal(2)"/>
-      <el-table-column label="需求数量" prop="purchasedQty" width="90" align="right" :formatter="appGridFormatter.decimal(2)"/>
-      <el-table-column label="待采数量" prop="purchasableQty" width="90" align="right" :formatter="appGridFormatter.decimal(2)"/>
+      <el-table-column label="需求数量" prop="demandQty" width="90" align="right" :formatter="appGridFormatter.number(2)"/>
+      <el-table-column label="需求数量" prop="purchasedQty" width="90" align="right" :formatter="appGridFormatter.number(2)"/>
+      <el-table-column label="待采数量" prop="purchasableQty" width="90" align="right" :formatter="appGridFormatter.number(2)"/>
       <el-table-column label="单位" prop="material.unit" width="60" :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit,true)"/>
       <el-table-column label="状态" prop="status" width="100" align="center" v-slot="{row}">
         <app-dict-render :dictionary="SysDictionary.MaterialRequirementStatus" :value="row.status"/>
