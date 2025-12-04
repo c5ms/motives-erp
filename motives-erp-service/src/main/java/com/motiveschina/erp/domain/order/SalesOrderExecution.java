@@ -155,7 +155,7 @@ public class SalesOrderExecution extends AbstractDomainRoot {
     }
 
 
-    public void submitExecutionBudgets() {
+    public void submitBudgets() {
         if (this.getOrders().isEmpty()) {
             return;
         }
