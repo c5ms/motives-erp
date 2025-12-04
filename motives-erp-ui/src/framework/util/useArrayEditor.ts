@@ -69,7 +69,7 @@ export function useArrayEditor<T>(items: MaybeRef<T[]>) {
     item = toValue(item)
     item.isEditing = true
     item.isChanged = false
-    item.isDeleted = false;
+    item.isDeleted = false
   }
 
   const endEdit = (item: MaybeRef<EditableItem<T>>) => {

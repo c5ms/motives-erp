@@ -29,23 +29,24 @@
           <el-button :loading="loading.isLoading" :icon="CheckOne" @click="submitBudgets()" :disabled="!canEditBudgets">提交预算</el-button>
         </template>
         <el-table-column label="加工费" prop="item.budget.processingFee" width="80" v-slot="{row}" align="right">
-          <inline-editor v-if="row.isEditing && !isBudgetEffective(row)" v-model="row.item.budget!.processingFee" type="number" :precision="2" :is-editing="row.isEditing" :disabled="isBudgetEffective(row)" @change="() => markChanged(row)"/>
+          <inline-editor v-if="row.isEditing" v-model="row.item.budget!.processingFee" type="number" :precision="2" :is-editing="row.isEditing" @change="() => markChanged(row)"/>
           <span class="font-bold text-blue-600" v-else-if="row.item.budget?.processingFee != null">{{ Utils.formatter.money(row.item.budget.processingFee, {currency: row.item.currency}) }}</span>
         </el-table-column>
         <el-table-column label="物料费" prop="item.budget.materialFee" width="80" v-slot="{row}" align="right">
-          <inline-editor v-if="row.isEditing && !isBudgetEffective(row)" v-model="row.item.budget!.materialFee" type="number" :precision="2" :is-editing="row.isEditing" :disabled="isBudgetEffective(row)" @change="() => markChanged(row)"/>
-          <span class="font-bold text-blue-600" v-else-if="row.item.budget?.materialFee != null">{{ Utils.formatter.money(row.item.budget.materialFee, {currency: row.item.currency}) }}</span>
+          <inline-editor v-model="row.item.budget!.materialFee" type="number" :precision="2" :is-editing="row.isEditing" @change="() => markChanged(row)">
+            <span class="font-bold text-blue-600">{{ Utils.formatter.money(row.item.budget.materialFee, {currency: row.item.currency}) }}</span>
+          </inline-editor>
         </el-table-column>
         <el-table-column label="运输费" prop="item.budget.shippingFee" width="80" v-slot="{row}" align="right">
-          <inline-editor v-if="row.isEditing && !isBudgetEffective(row)" v-model="row.item.budget!.shippingFee" type="number" :precision="2" :is-editing="row.isEditing" :disabled="isBudgetEffective(row)" @change="() => markChanged(row)"/>
+          <inline-editor v-if="row.isEditing" v-model="row.item.budget!.shippingFee" type="number" :precision="2" :is-editing="row.isEditing" @change="() => markChanged(row)"/>
           <span class="font-bold text-blue-600" v-else-if="row.item.budget?.shippingFee != null">{{ Utils.formatter.money(row.item.budget.shippingFee, {currency: row.item.currency}) }}</span>
         </el-table-column>
         <el-table-column label="管理费" prop="item.budget.managementFee" width="80" v-slot="{row}" align="right">
-          <inline-editor v-if="row.isEditing && !isBudgetEffective(row)" v-model="row.item.budget!.managementFee" type="number" :precision="2" :is-editing="row.isEditing" :disabled="isBudgetEffective(row)" @change="() => markChanged(row)"/>
+          <inline-editor v-if="row.isEditing" v-model="row.item.budget!.managementFee" type="number" :precision="2" :is-editing="row.isEditing" @change="() => markChanged(row)"/>
           <span class="font-bold text-blue-600" v-else-if="row.item.budget?.managementFee != null">{{ Utils.formatter.money(row.item.budget.managementFee, {currency: row.item.currency}) }}</span>
         </el-table-column>
         <el-table-column label="其他费" prop="item.budget.otherFee" width="80" v-slot="{row}" align="right">
-          <inline-editor v-if="row.isEditing && !isBudgetEffective(row)" v-model="row.item.budget!.otherFee" type="number" :precision="2" :is-editing="row.isEditing" :disabled="isBudgetEffective(row)" @change="() => markChanged(row)"/>
+          <inline-editor v-if="row.isEditing" v-model="row.item.budget!.otherFee" type="number" :precision="2" :is-editing="row.isEditing" @change="() => markChanged(row)"/>
           <span class="font-bold text-blue-600" v-else-if="row.item.budget?.otherFee != null">{{ Utils.formatter.money(row.item.budget.otherFee, {currency: row.item.currency}) }}</span>
         </el-table-column>
         <el-table-column label="总费用" prop="item.budget.totalFee" width="80" v-slot="{row}" align="right">
@@ -69,7 +70,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref, computed} from 'vue'
+import {computed, ref} from 'vue'
 import {Back, Check, CheckOne, Delete, Edit, List, Plus, Refresh} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
@@ -194,7 +195,7 @@ const saveAll = async () => {
 }
 
 const handleRowDblClick = (row: EditableItem<SalesOrderDto>) => {
-  if (!row.isEditing && !isBudgetEffective(row)) {
+  if (!row.isEditing) {
     startEdit(row)
   }
 }
