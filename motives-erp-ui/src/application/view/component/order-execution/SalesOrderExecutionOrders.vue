@@ -13,7 +13,7 @@
 
     <el-table row-key="id" border :data="editableOrders" show-overflow-tooltip native-scrollbar empty-text="暂无相关订单" @row-dblclick="handleRowDblClick">
       <el-table-column label="订单编号" prop="item.no" width="120" :formatter="appGridFormatter.onEmpty('待生成')"/>
-<!--      <el-table-column label="状态" prop="item.status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderStatus)"/>-->
+      <!--      <el-table-column label="状态" prop="item.status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderStatus)"/>-->
       <el-table-column label="客户订单号" prop="item.customerOrderNo" width="120" v-slot="{row}">
         <span>{{ row.item.customerOrderNo + '' + (row.item.customerOrderItemNo ? '-' + row.item.customerOrderItemNo : '') }} </span>
       </el-table-column>
@@ -30,6 +30,7 @@
           <el-button :loading="loading.isLoading" :icon="Check" @click="saveAll()" :disabled="!isAnyEditing">保存预算</el-button>
           <el-button :loading="loading.isLoading" :icon="Edit" @click="startEditAll()" v-if="!isAnyEditing">编辑预算</el-button>
           <el-button :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消编辑</el-button>
+          <el-button :loading="loading.isLoading" :icon="CheckOne">提交预算</el-button>
         </template>
         <el-table-column label="加工费" prop="item.budget.processingFee" width="80" v-slot="{row}" align="right">
           <inline-editor v-if="row.isEditing" v-model="row.item.budget!.processingFee" type="number" :precision="2" :is-editing="row.isEditing" @change="() => markChanged(row)"/>
@@ -54,7 +55,7 @@
         <el-table-column label="总费用" prop="item.budget.totalFee" width="80" v-slot="{row}" align="right">
           <span class="font-bold text-blue-600" v-if="row.item.budget?.totalFee != null">{{ Utils.formatter.money(row.item.budget.totalFee, {currency: row.item.currency}) }}</span>
         </el-table-column>
-        <el-table-column label="GP(%)" prop="item.budget.gp" width="100" v-slot="{row}" align="right">
+        <el-table-column label="GP(%)" prop="item.budget.gp" width="60" v-slot="{row}" align="right">
           <span class="font-bold text-blue-600">{{ row.item.budget?.gp != null ? Utils.formatter.number(row.item.budget.gp, {digits: 2}) + '%' : '-' }}</span>
         </el-table-column>
       </el-table-column>
@@ -73,13 +74,12 @@
 
 <script setup lang="ts">
 import {ref} from 'vue'
-import {Back, Check, Delete, Edit, List, Plus, Refresh} from "@icon-park/vue-next";
+import {Back, Check, CheckOne, Delete, Edit, List, Plus, Refresh} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto.ts";
 import type {SalesOrderExecutionDto} from "@/application/model/dto/SalesOrderExecutionDto.ts";
 import salesOrderExecutionApi from "@/application/api/salesOrderExecutionApi.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import SalesOrderSelector from "@/application/view/component/select/SalesOrderSelector.vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import {SystemFormats} from "@/application/common/const.ts";
