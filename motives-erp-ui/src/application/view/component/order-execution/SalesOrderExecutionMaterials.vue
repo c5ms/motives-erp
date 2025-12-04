@@ -85,7 +85,7 @@
                 <el-checkbox v-model="row.item.isColorSeparated" :disabled="!row.isEditing " @change="markChanged(row)">分色</el-checkbox>
               </div>
             </el-descriptions-item>
-            <el-descriptions-item label="尺码" label-align="right">
+            <el-descriptions-item label="尺码" label-align="right"  v-if="isAccessory">
               <div class="flex  items-center space-x-1">
                 <inline-editor :is-editing="row.isEditing" :disabled="row.item.isSizeSeparated || !isAccessory" v-model="row.item.size" @change="markChanged(row)"/>
                 <el-checkbox v-model="row.item.isSizeSeparated" :disabled="!row.isEditing || !isAccessory " @change="markChanged(row)">分码</el-checkbox>
@@ -98,15 +98,17 @@
         <div v-if="props.execution.colors?.length==0">无订单可配置</div>
         <el-table-column v-for="(color) in props.execution.colors" :label="color" width="80" v-slot="{row}">
           <inline-editor :is-editing="row.isEditing && row.item.isColorSeparated"
+                         type="textarea"
                          @input="(value)=>handleConfigColor(row,value as string,color)"
                          :display="readConfigColor(row, color)"/>
 
         </el-table-column>
       </el-table-column>
-      <el-table-column label="配码" align="center" label-class-name="bg-blue-100">
+      <el-table-column label="配码" align="center" label-class-name="bg-blue-100" v-if="isAccessory">
         <div v-if="props.execution.sizes?.length==0">无订单可配置</div>
         <el-table-column v-for="(size) in props.execution.sizes" :label="size" width="80" v-slot="{row}">
           <inline-editor :is-editing="row.isEditing && row.item.isSizeSeparated"
+                         type="textarea"
                          @input="(value)=>handleConfigSize(row,value as string,size)"
                          :display="readConfigSize(row, size)"/>
         </el-table-column>

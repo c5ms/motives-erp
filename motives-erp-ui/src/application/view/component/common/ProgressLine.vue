@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {computed} from "vue";
+import utils from "@/framework/util/Utils.ts";
 
 const props = defineProps<{
   label?: string;
@@ -26,7 +27,7 @@ const percentage = computed(() => {
         &nbsp;
         </div>
         <div class="px-1 text-right absolute right-0 z-10 top-0">
-          {{ props.value }}/{{ props.total }}
+          {{ utils.formatter.number(props.value) }}/{{ utils.formatter.number(props.total) }}
         </div>
       </div>
     </div>
