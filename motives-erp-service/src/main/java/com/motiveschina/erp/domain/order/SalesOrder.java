@@ -200,14 +200,14 @@ public class SalesOrder extends AbstractDomainRoot {
      * 报价状态
      */
     @Enumerated(EnumType.STRING)
-    @Column(name = "budget_status", nullable = false, length = 20)
+    @Column(name = "quotation_status", nullable = false, length = 20)
     private SalesOrderQuotationStatus quotationStatus = SalesOrderQuotationStatus.PENDING;
 
     /**
      * 预算状态
      */
     @Enumerated(EnumType.STRING)
-    @Column(name = "quotation_status", nullable = false, length = 20)
+    @Column(name = "budget_status", nullable = false, length = 20)
     private SalesOrderBudgetStatus budgetStatus = SalesOrderBudgetStatus.PENDING;
 
     /**
