@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -34,20 +35,14 @@ public class SalesOrderService {
 
     @Transactional(rollbackFor = Exception.class)
     public SalesOrder save(SalesOrderDto dto) {
-        var salesOrder = Optional.ofNullable(dto.getId())
-            .map(salesOrderRepository::require)
-            .orElseGet(SalesOrder::new);
+        var salesOrder = Optional.ofNullable(dto.getId()).map(salesOrderRepository::require).orElseGet(SalesOrder::new);
 
         var customer = customerRepository.require(dto.getCustomerId());
-        if (salesOrder.isNew()) {
-            salesOrder.setOrderNo(ServiceUtils.nextNo(OrderType.SALES_ORDER));
-            salesOrder.setStatus(SalesOrderStatus.DRAFT);
-            salesOrder.setBudgetStatus(OrderBudgetStatus.PENDING);
-        }
 
         salesOrder.setCustomer(customer);
         salesOrder.setOrderDate(dto.getOrderDate());
         salesOrder.setStyleNo(dto.getStyleNo());
+        salesOrder.setStyleDescription(dto.getStyleDescription());
         salesOrder.setOrderType(dto.getOrderType());
         salesOrder.setCustomerOrderNo(dto.getCustomerOrderNo());
         salesOrder.setCustomerOrderItemNo(dto.getCustomerOrderItemNo());
@@ -64,10 +59,30 @@ public class SalesOrderService {
         salesOrder.setIncoterms(dto.getIncoterms());
         salesOrder.setPaymentMethod(dto.getPaymentMethod());
         salesOrder.setRemark(dto.getRemark());
-
+        //新创建的订单初始化的属性
+        if (salesOrder.isNew()) {
+            salesOrder.setOrderNo(ServiceUtils.nextNo(OrderType.SALES_ORDER));
+            salesOrder.setStatus(SalesOrderStatus.DRAFT);
+            salesOrder.setBudgetStatus(OrderBudgetStatus.PENDING);
+            //复制订单时触发
+            if (!dto.getItems().isEmpty()) {
+                for (SalesOrderItemDto dt : dto.getItems()) {
+                    var item = salesOrder.createNewItem();
+                    item.setType(SalesOrderItemType.PRODUCT);
+                    item.setColor(ColorUtils.normalizeChineseColor(dt.getColor()));
+                    item.setColorEn(ColorUtils.normalizeEnglishColor(dt.getColorEn()));
+                    item.setColorCode(ColorUtils.normalizeColorCode(dt.getColorCode()));
+                    item.setSize(SizeUtils.normalizeAndUpperCase(dt.getSize()));
+                    item.setOriginalQuantity(dt.getOriginalQuantity());
+                    item.setCuttingQuantity(dt.getCuttingQuantity());
+                    //计算数量和裁剪率
+                    item.calculateQuantityAndRate();
+                }
+            }
+        }
         if (null != dto.getQuotationId()) {
             var quotation = quotationRepository.require(dto.getQuotationId());
-            salesOrder.applyQuotation(quotation,dto.getQuotationItemId());
+            salesOrder.applyQuotation(quotation, dto.getQuotationItemId());
             quotation.findItem(dto.getQuotationItemId()).ifPresent(salesOrder::applyQuotation);
         }
 
@@ -85,14 +100,7 @@ public class SalesOrderService {
 
     @Transactional(readOnly = true)
     public Page<SalesOrder> query(SalesOrderQuery query, Pageable pageable) {
-        var filter = SalesOrderFilter.builder()
-            .orderNo(query.getOrderNo())
-            .styleNo(query.getStyleNo())
-            .customerOrderNo(query.getCustomerOrderNo())
-            .customerId(query.getCustomerId())
-            .orderType(query.getOrderType())
-            .status(query.getStatus())
-            .build();
+        var filter = SalesOrderFilter.builder().orderNo(query.getOrderNo()).styleNo(query.getStyleNo()).customerOrderNo(query.getCustomerOrderNo()).customerId(query.getCustomerId()).orderType(query.getOrderType()).status(query.getStatus()).build();
         return salesOrderRepository.query(filter, pageable);
     }
 
@@ -109,9 +117,7 @@ public class SalesOrderService {
         var saved = new ArrayList<SalesOrderItem>();
 
         for (SalesOrderItemDto dto : itemDtos) {
-            var item = Optional.ofNullable(dto.getId())
-                .flatMap(salesOrder::findItem)
-                .orElseGet(salesOrder::createNewItem);
+            var item = Optional.ofNullable(dto.getId()).flatMap(salesOrder::findItem).orElseGet(salesOrder::createNewItem);
 
             item.setType(SalesOrderItemType.PRODUCT);
             item.setColor(ColorUtils.normalizeChineseColor(dto.getColor()));
@@ -158,9 +164,7 @@ public class SalesOrderService {
         var saved = new ArrayList<SalesOrderItem>();
 
         for (SalesOrderSampleDto dto : sampleDtos) {
-            var item = Optional.ofNullable(dto.getId())
-                .flatMap(salesOrder::findItem)
-                .orElseGet(salesOrder::createNewItem);
+            var item = Optional.ofNullable(dto.getId()).flatMap(salesOrder::findItem).orElseGet(salesOrder::createNewItem);
 
             item.setType(SalesOrderItemType.SAMPLE);
             item.setName(dto.getName());

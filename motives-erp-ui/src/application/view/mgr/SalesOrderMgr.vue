@@ -91,6 +91,9 @@
           <el-form-item label="币种" prop="currency" :rules="[{required: true, message: '币种必填'}]">
             <app-dict-select v-model="salesOrderCreator.data.currency" :dictionary="bizDictionary.Currency" placeholder="全部" clearable/>
           </el-form-item>
+          <el-form-item label="款描述" prop="styleDescription" class="col-span-2">
+            <el-input v-model.trim="salesOrderCreator.data.styleDescription" type="textarea" :rows="3" maxlength="500" clearable placeholder="请输入款描述"/>
+          </el-form-item>
           <el-form-item label="备注" prop="remark" class="col-span-2">
             <el-input v-model.trim="salesOrderCreator.data.remark" type="textarea" :rows="3" maxlength="500" clearable placeholder="请输入备注信息"/>
           </el-form-item>

@@ -50,6 +50,11 @@ public class SalesOrder extends AbstractDomainRoot {
     @Column(name = "style_no", nullable = false, length = 50)
     private String styleNo;
 
+    /**
+     * 款描述
+     */
+    @Column(name = "style_description", length = 500)
+    private String styleDescription;
 
     /**
      * 订单类型 内外贸
