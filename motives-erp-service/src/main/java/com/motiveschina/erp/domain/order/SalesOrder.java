@@ -29,9 +29,8 @@ import java.util.Optional;
 @Setter
 @FieldNameConstants
 public class SalesOrder extends AbstractDomainRoot {
-    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("SALES_ORDER_INVALID_STATUS", "订单状态无效");
-    public static final ErrorCode QUOTATION_STATUS_NOT_COMPLETED = SimpleErrorCode.of("QUOTATION_STATUS_NOT_COMPLETED", "订单需要绑定报价才能提交");
-    public static final ErrorCode INVALID_BUDGET = SimpleErrorCode.of("INVALID_BUDGET", "预算录入无效");
+    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "订单状态无效");
+    public static final ErrorCode INVALID_BUDGET_STATUS = SimpleErrorCode.of("INVALID_BUDGET_STATUS", "订单预算状态无效");
 
     /**
      * 订单编号(系统生成)
@@ -255,11 +254,11 @@ public class SalesOrder extends AbstractDomainRoot {
     }
 
     public void tidyState() {
-        this.budgetStatus = this.budget.isEffective() ? SalesOrderBudgetStatus.DRAFT : SalesOrderBudgetStatus.PENDING;
         this.calculateTotalQuantity();
         this.summarizeColors();
         this.summarizeSizes();
     }
+
 
     public boolean isEffective() {
         return this.status == SalesOrderStatus.EFFECTIVE;
@@ -294,17 +293,23 @@ public class SalesOrder extends AbstractDomainRoot {
         this.quotationStatus = SalesOrderQuotationStatus.COMPLETED;
     }
 
-    public void applyQuotation(Quotation quotation, Long quotationItemId) {
-        var quotationItem = quotation.findItem(quotationItemId);
-        quotationItem.ifPresent(this::applyQuotation);
+    public void applyBudget(SalesOrderBudget budget) {
+        AssertionUtils.must(this.budgetStatus == SalesOrderBudgetStatus.DRAFT, SalesOrder.INVALID_BUDGET_STATUS);
+        this.budget = budget;
+        this.budgetStatus = budget.isEffective() ? SalesOrderBudgetStatus.DRAFT : SalesOrderBudgetStatus.PENDING;
     }
 
     public void submitBudget() {
-        AssertionUtils.must(this.budgetStatus != SalesOrderBudgetStatus.PENDING, SalesOrder.INVALID_BUDGET);
+        AssertionUtils.must(this.budgetStatus == SalesOrderBudgetStatus.DRAFT, SalesOrder.INVALID_BUDGET_STATUS);
         this.budgetStatus = SalesOrderBudgetStatus.COMPLETED;
     }
 
-    public boolean isBudgetCompleted(){
+    public boolean isBudgetCompleted() {
         return this.budgetStatus == SalesOrderBudgetStatus.COMPLETED;
+    }
+
+    public void submit() {
+        AssertionUtils.must(this.status == SalesOrderStatus.DRAFT, SalesOrder.INVALID_STATUS);
+        setStatus(SalesOrderStatus.EFFECTIVE);
     }
 }

@@ -164,7 +164,7 @@ public class SalesOrderExecutionService {
                 .shippingFee(budgetDto.getShippingFee())
                 .unitPrice(salesOrder.getUnitPrice())
                 .build();
-            salesOrder.setBudget(budget);
+            salesOrder.applyBudget(budget);
             salesOrder.tidyState();
             salesOrderRepository.save(salesOrder);
         }

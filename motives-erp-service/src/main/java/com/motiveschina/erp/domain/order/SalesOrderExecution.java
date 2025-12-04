@@ -172,7 +172,9 @@ public class SalesOrderExecution extends AbstractDomainRoot {
 
     public void submitBudgets() {
         for (SalesOrder order : this.getOrders()) {
-            order.submitBudget();
+            if(!order.isBudgetCompleted()){
+                order.submitBudget();
+            }
         }
     }
 }
