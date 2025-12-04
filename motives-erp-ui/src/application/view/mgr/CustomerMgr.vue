@@ -410,7 +410,6 @@ const handleCopyCustomer = (customer: CustomerDto) => {
     const copy = XEUtils.clone(customer, true) as CustomerDto;
     delete copy.id;
     delete copy.version;
-    copy.status = PartnerStatus.DRAFT.name;
     copy.code = undefined;
     copy.contacts?.forEach((contact: CustomerContactDto) => {
       delete contact.id;

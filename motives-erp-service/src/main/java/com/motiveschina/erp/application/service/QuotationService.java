@@ -58,9 +58,9 @@ public class QuotationService {
             item.setCurrency(itemDto.getCurrency());
             item.setIsReturn(itemDto.getIsReturn());
             item.setIncoterms(itemDto.getIncoterms());
-            item.calculateGp();
-            item.setQuotation(quotation);
             item.setRemark(itemDto.getRemark());
+            //计算GP
+            item.calculateGp();
         }
 
         quotationRepository.save(quotation);
