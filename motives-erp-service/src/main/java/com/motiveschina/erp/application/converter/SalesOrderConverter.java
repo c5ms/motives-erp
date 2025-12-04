@@ -3,21 +3,16 @@ package com.motiveschina.erp.application.converter;
 import com.motiveschina.erp.application.model.dto.SalesOrderBudgetDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderItemDto;
+import com.motiveschina.erp.application.model.dto.SalesOrderSampleDto;
+import com.motiveschina.erp.application.model.vo.QuotationItemVo;
 import com.motiveschina.erp.application.model.vo.SalesOrderItemVo;
 import com.motiveschina.erp.application.model.vo.SalesOrderVo;
-import com.motiveschina.erp.application.model.vo.QuotationItemVo;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
-import com.motiveschina.erp.domain.order.QuotationRepository;
-import com.motiveschina.erp.application.model.dto.SalesOrderSampleDto;
-import com.motiveschina.erp.domain.order.SalesOrder;
-import com.motiveschina.erp.domain.order.SalesOrderBudget;
-import com.motiveschina.erp.domain.order.SalesOrderItem;
-import com.motiveschina.erp.domain.order.SalesOrderItemRepository;
-import com.motiveschina.erp.domain.order.SalesOrderItemType;
-import com.motiveschina.erp.domain.order.SalesOrderRepository;
+import com.motiveschina.erp.domain.order.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -70,6 +65,7 @@ public class SalesOrderConverter {
             .quotationId(salesOrder.getQuotationId())
             .quotationItemId(salesOrder.getQuotationItemId())
             .quotation(toQuotationItemVo(salesOrder.getQuotationId(), salesOrder.getQuotationItemId()))
+            .quotationStatus(salesOrder.getQuotationStatus())
             .executionId(salesOrder.getExecutionId())
             .productName(salesOrder.getProductName())
             .currency(salesOrder.getCurrency())
