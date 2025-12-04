@@ -114,7 +114,7 @@ public class SalesOrderService {
     @Transactional(rollbackFor = Exception.class)
     public SalesOrder submit(Long id) {
         var salesOrder = salesOrderRepository.require(id);
-        AssertionUtils.must(salesOrder.getQuotationStatus() == SalesOrderQuotationStatus.EFFECTIVE, SalesOrder.QUOTATION_STATUS_NOT_COMPLETED);
+        AssertionUtils.must(salesOrder.getQuotationStatus() == SalesOrderQuotationStatus.COMPLETED, SalesOrder.QUOTATION_STATUS_NOT_COMPLETED);
         salesOrder.setStatus(SalesOrderStatus.EFFECTIVE);
         return salesOrderRepository.save(salesOrder);
     }

@@ -76,37 +76,17 @@ public class SalesOrderExecutionService {
         var execution = salesOrderExecutionRepository.require(executionId);
         var addedOrders = salesOrderRepository.findAllById(orderIds);
         execution.addOrders(addedOrders);
-
-        // 将剩下的订单做一次汇总
-        var orders = salesOrderRepository.findByExecutionId(executionId);
-        execution.tidy(orders);
         salesOrderExecutionRepository.save(execution);
-
-        if(execution.isEffective()){
-            execution.getMaterials().forEach(materialRequirementManager::createFor);
-        }
-
+        execution.getMaterials().forEach(materialRequirementManager::createFor);
         return execution;
     }
 
     @Transactional(rollbackFor = Exception.class)
     public SalesOrderExecution removeOrders(Long executionId, List<Long> orderIds) {
-        // 移除这些订单
-        var removes = salesOrderRepository.findAllById(orderIds);
         var execution = salesOrderExecutionRepository.require(executionId);
-        execution.removeOrders(removes);
-        // todo 订单跟执行计划解绑之后应该更新物料需求
-
-        // 将剩下的订单做一次汇总
-        var orders = salesOrderRepository.findByExecutionId(executionId);
-        execution.tidy(orders);
+        execution.removeOrders(orderIds);
         salesOrderExecutionRepository.save(execution);
-
-        // 撤销物料需求
-        if(execution.isEffective()){
-            execution.getMaterials().forEach(materialRequirementManager::createFor);
-        }
-
+        execution.getMaterials().forEach(materialRequirementManager::createFor);
         return execution;
     }
 
@@ -118,7 +98,8 @@ public class SalesOrderExecutionService {
 
     @Transactional(readOnly = true)
     public List<SalesOrder> listBoundOrders(Long executionId) {
-        return salesOrderRepository.findByExecutionId(executionId);
+        var execution = salesOrderExecutionRepository.require(executionId);
+        return execution.getOrders();
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -173,7 +154,7 @@ public class SalesOrderExecutionService {
         var execution = salesOrderExecutionRepository.require(executionId);
 
         for (BudgetSaveCommand command : commands) {
-            var salesOrder = salesOrderRepository.require(command.getSalesOrderId());
+            var salesOrder = execution.findOrder(command.getSalesOrderId()).orElseThrow(SalesOrderExecution.NO_SUCH_ORDER::toException);
             var budgetDto = command.getBudget();
             var budget = SalesOrderBudget.builder()
                 .managementFee(budgetDto.getManagementFee())
@@ -188,19 +169,15 @@ public class SalesOrderExecutionService {
             salesOrderRepository.save(salesOrder);
         }
 
-        // 将剩下的订单做一次汇总
-        var orders = salesOrderRepository.findByExecutionId(executionId);
-        execution.tidy(orders);
+        execution.tidyState();
         salesOrderExecutionRepository.save(execution);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void submitBudgets(Long executionId) {
         var execution = salesOrderExecutionRepository.require(executionId);
-
-        var orders = salesOrderRepository.findByExecutionId(executionId);
-        execution.submitBudgets(orders);
-        execution.tidy(orders);
+        execution.submitBudgets();
+        execution.tidyState();
         salesOrderExecutionRepository.save(execution);
     }
 

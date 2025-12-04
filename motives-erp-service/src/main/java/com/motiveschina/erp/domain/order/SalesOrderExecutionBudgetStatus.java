@@ -8,8 +8,8 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum SalesOrderExecutionBudgetStatus implements DomainEnum {
 
-    UNFINISHED("UNFINISHED", "未完成"),
-    DONE("DONE", "已完成");
+    PENDING("PENDING", "待完成"),
+    COMPLETED("COMPLETED", "已完成");
 
     private final String code;
     private final String label;

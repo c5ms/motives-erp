@@ -69,7 +69,7 @@ public class SalesOrderExecution extends AbstractDomainRoot {
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "budget_status", nullable = false, length = 20)
-    private SalesOrderExecutionBudgetStatus budgetStatus = SalesOrderExecutionBudgetStatus.UNFINISHED;
+    private SalesOrderExecutionBudgetStatus budgetStatus = SalesOrderExecutionBudgetStatus.PENDING;
 
     /**
      * 备注
@@ -98,6 +98,12 @@ public class SalesOrderExecution extends AbstractDomainRoot {
     @OrderBy("sortNum")
     private List<SalesOrderMaterial> materials = new ArrayList<>();
 
+    /**
+     * 相关订单
+     */
+    @JoinColumn(name = "execution_id")
+    @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    private List<SalesOrder> orders = new ArrayList<>();
 
     public void submit() {
         AssertionUtils.must(this.status == SalesOrderExecutionStatus.DRAFT, SalesOrderExecution.INVALID_STATUS);
@@ -117,7 +123,9 @@ public class SalesOrderExecution extends AbstractDomainRoot {
         return material;
     }
 
-    public void tidy(List<SalesOrder> orders) {
+    @PreUpdate
+    @PrePersist
+    public void tidyState() {
         this.setSizes(
             orders.stream()
                 .flatMap(order -> order.getSizes().stream())
@@ -131,28 +139,23 @@ public class SalesOrderExecution extends AbstractDomainRoot {
                 .toList()
         );
 
-        this.budgetStatus = orders.stream()
-            .allMatch(order -> order.getBudgetStatus() == SalesOrderBudgetStatus.EFFECTIVE) ?
-            SalesOrderExecutionBudgetStatus.DONE :
-            SalesOrderExecutionBudgetStatus.UNFINISHED;
-        if (orders.isEmpty()) {
-            this.budgetStatus = SalesOrderExecutionBudgetStatus.UNFINISHED;
+        this.budgetStatus = this.getOrders().stream().allMatch(SalesOrder::isBudgetCompleted)
+            ? SalesOrderExecutionBudgetStatus.COMPLETED
+            : SalesOrderExecutionBudgetStatus.PENDING;
+        if (this.getOrders().isEmpty()) {
+            this.budgetStatus = SalesOrderExecutionBudgetStatus.PENDING;
         }
     }
 
 
-    public void removeOrders(List<SalesOrder> orders) {
-        for (SalesOrder order : orders) {
-            if (Objects.equals(order.getExecutionId(), this.getId())) {
-                order.setExecutionId(null);
-            }
-        }
+    public void removeOrders(List<Long> orderIds) {
+        orders.removeIf(order -> orderIds.contains(order.getId()));
     }
 
-    public void addOrders(List<SalesOrder> orders) {
-        for (SalesOrder theOrder : orders) {
-            if (Objects.isNull(theOrder.getExecutionId())) {
-                orders.add(theOrder);
+    public void addOrders(List<SalesOrder> addedOrders) {
+        for (SalesOrder addedOrder : addedOrders) {
+            if (Objects.isNull(addedOrder.getExecutionId())) {
+                orders.add(addedOrder);
             }
         }
     }
@@ -161,8 +164,14 @@ public class SalesOrderExecution extends AbstractDomainRoot {
         return this.status == SalesOrderExecutionStatus.EFFECTIVE;
     }
 
-    public void submitBudgets(List<SalesOrder> orders) {
-        for (SalesOrder order : orders) {
+    public Optional<SalesOrder> findOrder(Long salesOrderId) {
+        return orders.stream()
+            .filter(order -> Objects.equals(order.getId(), salesOrderId))
+            .findFirst();
+    }
+
+    public void submitBudgets() {
+        for (SalesOrder order : this.getOrders()) {
             order.submitBudget();
         }
     }

@@ -10,7 +10,7 @@ import SalesOrderType from "@/application/model/enums/SalesOrderType.ts";
 import SupplierType from "@/application/model/enums/SupplierType.ts";
 import ClauseType from "@/application/model/enums/ClauseType.ts";
 import SalesOrderExecutionStatus from "@/application/model/enums/SalesOrderExecutionStatus.ts";
-import OrderBudgetStatus from "@/application/model/enums/OrderBudgetStatus.ts";
+import OrderBudgetStatus from "@/application/model/enums/SalesOrderBudgetStatus.ts";
 import SalesOrderQuotationStatus from "@/application/model/enums/SalesOrderQuotationStatus.ts";
 import SalesOrderExecutionBudgetStatus from "@/application/model/enums/SalesOrderExecutionBudgetStatus.ts";
 import SalesOrderMaterialStatus from "@/application/model/enums/SalesOrderMaterialStatus.ts";

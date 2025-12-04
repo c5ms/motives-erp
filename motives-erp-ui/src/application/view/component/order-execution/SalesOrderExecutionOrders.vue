@@ -5,8 +5,6 @@
       （<span>{{ editableOrders.length }}个</span>）
     </template>
     <template #buttons>
-
-
       <el-button type="primary" :icon="Plus" @click="showOrderSelector = true">添加订单</el-button>
       <el-button type="primary" :icon="Refresh" @click="loadOrders()">刷新</el-button>
     </template>
@@ -25,7 +23,7 @@
       <el-table-column label="预算状态" prop="item.budgetStatus" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.OrderBudgetStatus)"/>
       <el-table-column label="预算" align="center">
         <template #header>
-          <el-button :loading="loading.isLoading" :icon="Check" @click="saveAll()" :disabled="!isAnyEditing">保存预算</el-button>
+          <el-button :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing" :disabled="!isAnyEditing">保存预算</el-button>
           <el-button :loading="loading.isLoading" :icon="Edit" @click="handleStartEditAll()" v-if="!isAnyEditing" :disabled="!canEditBudgets">编辑预算</el-button>
           <el-button :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消编辑</el-button>
           <el-button :loading="loading.isLoading" :icon="CheckOne" @click="submitBudgets()" :disabled="!canEditBudgets">提交预算</el-button>
@@ -112,11 +110,11 @@ const {
 } = useArrayEditor<SalesOrderDto>([])
 
 const canEditBudgets = computed(() => {
-  return editableOrders.length > 0 && editableOrders.some(order => order.item.budgetStatus !== 'EFFECTIVE')
+  return editableOrders.length > 0 && editableOrders.some(order => order.item.budgetStatus !== 'COMPLETED')
 })
 
 const isBudgetEffective = (order: EditableItem<SalesOrderDto>) => {
-  return order.item.budgetStatus === 'EFFECTIVE'
+  return order.item.budgetStatus === 'COMPLETED'
 }
 
 const loadOrders = async () => {

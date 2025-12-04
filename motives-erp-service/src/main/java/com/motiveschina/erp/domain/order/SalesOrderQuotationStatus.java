@@ -8,8 +8,8 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum SalesOrderQuotationStatus implements DomainEnum {
 
-    PENDING("PENDING", "未完成"),
-    EFFECTIVE("EFFECTIVE", "已完成");
+    PENDING("PENDING", "待完成"),
+    COMPLETED("COMPLETED", "已完成");
 
     private final String code;
     private final String label;

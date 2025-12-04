@@ -291,7 +291,7 @@ public class SalesOrder extends AbstractDomainRoot {
     public void applyQuotation(QuotationItem item) {
         this.quotationId = item.getQuotation().getId();
         this.quotationItemId = item.getId();
-        this.quotationStatus = SalesOrderQuotationStatus.EFFECTIVE;
+        this.quotationStatus = SalesOrderQuotationStatus.COMPLETED;
     }
 
     public void applyQuotation(Quotation quotation, Long quotationItemId) {
@@ -301,6 +301,10 @@ public class SalesOrder extends AbstractDomainRoot {
 
     public void submitBudget() {
         AssertionUtils.must(this.budgetStatus != SalesOrderBudgetStatus.PENDING, SalesOrder.INVALID_BUDGET);
-        this.budgetStatus = SalesOrderBudgetStatus.EFFECTIVE;
+        this.budgetStatus = SalesOrderBudgetStatus.COMPLETED;
+    }
+
+    public boolean isBudgetCompleted(){
+        return this.budgetStatus == SalesOrderBudgetStatus.COMPLETED;
     }
 }
