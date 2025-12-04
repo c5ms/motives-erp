@@ -201,13 +201,6 @@ public class SalesOrder extends AbstractDomainRoot {
     private SalesOrderBudgetStatus budgetStatus = SalesOrderBudgetStatus.PENDING;
 
     /**
-     * 报价状态
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "quotation_status", nullable = false, length = 20)
-    private SalesOrderQuotationStatus quotationStatus = SalesOrderQuotationStatus.UNBOUND;
-
-    /**
      * 备注
      */
     @Column(name = "remark")
@@ -288,7 +281,6 @@ public class SalesOrder extends AbstractDomainRoot {
     public void applyQuotation(QuotationItem item) {
         this.quotationId = item.getQuotation().getId();
         this.quotationItemId = item.getId();
-        this.quotationStatus = SalesOrderQuotationStatus.BOUND;
     }
 
     public void applyQuotation(Quotation quotation, Long quotationItemId) {
