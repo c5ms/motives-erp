@@ -26,6 +26,7 @@ import java.util.Optional;
 public class SalesOrderExecution extends AbstractDomainRoot {
 
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
+    public static final ErrorCode EXECUTION_BUDGET_NOT_DONE = SimpleErrorCode.of("EXECUTION_BUDGET_NOT_DONE", "请完成相关订单的预算录入");
 
     /**
      * 对应客户

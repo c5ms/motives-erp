@@ -25,31 +25,32 @@
       <el-table-column label="单价" prop="item.unitPrice" width="100" v-slot="{row}" align="right">
         <span v-if="row.item.unitPrice">{{ Utils.formatter.money(row.item.unitPrice, {currency: row.item.currency}) }}</span>
       </el-table-column>
+      <el-table-column label="预算状态" prop="item.budgetStatus" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.OrderBudgetStatus)"/>
       <el-table-column label="预算" align="center">
         <template #header>
           <el-button :loading="loading.isLoading" :icon="Check" @click="saveAll()" :disabled="!isAnyEditing">保存预算</el-button>
-          <el-button :loading="loading.isLoading" :icon="Edit" @click="startEditAll()" v-if="!isAnyEditing">编辑预算</el-button>
+          <el-button :loading="loading.isLoading" :icon="Edit" @click="handleStartEditAll()" v-if="!isAnyEditing" :disabled="!canEditBudgets">编辑预算</el-button>
           <el-button :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消编辑</el-button>
-          <el-button :loading="loading.isLoading" :icon="CheckOne">提交预算</el-button>
+          <el-button :loading="loading.isLoading" :icon="CheckOne" @click="submitBudgets()" :disabled="!canEditBudgets">提交预算</el-button>
         </template>
         <el-table-column label="加工费" prop="item.budget.processingFee" width="80" v-slot="{row}" align="right">
-          <inline-editor v-if="row.isEditing" v-model="row.item.budget!.processingFee" type="number" :precision="2" :is-editing="row.isEditing" @change="() => markChanged(row)"/>
+          <inline-editor v-if="row.isEditing && !isBudgetEffective(row)" v-model="row.item.budget!.processingFee" type="number" :precision="2" :is-editing="row.isEditing" :disabled="isBudgetEffective(row)" @change="() => markChanged(row)"/>
           <span class="font-bold text-blue-600" v-else-if="row.item.budget?.processingFee != null">{{ Utils.formatter.money(row.item.budget.processingFee, {currency: row.item.currency}) }}</span>
         </el-table-column>
         <el-table-column label="物料费" prop="item.budget.materialFee" width="80" v-slot="{row}" align="right">
-          <inline-editor v-if="row.isEditing" v-model="row.item.budget!.materialFee" type="number" :precision="2" :is-editing="row.isEditing" @change="() => markChanged(row)"/>
+          <inline-editor v-if="row.isEditing && !isBudgetEffective(row)" v-model="row.item.budget!.materialFee" type="number" :precision="2" :is-editing="row.isEditing" :disabled="isBudgetEffective(row)" @change="() => markChanged(row)"/>
           <span class="font-bold text-blue-600" v-else-if="row.item.budget?.materialFee != null">{{ Utils.formatter.money(row.item.budget.materialFee, {currency: row.item.currency}) }}</span>
         </el-table-column>
         <el-table-column label="运输费" prop="item.budget.shippingFee" width="80" v-slot="{row}" align="right">
-          <inline-editor v-if="row.isEditing" v-model="row.item.budget!.shippingFee" type="number" :precision="2" :is-editing="row.isEditing" @change="() => markChanged(row)"/>
+          <inline-editor v-if="row.isEditing && !isBudgetEffective(row)" v-model="row.item.budget!.shippingFee" type="number" :precision="2" :is-editing="row.isEditing" :disabled="isBudgetEffective(row)" @change="() => markChanged(row)"/>
           <span class="font-bold text-blue-600" v-else-if="row.item.budget?.shippingFee != null">{{ Utils.formatter.money(row.item.budget.shippingFee, {currency: row.item.currency}) }}</span>
         </el-table-column>
         <el-table-column label="管理费" prop="item.budget.managementFee" width="80" v-slot="{row}" align="right">
-          <inline-editor v-if="row.isEditing" v-model="row.item.budget!.managementFee" type="number" :precision="2" :is-editing="row.isEditing" @change="() => markChanged(row)"/>
+          <inline-editor v-if="row.isEditing && !isBudgetEffective(row)" v-model="row.item.budget!.managementFee" type="number" :precision="2" :is-editing="row.isEditing" :disabled="isBudgetEffective(row)" @change="() => markChanged(row)"/>
           <span class="font-bold text-blue-600" v-else-if="row.item.budget?.managementFee != null">{{ Utils.formatter.money(row.item.budget.managementFee, {currency: row.item.currency}) }}</span>
         </el-table-column>
         <el-table-column label="其他费" prop="item.budget.otherFee" width="80" v-slot="{row}" align="right">
-          <inline-editor v-if="row.isEditing" v-model="row.item.budget!.otherFee" type="number" :precision="2" :is-editing="row.isEditing" @change="() => markChanged(row)"/>
+          <inline-editor v-if="row.isEditing && !isBudgetEffective(row)" v-model="row.item.budget!.otherFee" type="number" :precision="2" :is-editing="row.isEditing" :disabled="isBudgetEffective(row)" @change="() => markChanged(row)"/>
           <span class="font-bold text-blue-600" v-else-if="row.item.budget?.otherFee != null">{{ Utils.formatter.money(row.item.budget.otherFee, {currency: row.item.currency}) }}</span>
         </el-table-column>
         <el-table-column label="总费用" prop="item.budget.totalFee" width="80" v-slot="{row}" align="right">
@@ -73,7 +74,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue'
+import {ref, computed} from 'vue'
 import {Back, Check, CheckOne, Delete, Edit, List, Plus, Refresh} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
@@ -89,6 +90,7 @@ import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import InlineEditor from "@/application/view/component/common/InlineEditor.vue";
 import type {BudgetSaveCommand} from "@/application/model/command/BudgetSaveCommand.ts";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 
 const props = defineProps<{
   execution: SalesOrderExecutionDto
@@ -111,6 +113,14 @@ const {
   isAnyEditing,
   isAnyChange
 } = useArrayEditor<SalesOrderDto>([])
+
+const canEditBudgets = computed(() => {
+  return editableOrders.length > 0 && editableOrders.some(order => order.item.budgetStatus !== 'EFFECTIVE')
+})
+
+const isBudgetEffective = (order: EditableItem<SalesOrderDto>) => {
+  return order.item.budgetStatus === 'EFFECTIVE'
+}
 
 const loadOrders = async () => {
   try {
@@ -189,8 +199,46 @@ const saveAll = async () => {
 }
 
 const handleRowDblClick = (row: EditableItem<SalesOrderDto>) => {
-  if (!row.isEditing) {
+  if (!row.isEditing && !isBudgetEffective(row)) {
     startEdit(row)
+  }
+}
+
+const handleStartEditAll = () => {
+  editableOrders.forEach(order => {
+    if (!isBudgetEffective(order)) {
+      startEdit(order)
+    }
+  })
+}
+
+const submitBudgets = async () => {
+  if (editableOrders.length === 0) {
+    Notifier.messageWarning('没有相关订单')
+    return
+  }
+
+  const allBudgetStatusDone = editableOrders.every(order => order.item.budgetStatus === 'DRAFT' || order.item.budgetStatus === 'EFFECTIVE')
+  
+  if (!allBudgetStatusDone) {
+    Notifier.messageError('请完成相关订单的预算')
+    return
+  }
+
+  await Notifier.messageConfirm(`请确认所有预算已填写正确，并确认是否要提交预算？`)
+
+  try {
+    loading.startLoading()
+    await salesOrderExecutionApi.submitBudgets(props.execution.id!)
+    Notifier.messageSuccess('提交成功')
+    await loadOrders()
+    emits('orders-changed')
+  } catch (error) {
+    console.error('提交预算失败:', error)
+    const errorMessage = error instanceof Error ? error.message : '提交失败'
+    Notifier.messageError(`提交失败: ${errorMessage}`)
+  } finally {
+    loading.finishLoading()
   }
 }
 

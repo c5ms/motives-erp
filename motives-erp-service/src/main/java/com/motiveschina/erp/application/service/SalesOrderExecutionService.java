@@ -168,5 +168,28 @@ public class SalesOrderExecutionService {
         salesOrderExecutionRepository.save(execution);
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    public void submitBudgets(Long executionId) {
+        var execution = salesOrderExecutionRepository.require(executionId);
+        var boundOrders = execution.getOrders();
+
+        if (boundOrders.isEmpty()) {
+            return;
+        }
+
+        boolean allEffective = boundOrders.stream()
+            .allMatch(order -> order.getBudgetStatus() == SalesOrderBudgetStatus.DRAFT || order.getBudgetStatus() == SalesOrderBudgetStatus.EFFECTIVE);
+
+        AssertionUtils.must(allEffective, SalesOrderExecution.EXECUTION_BUDGET_NOT_DONE);
+
+        for (SalesOrder order : boundOrders) {
+            order.setBudgetStatus(SalesOrderBudgetStatus.EFFECTIVE);
+            salesOrderRepository.save(order);
+        }
+
+        execution.tidyState();
+        salesOrderExecutionRepository.save(execution);
+    }
+
 }
 
