@@ -37,6 +37,7 @@ public class QuotationConverter {
                 itemDtos.add(QuotationItemDto.builder()
                     .id(item.getId())
                     .version(item.getVersion())
+                    .no(item.getNo())
                     .color(item.getColor())
                     .quotationId(quotation.getId())
                     .qty(item.getQty())

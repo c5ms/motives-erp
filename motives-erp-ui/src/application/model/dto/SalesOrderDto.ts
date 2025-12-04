@@ -9,6 +9,7 @@ export interface SalesOrderDto {
   no?: string;
   orderDate?: string | null;
   styleNo?: string;
+  styleDescription?: string;
   orderType?: string;
   customerOrderNo?: string;
   customerOrderItemNo?: string;

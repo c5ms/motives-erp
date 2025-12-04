@@ -4,13 +4,11 @@ import cn.hutool.core.lang.Assert;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.Getter;
+import org.apache.commons.lang3.StringUtils;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
-/**
- * 表示订单编号的值对象，可以在vo中直接使用。
- */
 @Getter
 public class No {
     public static final String DATE_FORMAT = "yyMMdd";
@@ -18,36 +16,46 @@ public class No {
     private final NoType type;
     private final LocalDate date;
     private final long no;
+    private final long sub;
 
-    private No(NoType type, LocalDate date, long no) {
+    private No(NoType type, LocalDate date, long no, long sub) {
+        Assert.isTrue(sub >= 0, "Sub sequence number must be non-negative");
         this.type = type;
         this.date = date;
         this.no = no;
+        this.sub = sub;
     }
 
     public static No of(NoType type, LocalDate date, long no) {
-        return new No(type, date, no);
+        return new No(type, date, no, 0);
+    }
+
+    public No withSub(long sub) {
+        return new No(type, date, no, sub);
     }
 
     @JsonCreator
-    public static No parse(String orderNo) {
-        if (orderNo.contains("-")) {
-            orderNo = orderNo.replaceFirst("-", "");
-        }
-        Assert.notBlank(orderNo, "Invalid order no, blank");
-        var type = getOrderType(orderNo);
+    public static No parse(String str) {
+        Assert.notBlank(str, "Invalid order no, the str is blank");
+        var dashIndex = str.indexOf("-");
+        var mainStr = dashIndex > 0 ? str.substring(0, dashIndex) : str;
+        var subStr = dashIndex > 0 ? str.substring(dashIndex + 1) : "";
+        var type = getOrderType(mainStr);
         if (null == type) {
             throw new IllegalArgumentException("Invalid order no, no such type");
         }
         var codeLength = type.getCode().length();
-        if (orderNo.length() != codeLength + DATE_FORMAT.length() + 5) {
-            throw new IllegalArgumentException("Invalid order no, length");
+        if (mainStr.length() != codeLength + DATE_FORMAT.length() + 5) {
+            throw new IllegalArgumentException("Invalid order no, the length of main is not enough");
         }
-        var date = LocalDate.parse(orderNo.substring(codeLength, codeLength + DATE_FORMAT.length()), DateTimeFormatter.ofPattern(DATE_FORMAT));
-        var seq = Integer.parseInt(orderNo.substring(codeLength + DATE_FORMAT.length()));
-        return new No(type, date, seq);
+        var date = LocalDate.parse(mainStr.substring(codeLength, codeLength + DATE_FORMAT.length()), DateTimeFormatter.ofPattern(DATE_FORMAT));
+        var seq = Long.parseLong(mainStr.substring(codeLength + DATE_FORMAT.length()));
+        var subNo = StringUtils.isNotBlank(subStr) ? Long.parseLong(subStr) : 0;
+        if (subNo < 0) {
+            throw new IllegalArgumentException("Invalid order no, sub sequence number must be non-negative");
+        }
+        return new No(type, date, seq, subNo);
     }
-
 
     @JsonValue
     @Override
@@ -55,9 +63,9 @@ public class No {
         String orderTypeCode = type.getCode();
         String dateStr = date.format(DateTimeFormatter.ofPattern(DATE_FORMAT));
         String sequenceStr = String.format("%05d", no);
-        return String.join("", orderTypeCode, dateStr, sequenceStr);
+        var main = orderTypeCode + dateStr + sequenceStr;
+        return sub == 0 ? main : main + "-" + sub;
     }
-
 
     private static NoType getOrderType(String orderNo) {
         NoType type = null;

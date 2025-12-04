@@ -16,6 +16,6 @@ public interface SerialRepository extends DomainRepository<Serial, Long> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT sn FROM Serial sn WHERE sn.noType = :noType AND sn.date = :date")
-    Optional<Serial> findByTypeAndDateWithLock(@Param("noType") NoType noType, @Param("date") LocalDate date);
+    Optional<Serial> findByOrderTypeAndDateWithLock(@Param("noType") NoType noType, @Param("date") LocalDate date);
 
 }

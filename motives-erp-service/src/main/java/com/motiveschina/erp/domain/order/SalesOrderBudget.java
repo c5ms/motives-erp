@@ -47,9 +47,14 @@ public class SalesOrderBudget {
     private BigDecimal totalFee = BigDecimal.ZERO;
 
     /**
-     * gp
+     * 单件利润
      */
     private BigDecimal gp = BigDecimal.ZERO;
+
+    /**
+     * 预算单价
+     */
+    private BigDecimal unitPrice = BigDecimal.ZERO;
 
     public static SalesOrderBudget empty() {
         return SalesOrderBudget.builder().build();
@@ -69,6 +74,7 @@ public class SalesOrderBudget {
         budget.setShippingFee(shippingFee);
         budget.setManagementFee(managementFee);
         budget.setOtherFee(otherFee);
+        budget.setUnitPrice(unitPrice);
 
         // 计算总成本
         budget.totalFee = BigDecimal.ZERO;
@@ -91,11 +97,12 @@ public class SalesOrderBudget {
     // todo 检查预算的有效性逻辑是否合理
     public boolean isEffective() {
         return !Objects.equals(this.totalFee, BigDecimal.ZERO) &&
-            !Objects.equals(this.gp, BigDecimal.ZERO) &&
-            !Objects.equals(this.processingFee, BigDecimal.ZERO) &&
-            !Objects.equals(this.materialFee, BigDecimal.ZERO) &&
-            !Objects.equals(this.shippingFee, BigDecimal.ZERO) &&
-            !Objects.equals(this.managementFee, BigDecimal.ZERO) &&
-            !Objects.equals(this.otherFee, BigDecimal.ZERO);
+               !Objects.equals(this.gp, BigDecimal.ZERO) &&
+               !Objects.equals(this.processingFee, BigDecimal.ZERO) &&
+               !Objects.equals(this.materialFee, BigDecimal.ZERO) &&
+               !Objects.equals(this.shippingFee, BigDecimal.ZERO) &&
+               !Objects.equals(this.managementFee, BigDecimal.ZERO) &&
+               !Objects.equals(this.otherFee, BigDecimal.ZERO) &&
+               !Objects.equals(this.unitPrice, BigDecimal.ZERO);
     }
 }

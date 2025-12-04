@@ -45,6 +45,10 @@ public class SalesOrderDto {
     @Schema(description = "款号")
     private String styleNo;
 
+    @Size(max = 500, message = "款描述长度不能超过500个字符")
+    @Schema(description = "款描述")
+    private String styleDescription;
+
     @NotNull(message = "订单类型不能为空")
     @Schema(description = "订单类型")
     private SalesOrderType orderType;
@@ -62,6 +66,7 @@ public class SalesOrderDto {
     @Schema(description = "成衣单件预算项构成")
     private SalesOrderBudgetDto budget;
 
+    @NotNull(message = "成衣单价不能为空")
     @Schema(description = "成衣单价")
     private BigDecimal unitPrice;
 

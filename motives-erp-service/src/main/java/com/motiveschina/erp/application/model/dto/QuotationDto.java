@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.domain.order.QuotationStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -39,6 +40,7 @@ public class QuotationDto {
     @Schema(description = "季节")
     private String season;
 
+    @NotBlank(message = "款号不能为空")
     @Size(max = 50, message = "款号长度不能超过50个字符")
     @Schema(description = "款号")
     private String styleNo;

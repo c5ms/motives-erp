@@ -33,7 +33,9 @@ public class SalesOrderBudgetDto {
     @Schema(description = "单件总费用")
     private BigDecimal totalFee;
 
+    @Schema(description = "预算单价")
+    private BigDecimal unitPrice;
+
     @Schema(description = "gp")
     private BigDecimal gp;
-
 }

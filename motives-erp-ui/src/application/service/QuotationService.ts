@@ -4,7 +4,7 @@ import QuotationStatus from "@/application/model/enums/QuotationStatus.ts";
 export default {
 
   canEdit(quotation: QuotationDto) {
-    return true;
+    return !quotation.status || quotation.status === QuotationStatus.DRAFT.name;
   },
 
   canDelete(quotation: QuotationDto) {

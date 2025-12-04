@@ -20,7 +20,7 @@
           </el-button-group>
         </template>
         <div v-if="salesOrderDetail.isReady">
-          <el-form ref="salesOrderForm" :model="salesOrderDetail.data" label-width="10em">
+          <el-form ref="salesOrderForm" :model="salesOrderDetail.data" label-width="10em" class="pr-24">
             <div class="grid grid-cols-4">
               <el-form-item label="客户" prop="customerId" :rules="[{required: true, message: '客户名称必填'}]">
                 {{salesOrderDetail.data.customerName}}
@@ -28,7 +28,7 @@
               <el-form-item label="报价" prop="quotationItemId">
                 <div class="flex gap-2 items-center">
                   <div v-if="salesOrderDetail.data.quotation">
-                    {{ salesOrderDetail.data.quotation?.color + '-' + utils.formatter.money(salesOrderDetail.data.quotation?.unitPrice, salesOrderDetail.data.quotation?.currency) + '-' + salesOrderDetail.data.quotation?.gp + '%' }}
+                    {{ utils.formatter.money(salesOrderDetail.data.quotation?.unitPrice || 0, {currency:salesOrderDetail.data.quotation?.currency}) }}
                   </div>
                   <div v-else>
                     未选择
@@ -60,7 +60,7 @@
                 <el-input v-model.trim="salesOrderDetail.data.productName" maxlength="50" clearable v-if="salesOrderDetail.isEditing"/>
                 <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.productName || '-' }}</span>
               </el-form-item>
-              <el-form-item label="产品季节" prop="season">
+              <el-form-item label="产品款季" prop="season">
                 <el-input v-model.trim="salesOrderDetail.data.season" maxlength="50" clearable v-if="salesOrderDetail.isEditing"/>
                 <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.season || '-' }}</span>
               </el-form-item>
@@ -76,7 +76,7 @@
                 <el-date-picker v-model="salesOrderDetail.data.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日期" clearable style="width: 100%" v-if="salesOrderDetail.isEditing"/>
                 <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.deliveryDate || '-' }}</span>
               </el-form-item>
-              <el-form-item label="成衣单价" prop="unitPrice">
+              <el-form-item label="成衣单价" prop="unitPrice" :rules="[{required: true, message: '成衣单价必填'}]">
                 <el-input-number align="left" v-model="salesOrderDetail.data.unitPrice" :precision="2" :step="1" :controls="false" :min="0" placeholder="单价" style="width: 100%" v-if="salesOrderDetail.isEditing"/>
                 <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.unitPrice || '-' }}</span>
               </el-form-item>
@@ -104,6 +104,10 @@
                   </div>
                 </el-form-item>
               </div>
+              <el-form-item label="款描述" prop="styleDescription" class="col-span-4">
+                <el-input v-model.trim="salesOrderDetail.data.styleDescription" maxlength="500" type="textarea" :rows="3" show-word-limit v-if="salesOrderDetail.isEditing"/>
+                <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.styleDescription || '-' }}</span>
+              </el-form-item>
               <el-form-item label="订单备注" prop="remark" class="col-span-4">
                 <el-input v-model.trim="salesOrderDetail.data.remark" maxlength="500" type="textarea" :rows="3" show-word-limit v-if="salesOrderDetail.isEditing"/>
                 <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.remark || '-' }}</span>
@@ -141,6 +145,7 @@ import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import utils from "@/framework/util/Utils.ts";
+import type {QuotationItemDto} from "@/application/model/dto/QuotationItemDto.ts";
 
 const props = defineProps<{
   id: number;

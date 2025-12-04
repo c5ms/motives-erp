@@ -1,6 +1,7 @@
 package com.motiveschina.erp.domain.order;
 
 
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -102,7 +103,7 @@ public class SalesOrderItem extends AbstractDomainRoot {
         this.cuttingQuantity = this.cuttingQuantity == null ? 0 : this.cuttingQuantity;
         this.totalQuantity = this.originalQuantity + this.cuttingQuantity;
         this.cuttingRate = BigDecimal.valueOf(this.cuttingQuantity)
-            .divide(BigDecimal.valueOf(this.originalQuantity), 4, RoundingMode.HALF_UP)
+            .divide(BigDecimal.valueOf(this.originalQuantity), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP)
             .multiply(BigDecimal.valueOf(100));
     }
 
