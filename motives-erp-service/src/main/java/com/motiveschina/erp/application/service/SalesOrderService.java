@@ -39,9 +39,9 @@ public class SalesOrderService {
 
         var customer = customerRepository.require(dto.getCustomerId());
         if (salesOrder.isNew()) {
-            salesOrder.setOrderNo(ServiceUtils.nextNo(OrderType.SALES_ORDER));
+            salesOrder.setNo(ServiceUtils.nextNo(NoType.SALES_ORDER));
             salesOrder.setStatus(SalesOrderStatus.DRAFT);
-            salesOrder.setBudgetStatus(OrderBudgetStatus.PENDING);
+            salesOrder.setBudgetStatus(SalesOrderBudgetStatus.PENDING);
         }
 
         salesOrder.setCustomer(customer);
@@ -66,9 +66,9 @@ public class SalesOrderService {
         salesOrder.setRemark(dto.getRemark());
         //新创建的订单初始化的属性
         if (salesOrder.isNew()) {
-            salesOrder.setOrderNo(ServiceUtils.nextNo(NoType.SALES_ORDER));
+            salesOrder.setNo(ServiceUtils.nextNo(NoType.SALES_ORDER));
             salesOrder.setStatus(SalesOrderStatus.DRAFT);
-            salesOrder.setBudgetStatus(OrderBudgetStatus.PENDING);
+            salesOrder.setBudgetStatus(SalesOrderBudgetStatus.PENDING);
             //复制订单时触发
             if (!dto.getItems().isEmpty()) {
                 for (SalesOrderItemDto dt : dto.getItems()) {
