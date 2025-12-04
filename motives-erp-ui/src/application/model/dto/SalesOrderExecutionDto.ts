@@ -4,6 +4,7 @@ import type {SalesOrderMaterialDto} from "./SalesOrderMaterialDto";
 export interface SalesOrderExecutionDto {
   id?: number;
   version?: number;
+  no?: string;
   customerId?: number;
   customer?: CustomerVo;
   styleNo?: string;

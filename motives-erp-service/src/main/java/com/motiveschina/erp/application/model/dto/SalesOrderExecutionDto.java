@@ -3,7 +3,9 @@ package com.motiveschina.erp.application.model.dto;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.domain.order.SalesOrderExecutionBudgetStatus;
 import com.motiveschina.erp.domain.order.SalesOrderExecutionStatus;
+import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -25,6 +27,9 @@ public class SalesOrderExecutionDto {
     @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
 
+    @Schema(description = "跟单计划编号", accessMode = Schema.AccessMode.READ_ONLY)
+    private No no;
+
     @Schema(description = "客户ID")
     private Long customerId;
 
@@ -35,6 +40,7 @@ public class SalesOrderExecutionDto {
     private String styleNo;
 
     @Schema(description = "名称")
+    @NotBlank
     private String name;
 
     @Schema(description = "订单状态")

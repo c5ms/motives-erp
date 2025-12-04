@@ -28,15 +28,16 @@
 
       <template #data>
         <el-table height="100%" row-key="id" border :data="executionGrid.rows" highlight-current-row show-overflow-tooltip>
-          <el-table-column label="计划名称" prop="name" min-width="150" :formatter="appGridFormatter.link(handleOpenExecution)"/>
+          <el-table-column label="计划编号" prop="no" width="120" :formatter="appGridFormatter.link(handleOpenExecution)"/>
+          <el-table-column label="计划名称" prop="name" min-width="150"/>
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderExecutionStatus)"/>
           <el-table-column label="预算" prop="budgetStatus" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderExecutionBudgetStatus)"/>
           <el-table-column label="客户" prop="customer.name" width="100"/>
           <el-table-column label="款号" prop="styleNo" width="100"/>
           <el-table-column label="颜色" prop="colors" width="150" :formatter="appGridFormatter.array()"/>
           <el-table-column label="尺码" prop="sizes" width="150" :formatter="appGridFormatter.array()"/>
-<!--          <el-table-column label="面料数" prop="fabrics.length" width="80" align="right" :formatter="appGridFormatter.number()"/>-->
-<!--          <el-table-column label="辅料数" prop="accessories.length" width="80" align="right" :formatter="appGridFormatter.number()"/>-->
+          <!--          <el-table-column label="面料数" prop="fabrics.length" width="80" align="right" :formatter="appGridFormatter.number()"/>-->
+          <!--          <el-table-column label="辅料数" prop="accessories.length" width="80" align="right" :formatter="appGridFormatter.number()"/>-->
           <el-table-column label="采购进度" width="100" v-slot="{row}">
             <progress-line :value="row.materialCompletedCount || 0" :total="row.materialDemandCount || 0"/>
           </el-table-column>
@@ -58,7 +59,7 @@
     <app-editor-view :editor="executionCreator" @save="saveExecution" show-logs>
       <el-form ref="ExecutionCreateForm" :model="executionCreator.data" @submit.prevent label-width="8em">
         <div class="grid grid-cols-2 p-4 pr-8">
-          <el-form-item label="计划名称" prop="name" class="col-span-2">
+          <el-form-item label="计划名称" prop="name" class="col-span-2" :rules="[{required:true,message:'计划名称不能为空'}]">
             <el-input v-model.trim="executionCreator.data.name" maxlength="50" clearable placeholder="请输入名称"/>
           </el-form-item>
           <el-form-item label="客户" prop="customerId" :rules="[{required:true,message:'请选择客户'}]">

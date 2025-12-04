@@ -6,8 +6,10 @@ import com.motiveschina.erp.application.model.dto.SalesOrderMaterialDto;
 import com.motiveschina.erp.application.model.query.SalesOrderExecutionQuery;
 import com.motiveschina.erp.application.service.support.MaterialRequirementManager;
 import com.motiveschina.erp.application.service.support.SalesOrderTemplate;
+import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.order.*;
+import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -43,6 +45,7 @@ public class SalesOrderExecutionService {
         execution.setRemark(dto.getRemark());
 
         if (execution.isNew()) {
+            execution.setNo(ServiceUtils.nextNo(NoType.SALES_ORDER_EXECUTION));
             execution.setStyleNo(dto.getStyleNo());
             execution.setStatus(SalesOrderExecutionStatus.DRAFT);
         }
@@ -148,8 +151,10 @@ public class SalesOrderExecutionService {
 
     @Transactional(rollbackFor = Exception.class)
     public void saveBudgets(Long executionId, List<BudgetSaveCommand> commands) {
+        var execution = salesOrderExecutionRepository.require(executionId);
+
         for (BudgetSaveCommand command : commands) {
-            var salesOrder = salesOrderRepository.require(command.getSalesOrderId());
+            var salesOrder = execution.findOrder(command.getSalesOrderId()).orElseThrow(SalesOrderExecution.NO_SUCH_ORDER::toException);
             var budgetDto = command.getBudget();
             var budget = SalesOrderBudget.builder()
                 .managementFee(budgetDto.getManagementFee())
@@ -163,7 +168,7 @@ public class SalesOrderExecutionService {
             salesOrder.tidyState();
             salesOrderRepository.save(salesOrder);
         }
-        var execution = salesOrderExecutionRepository.require(executionId);
+
         execution.tidyState();
         salesOrderExecutionRepository.save(execution);
     }

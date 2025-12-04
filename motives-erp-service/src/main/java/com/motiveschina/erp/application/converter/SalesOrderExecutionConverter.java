@@ -3,7 +3,6 @@ package com.motiveschina.erp.application.converter;
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.SalesOrderExecutionDto;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
-import com.motiveschina.erp.domain.common.material.MaterialStatus;
 import com.motiveschina.erp.domain.order.SalesOrderExecution;
 import com.motiveschina.erp.domain.order.SalesOrderExecutionRepository;
 import com.motiveschina.erp.domain.order.SalesOrderMaterial;
@@ -38,6 +37,7 @@ public class SalesOrderExecutionConverter {
         return SalesOrderExecutionDto.builder()
             .id(execution.getId())
             .version(execution.getVersion())
+            .no(execution.getNo())
             .customerId(execution.getCustomerId())
             .customer(customerConverter.toVo(execution.getCustomerId()).orElse(null))
             .styleNo(execution.getStyleNo())
