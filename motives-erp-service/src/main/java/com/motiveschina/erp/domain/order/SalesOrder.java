@@ -3,13 +3,12 @@ package com.motiveschina.erp.domain.order;
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.order.support.SalesOrderBudgetConverter;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
-import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.core.jpa.StringListConverter;
-import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -34,9 +33,9 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 订单编号(系统生成)
      */
-    @Convert(converter = OrderNoJpaConverter.class)
+    @Convert(converter = NoJpaConverter.class)
     @Column(name = "order_no", unique = true, length = 50)
-    private OrderNo orderNo;
+    private No no;
 
     /**
      * 订单日期
@@ -80,7 +79,7 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 成衣单价
      */
-    @Column(name = "unit_price", precision = 10, scale = 2)
+    @Column(name = "unit_price", precision = 18, scale = 8)
     private BigDecimal unitPrice;
 
     /**
@@ -194,7 +193,7 @@ public class SalesOrder extends AbstractDomainRoot {
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "budget_status", nullable = false, length = 20)
-    private OrderBudgetStatus budgetStatus = OrderBudgetStatus.PENDING;
+    private SalesOrderBudgetStatus budgetStatus = SalesOrderBudgetStatus.PENDING;
 
     /**
      * 备注
@@ -241,7 +240,7 @@ public class SalesOrder extends AbstractDomainRoot {
     }
 
     public void tidyState() {
-        this.budgetStatus = this.budget.isEffective() ? OrderBudgetStatus.DRAFT : OrderBudgetStatus.PENDING;
+        this.budgetStatus = this.budget.isEffective() ? SalesOrderBudgetStatus.DRAFT : SalesOrderBudgetStatus.PENDING;
         this.calculateTotalQuantity();
         this.summarizeColors();
         this.summarizeSizes();
@@ -274,4 +273,13 @@ public class SalesOrder extends AbstractDomainRoot {
     }
 
 
+    public void applyQuotation(QuotationItem item) {
+        this.quotationId = item.getQuotation().getId();
+        this.quotationItemId = item.getId();
+    }
+
+    public void applyQuotation(Quotation quotation, Long quotationItemId) {
+        var quotationItem = quotation.findItem(quotationItemId);
+        quotationItem.ifPresent(this::applyQuotation);
+    }
 }

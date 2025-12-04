@@ -46,8 +46,8 @@
           <el-table-column label="品名" prop="productName" width="150" header-align="center"/>
           <el-table-column label="报价轮数" prop="quotationRound" width="100" align="right" header-align="center"/>
           <el-table-column label="备注" prop="remark" min-width="200" header-align="center"/>
-          <el-table-column label="创建于" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)" header-align="center"/>
-          <el-table-column label="更新于" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)" header-align="center"/>
+          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)" header-align="center"/>
+          <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)" header-align="center"/>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}" header-align="center">
             <el-button-group>
               <el-button type="primary" :icon="Copy" @click="handleCopyQuotation(row)"/>

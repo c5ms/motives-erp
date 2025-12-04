@@ -6,10 +6,10 @@ import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
 
 @Component
-public class OrderNoSpringConverter implements Converter<String, OrderNo> {
+public class NoSpringConverter implements Converter<String, No> {
 
     @Override
-    public OrderNo convert(@NonNull String source) {
-        return OrderNo.parse(source);
+    public No convert(@NonNull String source) {
+        return No.parse(source);
     }
 }

@@ -1,6 +1,7 @@
 <template>
   <app-panel title="订单明细" :icon="TableFile">
     <template #buttons>
+      <el-button type="primary" :loading="loading.isLoading" :icon="List" @click="showCartesianDialog = true" v-if="salesOrderUtils.canEdit(salesOrder)">笛卡尔积</el-button>
       <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing">保存</el-button>
       <el-button type="primary" :loading="loading.isLoading" :icon="Edit" @click="startEditAll()" v-if="!isAnyEditing && salesOrderUtils.canEdit(salesOrder)">编辑</el-button>
       <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消</el-button>
@@ -43,11 +44,13 @@
       </el-table>
       <sales-order-item-stat-line :items="editableItems.filter(item => !item.isDeleted).map(item => item.item)" :unit-price="salesOrder.unitPrice" :currency="salesOrder.currency"/>
     </div>
+    <sales-order-item-cartesian-dialog v-model="showCartesianDialog" @confirm="handleCartesianConfirm"/>
   </app-panel>
 </template>
 
 <script setup lang="ts">
-import {Back, Check, Copy, Delete, Edit, Plus, TableFile} from "@icon-park/vue-next";
+import {ref} from "vue";
+import {Back, Check, Copy, Delete, Edit, List, Plus, TableFile} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import salesOrderApi from "@/application/api/salesOrderApi.ts";
 import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto";
@@ -59,6 +62,7 @@ import XEUtils from "xe-utils/ctor";
 import salesOrderUtils from "@/application/service/SalesOrderService.ts";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import SalesOrderItemStatLine from "@/application/view/component/order/SalesOrderItemStatLine.vue";
+import SalesOrderItemCartesianDialog from "@/application/view/component/order/SalesOrderItemCartesianDialog.vue";
 import InlineEditor from "@/application/view/component/common/InlineEditor.vue";
 
 const props = defineProps<{
@@ -67,6 +71,7 @@ const props = defineProps<{
 
 const loading = useLoading()
 const emits = defineEmits(['saved'])
+const showCartesianDialog = ref(false)
 
 const {
   markChanged,
@@ -109,17 +114,15 @@ const cancelEdit = async () => {
 const saveAll = async () => {
   try {
     loading.startLoading()
-
     const {deleted, changed} = getChangedItems()
-
-    for (let i = 0; i < changed.length; i++) {
-      const item = changed[i];
+    for (let i = 0; i < editableItems.length; i++) {
+       const item = editableItems[i].item;
       if (!item.color || item.color.trim() === '') {
-        Notifier.messageWarning(`第${i + 1}行：颜色不能为空`);
+        Notifier.messageWarning(`第${i+1}行：颜色不能为空`);
         return;
       }
       if (!item.size || item.size.trim() === '') {
-        Notifier.messageWarning(`第${i + 1}行：尺码不能为空`);
+        Notifier.messageWarning(`第${i+1}行：尺码不能为空`);
         return;
       }
       if (item.originalQuantity === null || item.originalQuantity === undefined || item.originalQuantity <= 0) {
@@ -171,5 +174,16 @@ const handleRowDblClick = (row: EditableItem<SalesOrderItemDto>) => {
 
 const getRowClass = ({row}: { row: EditableItem<SalesOrderItemDto> }) => {
   return row.isDeleted ? 'text-gray-300 line-through' : ''
+}
+
+const handleCartesianConfirm = (sizes: string[]) => {
+  sizes.forEach(size => {
+    addItem({
+      size: size,
+      quantity: 0,
+      cuttingQuantity: 0
+    } as SalesOrderItemDto);
+  })
+  Notifier.messageSuccess(`已添加${sizes.length}个订单明细项`)
 }
 </script>

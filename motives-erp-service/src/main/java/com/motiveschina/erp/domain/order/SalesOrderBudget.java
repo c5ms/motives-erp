@@ -1,5 +1,7 @@
 package com.motiveschina.erp.domain.order;
 
+import cn.hutool.core.util.NumberUtil;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
@@ -77,9 +79,10 @@ public class SalesOrderBudget {
         budget.totalFee = budget.totalFee.add(otherFee == null ? BigDecimal.ZERO : otherFee);
 
         // 计算毛利率
-        if (null != unitPrice) {
+        // todo 创建预算的时候给定的单价不应该允许 null或者小于0？
+        if (null != unitPrice && NumberUtil.isGreater(unitPrice, BigDecimal.ZERO)) {
             var subtract = unitPrice.subtract(budget.totalFee);
-            budget.gp = subtract.divide(unitPrice, 4, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(100));
+            budget.gp = subtract.divide(unitPrice, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(100));
         }
 
         return budget;
@@ -88,11 +91,11 @@ public class SalesOrderBudget {
     // todo 检查预算的有效性逻辑是否合理
     public boolean isEffective() {
         return !Objects.equals(this.totalFee, BigDecimal.ZERO) &&
-               !Objects.equals(this.gp, BigDecimal.ZERO) &&
-               !Objects.equals(this.processingFee, BigDecimal.ZERO) &&
-               !Objects.equals(this.materialFee, BigDecimal.ZERO) &&
-               !Objects.equals(this.shippingFee, BigDecimal.ZERO) &&
-               !Objects.equals(this.managementFee, BigDecimal.ZERO) &&
-               !Objects.equals(this.otherFee, BigDecimal.ZERO);
+            !Objects.equals(this.gp, BigDecimal.ZERO) &&
+            !Objects.equals(this.processingFee, BigDecimal.ZERO) &&
+            !Objects.equals(this.materialFee, BigDecimal.ZERO) &&
+            !Objects.equals(this.shippingFee, BigDecimal.ZERO) &&
+            !Objects.equals(this.managementFee, BigDecimal.ZERO) &&
+            !Objects.equals(this.otherFee, BigDecimal.ZERO);
     }
 }

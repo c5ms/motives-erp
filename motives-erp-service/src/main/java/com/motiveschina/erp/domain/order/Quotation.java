@@ -1,8 +1,8 @@
 package com.motiveschina.erp.domain.order;
 
 import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
-import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
@@ -11,8 +11,11 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 @Entity
 @Table(name = "quotation")
@@ -21,9 +24,9 @@ import java.util.List;
 public class Quotation extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
 
-    @Convert(converter = OrderNoJpaConverter.class)
+    @Convert(converter = NoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
-    private OrderNo no;// 编号
+    private No no;// 编号
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
@@ -69,5 +72,11 @@ public class Quotation extends AbstractDomainRoot {
     public void submit() {
         AssertionUtils.must(this.status == QuotationStatus.DRAFT, INVALID_STATUS);
         this.status = QuotationStatus.EFFECTIVE;
+    }
+
+    public Optional<QuotationItem> findItem(Long quotationItemId) {
+        return  this.items.stream()
+            .filter(item -> Objects.equals(item.getId(), quotationItemId))
+            .findFirst();
     }
 }

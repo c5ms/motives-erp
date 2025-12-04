@@ -15,7 +15,7 @@
               @row-click="handleRowClick"
               :default-sort="{ prop: 'id', order: 'descending' }">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="订单编号" prop="orderNo" width="140"/>
+      <el-table-column label="订单编号" prop="no" width="140"/>
       <el-table-column label="客户订单号" prop="customerOrderNo" width="120" :formatter="appGridFormatter.onEmpty('待定')"/>
       <el-table-column label="客户子单号" prop="customerOrderItemNo" width="120"/>
       <el-table-column label="客户" prop="customerName" width="120" :formatter="appGridFormatter.onEmpty('未知')"/>

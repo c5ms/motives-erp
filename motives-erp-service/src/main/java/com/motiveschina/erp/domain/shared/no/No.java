@@ -12,25 +12,25 @@ import java.time.format.DateTimeFormatter;
  * 表示订单编号的值对象，可以在vo中直接使用。
  */
 @Getter
-public class OrderNo {
+public class No {
     public static final String DATE_FORMAT = "yyMMdd";
 
-    private final OrderType type;
+    private final NoType type;
     private final LocalDate date;
     private final long no;
 
-    private OrderNo(OrderType type, LocalDate date, long no) {
+    private No(NoType type, LocalDate date, long no) {
         this.type = type;
         this.date = date;
         this.no = no;
     }
 
-    public static OrderNo of(OrderType type, LocalDate date, long no) {
-        return new OrderNo(type, date, no);
+    public static No of(NoType type, LocalDate date, long no) {
+        return new No(type, date, no);
     }
 
     @JsonCreator
-    public static OrderNo parse(String orderNo) {
+    public static No parse(String orderNo) {
         if (orderNo.contains("-")) {
             orderNo = orderNo.replaceFirst("-", "");
         }
@@ -45,7 +45,7 @@ public class OrderNo {
         }
         var date = LocalDate.parse(orderNo.substring(codeLength, codeLength + DATE_FORMAT.length()), DateTimeFormatter.ofPattern(DATE_FORMAT));
         var seq = Integer.parseInt(orderNo.substring(codeLength + DATE_FORMAT.length()));
-        return new OrderNo(type, date, seq);
+        return new No(type, date, seq);
     }
 
 
@@ -59,9 +59,9 @@ public class OrderNo {
     }
 
 
-    private static OrderType getOrderType(String orderNo) {
-        OrderType type = null;
-        for (OrderType value : OrderType.values()) {
+    private static NoType getOrderType(String orderNo) {
+        NoType type = null;
+        for (NoType value : NoType.values()) {
             if (orderNo.startsWith(value.getCode())) {
                 type = value;
             }

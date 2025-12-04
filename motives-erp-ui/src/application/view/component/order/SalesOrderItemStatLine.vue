@@ -12,9 +12,10 @@
 <script setup lang="ts">
 import {computed} from "vue";
 import utils from "@/framework/util/Utils.ts";
+import type {SalesOrderItemDto} from "@/application/model/dto/SalesOrderItemDto.ts";
 
 const props = defineProps<{
-  items?: Array<{ originalQuantity?: number }>;
+  items?: Array<SalesOrderItemDto>;
   unitPrice?: number | null;
   currency?: string;
 }>()
@@ -23,7 +24,7 @@ const totalQuantity = computed(() => {
   if (!props.items || !Array.isArray(props.items)) {
     return 0
   }
-  return props.items.reduce((sum, item) => sum + (item.originalQuantity || 0), 0)
+  return props.items.reduce((sum, item) => sum + (item.totalQuantity??0), 0)
 })
 
 const formattedTotalAmount = computed(() => {

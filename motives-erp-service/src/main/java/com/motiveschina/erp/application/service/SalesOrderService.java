@@ -2,25 +2,24 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.SalesOrderDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderItemDto;
+import com.motiveschina.erp.application.model.dto.SalesOrderSampleDto;
 import com.motiveschina.erp.application.model.query.SalesOrderQuery;
 import com.motiveschina.erp.application.service.support.ColorUtils;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.application.service.support.SizeUtils;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.order.*;
-import com.motiveschina.erp.domain.shared.no.OrderType;
+import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import com.motiveschina.erp.application.model.dto.SalesOrderSampleDto;
 
 @Service
 @RequiredArgsConstructor
@@ -28,8 +27,10 @@ public class SalesOrderService {
 
     private final CustomerRepository customerRepository;
     private final SalesOrderRepository salesOrderRepository;
+    private final QuotationRepository quotationRepository;
     private final SalesOrderItemRepository salesOrderItemRepository;
     private final SalesOrderExecutionRepository salesOrderExecutionRepository;
+
 
     @Transactional(rollbackFor = Exception.class)
     public SalesOrder save(SalesOrderDto dto) {
@@ -39,10 +40,11 @@ public class SalesOrderService {
 
         var customer = customerRepository.require(dto.getCustomerId());
         if (salesOrder.isNew()) {
-            salesOrder.setOrderNo(ServiceUtils.nextNo(OrderType.SALES_ORDER));
+            salesOrder.setNo(ServiceUtils.nextNo(NoType.SALES_ORDER));
             salesOrder.setStatus(SalesOrderStatus.DRAFT);
-            salesOrder.setBudgetStatus(OrderBudgetStatus.PENDING);
+            salesOrder.setBudgetStatus(SalesOrderBudgetStatus.PENDING);
         }
+
         salesOrder.setCustomer(customer);
         salesOrder.setOrderDate(dto.getOrderDate());
         salesOrder.setStyleNo(dto.getStyleNo());
@@ -53,7 +55,6 @@ public class SalesOrderService {
         salesOrder.setDeliveryDate(dto.getDeliveryDate());
         salesOrder.setDeliveryAddress(dto.getDeliveryAddress());
         salesOrder.setImage(dto.getImage());
-        salesOrder.setQuotationId(dto.getQuotationId());
         salesOrder.setProductName(dto.getProductName());
         salesOrder.setCurrency(dto.getCurrency());
         salesOrder.setUnit(dto.getUnit());
@@ -63,7 +64,13 @@ public class SalesOrderService {
         salesOrder.setIncoterms(dto.getIncoterms());
         salesOrder.setPaymentMethod(dto.getPaymentMethod());
         salesOrder.setRemark(dto.getRemark());
-        salesOrder.setOrderBudgetStatus(OrderBudgetStatus.NONE);
+
+        if (null != dto.getQuotationId()) {
+            var quotation = quotationRepository.require(dto.getQuotationId());
+            salesOrder.applyQuotation(quotation,dto.getQuotationItemId());
+            quotation.findItem(dto.getQuotationItemId()).ifPresent(salesOrder::applyQuotation);
+        }
+
         salesOrder.tidyState();
         return salesOrderRepository.save(salesOrder);
     }
@@ -87,11 +94,6 @@ public class SalesOrderService {
             .status(query.getStatus())
             .build();
         return salesOrderRepository.query(filter, pageable);
-    }
-
-    @Transactional(readOnly = true)
-    public Page<SalesOrder> querySalesOrders(SalesOrderQuery query, Pageable pageable) {
-        return query(query, pageable);
     }
 
     @Transactional(rollbackFor = Exception.class)

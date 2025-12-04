@@ -1,9 +1,10 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.domain.order.OrderBudgetStatus;
+import com.motiveschina.erp.application.model.vo.QuotationItemVo;
+import com.motiveschina.erp.domain.order.SalesOrderBudgetStatus;
 import com.motiveschina.erp.domain.order.SalesOrderStatus;
 import com.motiveschina.erp.domain.order.SalesOrderType;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -33,7 +34,7 @@ public class SalesOrderDto {
     private Long version;
 
     @Schema(description = "订单编号")
-    private OrderNo orderNo;
+    private No no;
 
     @NotNull(message = "订单日期不能为空")
     @Schema(description = "订单日期")
@@ -88,6 +89,9 @@ public class SalesOrderDto {
 
     @Schema(description = "报价单明细ID")
     private Long quotationItemId;
+
+    @Schema(description = "报价项信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private QuotationItemVo quotation;
 
     @Schema(description = "执行规划ID")
     private Long executionId;
@@ -157,7 +161,7 @@ public class SalesOrderDto {
 
     @Schema(description = "预算状态")
     @Builder.Default
-    private OrderBudgetStatus budgetStatus = OrderBudgetStatus.PENDING;
+    private SalesOrderBudgetStatus budgetStatus = SalesOrderBudgetStatus.PENDING;
 
     @Schema(description = "预算状态")
     @Builder.Default
@@ -168,7 +172,5 @@ public class SalesOrderDto {
 
     @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime updateAt;
-
-
 }
 

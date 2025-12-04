@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.vo;
 
-import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -20,7 +20,7 @@ public class SalesOrderVo {
     private Long id;
 
     @Schema(description = "订单编号")
-    private OrderNo orderNo;
+    private No no;
 
     @Schema(description = "客户订单号")
     private String customerOrderNo;

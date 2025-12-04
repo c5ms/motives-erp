@@ -366,62 +366,7 @@ class FormatterUtils {
     return formatter.format(value / 100);
   }
 
-  /**
-   * 重量格式化（外贸常用）
-   * @param weight 重量（克）
-   * @param unit 单位
-   */
-  static weight(weight: number, unit: 'g' | 'kg' | 'lb' | 'oz' = 'kg'): string {
-    let convertedWeight: number;
-    let displayUnit: string;
 
-    switch (unit) {
-      case 'g':
-        convertedWeight = weight;
-        displayUnit = 'g';
-        break;
-      case 'kg':
-        convertedWeight = weight / 1000;
-        displayUnit = 'kg';
-        break;
-      case 'lb':
-        convertedWeight = weight / 453.592;
-        displayUnit = 'lb';
-        break;
-      case 'oz':
-        convertedWeight = weight / 28.3495;
-        displayUnit = 'oz';
-        break;
-      default:
-        convertedWeight = weight / 1000;
-        displayUnit = 'kg';
-    }
-
-    return this.number(convertedWeight, {digits: 2, unit: ` ${displayUnit}`});
-  }
-
-  /**
-   * 尺寸格式化（外贸常用）
-   * @param length 长度
-   * @param width 宽度
-   * @param height 高度
-   * @param unit 单位
-   */
-  static dimension(length: number, width: number, height: number, unit: 'cm' | 'inch' = 'cm'): string {
-    const dimensions = [length, width, height].filter(d => d > 0);
-    const displayUnit = unit === 'inch' ? '"' : 'cm';
-
-    return dimensions.map(d => this.number(d, {digits: 1, unit: displayUnit})).join(' × ');
-  }
-
-  /**
-   * 订单号格式化
-   * @param orderNo 订单号
-   * @param prefix 前缀
-   */
-  static orderNumber(orderNo: string, prefix: string = ''): string {
-    return `${prefix}${orderNo.padStart(8, '0')}`;
-  }
 
   /**
    * 电话号码格式化

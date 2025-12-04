@@ -10,7 +10,5 @@ import java.util.List;
 
 @Repository
 public interface QuotationRepository extends DomainRepository<Quotation, Long> {
-    @Query("SELECT q FROM Quotation q WHERE q.customer.id = :customerId AND q.styleNo = :styleNo")
-    List<Quotation> findByCustomerIdAndStyleNo(@Param("customerId") Long customerId, @Param("styleNo") String styleNo, Sort sort);
 }
 

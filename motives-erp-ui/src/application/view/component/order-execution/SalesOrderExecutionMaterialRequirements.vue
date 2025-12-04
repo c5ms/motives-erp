@@ -6,7 +6,7 @@
 
     <el-table :data="props.requirements" border empty-text="暂无物料需求" native-scrollbar>
       <el-table-column label="订单编号" width="140" v-slot="{row}">
-        <span v-if="row.order?.orderNo">{{ row.order.orderNo }}</span>
+        <span v-if="row.order?.no">{{ row.order.no }}</span>
         <span v-else class="text-gray-400">-</span>
       </el-table-column>
       <el-table-column label="客户订单号" width="110" v-slot="{row}">

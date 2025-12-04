@@ -1,7 +1,7 @@
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 
 export interface SalesOrderQuery {
-  orderNo?: string;
+  no?: string;
   styleNo?: string;
   customerOrderNo?: string;
   customerId?: number;
