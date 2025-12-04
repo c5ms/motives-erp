@@ -80,6 +80,7 @@ public class SalesOrderService {
                     item.setSize(SizeUtils.normalizeAndUpperCase(dt.getSize()));
                     item.setOriginalQuantity(dt.getOriginalQuantity());
                     item.setCuttingQuantity(dt.getCuttingQuantity());
+                    item.setIsCharge(Boolean.TRUE);
                     //计算数量和裁剪率
                     item.calculateQuantityAndRate();
                 }
@@ -140,6 +141,7 @@ public class SalesOrderService {
             item.setSize(SizeUtils.normalizeAndUpperCase(dto.getSize()));
             item.setOriginalQuantity(dto.getOriginalQuantity());
             item.setCuttingQuantity(dto.getCuttingQuantity());
+            item.setIsCharge(Boolean.TRUE);
             //计算数量和裁剪率
             item.calculateQuantityAndRate();
 
@@ -189,6 +191,7 @@ public class SalesOrderService {
             item.setColor(dto.getColor());
             item.setSize(SizeUtils.normalizeAndUpperCase(dto.getSize()));
             item.setOriginalQuantity(dto.getOriginalQuantity());
+            item.setIsCharge(dto.getIsCharge()==null?Boolean.FALSE:dto.getIsCharge());
             //样品没有裁剪数量 总数 = 数量
             item.setTotalQuantity(dto.getOriginalQuantity());
 

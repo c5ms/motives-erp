@@ -6,6 +6,7 @@ export interface SalesOrderSampleDto {
   color?: string;
   size?: string;
   originalQuantity?: number;
+  isCharge?: boolean;
 }
 
 

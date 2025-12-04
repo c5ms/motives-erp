@@ -39,6 +39,9 @@ public class SalesOrderSampleDto {
 
     @Schema(description = "数量")
     private Integer originalQuantity;
+
+    @Schema(description = "是否收费")
+    private Boolean isCharge;
 }
 
 

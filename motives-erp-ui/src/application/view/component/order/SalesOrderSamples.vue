@@ -31,7 +31,14 @@
         <el-table-column label="数量" prop="item.originalQuantity" width="120" align="right" header-align="center" v-slot="{row}">
           <inline-editor v-model="row.item.originalQuantity" type="number" :precision="0" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
         </el-table-column>
-        <el-table-column label="备注" prop="item.remark" width="360" header-align="center" v-slot="{row}">
+        <el-table-column label="是否收费" prop="item.isCharge" width="100" align="center" header-align="center" v-slot="{row}">
+          <el-select v-if="row.isEditing && salesOrderUtils.canEdit(salesOrder)" v-model="row.item.isCharge" @change="markChanged(row)" style="width: 100%" clearable>
+            <el-option label="免费" :value="false"/>
+            <el-option label="收费" :value="true"/>
+          </el-select>
+          <span v-else>{{ row.item.isCharge ? '收费' : '免费' }}</span>
+        </el-table-column>
+        <el-table-column label="备注" prop="item.remark" width="260" header-align="center" v-slot="{row}">
           <inline-editor v-model="row.item.remark" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
         </el-table-column>
         <el-table-column label="操作" width="160" align="center" header-align="center" v-slot="{row,$index}" fixed="right">
@@ -142,7 +149,8 @@ const saveAll = async () => {
 
 const addNew = () => {
   addItem({
-    originalQuantity: 0
+    originalQuantity: 0,
+    isCharge: false
   } as SalesOrderSampleDto);
 }
 

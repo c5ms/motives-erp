@@ -154,6 +154,7 @@ public class SalesOrderConverter {
             .color(item.getColor())
             .size(item.getSize())
             .originalQuantity(item.getOriginalQuantity())
+            .isCharge(item.getIsCharge())
             .build();
     }
 

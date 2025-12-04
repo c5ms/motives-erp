@@ -88,6 +88,12 @@ public class SalesOrderItem extends AbstractDomainRoot {
     private String name;
 
     /**
+     * 是否收费
+     */
+    @Column (name = "is_charge")
+    private Boolean isCharge = true;
+
+    /**
      * 交付时间
      */
     @Column (name = "delivery_time", length = 50)
