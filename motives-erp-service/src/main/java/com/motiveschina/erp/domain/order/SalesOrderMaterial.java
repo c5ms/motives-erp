@@ -5,6 +5,7 @@ import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.order.support.SalesOrderMaterialColorListConverter;
 import com.motiveschina.erp.domain.order.support.SalesOrderMaterialConsumptionListConverter;
 import com.motiveschina.erp.domain.order.support.SalesOrderMaterialSizeListConverter;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
@@ -281,13 +282,13 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
 
         return consumptionOpt.map(consumption -> {
             var lossRate = getLossRate() != null
-                ? getLossRate().divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP)
+                ? getLossRate().divide(BigDecimal.valueOf(100), DomainConstants.DECIMAL_SCALE,  RoundingMode.HALF_UP)
                 : BigDecimal.ZERO;
 
             return BigDecimal.valueOf(item.getTotalQuantity())
                 .multiply(consumption)
                 .multiply(BigDecimal.ONE.add(lossRate))
-                .setScale(4, RoundingMode.HALF_UP);
+                .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         });
 
     }
