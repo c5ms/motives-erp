@@ -58,10 +58,10 @@
     </app-grid-view>
   </app-page>
 
-  <app-editor-window width="1000px" height="700px" :editor="salesOrderCreator" title="创建销售订单">
+  <app-editor-window width="1000px" height="560px" :editor="salesOrderCreator" title="创建销售订单">
     <app-editor-view :editor="salesOrderCreator" @save="saveSalesOrder" show-logs>
       <el-form ref="salesOrderCreateForm" :model="salesOrderCreator.data" @submit.prevent label-width="10em">
-        <div class="grid grid-cols-2 p-8 pr-12 gap-y-4">
+        <div class="grid grid-cols-2 p-8 pr-12">
           <el-form-item label="客户名称" prop="customerId" :rules="[{required: true, message: '客户必填'}]">
             <customer-select v-model="salesOrderCreator.data.customerId"/>
           </el-form-item>
@@ -86,17 +86,13 @@
           <el-form-item label="客户子单号" prop="customerOrderItemNo">
             <el-input v-model.trim="salesOrderCreator.data.customerOrderItemNo" maxlength="50" clearable placeholder="请输入客户子单号"/>
           </el-form-item>
-          <el-form-item label="品名" prop="productName">
-            <el-input v-model.trim="salesOrderCreator.data.productName" maxlength="50" clearable placeholder="请输入品名"/>
-          </el-form-item>
-          <br>
           <el-form-item label="成衣单价" prop="unitPrice" :rules="[{required: true, message: '成衣单价必填'}]">
             <el-input-number align="left" v-model="salesOrderCreator.data.unitPrice" :precision="2" :step="1" :controls="false" :min="0" placeholder="单价" style="width: 100%"/>
           </el-form-item>
-          <el-form-item label="币种" prop="currency" :rules="[{required: true, message: '币种必填'}]">
+          <el-form-item label="成交币种" prop="currency" :rules="[{required: true, message: '币种必填'}]">
             <app-dict-select v-model="salesOrderCreator.data.currency" :dictionary="bizDictionary.Currency" placeholder="全部" clearable/>
           </el-form-item>
-          <el-form-item label="款描述" prop="styleDescription" class="col-span-2">
+          <el-form-item label="款式描述" prop="styleDescription" class="col-span-2">
             <el-input v-model.trim="salesOrderCreator.data.styleDescription" type="textarea" :rows="3" maxlength="500" clearable placeholder="请输入款描述"/>
           </el-form-item>
           <el-form-item label="备注" prop="remark" class="col-span-2">

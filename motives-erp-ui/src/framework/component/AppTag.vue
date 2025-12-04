@@ -1,11 +1,11 @@
 <template>
   <div class="app-tag" :class="{
-              'is-plain': plain,
               'is-primary': props.type == 'primary',
               'is-warning': props.type == 'warning',
               'is-danger': props.type == 'danger',
               'is-success': props.type == 'success',
               'is-info': props.type == 'info',
+               'is-plain': plain,
               'is-disabled': props.disabled
        }">
     <slot name="default"/>
@@ -55,7 +55,7 @@ const props = withDefaults(defineProps<{
   }
 
   &.is-plain {
-    @apply bg-blue-100 text-gray-600 border-gray-200 p-0 border-0 bg-none;
+    @apply bg-blue-100 text-gray-600 border-gray-300 p-0.5;
   }
 
 }

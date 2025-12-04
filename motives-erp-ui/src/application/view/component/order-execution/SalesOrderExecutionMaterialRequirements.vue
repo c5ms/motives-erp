@@ -5,7 +5,7 @@
     </template>
 
     <el-table :data="props.requirements" border empty-text="暂无物料需求" native-scrollbar>
-      <el-table-column label="订单编号" width="140" v-slot="{row}">
+      <el-table-column label="订单编号" width="120" v-slot="{row}">
         <span v-if="row.order?.no">{{ row.order.no }}</span>
         <span v-else class="text-gray-400">-</span>
       </el-table-column>
@@ -13,19 +13,21 @@
         <span v-if="row.order?.customerOrderNo">{{ row.order.customerOrderNo + '' + (row.order.customerOrderItemNo ? '-' + row.order.customerOrderItemNo : '') }} </span>
         <span v-else class="text-gray-400">-</span>
       </el-table-column>
-      <el-table-column label="款号" width="80" v-slot="{row}">
+      <el-table-column label="款号" width="120" v-slot="{row}">
         <span v-if="row.order?.styleNo">{{ row.order.styleNo }}</span>
         <span v-else class="text-gray-400">-</span>
       </el-table-column>
-      <el-table-column label="订单项" width="130" v-slot="{row}">
-        <span v-if="row.orderItem && row.order">
-          {{ row.orderItem.color || '-' }}-{{ row.orderItem.size || '-' }}-{{ row.orderItem.originalQuantity || 0 }}
-          <app-dict-render v-if="row.order.unit" :dictionary="bizDictionary.GarmentUnit" :value="row.order.unit" plain class="ml-1"/>
-        </span>
-        <span v-else class="text-gray-400">-</span>
-      </el-table-column>
-      <el-table-column label="客户" width="120" v-slot="{row}">
-        <span v-if="row.customer?.name">{{ row.customer.name }}</span>
+      <el-table-column label="订单项" width="180" v-slot="{row}">
+        <div v-if="row.orderItem && row.order" class="space-x-1 flex">
+          <span>{{ row.orderItem.color || '-' }}</span>
+          <span>-</span>
+          <span>{{ row.orderItem.size || '-' }}</span>
+          <span>-</span>
+          <span>
+            <span>{{ row.orderItem.originalQuantity || 0 }}</span>
+            <app-dict-render v-if="row.order.unit" :dictionary="bizDictionary.GarmentUnit" :value="row.order.unit" plain class="ml-1"/>
+          </span>
+        </div>
         <span v-else class="text-gray-400">-</span>
       </el-table-column>
       <el-table-column label="物料类型" width="80" align="center" v-slot="{row}">
@@ -51,8 +53,10 @@
         <span v-if="row.size" class="font-bold text-blue-600">{{ row.size }}</span>
         <span v-else class="text-gray-400">-</span>
       </el-table-column>
-      <el-table-column label="需求数量" prop="demandQty" width="90" align="right" :formatter="appGridFormatter.number(2)"/>
-      <el-table-column label="需求数量" prop="purchasedQty" width="90" align="right" :formatter="appGridFormatter.number(2)"/>
+<!--      <el-table-column label="需求数量" prop="demandQty" width="90" align="right" :formatter="appGridFormatter.number(2)"/>-->
+      <el-table-column label="已采/需求" prop="purchasedQty" width="200" align="right" :formatter="appGridFormatter.number(2)" v-slot="{row}">
+        <progress-line :value="row.purchasedQty||0" :total="row.demandQty"/>
+      </el-table-column>
       <el-table-column label="待采数量" prop="purchasableQty" width="90" align="right" :formatter="appGridFormatter.number(2)"/>
       <el-table-column label="单位" prop="material.unit" width="60" :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit,true)"/>
       <el-table-column label="状态" prop="status" width="100" align="center" v-slot="{row}">
@@ -71,6 +75,7 @@ import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
+import ProgressLine from "@/application/view/component/common/ProgressLine.vue";
 
 const props = defineProps<{
   requirements: MaterialRequirementDto[];

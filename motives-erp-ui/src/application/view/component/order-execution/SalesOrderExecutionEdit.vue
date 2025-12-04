@@ -34,13 +34,13 @@
               <div class="col-span-4 grid grid-cols-4">
                 <el-form-item label="成衣尺码">
                   <div class="flex flex-wrap gap-1">
-                    <app-tag v-for="(size, index) in executionDetail.data!.sizes" :key="index" size="small">{{ size }}</app-tag>
+                    <app-tag v-for="(size, index) in executionDetail.data!.sizes" :key="index" plain>{{ size }}</app-tag>
                     <span v-if="!executionDetail.data!.sizes || executionDetail.data!.sizes.length === 0" class="text-gray-400">-</span>
                   </div>
                 </el-form-item>
                 <el-form-item label="成衣颜色">
                   <div class="flex flex-wrap gap-1">
-                    <app-tag v-for="(color, index) in executionDetail.data!.colors" :key="index" size="small">{{ color }}</app-tag>
+                    <app-tag v-for="(color, index) in executionDetail.data!.colors" :key="index" plain>{{ color }}</app-tag>
                     <span v-if="!executionDetail.data!.colors || executionDetail.data!.colors.length === 0" class="text-gray-400">-</span>
                   </div>
                 </el-form-item>
