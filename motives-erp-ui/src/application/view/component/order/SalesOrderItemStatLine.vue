@@ -9,7 +9,7 @@
   </div>
 </template>
 
-<script setup lang="ts">e
+<script setup lang="ts">
 import {computed} from "vue";
 import utils from "@/framework/util/Utils.ts";
 import type {SalesOrderItemDto} from "@/application/model/dto/SalesOrderItemDto.ts";
