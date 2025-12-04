@@ -58,10 +58,10 @@
     </app-grid-view>
   </app-page>
 
-  <app-editor-window width="800px" height="500px" :editor="salesOrderCreator" title="创建销售订单">
+  <app-editor-window width="1000px" height="700px" :editor="salesOrderCreator" title="创建销售订单">
     <app-editor-view :editor="salesOrderCreator" @save="saveSalesOrder" show-logs>
-      <el-form ref="salesOrderCreateForm" :model="salesOrderCreator.data" @submit.prevent label-width="8em">
-        <div class="grid grid-cols-2 p-4 pr-8">
+      <el-form ref="salesOrderCreateForm" :model="salesOrderCreator.data" @submit.prevent label-width="10em">
+        <div class="grid grid-cols-2 p-8 pr-12 gap-y-4">
           <el-form-item label="客户名称" prop="customerId" :rules="[{required: true, message: '客户必填'}]">
             <customer-select v-model="salesOrderCreator.data.customerId"/>
           </el-form-item>
