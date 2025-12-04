@@ -86,7 +86,6 @@ public class SalesOrderService {
             var quotation = quotationRepository.require(dto.getQuotationId());
             salesOrder.applyQuotation(quotation, dto.getQuotationItemId());
             quotation.findItem(dto.getQuotationItemId()).ifPresent(salesOrder::applyQuotation);
-            salesOrder.setQuotationStatus(SalesOrderQuotationStatus.EFFECTIVE);
         }
 
         salesOrder.tidyState();
