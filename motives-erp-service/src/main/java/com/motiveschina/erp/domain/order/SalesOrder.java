@@ -289,6 +289,7 @@ public class SalesOrder extends AbstractDomainRoot {
     public void applyQuotation(QuotationItem item) {
         this.quotationId = item.getQuotation().getId();
         this.quotationItemId = item.getId();
+        this.quotationStatus = SalesOrderQuotationStatus.EFFECTIVE;
     }
 
     public void applyQuotation(Quotation quotation, Long quotationItemId) {
