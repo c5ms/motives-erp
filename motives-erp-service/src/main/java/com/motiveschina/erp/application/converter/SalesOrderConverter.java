@@ -55,6 +55,7 @@ public class SalesOrderConverter {
             .no(salesOrder.getNo())
             .orderDate(salesOrder.getOrderDate())
             .styleNo(salesOrder.getStyleNo())
+            .styleDescription(salesOrder.getStyleDescription())
             .orderType(salesOrder.getOrderType())
             .customerOrderNo(salesOrder.getCustomerOrderNo())
             .customerOrderItemNo(salesOrder.getCustomerOrderItemNo())

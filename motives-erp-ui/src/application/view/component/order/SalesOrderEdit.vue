@@ -104,6 +104,10 @@
                   </div>
                 </el-form-item>
               </div>
+              <el-form-item label="款描述" prop="styleDescription" class="col-span-4">
+                <el-input v-model.trim="salesOrderDetail.data.styleDescription" maxlength="500" type="textarea" :rows="3" show-word-limit v-if="salesOrderDetail.isEditing"/>
+                <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.styleDescription || '-' }}</span>
+              </el-form-item>
               <el-form-item label="订单备注" prop="remark" class="col-span-4">
                 <el-input v-model.trim="salesOrderDetail.data.remark" maxlength="500" type="textarea" :rows="3" show-word-limit v-if="salesOrderDetail.isEditing"/>
                 <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.remark || '-' }}</span>
