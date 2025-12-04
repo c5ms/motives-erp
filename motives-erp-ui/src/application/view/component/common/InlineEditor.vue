@@ -18,6 +18,7 @@ const props = withDefaults(
     disabled?: boolean;
     display?: any;
     suffix?: string;
+    border?:boolean ;
     type?: 'text' | 'textarea' | 'number';
     precision?: number;
   }>(),
@@ -25,6 +26,8 @@ const props = withDefaults(
     isEditing: false,
     disabled: false,
     display: null,
+    type: 'text',
+    border:false,
     type: 'text',
     precision: undefined
   }
@@ -49,8 +52,8 @@ const handleChange = () => {
 const handleDblCLick = () => {
   nextTick(()=>{
     setTimeout(()=>{
-      (input.value as HTMLInputElement).focus()
-      (input.value as HTMLInputElement).select();
+      (input.value as HTMLInputElement)!.focus()
+      (input.value as HTMLInputElement)!.select();
     },100)
   })
 }
@@ -81,10 +84,10 @@ const formattedDisplay = computed(() => {
 </script>
 
 <template>
-  <div @dblclick="handleDblCLick" class="inline-block w-full">
+  <div @dblclick="handleDblCLick" class="inline-block w-full ">
 
     <template v-if="showInput">
-      <input class="app-inline-editor"
+      <input class="app-inline-editor px-1"
              ref="input"
              :disabled="props.disabled"
              :value="props.display != null ? props.display : (props.modelValue != null ? String(props.modelValue) : '')"
@@ -93,8 +96,9 @@ const formattedDisplay = computed(() => {
              v-if="props.type==='text'||props.type==='number'"
              :type="props.type"
              :step="step"/>
-      <textarea class="app-inline-editor"
+      <textarea class="app-inline-editor h-18 px-1"
                 ref="input"
+                rows="2"
                 :disabled="props.disabled"
                 :value="props.display||props.modelValue"
                 @input="e=>{handleInput((e.target as HTMLInputElement)?.value!)}"
@@ -102,12 +106,13 @@ const formattedDisplay = computed(() => {
                 v-if="props.type==='textarea'"/>
     </template>
 
-    <span v-if="!showInput"
-          class="app-inline-editor-display"
-          :class="{'is-disabled': props.disabled}">
+    <div v-if="!showInput"
+          :title="formattedDisplay"
+          class="app-inline-editor-display "
+         :class="{'border border-gray-100 bg-gray-50 px-1':props.border,'is-disabled': props.disabled}">
       {{ formattedDisplay || '-' }}
       {{suffix}}
-    </span>
+    </div>
   </div>
 </template>
 
@@ -115,7 +120,7 @@ const formattedDisplay = computed(() => {
 @import "tailwindcss";
 
 .app-inline-editor {
-  @apply w-full outline-none focus:bg-yellow-200 bg-yellow-50 resize-none  border border-gray-200 px-1;
+  @apply w-full outline-none focus:bg-yellow-200 bg-yellow-50 resize-none  border border-gray-200  align-top;
 
   &:disabled {
     @apply bg-gray-100 line-through text-gray-300;
@@ -129,7 +134,7 @@ const formattedDisplay = computed(() => {
 }
 
 .app-inline-editor-display{
- @apply font-bold text-blue-600 grow;
+ @apply font-bold text-blue-600 grow h-full ;
   &.is-disabled{
     @apply line-through text-gray-300;
   }

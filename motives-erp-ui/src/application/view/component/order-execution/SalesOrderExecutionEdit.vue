@@ -3,6 +3,7 @@
     <div class="space-y-1" v-if="executionDetail.isReady">
       <app-panel title="执行计划信息" :icon="Plan" :is-loading="executionDetail.isLoading">
         <template #title>
+          <span v-if="executionDetail.data!.no" class="ml-2">{{ executionDetail.data!.no }}</span>
           <span v-if="executionDetail.data!.name" class="ml-2">{{ executionDetail.data!.name }}</span>
           <app-dict-render class="ml-2" :dictionary="SysDictionary.SalesOrderExecutionStatus" :value="executionDetail.data!.status"/>
         </template>
@@ -21,7 +22,10 @@
         <div v-if="executionDetail.isReady">
           <el-form ref="executionForm" :model="executionDetail.data" label-width="6em" class="pr-8">
             <div class="grid grid-cols-4 ">
-              <el-form-item label="计划名称" prop="name" >
+              <el-form-item label="计划编号" prop="no">
+                <span>{{ executionDetail.data.no || '-' }}</span>
+              </el-form-item>
+              <el-form-item label="计划名称" prop="name" :rules="[{required:true,message:'计划名称不能为空'}]">
                 <el-input v-model.trim="executionDetail.data.name" maxlength="50" clearable v-if="executionDetail.isEditing"/>
                 <span v-if="!executionDetail.isEditing">{{ executionDetail.data.name }}</span>
               </el-form-item>
