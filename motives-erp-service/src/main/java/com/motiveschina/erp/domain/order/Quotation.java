@@ -10,13 +10,11 @@ import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicInteger;
 
 @Entity
 @Table(name = "quotation")
