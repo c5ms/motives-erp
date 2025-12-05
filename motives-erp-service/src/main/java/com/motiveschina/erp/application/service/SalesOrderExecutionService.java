@@ -5,7 +5,7 @@ import com.motiveschina.erp.application.model.dto.SalesOrderExecutionDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderMaterialDto;
 import com.motiveschina.erp.application.model.query.SalesOrderExecutionQuery;
 import com.motiveschina.erp.application.service.support.MaterialRequirementManager;
-import com.motiveschina.erp.application.service.support.SalesOrderTemplate;
+import com.motiveschina.erp.application.service.support.SalesOrderUtils;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.order.*;
@@ -30,7 +30,7 @@ public class SalesOrderExecutionService {
     private final SalesOrderExecutionRepository salesOrderExecutionRepository;
     private final SalesOrderMaterialRepository salesOrderMaterialRepository;
 
-    private final SalesOrderTemplate salesOrderTemplate;
+    private final SalesOrderUtils salesOrderUtils;
     private final MaterialRequirementManager materialRequirementManager;
 
     @Transactional(rollbackFor = Exception.class)
@@ -60,6 +60,14 @@ public class SalesOrderExecutionService {
         salesOrderExecutionRepository.delete(execution);
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    public SalesOrderExecution submit(Long id) {
+        var execution = salesOrderExecutionRepository.require(id);
+        execution.submit();
+        execution.getMaterials().forEach(materialRequirementManager::createFor);
+        return salesOrderExecutionRepository.save(execution);
+    }
+
     @Transactional(readOnly = true)
     public Page<SalesOrderExecution> query(SalesOrderExecutionQuery query, Pageable pageable) {
         var filter = SalesOrderExecutionFilter.builder()
@@ -70,6 +78,8 @@ public class SalesOrderExecutionService {
             .build();
         return salesOrderExecutionRepository.query(filter, pageable);
     }
+
+    // ===================================== 订单管理 ===============================================
 
     @Transactional(rollbackFor = Exception.class)
     public SalesOrderExecution addOrders(Long executionId, List<Long> orderIds) {
@@ -102,13 +112,7 @@ public class SalesOrderExecutionService {
         return execution.getOrders();
     }
 
-    @Transactional(rollbackFor = Exception.class)
-    public SalesOrderExecution submit(Long id) {
-        var execution = salesOrderExecutionRepository.require(id);
-        execution.submit();
-        execution.getMaterials().forEach(materialRequirementManager::createFor);
-        return salesOrderExecutionRepository.save(execution);
-    }
+    // ===================================== 物料管理 ===============================================
 
     @Transactional(rollbackFor = Exception.class)
     public List<SalesOrderMaterial> saveMaterials(Long executionId, List<SalesOrderMaterialDto> materialDtos) {
@@ -118,7 +122,7 @@ public class SalesOrderExecutionService {
             var soMat = Optional.ofNullable(dto.getId())
                 .flatMap(execution::findMaterial)
                 .orElseGet(execution::createNewMaterial);
-            salesOrderTemplate.merge(soMat, dto);
+            salesOrderUtils.merge(soMat, dto);
             salesOrderMaterialRepository.save(soMat);
             saved.add(soMat);
         }
@@ -139,7 +143,6 @@ public class SalesOrderExecutionService {
         return material;
     }
 
-
     @Transactional(rollbackFor = Exception.class)
     public SalesOrderMaterial revokeMaterial(Long materialId) {
         var material = salesOrderMaterialRepository.require(materialId);
@@ -149,6 +152,7 @@ public class SalesOrderExecutionService {
         return material;
     }
 
+    // ===================================== 预算管理 ===============================================
     @Transactional(rollbackFor = Exception.class)
     public void saveBudgets(Long executionId, List<BudgetSaveCommand> commands) {
         var execution = salesOrderExecutionRepository.require(executionId);

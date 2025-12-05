@@ -17,5 +17,8 @@ public enum SalesOrderMaterialStatus implements DomainEnum {
     /** 已取消 */
     CANCELED(true);
 
+    /**
+     * true 表示当前用料可以被完成，如果为false，表示当前用料不可以完成
+     */
     private final boolean canBeCompleted;
 }

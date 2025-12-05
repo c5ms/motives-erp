@@ -17,12 +17,16 @@ import java.util.Optional;
 @Component
 @RequiredArgsConstructor
 public class MaterialRequirementManager {
+
     private final MaterialRepository materialRepository;
+    private final SalesOrderRepository salesOrderRepository;
     private final SalesOrderMaterialRepository salesOrderMaterialRepository;
     private final MaterialRequirementRepository materialRequirementRepository;
-    private final SalesOrderRepository salesOrderRepository;
 
     public void createFor(SalesOrderMaterial material) {
+        if (!material.isEffective()) {
+            return;
+        }
         var orders = salesOrderRepository.findByExecutionId(material.getExecution().getId());
         for (SalesOrder order : orders) {
             if (!order.isEffective()) {
