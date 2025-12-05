@@ -90,6 +90,8 @@ const {
   addItem,
   insertItem,
   restore,
+  getChangedItems,
+  merge,
   editableItems,
   isAnyEditing,
   isAnyChange
@@ -106,17 +108,21 @@ const saveAll = async () => {
   try {
     loading.startLoading()
 
-    const allItems = editableItems.filter(item => !item.isDeleted).map(item => item.item)
+    const {deleted, changed} = getChangedItems()
 
-    // 保存整个报价单（包括所有项目）
-    await quotationApi.save({
-      ...props.quotation,
-      items: allItems
-    })
+    if (deleted.length > 0) {
+      const ids = deleted.map(item => item!.id!).filter(id => id != null);
+      await quotationApi.deleteItems(props.quotation.id!, ids)
+    }
 
-    Notifier.messageSuccess("报价明细已保存")
-    // 通知父组件重新加载数据，组件会因 key 变化而重建
+    if (changed.length > 0) {
+      const savedItems = await quotationApi.saveItems(props.quotation.id!, changed);
+      XEUtils.merge(changed!, savedItems)
+    }
+
     emits('saved')
+    merge()
+    Notifier.messageSuccess("报价明细已保存")
   } catch (e) {
     console.error('保存报价明细失败:', e)
     Notifier.messageError("保存失败: " + (e as Error).message)
@@ -139,9 +145,6 @@ const copyOne = (idx: number, from: QuotationItemDto) => {
   insertItem(idx + 1, cloned)
 }
 
-const formatNumber = (value: number, digits: number = 2): string => {
-  return utils.formatter.number(value, {digits})
-}
 
 const calculateGp = (item: QuotationItemDto) => {
   if (item.unitPrice != null && item.unitCost != null && item.unitPrice > 0) {
