@@ -76,6 +76,7 @@ public class Quotation extends AbstractDomainRoot {
     }
 
     public void removeItems(List<Long> itemIds) {
+        AssertionUtils.must(this.getStatus() == QuotationStatus.DRAFT, Quotation.INVALID_STATUS);
         this.items.removeIf(item -> itemIds.contains(item.getId()));
     }
 

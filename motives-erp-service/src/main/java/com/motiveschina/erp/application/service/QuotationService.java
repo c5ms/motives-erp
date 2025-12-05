@@ -117,7 +117,6 @@ public class QuotationService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteItems(Long quotationId, List<Long> itemIds) {
         var quotation = quotationRepository.require(quotationId);
-        AssertionUtils.must(quotation.getStatus() == QuotationStatus.DRAFT, Quotation.INVALID_STATUS);
         quotation.removeItems(itemIds);
         quotationRepository.save(quotation);
     }
