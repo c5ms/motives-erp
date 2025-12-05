@@ -13,7 +13,6 @@ import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import org.apache.commons.lang3.BooleanUtils;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -282,7 +281,7 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
 
         return consumptionOpt.map(consumption -> {
             var lossRate = getLossRate() != null
-                ? getLossRate().divide(BigDecimal.valueOf(100), DomainConstants.DECIMAL_SCALE,  RoundingMode.HALF_UP)
+                ? getLossRate().divide(BigDecimal.valueOf(100), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP)
                 : BigDecimal.ZERO;
 
             return BigDecimal.valueOf(item.getTotalQuantity())
@@ -293,8 +292,15 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
 
     }
 
-    public boolean isSelfPurchase() {
-        return this.acquireType == SalesOrderMaterialAcquireType.SELF_PURCHASE;
+
+    /**
+     * 是否准备完成
+     *
+     * @return true 表示该物料已经可以采购
+     */
+    public boolean isEffective() {
+        return this.status == SalesOrderMaterialStatus.SUBMITTED
+            && this.execution.isEffective();
     }
 
 
@@ -302,10 +308,7 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     @PreUpdate
     public void tidyState() {
         // 整理采购进展
-        this.isCompleted = BooleanUtils.and(new boolean[]{
-            this.status.isCanBeCompleted(),
-            this.progress.isCompleted()
-        });
+        this.isCompleted =  this.progress.isCompleted();
 
         // 整理状态
         if (this.isNew()) {

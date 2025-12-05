@@ -113,7 +113,7 @@
                          :display="readConfigConsumption(row, size)"/>
         </el-table-column>
       </el-table-column>
-      <el-table-column label="获取" width="180" align="center" v-slot="{row}">
+      <el-table-column label="获取" width="180"  header-align="center" v-slot="{row}">
         <inline-edit-property label="方式">
           <app-dict-select v-if="row.isEditing" :dictionary="SysDictionary.SalesOrderMaterialAcquireType" v-model="row.item.acquireType" clearable placeholder="请选择获取方式" @change="markChanged(row)"/>
           <app-dict-render v-else :dictionary="SysDictionary.SalesOrderMaterialAcquireType" :value="row.item.acquireType" plain/>

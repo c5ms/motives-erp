@@ -17,13 +17,16 @@ import java.util.Optional;
 @Component
 @RequiredArgsConstructor
 public class MaterialRequirementManager {
+
     private final MaterialRepository materialRepository;
+    private final SalesOrderRepository salesOrderRepository;
     private final SalesOrderMaterialRepository salesOrderMaterialRepository;
     private final MaterialRequirementRepository materialRequirementRepository;
-    private final SalesOrderRepository salesOrderRepository;
 
     public void createFor(SalesOrderMaterial material) {
-        //todo  物料需求建议所有采购类型都应该生成物料清单，采购单是采购单的事？
+        if (!material.isEffective()) {
+            return;
+        }
         var orders = salesOrderRepository.findByExecutionId(material.getExecution().getId());
         for (SalesOrder order : orders) {
             if (!order.isEffective()) {
