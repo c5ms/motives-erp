@@ -86,14 +86,6 @@ public class QuotationService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Quotation disable(Long id) {
-        var quotation = quotationRepository.require(id);
-        quotation.disable();
-        quotationRepository.save(quotation);
-        return quotation;
-    }
-
-    @Transactional(rollbackFor = Exception.class)
     public List<QuotationItem> saveItems(Long quotationId, List<QuotationItemDto> itemDtos) {
         var quotation = quotationRepository.require(quotationId);
         var saved = new ArrayList<QuotationItem>();

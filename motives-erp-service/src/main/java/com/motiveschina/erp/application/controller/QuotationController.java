@@ -56,13 +56,6 @@ public class QuotationController {
         return quotationConverter.toDto(quotation);
     }
 
-    @Operation(summary = "禁用")
-    @PostMapping("quotation.disable")
-    public QuotationDto disable(@Parameter(description = "ID") @RequestParam Long id) {
-        var quotation = quotationService.disable(id);
-        return quotationConverter.toDto(quotation);
-    }
-
     @Operation(summary = "保存报价明细")
     @PostMapping("quotation.saveItems")
     public List<QuotationItemDto> saveItems(@Parameter(description = "报价单ID") @RequestParam Long quotationId,

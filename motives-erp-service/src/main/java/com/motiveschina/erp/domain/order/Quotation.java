@@ -57,11 +57,6 @@ public class Quotation extends AbstractDomainRoot {
     @Column(name = "status", length = 20)
     private QuotationStatus status = QuotationStatus.DRAFT; // 报价单状态
 
-    public void disable() {
-        AssertionUtils.must(this.status == QuotationStatus.EFFECTIVE, INVALID_STATUS);
-        this.status = QuotationStatus.DISABLED;
-    }
-
     public void submit() {
         AssertionUtils.must(this.status == QuotationStatus.DRAFT, INVALID_STATUS);
         this.status = QuotationStatus.EFFECTIVE;
