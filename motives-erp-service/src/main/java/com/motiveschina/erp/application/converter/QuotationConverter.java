@@ -10,7 +10,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -51,7 +50,6 @@ public class QuotationConverter {
                     .remark(item.getRemark())
                     .build());
             }
-            itemDtos= itemDtos.stream().sorted(Comparator.comparing(QuotationItemDto::getId)).toList();
         }
         return QuotationDto.builder()
             .id(quotation.getId())
