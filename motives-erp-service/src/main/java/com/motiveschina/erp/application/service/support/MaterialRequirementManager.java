@@ -1,10 +1,7 @@
 package com.motiveschina.erp.application.service.support;
 
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
-import com.motiveschina.erp.domain.order.SalesOrder;
-import com.motiveschina.erp.domain.order.SalesOrderItem;
-import com.motiveschina.erp.domain.order.SalesOrderMaterial;
-import com.motiveschina.erp.domain.order.SalesOrderMaterialRepository;
+import com.motiveschina.erp.domain.order.*;
 import com.motiveschina.erp.domain.purchase.MaterialRequirement;
 import com.motiveschina.erp.domain.purchase.MaterialRequirementRepository;
 import com.motiveschina.erp.domain.purchase.MaterialRequirementStatus;
@@ -23,13 +20,11 @@ public class MaterialRequirementManager {
     private final MaterialRepository materialRepository;
     private final SalesOrderMaterialRepository salesOrderMaterialRepository;
     private final MaterialRequirementRepository materialRequirementRepository;
+    private final SalesOrderRepository salesOrderRepository;
 
     public void createFor(SalesOrderMaterial material) {
-        if (!material.getExecution().isEffective() || !material.isSelfPurchase()) {
-            return;
-        }
-
-        for (SalesOrder order : material.getExecution().getOrders()) {
+        var orders = salesOrderRepository.findByExecutionId(material.getExecution().getId());
+        for (SalesOrder order : orders) {
             if (!order.isEffective()) {
                 continue;
             }

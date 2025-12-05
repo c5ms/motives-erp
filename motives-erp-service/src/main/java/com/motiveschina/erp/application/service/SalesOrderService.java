@@ -80,10 +80,10 @@ public class SalesOrderService {
                 }
             }
         }
-        if(!salesOrder.isNew()) {
+        if (!salesOrder.isNew()) {
             if (null != dto.getQuotationId()) {
                 var quotation = quotationRepository.require(dto.getQuotationId());
-                salesOrder.applyQuotation(quotation, dto.getQuotationItemId());
+                quotation.findItem(dto.getQuotationItemId()).ifPresent(salesOrder::applyQuotation);
             }
         }
         salesOrder.tidyState();
@@ -114,8 +114,7 @@ public class SalesOrderService {
     @Transactional(rollbackFor = Exception.class)
     public SalesOrder submit(Long id) {
         var salesOrder = salesOrderRepository.require(id);
-        AssertionUtils.must(salesOrder.getQuotationStatus() == SalesOrderQuotationStatus.EFFECTIVE, SalesOrder.QUOTATION_STATUS_NOT_COMPLETED);
-        salesOrder.setStatus(SalesOrderStatus.EFFECTIVE);
+        salesOrder.submit();
         return salesOrderRepository.save(salesOrder);
     }
 
@@ -187,7 +186,7 @@ public class SalesOrderService {
             item.setColor(dto.getColor());
             item.setSize(SizeUtils.normalizeAndUpperCase(dto.getSize()));
             item.setOriginalQuantity(dto.getOriginalQuantity());
-            item.setIsCharge(dto.getIsCharge()==null?Boolean.FALSE:dto.getIsCharge());
+            item.setIsCharge(dto.getIsCharge() == null ? Boolean.FALSE : dto.getIsCharge());
             //样品没有裁剪数量 总数 = 数量
             item.setTotalQuantity(dto.getOriginalQuantity());
 
