@@ -310,6 +310,7 @@ public class SalesOrder extends AbstractDomainRoot {
 
     public void submit() {
         AssertionUtils.must(this.status == SalesOrderStatus.DRAFT, SalesOrder.INVALID_STATUS);
+        AssertionUtils.must(this.quotationStatus == SalesOrderQuotationStatus.COMPLETED, SalesOrder.INVALID_STATUS.message("订单需要绑定报价才能提交"));
         setStatus(SalesOrderStatus.EFFECTIVE);
     }
 }
