@@ -10,13 +10,14 @@
         <template #buttons>
           <el-button-group>
             <el-button type="success" :icon="Check" @click="handleSaveExecution()" v-if="executionDetail.isEditing" :loading="executionDetail.isWriting">保存</el-button>
-            <el-button type="primary" :icon="Edit" @click="executionDetail.startEdit()" v-if="!executionDetail.isEditing && salesOrderExecutionUtils.canEdit(executionDetail.data!)" :loading="executionDetail.isWriting">编辑</el-button>
+            <el-button type="primary" :icon="Edit" @click="executionDetail.startEdit()" v-if="!executionDetail.isEditing && salesOrderExecutionUtils.canEdit(executionDetail.data!)" :loading="executionDetail.isWriting">修改</el-button>
             <el-button type="primary" :icon="Back" @click="executionDetail.cancelEdit()" v-if="executionDetail.isEditing" :loading="executionDetail.isWriting">取消</el-button>
           </el-button-group>
           &nbsp;
           <el-button-group>
-            <el-button type="success" :icon="Check" @click="handleSubmit()" :disabled="!salesOrderExecutionUtils.canSubmit(executionDetail.data!)" :loading="executionDetail.isWriting">提交</el-button>
-            <el-button type="danger" :icon="Delete" @click="handleDelete()" :disabled="!salesOrderExecutionUtils.canDelete(executionDetail.data!)" :loading="executionDetail.isWriting">删除</el-button>
+            <el-button type="success" :icon="Check" @click="handleSubmit()" v-if="salesOrderExecutionUtils.canSubmit(executionDetail.data!)" :loading="executionDetail.isWriting">提交</el-button>
+            <el-button type="warning" :icon="Close" @click="handleClose()" v-if="salesOrderExecutionUtils.canClose(executionDetail.data!)" :loading="executionDetail.isWriting">结束</el-button>
+            <el-button type="danger" :icon="Delete" @click="handleDelete()" v-if="salesOrderExecutionUtils.canDelete(executionDetail.data!)" :loading="executionDetail.isWriting">删除</el-button>
           </el-button-group>
         </template>
         <div v-if="executionDetail.isReady">
@@ -79,7 +80,7 @@
         </el-tab-pane>
       </el-tabs>
 
-      <sales-order-execution-material-requirements :requirements="state.materialRequirements" v-loading="materialRequirementsLoading.isLoading"/>
+      <sales-order-execution-material-requirements :requirements="state.materialRequirements" :execution-id="executionDetail.data!.id!" @calculated="loadMaterialRequirements" v-loading="materialRequirementsLoading.isLoading"/>
     </div>
   </app-page>
 </template>
@@ -90,7 +91,7 @@ import AppPage from "@/framework/component/AppPage.vue";
 import type {SalesOrderExecutionDto} from "@/application/model/dto/SalesOrderExecutionDto.ts";
 import salesOrderExecutionApi from "@/application/api/salesOrderExecutionApi.ts";
 import notifier from "@/framework/util/Notifier.ts";
-import {Back, Check, Delete, Edit, Plan} from "@icon-park/vue-next";
+import {Back, Check, Close, Delete, Edit, Plan} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SalesOrderExecutionOrders from "@/application/view/component/order-execution/SalesOrderExecutionOrders.vue";
@@ -178,6 +179,22 @@ const handleSubmit = async () => {
     notifier.messageSuccess('执行计划提交成功');
     emits('submit');
     await loadExecution()
+  } finally {
+    executionDetail.finishWriting();
+  }
+};
+
+const handleClose = async () => {
+  try {
+    await notifier.messageConfirm('确认结束该执行计划吗？');
+    executionDetail.startWriting();
+    const resp = await salesOrderExecutionApi.close(executionDetail.data!.id!);
+    executionDetail.merge(resp);
+    executionDetail.endEdit()
+    notifier.messageSuccess('执行计划已结束');
+    await loadExecution()
+  } catch (error) {
+    console.error('结束执行计划失败:', error);
   } finally {
     executionDetail.finishWriting();
   }

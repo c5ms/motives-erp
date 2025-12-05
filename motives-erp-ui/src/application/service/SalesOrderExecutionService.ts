@@ -17,6 +17,10 @@ export default {
     return !!execution?.id && execution?.status === SalesOrderExecutionStatus.DRAFT.name;
   },
 
+  canClose(execution: SalesOrderExecutionDto) {
+    return !!execution?.id && execution?.status === SalesOrderExecutionStatus.EFFECTIVE.name;
+  },
+
   canEditBudget(editableOrders: SalesOrderDto[]) {
     return  editableOrders.length > 0 && editableOrders.some(order => order.budgetStatus !== SalesOrderBudgetStatus.EFFECTIVE.name)
   },

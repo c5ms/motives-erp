@@ -86,10 +86,10 @@ public class MaterialRequirementManager {
     }
 
 
-    private Optional<MaterialRequirement> createRequirement(SalesOrderMaterial salesOrderMaterial, SalesOrderItem item) {
+    private Optional<MaterialRequirement> createRequirement(SalesOrderMaterial soMaterial, SalesOrderItem item) {
         var order = item.getSalesOrder();
-        var material = materialRepository.require(salesOrderMaterial.getMaterialId());
-        var demandQtyOpt = salesOrderMaterial.calculateDemandQty(item);
+        var material = materialRepository.require(soMaterial.getMaterialId());
+        var demandQtyOpt = soMaterial.calculateDemandQty(item);
 
         return demandQtyOpt.map(demandQty -> {
             // todo 提取物料需求的构造方法
@@ -97,20 +97,25 @@ public class MaterialRequirementManager {
             var requirement = new MaterialRequirement();
             requirement.setOrderId(order.getId());
             requirement.setOrderItemId(item.getId());
-            requirement.setOrderMaterialId(salesOrderMaterial.getId());
+            requirement.setOrderMaterialId(soMaterial.getId());
             requirement.setNo(order.getNo());
             requirement.setCustomerOrderNo(order.getCustomerOrderNo());
             requirement.setStyleNo(order.getStyleNo());
             requirement.setMaterial(material);
-            requirement.setMaterialCategory(salesOrderMaterial.getCategory());
+            requirement.setMaterialCategory(soMaterial.getCategory());
             requirement.setCustomer(order.getCustomer());
-            requirement.setColor(salesOrderMaterial.getMaterialColorBy(item).orElse(null));
-            requirement.setSize(salesOrderMaterial.getMaterialSizeBy(item).orElse(null));
-            requirement.setExecutionId(salesOrderMaterial.getExecution().getId());
+            requirement.setColor(soMaterial.getMaterialColorBy(item).orElse(null));
+            requirement.setSize(soMaterial.getMaterialSizeBy(item).orElse(null));
+            requirement.setExecutionId(soMaterial.getExecution().getId());
             requirement.setAcquiredQty(BigDecimal.ZERO);
             requirement.setDemandQty(demandQty);
             requirement.setPurchasableQty(demandQty);
-            requirement.setStatus(MaterialRequirementStatus.PENDING);
+
+            if (soMaterial.isSelfPurchase()) {
+                requirement.setStatus(MaterialRequirementStatus.PENDING);
+            } else {
+                requirement.setStatus(MaterialRequirementStatus.NOT_NEEDED);
+            }
 
             return requirement;
         });

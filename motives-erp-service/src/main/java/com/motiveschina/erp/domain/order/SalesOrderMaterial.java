@@ -303,6 +303,14 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
             && this.execution.isEffective();
     }
 
+    /**
+     * 是否是公司自行采购
+     * @return true 表示是公司自己采购
+     */
+    public boolean isSelfPurchase(){
+        return this.acquireType == SalesOrderMaterialAcquireType.SELF_PURCHASE;
+    }
+
 
     @PrePersist
     @PreUpdate

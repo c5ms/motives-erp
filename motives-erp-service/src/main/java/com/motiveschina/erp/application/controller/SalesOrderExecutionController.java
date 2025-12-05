@@ -98,6 +98,13 @@ public class SalesOrderExecutionController {
         return salesOrderExecutionConverter.toDto(execution);
     }
 
+    @Operation(summary = "结束")
+    @PostMapping("salesOrderExecution.close")
+    public SalesOrderExecutionDto close(@Parameter(description = "ID") @RequestParam Long id) {
+        var execution = salesOrderExecutionService.close(id);
+        return salesOrderExecutionConverter.toDto(execution);
+    }
+
     @Operation(summary = "保存物料清单")
     @PostMapping("salesOrderExecution.saveMaterials")
     public List<SalesOrderMaterialDto> saveMaterials(@Parameter(description = "执行计划ID") @RequestParam Long executionId,
@@ -138,6 +145,12 @@ public class SalesOrderExecutionController {
     @PostMapping("salesOrderExecution.submitBudgets")
     public void submitBudgets(@Parameter(description = "执行计划ID") @RequestParam Long executionId) {
         salesOrderExecutionService.submitBudgets(executionId);
+    }
+
+    @Operation(summary = "计算物料需求")
+    @PostMapping("salesOrderExecution.calculateMaterialRequirements")
+    public void calculateMaterialRequirements(@Parameter(description = "执行计划ID") @RequestParam Long executionId) {
+        salesOrderExecutionService.calculateMaterialRequirements(executionId);
     }
 }
 

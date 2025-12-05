@@ -64,7 +64,13 @@ public class SalesOrderExecutionService {
     public SalesOrderExecution submit(Long id) {
         var execution = salesOrderExecutionRepository.require(id);
         execution.submit();
-        execution.getMaterials().forEach(materialRequirementManager::createFor);
+        return salesOrderExecutionRepository.save(execution);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public SalesOrderExecution close(Long id) {
+        var execution = salesOrderExecutionRepository.require(id);
+        execution.close();
         return salesOrderExecutionRepository.save(execution);
     }
 
@@ -87,7 +93,6 @@ public class SalesOrderExecutionService {
         var addedOrders = salesOrderRepository.findAllById(orderIds);
         execution.addOrders(addedOrders);
         salesOrderExecutionRepository.save(execution);
-        execution.getMaterials().forEach(materialRequirementManager::createFor);
         return execution;
     }
 
@@ -96,7 +101,6 @@ public class SalesOrderExecutionService {
         var execution = salesOrderExecutionRepository.require(executionId);
         execution.removeOrders(orderIds);
         salesOrderExecutionRepository.save(execution);
-        execution.getMaterials().forEach(materialRequirementManager::createFor);
         return execution;
     }
 
@@ -139,7 +143,6 @@ public class SalesOrderExecutionService {
         var material = salesOrderMaterialRepository.require(materialId);
         material.submit();
         salesOrderMaterialRepository.save(material);
-        materialRequirementManager.createFor(material);
         return material;
     }
 
@@ -148,7 +151,6 @@ public class SalesOrderExecutionService {
         var material = salesOrderMaterialRepository.require(materialId);
         material.revoke();
         salesOrderMaterialRepository.save(material);
-        materialRequirementManager.revokeFor(material);
         return material;
     }
 
@@ -185,5 +187,14 @@ public class SalesOrderExecutionService {
         salesOrderExecutionRepository.save(execution);
     }
 
+    // ===================================== 物料需求 ===============================================
+
+    @Transactional(rollbackFor = Exception.class)
+    public void calculateMaterialRequirements(Long executionId) {
+        var execution = salesOrderExecutionRepository.require(executionId);
+        for (SalesOrderMaterial material : execution.getMaterials()) {
+            materialRequirementManager.createFor( material);
+        }
+    }
 }
 
