@@ -1,11 +1,14 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.QuotationDto;
+import com.motiveschina.erp.application.model.dto.QuotationItemDto;
 import com.motiveschina.erp.application.model.query.QuotationQuery;
 import com.motiveschina.erp.application.service.support.SerialTemplate;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.order.Quotation;
 import com.motiveschina.erp.domain.order.QuotationFilter;
+import com.motiveschina.erp.domain.order.QuotationItem;
+import com.motiveschina.erp.domain.order.QuotationItemRepository;
 import com.motiveschina.erp.domain.order.QuotationRepository;
 import com.motiveschina.erp.domain.order.QuotationStatus;
 import com.motiveschina.erp.domain.shared.no.NoType;
@@ -18,6 +21,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,6 +30,7 @@ import java.util.Optional;
 public class QuotationService {
 
     private final QuotationRepository quotationRepository;
+    private final QuotationItemRepository quotationItemRepository;
     private final CustomerRepository customerRepository;
     private final SerialTemplate serialTemplate;
 
@@ -39,7 +44,19 @@ public class QuotationService {
             quotation.setCustomer(customerRepository.require(dto.getCustomerId()));
             quotation.setNo(serialTemplate.nextSerialNumberString(NoType.QUOTATION));
             quotation.setStatus(QuotationStatus.DRAFT);
-            quotation.setQuotationRound(1);
+
+            for (var itemDto : CollectionUtils.emptyIfNull(dto.getItems())) {
+                var item = quotation.createNewItem();
+                item.setColor(itemDto.getColor());
+                item.setQty(itemDto.getQty());
+                item.setUnitCost(itemDto.getUnitCost());
+                item.setUnitPrice(itemDto.getUnitPrice());
+                item.setCurrency(itemDto.getCurrency());
+                item.setIsReturn(itemDto.getIsReturn());
+                item.setIncoterms(itemDto.getIncoterms());
+                item.setRemark(itemDto.getRemark());
+                item.calculateGp();
+            }
         }
 
         quotation.setSeason(dto.getSeason());
@@ -48,20 +65,6 @@ public class QuotationService {
         quotation.setAttachment(dto.getAttachment());
         quotation.setRemark(dto.getRemark());
         quotation.setQuotationRound(dto.getQuotationRound());
-
-        for (var itemDto : CollectionUtils.emptyIfNull(dto.getItems())) {
-            var item = quotation.findItem(itemDto.getId()).orElseGet(quotation::createNewItem);
-            item.setColor(itemDto.getColor());
-            item.setQty(itemDto.getQty());
-            item.setUnitCost(itemDto.getUnitCost());
-            item.setUnitPrice(itemDto.getUnitPrice());
-            item.setCurrency(itemDto.getCurrency());
-            item.setIsReturn(itemDto.getIsReturn());
-            item.setIncoterms(itemDto.getIncoterms());
-            item.setRemark(itemDto.getRemark());
-            //计算GP
-            item.calculateGp();
-        }
 
         quotationRepository.save(quotation);
         return quotation;
@@ -83,19 +86,46 @@ public class QuotationService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Quotation enable(Long id) {
-        var quotation = quotationRepository.require(id);
-        quotation.enable();
-        quotationRepository.save(quotation);
-        return quotation;
-    }
-
-    @Transactional(rollbackFor = Exception.class)
     public Quotation disable(Long id) {
         var quotation = quotationRepository.require(id);
         quotation.disable();
         quotationRepository.save(quotation);
         return quotation;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public List<QuotationItem> saveItems(Long quotationId, List<QuotationItemDto> itemDtos) {
+        var quotation = quotationRepository.require(quotationId);
+        var saved = new ArrayList<QuotationItem>();
+
+        for (QuotationItemDto dto : itemDtos) {
+            var item = Optional.ofNullable(dto.getId())
+                .flatMap(quotation::findItem)
+                .orElseGet(quotation::createNewItem);
+
+            item.setColor(dto.getColor());
+            item.setQty(dto.getQty());
+            item.setUnitCost(dto.getUnitCost());
+            item.setUnitPrice(dto.getUnitPrice());
+            item.setCurrency(dto.getCurrency());
+            item.setIsReturn(dto.getIsReturn());
+            item.setIncoterms(dto.getIncoterms());
+            item.setRemark(dto.getRemark());
+            item.calculateGp();
+
+            saved.add(item);
+            quotationItemRepository.save(item);
+        }
+        quotationRepository.save(quotation);
+
+        return saved;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteItems(Long quotationId, List<Long> itemIds) {
+        var quotation = quotationRepository.require(quotationId);
+        quotation.removeItems(itemIds);
+        quotationRepository.save(quotation);
     }
 
     @Transactional(readOnly = true)

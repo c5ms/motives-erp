@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.QuotationConverter;
 import com.motiveschina.erp.application.model.dto.QuotationDto;
+import com.motiveschina.erp.application.model.dto.QuotationItemDto;
 import com.motiveschina.erp.application.model.query.QuotationQuery;
 import com.motiveschina.erp.application.service.QuotationService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -55,18 +56,26 @@ public class QuotationController {
         return quotationConverter.toDto(quotation);
     }
 
-    @Operation(summary = "启用")
-    @PostMapping("quotation.enable")
-    public QuotationDto enable(@Parameter(description = "ID") @RequestParam Long id) {
-        var quotation = quotationService.enable(id);
-        return quotationConverter.toDto(quotation);
-    }
-
     @Operation(summary = "禁用")
     @PostMapping("quotation.disable")
     public QuotationDto disable(@Parameter(description = "ID") @RequestParam Long id) {
         var quotation = quotationService.disable(id);
         return quotationConverter.toDto(quotation);
+    }
+
+    @Operation(summary = "保存报价明细")
+    @PostMapping("quotation.saveItems")
+    public List<QuotationItemDto> saveItems(@Parameter(description = "报价单ID") @RequestParam Long quotationId,
+                                            @RequestBody List<QuotationItemDto> itemDtos) {
+        var items = quotationService.saveItems(quotationId, itemDtos);
+        return items.stream().map(quotationConverter::toItemDto).toList();
+    }
+
+    @Operation(summary = "删除报价明细")
+    @PostMapping("quotation.deleteItems")
+    public void deleteItems(@Parameter(description = "报价单ID") @RequestParam Long quotationId,
+                            @RequestBody List<Long> itemIds) {
+        quotationService.deleteItems(quotationId, itemIds);
     }
 
     @Operation(summary = "分页查询")
