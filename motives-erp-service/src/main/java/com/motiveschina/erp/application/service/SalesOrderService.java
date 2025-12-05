@@ -101,7 +101,7 @@ public class SalesOrderService {
     @Transactional(readOnly = true)
     public Page<SalesOrder> query(SalesOrderQuery query, Pageable pageable) {
         var filter = SalesOrderFilter.builder()
-            .orderNo(query.getOrderNo())
+            .no(query.getNo())
             .styleNo(query.getStyleNo())
             .customerOrderNo(query.getCustomerOrderNo())
             .customerId(query.getCustomerId())

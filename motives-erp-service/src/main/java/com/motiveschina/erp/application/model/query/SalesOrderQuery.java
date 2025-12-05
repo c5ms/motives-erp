@@ -10,7 +10,7 @@ import lombok.Data;
 public class SalesOrderQuery {
 
     @Schema(description = "订单编号")
-    private String orderNo;
+    private String no;
 
     @Schema(description = "款号")
     private String styleNo;
