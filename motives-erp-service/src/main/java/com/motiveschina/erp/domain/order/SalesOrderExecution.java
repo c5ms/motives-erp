@@ -147,11 +147,6 @@ public class SalesOrderExecution extends AbstractDomainRoot {
         }
     }
 
-
-    public void removeOrders(List<Long> orderIds) {
-        orders.removeIf(order -> orderIds.contains(order.getId()));
-    }
-
     public void addOrders(List<SalesOrder> addedOrders) {
         for (SalesOrder addedOrder : addedOrders) {
             if (Objects.isNull(addedOrder.getExecutionId())) {
@@ -160,10 +155,18 @@ public class SalesOrderExecution extends AbstractDomainRoot {
         }
     }
 
+    public void removeOrders(List<Long> orderIds) {
+        orders.removeIf(order -> orderIds.contains(order.getId()));
+    }
+
     public Optional<SalesOrder> findOrder(Long salesOrderId) {
         return orders.stream()
             .filter(order -> Objects.equals(order.getId(), salesOrderId))
             .findFirst();
+    }
+
+    public boolean isEffective(){
+        return this.status == SalesOrderExecutionStatus.EFFECTIVE;
     }
 
     public void submitBudgets() {

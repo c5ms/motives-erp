@@ -19,6 +19,8 @@ public enum SalesOrderMaterialProgress implements DomainEnum {
     /** 无需采购 */
     NO_NEED_TO_PURCHASE(false, true);
 
+    /** 是否采购中 */
     private final boolean isPurchased;
+    /** 是否完成 */
     private final boolean isCompleted;
 }
