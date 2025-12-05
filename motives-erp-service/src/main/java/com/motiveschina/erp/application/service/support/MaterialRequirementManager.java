@@ -25,6 +25,7 @@ public class MaterialRequirementManager {
     private final MaterialRequirementRepository materialRequirementRepository;
 
     public void createFor(SalesOrderMaterial material) {
+        //todo  物料需求建议所有采购类型都应该生成物料清单，采购单是采购单的事？
         if (!material.getExecution().isEffective() || !material.isSelfPurchase()) {
             return;
         }
@@ -33,7 +34,7 @@ public class MaterialRequirementManager {
             if (!order.isEffective()) {
                 continue;
             }
-
+            //todo  物料采购已被满足 如果全部删除了重新规划物料清单 逻辑可能有问题？  但是简单暴力，。
             var existRequirements = materialRequirementRepository.findByOrderMaterialIdAndOrderId(material.getId(), order.getId());
             var newRequirements = createRequirements(material, order);
 
@@ -107,7 +108,6 @@ public class MaterialRequirementManager {
             requirement.setCustomer(order.getCustomer());
             requirement.setColor(salesOrderMaterial.getMaterialColorBy(item).orElse(null));
             requirement.setSize(salesOrderMaterial.getMaterialSizeBy(item).orElse(null));
-            requirement.setDemandQty(demandQty);
             requirement.setExecutionId(salesOrderMaterial.getExecution().getId());
             requirement.setAcquiredQty(BigDecimal.ZERO);
             requirement.setDemandQty(demandQty);

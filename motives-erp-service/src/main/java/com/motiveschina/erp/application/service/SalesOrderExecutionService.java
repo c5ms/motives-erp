@@ -168,7 +168,7 @@ public class SalesOrderExecutionService {
             salesOrder.tidyState();
             salesOrderRepository.save(salesOrder);
         }
-
+        //todo  预算设定的时候，调用一下这个有点鸡肋 没有生效意义, 预算总状态应该在触发最起码在提交触发？？
         execution.tidyState();
         salesOrderExecutionRepository.save(execution);
     }
