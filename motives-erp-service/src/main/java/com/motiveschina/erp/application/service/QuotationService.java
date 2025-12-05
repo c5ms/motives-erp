@@ -88,6 +88,7 @@ public class QuotationService {
     @Transactional(rollbackFor = Exception.class)
     public List<QuotationItem> saveItems(Long quotationId, List<QuotationItemDto> itemDtos) {
         var quotation = quotationRepository.require(quotationId);
+        AssertionUtils.must(quotation.getStatus() == QuotationStatus.DRAFT, Quotation.INVALID_STATUS);
         var saved = new ArrayList<QuotationItem>();
 
         for (QuotationItemDto dto : itemDtos) {
@@ -116,6 +117,7 @@ public class QuotationService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteItems(Long quotationId, List<Long> itemIds) {
         var quotation = quotationRepository.require(quotationId);
+        AssertionUtils.must(quotation.getStatus() == QuotationStatus.DRAFT, Quotation.INVALID_STATUS);
         quotation.removeItems(itemIds);
         quotationRepository.save(quotation);
     }
