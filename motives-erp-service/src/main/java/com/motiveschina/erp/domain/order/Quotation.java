@@ -86,12 +86,9 @@ public class Quotation extends AbstractDomainRoot {
     @PreUpdate
     @PrePersist
     public void tidy() {
-        // 核心：用AtomicInteger保证自增原子性
-        AtomicInteger atomicNo = new AtomicInteger(0);
+        int no = 0;
         for (QuotationItem item : this.items) {
-            // getAndIncrement() 是原子操作，替代++no
-            int currentNo = atomicNo.getAndIncrement() + 1;
-            item.setNo(this.no.withSub(currentNo));
+            item.setNo(this.no.withSub(++no));
         }
     }
 }
