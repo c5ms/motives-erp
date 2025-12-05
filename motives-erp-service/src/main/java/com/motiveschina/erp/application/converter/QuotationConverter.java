@@ -34,21 +34,7 @@ public class QuotationConverter {
         List<QuotationItemDto> itemDtos = new ArrayList<>();
         if (quotation.getItems() != null) {
             for (QuotationItem item : quotation.getItems()) {
-                itemDtos.add(QuotationItemDto.builder()
-                    .id(item.getId())
-                    .version(item.getVersion())
-                    .no(item.getNo())
-                    .color(item.getColor())
-                    .quotationId(quotation.getId())
-                    .qty(item.getQty())
-                    .unitCost(item.getUnitCost())
-                    .unitPrice(item.getUnitPrice())
-                    .gp(item.getGp())
-                    .currency(item.getCurrency())
-                    .isReturn(item.getIsReturn())
-                    .incoterms(item.getIncoterms())
-                    .remark(item.getRemark())
-                    .build());
+                itemDtos.add(toItemDto(item, quotation.getId()));
             }
         }
         return QuotationDto.builder()
@@ -67,6 +53,34 @@ public class QuotationConverter {
             .items(itemDtos)
             .createAt(quotation.getCreateAt())
             .updateAt(quotation.getUpdateAt())
+            .build();
+    }
+
+    public QuotationItemDto toItemDto(QuotationItem item) {
+        if (item == null) {
+            return null;
+        }
+        return toItemDto(item, item.getQuotation() != null ? item.getQuotation().getId() : null);
+    }
+
+    private QuotationItemDto toItemDto(QuotationItem item, Long quotationId) {
+        if (item == null) {
+            return null;
+        }
+        return QuotationItemDto.builder()
+            .id(item.getId())
+            .version(item.getVersion())
+            .no(item.getNo())
+            .color(item.getColor())
+            .quotationId(quotationId)
+            .qty(item.getQty())
+            .unitCost(item.getUnitCost())
+            .unitPrice(item.getUnitPrice())
+            .gp(item.getGp())
+            .currency(item.getCurrency())
+            .isReturn(item.getIsReturn())
+            .incoterms(item.getIncoterms())
+            .remark(item.getRemark())
             .build();
     }
 }
