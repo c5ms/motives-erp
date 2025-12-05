@@ -110,8 +110,8 @@ const formattedDisplay = computed(() => {
           :title="formattedDisplay"
           class="app-inline-editor-display "
          :class="{'border border-gray-100 bg-gray-50 px-1':props.border,'is-disabled': props.disabled}">
-      {{ formattedDisplay || '-' }}
-      {{suffix}}
+      <slot name="default" v-if="$slots.default"/>
+      <span v-else>{{ formattedDisplay || '-' }} {{suffix}}</span>
     </div>
   </div>
 </template>

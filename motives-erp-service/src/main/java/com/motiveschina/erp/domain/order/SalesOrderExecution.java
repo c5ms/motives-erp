@@ -69,7 +69,7 @@ public class SalesOrderExecution extends AbstractDomainRoot {
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "budget_status", nullable = false, length = 20)
-    private SalesOrderExecutionBudgetStatus budgetStatus = SalesOrderExecutionBudgetStatus.UNFINISHED;
+    private SalesOrderExecutionBudgetStatus budgetStatus = SalesOrderExecutionBudgetStatus.PENDING;
 
     /**
      * 备注
@@ -139,10 +139,11 @@ public class SalesOrderExecution extends AbstractDomainRoot {
                 .toList()
         );
 
-        this.budgetStatus = this.getOrders().stream()
-            .allMatch(order -> order.getBudgetStatus() == SalesOrderBudgetStatus.EFFECTIVE) ? SalesOrderExecutionBudgetStatus.DONE : SalesOrderExecutionBudgetStatus.UNFINISHED;
+        this.budgetStatus = this.getOrders().stream().allMatch(SalesOrder::isBudgetCompleted)
+            ? SalesOrderExecutionBudgetStatus.COMPLETED
+            : SalesOrderExecutionBudgetStatus.PENDING;
         if (this.getOrders().isEmpty()) {
-            this.budgetStatus = SalesOrderExecutionBudgetStatus.UNFINISHED;
+            this.budgetStatus = SalesOrderExecutionBudgetStatus.PENDING;
         }
     }
 
@@ -159,21 +160,17 @@ public class SalesOrderExecution extends AbstractDomainRoot {
         }
     }
 
-    public Boolean isEffective() {
-        return this.status == SalesOrderExecutionStatus.EFFECTIVE;
-    }
-
     public Optional<SalesOrder> findOrder(Long salesOrderId) {
         return orders.stream()
             .filter(order -> Objects.equals(order.getId(), salesOrderId))
             .findFirst();
-
     }
-
 
     public void submitBudgets() {
         for (SalesOrder order : this.getOrders()) {
-            order.submitBudget();
+            if(!order.isBudgetCompleted()){
+                order.submitBudget();
+            }
         }
     }
 }
