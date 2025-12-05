@@ -294,7 +294,7 @@ public class SalesOrder extends AbstractDomainRoot {
     }
 
     public void applyBudget(SalesOrderBudget budget) {
-        AssertionUtils.must(this.budgetStatus == SalesOrderBudgetStatus.DRAFT, SalesOrder.INVALID_BUDGET_STATUS);
+        AssertionUtils.must(this.budgetStatus != SalesOrderBudgetStatus.COMPLETED, SalesOrder.INVALID_BUDGET_STATUS);
         this.budget = budget;
         this.budgetStatus = budget.isEffective() ? SalesOrderBudgetStatus.DRAFT : SalesOrderBudgetStatus.PENDING;
     }
