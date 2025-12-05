@@ -13,7 +13,7 @@ import java.util.Objects;
 @Builder
 public final class SalesOrderFilter implements DomainFilter<SalesOrder> {
 
-    private String orderNo;
+    private String no;
     private String styleNo;
     private String customerOrderNo;
     private Long customerId;
@@ -23,8 +23,8 @@ public final class SalesOrderFilter implements DomainFilter<SalesOrder> {
     @Override
     public Specification<SalesOrder> toSpec() {
         return Specifications.query(SalesOrder.class)
-            .and(StringUtils.isNotBlank(orderNo),
-                (root, query, builder) -> builder.like(root.get("orderNo").as(String.class), "%" + orderNo + "%"))
+            .and(StringUtils.isNotBlank(no),
+                (root, query, builder) -> builder.like(root.get("no").as(String.class), "%" + no + "%"))
             .and(StringUtils.isNotBlank(styleNo),
                 (root, query, builder) -> builder.like(root.get("styleNo"), "%" + styleNo + "%"))
             .and(StringUtils.isNotBlank(customerOrderNo),

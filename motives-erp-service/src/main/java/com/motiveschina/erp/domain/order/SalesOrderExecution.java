@@ -110,6 +110,11 @@ public class SalesOrderExecution extends AbstractDomainRoot {
         this.status = SalesOrderExecutionStatus.EFFECTIVE;
     }
 
+    public void close() {
+        AssertionUtils.must(this.status == SalesOrderExecutionStatus.EFFECTIVE, SalesOrderExecution.INVALID_STATUS);
+        this.status = SalesOrderExecutionStatus.CLOSED;
+    }
+
     public Optional<SalesOrderMaterial> findMaterial(Long materialId) {
         return materials.stream()
             .filter(m -> Objects.equals(m.getId(), materialId))

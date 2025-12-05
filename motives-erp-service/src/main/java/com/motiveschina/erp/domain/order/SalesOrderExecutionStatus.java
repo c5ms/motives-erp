@@ -6,5 +6,7 @@ public enum SalesOrderExecutionStatus implements DomainEnum {
     /** 草稿 */
     DRAFT,
     /** 已生效 */
-    EFFECTIVE;
+    EFFECTIVE,
+    /** 已结束 */
+    CLOSED;
 }
