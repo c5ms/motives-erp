@@ -31,7 +31,7 @@
         </div>
       </el-table-column>
       <el-table-column label="成分" width="200" v-slot="{row}">
-        <inline-editor type="textarea"  border :is-editing="row.isEditing" v-model="row.item.composition" @change="markChanged(row)" CLASS="h-18 line-clamp-3"/>
+        <inline-editor type="textarea" border :is-editing="row.isEditing" v-model="row.item.composition" @change="markChanged(row)" CLASS="h-18 line-clamp-3"/>
       </el-table-column>
       <el-table-column label="参数" width="200" v-slot="{row}" v-if="false">
         <inline-edit-property label="幅宽">
@@ -113,20 +113,18 @@
                          :display="readConfigConsumption(row, size)"/>
         </el-table-column>
       </el-table-column>
-      <!--      <el-table-column label="获取" width="180" align="center" v-slot="{row}">-->
-      <!--        <el-descriptions :column="1" border label-width="4em" class="flex-2">-->
-      <!--          <el-descriptions-item label="方式" label-align="right">-->
-      <!--            <app-dict-select v-if="row.isEditing" :dictionary="SysDictionary.SalesOrderMaterialAcquireType" v-model="row.item.acquireType" clearable placeholder="请选择获取方式" @change="markChanged(row)"/>-->
-      <!--            <app-dict-render v-else :dictionary="SysDictionary.SalesOrderMaterialAcquireType" :value="row.item.acquireType" plain/>-->
-      <!--          </el-descriptions-item>-->
-      <!--          <el-descriptions-item label="进展" label-align="right">-->
-      <!--            <div class="space-x-1">-->
-      <!--              <app-dict-render :dictionary="SysDictionary.SalesOrderMaterialStatus" :value="row.item.status"/>-->
-      <!--              <app-dict-render :dictionary="SysDictionary.SalesOrderMaterialProgress" :value="row.item.progress"/>-->
-      <!--            </div>-->
-      <!--          </el-descriptions-item>-->
-      <!--        </el-descriptions>-->
-      <!--      </el-table-column>-->
+      <el-table-column label="获取" width="180" align="center" v-slot="{row}">
+        <inline-edit-property label="方式">
+          <app-dict-select v-if="row.isEditing" :dictionary="SysDictionary.SalesOrderMaterialAcquireType" v-model="row.item.acquireType" clearable placeholder="请选择获取方式" @change="markChanged(row)"/>
+          <app-dict-render v-else :dictionary="SysDictionary.SalesOrderMaterialAcquireType" :value="row.item.acquireType" plain/>
+        </inline-edit-property>
+        <inline-edit-property label="进展">
+          <div class="space-x-1">
+            <app-dict-render :dictionary="SysDictionary.SalesOrderMaterialStatus" :value="row.item.status"/>
+            <app-dict-render :dictionary="SysDictionary.SalesOrderMaterialProgress" :value="row.item.progress"/>
+          </div>
+        </inline-edit-property>
+      </el-table-column>
       <el-table-column label="操作" width="120" align="center" v-slot="{row}" fixed="right">
         <el-button-group>
           <el-button type="success" :icon="Check" @click="handleSubmit(row)" :loading="loading.isLoading" v-if="!isAnyEditing && SalesOrderMaterialService.canSubmit(row.item)"/>
@@ -164,6 +162,8 @@ import Message from "@/framework/util/Message.ts";
 import InlineEditProperty from "@/application/view/component/common/InlineEditProperty.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
+import AppDictSelect from "@/framework/component/AppDictSelect.vue";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 
 const props = defineProps<{
   execution: SalesOrderExecutionDto;

@@ -57,17 +57,6 @@ public class Quotation extends AbstractDomainRoot {
     @Column(name = "status", length = 20)
     private QuotationStatus status = QuotationStatus.DRAFT; // 报价单状态
 
-
-    public void enable() {
-        AssertionUtils.must(this.status == QuotationStatus.DISABLED, INVALID_STATUS);
-        this.status = QuotationStatus.EFFECTIVE;
-    }
-
-    public void disable() {
-        AssertionUtils.must(this.status == QuotationStatus.EFFECTIVE, INVALID_STATUS);
-        this.status = QuotationStatus.DISABLED;
-    }
-
     public void submit() {
         AssertionUtils.must(this.status == QuotationStatus.DRAFT, INVALID_STATUS);
         this.status = QuotationStatus.EFFECTIVE;
@@ -84,6 +73,11 @@ public class Quotation extends AbstractDomainRoot {
         item.setQuotation(this);
         this.items.add(item);
         return item;
+    }
+
+    public void removeItems(List<Long> itemIds) {
+        AssertionUtils.must(this.getStatus() == QuotationStatus.DRAFT, Quotation.INVALID_STATUS);
+        this.items.removeIf(item -> itemIds.contains(item.getId()));
     }
 
     @PreUpdate
