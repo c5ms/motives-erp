@@ -22,7 +22,7 @@
       <el-table-column label="单价" prop="item.unitPrice" width="100" v-slot="{row}" align="right">
         <span v-if="row.item.unitPrice">{{ Utils.formatter.money(row.item.unitPrice, {currency: row.item.currency}) }}</span>
       </el-table-column>
-      <el-table-column label="预算状态" prop="item.budgetStatus" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.OrderBudgetStatus)"/>
+      <el-table-column label="预算状态" prop="item.budgetStatus" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderBudgetStatus)"/>
       <el-table-column label="预算" align="center">
         <template #header>
           <el-button :loading="loading.isLoading" :icon="Check" @click="saveAll()" :disabled="!isAnyEditing">保存预算</el-button>
@@ -88,6 +88,8 @@ import {useLoading} from "@/framework/util/UseLoading.ts";
 import InlineEditor from "@/application/view/component/common/InlineEditor.vue";
 import type {BudgetSaveCommand} from "@/application/model/command/BudgetSaveCommand.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import SalesOrderBudgetStatus from "@/application/model/enums/SalesOrderBudgetStatus.ts";
+import SalesOrderExecutionService from "@/application/service/SalesOrderExecutionService.ts";
 
 const props = defineProps<{
   execution: SalesOrderExecutionDto
@@ -111,12 +113,10 @@ const {
   isAnyChange
 } = useArrayEditor<SalesOrderDto>([])
 
-const canEditBudgets = computed(() => {
-  return editableOrders.length > 0 && editableOrders.some(order => order.item.budgetStatus !== 'EFFECTIVE')
-})
+const canEditBudgets = computed(() => SalesOrderExecutionService.canEditBudget(editableOrders.map(item => item.item)))
 
 const isBudgetEffective = (order: EditableItem<SalesOrderDto>) => {
-  return order.item.budgetStatus === 'EFFECTIVE'
+  return order.item.budgetStatus === SalesOrderBudgetStatus.EFFECTIVE.name
 }
 
 const loadOrders = async () => {
