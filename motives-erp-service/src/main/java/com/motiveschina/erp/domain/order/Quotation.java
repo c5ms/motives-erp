@@ -49,6 +49,7 @@ public class Quotation extends AbstractDomainRoot {
     private String remark;// 备注
 
     // 关联实体
+    @OrderBy("id")
     @OneToMany(mappedBy = "quotation", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<QuotationItem> items = new ArrayList<>();
 
