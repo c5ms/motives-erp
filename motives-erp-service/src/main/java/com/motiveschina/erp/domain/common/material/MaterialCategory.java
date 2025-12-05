@@ -1,16 +1,10 @@
 package com.motiveschina.erp.domain.common.material;
 
 import com.motiveschina.erp.framework.core.DomainEnum;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
 
-@Getter
-@AllArgsConstructor
 public enum MaterialCategory implements DomainEnum {
-    FABRIC("FABRIC", "面料"),
-    ACCESSORY("ACCESSORY", "辅料");
-
-    private final String code;
-    private final String label;
-
+    /** 面料 */
+    FABRIC,
+    /** 辅料 */
+    ACCESSORY;
 }
