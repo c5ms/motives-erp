@@ -160,10 +160,6 @@ public class SalesOrderExecution extends AbstractDomainRoot {
         }
     }
 
-    public Boolean isEffective() {
-        return this.status == SalesOrderExecutionStatus.EFFECTIVE;
-    }
-
     public Optional<SalesOrder> findOrder(Long salesOrderId) {
         return orders.stream()
             .filter(order -> Objects.equals(order.getId(), salesOrderId))

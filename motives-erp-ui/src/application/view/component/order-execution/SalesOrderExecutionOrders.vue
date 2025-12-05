@@ -117,11 +117,11 @@ const {
 } = useArrayEditor<SalesOrderDto>([])
 
 const canEditBudgets = computed(() => {
-  return editableOrders.length > 0 && editableOrders.some(order => order.item.budgetStatus !== 'COMPLETED')
+  return editableOrders.length > 0 && editableOrders.some(order => order.item.budgetStatus !== SalesOrderBudgetStatus.COMPLETED.name)
 })
 
 const isBudgetEffective = (order: EditableItem<SalesOrderDto>) => {
-  return order.item.budgetStatus === SalesOrderBudgetStatus.EFFECTIVE.name
+  return order.item.budgetStatus === SalesOrderBudgetStatus.COMPLETED.name
 }
 
 const loadOrders = async () => {
