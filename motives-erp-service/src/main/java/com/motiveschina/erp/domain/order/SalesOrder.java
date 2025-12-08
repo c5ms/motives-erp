@@ -260,7 +260,7 @@ public class SalesOrder extends AbstractDomainRoot {
     }
 
 
-    public boolean isEffective() {
+    public boolean isPurchasable() {
         return this.status == SalesOrderStatus.EFFECTIVE;
     }
 

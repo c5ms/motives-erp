@@ -17,7 +17,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 @Entity
-@Table(name = "quotation")
+@Table(name = "sales_quotation")
 @Getter
 @Setter
 public class Quotation extends AbstractDomainRoot {

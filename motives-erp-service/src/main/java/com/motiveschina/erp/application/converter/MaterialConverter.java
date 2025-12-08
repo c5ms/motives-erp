@@ -54,6 +54,7 @@ public class MaterialConverter {
         return MaterialVo.builder()
             .id(material.getId())
             .name(material.getName())
+            .category(material.getCategory())
             .subcategory(material.getSubcategory())
             .unit(material.getUnit())
             .build();

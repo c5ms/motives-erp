@@ -13,7 +13,7 @@
     <template #header>
       <el-button type="primary" :icon="Refresh" @click="load(true)">刷新</el-button>
     </template>
-    <el-option v-for="item in items"
+    <el-option v-for="item in filteredItems"
                :key="item.id"
                :value="item.id"
                :label="item.name">
@@ -30,7 +30,7 @@
 
 <script setup lang="ts">
 import useMaterialList from "@/application/view/component/select/store/MaterialList.ts"
-import {onMounted} from "vue";
+import {computed, onMounted, watch} from "vue";
 import {Refresh} from "@icon-park/vue-next";
 import {get} from "@vueuse/core";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
@@ -47,11 +47,17 @@ const emits = defineEmits(['change'])
 const input = defineModel<any>()
 const {load, items, loading} = useMaterialList(props.category)
 
+const filteredItems = computed(() => items.value.filter(item => item.category === props.category))
+
 const onSelect = (id: MaterialDto) => {
   input.value = id
   const dto = items.value.filter(item => item.id === id)[0]!
   emits('change', get(dto))
 }
+
+watch(()=>props.category, () => {
+  input.value = null
+})
 
 onMounted(() => load())
 </script>

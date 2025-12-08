@@ -9,21 +9,21 @@ import lombok.Getter;
 import lombok.Setter;
 
 @Entity
-@Table(name = "material")
+@Table(name = "com_material")
 @Getter
 @Setter
 public class Material extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "状态无效");
 
     /**
-     * 类型 面料、辅料
+     * 物料类型 面料、辅料
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "category", nullable = false)
     private MaterialCategory category;
 
     /**
-     * 二级分类
+     * 物料分类
      */
     @Column(name = "subcategory", nullable = false)
     private String subcategory;

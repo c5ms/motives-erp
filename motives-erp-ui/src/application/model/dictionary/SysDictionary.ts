@@ -17,9 +17,12 @@ import SalesOrderMaterialStatus from "@/application/model/enums/SalesOrderMateri
 import SalesOrderMaterialAcquireType from "@/application/model/enums/SalesOrderMaterialAcquireType.ts";
 import SalesOrderMaterialProgress from "@/application/model/enums/SalesOrderMaterialProgress.ts";
 import MaterialRequirementStatus from "@/application/model/enums/MaterialRequirementStatus.ts";
+import SupplierMaterialStatus from "@/application/model/enums/SupplierMaterialStatus.ts";
+import PurchaseOrderItemType from "@/application/model/enums/PurchaseOrderItemType.ts";
+import PurchaseOrderStatus from "@/application/model/enums/PurchaseOrderStatus.ts";
 import {Dictionary} from "@/framework/util/Dictionary.ts";
 
-export  default  {
+export default {
   BizDictStatus: Dictionary.fromObject(BizDictStatus),
   SalesOrderType: Dictionary.fromObject(SalesOrderType),
   SalesOrderStatus: Dictionary.fromObject(SalesOrderStatus),
@@ -39,5 +42,8 @@ export  default  {
   SalesOrderMaterialAcquireType: Dictionary.fromObject(SalesOrderMaterialAcquireType),
   SalesOrderMaterialProgress: Dictionary.fromObject(SalesOrderMaterialProgress),
   MaterialRequirementStatus: Dictionary.fromObject(MaterialRequirementStatus),
+  SupplierMaterialStatus: Dictionary.fromObject(SupplierMaterialStatus),
+  PurchaseOrderItemType: Dictionary.fromObject(PurchaseOrderItemType),
+  PurchaseOrderStatus: Dictionary.fromObject(PurchaseOrderStatus),
 };
 

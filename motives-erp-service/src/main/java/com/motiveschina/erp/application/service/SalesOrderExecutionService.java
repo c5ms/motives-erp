@@ -4,7 +4,7 @@ import com.motiveschina.erp.application.model.command.BudgetSaveCommand;
 import com.motiveschina.erp.application.model.dto.SalesOrderExecutionDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderMaterialDto;
 import com.motiveschina.erp.application.model.query.SalesOrderExecutionQuery;
-import com.motiveschina.erp.application.service.support.MaterialRequirementManager;
+import com.motiveschina.erp.application.service.support.PurchaseTaskGenerator;
 import com.motiveschina.erp.application.service.support.SalesOrderUtils;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
@@ -31,7 +31,7 @@ public class SalesOrderExecutionService {
     private final SalesOrderMaterialRepository salesOrderMaterialRepository;
 
     private final SalesOrderUtils salesOrderUtils;
-    private final MaterialRequirementManager materialRequirementManager;
+    private final PurchaseTaskGenerator purchaseTaskGenerator;
 
     @Transactional(rollbackFor = Exception.class)
     public SalesOrderExecution save(SalesOrderExecutionDto dto) {
@@ -193,7 +193,7 @@ public class SalesOrderExecutionService {
     public void calculateMaterialRequirements(Long executionId) {
         var execution = salesOrderExecutionRepository.require(executionId);
         for (SalesOrderMaterial material : execution.getMaterials()) {
-            materialRequirementManager.createFor( material);
+            purchaseTaskGenerator.createFor(material);
         }
     }
 }

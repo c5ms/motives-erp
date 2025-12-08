@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.order;
 
+import cn.hutool.core.util.NumberUtil;
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.order.support.SalesOrderMaterialColorListConverter;
@@ -35,6 +36,12 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     private MaterialCategory category;
 
     /**
+     * 物料分类
+     */
+    @Column(name = "subcategory", nullable = false)
+    private String subcategory;
+
+    /**
      * 订单执行计划
      */
     @ManyToOne(fetch = FetchType.LAZY)
@@ -48,19 +55,13 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     private String part;
 
     /**
-     * 物料名称
+     * 物料ID
      */
     @Column(name = "material_id")
     private Long materialId;
 
     /**
-     * 物料分类
-     */
-    @Column(name = "subcategory", nullable = false)
-    private String subcategory;
-
-    /**
-     * 规格说明
+     * 规格
      */
     @Column(name = "specification", length = 200)
     private String specification;
@@ -161,6 +162,11 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     private boolean isCompleted = false;
 
     /**
+     * 是否可采购
+     */
+    private boolean isPurchasable = false;
+
+    /**
      * 排序
      */
     @Column(name = "sort_num")
@@ -198,7 +204,6 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     @Convert(converter = SalesOrderMaterialConsumptionListConverter.class)
     @Column(name = "consumptions", columnDefinition = "JSON")
     private List<SalesOrderMaterialConsumption> consumptions = Lists.newArrayList();
-
 
     /**
      * 采购进展
@@ -262,9 +267,11 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
             .filter(size -> !size.isEmpty());
     }
 
-    private Optional<BigDecimal> getConsumptionBy(SalesOrderItem item) {
+    private BigDecimal getConsumptionBy(SalesOrderItem item) {
         if (!this.isConsumptionSeparated) {
-            return Optional.ofNullable(this.consumption).filter(consumption -> consumption.compareTo(BigDecimal.ZERO) > 0);
+            return Optional.ofNullable(this.consumption)
+                .filter(consumption -> consumption.compareTo(BigDecimal.ZERO) > 0)
+                .orElse(BigDecimal.ZERO);
         }
 
         var garmentSize = item.getSize();
@@ -272,23 +279,21 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
             .filter(c -> garmentSize.equals(c.getGarmentSize()))
             .findFirst()
             .map(SalesOrderMaterialConsumption::getMaterialConsumption)
-            .filter(consumption -> consumption.compareTo(BigDecimal.ZERO) > 0);
+            .filter(consumption -> consumption.compareTo(BigDecimal.ZERO) > 0)
+            .orElse(BigDecimal.ZERO);
     }
 
     // todo 调查下需求数量计算逻辑是否合理
-    public Optional<BigDecimal> calculateDemandQty(SalesOrderItem item) {
-        var consumptionOpt = getConsumptionBy(item);
+    public BigDecimal calculateDemandQty(SalesOrderItem item) {
+        var consumption = getConsumptionBy(item);
+        var lossRate = getLossRate() != null
+            ? getLossRate().divide(BigDecimal.valueOf(100), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP)
+            : BigDecimal.ZERO;
 
-        return consumptionOpt.map(consumption -> {
-            var lossRate = getLossRate() != null
-                ? getLossRate().divide(BigDecimal.valueOf(100), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP)
-                : BigDecimal.ZERO;
-
-            return BigDecimal.valueOf(item.getTotalQuantity())
-                .multiply(consumption)
-                .multiply(BigDecimal.ONE.add(lossRate))
-                .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-        });
+        return BigDecimal.valueOf(item.getTotalQuantity())
+            .multiply(consumption)
+            .multiply(BigDecimal.ONE.add(lossRate))
+            .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
 
     }
 
@@ -305,9 +310,10 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
 
     /**
      * 是否是公司自行采购
+     *
      * @return true 表示是公司自己采购
      */
-    public boolean isSelfPurchase(){
+    public boolean isSelfPurchase() {
         return this.acquireType == SalesOrderMaterialAcquireType.SELF_PURCHASE;
     }
 
@@ -316,7 +322,13 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     @PreUpdate
     public void tidyState() {
         // 整理采购进展
-        this.isCompleted =  this.progress.isCompleted();
+        // todo 物料清单的满足状态计算逻辑需要完善
+        this.isCompleted = this.demandQty.compareTo(this.acquiredQty) <= 0;
+        if (NumberUtil.isLessOrEqual(this.demandQty, BigDecimal.ZERO)) {
+            this.isCompleted = false;
+        }
+        this.isPurchasable = this.isEffective() && !this.isCompleted && this.isSelfPurchase();
+
 
         // 整理状态
         if (this.isNew()) {

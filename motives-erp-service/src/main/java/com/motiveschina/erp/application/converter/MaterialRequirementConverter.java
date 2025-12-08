@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.MaterialRequirementDto;
+import com.motiveschina.erp.application.model.vo.MaterialRequirementVo;
 import com.motiveschina.erp.domain.purchase.MaterialRequirement;
 import com.motiveschina.erp.domain.purchase.MaterialRequirementRepository;
 import lombok.RequiredArgsConstructor;
@@ -59,6 +60,28 @@ public class MaterialRequirementConverter {
         return requirements.stream()
             .map(this::toDto)
             .collect(Collectors.toList());
+    }
+
+    public MaterialRequirementVo toVo(MaterialRequirement requirement) {
+        if (requirement == null) {
+            return null;
+        }
+
+        return MaterialRequirementVo.builder()
+            .id(requirement.getId())
+            .orderId(requirement.getOrderId())
+            .orderItemId(requirement.getOrderItemId())
+            .orderMaterialId(requirement.getOrderMaterialId())
+            .executionId(requirement.getExecutionId())
+            .materialCategory(requirement.getMaterialCategory())
+            .styleNo(requirement.getStyleNo())
+            .color(requirement.getColor())
+            .size(requirement.getSize())
+            .demandQty(requirement.getDemandQty())
+            .acquiredQty(requirement.getAcquiredQty())
+            .purchasableQty(requirement.getPurchasableQty())
+            .status(requirement.getStatus())
+            .build();
     }
 }
 

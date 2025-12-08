@@ -3,9 +3,7 @@
 
     <div class="flex h-full space-x-2">
       <app-panel title="物料分类" :icon="Book" class="w-96">
-
         <el-tree :data="materialTypes" highlight-current @current-change="handleSelectMaterialType" default-expand-all :expand-on-click-node="false"/>
-
       </app-panel>
 
       <div class="grow">
@@ -31,10 +29,10 @@
 
           <template #data>
             <el-table height="100%" row-key="id" border :data="materialGrid.rows" highlight-current-row show-overflow-tooltip>
-              <el-table-column label="面料类型" prop="subcategory" v-if="selectedType?.category===MaterialCategory.FABRIC.name" width="140" :formatter="appGridFormatter.dict(bizDictionary.FabricType)"/>
-              <el-table-column label="辅料类型" prop="subcategory" v-if="selectedType?.category===MaterialCategory.ACCESSORY.name" width="140" :formatter="appGridFormatter.dict(bizDictionary.AccessoryType)"/>
-              <el-table-column label="物料名称" prop="name" min-width="200" :formatter="appGridFormatter.link(handleEditMaterial)"/>
-              <el-table-column label="单位" prop="unit" width="100" :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit)"/>
+              <el-table-column label="面料类型" prop="subcategory"  v-if="selectedType?.category===MaterialCategory.FABRIC.name" width="80" :formatter="appGridFormatter.dict(bizDictionary.FabricType)"/>
+              <el-table-column label="辅料类型" prop="subcategory" v-if="selectedType?.category===MaterialCategory.ACCESSORY.name" width="80" :formatter="appGridFormatter.dict(bizDictionary.AccessoryType)"/>
+              <el-table-column label="物料名称" prop="name" width="160" :formatter="appGridFormatter.link(handleEditMaterial)"/>
+              <el-table-column label="单位" prop="unit" width="100" align="center" :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit)"/>
               <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
               <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.BizDictStatus)"/>
               <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">

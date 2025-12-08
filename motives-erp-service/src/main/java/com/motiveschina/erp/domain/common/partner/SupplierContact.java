@@ -11,7 +11,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "basic_supplier_contact")
+@Table(name = "com_basic_supplier_contact")
 public class SupplierContact extends AbstractContact {
 
 

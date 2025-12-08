@@ -85,6 +85,13 @@ public class SalesOrderExecution extends AbstractDomainRoot {
     private List<String> sizes = new ArrayList<>();
 
     /**
+     * PO列表
+     */
+    @Convert(converter = StringListConverter.class)
+    @Column(name = "customer_order_nos", columnDefinition = "JSON")
+    private List<String> customerOrderNos = new ArrayList<>();
+
+    /**
      * 颜色组
      */
     @Convert(converter = StringListConverter.class)
@@ -140,6 +147,12 @@ public class SalesOrderExecution extends AbstractDomainRoot {
         this.setColors(
             orders.stream()
                 .flatMap(order -> order.getColors().stream())
+                .distinct()
+                .toList()
+        );
+        this.setCustomerOrderNos(
+            orders.stream()
+                .map(SalesOrder::getCustomerOrderNo)
                 .distinct()
                 .toList()
         );

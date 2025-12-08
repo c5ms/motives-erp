@@ -18,7 +18,7 @@ import java.util.List;
  * 物料需求，表示为了某个订单能够正常生产而需要的物料以及数量
  */
 @Entity
-@Table(name = "material_requirement")
+@Table(name = "purchase_requirement")
 @Getter
 @Setter
 @FieldNameConstants
@@ -28,7 +28,9 @@ public class MaterialRequirement {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    //  ======  订单上文 ======
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "task_id", nullable = false)
+    private PurchaseTask task;
 
     @Column(name = "order_id", nullable = false)
     private Long orderId;
@@ -42,15 +44,15 @@ public class MaterialRequirement {
     @Column(name = "execution_id", nullable = false)
     private Long executionId;
 
-    @Convert(converter = NoJpaConverter.class)
-    @Column(name = "order_no")
-    private No no;
-
     @Column(name = "customer_order_no", nullable = false)
     private String customerOrderNo;
 
-    @Column(name = "style_no", nullable = false)
-    private String styleNo;
+    @Column(name = "customer_order_item_no", nullable = false)
+    private String customerOrderItemNo;
+
+    @Convert(converter = NoJpaConverter.class)
+    @Column(name = "order_no")
+    private No orderNo;
 
     // 物料
     @ManyToOne(fetch = FetchType.LAZY)
@@ -66,6 +68,10 @@ public class MaterialRequirement {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
+
+    // 需求款号
+    @Column(name = "style_no", nullable = false)
+    private String styleNo;
 
     // 用料颜色
     @Column(name = "color")
@@ -88,7 +94,7 @@ public class MaterialRequirement {
     private BigDecimal purchasableQty = BigDecimal.valueOf(0);
 
     // 满足情况
-    @OneToMany(mappedBy = "requirement", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "requirement", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialFulfill> fulfills = new ArrayList<>();
 
     // 状态

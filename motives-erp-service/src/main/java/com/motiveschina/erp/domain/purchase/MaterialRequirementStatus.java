@@ -12,5 +12,5 @@ public enum MaterialRequirementStatus implements DomainEnum {
     /** 已采购 */
     COMPLETED,
     /** 不采购 */
-    NOT_NEEDED;
+    EXEMPT;
 }

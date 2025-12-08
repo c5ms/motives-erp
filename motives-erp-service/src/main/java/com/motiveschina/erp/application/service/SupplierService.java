@@ -7,10 +7,13 @@ import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Sort.Direction;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -128,6 +131,16 @@ public class SupplierService {
             .status(query.getStatus())
             .build();
         return supplierRepository.query(filter, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Supplier> list(SupplierQuery query, Sort sort) {
+        var filter = SupplierFilter.builder()
+            .name(query.getName())
+            .shortName(query.getShortName())
+            .status(query.getStatus())
+            .build();
+        return supplierRepository.query(filter, sort);
     }
 }
 

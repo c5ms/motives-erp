@@ -34,7 +34,7 @@ public class SalesOrderMaterialDto {
     @Schema(description = "部位")
     private String part;
 
-    @Schema(description = "二级分类")
+    @Schema(description = "物料类型")
     private String subcategory;
 
     @NotNull(message = "物料ID不能为空")

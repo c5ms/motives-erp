@@ -29,8 +29,6 @@ public class SalesOrderService {
     private final SalesOrderRepository salesOrderRepository;
     private final QuotationRepository quotationRepository;
     private final SalesOrderItemRepository salesOrderItemRepository;
-    private final SalesOrderExecutionRepository salesOrderExecutionRepository;
-
 
     @Transactional(rollbackFor = Exception.class)
     public SalesOrder save(SalesOrderDto dto) {
@@ -146,12 +144,6 @@ public class SalesOrderService {
         //更新色码用量汇总
         salesOrder.tidyState();
         salesOrderRepository.save(salesOrder);
-
-        if (null != salesOrder.getExecutionId()) {
-            var execution = salesOrderExecutionRepository.require(salesOrder.getExecutionId());
-            salesOrderExecutionRepository.save(execution);
-        }
-
         return saved;
     }
 
@@ -161,12 +153,6 @@ public class SalesOrderService {
         salesOrder.removeItems(itemIds);
         salesOrder.tidyState();
         salesOrderRepository.save(salesOrder);
-
-        // 更新执行计划相关属性
-        if (null != salesOrder.getExecutionId()) {
-            var execution = salesOrderExecutionRepository.require(salesOrder.getExecutionId());
-            salesOrderExecutionRepository.save(execution);
-        }
     }
 
     @Transactional(rollbackFor = Exception.class)

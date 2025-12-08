@@ -14,7 +14,7 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @Entity
-@Table(name = "quotation_item")
+@Table(name = "sales_quotation_item")
 public class QuotationItem extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)

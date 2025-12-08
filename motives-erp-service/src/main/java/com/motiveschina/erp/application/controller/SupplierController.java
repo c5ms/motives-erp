@@ -13,9 +13,12 @@ import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.SortDefault;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Optional;
 
 @RestController
@@ -72,6 +75,14 @@ public class SupplierController {
                                         @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = supplierService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements()).map(supplierConverter::toDto);
+    }
+
+    @Operation(summary = "列表查询")
+    @GetMapping("supplier.list")
+    public List<SupplierDto> list(@ParameterObject SupplierQuery query,
+                                  @ParameterObject @SortDefault(sort = "id", direction = Direction.DESC) Sort sort) {
+        var suppliers = supplierService.list(query, sort);
+        return suppliers.stream().map(supplierConverter::toDto).toList();
     }
 }
 

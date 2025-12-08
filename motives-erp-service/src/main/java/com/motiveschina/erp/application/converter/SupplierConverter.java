@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.SupplierContactDto;
 import com.motiveschina.erp.application.model.dto.SupplierDto;
+import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.common.partner.SupplierContact;
 import com.motiveschina.erp.domain.common.partner.SupplierRepository;
@@ -78,6 +79,24 @@ public class SupplierConverter {
             .swiftCode(supplier.getSwiftCode())
             .status(supplier.getStatus())
             .contacts(contactDtos)
+            .build();
+    }
+
+    public Optional<SupplierVo> toVo(Long id) {
+        if (id == null) {
+            return Optional.empty();
+        }
+        return supplierRepository.findById(id).map(this::toVo);
+    }
+
+    public SupplierVo toVo(Supplier supplier) {
+        if (supplier == null) {
+            return null;
+        }
+        return SupplierVo.builder()
+            .id(supplier.getId())
+            .name(supplier.getName())
+            .shortName(supplier.getShortName())
             .build();
     }
 }

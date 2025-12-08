@@ -19,7 +19,7 @@ import java.util.Optional;
 @Getter
 @Setter
 @Entity
-@Table(name = "customer")
+@Table(name = "com_customer")
 @FieldNameConstants
 public class Customer extends AbstractDomainRoot {
 
