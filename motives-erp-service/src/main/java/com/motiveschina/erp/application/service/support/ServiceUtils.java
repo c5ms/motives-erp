@@ -2,13 +2,13 @@ package com.motiveschina.erp.application.service.support;
 
 import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.json.JSONUtil;
+import com.motiveschina.erp.domain.common.log.BizData;
 import com.motiveschina.erp.domain.common.log.OperationHistory;
 import com.motiveschina.erp.domain.common.log.OperationHistoryRepository;
-import com.motiveschina.erp.domain.shared.enums.OrderType;
-import com.motiveschina.erp.domain.shared.values.BizData;
-import com.motiveschina.erp.domain.shared.values.OrderNo;
 import com.motiveschina.erp.domain.common.user.User;
 import com.motiveschina.erp.domain.common.user.UserRepository;
+import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.log.RequestLogContext;
 import com.motiveschina.erp.framework.security.SecurityUtils;
@@ -20,7 +20,6 @@ import org.springframework.lang.Nullable;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * todo 开发期间很多上下问信息都是假的
@@ -37,8 +36,8 @@ public class ServiceUtils {
         return SpringUtil.getBean(UserRepository.class).require(userId);
     }
 
-    public static OrderNo nextNo(OrderType orderType) {
-        return SpringUtil.getBean(SerialTemplate.class).nextSerialNumberString(orderType);
+    public static No nextNo(NoType noType) {
+        return SpringUtil.getBean(SerialTemplate.class).nextSerialNumberString(noType);
     }
 
     public void recordOperation(@Nullable User user,

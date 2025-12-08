@@ -11,11 +11,11 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "basic_supplier_contact")
+@Table(name = "com_basic_supplier_contact")
 public class SupplierContact extends AbstractContact {
 
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "supplier_id")
+    @JoinColumn(name = "supplier_id",nullable = false)
     private Supplier supplier;
 }

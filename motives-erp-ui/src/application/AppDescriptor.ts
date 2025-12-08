@@ -12,6 +12,15 @@ import CustomerMgr from "@/application/view/mgr/CustomerMgr.vue";
 import MaterialMgr from "@/application/view/mgr/MaterialMgr.vue";
 import ClauseMgr from "@/application/view/mgr/ClauseMgr.vue";
 import BizDictMgr from "@/application/view/mgr/BizDictMgr.vue";
+import FactoryMgr from "@/application/view/mgr/FactoryMgr.vue";
+import ThirdPartyCompanyMgr from "./view/mgr/ThirdPartyCompanyMgr.vue";
+import LogisticsCompanyMgr from "@/application/view/mgr/LogisticsCompanyMgr.vue";
+import SalesOrderMgr from "@/application/view/mgr/SalesOrderMgr.vue";
+import QuotationMgr from "@/application/view/mgr/QuotationMgr.vue";
+import SalesOrderExecutionMgr from "@/application/view/mgr/SalesOrderExecutionMgr.vue";
+import SupplierMaterialMgr from "@/application/view/mgr/SupplierMaterialMgr.vue";
+import MaterialRequirementMgr from "@/application/view/mgr/MaterialRequirementMgr.vue";
+import PurchaseOrderMgr from "@/application/view/mgr/PurchaseOrderMgr.vue";
 
 export default createApplication({
   useAuth: false,
@@ -35,22 +44,23 @@ export default createApplication({
       children: [
         {label: "客户", name: SystemPages.customer_mgr, path: "/CustomerMgr", component: CustomerMgr},
         {label: "供应商", name: SystemPages.supplier_mgr, path: "/SupplierMgr", component: SupplierMgr},
-        {label: "加工厂", name: SystemPages.factory_mgr, path: "/FactoryMgr", component: Todo, isDeveloping: true},
-        {label: "物流商", name: SystemPages.logistics_company_mgr, path: "/LogisticsCompanyMgr", component: Todo, isDeveloping: true},
-        {label: "三方公司", name: SystemPages.none, path: "/None", component: Todo, isDeveloping: true},
-        {label: "物料", name: SystemPages.material_mgr, path: "/MaterialMgr", component: MaterialMgr},
-        {label: "抬头", name: SystemPages.company_profile_mgr, path: "/CompanyProfileMgr", component: CompanyProfileMgr},
+        {label: "加工厂", name: SystemPages.factory_mgr, path: "/FactoryMgr", component: FactoryMgr},
+        {label: "物流公司", name: SystemPages.logistics_company_mgr, path: "/LogisticsCompanyMgr", component: LogisticsCompanyMgr},
+        {label: "三方公司", name: SystemPages.third_party_company_mgr, path: "/ThirdPartyCompanyMgr", component: ThirdPartyCompanyMgr},
+        {label: "公司抬头", name: SystemPages.company_profile_mgr, path: "/CompanyProfileMgr", component: CompanyProfileMgr},
+        {label: "物料字典", name: SystemPages.material_mgr, path: "/MaterialMgr", component: MaterialMgr},
+        {label: "供应商物料", name: SystemPages.supplier_material_mgr, path: "/SupplierMaterialMgr", component: SupplierMaterialMgr},
         {label: "条款", name: SystemPages.clause_mgr, path: "/ClauseMgr", component: ClauseMgr},
         {label: "业务字典", name: SystemPages.biz_dict_mgr, path: "/BizDictMgr", component: BizDictMgr},
       ]
     },
     {
-      label: "销售管理",
+      label: "订单管理",
       icon: markRaw(Order),
       children: [
-        {label: "报价单", name: SystemPages.bulk_quotation, path: "/BulkQuotation", component: Todo, isDeveloping: true},
-        {label: "销售订单", name: SystemPages.sales_order_mgr, path: "/SalesOrderMgr", component: Todo, isDeveloping: true},
-        {label: "预算单", name: SystemPages.budget_mgr, path: "/BudgetMgr", component: Todo, isDeveloping: true},
+        {label: "报价单", name: SystemPages.bulk_quotation, path: "/QuotationMgr", component: QuotationMgr},
+        {label: "销售订单", name: SystemPages.sales_order_mgr, path: "/SalesOrderMgr", component: SalesOrderMgr},
+        {label: "跟单计划", name: SystemPages.sales_order_execution_mgr, path: "/SalesOrderExecutionMgr", component: SalesOrderExecutionMgr},
       ]
     },
     {
@@ -68,8 +78,8 @@ export default createApplication({
       label: "采购管理",
       icon: markRaw(ShoppingCart),
       children: [
-        {label: "物料采购需求", name: SystemPages.material_requirement_mgr, path: "/MaterialRequirementMgr", component: Todo, isDeveloping: true},
-        {label: "物料采购单", name: SystemPages.purchase_order_mgr, path: "/PurchaseOrderMgr", component: Todo, isDeveloping: true},
+        {label: "物料采购需求", name: SystemPages.material_requirement_mgr, path: "/MaterialRequirementMgr", component: MaterialRequirementMgr},
+        {label: "物料采购单", name: SystemPages.purchase_order_mgr, path: "/PurchaseOrderMgr", component: PurchaseOrderMgr},
         {label: "成衣采购单", name: SystemPages.garment_purchase, path: "/GarmentPurchase", component: Todo, isDeveloping: true},
         {label: "工厂收料单", name: SystemPages.factory_receipt, path: "/FactoryReceipt", component: Todo, isDeveloping: true},
       ]

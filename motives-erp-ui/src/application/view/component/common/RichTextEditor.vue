@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import {onBeforeUnmount, ref, shallowRef, onMounted} from 'vue'
+import {onBeforeUnmount, ref, shallowRef} from 'vue'
 import {Editor, Toolbar} from '@wangeditor-next/editor-for-vue'
 import type {IEditorConfig, IToolbarConfig} from '@wangeditor-next/editor';
-import AppPanel from "@/framework/component/AppPanel.vue";
 
 // 编辑器实例，必须用 shallowRef
 const editorRef = shallowRef()

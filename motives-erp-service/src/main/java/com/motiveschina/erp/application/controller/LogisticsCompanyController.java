@@ -45,6 +45,27 @@ public class LogisticsCompanyController {
         logisticsCompanyService.delete(id);
     }
 
+    @Operation(summary = "提交")
+    @PostMapping("logisticsCompany.submit")
+    public LogisticsCompanyDto submit(@Parameter(description = "ID") @RequestParam Long id) {
+        var logisticsCompany = logisticsCompanyService.submit(id);
+        return logisticsCompanyConverter.toDto(logisticsCompany);
+    }
+
+    @Operation(summary = "启用")
+    @PostMapping("logisticsCompany.enable")
+    public LogisticsCompanyDto enable(@Parameter(description = "ID") @RequestParam Long id) {
+        var logisticsCompany = logisticsCompanyService.enable(id);
+        return logisticsCompanyConverter.toDto(logisticsCompany);
+    }
+
+    @Operation(summary = "禁用")
+    @PostMapping("logisticsCompany.disable")
+    public LogisticsCompanyDto disable(@Parameter(description = "ID") @RequestParam Long id) {
+        var logisticsCompany = logisticsCompanyService.disable(id);
+        return logisticsCompanyConverter.toDto(logisticsCompany);
+    }
+
     @Operation(summary = "分页查询")
     @GetMapping("logisticsCompany.query")
     public PageResult<LogisticsCompanyDto> query(@ParameterObject LogisticsCompanyQuery query,

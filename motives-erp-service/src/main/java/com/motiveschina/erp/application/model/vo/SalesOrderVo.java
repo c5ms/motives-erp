@@ -1,0 +1,43 @@
+package com.motiveschina.erp.application.model.vo;
+
+import com.motiveschina.erp.domain.shared.no.No;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDate;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Schema(description = "订单简单信息")
+public class SalesOrderVo {
+
+    @Schema(description = "ID")
+    private Long id;
+
+    @Schema(description = "订单编号")
+    private No no;
+
+    @Schema(description = "客户订单号")
+    private String customerOrderNo;
+
+    @Schema(description = "客户子单号")
+    private String customerOrderItemNo;
+
+    @Schema(description = "款号")
+    private String styleNo;
+
+    @Schema(description = "订单日期")
+    private LocalDate orderDate;
+
+    @Schema(description = "交期日期")
+    private LocalDate deliveryDate;
+
+    @Schema(description = "成衣单位")
+    private String unit;
+}
+

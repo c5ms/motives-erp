@@ -31,13 +31,13 @@ export default {
     }
   },
 
-  dict(dict: Dictionary) {
+  dict(dict: Dictionary,plain: boolean = false) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue) {
         return <span>-</span>
       }
       const entry = dict.findEntry(cellValue)
-      return (<AppDictRender dictionary={dict} value={cellValue}/>)
+      return (<AppDictRender dictionary={dict} value={cellValue} plain={plain}/>)
     }
   },
 
@@ -100,7 +100,7 @@ export default {
     }
   },
 
-  decimal(digits: number = 2) {
+  number(digits: number = 2) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue && cellValue !== 0) {
         return <span>-</span>
@@ -118,6 +118,21 @@ export default {
       }
       return (
         <span>{utils.formatter.money(cellValue, {currency, digits})}</span>
+      )
+    }
+  },
+
+  array() {
+    return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
+      if (!cellValue || !Array.isArray(cellValue) || cellValue.length === 0) {
+        return '';
+      }
+      return (
+        <div class={'space-x-1'}>
+          {cellValue.map((item: any, index: number) => (
+            <AppTag key={index}>{item}</AppTag>
+          ))}
+        </div>
       )
     }
   },

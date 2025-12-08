@@ -9,90 +9,100 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 @Entity
-@Table(name = "supplier")
+@Table(name = "com_supplier")
 @Getter
 @Setter
 public class Supplier extends AbstractDomainRoot {
     public final static ErrorCode ERROR_SUPPLIER_NAME_EXISTS = SimpleErrorCode.of("ERROR_SUPPLIER_NAME_EXISTS", "供应商名称已存在");
+    public final static ErrorCode ERROR_SUPPLIER_SHORT_NAME_EXISTS = SimpleErrorCode.of("ERROR_SUPPLIER_SHORT_NAME_EXISTS", "供应商简称已存在");
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
 
     @Column(name = "name", nullable = false, length = 200)
-    private String name;
+    private String name;// 供应商名称
 
     @Column(name = "name_en", length = 200)
-    private String nameEn;
+    private String nameEn;// 供应商英文名称
 
     @Column(name = "short_name", nullable = false, length = 100)
-    private String shortName;
+    private String shortName;// 供应商简称
 
-    @Column(name = "type", nullable = false, length = 10)
-    private String type;
+    @Column(name = "is_fabric" )
+    private Boolean isFabric;// 供应商是否为面料供应商
 
-    @Column(name = "country", nullable = false, length = 100)
-    private String country;
+    @Column(name = "is_accessory" )
+    private Boolean isAccessory;// 供应商是否为辅料供应商
 
-    @Column(name = "region", nullable = false, length = 200)
-    private String region;
+    @Column(name = "country", length = 100)
+    private String country;// 所属国家
 
-    @Column(name = "category", nullable = false, length = 10)
-    private String category;
+    @Column(name = "region", length = 200)
+    private String region;// 所属地区
 
-    @Column(name = "source", nullable = false, length = 10)
-    private String source;
+    @Column(name = "category", length = 10)
+    private String category;// 供应商类别
 
-    @Column(name = "nature", nullable = false, length = 10)
-    private String nature;
+    @Column(name = "source", length = 10)
+    private String source; // 供应商来源
 
-    @Column(name = "legal_representative", nullable = false, length = 100)
-    private String legalRepresentative;
+    @Column(name = "nature", length = 10)
+    private String nature;// 供应商性质
 
-    @Column(name = "unified_code", nullable = false, length = 100)
+    @Column(name = "legal_representative", length = 100)
+    private String legalRepresentative;// 法定代表人
+
+    @Column(name = "phone", length = 50)
+    private String phone;
+
+    @Column(name = "fax", length = 50)
+    private String fax;
+
+    @Column(name = "email", length = 100)
+    private String email;
+
+    @Column(name = "unified_code", length = 100)
     private String unifiedCode; // 统一信用代码
 
-    @Column(name = "address", nullable = false, length = 500)
-    private String address;
+    @Column(name = "address", length = 500)
+    private String address;// 供应商地址
 
     @Column(name = "address_en", length = 500)
-    private String addressEn;
+    private String addressEn;// 供应商英文地址
 
-    @Column(name = "register_date", nullable = false)
-    private LocalDateTime registerDate;
+    @Column(name = "register_date")
+    private LocalDate registerDate;// 注册日期
 
-    @Column(name = "registered_capital", nullable = false)
-    private BigDecimal registeredCapital;
+    @Column(name = "registered_capital")
+    private BigDecimal registeredCapital;// 注册资金
 
-    @Column(name = "annual_sales", nullable = false)
-    private BigDecimal annualSales;
+    @Column(name = "annual_sales")
+    private BigDecimal annualSales;// 年销售额
 
-    @Column(name = "employee_number", nullable = false)
-    private Integer employeeNumber;
+    @Column(name = "employee_number")
+    private Integer employeeNumber;// 员工人数
 
     @Column(name = "company_area")
-    private BigDecimal companyArea;
+    private BigDecimal companyArea;// 公司面积
 
     @Column(name = "remark", length = 500)
-    private String remark;
+    private String remark;// 备注
 
-    @Column(name = "grs_certification", nullable = false, length = 200)
-    private String grsCertification;
+    @Column(name = "is_grs_certification")
+    private Boolean isGrsCertification = false;// 是否GRS认证
 
-    @Column(name = "is_grs_certification" , nullable = false)
-    private Boolean isGrsCertification;
+    @Column(name = "is_oversea")
+    private Boolean isOversea = false;// 是否海外
 
-    @Column(name = "is_oversea" , nullable = false)
-    private Boolean isOversea;
+    @Column(name = "payment_method", length = 200)
+    private String paymentMethod;// 付款方式
 
-    @Column(name = "payment_method", nullable = false, length = 200)
-    private String paymentMethod;
-
-    @Column(name = "swift_code", nullable = false, length = 20)
-    private String swiftCode;
+    @Column(name = "swift_code", length = 20)
+    private String swiftCode;// SWIFT码
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)

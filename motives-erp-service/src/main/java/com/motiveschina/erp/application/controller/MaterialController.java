@@ -3,7 +3,6 @@ package com.motiveschina.erp.application.controller;
 import com.motiveschina.erp.application.converter.MaterialConverter;
 import com.motiveschina.erp.application.model.dto.MaterialDto;
 import com.motiveschina.erp.application.model.query.MaterialQuery;
-import com.motiveschina.erp.application.model.vo.MaterialCategory;
 import com.motiveschina.erp.application.service.MaterialService;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
@@ -60,23 +59,32 @@ public class MaterialController {
         return materials.stream().map(materialConverter::toDto).toList();
     }
 
-    @Operation(summary = "树状结构查询")
-    @GetMapping("material.tree")
-    public List<MaterialCategory> tree(@ParameterObject MaterialQuery query) {
-        return materialService.buildCategoryTree(query);
-    }
-
     @Operation(summary = "删除")
     @PostMapping("material.delete")
     public void delete(@Parameter(description = "ID") @RequestParam Long id) {
         materialService.delete(id);
     }
 
-    @Operation(summary = "切换状态")
-    @PostMapping("material.toggleStatus")
-    public MaterialDto toggleStatus(@Parameter(description = "ID") @RequestParam Long id) {
-        var material = materialService.toggleStatus(id);
+    @Operation(summary = "提交")
+    @PostMapping("material.submit")
+    public MaterialDto submit(@Parameter(description = "ID") @RequestParam Long id) {
+        var material = materialService.submit(id);
         return materialConverter.toDto(material);
     }
+
+    @Operation(summary = "启用")
+    @PostMapping("material.enable")
+    public MaterialDto enable(@Parameter(description = "ID") @RequestParam Long id) {
+        var material = materialService.enable(id);
+        return materialConverter.toDto(material);
+    }
+
+    @Operation(summary = "禁用")
+    @PostMapping("material.disable")
+    public MaterialDto disable(@Parameter(description = "ID") @RequestParam Long id) {
+        var material = materialService.disable(id);
+        return materialConverter.toDto(material);
+    }
+
 }
 

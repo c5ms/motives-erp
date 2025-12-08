@@ -1,7 +1,6 @@
 package com.motiveschina.erp.domain.common.log;
 
 import cn.hutool.json.JSONObject;
-import com.motiveschina.erp.domain.shared.values.BizData;
 import com.motiveschina.erp.framework.core.jpa.JSONObjectConverter;
 import jakarta.persistence.*;
 import lombok.Getter;

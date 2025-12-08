@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.BizDictConverter;
+import com.motiveschina.erp.application.model.command.BizDictBatchImportCommand;
 import com.motiveschina.erp.application.model.dto.BizDictDto;
 import com.motiveschina.erp.application.service.BizDictService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -75,6 +76,14 @@ public class BizDictController {
     @GetMapping("bizDict.listAll")
     public List<BizDictDto> listAll() {
         return bizDictService.listAll().stream()
+            .map(bizDictConverter::toDto)
+            .collect(Collectors.toList());
+    }
+
+    @Operation(summary = "批量导入")
+    @PostMapping("bizDict.batchImport")
+    public List<BizDictDto> batchImport(@Valid @RequestBody BizDictBatchImportCommand command) {
+        return bizDictService.batchImport(command).stream()
             .map(bizDictConverter::toDto)
             .collect(Collectors.toList());
     }

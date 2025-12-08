@@ -18,7 +18,7 @@
         <span class="font-medium text-sky-700">{{ value }}</span>
       </template>
 
-      <el-option v-for="entry in props.dictionary.entries" :disabled="entry.disabled" :value="entry.code" :label="entry.label">
+      <el-option v-for="entry in entries" :value="entry.code" :label="entry.label">
         <span>{{ entry.label }}</span>
         <span v-if="showDetail"> : </span>
         <span v-if="showDetail">{{ entry.code }}</span>
@@ -29,7 +29,7 @@
 </template>
 
 <script lang="ts" setup>
-import {ref, unref, watch} from "vue";
+import {computed, ref, unref, watch} from "vue";
 import {Dictionary} from "@/framework/util/Dictionary.ts";
 
 const props = defineProps<{
@@ -50,6 +50,10 @@ const input = ref(props.modelValue);
 
 watch(() => props.modelValue, _ => {
   input.value = props.modelValue
+})
+
+const entries = computed(() => {
+  return props.dictionary.entries;
 })
 
 const onSelect = (item: any) => {

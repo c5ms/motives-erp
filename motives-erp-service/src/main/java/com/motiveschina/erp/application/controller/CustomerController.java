@@ -8,7 +8,6 @@ import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
@@ -73,10 +72,17 @@ public class CustomerController {
         return customerConverter.toDto(customer);
     }
 
-    @Operation(summary = "切换状态")
-    @PostMapping("customer.toggleStatus")
-    public CustomerDto toggleStatus(@Parameter(description = "ID") @RequestParam Long id) {
-        var customer = customerService.toggleStatus(id);
+    @Operation(summary = "启用")
+    @PostMapping("customer.enable")
+    public CustomerDto enable(@Parameter(description = "ID") @RequestParam Long id) {
+        var customer = customerService.enable(id);
+        return customerConverter.toDto(customer);
+    }
+
+    @Operation(summary = "禁用")
+    @PostMapping("customer.disable")
+    public CustomerDto disable(@Parameter(description = "ID") @RequestParam Long id) {
+        var customer = customerService.disable(id);
         return customerConverter.toDto(customer);
     }
 }

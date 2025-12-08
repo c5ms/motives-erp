@@ -17,6 +17,14 @@ export class EditableItem<T> {
     this.isChanged = false;
     this.isDeleted = false;
   }
+
+  merge(data: T) {
+    XEUtils.merge(this.original, data)
+    this.isEditing = false
+    this.isChanged = false
+    this.isDeleted = false
+    this.isNew = false
+  }
 }
 
 interface useArrayEditorReturn<T> {
@@ -51,13 +59,19 @@ export function useArrayEditor<T>(items: MaybeRef<T[]>) {
     item.isDeleted = true
     item.isChanged = false;
     item.isEditing = false;
+    // todo 仔细测试这个功能：如果编辑项目是新增的，则直接删除掉
+    if (item.isNew) {
+      XEUtils.remove(editableItems, g => item === g)
+    }
   }
 
   const startEdit = (item: MaybeRef<EditableItem<T>>) => {
     item = toValue(item)
-    item.isEditing = true
-    item.isChanged = false
-    item.isDeleted = false;
+    if(!item.isEditing){
+      item.isEditing = true
+      item.isChanged = false
+      item.isDeleted = false
+    }
   }
 
   const endEdit = (item: MaybeRef<EditableItem<T>>) => {

@@ -4,7 +4,6 @@ import com.motiveschina.erp.domain.common.partner.PartnerStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -46,6 +45,7 @@ public class CustomerDto {
     @Schema(description = "客户英文名称")
     private String nameEn;
 
+    @NotBlank(message = "客户简称不能为空")
     @Size(max = 100, message = "客户简称长度不能超过100个字符")
     @Schema(description = "客户简称")
     private String shortName;
@@ -96,8 +96,8 @@ public class CustomerDto {
     @Schema(description = "银行账号")
     private String accountNumber;
 
-    @Size(max = 50, message = "联行号长度不能超过50个字符")
-    @Schema(description = "联行号")
+    @Size(max = 50, message = "swiftCode长度不能超过50个字符")
+    @Schema(description = "swiftCode")
     private String swiftCode;
 
     @Size(max = 500, message = "银行地址长度不能超过500个字符")
@@ -117,7 +117,6 @@ public class CustomerDto {
     @Schema(description = "保险额度")
     private BigDecimal insuranceLimit;
 
-    @NotNull(message = "状态不能为空")
     @Schema(description = "状态")
     @Builder.Default
     private PartnerStatus status = PartnerStatus.DRAFT;

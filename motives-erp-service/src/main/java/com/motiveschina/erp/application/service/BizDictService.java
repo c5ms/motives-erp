@@ -1,7 +1,10 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.model.command.BizDictBatchImportCommand;
 import com.motiveschina.erp.application.model.dto.BizDictDto;
-import com.motiveschina.erp.domain.common.dictionary.*;
+import com.motiveschina.erp.domain.common.dictionary.BizDict;
+import com.motiveschina.erp.domain.common.dictionary.BizDictRepository;
+import com.motiveschina.erp.domain.common.dictionary.BizDictStatus;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -23,15 +26,13 @@ public class BizDictService {
             .map(bizDictRepository::require)
             .orElseGet(BizDict::new);
 
+        AssertionUtils.must(bizDictRepository.findByIdNotEqualAndDictionaryAndCode(dto.getId(), dto.getDictionary(), dto.getCode()).isEmpty(), BizDict.DUPLICATE_CODE);
+
         bizDict.setDictionary(dto.getDictionary());
         bizDict.setCode(dto.getCode());
         bizDict.setLabel(dto.getLabel());
         bizDict.setDescription(dto.getDescription());
-        if (dto.getExtension() != null) {
-            bizDict.setExtension(dto.getExtension());
-        } else {
-            bizDict.setExtension(new HashMap<>());
-        }
+        bizDict.setExtension(Optional.ofNullable(dto.getExtension()).orElseGet(HashMap::new));
 
         bizDictRepository.save(bizDict);
         return bizDict;
@@ -76,6 +77,30 @@ public class BizDictService {
     @Transactional(readOnly = true)
     public List<BizDict> listAll() {
         return bizDictRepository.findAll();
+    }
+
+
+    @Transactional(rollbackFor = Exception.class)
+    public List<BizDict> batchImport(BizDictBatchImportCommand command) {
+        return command.getItems().stream().map(dto -> {
+            var existing = bizDictRepository.findByDictionaryAndCode(dto.getDictionary(), dto.getCode());
+            var bizDict = existing.orElseGet(BizDict::new);
+
+            bizDict.setDictionary(dto.getDictionary());
+            bizDict.setCode(dto.getCode());
+            bizDict.setLabel(dto.getLabel());
+            bizDict.setDescription(dto.getDescription());
+            bizDict.setExtension(Optional.ofNullable(dto.getExtension()).orElseGet(HashMap::new));
+
+            if(command.isAutoSubmit()){
+                if(bizDict.isNew()){
+                    bizDict.submit();
+                }
+            }
+
+            bizDictRepository.save(bizDict);
+            return bizDict;
+        }).toList();
     }
 }
 

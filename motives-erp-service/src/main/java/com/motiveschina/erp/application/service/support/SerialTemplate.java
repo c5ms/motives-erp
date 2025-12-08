@@ -2,8 +2,8 @@ package com.motiveschina.erp.application.service.support;
 
 import com.motiveschina.erp.domain.common.serial.Serial;
 import com.motiveschina.erp.domain.common.serial.SerialRepository;
-import com.motiveschina.erp.domain.shared.enums.OrderType;
-import com.motiveschina.erp.domain.shared.values.OrderNo;
+import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.shared.no.NoType;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -20,16 +20,16 @@ public class SerialTemplate {
     private final SerialRepository serialRepository;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public OrderNo nextSerialNumberString(OrderType orderType) {
-        var serial = nextSerialNumber(orderType);
-        return OrderNo.of(orderType, serial.getDate(), serial.getCurrentSequence());
+    public No nextSerialNumberString(NoType noType) {
+        var serial = nextSerialNumber(noType);
+        return No.of(noType, serial.getDate(), serial.getCurrentSequence());
     }
 
-    private Serial nextSerialNumber(OrderType orderType) {
+    private Serial nextSerialNumber(NoType noType) {
         var today = LocalDate.now();
 
         // 使用悲观锁获取或创建当天的流水号记录
-        var serialNumber = serialRepository.findByOrderTypeAndDateWithLock(orderType, today).orElseGet(() -> createNewSerialNumber(orderType, today));
+        var serialNumber = serialRepository.findByOrderTypeAndDateWithLock(noType, today).orElseGet(() -> createNewSerialNumber(noType, today));
 
         // 递增序列号
         serialNumber.incrementSequence();
@@ -40,9 +40,9 @@ public class SerialTemplate {
         return serialNumber;
     }
 
-    private Serial createNewSerialNumber(OrderType orderType, LocalDate date) {
+    private Serial createNewSerialNumber(NoType noType, LocalDate date) {
         var serialNumber = new Serial();
-        serialNumber.setOrderType(orderType);
+        serialNumber.setNoType(noType);
         serialNumber.setDate(date);
         serialNumber.setCurrentSequence(0); // 从0开始，第一次调用会变成1
         serialNumber.setLastGeneratedTime(java.time.LocalDateTime.now());

@@ -1,9 +1,3 @@
-export enum SystemConstants {
-
-}
-
-export const permissions = {}
-
 export const SystemFormats = {
   date: 'YYYY-MM-DD',
   datetime: 'YYYY-MM-DD HH:mm:ss',
@@ -40,6 +34,7 @@ export const SystemPages = {
   bom_mgr: 'bom.mgr',
   budget_mgr: 'budget.mgr',
   sales_order_mgr: 'sales.order.mgr',
+  sales_order_execution_mgr: 'sales.order.execution.mgr',
   production_schedule_mgr: 'production.schedule.mgr',
   production_bom_mgr: 'production.bom.mgr',
   material_requirement_mgr: 'material.requirement.mgr',
@@ -64,6 +59,7 @@ export const SystemPages = {
   material_return: 'material.return',
   material_development: 'material.development',
   material_mgr: 'material.mgr',
+  supplier_material_mgr: 'supplier.material.mgr',
   company_profile_mgr: 'company.profile.mgr',
   clause_mgr: 'clause.mgr',
   biz_dict_mgr: 'biz.dict.mgr',
@@ -85,6 +81,7 @@ export const SystemPages = {
   logistics_company_mgr: 'logistics.company.mgr',
   booking_commission: 'booking.commission',
   material_export: 'material.export',
+  third_party_company_mgr: 'third.party.company.mgr',
 
   // 财务管理
   payment_application: 'payment.application',

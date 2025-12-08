@@ -6,7 +6,6 @@
     'is-warning': props.type=='warning'||entry.type == 'warning'  && !props.plain,
     'is-danger': props.type=='danger'||entry.type == 'danger'  && !props.plain ,
     'is-success':props.type=='success'|| entry.type == 'success'   && !props.plain,
-    'is-disabled': props.disabled || entry.disabled
   }">
     <span v-if="showValue">{{ entry.code }} - </span>
     <span>{{ entry.label }}</span>
@@ -51,7 +50,7 @@ const entry = computed<DictionaryEntry>(() => {
   @apply inline-block text-xs border  duration-150 cursor-default rounded p-1;
 
   &.is-info {
-    @apply bg-sky-100  text-gray-600 border-gray-800
+    @apply bg-sky-100  text-gray-500 border-gray-300
   }
 
   &.is-primary {

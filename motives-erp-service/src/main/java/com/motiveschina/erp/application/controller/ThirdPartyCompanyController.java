@@ -45,6 +45,27 @@ public class ThirdPartyCompanyController {
         thirdPartyCompanyService.delete(id);
     }
 
+    @Operation(summary = "提交")
+    @PostMapping("thirdPartyCompany.submit")
+    public ThirdPartyCompanyDto submit(@Parameter(description = "ID") @RequestParam Long id) {
+        var thirdPartyCompany = thirdPartyCompanyService.submit(id);
+        return thirdPartyCompanyConverter.toDto(thirdPartyCompany);
+    }
+
+    @Operation(summary = "启用")
+    @PostMapping("thirdPartyCompany.enable")
+    public ThirdPartyCompanyDto enable(@Parameter(description = "ID") @RequestParam Long id) {
+        var thirdPartyCompany = thirdPartyCompanyService.enable(id);
+        return thirdPartyCompanyConverter.toDto(thirdPartyCompany);
+    }
+
+    @Operation(summary = "禁用")
+    @PostMapping("thirdPartyCompany.disable")
+    public ThirdPartyCompanyDto disable(@Parameter(description = "ID") @RequestParam Long id) {
+        var thirdPartyCompany = thirdPartyCompanyService.disable(id);
+        return thirdPartyCompanyConverter.toDto(thirdPartyCompany);
+    }
+
     @Operation(summary = "分页查询")
     @GetMapping("thirdPartyCompany.query")
     public PageResult<ThirdPartyCompanyDto> query(@ParameterObject ThirdPartyCompanyQuery query,

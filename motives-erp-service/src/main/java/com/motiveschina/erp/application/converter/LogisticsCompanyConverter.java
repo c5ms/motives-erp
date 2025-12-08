@@ -40,6 +40,7 @@ public class LogisticsCompanyConverter {
                     .contactPhone(contact.getContactPhone())
                     .contactFax(contact.getContactFax())
                     .contactEmail(contact.getContactEmail())
+                    .remark(contact.getRemark())
                     .build())
                 .collect(Collectors.toList());
         }
