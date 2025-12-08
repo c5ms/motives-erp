@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.vo;
 
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -19,7 +20,10 @@ public class MaterialVo {
     @Schema(description = "物料名称")
     private String name;
 
-    @Schema(description = "二级分类")
+    @Schema(description = "物料类型")
+    private MaterialCategory category;
+
+    @Schema(description = "物料类型")
     private String subcategory;
 
     @Schema(description = "单位")

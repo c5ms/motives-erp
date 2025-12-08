@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 /**
  * 表示物料被满足的情况，比如：采购订单的物料被采购了，或者调拨的物料被调拨了
  */
-@Table(name = "material_requirement_fulfill")
+@Table(name = "purchase_fulfill")
 @Entity
 @Getter
 @Setter

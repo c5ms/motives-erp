@@ -28,7 +28,7 @@ export default function useMaterialList(category?: string) {
 
   return {
     load: useThrottleFn(load),
-    items: computed(() => items.value.filter(item => item.category === category)),
+    items,
     loading
   }
 }

@@ -59,6 +59,7 @@ export const SystemPages = {
   material_return: 'material.return',
   material_development: 'material.development',
   material_mgr: 'material.mgr',
+  supplier_material_mgr: 'supplier.material.mgr',
   company_profile_mgr: 'company.profile.mgr',
   clause_mgr: 'clause.mgr',
   biz_dict_mgr: 'biz.dict.mgr',

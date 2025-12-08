@@ -21,7 +21,7 @@ import java.util.Map;
  * @see com.motiveschina.erp.framework.dict.DictionaryReader
  */
 @Entity
-@Table(name = "biz_dict", uniqueConstraints = @UniqueConstraint(columnNames = {"dictionary", "code"}))
+@Table(name = "com_biz_dict", uniqueConstraints = @UniqueConstraint(columnNames = {"dictionary", "code"}))
 @Getter
 @Setter
 public class BizDict extends AbstractDomainRoot {

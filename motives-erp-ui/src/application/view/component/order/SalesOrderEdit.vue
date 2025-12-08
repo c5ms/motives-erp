@@ -137,7 +137,7 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SalesOrderItems from "@/application/view/component/order/SalesOrderItems.vue";
 import SalesOrderSamples from "@/application/view/component/order/SalesOrderSamples.vue";
-import QuotationSelector from "@/application/view/component/select/QuotationSelector.vue";
+import QuotationSelector from "@/application/view/component/order/QuotationSelector.vue";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";

@@ -17,7 +17,7 @@ import lombok.Setter;
  * <p>一个经营主体必然对应一套唯一的公司抬头（交易场景中），管理多个公司抬头，本质就是为每个经营主体维护其专属的对外交易信息</p>
  */
 @Entity
-@Table(name = "company_profile")
+@Table(name = "com_company_profile")
 @Getter
 @Setter
 public class CompanyProfile extends AbstractDomainRoot {

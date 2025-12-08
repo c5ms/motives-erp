@@ -62,7 +62,7 @@
 import {computed, ref, useTemplateRef, watch} from 'vue'
 import {Refresh, Search} from "@icon-park/vue-next"
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx"
-import type {QuotationDto} from "@/application/model/dto/QuotationDto"
+import type {QuotationDto} from "@/application/model/dto/QuotationDto.ts"
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import type {TableInstance} from 'element-plus'
 import {get} from "@vueuse/core";

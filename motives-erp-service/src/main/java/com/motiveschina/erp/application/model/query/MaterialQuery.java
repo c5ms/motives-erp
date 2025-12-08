@@ -12,7 +12,7 @@ public class MaterialQuery {
     @Schema(description = "类型")
     private MaterialCategory category;
 
-    @Schema(description = "二级分类")
+    @Schema(description = "物料类型")
     private String subcategory;
 
     @Schema(description = "物料名称")

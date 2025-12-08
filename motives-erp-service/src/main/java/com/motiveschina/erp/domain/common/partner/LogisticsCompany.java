@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Entity
-@Table(name = "logistics_company")
+@Table(name = "com_logistics_company")
 @Getter
 @Setter
 @FieldNameConstants

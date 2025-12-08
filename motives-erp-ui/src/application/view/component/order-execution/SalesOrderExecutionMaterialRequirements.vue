@@ -3,6 +3,9 @@
     <template #title>
       <span>物料需求</span>
     </template>
+    <template #buttons>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Refresh" @click="handleCalculate">计算物料需求</el-button>
+    </template>
 
     <el-table :data="props.requirements" border empty-text="暂无物料需求" native-scrollbar>
       <el-table-column label="订单编号" width="120" v-slot="{row}">
@@ -67,7 +70,7 @@
 </template>
 
 <script setup lang="ts">
-import {List} from "@icon-park/vue-next";
+import {List, Refresh} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import type {MaterialRequirementDto} from "@/application/model/dto/MaterialRequirementDto.ts";
@@ -76,9 +79,34 @@ import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import ProgressLine from "@/application/view/component/common/ProgressLine.vue";
+import salesOrderExecutionApi from "@/application/api/salesOrderExecutionApi.ts";
+import Notifier from "@/framework/util/Notifier.ts";
+import {useLoading} from "@/framework/util/UseLoading.ts";
 
 const props = defineProps<{
   requirements: MaterialRequirementDto[];
+  executionId: number;
 }>()
+
+const emits = defineEmits(['calculated'])
+
+const loading = useLoading()
+
+const handleCalculate = async () => {
+  try {
+    await Notifier.messageConfirm('确认计算物料需求吗？')
+    loading.startLoading()
+    await salesOrderExecutionApi.calculateMaterialRequirements(props.executionId)
+    Notifier.messageSuccess('物料需求计算完成')
+    emits('calculated')
+  } catch (e) {
+    if (e !== 'cancel') {
+      console.error('计算物料需求失败:', e)
+      Notifier.messageError('计算失败: ' + (e as Error).message)
+    }
+  } finally {
+    loading.finishLoading()
+  }
+}
 </script>
 

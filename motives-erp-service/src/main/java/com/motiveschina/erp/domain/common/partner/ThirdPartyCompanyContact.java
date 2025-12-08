@@ -7,7 +7,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "third_party_company_contact")
+@Table(name = "com_third_party_company_contact")
 public class ThirdPartyCompanyContact extends AbstractContact{
 
     @ManyToOne(fetch = FetchType.LAZY)

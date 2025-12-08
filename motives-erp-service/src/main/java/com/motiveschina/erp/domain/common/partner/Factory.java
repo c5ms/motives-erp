@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Entity
-@Table(name = "factory")
+@Table(name = "com_factory")
 @Getter
 @Setter
 public class Factory extends AbstractDomainRoot {

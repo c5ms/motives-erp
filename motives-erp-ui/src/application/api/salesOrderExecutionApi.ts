@@ -43,6 +43,10 @@ const salesOrderExecutionApi = {
     return http.post<SalesOrderExecutionDto>(`salesOrderExecution.submit?id=${id}`)
   },
 
+  close(id: number) {
+    return http.post<SalesOrderExecutionDto>(`salesOrderExecution.close?id=${id}`)
+  },
+
   saveMaterials(executionId: number, materials: SalesOrderMaterialDto[]) {
     return http.post<SalesOrderMaterialDto[]>(`salesOrderExecution.saveMaterials?executionId=${executionId}`, materials)
   },
@@ -65,6 +69,10 @@ const salesOrderExecutionApi = {
 
   submitBudgets(executionId: number) {
     return http.post(`salesOrderExecution.submitBudgets?executionId=${executionId}`);
+  },
+
+  calculateMaterialRequirements(executionId: number) {
+    return http.post(`salesOrderExecution.calculateMaterialRequirements?executionId=${executionId}`);
   }
 };
 

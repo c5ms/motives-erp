@@ -30,6 +30,10 @@ const supplierApi = {
 
   submit(id: number) {
     return http.post<SupplierDto>(`supplier.submit?id=${id}`)
+  },
+
+  list(params: SupplierQuery) {
+    return http.get<SupplierDto[]>('supplier.list', params)
   }
 };
 
