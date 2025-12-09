@@ -35,6 +35,10 @@ public class MaterialRequirementQuantity {
         return new MaterialRequirementQuantity();
     }
 
+    public static MaterialRequirementQuantity ofDemand(BigDecimal demandQty) {
+        return of(demandQty, BigDecimal.valueOf(0), demandQty);
+    }
+
     public static MaterialRequirementQuantity of(BigDecimal demandQty, BigDecimal acquiredQty, BigDecimal pendingQty) {
         var purchaseQuantity = new MaterialRequirementQuantity();
         purchaseQuantity.setDemandQty(demandQty);
@@ -42,5 +46,14 @@ public class MaterialRequirementQuantity {
         purchaseQuantity.setPendingQty(pendingQty);
         return purchaseQuantity;
 
+    }
+
+    public MaterialRequirementQuantity withAcquired(BigDecimal quantity) {
+        var demandQty = this.demandQty;
+        var pendingQty = demandQty.subtract(quantity);
+        if (pendingQty.compareTo(BigDecimal.ZERO) < 0) {
+            pendingQty = BigDecimal.ZERO;
+        }
+        return of(demandQty, acquiredQty, pendingQty);
     }
 }

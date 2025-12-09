@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -95,4 +96,14 @@ public class MaterialRequirement {
     @Column(name = "status", length = 20)
     private MaterialRequirementStatus status = MaterialRequirementStatus.PENDING;
 
+    public void tidyQty() {
+        var acquiredQty = this.fulfills.stream().map(MaterialFulfillment::getQty).reduce(BigDecimal.ZERO, BigDecimal::add);
+        this.quantity = this.quantity.withAcquired(acquiredQty);
+    }
+
+    public void addFulfill(MaterialFulfillment fulfill) {
+        fulfill.setRequirement(this);
+        this.fulfills.add(fulfill);
+        this.tidyQty();
+    }
 }
