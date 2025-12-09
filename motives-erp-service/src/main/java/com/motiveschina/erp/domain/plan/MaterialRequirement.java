@@ -98,7 +98,7 @@ public class MaterialRequirement {
 
     public void tidyQty() {
         var acquiredQty = this.fulfills.stream().map(MaterialFulfillment::getQty).reduce(BigDecimal.ZERO, BigDecimal::add);
-        this.quantity = this.quantity.withAcquired(acquiredQty);
+        this.quantity = this.quantity.withAcquiredQty(acquiredQty);
     }
 
     public void addFulfill(MaterialFulfillment fulfill) {
