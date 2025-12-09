@@ -22,7 +22,7 @@ import java.util.List;
  * </P>
  */
 @Entity
-@Table(name = "purchase_requirement")
+@Table(name = "material_requirement")
 @Getter
 @Setter
 @FieldNameConstants
