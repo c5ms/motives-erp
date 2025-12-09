@@ -6,8 +6,6 @@ title 物料需求计划
 
 package "计划域 - MRP" #lightblue{
 
-
-
     class MaterialRequest {
        id: Long
        type: 销售订单|备料单|物料销售单
