@@ -3,6 +3,7 @@ package com.motiveschina.erp.domain.purchase;
 import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.material.SupplierMaterial;
 import com.motiveschina.erp.domain.common.partner.Supplier;
+import com.motiveschina.erp.domain.plan.MaterialRequirement;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;

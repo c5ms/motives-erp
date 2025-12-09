@@ -9,6 +9,7 @@ import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.application.service.support.SizeUtils;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.order.*;
+import com.motiveschina.erp.domain.order.event.SalesOrderItemChangeEvent;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -141,6 +142,9 @@ public class SalesOrderService {
             saved.add(item);
             salesOrderItemRepository.save(item);
         }
+
+        ServiceUtils.publishServiceEvent(SalesOrderItemChangeEvent.changed(salesOrder, saved));
+
         //更新色码用量汇总
         salesOrder.tidyState();
         salesOrderRepository.save(salesOrder);
@@ -150,9 +154,11 @@ public class SalesOrderService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteItems(Long orderId, List<Long> itemIds) {
         var salesOrder = salesOrderRepository.require(orderId);
-        salesOrder.removeItems(itemIds);
+        var removed = salesOrder.removeItems(itemIds);
         salesOrder.tidyState();
         salesOrderRepository.save(salesOrder);
+
+        ServiceUtils.publishServiceEvent(SalesOrderItemChangeEvent.deleted(salesOrder, removed));
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -179,6 +185,9 @@ public class SalesOrderService {
             saved.add(item);
             salesOrderItemRepository.save(item);
         }
+
+        ServiceUtils.publishServiceEvent(SalesOrderItemChangeEvent.changed(salesOrder, saved));
+
         //更新色码用量汇总
         salesOrder.tidyState();
         salesOrderRepository.save(salesOrder);
@@ -189,10 +198,12 @@ public class SalesOrderService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteSamples(Long orderId, List<Long> sampleIds) {
         var salesOrder = salesOrderRepository.require(orderId);
-        salesOrder.removeItems(sampleIds);
+        var removed = salesOrder.removeItems(sampleIds);
         //更新色码用量汇总
         salesOrder.tidyState();
         salesOrderRepository.save(salesOrder);
+
+        ServiceUtils.publishServiceEvent(SalesOrderItemChangeEvent.deleted(salesOrder, removed));
     }
 }
 

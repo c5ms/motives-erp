@@ -9,6 +9,7 @@ import com.motiveschina.erp.domain.common.user.User;
 import com.motiveschina.erp.domain.common.user.UserRepository;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoType;
+import com.motiveschina.erp.framework.core.DomainEvent;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.log.RequestLogContext;
 import com.motiveschina.erp.framework.security.SecurityUtils;
@@ -37,7 +38,7 @@ public class ServiceUtils {
     }
 
     public static No nextNo(NoType noType) {
-        return SpringUtil.getBean(SerialTemplate.class).nextSerialNumberString(noType);
+        return SpringUtil.getBean(SerialManager.class).nextSerialNumberString(noType);
     }
 
     public void recordOperation(@Nullable User user,
@@ -62,6 +63,10 @@ public class ServiceUtils {
             domainHistory.setOperatorId(user.getId());
         }
         operationRecorder.save(domainHistory);
+    }
+
+    public void publishServiceEvent(DomainEvent event) {
+        SpringUtil.publishEvent(event);
     }
 
 }

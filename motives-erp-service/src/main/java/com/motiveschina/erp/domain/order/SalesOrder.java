@@ -281,9 +281,15 @@ public class SalesOrder extends AbstractDomainRoot {
         return item;
     }
 
-    public void removeItems(List<Long> itemIds) {
-        this.items.removeIf(item -> itemIds.contains(item.getId()));
+    public List<SalesOrderItem> removeItems(List<Long> itemIds) {
+        var removed = itemIds.stream()
+            .map(this::findItem)
+            .filter(Optional::isPresent)
+            .map(Optional::get)
+            .toList();
+        this.items.removeAll(removed);
         calculateTotalQuantity();
+        return removed;
     }
 
 

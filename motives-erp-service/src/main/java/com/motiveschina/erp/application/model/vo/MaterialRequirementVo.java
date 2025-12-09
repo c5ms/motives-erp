@@ -1,8 +1,7 @@
 package com.motiveschina.erp.application.model.vo;
 
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
-import com.motiveschina.erp.domain.purchase.MaterialRequirementStatus;
-import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.plan.MaterialRequirementStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -52,7 +51,7 @@ public class MaterialRequirementVo {
     private BigDecimal acquiredQty;
 
     @Schema(description = "可采数量")
-    private BigDecimal purchasableQty;
+    private BigDecimal pendingQty;
 
     @Schema(description = "状态")
     private MaterialRequirementStatus status;

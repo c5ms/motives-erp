@@ -129,6 +129,7 @@ import SalesOrderBudgetStatus from "@/application/model/enums/SalesOrderBudgetSt
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import type {TableInstance} from 'element-plus';
 import {get} from "@vueuse/core";
+import salesOrderExecutionService from "@/application/service/SalesOrderExecutionService.ts";
 
 const props = defineProps<{
   execution: SalesOrderExecutionDto
@@ -154,9 +155,7 @@ const {
   isAnyChange
 } = useArrayEditor<SalesOrderDto>([])
 
-const canEditBudgets = computed(() => {
-  return editableOrders.length > 0 && editableOrders.some(order => order.item.budgetStatus !== SalesOrderBudgetStatus.COMPLETED.name)
-})
+const canEditBudgets = salesOrderExecutionService.canEditBudget(editableOrders.map(i=>i.item))
 
 const isBudgetEffective = (order: EditableItem<SalesOrderDto>) => {
   return order.item.budgetStatus === SalesOrderBudgetStatus.COMPLETED.name
