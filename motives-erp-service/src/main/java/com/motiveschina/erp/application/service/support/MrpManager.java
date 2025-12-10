@@ -85,7 +85,7 @@ public class MrpManager {
         requirement.setMaterialCategory(soMaterial.getCategory());
         requirement.setCustomer(order.getCustomer());
         requirement.setColor(soMaterial.getMaterialColorBy(item).orElse(null));
-        requirement.setSize(soMaterial.getMaterialSizeBy(item).orElse(null));
+        requirement.setMaterialSize(soMaterial.getMaterialSizeBy(item).orElse(null));
         requirement.setSalesOrderExecutionId(soMaterial.getExecution().getId());
         requirement.setQuantity(MaterialRequirementQuantity.ofDemand(demandQty));
 
