@@ -15,7 +15,7 @@ import java.time.LocalDate;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class SerialTemplate {
+public class SerialManager {
 
     private final SerialRepository serialRepository;
 

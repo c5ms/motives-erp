@@ -13,6 +13,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -57,6 +58,7 @@ public class SalesOrderExecution extends AbstractDomainRoot {
     @Column(name = "name", nullable = false, length = 50)
     private String name;
 
+
     /**
      * 订单状态
      */
@@ -70,6 +72,18 @@ public class SalesOrderExecution extends AbstractDomainRoot {
     @Enumerated(EnumType.STRING)
     @Column(name = "budget_status", nullable = false, length = 20)
     private SalesOrderExecutionBudgetStatus budgetStatus = SalesOrderExecutionBudgetStatus.PENDING;
+
+    /**
+     * 物料需求计算状态
+     */
+    @Column(name = "mrp_status", nullable = false)
+    private SalesOrderExecutionMrpStatus mrpStatus = SalesOrderExecutionMrpStatus.PENDING;
+
+    /**
+     * 物料需求生成时间
+     */
+    private LocalDateTime mrpGeneratedDate;
+
 
     /**
      * 备注
@@ -120,6 +134,15 @@ public class SalesOrderExecution extends AbstractDomainRoot {
     public void close() {
         AssertionUtils.must(this.status == SalesOrderExecutionStatus.EFFECTIVE, SalesOrderExecution.INVALID_STATUS);
         this.status = SalesOrderExecutionStatus.CLOSED;
+    }
+
+    public void pendingMrp() {
+        this.mrpStatus = SalesOrderExecutionMrpStatus.PENDING;
+    }
+
+    public void completeMrp() {
+        this.mrpStatus = SalesOrderExecutionMrpStatus.  COMPLETED;
+        this.mrpGeneratedDate = LocalDateTime.now();
     }
 
     public Optional<SalesOrderMaterial> findMaterial(Long materialId) {
@@ -183,13 +206,13 @@ public class SalesOrderExecution extends AbstractDomainRoot {
             .findFirst();
     }
 
-    public boolean isEffective(){
+    public boolean isEffective() {
         return this.status == SalesOrderExecutionStatus.EFFECTIVE;
     }
 
     public void submitBudgets() {
         for (SalesOrder order : this.getOrders()) {
-            if(!order.isBudgetCompleted()){
+            if (!order.isBudgetCompleted()) {
                 order.submitBudget();
             }
         }

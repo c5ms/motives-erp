@@ -49,6 +49,12 @@
                     <span v-if="!executionDetail.data!.colors || executionDetail.data!.colors.length === 0" class="text-gray-400">-</span>
                   </div>
                 </el-form-item>
+                <el-form-item label="客户订单">
+                  <div class="flex flex-wrap gap-1">
+                    <app-tag v-for="(no, index) in executionDetail.data!.customerOrderNos" :key="index" plain>{{ no }}</app-tag>
+                    <span v-if="!executionDetail.data!.customerOrderNos || executionDetail.data!.customerOrderNos.length === 0" class="text-gray-400">-</span>
+                  </div>
+                </el-form-item>
               </div>
               <el-form-item label="计划备注" prop="remark" class="col-span-4">
                 <el-input v-model.trim="executionDetail.data.remark" type="textarea" :rows="3" maxlength="500" clearable v-if="executionDetail.isEditing"/>
@@ -80,7 +86,10 @@
         </el-tab-pane>
       </el-tabs>
 
-      <sales-order-execution-material-requirements :requirements="state.materialRequirements" :execution-id="executionDetail.data!.id!" @calculated="loadMaterialRequirements" v-loading="materialRequirementsLoading.isLoading"/>
+      <sales-order-execution-material-requirements :requirements="state.materialRequirements"
+                                                   :execution="executionDetail.data!"
+                                                   @calculated="loadMaterialRequirements"
+                                                   v-loading="materialRequirementsLoading.isLoading"/>
     </div>
   </app-page>
 </template>

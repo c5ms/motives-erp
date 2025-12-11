@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.domain.order.SalesOrderExecutionBudgetStatus;
+import com.motiveschina.erp.domain.order.SalesOrderExecutionMrpStatus;
 import com.motiveschina.erp.domain.order.SalesOrderExecutionStatus;
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -43,6 +44,9 @@ public class SalesOrderExecutionDto {
     @NotBlank
     private String name;
 
+    @Schema(description = "MRP状态",accessMode = Schema.AccessMode.READ_ONLY)
+    private SalesOrderExecutionMrpStatus mrpStatus;
+
     @Schema(description = "订单状态")
     private SalesOrderExecutionStatus status;
 
@@ -57,6 +61,9 @@ public class SalesOrderExecutionDto {
 
     @Schema(description = "颜色组")
     private List<String> colors;
+
+    @Schema(description = "客户订单编号")
+    private List<String> customerOrderNos;
 
     @Schema(description = "待处理物料数量")
     private Integer materialDemandCount = 0;

@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.plan;
 
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -10,9 +11,9 @@ import java.math.BigDecimal;
 /**
  * 物料满足
  * <p>
- * 记录 Material Requirement 最终满足状态的实体，涵盖补给来源（库存调用、采购入库、自产完工、跨部门调拨等），同步记录满足数量、完成时间、未满足缺口等信息，形成 “需求 - 采购/补给 - 闭环” 的管理记录。
+ * 记录 Material Requirement 最终满足状态的实体，涵盖补给来源,同步记录满足数量、完成时间、未满足缺口等信息，形成 “需求 - 采购/补给 - 闭环” 的管理记录。
  */
-@Table(name = "purchase_fulfill")
+@Table(name = "material_fulfillment")
 @Entity
 @Getter
 @Setter
@@ -39,7 +40,7 @@ public class MaterialFulfillment {
     @Column(name = "transfer_order_id")
     private Long transferOrderId;
 
-    @Column(name = "qty", nullable = false, precision = 22, scale = 4)
+    @Column(name = "qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal qty = BigDecimal.valueOf(0);
 
     public static MaterialFulfillment purchase(MaterialRequirement requirement, Long purchaseOrderId, Long purchaseOrderItemId, BigDecimal quantity) {

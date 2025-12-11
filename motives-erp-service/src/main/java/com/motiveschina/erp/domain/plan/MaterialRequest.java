@@ -22,7 +22,7 @@ import java.util.List;
  *
  */
 @Entity
-@Table(name = "purchase_task")
+@Table(name = "material_request")
 @Getter
 @Setter
 @FieldNameConstants
@@ -54,9 +54,26 @@ public class MaterialRequest {
     @JoinColumn(name = "material_id")
     private Material material;
 
+    /**
+     * 需求数量
+     */
+    private MaterialRequirementQuantity quantity = MaterialRequirementQuantity.empty();
 
-    // ============================= 订单信息 ==============================
+    /**
+     * 状态
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 50)
+    private MaterialRequestStatus status = MaterialRequestStatus.PENDING;
 
+
+    // ============================= 销售订单信息 ==============================
+
+    /**
+     * 用料
+     */
+    @Column(name = "sales_order_material_id")
+    private Long salesOrderMaterialId;
 
     /**
      * 客户
@@ -70,25 +87,6 @@ public class MaterialRequest {
      */
     @Column(name = "styleNo")
     private String styleNo;
-
-    /**
-     * 用料清单ID
-     */
-    @Column(name = "sales_order_material_id")
-    private Long salesOrderMaterialId;
-
-
-    /**
-     * 需求数量
-     */
-    private MaterialRequirementQuantity quantity = MaterialRequirementQuantity.empty();
-
-    /**
-     * 状态
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "status", length = 50)
-    private MaterialRequestStatus status = MaterialRequestStatus.PENDING;
 
     /**
      * 任务类型

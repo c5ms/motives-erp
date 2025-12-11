@@ -56,12 +56,11 @@
         <span v-if="row.size" class="font-bold text-blue-600">{{ row.size }}</span>
         <span v-else class="text-gray-400">-</span>
       </el-table-column>
-<!--      <el-table-column label="需求数量" prop="demandQty" width="90" align="right" :formatter="appGridFormatter.number(2)"/>-->
       <el-table-column label="已采/需求" prop="purchasedQty" width="200" align="right" :formatter="appGridFormatter.number(2)" v-slot="{row}">
         <progress-line :value="row.purchasedQty||0" :total="row.demandQty"/>
       </el-table-column>
       <el-table-column label="待采数量" prop="purchasableQty" width="90" align="right" :formatter="appGridFormatter.number(2)"/>
-      <el-table-column label="单位" prop="material.unit" width="60" :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit,true)"/>
+      <el-table-column label="单位" prop="material.unit" align="center" width="60" :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit,true)"/>
       <el-table-column label="状态" prop="status" width="100" align="center" v-slot="{row}">
         <app-dict-render :dictionary="SysDictionary.MaterialRequirementStatus" :value="row.status"/>
       </el-table-column>
@@ -82,10 +81,12 @@ import ProgressLine from "@/application/view/component/common/ProgressLine.vue";
 import salesOrderExecutionApi from "@/application/api/salesOrderExecutionApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
+import type {SalesOrderExecutionDto} from "@/application/model/dto/SalesOrderExecutionDto.ts";
+import SalesOrderExecutionService from "@/application/service/SalesOrderExecutionService.ts";
 
 const props = defineProps<{
   requirements: MaterialRequirementDto[];
-  executionId: number;
+  execution: SalesOrderExecutionDto;
 }>()
 
 const emits = defineEmits(['calculated'])
@@ -96,14 +97,9 @@ const handleCalculate = async () => {
   try {
     await Notifier.messageConfirm('确认计算物料需求吗？')
     loading.startLoading()
-    await salesOrderExecutionApi.calculateMaterialRequirements(props.executionId)
+    await salesOrderExecutionApi.calculateMaterialRequirements(props.execution.id!)
     Notifier.messageSuccess('物料需求计算完成')
     emits('calculated')
-  } catch (e) {
-    if (e !== 'cancel') {
-      console.error('计算物料需求失败:', e)
-      Notifier.messageError('计算失败: ' + (e as Error).message)
-    }
   } finally {
     loading.finishLoading()
   }
