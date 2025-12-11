@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.purchase;
+package com.motiveschina.erp.domain.plan;
 
 import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
@@ -13,18 +13,26 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 一个采购任务
+ * 物料请求
+ * <p>
+ * 描述了一个物料的整体需求情况，明确需原因（如大货生产、备料、销售卖料等）以及物料要求。
+ * <p>
+ * 包含多个 {@link MaterialRequirement} 表达了这个物料需求的详细来源
+ * </P>
+ *
  */
 @Entity
-@Table(name = "purchase_task")
+@Table(name = "material_request")
 @Getter
 @Setter
 @FieldNameConstants
-public class PurchaseTask {
+public class MaterialRequest {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    // ============================= 物料信息 ==============================
 
     /**
      * 类型 面料、辅料
@@ -47,7 +55,22 @@ public class PurchaseTask {
     private Material material;
 
     /**
-     * 用料清单ID
+     * 需求数量
+     */
+    private MaterialRequirementQuantity quantity = MaterialRequirementQuantity.empty();
+
+    /**
+     * 状态
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 50)
+    private MaterialRequestStatus status = MaterialRequestStatus.PENDING;
+
+
+    // ============================= 销售订单信息 ==============================
+
+    /**
+     * 用料
      */
     @Column(name = "sales_order_material_id")
     private Long salesOrderMaterialId;
@@ -65,54 +88,35 @@ public class PurchaseTask {
     @Column(name = "styleNo")
     private String styleNo;
 
-
-    /**
-     * 采购数量
-     */
-    private PurchaseQuantity quantity = PurchaseQuantity.empty();
-
-    /**
-     * 状态
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "status", length = 50)
-    private PurchaseTaskStatus status = PurchaseTaskStatus.PENDING;
-
     /**
      * 任务类型
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "type", length = 50)
-    private PurchaseTaskType type = PurchaseTaskType.OTHERS;
+    private MaterialRequestType type = MaterialRequestType.OTHERS;
 
-    @OneToMany(mappedBy = "task", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "request", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialRequirement> requirements = new ArrayList<>();
 
     public void setRequirements(List<MaterialRequirement> requirements) {
-      this.requirements.clear();
-      this.requirements.addAll(requirements);
-      this.requirements.forEach(r -> r.setTask(this));
+        this.requirements.clear();
+        this.requirements.addAll(requirements);
+        this.requirements.forEach(r -> r.setRequest(this));
     }
 
     public void tidyQty() {
-        var demandQty = this.requirements.stream()
-            .map(MaterialRequirement::getDemandQty)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-        var acquiredQty = this.requirements.stream()
-            .map(MaterialRequirement::getAcquiredQty)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-        var purchasableQty = this.requirements.stream()
-            .map(MaterialRequirement::getPurchasableQty)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-        this.quantity = PurchaseQuantity.of(demandQty, acquiredQty, purchasableQty);
+        var demandQty = this.requirements.stream().map(MaterialRequirement::getQuantity).map(MaterialRequirementQuantity::getDemandQty).reduce(BigDecimal.ZERO, BigDecimal::add);
+        var acquiredQty = this.requirements.stream().map(MaterialRequirement::getQuantity).map(MaterialRequirementQuantity::getAcquiredQty).reduce(BigDecimal.ZERO, BigDecimal::add);
+        var pendingQty = this.requirements.stream().map(MaterialRequirement::getQuantity).map(MaterialRequirementQuantity::getPendingQty).reduce(BigDecimal.ZERO, BigDecimal::add);
+        this.quantity = MaterialRequirementQuantity.of(demandQty, acquiredQty, pendingQty);
     }
 
-    public static PurchaseTask of(Material material) {
-        var task = new PurchaseTask();
+    public static MaterialRequest of(Material material) {
+        var task = new MaterialRequest();
         task.material = material;
         task.category = material.getCategory();
         task.materialSubcategory = material.getSubcategory();
-        task.status = PurchaseTaskStatus.PENDING;
+        task.status = MaterialRequestStatus.PENDING;
         return task;
     }
 
@@ -123,10 +127,10 @@ public class PurchaseTask {
      * @param salesOrderMaterialId 用料清单ID
      * @return this
      */
-    public PurchaseTask forSalesOrder(Customer customer, Long salesOrderMaterialId) {
+    public MaterialRequest forSalesOrder(Customer customer, Long salesOrderMaterialId) {
         this.customer = customer;
         this.salesOrderMaterialId = salesOrderMaterialId;
-        this.type = PurchaseTaskType.FOR_SALES_ORDER;
+        this.type = MaterialRequestType.FOR_SALES_ORDER;
         return this;
     }
 }

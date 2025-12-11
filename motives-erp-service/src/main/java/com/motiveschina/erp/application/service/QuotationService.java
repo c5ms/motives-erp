@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.dto.QuotationDto;
 import com.motiveschina.erp.application.model.dto.QuotationItemDto;
 import com.motiveschina.erp.application.model.query.QuotationQuery;
-import com.motiveschina.erp.application.service.support.SerialTemplate;
+import com.motiveschina.erp.application.service.support.SerialManager;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.order.Quotation;
 import com.motiveschina.erp.domain.order.QuotationFilter;
@@ -32,7 +32,7 @@ public class QuotationService {
     private final QuotationRepository quotationRepository;
     private final QuotationItemRepository quotationItemRepository;
     private final CustomerRepository customerRepository;
-    private final SerialTemplate serialTemplate;
+    private final SerialManager serialManager;
 
     @Transactional(rollbackFor = Exception.class)
     public Quotation save(QuotationDto dto) {
@@ -42,7 +42,7 @@ public class QuotationService {
 
         if (quotation.isNew()) {
             quotation.setCustomer(customerRepository.require(dto.getCustomerId()));
-            quotation.setNo(serialTemplate.nextSerialNumberString(NoType.QUOTATION));
+            quotation.setNo(serialManager.nextSerialNumberString(NoType.QUOTATION));
             quotation.setStatus(QuotationStatus.DRAFT);
 
             for (var itemDto : CollectionUtils.emptyIfNull(dto.getItems())) {

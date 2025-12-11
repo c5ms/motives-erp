@@ -24,8 +24,6 @@ import java.util.Optional;
 @FieldNameConstants
 public class PurchaseOrder extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "采购单状态无效");
-    public static final ErrorCode INVALID_MATERIAL_CATEGORY = SimpleErrorCode.of("INVALID_MATERIAL_CATEGORY", "采购单物料类型无效");
-    public static final ErrorCode MATERIAL_REQUIREMENT_EXISTS = SimpleErrorCode.of("MATERIAL_REQUIREMENT_EXISTS", "物料需求已经存在");
 
     @Convert(converter = NoJpaConverter.class)
     @Column(name = "order_no", unique = true, length = 50)
@@ -65,25 +63,4 @@ public class PurchaseOrder extends AbstractDomainRoot {
         this.status = PurchaseOrderStatus.SUBMITTED;
     }
 
-    public Optional<PurchaseOrderItem> findItemForRequirement(Long requirementId) {
-        return this.items.stream()
-            .filter(i -> Objects.equals(requirementId, i.getRequirement().getId()))
-            .findFirst();
-    }
-
-    public void addNewItem(MaterialRequirement requirement) {
-        AssertionUtils.must(requirement.getMaterialCategory() == this.materialCategory, INVALID_MATERIAL_CATEGORY);
-        AssertionUtils.must(this.findItemForRequirement(requirement.getId()).isEmpty(), MATERIAL_REQUIREMENT_EXISTS);
-
-        var item = new PurchaseOrderItem();
-        item.setPurchaseOrder(this);
-        item.setMaterial(requirement.getMaterial());
-        item.setRequirement(requirement);
-        item.setType(this.type);
-        this.items.add(item);
-    }
-
-    public void removeItems(List<Long> requirementIds) {
-        this.items.removeIf(item -> requirementIds.contains(item.getRequirement().getId()));
-    }
 }

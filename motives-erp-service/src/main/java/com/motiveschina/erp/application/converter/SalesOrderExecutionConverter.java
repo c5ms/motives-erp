@@ -43,10 +43,12 @@ public class SalesOrderExecutionConverter {
             .styleNo(execution.getStyleNo())
             .name(execution.getName())
             .status(execution.getStatus())
+            .mrpStatus(execution.getMrpStatus())
             .budgetStatus(execution.getBudgetStatus())
             .remark(execution.getRemark())
             .sizes(execution.getSizes())
             .colors(execution.getColors())
+            .customerOrderNos(execution.getCustomerOrderNos())
             .materialDemandCount(execution.getMaterials().size())
             .materialCompletedCount((int) execution.getMaterials().stream().filter(SalesOrderMaterial::isCompleted).count())
             .fabrics(

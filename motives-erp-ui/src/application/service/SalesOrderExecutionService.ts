@@ -22,7 +22,7 @@ export default {
   },
 
   canEditBudget(editableOrders: SalesOrderDto[]) {
-    return  editableOrders.length > 0 && editableOrders.some(order => order.budgetStatus !== SalesOrderBudgetStatus.EFFECTIVE.name)
+    return  editableOrders.length > 0 && editableOrders.some(order => order.budgetStatus !== SalesOrderBudgetStatus.COMPLETED.name)
   },
 };
 

@@ -10,10 +10,12 @@ export interface SalesOrderExecutionDto {
   styleNo?: string;
   name?: string;
   status?: string;
+  mrpStatus?: string;
   budgetStatus?: string;
   remark?: string;
   sizes?: string[];
   colors?: string[];
+  customerOrderNos?: string[];
   materialDemandCount?: number;
   materialCompletedCount?: number;
   fabrics?: SalesOrderMaterialDto[];

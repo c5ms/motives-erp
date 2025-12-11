@@ -4,8 +4,8 @@ import com.motiveschina.erp.application.model.command.BudgetSaveCommand;
 import com.motiveschina.erp.application.model.dto.SalesOrderExecutionDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderMaterialDto;
 import com.motiveschina.erp.application.model.query.SalesOrderExecutionQuery;
-import com.motiveschina.erp.application.service.support.PurchaseTaskGenerator;
-import com.motiveschina.erp.application.service.support.SalesOrderUtils;
+import com.motiveschina.erp.application.service.support.MrpManager;
+import com.motiveschina.erp.application.service.support.SalesOrderHandler;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.order.*;
@@ -30,8 +30,8 @@ public class SalesOrderExecutionService {
     private final SalesOrderExecutionRepository salesOrderExecutionRepository;
     private final SalesOrderMaterialRepository salesOrderMaterialRepository;
 
-    private final SalesOrderUtils salesOrderUtils;
-    private final PurchaseTaskGenerator purchaseTaskGenerator;
+    private final SalesOrderHandler salesOrderHandler;
+    private final MrpManager mrpManager;
 
     @Transactional(rollbackFor = Exception.class)
     public SalesOrderExecution save(SalesOrderExecutionDto dto) {
@@ -74,6 +74,13 @@ public class SalesOrderExecutionService {
         return salesOrderExecutionRepository.save(execution);
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    public SalesOrderExecution dirty(Long id) {
+        var execution = salesOrderExecutionRepository.require(id);
+        execution.pendingMrp();
+        return salesOrderExecutionRepository.save(execution);
+    }
+
     @Transactional(readOnly = true)
     public Page<SalesOrderExecution> query(SalesOrderExecutionQuery query, Pageable pageable) {
         var filter = SalesOrderExecutionFilter.builder()
@@ -84,6 +91,7 @@ public class SalesOrderExecutionService {
             .build();
         return salesOrderExecutionRepository.query(filter, pageable);
     }
+
 
     // ===================================== 订单管理 ===============================================
 
@@ -126,16 +134,27 @@ public class SalesOrderExecutionService {
             var soMat = Optional.ofNullable(dto.getId())
                 .flatMap(execution::findMaterial)
                 .orElseGet(execution::createNewMaterial);
-            salesOrderUtils.merge(soMat, dto);
+            salesOrderHandler.merge(soMat, dto);
             salesOrderMaterialRepository.save(soMat);
             saved.add(soMat);
         }
+        execution.pendingMrp();
+        salesOrderExecutionRepository.save(execution);
         return saved;
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void deleteMaterials(List<Long> materialIds) {
-        salesOrderMaterialRepository.deleteAllByIdInBatch(materialIds);
+        var materials = salesOrderMaterialRepository.findAllById(materialIds);
+        salesOrderMaterialRepository.deleteAll(materials);
+        var executionIds = materials.stream()
+            .map(soMat -> soMat.getExecution().getId())
+            .toList();
+        var executions = salesOrderExecutionRepository.findAllById(executionIds);
+        for (SalesOrderExecution execution : executions) {
+            execution.pendingMrp();
+            salesOrderExecutionRepository.save(execution);
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -143,6 +162,10 @@ public class SalesOrderExecutionService {
         var material = salesOrderMaterialRepository.require(materialId);
         material.submit();
         salesOrderMaterialRepository.save(material);
+
+        var execution = material.getExecution();
+        execution.pendingMrp();
+        salesOrderExecutionRepository.save(execution);
         return material;
     }
 
@@ -151,6 +174,10 @@ public class SalesOrderExecutionService {
         var material = salesOrderMaterialRepository.require(materialId);
         material.revoke();
         salesOrderMaterialRepository.save(material);
+
+        var execution = material.getExecution();
+        execution.pendingMrp();
+        salesOrderExecutionRepository.save(execution);
         return material;
     }
 
@@ -193,8 +220,10 @@ public class SalesOrderExecutionService {
     public void calculateMaterialRequirements(Long executionId) {
         var execution = salesOrderExecutionRepository.require(executionId);
         for (SalesOrderMaterial material : execution.getMaterials()) {
-            purchaseTaskGenerator.createFor(material);
+            mrpManager.generateFor(material);
         }
+        execution.completeMrp();
+        salesOrderExecutionRepository.save(execution);
     }
 }
 
