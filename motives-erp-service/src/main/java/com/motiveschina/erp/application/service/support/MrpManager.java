@@ -77,17 +77,12 @@ public class MrpManager {
         var requirement = new MaterialRequirement();
         requirement.setSalesOrderId(order.getId());
         requirement.setSalesOrderItemId(item.getId());
-        requirement.setSalesOrderMaterialId(soMaterial.getId());
-        requirement.setCustomerOrderNo(order.getCustomerOrderNo());
-        requirement.setCustomerOrderItemNo(order.getCustomerOrderItemNo());
         requirement.setStyleNo(order.getStyleNo());
         requirement.setMaterial(material);
-        requirement.setMaterialCategory(soMaterial.getCategory());
         requirement.setCustomer(order.getCustomer());
-        requirement.setColor(soMaterial.getMaterialColorBy(item).orElse(null));
-        requirement.setSize(soMaterial.getMaterialSizeBy(item).orElse(null));
-        requirement.setSalesOrderExecutionId(soMaterial.getExecution().getId());
-        requirement.setQuantity(MaterialRequirementQuantity.of(demandQty, BigDecimal.ZERO, demandQty));
+        requirement.setMaterialColor(soMaterial.getMaterialColorBy(item).orElse(null));
+        requirement.setMaterialSize(soMaterial.getMaterialSizeBy(item).orElse(null));
+        requirement.setQuantity(MaterialRequirementQuantity.ofDemand(demandQty));
 
         if (soMaterial.isSelfPurchase()) {
             requirement.setStatus(MaterialRequirementStatus.PENDING);
