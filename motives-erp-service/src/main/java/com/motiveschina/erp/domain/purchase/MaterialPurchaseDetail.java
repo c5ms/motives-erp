@@ -29,6 +29,12 @@ public class MaterialPurchaseDetail extends AbstractDomainRoot {
     private MaterialRequirement materialRequirement;
 
     /**
+     * 采购单价
+     */
+    @Column(name = "price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal price = BigDecimal.ZERO;
+
+    /**
      * 采购单位
      */
     @Column(name = "unit", length = 50)

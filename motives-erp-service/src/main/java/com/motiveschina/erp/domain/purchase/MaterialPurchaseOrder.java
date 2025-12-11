@@ -16,6 +16,7 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -40,6 +41,12 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supplier_id", nullable = false)
     private Supplier supplier;
+
+    /**
+     * 交期
+     */
+    @Column(name = "delivery_date", nullable = false)
+    private LocalDate deliveryDate;
 
     /**
      * 款号
@@ -119,6 +126,12 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
 
     @OneToMany(mappedBy = "materialPurchaseOrder", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialPurchaseItem> items = new ArrayList<>();
+
+    /**
+     * 采购费用
+     */
+    @Embedded
+    private MaterialPurchaseFee materialPurchaseOrderFee = MaterialPurchaseFee.empty();
 
     public void submit() {
         AssertionUtils.must(this.status == MaterialPurchaseOrderStatus.DRAFT, INVALID_STATUS);

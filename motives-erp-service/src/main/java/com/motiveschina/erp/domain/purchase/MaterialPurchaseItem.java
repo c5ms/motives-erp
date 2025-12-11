@@ -34,6 +34,7 @@ public class MaterialPurchaseItem extends AbstractDomainRoot {
     /**
      * 需求数量
      */
+    @Embedded
     private MaterialRequirementQuantity quantity = MaterialRequirementQuantity.empty();
 
     /**
@@ -54,6 +55,9 @@ public class MaterialPurchaseItem extends AbstractDomainRoot {
      */
     @OneToMany(mappedBy = "materialPurchaseItem", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialPurchaseDetail> details = new ArrayList<>();
+
+    @Embedded
+    private MaterialPurchaseFee materialPurchaseItemFee = MaterialPurchaseFee.empty();
 
     public void submit() {
         AssertionUtils.must(this.status == MaterialPurchaseItemStatus.DRAFT, INVALID_STATUS);
