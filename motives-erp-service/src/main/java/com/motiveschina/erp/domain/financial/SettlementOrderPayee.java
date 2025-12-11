@@ -10,7 +10,7 @@ import lombok.Setter;
 @Setter
 @Embeddable
 @EqualsAndHashCode
-public class PayeeInfo {
+public class SettlementOrderPayee {
 
     /**
      * 收款名称
@@ -23,6 +23,13 @@ public class PayeeInfo {
      */
     @Column(name = "payer_account", length = 50)
     private String payeeAccount;
+
+    /**
+     * swiftCode
+     */
+    @Column(name = "swift_code", length = 50)
+    private String swiftCode;
+
 
     /**
      * 收款银行地址

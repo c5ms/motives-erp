@@ -2,44 +2,42 @@ package com.motiveschina.erp.domain.financial;
 
 
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
-
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "bill_item")
+@Table(name = "settlement_other_cost")
 @Getter
 @Setter
 @FieldNameConstants
-public class BillItem1 extends AbstractDomainRoot {
-
+public class SettlementOtherCost extends AbstractDomainRoot {
 
     /**
-     * 待结算账单ID
+     * 待结算项
      */
-     private Long billId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "settlement_id", nullable = false)
+    private Settlement settlement;
 
     /**
-     * 类型 合同过程附加,结算过程附加
+     * 销售订单号
+     */
+    @Column(name = "sales_order_id")
+    private Long salesOrderId;
+
+    /**
+     * 费用来源
      */
     @Column(name = "type", length = 20)
-    private String type;
-
-    /**
-     * po订单ID
-     */
-    @Column(name = "po_order_id")
-    private Long poOrderId;
+    private SettlementOtherCostType type;
 
     /**
      * 名称
      */
-    @Column(name = "color", length = 50)
+    @Column(name = "name", length = 50)
     private String name;
 
     /**

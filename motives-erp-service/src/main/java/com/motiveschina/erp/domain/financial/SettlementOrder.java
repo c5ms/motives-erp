@@ -4,52 +4,66 @@ package com.motiveschina.erp.domain.financial;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import jakarta.persistence.Column;
-import jakarta.persistence.Embedded;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "purchase_payment")
+@Table(name = "settlement_order")
 @Getter
 @Setter
 @FieldNameConstants
-public class SettlementPayment extends AbstractDomainRoot {
-
+public class SettlementOrder extends AbstractDomainRoot {
 
     /**
-     * 支付单编号
+     * 结算单编号
      */
-    @Column(name = "settlement_no", unique = true, length = 50)
+    @Column(name = "no", unique = true, length = 50)
     private No no;
 
     /**
-     * 银行单号
+     * 待结算项
      */
-    @Column(name = "bank_no", length = 50)
-    private String bankNo;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "settlement_id", nullable = false)
+    private Settlement settlement;
 
+    /**
+     * 支付单ID
+     */
+    @Column(name = "settlement_order_payment_id")
+    private Long paymentId;
+
+    /**
+     * 结算业务类型
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "type", length = 20)
+    private SettlementBizType type;
+
+    /**
+     * 付款阶段 (如预付、到货款、尾款等)
+     */
+    @Column(name = "payment_stage", length = 20)
+    private String paymentStage;
 
     /**
      * 付款人信息
      */
     @Embedded
-    private  PayerInfo payerInfo;
+    private SettlementOrderPayer payer;
 
     /**
      * 收款人信息
      */
     @Embedded
-    private PayeeInfo payeeInfo;
+    private SettlementOrderPayee payee;
 
     /**
-     * 总金额
+     * 金额
      */
     @Column(name = "amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal amount = BigDecimal.ZERO;
@@ -67,10 +81,11 @@ public class SettlementPayment extends AbstractDomainRoot {
     private String paymentMethod;
 
     /**
-     * 支付状态 （考虑退票情况）
+     * 状态
      */
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
-    private PurchaseSettlementPayStatus status;
+    private SettlementOrderStatus status = SettlementOrderStatus.UNPAID;
 
     /**
      * 备注
@@ -83,5 +98,6 @@ public class SettlementPayment extends AbstractDomainRoot {
      */
     @Column(name = "complete_time")
     private LocalDateTime completeTime;
+
 
 }
