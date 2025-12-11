@@ -66,7 +66,6 @@ public class MaterialRequest {
     @Column(name = "status", length = 50)
     private MaterialRequestStatus status = MaterialRequestStatus.PENDING;
 
-    // ============================= 订单信息 ==============================
 
     // ============================= 销售订单信息 ==============================
 
@@ -88,25 +87,6 @@ public class MaterialRequest {
      */
     @Column(name = "styleNo")
     private String styleNo;
-
-    /**
-     * 用料清单ID
-     */
-    @Column(name = "sales_order_material_id")
-    private Long salesOrderMaterialId;
-
-
-    /**
-     * 需求数量
-     */
-    private MaterialRequirementQuantity quantity = MaterialRequirementQuantity.empty();
-
-    /**
-     * 状态
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "status", length = 50)
-    private MaterialRequestStatus status = MaterialRequestStatus.PENDING;
 
     /**
      * 任务类型
