@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.purchase;
+package com.motiveschina.erp.domain.plan;
 
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import jakarta.persistence.Column;
@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 @Embeddable
 @Getter
 @Setter
-public class PurchaseQuantity {
+public class MaterialRequirementQuantity {
 
     /**
      * 需求数量
@@ -20,26 +20,26 @@ public class PurchaseQuantity {
     private BigDecimal demandQty = BigDecimal.valueOf(0);
 
     /**
-     * 已获取数量
+     * 已满足量
      */
     @Column(name = "acquired_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal acquiredQty = BigDecimal.valueOf(0);
 
     /**
-     * 可采数量
+     * 待获取量
      */
-    @Column(name = "purchasable_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal purchasableQty = BigDecimal.valueOf(0);
+    @Column(name = "pending_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal pendingQty = BigDecimal.valueOf(0);
 
-    public static PurchaseQuantity empty() {
-        return new PurchaseQuantity();
+    public static MaterialRequirementQuantity empty() {
+        return new MaterialRequirementQuantity();
     }
 
-    public static PurchaseQuantity of(BigDecimal demandQty, BigDecimal acquiredQty, BigDecimal purchasableQty) {
-        var purchaseQuantity = new PurchaseQuantity();
+    public static MaterialRequirementQuantity of(BigDecimal demandQty, BigDecimal acquiredQty, BigDecimal pendingQty) {
+        var purchaseQuantity = new MaterialRequirementQuantity();
         purchaseQuantity.setDemandQty(demandQty);
         purchaseQuantity.setAcquiredQty(acquiredQty);
-        purchaseQuantity.setPurchasableQty(purchasableQty);
+        purchaseQuantity.setPendingQty(pendingQty);
         return purchaseQuantity;
 
     }

@@ -1,21 +1,25 @@
-package com.motiveschina.erp.domain.purchase;
+package com.motiveschina.erp.domain.plan;
 
 import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.shared.no.No;
-import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 物料需求，表示为了某个订单能够正常生产而需要的物料以及数量
+ * 物料需求
+ * <p>
+ * SKU 级别的具体物料需求明细实体，继承对应 {@link  MaterialRequest} 的需求原因属性
+ * <p>
+ * 绑定具体业务场景信息（如大货订单号、BOM 明细、备料单编号等）
+ * <p>
+ * 明确物料的规格、颜色、尺码、需求量等核心要素，是采购人员创建采购单的直接依据。
+ * </P>
  */
 @Entity
 @Table(name = "purchase_requirement")
@@ -30,29 +34,25 @@ public class MaterialRequirement {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "task_id", nullable = false)
-    private PurchaseTask task;
+    private MaterialRequest request;
 
-    @Column(name = "order_id", nullable = false)
-    private Long orderId;
+    @Column(name = "sales_order_id", nullable = false)
+    private Long salesOrderId;
 
-    @Column(name = "order_item_id", nullable = false)
-    private Long orderItemId;
+    @Column(name = "sales_order_item_id", nullable = false)
+    private Long salesOrderItemId;
 
-    @Column(name = "order_material_id", nullable = false)
-    private Long orderMaterialId;
+    @Column(name = "sales_order_material_id", nullable = false)
+    private Long salesOrderMaterialId;
 
-    @Column(name = "execution_id", nullable = false)
-    private Long executionId;
+    @Column(name = "sales_order_execution_id", nullable = false)
+    private Long salesOrderExecutionId;
 
     @Column(name = "customer_order_no", nullable = false)
     private String customerOrderNo;
 
     @Column(name = "customer_order_item_no", nullable = false)
     private String customerOrderItemNo;
-
-    @Convert(converter = NoJpaConverter.class)
-    @Column(name = "order_no")
-    private No orderNo;
 
     // 物料
     @ManyToOne(fetch = FetchType.LAZY)
@@ -81,33 +81,18 @@ public class MaterialRequirement {
     @Column(name = "size_id")
     private String size;
 
-    // 需求数量
-    @Column(name = "demand_qty", nullable = false, precision = 22, scale = 4)
-    private BigDecimal demandQty = BigDecimal.valueOf(0);
-
-    // 已获取数量
-    @Column(name = "acquired_qty", nullable = false, precision = 22, scale = 4)
-    private BigDecimal acquiredQty = BigDecimal.valueOf(0);
-
-    // 可采数量
-    @Column(name = "purchasable_qty", nullable = false, precision = 22, scale = 4)
-    private BigDecimal purchasableQty = BigDecimal.valueOf(0);
+    /**
+     * 需求数量
+     */
+    private MaterialRequirementQuantity quantity = MaterialRequirementQuantity.empty();
 
     // 满足情况
     @OneToMany(mappedBy = "requirement", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<MaterialFulfill> fulfills = new ArrayList<>();
+    private List<MaterialFulfillment> fulfills = new ArrayList<>();
 
     // 状态
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
     private MaterialRequirementStatus status = MaterialRequirementStatus.PENDING;
 
-    public void cancel() {
-        setStatus(MaterialRequirementStatus.CANCELED);
-    }
-
-    // todo 分析下，什么情况下，物料需求算是已经采购过？
-    public boolean isPurchased() {
-        return this.getAcquiredQty().compareTo(BigDecimal.ZERO) > 0;
-    }
 }
