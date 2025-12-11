@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.inventory;
 
-import com.motiveschina.erp.domain.shared.values.OrderNo;
+import com.motiveschina.erp.domain.shared.no.No;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -23,7 +23,7 @@ public class InventoryLock {
 
     // 业务单据
     @Embedded
-    private OrderNo bizOrderNo;
+    private No bizNo;
 
     // 库存
     @JoinColumn(name = "inventory_id", nullable = false)

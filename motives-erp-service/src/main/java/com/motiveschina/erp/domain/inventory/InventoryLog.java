@@ -1,7 +1,6 @@
 package com.motiveschina.erp.domain.inventory;
 
-import com.motiveschina.erp.domain.shared.enums.InventoryOperation;
-import com.motiveschina.erp.domain.shared.values.OrderNo;
+import com.motiveschina.erp.domain.shared.no.No;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -33,7 +32,7 @@ public class InventoryLog {
 
     // 业务单据
     @Embedded
-    private OrderNo bizOrderNo;
+    private No bizNo;
 
     // 业务时间
     @Column(name = "oper_time")

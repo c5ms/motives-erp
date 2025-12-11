@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.inventory;
 
-import com.motiveschina.erp.domain.shared.enums.InventoryType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EnumType;
@@ -14,7 +13,7 @@ import java.math.BigDecimal;
 @Embeddable
 
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class InventoryUnit implements ToSku {
+public class InventoryUnit implements ToUniqueCode {
 
     // 库存类型： 成衣，样衣， 物料
     // todo 生产用料，生产余料？
@@ -67,7 +66,7 @@ public class InventoryUnit implements ToSku {
      * 大货生产所需物料
      *
      * @param materialId      物料
-     * @param unitPrice  单价
+     * @param unitPrice       单价
      * @param bulkOrderId     大货订单
      * @param supplierId      供应商
      * @param purchaseOrderId 采购订单
@@ -75,9 +74,9 @@ public class InventoryUnit implements ToSku {
      */
     public static InventoryUnit materialForBulkOrder(Long materialId,
                                                      BigDecimal unitPrice,
-                                                        Long bulkOrderId,
-                                                        Long supplierId,
-                                                        Long purchaseOrderId) {
+                                                     Long bulkOrderId,
+                                                     Long supplierId,
+                                                     Long purchaseOrderId) {
         return InventoryUnit.builder()
             .type(InventoryType.MATERIAL)
             .bulkOrderId(bulkOrderId)
@@ -88,12 +87,12 @@ public class InventoryUnit implements ToSku {
             .build();
     }
 
-    public BigDecimal totalPriceOf(InventoryQty qty){
+    public BigDecimal totalPriceOf(InventoryQty qty) {
         return this.unitPrice.multiply(qty.getTotalQty());
     }
 
 
-    public String toSku() {
+    public String toUniqueCode() {
         return String.format("%s_%s_%s_%s_%s",
             type,
             styleId,

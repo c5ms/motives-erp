@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.inventory;
 
-import com.motiveschina.erp.domain.shared.enums.InventoryLocationType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EnumType;
@@ -12,7 +11,7 @@ import org.apache.commons.lang3.ObjectUtils;
 @Getter
 @Setter
 @Embeddable
-public class InventoryLocation implements ToSku {
+public class InventoryLocation {
 
     @Column(name = "loc_type", nullable = false)
     @Enumerated(EnumType.STRING)

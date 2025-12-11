@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.inventory;
 
-import com.motiveschina.erp.domain.shared.enums.InventoryStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -17,7 +16,7 @@ import java.util.List;
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "inventory")
-public class Inventory implements ToSku {
+public class Inventory implements ToUniqueCode {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -107,7 +106,7 @@ public class Inventory implements ToSku {
     }
 
     @Override
-    public String toSku() {
-        return String.format("%s@%s", unit.toSku(), location.toSku());
+    public String toUniqueCode() {
+        return String.format("%s@%s", unit.toUniqueCode(), location.toSku());
     }
 }

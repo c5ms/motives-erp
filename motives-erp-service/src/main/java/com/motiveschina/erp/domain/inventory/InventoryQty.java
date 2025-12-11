@@ -41,7 +41,6 @@ public class InventoryQty {
     }
 
 
-
     public boolean isEmpty() {
         return BigDecimal.ZERO.equals(this.totalQty);
     }
