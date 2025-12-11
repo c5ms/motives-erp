@@ -1,134 +1,151 @@
 @startuml
 
-!theme plain
-top to bottom direction
-skinparam linetype ortho
+title 订单业务模型
+left to right direction
 
-entity 销售订单 {
-    订单号
-    客户ID
-    款式号
-    币种
-    结算方式
-    --
-    ... 其他属性
-}
-
-entity 订单条目 {
-    客户订单号
-    款式号
-    单价
-    交期
-    目的地
-}
-
-entity 订单项目 {
-    款式号，成衣颜色，成衣尺码
-    数量
-}
-
-entity 面料 {
-    部位
-    ---
-    物料ID
-    规格，成分，幅宽，克重
-    损耗率
-    --
-    获取方式：自采|工厂采购|客供
-    采购状态：未采购|已采购|无需采购
-    需求数量
-    已采数量
-    ---
-    备注
-}
-
-
-entity 面料颜色 {
-    成衣颜色
-    面料颜色
-}
-
-entity 面料用量 {
-    成衣尺码
-    面料颜色
-    单位用量
-}
-
-
-
-entity 辅料 {
-    部位
-    客户订单号：string|通用
-    ---
-    物料ID
-    规格
-    是否分色：boolean
-    是否分码：boolean
-    单位用量： number
-    ---
-    获取方式：自采|工厂采购|客供
-    下单状态：未下单|已下单|无需下单
-    采购状态：未采购|已采购|无需采购
-    需求数量
-    已采数量
-    ---
-    备注
-}
-
-
-entity 辅料颜色 {
-    成衣颜色
-    辅料颜色
-}
-
-entity 辅料尺码 {
-    成衣尺码
-    辅料尺码
-    辅料用量
-}
-
-package 物料需求{
-
-    entity 面料需求 {
-        客户订单号
+package 基础域 #lightcyan{
+    object Material{
+        物料类型:面料/辅料
         ---
-        款式号，成衣颜色，成衣尺码
-        面料颜色，面料用量
+        其他属性...
+    }
+}
+
+
+package 订单域 #lightblue{
+
+    object   SalesOrderExecution {
+        * 客户ID
+        * 款式号
+        命名
+        --
+        状态:草稿|已生效|已取消
+        --
+        尺码组:[string]
+        颜色组:[string]
+        --
+        采购进展
+        加工进展
+        出运进展
+        --
+        备注
+    }
+
+    object   SalesOrder {
+        * 内部订单号
+        * 客户订单号
+        * 客户订单项
+        单价
+        交期
+        颜色
+        目的地
+        报价
+        预算
+        备注
         ---
-        下单状态：未下单|已下单|无需下单
-        采购状态：未采购|已采购|无需采购
-        需求数量
-        已采数量
+        采购进展
+        加工进展
+        出运进展
+    }
+
+   object  SalesOrderItem {
+            color ： 成衣颜色
+            size ： 成衣尺码
+            consumption ： 用料单耗
+        }
+
+   object   SalesOrderBudget {
+           总费用:decimal
+           加工费:decimal
+           运输费:decimal
+           管理费:decimal
+           ...
+       }
+
+    object   SalesOrderMaterial {
+        部位
+        物料类型:面料/辅料
+        ---
+        是否分色:boolean
+        是否分码:boolean
+        单耗:decimal
+        规格，成分，幅宽，克重
+        损耗率:number
+        预算单价:decimal
+        是否超预算:boolean
+        --
+        确认状态:未确认|已确认
+        获取方式:自行自采|工厂采购|客户提供
+        采购进展:未采购、采购中、已采购、部分采购、无需采购
+        需求数量:decimal
+        已采数量:decimal
+        ---
+        配色:[订单物料配色]
+        配码:[订单物料配码]
+        配量:[订单物料配量]
+        ---
+        备注
+        --
+        + calculateMaterialRequirement(订单项目): 订单物料需求（domain value）
     }
 
 
-    entity 辅料需求 {
-        客户订单号
-        ---
-        款式号，成衣颜色，成衣尺码
-        辅料颜色，辅料尺码，辅料用量
-        ---
-        下单状态：未下单|已下单|无需下单
-        采购状态：未采购|已采购|无需采购
-        需求数量：
-        已采数量：
+    object  SalesOrderMaterialColor {
+        garmentColor ： 成衣颜色
+        materialColor : 用料颜色
     }
 
+    object  SalesOrderMaterialSize {
+         garmentSize ： 成衣尺码
+        materialSize : 用料尺码
+    }
+
+    object   SalesOrderMaterialConsumption {
+         garmentSize ： 成衣尺码
+        garmentColor ： 成衣颜色
+            materialConsumption ： 用料单耗
+    }
 }
 
-销售订单  "1"--*"n" 订单条目
-订单条目  "1"--*"n" 订单项目
-销售订单  "1"--*"n" 面料
-销售订单  "1"--*"n" 辅料
+
+package MRP #lightgreen{
+    object MaterialRequirement {
+            * 内部订单号
+            * 客户订单号
+            * 客户订单项
+            * 客户ID
+            * 款式号
+            * 订单物料ID
+            ---
+            物料类型:面料/辅料
+            物料颜色，物料尺码
+            ---
+            下单状态:未下单、已下单、无需下单
+            采购状态:未采购、采购中、已采购、部分采购、无需采购
+            需求数量
+            已采数量
+    }
+    note bottom:  SalesOrder x  SalesOrderMaterial => MaterialRequirement
+}
+
+diamond dia
 
 
-面料 "1"--*"n" 面料颜色
-面料 "1"--*"n" 面料用量
+SalesOrderExecution  "1"--*"n"  SalesOrder
+SalesOrder  "1"--*"n"  SalesOrderItem
+SalesOrder  "1"--*"1"  SalesOrderBudget
+SalesOrderExecution  "1"--*"n"  SalesOrderMaterial
 
-辅料 "1"--*"n" 辅料颜色
-辅料 "1"--*"n" 辅料尺码
+Material "1"*--"n"  SalesOrderMaterial
 
-销售订单 "1"--*"n" 面料需求
-销售订单 "1"--*"n" 辅料需求
+SalesOrderMaterial "1"--*"n"  SalesOrderMaterialColor
+SalesOrderMaterial "1"--*"n"  SalesOrderMaterialSize
+SalesOrderMaterial "1"--*"n"  SalesOrderMaterialConsumption
+
+SalesOrderMaterial --> dia
+SalesOrderItem --> dia
+dia --> MaterialRequirement : 生成物料需求
+
+
 
 @enduml

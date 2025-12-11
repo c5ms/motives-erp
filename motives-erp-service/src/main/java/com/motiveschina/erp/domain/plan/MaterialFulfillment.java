@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.purchase;
+package com.motiveschina.erp.domain.plan;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -8,14 +8,16 @@ import lombok.experimental.FieldNameConstants;
 import java.math.BigDecimal;
 
 /**
- * 表示物料被满足的情况，比如：采购订单的物料被采购了，或者调拨的物料被调拨了
+ * 物料满足
+ * <p>
+ * 记录 Material Requirement 最终满足状态的实体，涵盖补给来源（库存调用、采购入库、自产完工、跨部门调拨等），同步记录满足数量、完成时间、未满足缺口等信息，形成 “需求 - 采购/补给 - 闭环” 的管理记录。
  */
 @Table(name = "purchase_fulfill")
 @Entity
 @Getter
 @Setter
 @FieldNameConstants
-public class MaterialFulfill {
+public class MaterialFulfillment {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -26,7 +28,7 @@ public class MaterialFulfill {
     private MaterialRequirement requirement;
 
     @Column(name = "type", nullable = false, length = 20)
-    private MaterialFulfillType type;
+    private MaterialFulfillmentType type;
 
     @Column(name = "purchase_order_id")
     private Long purchaseOrderId;
@@ -40,20 +42,20 @@ public class MaterialFulfill {
     @Column(name = "qty", nullable = false, precision = 22, scale = 4)
     private BigDecimal qty = BigDecimal.valueOf(0);
 
-    public static MaterialFulfill purchase(MaterialRequirement requirement, Long purchaseOrderId, Long purchaseOrderItemId, BigDecimal quantity) {
-        var fulfillment = new MaterialFulfill();
+    public static MaterialFulfillment purchase(MaterialRequirement requirement, Long purchaseOrderId, Long purchaseOrderItemId, BigDecimal quantity) {
+        var fulfillment = new MaterialFulfillment();
         fulfillment.setRequirement(requirement);
-        fulfillment.setType(MaterialFulfillType.PURCHASE);
+        fulfillment.setType(MaterialFulfillmentType.PURCHASE);
         fulfillment.setPurchaseOrderId(purchaseOrderId);
         fulfillment.setPurchaseItemId(purchaseOrderItemId);
         fulfillment.setQty(quantity);
         return fulfillment;
     }
 
-    public static MaterialFulfill transfer(MaterialRequirement requirement, Long transferOrderId, BigDecimal quantity) {
-        var fulfillment = new MaterialFulfill();
+    public static MaterialFulfillment transfer(MaterialRequirement requirement, Long transferOrderId, BigDecimal quantity) {
+        var fulfillment = new MaterialFulfillment();
         fulfillment.setRequirement(requirement);
-        fulfillment.setType(MaterialFulfillType.TRANSFER);
+        fulfillment.setType(MaterialFulfillmentType.TRANSFER);
         fulfillment.setTransferOrderId(transferOrderId);
         fulfillment.setQty(quantity);
         return fulfillment;
