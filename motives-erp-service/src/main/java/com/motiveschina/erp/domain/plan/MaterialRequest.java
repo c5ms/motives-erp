@@ -35,6 +35,19 @@ public class MaterialRequest {
     // ============================= 物料信息 ==============================
 
     /**
+     * 类型 面料、辅料
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "material_category", nullable = false)
+    private MaterialCategory category;
+
+    /**
+     * 物料分类
+     */
+    @Column(name = "material_subcategory", nullable = false)
+    private String materialSubcategory;
+
+    /**
      * 物料
      */
     @ManyToOne(fetch = FetchType.LAZY)
@@ -53,6 +66,7 @@ public class MaterialRequest {
     @Column(name = "status", length = 50)
     private MaterialRequestStatus status = MaterialRequestStatus.PENDING;
 
+    // ============================= 订单信息 ==============================
 
     // ============================= 销售订单信息 ==============================
 
@@ -75,6 +89,24 @@ public class MaterialRequest {
     @Column(name = "styleNo")
     private String styleNo;
 
+    /**
+     * 用料清单ID
+     */
+    @Column(name = "sales_order_material_id")
+    private Long salesOrderMaterialId;
+
+
+    /**
+     * 需求数量
+     */
+    private MaterialRequirementQuantity quantity = MaterialRequirementQuantity.empty();
+
+    /**
+     * 状态
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 50)
+    private MaterialRequestStatus status = MaterialRequestStatus.PENDING;
 
     /**
      * 任务类型
@@ -102,6 +134,8 @@ public class MaterialRequest {
     public static MaterialRequest of(Material material) {
         var task = new MaterialRequest();
         task.material = material;
+        task.category = material.getCategory();
+        task.materialSubcategory = material.getSubcategory();
         task.status = MaterialRequestStatus.PENDING;
         return task;
     }

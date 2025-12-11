@@ -19,6 +19,7 @@ package "计划域 - MRP" #lightblue{
 
        -- 销售订单类 --
        salesOrderMaterialId: 订单物料
+       salesOrderExecutionId: 订单执行计划
        materialSpecification: 订单物料规格 ????
        customer: 客户
        styleNo: 款式
