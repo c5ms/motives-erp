@@ -124,6 +124,9 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
     @OneToOne(mappedBy = "materialPurchaseOrder", cascade = CascadeType.ALL, orphanRemoval = true)
     private MaterialPurchaseContract contract;
 
+    /**
+     * 采购项
+     */
     @OneToMany(mappedBy = "materialPurchaseOrder", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialPurchaseItem> items = new ArrayList<>();
 

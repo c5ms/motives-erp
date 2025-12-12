@@ -36,10 +36,29 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
 
 
     /**
+     * 签约地点
+     */
+    @Column(name = "signing_place", length = 50)
+    private String signingPlace;
+
+
+    /**
      * 合同条款
      */
     @Column(name = "terms", length = 500)
     private String terms;
+
+    /**
+     * 附加条款
+     */
+    @Column(name = "additional_terms", length = 500)
+    private String additionalTerms;
+
+    /**
+     * 溢短装要求
+     */
+    @Column(name = "over_short_requirements", length = 500)
+    private String overShortRequirements;
 
     /**
      * 合同内容
