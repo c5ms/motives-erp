@@ -1,0 +1,53 @@
+@startuml
+!theme plain
+' 全局样式配置：提升可读性
+top to bottom direction
+skinparam linetype ortho
+
+skinparam note {
+  BackgroundColor #f0f8ff
+  BorderColor #6699cc
+}
+
+' 合同抽象父类（提取通用字段，减少冗余）
+ entity 成本分析 {
+  + 发票号
+  + po
+  + 金额
+  + 走货时间
+  + 成本报表月份
+  --
+ 1.一个po可能产生多个月份
+ 2.一个发票可能产生多个月份（票额会拆分月）
+}
+
+' 具体合同子类（仅保留特有属性）
+entity 采购结算{
+  +
+}
+
+entity 工厂结算{
+  +
+}
+
+entity 船务结算{
+  +
+}
+
+entity 其他成本 {
+  +
+}
+
+
+
+成本分析  "1" --* "n" 采购结算
+
+成本分析  "1" --* "n" 工厂结算
+
+成本分析  "1" --* "n" 船务结算
+
+成本分析  "1" --* "n" 其他成本
+
+
+
+@enduml
