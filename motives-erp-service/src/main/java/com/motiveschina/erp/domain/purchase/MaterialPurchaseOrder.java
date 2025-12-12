@@ -102,6 +102,12 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
     private MaterialCategory materialCategory;
 
     /**
+     * 采购需求数量
+     */
+    @Column(name = "demand_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal demandQty = BigDecimal.ZERO;
+
+    /**
      * 采购目的
      */
     @Enumerated(EnumType.STRING)

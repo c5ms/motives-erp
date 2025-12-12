@@ -1,7 +1,7 @@
 package com.motiveschina.erp.domain.purchase;
 
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
-import com.motiveschina.erp.domain.plan.MaterialRequirementQuantity;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
@@ -10,6 +10,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -28,12 +29,11 @@ public class MaterialPurchaseItem extends AbstractDomainRoot {
     @Column(name = "material_category", nullable = false, length = 20)
     private MaterialCategory materialCategory;
 
-    // todo 需要重新定义
     /**
-     * 需求数量
+     * 采购需求数量
      */
-    @Embedded
-    private MaterialRequirementQuantity quantity = MaterialRequirementQuantity.empty();
+    @Column(name = "demand_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal demandQty = BigDecimal.ZERO;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_purchase_order_id")

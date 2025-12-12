@@ -39,6 +39,7 @@ public class MaterialPurchaseDetail extends AbstractDomainRoot {
     @Column(name = "quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal quantity = BigDecimal.ZERO;
 
+
     /**
      * 采购单价
      */
