@@ -36,6 +36,9 @@ public class MaterialPurchaseDetail extends AbstractDomainRoot {
     @JoinColumn(name = "supplier_material_id")
     private SupplierMaterial supplierMaterial;
 
+    /**
+     * 采购数量
+     */
     @Column(name = "quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal quantity = BigDecimal.ZERO;
 
