@@ -1,0 +1,100 @@
+package com.motiveschina.erp.domain.financial;
+
+
+import com.google.common.collect.Lists;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.FieldNameConstants;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+@Entity
+@Table(name = "settlement")
+@Getter
+@Setter
+@FieldNameConstants
+public class Settlement extends AbstractDomainRoot {
+
+
+    /**
+     * 合同ID
+     */
+    @Column(name = "contract_id")
+    private Long contractId;
+
+    /**
+     * 结算业务类型
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "type", length = 20)
+    private SettlementBizType type;
+
+    /**
+     * 结算总金额
+     */
+    @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalAmount = BigDecimal.ZERO;
+
+    /**
+     * 已付金额
+     */
+    @Column(name = "paid_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal paidAmount = BigDecimal.ZERO;
+
+    /**
+     * 未付金额
+     */
+    @Column(name = "unpaid_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal unpaidAmount = BigDecimal.ZERO;
+
+    /**
+     * 结算中金额
+     */
+    @Column(name = "pending_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal pendingAmount = BigDecimal.ZERO;
+
+    /**
+     * 付款币种
+     */
+    @Column(name = "currency", length = 20)
+    private String currency;
+
+    /**
+     * 结汇方式（如 电汇TT、信用证LC”）
+     */
+    @Column(name = "payment_method", length = 50)
+    private String paymentMethod;
+
+    /**
+     * 备注
+     */
+    @Column(name = "remark", length = 500)
+    private String remark;
+
+
+    /**
+     * 主要结算费用明细
+     */
+    @OneToMany(mappedBy = "settlement", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<SettlementPrimaryCost> primaryCost = Lists.newArrayList();
+
+    /**
+     * 其他结算费用明细
+     */
+    @OneToMany(mappedBy = "settlement", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<SettlementOtherCost> otherCost = Lists.newArrayList();
+
+    /**
+     * 结算单列表
+     */
+    @OneToMany(mappedBy = "settlement", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<SettlementOrder> orders = Lists.newArrayList();
+
+  //todo 费用登记功能根据PO绑定，但是不走结算逻辑，单独结算 （漏费用候补可以走费用登记计算），考虑单独一个模块，因为可能有收和支，和结算两个领域
+    //todo 考虑费用登记的数据如何存储
+
+}
