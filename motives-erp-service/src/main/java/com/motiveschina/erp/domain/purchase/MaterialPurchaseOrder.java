@@ -90,9 +90,9 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
     /**
      * 采购类型
      */
-    // todo 改完enum
-    @Column(name = "purchase_type", length = 50)
-    private String purchaseType;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "purchase_type", nullable = false, length = 20)
+    private PurchaseType purchaseType;
 
     /**
      * 物料类型
@@ -102,11 +102,11 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
     private MaterialCategory materialCategory;
 
     /**
-     * 采购目的:用于生产|卖料
+     * 采购目的
      */
-    // todo 改完enum
-    @Column(name = "purpose", length = 50)
-    private String purpose;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "purpose", nullable = false, length = 20)
+    private PurchasePurpose purpose;
 
     /**
      * 备注
@@ -152,8 +152,9 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
      * 合同内容
      */
     @Lob
-    @Column(name = "contract_content", length = 500)
-    private String contractContent;
+    @Basic(fetch = FetchType.LAZY)
+    @Column(name = "contract_content", columnDefinition = "BLOB")
+    private byte[] contractContent;
 
     /**
      * 采购项
