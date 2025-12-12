@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.purchase;
 
+import com.motiveschina.erp.domain.common.clause.Clause;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Supplier;
@@ -89,6 +90,7 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
     /**
      * 采购类型
      */
+    // todo 改完enum
     @Column(name = "purchase_type", length = 50)
     private String purchaseType;
 
@@ -100,8 +102,9 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
     private MaterialCategory materialCategory;
 
     /**
-     * 采购目的:用于生成|卖料
+     * 采购目的:用于生产|卖料
      */
+    // todo 改完enum
     @Column(name = "purpose", length = 50)
     private String purpose;
 
@@ -112,17 +115,45 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
     private String remark;
 
     /**
+     * 签约地点
+     */
+    @Column(name = "signing_place", length = 50)
+    private String signingPlace;
+
+    /**
+     * 合同条款
+     */
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "clause_id")
+    private Clause clause;
+
+    /**
+     * 合同条款内容
+     */
+    @Column(name = "clause_content", length = 500)
+    private String clauseContent;
+
+    /**
      * 状态
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     private MaterialPurchaseOrderStatus status = MaterialPurchaseOrderStatus.DRAFT;
+    /**
+     * 合同状态
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "contract_status", nullable = false, length = 20)
+    private MaterialPurchaseContractStatus contractStatus = MaterialPurchaseContractStatus.DRAFT;
+
 
     /**
-     *  物料采购合同
+     * 合同内容
      */
-    @OneToOne(mappedBy = "materialPurchaseOrder", cascade = CascadeType.ALL, orphanRemoval = true)
-    private MaterialPurchaseContract contract;
+    @Lob
+    @Column(name = "contract_content", length = 500)
+    private String contractContent;
 
     /**
      * 采购项

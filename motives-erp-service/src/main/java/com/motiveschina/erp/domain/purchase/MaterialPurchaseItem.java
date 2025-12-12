@@ -31,20 +31,12 @@ public class MaterialPurchaseItem extends AbstractDomainRoot {
     @Column(name = "material_category", nullable = false, length = 20)
     private MaterialCategory materialCategory;
 
+    // todo 需要重新定义
     /**
      * 需求数量
      */
     @Embedded
     private MaterialRequirementQuantity quantity = MaterialRequirementQuantity.empty();
-
-    /**
-     * 合同状态
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false, length = 20)
-    private MaterialPurchaseItemStatus status = MaterialPurchaseItemStatus.DRAFT;
-
-
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_purchase_order_id")
@@ -56,12 +48,10 @@ public class MaterialPurchaseItem extends AbstractDomainRoot {
     @OneToMany(mappedBy = "materialPurchaseItem", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialPurchaseDetail> details = new ArrayList<>();
 
+    /**
+     * 采购费用
+     */
     @Embedded
     private MaterialPurchaseFee materialPurchaseItemFee = MaterialPurchaseFee.empty();
-
-    public void submit() {
-        AssertionUtils.must(this.status == MaterialPurchaseItemStatus.DRAFT, INVALID_STATUS);
-        this.status = MaterialPurchaseItemStatus.SUBMITTED;
-    }
 
 }

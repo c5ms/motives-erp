@@ -17,6 +17,12 @@ import java.math.RoundingMode;
 public class MaterialPurchaseFee {
 
     /**
+     * 含税总金额
+     */
+    @Column(name = "total_amount_with_tax", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalAmountWithTax = BigDecimal.ZERO;
+
+    /**
      * 不含税总金额
      */
     @Column(name = "total_amount", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
@@ -28,21 +34,16 @@ public class MaterialPurchaseFee {
     @Column(name = "tax_amount", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal taxAmount = BigDecimal.ZERO;
 
-    /**
-     * 价税合计
-     */
-    @Column(name = "total_fee", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal totalFee = BigDecimal.ZERO;
 
 
     public static MaterialPurchaseFee empty() {
         return new MaterialPurchaseFee();
     }
 
-    public void calculateTotalFee(BigDecimal totalAmount, BigDecimal taxRate) {
+    public void calculateTotalAmountWithTax(BigDecimal totalAmount, BigDecimal taxRate) {
         this.totalAmount = totalAmount;
         this.calculateTaxAmount(taxRate);
-        this.totalFee = this.totalAmount.add(this.taxAmount);
+        this.totalAmountWithTax = this.totalAmount.add(this.taxAmount);
     }
 
     public void calculateTaxAmount(BigDecimal taxRate) {

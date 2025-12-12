@@ -1,7 +1,8 @@
 package com.motiveschina.erp.domain.purchase;
 
 
-import com.motiveschina.erp.domain.plan.MaterialRequirement;
+import com.motiveschina.erp.domain.common.material.Material;
+import com.motiveschina.erp.domain.common.material.SupplierMaterial;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
@@ -24,9 +25,19 @@ public class MaterialPurchaseDetail extends AbstractDomainRoot {
     /**
      * 物料需求
      */
+    @Column(name = "mrp_requirement_id")
+    private Long mrpRequirementId;
+
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "material_requirement_id")
-    private MaterialRequirement materialRequirement;
+    @JoinColumn(name = "material_id")
+    private Material material;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "supplier_material_id")
+    private SupplierMaterial supplierMaterial;
+
+    @Column(name = "quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal quantity = BigDecimal.ZERO;
 
     /**
      * 采购单价
@@ -34,28 +45,8 @@ public class MaterialPurchaseDetail extends AbstractDomainRoot {
     @Column(name = "price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal price = BigDecimal.ZERO;
 
-    /**
-     * 采购单位
-     */
-    @Column(name = "unit", length = 50)
-    private String unit;
-
-    /**
-     * 基本单位
-     */
-    @Column(name = "base_unit", length = 50)
-    private String baseUnit;
-
-    /**
-     * 转换比率
-     */
-    @Column(name = "conversion_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal conversionRate = BigDecimal.ZERO;
-
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_purchase_item_id")
     private MaterialPurchaseItem materialPurchaseItem;
-
 
 }
