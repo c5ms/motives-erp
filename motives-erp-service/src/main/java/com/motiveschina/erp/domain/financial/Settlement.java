@@ -34,10 +34,28 @@ public class Settlement extends AbstractDomainRoot {
     private SettlementBizType type;
 
     /**
-     * 结算总金额
+     * 合同金额(包含合同其他费用)
+     */
+    @Column(name = "contract_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal contractAmount = BigDecimal.ZERO;
+
+    /**
+     * 结算金额
      */
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount = BigDecimal.ZERO;
+
+    /**
+     * 扣款金额
+     */
+    @Column(name = "deduction_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal deductionAmount = BigDecimal.ZERO;
+
+    /**
+     * 应付金额
+     */
+    @Column(name = "payable_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal payableAmount = BigDecimal.ZERO;
 
     /**
      * 已付金额
@@ -75,18 +93,11 @@ public class Settlement extends AbstractDomainRoot {
     @Column(name = "remark", length = 500)
     private String remark;
 
-
     /**
      * 主要结算费用明细
      */
     @OneToMany(mappedBy = "settlement", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<SettlementPrimaryCost> primaryCost = Lists.newArrayList();
-
-    /**
-     * 其他结算费用明细
-     */
-    @OneToMany(mappedBy = "settlement", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<SettlementOtherCost> otherCost = Lists.newArrayList();
+    private List<SettlementItem> primaryCost = Lists.newArrayList();
 
     /**
      * 结算单列表

@@ -7,14 +7,15 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "settlement_primary_cost")
+@Table(name = "settlement_order_item")
 @Getter
 @Setter
 @FieldNameConstants
-public class SettlementPrimaryCost extends AbstractDomainRoot {
+public class SettlementOrderItem extends AbstractDomainRoot {
 
     /**
      * 待结算项
@@ -52,18 +53,6 @@ public class SettlementPrimaryCost extends AbstractDomainRoot {
      */
     @Column(name = "shipping_item_id")
     private Long shippingItemId;
-
-    /**
-     *  合同单价
-     */
-    @Column(name = "contract_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal contractPrice = BigDecimal.ZERO;
-
-    /**
-     * 合同数量
-     */
-    @Column(name = "contract_quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal contractQuantity = BigDecimal.ZERO;
 
     /**
      * 结算单价

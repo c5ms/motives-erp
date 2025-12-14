@@ -44,11 +44,6 @@ public class SettlementOrder extends AbstractDomainRoot {
     @Column(name = "type", length = 20)
     private SettlementBizType type;
 
-    /**
-     * 付款阶段 (如预付、到货款、尾款等)
-     */
-    @Column(name = "payment_stage", length = 20)
-    private String paymentStage;
 
     /**
      * 付款人信息
