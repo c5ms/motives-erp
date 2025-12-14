@@ -1,6 +1,6 @@
 import type {ThirdPartyCompanyContactDto} from "./ThirdPartyCompanyContactDto";
 
-export interface ThirdPartyCompanyDto {
+export default interface ThirdPartyCompanyDto {
   id?: number;
   version?: number;
   name?: string;

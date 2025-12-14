@@ -22,7 +22,7 @@
                           style="width: 100%"/>
           <span v-else>{{ row.item.deliveryTime }}</span>
         </el-table-column>
-        <el-table-column label="颜色"  prop="item.color" width="150" header-align="center" v-slot="{row}">
+        <el-table-column label="颜色" prop="item.color" width="150" header-align="center" v-slot="{row}">
           <inline-editor v-model="row.item.color" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="markChanged(row)"/>
         </el-table-column>
         <el-table-column label="尺码" prop="item.size" width="150" header-align="center" v-slot="{row}">
@@ -56,12 +56,11 @@
 </template>
 
 <script setup lang="ts">
-import {computed} from "vue";
 import {Back, Check, Copy, Delete, Edit, Plus, TableFile} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import salesOrderApi from "@/application/api/salesOrderApi.ts";
-import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto";
-import type {SalesOrderSampleDto} from "@/application/model/dto/SalesOrderSampleDto";
+import type SalesOrderDto from "@/application/model/dto/SalesOrderDto";
+import type SalesOrderSampleDto from "@/application/model/dto/SalesOrderSampleDto";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
@@ -108,15 +107,15 @@ const saveAll = async () => {
     for (let i = 0; i < editableSamples.length; i++) {
       const item = editableSamples[i].item;
       if (!item.name || item.name.trim() === '') {
-        Notifier.messageWarning(`第${i+1}行：样品类型不能为空`);
+        Notifier.messageWarning(`第${i + 1}行：样品类型不能为空`);
         return;
       }
       if (!item.color || item.color.trim() === '') {
-        Notifier.messageWarning(`第${i+1}行：颜色不能为空`);
+        Notifier.messageWarning(`第${i + 1}行：颜色不能为空`);
         return;
       }
       if (!item.size || item.size.trim() === '') {
-        Notifier.messageWarning(`第${i+1}行：尺码不能为空`);
+        Notifier.messageWarning(`第${i + 1}行：尺码不能为空`);
         return;
       }
       if (item.originalQuantity === null || item.originalQuantity === undefined || item.originalQuantity <= 0) {
@@ -131,7 +130,7 @@ const saveAll = async () => {
     }
 
     if (changed.length > 0) {
-      const samplesWithType = changed.map(item => ({ ...item}));
+      const samplesWithType = changed.map(item => ({...item}));
       const saved = await salesOrderApi.saveSamples(props.salesOrder.id!, samplesWithType);
       XEUtils.merge(changed!, saved)
     }

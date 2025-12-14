@@ -101,9 +101,6 @@ public class SalesOrderMaterialDto {
     @Schema(description = "已获取数量")
     private BigDecimal acquiredQty;
 
-    @Schema(description = "是否满足需求")
-    private Boolean isCompleted;
-
     @Schema(description = "排序")
     private Integer sortNum;
 

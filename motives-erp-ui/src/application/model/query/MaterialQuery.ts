@@ -1,4 +1,4 @@
-export interface MaterialQuery {
+export default interface MaterialQuery {
   category?: string;
   subcategory?: string;
   name?: string;

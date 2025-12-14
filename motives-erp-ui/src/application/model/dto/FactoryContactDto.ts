@@ -1,4 +1,4 @@
-export interface FactoryContactDto {
+export default interface FactoryContactDto {
   id?: number;
   contactName?: string;
   contactPhone?: string;

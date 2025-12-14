@@ -1,4 +1,4 @@
-export interface SupplierMaterialVo {
+export default interface SupplierMaterialVo {
   id?: number;
   name?: string;
   category?: string;

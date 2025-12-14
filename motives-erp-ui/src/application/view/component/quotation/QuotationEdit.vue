@@ -4,7 +4,7 @@
       <app-panel title="报价单信息" :icon="FileText" :is-loading="quotationDetail.isLoading">
         <template #title>
           <span>报价单</span>
-          <span>{{quotationDetail.data!.no}}</span>
+          <span>{{ quotationDetail.data!.no }}</span>
           <app-dict-render :dictionary="SysDictionary.QuotationStatus" :value="quotationDetail.data!.status"/>
         </template>
         <template #buttons>
@@ -59,7 +59,7 @@
 <script setup lang="ts">
 import {useTemplateRef} from "vue";
 import AppPage from "@/framework/component/AppPage.vue";
-import type {QuotationDto} from "@/application/model/dto/QuotationDto";
+import type QuotationDto from "@/application/model/dto/QuotationDto";
 import quotationApi from "@/application/api/quotationApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {Back, Check, Delete, Edit, FileText} from "@icon-park/vue-next";

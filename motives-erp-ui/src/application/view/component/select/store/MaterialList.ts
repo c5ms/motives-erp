@@ -1,7 +1,7 @@
-import {computed, ref} from "vue";
+import {ref} from "vue";
 import materialApi from "@/application/api/materialApi.ts";
-import type {MaterialDto} from "@/application/model/dto/MaterialDto";
-import type {MaterialQuery} from "@/application/model/query/MaterialQuery";
+import type MaterialDto from "@/application/model/dto/MaterialDto";
+import type MaterialQuery from "@/application/model/query/MaterialQuery";
 import {useThrottleFn} from "@vueuse/core"
 import MaterialStatus from "@/application/model/enums/MaterialStatus.ts";
 

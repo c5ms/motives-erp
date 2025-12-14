@@ -1,6 +1,6 @@
 import type {LogisticsCompanyContactDto} from "./LogisticsCompanyContactDto";
 
-export interface LogisticsCompanyDto {
+export default interface LogisticsCompanyDto {
   id?: number;
   version?: number;
   name?: string;

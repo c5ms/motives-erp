@@ -10,15 +10,21 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum SalesOrderMaterialStatus implements DomainEnum {
-    /** 草稿 */
-    DRAFT(false),
-    /** 已提交 */
-    SUBMITTED(true),
-    /** 已取消 */
-    CANCELED(true);
-
     /**
-     * true 表示当前用料可以被完成，如果为false，表示当前用料不可以完成
+     * 草稿
      */
-    private final boolean canBeCompleted;
+    DRAFT,
+    /**
+     * 已提交
+     */
+    SUBMITTED,
+    /**
+     * 已撤销
+     */
+    CANCELED,
+    /**
+     * 已作废
+     */
+    INVALID;
+
 }

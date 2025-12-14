@@ -116,7 +116,7 @@
                 <el-input-number v-model="supplierMaterialEditor.data.gramWeight" :precision="2" :step="0.01" :controls="false" align="left" clearable/>
               </el-form-item>
               <el-form-item label="采购转换比率" prop="conversionRate">
-                <el-input-number v-model="supplierMaterialEditor.data.conversionRate":precision="2" :step="0.01" :controls="false" align="left" clearable/>
+                <el-input-number v-model="supplierMaterialEditor.data.conversionRate" :precision="2" :step="0.01" :controls="false" align="left" clearable/>
               </el-form-item>
             </el-form>
           </div>
@@ -133,8 +133,8 @@ import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import supplierMaterialApi from '@/application/api/supplierMaterialApi.ts';
-import type {SupplierMaterialDto} from '@/application/model/dto/SupplierMaterialDto';
-import type {SupplierMaterialQuery} from '@/application/model/query/SupplierMaterialQuery';
+import type SupplierMaterialDto from '@/application/model/dto/SupplierMaterialDto';
+import type SupplierMaterialQuery from '@/application/model/query/SupplierMaterialQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";

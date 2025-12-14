@@ -9,7 +9,7 @@ public enum NoType {
     UNK("UNK", "未知"),
     SALES_ORDER("SO", "销售订单"),
     QUOTATION("BJD", "报价单"),
-    SALES_ORDER_EXECUTION("GD", "跟单计划"),
+    SALES_ORDER_PLAN("GD", "跟单计划"),
     PURCHASE_ORDER("CG", "采购单");
 
     private final String code;

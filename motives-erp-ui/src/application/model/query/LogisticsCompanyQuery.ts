@@ -1,4 +1,4 @@
-export interface LogisticsCompanyQuery {
+export default interface LogisticsCompanyQuery {
   name?: string;
   shortName?: string;
   status?: string;

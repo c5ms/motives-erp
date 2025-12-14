@@ -1,4 +1,4 @@
-export interface SalesOrderSampleDto {
+export default interface SalesOrderSampleDto {
   id?: number;
   name?: string;
   deliveryTime?: string | null;

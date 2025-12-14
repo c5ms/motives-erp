@@ -1,4 +1,4 @@
-export interface CompanyProfileQuery {
+export default interface CompanyProfileQuery {
   name?: string;
   status?: string;
 }
