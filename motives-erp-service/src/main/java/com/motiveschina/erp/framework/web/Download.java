@@ -2,6 +2,7 @@ package com.motiveschina.erp.framework.web;
 
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.springframework.http.MediaType;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -13,7 +14,11 @@ public class Download {
     private String filename;
     private InputStream inputStream;
     private Handler handler;
-    private String contentType = "application/octet-stream";
+    private String contentType = MediaType.APPLICATION_OCTET_STREAM_VALUE;
+
+    public boolean isStream() {
+        return MediaType.APPLICATION_OCTET_STREAM_VALUE.equals(contentType);
+    }
 
     public static Download of(String filename, InputStream inputStream) {
         return new Download()

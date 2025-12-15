@@ -23,6 +23,7 @@ import ProductionPlanMgr from "@/application/view/mgr/ProductionPlanMgr.vue";
 import DeliveryPlanMgr from "@/application/view/mgr/DeliveryPlanMgr.vue";
 import MaterialPlanMgr from "@/application/view/mgr/MaterialPlanMgr.vue";
 import StyleMgr from "@/application/view/mgr/StyleMgr.vue";
+import SysFileMgr from "@/application/view/mgr/SysFileMgr.vue";
 
 export default createApplication({
   useAuth: false,
@@ -55,6 +56,7 @@ export default createApplication({
         {label: "条款", name: SystemPages.clause_mgr, path: "/ClauseMgr", component: ClauseMgr},
         {label: "业务字典", name: SystemPages.biz_dict_mgr, path: "/BizDictMgr", component: BizDictMgr},
         {label: "款式", name: SystemPages.style_mgr, path: "/StyleMgr", component: StyleMgr},
+        {label: "系统文件", name: SystemPages.system_file_mgr, path: "/SysFileMgr", component: SysFileMgr},
       ]
     },
     {
