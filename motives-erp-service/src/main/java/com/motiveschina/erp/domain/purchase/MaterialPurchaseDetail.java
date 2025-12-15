@@ -25,8 +25,14 @@ public class MaterialPurchaseDetail extends AbstractDomainRoot {
     /**
      * 物料需求
      */
-    @Column(name = "mrp_requirement_id")
-    private Long mrpRequirementId;
+    @Column(name = "material_requirement_id")
+    private Long materialRequirementId;
+
+    @Column(name = "sales_order_id", nullable = false)
+    private Long salesOrderId;
+
+    @Column(name = "sales_order_item_id", nullable = false)
+    private Long salesOrderItemId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_id")
