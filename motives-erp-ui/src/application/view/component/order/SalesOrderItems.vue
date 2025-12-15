@@ -9,7 +9,7 @@
     </template>
     <div class="relative">
       <el-table :data="editableItems" border empty-text="暂无订单明细" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick" native-scrollbar>
-        <el-table-column label="颜色" prop="item.color" width="120" header-align="center" v-slot="{row}" fixed="left" >
+        <el-table-column label="颜色" prop="item.color" width="120" header-align="center" v-slot="{row}" fixed="left">
           <inline-editor v-model="row.item.color" :is-editing="row.isEditing && salesOrderUtils.canEdit(salesOrder)" @change="() => onItemChanged(row)"/>
         </el-table-column>
         <el-table-column label="外文颜色" prop="item.colorEn" width="120" header-align="center" v-slot="{row}">
@@ -56,8 +56,8 @@ import {ref} from "vue";
 import {Back, Check, Copy, Delete, Edit, List, Plus, TableFile} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import salesOrderApi from "@/application/api/salesOrderApi.ts";
-import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto";
-import type {SalesOrderItemDto} from "@/application/model/dto/SalesOrderItemDto";
+import type SalesOrderDto from "@/application/model/dto/SalesOrderDto";
+import type SalesOrderItemDto from "@/application/model/dto/SalesOrderItemDto";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
@@ -119,13 +119,13 @@ const saveAll = async () => {
     loading.startLoading()
     const {deleted, changed} = getChangedItems()
     for (let i = 0; i < editableItems.length; i++) {
-       const item = editableItems[i].item;
+      const item = editableItems[i].item;
       if (!item.color || item.color.trim() === '') {
-        Notifier.messageWarning(`第${i+1}行：颜色不能为空`);
+        Notifier.messageWarning(`第${i + 1}行：颜色不能为空`);
         return;
       }
       if (!item.size || item.size.trim() === '') {
-        Notifier.messageWarning(`第${i+1}行：尺码不能为空`);
+        Notifier.messageWarning(`第${i + 1}行：尺码不能为空`);
         return;
       }
       if (item.originalQuantity === null || item.originalQuantity === undefined || item.originalQuantity <= 0) {
@@ -140,7 +140,7 @@ const saveAll = async () => {
     }
 
     if (changed.length > 0) {
-      const itemsWithType = changed.map(item => ({ ...item }));
+      const itemsWithType = changed.map(item => ({...item}));
       const savedItems = await salesOrderApi.saveItems(props.salesOrder.id!, itemsWithType);
       XEUtils.merge(changed!, savedItems)
     }
@@ -159,7 +159,7 @@ const saveAll = async () => {
 const addNew = () => {
   addItem({
     originalQuantity: 0,
-    cuttingQuantity : 0
+    cuttingQuantity: 0
   } as SalesOrderItemDto);
 }
 

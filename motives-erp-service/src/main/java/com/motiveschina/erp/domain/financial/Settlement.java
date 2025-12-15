@@ -97,7 +97,7 @@ public class Settlement extends AbstractDomainRoot {
      * 主要结算费用明细
      */
     @OneToMany(mappedBy = "settlement", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<SettlementItem> primaryCost = Lists.newArrayList();
+    private List<SettlementItem> items = Lists.newArrayList();
 
     /**
      * 结算单列表

@@ -29,7 +29,7 @@
 
           <template #data>
             <el-table height="100%" row-key="id" border :data="materialGrid.rows" highlight-current-row show-overflow-tooltip>
-              <el-table-column label="面料类型" prop="subcategory"  v-if="selectedType?.category===MaterialCategory.FABRIC.name" width="80" :formatter="appGridFormatter.dict(bizDictionary.FabricType)"/>
+              <el-table-column label="面料类型" prop="subcategory" v-if="selectedType?.category===MaterialCategory.FABRIC.name" width="80" :formatter="appGridFormatter.dict(bizDictionary.FabricType)"/>
               <el-table-column label="辅料类型" prop="subcategory" v-if="selectedType?.category===MaterialCategory.ACCESSORY.name" width="80" :formatter="appGridFormatter.dict(bizDictionary.AccessoryType)"/>
               <el-table-column label="物料名称" prop="name" width="160" :formatter="appGridFormatter.link(handleEditMaterial)"/>
               <el-table-column label="单位" prop="unit" width="100" align="center" :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit)"/>
@@ -110,8 +110,8 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import materialApi from "@/application/api/materialApi.ts";
-import type {MaterialDto} from "@/application/model/dto/MaterialDto";
-import type {MaterialQuery} from "@/application/model/query/MaterialQuery";
+import type MaterialDto from "@/application/model/dto/MaterialDto";
+import type MaterialQuery from "@/application/model/query/MaterialQuery";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";

@@ -1,7 +1,7 @@
 import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
-import type {LogisticsCompanyQuery} from "@/application/model/query/LogisticsCompanyQuery";
-import type {LogisticsCompanyDto} from "@/application/model/dto/LogisticsCompanyDto";
+import type LogisticsCompanyQuery from "@/application/model/query/LogisticsCompanyQuery";
+import type LogisticsCompanyDto from "@/application/model/dto/LogisticsCompanyDto";
 
 const logisticsCompanyApi = {
   query(params: LogisticsCompanyQuery, page: PageQuery) {

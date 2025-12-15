@@ -1,8 +1,7 @@
 export default {
-  PENDING: {name: "PENDING", label: "待采购", type: "warning"},
+  PENDING: {name: "PENDING", label: "待完成", type: "warning"},
   CANCELED: {name: "CANCELED", label: "已撤销", type: "info"},
-  PURCHASING: {name: "PURCHASING", label: "采购中", type: "primary"},
-  COMPLETED: {name: "COMPLETED", label: "已采购", type: "success"},
-  EXEMPT: {name: "EXEMPT", label: "不采购", type: "info"},
+  COMPLETED: {name: "COMPLETED", label: "已满足", type: "success"},
+  EXEMPT: {name: "EXEMPT", label: "不需要", type: "info"},
 }
 

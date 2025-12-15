@@ -1,4 +1,4 @@
-export interface SupplierMaterialQuery {
+export default interface SupplierMaterialQuery {
   name?: string;
   category?: string;
   supplierId?: number;

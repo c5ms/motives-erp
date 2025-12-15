@@ -1,6 +1,6 @@
-import type {SalesOrderBudget} from "../dto/SalesOrderBudget";
+import type SalesOrderBudget from "../dto/SalesOrderBudget";
 
-export interface BudgetSaveCommand {
+export default interface BudgetSaveCommand {
   salesOrderId: number;
   budget: SalesOrderBudget;
 }

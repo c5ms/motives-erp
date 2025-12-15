@@ -64,7 +64,6 @@ public class SalesOrderMaterialConverter {
             .lossRate(material.getLossRate())
             .demandQty(material.getDemandQty())
             .acquiredQty(material.getAcquiredQty())
-            .isCompleted(material.isCompleted())
             .sortNum(material.getSortNum())
             .color(material.getColor())
             .size(material.getSize())

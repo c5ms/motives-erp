@@ -7,6 +7,7 @@ import com.motiveschina.erp.application.model.query.SalesOrderQuery;
 import com.motiveschina.erp.application.service.support.ColorUtils;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.application.service.support.SizeUtils;
+import com.motiveschina.erp.application.service.support.StyleManager;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.order.*;
 import com.motiveschina.erp.domain.order.event.SalesOrderItemChangeEvent;
@@ -30,6 +31,7 @@ public class SalesOrderService {
     private final SalesOrderRepository salesOrderRepository;
     private final QuotationRepository quotationRepository;
     private final SalesOrderItemRepository salesOrderItemRepository;
+    private final StyleManager styleManager;
 
     @Transactional(rollbackFor = Exception.class)
     public SalesOrder save(SalesOrderDto dto) {
@@ -85,6 +87,8 @@ public class SalesOrderService {
                 quotation.findItem(dto.getQuotationItemId()).ifPresent(salesOrder::applyQuotation);
             }
         }
+
+        styleManager.registerStyle(salesOrder.getCustomer(), salesOrder.getStyleNo());
         salesOrder.tidyState();
         return salesOrderRepository.save(salesOrder);
     }

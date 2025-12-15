@@ -1,21 +1,26 @@
-import type {MaterialVo} from "../vo/MaterialVo";
-import type {CustomerVo} from "../vo/CustomerVo";
-import type {SalesOrderVo} from "../vo/SalesOrderVo";
-import type {SalesOrderItemVo} from "../vo/SalesOrderItemVo";
+import type MaterialVo from "@/application/model/vo/MaterialVo.ts";
+import type CustomerVo from "@/application/model/vo/CustomerVo.ts";
+import type SalesOrderVo from "@/application/model/vo/SalesOrderVo.ts";
+import type SalesOrderItemVo from "@/application/model/vo/SalesOrderItemVo.ts";
+import type MaterialRequirementStatus from "@/application/model/enums/MaterialRequirementStatus.ts";
 
-export interface MaterialRequirementDto {
+export default interface MaterialRequirementDto {
   id?: number;
-  order?: SalesOrderVo;
-  orderItem?: SalesOrderItemVo;
-  orderMaterialId?: number;
+  planId?: number;
+  materialId?: number;
   material?: MaterialVo;
-  materialCategory?: string;
-  customer?: CustomerVo;
-  color?: string;
-  size?: string;
+  materialColor?: string;
+  materialSize?: string;
   demandQty?: number;
   acquiredQty?: number;
-  purchasableQty?: number;
-  status?: string;
+  pendingQty?: number;
+  status?: keyof typeof MaterialRequirementStatus;
+  customerId?: number;
+  customer?: CustomerVo;
+  styleNo?: string;
+  salesOrderId?: number;
+  salesOrder?: SalesOrderVo;
+  salesOrderItemId?: number;
+  salesOrderItem?: SalesOrderItemVo;
 }
 

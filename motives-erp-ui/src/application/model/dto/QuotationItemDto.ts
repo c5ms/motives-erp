@@ -1,4 +1,4 @@
-export interface QuotationItemDto {
+export default interface QuotationItemDto {
   id?: number;
   version?: number;
   quotationId?: number;

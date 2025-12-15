@@ -6,5 +6,7 @@ public enum SalesOrderItemType implements DomainEnum {
     /** 成品 */
     PRODUCT,
     /** 样品 */
-    SAMPLE;
+    SAMPLE,
+    /** 样衣 */
+    DEMO;
 }

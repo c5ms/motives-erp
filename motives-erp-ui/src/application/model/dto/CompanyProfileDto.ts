@@ -1,4 +1,4 @@
-export interface CompanyProfileDto {
+export default interface CompanyProfileDto {
   id?: number;
   name?: string;
   nameEn?: string;

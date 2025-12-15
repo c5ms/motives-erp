@@ -1,9 +1,9 @@
 import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
-import type {SalesOrderQuery} from "@/application/model/query/SalesOrderQuery";
-import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto";
-import type {SalesOrderItemDto} from "@/application/model/dto/SalesOrderItemDto";
-import type {SalesOrderSampleDto} from "@/application/model/dto/SalesOrderSampleDto";
+import type SalesOrderQuery from "@/application/model/query/SalesOrderQuery";
+import type SalesOrderDto from "@/application/model/dto/SalesOrderDto";
+import type SalesOrderItemDto from "@/application/model/dto/SalesOrderItemDto";
+import type SalesOrderSampleDto from "@/application/model/dto/SalesOrderSampleDto";
 
 const salesOrderApi = {
   query(params: SalesOrderQuery, page: PageQuery) {

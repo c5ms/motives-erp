@@ -29,7 +29,7 @@
 
       <template #data>
         <el-table height="100%" row-key="id" border :data="quotationGrid.rows" highlight-current-row show-overflow-tooltip>
-          <el-table-column label="报价单编号" prop="no" :formatter="appGridFormatter.link(handleOpenQuotation)" width="120"  />
+          <el-table-column label="报价单编号" prop="no" :formatter="appGridFormatter.link(handleOpenQuotation)" width="120"/>
           <el-table-column label="状态" prop="status" width="100" :formatter="appGridFormatter.dict(SysDictionary.QuotationStatus)" align="center" header-align="center"/>
           <el-table-column label="客户" prop="customerName" width="150" header-align="center"/>
           <el-table-column label="款季" prop="season" width="100" header-align="center"/>
@@ -91,9 +91,9 @@ import {Add, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import quotationApi from '@/application/api/quotationApi.ts';
 import customerApi from '@/application/api/customerApi.ts';
-import type {QuotationDto} from '@/application/model/dto/QuotationDto';
-import type {QuotationQuery} from '@/application/model/query/QuotationQuery';
-import type {CustomerDto} from '@/application/model/dto/CustomerDto';
+import type QuotationDto from '@/application/model/dto/QuotationDto';
+import type QuotationQuery from '@/application/model/query/QuotationQuery';
+import type CustomerDto from '@/application/model/dto/CustomerDto';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
@@ -161,7 +161,7 @@ const handleCopyQuotation = async (quotation: QuotationDto) => {
   try {
     // 获取完整的报价单数据（包括报价明细）
     const fullQuotation = await quotationApi.getById(quotation.id!);
-    
+
     // 复制报价明细，清除id和version
     const copiedItems = (fullQuotation.items || []).map(item => {
       const copied = XEUtils.clone(item, true) as typeof item;
@@ -169,7 +169,7 @@ const handleCopyQuotation = async (quotation: QuotationDto) => {
       delete copied.version;
       return copied;
     });
-    
+
     quotationCreator.edit({
       customerId: fullQuotation.customerId,
       quotationRound: 1,

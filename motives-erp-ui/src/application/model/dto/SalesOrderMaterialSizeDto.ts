@@ -1,4 +1,4 @@
-export interface SalesOrderMaterialSizeDto {
+export default interface SalesOrderMaterialSizeDto {
   garmentSize?: string;
   materialSize?: string;
 }

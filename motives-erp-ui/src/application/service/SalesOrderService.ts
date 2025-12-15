@@ -1,4 +1,4 @@
-import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto.ts";
+import type SalesOrderDto from "@/application/model/dto/SalesOrderDto.ts";
 import SalesOrderStatus from "@/application/model/enums/SalesOrderStatus.ts";
 
 export default {
