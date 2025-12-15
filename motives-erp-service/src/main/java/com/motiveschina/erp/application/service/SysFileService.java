@@ -1,0 +1,159 @@
+package com.motiveschina.erp.application.service;
+
+import cn.hutool.core.io.FileUtil;
+import com.motiveschina.erp.application.model.query.SysFileQuery;
+import com.motiveschina.erp.application.service.support.FileManager;
+import com.motiveschina.erp.domain.common.file.SysFile;
+import com.motiveschina.erp.domain.common.file.SysFileFilter;
+import com.motiveschina.erp.domain.common.file.SysFileRepository;
+import com.motiveschina.erp.framework.core.BusinessException;
+import com.motiveschina.erp.framework.file.FileStore;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class SysFileService {
+    private final SysFileRepository sysFileRepository;
+    private final FileStore fileStore;
+    private final FileManager fileManager;
+
+    private static final long MAX_FILE_SIZE = 100 * 1024 * 1024;
+    private static final Set<String> ALLOWED_EXTENSIONS = Set.of(
+        "jpg", "jpeg", "png", "gif", "bmp", "webp",
+        "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
+        "txt", "csv", "zip", "rar", "7z",
+        "mp4", "avi", "mov", "wmv", "sql"
+    );
+
+    @Transactional(rollbackFor = Exception.class)
+    public SysFile createFile(String directory,
+                              String name,
+                              String originalName,
+                              InputStream inputStream) throws IOException {
+        if (StringUtils.isBlank(directory)) {
+            directory = "/";
+        }
+        if (StringUtils.isBlank(name)) {
+            throw BusinessException.of("文件名不能为空");
+        }
+        validateFileName(name);
+        long fileSize = inputStream.available();
+        if (fileSize > MAX_FILE_SIZE) {
+            throw BusinessException.of("文件大小不能超过 " + (MAX_FILE_SIZE / 1024 / 1024) + "MB");
+        }
+        String extension = FileUtil.extName(name);
+        if (StringUtils.isNotBlank(extension) && !ALLOWED_EXTENSIONS.contains(extension.toLowerCase())) {
+            throw BusinessException.of("不支持的文件类型: " + extension);
+        }
+        var tmp = FileUtil.createTempFile();
+        try {
+            FileUtil.writeFromStream(inputStream, tmp);
+            var sysFile = fileManager.createFile(directory, originalName, tmp);
+            sysFile.setName(name);
+            sysFile.setOriginalName(originalName);
+            sysFileRepository.save(sysFile);
+            return sysFile;
+        } finally {
+            FileUtil.del(tmp);
+        }
+    }
+
+    private void validateFileName(String fileName) {
+        if (fileName.contains("..") || fileName.contains("/") || fileName.contains("\\")) {
+            throw BusinessException.of("文件名包含非法字符");
+        }
+        if (fileName.length() > 500) {
+            throw BusinessException.of("文件名长度不能超过500个字符");
+        }
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void delete(SysFile file) {
+        try {
+            try {
+                fileStore.remove(Paths.get(file.getStorePath()));
+            } finally {
+                sysFileRepository.delete(file);
+            }
+        } catch (IOException e) {
+            throw BusinessException.of("文件删除失败，可能是因为文件存储的问题", e.getMessage());
+        }
+    }
+
+    public SysFile getById(Long id) {
+        return sysFileRepository.require(id);
+    }
+
+    public InputStream inputStream(SysFile sysFile) throws IOException {
+        return fileManager.inputStream(sysFile);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<SysFile> query(SysFileQuery query, Pageable pageable) {
+        var filter = SysFileFilter.builder()
+            .directory(query.getDirectory())
+            .name(query.getName())
+            .extension(query.getExtension())
+            .bizType(query.getBizType())
+            .bizId(query.getBizId())
+            .build();
+        return sysFileRepository.query(filter, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public List<SysFile> list(SysFileQuery query, Sort sort) {
+        var filter = SysFileFilter.builder()
+            .directory(query.getDirectory())
+            .name(query.getName())
+            .extension(query.getExtension())
+            .bizType(query.getBizType())
+            .bizId(query.getBizId())
+            .build();
+        return sysFileRepository.query(filter, sort);
+    }
+
+    @Transactional(readOnly = true)
+    public Collection<SysFile> list(String directory) {
+        SysFileQuery query = new SysFileQuery();
+        query.setDirectory(directory);
+        return list(query, Sort.by(Sort.Direction.DESC, "id"));
+    }
+
+    @Transactional(readOnly = true)
+    public List<SysFile> listAll(Sort sort) {
+        return sysFileRepository.findAll(sort);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<SysFile> queryAll(Pageable pageable) {
+        return sysFileRepository.findAll(pageable);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void delete(List<Long> fileIds) {
+        for (SysFile sysFile : sysFileRepository.findAllById(fileIds)) {
+            try {
+                fileStore.remove(Path.of(sysFile.getStorePath()));
+            } catch (IOException e) {
+                log.warn("文件删除失败，可能是因为文件存储的问题，{}", sysFile.getPath(), e);
+            }
+            sysFileRepository.delete(sysFile);
+        }
+    }
+}

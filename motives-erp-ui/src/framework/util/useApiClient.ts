@@ -2,8 +2,27 @@ import qs from 'qs';
 import axios, {AxiosError, type AxiosInstance, type AxiosProgressEvent} from "axios";
 import {Exception} from "@/framework/util/Exception.ts";
 
-export class HttpProgress {
+export class HttpProgress<T> {
   public percent: number = 0;
+  public promise?: Promise<T>;
+  public response?: T
+  private onProgressHandler?: (precent: number) => void;
+
+  public onProgress(handler: (precent: number) => void): HttpProgress<T> {
+    this.onProgressHandler = handler;
+    return this
+  };
+
+  progress(progress: number) {
+    this.percent = progress;
+    if (this.onProgressHandler) {
+      this.onProgressHandler(progress);
+    }
+  }
+
+  await() {
+    return this.promise
+  }
 }
 
 export type ErrorHandler = (err: Exception) => void;
@@ -52,7 +71,7 @@ export interface UseApiClient {
 
   delete<T>(url: string, params?: any): Promise<T>;
 
-  upload(url: string, data?: any): HttpProgress;
+  upload<T>(url: string, data?: any): HttpProgress<T>;
 
   download(url: string, params?: any): Promise<void>;
 }
@@ -147,22 +166,30 @@ class AxiosApiClient implements UseApiClient {
     }
   }
 
-  upload(url: string, data?: any): HttpProgress {
-    const progress = new HttpProgress();
+  upload<T>(url: string, data?: any): HttpProgress<T> {
+    const progress = new HttpProgress<T>();
     const form = new FormData();
 
-    for (const key in data) {
-      form.append(key, data[key]);
+    if (data instanceof FormData) {
+      for (let entry of data.entries()) {
+        form.append(entry[0], entry[1]);
+      }
+    } else {
+      for (const key in data) {
+        form.append(key, data[key]);
+      }
     }
 
-    this.axiosInstance
+    progress.promise = this.axiosInstance
       .post(url, form, {
         headers: {"Content-Type": "multipart/form-data"},
         onUploadProgress(event: AxiosProgressEvent) {
-          progress.percent = event.progress!;
+          progress.progress((event.progress! * 100))
         },
-      })
-      .then((res) => res.data);
+      }).then((resp) => {
+        progress.response = resp.data;
+        return resp.data;
+      });
 
     return progress;
   }
