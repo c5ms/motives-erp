@@ -4,7 +4,7 @@
       <span>物料需求</span>
     </template>
     <template #buttons>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Calculator" @click="handleCalculate">提交物料需求</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Calculator" @click="handleCalculate">重算物料需求</el-button>
     </template>
     <el-table :data="mrpPlans" border empty-text="暂无物料需求" native-scrollbar row-key="id" show-overflow-tooltip cell-class-name="bg-blue-100">
       <el-table-column type="expand" width="50">
@@ -102,7 +102,7 @@ const props = defineProps<{
   plan: SalesOrderPlanDto;
 }>()
 
-const emits = defineEmits(['calculated'])
+const emits = defineEmits(['submitted'])
 
 const loading = useLoading()
 
@@ -125,7 +125,7 @@ const handleCalculate = async () => {
     loading.startLoading()
     await salesOrderPlanApi.submitMaterialPlan(props.plan.id!)
     Notifier.messageSuccess('物料需求计算完成')
-    emits('calculated')
+    emits('submitted')
   } finally {
     loading.finishLoading()
   }

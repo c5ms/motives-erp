@@ -327,7 +327,7 @@ public class DevTestService {
             var styleNo = random.nextDouble() < 0.6 && !styleNoPool.isEmpty()
                 ? styleNoPool.get(random.nextInt(styleNoPool.size()))
                 : "STYLE" + (1000 + random.nextInt(9000));
-            var customerOrderNo = "CUST-ORD-" + (10000 + random.nextInt(90000));
+            var customerOrderNo = "CUO-" + (10000 + random.nextInt(90000));
 
             var quotationDto = QuotationDto.builder()
                 .customerId(customer.getId())

@@ -31,6 +31,7 @@ import java.util.List;
 @Getter
 @Setter(AccessLevel.PROTECTED)
 @FieldNameConstants
+// 物料需求需要增加独立的单用量和损耗
 public class MaterialRequirement implements MrpTracking {
     public static final ErrorCode NO_SUCH_MATERIAL_REQUIREMENT = SimpleErrorCode.of("NO_SUCH_MATERIAL_PLAN", "物料需求不存在");
     public static final ErrorCode ALREADY_CANCELED = SimpleErrorCode.of("ALREADY_CANCELED", "物料需求已撤销，不可再执行");
@@ -132,8 +133,7 @@ public class MaterialRequirement implements MrpTracking {
         this.tidy();
     }
 
-
-    public void tidy() {
+    private void tidy() {
         var acquiredQty = this.fulfills.stream().map(MaterialFulfillment::getQty).reduce(BigDecimal.ZERO, BigDecimal::add);
         this.quantity = this.quantity.withAcquiredQty(acquiredQty);
 

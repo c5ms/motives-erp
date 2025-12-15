@@ -121,11 +121,13 @@ public class SalesOrderPlanService {
     public List<SalesOrderMaterial> saveMaterials(Long planId, List<SalesOrderMaterialDto> materialDtos) {
         var plan = salesOrderPlanRepository.require(planId);
         var saved = new ArrayList<SalesOrderMaterial>();
+        var sortNum = 1;
         for (SalesOrderMaterialDto dto : materialDtos) {
             var soMat = Optional.ofNullable(dto.getId())
                 .flatMap(plan::findMaterial)
                 .orElseGet(plan::createNewMaterial);
             soMat.setStyleNo(plan.getStyleNo());
+            soMat.setSortNum(sortNum);
             salesOrderHandler.merge(soMat, dto);
             salesOrderMaterialRepository.save(soMat);
             saved.add(soMat);

@@ -23,17 +23,38 @@ public class MaterialPlanManager {
     private final SalesOrderMaterialRepository salesOrderMaterialRepository;
     private final MaterialFulfillmentRepository materialFulfillmentRepository;
 
-    public void generateFor(SalesOrderMaterial material, List<SalesOrder> orders) {
-        var materialPlans = orders.stream()
+    public void generateFor(SalesOrderMaterial soMaterial, List<SalesOrder> orders) {
+        var plans = orders.stream()
             .filter(SalesOrder::isEffective)
-            .map(order -> generateFor(material, order))
-            .filter(java.util.Objects::nonNull)
+            .map(order -> generateFor(soMaterial, order))
             .toList();
-        material.updateProgress(materialPlans);
+
+        soMaterial.updateProgress(plans);
+
+        for (MaterialPlan plan : plans) {
+            if (plan.isEmpty()) {
+                materialPlanRepository.delete(plan);
+            } else {
+                materialPlanRepository.save(plan);
+            }
+        }
     }
 
+    public void purchaseFor(Long planId, Long requirementId, BigDecimal quantity, Long purchaseOrderId, Long purchaseOrderItemId) {
+        var plan = materialPlanRepository.require(planId);
+        var fulfillment = MaterialFulfillment.purchase(purchaseOrderId, purchaseOrderItemId, quantity);
+        plan.addFulfillment(requirementId, fulfillment);
+        materialPlanRepository.save(plan);
 
-    public MaterialPlan generateFor(SalesOrderMaterial soMaterial, SalesOrder order) {
+        if (plan.getType() == MaterialPlanType.SALES_ORDER) {
+            var plans = materialPlanRepository.findBySalesOrderMaterialId(plan.getSalesOrderMaterialId());
+            var soMaterial = salesOrderMaterialRepository.require(plan.getSalesOrderMaterialId());
+            soMaterial.updateProgress(plans);
+            salesOrderMaterialRepository.save(soMaterial);
+        }
+    }
+
+    private MaterialPlan generateFor(SalesOrderMaterial soMaterial, SalesOrder order) {
         var material = materialRepository.require(soMaterial.getMaterialId());
         var customer = soMaterial.getPlan().getCustomer();
         var specification = MaterialSpecification.of(soMaterial.getSpecification(), soMaterial.getComposition(), soMaterial.getWidth(), soMaterial.getGramWeight());
@@ -50,28 +71,7 @@ public class MaterialPlanManager {
         plan.forSalesOrder(order.getId(), soMaterial.getId(), customer, soMaterial.getStyleNo());
         plan.mergeRequirements(requirements);
         plan.tidy();
-
-        if (plan.isEmpty()) {
-            materialPlanRepository.delete(plan);
-        } else {
-            materialPlanRepository.save(plan);
-        }
-
         return plan;
-    }
-
-    public void purchaseFor(Long planId, Long requirementId, BigDecimal quantity, Long purchaseOrderId, Long purchaseOrderItemId) {
-        var plan = materialPlanRepository.require(planId);
-        var fulfillment = MaterialFulfillment.purchase(purchaseOrderId, purchaseOrderItemId, quantity);
-        plan.addFulfillment(requirementId, fulfillment);
-        materialPlanRepository.save(plan);
-
-        if (plan.getType() == MaterialPlanType.SALES_ORDER) {
-            var plans = materialPlanRepository.findBySalesOrderMaterialId(plan.getSalesOrderMaterialId());
-            var soMaterial = salesOrderMaterialRepository.require(plan.getSalesOrderMaterialId());
-            soMaterial.updateProgress(plans);
-            salesOrderMaterialRepository.save(soMaterial);
-        }
     }
 
     private MaterialRequirement createRequirement(SalesOrderMaterial soMaterial, SalesOrderItem item) {

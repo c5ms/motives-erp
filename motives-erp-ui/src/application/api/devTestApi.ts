@@ -15,6 +15,9 @@ const devTestApi = {
   },
   randomDeliverySchedule(planId: number) {
     return http.get<string>(`devTest.randomDeliverySchedule?planId=${planId}`);
+  },
+  randomCreateSalesOrders(count: number = 5) {
+    return http.get<string>(`devTest.randomCreateSalesOrders?count=${count}`);
   }
 };
 

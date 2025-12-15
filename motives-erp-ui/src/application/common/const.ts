@@ -16,6 +16,7 @@ export const SystemPages = {
   system_size_mgr: 'system.size.mgr',
   system_size_group_mgr: 'system.size.group.mgr',
   system_file_mgr: 'system.file.mgr',
+  dev_test_mgr: 'dev.test.mgr',
 
   // 审批管理
   approval_task_mgr: 'approval.task.mgr',

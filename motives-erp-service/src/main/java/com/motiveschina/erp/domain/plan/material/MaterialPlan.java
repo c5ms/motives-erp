@@ -237,9 +237,6 @@ public class MaterialPlan implements MrpTracking {
         var activeRequirements = this.requirements.stream()
             .filter(MaterialRequirement::isActive)
             .toList();
-        if (CollectionUtils.isEmpty(activeRequirements)) {
-            return true;
-        }
         return activeRequirements.stream().allMatch(MaterialRequirement::hasAcquiredAll);
     }
 
