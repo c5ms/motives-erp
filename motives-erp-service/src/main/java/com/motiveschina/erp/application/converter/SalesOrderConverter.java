@@ -70,7 +70,7 @@ public class SalesOrderConverter {
             .quotationId(salesOrder.getQuotationId())
             .quotationItemId(salesOrder.getQuotationItemId())
             .quotation(toQuotationItemVo(salesOrder.getQuotationId(), salesOrder.getQuotationItemId()))
-            .executionId(salesOrder.getExecutionId())
+            .planId(salesOrder.getPlanId())
             .productName(salesOrder.getProductName())
             .currency(salesOrder.getCurrency())
             .unit(salesOrder.getUnit())
@@ -177,6 +177,7 @@ public class SalesOrderConverter {
             .styleNo(salesOrder.getStyleNo())
             .orderDate(salesOrder.getOrderDate())
             .deliveryDate(salesOrder.getDeliveryDate())
+            .totalQuantity(salesOrder.getTotalQuantity())
             .unit(salesOrder.getUnit())
             .build();
     }
@@ -196,7 +197,8 @@ public class SalesOrderConverter {
             .id(item.getId())
             .color(item.getColor())
             .size(item.getSize())
-            .originalQuantity(item.getOriginalQuantity())
+            .totalQuantity(item.getTotalQuantity())
+            .remark(item.getRemark())
             .build();
     }
 

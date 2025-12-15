@@ -1,5 +1,5 @@
 <template>
-   <el-empty description="coming soon...">Hello, This is is under developing, please wait...</el-empty>
+  <el-empty description="coming soon...">Hello, This is is under developing, please wait...</el-empty>
 </template>
 
 <script setup lang="ts">

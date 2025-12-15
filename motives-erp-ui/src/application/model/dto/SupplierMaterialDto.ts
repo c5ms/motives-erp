@@ -1,6 +1,6 @@
 import type {SupplierVo} from "../vo/SupplierVo";
 
-export interface SupplierMaterialDto {
+export default interface SupplierMaterialDto {
   id?: number;
   name?: string;
   category?: string;

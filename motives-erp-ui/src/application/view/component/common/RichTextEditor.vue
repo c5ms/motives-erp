@@ -9,9 +9,9 @@ const editorRef = shallowRef()
 const mode = ref('simple')
 const model = defineModel<string>();
 
-const toolbarConfig: Partial<IToolbarConfig>  = {
+const toolbarConfig: Partial<IToolbarConfig> = {
 
-  excludeKeys:[
+  excludeKeys: [
     'insertLink',
     'insertVideo',
     'group-image',
@@ -21,7 +21,7 @@ const toolbarConfig: Partial<IToolbarConfig>  = {
   ]
 
 }
-const editorConfig: Partial<IEditorConfig>  = {
+const editorConfig: Partial<IEditorConfig> = {
   placeholder: '请输入内容...',
   MENU_CONF: {
     uploadImage: {
@@ -43,21 +43,21 @@ const handleCreated = (editor: any) => {
 </script>
 
 <template>
-    <div class="w-full h-full border border-gray-200">
-      <Toolbar
-        class="border-b border-b-gray-200"
-        :editor="editorRef"
-        :defaultConfig="toolbarConfig"
-        :mode="mode"
-      />
-      <Editor
-        style="height: 100%; overflow-y: hidden;"
-        v-model="model"
-        :defaultConfig="editorConfig"
-        :mode="mode"
-        @onCreated="handleCreated"
-      />
-    </div>
+  <div class="w-full h-full border border-gray-200">
+    <Toolbar
+      class="border-b border-b-gray-200"
+      :editor="editorRef"
+      :defaultConfig="toolbarConfig"
+      :mode="mode"
+    />
+    <Editor
+      style="height: 100%; overflow-y: hidden;"
+      v-model="model"
+      :defaultConfig="editorConfig"
+      :mode="mode"
+      @onCreated="handleCreated"
+    />
+  </div>
 
 </template>
 

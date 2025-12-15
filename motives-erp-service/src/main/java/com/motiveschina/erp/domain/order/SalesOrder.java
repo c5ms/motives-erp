@@ -129,8 +129,8 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 执行规划ID
      */
-    @Column(name = "execution_id")
-    private Long executionId;
+    @Column(name = "plan_id")
+    private Long planId;
 
     /**
      * 品名
@@ -260,7 +260,7 @@ public class SalesOrder extends AbstractDomainRoot {
     }
 
 
-    public boolean isPurchasable() {
+    public boolean isEffective() {
         return this.status == SalesOrderStatus.EFFECTIVE;
     }
 
@@ -281,9 +281,15 @@ public class SalesOrder extends AbstractDomainRoot {
         return item;
     }
 
-    public void removeItems(List<Long> itemIds) {
-        this.items.removeIf(item -> itemIds.contains(item.getId()));
+    public List<SalesOrderItem> removeItems(List<Long> itemIds) {
+        var removed = itemIds.stream()
+            .map(this::findItem)
+            .filter(Optional::isPresent)
+            .map(Optional::get)
+            .toList();
+        this.items.removeAll(removed);
         calculateTotalQuantity();
+        return removed;
     }
 
 

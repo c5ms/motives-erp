@@ -1,8 +1,8 @@
 import http from "@/application/common/http";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient";
-import type {QuotationQuery} from "@/application/model/query/QuotationQuery";
-import type {QuotationDto} from "@/application/model/dto/QuotationDto";
-import type {QuotationItemDto} from "@/application/model/dto/QuotationItemDto";
+import type QuotationQuery from "@/application/model/query/QuotationQuery";
+import type QuotationDto from "@/application/model/dto/QuotationDto";
+import type QuotationItemDto from "@/application/model/dto/QuotationItemDto";
 
 const quotationApi = {
   query(params: QuotationQuery, page: PageQuery) {

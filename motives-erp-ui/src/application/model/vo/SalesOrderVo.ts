@@ -1,4 +1,4 @@
-export interface SalesOrderVo {
+export default interface SalesOrderVo {
   id?: number;
   no?: string;
   customerOrderNo?: string;

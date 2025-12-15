@@ -1,4 +1,4 @@
-export interface SalesOrderBudget {
+export default interface SalesOrderBudget {
   processingFee?: number | null;
   materialFee?: number | null;
   shippingFee?: number | null;

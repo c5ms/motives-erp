@@ -1,12 +1,12 @@
 package com.motiveschina.erp.domain.order;
 
-import cn.hutool.core.util.NumberUtil;
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.order.support.SalesOrderMaterialColorListConverter;
 import com.motiveschina.erp.domain.order.support.SalesOrderMaterialConsumptionListConverter;
 import com.motiveschina.erp.domain.order.support.SalesOrderMaterialSizeListConverter;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.mrp.MrpTracking;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
@@ -45,8 +45,14 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
      * 订单执行计划
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "execution_id", nullable = false)
-    private SalesOrderExecution execution;
+    @JoinColumn(name = "plan_id", nullable = false)
+    private SalesOrderPlan plan;
+
+    /**
+     * 款号
+     */
+    @Column(name = "style_no")
+    private String styleNo;
 
     /**
      * 部位
@@ -147,24 +153,15 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     /**
      * 需求数量
      */
-    @Column(name = "demand_qty", nullable = false, precision = 22, scale = 4)
+    @Column(name = "demand_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal demandQty = BigDecimal.valueOf(0);
 
     /**
      * 已获取数量
      */
-    @Column(name = "acquired_qty", nullable = false, precision = 22, scale = 4)
+    @Column(name = "acquired_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal acquiredQty = BigDecimal.valueOf(0);
 
-    /**
-     * 是否满足需求
-     */
-    private boolean isCompleted = false;
-
-    /**
-     * 是否可采购
-     */
-    private boolean isPurchasable = false;
 
     /**
      * 排序
@@ -192,14 +189,14 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     private List<SalesOrderMaterialColor> colors = Lists.newArrayList();
 
     /**
-     * 物料分码明细
+     * 物料用色配置
      */
     @Convert(converter = SalesOrderMaterialSizeListConverter.class)
     @Column(name = "sizes", columnDefinition = "JSON")
     private List<SalesOrderMaterialSize> sizes = Lists.newArrayList();
 
     /**
-     * 物料分码分量明细
+     * 物料用量配置
      */
     @Convert(converter = SalesOrderMaterialConsumptionListConverter.class)
     @Column(name = "consumptions", columnDefinition = "JSON")
@@ -210,10 +207,10 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "progress", length = 50)
-    private SalesOrderMaterialProgress progress = SalesOrderMaterialProgress.UNPLACED_PURCHASE;
+    private SalesOrderMaterialProgress progress = SalesOrderMaterialProgress.PENDING;
 
     /**
-     * 采购类型 (采购、客供、工厂采购)
+     * 获取方式 (采购、客供、工厂采购)
      */
     @Column(name = "purchase_type", length = 50)
     private SalesOrderMaterialAcquireType acquireType = SalesOrderMaterialAcquireType.SELF_PURCHASE;
@@ -225,6 +222,9 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     @Column(name = "status", length = 50)
     private SalesOrderMaterialStatus status = SalesOrderMaterialStatus.DRAFT;
 
+    /**
+     * 提交物料
+     */
     public void submit() {
         AssertionUtils.mustNot(this.status == SalesOrderMaterialStatus.SUBMITTED, INVALID_STATUS);
         this.status = SalesOrderMaterialStatus.SUBMITTED;
@@ -235,12 +235,34 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
      */
     public void revoke() {
         AssertionUtils.must(this.status == SalesOrderMaterialStatus.SUBMITTED, INVALID_STATUS);
-        if (this.progress.isPurchased()) {
+        if (this.isPurchased()) {
             this.status = SalesOrderMaterialStatus.CANCELED;
         } else {
             this.status = SalesOrderMaterialStatus.DRAFT;
         }
     }
+
+    /**
+     * 作废物料
+     */
+    public void invalidate() {
+        this.status = SalesOrderMaterialStatus.INVALID;
+    }
+
+    /**
+     * 是否有采购过
+     */
+    public boolean isPurchased() {
+        return this.progress.isPurchased();
+    }
+
+    /**
+     * 是否采购完成
+     */
+    public boolean isCompleted() {
+        return this.progress.isCompleted();
+    }
+
 
     public Optional<String> getMaterialColorBy(SalesOrderItem item) {
         if (!this.isColorSeparated) {
@@ -297,50 +319,60 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
 
     }
 
-
     /**
-     * 是否准备完成
+     * 是否可以计算MRP
      *
-     * @return true 表示该物料已经可以采购
+     * @return true 表示该物料已经可以计算MRP，false 表示该物料不能计算MRP
      */
-    public boolean isEffective() {
-        return this.status == SalesOrderMaterialStatus.SUBMITTED
-            && this.execution.isEffective();
-    }
-
-    /**
-     * 是否是公司自行采购
-     *
-     * @return true 表示是公司自己采购
-     */
-    public boolean isSelfPurchase() {
+    public boolean isReadyForMrp() {
+        if (this.progress == SalesOrderMaterialProgress.EXEMPT) {
+            return false;
+        }
+        if (this.status != SalesOrderMaterialStatus.SUBMITTED) {
+            return false;
+        }
         return this.acquireType == SalesOrderMaterialAcquireType.SELF_PURCHASE;
     }
 
 
     @PrePersist
-    @PreUpdate
-    public void tidyState() {
-        // 整理采购进展
-        // todo 物料清单的满足状态计算逻辑需要完善
-        this.isCompleted = this.demandQty.compareTo(this.acquiredQty) <= 0;
-        if (NumberUtil.isLessOrEqual(this.demandQty, BigDecimal.ZERO)) {
-            this.isCompleted = false;
+    public void initialize() {
+        this.progress = switch (this.acquireType) {
+            case FACTORY_PURCHASE, CUSTOMER_PROVIDED -> SalesOrderMaterialProgress.EXEMPT;
+            case SELF_PURCHASE -> SalesOrderMaterialProgress.PENDING;
+        };
+    }
+
+    public void updateProgress(List<? extends MrpTracking> plans) {
+        if (plans == null || plans.isEmpty()) {
+            this.demandQty = BigDecimal.ZERO;
+            this.acquiredQty = BigDecimal.ZERO;
+            this.progress = SalesOrderMaterialProgress.PENDING;
+            return;
         }
-        this.isPurchasable = this.isEffective() && !this.isCompleted && this.isSelfPurchase();
 
+        var totalDemandQty = plans.stream()
+            .map(MrpTracking::getDemandQty)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        var totalAcquiredQty = plans.stream()
+            .map(MrpTracking::getAcquiredQty)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        // 整理状态
-        if (this.isNew()) {
-            switch (this.acquireType) {
-                case FACTORY_PURCHASE:
-                case CUSTOMER_PROVIDED:
-                    this.progress = SalesOrderMaterialProgress.NO_NEED_TO_PURCHASE;
-                    break;
-                case SELF_PURCHASE:
-                    this.progress = SalesOrderMaterialProgress.UNPLACED_PURCHASE;
-                    break;
-            }
+        this.demandQty = totalDemandQty;
+        this.acquiredQty = totalAcquiredQty;
+
+        var allPending = plans.stream().allMatch(MrpTracking::isPendingAll);
+        var allCompleted = plans.stream().allMatch(MrpTracking::hasAcquiredAll);
+        var anyAcquired = plans.stream().anyMatch(MrpTracking::hasAcquiredAny);
+
+        if (allCompleted) {
+            this.progress = SalesOrderMaterialProgress.COMPLETED;
+        } else if (allPending) {
+            this.progress = SalesOrderMaterialProgress.PENDING;
+        } else if (anyAcquired) {
+            this.progress = SalesOrderMaterialProgress.IN_PROGRESS;
+        } else {
+            this.progress = SalesOrderMaterialProgress.PENDING;
         }
     }
 }

@@ -1,7 +1,7 @@
 import http from "@/application/common/http";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient";
-import type {SupplierQuery} from "@/application/model/query/SupplierQuery";
-import type {SupplierDto} from "@/application/model/dto/SupplierDto";
+import type SupplierQuery from "@/application/model/query/SupplierQuery";
+import type SupplierDto from "@/application/model/dto/SupplierDto";
 
 const supplierApi = {
   query(params: SupplierQuery, page: PageQuery) {

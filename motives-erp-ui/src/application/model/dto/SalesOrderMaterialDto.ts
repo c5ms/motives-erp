@@ -3,7 +3,7 @@ import type {SalesOrderMaterialColorDto} from "./SalesOrderMaterialColorDto";
 import type {SalesOrderMaterialSizeDto} from "./SalesOrderMaterialSizeDto";
 import type {SalesOrderMaterialConsumptionDto} from "./SalesOrderMaterialConsumptionDto";
 
-export interface SalesOrderMaterialDto {
+export default interface SalesOrderMaterialDto {
   id?: number;
   version?: number;
   category?: string;
@@ -29,7 +29,6 @@ export interface SalesOrderMaterialDto {
   lossRate?: number;
   demandQty?: number;
   acquiredQty?: number;
-  isCompleted?: boolean;
   sortNum?: number;
   color?: string;
   colors?: SalesOrderMaterialColorDto[];

@@ -1,4 +1,4 @@
-export interface MaterialDto {
+export default interface MaterialDto {
   id?: number;
   category?: string;
   subcategory?: string;

@@ -9,7 +9,7 @@
         </div>
         <div class="flex items-center gap-2">
           <span class="text-gray-600">报价款号：</span>
-          <el-input v-model="searchStyleNo" placeholder="请输入款号" style="width: 200px" clearable @keyup.enter="loadQuotations" />
+          <el-input v-model="searchStyleNo" placeholder="请输入款号" style="width: 200px" clearable @keyup.enter="loadQuotations"/>
           <el-button type="primary" :icon="Search" @click="loadQuotations" :loading="quotationGrid.isLoading" :disabled="!canSearch">搜索</el-button>
         </div>
         <el-button :icon="Refresh" @click="loadQuotations" :loading="quotationGrid.isLoading" :disabled="!canSearch">刷新</el-button>
@@ -62,15 +62,15 @@
 import {computed, ref, useTemplateRef, watch} from 'vue'
 import {Refresh, Search} from "@icon-park/vue-next"
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx"
-import type {QuotationDto} from "@/application/model/dto/QuotationDto.ts"
+import type QuotationDto from "@/application/model/dto/QuotationDto.ts"
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import type {TableInstance} from 'element-plus'
 import {get} from "@vueuse/core";
 import quotationApi from "@/application/api/quotationApi.ts";
 import customerApi from "@/application/api/customerApi.ts";
-import type {CustomerDto} from "@/application/model/dto/CustomerDto.ts";
+import type CustomerDto from "@/application/model/dto/CustomerDto.ts";
 import QuotationStatus from "@/application/model/enums/QuotationStatus.ts";
-import type {QuotationItemDto} from "@/application/model/dto/QuotationItemDto.ts";
+import type QuotationItemDto from "@/application/model/dto/QuotationItemDto.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 
 declare type  QuotationSelection = {

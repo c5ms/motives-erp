@@ -9,17 +9,30 @@ import MaterialStatus from "@/application/model/enums/MaterialStatus.ts";
 import SalesOrderType from "@/application/model/enums/SalesOrderType.ts";
 import SupplierType from "@/application/model/enums/SupplierType.ts";
 import ClauseType from "@/application/model/enums/ClauseType.ts";
-import SalesOrderExecutionStatus from "@/application/model/enums/SalesOrderExecutionStatus.ts";
+import SalesOrderPlanStatus from "@/application/model/enums/SalesOrderPlanStatus.ts";
 import SalesOrderBudgetStatus from "@/application/model/enums/SalesOrderBudgetStatus.ts";
 import SalesOrderQuotationStatus from "@/application/model/enums/SalesOrderQuotationStatus.ts";
-import SalesOrderExecutionBudgetStatus from "@/application/model/enums/SalesOrderExecutionBudgetStatus.ts";
+import SalesOrderPlanBudgetStatus from "@/application/model/enums/SalesOrderPlanBudgetStatus.ts";
 import SalesOrderMaterialStatus from "@/application/model/enums/SalesOrderMaterialStatus.ts";
 import SalesOrderMaterialAcquireType from "@/application/model/enums/SalesOrderMaterialAcquireType.ts";
 import SalesOrderMaterialProgress from "@/application/model/enums/SalesOrderMaterialProgress.ts";
-import MaterialRequirementStatus from "@/application/model/enums/MaterialRequirementStatus.ts";
 import SupplierMaterialStatus from "@/application/model/enums/SupplierMaterialStatus.ts";
-import PurchaseOrderItemType from "@/application/model/enums/PurchaseOrderItemType.ts";
-import PurchaseOrderStatus from "@/application/model/enums/PurchaseOrderStatus.ts";
+import SalesOrderPlanMaterialStatus from "@/application/model/enums/SalesOrderPlanMaterialStatus.ts";
+import SalesOrderPlanProductionStatus from "@/application/model/enums/SalesOrderPlanProductionStatus.ts";
+import MaterialPlanStatus from "@/application/model/enums/MaterialPlanStatus.ts";
+import MaterialPlanType from "@/application/model/enums/MaterialPlanType.ts";
+import MaterialRequirementStatus from "@/application/model/enums/MaterialRequirementStatus.ts";
+import MaterialFulfillmentType from "@/application/model/enums/MaterialFulfillmentType.ts";
+import ProductionPlanStatus from "@/application/model/enums/ProductionPlanStatus.ts";
+import ProductionPlanType from "@/application/model/enums/ProductionPlanType.ts";
+import ProductionRequirementType from "@/application/model/enums/ProductionRequirementType.ts";
+import ProductionScheduleStatus from "@/application/model/enums/ProductionScheduleStatus.ts";
+import ProductionStatus from "@/application/model/enums/ProductionStatus.ts";
+import DeliveryPlanStatus from "@/application/model/enums/DeliveryPlanStatus.ts";
+import DeliveryPlanType from "@/application/model/enums/DeliveryPlanType.ts";
+import DeliveryRequirementType from "@/application/model/enums/DeliveryRequirementType.ts";
+import DeliveryStatus from "@/application/model/enums/DeliveryStatus.ts";
+import StyleStatus from "@/application/model/enums/StyleStatus.ts";
 import {Dictionary} from "@/framework/util/Dictionary.ts";
 
 export default {
@@ -32,18 +45,31 @@ export default {
   ClauseType: Dictionary.fromObject(ClauseType),
   ClauseStatus: Dictionary.fromObject(ClauseStatus),
   QuotationStatus: Dictionary.fromObject(QuotationStatus),
-  SalesOrderExecutionStatus: Dictionary.fromObject(SalesOrderExecutionStatus),
+  SalesOrderPlanStatus: Dictionary.fromObject(SalesOrderPlanStatus),
   MaterialCategory: Dictionary.fromObject(MaterialCategory),
   MaterialStatus: Dictionary.fromObject(MaterialStatus),
   SalesOrderBudgetStatus: Dictionary.fromObject(SalesOrderBudgetStatus),
   SalesOrderQuotationStatus: Dictionary.fromObject(SalesOrderQuotationStatus),
-  SalesOrderExecutionBudgetStatus: Dictionary.fromObject(SalesOrderExecutionBudgetStatus),
+  SalesOrderPlanBudgetStatus: Dictionary.fromObject(SalesOrderPlanBudgetStatus),
+  SalesOrderPlanMaterialStatus: Dictionary.fromObject(SalesOrderPlanMaterialStatus),
+  SalesOrderPlanProductionStatus: Dictionary.fromObject(SalesOrderPlanProductionStatus),
   SalesOrderMaterialStatus: Dictionary.fromObject(SalesOrderMaterialStatus),
   SalesOrderMaterialAcquireType: Dictionary.fromObject(SalesOrderMaterialAcquireType),
   SalesOrderMaterialProgress: Dictionary.fromObject(SalesOrderMaterialProgress),
-  MaterialRequirementStatus: Dictionary.fromObject(MaterialRequirementStatus),
   SupplierMaterialStatus: Dictionary.fromObject(SupplierMaterialStatus),
-  PurchaseOrderItemType: Dictionary.fromObject(PurchaseOrderItemType),
-  PurchaseOrderStatus: Dictionary.fromObject(PurchaseOrderStatus),
+  MaterialPlanStatus: Dictionary.fromObject(MaterialPlanStatus),
+  MaterialPlanType: Dictionary.fromObject(MaterialPlanType),
+  MaterialRequirementStatus: Dictionary.fromObject(MaterialRequirementStatus),
+  MaterialFulfillmentType: Dictionary.fromObject(MaterialFulfillmentType),
+  ProductionPlanType: Dictionary.fromObject(ProductionPlanType),
+  ProductionRequirementType: Dictionary.fromObject(ProductionRequirementType),
+  ProductionPlanStatus: Dictionary.fromObject(ProductionPlanStatus),
+  ProductionScheduleStatus: Dictionary.fromObject(ProductionScheduleStatus),
+  ProductionStatus: Dictionary.fromObject(ProductionStatus),
+  DeliveryPlanType: Dictionary.fromObject(DeliveryPlanType),
+  DeliveryRequirementType: Dictionary.fromObject(DeliveryRequirementType),
+  DeliveryPlanStatus: Dictionary.fromObject(DeliveryPlanStatus),
+  DeliveryStatus: Dictionary.fromObject(DeliveryStatus),
+  StyleStatus: Dictionary.fromObject(StyleStatus),
 };
 

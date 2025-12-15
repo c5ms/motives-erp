@@ -1,0 +1,46 @@
+package com.motiveschina.erp.application.controller;
+
+import com.motiveschina.erp.application.converter.MaterialPlanConverter;
+import com.motiveschina.erp.application.model.dto.MaterialPlanDto;
+import com.motiveschina.erp.application.model.query.MaterialPlanQuery;
+import com.motiveschina.erp.application.service.MaterialPlanService;
+import com.motiveschina.erp.framework.core.PageResult;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Optional;
+
+@RestController
+@Tag(name = "物料计划管理", description = "物料计划的管理接口")
+@RequiredArgsConstructor
+public class MaterialPlanController {
+
+    private final MaterialPlanConverter materialPlanConverter;
+    private final MaterialPlanService materialPlanService;
+
+    @Operation(summary = "根据ID获取")
+    @GetMapping("materialPlan.getById")
+    public Optional<MaterialPlanDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
+        return materialPlanConverter.toPlanDto(id);
+    }
+
+    @Operation(summary = "分页查询")
+    @GetMapping("materialPlan.query")
+    public PageResult<MaterialPlanDto> query(@ParameterObject MaterialPlanQuery query,
+                                             @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+        var result = materialPlanService.query(query, pageable);
+        return PageResult.of(result.getContent(), result.getTotalElements())
+            .map(materialPlanConverter::toPlanDto);
+    }
+
+}
+

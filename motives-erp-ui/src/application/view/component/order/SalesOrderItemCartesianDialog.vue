@@ -18,7 +18,7 @@
         </div>
       </div>
       <div>
-        <div class="mb-2 font-medium">结果列表（共{{resultItems.length}}项）</div>
+        <div class="mb-2 font-medium">结果列表（共{{ resultItems.length }}项）</div>
         <div class="border rounded overflow-auto max-h-96">
           <el-table :data="resultItems" border size="small" max-height="400">
             <el-table-column label="序号" type="index" width="60" align="center"/>
@@ -31,7 +31,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref, computed, watch} from "vue";
+import {computed, ref, watch} from "vue";
 import {Check, List} from "@icon-park/vue-next";
 import AppWindow from "@/framework/component/AppWindow.vue";
 import Notifier from "@/framework/util/Notifier.ts";
@@ -65,11 +65,11 @@ const horizontalList = computed(() => {
   return horizontalValues.value.split('\n').map(s => s.trim()).filter(s => s.length > 0);
 });
 
-const resultItems = computed<{size: string}[]>(() => {
-  const items: {size: string}[] = [];
+const resultItems = computed<{ size: string }[]>(() => {
+  const items: { size: string }[] = [];
   const vList = verticalList.value;
   const hList = horizontalList.value;
-  
+
   for (const vertical of vList) {
     for (const horizontal of hList) {
       items.push({
@@ -77,7 +77,7 @@ const resultItems = computed<{size: string}[]>(() => {
       });
     }
   }
-  
+
   return items;
 });
 
@@ -86,12 +86,12 @@ const confirm = () => {
     Notifier.messageWarning('请至少输入一组纵向和横向的值');
     return;
   }
-  
+
   if (verticalList.value.length === 0 || horizontalList.value.length === 0) {
     Notifier.messageWarning('请至少输入一组纵向和横向的值');
     return;
   }
-  
+
   const sizes = resultItems.value.map(item => item.size);
   emits('confirm', sizes);
   visible.value = false;

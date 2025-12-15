@@ -34,11 +34,13 @@ export const SystemPages = {
   bom_mgr: 'bom.mgr',
   budget_mgr: 'budget.mgr',
   sales_order_mgr: 'sales.order.mgr',
-  sales_order_execution_mgr: 'sales.order.execution.mgr',
+  sales_order_plan_mgr: 'sales.order.plan.mgr',
   production_schedule_mgr: 'production.schedule.mgr',
+  production_plan_mgr: 'production.plan.mgr',
   production_bom_mgr: 'production.bom.mgr',
   material_requirement_mgr: 'material.requirement.mgr',
   garment_requirement_mgr: 'garment.requirement.mgr',
+  delivery_plan_mgr: 'delivery.plan.mgr',
 
   // 生产管理
   factory_mgr: 'factory.mgr',

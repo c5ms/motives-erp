@@ -1,6 +1,6 @@
 import {ref} from "vue";
 import supplierApi from "@/application/api/supplierApi.ts";
-import type {SupplierDto} from "@/application/model/dto/SupplierDto";
+import type SupplierDto from "@/application/model/dto/SupplierDto";
 import {useThrottleFn} from "@vueuse/core"
 import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
 

@@ -1,12 +1,14 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.domain.common.material.MaterialCategory;
-import com.motiveschina.erp.domain.purchase.MaterialRequirementStatus;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.application.model.vo.SalesOrderItemVo;
 import com.motiveschina.erp.application.model.vo.SalesOrderVo;
+import com.motiveschina.erp.domain.plan.material.MaterialRequirementStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -24,40 +26,60 @@ public class MaterialRequirementDto {
     @Schema(description = "ID")
     private Long id;
 
-    @Schema(description = "订单")
-    private SalesOrderVo order;
+    @Schema(description = "物料计划ID")
+    private Long planId;
 
-    @Schema(description = "订单项")
-    private SalesOrderItemVo orderItem;
+    @Schema(description = "物料ID")
+    private Long materialId;
 
-    @Schema(description = "订单物料ID")
-    private Long orderMaterialId;
-
-    @Schema(description = "物料")
+    @Schema(description = "物料信息", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialVo material;
 
-    @Schema(description = "物料类型")
-    private MaterialCategory materialCategory;
-
-    @Schema(description = "客户")
-    private CustomerVo customer;
-
+    @Size(max = 50, message = "用料颜色长度不能超过50个字符")
     @Schema(description = "用料颜色")
-    private String color;
+    private String materialColor;
 
+    @Size(max = 50, message = "用料尺码长度不能超过50个字符")
     @Schema(description = "用料尺码")
-    private String size;
+    private String materialSize;
 
-    @Schema(description = "需求数量")
+    @Schema(description = "需求数量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal demandQty;
 
-    @Schema(description = "已采数量")
+    @Schema(description = "已获取数量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal acquiredQty;
 
-    @Schema(description = "可采数量")
-    private BigDecimal purchasableQty;
+    @Schema(description = "待获取数量", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal pendingQty;
 
     @Schema(description = "状态")
     private MaterialRequirementStatus status;
+
+    @NotNull(message = "客户ID不能为空")
+    @Schema(description = "客户ID")
+    private Long customerId;
+
+    @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CustomerVo customer;
+
+    @NotBlank(message = "款号不能为空")
+    @Size(max = 50, message = "款号长度不能超过50个字符")
+    @Schema(description = "款号")
+    private String styleNo;
+
+    @NotNull(message = "销售订单ID不能为空")
+    @Schema(description = "销售订单ID")
+    private Long salesOrderId;
+
+    @Schema(description = "销售订单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private SalesOrderVo salesOrder;
+
+    @NotNull(message = "销售订单项ID不能为空")
+    @Schema(description = "销售订单项ID")
+    private Long salesOrderItemId;
+
+    @NotNull(message = "销售订单项信息不能为空")
+    @Schema(description = "销售订单项信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private SalesOrderItemVo salesOrderItem;
 }
 

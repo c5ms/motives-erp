@@ -17,7 +17,7 @@
 
 <script setup lang="ts">
 import {computed} from "vue";
-import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto";
+import type SalesOrderDto from "@/application/model/dto/SalesOrderDto";
 import utils from "@/framework/util/Utils.ts";
 
 const props = defineProps<{
@@ -41,7 +41,7 @@ const totalQuantity = computed(() => {
 
 const amountByCurrency = computed(() => {
   const currencyMap = new Map<string, number>()
-  
+
   for (const order of orders.value) {
     const items = order.items || []
     if (!Array.isArray(items) || items.length === 0) {
@@ -51,11 +51,11 @@ const amountByCurrency = computed(() => {
     const unitPrice = order.unitPrice || 0
     const amount = quantity * unitPrice
     const currency = order.currency || 'CNY'
-    
+
     const currentAmount = currencyMap.get(currency) || 0
     currencyMap.set(currency, currentAmount + amount)
   }
-  
+
   return Array.from(currencyMap.entries()).map(([currency, amount]) => ({
     currency,
     amount,
