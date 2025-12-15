@@ -30,7 +30,7 @@ public class SalesOrderPlanService {
     private final SalesOrderPlanRepository salesOrderPlanRepository;
     private final SalesOrderMaterialRepository salesOrderMaterialRepository;
 
-    private final SalesOrderHandler salesOrderHandler;
+    private final SalesOrderMaterialHandler salesOrderMaterialHandler;
     private final MaterialPlanManager materialPlanManager;
     private final MaterialPlanRepository materialPlanRepository;
     private final ProductionPlanManager productionPlanManager;
@@ -126,7 +126,7 @@ public class SalesOrderPlanService {
                 .flatMap(plan::findMaterial)
                 .orElseGet(plan::createNewMaterial);
             soMat.setStyleNo(plan.getStyleNo());
-            salesOrderHandler.merge(soMat, dto);
+            salesOrderMaterialHandler.merge(soMat, dto);
             salesOrderMaterialRepository.save(soMat);
             saved.add(soMat);
         }
