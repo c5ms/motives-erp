@@ -30,16 +30,10 @@ public class SettlementItem extends AbstractDomainRoot {
     private Long salesOrderId;
 
     /**
-     * 面料明细ID
+     * 采购明细ID
      */
-    @Column(name = "fabric_item_id")
-    private Long fabricItemId;
-
-    /**
-     * 辅料明细ID
-     */
-    @Column(name = "accessory_item_id")
-    private Long accessoryItemId;
+    @Column(name = "purchase_item_id")
+    private Long purchaseItemId;
 
     /**
      * 生产明细ID
@@ -48,10 +42,10 @@ public class SettlementItem extends AbstractDomainRoot {
     private Long productionItemId;
 
     /**
-     * 出运明细ID
+     * 出运交付明细ID
      */
-    @Column(name = "shipping_item_id")
-    private Long shippingItemId;
+    @Column(name = "delivery_item_id")
+    private Long deliveryItemId;
 
     /**
      *  合同单价

@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.financial;
 
-
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -21,10 +20,23 @@ public class Settlement extends AbstractDomainRoot {
 
 
     /**
-     * 合同ID
+     * 采购单ID
      */
-    @Column(name = "contract_id")
-    private Long contractId;
+    @Column(name = "purchase_order_id")
+    private Long purchaseOrderId;
+
+
+    /**
+     * 生产单ID
+     */
+    @Column(name = "production_order_id")
+    private Long productionOrderId;
+
+    /**
+     * 出运单ID
+     */
+    @Column(name = "delivery_order_id")
+    private Long deliveryOrderId;
 
     /**
      * 结算业务类型
@@ -76,6 +88,13 @@ public class Settlement extends AbstractDomainRoot {
     private BigDecimal pendingAmount = BigDecimal.ZERO;
 
     /**
+     * 结算状态 (整单结算时结算完成)
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 20)
+    private SettlementStatus status = SettlementStatus.PENDING;
+
+    /**
      * 付款币种
      */
     @Column(name = "currency", length = 20)
@@ -92,6 +111,7 @@ public class Settlement extends AbstractDomainRoot {
      */
     @Column(name = "remark", length = 500)
     private String remark;
+
 
     /**
      * 主要结算费用明细

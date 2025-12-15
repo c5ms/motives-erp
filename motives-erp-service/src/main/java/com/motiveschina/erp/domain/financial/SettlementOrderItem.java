@@ -31,16 +31,11 @@ public class SettlementOrderItem extends AbstractDomainRoot {
     private Long salesOrderId;
 
     /**
-     * 面料明细ID
+     * 采购明细ID
      */
-    @Column(name = "fabric_item_id")
-    private Long fabricItemId;
+    @Column(name = "purchase_item_id")
+    private Long purchaseItemId;
 
-    /**
-     * 辅料明细ID
-     */
-    @Column(name = "accessory_item_id")
-    private Long accessoryItemId;
 
     /**
      * 生产明细ID
@@ -51,8 +46,8 @@ public class SettlementOrderItem extends AbstractDomainRoot {
     /**
      * 出运明细ID
      */
-    @Column(name = "shipping_item_id")
-    private Long shippingItemId;
+    @Column(name = "delivery_item_id")
+    private Long deliveryItemId;
 
     /**
      * 结算单价
@@ -65,6 +60,12 @@ public class SettlementOrderItem extends AbstractDomainRoot {
      */
     @Column(name = "quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal quantity = BigDecimal.ZERO;
+
+    /**
+     * 总金额
+     */
+    @Column(name = "totalAmount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalAmount = BigDecimal.ZERO;
 
     /**
      * 备注

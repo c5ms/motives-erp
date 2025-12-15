@@ -24,7 +24,9 @@ class 船务合同  {
 }
 
 class Settlement {
-  + contractId：合同ID
+  + purchaseOrderId：采购单ID
+  + productionOrderId：生产单ID
+  + deliveryOrderId：出运单ID
   + type：结算业务类型：面料|辅料|生产|船务
   + contractAmount:合同金额(包含合同其他费用)
   + totalAmount:结算金额
@@ -42,17 +44,14 @@ class Settlement {
 class SettlementOrder {
     + no：结算单编号
     + settlementId：待结算项ID
-    + paymentId：支付单ID
+    + paymentOrderId：支付单ID
     + type：结算业务类型：面料|辅料|生产|船务
-    + payer：付款人信息
-    + payee：收款人信息
     + amount：金额
-    + status：状态(未支付|支付成功)
+    + status：状态(草稿|已生效)
     --
     + currency：付款币种
     + paymentMethod：结汇方式
     + remark：备注
-    + completeTime：完成时间
 }
 class SettlementOrderItem {
    +  settlementId：待结算项ID
@@ -60,10 +59,11 @@ class SettlementOrderItem {
     + fabricItemId：面料明细ID
     + accessoryItemId：辅料明细ID
     + productionItemId：生产明细ID
-    + shippingItemId：出运明细ID
+    + deliveryItemId：出运明细ID
    --
     + price：结算单价
     + quantity：结算数量
+    + totalAmount：总金额
     + remark: 备注
 }
 
@@ -73,7 +73,7 @@ class SettlementItem {
     + fabricItemId：面料明细ID
     + accessoryItemId：辅料明细ID
     + productionItemId：生产明细ID
-    + shippingItemId：出运明细ID
+    + deliveryItemId：出运明细ID
    --
     + contractPrice：合同单价
     + contractQuantity：合同数量
@@ -82,7 +82,7 @@ class SettlementItem {
 }
 
 
-class SettlementOrderPayment {
+class paymentOrder {
   + no：支付单编号
   + bankNo：银行单号
   + payerInfo：付款人信息
