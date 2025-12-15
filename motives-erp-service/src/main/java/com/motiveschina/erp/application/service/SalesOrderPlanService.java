@@ -160,9 +160,6 @@ public class SalesOrderPlanService {
         var material = salesOrderMaterialRepository.require(materialId);
         material.revoke();
         salesOrderMaterialRepository.save(material);
-
-        var plan = material.getPlan();
-        salesOrderPlanRepository.save(plan);
         return material;
     }
 

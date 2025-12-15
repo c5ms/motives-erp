@@ -7,7 +7,6 @@ import ch.qos.logback.core.net.ssl.KeyStoreFactoryBean;
 import ch.qos.logback.core.net.ssl.SSLConfiguration;
 import ch.qos.logback.core.util.Duration;
 import cn.hutool.extra.spring.SpringUtil;
-import com.fasterxml.jackson.core.JsonGenerator;
 import lombok.RequiredArgsConstructor;
 import net.logstash.logback.appender.LogstashTcpSocketAppender;
 import net.logstash.logback.composite.AbstractFieldJsonProvider;
@@ -18,7 +17,6 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.TimeZone;
 
@@ -36,7 +34,7 @@ public class LogstashAutoconfigure {
         LogstashTcpSocketAppender logstashTcpSocketAppender = new LogstashTcpSocketAppender();
         logstashTcpSocketAppender.setName(LOGSTASH_APPENDER_NAME);
         logstashTcpSocketAppender.setContext(loggerContext);
-        logstashTcpSocketAppender.addDestination(logstashProperties.getUrl());
+        logstashTcpSocketAppender.addDestination(logstashProperties.getHost());
         logstashTcpSocketAppender.setReconnectionDelay(Duration.buildByMilliseconds(1000));
         if (logstashProperties.getTrustStoreLocation() != null) {
             SSLConfiguration sslConfiguration = new SSLConfiguration();
@@ -52,8 +50,8 @@ public class LogstashAutoconfigure {
         encoder.setEncoding(StandardCharsets.UTF_8.name());
         encoder.addProvider(new AbstractFieldJsonProvider<>() {
             @Override
-            public void writeTo(JsonGenerator generator, ILoggingEvent iLoggingEvent) throws IOException {
-                generator.writeStringField("service_name", SpringUtil.getApplicationName());
+            public void writeTo(tools.jackson.core.JsonGenerator jsonGenerator, ILoggingEvent iLoggingEvent) {
+                jsonGenerator.writeStringProperty("service_name", SpringUtil.getApplicationName());
             }
         });
         encoder.start();

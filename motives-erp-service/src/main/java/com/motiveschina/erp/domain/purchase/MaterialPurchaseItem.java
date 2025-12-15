@@ -22,6 +22,12 @@ import java.util.List;
 public class MaterialPurchaseItem extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "物料采购项状态无效");
 
+    @Column(name = "material_plan_id", nullable = false, length = 20)
+    private String materialPlanId;
+
+    @Column(name = "sales_order_id", nullable = false)
+    private Long salesOrderId;
+
     /**
      * 物料类别
      */

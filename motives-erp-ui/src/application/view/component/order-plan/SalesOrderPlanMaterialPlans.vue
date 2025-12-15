@@ -6,19 +6,11 @@
     <template #buttons>
       <el-button type="primary" :loading="loading.isLoading" :icon="Calculator" @click="handleCalculate">提交物料需求</el-button>
     </template>
-    <el-table :data="mrpPlans" border empty-text="暂无物料需求" native-scrollbar row-key="id">
+    <el-table :data="mrpPlans" border empty-text="暂无物料需求" native-scrollbar row-key="id" show-overflow-tooltip cell-class-name="bg-blue-100">
       <el-table-column type="expand" width="50">
         <template #default="{row}">
-          <div class="p-4 pl-12  ">
+          <div class="p-4 pl-12    ">
             <el-table :data="row.requirements || []" border size="small" empty-text="暂无需求明细">
-              <el-table-column label="订单编号" width="120" v-slot="{row: req}">
-                <span v-if="req.salesOrder?.no">{{ req.salesOrder.no }}</span>
-                <span v-else class="text-gray-400">-</span>
-              </el-table-column>
-              <el-table-column label="客户订单号" width="150" v-slot="{row: req}">
-                <span v-if="req.salesOrder">{{ req.salesOrder.customerOrderNo }}{{ req.salesOrder.customerOrderItemNo ? '-' + req.salesOrder.customerOrderItemNo : '' }}</span>
-                <span v-else class="text-gray-400">-</span>
-              </el-table-column>
               <el-table-column label="订单项" width="180" v-slot="{row: req}">
                 <div v-if="req.salesOrderItem" class="space-x-1 flex">
                   <span>{{ req.salesOrderItem.color || '-' }}</span>
