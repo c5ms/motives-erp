@@ -22,6 +22,7 @@ import java.util.Optional;
 @Setter
 public class Quotation extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
+    public static final ErrorCode NO_QUOTATION_ITEM = SimpleErrorCode.of("NO_QUOTATION_ITEM", "报价单没有报价明细，无法提交");
 
     @Convert(converter = NoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
