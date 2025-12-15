@@ -1,4 +1,4 @@
-export interface MaterialRequirementQuery {
+export default interface MaterialRequirementQuery {
   orderNo?: string;
   customerOrderNo?: string;
   styleNo?: string;

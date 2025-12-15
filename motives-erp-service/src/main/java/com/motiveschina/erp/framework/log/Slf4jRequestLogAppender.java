@@ -74,7 +74,7 @@ public class Slf4jRequestLogAppender implements RequestLogAppender {
                         , requestLog.getOperation()
                         , requestLog.getDuration()
                         , ExceptionUtils.getRootCauseMessage(exception.get())
-//                        , ExceptionUtils.getRootCause(exception.get())
+                        , ExceptionUtils.getRootCause(exception.get())
                     );
                     return;
                 }

@@ -1,4 +1,4 @@
-import type {ClauseDto} from "@/application/model/dto/ClauseDto.ts";
+import type ClauseDto from "@/application/model/dto/ClauseDto.ts";
 import ClauseStatus from "@/application/model/enums/ClauseStatus.ts";
 
 export default {

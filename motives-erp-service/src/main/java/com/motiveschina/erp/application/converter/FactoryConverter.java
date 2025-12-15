@@ -76,5 +76,23 @@ public class FactoryConverter {
             .contacts(contactDtos)
             .build();
     }
+
+    public Optional<com.motiveschina.erp.application.model.vo.FactoryVo> toVo(Long id) {
+        if (id == null) {
+            return Optional.empty();
+        }
+        return factoryRepository.findById(id).map(this::toVo);
+    }
+
+    public com.motiveschina.erp.application.model.vo.FactoryVo toVo(Factory factory) {
+        if (factory == null) {
+            return null;
+        }
+        return com.motiveschina.erp.application.model.vo.FactoryVo.builder()
+            .id(factory.getId())
+            .name(factory.getName())
+            .shortName(factory.getShortName())
+            .build();
+    }
 }
 

@@ -17,9 +17,12 @@ import ThirdPartyCompanyMgr from "./view/mgr/ThirdPartyCompanyMgr.vue";
 import LogisticsCompanyMgr from "@/application/view/mgr/LogisticsCompanyMgr.vue";
 import SalesOrderMgr from "@/application/view/mgr/SalesOrderMgr.vue";
 import QuotationMgr from "@/application/view/mgr/QuotationMgr.vue";
-import SalesOrderExecutionMgr from "@/application/view/mgr/SalesOrderExecutionMgr.vue";
+import SalesOrderPlanMgr from "@/application/view/mgr/SalesOrderPlanMgr.vue";
 import SupplierMaterialMgr from "@/application/view/mgr/SupplierMaterialMgr.vue";
-import MaterialRequirementMgr from "@/application/view/mgr/MaterialRequirementMgr.vue";
+import ProductionPlanMgr from "@/application/view/mgr/ProductionPlanMgr.vue";
+import DeliveryPlanMgr from "@/application/view/mgr/DeliveryPlanMgr.vue";
+import MaterialPlanMgr from "@/application/view/mgr/MaterialPlanMgr.vue";
+import StyleMgr from "@/application/view/mgr/StyleMgr.vue";
 
 export default createApplication({
   useAuth: false,
@@ -51,6 +54,7 @@ export default createApplication({
         {label: "供应商物料", name: SystemPages.supplier_material_mgr, path: "/SupplierMaterialMgr", component: SupplierMaterialMgr},
         {label: "条款", name: SystemPages.clause_mgr, path: "/ClauseMgr", component: ClauseMgr},
         {label: "业务字典", name: SystemPages.biz_dict_mgr, path: "/BizDictMgr", component: BizDictMgr},
+        {label: "款式", name: SystemPages.style_mgr, path: "/StyleMgr", component: StyleMgr},
       ]
     },
     {
@@ -58,14 +62,18 @@ export default createApplication({
       icon: markRaw(Order),
       children: [
         {label: "报价单", name: SystemPages.bulk_quotation, path: "/QuotationMgr", component: QuotationMgr},
-        {label: "销售订单", name: SystemPages.sales_order_mgr, path: "/SalesOrderMgr", component: SalesOrderMgr},
-        {label: "跟单计划", name: SystemPages.sales_order_execution_mgr, path: "/SalesOrderExecutionMgr", component: SalesOrderExecutionMgr},
+        {label: "大货订单", name: SystemPages.sales_order_mgr, path: "/SalesOrderMgr", component: SalesOrderMgr},
+        {label: "大货计划", name: SystemPages.sales_order_plan_mgr, path: "/SalesOrderPlanMgr", component: SalesOrderPlanMgr},
+        {label: "生产需求", name: SystemPages.production_plan_mgr, path: "/ProductionPlanMgr", component: ProductionPlanMgr},
+        {label: "物料需求", name: SystemPages.material_plan_mgr, path: "/MaterialPlanMgr", component: MaterialPlanMgr},
+        {label: "出运需求", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", component: DeliveryPlanMgr},
       ]
     },
     {
       label: "生产管理",
       icon: markRaw(FactoryBuilding),
       children: [
+
         {label: "大货排产", name: SystemPages.production_schedule_mgr, path: "/ProductionScheduleMgr", component: Todo},
         {label: "大货加工单", name: SystemPages.production_order_mgr, path: "/ProductionOrderMgr", component: Todo, isDeveloping: true},
         {label: "大货单耗", name: SystemPages.production_bom_mgr, path: "/ProductionBomMgr", component: Todo, isDeveloping: true},
@@ -77,10 +85,19 @@ export default createApplication({
       label: "采购管理",
       icon: markRaw(ShoppingCart),
       children: [
-        {label: "物料采购需求", name: SystemPages.material_requirement_mgr, path: "/MaterialRequirementMgr", component: MaterialRequirementMgr},
         {label: "物料采购单", name: SystemPages.purchase_order_mgr, path: "/PurchaseOrderMgr", component: Todo},
         {label: "成衣采购单", name: SystemPages.garment_purchase, path: "/GarmentPurchase", component: Todo, isDeveloping: true},
         {label: "工厂收料单", name: SystemPages.factory_receipt, path: "/FactoryReceipt", component: Todo, isDeveloping: true},
+      ]
+    },
+
+
+    {
+      label: "物流管理",
+      icon: markRaw(Truck),
+      children: [
+        {label: "订舱委托", name: SystemPages.booking_commission, path: "/BookingCommission", component: Todo, isDeveloping: true},
+        {label: "物料出口", name: SystemPages.material_export, path: "/MaterialExport", component: Todo, isDeveloping: true},
       ]
     },
 
@@ -101,14 +118,6 @@ export default createApplication({
       ]
     },
 
-    {
-      label: "物流管理",
-      icon: markRaw(Truck),
-      children: [
-        {label: "订舱委托", name: SystemPages.booking_commission, path: "/BookingCommission", component: Todo, isDeveloping: true},
-        {label: "物料出口", name: SystemPages.material_export, path: "/MaterialExport", component: Todo, isDeveloping: true},
-      ]
-    },
 
     {
       label: "财务管理",

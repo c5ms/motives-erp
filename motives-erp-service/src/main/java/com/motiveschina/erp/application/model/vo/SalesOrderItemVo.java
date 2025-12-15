@@ -22,7 +22,10 @@ public class SalesOrderItemVo {
     @Schema(description = "尺码")
     private String size;
 
-    @Schema(description = "数量")
-    private Integer originalQuantity;
+    @Schema(description = "总数量")
+    private Integer totalQuantity;
+
+    @Schema(description = "备注")
+    private String remark;
 }
 

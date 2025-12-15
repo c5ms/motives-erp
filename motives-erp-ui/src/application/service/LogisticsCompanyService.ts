@@ -1,4 +1,4 @@
-import type {LogisticsCompanyDto} from "@/application/model/dto/LogisticsCompanyDto.ts";
+import type LogisticsCompanyDto from "@/application/model/dto/LogisticsCompanyDto.ts";
 import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
 
 export default {

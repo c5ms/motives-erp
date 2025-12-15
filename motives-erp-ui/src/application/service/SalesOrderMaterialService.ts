@@ -1,4 +1,4 @@
-import type {SalesOrderMaterialDto} from "@/application/model/dto/SalesOrderMaterialDto.ts";
+import type SalesOrderMaterialDto from "@/application/model/dto/SalesOrderMaterialDto.ts";
 import SalesOrderMaterialStatus from "@/application/model/enums/SalesOrderMaterialStatus.ts";
 
 export default {
@@ -12,6 +12,17 @@ export default {
 
   canRevoke(material: SalesOrderMaterialDto) {
     return !!material.id && material.status === SalesOrderMaterialStatus.SUBMITTED.name;
+  },
+
+  canEdit(material: SalesOrderMaterialDto) {
+    return !material.id || (
+      material.status === SalesOrderMaterialStatus.DRAFT.name ||
+      material.status === SalesOrderMaterialStatus.CANCELED.name
+    );
+  },
+
+  canDelete(material: SalesOrderMaterialDto) {
+    return !!material.id && material.status === SalesOrderMaterialStatus.DRAFT.name;
   },
 
 }

@@ -62,14 +62,30 @@
               <div class="space-y-1">
                 <app-panel title="基本信息">
                   <div class="grid grid-cols-2">
-                    <el-form-item label="物流公司名称" prop="name" :rules="[{required:true,message:'物流公司名称必填'}]"><el-input v-model.trim="logisticsCompanyEditor.data.name" maxlength="200" clearable/></el-form-item>
-                    <el-form-item label="英文名" prop="nameEn"><el-input v-model.trim="logisticsCompanyEditor.data.nameEn" maxlength="200" clearable/></el-form-item>
-                    <el-form-item label="简称" prop="shortName" :rules="[{required:true,message:'物流公司简称必填'}]"><el-input v-model.trim="logisticsCompanyEditor.data.shortName" maxlength="100" clearable/></el-form-item>
-                    <el-form-item label="国家" prop="country"><app-dict-select v-model="logisticsCompanyEditor.data.country" :dictionary="bizDictionary.Country" placeholder="请选择" clearable/></el-form-item>
-                    <el-form-item label="地区" prop="region"><el-input v-model.trim="logisticsCompanyEditor.data.region" maxlength="100" clearable/></el-form-item>
-                    <el-form-item label="法人代表" prop="legalRepresentative"><el-input v-model.trim="logisticsCompanyEditor.data.legalRepresentative" maxlength="100" clearable/></el-form-item>
-                    <el-form-item label="注册资本" prop="registeredCapital"><el-input v-model.trim="logisticsCompanyEditor.data.registeredCapital" maxlength="20" clearable/></el-form-item>
-                    <el-form-item label="统一信用代码" prop="unifiedCode"><el-input v-model.trim="logisticsCompanyEditor.data.unifiedCode" maxlength="100" clearable/></el-form-item>
+                    <el-form-item label="物流公司名称" prop="name" :rules="[{required:true,message:'物流公司名称必填'}]">
+                      <el-input v-model.trim="logisticsCompanyEditor.data.name" maxlength="200" clearable/>
+                    </el-form-item>
+                    <el-form-item label="英文名" prop="nameEn">
+                      <el-input v-model.trim="logisticsCompanyEditor.data.nameEn" maxlength="200" clearable/>
+                    </el-form-item>
+                    <el-form-item label="简称" prop="shortName" :rules="[{required:true,message:'物流公司简称必填'}]">
+                      <el-input v-model.trim="logisticsCompanyEditor.data.shortName" maxlength="100" clearable/>
+                    </el-form-item>
+                    <el-form-item label="国家" prop="country">
+                      <app-dict-select v-model="logisticsCompanyEditor.data.country" :dictionary="bizDictionary.Country" placeholder="请选择" clearable/>
+                    </el-form-item>
+                    <el-form-item label="地区" prop="region">
+                      <el-input v-model.trim="logisticsCompanyEditor.data.region" maxlength="100" clearable/>
+                    </el-form-item>
+                    <el-form-item label="法人代表" prop="legalRepresentative">
+                      <el-input v-model.trim="logisticsCompanyEditor.data.legalRepresentative" maxlength="100" clearable/>
+                    </el-form-item>
+                    <el-form-item label="注册资本" prop="registeredCapital">
+                      <el-input v-model.trim="logisticsCompanyEditor.data.registeredCapital" maxlength="20" clearable/>
+                    </el-form-item>
+                    <el-form-item label="统一信用代码" prop="unifiedCode">
+                      <el-input v-model.trim="logisticsCompanyEditor.data.unifiedCode" maxlength="100" clearable/>
+                    </el-form-item>
                   </div>
                   <el-form-item label="地址" prop="address">
                     <el-input v-model.trim="logisticsCompanyEditor.data.address" maxlength="500" clearable/>
@@ -83,16 +99,28 @@
                 </app-panel>
                 <app-panel title="联系信息">
                   <div class="grid grid-cols-2">
-                    <el-form-item label="电话" prop="phone" ><el-input v-model.trim="logisticsCompanyEditor.data.phone" maxlength="50" clearable/></el-form-item>
-                    <el-form-item label="传真" prop="fax"><el-input v-model.trim="logisticsCompanyEditor.data.fax" maxlength="50" clearable/></el-form-item>
-                    <el-form-item label="邮箱" prop="email"><el-input v-model.trim="logisticsCompanyEditor.data.email" maxlength="100" clearable/></el-form-item>
+                    <el-form-item label="电话" prop="phone">
+                      <el-input v-model.trim="logisticsCompanyEditor.data.phone" maxlength="50" clearable/>
+                    </el-form-item>
+                    <el-form-item label="传真" prop="fax">
+                      <el-input v-model.trim="logisticsCompanyEditor.data.fax" maxlength="50" clearable/>
+                    </el-form-item>
+                    <el-form-item label="邮箱" prop="email">
+                      <el-input v-model.trim="logisticsCompanyEditor.data.email" maxlength="100" clearable/>
+                    </el-form-item>
                   </div>
                 </app-panel>
                 <app-panel title="银行信息">
                   <div class="grid grid-cols-2">
-                    <el-form-item label="开户行" prop="bankName"><el-input v-model.trim="logisticsCompanyEditor.data.bankName" maxlength="200" clearable/></el-form-item>
-                    <el-form-item label="银行账户" prop="bankAccount"><el-input v-model.trim="logisticsCompanyEditor.data.bankAccount" maxlength="100" clearable/></el-form-item>
-                    <el-form-item label="Swift code" prop="swiftCode"><el-input v-model.trim="logisticsCompanyEditor.data.swiftCode" maxlength="50" clearable/></el-form-item>
+                    <el-form-item label="开户行" prop="bankName">
+                      <el-input v-model.trim="logisticsCompanyEditor.data.bankName" maxlength="200" clearable/>
+                    </el-form-item>
+                    <el-form-item label="银行账户" prop="bankAccount">
+                      <el-input v-model.trim="logisticsCompanyEditor.data.bankAccount" maxlength="100" clearable/>
+                    </el-form-item>
+                    <el-form-item label="Swift code" prop="swiftCode">
+                      <el-input v-model.trim="logisticsCompanyEditor.data.swiftCode" maxlength="50" clearable/>
+                    </el-form-item>
                   </div>
                   <el-form-item label="银行地址" prop="bankAddress">
                     <el-input v-model.trim="logisticsCompanyEditor.data.bankAddress" maxlength="500" clearable/>
@@ -139,9 +167,9 @@ import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import logisticsCompanyApi from '@/application/api/logisticsCompanyApi.ts';
-import type {LogisticsCompanyDto} from '@/application/model/dto/LogisticsCompanyDto';
-import type {LogisticsCompanyContactDto} from '@/application/model/dto/LogisticsCompanyContactDto';
-import type {LogisticsCompanyQuery} from '@/application/model/query/LogisticsCompanyQuery';
+import type LogisticsCompanyDto from '@/application/model/dto/LogisticsCompanyDto';
+import type LogisticsCompanyContactDto from '@/application/model/dto/LogisticsCompanyContactDto';
+import type LogisticsCompanyQuery from '@/application/model/query/LogisticsCompanyQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";

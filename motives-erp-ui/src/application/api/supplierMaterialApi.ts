@@ -1,7 +1,7 @@
 import http from "@/application/common/http";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
-import type {SupplierMaterialQuery} from "@/application/model/query/SupplierMaterialQuery.ts";
-import type {SupplierMaterialDto} from "@/application/model/dto/SupplierMaterialDto.ts";
+import type SupplierMaterialQuery from "@/application/model/query/SupplierMaterialQuery.ts";
+import type SupplierMaterialDto from "@/application/model/dto/SupplierMaterialDto.ts";
 
 const supplierMaterialApi = {
   query(params: SupplierMaterialQuery, page: PageQuery) {

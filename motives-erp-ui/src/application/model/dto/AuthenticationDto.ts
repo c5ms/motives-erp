@@ -1,7 +1,7 @@
-import type {Subject} from "./Subject";
-import type {UserDto} from "./UserDto";
+import type Subject from "./Subject";
+import type UserDto from "./UserDto";
 
-export interface AuthenticationDto {
+export default interface AuthenticationDto {
   subject?: Subject;
   user?: UserDto;
 }

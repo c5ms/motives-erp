@@ -1,9 +1,14 @@
 <script setup lang="ts">
 
-import {useTemplateRef, computed, nextTick} from "vue";
+import {computed, nextTick, useTemplateRef} from "vue";
 import utils from "@/framework/util/Utils.ts";
 
 const input = useTemplateRef('input')
+
+const $slots = defineSlots<{
+  default?: {},
+  suffix?: {},
+}>()
 
 const emits = defineEmits<{
   (e: 'update:modelValue', value: string | number): void;
@@ -18,7 +23,7 @@ const props = withDefaults(
     disabled?: boolean;
     display?: any;
     suffix?: string;
-    border?:boolean ;
+    border?: boolean;
     type?: 'text' | 'textarea' | 'number';
     precision?: number;
   }>(),
@@ -27,8 +32,7 @@ const props = withDefaults(
     disabled: false,
     display: null,
     type: 'text',
-    border:false,
-    type: 'text',
+    border: false,
     precision: undefined
   }
 )
@@ -50,11 +54,11 @@ const handleChange = () => {
 }
 
 const handleDblCLick = () => {
-  nextTick(()=>{
-    setTimeout(()=>{
+  nextTick(() => {
+    setTimeout(() => {
       (input.value as HTMLInputElement)!.focus()
       (input.value as HTMLInputElement)!.select();
-    },100)
+    }, 100)
   })
 }
 
@@ -107,11 +111,11 @@ const formattedDisplay = computed(() => {
     </template>
 
     <div v-if="!showInput"
-          :title="formattedDisplay"
-          class="app-inline-editor-display "
+         :title="formattedDisplay"
+         class="app-inline-editor-display "
          :class="{'border border-gray-100 bg-gray-50 px-1':props.border,'is-disabled': props.disabled}">
       <slot name="default" v-if="$slots.default"/>
-      <span v-else>{{ formattedDisplay || '-' }} {{suffix}}</span>
+      <span v-else>{{ formattedDisplay || '-' }} <slot name="suffix" v-if="$slots.suffix"/> {{ suffix }}</span>
     </div>
   </div>
 </template>
@@ -133,9 +137,10 @@ const formattedDisplay = computed(() => {
   }
 }
 
-.app-inline-editor-display{
- @apply font-bold text-blue-600 grow h-full ;
-  &.is-disabled{
+.app-inline-editor-display {
+  @apply font-bold text-blue-600 grow h-full ;
+
+  &.is-disabled {
     @apply line-through text-gray-300;
   }
 

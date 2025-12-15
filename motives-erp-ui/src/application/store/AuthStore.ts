@@ -1,7 +1,7 @@
 import {reactive} from "vue";
 import authApi from "@/application/api/authApi.ts";
-import type {LoginCommand} from "@/application/model/command/LoginCommand";
-import type {Subject} from "@/application/model/dto/Subject";
+import type LoginCommand from "@/application/model/command/LoginCommand";
+import type Subject from "@/application/model/dto/Subject";
 import {AbstractStore} from "@/application/store/AbstractStore.ts";
 
 const anonymous: Subject = {

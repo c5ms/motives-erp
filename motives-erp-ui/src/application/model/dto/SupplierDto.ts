@@ -1,6 +1,6 @@
 import type {SupplierContactDto} from "./SupplierContactDto";
 
-export interface SupplierDto {
+export default interface SupplierDto {
   id?: number;
   version?: number;
   name?: string;

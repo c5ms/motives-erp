@@ -129,8 +129,8 @@ public class SalesOrder extends AbstractDomainRoot {
     /**
      * 执行规划ID
      */
-    @Column(name = "execution_id")
-    private Long executionId;
+    @Column(name = "plan_id")
+    private Long planId;
 
     /**
      * 品名
@@ -260,7 +260,7 @@ public class SalesOrder extends AbstractDomainRoot {
     }
 
 
-    public boolean isPurchasable() {
+    public boolean isEffective() {
         return this.status == SalesOrderStatus.EFFECTIVE;
     }
 
