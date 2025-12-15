@@ -15,26 +15,26 @@ public class SettlementOrderPayee {
     /**
      * 收款名称
      */
-    @Column(name = "payer_name", length = 50)
+    @Column(name = "payee_name", length = 50)
     private String payeeName;
 
     /**
      * 收款账户
      */
-    @Column(name = "payer_account", length = 50)
+    @Column(name = "payee_account", length = 50)
     private String payeeAccount;
 
     /**
      * swiftCode
      */
-    @Column(name = "swift_code", length = 50)
-    private String swiftCode;
+    @Column(name = "payee_swift_code", length = 50)
+    private String payeeSwiftCode;
 
 
     /**
      * 收款银行地址
      */
-    @Column(name = "payer_bank_address", length = 50)
+    @Column(name = "payee_bank_address", length = 50)
     private String payeeBankAddress;
 
 }

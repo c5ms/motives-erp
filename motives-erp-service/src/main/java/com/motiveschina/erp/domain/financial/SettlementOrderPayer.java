@@ -27,8 +27,8 @@ public class SettlementOrderPayer {
     /**
      * swiftCode
      */
-    @Column(name = "swift_code", length = 50)
-    private String swiftCode;
+    @Column(name = "payer_swift_code", length = 50)
+    private String payerSwiftCode;
 
     /**
      * 付款银行地址
