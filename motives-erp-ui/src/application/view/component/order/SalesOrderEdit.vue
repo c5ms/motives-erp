@@ -23,12 +23,12 @@
           <el-form ref="salesOrderForm" :model="salesOrderDetail.data" label-width="10em" class="pr-24">
             <div class="grid grid-cols-4">
               <el-form-item label="客户" prop="customerId" :rules="[{required: true, message: '客户名称必填'}]">
-                {{salesOrderDetail.data.customerName}}
+                {{ salesOrderDetail.data.customerName }}
               </el-form-item>
               <el-form-item label="报价" prop="quotationItemId">
                 <div class="flex gap-2 items-center">
                   <div v-if="salesOrderDetail.data.quotation">
-                    {{ utils.formatter.money(salesOrderDetail.data.quotation?.unitPrice || 0, {currency:salesOrderDetail.data.quotation?.currency}) }}
+                    {{ utils.formatter.money(salesOrderDetail.data.quotation?.unitPrice || 0, {currency: salesOrderDetail.data.quotation?.currency}) }}
                   </div>
                   <div v-else>
                     未选择
@@ -127,7 +127,7 @@
 <script setup lang="ts">
 import {useTemplateRef} from "vue";
 import AppPage from "@/framework/component/AppPage.vue";
-import type {SalesOrderDto} from "@/application/model/dto/SalesOrderDto";
+import type SalesOrderDto from "@/application/model/dto/SalesOrderDto";
 import salesOrderApi from "@/application/api/salesOrderApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {Back, Check, Delete, Edit, FileText} from "@icon-park/vue-next";
@@ -145,7 +145,7 @@ import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import utils from "@/framework/util/Utils.ts";
-import type {QuotationItemDto} from "@/application/model/dto/QuotationItemDto.ts";
+import type QuotationItemDto from "@/application/model/dto/QuotationItemDto.ts";
 
 const props = defineProps<{
   id: number;

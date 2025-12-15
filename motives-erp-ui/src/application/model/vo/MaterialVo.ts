@@ -1,4 +1,4 @@
-export interface MaterialVo {
+export default interface MaterialVo {
   id?: number;
   name?: string;
   subcategory?: string;

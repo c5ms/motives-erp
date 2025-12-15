@@ -100,7 +100,7 @@ public class SalesOrderDto {
     private QuotationItemVo quotation;
 
     @Schema(description = "执行规划ID")
-    private Long executionId;
+    private Long planId;
 
     @Size(max = 50, message = "品名长度不能超过50个字符")
     @Schema(description = "品名")

@@ -1,6 +1,6 @@
-import type {QuotationItemDto} from "./QuotationItemDto";
+import type QuotationItemDto from "./QuotationItemDto";
 
-export interface QuotationDto {
+export default interface QuotationDto {
   id?: number;
   version?: number;
   no?: string;

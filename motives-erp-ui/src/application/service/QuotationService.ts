@@ -1,4 +1,4 @@
-import type {QuotationDto} from "@/application/model/dto/QuotationDto.ts";
+import type QuotationDto from "@/application/model/dto/QuotationDto.ts";
 import QuotationStatus from "@/application/model/enums/QuotationStatus.ts";
 
 export default {

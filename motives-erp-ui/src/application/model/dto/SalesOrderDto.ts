@@ -1,9 +1,9 @@
-import type {SalesOrderBudget} from "./SalesOrderBudget";
-import type {SalesOrderItemDto} from "./SalesOrderItemDto";
-import type {SalesOrderSampleDto} from "./SalesOrderSampleDto";
-import type {QuotationItemVo} from "../vo/QuotationItemVo";
+import type SalesOrderBudget from "./SalesOrderBudget";
+import type SalesOrderItemDto from "./SalesOrderItemDto";
+import type SalesOrderSampleDto from "./SalesOrderSampleDto";
+import type QuotationItemVo from "../vo/QuotationItemVo";
 
-export interface SalesOrderDto {
+export default interface SalesOrderDto {
   id?: number;
   version?: number;
   no?: string;
@@ -23,7 +23,7 @@ export interface SalesOrderDto {
   quotation?: QuotationItemVo | null;
   quotationId?: number | null;
   quotationItemId?: number | null;
-  executionId?: number | null;
+  planId?: number | null;
   productName?: string;
   currency?: string;
   unit?: string;

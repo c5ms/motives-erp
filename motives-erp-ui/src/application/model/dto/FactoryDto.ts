@@ -1,6 +1,6 @@
-import type {FactoryContactDto} from "./FactoryContactDto";
+import type FactoryContactDto from "./FactoryContactDto";
 
-export interface FactoryDto {
+export default interface FactoryDto {
   id?: number;
   version?: number;
   name?: string;

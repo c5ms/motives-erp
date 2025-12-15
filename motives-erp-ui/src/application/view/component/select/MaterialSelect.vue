@@ -36,7 +36,7 @@ import {get} from "@vueuse/core";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
-import type {MaterialDto} from "@/application/model/dto/MaterialDto.ts";
+import type MaterialDto from "@/application/model/dto/MaterialDto.ts";
 
 const props = defineProps<{
   disabled?: boolean
@@ -55,7 +55,7 @@ const onSelect = (id: MaterialDto) => {
   emits('change', get(dto))
 }
 
-watch(()=>props.category, () => {
+watch(() => props.category, () => {
   input.value = null
 })
 

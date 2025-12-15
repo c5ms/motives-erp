@@ -1,4 +1,4 @@
-export interface SalesOrderItemDto {
+export default interface SalesOrderItemDto {
   id?: number;
   color?: string;
   colorEn?: string;

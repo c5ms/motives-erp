@@ -7,6 +7,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Data
@@ -36,6 +37,9 @@ public class SalesOrderVo {
 
     @Schema(description = "交期日期")
     private LocalDate deliveryDate;
+
+    @Schema(description = "总数量")
+    private Integer totalQuantity;
 
     @Schema(description = "成衣单位")
     private String unit;
