@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.order;
 
+import cn.hutool.core.util.NumberUtil;
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.order.support.SalesOrderMaterialColorListConverter;
@@ -14,6 +15,7 @@ import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.apache.commons.collections4.CollectionUtils;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -227,6 +229,7 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
      */
     public void submit() {
         AssertionUtils.mustNot(this.status == SalesOrderMaterialStatus.SUBMITTED, INVALID_STATUS);
+        AssertionUtils.mustNot(this.hasConsumption(), INVALID_STATUS.message("物料用量为0，不可提交"));
         this.status = SalesOrderMaterialStatus.SUBMITTED;
     }
 
@@ -235,11 +238,20 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
      */
     public void revoke() {
         AssertionUtils.must(this.status == SalesOrderMaterialStatus.SUBMITTED, INVALID_STATUS);
-        if (this.isPurchased()) {
+        AssertionUtils.mustNot(this.hasAcquired(), INVALID_STATUS.message("该物料已采购，不能撤销"));
+        if (this.hasAcquired()) {
             this.status = SalesOrderMaterialStatus.CANCELED;
         } else {
             this.status = SalesOrderMaterialStatus.DRAFT;
         }
+    }
+
+
+    private boolean hasConsumption() {
+        if (this.isColorSeparated) {
+            return NumberUtil.nullToZero(this.consumption).compareTo(BigDecimal.ZERO) >= 0;
+        }
+        return CollectionUtils.isNotEmpty(this.consumptions);
     }
 
     /**
@@ -252,15 +264,15 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     /**
      * 是否有采购过
      */
-    public boolean isPurchased() {
-        return this.progress.isPurchased();
+    public boolean hasAcquired() {
+        return this.acquiredQty.compareTo(BigDecimal.ZERO) > 0;
     }
 
     /**
      * 是否采购完成
      */
     public boolean isCompleted() {
-        return this.progress.isCompleted();
+        return this.progress == SalesOrderMaterialProgress.COMPLETED;
     }
 
 
@@ -366,7 +378,11 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
         var anyAcquired = plans.stream().anyMatch(MrpTracking::hasAcquiredAny);
 
         if (allCompleted) {
-            this.progress = SalesOrderMaterialProgress.COMPLETED;
+            if (totalDemandQty.compareTo(BigDecimal.ZERO) <= 0) {
+                this.progress = SalesOrderMaterialProgress.PENDING;
+            } else {
+                this.progress = SalesOrderMaterialProgress.COMPLETED;
+            }
         } else if (allPending) {
             this.progress = SalesOrderMaterialProgress.PENDING;
         } else if (anyAcquired) {

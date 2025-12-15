@@ -77,6 +77,9 @@ public class MaterialRequirement implements MrpTracking {
     @Column(name = "sales_order_item_id", nullable = false)
     private Long salesOrderItemId;
 
+    @Column(name = "sales_order_material_id", nullable = false)
+    private Long salesOrderMaterialId;
+
     public static MaterialRequirement empty() {
         return new MaterialRequirement();
     }
@@ -124,6 +127,7 @@ public class MaterialRequirement implements MrpTracking {
         AssertionUtils.must(getStatus() != MaterialRequirementStatus.COMPLETED, ALREADY_COMPLETED);
 
         fulfill.setRequirement(this);
+        fulfill.setSalesOrderMaterialId(this.getSalesOrderMaterialId());
         this.fulfills.add(fulfill);
         this.tidy();
     }

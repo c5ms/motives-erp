@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Slf4j
 @Component
@@ -20,6 +21,17 @@ public class MaterialPlanManager {
     private final MaterialRepository materialRepository;
     private final MaterialPlanRepository materialPlanRepository;
     private final SalesOrderMaterialRepository salesOrderMaterialRepository;
+    private final MaterialFulfillmentRepository materialFulfillmentRepository;
+
+    public void generateFor(SalesOrderMaterial material, List<SalesOrder> orders) {
+        var materialPlans = orders.stream()
+            .filter(SalesOrder::isEffective)
+            .map(order -> generateFor(material, order))
+            .filter(java.util.Objects::nonNull)
+            .toList();
+        material.updateProgress(materialPlans);
+    }
+
 
     public MaterialPlan generateFor(SalesOrderMaterial soMaterial, SalesOrder order) {
         var material = materialRepository.require(soMaterial.getMaterialId());
@@ -41,7 +53,7 @@ public class MaterialPlanManager {
 
         if (plan.isEmpty()) {
             materialPlanRepository.delete(plan);
-        }else{
+        } else {
             materialPlanRepository.save(plan);
         }
 
@@ -54,8 +66,6 @@ public class MaterialPlanManager {
         plan.addFulfillment(requirementId, fulfillment);
         materialPlanRepository.save(plan);
 
-        ServiceUtils.publishServiceEvent(MaterialFulfilledEvent.of(fulfillment));
-
         if (plan.getType() == MaterialPlanType.SALES_ORDER) {
             var plans = materialPlanRepository.findBySalesOrderMaterialId(plan.getSalesOrderMaterialId());
             var soMaterial = salesOrderMaterialRepository.require(plan.getSalesOrderMaterialId());
@@ -63,7 +73,6 @@ public class MaterialPlanManager {
             salesOrderMaterialRepository.save(soMaterial);
         }
     }
-
 
     private MaterialRequirement createRequirement(SalesOrderMaterial soMaterial, SalesOrderItem item) {
         if (!soMaterial.isReadyForMrp()) {
@@ -79,6 +88,11 @@ public class MaterialPlanManager {
             .of(material, demandQty, materialColor, materialSize)
             .forSalesOrder(order.getId(), item.getId())
             .forCustomerStyle(customer, order.getStyleNo());
+    }
+
+    public boolean hasAnyFulfills(SalesOrderMaterial soMaterial) {
+        int fulfillCountOfIt = materialFulfillmentRepository.countBySalesOrderMaterialId(soMaterial.getId());
+        return fulfillCountOfIt > 0;
     }
 
 

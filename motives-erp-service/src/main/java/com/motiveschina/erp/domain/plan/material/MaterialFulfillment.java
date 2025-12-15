@@ -28,6 +28,9 @@ public class MaterialFulfillment {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private MaterialRequirement requirement;
 
+    @Column(name = "sales_order_material_id", nullable = false)
+    private Long salesOrderMaterialId;
+
     @Column(name = "type", nullable = false, length = 20)
     private MaterialFulfillmentType type;
 

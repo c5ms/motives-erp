@@ -142,7 +142,7 @@ public class MaterialPlan implements MrpTracking {
 
     public void mergeRequirements(List<MaterialRequirement> newRequirements) {
         var protectedRequirements = this.requirements.stream()
-            .filter(materialRequirement -> !materialRequirement.isPendingAll())
+            .filter(MaterialRequirement::hasAcquiredAny)
             .collect(Collectors.toMap(MaterialRequirement::key, req -> req));
 
         var newRequirementsMap = newRequirements.stream()
@@ -172,6 +172,7 @@ public class MaterialPlan implements MrpTracking {
         this.requirements.clear();
         this.requirements.addAll(mergedRequirements);
         this.requirements.forEach(r -> r.setPlan(this));
+        this.requirements.forEach(r -> r.setSalesOrderMaterialId(this.salesOrderMaterialId));
     }
 
     public void tidy() {
