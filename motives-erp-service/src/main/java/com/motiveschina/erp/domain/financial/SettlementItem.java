@@ -32,43 +32,27 @@ public class SettlementItem extends AbstractDomainRoot {
     /**
      * 采购明细ID
      */
-    @Column(name = "purchase_item_id")
-    private Long purchaseItemId;
+    @Column(name = "purchase_order_item_id")
+    private Long purchaseOrderItemId;
+
 
     /**
      * 生产明细ID
      */
-    @Column(name = "production_item_id")
-    private Long productionItemId;
+    @Column(name = "production_order_item_id")
+    private Long productionOrderItemId;
 
     /**
-     * 出运交付明细ID
+     * 出运明细ID
      */
-    @Column(name = "delivery_item_id")
-    private Long deliveryItemId;
+    @Column(name = "delivery_order_item_id")
+    private Long deliveryOrderItemId;
+
 
     /**
-     *  合同单价
+     * 已结算数量
      */
-    @Column(name = "contract_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal contractPrice = BigDecimal.ZERO;
-
-    /**
-     * 合同数量
-     */
-    @Column(name = "contract_quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal contractQuantity = BigDecimal.ZERO;
-
-    /**
-     * 结算总数量
-     */
-    @Column(name = "quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal quantity = BigDecimal.ZERO;
-
-    /**
-     * 备注
-     */
-    @Column(name = "remark", length = 200)
-    private String remark;
+    @Column(name = "settled_quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal settledQuantity = BigDecimal.ZERO;
 
 }
