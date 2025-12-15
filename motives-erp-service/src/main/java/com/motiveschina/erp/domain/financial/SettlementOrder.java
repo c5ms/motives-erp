@@ -34,8 +34,8 @@ public class SettlementOrder extends AbstractDomainRoot {
     /**
      * 支付单ID
      */
-    @Column(name = "settlement_order_payment_id")
-    private Long paymentId;
+    @Column(name = "payment_order_id")
+    private Long paymentOrderId;
 
     /**
      * 结算业务类型
@@ -44,23 +44,6 @@ public class SettlementOrder extends AbstractDomainRoot {
     @Column(name = "type", length = 20)
     private SettlementBizType type;
 
-    /**
-     * 付款阶段 (如预付、到货款、尾款等)
-     */
-    @Column(name = "payment_stage", length = 20)
-    private String paymentStage;
-
-    /**
-     * 付款人信息
-     */
-    @Embedded
-    private SettlementOrderPayer payer;
-
-    /**
-     * 收款人信息
-     */
-    @Embedded
-    private SettlementOrderPayee payee;
 
     /**
      * 金额
@@ -83,21 +66,15 @@ public class SettlementOrder extends AbstractDomainRoot {
     /**
      * 状态
      */
-    @Enumerated(EnumType.STRING)
+     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
-    private SettlementOrderStatus status = SettlementOrderStatus.UNPAID;
+    private SettlementOrderStatus status = SettlementOrderStatus.DRAFT;
 
     /**
      * 备注
      */
     @Column(name = "remark", length = 500)
     private String remark;
-
-    /**
-     * 完成时间
-     */
-    @Column(name = "complete_time")
-    private LocalDateTime completeTime;
 
 
 }
