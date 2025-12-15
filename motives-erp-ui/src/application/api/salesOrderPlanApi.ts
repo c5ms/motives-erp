@@ -73,7 +73,7 @@ const salesOrderPlanApi = {
   },
 
   submitMaterialPlan(planId: number) {
-    return http.post(`salesOrderPlan.generateMaterialPlan?planId=${planId}`);
+    return http.post(`salesOrderPlan.submitMaterialPlan?planId=${planId}`);
   },
 
   submitProductionPlan(planId: number) {
