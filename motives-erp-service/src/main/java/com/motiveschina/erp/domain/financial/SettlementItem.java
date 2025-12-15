@@ -44,7 +44,7 @@ public class SettlementItem extends AbstractDomainRoot {
     /**
      * 生产明细ID
      */
-    @Column(name = "fabric_item_id")
+    @Column(name = "production_item_id")
     private Long productionItemId;
 
     /**
