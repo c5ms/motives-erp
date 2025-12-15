@@ -15,6 +15,7 @@ export const SystemPages = {
   system_config: 'system.config',
   system_size_mgr: 'system.size.mgr',
   system_size_group_mgr: 'system.size.group.mgr',
+  system_file_mgr: 'system.file.mgr',
 
   // 审批管理
   approval_task_mgr: 'approval.task.mgr',
