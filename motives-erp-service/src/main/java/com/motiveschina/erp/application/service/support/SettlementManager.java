@@ -23,6 +23,10 @@ public class SettlementManager {
 
     private final SettlementRepository settlementRepository;
 
+    /**
+     * 创建结算项
+     * @param materialPurchaseOrder
+     */
     @Transactional(rollbackFor = Exception.class)
     public void generateSettlement(MaterialPurchaseOrder materialPurchaseOrder) {
         AssertionUtils.must(materialPurchaseOrder != null && materialPurchaseOrder.getId() != null, Settlement.SETTLEMENT_ERROR);
@@ -36,6 +40,15 @@ public class SettlementManager {
         }
         var settlement = buildSettlement(materialPurchaseOrder);
         settlementRepository.save(settlement);
+    }
+
+    /**
+     * 废除结算项
+     * @param materialPurchaseOrder
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void invalidateSettlement(MaterialPurchaseOrder materialPurchaseOrder) {
+       //todo 后续实现，如果产生结算提交，不可作废
     }
 
     private Settlement buildSettlement(MaterialPurchaseOrder order) {
