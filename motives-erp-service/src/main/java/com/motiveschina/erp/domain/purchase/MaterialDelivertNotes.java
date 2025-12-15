@@ -51,11 +51,11 @@ public class MaterialDelivertNotes extends AbstractDomainRoot {
     private No lotNo;
 
     /**
-     * 送货类型（工厂|仓库）
+     * 送货目的地类型（工厂|仓库）
      */
     @Enumerated(EnumType.STRING)
-    @Column(name = "material_delivery_notes_type", length = 20)
-    private MaterialDeliveryNotesType materialDeliveryNotesType = MaterialDeliveryNotesType.FACTORY;
+    @Column(name = "destination_type", length = 20)
+    private MaterialDeliveryDestinationType destinationType = MaterialDeliveryDestinationType.FACTORY;
 
     /**
      * 工厂
@@ -164,11 +164,11 @@ public class MaterialDelivertNotes extends AbstractDomainRoot {
     private String remark;
 
     /**
-     * 送货状态（未发出|已发出|已签收）
+     * 送货进展（未发出|已发出|已签收）
      */
     @Enumerated(EnumType.STRING)
-    @Column(name = "delivery_status", length = 20)
-    private MaterialDeliveryNotesDeliveryStatus deliveryStatus = MaterialDeliveryNotesDeliveryStatus.NOT_SENT;
+    @Column(name = "delivery_progress", length = 20)
+    private MaterialDeliveryProgress deliveryProgress = MaterialDeliveryProgress.NOT_SENT;
 
     /**
      * 状态（草稿|提交）
