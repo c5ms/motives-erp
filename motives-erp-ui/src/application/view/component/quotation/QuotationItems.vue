@@ -26,8 +26,9 @@
         <span v-else-if="row.item.unitPrice && row.item.currency">{{ utils.formatter.money(row.item.unitPrice, {currency: row.item.currency}) }}</span>
         <span v-else>-</span>
       </el-table-column>
-      <el-table-column label="GP%" prop="item.gp" width="90" align="right" v-slot="{row}">
-        <span>{{ utils.formatter.number(row.item.gp) }}%</span>
+      <el-table-column label="GP%" prop="item.gp" width="90" align="right"  v-slot="{row}">
+        <span v-if="row.item.gp != null && !isNaN(row.item.gp)">{{ utils.formatter.number(row.item.gp, {digits: 2}) }}%</span>
+        <span v-else>-</span>
       </el-table-column>
       <el-table-column label="币种" prop="item.currency" width="90" align="center" v-slot="{row}">
         <app-dict-select v-model="row.item.currency" :dictionary="bizDictionary.Currency" v-if="row.isEditing && quotationUtils.canEdit(quotation)" @change="markChanged(row)" placeholder="全部" clearable/>
@@ -56,6 +57,7 @@
 </template>
 
 <script setup lang="ts">
+import {watch, toRefs} from "vue";
 import {Back, Check, Copy, Delete, Edit, Plus, TableFile} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import quotationApi from "@/application/api/quotationApi.ts";
@@ -80,7 +82,16 @@ const props = defineProps<{
 
 const loading = useLoading()
 const emits = defineEmits(['saved'])
-const {id, items} = props.quotation
+const {id, items} = toRefs(props.quotation)
+
+const calculateGp = (item: QuotationItemDto) => {
+  if (item.unitPrice != null && item.unitCost != null && item.unitPrice > 0) {
+    const gp = ((item.unitPrice - item.unitCost) / item.unitPrice) * 100
+    item.gp = Number(gp.toFixed(2))
+  } else {
+    item.gp = undefined
+  }
+}
 
 const {
   markChanged,
@@ -92,10 +103,28 @@ const {
   restore,
   getChangedItems,
   merge,
+  initial,
   editableItems,
   isAnyEditing,
   isAnyChange
-} = useArrayEditor<QuotationItemDto>(items || [])
+} = useArrayEditor<QuotationItemDto>((items.value || []).map(item => {
+  if (item.gp == null || isNaN(item.gp)) {
+    calculateGp(item);
+  }
+  return item;
+}))
+
+watch(items, (newItems) => {
+  if (newItems) {
+    const itemsWithGp = newItems.map(item => {
+      if (item.gp == null || isNaN(item.gp)) {
+        calculateGp(item);
+      }
+      return item;
+    });
+    initial(itemsWithGp);
+  }
+}, {deep: true})
 
 const cancelEdit = async () => {
   if (isAnyChange.value) {
@@ -143,16 +172,6 @@ const copyOne = (idx: number, from: QuotationItemDto) => {
   delete cloned.id
   delete cloned.version
   insertItem(idx + 1, cloned)
-}
-
-
-const calculateGp = (item: QuotationItemDto) => {
-  if (item.unitPrice != null && item.unitCost != null && item.unitPrice > 0) {
-    const gp = ((item.unitPrice - item.unitCost) / item.unitPrice) * 100
-    item.gp = Number(gp.toFixed(2))
-  } else {
-    item.gp = undefined
-  }
 }
 
 const handleUnitCostChange = (row: EditableItem<QuotationItemDto>) => {
