@@ -35,7 +35,7 @@ import lombok.experimental.FieldNameConstants;
 @Getter
 @Setter
 @FieldNameConstants
-public class DeliveryNotes extends AbstractDomainRoot {
+public class MaterialDelivertNotes extends AbstractDomainRoot {
 
     /**
      * 采购单
@@ -45,24 +45,17 @@ public class DeliveryNotes extends AbstractDomainRoot {
     private MaterialPurchaseOrder materialPurchaseOrder;
 
     /**
-     * 采购合同号
-     */
-    @Convert(converter = NoJpaConverter.class)
-    @Column(name = "purchase_contract_no", length = 50)
-    private No purchaseContractNo;
-
-    /**
      * 送货批次号
      */
     @Column(name = "lot_no", length = 50)
-    private String lotNo;
+    private No lotNo;
 
     /**
      * 送货类型（工厂|仓库）
      */
     @Enumerated(EnumType.STRING)
-    @Column(name = "delivery_type", length = 20)
-    private DeliveryNotesTypeStatus deliveryType;
+    @Column(name = "material_delivery_notes_type", length = 20)
+    private MaterialDeliveryNotesType materialDeliveryNotesType = MaterialDeliveryNotesType.FACTORY;
 
     /**
      * 工厂
@@ -175,13 +168,13 @@ public class DeliveryNotes extends AbstractDomainRoot {
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "delivery_status", length = 20)
-    private DeliveryNotesDeliveryStatus deliveryStatus = DeliveryNotesDeliveryStatus.NOT_SENT;
+    private MaterialDeliveryNotesDeliveryStatus deliveryStatus = MaterialDeliveryNotesDeliveryStatus.NOT_SENT;
 
     /**
      * 状态（草稿|提交）
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
-    private DeliveryNotesStatus status = DeliveryNotesStatus.DRAFT;
+    private MaterialDeliveryNotesStatus status = MaterialDeliveryNotesStatus.DRAFT;
 
 }
