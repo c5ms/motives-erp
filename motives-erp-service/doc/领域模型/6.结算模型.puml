@@ -24,9 +24,14 @@ class 船务合同  {
 }
 
 class Settlement {
-  + contractId：合同ID
+  + purchaseOrderId：采购单ID
+  + productionOrderId：生产单ID
+  + deliveryOrderId：出运单ID
   + type：结算业务类型：面料|辅料|生产|船务
-  + totalAmount:结算总金额
+  + contractAmount:合同金额(包含合同其他费用)
+  + totalAmount:结算金额
+  + deductionAmount:扣款金额
+  + payableAmount:应付金额
   + paidAmount:已付金额
   + unpaidAmount:未付金额
   + pendingAmount:结算中金额
@@ -39,48 +44,45 @@ class Settlement {
 class SettlementOrder {
     + no：结算单编号
     + settlementId：待结算项ID
-    + paymentId：支付单ID
+    + paymentOrderId：支付单ID
     + type：结算业务类型：面料|辅料|生产|船务
-    + paymentStage：付款阶段 (如预付、到货款、尾款等)
-    + payer：付款人信息
-    + payee：收款人信息
     + amount：金额
-    + status：状态(未支付|支付成功)
+    + status：状态(草稿|已生效)
     --
     + currency：付款币种
     + paymentMethod：结汇方式
     + remark：备注
-    + completeTime：完成时间
 }
-
-package 费用明细 {
-class SettlementPrimaryCost {
+class SettlementOrderItem {
    +  settlementId：待结算项ID
     + salesOrderId：销售订单号
     + fabricItemId：面料明细ID
     + accessoryItemId：辅料明细ID
     + productionItemId：生产明细ID
-    + shippingItemId：出运明细ID
+    + deliveryItemId：出运明细ID
    --
-    + contractPrice：合同单价
-    + contractQuantity：合同数量
     + price：结算单价
     + quantity：结算数量
+    + totalAmount：总金额
     + remark: 备注
 }
 
-class SettlementOtherCost {
-   + settlementId：待结算项ID
-   + salesOrderId：销售订单号
-   + type：费用来源(合同其他费用|结算其他费用)
-   + name：名称
-   + amount：金额
+class SettlementItem {
+   +  settlementId：待结算项ID
+    + salesOrderId：销售订单号
+    + fabricItemId：面料明细ID
+    + accessoryItemId：辅料明细ID
+    + productionItemId：生产明细ID
+    + deliveryItemId：出运明细ID
    --
-   + remark: 备注
-}
+    + contractPrice：合同单价
+    + contractQuantity：合同数量
+    + quantity：结算总数量
+    + remark: 备注
 }
 
-class SettlementOrderPayment {
+
+class paymentOrder {
   + no：支付单编号
   + bankNo：银行单号
   + payerInfo：付款人信息
@@ -101,20 +103,25 @@ class SettlementOrderPayment {
 
 Settlement  "1" --* "n" SettlementOrder
 
-Settlement  "1" --* "n" SettlementPrimaryCost
-Settlement  "1" --* "n" SettlementOtherCost
+SettlementOrder  "1" --* "n" SettlementOrderItem
+
+
+Settlement  "1" --* "n" SettlementItem
+
 
 SettlementOrder  "n" --* "1" SettlementOrderPayment : 合并支付
 
 ' 备注（完全保留原始文字）
 note top of SettlementOrder
+采购：
   核心规则：
   结算单单价、数量与合同单价、数量变化可能性:
-  + 供应商货较合同量发多了，也给结算了
+  + 供应商货较合同量发多了，也给结算了··
   + 供应商货较合同发少了，也满足需求，按实际结算
   + 供应商发货时产生了其他费用，费用核算到某一个物料单价上
   （财务和供应商结算关注是多少钱，发票多少，其实不关注具体业务的po）
   （需要考虑预付，是否产生SettlementOrder,还是直接生成支付单）
+    结算单部分的扣款在这里实现
 end note
 
 note top of SettlementOrderPayment

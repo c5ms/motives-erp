@@ -10,11 +10,11 @@ import lombok.experimental.FieldNameConstants;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "settlement_primary_cost")
+@Table(name = "settlement_item")
 @Getter
 @Setter
 @FieldNameConstants
-public class SettlementPrimaryCost extends AbstractDomainRoot {
+public class SettlementItem extends AbstractDomainRoot {
 
     /**
      * 待结算项
@@ -30,28 +30,22 @@ public class SettlementPrimaryCost extends AbstractDomainRoot {
     private Long salesOrderId;
 
     /**
-     * 面料明细ID
+     * 采购明细ID
      */
-    @Column(name = "fabric_item_id")
-    private Long fabricItemId;
-
-    /**
-     * 辅料明细ID
-     */
-    @Column(name = "accessory_item_id")
-    private Long accessoryItemId;
+    @Column(name = "purchase_item_id")
+    private Long purchaseItemId;
 
     /**
      * 生产明细ID
      */
-    @Column(name = "fabric_item_id")
+    @Column(name = "production_item_id")
     private Long productionItemId;
 
     /**
-     * 出运明细ID
+     * 出运交付明细ID
      */
-    @Column(name = "shipping_item_id")
-    private Long shippingItemId;
+    @Column(name = "delivery_item_id")
+    private Long deliveryItemId;
 
     /**
      *  合同单价
@@ -66,13 +60,7 @@ public class SettlementPrimaryCost extends AbstractDomainRoot {
     private BigDecimal contractQuantity = BigDecimal.ZERO;
 
     /**
-     * 结算单价
-     */
-    @Column(name = "price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal price = BigDecimal.ZERO;
-
-    /**
-     * 结算数量
+     * 结算总数量
      */
     @Column(name = "quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal quantity = BigDecimal.ZERO;

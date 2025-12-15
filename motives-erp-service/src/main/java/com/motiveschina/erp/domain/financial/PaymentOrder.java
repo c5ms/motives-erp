@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @FieldNameConstants
-public class SettlementOrderPayment extends AbstractDomainRoot {
+public class PaymentOrder extends AbstractDomainRoot {
 
     /**
      * 支付单编号
