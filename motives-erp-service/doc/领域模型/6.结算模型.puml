@@ -30,15 +30,15 @@ class Settlement {
   + type：结算业务类型：面料|辅料|生产|船务
   + contractAmount:合同金额(包含合同其他费用)
   + totalAmount:结算金额
-  + deductionAmount:扣款金额
+  + deductionAmount:扣补金额
   + payableAmount:应付金额
   + paidAmount:已付金额
   + unpaidAmount:未付金额
   + pendingAmount:结算中金额
+  + status:状态 待完成|已完成
   --
-  + currency: 币种
+  + currency: 结算币种
   + paymentMethod:结汇方式
-  + remark:备注
 }
 
 class SettlementOrder {
@@ -46,20 +46,19 @@ class SettlementOrder {
     + settlementId：待结算项ID
     + paymentOrderId：支付单ID
     + type：结算业务类型：面料|辅料|生产|船务
-    + amount：金额
+    + amount：结算金额
     + status：状态(草稿|已生效)
     --
-    + currency：付款币种
-    + paymentMethod：结汇方式
+    + currency: 结算币种
+    + paymentMethod:结汇方式
     + remark：备注
 }
 class SettlementOrderItem {
-   +  settlementId：待结算项ID
+    +  settlementId：待结算项ID
     + salesOrderId：销售订单号
-    + fabricItemId：面料明细ID
-    + accessoryItemId：辅料明细ID
-    + productionItemId：生产明细ID
-    + deliveryItemId：出运明细ID
+    + purchaseOrderItemId：采购明细ID
+    + productionOrderItemId：生产明细ID
+    + deliveryOrderItemId：出运明细ID
    --
     + price：结算单价
     + quantity：结算数量
@@ -69,26 +68,22 @@ class SettlementOrderItem {
 
 class SettlementItem {
    +  settlementId：待结算项ID
-    + salesOrderId：销售订单号
-    + fabricItemId：面料明细ID
-    + accessoryItemId：辅料明细ID
-    + productionItemId：生产明细ID
-    + deliveryItemId：出运明细ID
+   + salesOrderId：销售订单号
+   + purchaseOrderItemId：采购明细ID
+   + productionOrderItemId：生产明细ID
+   + deliveryOrderItemId：出运明细ID
    --
-    + contractPrice：合同单价
-    + contractQuantity：合同数量
-    + quantity：结算总数量
-    + remark: 备注
+    + settledQuantity：已结算数量
 }
 
 
-class paymentOrder {
+class PaymentOrder {
   + no：支付单编号
   + bankNo：银行单号
   + payerInfo：付款人信息
   + payeeInfo：收款人信息
   + amount：金额
-  + status：支付状态（(未支付|支付中|支付成功|支付失败)）
+  + status：支付状态（(未支付|支付中|支付成功|支付失败)
   --
   + currency：付款币种
   + paymentMethod：结汇方式
@@ -109,7 +104,7 @@ SettlementOrder  "1" --* "n" SettlementOrderItem
 Settlement  "1" --* "n" SettlementItem
 
 
-SettlementOrder  "n" --* "1" SettlementOrderPayment : 合并支付
+SettlementOrder  "n" --* "1" PaymentOrder : 合并支付
 
 ' 备注（完全保留原始文字）
 note top of SettlementOrder
@@ -124,7 +119,7 @@ note top of SettlementOrder
     结算单部分的扣款在这里实现
 end note
 
-note top of SettlementOrderPayment
+note top of PaymentOrder
   核心规则：
   1. 结算单金额可以批量选择合并支付
   2. 支付完成后同步更新结算单/待结算项的已付金额

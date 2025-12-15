@@ -52,7 +52,7 @@ public class SettlementOrder extends AbstractDomainRoot {
     private BigDecimal amount = BigDecimal.ZERO;
 
     /**
-     * 付款币种
+     * 结算币种
      */
     @Column(name = "currency", length = 20)
     private String currency;

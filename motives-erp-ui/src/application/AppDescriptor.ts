@@ -123,6 +123,10 @@ export default createApplication({
       label: "财务管理",
       icon: markRaw(BankCard),
       children: [
+        {label: "采购结算", name: SystemPages.payment_purchase, path: "/paymentPurchase", component: Todo, isDeveloping: true},
+        {label: "生产结算", name: SystemPages.payment_production, path: "/paymentProduction", component: Todo, isDeveloping: true},
+        {label: "出运结算", name: SystemPages.payment_delivery, path: "/paymentDelivery", component: Todo, isDeveloping: true},
+        {label: "费用登记", name: SystemPages.payment_register, path: "/PaymentRegister", component: Todo, isDeveloping: true},
         {label: "付款申请", name: SystemPages.payment_application, path: "/PaymentApplication", component: Todo, isDeveloping: true},
         {label: "付款执行", name: SystemPages.payment_execution, path: "/PaymentExecution", component: Todo, isDeveloping: true},
         {label: "财务决算", name: SystemPages.financial_settlement, path: "/FinancialSettlement", component: Todo, isDeveloping: true},
