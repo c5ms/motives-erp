@@ -10,6 +10,7 @@ const props = defineProps<{
 }>()
 
 const percentage = computed(() => {
+  if (props.total <= 0 && props.value > 0) return 100;
   if (props.total <= 0) return 0;
   let p = props.value / props.total * 100;
   return p > 100 ? 100 : p;
