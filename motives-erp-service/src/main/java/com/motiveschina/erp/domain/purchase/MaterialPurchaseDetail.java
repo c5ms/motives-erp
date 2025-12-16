@@ -21,12 +21,19 @@ import java.math.BigDecimal;
 @FieldNameConstants
 public class MaterialPurchaseDetail extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "物料采购明细状态无效");
+    public static final ErrorCode INVALID_PARAMS = SimpleErrorCode.of("INVALID_PARAMS", "参数不正确");
 
     /**
      * 物料需求
      */
-    @Column(name = "mrp_requirement_id")
-    private Long mrpRequirementId;
+    @Column(name = "material_requirement_id")
+    private Long materialRequirementId;
+
+    @Column(name = "sales_order_id", nullable = false)
+    private Long salesOrderId;
+
+    @Column(name = "sales_order_item_id", nullable = false)
+    private Long salesOrderItemId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_id")
