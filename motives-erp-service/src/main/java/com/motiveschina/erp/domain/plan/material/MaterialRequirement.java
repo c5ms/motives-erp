@@ -50,10 +50,7 @@ public class MaterialRequirement implements MrpTracking {
     private Material material;
 
     @Column(name = "material_color")
-    private String materialColor;
-
-    @Column(name = "material_size")
-    private String materialSize;
+    private MaterialConfig config;
 
     @Embedded
     private MaterialQuantity quantity = MaterialQuantity.empty();
@@ -85,12 +82,11 @@ public class MaterialRequirement implements MrpTracking {
         return new MaterialRequirement();
     }
 
-    public static MaterialRequirement of(Material material, MaterialQuantity quantity, String materialColor, String materialSize) {
+    public static MaterialRequirement of(Material material, MaterialQuantity quantity, MaterialConfig config) {
         var requirement = new MaterialRequirement();
         requirement.material = material;
-        requirement.materialColor = materialColor;
-        requirement.materialSize = materialSize;
         requirement.quantity = quantity;
+        requirement.config = config;
         requirement.status = MaterialRequirementStatus.PENDING;
         return requirement;
     }

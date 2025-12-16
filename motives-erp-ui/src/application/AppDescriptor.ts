@@ -25,7 +25,6 @@ import StyleMgr from "@/application/view/mgr/StyleMgr.vue";
 import SysFileMgr from "@/application/view/mgr/SysFileMgr.vue";
 import DevTestMgr from "@/application/view/mgr/DevTestMgr.vue";
 import NotFound from "@/application/view/page/NotFound.vue";
-import SalesOrderEdit from "@/application/view/component/order/SalesOrderEdit.vue";
 
 export default createApplication({
   useAuth: false,

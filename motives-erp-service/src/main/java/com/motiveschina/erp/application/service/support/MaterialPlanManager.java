@@ -84,8 +84,9 @@ public class MaterialPlanManager {
         var demandQty = MaterialQuantity.ofDemand(soMaterial.calculateDemandQty(item));
         var materialColor = soMaterial.getMaterialColorBy(item).orElse(null);
         var materialSize = soMaterial.getMaterialSizeBy(item).orElse(null);
+        var materialConfig = MaterialConfig.of(materialColor, materialSize, soMaterial.getConsumption(), soMaterial.getLossRate());
         return MaterialRequirement
-            .of(material, demandQty, materialColor, materialSize)
+            .of(material, demandQty, materialConfig)
             .forSalesOrder(order.getId(), item.getId())
             .forCustomerStyle(customer, order.getStyleNo());
     }

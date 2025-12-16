@@ -163,10 +163,11 @@ public class SalesOrderPlanService {
         AssertionUtils.mustNot(materialPlanManager.hasAnyFulfills(material), SalesOrderMaterial.INVALID_STATUS.message("物料已采购，无法撤销"));
 
         material.revoke();
-        salesOrderMaterialRepository.save(material);
 
         var orders = material.getPlan().getOrders();
         materialPlanManager.generateFor(material, orders);
+
+        salesOrderMaterialRepository.save(material);
         return material;
     }
 

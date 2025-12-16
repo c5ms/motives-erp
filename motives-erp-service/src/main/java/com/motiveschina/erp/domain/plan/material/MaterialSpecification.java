@@ -27,7 +27,6 @@ public class MaterialSpecification {
     @Column(name = "material_gram_weight", precision = 18, scale = 8)
     private BigDecimal gramWeight;
 
-
     public static MaterialSpecification of(String specification, String composition, String width, BigDecimal gramWeight) {
         var spec = new MaterialSpecification();
         spec.specification = specification;
