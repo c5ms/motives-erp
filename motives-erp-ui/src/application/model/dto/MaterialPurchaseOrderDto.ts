@@ -17,7 +17,7 @@ export interface MaterialPurchaseOrderDto {
   paymentMethod?: string;
   purchaseType?: string;
   materialCategory?: string;
-  demandQty?: number;
+  quantity?: number;
   purpose?: string;
   remark?: string;
   signingPlace?: string;

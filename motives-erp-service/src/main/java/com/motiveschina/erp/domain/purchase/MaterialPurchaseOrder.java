@@ -104,8 +104,8 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
     /**
      * 采购需求数量
      */
-    @Column(name = "demand_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal demandQty = BigDecimal.ZERO;
+    @Column(name = "quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal quantity = BigDecimal.ZERO;
 
     /**
      * 采购目的

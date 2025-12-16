@@ -48,7 +48,7 @@ public class MaterialPurchaseOrderConverter {
             .paymentMethod(order.getPaymentMethod())
             .purchaseType(order.getPurchaseType())
             .materialCategory(order.getMaterialCategory())
-            .demandQty(order.getDemandQty())
+            .quantity(order.getQuantity())
             .purpose(order.getPurpose())
             .remark(order.getRemark())
             .signingPlace(order.getSigningPlace())
