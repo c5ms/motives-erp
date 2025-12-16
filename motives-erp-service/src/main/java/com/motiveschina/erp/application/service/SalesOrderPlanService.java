@@ -17,6 +17,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -162,6 +163,8 @@ public class SalesOrderPlanService {
         var materialPlans = materialPlanManager.generateFor(material, orders);
         material.updateProgress(materialPlans);
 
+        AssertionUtils.must(material.getDemandQty().compareTo(BigDecimal.ZERO) > 0, SalesOrderMaterial.INVALID_STATUS.message("没有计算出任何物料的需求量"));
+
         salesOrderMaterialRepository.save(material);
         return material;
     }
@@ -216,7 +219,8 @@ public class SalesOrderPlanService {
         var plan = salesOrderPlanRepository.require(planId);
         var orders = plan.getOrders();
         for (SalesOrderMaterial material : plan.getMaterials()) {
-            materialPlanManager.generateFor(material, orders);
+            var plans = materialPlanManager.generateFor(material, orders);
+            material.updateProgress(plans);
         }
         plan.submitMaterialPlan();
         salesOrderPlanRepository.save(plan);

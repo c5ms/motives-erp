@@ -34,22 +34,9 @@ public class MaterialPlanManager {
             .toList();
     }
 
-    /**
-     * @deprecated 开发临时用
-     */
-    @Deprecated
-    public void purchaseFor(Long planId, Long requirementId, BigDecimal quantity, Long purchaseOrderId, Long purchaseOrderItemId) {
-        var plan = materialPlanRepository.require(planId);
-        var fulfillment = MaterialFulfillment.purchase(purchaseOrderId, purchaseOrderItemId, quantity);
-        plan.addFulfillment(requirementId, fulfillment);
-        materialPlanRepository.save(plan);
-    }
-
     public void fulfill(MaterialPurchaseOrder purchaseOrder) {
-
         for (MaterialPurchaseItem purchaseItem : purchaseOrder.getItems()) {
             var plan = materialPlanRepository.require(purchaseItem.getMaterialPlanId());
-
             for (MaterialPurchaseDetail purchaseDetail : purchaseItem.getDetails()) {
                 var fulfillment = MaterialFulfillment.purchase(
                     purchaseOrder.getId(),
@@ -59,17 +46,34 @@ public class MaterialPlanManager {
                 );
                 plan.addFulfillment(purchaseDetail.getMaterialRequirementId(), fulfillment);
             }
+            handlePlanFulfilled(plan);
+        }
+    }
 
-            if (plan.getType() == MaterialPlanType.SALES_ORDER) {
-                var plans = materialPlanRepository.findBySalesOrderMaterialId(plan.getSalesOrderMaterialId());
-                var soMaterial = salesOrderMaterialRepository.require(plan.getSalesOrderMaterialId());
-                soMaterial.updateProgress(plans);
-                salesOrderMaterialRepository.save(soMaterial);
+    public void unfulfill(MaterialPurchaseOrder purchaseOrder) {
+        for (MaterialPurchaseItem purchaseItem : purchaseOrder.getItems()) {
+            var plan = materialPlanRepository.require(purchaseItem.getMaterialPlanId());
+            for (MaterialPurchaseDetail purchaseDetail : purchaseItem.getDetails()) {
+                plan.removeFulfillment(
+                    purchaseDetail.getMaterialRequirementId(),
+                    purchaseOrder.getId(),
+                    purchaseItem.getId(),
+                    purchaseDetail.getId()
+                );
             }
+            handlePlanFulfilled(plan);
+        }
+    }
 
-            materialPlanRepository.save(plan);
+    private void handlePlanFulfilled(MaterialPlan plan) {
+        if (plan.getType() == MaterialPlanType.SALES_ORDER) {
+            var plans = materialPlanRepository.findBySalesOrderMaterialId(plan.getSalesOrderMaterialId());
+            var soMaterial = salesOrderMaterialRepository.require(plan.getSalesOrderMaterialId());
+            soMaterial.updateProgress(plans);
+            salesOrderMaterialRepository.save(soMaterial);
         }
 
+        materialPlanRepository.save(plan);
     }
 
     private MaterialPlan generateFor(SalesOrderMaterial soMaterial, SalesOrder order) {
@@ -124,7 +128,6 @@ public class MaterialPlanManager {
             .add(BigDecimal.valueOf(item.getTotalQuantity()).multiply(consumption))
             .add(BigDecimal.valueOf(item.getTotalQuantity()).multiply(lossRate))
             .divide(BigDecimal.ONE, 0, RoundingMode.UP);
-
     }
 
     public boolean hasAnyFulfills(SalesOrder order) {

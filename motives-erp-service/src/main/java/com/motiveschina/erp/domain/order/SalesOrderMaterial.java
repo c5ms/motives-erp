@@ -287,7 +287,10 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
 
     private boolean hasConsumption() {
         if (this.isConsumptionSeparated) {
-            return CollectionUtils.isNotEmpty(this.consumptions);
+            if (CollectionUtils.isEmpty(this.consumptions)) {
+                return false;
+            }
+            return this.consumptions.stream().anyMatch(c -> NumberUtil.isGreater(c.getMaterialConsumption(), BigDecimal.ZERO));
         }
         if (null == this.consumption) {
             return false;

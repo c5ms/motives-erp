@@ -183,6 +183,13 @@ public class MaterialPlan implements MrpTracking {
         this.tidy();
     }
 
+
+
+    public void removeFulfillment(Long requirementId,Long purchaseOrderId, Long purchaseItemId, Long purchaseDetailId) {
+
+
+    }
+
     private void tidy() {
         var activeRequirements = this.requirements.stream()
             .filter(MaterialRequirement::isActive)
@@ -247,5 +254,6 @@ public class MaterialPlan implements MrpTracking {
     private Optional<MaterialRequirement> findRequirement(Long requirementId) {
         return this.requirements.stream().filter(req -> req.getId().equals(requirementId)).findFirst();
     }
+
 }
 
