@@ -83,4 +83,30 @@ public class ProductionPlanConverter {
             .type(requirement.getType())
             .build();
     }
+
+    public Optional<com.motiveschina.erp.application.model.vo.ProductionPlanVo> toVo(Long id) {
+        if (null == id) {
+            return Optional.empty();
+        }
+        return productionPlanRepository.findById(id).map(this::toVo);
+    }
+
+    public com.motiveschina.erp.application.model.vo.ProductionPlanVo toVo(ProductionPlan plan) {
+        if (plan == null) {
+            return null;
+        }
+        return com.motiveschina.erp.application.model.vo.ProductionPlanVo.builder()
+            .id(plan.getId())
+            .orderId(plan.getSalesOrderId())
+            .customerId(plan.getCustomer() != null ? plan.getCustomer().getId() : null)
+            .styleNo(plan.getStyleNo())
+            .type(plan.getType())
+            .scheduleStatus(plan.getScheduleStatus())
+            .productionStatus(plan.getProductionStatus())
+            .schedulePending(plan.getQuantity() != null ? plan.getQuantity().getSchedulePending() : null)
+            .scheduleActual(plan.getQuantity() != null ? plan.getQuantity().getScheduleActual() : null)
+            .productionPending(plan.getQuantity() != null ? plan.getQuantity().getProductionPending() : null)
+            .productionActual(plan.getQuantity() != null ? plan.getQuantity().getProductionActual() : null)
+            .build();
+    }
 }
