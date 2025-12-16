@@ -78,7 +78,7 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
     /**
      * 币种
      */
-    @Column(name = "currency", length = 50)
+    @Column(name = "currency", nullable = false, length = 50)
     private String currency;
 
     /**
@@ -104,7 +104,7 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
     /**
      * 采购需求数量
      */
-    @Column(name = "demand_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    @Column(name = "demand_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal demandQty = BigDecimal.ZERO;
 
     /**
