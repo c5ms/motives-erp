@@ -7,6 +7,10 @@ import com.motiveschina.erp.domain.plan.production.ProductionPlan;
 import com.motiveschina.erp.domain.plan.production.ProductionPlanRepository;
 import com.motiveschina.erp.domain.plan.production.ProductionRequirement;
 import com.motiveschina.erp.domain.plan.production.ProductionRequirementType;
+import com.motiveschina.erp.domain.plan.production.ProductionSchedule;
+import com.motiveschina.erp.domain.production.ProductionOrder;
+import com.motiveschina.erp.domain.production.ProductionOrderDetail;
+import com.motiveschina.erp.domain.production.ProductionOrderItem;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.lang.NonNull;
@@ -101,5 +105,71 @@ public class ProductionPlanManager {
             .orElseThrow(() -> new IllegalArgumentException("生产计划不存在"));
         plan.completeProduction();
         productionPlanRepository.save(plan);
+    }
+
+    /**
+     * 使用加工单完成排产
+     * <p>
+     * 当加工单提交生效后，根据加工单的明细对生产需求进行排产。
+     *
+     * @param productionOrder 加工单
+     */
+    public void schedule(ProductionOrder productionOrder) {
+        for (ProductionOrderItem orderItem : productionOrder.getItems()) {
+            var plan = productionPlanRepository.require(orderItem.getProductionPlanId());
+            for (ProductionOrderDetail orderDetail : orderItem.getDetails()) {
+                var requirement = findRequirement(plan, orderDetail.getProductionRequirementId());
+                if (requirement != null) {
+                    var schedule = ProductionSchedule.productionOrder(
+                        requirement,
+                        productionOrder.getId(),
+                        orderItem.getId(),
+                        orderDetail.getId(),
+                        orderDetail.getQuantity()
+                    );
+                    requirement.schedule(schedule);
+                }
+            }
+            plan.tidyQty();
+            productionPlanRepository.save(plan);
+        }
+    }
+
+
+    /**
+     * 撤销加工单的排产
+     * <p>
+     * 当加工单作废时，根据加工单的明细撤销对应的排产记录。
+     *
+     * @param productionOrder 加工单
+     */
+    public void unschedule(ProductionOrder productionOrder) {
+        for (ProductionOrderItem orderItem : productionOrder.getItems()) {
+            var plan = productionPlanRepository.require(orderItem.getProductionPlanId());
+            for (ProductionOrderDetail orderDetail : orderItem.getDetails()) {
+                plan.removeSchedule(
+                    orderDetail.getProductionRequirementId(),
+                    productionOrder.getId(),
+                    orderItem.getId(),
+                    orderDetail.getId()
+                );
+            }
+            plan.tidyQty();
+            productionPlanRepository.save(plan);
+        }
+    }
+
+    /**
+     * 在生产计划中查找指定的生产需求
+     *
+     * @param plan               生产计划
+     * @param requirementId      生产需求ID
+     * @return 生产需求，如果不存在则返回 null
+     */
+    private ProductionRequirement findRequirement(ProductionPlan plan, Long requirementId) {
+        return plan.getItems().stream()
+            .filter(item -> item.getId().equals(requirementId))
+            .findFirst()
+            .orElse(null);
     }
 }

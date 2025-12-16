@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.plan.production;
 
-import com.motiveschina.erp.domain.common.partner.Customer;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -109,11 +108,51 @@ public class ProductionRequirement {
     /**
      * 排产
      *
-     * @param quantity   排产数量
+     * @param schedule 排产记录
      */
-    public void schedule(BigDecimal quantity) {
-        var schedule = ProductionSchedule.of(this, quantity);
+    public void schedule(ProductionSchedule schedule) {
+        schedule.setRequirement(this);
         this.schedules.add(schedule);
+
+        var totalScheduled = this.schedules.stream()
+            .map(ProductionSchedule::getQuantity)
+            .reduce(BigDecimal.ZERO, BigDecimal::add)
+            .intValue();
+
+        var demandQty = this.quantity;
+        var newSchedulePending = demandQty - totalScheduled;
+        if (newSchedulePending < 0) {
+            newSchedulePending = 0;
+        }
+
+        var currentProductionActual = this.progress.getProductionActual();
+        var newProductionPending = totalScheduled - currentProductionActual;
+        if (newProductionPending < 0) {
+            newProductionPending = 0;
+        }
+
+        this.progress = ProductionQuantity.of(
+            newSchedulePending,
+            totalScheduled,
+            newProductionPending,
+            currentProductionActual
+        );
+    }
+
+    /**
+     * 撤销排产
+     *
+     * @param productionOrderId       加工单ID
+     * @param productionOrderItemId   加工单项ID
+     * @param productionOrderDetailId 加工明细ID
+     */
+    public void unschedule(Long productionOrderId, Long productionOrderItemId, Long productionOrderDetailId) {
+        this.schedules.removeIf(schedule ->
+            schedule.getType() == ProductionScheduleType.PRODUCTION_ORDER
+                && schedule.getProductionOrderId() != null && schedule.getProductionOrderId().equals(productionOrderId)
+                && schedule.getProductionOrderItemId() != null && schedule.getProductionOrderItemId().equals(productionOrderItemId)
+                && schedule.getProductionOrderDetailId() != null && schedule.getProductionOrderDetailId().equals(productionOrderDetailId)
+        );
 
         var totalScheduled = this.schedules.stream()
             .map(ProductionSchedule::getQuantity)

@@ -187,4 +187,23 @@ public class ProductionPlan extends AbstractDomainRoot {
         this.tidyQty();
     }
 
+    /**
+     * 移除排产记录
+     *
+     * @param requirementId           生产需求ID
+     * @param productionOrderId       加工单ID
+     * @param productionOrderItemId   加工单项ID
+     * @param productionOrderDetailId 加工明细ID
+     */
+    public void removeSchedule(Long requirementId, Long productionOrderId, Long productionOrderItemId, Long productionOrderDetailId) {
+        var requirement = this.items.stream()
+            .filter(item -> item.getId().equals(requirementId))
+            .findFirst()
+            .orElse(null);
+        if (requirement != null) {
+            requirement.unschedule(productionOrderId, productionOrderItemId, productionOrderDetailId);
+            this.tidyQty();
+        }
+    }
+
 }
