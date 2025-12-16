@@ -61,7 +61,7 @@ public class ProductionOrder extends AbstractDomainRoot {
     /**
      * 交期
      */
-    @Column(name = "delivery_date", nullable = false)
+    @Column(name = "delivery_date")
     private LocalDate deliveryDate;
 
     /**
