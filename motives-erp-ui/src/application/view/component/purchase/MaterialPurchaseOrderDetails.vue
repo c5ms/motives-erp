@@ -5,7 +5,6 @@
         <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing">保存</el-button>
         <el-button type="primary" :loading="loading.isLoading" :icon="Edit" @click="startEditAll()" v-if="!isAnyEditing">编辑</el-button>
         <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消</el-button>
-        <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addNew()">添加</el-button>
       </template>
 
       <el-table :data="editableItems" border empty-text="暂无采购明细" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick" native-scrollbar>
@@ -207,14 +206,6 @@ const saveAll = async () => {
     console.error('保存采购明细失败:', e)
     Notifier.messageError("保存失败: " + (e as Error).message)
   }
-}
-
-const addNew = () => {
-  addItem({
-    materialPurchaseItemId: props.item.id,
-    quantity: 0,
-    price: 0
-  } as MaterialPurchaseDetailDto);
 }
 
 const handleRowDblClick = (row: EditableItem<MaterialPurchaseDetailDto>) => {
