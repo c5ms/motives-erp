@@ -99,10 +99,14 @@ public class SalesOrderPlanService {
 
     @Transactional(rollbackFor = Exception.class)
     public SalesOrderPlan removeOrders(Long planId, List<Long> orderIds) {
+        var orders = salesOrderRepository.findAllById(orderIds);
+        for (SalesOrder order : orders) {
+            AssertionUtils.mustNot(materialPlanManager.hasAnyFulfills(order), SalesOrderMaterial.INVALID_STATUS.message("该订单的物料已采购，无法从计划中移除"));
+        }
+
         var plan = salesOrderPlanRepository.require(planId);
         plan.removeOrders(orderIds);
         salesOrderPlanRepository.save(plan);
-
 
         return plan;
     }
