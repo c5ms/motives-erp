@@ -37,7 +37,7 @@ const progressBackgroundColor = computed(() => {
   }
   const ratio = overflowRatio.value;
   if (ratio <= 1.1) {
-    return 'bg-yellow-500';
+    return 'bg-green-500';
   }
   if (ratio <= 1.3) {
     return 'bg-orange-500';
