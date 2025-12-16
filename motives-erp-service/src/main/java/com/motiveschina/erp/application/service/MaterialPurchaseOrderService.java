@@ -138,15 +138,46 @@ public class MaterialPurchaseOrderService {
 
             item.setMaterialCategory(dto.getMaterialCategory());
             item.setDemandQty(dto.getDemandQty());
+            item.setAcquiredQty(Optional.ofNullable(dto.getAcquiredQty()).orElse(item.getAcquiredQty()));
+            item.setMaterialPlanId(Optional.ofNullable(dto.getMaterialPlanId()).orElse(item.getMaterialPlanId()));
+            item.setSalesOrderId(Optional.ofNullable(dto.getSalesOrderId()).orElse(item.getSalesOrderId()));
+
+            MaterialPurchaseFee fee = Optional.ofNullable(item.getMaterialPurchaseItemFee())
+                .orElseGet(() -> {
+                    MaterialPurchaseFee newFee = MaterialPurchaseFee.empty();
+                    item.setMaterialPurchaseItemFee(newFee);
+                    return newFee;
+                });
+
+            Optional.ofNullable(dto.getTotalAmountWithTax()).ifPresent(fee::setTotalAmountWithTax);
+            Optional.ofNullable(dto.getTotalAmount()).ifPresent(fee::setTotalAmount);
+            Optional.ofNullable(dto.getTaxAmount()).ifPresent(fee::setTaxAmount);
+
             itemsToSave.add(item);
             saved.add(item);
         }
 
-        // 批量保存items
+        // 批量保存items（先保存items以获取ID）
         materialPurchaseItemRepository.saveAll(itemsToSave);
         materialPurchaseOrderRepository.save(order);
-        return saved;
 
+        // 保存每个item的details，并自动计算采购数量、含税总金额等
+        for (int i = 0; i < itemDtos.size(); i++) {
+            MaterialPurchaseItemDto dto = itemDtos.get(i);
+            MaterialPurchaseItem item = saved.get(i);
+
+            if (dto.getDetails() != null && !dto.getDetails().isEmpty()) {
+                saveDetails(item.getId(), dto.getDetails());
+            } else {
+                // 如果没有明细，也要重新计算（可能明细被删除了）
+                if (order.getTaxRate() != null) {
+                    item.calculateFromDetails(order.getTaxRate());
+                    materialPurchaseItemRepository.save(item);
+                }
+            }
+        }
+
+        return saved;
     }
 
 
@@ -247,6 +278,12 @@ public class MaterialPurchaseOrderService {
 
             materialPurchaseDetailRepository.save(detail);
             saved.add(detail);
+        }
+
+        // 根据明细计算并更新采购项目的采购数量、含税总金额、不含税总金额、税额
+        var order = item.getMaterialPurchaseOrder();
+        if (order != null && order.getTaxRate() != null) {
+            item.calculateFromDetails(order.getTaxRate());
         }
 
         materialPurchaseItemRepository.save(item); // 最后再保存主实体

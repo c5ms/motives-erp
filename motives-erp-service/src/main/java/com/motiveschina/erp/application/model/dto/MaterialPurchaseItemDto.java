@@ -35,8 +35,10 @@ public class MaterialPurchaseItemDto {
     private MaterialCategory materialCategory;
 
     @Schema(description = "采购需求数量")
-    @NotNull
     private BigDecimal demandQty;
+
+    @Schema(description = "物料采购数量")
+    private BigDecimal acquiredQty;
 
     @Schema(description = "采购订单ID")
     private Long materialPurchaseOrderId;

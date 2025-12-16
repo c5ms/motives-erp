@@ -39,6 +39,7 @@ public class MaterialPurchaseItemConverter {
             .salesOrderId(item.getSalesOrderId())
             .materialCategory(item.getMaterialCategory())
             .demandQty(item.getDemandQty())
+            .acquiredQty(item.getAcquiredQty())
             .materialPurchaseOrderId(item.getMaterialPurchaseOrder() != null ? item.getMaterialPurchaseOrder().getId() : null)
             .totalAmountWithTax(item.getMaterialPurchaseItemFee() != null ? item.getMaterialPurchaseItemFee().getTotalAmountWithTax() : null)
             .totalAmount(item.getMaterialPurchaseItemFee() != null ? item.getMaterialPurchaseItemFee().getTotalAmount() : null)

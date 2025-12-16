@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseContractStatus;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseOrderStatus;
 import com.motiveschina.erp.domain.purchase.PurchasePurpose;
@@ -63,6 +64,7 @@ public class MaterialPurchaseOrderDto {
     private String customContractNo;
 
     @Schema(description = "币种")
+    @NotNull
     private String currency;
 
     @Schema(description = "付款方式")
@@ -74,10 +76,9 @@ public class MaterialPurchaseOrderDto {
 
     @Schema(description = "物料类型")
     @NotNull
-    private com.motiveschina.erp.domain.common.material.MaterialCategory materialCategory;
+    private MaterialCategory materialCategory;
 
     @Schema(description = "采购需求数量")
-    @NotNull
     private BigDecimal demandQty;
 
     @Schema(description = "采购目的")
