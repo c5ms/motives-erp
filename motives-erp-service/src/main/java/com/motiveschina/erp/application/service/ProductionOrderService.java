@@ -96,7 +96,26 @@ public class ProductionOrderService {
             if (existingItem.isPresent()) {
                 continue;
             }
-            var item = order.addItemFromPlan(plan);
+            var item = new ProductionOrderItem();
+            item.setProductionOrder(order);
+            item.setProductionPlanId(plan.getId());
+            item.setSalesOrderId(plan.getSalesOrderId());
+
+            for (var requirement : plan.getItems()) {
+                var schedulePending = requirement.getProgress().getSchedulePending();
+                if (schedulePending == null || schedulePending <= 0) {
+                    continue;
+                }
+                var detail = new ProductionOrderDetail();
+                detail.setProductionOrderItem(item);
+                detail.setProductionRequirementId(requirement.getId());
+                detail.setSalesOrderId(plan.getSalesOrderId());
+                detail.setSalesOrderItemId(requirement.getSalesOrderItemId());
+                detail.setQuantity(java.math.BigDecimal.valueOf(schedulePending));
+                item.getDetails().add(detail);
+            }
+
+            order.getItems().add(item);
             saved.add(item);
         }
         productionOrderRepository.save(order);

@@ -1,4 +1,5 @@
 import type ProductionRequirementType from "@/application/model/enums/ProductionRequirementType.ts";
+import type SalesOrderItemVo from "../vo/SalesOrderItemVo";
 
 export default interface ProductionRequirementDto {
   id?: number;
@@ -6,7 +7,7 @@ export default interface ProductionRequirementDto {
   type?: keyof typeof ProductionRequirementType;
   quantity?: number;
   orderItemId?: number;
-  salesOrderItem?: any;
+  salesOrderItem?: SalesOrderItemVo;
   schedulePending?: number;
   scheduleActual?: number;
   productionPending?: number;

@@ -12,8 +12,18 @@
           <span>{{ row.item.id }}</span>
           <app-array-editor-state :item="row"/>
         </el-table-column>
-        <el-table-column label="订单项ID" prop="item.salesOrderItemId" width="120"/>
-        <el-table-column label="生产需求ID" prop="item.productionRequirementId" width="120"/>
+        <el-table-column label="颜色" width="100" v-slot="{row}">
+          <span v-if="row.item.salesOrderItem?.color">{{ row.item.salesOrderItem.color }}</span>
+          <span v-else class="text-gray-400">-</span>
+        </el-table-column>
+        <el-table-column label="尺码" width="80" v-slot="{row}">
+          <span v-if="row.item.salesOrderItem?.size">{{ row.item.salesOrderItem.size }}</span>
+          <span v-else class="text-gray-400">-</span>
+        </el-table-column>
+        <el-table-column label="订单数量" width="100" v-slot="{row}" align="right">
+          <span v-if="row.item.salesOrderItem?.totalQuantity">{{ row.item.salesOrderItem.totalQuantity }}</span>
+          <span v-else class="text-gray-400">-</span>
+        </el-table-column>
         <el-table-column label="加工数量" prop="item.quantity" width="150" align="right">
           <template #default="{row}">
             <inline-editor v-if="row.isEditing" v-model="row.item.quantity" type="number" :precision="2" :min="0" :is-editing="row.isEditing" @change="handleDetailChange(row)"/>
@@ -26,7 +36,7 @@
 </template>
 
 <script setup lang="ts">
-import {computed, ref, watch} from "vue";
+import {ref, watch} from "vue";
 import {Back, Check, Edit, List} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {ProductionOrderItemDto} from "@/application/model/dto/ProductionOrderItemDto";

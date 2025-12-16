@@ -29,6 +29,7 @@ public class ProductionOrderItemConverter {
 
         var detailConverter = SpringUtil.getBean(ProductionOrderDetailConverter.class);
         var planConverter = SpringUtil.getBean(ProductionPlanConverter.class);
+        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
 
         Optional<ProductionPlan> planOpt = Optional.empty();
         if (item.getProductionPlanId() != null) {
@@ -41,7 +42,8 @@ public class ProductionOrderItemConverter {
             .productionPlanId(item.getProductionPlanId())
             .salesOrderId(item.getSalesOrderId())
             .productionOrderId(item.getProductionOrder() != null ? item.getProductionOrder().getId() : null)
-            .productionPlan(planOpt.map(planConverter::toDto).orElse(null))
+            .productionPlan(planOpt.map(planConverter::toVo).orElse(null))
+            .salesOrder(salesOrderConverter.toVo(item.getSalesOrderId()).orElse(null))
             .details(item.getDetails() != null ? item.getDetails().stream().map(detailConverter::toDto).collect(Collectors.toList()) : null)
             .build();
     }

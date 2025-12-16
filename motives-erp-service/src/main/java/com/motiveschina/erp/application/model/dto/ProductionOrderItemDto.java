@@ -1,5 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.application.model.vo.ProductionPlanVo;
+import com.motiveschina.erp.application.model.vo.SalesOrderVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -31,7 +33,10 @@ public class ProductionOrderItemDto {
     private Long productionOrderId;
 
     @Schema(description = "生产计划信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private ProductionPlanDto productionPlan;
+    private ProductionPlanVo productionPlan;
+
+    @Schema(description = "销售订单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private SalesOrderVo salesOrder;
 
     @Schema(description = "加工明细")
     private List<ProductionOrderDetailDto> details;

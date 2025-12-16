@@ -1,5 +1,6 @@
 import type {ProductionOrderDetailDto} from "./ProductionOrderDetailDto";
-import type ProductionPlanDto from "./ProductionPlanDto";
+import type ProductionPlanVo from "../vo/ProductionPlanVo";
+import type SalesOrderVo from "../vo/SalesOrderVo";
 
 export interface ProductionOrderItemDto {
   id?: number;
@@ -7,6 +8,7 @@ export interface ProductionOrderItemDto {
   productionPlanId?: number;
   salesOrderId?: number;
   productionOrderId?: number;
-  productionPlan?: ProductionPlanDto;
+  productionPlan?: ProductionPlanVo;
+  salesOrder?: SalesOrderVo;
   details?: ProductionOrderDetailDto[];
 }

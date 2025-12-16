@@ -31,6 +31,9 @@ public class ProductionOrderDetailDto {
     @Schema(description = "销售订单项ID")
     private Long salesOrderItemId;
 
+    @Schema(description = "销售订单项信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private SalesOrderItemVo salesOrderItem;
+
     @Schema(description = "加工数量")
     private BigDecimal quantity;
 
