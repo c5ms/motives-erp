@@ -70,7 +70,7 @@ public class ProductionRequirement {
      * 订单明细ID
      */
     @Column(name = "sales_order_item_id", nullable = false)
-    private Long orderItemId;
+    private Long salesOrderItemId;
 
     /**
      * 创建生产需求
@@ -92,17 +92,17 @@ public class ProductionRequirement {
      * @return 唯一键
      */
     public String key() {
-        return String.format("%s", getOrderItemId());
+        return String.format("%s", salesOrderItemId);
     }
 
     /**
      * 设置销售订单信息
      *
-     * @param orderItemId 订单明细ID
+     * @param salesOrderItemId 订单明细ID
      * @return this
      */
-    public ProductionRequirement forSalesOrder(Long orderItemId) {
-        this.orderItemId = orderItemId;
+    public ProductionRequirement forSalesOrder(Long salesOrderItemId) {
+        this.salesOrderItemId = salesOrderItemId;
         return this;
     }
 

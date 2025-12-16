@@ -30,7 +30,7 @@ public class ProductionPlan extends AbstractDomainRoot {
      * 销售订单
      */
     @Column(name = "sales_order_id", nullable = false)
-    private Long orderId;
+    private Long salesOrderId;
 
     /**
      * 汇总数量
@@ -160,11 +160,11 @@ public class ProductionPlan extends AbstractDomainRoot {
     /**
      * 设置销售订单场景信息
      *
-     * @param orderId 销售订单
+     * @param salesOrderId 销售订单
      * @return this
      */
-    public ProductionPlan forSalesOrder(Customer customer, String styleNo, Long orderId) {
-        this.orderId = orderId;
+    public ProductionPlan forSalesOrder(Customer customer, String styleNo, Long salesOrderId) {
+        this.salesOrderId = salesOrderId;
         this.customer = customer;
         this.styleNo = styleNo;
         this.type = ProductionPlanType.SALES_ORDER;
