@@ -7,7 +7,6 @@ import com.motiveschina.erp.domain.plan.production.ProductionPlan;
 import com.motiveschina.erp.domain.plan.production.ProductionPlanRepository;
 import com.motiveschina.erp.domain.plan.production.ProductionRequirement;
 import com.motiveschina.erp.domain.plan.production.ProductionRequirementType;
-import com.motiveschina.erp.domain.plan.production.ProductionSchedule;
 import com.motiveschina.erp.domain.production.ProductionOrder;
 import com.motiveschina.erp.domain.production.ProductionOrderDetail;
 import com.motiveschina.erp.domain.production.ProductionOrderItem;
@@ -118,19 +117,14 @@ public class ProductionPlanManager {
         for (ProductionOrderItem orderItem : productionOrder.getItems()) {
             var plan = productionPlanRepository.require(orderItem.getProductionPlanId());
             for (ProductionOrderDetail orderDetail : orderItem.getDetails()) {
-                var requirement = findRequirement(plan, orderDetail.getProductionRequirementId());
-                if (requirement != null) {
-                    var schedule = ProductionSchedule.productionOrder(
-                        requirement,
-                        productionOrder.getId(),
-                        orderItem.getId(),
-                        orderDetail.getId(),
-                        orderDetail.getQuantity()
-                    );
-                    requirement.schedule(schedule);
-                }
+                plan.addSchedule(
+                    orderDetail.getProductionRequirementId(),
+                    productionOrder.getId(),
+                    orderItem.getId(),
+                    orderDetail.getId(),
+                    orderDetail.getQuantity()
+                );
             }
-            plan.tidyQty();
             productionPlanRepository.save(plan);
         }
     }
@@ -154,22 +148,7 @@ public class ProductionPlanManager {
                     orderDetail.getId()
                 );
             }
-            plan.tidyQty();
             productionPlanRepository.save(plan);
         }
-    }
-
-    /**
-     * 在生产计划中查找指定的生产需求
-     *
-     * @param plan               生产计划
-     * @param requirementId      生产需求ID
-     * @return 生产需求，如果不存在则返回 null
-     */
-    private ProductionRequirement findRequirement(ProductionPlan plan, Long requirementId) {
-        return plan.getItems().stream()
-            .filter(item -> item.getId().equals(requirementId))
-            .findFirst()
-            .orElse(null);
     }
 }

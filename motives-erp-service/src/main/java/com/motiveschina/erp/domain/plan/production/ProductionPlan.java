@@ -9,8 +9,10 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
@@ -188,6 +190,30 @@ public class ProductionPlan extends AbstractDomainRoot {
     }
 
     /**
+     * 添加排产记录
+     *
+     * @param requirementId           生产需求ID
+     * @param productionOrderId       加工单ID
+     * @param productionOrderItemId   加工单项ID
+     * @param productionOrderDetailId 加工明细ID
+     * @param quantity                排产数量
+     */
+    public void addSchedule(Long requirementId, Long productionOrderId, Long productionOrderItemId, Long productionOrderDetailId, BigDecimal quantity) {
+        var requirement = findRequirement(requirementId).orElse(null);
+        if (requirement != null) {
+            var schedule = ProductionSchedule.productionOrder(
+                requirement,
+                productionOrderId,
+                productionOrderItemId,
+                productionOrderDetailId,
+                quantity
+            );
+            requirement.schedule(schedule);
+            this.tidyQty();
+        }
+    }
+
+    /**
      * 移除排产记录
      *
      * @param requirementId           生产需求ID
@@ -196,14 +222,23 @@ public class ProductionPlan extends AbstractDomainRoot {
      * @param productionOrderDetailId 加工明细ID
      */
     public void removeSchedule(Long requirementId, Long productionOrderId, Long productionOrderItemId, Long productionOrderDetailId) {
-        var requirement = this.items.stream()
-            .filter(item -> item.getId().equals(requirementId))
-            .findFirst()
-            .orElse(null);
+        var requirement = findRequirement(requirementId).orElse(null);
         if (requirement != null) {
             requirement.unschedule(productionOrderId, productionOrderItemId, productionOrderDetailId);
             this.tidyQty();
         }
+    }
+
+    /**
+     * 查找生产需求
+     *
+     * @param requirementId 生产需求ID
+     * @return 生产需求，如果不存在则返回 Optional.empty()
+     */
+    private Optional<ProductionRequirement> findRequirement(Long requirementId) {
+        return this.items.stream()
+            .filter(item -> item.getId().equals(requirementId))
+            .findFirst();
     }
 
 }
