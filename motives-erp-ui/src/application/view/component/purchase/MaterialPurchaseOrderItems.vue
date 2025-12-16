@@ -448,7 +448,9 @@ const handleConfirmMaterialPlanSelect = async () => {
             price: 0,
             materialRequirementId: req.id,
             salesOrderId: req.salesOrderId,
-            salesOrderItemId: req.salesOrderItemId
+            salesOrderItemId: req.salesOrderItemId,
+            salesOrderItem: req.salesOrderItem,
+            salesOrder: req.salesOrder
           } as MaterialPurchaseDetailDto)
         })
       } else {
