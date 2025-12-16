@@ -87,7 +87,7 @@ public class DevTestService {
             }
 
             var pendingQtyInt = pendingQty.intValue();
-            var overflowQty = 10 + random.nextInt(11);
+            var overflowQty = 2 + random.nextInt(5);
             var fulfillQtyInt = pendingQtyInt + overflowQty;
             var fulfillQty = BigDecimal.valueOf(fulfillQtyInt);
 
