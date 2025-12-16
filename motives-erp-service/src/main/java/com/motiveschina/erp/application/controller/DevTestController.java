@@ -41,7 +41,11 @@ public class DevTestController {
         return devTestService.randomDeliverySchedule(planId);
     }
 
-
+    @Operation(summary = "随机创建大货订单", description = "开发测试用，随机创建大货订单和报价单，用于初始化开发其他订单执行以及计划层的基本数据")
+    @GetMapping("devTest.randomCreateSalesOrders")
+    public String randomCreateSalesOrders(@Parameter(description = "创建数量") @RequestParam(defaultValue = "5") Integer count) {
+        return devTestService.randomCreateSalesOrders(count);
+    }
 
 }
 

@@ -17,7 +17,7 @@
                :key="item.id"
                :value="item.id"
                :label="item.name">
-      <div class="flex justify-between items-center">
+      <div class="flex justify-between items-center min-w-50">
         <div>{{ item.name }}</div>
         <div>
           <app-dict-render v-if="props.category === MaterialCategory.FABRIC.name" :dictionary="bizDictionary.FabricType" :value="item.subcategory" plain/>
