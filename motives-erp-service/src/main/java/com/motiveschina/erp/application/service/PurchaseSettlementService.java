@@ -28,8 +28,6 @@ public class PurchaseSettlementService {
         settlement.setPurchaseOrderId(dto.getPurchaseOrderId());
         settlement.setPurchaseOrderNo(dto.getPurchaseOrderNo());
         settlement.setPurchaseContractNo(dto.getPurchaseContractNo());
-        settlement.setProductionOrderId(dto.getProductionOrderId());
-        settlement.setDeliveryOrderId(dto.getDeliveryOrderId());
         settlement.setType(dto.getType());
         settlement.setContractAmount(dto.getContractAmount());
         settlement.setTotalAmount(dto.getTotalAmount());
