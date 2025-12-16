@@ -29,6 +29,18 @@ public class Settlement extends AbstractDomainRoot {
     @Column(name = "purchase_order_id")
     private Long purchaseOrderId;
 
+    /**
+     * 采购单号
+     */
+    @Column(name = "purchase_order_no")
+    private String purchaseOrderNo;
+
+    /**
+     * 采购单合同号
+     */
+    @Column(name = "purchase_contract_no")
+    private String purchaseContractNo;
+
 
     /**
      * 生产单ID
@@ -65,7 +77,6 @@ public class Settlement extends AbstractDomainRoot {
     /**
      * 扣补金额
      */
-    //todo 扣补金额,需要拆分俩字段,并且生成 结算单时 要考虑 扣补金额需要有明细list结算多少钱，其他费用多少钱，需要汇总
     @Column(name = "deduction_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal deductionAmount = BigDecimal.ZERO;
 

@@ -33,6 +33,8 @@ import DeliveryPlanType from "@/application/model/enums/DeliveryPlanType.ts";
 import DeliveryRequirementType from "@/application/model/enums/DeliveryRequirementType.ts";
 import DeliveryStatus from "@/application/model/enums/DeliveryStatus.ts";
 import StyleStatus from "@/application/model/enums/StyleStatus.ts";
+import PurchaseSettlementBizType from "@/application/model/enums/PurchaseSettlementBizType.ts";
+import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
 import {Dictionary} from "@/framework/util/Dictionary.ts";
 
 export default {
@@ -71,5 +73,7 @@ export default {
   DeliveryPlanStatus: Dictionary.fromObject(DeliveryPlanStatus),
   DeliveryStatus: Dictionary.fromObject(DeliveryStatus),
   StyleStatus: Dictionary.fromObject(StyleStatus),
+  PurchaseSettlementBizType: Dictionary.fromObject(PurchaseSettlementBizType),
+  SettlementStatus: Dictionary.fromObject(SettlementStatus),
 };
 

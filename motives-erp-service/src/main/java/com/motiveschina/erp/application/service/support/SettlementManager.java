@@ -4,15 +4,12 @@ import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseItem;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseOrder;
-import com.motiveschina.erp.framework.core.ErrorCode;
-import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.math.BigDecimal;
 
 @Slf4j
@@ -58,6 +55,8 @@ public class SettlementManager {
 
         var settlement = new Settlement();
         settlement.setPurchaseOrderId(order.getId());
+        settlement.setPurchaseOrderNo(order.getNo().toString());
+        settlement.setPurchaseContractNo(order.getCustomContractNo());
         settlement.setContractAmount(order.getMaterialPurchaseOrderFee().getTotalAmountWithTax());
         settlement.setTotalAmount(BigDecimal.ZERO);
         settlement.setDeductionAmount(BigDecimal.ZERO);
