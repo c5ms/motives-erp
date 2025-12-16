@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service.support;
 
+import com.google.common.collect.Lists;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseItem;
@@ -11,6 +12,9 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Component
@@ -57,31 +61,39 @@ public class SettlementManager {
         settlement.setPurchaseOrderId(order.getId());
         settlement.setPurchaseOrderNo(order.getNo().toString());
         settlement.setPurchaseContractNo(order.getCustomContractNo());
-        settlement.setContractAmount(order.getMaterialPurchaseOrderFee().getTotalAmountWithTax());
-        settlement.setTotalAmount(BigDecimal.ZERO);
-        settlement.setDeductionAmount(BigDecimal.ZERO);
-        settlement.setAdditionAmount(BigDecimal.ZERO);
-        settlement.setPayableAmount(order.getMaterialPurchaseOrderFee().getTotalAmountWithTax());
-        settlement.setPaidAmount(BigDecimal.ZERO);
-        settlement.setUnpaidAmount(order.getMaterialPurchaseOrderFee().getTotalAmountWithTax());
-        settlement.setPendingAmount(BigDecimal.ZERO);
+        settlement.getSettlementFee().setContractAmount(order.getMaterialPurchaseOrderFee().getTotalAmountWithTax());
+        settlement.getSettlementFee().setTotalAmount(BigDecimal.ZERO);
+        settlement.getSettlementFee().setDeductionAmount(BigDecimal.ZERO);
+        settlement.getSettlementFee().setAdditionAmount(BigDecimal.ZERO);
+        settlement.getSettlementFee().setPayableAmount(order.getMaterialPurchaseOrderFee().getTotalAmountWithTax());
+        settlement.getSettlementFee().setPaidAmount(BigDecimal.ZERO);
+        settlement.getSettlementFee().setUnpaidAmount(order.getMaterialPurchaseOrderFee().getTotalAmountWithTax());
+        settlement.getSettlementFee().setPendingAmount(BigDecimal.ZERO);
         settlement.setType(type);
         settlement.setCurrency(order.getCurrency());
         settlement.setPaymentMethod(order.getPaymentMethod());
         settlement.setStatus(SettlementStatus.PENDING);
         if (CollectionUtils.isNotEmpty(order.getItems())) {
-            settlement.setItems(order.getItems().stream()
-                .map(item -> buildItem(settlement, item))
-                .toList());
+            List<SettlementItem> allSettlementItems = Lists.newArrayList();
+            order.getItems().forEach(item -> {
+                if (CollectionUtils.isNotEmpty(item.getDetails())) {
+                    allSettlementItems.addAll(buildItem(settlement, item));
+                }
+            });
+            settlement.setItems(allSettlementItems);
         }
         return settlement;
     }
-    private SettlementItem buildItem(Settlement settlement, MaterialPurchaseItem item) {
-        var settlementItem = new SettlementItem();
-        settlementItem.setSalesOrderId(item.getSalesOrderId());
-        settlementItem.setSettlement(settlement);
-        settlementItem.setPurchaseOrderItemId(item.getId());
-        return settlementItem;
+    private List<SettlementItem> buildItem(Settlement settlement, MaterialPurchaseItem item) {
+        return item.getDetails().stream()
+            .map(detail -> {
+                SettlementItem settlementItem = new SettlementItem();
+                settlementItem.setSalesOrderId(detail.getSalesOrderId());
+                settlementItem.setSettlement(settlement);
+                settlementItem.setPurchaseOrderItemId(detail.getId());
+                return settlementItem;
+            })
+            .collect(Collectors.toList());
     }
 
     private SettlementBizType resolveType(MaterialCategory category) {

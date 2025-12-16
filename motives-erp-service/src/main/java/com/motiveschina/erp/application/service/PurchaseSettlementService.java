@@ -1,6 +1,8 @@
 package com.motiveschina.erp.application.service;
 
-import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
+import com.google.common.collect.Lists;
+import com.motiveschina.erp.application.converter.PurchaseSettlementConverter;
+import com.motiveschina.erp.application.model.dto.PurchaseSettlementItemDto;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
 import com.motiveschina.erp.domain.financial.Settlement;
 import com.motiveschina.erp.domain.financial.SettlementFilter;
@@ -11,6 +13,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -18,31 +21,7 @@ import java.util.Optional;
 public class PurchaseSettlementService {
 
     private final SettlementRepository settlementRepository;
-
-    @Transactional(rollbackFor = Exception.class)
-    public Settlement save(PurchaseSettlementDto dto) {
-        var settlement = Optional.ofNullable(dto.getId())
-            .map(settlementRepository::require)
-            .orElseGet(Settlement::new);
-
-        settlement.setPurchaseOrderId(dto.getPurchaseOrderId());
-        settlement.setPurchaseOrderNo(dto.getPurchaseOrderNo());
-        settlement.setPurchaseContractNo(dto.getPurchaseContractNo());
-        settlement.setType(dto.getType());
-        settlement.setContractAmount(dto.getContractAmount());
-        settlement.setTotalAmount(dto.getTotalAmount());
-        settlement.setDeductionAmount(dto.getDeductionAmount());
-        settlement.setAdditionAmount(dto.getAdditionAmount());
-        settlement.setPayableAmount(dto.getPayableAmount());
-        settlement.setPaidAmount(dto.getPaidAmount());
-        settlement.setUnpaidAmount(dto.getUnpaidAmount());
-        settlement.setPendingAmount(dto.getPendingAmount());
-        settlement.setStatus(dto.getStatus());
-        settlement.setCurrency(dto.getCurrency());
-        settlement.setPaymentMethod(dto.getPaymentMethod());
-
-        return settlementRepository.save(settlement);
-    }
+    private final PurchaseSettlementConverter purchaseSettlementConverter;
 
     @Transactional(readOnly = true)
     public Page<Settlement> query(PurchaseSettlementQuery query, Pageable pageable) {
@@ -53,6 +32,11 @@ public class PurchaseSettlementService {
             .status(query.getStatus())
             .build();
         return settlementRepository.query(filter, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Settlement> items(Long settlementId) {
+         return Optional.of(settlementRepository.require(settlementId));
     }
 }
 

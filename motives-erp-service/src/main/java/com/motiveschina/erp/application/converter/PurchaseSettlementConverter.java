@@ -1,14 +1,20 @@
 package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
+import com.motiveschina.erp.application.model.dto.PurchaseSettlementItemDto;
 import com.motiveschina.erp.domain.financial.Settlement;
 import com.motiveschina.erp.domain.financial.SettlementRepository;
+import com.motiveschina.erp.domain.purchase.MaterialPurchaseDetailRepository;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseOrderRepository;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -17,6 +23,7 @@ public class PurchaseSettlementConverter {
 
     private final SettlementRepository settlementRepository;
     private final MaterialPurchaseOrderRepository materialPurchaseOrderRepository;
+    private final MaterialPurchaseDetailRepository materialPurchaseDetailRepository;
     private final SupplierConverter supplierConverter;
     private final CustomerConverter customerConverter;
 
@@ -31,6 +38,7 @@ public class PurchaseSettlementConverter {
         if (settlement == null) {
             return null;
         }
+        var settlementFee = settlement.getSettlementFee();
         var builder = PurchaseSettlementDto.builder()
             .id(settlement.getId())
             .version(settlement.getVersion())
@@ -38,14 +46,14 @@ public class PurchaseSettlementConverter {
             .purchaseOrderNo(settlement.getPurchaseOrderNo())
             .purchaseContractNo(settlement.getPurchaseContractNo())
             .type(settlement.getType())
-            .contractAmount(settlement.getContractAmount())
-            .totalAmount(settlement.getTotalAmount())
-            .deductionAmount(settlement.getDeductionAmount())
-            .additionAmount(settlement.getAdditionAmount())
-            .payableAmount(settlement.getPayableAmount())
-            .paidAmount(settlement.getPaidAmount())
-            .unpaidAmount(settlement.getUnpaidAmount())
-            .pendingAmount(settlement.getPendingAmount())
+            .contractAmount(settlementFee.getContractAmount())
+            .totalAmount(settlementFee.getTotalAmount())
+            .deductionAmount(settlementFee.getDeductionAmount())
+            .additionAmount(settlementFee.getAdditionAmount())
+            .payableAmount(settlementFee.getPayableAmount())
+            .paidAmount(settlementFee.getPaidAmount())
+            .unpaidAmount(settlementFee.getUnpaidAmount())
+            .pendingAmount(settlementFee.getPendingAmount())
             .status(settlement.getStatus())
             .currency(settlement.getCurrency())
             .paymentMethod(settlement.getPaymentMethod())
@@ -61,6 +69,29 @@ public class PurchaseSettlementConverter {
 
         return builder.build();
     }
-}
 
+    public List<PurchaseSettlementItemDto> toItemDtos(Settlement settlement) {
+        if (settlement == null || CollectionUtils.isEmpty(settlement.getItems())) {
+            return Collections.emptyList();
+        }
+        return settlement.getItems().stream()
+            .map(item -> {
+                var detail = Optional.ofNullable(item.getPurchaseOrderItemId())
+                    .flatMap(materialPurchaseDetailRepository::findById)
+                    .orElse(null);
+                return PurchaseSettlementItemDto.builder()
+                    .id(item.getId())
+                    .settlementId(settlement.getId())
+                    .salesOrderId(item.getSalesOrderId())
+                    .purchaseOrderItemId(item.getPurchaseOrderItemId())
+                    .settledQuantity(item.getSettledQuantity())
+                    .materialRequirementId(detail != null ? detail.getMaterialRequirementId() : null)
+                    .salesOrderItemId(detail != null ? detail.getSalesOrderItemId() : null)
+                    .quantity(detail != null ? detail.getQuantity() : null)
+                    .price(detail != null ? detail.getPrice() : null)
+                    .build();
+            })
+            .collect(Collectors.toList());
+    }
+}
 

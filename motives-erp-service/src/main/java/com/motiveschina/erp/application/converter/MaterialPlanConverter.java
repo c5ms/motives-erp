@@ -4,6 +4,7 @@ import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.MaterialFulfillmentDto;
 import com.motiveschina.erp.application.model.dto.MaterialPlanDto;
 import com.motiveschina.erp.application.model.dto.MaterialRequirementDto;
+import com.motiveschina.erp.application.model.vo.SalesOrderMaterialVo;
 import com.motiveschina.erp.domain.plan.material.MaterialFulfillment;
 import com.motiveschina.erp.domain.plan.material.MaterialPlan;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanRepository;
@@ -44,7 +45,7 @@ public class MaterialPlanConverter {
         var salesOrderMaterialVo = Optional.ofNullable(plan.getSalesOrderMaterialId())
             .flatMap(salesOrderMaterialRepository::findById)
             .map(salesOrderMaterial -> {
-                var vo = com.motiveschina.erp.application.model.vo.SalesOrderMaterialVo.builder()
+                var vo = SalesOrderMaterialVo.builder()
                     .id(salesOrderMaterial.getId())
                     .category(salesOrderMaterial.getCategory())
                     .part(salesOrderMaterial.getPart())
