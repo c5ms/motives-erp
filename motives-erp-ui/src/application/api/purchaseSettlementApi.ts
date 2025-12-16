@@ -2,6 +2,7 @@ import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 import type PurchaseSettlementQuery from "@/application/model/query/PurchaseSettlementQuery";
 import type PurchaseSettlementDto from "@/application/model/dto/PurchaseSettlementDto";
+import type PurchaseSettlementItemDto from "@/application/model/dto/PurchaseSettlementItemDto";
 
 const purchaseSettlementApi = {
   query(params: PurchaseSettlementQuery, page: PageQuery) {
@@ -9,11 +10,11 @@ const purchaseSettlementApi = {
   },
 
   getById(id: number) {
-    return http.get<PurchaseSettlementDto>(`purchaseSettlement.getById?id=${id}`);
+    return http.get<PurchaseSettlementDto>("purchaseSettlement.getById", {id});
   },
 
-  save(purchaseSettlement: PurchaseSettlementDto) {
-    return http.post<PurchaseSettlementDto>("purchaseSettlement.save", purchaseSettlement);
+  items(settlementId: number) {
+    return http.get<PurchaseSettlementItemDto[]>("purchaseSettlement.items", {settlementId});
   }
 };
 

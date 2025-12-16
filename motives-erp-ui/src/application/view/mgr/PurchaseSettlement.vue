@@ -43,14 +43,30 @@
           </el-table-column>
           <el-table-column label="结算类型" prop="type" width="120" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchaseSettlementBizType)"/>
           <el-table-column label="结算状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SettlementStatus)"/>
-          <el-table-column label="合同金额" prop="contractAmount" width="120" align="right" :formatter="appGridFormatter.money()"/>
-          <el-table-column label="结算金额" prop="totalAmount" width="120" align="right" :formatter="appGridFormatter.money()"/>
-          <el-table-column label="补款金额" prop="additionAmount" width="120" align="right" :formatter="appGridFormatter.money()"/>
-          <el-table-column label="扣款金额" prop="deductionAmount" width="120" align="right" :formatter="appGridFormatter.money()"/>
-          <el-table-column label="应付金额" prop="payableAmount" width="120" align="right" :formatter="appGridFormatter.money()"/>
-          <el-table-column label="已付金额" prop="paidAmount" width="120" align="right" :formatter="appGridFormatter.money()"/>
-          <el-table-column label="未付金额" prop="unpaidAmount" width="120" align="right" :formatter="appGridFormatter.money()"/>
-          <el-table-column label="结算中金额" prop="pendingAmount" width="120" align="right" :formatter="appGridFormatter.money()"/>
+          <el-table-column label="合同金额" prop="contractAmount" width="120" align="right" v-slot="{row}">
+            <span>{{ utils.formatter.money(row.contractAmount!, {currency: row.currency}) }}</span>
+          </el-table-column>
+          <el-table-column label="结算金额" prop="totalAmount" width="120" align="right" v-slot="{row}">
+            <span>{{ utils.formatter.money(row.totalAmount!, {currency: row.currency}) }}</span>
+          </el-table-column>
+          <el-table-column label="补款金额" prop="additionAmount" width="120" align="right" v-slot="{row}">
+            <span>{{ utils.formatter.money(row.additionAmount!, {currency: row.currency}) }}</span>
+          </el-table-column>
+          <el-table-column label="扣款金额" prop="deductionAmount" width="120" align="right" v-slot="{row}">
+            <span>{{ utils.formatter.money(row.deductionAmount!, {currency: row.currency}) }}</span>
+          </el-table-column>
+          <el-table-column label="应付金额" prop="payableAmount" width="120" align="right" v-slot="{row}">
+            <span>{{ utils.formatter.money(row.payableAmount!, {currency: row.currency}) }}</span>
+          </el-table-column>
+          <el-table-column label="已付金额" prop="paidAmount" width="120" align="right" v-slot="{row}">
+            <span>{{ utils.formatter.money(row.paidAmount!, {currency: row.currency}) }}</span>
+          </el-table-column>
+          <el-table-column label="未付金额" prop="unpaidAmount" width="120" align="right" v-slot="{row}">
+            <span>{{ utils.formatter.money(row.unpaidAmount!, {currency: row.currency}) }}</span>
+          </el-table-column>
+          <el-table-column label="结算中金额" prop="pendingAmount" width="120" align="right" v-slot="{row}">
+            <span>{{ utils.formatter.money(row.pendingAmount!, {currency: row.currency}) }}</span>
+          </el-table-column>
           <el-table-column label="币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(bizDictionary.Currency)"/>
           <el-table-column label="结汇方式" prop="paymentMethod" width="120" :formatter="appGridFormatter.dict(bizDictionary.PaymentMethod)"/>
           <el-table-column label="结算生成时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
@@ -82,6 +98,9 @@ import {useOpenById} from "@/framework/util/useOpenById.ts";
 import PurchaseSettlementEdit from "@/application/view/component/settlement/PurchaseSettlementEdit.vue";
 import {SystemFormats} from "@/application/common/const.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import utils from "@/framework/util/Utils.ts";
+import salesOrderUtils from "@/application/service/SalesOrderService.ts";
+import InlineEditor from "@/application/view/component/common/InlineEditor.vue";
 
 const purchaseSettlementGrid = useDataGrid<PurchaseSettlementDto>();
 const purchaseSettlementGridParams = useDataGridParams<PurchaseSettlementQuery>({});
