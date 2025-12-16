@@ -44,8 +44,7 @@ public class MaterialPurchaseItemConverter {
         java.math.BigDecimal pendingQty = null;
         if (item.getMaterialPlanId() != null) {
             try {
-                Long materialPlanIdLong = Long.parseLong(item.getMaterialPlanId());
-                Optional<MaterialPlan> materialPlanOpt = materialPlanRepository.findById(materialPlanIdLong);
+                Optional<MaterialPlan> materialPlanOpt = materialPlanRepository.findById(item.getMaterialPlanId());
                 if (materialPlanOpt.isPresent()) {
                     MaterialPlan materialPlan = materialPlanOpt.get();
                     demandQty = materialPlan.getDemandQty();
