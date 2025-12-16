@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 
 @Embeddable
 @Getter
@@ -27,12 +28,12 @@ public class MaterialConfig {
     @Column(name = "material_consumption")
     private BigDecimal materialConsumption;
 
-    public static MaterialConfig of(String materialColor, String materialSize, BigDecimal materialLossRate, BigDecimal materialConsumption) {
+    public static MaterialConfig of(String materialColor, String materialSize, BigDecimal materialConsumption, BigDecimal materialLossRate) {
         var config = new MaterialConfig();
         config.materialColor = materialColor;
         config.materialSize = materialSize;
-        config.materialLossRate = materialLossRate;
-        config.materialConsumption = materialConsumption;
+        config.materialLossRate = Optional.of(materialLossRate).orElse(BigDecimal.ZERO);
+        config.materialConsumption = Optional.of(materialConsumption).orElse(BigDecimal.ZERO);
         return config;
     }
 

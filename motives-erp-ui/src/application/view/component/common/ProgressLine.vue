@@ -12,22 +12,43 @@ const props = defineProps<{
 const percentage = computed(() => {
   if (props.total <= 0 && props.value > 0) return 100;
   if (props.total <= 0) return 0;
-  let p = props.value / props.total * 100;
-  return p > 100 ? 100 : p;
+  return props.value / props.total * 100;
 })
 
 const isOverflow = computed(() => {
   return props.total > 0 && props.value > props.total;
 })
 
-const progressColorClass = computed(() => {
-  if (props.warningIfOverflow && isOverflow.value) {
-    return 'bg-yellow-500';
+const overflowRatio = computed(() => {
+  if (props.total <= 0) return 0;
+  return props.value / props.total;
+})
+
+const progressColorStyle = computed(() => {
+  return {width: Math.min(percentage.value, 100) + '%'};
+})
+
+const progressBackgroundColor = computed(() => {
+  if (percentage.value < 100) {
+    return 'bg-sky-500';
   }
-  if (percentage.value >= 100) {
+  if (!isOverflow.value) {
     return 'bg-green-500';
   }
-  return 'bg-sky-500';
+  const ratio = overflowRatio.value;
+  if (ratio <= 1.1) {
+    return 'bg-yellow-500';
+  }
+  if (ratio <= 1.3) {
+    return 'bg-orange-500';
+  }
+  if (ratio <= 1.5) {
+    return 'bg-red-500';
+  }
+  if (ratio <= 2.0) {
+    return 'bg-red-600';
+  }
+  return 'bg-red-700';
 })
 </script>
 
@@ -39,7 +60,7 @@ const progressColorClass = computed(() => {
       </div>
       <div class="w-full bg-neutral-200 relative">
         &nbsp;
-        <div class="absolute left-0 top-0 h-full duration-300 " :class="progressColorClass" :style="{'width': percentage + '%'}">
+        <div class="absolute left-0 top-0 h-full duration-300 " :class="progressBackgroundColor" :style="progressColorStyle">
           &nbsp;
         </div>
         <div class="px-1 text-right absolute right-0 z-10 top-0">

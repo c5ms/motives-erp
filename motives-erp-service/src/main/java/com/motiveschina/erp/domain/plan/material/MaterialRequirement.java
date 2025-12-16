@@ -49,7 +49,7 @@ public class MaterialRequirement implements MrpTracking {
     @JoinColumn(name = "material_id", nullable = false)
     private Material material;
 
-    @Column(name = "material_color")
+    @Embedded
     private MaterialConfig config;
 
     @Embedded
@@ -82,7 +82,7 @@ public class MaterialRequirement implements MrpTracking {
         return new MaterialRequirement();
     }
 
-    public static MaterialRequirement of(Material material, MaterialQuantity quantity, MaterialConfig config) {
+    public static MaterialRequirement of(Material material, MaterialConfig config, MaterialQuantity quantity) {
         var requirement = new MaterialRequirement();
         requirement.material = material;
         requirement.quantity = quantity;
@@ -91,9 +91,6 @@ public class MaterialRequirement implements MrpTracking {
         return requirement;
     }
 
-    public String key() {
-        return getSalesOrderId() + "_" + getSalesOrderItemId() + "_" + getCustomer().getId() + "_" + getStyleNo();
-    }
 
     public MaterialRequirement forSalesOrder(Long salesOrderId, Long salesOrderItemId) {
         this.salesOrderId = salesOrderId;
@@ -107,14 +104,17 @@ public class MaterialRequirement implements MrpTracking {
         return this;
     }
 
+    public String key() {
+        return salesOrderId + "_" + salesOrderItemId;
+    }
+
     public void cancel() {
         setStatus(MaterialRequirementStatus.CANCELED);
     }
 
     public void updateFrom(MaterialRequirement newReq) {
         this.material = newReq.getMaterial();
-        this.materialColor = newReq.getMaterialColor();
-        this.materialSize = newReq.getMaterialSize();
+        this.config = newReq.getConfig();
         this.quantity = newReq.getQuantity();
         this.tidy();
     }
@@ -141,11 +141,17 @@ public class MaterialRequirement implements MrpTracking {
 
     // todo 物料具体需求isActive解决了什么问题？
     public boolean isActive() {
-        return this.status != MaterialRequirementStatus.CANCELED && this.quantity.isPositive();
+        if (this.status == MaterialRequirementStatus.CANCELED) {
+            return false;
+        }
+        return !this.isEmpty();
     }
 
     public boolean isEmpty() {
-        return this.material == null || !this.quantity.isPositive();
+        if (null == this.material) {
+            return true;
+        }
+        return this.quantity.isEmpty();
     }
 
     @Override

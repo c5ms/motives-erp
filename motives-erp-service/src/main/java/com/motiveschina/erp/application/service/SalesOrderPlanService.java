@@ -227,10 +227,10 @@ public class SalesOrderPlanService {
 
     public List<MaterialPlan> listMaterialPlan(Long planId) {
         var plan = salesOrderPlanRepository.require(planId);
-        var orderIds = plan.getOrders().stream()
-            .map(SalesOrder::getId)
+        var materials = plan.getMaterials().stream()
+            .map(SalesOrderMaterial::getId)
             .toList();
-        return materialPlanRepository.findAllBySalesOrderIdIn(orderIds);
+        return materialPlanRepository.findBySalesOrderMaterialIdIn(materials);
     }
 
 

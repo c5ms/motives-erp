@@ -11,6 +11,8 @@ export default interface MaterialRequirementDto {
   material?: MaterialVo;
   materialColor?: string;
   materialSize?: string;
+  materialLossRate?:number;
+  materialConsumption?: number;
   demandQty?: number;
   acquiredQty?: number;
   pendingQty?: number;

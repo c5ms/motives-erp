@@ -249,7 +249,7 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
             .filter(size -> !size.isEmpty());
     }
 
-    private BigDecimal getConsumptionBy(SalesOrderItem item) {
+    public BigDecimal getConsumptionBy(SalesOrderItem item) {
         if (!this.isConsumptionSeparated) {
             return Optional.ofNullable(this.consumption)
                 .filter(consumption -> consumption.compareTo(BigDecimal.ZERO) > 0)
@@ -265,19 +265,7 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
             .orElse(BigDecimal.ZERO);
     }
 
-    // todo 调查下需求数量计算逻辑是否合理
-    public BigDecimal calculateDemandQty(SalesOrderItem item) {
-        var consumption = getConsumptionBy(item);
-        var lossRate = getLossRate() != null
-            ? getLossRate().divide(BigDecimal.valueOf(100), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP)
-            : BigDecimal.ZERO;
 
-        return BigDecimal.valueOf(item.getTotalQuantity())
-            .multiply(consumption)
-            .multiply(BigDecimal.ONE.add(lossRate))
-            .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-
-    }
 
 
     /**
