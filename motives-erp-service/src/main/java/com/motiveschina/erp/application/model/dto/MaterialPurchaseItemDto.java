@@ -25,7 +25,7 @@ public class MaterialPurchaseItemDto {
     private Long version;
 
     @Schema(description = "物料计划ID")
-    private String materialPlanId;
+    private Long materialPlanId;
 
     @Schema(description = "销售订单ID")
     private Long salesOrderId;
