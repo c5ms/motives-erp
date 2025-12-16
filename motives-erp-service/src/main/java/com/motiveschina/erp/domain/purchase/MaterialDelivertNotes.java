@@ -7,11 +7,9 @@ import com.motiveschina.erp.domain.common.material.SupplierMaterial;
 import com.motiveschina.erp.domain.common.partner.Factory;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.No;
-import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 
 import jakarta.persistence.Column;
-import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -43,6 +41,13 @@ public class MaterialDelivertNotes extends AbstractDomainRoot {
     @OneToMany(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_purchase_order_id", nullable = false)
     private MaterialPurchaseOrder materialPurchaseOrder;
+    
+    /**
+     * 采购项目
+     */
+    @OneToMany(fetch = FetchType.LAZY)
+    @JoinColumn(name = "material_purchase_item_id", nullable = false)
+    private MaterialPurchaseItem materialPurchaseItem;
 
     /**
      * 送货批次号
@@ -134,22 +139,10 @@ public class MaterialDelivertNotes extends AbstractDomainRoot {
     private BigDecimal baseQty = BigDecimal.ZERO;
 
     /**
-     * 基本单位
-     */
-    @Column(name = "base_unit", length = 20)
-    private String baseUnit;
-
-    /**
      * 发货数量
      */
     @Column(name = "qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal qty = BigDecimal.ZERO;
-
-    /**
-     * 采购单位
-     */
-    @Column(name = "unit", length = 20)
-    private String unit;
 
     /**
      * 转换比率
