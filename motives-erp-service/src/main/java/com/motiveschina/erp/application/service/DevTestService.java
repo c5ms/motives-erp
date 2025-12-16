@@ -82,22 +82,14 @@ public class DevTestService {
 
         for (var requirement : selectedRequirements) {
             var pendingQty = requirement.getQuantity().getPendingQty();
-            BigDecimal fulfillQty;
-
-            if (pendingQty.compareTo(BigDecimal.valueOf(50)) < 0) {
-                fulfillQty = pendingQty;
-            } else {
-                fulfillQty = pendingQty.multiply(BigDecimal.valueOf(0.3 + random.nextDouble() * 0.7))
-                    .setScale(2, RoundingMode.HALF_UP);
-
-                if (fulfillQty.compareTo(pendingQty) > 0) {
-                    fulfillQty = pendingQty;
-                }
-            }
-
-            if (fulfillQty.compareTo(BigDecimal.ZERO) <= 0) {
+            if (pendingQty.compareTo(BigDecimal.ZERO) <= 0) {
                 continue;
             }
+
+            var pendingQtyInt = pendingQty.intValue();
+            var overflowQty = 10 + random.nextInt(11);
+            var fulfillQtyInt = pendingQtyInt + overflowQty;
+            var fulfillQty = BigDecimal.valueOf(fulfillQtyInt);
 
             var purchaseOrderId = 1000L + random.nextInt(9000);
             var purchaseOrderItemId = 10000L + random.nextInt(90000);
@@ -148,18 +140,9 @@ public class DevTestService {
 
         for (var item : selectedItems) {
             var schedulePending = item.getProgress().getSchedulePending();
-            BigDecimal scheduleQty;
-
-            if (schedulePending < 50) {
-                scheduleQty = BigDecimal.valueOf(schedulePending);
-            } else {
-                scheduleQty = BigDecimal.valueOf(schedulePending * (0.3 + random.nextDouble() * 0.7))
-                    .setScale(2, RoundingMode.HALF_UP);
-
-                if (scheduleQty.compareTo(BigDecimal.valueOf(schedulePending)) > 0) {
-                    scheduleQty = BigDecimal.valueOf(schedulePending);
-                }
-            }
+            var overflowQty = 10 + random.nextInt(11);
+            var scheduleQtyInt = schedulePending + overflowQty;
+            var scheduleQty = BigDecimal.valueOf(scheduleQtyInt);
 
             item.schedule(scheduleQty);
 
@@ -208,18 +191,9 @@ public class DevTestService {
 
         for (var item : selectedItems) {
             var productionPending = item.getProgress().getProductionPending();
-            BigDecimal reportQty;
-
-            if (productionPending < 50) {
-                reportQty = BigDecimal.valueOf(productionPending);
-            } else {
-                reportQty = BigDecimal.valueOf(productionPending * (0.3 + random.nextDouble() * 0.7))
-                    .setScale(2, RoundingMode.HALF_UP);
-
-                if (reportQty.compareTo(BigDecimal.valueOf(productionPending)) > 0) {
-                    reportQty = BigDecimal.valueOf(productionPending);
-                }
-            }
+            var overflowQty = 10 + random.nextInt(11);
+            var reportQtyInt = productionPending + overflowQty;
+            var reportQty = BigDecimal.valueOf(reportQtyInt);
 
             var reportDate = LocalDate.now().minusDays(random.nextInt(7));
             item.report(reportQty, reportDate);
@@ -270,18 +244,9 @@ public class DevTestService {
 
         for (var item : selectedItems) {
             var deliveryPending = item.getProgress().getDeliveryPending();
-            BigDecimal deliveryQty;
-
-            if (deliveryPending < 50) {
-                deliveryQty = BigDecimal.valueOf(deliveryPending);
-            } else {
-                deliveryQty = BigDecimal.valueOf(deliveryPending * (0.3 + random.nextDouble() * 0.7))
-                    .setScale(2, RoundingMode.HALF_UP);
-
-                if (deliveryQty.compareTo(BigDecimal.valueOf(deliveryPending)) > 0) {
-                    deliveryQty = BigDecimal.valueOf(deliveryPending);
-                }
-            }
+            var overflowQty = 10 + random.nextInt(11);
+            var deliveryQtyInt = deliveryPending + overflowQty;
+            var deliveryQty = BigDecimal.valueOf(deliveryQtyInt);
 
             item.schedule(deliveryQty);
 
