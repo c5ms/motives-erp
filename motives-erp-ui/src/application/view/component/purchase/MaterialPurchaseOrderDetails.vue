@@ -161,7 +161,7 @@ const calculateItemFromDetails = () => {
   const details = editableItems.filter(ei => !ei.isDeleted).map(ei => ei.item)
   
   // 计算采购数量：明细数量求和
-  const acquiredQty = details.reduce((sum, detail) => {
+  const quantity = details.reduce((sum, detail) => {
     return sum + (detail.quantity || 0)
   }, 0)
   
@@ -186,7 +186,7 @@ const calculateItemFromDetails = () => {
   }
   
   // 更新采购项目的相关字段
-  props.item.acquiredQty = acquiredQty
+  props.item.quantity = quantity
   props.item.totalAmountWithTax = totalAmountWithTax
   props.item.totalAmount = totalAmount
   props.item.taxAmount = taxAmount

@@ -14,12 +14,17 @@
         <br>
         <app-array-editor-state :item="row"/>
       </el-table-column>
+      <el-table-column label="订单编号" prop="item.salesOrderNo" width="120"/>
+      <el-table-column label="客户订单号" prop="item.salesOrderCustomerOrderNo" width="150"/>
+      <el-table-column label="款号" prop="item.salesOrderStyleNo" width="100"/>
       <el-table-column label="物料类别" prop="item.materialCategory" width="120" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
       <el-table-column label="物料" width="150" v-slot="{row}">
         <span>{{ getMaterialName(row.item) || '-' }}</span>
       </el-table-column>
       <el-table-column label="需求数量" prop="item.demandQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
-      <el-table-column label="采购数量" prop="item.acquiredQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
+      <el-table-column label="已采购数量" prop="item.acquiredQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
+      <el-table-column label="待采购数量" prop="item.pendingQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
+      <el-table-column label="采购数量" prop="item.quantity" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
       <el-table-column label="不含税总金额" prop="item.totalAmount" width="120" align="right" :formatter="appGridFormatter.money()"/>
       <el-table-column label="税额" prop="item.taxAmount" width="100" align="right" :formatter="appGridFormatter.money()"/>
       <el-table-column label="含税总金额" prop="item.totalAmountWithTax" width="120" align="right" :formatter="appGridFormatter.money()"/>
@@ -179,11 +184,7 @@ const saveAll = async () => {
         Notifier.messageError(`第${i + 1}行：物料类别必填`)
         return
       }
-      if (item.demandQty == null || item.demandQty < 0) {
-        Notifier.messageError(`第${i + 1}行：需求数量必填且必须大于等于0`)
-        return
-      }
-      if (item.acquiredQty == null || item.acquiredQty < 0) {
+      if (item.quantity == null || item.quantity < 0) {
         Notifier.messageError(`第${i + 1}行：采购数量必填且必须大于等于0`)
         return
       }
@@ -293,7 +294,7 @@ const saveAll = async () => {
 const addNew = () => {
   addItem({
     materialCategory: order.value?.materialCategory,
-    demandQty: 0
+    quantity: 0
   } as MaterialPurchaseItemDto);
 }
 
@@ -322,7 +323,7 @@ const getMaterialName = (item: MaterialPurchaseItemDto): string => {
 
 const calculateItemFromDetails = (item: MaterialPurchaseItemDto) => {
   if (!item || !item.details || item.details.length === 0) {
-    item.acquiredQty = 0
+    item.quantity = 0
     item.totalAmountWithTax = 0
     item.totalAmount = 0
     item.taxAmount = 0
@@ -330,7 +331,7 @@ const calculateItemFromDetails = (item: MaterialPurchaseItemDto) => {
   }
   
   // 计算采购数量：明细数量求和
-  const acquiredQty = item.details.reduce((sum, detail) => {
+  const quantity = item.details.reduce((sum, detail) => {
     return sum + (detail.quantity || 0)
   }, 0)
   
@@ -355,7 +356,7 @@ const calculateItemFromDetails = (item: MaterialPurchaseItemDto) => {
   }
   
   // 更新采购项目的相关字段
-  item.acquiredQty = acquiredQty
+  item.quantity = quantity
   item.totalAmountWithTax = totalAmountWithTax
   item.totalAmount = totalAmount
   item.taxAmount = taxAmount
@@ -442,52 +443,62 @@ const handleConfirmMaterialPlanSelect = async () => {
   }
 
   try {
-    const materialGroups = new Map<number, MaterialPlanDto[]>()
-    selectedPlans.forEach(plan => {
-      if (plan.materialId) {
-        if (!materialGroups.has(plan.materialId)) {
-          materialGroups.set(plan.materialId, [])
-        }
-        materialGroups.get(plan.materialId)!.push(plan)
-      }
-    })
-
-    for (const [, plans] of materialGroups.entries()) {
-      const totalDemandQty = plans.reduce((sum, plan) => sum + (plan.demandQty || 0), 0)
-      const firstPlan = plans[0]
-      
+    // 不再合并，选择几条就展示几条
+    for (const plan of selectedPlans) {
       const details: MaterialPurchaseDetailDto[] = []
-      plans.forEach(plan => {
-        if (plan.requirements && plan.requirements.length > 0) {
-          plan.requirements.forEach(req => {
-            details.push({
-              materialId: plan.materialId,
-              material: plan.material,
-              quantity: req.demandQty || 0,
-              price: 0,
-              materialRequirementId: req.id,
-              salesOrderId: req.salesOrderId,
-              salesOrderItemId: req.salesOrderItemId
-            } as MaterialPurchaseDetailDto)
-          })
-        } else {
+      
+      if (plan.requirements && plan.requirements.length > 0) {
+        plan.requirements.forEach(req => {
           details.push({
             materialId: plan.materialId,
             material: plan.material,
-            quantity: plan.demandQty || 0,
+            quantity: req.demandQty || 0,
             price: 0,
-            materialRequirementId: undefined,
-            salesOrderId: plan.salesOrderId,
-            salesOrderItemId: undefined
+            materialRequirementId: req.id,
+            salesOrderId: req.salesOrderId,
+            salesOrderItemId: req.salesOrderItemId
           } as MaterialPurchaseDetailDto)
+        })
+      } else {
+        details.push({
+          materialId: plan.materialId,
+          material: plan.material,
+          quantity: plan.demandQty || 0,
+          price: 0,
+          materialRequirementId: undefined,
+          salesOrderId: plan.salesOrderId,
+          salesOrderItemId: undefined
+        } as MaterialPurchaseDetailDto)
+      }
+      
+      // 从物料计划的销售订单信息中获取订单编号、客户订单号、款号
+      let salesOrderNo: string | undefined = undefined
+      let salesOrderCustomerOrderNo: string | undefined = undefined
+      let salesOrderStyleNo: string | undefined = undefined
+      
+      if (plan.salesOrder) {
+        salesOrderNo = plan.salesOrder.no
+        salesOrderCustomerOrderNo = plan.salesOrder.customerOrderNo
+        if (plan.salesOrder.customerOrderItemNo) {
+          salesOrderCustomerOrderNo = salesOrderCustomerOrderNo + '-' + plan.salesOrder.customerOrderItemNo
         }
-      })
+        salesOrderStyleNo = plan.salesOrder.styleNo
+      } else if (plan.styleNo) {
+        // 如果没有salesOrder，使用plan的styleNo
+        salesOrderStyleNo = plan.styleNo
+      }
       
       addItem({
-        materialCategory: firstPlan.material?.category || order.value?.materialCategory,
-        demandQty: totalDemandQty,
-        materialPlanId: firstPlan.id?.toString(),
-        salesOrderId: firstPlan.salesOrderId,
+        materialCategory: plan.material?.category || order.value?.materialCategory,
+        demandQty: plan.demandQty || 0,
+        acquiredQty: plan.acquiredQty || 0,
+        pendingQty: plan.pendingQty || 0,
+        quantity: 0,
+        materialPlanId: plan.id?.toString(),
+        salesOrderId: plan.salesOrderId,
+        salesOrderNo: salesOrderNo,
+        salesOrderCustomerOrderNo: salesOrderCustomerOrderNo,
+        salesOrderStyleNo: salesOrderStyleNo,
         details: details
       } as MaterialPurchaseItemDto)
     }

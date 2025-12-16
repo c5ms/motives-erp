@@ -36,16 +36,11 @@ public class MaterialPurchaseItem extends AbstractDomainRoot {
     private MaterialCategory materialCategory;
 
     /**
-     * 物料需求数量
+     * 采购数量
      */
-    @Column(name = "demand_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal demandQty = BigDecimal.ZERO;
+    @Column(name = "quantity", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal quantity = BigDecimal.ZERO;
 
-    /**
-     * 物料采购数量
-     */
-    @Column(name = "acquired_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal acquiredQty = BigDecimal.ZERO;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_purchase_order_id")
@@ -69,13 +64,13 @@ public class MaterialPurchaseItem extends AbstractDomainRoot {
      */
     public void calculateFromDetails(BigDecimal taxRate) {
         if (details == null || details.isEmpty()) {
-            this.acquiredQty = BigDecimal.ZERO;
+            this.quantity = BigDecimal.ZERO;
             this.materialPurchaseItemFee = MaterialPurchaseFee.empty();
             return;
         }
 
         // 计算采购数量：明细数量求和
-        this.acquiredQty = details.stream()
+        this.quantity = details.stream()
             .map(MaterialPurchaseDetail::getQuantity)
             .filter(qty -> qty != null)
             .reduce(BigDecimal.ZERO, BigDecimal::add);

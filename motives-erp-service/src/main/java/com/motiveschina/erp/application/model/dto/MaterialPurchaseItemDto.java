@@ -37,8 +37,14 @@ public class MaterialPurchaseItemDto {
     @Schema(description = "采购需求数量")
     private BigDecimal demandQty;
 
-    @Schema(description = "物料采购数量")
+    @Schema(description = "已采购数量")
     private BigDecimal acquiredQty;
+
+    @Schema(description = "待采购数量")
+    private BigDecimal pendingQty;
+
+    @Schema(description = "采购数量")
+    private BigDecimal quantity;
 
     @Schema(description = "采购订单ID")
     private Long materialPurchaseOrderId;
@@ -51,6 +57,15 @@ public class MaterialPurchaseItemDto {
 
     @Schema(description = "税额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal taxAmount;
+
+    @Schema(description = "订单编号", accessMode = Schema.AccessMode.READ_ONLY)
+    private String salesOrderNo;
+
+    @Schema(description = "客户订单号", accessMode = Schema.AccessMode.READ_ONLY)
+    private String salesOrderCustomerOrderNo;
+
+    @Schema(description = "款号", accessMode = Schema.AccessMode.READ_ONLY)
+    private String salesOrderStyleNo;
 
     @Schema(description = "物料采购明细")
     private List<MaterialPurchaseDetailDto> details;

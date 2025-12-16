@@ -137,8 +137,7 @@ public class MaterialPurchaseOrderService {
                 .orElseGet(() -> createNewItem(order));
 
             item.setMaterialCategory(dto.getMaterialCategory());
-            item.setDemandQty(dto.getDemandQty());
-            item.setAcquiredQty(Optional.ofNullable(dto.getAcquiredQty()).orElse(item.getAcquiredQty()));
+            item.setQuantity(dto.getQuantity());
             item.setMaterialPlanId(Optional.ofNullable(dto.getMaterialPlanId()).orElse(item.getMaterialPlanId()));
             item.setSalesOrderId(Optional.ofNullable(dto.getSalesOrderId()).orElse(item.getSalesOrderId()));
 
