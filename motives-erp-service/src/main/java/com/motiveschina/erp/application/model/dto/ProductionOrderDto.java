@@ -15,6 +15,7 @@ import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @Builder
@@ -65,4 +66,7 @@ public class ProductionOrderDto {
 
     @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime updateAt;
+
+    @Schema(description = "加工项列表", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<ProductionOrderItemDto> items;
 }
