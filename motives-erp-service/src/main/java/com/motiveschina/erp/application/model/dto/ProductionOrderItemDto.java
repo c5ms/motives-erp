@@ -1,0 +1,38 @@
+package com.motiveschina.erp.application.model.dto;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Schema(description = "加工项")
+public class ProductionOrderItemDto {
+
+    @Schema(description = "ID")
+    private Long id;
+
+    @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
+    private Long version;
+
+    @Schema(description = "生产计划ID")
+    private Long productionPlanId;
+
+    @Schema(description = "销售订单ID")
+    private Long salesOrderId;
+
+    @Schema(description = "加工单ID")
+    private Long productionOrderId;
+
+    @Schema(description = "生产计划信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private ProductionPlanDto productionPlan;
+
+    @Schema(description = "加工明细")
+    private List<ProductionOrderDetailDto> details;
+}

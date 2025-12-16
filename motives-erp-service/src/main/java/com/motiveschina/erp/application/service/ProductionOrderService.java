@@ -7,6 +7,7 @@ import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.plan.production.ProductionPlan;
 import com.motiveschina.erp.domain.plan.production.ProductionPlanRepository;
+import com.motiveschina.erp.domain.plan.production.ProductionScheduleStatus;
 import com.motiveschina.erp.domain.production.*;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -115,9 +116,48 @@ public class ProductionOrderService {
             var itemsToRemove = order.getItems().stream()
                 .filter(item -> itemIds.contains(item.getId()))
                 .toList();
-            order.getItems().removeAll(itemsToRemove);
+            if (!itemsToRemove.isEmpty()) {
+                order.getItems().removeAll(itemsToRemove);
+                productionOrderRepository.save(order);
+            }
         }
-        productionOrderRepository.saveAll(orders);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionOrderItem saveItem(com.motiveschina.erp.application.model.dto.ProductionOrderItemDto itemDto) {
+        var order = productionOrderRepository.require(itemDto.getProductionOrderId());
+        AssertionUtils.must(order.getStatus() == ProductionOrderStatus.DRAFT, ProductionOrder.INVALID_STATUS);
+        var item = order.getItems().stream()
+            .filter(i -> i.getId().equals(itemDto.getId()))
+            .findFirst()
+            .orElseThrow(() -> new IllegalArgumentException("加工项不存在"));
+        
+        if (itemDto.getDetails() != null) {
+            for (var detailDto : itemDto.getDetails()) {
+                var detail = item.getDetails().stream()
+                    .filter(d -> d.getId().equals(detailDto.getId()))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalArgumentException("加工明细不存在"));
+                if (detailDto.getQuantity() != null) {
+                    detail.setQuantity(detailDto.getQuantity());
+                }
+            }
+        }
+        
+        productionOrderRepository.save(order);
+        return item;
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductionPlan> listAvailableProductionPlans(Long orderId) {
+        var order = productionOrderRepository.require(orderId);
+        var allPlans = productionPlanRepository.findByScheduleStatus(ProductionScheduleStatus.PENDING);
+        var existingPlanIds = order.getItems().stream()
+            .map(ProductionOrderItem::getProductionPlanId)
+            .toList();
+        return allPlans.stream()
+            .filter(plan -> !existingPlanIds.contains(plan.getId()))
+            .toList();
     }
 
 }

@@ -5,30 +5,11 @@
     </template>
     <template #buttons>
       <el-button type="primary" :loading="loading.isLoading" :icon="Plan" @click="handleAddProductionPlan()">添加生产计划</el-button>
-      <el-button type="danger" :loading="loading.isLoading" :icon="Delete" @click="handleDeleteSelected()" :disabled="selectedItemIds.length === 0">删除选中</el-button>
     </template>
-    <el-table :data="items" border empty-text="暂无加工项目" native-scrollbar row-key="id" show-overflow-tooltip @selection-change="handleSelectionChange">
+    <el-table :data="items" border empty-text="暂无加工项目" native-scrollbar row-key="id" show-overflow-tooltip>
       <el-table-column type="expand" width="50" v-slot="{row}">
-        <div class="p-4 pl-12">
-          <el-table :data="row.details || []" border size="small" empty-text="暂无加工明细">
-            <el-table-column label="订单项" width="180" v-slot="{row: detail}">
-              <div v-if="detail.salesOrderItem" class="space-x-1 flex">
-                <span>{{ detail.salesOrderItem.color || '-' }}</span>
-                <span>-</span>
-                <span>{{ detail.salesOrderItem.size || '-' }}</span>
-                <span>-</span>
-                <span>
-                  <span>{{ detail.salesOrderItem.totalQuantity || 0 }}</span>
-                </span>
-              </div>
-              <span v-else class="text-gray-400">-</span>
-            </el-table-column>
-            <el-table-column label="生产需求ID" prop="productionRequirementId" width="120"/>
-            <el-table-column label="加工数量" prop="quantity" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
-          </el-table>
-        </div>
+        <production-order-details :item="row" @saved="handleDetailsSaved"/>
       </el-table-column>
-      <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="#" prop="id" width="60"/>
       <el-table-column label="生产计划ID" prop="productionPlanId" width="120"/>
       <el-table-column label="销售订单" width="120" v-slot="{row}">
@@ -46,23 +27,14 @@
       <el-table-column label="加工明细数量" width="120" v-slot="{row}">
         <span>{{ row.details?.length || 0 }}</span>
       </el-table-column>
+      <el-table-column label="操作" width="100" fixed="right" align="center" v-slot="{row}">
+        <el-button type="danger" :icon="Delete" @click="handleDeleteItem(row)" :loading="loading.isLoading">删除</el-button>
+      </el-table-column>
     </el-table>
 
     <el-dialog v-model="showProductionPlanSelector" title="选择生产计划" width="1200px" :close-on-click-modal="false" :close-on-press-escape="false">
-      <div class="mb-4 space-y-4">
-        <el-form :model="productionPlanFilter" inline label-width="6em">
-          <el-form-item label="客户">
-            <customer-select v-model="productionPlanFilter.customerId" clearable placeholder="请选择客户" style="width: 200px"/>
-          </el-form-item>
-          <el-form-item label="款号">
-            <el-input v-model.trim="productionPlanFilter.styleNo" clearable placeholder="请输入款号" style="width: 200px"/>
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" :icon="Search" @click="applyProductionPlanFilter" :loading="productionPlanGrid.isLoading">查询</el-button>
-            <el-button :icon="Undo" @click="resetProductionPlanFilter">重置</el-button>
-            <el-button type="primary" :icon="Refresh" @click="loadProductionPlansForSelector" :loading="productionPlanGrid.isLoading">刷新</el-button>
-          </el-form-item>
-        </el-form>
+      <div class="mb-4">
+        <el-button type="primary" :icon="Refresh" @click="loadProductionPlansForSelector" :loading="productionPlanGrid.isLoading">刷新</el-button>
       </div>
       <el-table row-key="id" ref="productionPlanTable" border native-scrollbar :data="productionPlanGrid.rows" show-overflow-tooltip empty-text="暂无可选择的生产计划" @selection-change="(selection: ProductionPlanDto[])=>productionPlanGrid.select(selection)" @row-click="handleProductionPlanRowClick">
         <el-table-column type="selection" width="55" align="center"/>
@@ -91,8 +63,8 @@
 </template>
 
 <script setup lang="ts">
-import {computed, ref, useTemplateRef, watch} from "vue";
-import {Delete, List, Plan, Refresh, Search, Undo} from "@icon-park/vue-next";
+import {ref, useTemplateRef, watch} from "vue";
+import {Delete, List, Plan, Refresh} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import type {ProductionOrderItemDto} from "@/application/model/dto/ProductionOrderItemDto";
@@ -101,13 +73,10 @@ import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import type ProductionPlanDto from "@/application/model/dto/ProductionPlanDto";
-import type ProductionPlanQuery from "@/application/model/query/ProductionPlanQuery";
-import productionPlanApi from "@/application/api/productionPlanApi.ts";
-import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
 import {get} from "@vueuse/core";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import ProgressLine from "@/application/view/component/common/ProgressLine.vue";
-import ProductionScheduleStatus from "@/application/model/enums/ProductionScheduleStatus.ts";
+import ProductionOrderDetails from "@/application/view/component/production/ProductionOrderDetails.vue";
 
 const props = defineProps<{
   items: ProductionOrderItemDto[];
@@ -117,25 +86,15 @@ const props = defineProps<{
 const emits = defineEmits(['saved'])
 
 const loading = useLoading()
-const selectedItemIds = ref<number[]>([])
 const showProductionPlanSelector = ref(false)
 const productionPlanGrid = useDataGrid<ProductionPlanDto>()
 const productionPlanTable = useTemplateRef<{toggleRowSelection: (row: ProductionPlanDto) => void}>('productionPlanTable')
-const allProductionPlans = ref<ProductionPlanDto[]>([])
-const productionPlanFilter = ref<ProductionPlanQuery>({
-  scheduleStatus: ProductionScheduleStatus.PENDING
-})
-
-const handleSelectionChange = (selection: ProductionOrderItemDto[]) => {
-  selectedItemIds.value = selection.map(item => item.id!).filter(id => id != null)
-}
 
 const handleAddProductionPlan = () => {
   if (!props.orderId) {
     Notifier.messageWarning('请先保存加工单')
     return
   }
-  resetProductionPlanFilter()
   showProductionPlanSelector.value = true
 }
 
@@ -146,41 +105,14 @@ const loadProductionPlansForSelector = async () => {
   }
   try {
     productionPlanGrid.startLoading()
-    const result = await productionPlanApi.query(productionPlanFilter.value, {page: 0, size: 1000})
-    allProductionPlans.value = result.content || []
-    applyProductionPlanFilter()
+    const rows = await productionOrderApi.listAvailableProductionPlans(props.orderId)
+    productionPlanGrid.updateRows(rows)
   } catch (error) {
     console.error('加载生产计划失败:', error)
     Notifier.messageError('加载生产计划失败')
   } finally {
     productionPlanGrid.finishLoading()
   }
-}
-
-const filteredProductionPlans = computed(() => {
-  let filtered = [...allProductionPlans.value]
-  
-  if (productionPlanFilter.value.customerId) {
-    filtered = filtered.filter(plan => plan.customerId === productionPlanFilter.value.customerId)
-  }
-  
-  if (productionPlanFilter.value.styleNo) {
-    const styleNo = productionPlanFilter.value.styleNo.toLowerCase()
-    filtered = filtered.filter(plan => plan.styleNo?.toLowerCase().includes(styleNo))
-  }
-  
-  return filtered
-})
-
-const applyProductionPlanFilter = () => {
-  productionPlanGrid.updateRows(filteredProductionPlans.value)
-}
-
-const resetProductionPlanFilter = () => {
-  productionPlanFilter.value = {
-    scheduleStatus: ProductionScheduleStatus.PENDING
-  }
-  applyProductionPlanFilter()
 }
 
 const handleProductionPlanRowClick = (row: ProductionPlanDto) => {
@@ -214,16 +146,15 @@ const handleConfirmProductionPlanSelect = async () => {
   }
 }
 
-const handleDeleteSelected = async () => {
-  if (selectedItemIds.value.length === 0) {
+const handleDeleteItem = async (row: ProductionOrderItemDto) => {
+  if (!row.id) {
     return
   }
-  await Notifier.messageConfirm('确认删除选中的加工项吗？')
+  await Notifier.messageConfirm('确认删除该加工项吗？')
   try {
     loading.startLoading()
-    await productionOrderApi.deleteItems(selectedItemIds.value)
+    await productionOrderApi.deleteItems([row.id])
     Notifier.messageSuccess('删除成功')
-    selectedItemIds.value = []
     emits('saved')
   } catch (error) {
     console.error('删除加工项失败:', error)
@@ -233,9 +164,15 @@ const handleDeleteSelected = async () => {
   }
 }
 
+const handleDetailsSaved = () => {
+  emits('saved')
+}
+
 watch(() => showProductionPlanSelector.value, (show) => {
   if (show) {
     loadProductionPlansForSelector()
+  } else {
+    productionPlanGrid.clear()
   }
 })
 </script>

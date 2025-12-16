@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -30,6 +31,7 @@ public class ProductionOrderConverter {
         }
 
         var factoryConverter = SpringUtil.getBean(FactoryConverter.class);
+        var itemConverter = SpringUtil.getBean(ProductionOrderItemConverter.class);
 
         return ProductionOrderDto.builder()
             .id(order.getId())
@@ -46,6 +48,7 @@ public class ProductionOrderConverter {
             .status(order.getStatus())
             .createAt(order.getCreateAt())
             .updateAt(order.getUpdateAt())
+            .items(order.getItems() != null ? order.getItems().stream().map(itemConverter::toDto).collect(Collectors.toList()) : null)
             .build();
     }
 }

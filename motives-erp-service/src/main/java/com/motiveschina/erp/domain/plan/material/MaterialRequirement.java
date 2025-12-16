@@ -50,7 +50,7 @@ public class MaterialRequirement implements MrpTracking {
     private Material material;
 
     @Embedded
-    private MaterialConfig config;
+    private MaterialConfig config = MaterialConfig.empty();
 
     @Embedded
     private MaterialQuantity quantity = MaterialQuantity.empty();

@@ -3,6 +3,7 @@ import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 import type {ProductionOrderQuery} from "@/application/model/query/ProductionOrderQuery";
 import type {ProductionOrderDto} from "@/application/model/dto/ProductionOrderDto";
 import type {ProductionOrderItemDto} from "@/application/model/dto/ProductionOrderItemDto";
+import type ProductionPlanDto from "@/application/model/dto/ProductionPlanDto";
 
 const productionOrderApi = {
   query(params: ProductionOrderQuery, page: PageQuery) {
@@ -35,6 +36,14 @@ const productionOrderApi = {
 
   deleteItems(itemIds: number[]) {
     return http.post(`productionOrder.deleteItems`, itemIds)
+  },
+
+  saveItem(item: ProductionOrderItemDto) {
+    return http.post<ProductionOrderItemDto>(`productionOrder.saveItem`, item)
+  },
+
+  listAvailableProductionPlans(orderId: number) {
+    return http.get<ProductionPlanDto[]>(`productionOrder.listAvailableProductionPlans?orderId=${orderId}`)
   },
 };
 

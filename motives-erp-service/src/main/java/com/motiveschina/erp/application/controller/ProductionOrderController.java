@@ -2,8 +2,10 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.ProductionOrderConverter;
 import com.motiveschina.erp.application.converter.ProductionOrderItemConverter;
+import com.motiveschina.erp.application.converter.ProductionPlanConverter;
 import com.motiveschina.erp.application.model.dto.ProductionOrderDto;
 import com.motiveschina.erp.application.model.dto.ProductionOrderItemDto;
+import com.motiveschina.erp.application.model.dto.ProductionPlanDto;
 import com.motiveschina.erp.application.model.query.ProductionOrderQuery;
 import com.motiveschina.erp.application.service.ProductionOrderService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -29,6 +31,7 @@ public class ProductionOrderController {
     private final ProductionOrderService productionOrderService;
     private final ProductionOrderConverter productionOrderConverter;
     private final ProductionOrderItemConverter productionOrderItemConverter;
+    private final ProductionPlanConverter productionPlanConverter;
 
     @Operation(summary = "保存")
     @PostMapping("productionOrder.save")
@@ -86,6 +89,22 @@ public class ProductionOrderController {
     @PostMapping("productionOrder.deleteItems")
     public void deleteItems(@RequestBody List<Long> itemIds) {
         productionOrderService.deleteItems(itemIds);
+    }
+
+    @Operation(summary = "保存加工项")
+    @PostMapping("productionOrder.saveItem")
+    public ProductionOrderItemDto saveItem(@RequestBody ProductionOrderItemDto itemDto) {
+        var item = productionOrderService.saveItem(itemDto);
+        return productionOrderItemConverter.toDto(item);
+    }
+
+    @Operation(summary = "列出可用生产计划")
+    @GetMapping("productionOrder.listAvailableProductionPlans")
+    public List<ProductionPlanDto> listAvailableProductionPlans(@Parameter(description = "加工单ID") @RequestParam Long orderId) {
+        return productionOrderService.listAvailableProductionPlans(orderId)
+            .stream()
+            .map(productionPlanConverter::toDto)
+            .toList();
     }
 
 }
