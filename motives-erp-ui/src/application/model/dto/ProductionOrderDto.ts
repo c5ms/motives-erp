@@ -1,4 +1,5 @@
 import type {FactoryVo} from "../vo/FactoryVo";
+import type {ProductionOrderItemDto} from "./ProductionOrderItemDto";
 
 export interface ProductionOrderDto {
   id?: number;
@@ -15,4 +16,5 @@ export interface ProductionOrderDto {
   status?: string;
   createAt?: string;
   updateAt?: string;
+  items?: ProductionOrderItemDto[];
 }

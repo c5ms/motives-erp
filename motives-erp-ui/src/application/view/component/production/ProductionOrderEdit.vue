@@ -55,6 +55,7 @@
           </el-form>
         </div>
       </app-panel>
+      <production-order-items v-if="orderDetail.data" :items="orderDetail.data.items || []" :order-id="orderDetail.data.id" @saved="loadOrder"/>
     </div>
   </app-page>
 </template>
@@ -75,6 +76,7 @@ import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import productionOrderUtils from "@/application/service/ProductionOrderService.ts";
+import ProductionOrderItems from "@/application/view/component/production/ProductionOrderItems.vue";
 
 const props = defineProps<{
   id: number;

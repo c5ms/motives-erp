@@ -105,4 +105,36 @@ public class ProductionOrder extends AbstractDomainRoot {
         this.status = ProductionOrderStatus.SUBMITTED;
     }
 
+    /**
+     * 根据生产计划创建加工项
+     * <p>
+     * 根据生产计划及其包含的生产需求，初始化加工项和加工明细。
+     *
+     * @param plan 生产计划
+     * @return 创建的加工项
+     */
+    public ProductionOrderItem addItemFromPlan(com.motiveschina.erp.domain.plan.production.ProductionPlan plan) {
+        var item = new ProductionOrderItem();
+        item.setProductionOrder(this);
+        item.setProductionPlanId(plan.getId());
+        item.setSalesOrderId(plan.getSalesOrderId());
+
+        for (var requirement : plan.getItems()) {
+            var schedulePending = requirement.getProgress().getSchedulePending();
+            if (schedulePending == null || schedulePending <= 0) {
+                continue;
+            }
+            var detail = new ProductionOrderDetail();
+            detail.setProductionOrderItem(item);
+            detail.setProductionRequirementId(requirement.getId());
+            detail.setSalesOrderId(plan.getSalesOrderId());
+            detail.setSalesOrderItemId(requirement.getSalesOrderItemId());
+            detail.setQuantity(java.math.BigDecimal.valueOf(schedulePending));
+            item.getDetails().add(detail);
+        }
+
+        this.items.add(item);
+        return item;
+    }
+
 }

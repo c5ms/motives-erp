@@ -5,6 +5,8 @@ import com.motiveschina.erp.application.model.query.ProductionOrderQuery;
 import com.motiveschina.erp.application.service.support.ProductionPlanManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
+import com.motiveschina.erp.domain.plan.production.ProductionPlan;
+import com.motiveschina.erp.domain.plan.production.ProductionPlanRepository;
 import com.motiveschina.erp.domain.production.*;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -14,6 +16,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -23,6 +27,7 @@ public class ProductionOrderService {
     private final ProductionOrderRepository productionOrderRepository;
     private final FactoryRepository factoryRepository;
     private final ProductionPlanManager productionPlanManager;
+    private final ProductionPlanRepository productionPlanRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public ProductionOrder save(ProductionOrderDto dto) {
@@ -75,6 +80,44 @@ public class ProductionOrderService {
         var order = productionOrderRepository.require(id);
         AssertionUtils.must(order.getStatus() == ProductionOrderStatus.DRAFT, ProductionOrder.INVALID_STATUS);
         productionOrderRepository.delete(order);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public List<ProductionOrderItem> addItemsFromPlans(Long orderId, List<Long> planIds) {
+        var order = productionOrderRepository.require(orderId);
+        AssertionUtils.must(order.getStatus() == ProductionOrderStatus.DRAFT, ProductionOrder.INVALID_STATUS);
+        var saved = new ArrayList<ProductionOrderItem>();
+        for (Long planId : planIds) {
+            var plan = productionPlanRepository.require(planId);
+            var existingItem = order.getItems().stream()
+                .filter(item -> item.getProductionPlanId().equals(planId))
+                .findFirst();
+            if (existingItem.isPresent()) {
+                continue;
+            }
+            var item = order.addItemFromPlan(plan);
+            saved.add(item);
+        }
+        productionOrderRepository.save(order);
+        return saved;
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductionOrderItem> listItems(Long orderId) {
+        var order = productionOrderRepository.require(orderId);
+        return order.getItems();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteItems(List<Long> itemIds) {
+        var orders = productionOrderRepository.findAll();
+        for (var order : orders) {
+            var itemsToRemove = order.getItems().stream()
+                .filter(item -> itemIds.contains(item.getId()))
+                .toList();
+            order.getItems().removeAll(itemsToRemove);
+        }
+        productionOrderRepository.saveAll(orders);
     }
 
 }

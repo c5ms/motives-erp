@@ -1,7 +1,9 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.ProductionOrderConverter;
+import com.motiveschina.erp.application.converter.ProductionOrderItemConverter;
 import com.motiveschina.erp.application.model.dto.ProductionOrderDto;
+import com.motiveschina.erp.application.model.dto.ProductionOrderItemDto;
 import com.motiveschina.erp.application.model.query.ProductionOrderQuery;
 import com.motiveschina.erp.application.service.ProductionOrderService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -16,6 +18,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Optional;
 
 @RestController
@@ -25,6 +28,7 @@ public class ProductionOrderController {
 
     private final ProductionOrderService productionOrderService;
     private final ProductionOrderConverter productionOrderConverter;
+    private final ProductionOrderItemConverter productionOrderItemConverter;
 
     @Operation(summary = "保存")
     @PostMapping("productionOrder.save")
@@ -59,6 +63,29 @@ public class ProductionOrderController {
     @PostMapping("productionOrder.delete")
     public void delete(@Parameter(description = "ID") @RequestParam Long id) {
         productionOrderService.delete(id);
+    }
+
+    @Operation(summary = "根据生产计划添加加工项")
+    @PostMapping("productionOrder.addItemsFromPlans")
+    public List<ProductionOrderItemDto> addItemsFromPlans(
+            @Parameter(description = "加工单ID") @RequestParam Long orderId,
+            @RequestBody List<Long> planIds) {
+        var items = productionOrderService.addItemsFromPlans(orderId, planIds);
+        return items.stream().map(productionOrderItemConverter::toDto).toList();
+    }
+
+    @Operation(summary = "查询加工项列表")
+    @GetMapping("productionOrder.listItems")
+    public List<ProductionOrderItemDto> listItems(
+            @Parameter(description = "加工单ID") @RequestParam Long orderId) {
+        var items = productionOrderService.listItems(orderId);
+        return items.stream().map(productionOrderItemConverter::toDto).toList();
+    }
+
+    @Operation(summary = "删除加工项")
+    @PostMapping("productionOrder.deleteItems")
+    public void deleteItems(@RequestBody List<Long> itemIds) {
+        productionOrderService.deleteItems(itemIds);
     }
 
 }
