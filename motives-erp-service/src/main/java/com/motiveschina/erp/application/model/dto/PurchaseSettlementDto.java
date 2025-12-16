@@ -1,5 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.financial.SettlementBizType;
 import com.motiveschina.erp.domain.financial.SettlementStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -35,6 +37,12 @@ public class PurchaseSettlementDto {
     @Schema(description = "采购单合同号")
     @Size(max = 50, message = "采购单合同号长度不能超过50个字符")
     private String purchaseContractNo;
+
+    @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private SupplierVo supplier;
+
+    @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CustomerVo customer;
 
     @Schema(description = "结算业务类型")
     private SettlementBizType type;

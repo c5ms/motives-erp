@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.converter;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
 import com.motiveschina.erp.domain.financial.Settlement;
 import com.motiveschina.erp.domain.financial.SettlementRepository;
+import com.motiveschina.erp.domain.purchase.MaterialPurchaseOrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,6 +16,9 @@ import java.util.Optional;
 public class PurchaseSettlementConverter {
 
     private final SettlementRepository settlementRepository;
+    private final MaterialPurchaseOrderRepository materialPurchaseOrderRepository;
+    private final SupplierConverter supplierConverter;
+    private final CustomerConverter customerConverter;
 
     public Optional<PurchaseSettlementDto> toDto(Long id) {
         if (id == null) {
@@ -27,7 +31,7 @@ public class PurchaseSettlementConverter {
         if (settlement == null) {
             return null;
         }
-        return PurchaseSettlementDto.builder()
+        var builder = PurchaseSettlementDto.builder()
             .id(settlement.getId())
             .version(settlement.getVersion())
             .purchaseOrderId(settlement.getPurchaseOrderId())
@@ -46,8 +50,16 @@ public class PurchaseSettlementConverter {
             .currency(settlement.getCurrency())
             .paymentMethod(settlement.getPaymentMethod())
             .createAt(settlement.getCreateAt())
-            .updateAt(settlement.getUpdateAt())
-            .build();
+            .updateAt(settlement.getUpdateAt());
+
+        if (settlement.getPurchaseOrderId() != null) {
+            materialPurchaseOrderRepository.findById(settlement.getPurchaseOrderId())
+                .ifPresent(order -> builder
+                    .supplier(supplierConverter.toVo(order.getSupplier() != null ? order.getSupplier().getId() : null).orElse(null))
+                    .customer(customerConverter.toVo(order.getCustomer() != null ? order.getCustomer().getId() : null).orElse(null)));
+        }
+
+        return builder.build();
     }
 }
 

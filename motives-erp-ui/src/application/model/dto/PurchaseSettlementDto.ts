@@ -1,9 +1,14 @@
+import type CustomerVo from "../vo/CustomerVo";
+import type SupplierVo from "../vo/SupplierVo";
+
 export default interface PurchaseSettlementDto {
   id?: number;
   version?: number;
   purchaseOrderId?: number;
   purchaseOrderNo?: string;
   purchaseContractNo?: string;
+  supplier?: SupplierVo | null;
+  customer?: CustomerVo | null;
   type?: string;
   contractAmount?: number | null;
   totalAmount?: number | null;
