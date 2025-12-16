@@ -7,7 +7,3 @@ import assets from "@/application/assets";
 
   </div>
 </template>
-
-<style scoped>
-
-</style>

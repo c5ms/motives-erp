@@ -11,6 +11,9 @@ export default {
   },
 
   canRevoke(material: SalesOrderMaterialDto) {
+    if (material.acquiredQty??0 > 0) {
+      return false;
+    }
     return !!material.id && material.status === SalesOrderMaterialStatus.SUBMITTED.name;
   },
 

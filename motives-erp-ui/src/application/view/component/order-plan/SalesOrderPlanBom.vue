@@ -18,7 +18,7 @@
       <el-table-column label="部位" width="120" v-slot="{row}" fixed="left">
         <inline-editor type="textarea" border :is-editing="row.isEditing" v-model="row.item.part" @change="markChanged(row)" CLASS="h-18 line-clamp-3"/>
       </el-table-column>
-      <el-table-column label="物料" width="200" v-slot="{row}">
+      <el-table-column label="物料" width="200" v-slot="{row}" fixed="left">
         <div>
           <inline-edit-property label="物料">
             <material-select v-if="row.isEditing" v-model="row.item.materialId" :category="props.category" @change="mat=>handleSelectMat( row,mat)"/>
@@ -70,14 +70,16 @@
                 <el-checkbox v-model="row.item.isColorSeparated" :disabled="!row.isEditing " @change="markChanged(row)">分色</el-checkbox>
               </div>
             </inline-edit-property>
-            <inline-edit-property label="尺码" v-if="isAccessory">
-              <div class="flex  items-center space-x-1">
+            <inline-edit-property label="尺码" >
+              <div class="flex  items-center space-x-1" v-if="isAccessory">
                 <inline-editor :is-editing="row.isEditing" :disabled="row.item.isSizeSeparated || !isAccessory" v-model="row.item.size" @change="markChanged(row)"/>
                 <el-checkbox v-model="row.item.isSizeSeparated" :disabled="!row.isEditing || !isAccessory " @change="markChanged(row)">分码</el-checkbox>
               </div>
+              <div v-else class="text-gray-300">
+                不支持
+              </div>
             </inline-edit-property>
           </div>
-
         </div>
       </el-table-column>
       <el-table-column label="配色" align="center" label-class-name="bg-blue-100">

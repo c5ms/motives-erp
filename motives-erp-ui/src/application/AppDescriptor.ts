@@ -1,10 +1,9 @@
 import {markRaw} from "vue";
 import {Audit, BankCard, ChartLine, FactoryBuilding, Home, Order, Setting, ShoppingCart, Truck, Warehousing} from "@icon-park/vue-next";
 import Analysis from "@/application/view/analysis/Analysis.vue";
-import Todo from "@/application/view/other/Todo.vue";
+import Todo from "@/application/view/page/Todo.vue";
 import {createApplication} from "@/framework/util/Application.ts";
 import Main from "@/application/view/page/Main.vue";
-import NotFound from "@/application/view/other/NotFound.vue";
 import {SystemPages} from "@/application/common/const.ts";
 import CompanyProfileMgr from "@/application/view/mgr/CompanyProfileMgr.vue";
 import SupplierMgr from "@/application/view/mgr/SupplierMgr.vue";
@@ -24,6 +23,8 @@ import DeliveryPlanMgr from "@/application/view/mgr/DeliveryPlanMgr.vue";
 import MaterialPlanMgr from "@/application/view/mgr/MaterialPlanMgr.vue";
 import StyleMgr from "@/application/view/mgr/StyleMgr.vue";
 import SysFileMgr from "@/application/view/mgr/SysFileMgr.vue";
+import DevTestMgr from "@/application/view/mgr/DevTestMgr.vue";
+import NotFound from "@/application/view/page/NotFound.vue";
 import MaterialPurchaseOrderMgr from "@/application/view/mgr/MaterialPurchaseOrderMgr.vue";
 
 export default createApplication({
@@ -40,6 +41,7 @@ export default createApplication({
         {label: "审批任务", name: SystemPages.approval_task_mgr, path: "/ReviewTaskMgr", component: Todo, isDeveloping: true},
         {label: "审批办理", name: SystemPages.approval_flow_mgr, path: "/ReviewFlowMgr", component: Todo, isDeveloping: true},
         {label: "部门管理", name: SystemPages.system_dept_mgr, path: "/DepartmentMgr", component: Todo, isDeveloping: true},
+        {label: "开发测试", name: SystemPages.dev_test_mgr, path: "/DevTestMgr", component: DevTestMgr},
       ]
     },
     {

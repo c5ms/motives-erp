@@ -2,14 +2,14 @@
 import AppBlock from "@/framework/component/AppBlock.vue";
 
 const props = defineProps<{
-  label: string;
+  label?: string;
 }>()
 </script>
 
 <template>
 
-  <div class="app-property-span ">
-    <div class="p-1 px-2 text-gray-600 font-bold bg-gray-200  border-r border-r-gray-300">
+  <div class="app-property-span">
+    <div class="p-1 px-2 text-gray-600 font-bold bg-stone-100  border-r border-r-gray-300" v-if="props.label">
       {{ props.label }}
     </div>
     <div class="p-1 px-2 bg-stone-50  grow font-bold text-blue-600 overflow-hidden">

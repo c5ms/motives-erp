@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.order;
 
+import cn.hutool.core.util.NumberUtil;
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.order.support.SalesOrderMaterialColorListConverter;
@@ -14,6 +15,7 @@ import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.apache.commons.collections4.CollectionUtils;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -162,7 +164,6 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     @Column(name = "acquired_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal acquiredQty = BigDecimal.valueOf(0);
 
-
     /**
      * 排序
      */
@@ -222,47 +223,6 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     @Column(name = "status", length = 50)
     private SalesOrderMaterialStatus status = SalesOrderMaterialStatus.DRAFT;
 
-    /**
-     * 提交物料
-     */
-    public void submit() {
-        AssertionUtils.mustNot(this.status == SalesOrderMaterialStatus.SUBMITTED, INVALID_STATUS);
-        this.status = SalesOrderMaterialStatus.SUBMITTED;
-    }
-
-    /**
-     * 撤销物料
-     */
-    public void revoke() {
-        AssertionUtils.must(this.status == SalesOrderMaterialStatus.SUBMITTED, INVALID_STATUS);
-        if (this.isPurchased()) {
-            this.status = SalesOrderMaterialStatus.CANCELED;
-        } else {
-            this.status = SalesOrderMaterialStatus.DRAFT;
-        }
-    }
-
-    /**
-     * 作废物料
-     */
-    public void invalidate() {
-        this.status = SalesOrderMaterialStatus.INVALID;
-    }
-
-    /**
-     * 是否有采购过
-     */
-    public boolean isPurchased() {
-        return this.progress.isPurchased();
-    }
-
-    /**
-     * 是否采购完成
-     */
-    public boolean isCompleted() {
-        return this.progress.isCompleted();
-    }
-
 
     public Optional<String> getMaterialColorBy(SalesOrderItem item) {
         if (!this.isColorSeparated) {
@@ -289,7 +249,7 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
             .filter(size -> !size.isEmpty());
     }
 
-    private BigDecimal getConsumptionBy(SalesOrderItem item) {
+    public BigDecimal getConsumptionBy(SalesOrderItem item) {
         if (!this.isConsumptionSeparated) {
             return Optional.ofNullable(this.consumption)
                 .filter(consumption -> consumption.compareTo(BigDecimal.ZERO) > 0)
@@ -305,19 +265,44 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
             .orElse(BigDecimal.ZERO);
     }
 
-    // todo 调查下需求数量计算逻辑是否合理
-    public BigDecimal calculateDemandQty(SalesOrderItem item) {
-        var consumption = getConsumptionBy(item);
-        var lossRate = getLossRate() != null
-            ? getLossRate().divide(BigDecimal.valueOf(100), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP)
-            : BigDecimal.ZERO;
 
-        return BigDecimal.valueOf(item.getTotalQuantity())
-            .multiply(consumption)
-            .multiply(BigDecimal.ONE.add(lossRate))
-            .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
 
+
+    /**
+     * 提交物料
+     */
+    public void submit() {
+        AssertionUtils.must(this.hasConsumption(), INVALID_STATUS.message("物料用量为0，不可提交"));
+        this.status = SalesOrderMaterialStatus.SUBMITTED;
     }
+
+    /**
+     * 撤销物料
+     */
+    public void revoke() {
+        AssertionUtils.mustNot(this.hasAcquired(), INVALID_STATUS.message("该物料已采购，不能撤销"));
+        if (this.hasAcquired()) {
+            this.status = SalesOrderMaterialStatus.CANCELED;
+        } else {
+            this.status = SalesOrderMaterialStatus.DRAFT;
+        }
+    }
+
+    private boolean hasConsumption() {
+        if (this.isConsumptionSeparated) {
+            return CollectionUtils.isNotEmpty(this.consumptions);
+        }
+        return NumberUtil.isGreater(this.consumption, BigDecimal.ZERO);
+    }
+
+    public boolean hasAcquired() {
+        return NumberUtil.isGreater(this.acquiredQty, BigDecimal.ZERO);
+    }
+
+    public boolean isCompleted() {
+        return this.progress == SalesOrderMaterialProgress.COMPLETED;
+    }
+
 
     /**
      * 是否可以计算MRP
@@ -325,22 +310,24 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
      * @return true 表示该物料已经可以计算MRP，false 表示该物料不能计算MRP
      */
     public boolean isReadyForMrp() {
-        if (this.progress == SalesOrderMaterialProgress.EXEMPT) {
-            return false;
-        }
-        if (this.status != SalesOrderMaterialStatus.SUBMITTED) {
-            return false;
-        }
-        return this.acquireType == SalesOrderMaterialAcquireType.SELF_PURCHASE;
+        return this.acquireType == SalesOrderMaterialAcquireType.SELF_PURCHASE &&
+               this.status == SalesOrderMaterialStatus.SUBMITTED;
     }
 
-
     @PrePersist
+    @PreUpdate
     public void initialize() {
-        this.progress = switch (this.acquireType) {
-            case FACTORY_PURCHASE, CUSTOMER_PROVIDED -> SalesOrderMaterialProgress.EXEMPT;
-            case SELF_PURCHASE -> SalesOrderMaterialProgress.PENDING;
-        };
+        if (this.getAcquireType() == SalesOrderMaterialAcquireType.FACTORY_PURCHASE) {
+            this.progress = SalesOrderMaterialProgress.EXEMPT;
+        }
+        if (this.getAcquireType() == SalesOrderMaterialAcquireType.CUSTOMER_PROVIDED) {
+            this.progress = SalesOrderMaterialProgress.EXEMPT;
+        }
+        if (this.getAcquireType() == SalesOrderMaterialAcquireType.SELF_PURCHASE) {
+            if (this.progress == SalesOrderMaterialProgress.EXEMPT) {
+                this.progress = SalesOrderMaterialProgress.PENDING;
+            }
+        }
     }
 
     public void updateProgress(List<? extends MrpTracking> plans) {
@@ -366,7 +353,9 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
         var anyAcquired = plans.stream().anyMatch(MrpTracking::hasAcquiredAny);
 
         if (allCompleted) {
-            this.progress = SalesOrderMaterialProgress.COMPLETED;
+            if (this.status == SalesOrderMaterialStatus.SUBMITTED) {
+                this.progress = SalesOrderMaterialProgress.COMPLETED;
+            }
         } else if (allPending) {
             this.progress = SalesOrderMaterialProgress.PENDING;
         } else if (anyAcquired) {
