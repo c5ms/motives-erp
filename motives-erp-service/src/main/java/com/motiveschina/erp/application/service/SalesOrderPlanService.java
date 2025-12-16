@@ -102,6 +102,8 @@ public class SalesOrderPlanService {
         var plan = salesOrderPlanRepository.require(planId);
         plan.removeOrders(orderIds);
         salesOrderPlanRepository.save(plan);
+
+
         return plan;
     }
 
@@ -141,7 +143,8 @@ public class SalesOrderPlanService {
         var materials = salesOrderMaterialRepository.findAllById(materialIds);
 
         for (SalesOrderMaterial material : materials) {
-            AssertionUtils.must(material.getStatus() == SalesOrderMaterialStatus.DRAFT, SalesOrderMaterial.INVALID_STATUS);
+            AssertionUtils.must(material.getStatus() == SalesOrderMaterialStatus.DRAFT, SalesOrderMaterial.INVALID_STATUS.message("只有草稿状态的物料才可以删除"));
+            AssertionUtils.mustNot(materialPlanManager.hasAnyFulfills(material), SalesOrderMaterial.INVALID_STATUS.message("物料已采购，无法删除"));
             salesOrderMaterialRepository.delete(material);
         }
     }
@@ -150,10 +153,12 @@ public class SalesOrderPlanService {
     public SalesOrderMaterial submitMaterial(Long materialId) {
         var material = salesOrderMaterialRepository.require(materialId);
         material.submit();
-        salesOrderMaterialRepository.save(material);
 
         var orders = material.getPlan().getOrders();
-        materialPlanManager.generateFor(material, orders);
+        var materialPlans = materialPlanManager.generateFor(material, orders);
+        material.updateProgress(materialPlans);
+
+        salesOrderMaterialRepository.save(material);
         return material;
     }
 
@@ -161,11 +166,11 @@ public class SalesOrderPlanService {
     public SalesOrderMaterial revokeMaterial(Long materialId) {
         var material = salesOrderMaterialRepository.require(materialId);
         AssertionUtils.mustNot(materialPlanManager.hasAnyFulfills(material), SalesOrderMaterial.INVALID_STATUS.message("物料已采购，无法撤销"));
-
         material.revoke();
 
         var orders = material.getPlan().getOrders();
-        materialPlanManager.generateFor(material, orders);
+        var materialPlans = materialPlanManager.generateFor(material, orders);
+        material.updateProgress(materialPlans);
 
         salesOrderMaterialRepository.save(material);
         return material;

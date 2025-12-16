@@ -10,10 +10,9 @@
       <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addNew()">添加</el-button>
     </template>
     <el-table :data="editableItems" border empty-text="暂无面料项目" :row-class-name="getRowClass" @row-dblclick="(row:EditableItem<SalesOrderMaterialDto>)=>handleStartEdit(row)" native-scrollbar key="item.id">
-      <el-table-column label="ID" width="60" prop="item.id" :formatter="appGridFormatter.onEmpty('新')" fixed="left" v-slot="{row}">
-        <span> {{ row.item.id }}</span>
-        <br>
+      <el-table-column label="#" width="60" prop="item.id" :formatter="appGridFormatter.onEmpty('新')" fixed="left" v-slot="{row}">
         <app-array-editor-state :item="row"/>
+        <span> {{ row.item.id }}</span>
       </el-table-column>
       <el-table-column label="部位" width="120" v-slot="{row}" fixed="left">
         <inline-editor type="textarea" border :is-editing="row.isEditing" v-model="row.item.part" @change="markChanged(row)" CLASS="h-18 line-clamp-3"/>
