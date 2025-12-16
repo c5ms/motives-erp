@@ -6,7 +6,6 @@ import com.motiveschina.erp.domain.order.SalesOrderItem;
 import com.motiveschina.erp.domain.order.SalesOrderMaterial;
 import com.motiveschina.erp.domain.order.SalesOrderMaterialRepository;
 import com.motiveschina.erp.domain.plan.material.*;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -23,6 +22,7 @@ public class MaterialPlanManager {
     private final MaterialRepository materialRepository;
     private final MaterialPlanRepository materialPlanRepository;
     private final SalesOrderMaterialRepository salesOrderMaterialRepository;
+    private final MaterialFulfillmentRepository materialFulfillmentRepository;
 
     public void generateFor(SalesOrderMaterial soMaterial, List<SalesOrder> orders) {
         var plans = orders.stream()
@@ -47,10 +47,8 @@ public class MaterialPlanManager {
     }
 
     public boolean hasAnyFulfills(SalesOrderMaterial soMaterial) {
-        return materialPlanRepository
-            .findBySalesOrderIdAndSalesOrderMaterialId(soMaterial.getOrderId(), soMaterial.getId())
-            .map(MaterialPlan::hasAcquiredAny)
-            .orElse(false);
+        int fulfillCountOfIt = materialFulfillmentRepository.countBySalesOrderMaterialId(soMaterial.getId());
+        return fulfillCountOfIt > 0;
     }
 
     private MaterialPlan generateFor(SalesOrderMaterial soMaterial, SalesOrder order) {
