@@ -77,7 +77,6 @@ public class SettlementManager {
         }
         return settlement;
     }
-
     private SettlementItem buildItem(Settlement settlement, MaterialPurchaseItem item) {
         var settlementItem = new SettlementItem();
         settlementItem.setSalesOrderId(item.getSalesOrderId());
