@@ -42,7 +42,7 @@ public class ProductionPlanManager {
             return;
         }
         var newItems = getRequestItems(order);
-        var plan = productionPlanRepository.findByOrderId(order.getId())
+        var plan = productionPlanRepository.findBySalesOrderId(order.getId())
             .orElseGet(() -> ProductionPlan.empty().forSalesOrder(order.getCustomer(), order.getStyleNo(), order.getId()));
         plan.mergeItems(newItems);
         productionPlanRepository.save(plan);

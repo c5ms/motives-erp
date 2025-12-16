@@ -48,4 +48,17 @@ public class ProductionOrderController {
             .map(productionOrderConverter::toDto);
     }
 
+    @Operation(summary = "提交")
+    @PostMapping("productionOrder.submit")
+    public ProductionOrderDto submit(@Parameter(description = "ID") @RequestParam Long id) {
+        var order = productionOrderService.submit(id);
+        return productionOrderConverter.toDto(order);
+    }
+
+    @Operation(summary = "删除")
+    @PostMapping("productionOrder.delete")
+    public void delete(@Parameter(description = "ID") @RequestParam Long id) {
+        productionOrderService.delete(id);
+    }
+
 }
