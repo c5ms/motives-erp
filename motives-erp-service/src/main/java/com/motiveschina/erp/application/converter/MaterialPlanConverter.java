@@ -4,7 +4,7 @@ import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.MaterialFulfillmentDto;
 import com.motiveschina.erp.application.model.dto.MaterialPlanDto;
 import com.motiveschina.erp.application.model.dto.MaterialRequirementDto;
-import com.motiveschina.erp.application.model.vo.SalesOrderMaterialVo;
+import com.motiveschina.erp.application.model.vo.MaterialPlanVo;
 import com.motiveschina.erp.domain.plan.material.MaterialFulfillment;
 import com.motiveschina.erp.domain.plan.material.MaterialPlan;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanRepository;
