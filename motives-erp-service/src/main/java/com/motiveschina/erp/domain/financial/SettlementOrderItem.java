@@ -7,14 +7,15 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "settlement_primary_cost")
+@Table(name = "settlement_order_item")
 @Getter
 @Setter
 @FieldNameConstants
-public class SettlementPrimaryCost extends AbstractDomainRoot {
+public class SettlementOrderItem extends AbstractDomainRoot {
 
     /**
      * 待结算项
@@ -30,40 +31,23 @@ public class SettlementPrimaryCost extends AbstractDomainRoot {
     private Long salesOrderId;
 
     /**
-     * 面料明细ID
+     * 采购明细ID
      */
-    @Column(name = "fabric_item_id")
-    private Long fabricItemId;
+    @Column(name = "purchase_order_item_id")
+    private Long purchaseOrderItemId;
 
-    /**
-     * 辅料明细ID
-     */
-    @Column(name = "accessory_item_id")
-    private Long accessoryItemId;
 
     /**
      * 生产明细ID
      */
-    @Column(name = "fabric_item_id")
-    private Long productionItemId;
+    @Column(name = "production_order_item_id")
+    private Long productionOrderItemId;
 
     /**
      * 出运明细ID
      */
-    @Column(name = "shipping_item_id")
-    private Long shippingItemId;
-
-    /**
-     *  合同单价
-     */
-    @Column(name = "contract_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal contractPrice = BigDecimal.ZERO;
-
-    /**
-     * 合同数量
-     */
-    @Column(name = "contract_quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal contractQuantity = BigDecimal.ZERO;
+    @Column(name = "delivery_order_item_id")
+    private Long deliveryOrderItemId;
 
     /**
      * 结算单价
@@ -76,6 +60,12 @@ public class SettlementPrimaryCost extends AbstractDomainRoot {
      */
     @Column(name = "quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal quantity = BigDecimal.ZERO;
+
+    /**
+     * 总金额
+     */
+    @Column(name = "totalAmount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalAmount = BigDecimal.ZERO;
 
     /**
      * 备注

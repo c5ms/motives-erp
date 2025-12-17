@@ -37,15 +37,17 @@ public class DownloadHttpMessageConverter extends AbstractHttpMessageConverter<D
 
     @Override
     protected void writeInternal(@NonNull Download download, @NonNull HttpOutputMessage outputMessage) throws IOException, HttpMessageNotWritableException {
-
         if (StringUtils.isNotBlank(download.getFilename())) {
             String fileName = URLEncoder.encode(download.getFilename(), StandardCharsets.UTF_8);
-            outputMessage.getHeaders().add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + fileName);
+            if (download.isStream()) {
+                outputMessage.getHeaders().add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + fileName);
+            }
         }
 
         if (StringUtils.isNotBlank(download.getContentType())) {
             outputMessage.getHeaders().setContentType(MediaType.valueOf(download.getContentType()));
         }
+
 
         if (null != download.getInputStream()) {
             try (InputStream is = download.getInputStream()) {

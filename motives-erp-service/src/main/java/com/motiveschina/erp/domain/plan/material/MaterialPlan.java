@@ -182,11 +182,10 @@ public class MaterialPlan implements MrpTracking {
         if (CollectionUtils.isEmpty(activeRequirements)) {
             this.quantity = MaterialQuantity.empty();
             this.status = MaterialPlanStatus.COMPLETED;
-            return;
         }
 
         var demandQty = activeRequirements.stream().map(MaterialRequirement::getQuantity).map(MaterialQuantity::getDemandQty).reduce(BigDecimal.ZERO, BigDecimal::add);
-        var acquiredQty = activeRequirements.stream().map(MaterialRequirement::getQuantity).map(MaterialQuantity::getAcquiredQty).reduce(BigDecimal.ZERO, BigDecimal::add);
+        var acquiredQty = this.requirements.stream().map(MaterialRequirement::getQuantity).map(MaterialQuantity::getAcquiredQty).reduce(BigDecimal.ZERO, BigDecimal::add);
         var pendingQty = activeRequirements.stream().map(MaterialRequirement::getQuantity).map(MaterialQuantity::getPendingQty).reduce(BigDecimal.ZERO, BigDecimal::add);
         this.quantity = MaterialQuantity.of(demandQty, acquiredQty, pendingQty);
 

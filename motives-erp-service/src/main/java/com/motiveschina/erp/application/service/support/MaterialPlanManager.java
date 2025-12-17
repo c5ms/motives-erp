@@ -38,7 +38,12 @@ public class MaterialPlanManager {
         plan.forSalesOrder(order.getId(), soMaterial.getId(), customer, soMaterial.getStyleNo());
         plan.mergeRequirements(requirements);
         plan.tidy();
-        materialPlanRepository.save(plan);
+
+        if (plan.isEmpty()) {
+            materialPlanRepository.delete(plan);
+        }else{
+            materialPlanRepository.save(plan);
+        }
 
         return plan;
     }
@@ -53,7 +58,7 @@ public class MaterialPlanManager {
 
         if (plan.getType() == MaterialPlanType.SALES_ORDER) {
             var plans = materialPlanRepository.findBySalesOrderMaterialId(plan.getSalesOrderMaterialId());
-            var soMaterial= salesOrderMaterialRepository.require(plan.getSalesOrderMaterialId());
+            var soMaterial = salesOrderMaterialRepository.require(plan.getSalesOrderMaterialId());
             soMaterial.updateProgress(plans);
             salesOrderMaterialRepository.save(soMaterial);
         }

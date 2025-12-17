@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.financial;
 
-
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -21,10 +20,23 @@ public class Settlement extends AbstractDomainRoot {
 
 
     /**
-     * 合同ID
+     * 采购单ID
      */
-    @Column(name = "contract_id")
-    private Long contractId;
+    @Column(name = "purchase_order_id")
+    private Long purchaseOrderId;
+
+
+    /**
+     * 生产单ID
+     */
+    @Column(name = "production_order_id")
+    private Long productionOrderId;
+
+    /**
+     * 出运单ID
+     */
+    @Column(name = "delivery_order_id")
+    private Long deliveryOrderId;
 
     /**
      * 结算业务类型
@@ -34,10 +46,29 @@ public class Settlement extends AbstractDomainRoot {
     private SettlementBizType type;
 
     /**
-     * 结算总金额
+     * 合同金额(包含合同其他费用)
+     */
+    @Column(name = "contract_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal contractAmount = BigDecimal.ZERO;
+
+    /**
+     * 结算金额
      */
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount = BigDecimal.ZERO;
+
+    /**
+     * 扣补金额
+     */
+    //todo 扣补金额,需要拆分俩字段,并且生成 结算单时 要考虑 扣补金额需要有明细list结算多少钱，其他费用多少钱，需要汇总
+    @Column(name = "deduction_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal deductionAmount = BigDecimal.ZERO;
+
+    /**
+     * 应付金额
+     */
+    @Column(name = "payable_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal payableAmount = BigDecimal.ZERO;
 
     /**
      * 已付金额
@@ -58,6 +89,13 @@ public class Settlement extends AbstractDomainRoot {
     private BigDecimal pendingAmount = BigDecimal.ZERO;
 
     /**
+     * 结算状态 (整单结算时结算完成)
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 20)
+    private SettlementStatus status = SettlementStatus.PENDING;
+
+    /**
      * 付款币种
      */
     @Column(name = "currency", length = 20)
@@ -69,24 +107,12 @@ public class Settlement extends AbstractDomainRoot {
     @Column(name = "payment_method", length = 50)
     private String paymentMethod;
 
-    /**
-     * 备注
-     */
-    @Column(name = "remark", length = 500)
-    private String remark;
-
 
     /**
      * 主要结算费用明细
      */
     @OneToMany(mappedBy = "settlement", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<SettlementPrimaryCost> primaryCost = Lists.newArrayList();
-
-    /**
-     * 其他结算费用明细
-     */
-    @OneToMany(mappedBy = "settlement", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<SettlementOtherCost> otherCost = Lists.newArrayList();
+    private List<SettlementItem> items = Lists.newArrayList();
 
     /**
      * 结算单列表

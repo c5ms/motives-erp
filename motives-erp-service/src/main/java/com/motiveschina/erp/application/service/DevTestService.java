@@ -1,6 +1,19 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.model.dto.QuotationDto;
+import com.motiveschina.erp.application.model.dto.QuotationItemDto;
+import com.motiveschina.erp.application.model.dto.SalesOrderDto;
+import com.motiveschina.erp.application.model.dto.SalesOrderItemDto;
 import com.motiveschina.erp.application.service.support.MaterialPlanManager;
+import com.motiveschina.erp.domain.common.partner.Customer;
+import com.motiveschina.erp.domain.common.partner.CustomerRepository;
+import com.motiveschina.erp.domain.order.Quotation;
+import com.motiveschina.erp.domain.order.QuotationItem;
+import com.motiveschina.erp.domain.order.QuotationRepository;
+import com.motiveschina.erp.domain.order.SalesOrder;
+import com.motiveschina.erp.domain.order.SalesOrderItemType;
+import com.motiveschina.erp.domain.order.SalesOrderRepository;
+import com.motiveschina.erp.domain.order.SalesOrderType;
 import com.motiveschina.erp.domain.plan.delivery.DeliveryPlanRepository;
 import com.motiveschina.erp.domain.plan.delivery.DeliveryRequirement;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanRepository;
@@ -8,6 +21,7 @@ import com.motiveschina.erp.domain.plan.material.MaterialRequirement;
 import com.motiveschina.erp.domain.plan.production.ProductionPlanRepository;
 import com.motiveschina.erp.domain.plan.production.ProductionRequirement;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +29,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Random;
 import java.util.stream.Collectors;
 
@@ -26,6 +42,11 @@ public class DevTestService {
     private final MaterialPlanRepository materialPlanRepository;
     private final ProductionPlanRepository productionPlanRepository;
     private final DeliveryPlanRepository deliveryPlanRepository;
+    private final CustomerRepository customerRepository;
+    private final QuotationService quotationService;
+    private final QuotationRepository quotationRepository;
+    private final SalesOrderService salesOrderService;
+    private final SalesOrderRepository salesOrderRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public String randomFulfill(Long planId) {
@@ -271,6 +292,134 @@ public class DevTestService {
 
         plan.tidyQty();
         deliveryPlanRepository.save(plan);
+
+        return result.toString();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public String randomCreateSalesOrders(Integer count) {
+        var customers = customerRepository.findAll();
+        if (CollectionUtils.isEmpty(customers)) {
+            return "系统中没有客户，无法创建订单";
+        }
+
+        var random = new Random();
+        var result = new StringBuilder();
+        result.append("随机创建了 ").append(count).append(" 个大货订单（含报价单）：\n\n");
+
+        var colors = Arrays.asList("红色", "蓝色", "绿色", "黄色", "黑色", "白色", "灰色", "紫色");
+        var sizes = Arrays.asList("S", "M", "L", "XL", "XXL");
+        var seasons = Arrays.asList("春季", "夏季", "秋季", "冬季");
+        var currencies = Arrays.asList("CNY", "USD", "EUR");
+        var incoterms = Arrays.asList("FOB", "CIF", "EXW", "DDP");
+        var paymentMethods = Arrays.asList("TT", "LC", "DP");
+
+        var styleNoPool = new ArrayList<String>();
+        var poolSize = Math.max(3, count / 3);
+        for (int k = 0; k < poolSize; k++) {
+            styleNoPool.add("STYLE" + (1000 + random.nextInt(9000)));
+        }
+
+        for (int i = 0; i < count; i++) {
+            var customer = customers.get(random.nextInt(customers.size()));
+            var orderDate = LocalDate.now().minusDays(random.nextInt(30));
+            var deliveryDate = orderDate.plusDays(30 + random.nextInt(60));
+            var styleNo = random.nextDouble() < 0.6 && !styleNoPool.isEmpty()
+                ? styleNoPool.get(random.nextInt(styleNoPool.size()))
+                : "STYLE" + (1000 + random.nextInt(9000));
+            var customerOrderNo = "CUST-ORD-" + (10000 + random.nextInt(90000));
+
+            var quotationDto = QuotationDto.builder()
+                .customerId(customer.getId())
+                .season(seasons.get(random.nextInt(seasons.size())))
+                .styleNo(styleNo)
+                .productName("测试产品-" + (i + 1))
+                .remark("随机生成的报价单")
+                .items(new ArrayList<>())
+                .build();
+
+            var quotationItemCount = 1 + random.nextInt(3);
+            for (int j = 0; j < quotationItemCount; j++) {
+                var color = colors.get(random.nextInt(colors.size()));
+                var qty = 100 + random.nextInt(900);
+                var unitCost = BigDecimal.valueOf(50 + random.nextDouble() * 50).setScale(2, RoundingMode.HALF_UP);
+                var unitPrice = unitCost.multiply(BigDecimal.valueOf(1.2 + random.nextDouble() * 0.3)).setScale(2, RoundingMode.HALF_UP);
+
+                var quotationItem = QuotationItemDto.builder()
+                    .color(color)
+                    .qty(qty)
+                    .unitCost(unitCost)
+                    .unitPrice(unitPrice)
+                    .currency(currencies.get(random.nextInt(currencies.size())))
+                    .isReturn(random.nextBoolean())
+                    .incoterms(incoterms.get(random.nextInt(incoterms.size())))
+                    .remark("报价项-" + (j + 1))
+                    .build();
+                quotationDto.getItems().add(quotationItem);
+            }
+
+            var quotation = quotationService.save(quotationDto);
+            quotationService.submit(quotation.getId());
+
+            var quotationItem = quotation.getItems().get(0);
+            var salesOrderDto = SalesOrderDto.builder()
+                .customerId(customer.getId())
+                .orderDate(orderDate)
+                .styleNo(styleNo)
+                .styleDescription("随机生成的订单-" + (i + 1))
+                .orderType(random.nextBoolean() ? SalesOrderType.DOMESTIC : SalesOrderType.FOREIGN)
+                .customerOrderNo(customerOrderNo)
+                .customerOrderItemNo("ITEM-" + (1 + random.nextInt(5)))
+                .unitPrice(quotationItem.getUnitPrice())
+                .deliveryDate(deliveryDate)
+                .deliveryAddress("测试地址-" + (i + 1))
+                .productName("测试产品-" + (i + 1))
+                .currency(quotationItem.getCurrency())
+                .unit("件")
+                .season(quotationDto.getSeason())
+                .incoterms(quotationItem.getIncoterms())
+                .paymentMethod(paymentMethods.get(random.nextInt(paymentMethods.size())))
+                .remark("随机生成的大货订单")
+                .quotationId(quotation.getId())
+                .quotationItemId(quotationItem.getId())
+                .items(new ArrayList<>())
+                .build();
+
+            var orderItemCount = 1+ random.nextInt(5);
+            for (int j = 0; j < orderItemCount; j++) {
+                var color = colors.get(random.nextInt(colors.size()));
+                var size = sizes.get(random.nextInt(sizes.size()));
+                var originalQty = 50 + random.nextInt(200);
+                var cuttingQty = random.nextInt(20) ;
+
+                var orderItem = SalesOrderItemDto.builder()
+                    .type(SalesOrderItemType.PRODUCT)
+                    .color(color)
+                    .colorEn(color.toUpperCase())
+                    .colorCode("C" + (100 + random.nextInt(900)))
+                    .size(size)
+                    .originalQuantity(originalQty)
+                    .cuttingQuantity(cuttingQty)
+                    .remark("订单项-" + (j + 1))
+                    .build();
+                salesOrderDto.getItems().add(orderItem);
+            }
+
+            var salesOrder = salesOrderService.save(salesOrderDto);
+
+            var savedQuotation = quotationRepository.require(quotation.getId());
+            savedQuotation.findItem(quotationItem.getId()).ifPresent(salesOrder::applyQuotation);
+            salesOrderRepository.save(salesOrder);
+
+            salesOrderService.submit(salesOrder.getId());
+
+            result.append(String.format("- 订单号: %s, 客户: %s, 款号: %s, 报价单: %s, 订单项数: %d\n",
+                salesOrder.getNo(),
+                customer.getName(),
+                styleNo,
+                quotation.getNo(),
+                salesOrderDto.getItems().size()));
+        }
 
         return result.toString();
     }

@@ -5,12 +5,7 @@ import com.motiveschina.erp.application.model.dto.QuotationItemDto;
 import com.motiveschina.erp.application.model.query.QuotationQuery;
 import com.motiveschina.erp.application.service.support.SerialManager;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
-import com.motiveschina.erp.domain.order.Quotation;
-import com.motiveschina.erp.domain.order.QuotationFilter;
-import com.motiveschina.erp.domain.order.QuotationItem;
-import com.motiveschina.erp.domain.order.QuotationItemRepository;
-import com.motiveschina.erp.domain.order.QuotationRepository;
-import com.motiveschina.erp.domain.order.QuotationStatus;
+import com.motiveschina.erp.domain.order.*;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -80,6 +75,7 @@ public class QuotationService {
     @Transactional(rollbackFor = Exception.class)
     public Quotation submit(Long id) {
         var quotation = quotationRepository.require(id);
+        AssertionUtils.must(CollectionUtils.isNotEmpty(quotation.getItems()), Quotation.NO_QUOTATION_ITEM);
         quotation.submit();
         quotationRepository.save(quotation);
         return quotation;
