@@ -32,7 +32,7 @@
         <span v-if="row.salesOrder?.deliveryDate">{{ row.salesOrder.deliveryDate }}</span>
         <span v-else class="text-gray-400">-</span>
       </el-table-column>
-      <el-table-column label="件数" width="80" v-slot="{row}" align="right">
+      <el-table-column label="订单件数" width="80" v-slot="{row}" align="right">
         <span v-if="row.salesOrder?.totalQuantity">{{ row.salesOrder.totalQuantity }}</span>
         <span v-else class="text-gray-400">-</span>
       </el-table-column>

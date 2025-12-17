@@ -15,7 +15,6 @@ import com.motiveschina.erp.domain.plan.production.ProductionPlanFilter;
 import com.motiveschina.erp.domain.plan.production.ProductionPlanRepository;
 import com.motiveschina.erp.domain.plan.production.ProductionScheduleStatus;
 import com.motiveschina.erp.domain.production.*;
-import com.motiveschina.erp.domain.production.ProductionContractStatus;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -62,16 +61,13 @@ public class ProductionOrderService {
         if (order.isNew()) {
             order.setNo(ServiceUtils.nextNo(NoType.PRODUCTION_ORDER));
             order.setStatus(ProductionOrderStatus.DRAFT);
-            order.setProductionMode(Optional.ofNullable(dto.getProductionMode()).orElse(ProductionMode.OUTSOURCING));
-            order.setType(Optional.ofNullable(dto.getType()).orElse(ProductionOrderType.SALES_ORDER));
-            var contract = new ProductionContract();
-            contract.setProductionOrder(order);
-            order.setContract(contract);
+            order.setProductionMode(ProductionMode.OUTSOURCING);
+            order.setType(ProductionOrderType.SALES_ORDER);
         }
 
         order.setDeliveryDate(dto.getDeliveryDate());
         order.setRemark(dto.getRemark());
-        if(order.getContract()==null){
+        if (order.getContract() == null) {
             order.setContract(new ProductionContract());
         }
 
@@ -85,9 +81,11 @@ public class ProductionOrderService {
     public Page<ProductionOrder> query(ProductionOrderQuery query, Pageable pageable) {
         var filter = ProductionOrderFilter.builder()
             .factoryId(query.getFactoryId())
+            .customerId(query.getCustomerId())
+            .styleNo(query.getStyleNo())
             .status(query.getStatus())
-            .type(query.getType())
-            .productionMode(query.getProductionMode())
+            .contractStatus(query.getContractStatus())
+            .contractNo(query.getContractNo())
             .build();
         return productionOrderRepository.query(filter, pageable);
     }

@@ -31,12 +31,6 @@
               <el-form-item label="款号" prop="styleNo" :rules="[{required:true,message:'款号必填'}]">
                 <span>{{ orderDetail.data.styleNo || '-' }}</span>
               </el-form-item>
-              <el-form-item label="加工模式" prop="productionMode">
-                <app-dict-render :dictionary="SysDictionary.ProductionMode" :value="orderDetail.data.productionMode"/>
-              </el-form-item>
-              <el-form-item label="加工单类型" prop="type">
-                <app-dict-render :dictionary="SysDictionary.ProductionOrderType" :value="orderDetail.data.type"/>
-              </el-form-item>
               <el-form-item label="交期" prop="deliveryDate">
                 <el-date-picker v-if="orderDetail.isEditing" v-model="orderDetail.data.deliveryDate" type="date" value-format="YYYY-MM-DD" style="width: 100%"/>
                 <span v-if="!orderDetail.isEditing">{{ orderDetail.data.deliveryDate || '-' }}</span>
@@ -51,7 +45,7 @@
               </el-form-item>
             </div>
           </el-form>
-          <div class="px-2 pb-4 pt-2 border-t mt-4">
+          <div class="px-2 pb-4 pt-2 border-t border-t-gray-300 mt-4">
             <div class="grid grid-cols-4 gap-4 text-sm" v-if="orderDetail.data.contract && orderDetail.data.contract.status !== 'PENDING'">
               <div>
                 <span class="text-gray-500">合同编号：</span>

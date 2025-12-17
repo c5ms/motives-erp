@@ -6,14 +6,20 @@
         <app-grid-params-field label="加工厂">
           <factory-select v-model="orderGridParams.query.factoryId" clearable placeholder="全部"/>
         </app-grid-params-field>
+        <app-grid-params-field label="客户">
+          <customer-select v-model="orderGridParams.query.customerId" clearable placeholder="全部"/>
+        </app-grid-params-field>
+        <app-grid-params-field label="款号">
+          <el-input v-model.trim="orderGridParams.query.styleNo" clearable placeholder="请输入款号"/>
+        </app-grid-params-field>
         <app-grid-params-field label="状态">
           <app-dict-select v-model="orderGridParams.query.status" :dictionary="SysDictionary.ProductionOrderStatus" clearable placeholder="全部"/>
         </app-grid-params-field>
-        <app-grid-params-field label="加工单类型">
-          <app-dict-select v-model="orderGridParams.query.type" :dictionary="SysDictionary.ProductionOrderType" clearable placeholder="全部"/>
+        <app-grid-params-field label="合同状态">
+          <app-dict-select v-model="orderGridParams.query.contractStatus" :dictionary="SysDictionary.ProductionContractStatus" clearable placeholder="全部"/>
         </app-grid-params-field>
-        <app-grid-params-field label="加工模式">
-          <app-dict-select v-model="orderGridParams.query.productionMode" :dictionary="SysDictionary.ProductionMode" clearable placeholder="全部"/>
+        <app-grid-params-field label="合同编号">
+          <el-input v-model.trim="orderGridParams.query.contractNo" clearable placeholder="请输入合同编号"/>
         </app-grid-params-field>
       </template>
 
@@ -32,20 +38,12 @@
           <el-table-column label="加工厂" prop="factory.name" width="120"/>
           <el-table-column label="客户" prop="customer.name" width="120"/>
           <el-table-column label="款号" prop="styleNo" width="100"/>
-          <el-table-column label="加工模式" prop="productionMode" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ProductionMode)"/>
-          <el-table-column label="加工单类型" prop="type" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ProductionOrderType)"/>
           <el-table-column label="交期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ProductionOrderStatus)"/>
-          <el-table-column label="合同编号" width="140" v-slot="{row}">
-            <span v-if="row.contract?.no">{{ row.contract.no }}</span>
-            <span v-else class="text-gray-400">-</span>
-          </el-table-column>
+          <el-table-column label="合同编号" prop="contract.no" width="140"/>
           <el-table-column label="合同单价" prop="contract.unitPrice" width="100" align="right" :formatter="appGridFormatter.number()"/>
           <el-table-column label="合同总价" prop="contract.totalAmount" width="100" align="right" :formatter="appGridFormatter.number()"/>
-          <el-table-column label="合同状态" width="100" align="center" v-slot="{row}">
-            <app-dict-render v-if="row.contract?.status" :dictionary="SysDictionary.ProductionContractStatus" :value="row.contract.status"/>
-            <span v-else class="text-gray-400">-</span>
-          </el-table-column>
+          <el-table-column label="合同状态" prop="contract.status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ProductionContractStatus)"/>
           <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="备注" prop="remark"/>
@@ -60,29 +58,20 @@
   <app-editor-window width="600px" height="500px" :editor="orderCreator" title="创建加工单">
     <app-editor-view :editor="orderCreator" @save="saveOrder" show-logs>
       <el-form ref="OrderCreateForm" :model="orderCreator.data" @submit.prevent label-width="8em">
-        <div class="grid grid-cols-2 p-4 pr-8">
-          <el-form-item label="加工厂" prop="factoryId" class="col-span-2" :rules="[{required:true,message:'加工厂必填'}]">
+        <div class=" p-4 pr-8">
+          <el-form-item label="加工厂" prop="factoryId" :rules="[{required:true,message:'加工厂必填'}]">
             <factory-select v-model="orderCreator.data.factoryId" :disabled="orderCreator.isEdit" placeholder="请选择加工厂"/>
           </el-form-item>
-            <el-form-item label="客户" prop="customerId" class="col-span-2" :rules="[{required:true,message:'客户必填'}]">
-              <customer-select v-model="orderCreator.data.customerId" :disabled="orderCreator.isEdit" clearable placeholder="请选择客户"/>
-            </el-form-item>
-            <el-form-item label="款号" prop="styleNo" :rules="[{required:true,message:'款号必填'},{max:50,message:'款号长度不能超过50个字符'}]">
-              <el-input v-model.trim="orderCreator.data.styleNo" :disabled="orderCreator.isEdit" maxlength="50" clearable placeholder="请输入款号"/>
-            </el-form-item>
-          <el-form-item label="加工模式" prop="productionMode">
-            <app-dict-select v-model="orderCreator.data.productionMode" :dictionary="SysDictionary.ProductionMode" placeholder="请选择加工模式"/>
+          <el-form-item label="客户" prop="customerId"  :rules="[{required:true,message:'客户必填'}]">
+            <customer-select v-model="orderCreator.data.customerId" :disabled="orderCreator.isEdit" clearable placeholder="请选择客户"/>
           </el-form-item>
-          <el-form-item label="加工单类型" prop="type">
-            <app-dict-select v-model="orderCreator.data.type" :dictionary="SysDictionary.ProductionOrderType" placeholder="请选择加工单类型"/>
+          <el-form-item label="款号" prop="styleNo" :rules="[{required:true,message:'款号必填'},{max:50,message:'款号长度不能超过50个字符'}]">
+            <el-input v-model.trim="orderCreator.data.styleNo" :disabled="orderCreator.isEdit" maxlength="50" clearable placeholder="请输入款号"/>
           </el-form-item>
           <el-form-item label="交期" prop="deliveryDate">
             <el-date-picker v-model="orderCreator.data.deliveryDate" type="date" value-format="YYYY-MM-DD" placeholder="请选择交期" style="width: 100%"/>
           </el-form-item>
-          <el-form-item label="加工单价" prop="unitPrice">
-            <el-input-number v-model="orderCreator.data.unitPrice" :precision="2" :min="0" placeholder="请输入加工单价" style="width: 100%"/>
-          </el-form-item>
-          <el-form-item label="备注" prop="remark" class="col-span-2">
+          <el-form-item label="备注" prop="remark">
             <el-input v-model.trim="orderCreator.data.remark" type="textarea" :rows="3" maxlength="500" clearable placeholder="请输入备注信息"/>
           </el-form-item>
         </div>
@@ -120,12 +109,9 @@ import FactorySelect from "@/application/view/component/select/FactorySelect.vue
 import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
 import {get} from "@vueuse/core";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
-import ProductionMode from "@/application/model/enums/ProductionMode.ts";
-import ProductionOrderType from "@/application/model/enums/ProductionOrderType.ts";
 import productionOrderUtils from "@/application/service/ProductionOrderService.ts";
 
 const orderGrid = useDataGrid<ProductionOrderDto>();
@@ -163,10 +149,7 @@ const handleDeleteOrder = async (order: ProductionOrderDto) => {
 };
 
 const handleCreateOrder = async () => {
-  orderCreator.edit({
-    productionMode: ProductionMode.OUTSOURCING.name,
-    type: ProductionOrderType.SALES_ORDER.name
-  });
+  orderCreator.edit({});
 };
 
 const saveOrder = async () => {
