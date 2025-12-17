@@ -1,8 +1,10 @@
 package com.motiveschina.erp.domain.production;
 
 import com.motiveschina.erp.domain.common.clause.Clause;
+import com.motiveschina.erp.domain.common.company.CompanyProfile;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Factory;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -14,6 +16,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
+import java.lang.reflect.Type;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -56,6 +59,13 @@ public class ProductionOrder extends AbstractDomainRoot {
     private Customer customer;
 
     /**
+     * 我方公司抬头
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "company_profile_id")
+    private CompanyProfile companyProfile;
+
+    /**
      * 款号
      */
     @Column(name = "style_no", nullable = false, length = 50)
@@ -91,7 +101,8 @@ public class ProductionOrder extends AbstractDomainRoot {
     /**
      * 合同条款内容
      */
-    @Column(name = "clause_content", length = 500)
+    @Lob
+    @Column(name = "clause_content")
     private String clauseContent;
 
     /**
@@ -124,6 +135,12 @@ public class ProductionOrder extends AbstractDomainRoot {
      */
     @Embedded
     private ProductionOrderFee fee = ProductionOrderFee.empty();
+
+    /**
+     * 总加工数量
+     */
+    @Column(name = "total_quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalQuantity = BigDecimal.ZERO;
 
     /**
      * 加工合同
@@ -161,18 +178,29 @@ public class ProductionOrder extends AbstractDomainRoot {
             this.fee = ProductionOrderFee.empty();
         }
         var unitPrice = Objects.requireNonNullElse(this.fee.getUnitPrice(), BigDecimal.ZERO);
+        var totalQuantity = calculateTotalQuantity();
+        this.fee.setTotalAmount(unitPrice.multiply(totalQuantity));
+    }
+
+    /**
+     * 计算并设置总加工数量
+     * <p>
+     * 根据所有加工明细的数量自动合计。
+     */
+    public BigDecimal calculateTotalQuantity() {
         if (this.items == null || this.items.isEmpty()) {
-            this.fee.setTotalAmount(BigDecimal.ZERO);
-            return;
+            this.totalQuantity = BigDecimal.ZERO;
+            return this.totalQuantity;
         }
-        var totalQuantity = this.items.stream()
+        var quantity = this.items.stream()
             .filter(Objects::nonNull)
             .flatMap(item -> item.getDetails() != null ? item.getDetails().stream() : java.util.stream.Stream.<ProductionOrderDetail>empty())
             .filter(Objects::nonNull)
             .map(ProductionOrderDetail::getQuantity)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
-        this.fee.setTotalAmount(unitPrice.multiply(totalQuantity));
+        this.totalQuantity = quantity;
+        return this.totalQuantity;
     }
 
 

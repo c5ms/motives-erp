@@ -26,24 +26,23 @@
                 <span>{{ orderDetail.data.no || '-' }}</span>
               </el-form-item>
               <el-form-item label="加工厂" prop="factoryId" :rules="[{required:true,message:'加工厂必填'}]">
-                <factory-select v-if="orderDetail.isEditing" v-model="orderDetail.data.factoryId" :disabled="!!orderDetail.data?.id" placeholder="请选择加工厂"/>
-                <span v-if="!orderDetail.isEditing">{{ orderDetail.data.factory?.name || '-' }}</span>
+                <span>{{ orderDetail.data.factory?.name || '-' }}</span>
               </el-form-item>
               <el-form-item label="客户" prop="customerId" :rules="[{required:true,message:'客户必填'}]">
-                <customer-select v-if="orderDetail.isEditing" v-model="orderDetail.data.customerId" :disabled="!!orderDetail.data?.id" clearable placeholder="请选择客户"/>
-                <span v-if="!orderDetail.isEditing">{{ orderDetail.data.customer?.name || '-' }}</span>
+                <span>{{ orderDetail.data.customer?.name || '-' }}</span>
+              </el-form-item>
+              <el-form-item label="公司抬头" prop="companyProfileId">
+                <company-profile-select v-if="orderDetail.isEditing" v-model="orderDetail.data.companyProfileId" clearable placeholder="请选择公司抬头"/>
+                <span v-else>{{ orderDetail.data.companyProfile?.name || '-' }}</span>
               </el-form-item>
               <el-form-item label="款号" prop="styleNo" :rules="[{required:true,message:'款号必填'}]">
-                <el-input v-if="orderDetail.isEditing" v-model.trim="orderDetail.data.styleNo" :disabled="!!orderDetail.data?.id" maxlength="50" clearable/>
-                <span v-if="!orderDetail.isEditing">{{ orderDetail.data.styleNo || '-' }}</span>
+                <span>{{ orderDetail.data.styleNo || '-' }}</span>
               </el-form-item>
               <el-form-item label="加工模式" prop="productionMode">
-                <app-dict-select v-if="orderDetail.isEditing" v-model="orderDetail.data.productionMode" :dictionary="SysDictionary.ProductionMode" placeholder="请选择加工模式" :disabled="!!orderDetail.data?.id"/>
-                <app-dict-render v-else :dictionary="SysDictionary.ProductionMode" :value="orderDetail.data.productionMode"/>
+                <app-dict-render :dictionary="SysDictionary.ProductionMode" :value="orderDetail.data.productionMode"/>
               </el-form-item>
               <el-form-item label="加工单类型" prop="type">
-                <app-dict-select v-if="orderDetail.isEditing" v-model="orderDetail.data.type" :dictionary="SysDictionary.ProductionOrderType" placeholder="请选择加工单类型" :disabled="!!orderDetail.data?.id"/>
-                <app-dict-render v-else :dictionary="SysDictionary.ProductionOrderType" :value="orderDetail.data.type"/>
+                <app-dict-render :dictionary="SysDictionary.ProductionOrderType" :value="orderDetail.data.type"/>
               </el-form-item>
               <el-form-item label="交期" prop="deliveryDate">
                 <el-date-picker v-if="orderDetail.isEditing" v-model="orderDetail.data.deliveryDate" type="date" value-format="YYYY-MM-DD" style="width: 100%"/>
@@ -101,6 +100,7 @@ import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import FactorySelect from "@/application/view/component/select/FactorySelect.vue";
 import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
+import CompanyProfileSelect from "@/application/view/component/select/CompanyProfileSelect.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";

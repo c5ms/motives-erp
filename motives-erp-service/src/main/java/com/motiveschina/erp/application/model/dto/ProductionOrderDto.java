@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.application.model.vo.CompanyProfileVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.SysFileVo;
@@ -52,6 +53,12 @@ public class ProductionOrderDto {
     @Schema(description = "客户信息")
     private CustomerVo customer;
 
+    @Schema(description = "公司抬头ID")
+    private Long companyProfileId;
+
+    @Schema(description = "公司抬头")
+    private CompanyProfileVo companyProfile;
+
     @Schema(description = "款号")
     @NotBlank
     @Size(max = 50, message = "款号长度不能超过50个字符")
@@ -92,6 +99,9 @@ public class ProductionOrderDto {
 
     @Schema(description = "总价", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal totalAmount;
+
+    @Schema(description = "总加工数量", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal totalQuantity;
 
     @Schema(description = "状态")
     private ProductionOrderStatus status;

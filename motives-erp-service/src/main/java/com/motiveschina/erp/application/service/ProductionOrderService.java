@@ -6,6 +6,7 @@ import com.motiveschina.erp.application.model.query.ProductionOrderQuery;
 import com.motiveschina.erp.application.service.support.ProductionPlanManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.clause.ClauseRepository;
+import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.plan.production.ProductionPlan;
@@ -34,6 +35,7 @@ public class ProductionOrderService {
     private final ProductionOrderRepository productionOrderRepository;
     private final FactoryRepository factoryRepository;
     private final CustomerRepository customerRepository;
+    private final CompanyProfileRepository companyProfileRepository;
     private final ClauseRepository clauseRepository;
     private final ProductionPlanManager productionPlanManager;
     private final ProductionPlanRepository productionPlanRepository;
@@ -52,6 +54,13 @@ public class ProductionOrderService {
         order.setCustomer(customer);
         order.setStyleNo(dto.getStyleNo());
 
+        if (dto.getCompanyProfileId() != null) {
+            var companyProfile = companyProfileRepository.require(dto.getCompanyProfileId());
+            order.setCompanyProfile(companyProfile);
+        } else {
+            order.setCompanyProfile(null);
+        }
+
         if (order.isNew()) {
             order.setNo(ServiceUtils.nextNo(NoType.PRODUCTION_ORDER));
             order.setStatus(ProductionOrderStatus.DRAFT);
@@ -61,6 +70,13 @@ public class ProductionOrderService {
 
         order.setDeliveryDate(dto.getDeliveryDate());
         order.setSigningPlace(dto.getSigningPlace());
+
+        if (order.getCompanyProfile() != null && org.apache.commons.lang3.StringUtils.isBlank(order.getSigningPlace())) {
+            var signingLocation = order.getCompanyProfile().getSigningLocation();
+            if (org.apache.commons.lang3.StringUtils.isNotBlank(signingLocation)) {
+                order.setSigningPlace(signingLocation);
+            }
+        }
 
         if (dto.getClauseId() != null) {
             var clause = clauseRepository.require(dto.getClauseId());
@@ -242,8 +258,6 @@ public class ProductionOrderService {
             throw BusinessException.of("加工单未设置加工厂");
         }
 
-        var sysFile = productionContractGenerator.generateContract(order);
-
         var contract = Optional.ofNullable(order.getContract()).orElseGet(() -> {
             var c = new ProductionContract();
             c.setProductionOrder(order);
@@ -251,8 +265,12 @@ public class ProductionOrderService {
             return c;
         });
 
-        // todo 不应该每次都更新合同编号（不应该吗？）
-        contract.setNo(ServiceUtils.nextNo(NoType.PRODUCTION_CONTRACT));
+        if (contract.getNo() == null) {
+            contract.setNo(ServiceUtils.nextNo(NoType.PRODUCTION_CONTRACT));
+        }
+
+        var sysFile = productionContractGenerator.generateContract(order);
+
         contract.setContractFile(sysFile);
         productionOrderRepository.save(order);
 

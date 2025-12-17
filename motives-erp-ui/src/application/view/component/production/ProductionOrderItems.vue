@@ -10,7 +10,6 @@
       <el-table-column type="expand" width="50" v-slot="{row}">
         <production-order-details :item="row" @saved="handleDetailsSaved"/>
       </el-table-column>
-      <el-table-column label="#" prop="id" width="60"/>
       <el-table-column label="订单编号" width="120" v-slot="{row}">
         <span v-if="row.salesOrder?.no">{{ row.salesOrder.no }}</span>
         <span v-else class="text-gray-400">-</span>

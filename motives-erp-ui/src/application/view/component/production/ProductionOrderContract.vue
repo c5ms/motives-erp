@@ -10,39 +10,21 @@
         <div>
           <el-form :model="order" label-width="6em" class="pr-4">
             <el-form-item label="合同条款" prop="clauseId">
-              <el-select v-if="editable"
-                         v-model="order.clauseId"
-                         placeholder="请选择条款"
-                         clearable
-                         :loading="loading"
-                         @change="handleClauseChange">
-                <el-option v-for="clause in clauses"
-                           :key="clause.id"
-                           :label="clause.name"
-                           :value="clause.id"/>
-              </el-select>
+              <clause-select v-if="editable"
+                             v-model="order.clauseId"
+                             @change="handleClauseChange"/>
               <span v-else>{{ selectedClauseName || '-' }}</span>
             </el-form-item>
 
             <el-form-item label="条款内容" prop="clauseContent">
-              <el-input v-if="editable"
-                        v-model="order.clauseContent"
-                        type="textarea"
-                        :rows="10"
-                        maxlength="5000"
-                        show-word-limit
-                        clearable
-                        placeholder="请输入或编辑合同条款内容"
-              />
-              <div v-else class="whitespace-pre-line min-h-10">
-                {{ order.clauseContent || '-' }}
-              </div>
+              <rich-text-editor v-if="editable" v-model="order.clauseContent"/>
+              <div v-else class="whitespace-pre-line min-h-10" v-html="order.clauseContent"></div>
             </el-form-item>
           </el-form>
         </div>
 
         <div class="overflow-auto">
-          <div v-if="hasContract" class="h-screen overflow-hidden">
+          <div v-if="hasContract" class="border rounded shadow bg-gray-50 h-screen overflow-hidden">
             <iframe :src="previewUrl" class="w-full h-full" frameborder="0"></iframe>
           </div>
           <div v-else class="text-sm leading-6 space-y-1 text-gray-400">
@@ -61,14 +43,13 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import {FileText} from "@icon-park/vue-next";
 import type {ProductionOrderDto} from "@/application/model/dto/ProductionOrderDto";
 import type ClauseDto from "@/application/model/dto/ClauseDto";
-import clauseApi from "@/application/api/clauseApi.ts";
-import ClauseType from "@/application/model/enums/ClauseType.ts";
-import ClauseStatus from "@/application/model/enums/ClauseStatus.ts";
-import type {PageResult} from "@/framework/util/useApiClient.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import productionOrderApi from "@/application/api/productionOrderApi.ts";
 import sysFileApi from "@/application/api/sysFileApi.ts";
 import {printElement} from "@/framework/util/UseHtmlPrint.ts";
+import ClauseSelect from "@/application/view/component/select/ClauseSelect.vue";
+import useClauseList from "@/application/view/component/select/store/ClauseList.ts";
+import RichTextEditor from "@/application/view/component/common/RichTextEditor.vue";
 
 const props = defineProps<{
   order: ProductionOrderDto;
@@ -79,8 +60,7 @@ const emits = defineEmits(['generated']);
 
 const order = props.order;
 
-const loading = ref(false);
-const clauses = ref<ClauseDto[]>([]);
+const {load: loadClauses, items: clauses, loading} = useClauseList();
 const generating = ref(false);
 
 const selectedClauseName = computed(() => {
@@ -98,31 +78,10 @@ const previewUrl = computed(() => {
   return fileId ? sysFileApi.getPreviewUrl(fileId) : "";
 });
 
-const loadClauses = async () => {
-  try {
-    loading.value = true;
-    const result = await clauseApi.query(
-      {
-        type: ClauseType.PRODUCTION_CONTRACT.name,
-        status: ClauseStatus.ENABLED.name,
-      } as any,
-      {
-        page: 0,
-        size: 100,
-      }
-    ) as PageResult<ClauseDto>;
-    clauses.value = result.items || [];
-  } catch (e) {
-    Notifier.messageError((e as Error).message);
-  } finally {
-    loading.value = false;
-  }
-};
-
-const handleClauseChange = (clauseId?: number) => {
-  const clause = clauses.value.find(c => c.id === clauseId);
-  if (clause && clause.content) {
-    order.clauseContent = clause.content;
+const handleClauseChange = (clauseId?: number, clause?: ClauseDto) => {
+  const target = clause ?? clauses.value.find(c => c.id === clauseId);
+  if (target && target.content) {
+    order.clauseContent = target.content;
   }
 };
 
@@ -168,7 +127,7 @@ const handlePrint = async () => {
     const result = await printElement({
       src: url,
       title: `生产加工合同 - ${order.no ?? ''}`,
-      autoPrint: true,
+      autoPrint: false,
       autoClose: true,
       margin: '10mm',
       orientation: 'portrait'
@@ -181,6 +140,6 @@ const handlePrint = async () => {
   }
 };
 
-onMounted(loadClauses);
+onMounted(() => loadClauses());
 </script>
 

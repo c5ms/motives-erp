@@ -4,7 +4,6 @@ import cn.hutool.core.io.FileUtil;
 import cn.hutool.crypto.digest.DigestUtil;
 import com.motiveschina.erp.domain.common.file.SysFile;
 import com.motiveschina.erp.domain.common.file.SysFileRepository;
-import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.file.FileStore;
 import lombok.Cleanup;
 import lombok.RequiredArgsConstructor;
@@ -13,7 +12,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
 import java.io.*;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.UUID;
@@ -74,8 +72,31 @@ public class FileManager {
         return sysFile;
     }
 
+    public void updateFile(Long id, String name, byte[] bytes) throws IOException {
+        var sysFile = sysFileRepository.require(id);
+        try (var inputStream = new ByteArrayInputStream(bytes)) {
+            fileStore.remove(Paths.get(sysFile.getStorePath()));
+            fileStore.store(name, inputStream);
+            sysFile.setName(name);
+            sysFile.setOriginalName(name);
+            sysFileRepository.save(sysFile);
+        }
+    }
 
-    public Path downloadFile(SysFile file) throws IOException {
+    public void removeFile(Long id) throws IOException {
+        var sysFile = sysFileRepository.require(id);
+        fileStore.remove(Paths.get(sysFile.getStorePath()));
+        sysFileRepository.delete(sysFile);
+    }
+
+    /**
+     * download the file into local disk, be-careful you shell delete the file after using it.
+     *
+     * @param file the file of the system
+     * @return the file on the disk
+     * @throws IOException if the file-Store has any IO exception, i.e. the local disk has no space.
+     */
+    public Path downloadToLocal(SysFile file) throws IOException {
         return fileStore.downloadToTemp(Paths.get(file.getStorePath()));
     }
 

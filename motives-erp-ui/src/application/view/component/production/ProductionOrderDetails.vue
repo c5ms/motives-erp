@@ -8,7 +8,7 @@
       </template>
 
       <el-table :data="editableItems" border empty-text="暂无加工明细" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick" native-scrollbar>
-        <el-table-column label="ID" width="60" prop="item.id" :formatter="appGridFormatter.onEmpty('新')" fixed="left" v-slot="{row}">
+        <el-table-column label="ID" width="80" prop="item.id" :formatter="appGridFormatter.onEmpty('新')" fixed="left" v-slot="{row}">
           <div class="flex justify-between">
             <span>{{ row.item.id }}</span>
             <app-array-editor-state :item="row"/>
@@ -155,18 +155,3 @@ const getRowClass = ({row}: { row: EditableItem<ProductionOrderDetailDto> }) => 
 }
 
 </script>
-
-<style scoped>
-.editing-row {
-  background-color: #f0f9ff;
-}
-
-.changed-row {
-  background-color: #fef3c7;
-}
-
-.deleted-row {
-  background-color: #fee2e2;
-  text-decoration: line-through;
-}
-</style>
