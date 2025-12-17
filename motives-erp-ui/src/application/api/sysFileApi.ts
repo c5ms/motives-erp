@@ -42,7 +42,7 @@ const sysFileApi = {
 
 
   getPreviewUrl(id: number): string {
-    return http.url(`sysFile.download?id=${id}`);
+    return http.url(`sysFile.preview?id=${id}`);
   },
 
   getContent(id: number): Promise<string> {

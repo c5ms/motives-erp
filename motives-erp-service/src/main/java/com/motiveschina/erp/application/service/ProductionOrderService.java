@@ -63,6 +63,7 @@ public class ProductionOrderService {
             order.setStatus(ProductionOrderStatus.DRAFT);
             order.setProductionMode(ProductionMode.OUTSOURCING);
             order.setType(ProductionOrderType.SALES_ORDER);
+            order.getContract().setProductionOrder( order);
         }
 
         order.setDeliveryDate(dto.getDeliveryDate());
