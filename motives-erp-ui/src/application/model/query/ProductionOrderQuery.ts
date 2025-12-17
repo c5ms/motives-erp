@@ -1,6 +1,8 @@
 export interface ProductionOrderQuery {
   factoryId?: number;
+  customerId?: number;
+  styleNo?: string;
   status?: string;
-  type?: string;
-  productionMode?: string;
+  contractStatus?: string;
+  contractNo?: string;
 }
