@@ -38,7 +38,7 @@
                 <span v-else>{{ detail.supplierMaterial?.name || '-' }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="采购单位" prop="supplierMaterial.unit" width="90" :formatter="appGridFormatter.onEmpty('-')"/>
+            <el-table-column label="采购单位" prop="supplierMaterial.unit" width="100" align="center" :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit,true)"/>
             <el-table-column label="规格说明" prop="supplierMaterial.specification" width="120" :formatter="appGridFormatter.onEmpty('-')"/>
             <el-table-column label="成分" prop="supplierMaterial.composition" width="120" :formatter="appGridFormatter.onEmpty('-')"/>
             <el-table-column label="幅宽(m)" prop="supplierMaterial.width" width="100" :formatter="appGridFormatter.onEmpty('-')"/>
