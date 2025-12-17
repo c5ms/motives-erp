@@ -4,11 +4,11 @@
       <span>加工项目</span>
     </template>
     <template #buttons>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Plan" @click="handleAddProductionPlan()">添加生产计划</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Plan" @click="handleAddProductionPlan()" :disabled="isReadonly">添加生产计划</el-button>
     </template>
     <el-table :data="items" border empty-text="暂无加工项目" native-scrollbar row-key="id" show-overflow-tooltip  cell-class-name="bg-blue-100">
       <el-table-column type="expand" width="50" v-slot="{row}">
-        <production-order-details :item="row" @saved="handleDetailsSaved"/>
+        <production-order-details :item="row" :readonly="isReadonly" @saved="handleDetailsSaved"/>
       </el-table-column>
       <el-table-column label="订单编号" width="120" v-slot="{row}">
         <span v-if="row.salesOrder?.no">{{ row.salesOrder.no }}</span>
@@ -37,7 +37,7 @@
         <span v-else class="text-gray-400">-</span>
       </el-table-column>
       <el-table-column label="操作" width="100" fixed="right" align="center" v-slot="{row}">
-        <el-button type="danger" :icon="Delete" @click="handleDeleteItem(row)" :loading="loading.isLoading">删除</el-button>
+        <el-button type="danger" :icon="Delete" @click="handleDeleteItem(row)" :loading="loading.isLoading" :disabled="isReadonly">删除</el-button>
       </el-table-column>
     </el-table>
 
@@ -72,7 +72,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref, useTemplateRef, watch} from "vue";
+import {computed, ref, useTemplateRef, watch} from "vue";
 import {Delete, List, Plan, Refresh} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
@@ -87,11 +87,17 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import ProgressLine from "@/application/view/component/common/ProgressLine.vue";
 import ProductionOrderDetails from "@/application/view/component/production/ProductionOrderDetails.vue";
 import {SystemFormats} from "@/application/common/const.ts";
+import ProductionOrderStatus from "@/application/model/enums/ProductionOrderStatus.ts";
 
 const props = defineProps<{
   items: ProductionOrderItemDto[];
   orderId?: number;
+  orderStatus?: string;
 }>()
+
+const isReadonly = computed(() => {
+  return props.orderStatus === ProductionOrderStatus.SUBMITTED.name;
+})
 
 const emits = defineEmits(['saved'])
 

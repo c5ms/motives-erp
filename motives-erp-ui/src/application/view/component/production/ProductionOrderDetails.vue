@@ -2,12 +2,12 @@
   <div class="p-4">
     <app-panel title="加工明细" :icon="List">
       <template #buttons>
-        <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing">保存</el-button>
-        <el-button type="primary" :loading="loading.isLoading" :icon="Edit" @click="startEditAll()" v-if="!isAnyEditing">编辑</el-button>
-        <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消</el-button>
+        <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing" :disabled="readonly">保存</el-button>
+        <el-button type="primary" :loading="loading.isLoading" :icon="Edit" @click="startEditAll()" v-if="!isAnyEditing" :disabled="readonly">编辑</el-button>
+        <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing" :disabled="readonly">取消</el-button>
       </template>
 
-      <el-table :data="editableItems" border empty-text="暂无加工明细" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick" native-scrollbar>
+      <el-table :data="editableItems" border empty-text="暂无加工明细" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick" native-scrollbar :disabled="readonly">
         <el-table-column label="ID" width="80" prop="item.id" :formatter="appGridFormatter.onEmpty('新')" fixed="left" v-slot="{row}">
           <div class="flex justify-between">
             <span>{{ row.item.id }}</span>
@@ -26,9 +26,13 @@
           <span v-if="row.item.salesOrderItem?.totalQuantity">{{ row.item.salesOrderItem.totalQuantity }}</span>
           <span v-else class="text-gray-400">-</span>
         </el-table-column>
+        <el-table-column label="待排产数量" width="120" v-slot="{row}" align="right">
+          <span v-if="row.item.productionRequirement?.schedulePending != null">{{ row.item.productionRequirement.schedulePending }}</span>
+          <span v-else class="text-gray-400">-</span>
+        </el-table-column>
         <el-table-column label="加工数量" prop="item.quantity" width="150" align="right">
           <template #default="{row}">
-            <inline-editor v-if="row.isEditing" v-model="row.item.quantity" type="number" :precision="2" :min="0" :is-editing="row.isEditing" @change="handleDetailChange(row)"/>
+            <inline-editor v-if="row.isEditing && !readonly" v-model="row.item.quantity" type="number" :precision="2" :min="0" :is-editing="row.isEditing" @change="handleDetailChange(row)"/>
             <span v-else>{{ row.item.quantity != null ? utils.formatter.number(row.item.quantity, {digits: 2}) : '-' }}</span>
           </template>
         </el-table-column>
@@ -38,7 +42,7 @@
 </template>
 
 <script setup lang="ts">
-import {watch} from "vue";
+import {computed, watch} from "vue";
 import {Back, Check, Edit, List} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {ProductionOrderItemDto} from "@/application/model/dto/ProductionOrderItemDto";
@@ -55,10 +59,13 @@ import utils from "@/framework/util/Utils.ts";
 
 const props = defineProps<{
   item: ProductionOrderItemDto | null;
+  readonly?: boolean;
 }>()
 
 const loading = useLoading()
 const emits = defineEmits(['saved'])
+
+const readonly = computed(() => props.readonly ?? false)
 
 const {
   markChanged,
@@ -140,7 +147,9 @@ const saveAll = async () => {
 }
 
 const handleRowDblClick = (row: EditableItem<ProductionOrderDetailDto>) => {
-  startEdit(row)
+  if (!readonly.value) {
+    startEdit(row)
+  }
 }
 
 const handleDetailChange = (row: EditableItem<ProductionOrderDetailDto>) => {

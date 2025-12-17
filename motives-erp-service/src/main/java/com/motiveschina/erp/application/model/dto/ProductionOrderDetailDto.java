@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.application.model.vo.ProductionRequirementVo;
 import com.motiveschina.erp.application.model.vo.SalesOrderItemVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -24,6 +25,9 @@ public class ProductionOrderDetailDto {
 
     @Schema(description = "生产需求ID")
     private Long productionRequirementId;
+
+    @Schema(description = "生产需求")
+    private ProductionRequirementVo productionRequirement;
 
     @Schema(description = "销售订单ID")
     private Long salesOrderId;

@@ -23,6 +23,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -213,9 +214,7 @@ public class ProductionOrderService {
                     .filter(i -> Objects.equals(detailDto.getId(), i.getId()))
                     .findFirst()
                     .orElseThrow(() -> new IllegalArgumentException("加工明细不存在"));
-                if (detailDto.getQuantity() != null) {
-                    detail.setQuantity(detailDto.getQuantity());
-                }
+                detail.setQuantity(Optional.ofNullable(detailDto.getQuantity()).orElse(BigDecimal.ZERO));
             }
         }
 

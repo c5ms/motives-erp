@@ -76,7 +76,7 @@
 
       <el-tabs type="border-card">
         <el-tab-pane label="加工项目">
-          <production-order-items v-if="orderDetail.data" :items="orderDetail.data.items || []" :order-id="orderDetail.data.id" @saved="loadOrder"/>
+          <production-order-items v-if="orderDetail.data" :items="orderDetail.data.items || []" :order-id="orderDetail.data.id" :order-status="orderDetail.data.status" @saved="loadOrder"/>
         </el-tab-pane>
         <el-tab-pane label="加工合同">
           <production-order-contract v-if="orderDetail.data" :order="orderDetail.data" :editable="orderDetail.isEditing" @generated="loadOrder"/>

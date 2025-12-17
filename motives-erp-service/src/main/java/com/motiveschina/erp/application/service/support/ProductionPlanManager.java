@@ -15,6 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -117,6 +118,10 @@ public class ProductionPlanManager {
         for (ProductionOrderItem orderItem : productionOrder.getItems()) {
             var plan = productionPlanRepository.require(orderItem.getProductionPlanId());
             for (ProductionOrderDetail orderDetail : orderItem.getDetails()) {
+                if(orderDetail.getQuantity().compareTo(BigDecimal.ZERO)<=0){
+                    continue;
+                }
+
                 plan.addSchedule(
                     orderDetail.getProductionRequirementId(),
                     productionOrder.getId(),
