@@ -324,4 +324,31 @@ public class ProductionOrderService {
         return contract;
     }
 
+    /**
+     * 重新生成加工合同文件
+     *
+     * @param orderId 加工单ID
+     * @return 重新生成后的加工合同
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionContract regenerateContract(Long orderId) {
+        var order = productionOrderRepository.require(orderId);
+        var contract = Optional.ofNullable(order.getContract())
+            .orElseThrow(() -> new IllegalArgumentException("加工合同不存在"));
+        if (!contract.canGenerate()) {
+            throw new IllegalStateException("合同信息不完整，无法生成合同文件");
+        }
+        if (contract.getNo() == null) {
+            contract.setNo(ServiceUtils.nextNo(NoType.PRODUCTION_CONTRACT));
+        }
+        try {
+            var sysFile = productionContractGenerator.generateContract(contract);
+            contract.setContractFile(sysFile);
+            productionOrderRepository.save(order);
+        } catch (Exception e) {
+            throw new RuntimeException("生成合同文件失败: " + e.getMessage(), e);
+        }
+        return contract;
+    }
+
 }

@@ -63,6 +63,10 @@ const productionOrderApi = {
   revokeContract(orderId: number) {
     return http.post<ProductionContractDto>(`productionOrder.revokeContract?orderId=${orderId}`)
   },
+
+  regenerateContract(orderId: number) {
+    return http.post<ProductionContractDto>(`productionOrder.regenerateContract?orderId=${orderId}`)
+  },
 };
 
 export default productionOrderApi;

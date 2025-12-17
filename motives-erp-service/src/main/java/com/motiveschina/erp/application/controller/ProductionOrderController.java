@@ -140,4 +140,11 @@ public class ProductionOrderController {
         return productionContractConverter.toDto(contract);
     }
 
+    @Operation(summary = "重新生成加工合同文件")
+    @PostMapping("productionOrder.regenerateContract")
+    public ProductionContractDto regenerateContract(@Parameter(description = "加工单ID") @RequestParam Long orderId) throws Exception {
+        var contract = productionOrderService.regenerateContract(orderId);
+        return productionContractConverter.toDto(contract);
+    }
+
 }

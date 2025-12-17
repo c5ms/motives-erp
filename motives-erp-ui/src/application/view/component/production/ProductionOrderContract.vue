@@ -49,6 +49,7 @@
     <app-panel title="合同文件" class="flex-2">
       <template #buttons>
         <el-button-group>
+          <el-button type="primary" :loading="regenerating" @click="handleRegenerateContract" :disabled="!orderId">生成</el-button>
           <el-button type="primary" @click="handleDownload" :disabled="!hasContract">下载</el-button>
           <el-button type="primary" @click="handlePrint" :disabled="!hasContract">打印</el-button>
         </el-button-group>
@@ -103,7 +104,8 @@ const emits = defineEmits(['saved', 'submitted', 'revoked']);
 
 const contractDetail = useDataDetail<ProductionContractDto>(props.contract);
 const contractForm = useTemplateRef<FormInstance>('contractForm');
-const hasContract = computed(() => !!props.contract?.contractFile?.id);
+const regenerating = ref(false);
+const hasContract = computed(() => !!contractDetail.data?.contractFile?.id);
 
 const canSubmitContract = computed(() => {
   if (!contractDetail.data?.id || !props.orderStatus) {
@@ -209,6 +211,26 @@ const handleDownload = async () => {
     await sysFileApi.download(fileId);
   } catch {
     Notifier.messageError('合同下载失败');
+  }
+};
+
+const handleRegenerateContract = async () => {
+  if (!props.orderId) {
+    Notifier.messageWarning('加工单ID不存在');
+    return;
+  }
+  await Notifier.messageConfirm('确认重新生成加工合同文件吗？');
+  try {
+    regenerating.value = true;
+    const regeneratedContract = await productionOrderApi.regenerateContract(props.orderId);
+    contractDetail.merge(regeneratedContract);
+    Notifier.messageSuccess('加工合同文件已重新生成');
+    emits('saved', regeneratedContract);
+  } catch (e) {
+    console.error('重新生成加工合同文件失败:', e);
+    Notifier.messageError('重新生成加工合同文件失败');
+  } finally {
+    regenerating.value = false;
   }
 };
 
