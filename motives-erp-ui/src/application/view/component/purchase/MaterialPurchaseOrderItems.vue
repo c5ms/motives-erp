@@ -38,6 +38,15 @@
                 <span v-else>{{ detail.supplierMaterial?.name || '-' }}</span>
               </template>
             </el-table-column>
+            <el-table-column label="采购单位" prop="supplierMaterial.unit" width="90" :formatter="appGridFormatter.onEmpty('-')"/>
+            <el-table-column label="规格说明" prop="supplierMaterial.specification" width="120" :formatter="appGridFormatter.onEmpty('-')"/>
+            <el-table-column label="成分" prop="supplierMaterial.composition" width="120" :formatter="appGridFormatter.onEmpty('-')"/>
+            <el-table-column label="幅宽(m)" prop="supplierMaterial.width" width="100" :formatter="appGridFormatter.onEmpty('-')"/>
+            <el-table-column label="克重g/m²" prop="supplierMaterial.gramWeight" width="110" align="right" :formatter="appGridFormatter.number(2)"/>
+            <el-table-column label="采购转换比率" prop="supplierMaterial.conversionRate" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
+            <el-table-column label="需求数量" prop="demandQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
+            <el-table-column label="已采数量" prop="acquiredQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
+            <el-table-column label="待采数量" prop="pendingQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
             <el-table-column label="采购数量" prop="quantity" width="100" align="right">
               <template #default="{row: detail}">
                 <inline-editor v-if="parentRow.isEditing" v-model="detail.quantity" type="number" :precision="2" :is-editing="parentRow.isEditing" @change="handleInlineDetailChange(parentRow, detail)"/>
@@ -56,7 +65,6 @@
           </el-table>
         </div>
       </el-table-column>
-      <el-table-column label="ID" prop="item.id" width="60" :formatter="appGridFormatter.onEmpty('新')"/>
       <el-table-column label="订单编号" prop="item.salesOrderNo" width="120"/>
       <el-table-column label="客户订单号" prop="item.salesOrderCustomerOrderNo" width="150"/>
       <el-table-column label="款号" prop="item.salesOrderStyleNo" width="100"/>
@@ -68,9 +76,15 @@
       <el-table-column label="已采购数量" prop="item.acquiredQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
       <el-table-column label="待采购数量" prop="item.pendingQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
       <el-table-column label="采购数量" prop="item.quantity" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
-      <el-table-column label="不含税总金额" prop="item.totalAmount" width="120" align="right" :formatter="appGridFormatter.money()"/>
-      <el-table-column label="税额" prop="item.taxAmount" width="100" align="right" :formatter="appGridFormatter.money()"/>
-      <el-table-column label="含税总金额" prop="item.totalAmountWithTax" width="120" align="right" :formatter="appGridFormatter.money()"/>
+      <el-table-column label="不含税总金额" prop="item.totalAmount" width="140" align="right" v-slot="{row}">
+        <span>{{ row.item.totalAmount != null ? utils.formatter.money(row.item.totalAmount, {currency: order.currency}) : '-' }}</span>
+      </el-table-column>
+      <el-table-column label="税额" prop="item.taxAmount" width="120" align="right" v-slot="{row}">
+        <span>{{ row.item.taxAmount != null ? utils.formatter.money(row.item.taxAmount, {currency: order.currency}) : '-' }}</span>
+      </el-table-column>
+      <el-table-column label="含税总金额" prop="item.totalAmountWithTax" width="140" align="right" v-slot="{row}">
+        <span>{{ row.item.totalAmountWithTax != null ? utils.formatter.money(row.item.totalAmountWithTax, {currency: order.currency}) : '-' }}</span>
+      </el-table-column>
       <el-table-column label="操作" width="180" align="center" fixed="right" v-slot="{row}">
         <el-button-group>
           <el-button type="primary" :icon="Edit" @click="startEdit(row)" :disabled="row.isEditing" size="small"/>
@@ -360,6 +374,9 @@ const saveAll = async () => {
 const calculateItemFromDetails = (item: MaterialPurchaseItemDto) => {
   if (!item.details || item.details.length === 0) {
     item.quantity = 0
+    item.demandQty = 0
+    item.acquiredQty = 0
+    item.pendingQty = 0
     item.totalAmountWithTax = 0
     item.totalAmount = 0
     item.taxAmount = 0
@@ -370,6 +387,11 @@ const calculateItemFromDetails = (item: MaterialPurchaseItemDto) => {
   const quantity = item.details.reduce((sum, detail) => {
     return sum + (detail.quantity || 0)
   }, 0)
+
+  // 需求/已采/待采 数量求和
+  const demandQty = item.details.reduce((sum, detail) => sum + (detail.demandQty || 0), 0)
+  const acquiredQty = item.details.reduce((sum, detail) => sum + (detail.acquiredQty || 0), 0)
+  const pendingQty = item.details.reduce((sum, detail) => sum + (detail.pendingQty || 0), 0)
   
   // 计算含税总金额：明细数量*单价求和
   const totalAmountWithTax = item.details.reduce((sum, detail) => {
@@ -392,6 +414,9 @@ const calculateItemFromDetails = (item: MaterialPurchaseItemDto) => {
   }
   
   item.quantity = quantity
+  item.demandQty = demandQty
+  item.acquiredQty = acquiredQty
+  item.pendingQty = pendingQty
   item.totalAmountWithTax = totalAmountWithTax
   item.totalAmount = totalAmount
   item.taxAmount = taxAmount
@@ -405,7 +430,17 @@ const handleInlineDetailChange = (itemRow: EditableItem<MaterialPurchaseItemDto>
 const handleSupplierMaterialChange = (itemRow: EditableItem<MaterialPurchaseItemDto>, detail: MaterialPurchaseDetailDto) => {
   if (detail.supplierMaterialId) {
     const sm = supplierMaterials.value.find(sm => sm.id === detail.supplierMaterialId)
-    detail.supplierMaterial = sm ? {id: sm.id, name: sm.name, supplierProductNo: sm.supplierProductNo} as any : undefined
+    detail.supplierMaterial = sm ? {
+      id: sm.id,
+      name: sm.name,
+      supplierProductNo: sm.supplierProductNo,
+      unit: sm.unit,
+      specification: sm.specification,
+      composition: sm.composition,
+      width: sm.width,
+      gramWeight: sm.gramWeight,
+      conversionRate: sm.conversionRate
+    } as any : undefined
   } else {
     detail.supplierMaterial = undefined
   }
@@ -531,7 +566,10 @@ const handleConfirmMaterialPlanSelect = async () => {
             salesOrderId: req.salesOrderId,
             salesOrderItemId: req.salesOrderItemId,
             salesOrderItem: req.salesOrderItem,
-            salesOrder: req.salesOrder
+            salesOrder: req.salesOrder,
+            demandQty: req.demandQty,
+            acquiredQty: req.acquiredQty,
+            pendingQty: req.pendingQty
           } as MaterialPurchaseDetailDto)
         })
       } else {
@@ -542,7 +580,10 @@ const handleConfirmMaterialPlanSelect = async () => {
           price: 0,
           materialRequirementId: undefined,
           salesOrderId: plan.salesOrderId,
-          salesOrderItemId: undefined
+          salesOrderItemId: undefined,
+          demandQty: plan.demandQty,
+          acquiredQty: plan.acquiredQty,
+          pendingQty: plan.pendingQty
         } as MaterialPurchaseDetailDto)
       }
       

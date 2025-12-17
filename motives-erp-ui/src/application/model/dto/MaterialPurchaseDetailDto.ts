@@ -17,6 +17,9 @@ export interface MaterialPurchaseDetailDto {
   supplierMaterial?: SupplierMaterialVo;
   quantity?: number;
   price?: number;
+  demandQty?: number;
+  acquiredQty?: number;
+  pendingQty?: number;
   materialPurchaseItemId?: number;
 }
 
