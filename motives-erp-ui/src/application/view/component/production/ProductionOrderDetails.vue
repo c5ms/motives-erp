@@ -9,8 +9,10 @@
 
       <el-table :data="editableItems" border empty-text="暂无加工明细" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick" native-scrollbar>
         <el-table-column label="ID" width="60" prop="item.id" :formatter="appGridFormatter.onEmpty('新')" fixed="left" v-slot="{row}">
-          <span>{{ row.item.id }}</span>
-          <app-array-editor-state :item="row"/>
+          <div class="flex justify-between">
+            <span>{{ row.item.id }}</span>
+            <app-array-editor-state :item="row"/>
+          </div>
         </el-table-column>
         <el-table-column label="颜色" width="100" v-slot="{row}">
           <span v-if="row.item.salesOrderItem?.color">{{ row.item.salesOrderItem.color }}</span>
@@ -36,7 +38,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref, watch} from "vue";
+import {watch} from "vue";
 import {Back, Check, Edit, List} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {ProductionOrderItemDto} from "@/application/model/dto/ProductionOrderItemDto";
@@ -145,7 +147,7 @@ const handleDetailChange = (row: EditableItem<ProductionOrderDetailDto>) => {
   markChanged(row)
 }
 
-const getRowClass = ({row}: {row: EditableItem<ProductionOrderDetailDto>}) => {
+const getRowClass = ({row}: { row: EditableItem<ProductionOrderDetailDto> }) => {
   if (row.isEditing) return 'editing-row'
   if (row.isChanged) return 'changed-row'
   if (row.isDeleted) return 'deleted-row'

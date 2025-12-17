@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.ProductionPlanVo;
 import com.motiveschina.erp.application.model.vo.SalesOrderVo;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -28,6 +29,12 @@ public class ProductionOrderItemDto {
 
     @Schema(description = "销售订单ID")
     private Long salesOrderId;
+
+    @Schema(description = "客户ID")
+    private Long customerId;
+
+    @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CustomerVo customer;
 
     @Schema(description = "加工单ID")
     private Long productionOrderId;

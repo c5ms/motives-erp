@@ -14,4 +14,8 @@ export default {
   canSubmit(order: ProductionOrderDto) {
     return !!order?.id && order?.status === ProductionOrderStatus.DRAFT.name;
   },
+
+  canRevoke(order: ProductionOrderDto) {
+    return !!order?.id && order.status === ProductionOrderStatus.SUBMITTED.name;
+  },
 };

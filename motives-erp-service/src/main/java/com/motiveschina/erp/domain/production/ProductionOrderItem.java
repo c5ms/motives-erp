@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.production;
 
+import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -33,6 +34,19 @@ public class ProductionOrderItem extends AbstractDomainRoot {
      */
     @Column(name = "sales_order_id", nullable = false)
     private Long salesOrderId;
+
+    /**
+     * 客户
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id", nullable = false)
+    private Customer customer;
+
+    /**
+     * 款号
+     */
+    @Column(name = "style_no", nullable = false, length = 50)
+    private String styleNo;
 
     /**
      * 加工单

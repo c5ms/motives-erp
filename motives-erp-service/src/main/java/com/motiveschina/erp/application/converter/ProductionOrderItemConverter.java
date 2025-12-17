@@ -1,12 +1,9 @@
 package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
-import com.motiveschina.erp.application.model.dto.ProductionOrderDetailDto;
 import com.motiveschina.erp.application.model.dto.ProductionOrderItemDto;
-import com.motiveschina.erp.application.model.dto.ProductionPlanDto;
 import com.motiveschina.erp.domain.plan.production.ProductionPlan;
 import com.motiveschina.erp.domain.plan.production.ProductionPlanRepository;
-import com.motiveschina.erp.domain.production.ProductionOrderDetail;
 import com.motiveschina.erp.domain.production.ProductionOrderItem;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -30,6 +27,7 @@ public class ProductionOrderItemConverter {
         var detailConverter = SpringUtil.getBean(ProductionOrderDetailConverter.class);
         var planConverter = SpringUtil.getBean(ProductionPlanConverter.class);
         var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
+        var customerConverter = SpringUtil.getBean(CustomerConverter.class);
 
         Optional<ProductionPlan> planOpt = Optional.empty();
         if (item.getProductionPlanId() != null) {
@@ -41,6 +39,8 @@ public class ProductionOrderItemConverter {
             .version(item.getVersion())
             .productionPlanId(item.getProductionPlanId())
             .salesOrderId(item.getSalesOrderId())
+            .customerId(item.getCustomer() != null ? item.getCustomer().getId() : null)
+            .customer(item.getCustomer() != null ? customerConverter.toVo(item.getCustomer()) : null)
             .productionOrderId(item.getProductionOrder() != null ? item.getProductionOrder().getId() : null)
             .productionPlan(planOpt.map(planConverter::toVo).orElse(null))
             .salesOrder(salesOrderConverter.toVo(item.getSalesOrderId()).orElse(null))

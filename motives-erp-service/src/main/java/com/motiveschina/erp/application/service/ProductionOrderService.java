@@ -1,15 +1,20 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.ProductionOrderDto;
+import com.motiveschina.erp.application.model.dto.ProductionOrderItemDto;
 import com.motiveschina.erp.application.model.query.ProductionOrderQuery;
 import com.motiveschina.erp.application.service.support.ProductionPlanManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.domain.common.clause.ClauseRepository;
+import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.plan.production.ProductionPlan;
+import com.motiveschina.erp.domain.plan.production.ProductionPlanFilter;
 import com.motiveschina.erp.domain.plan.production.ProductionPlanRepository;
 import com.motiveschina.erp.domain.plan.production.ProductionScheduleStatus;
 import com.motiveschina.erp.domain.production.*;
 import com.motiveschina.erp.domain.shared.no.NoType;
+import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -19,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -27,8 +33,11 @@ public class ProductionOrderService {
 
     private final ProductionOrderRepository productionOrderRepository;
     private final FactoryRepository factoryRepository;
+    private final CustomerRepository customerRepository;
+    private final ClauseRepository clauseRepository;
     private final ProductionPlanManager productionPlanManager;
     private final ProductionPlanRepository productionPlanRepository;
+    private final ProductionContractGenerator productionContractGenerator;
 
     @Transactional(rollbackFor = Exception.class)
     public ProductionOrder save(ProductionOrderDto dto) {
@@ -39,6 +48,10 @@ public class ProductionOrderService {
         var factory = factoryRepository.require(dto.getFactoryId());
         order.setFactory(factory);
 
+        var customer = customerRepository.require(dto.getCustomerId());
+        order.setCustomer(customer);
+        order.setStyleNo(dto.getStyleNo());
+
         if (order.isNew()) {
             order.setNo(ServiceUtils.nextNo(NoType.PRODUCTION_ORDER));
             order.setStatus(ProductionOrderStatus.DRAFT);
@@ -47,12 +60,23 @@ public class ProductionOrderService {
         }
 
         order.setDeliveryDate(dto.getDeliveryDate());
+        order.setSigningPlace(dto.getSigningPlace());
+
+        if (dto.getClauseId() != null) {
+            var clause = clauseRepository.require(dto.getClauseId());
+            order.setClause(clause);
+        } else {
+            order.setClause(null);
+        }
+
+        order.setClauseContent(dto.getClauseContent());
         order.setRemark(dto.getRemark());
 
         if (dto.getUnitPrice() != null) {
             order.getFee().setUnitPrice(dto.getUnitPrice());
         }
 
+        order.recalculateTotalAmount();
         return productionOrderRepository.save(order);
     }
 
@@ -73,6 +97,16 @@ public class ProductionOrderService {
         order.submit();
         productionOrderRepository.save(order);
         productionPlanManager.schedule(order);
+        return order;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionOrder revoke(Long id) {
+        var order = productionOrderRepository.require(id);
+        AssertionUtils.must(order.getStatus() == ProductionOrderStatus.SUBMITTED, ProductionOrder.INVALID_STATUS);
+        productionPlanManager.unschedule(order);
+        order.revoke();
+        productionOrderRepository.save(order);
         return order;
     }
 
@@ -100,6 +134,8 @@ public class ProductionOrderService {
             item.setProductionOrder(order);
             item.setProductionPlanId(plan.getId());
             item.setSalesOrderId(plan.getSalesOrderId());
+            item.setCustomer(plan.getCustomer());
+            item.setStyleNo(plan.getStyleNo());
 
             for (var requirement : plan.getItems()) {
                 var schedulePending = requirement.getProgress().getSchedulePending();
@@ -111,6 +147,8 @@ public class ProductionOrderService {
                 detail.setProductionRequirementId(requirement.getId());
                 detail.setSalesOrderId(plan.getSalesOrderId());
                 detail.setSalesOrderItemId(requirement.getSalesOrderItemId());
+                detail.setCustomer(plan.getCustomer());
+                detail.setStyleNo(plan.getStyleNo());
                 detail.setQuantity(java.math.BigDecimal.valueOf(schedulePending));
                 item.getDetails().add(detail);
             }
@@ -118,6 +156,7 @@ public class ProductionOrderService {
             order.getItems().add(item);
             saved.add(item);
         }
+        order.recalculateTotalAmount();
         productionOrderRepository.save(order);
         return saved;
     }
@@ -137,24 +176,25 @@ public class ProductionOrderService {
                 .toList();
             if (!itemsToRemove.isEmpty()) {
                 order.getItems().removeAll(itemsToRemove);
+                order.recalculateTotalAmount();
                 productionOrderRepository.save(order);
             }
         }
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionOrderItem saveItem(com.motiveschina.erp.application.model.dto.ProductionOrderItemDto itemDto) {
+    public ProductionOrderItem saveItem(ProductionOrderItemDto itemDto) {
         var order = productionOrderRepository.require(itemDto.getProductionOrderId());
         AssertionUtils.must(order.getStatus() == ProductionOrderStatus.DRAFT, ProductionOrder.INVALID_STATUS);
         var item = order.getItems().stream()
-            .filter(i -> i.getId().equals(itemDto.getId()))
+            .filter(i -> Objects.equals(itemDto.getId(), i.getId()))
             .findFirst()
             .orElseThrow(() -> new IllegalArgumentException("加工项不存在"));
-        
+
         if (itemDto.getDetails() != null) {
             for (var detailDto : itemDto.getDetails()) {
                 var detail = item.getDetails().stream()
-                    .filter(d -> d.getId().equals(detailDto.getId()))
+                    .filter(i -> Objects.equals(detailDto.getId(), i.getId()))
                     .findFirst()
                     .orElseThrow(() -> new IllegalArgumentException("加工明细不存在"));
                 if (detailDto.getQuantity() != null) {
@@ -162,7 +202,8 @@ public class ProductionOrderService {
                 }
             }
         }
-        
+
+        order.recalculateTotalAmount();
         productionOrderRepository.save(order);
         return item;
     }
@@ -170,13 +211,51 @@ public class ProductionOrderService {
     @Transactional(readOnly = true)
     public List<ProductionPlan> listAvailableProductionPlans(Long orderId) {
         var order = productionOrderRepository.require(orderId);
-        var allPlans = productionPlanRepository.findByScheduleStatus(ProductionScheduleStatus.PENDING);
         var existingPlanIds = order.getItems().stream()
             .map(ProductionOrderItem::getProductionPlanId)
             .toList();
-        return allPlans.stream()
+
+        var filter = ProductionPlanFilter.builder()
+            .customerId(order.getCustomer() != null ? order.getCustomer().getId() : null)
+            .scheduleStatus(ProductionScheduleStatus.PENDING)
+            .build();
+
+        return productionPlanRepository.query(filter).stream()
             .filter(plan -> !existingPlanIds.contains(plan.getId()))
+            .filter(plan -> order.getStyleNo() == null || order.getStyleNo().equals(plan.getStyleNo()))
             .toList();
     }
 
+    /**
+     * 生成加工合同文件
+     *
+     * @param orderId 加工单ID
+     * @return 生成的系统文件
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionContract generateContract(Long orderId) throws Exception {
+        var order = productionOrderRepository.require(orderId);
+        if (order.getCustomer() == null) {
+            throw BusinessException.of("加工单未设置客户");
+        }
+        if (order.getFactory() == null) {
+            throw BusinessException.of("加工单未设置加工厂");
+        }
+
+        var sysFile = productionContractGenerator.generateContract(order);
+
+        var contract = Optional.ofNullable(order.getContract()).orElseGet(() -> {
+            var c = new ProductionContract();
+            c.setProductionOrder(order);
+            order.setContract(c);
+            return c;
+        });
+
+        // todo 不应该每次都更新合同编号（不应该吗？）
+        contract.setNo(ServiceUtils.nextNo(NoType.PRODUCTION_CONTRACT));
+        contract.setContractFile(sysFile);
+        productionOrderRepository.save(order);
+
+        return contract;
+    }
 }

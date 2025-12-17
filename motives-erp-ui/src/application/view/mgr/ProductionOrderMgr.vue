@@ -30,15 +30,22 @@
         <el-table height="100%" row-key="id" border :data="orderGrid.rows" highlight-current-row show-overflow-tooltip>
           <el-table-column label="加工单编号" prop="no" width="120" :formatter="appGridFormatter.link(handleOpenOrder)"/>
           <el-table-column label="加工厂" prop="factory.name" width="120"/>
+          <el-table-column label="客户" prop="customer.name" width="120"/>
+          <el-table-column label="款号" prop="styleNo" width="100"/>
           <el-table-column label="加工模式" prop="productionMode" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ProductionMode)"/>
           <el-table-column label="加工单类型" prop="type" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ProductionOrderType)"/>
           <el-table-column label="交期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="加工单价" prop="unitPrice" width="100" align="right" :formatter="appGridFormatter.number()"/>
           <el-table-column label="总价" prop="totalAmount" width="100" align="right" :formatter="appGridFormatter.number()"/>
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ProductionOrderStatus)"/>
+          <el-table-column label="合同编号" prop="contractNo" width="140"/>
+          <el-table-column label="合同状态" prop="contractStatus" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ProductionContractStatus)"/>
           <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="备注" prop="remark"/>
+          <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
+            <el-button type="danger" :icon="Delete" @click="handleDeleteOrder(row)" :disabled="!productionOrderUtils.canDelete(row)"/>
+          </el-table-column>
         </el-table>
       </template>
     </app-grid-view>
@@ -51,6 +58,12 @@
           <el-form-item label="加工厂" prop="factoryId" class="col-span-2" :rules="[{required:true,message:'加工厂必填'}]">
             <factory-select v-model="orderCreator.data.factoryId" :disabled="orderCreator.isEdit" placeholder="请选择加工厂"/>
           </el-form-item>
+            <el-form-item label="客户" prop="customerId" class="col-span-2" :rules="[{required:true,message:'客户必填'}]">
+              <customer-select v-model="orderCreator.data.customerId" :disabled="orderCreator.isEdit" clearable placeholder="请选择客户"/>
+            </el-form-item>
+            <el-form-item label="款号" prop="styleNo" :rules="[{required:true,message:'款号必填'},{max:50,message:'款号长度不能超过50个字符'}]">
+              <el-input v-model.trim="orderCreator.data.styleNo" :disabled="orderCreator.isEdit" maxlength="50" clearable placeholder="请输入款号"/>
+            </el-form-item>
           <el-form-item label="加工模式" prop="productionMode">
             <app-dict-select v-model="orderCreator.data.productionMode" :dictionary="SysDictionary.ProductionMode" placeholder="请选择加工模式"/>
           </el-form-item>
@@ -82,7 +95,7 @@
 <script setup lang="ts">
 import {useTemplateRef} from "vue";
 import type {FormInstance} from "element-plus";
-import {Add, Save, Search, Undo} from "@icon-park/vue-next";
+import {Add, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import productionOrderApi from '@/application/api/productionOrderApi.ts';
 import type {ProductionOrderDto} from '@/application/model/dto/ProductionOrderDto';
@@ -98,6 +111,7 @@ import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import ProductionOrderEdit from "@/application/view/component/production/ProductionOrderEdit.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import FactorySelect from "@/application/view/component/select/FactorySelect.vue";
+import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import {get} from "@vueuse/core";
@@ -105,6 +119,7 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import ProductionMode from "@/application/model/enums/ProductionMode.ts";
 import ProductionOrderType from "@/application/model/enums/ProductionOrderType.ts";
+import productionOrderUtils from "@/application/service/ProductionOrderService.ts";
 
 const orderGrid = useDataGrid<ProductionOrderDto>();
 const orderGridParams = useDataGridParams<ProductionOrderQuery>({})
@@ -119,6 +134,22 @@ const queryOrder = async (reset: boolean = false) => {
     orderGrid.startLoading();
     const result = await productionOrderApi.query(orderGridParams.query, orderGrid.pagination);
     orderGrid.updatePage(result)
+  } finally {
+    orderGrid.finishLoading();
+  }
+};
+
+const handleDeleteOrder = async (order: ProductionOrderDto) => {
+  if (!productionOrderUtils.canDelete(order)) {
+    Notifier.messageWarning('只有草稿状态的加工单可以删除');
+    return;
+  }
+  await Notifier.messageConfirm('请注意，该操作不可逆，确认删除该加工单吗？');
+  try {
+    orderGrid.startLoading();
+    await productionOrderApi.delete(order.id!);
+    Notifier.messageSuccess('加工单已删除');
+    await queryOrder();
   } finally {
     orderGrid.finishLoading();
   }

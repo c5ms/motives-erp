@@ -40,6 +40,7 @@ import PurchasePurpose from "@/application/model/enums/PurchasePurpose.ts";
 import ProductionOrderStatus from "@/application/model/enums/ProductionOrderStatus.ts";
 import ProductionOrderType from "@/application/model/enums/ProductionOrderType.ts";
 import ProductionMode from "@/application/model/enums/ProductionMode.ts";
+import ProductionContractStatus from "@/application/model/enums/ProductionContractStatus.ts";
 import {Dictionary} from "@/framework/util/Dictionary.ts";
 
 export default {
@@ -85,5 +86,6 @@ export default {
   ProductionOrderStatus: Dictionary.fromObject(ProductionOrderStatus),
   ProductionOrderType: Dictionary.fromObject(ProductionOrderType),
   ProductionMode: Dictionary.fromObject(ProductionMode),
+  ProductionContractStatus: Dictionary.fromObject(ProductionContractStatus),
 };
 

@@ -30,8 +30,10 @@ public class ProductionOrderConverter {
             return null;
         }
 
+        var customerConverter = SpringUtil.getBean(CustomerConverter.class);
         var factoryConverter = SpringUtil.getBean(FactoryConverter.class);
         var itemConverter = SpringUtil.getBean(ProductionOrderItemConverter.class);
+        var sysFileConverter = SpringUtil.getBean(SysFileConverter.class);
 
         return ProductionOrderDto.builder()
             .id(order.getId())
@@ -39,9 +41,18 @@ public class ProductionOrderConverter {
             .no(order.getNo())
             .factoryId(order.getFactory() != null ? order.getFactory().getId() : null)
             .factory(factoryConverter.toVo(order.getFactory() != null ? order.getFactory().getId() : null).orElse(null))
+            .customerId(order.getCustomer() != null ? order.getCustomer().getId() : null)
+            .customer(customerConverter.toVo(order.getCustomer() != null ? order.getCustomer().getId() : null).orElse(null))
+            .styleNo(order.getStyleNo())
             .productionMode(order.getProductionMode())
             .type(order.getType())
             .deliveryDate(order.getDeliveryDate())
+            .signingPlace(order.getSigningPlace())
+            .clauseId(order.getClause() != null ? order.getClause().getId() : null)
+            .clauseContent(order.getClauseContent())
+            .contractFile(order.getContract() != null ? sysFileConverter.toVo(order.getContract().getContractFile()) : null)
+            .contractNo(order.getContract() != null ? order.getContract().getNo() : null)
+            .contractStatus(order.getContract() != null ? order.getContract().getStatus() : null)
             .remark(order.getRemark())
             .unitPrice(order.getFee() != null ? order.getFee().getUnitPrice() : null)
             .totalAmount(order.getFee() != null ? order.getFee().getTotalAmount() : null)

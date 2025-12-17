@@ -4,6 +4,7 @@ import cn.hutool.core.io.FileUtil;
 import cn.hutool.crypto.digest.DigestUtil;
 import com.motiveschina.erp.domain.common.file.SysFile;
 import com.motiveschina.erp.domain.common.file.SysFileRepository;
+import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.file.FileStore;
 import lombok.Cleanup;
 import lombok.RequiredArgsConstructor;
@@ -11,10 +12,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.UUID;
@@ -26,6 +25,26 @@ public class FileManager {
 
     private final FileStore fileStore;
     private final SysFileRepository sysFileRepository;
+
+    public SysFile createFile(String directory, String name, byte[] bytes) throws IOException {
+        try (var inputStream = new ByteArrayInputStream(bytes)) {
+            return createFile(directory, name, inputStream);
+        }
+    }
+
+    public SysFile createFile(String directory, String name, InputStream inputStream) throws IOException {
+        var tmp = FileUtil.createTempFile();
+        try {
+            FileUtil.writeFromStream(inputStream, tmp);
+            var sysFile = createFile(directory, name, tmp);
+            sysFile.setName(name);
+            sysFile.setOriginalName(name);
+            sysFileRepository.save(sysFile);
+            return sysFile;
+        } finally {
+            FileUtil.del(tmp);
+        }
+    }
 
     public SysFile createFile(String directory, String name, File file) throws IOException {
         var size = file.length();

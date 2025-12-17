@@ -6,42 +6,35 @@
     <template #buttons>
       <el-button type="primary" :loading="loading.isLoading" :icon="Plan" @click="handleAddProductionPlan()">添加生产计划</el-button>
     </template>
-    <el-table :data="items" border empty-text="暂无加工项目" native-scrollbar row-key="id" show-overflow-tooltip>
+    <el-table :data="items" border empty-text="暂无加工项目" native-scrollbar row-key="id" show-overflow-tooltip  cell-class-name="bg-blue-100">
       <el-table-column type="expand" width="50" v-slot="{row}">
         <production-order-details :item="row" @saved="handleDetailsSaved"/>
       </el-table-column>
       <el-table-column label="#" prop="id" width="60"/>
       <el-table-column label="订单编号" width="120" v-slot="{row}">
         <span v-if="row.salesOrder?.no">{{ row.salesOrder.no }}</span>
-        <span v-else-if="row.productionPlan?.salesOrder?.no">{{ row.productionPlan.salesOrder.no }}</span>
         <span v-else class="text-gray-400">-</span>
       </el-table-column>
       <el-table-column label="客户订单号" width="150" v-slot="{row}">
         <span v-if="row.salesOrder?.customerOrderNo">
           {{ row.salesOrder.customerOrderNo }}{{ row.salesOrder.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '' }}
         </span>
-        <span v-else-if="row.productionPlan?.salesOrder?.customerOrderNo">
-          {{ row.productionPlan.salesOrder.customerOrderNo }}{{ row.productionPlan.salesOrder.customerOrderItemNo ? '-' + row.productionPlan.salesOrder.customerOrderItemNo : '' }}
-        </span>
         <span v-else class="text-gray-400">-</span>
       </el-table-column>
       <el-table-column label="客户" width="120" v-slot="{row}">
-        <span v-if="row.productionPlan?.customer?.name">{{ row.productionPlan.customer.name }}</span>
+        <span v-if="row.customer?.name">{{ row.customer.name }}</span>
         <span v-else class="text-gray-400">-</span>
       </el-table-column>
       <el-table-column label="款号" width="100" v-slot="{row}">
-        <span v-if="row.productionPlan?.styleNo">{{ row.productionPlan.styleNo }}</span>
-        <span v-else-if="row.salesOrder?.styleNo">{{ row.salesOrder.styleNo }}</span>
+        <span v-if="row.salesOrder?.styleNo">{{ row.salesOrder.styleNo }}</span>
         <span v-else class="text-gray-400">-</span>
       </el-table-column>
       <el-table-column label="交期" width="100" v-slot="{row}" align="center" :formatter="appGridFormatter.date(SystemFormats.date)">
         <span v-if="row.salesOrder?.deliveryDate">{{ row.salesOrder.deliveryDate }}</span>
-        <span v-else-if="row.productionPlan?.salesOrder?.deliveryDate">{{ row.productionPlan.salesOrder.deliveryDate }}</span>
         <span v-else class="text-gray-400">-</span>
       </el-table-column>
       <el-table-column label="件数" width="80" v-slot="{row}" align="right">
         <span v-if="row.salesOrder?.totalQuantity">{{ row.salesOrder.totalQuantity }}</span>
-        <span v-else-if="row.productionPlan?.salesOrder?.totalQuantity">{{ row.productionPlan.salesOrder.totalQuantity }}</span>
         <span v-else class="text-gray-400">-</span>
       </el-table-column>
       <el-table-column label="操作" width="100" fixed="right" align="center" v-slot="{row}">

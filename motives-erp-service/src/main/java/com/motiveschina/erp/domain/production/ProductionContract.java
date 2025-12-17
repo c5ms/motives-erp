@@ -1,7 +1,8 @@
 package com.motiveschina.erp.domain.production;
 
-import com.motiveschina.erp.domain.common.clause.Clause;
 import com.motiveschina.erp.domain.common.file.SysFile;
+import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -14,11 +15,11 @@ import lombok.experimental.FieldNameConstants;
  * 加工单的合同信息，包含合同文件、条款、签约地点等。
  */
 @Entity
-@Table(name = "production_order_contract")
+@Table(name = "production_contract")
 @Getter
 @Setter
 @FieldNameConstants
-public class ProductionOrderContract extends AbstractDomainRoot {
+public class ProductionContract extends AbstractDomainRoot {
 
     /**
      * 加工单
@@ -26,6 +27,14 @@ public class ProductionOrderContract extends AbstractDomainRoot {
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "production_order_id", nullable = false, unique = true)
     private ProductionOrder productionOrder;
+
+    /**
+     * 合同编号
+     */
+    @Convert(converter = NoJpaConverter.class)
+    @Column(name = "no", unique = true, length = 50)
+    private No no;
+
 
     /**
      * 合同文件
@@ -37,29 +46,10 @@ public class ProductionOrderContract extends AbstractDomainRoot {
     private SysFile contractFile;
 
     /**
-     * 合同条款
-     */
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "clause_id")
-    private Clause clause;
-
-    /**
-     * 合同条款内容
-     */
-    @Column(name = "clause_content", length = 500)
-    private String clauseContent;
-
-    /**
-     * 签约地点
-     */
-    @Column(name = "signing_place", length = 50)
-    private String signingPlace;
-
-    /**
      * 合同状态
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
-    private ProductionOrderContractStatus status = ProductionOrderContractStatus.DRAFT;
+    private ProductionContractStatus status = ProductionContractStatus.DRAFT;
 
 }

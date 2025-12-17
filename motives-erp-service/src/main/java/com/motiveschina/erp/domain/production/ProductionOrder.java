@@ -1,5 +1,7 @@
 package com.motiveschina.erp.domain.production;
 
+import com.motiveschina.erp.domain.common.clause.Clause;
+import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Factory;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
@@ -12,9 +14,11 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 加工单
@@ -45,6 +49,19 @@ public class ProductionOrder extends AbstractDomainRoot {
     private Factory factory;
 
     /**
+     * 客户
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id", nullable = false)
+    private Customer customer;
+
+    /**
+     * 款号
+     */
+    @Column(name = "style_no", nullable = false, length = 50)
+    private String styleNo;
+
+    /**
      * 加工模式
      */
     @Enumerated(EnumType.STRING)
@@ -63,6 +80,25 @@ public class ProductionOrder extends AbstractDomainRoot {
      */
     @Column(name = "delivery_date")
     private LocalDate deliveryDate;
+
+    /**
+     * 合同条款
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "clause_id")
+    private Clause clause;
+
+    /**
+     * 合同条款内容
+     */
+    @Column(name = "clause_content", length = 500)
+    private String clauseContent;
+
+    /**
+     * 签约地点
+     */
+    @Column(name = "signing_place", length = 50)
+    private String signingPlace;
 
     /**
      * 备注
@@ -93,7 +129,7 @@ public class ProductionOrder extends AbstractDomainRoot {
      * 加工合同
      */
     @OneToOne(mappedBy = "productionOrder", cascade = CascadeType.ALL, orphanRemoval = true)
-    private ProductionOrderContract contract;
+    private ProductionContract contract;
 
     /**
      * 提交加工单
@@ -103,6 +139,40 @@ public class ProductionOrder extends AbstractDomainRoot {
     public void submit() {
         AssertionUtils.must(this.status == ProductionOrderStatus.DRAFT, INVALID_STATUS);
         this.status = ProductionOrderStatus.SUBMITTED;
+    }
+
+    /**
+     * 撤销加工单
+     * <p>
+     * 将已提交的加工单撤销回草稿状态。
+     */
+    public void revoke() {
+        AssertionUtils.must(this.status == ProductionOrderStatus.SUBMITTED, INVALID_STATUS);
+        this.status = ProductionOrderStatus.DRAFT;
+    }
+
+    /**
+     * 重新计算加工总金额
+     * <p>
+     * 根据当前所有加工明细的数量和加工单价，汇总出加工总金额。
+     */
+    public void recalculateTotalAmount() {
+        if (this.fee == null) {
+            this.fee = ProductionOrderFee.empty();
+        }
+        var unitPrice = Objects.requireNonNullElse(this.fee.getUnitPrice(), BigDecimal.ZERO);
+        if (this.items == null || this.items.isEmpty()) {
+            this.fee.setTotalAmount(BigDecimal.ZERO);
+            return;
+        }
+        var totalQuantity = this.items.stream()
+            .filter(Objects::nonNull)
+            .flatMap(item -> item.getDetails() != null ? item.getDetails().stream() : java.util.stream.Stream.<ProductionOrderDetail>empty())
+            .filter(Objects::nonNull)
+            .map(ProductionOrderDetail::getQuantity)
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        this.fee.setTotalAmount(unitPrice.multiply(totalQuantity));
     }
 
 

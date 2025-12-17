@@ -4,6 +4,7 @@ import type {ProductionOrderQuery} from "@/application/model/query/ProductionOrd
 import type {ProductionOrderDto} from "@/application/model/dto/ProductionOrderDto";
 import type {ProductionOrderItemDto} from "@/application/model/dto/ProductionOrderItemDto";
 import type ProductionPlanDto from "@/application/model/dto/ProductionPlanDto";
+import type SysFileDto from "@/application/model/dto/SysFileDto.ts";
 
 const productionOrderApi = {
   query(params: ProductionOrderQuery, page: PageQuery) {
@@ -20,6 +21,10 @@ const productionOrderApi = {
 
   submit(id: number) {
     return http.post<ProductionOrderDto>(`productionOrder.submit?id=${id}`)
+  },
+
+  revoke(id: number) {
+    return http.post<ProductionOrderDto>(`productionOrder.revoke?id=${id}`)
   },
 
   delete(id: number) {
@@ -44,6 +49,10 @@ const productionOrderApi = {
 
   listAvailableProductionPlans(orderId: number) {
     return http.get<ProductionPlanDto[]>(`productionOrder.listAvailableProductionPlans?orderId=${orderId}`)
+  },
+
+  generateContract(id: number) {
+    return http.post<SysFileDto>(`productionOrder.generateContract?id=${id}`)
   },
 };
 

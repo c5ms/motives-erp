@@ -3,10 +3,12 @@ package com.motiveschina.erp.application.controller;
 import com.motiveschina.erp.application.converter.ProductionOrderConverter;
 import com.motiveschina.erp.application.converter.ProductionOrderItemConverter;
 import com.motiveschina.erp.application.converter.ProductionPlanConverter;
+import com.motiveschina.erp.application.converter.SysFileConverter;
 import com.motiveschina.erp.application.model.dto.ProductionOrderDto;
 import com.motiveschina.erp.application.model.dto.ProductionOrderItemDto;
 import com.motiveschina.erp.application.model.dto.ProductionPlanDto;
 import com.motiveschina.erp.application.model.query.ProductionOrderQuery;
+import com.motiveschina.erp.application.model.vo.SysFileVo;
 import com.motiveschina.erp.application.service.ProductionOrderService;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
@@ -32,6 +34,7 @@ public class ProductionOrderController {
     private final ProductionOrderConverter productionOrderConverter;
     private final ProductionOrderItemConverter productionOrderItemConverter;
     private final ProductionPlanConverter productionPlanConverter;
+    private final SysFileConverter sysFileConverter;
 
     @Operation(summary = "保存")
     @PostMapping("productionOrder.save")
@@ -59,6 +62,13 @@ public class ProductionOrderController {
     @PostMapping("productionOrder.submit")
     public ProductionOrderDto submit(@Parameter(description = "ID") @RequestParam Long id) {
         var order = productionOrderService.submit(id);
+        return productionOrderConverter.toDto(order);
+    }
+
+    @Operation(summary = "撤销")
+    @PostMapping("productionOrder.revoke")
+    public ProductionOrderDto revoke(@Parameter(description = "ID") @RequestParam Long id) {
+        var order = productionOrderService.revoke(id);
         return productionOrderConverter.toDto(order);
     }
 
@@ -105,6 +115,13 @@ public class ProductionOrderController {
             .stream()
             .map(productionPlanConverter::toDto)
             .toList();
+    }
+
+    @Operation(summary = "生成加工合同")
+    @PostMapping("productionOrder.generateContract")
+    public SysFileVo generateContract(@Parameter(description = "ID") @RequestParam Long id) throws Exception {
+       var contract=  productionOrderService.generateContract(id);
+       return sysFileConverter.toVo(contract.getContractFile());
     }
 
 }

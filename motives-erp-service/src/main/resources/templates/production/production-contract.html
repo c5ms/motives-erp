@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title>生产加工合同</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      color: #111827;
+    }
+
+    .contract-wrapper {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 20px 35px rgba(15, 23, 42, 0.12);
+      overflow: hidden;
+    }
+
+    .contract-header {
+      padding: 24px 32px 20px;
+      background: radial-gradient(circle at top left, #2563eb, #1e3a8a);
+      color: #ffffff;
+    }
+
+    .brand {
+      font-size: 14px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+
+    .title {
+      margin-top: 8px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+    }
+
+    .meta-row {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      opacity: 0.92;
+    }
+
+    .meta-item {
+      margin-right: 24px;
+    }
+
+    .meta-label {
+      opacity: 0.8;
+    }
+
+    .meta-value {
+      font-weight: 600;
+      margin-left: 4px;
+    }
+
+    .contract-body {
+      padding: 28px 32px 32px;
+    }
+
+    .section {
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .section-title::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 16px;
+      margin-right: 8px;
+      border-radius: 999px;
+      background: linear-gradient(to bottom, #2563eb, #4f46e5);
+    }
+
+    .party-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    .card {
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      padding: 14px 16px 12px;
+      background: linear-gradient(135deg, #f9fafb, #ffffff);
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 8px;
+    }
+
+    .card-row {
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .card-label {
+      color: #6b7280;
+      margin-right: 4px;
+    }
+
+    .card-value {
+      color: #111827;
+      font-weight: 500;
+    }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
+    .summary-table th,
+    .summary-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .summary-table thead th {
+      background: #f3f4f6;
+      font-weight: 600;
+      color: #374151;
+      text-align: left;
+    }
+
+    .summary-table td.amount {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .highlight-row td {
+      background: #eff6ff;
+      font-weight: 600;
+      border-bottom-color: #dbeafe;
+    }
+
+    .clause-box {
+      border-radius: 12px;
+      border: 1px dashed #d1d5db;
+      padding: 12px 14px;
+      background: #f9fafb;
+      font-size: 13px;
+      line-height: 1.7;
+      color: #374151;
+      white-space: pre-wrap;
+    }
+
+    .clause-empty {
+      color: #9ca3af;
+      font-style: italic;
+    }
+
+    .signature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 32px;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
+    .signature-title {
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .signature-line {
+      margin: 4px 0;
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      padding-top: 10px;
+      border-top: 1px dashed #e5e7eb;
+      font-size: 11px;
+      color: #9ca3af;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+<div class="contract-wrapper">
+  <div class="contract-header">
+    <div class="brand">MOTIVES ERP</div>
+    <div class="title">生产加工合同</div>
+    <div class="meta-row">
+      <div class="meta-item">
+        <span class="meta-label">合同编号：</span>
+        <span class="meta-value" th:text="${contractNo}">-</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">签订日期：</span>
+        <span class="meta-value" th:text="${today}">-</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">签约地点：</span>
+        <span class="meta-value" th:text="${signingPlace}">-</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="contract-body">
+    <div class="section">
+      <div class="section-title">合同双方信息</div>
+      <div class="party-grid">
+        <div class="card">
+          <div class="card-title">甲方（客户）</div>
+          <div class="card-row">
+            <span class="card-label">名称：</span>
+            <span class="card-value" th:text="${customerName}">某某客户有限公司</span>
+          </div>
+          <div class="card-row">
+            <span class="card-label">款号：</span>
+            <span class="card-value" th:text="${styleNo}">-</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">乙方（加工厂）</div>
+          <div class="card-row">
+            <span class="card-label">名称：</span>
+            <span class="card-value" th:text="${factoryName}">某某服装加工厂</span>
+          </div>
+          <div class="card-row">
+            <span class="card-label">交期：</span>
+            <span class="card-value" th:text="${deliveryDate}">-</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">加工概要</div>
+      <table class="summary-table">
+        <thead>
+        <tr>
+          <th style="width: 22%;">款号</th>
+          <th style="width: 22%;">总数量</th>
+          <th style="width: 22%;">加工单价</th>
+          <th style="width: 34%;">加工总金额</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr class="highlight-row">
+          <td th:text="${styleNo}">-</td>
+          <td class="amount" th:text="${totalQuantity}">0</td>
+          <td class="amount" th:text="${unitPrice}">0.00</td>
+          <td class="amount" th:text="${totalAmount}">0.00</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section">
+      <div class="section-title">合同条款</div>
+      <div class="clause-box"
+           th:if="${clauseContent != null and !#strings.isEmpty(clauseContent)}"
+           th:utext="${clauseContent}">
+        <!-- 合同条款内容 -->
+      </div>
+      <div class="clause-box clause-empty"
+           th:if="${clauseContent == null or #strings.isEmpty(clauseContent)}">
+        （合同条款内容未填写）
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">签署确认</div>
+      <div class="signature-grid">
+        <div>
+          <div class="signature-title">甲方（客户）</div>
+          <div class="signature-line">签字（盖章）：________________________</div>
+          <div class="signature-line">日期：________年____月____日</div>
+        </div>
+        <div>
+          <div class="signature-title">乙方（加工厂）</div>
+          <div class="signature-line">签字（盖章）：________________________</div>
+          <div class="signature-line">日期：________年____月____日</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      本合同由系统自动生成，仅供合同双方线下确认与归档使用。如需对条款进行调整，请在系统中更新加工单条款内容后重新生成合同。
+    </div>
+  </div>
+</div>
+</body>
+</html>
+
