@@ -54,7 +54,7 @@
           <el-button type="primary" @click="handlePrint" :disabled="!hasContract">打印</el-button>
         </el-button-group>
       </template>
-        <div v-if="hasContract" class="overflow-auto" ref="contractContainer"></div>
+        <app-shadow-dom v-if="hasContract" :content="contractContent" container-class="overflow-auto"/>
         <div v-else class="text-sm leading-6 space-y-1 text-gray-400">
           <el-empty description="当前尚未生成正式加工合同文件">
             <div>请先填写合同条款并保存合同，系统将自动生成正式合同文件。</div>
@@ -65,7 +65,7 @@
 </template>
 
 <script setup lang="ts">
-import {computed, onMounted, onUnmounted, ref, useTemplateRef, watch} from "vue";
+import {computed, ref, useTemplateRef, watch} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import {Back, Check, Edit, Save} from "@icon-park/vue-next";
 import type {ProductionContractDto} from "@/application/model/dto/ProductionContractDto";
@@ -78,6 +78,7 @@ import ClauseSelect from "@/application/view/component/select/ClauseSelect.vue";
 import RichTextEditor from "@/application/view/component/common/RichTextEditor.vue";
 import CompanyProfileSelect from "@/application/view/component/select/CompanyProfileSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
+import AppShadowDom from "@/framework/component/AppShadowDom.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import productionContractUtils from "@/application/service/ProductionContractService.ts";
@@ -97,7 +98,6 @@ const emits = defineEmits(['saved', 'submitted', 'revoked']);
 
 const contractDetail = useDataDetail<ProductionContractDto>(props.contract);
 const contractForm = useTemplateRef<FormInstance>('contractForm');
-const contractContainer = useTemplateRef<HTMLDivElement>('contractContainer');
 const regenerating = ref(false);
 const hasContract = computed(() => !!contractDetail.data?.contractFile?.id);
 const canSubmitContract = computed(() => {
@@ -108,51 +108,30 @@ const canSubmitContract = computed(() => {
   return productionContractUtils.canSubmit(contractDetail.data, order);
 });
 
-
-let shadowRoot: ShadowRoot | null = null;
+const contractContent = ref<string>('');
 
 const loadContractContent = async () => {
-  if (!hasContract.value || !contractContainer.value) {
-    return;
-  }
   const fileId = contractDetail.data?.contractFile?.id;
   if (!fileId) {
+    contractContent.value = '';
     return;
   }
   try {
-    const htmlContent = await sysFileApi.getContent(fileId);
-    if (!contractContainer.value) {
-      return;
-    }
-    if (shadowRoot) {
-      shadowRoot.innerHTML = htmlContent;
-    } else {
-      shadowRoot = contractContainer.value.attachShadow({ mode: 'open' });
-      shadowRoot.innerHTML = htmlContent;
-    }
+    contractContent.value = await sysFileApi.getContent(fileId);
   } catch (error) {
     console.error('加载合同内容失败:', error);
     Notifier.messageError('加载合同内容失败');
+    contractContent.value = '';
   }
 };
 
 watch([hasContract, () => contractDetail.data?.contractFile?.id], () => {
   if (hasContract.value) {
     loadContractContent();
-  } else if (shadowRoot) {
-    shadowRoot.innerHTML = '';
+  } else {
+    contractContent.value = '';
   }
 }, { immediate: true });
-
-onMounted(() => {
-  if (hasContract.value) {
-    loadContractContent();
-  }
-});
-
-onUnmounted(() => {
-  shadowRoot = null;
-});
 
 const handleCompanyProfileChange = (profile: CompanyProfileDto) => {
   contractDetail.data.companyProfileId = profile.id;
