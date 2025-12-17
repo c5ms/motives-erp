@@ -28,6 +28,8 @@ import DevTestMgr from "@/application/view/mgr/DevTestMgr.vue";
 import NotFound from "@/application/view/page/NotFound.vue";
 import ProductionOrderMgr from "@/application/view/mgr/ProductionOrderMgr.vue";
 import MaterialPurchaseOrderMgr from "@/application/view/mgr/MaterialPurchaseOrderMgr.vue";
+import ProductionOrderMgr from "@/application/view/mgr/ProductionOrderMgr.vue";
+import MaterialPurchaseOrderMgr from "@/application/view/mgr/MaterialPurchaseOrderMgr.vue";
 
 export default createApplication({
   useAuth: false,
