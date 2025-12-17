@@ -107,7 +107,6 @@ const canSubmitContract = computed(() => {
   const order: ProductionOrderDto = {status: props.orderStatus} as ProductionOrderDto;
   return productionContractUtils.canSubmit(contractDetail.data, order);
 });
-
 const contractContent = ref<string>('');
 
 const loadContractContent = async () => {
