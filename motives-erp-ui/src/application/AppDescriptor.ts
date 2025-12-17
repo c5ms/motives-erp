@@ -23,6 +23,7 @@ import DeliveryPlanMgr from "@/application/view/mgr/DeliveryPlanMgr.vue";
 import MaterialPlanMgr from "@/application/view/mgr/MaterialPlanMgr.vue";
 import StyleMgr from "@/application/view/mgr/StyleMgr.vue";
 import SysFileMgr from "@/application/view/mgr/SysFileMgr.vue";
+import PurchaseSettlement from "@/application/view/mgr/PurchaseSettlement.vue";
 import DevTestMgr from "@/application/view/mgr/DevTestMgr.vue";
 import NotFound from "@/application/view/page/NotFound.vue";
 import MaterialPurchaseOrderMgr from "@/application/view/mgr/MaterialPurchaseOrderMgr.vue";
@@ -126,7 +127,7 @@ export default createApplication({
       label: "财务管理",
       icon: markRaw(BankCard),
       children: [
-        {label: "采购结算", name: SystemPages.payment_purchase, path: "/paymentPurchase", component: Todo, isDeveloping: true},
+        {label: "采购结算", name: SystemPages.purchase_settlement, path: "/PurchaseSettlement", component: PurchaseSettlement},
         {label: "生产结算", name: SystemPages.payment_production, path: "/paymentProduction", component: Todo, isDeveloping: true},
         {label: "出运结算", name: SystemPages.payment_delivery, path: "/paymentDelivery", component: Todo, isDeveloping: true},
         {label: "费用登记", name: SystemPages.payment_register, path: "/PaymentRegister", component: Todo, isDeveloping: true},

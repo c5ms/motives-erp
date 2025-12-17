@@ -78,7 +78,7 @@
               </el-form-item>
               <el-form-item label="成衣单价" prop="unitPrice" :rules="[{required: true, message: '成衣单价必填'}]">
                 <el-input-number align="left" v-model="salesOrderDetail.data.unitPrice" :precision="2" :step="1" :controls="false" :min="0" placeholder="单价" style="width: 100%" v-if="salesOrderDetail.isEditing"/>
-                <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.unitPrice || '-' }}</span>
+                <span v-if="!salesOrderDetail.isEditing">{{utils.formatter.money(salesOrderDetail.data.unitPrice!, {currency: salesOrderDetail.data.currency}) || '-' }}</span>
               </el-form-item>
               <el-form-item label="结算币种" prop="currency" :rules="[{required: true, message: '结算币种必填'}]">
                 <app-dict-select v-model="salesOrderDetail.data.currency" :dictionary="bizDictionary.Currency" placeholder="全部" clearable v-if="salesOrderDetail.isEditing"/>

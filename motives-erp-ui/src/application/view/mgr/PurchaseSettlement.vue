@@ -1,0 +1,142 @@
+<template>
+  <app-page v-show="!id">
+    <app-grid-view :grid="purchaseSettlementGrid" @query="queryPurchaseSettlement" query-form-label-width="5em" pagination show-query-form>
+
+      <template #form>
+        <app-grid-params-field label="采购单号">
+          <el-input v-model="purchaseSettlementGridParams.query.purchaseOrderNo" clearable placeholder="请输入采购单号"/>
+        </app-grid-params-field>
+        <app-grid-params-field label="采购合同号">
+          <el-input v-model="purchaseSettlementGridParams.query.purchaseContractNo" clearable placeholder="请输入采购合同号"/>
+        </app-grid-params-field>
+        <app-grid-params-field label="结算类型">
+          <app-dict-select v-model="purchaseSettlementGridParams.query.type" :dictionary="SysDictionary.PurchaseSettlementBizType" clearable placeholder="全部"/>
+        </app-grid-params-field>
+        <app-grid-params-field label="结算状态">
+          <app-dict-select v-model="purchaseSettlementGridParams.query.status" :dictionary="SysDictionary.SettlementStatus" clearable placeholder="全部"/>
+        </app-grid-params-field>
+      </template>
+
+      <template #title>
+        <el-button type="success" :icon="Check" @click="handleSettlement" :disabled="!selectedSettlementId">结算</el-button>
+        <el-button type="warning" :icon="Check" @click="handlePartialSettlement" :disabled="!selectedSettlementId">部分结算</el-button>
+      </template>
+
+      <template #buttons>
+        <el-button type="primary" :icon="Search" @click="queryPurchaseSettlement()">查询</el-button>
+        <el-button type="primary" :icon="Undo" @click="queryPurchaseSettlement(true)">重置</el-button>
+      </template>
+
+      <template #data>
+        <el-table height="100%" row-key="id" border :data="purchaseSettlementGrid.rows" highlight-current-row show-overflow-tooltip @current-change="handleRowChange">
+          <el-table-column label="采购单号" prop="purchaseOrderNo" width="140"/>
+          <el-table-column label="采购合同号" prop="purchaseContractNo" width="140"/>
+          <el-table-column label="供应商" width="140">
+            <template #default="{row}">
+              {{ row.supplier?.shortName || row.supplier?.name || '-' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="客户" width="140">
+            <template #default="{row}">
+              {{ row.customer?.shortName || row.customer?.name || '-' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="结算类型" prop="type" width="120" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchaseSettlementBizType)"/>
+          <el-table-column label="结算状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SettlementStatus)"/>
+          <el-table-column label="合同金额" prop="contractAmount" width="120" align="right" v-slot="{row}">
+            <span>{{ utils.formatter.money(row.contractAmount!, {currency: row.currency}) }}</span>
+          </el-table-column>
+          <el-table-column label="结算金额" prop="totalAmount" width="120" align="right" v-slot="{row}">
+            <span>{{ utils.formatter.money(row.totalAmount!, {currency: row.currency}) }}</span>
+          </el-table-column>
+          <el-table-column label="补款金额" prop="additionAmount" width="120" align="right" v-slot="{row}">
+            <span>{{ utils.formatter.money(row.additionAmount!, {currency: row.currency}) }}</span>
+          </el-table-column>
+          <el-table-column label="扣款金额" prop="deductionAmount" width="120" align="right" v-slot="{row}">
+            <span>{{ utils.formatter.money(row.deductionAmount!, {currency: row.currency}) }}</span>
+          </el-table-column>
+          <el-table-column label="应付金额" prop="payableAmount" width="120" align="right" v-slot="{row}">
+            <span>{{ utils.formatter.money(row.payableAmount!, {currency: row.currency}) }}</span>
+          </el-table-column>
+          <el-table-column label="已付金额" prop="paidAmount" width="120" align="right" v-slot="{row}">
+            <span>{{ utils.formatter.money(row.paidAmount!, {currency: row.currency}) }}</span>
+          </el-table-column>
+          <el-table-column label="未付金额" prop="unpaidAmount" width="120" align="right" v-slot="{row}">
+            <span>{{ utils.formatter.money(row.unpaidAmount!, {currency: row.currency}) }}</span>
+          </el-table-column>
+          <el-table-column label="结算中金额" prop="pendingAmount" width="120" align="right" v-slot="{row}">
+            <span>{{ utils.formatter.money(row.pendingAmount!, {currency: row.currency}) }}</span>
+          </el-table-column>
+          <el-table-column label="币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(bizDictionary.Currency)"/>
+          <el-table-column label="结汇方式" prop="paymentMethod" width="120" :formatter="appGridFormatter.dict(bizDictionary.PaymentMethod)"/>
+          <el-table-column label="结算生成时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+        </el-table>
+      </template>
+    </app-grid-view>
+  </app-page>
+
+  <app-page v-if="id" use-scroll animated>
+    <purchase-settlement-edit :id="id!"/>
+  </app-page>
+</template>
+
+<script setup lang="ts">
+import {onMounted, ref} from "vue";
+import {Check, Search, Undo} from "@icon-park/vue-next";
+import AppPage from "@/framework/component/AppPage.vue";
+import AppGridView from "@/framework/component/AppGridView.vue";
+import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppDictSelect from "@/framework/component/AppDictSelect.vue";
+import useDataGrid from "@/framework/util/useDataGrid.ts";
+import useDataGridParams from "@/framework/util/useDataGridParams.ts";
+import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
+import purchaseSettlementApi from "@/application/api/purchaseSettlementApi.ts";
+import type PurchaseSettlementDto from "@/application/model/dto/PurchaseSettlementDto";
+import type PurchaseSettlementQuery from "@/application/model/query/PurchaseSettlementQuery";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import {useOpenById} from "@/framework/util/useOpenById.ts";
+import PurchaseSettlementEdit from "@/application/view/component/settlement/PurchaseSettlementEdit.vue";
+import {SystemFormats} from "@/application/common/const.ts";
+import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import utils from "@/framework/util/Utils.ts";
+import salesOrderUtils from "@/application/service/SalesOrderService.ts";
+import InlineEditor from "@/application/view/component/common/InlineEditor.vue";
+
+const purchaseSettlementGrid = useDataGrid<PurchaseSettlementDto>();
+const purchaseSettlementGridParams = useDataGridParams<PurchaseSettlementQuery>({});
+const {id, backToList, openById, onBackToList} = useOpenById()
+const selectedSettlementId = ref<number | undefined>();
+
+const queryPurchaseSettlement = async (reset: boolean = false) => {
+  try {
+    reset && purchaseSettlementGridParams.reset();
+    purchaseSettlementGrid.startLoading();
+    const result = await purchaseSettlementApi.query(purchaseSettlementGridParams.query, purchaseSettlementGrid.pagination);
+    purchaseSettlementGrid.updatePage(result);
+  } finally {
+    purchaseSettlementGrid.finishLoading();
+  }
+};
+
+const handleRowChange = (row: PurchaseSettlementDto | null) => {
+  selectedSettlementId.value = row?.id;
+};
+
+const handleSettlement = () => {
+  if (!selectedSettlementId.value) {
+    return;
+  }
+  openById(selectedSettlementId.value);
+};
+
+const handlePartialSettlement = () => {
+  if (!selectedSettlementId.value) {
+    return;
+  }
+  openById(selectedSettlementId.value);
+};
+
+onBackToList(() => queryPurchaseSettlement())
+onMounted(queryPurchaseSettlement);
+</script>
+
