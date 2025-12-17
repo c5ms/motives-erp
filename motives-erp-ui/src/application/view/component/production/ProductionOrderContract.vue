@@ -54,12 +54,15 @@
           <el-button type="primary" @click="handlePrint" :disabled="!hasContract">打印</el-button>
         </el-button-group>
       </template>
-        <app-shadow-dom v-if="hasContract" :content="contractContent" container-class="overflow-auto"/>
-        <div v-else class="text-sm leading-6 space-y-1 text-gray-400">
-          <el-empty description="当前尚未生成正式加工合同文件">
-            <div>请先填写合同条款并保存合同，系统将自动生成正式合同文件。</div>
-          </el-empty>
-        </div>
+      <div v-if="hasContract">
+        <img :src="assets.biz.order_status_completed" class="absolute right-8 w-32 " alt="" >
+        <app-shadow-dom :content="contractContent" container-class="overflow-auto"/>
+      </div>
+      <div v-else class="text-sm leading-6 space-y-1 text-gray-400">
+        <el-empty description="当前尚未生成正式加工合同文件">
+          <div>请先填写合同条款并保存合同，系统将自动生成正式合同文件。</div>
+        </el-empty>
+      </div>
     </app-panel>
   </div>
 </template>
@@ -87,6 +90,7 @@ import type CompanyProfileDto from "@/application/model/dto/CompanyProfileDto.ts
 import utils from "@/framework/util/Utils.ts";
 import type {ProductionOrderDto} from "@/application/model/dto/ProductionOrderDto";
 import type ClauseVo from "@/application/model/vo/ClauseVo.ts";
+import assets from '@/application/assets/index.ts'
 
 const props = defineProps<{
   contract: ProductionContractDto | null;
@@ -130,7 +134,7 @@ watch([hasContract, () => contractDetail.data?.contractFile?.id], () => {
   } else {
     contractContent.value = '';
   }
-}, { immediate: true });
+}, {immediate: true});
 
 const handleCompanyProfileChange = (profile: CompanyProfileDto) => {
   contractDetail.data.companyProfileId = profile.id;
