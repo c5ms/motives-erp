@@ -66,12 +66,29 @@
         </div>
       </app-panel>
 
-      <purchase-settlement-items
-        v-if="purchaseSettlementDetail"
-        :settlement="purchaseSettlementDetail"
-        :items="settlementItems"
-        @saved="loadPurchaseSettlement"
-      />
+      <el-tabs v-model="activeTab" type="border-card">
+        <el-tab-pane name="MATERIAL">
+          <template #label>
+            <span>物料项明细</span>
+          </template>
+          <purchase-settlement-items
+            v-if="purchaseSettlementDetail"
+            :settlement="purchaseSettlementDetail"
+            :items="settlementItems"
+            @saved="loadPurchaseSettlement"
+          />
+        </el-tab-pane>
+        <el-tab-pane name="OTHER">
+          <template #label>
+            <span>其他费用明细</span>
+          </template>
+          <purchase-settlement-other-fee-items
+            v-if="purchaseSettlementDetail"
+            :settlement="purchaseSettlementDetail"
+            :fees="otherFees"
+          />
+        </el-tab-pane>
+      </el-tabs>
     </div>
   </app-page>
 </template>
@@ -81,6 +98,7 @@ import {ref} from "vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import type PurchaseSettlementDto from "@/application/model/dto/PurchaseSettlementDto";
 import type PurchaseSettlementItemDto from "@/application/model/dto/PurchaseSettlementItemDto";
+import type PurchaseSettlementOtherFeeDto from "@/application/model/dto/PurchaseSettlementOtherFeeDto";
 import purchaseSettlementApi from "@/application/api/purchaseSettlementApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {FileText} from "@icon-park/vue-next";
@@ -90,6 +108,7 @@ import AppDictRender from "@/framework/component/AppDictRender.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import PurchaseSettlementItems from "@/application/view/component/settlement/PurchaseSettlementItems.vue";
+import PurchaseSettlementOtherFeeItems from "@/application/view/component/settlement/PurchaseSettlementOtherFeeItems.vue";
 
 const props = defineProps<{
   id: number;
@@ -97,7 +116,9 @@ const props = defineProps<{
 
 const purchaseSettlementDetail = ref<PurchaseSettlementDto | null>(null);
 const settlementItems = ref<PurchaseSettlementItemDto[]>([]);
+const otherFees = ref<PurchaseSettlementOtherFeeDto[]>([]);
 const isLoading = ref(false);
+const activeTab = ref('MATERIAL');
 
 const loadPurchaseSettlement = async () => {
   try {
@@ -109,6 +130,34 @@ const loadPurchaseSettlement = async () => {
     } else {
       settlementItems.value = [];
     }
+
+    // TODO 后续接入后端真实数据，目前为演示使用的假数据
+    otherFees.value = [
+      {
+        id: 1,
+        settlementId: purchaseSettlement?.id,
+        feeName: '报关费',
+        styleNo: purchaseSettlement?.purchaseContractNo || purchaseSettlement?.purchaseOrderNo || '',
+        amount: 100,
+        remark: '示例报关费用'
+      },
+      {
+        id: 2,
+        settlementId: purchaseSettlement?.id,
+        feeName: '检测费',
+        styleNo: purchaseSettlement?.purchaseContractNo || purchaseSettlement?.purchaseOrderNo || '',
+        amount: 50,
+        remark: '示例第三方检测费用'
+      },
+      {
+        id: 3,
+        settlementId: purchaseSettlement?.id,
+        feeName: '其他服务费',
+        styleNo: purchaseSettlement?.purchaseContractNo || purchaseSettlement?.purchaseOrderNo || '',
+        amount: 80,
+        remark: '示例其他费用'
+      }
+    ];
   } catch (error) {
     console.error('加载采购结算失败:', error);
     Notifier.messageError('加载采购结算失败');
