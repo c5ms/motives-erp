@@ -1,5 +1,5 @@
 <template>
-  <div class="flex space-x-2"  v-if="contractDetail.isReady">
+  <div class="flex space-x-2" v-if="contractDetail.isReady">
     <app-panel title="合同信息" class="flex-1">
       <template #title>
         <span>合同信息</span>
@@ -25,7 +25,7 @@
           <span v-else>{{ contractDetail.data.signingPlace || '-' }}</span>
         </el-form-item>
         <el-form-item label="合同单价" prop="unitPrice">
-          <el-input-number v-if="contractDetail.isEditing" v-model="contractDetail.data.unitPrice" :precision="2" :min="0" :controls="false" align="left" />
+          <el-input-number v-if="contractDetail.isEditing" v-model="contractDetail.data.unitPrice" :precision="2" :min="0" :controls="false" align="left"/>
           <span v-else>{{ contractDetail.data.unitPrice || '-' }}</span>
         </el-form-item>
         <el-form-item label="合同总价" prop="totalAmount">
@@ -46,7 +46,7 @@
         </el-form-item>
       </el-form>
     </app-panel>
-    <app-panel title="合同文件" class="flex-2">
+    <app-panel title="合同文件" class="flex-2 ">
       <template #buttons>
         <el-button-group>
           <el-button type="primary" :loading="regenerating" @click="handleRegenerateContract" :disabled="!orderId">生成</el-button>
@@ -54,8 +54,7 @@
           <el-button type="primary" @click="handlePrint" :disabled="!hasContract">打印</el-button>
         </el-button-group>
       </template>
-      <div class="overflow-auto">
-        <div v-if="hasContract" class="bg-gray-50 h-screen overflow-hidden">
+        <div v-if="hasContract" class="h-screen overflow-hidden">
           <iframe :src="previewUrl" class="w-full h-full" frameborder="0"></iframe>
         </div>
         <div v-else class="text-sm leading-6 space-y-1 text-gray-400">
@@ -63,15 +62,14 @@
             <div>请先填写合同条款并保存合同，系统将自动生成正式合同文件。</div>
           </el-empty>
         </div>
-      </div>
     </app-panel>
   </div>
 </template>
 
 <script setup lang="ts">
-import {computed, onMounted, ref, useTemplateRef, watch} from "vue";
+import {computed, ref, useTemplateRef} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import {Back, Check, Close, Edit, FileText, Save} from "@icon-park/vue-next";
+import {Back, Check, Edit, Save} from "@icon-park/vue-next";
 import type {ProductionContractDto} from "@/application/model/dto/ProductionContractDto";
 import type ClauseDto from "@/application/model/dto/ClauseDto";
 import Notifier from "@/framework/util/Notifier.ts";
@@ -79,24 +77,21 @@ import productionOrderApi from "@/application/api/productionOrderApi.ts";
 import sysFileApi from "@/application/api/sysFileApi.ts";
 import {printElement} from "@/framework/util/UseHtmlPrint.ts";
 import ClauseSelect from "@/application/view/component/select/ClauseSelect.vue";
-import useClauseList from "@/application/view/component/select/store/ClauseList.ts";
 import RichTextEditor from "@/application/view/component/common/RichTextEditor.vue";
 import CompanyProfileSelect from "@/application/view/component/select/CompanyProfileSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import useCompanyProfileList from "@/application/view/component/select/store/CompanyProfileList.ts";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import productionContractUtils from "@/application/service/ProductionContractService.ts";
 import type {FormInstance} from "element-plus";
 import type CompanyProfileDto from "@/application/model/dto/CompanyProfileDto.ts";
 import utils from "@/framework/util/Utils.ts";
 import type {ProductionOrderDto} from "@/application/model/dto/ProductionOrderDto";
-import ProductionOrderStatus from "@/application/model/enums/ProductionOrderStatus.ts";
+import type ClauseVo from "@/application/model/vo/ClauseVo.ts";
 
 const props = defineProps<{
   contract: ProductionContractDto | null;
   orderId: number;
-  orderNo?: string;
   orderStatus?: string;
 }>();
 
@@ -120,15 +115,15 @@ const previewUrl = computed(() => {
   return fileId ? sysFileApi.getPreviewUrl(fileId) : "";
 });
 
-const handleCompanyProfileChange = (profile:CompanyProfileDto) => {
-  contractDetail.data.companyProfileId=profile.id;
-  contractDetail.data.companyProfile=profile;
+const handleCompanyProfileChange = (profile: CompanyProfileDto) => {
+  contractDetail.data.companyProfileId = profile.id;
+  contractDetail.data.companyProfile = profile;
 };
 
-const handleClauseChange = ( clause?: ClauseDto) => {
+const handleClauseChange = (clause?: ClauseDto) => {
   contractDetail.data.clauseId = clause?.id;
-  contractDetail.data.clause = clause;
-  contractDetail.data.clauseContent=clause?.content
+  contractDetail.data.clause = clause as ClauseVo;
+  contractDetail.data.clauseContent = clause?.content
 };
 
 const handleSaveContract = async () => {
@@ -244,7 +239,7 @@ const handlePrint = async () => {
     const url = sysFileApi.getPreviewUrl(fileId);
     const result = await printElement({
       src: url,
-      title: `生产加工合同 - ${props.orderNo ?? ''}`,
+      title: `生产加工合同 - ${props.contract?.no ?? ''}`,
       autoPrint: false,
       autoClose: true,
       margin: '10mm',
