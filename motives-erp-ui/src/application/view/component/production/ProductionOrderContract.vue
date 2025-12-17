@@ -54,9 +54,7 @@
           <el-button type="primary" @click="handlePrint" :disabled="!hasContract">打印</el-button>
         </el-button-group>
       </template>
-        <div v-if="hasContract" class="h-screen overflow-hidden">
-          <iframe :src="previewUrl" class="w-full h-full" frameborder="0"></iframe>
-        </div>
+        <div v-if="hasContract" class="overflow-auto" ref="contractContainer"></div>
         <div v-else class="text-sm leading-6 space-y-1 text-gray-400">
           <el-empty description="当前尚未生成正式加工合同文件">
             <div>请先填写合同条款并保存合同，系统将自动生成正式合同文件。</div>
@@ -67,7 +65,7 @@
 </template>
 
 <script setup lang="ts">
-import {computed, ref, useTemplateRef} from "vue";
+import {computed, onMounted, onUnmounted, ref, useTemplateRef, watch} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import {Back, Check, Edit, Save} from "@icon-park/vue-next";
 import type {ProductionContractDto} from "@/application/model/dto/ProductionContractDto";
@@ -99,9 +97,9 @@ const emits = defineEmits(['saved', 'submitted', 'revoked']);
 
 const contractDetail = useDataDetail<ProductionContractDto>(props.contract);
 const contractForm = useTemplateRef<FormInstance>('contractForm');
+const contractContainer = useTemplateRef<HTMLDivElement>('contractContainer');
 const regenerating = ref(false);
 const hasContract = computed(() => !!contractDetail.data?.contractFile?.id);
-
 const canSubmitContract = computed(() => {
   if (!contractDetail.data?.id || !props.orderStatus) {
     return false;
@@ -110,9 +108,50 @@ const canSubmitContract = computed(() => {
   return productionContractUtils.canSubmit(contractDetail.data, order);
 });
 
-const previewUrl = computed(() => {
+
+let shadowRoot: ShadowRoot | null = null;
+
+const loadContractContent = async () => {
+  if (!hasContract.value || !contractContainer.value) {
+    return;
+  }
   const fileId = contractDetail.data?.contractFile?.id;
-  return fileId ? sysFileApi.getPreviewUrl(fileId) : "";
+  if (!fileId) {
+    return;
+  }
+  try {
+    const htmlContent = await sysFileApi.getContent(fileId);
+    if (!contractContainer.value) {
+      return;
+    }
+    if (shadowRoot) {
+      shadowRoot.innerHTML = htmlContent;
+    } else {
+      shadowRoot = contractContainer.value.attachShadow({ mode: 'open' });
+      shadowRoot.innerHTML = htmlContent;
+    }
+  } catch (error) {
+    console.error('加载合同内容失败:', error);
+    Notifier.messageError('加载合同内容失败');
+  }
+};
+
+watch([hasContract, () => contractDetail.data?.contractFile?.id], () => {
+  if (hasContract.value) {
+    loadContractContent();
+  } else if (shadowRoot) {
+    shadowRoot.innerHTML = '';
+  }
+}, { immediate: true });
+
+onMounted(() => {
+  if (hasContract.value) {
+    loadContractContent();
+  }
+});
+
+onUnmounted(() => {
+  shadowRoot = null;
 });
 
 const handleCompanyProfileChange = (profile: CompanyProfileDto) => {

@@ -10,7 +10,6 @@ import com.motiveschina.erp.framework.web.Download;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
@@ -68,6 +67,13 @@ public class SysFileController {
     public Download preview(@Parameter(description = "ID") @RequestParam Long id) throws IOException {
         SysFile sysFile = sysFileService.getById(id);
         return Download.of(sysFile.getName(), sysFileService.inputStream(sysFile)).setContentType(sysFile.getContentType());
+    }
+
+    @Operation(summary = "获取文件内容")
+    @GetMapping(value = "sysFile.getContent", produces = "text/html;charset=UTF-8")
+    public String getContent(@Parameter(description = "ID") @RequestParam Long id) throws IOException {
+        SysFile sysFile = sysFileService.getById(id);
+        return sysFileService.getContentAsString(sysFile);
     }
 
     @Operation(summary = "分页查询")
