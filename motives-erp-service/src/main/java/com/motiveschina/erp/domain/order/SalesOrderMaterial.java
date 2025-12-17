@@ -7,7 +7,7 @@ import com.motiveschina.erp.domain.order.support.SalesOrderMaterialColorListConv
 import com.motiveschina.erp.domain.order.support.SalesOrderMaterialConsumptionListConverter;
 import com.motiveschina.erp.domain.order.support.SalesOrderMaterialSizeListConverter;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.mrp.MrpTracking;
+import com.motiveschina.erp.domain.shared.spi.MaterialPlanTracking;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
@@ -18,7 +18,6 @@ import lombok.Setter;
 import org.apache.commons.collections4.CollectionUtils;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.List;
 import java.util.Optional;
 
@@ -266,13 +265,11 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     }
 
 
-
-
     /**
      * 提交物料
      */
     public void submit() {
-        AssertionUtils.must(this.hasConsumption(), INVALID_STATUS.message("物料用量为0，不可提交"));
+        AssertionUtils.must(this.hasConsumption(), INVALID_STATUS.message("物料用量未配置，不可提交"));
         this.status = SalesOrderMaterialStatus.SUBMITTED;
     }
 
@@ -290,7 +287,13 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
 
     private boolean hasConsumption() {
         if (this.isConsumptionSeparated) {
-            return CollectionUtils.isNotEmpty(this.consumptions);
+            if (CollectionUtils.isEmpty(this.consumptions)) {
+                return false;
+            }
+            return this.consumptions.stream().anyMatch(c -> NumberUtil.isGreater(c.getMaterialConsumption(), BigDecimal.ZERO));
+        }
+        if (null == this.consumption) {
+            return false;
         }
         return NumberUtil.isGreater(this.consumption, BigDecimal.ZERO);
     }
@@ -311,7 +314,7 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
      */
     public boolean isReadyForMrp() {
         return this.acquireType == SalesOrderMaterialAcquireType.SELF_PURCHASE &&
-               this.status == SalesOrderMaterialStatus.SUBMITTED;
+            this.status == SalesOrderMaterialStatus.SUBMITTED;
     }
 
     @PrePersist
@@ -330,7 +333,7 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
         }
     }
 
-    public void updateProgress(List<? extends MrpTracking> plans) {
+    public void updateProgress(List<? extends MaterialPlanTracking> plans) {
         if (plans == null || plans.isEmpty()) {
             this.demandQty = BigDecimal.ZERO;
             this.acquiredQty = BigDecimal.ZERO;
@@ -339,18 +342,18 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
         }
 
         var totalDemandQty = plans.stream()
-            .map(MrpTracking::getDemandQty)
+            .map(MaterialPlanTracking::getDemandQty)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         var totalAcquiredQty = plans.stream()
-            .map(MrpTracking::getAcquiredQty)
+            .map(MaterialPlanTracking::getAcquiredQty)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         this.demandQty = totalDemandQty;
         this.acquiredQty = totalAcquiredQty;
 
-        var allPending = plans.stream().allMatch(MrpTracking::isPendingAll);
-        var allCompleted = plans.stream().allMatch(MrpTracking::hasAcquiredAll);
-        var anyAcquired = plans.stream().anyMatch(MrpTracking::hasAcquiredAny);
+        var allPending = plans.stream().allMatch(MaterialPlanTracking::isPendingAll);
+        var allCompleted = plans.stream().allMatch(MaterialPlanTracking::hasAcquiredAll);
+        var anyAcquired = plans.stream().anyMatch(MaterialPlanTracking::hasAcquiredAny);
 
         if (allCompleted) {
             if (this.status == SalesOrderMaterialStatus.SUBMITTED) {

@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.plan.material;
 
-import com.motiveschina.erp.domain.shared.mrp.MrpTracking;
+import com.motiveschina.erp.domain.shared.spi.MaterialPlanTracking;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
@@ -16,7 +16,7 @@ import java.math.RoundingMode;
 @Getter
 @Setter(AccessLevel.PROTECTED)
 @EqualsAndHashCode
-public class MaterialQuantity implements MrpTracking {
+public class MaterialQuantity implements MaterialPlanTracking {
 
     @Column(name = "demand_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal demandQty = BigDecimal.ZERO;

@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseDetailDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseItemDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseOrderDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseOrderQuery;
+import com.motiveschina.erp.application.service.support.MaterialPlanManager;
 import com.motiveschina.erp.domain.common.clause.ClauseRepository;
 import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
 import com.motiveschina.erp.domain.common.material.Material;
@@ -44,6 +45,7 @@ public class MaterialPurchaseOrderService {
     private final MaterialRepository materialRepository;
     private final SupplierMaterialRepository supplierMaterialRepository;
     private final MaterialPlanRepository materialPlanRepository;
+    private final MaterialPlanManager materialPlanManager;
 
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseOrder save(MaterialPurchaseOrderDto dto) {
@@ -87,6 +89,7 @@ public class MaterialPurchaseOrderService {
     public MaterialPurchaseOrder submit(Long id) {
         var order = materialPurchaseOrderRepository.require(id);
         order.submit();
+        materialPlanManager.fulfill( order);
         return materialPurchaseOrderRepository.save(order);
     }
 

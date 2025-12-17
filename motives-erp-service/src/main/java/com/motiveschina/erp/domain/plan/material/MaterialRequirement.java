@@ -2,7 +2,7 @@ package com.motiveschina.erp.domain.plan.material;
 
 import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.shared.mrp.MrpTracking;
+import com.motiveschina.erp.domain.shared.spi.MaterialPlanTracking;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -32,7 +32,7 @@ import java.util.List;
 @Setter(AccessLevel.PROTECTED)
 @FieldNameConstants
 // 物料需求需要增加独立的单用量和损耗
-public class MaterialRequirement implements MrpTracking {
+public class MaterialRequirement implements MaterialPlanTracking {
     public static final ErrorCode NO_SUCH_MATERIAL_REQUIREMENT = SimpleErrorCode.of("NO_SUCH_MATERIAL_PLAN", "物料需求不存在");
     public static final ErrorCode ALREADY_CANCELED = SimpleErrorCode.of("ALREADY_CANCELED", "物料需求已撤销，不可再执行");
     public static final ErrorCode ALREADY_COMPLETED = SimpleErrorCode.of("ALREADY_COMPLETED", "物料需求已完成，不可再执行");
@@ -50,7 +50,7 @@ public class MaterialRequirement implements MrpTracking {
     private Material material;
 
     @Embedded
-    private MaterialConfig config;
+    private MaterialConfig config = MaterialConfig.empty();
 
     @Embedded
     private MaterialQuantity quantity = MaterialQuantity.empty();

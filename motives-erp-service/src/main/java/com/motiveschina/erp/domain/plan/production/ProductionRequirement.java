@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.plan.production;
 
-import com.motiveschina.erp.domain.common.partner.Customer;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -61,16 +60,16 @@ public class ProductionRequirement {
     private List<ProductionSchedule> schedules = new ArrayList<>();
 
     /**
-     * 报工记录
+     * 生产记录
      */
     @OneToMany(mappedBy = "requirement", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<ProductionReport> reports = new ArrayList<>();
+    private List<ProductionProgress> progresses = new ArrayList<>();
 
     /**
      * 订单明细ID
      */
     @Column(name = "sales_order_item_id", nullable = false)
-    private Long orderItemId;
+    private Long salesOrderItemId;
 
     /**
      * 创建生产需求
@@ -92,28 +91,68 @@ public class ProductionRequirement {
      * @return 唯一键
      */
     public String key() {
-        return String.format("%s", getOrderItemId());
+        return String.format("%s", salesOrderItemId);
     }
 
     /**
      * 设置销售订单信息
      *
-     * @param orderItemId 订单明细ID
+     * @param salesOrderItemId 订单明细ID
      * @return this
      */
-    public ProductionRequirement forSalesOrder(Long orderItemId) {
-        this.orderItemId = orderItemId;
+    public ProductionRequirement forSalesOrder(Long salesOrderItemId) {
+        this.salesOrderItemId = salesOrderItemId;
         return this;
     }
 
     /**
      * 排产
      *
-     * @param quantity   排产数量
+     * @param schedule 排产记录
      */
-    public void schedule(BigDecimal quantity) {
-        var schedule = ProductionSchedule.of(this, quantity);
+    public void schedule(ProductionSchedule schedule) {
+        schedule.setRequirement(this);
         this.schedules.add(schedule);
+
+        var totalScheduled = this.schedules.stream()
+            .map(ProductionSchedule::getQuantity)
+            .reduce(BigDecimal.ZERO, BigDecimal::add)
+            .intValue();
+
+        var demandQty = this.quantity;
+        var newSchedulePending = demandQty - totalScheduled;
+        if (newSchedulePending < 0) {
+            newSchedulePending = 0;
+        }
+
+        var currentProductionActual = this.progress.getProductionActual();
+        var newProductionPending = totalScheduled - currentProductionActual;
+        if (newProductionPending < 0) {
+            newProductionPending = 0;
+        }
+
+        this.progress = ProductionQuantity.of(
+            newSchedulePending,
+            totalScheduled,
+            newProductionPending,
+            currentProductionActual
+        );
+    }
+
+    /**
+     * 撤销排产
+     *
+     * @param productionOrderId       加工单ID
+     * @param productionOrderItemId   加工单项ID
+     * @param productionOrderDetailId 加工明细ID
+     */
+    public void unschedule(Long productionOrderId, Long productionOrderItemId, Long productionOrderDetailId) {
+        this.schedules.removeIf(schedule ->
+            schedule.getType() == ProductionScheduleType.PRODUCTION_ORDER
+                && schedule.getProductionOrderId() != null && schedule.getProductionOrderId().equals(productionOrderId)
+                && schedule.getProductionOrderItemId() != null && schedule.getProductionOrderItemId().equals(productionOrderItemId)
+                && schedule.getProductionOrderDetailId() != null && schedule.getProductionOrderDetailId().equals(productionOrderDetailId)
+        );
 
         var totalScheduled = this.schedules.stream()
             .map(ProductionSchedule::getQuantity)
@@ -147,11 +186,11 @@ public class ProductionRequirement {
      * @param reportDate 报工日期
      */
     public void report(BigDecimal quantity, LocalDate reportDate) {
-        var report = ProductionReport.of(this, quantity, reportDate);
-        this.reports.add(report);
+        var progress = ProductionProgress.of(this, quantity, reportDate);
+        this.progresses.add(progress);
 
-        var totalProductionActual = this.reports.stream()
-            .map(ProductionReport::getQuantity)
+        var totalProductionActual = this.progresses.stream()
+            .map(ProductionProgress::getQuantity)
             .reduce(BigDecimal.ZERO, BigDecimal::add)
             .intValue();
 

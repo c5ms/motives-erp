@@ -606,7 +606,11 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-redis</artifactId>
         </dependency>
-
+        <!-- 模板引擎 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
 
         <!-- cache -->
         <dependency>
@@ -643,7 +647,14 @@
         <dependency>
             <groupId>org.modelmapper.extensions</groupId>
             <artifactId>modelmapper-spring</artifactId>
-            <version>3.0.0</version>
+        </dependency>
+        <!-- OGNL 核心依赖 -->
+        <!-- 适配 Thymeleaf 3.1.x 的稳定版本 -->
+        <!--   todo 调查下  Thymeleaf 跟ognl这个依赖情况    -->
+        <dependency>
+            <groupId>ognl</groupId>
+            <artifactId>ognl</artifactId>
+            <version>3.2.21</version>
         </dependency>
 
         <!-- jackson -->
@@ -698,7 +709,7 @@
         </dependency>
 
         <!-- doc -->
-       <dependency>
+        <dependency>
             <groupId>com.github.xiaoymin</groupId>
             <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
         </dependency>
@@ -787,7 +798,6 @@
             <artifactId>h2</artifactId>
             <scope>test</scope>
         </dependency>
-
 
 
     </dependencies>

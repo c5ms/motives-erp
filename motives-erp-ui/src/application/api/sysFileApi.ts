@@ -45,6 +45,10 @@ const sysFileApi = {
     return http.url(`sysFile.preview?id=${id}`);
   },
 
+  getContent(id: number): Promise<string> {
+    return http.get<string>(`sysFile.getContent?id=${id}`);
+  },
+
   delete(id: number) {
     return http.post(`sysFile.delete?id=${id}`);
   },

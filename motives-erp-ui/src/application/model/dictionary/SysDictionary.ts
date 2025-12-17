@@ -37,6 +37,16 @@ import MaterialPurchaseOrderStatus from "@/application/model/enums/MaterialPurch
 import MaterialPurchaseContractStatus from "@/application/model/enums/MaterialPurchaseContractStatus.ts";
 import PurchaseType from "@/application/model/enums/PurchaseType.ts";
 import PurchasePurpose from "@/application/model/enums/PurchasePurpose.ts";
+import PurchaseSettlementBizType from "@/application/model/enums/PurchaseSettlementBizType.ts";
+import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
+import ProductionOrderStatus from "@/application/model/enums/ProductionOrderStatus.ts";
+import ProductionOrderType from "@/application/model/enums/ProductionOrderType.ts";
+import ProductionMode from "@/application/model/enums/ProductionMode.ts";
+import ProductionContractStatus from "@/application/model/enums/ProductionContractStatus.ts";
+import MaterialPurchaseOrderStatus from "@/application/model/enums/MaterialPurchaseOrderStatus.ts";
+import MaterialPurchaseContractStatus from "@/application/model/enums/MaterialPurchaseContractStatus.ts";
+import PurchaseType from "@/application/model/enums/PurchaseType.ts";
+import PurchasePurpose from "@/application/model/enums/PurchasePurpose.ts";
 import {Dictionary} from "@/framework/util/Dictionary.ts";
 
 export default {
@@ -79,5 +89,15 @@ export default {
   MaterialPurchaseContractStatus: Dictionary.fromObject(MaterialPurchaseContractStatus),
   PurchaseType: Dictionary.fromObject(PurchaseType),
   PurchasePurpose: Dictionary.fromObject(PurchasePurpose),
+  PurchaseSettlementBizType: Dictionary.fromObject(PurchaseSettlementBizType),
+  SettlementStatus: Dictionary.fromObject(SettlementStatus),
+  MaterialPurchaseOrderStatus: Dictionary.fromObject(MaterialPurchaseOrderStatus),
+  MaterialPurchaseContractStatus: Dictionary.fromObject(MaterialPurchaseContractStatus),
+  PurchaseType: Dictionary.fromObject(PurchaseType),
+  PurchasePurpose: Dictionary.fromObject(PurchasePurpose),
+  ProductionOrderStatus: Dictionary.fromObject(ProductionOrderStatus),
+  ProductionOrderType: Dictionary.fromObject(ProductionOrderType),
+  ProductionMode: Dictionary.fromObject(ProductionMode),
+  ProductionContractStatus: Dictionary.fromObject(ProductionContractStatus),
 };
 

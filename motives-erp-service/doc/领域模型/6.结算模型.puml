@@ -30,7 +30,8 @@ class Settlement {
   + type：结算业务类型：面料|辅料|生产|船务
   + contractAmount:合同金额(包含合同其他费用)
   + totalAmount:结算金额
-  + deductionAmount:扣补金额
+  + deductionAmount:扣款金额
+  + additionAmount:补款金额
   + payableAmount:应付金额
   + paidAmount:已付金额
   + unpaidAmount:未付金额

@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.SysFileDto;
+import com.motiveschina.erp.application.model.vo.SysFileVo;
 import com.motiveschina.erp.domain.common.file.SysFile;
 import com.motiveschina.erp.domain.common.file.SysFileRepository;
 import lombok.RequiredArgsConstructor;
@@ -42,6 +43,18 @@ public class SysFileConverter {
 			.originalName(sysFile.getOriginalName())
 			.createAt(sysFile.getCreateAt())
 			.updateAt(sysFile.getUpdateAt())
+			.build();
+	}
+
+	public SysFileVo toVo(SysFile sysFile) {
+		if (sysFile == null) {
+			return null;
+		}
+		return SysFileVo.builder()
+			.id(sysFile.getId())
+			.name(sysFile.getName())
+			.path(sysFile.getPath())
+			.originalName(sysFile.getOriginalName())
 			.build();
 	}
 }

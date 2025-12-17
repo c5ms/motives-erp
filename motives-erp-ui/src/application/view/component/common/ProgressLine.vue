@@ -2,7 +2,7 @@
 import {computed} from "vue";
 import utils from "@/framework/util/Utils.ts";
 import AppIcon from "@/framework/component/AppIcon.vue";
-import {TrendingUp} from "@icon-park/vue-next";
+import {Attention} from "@icon-park/vue-next";
 
 
 const props = defineProps<{
@@ -64,9 +64,8 @@ const progressBackgroundColor = computed(() => {
           &nbsp;
         </div>
         <div class="px-2  text-right absolute right-0 z-10 top-0 space-x-4 w-full">
-          <div v-if="overflowRatio > 0 && props.warningIfOverflow" class="grow float-left space-x-1 inline-block">
-            <app-icon :icon="TrendingUp" :stroke-width="3"/>
-            <span>{{ utils.formatter.number((overflowRatio), {digits: 2})}}%</span>
+          <div v-if="overflowRatio > 0 && props.warningIfOverflow" class="grow float-left space-x-1 inline-block justify-center items-center">
+            <span> + {{ utils.formatter.number((overflowRatio), {digits: 2})}}%</span>
           </div >
           <div class="float-right inline-block">{{ utils.formatter.number(props.value) }}/{{ utils.formatter.number(props.total) }}</div>
         </div>

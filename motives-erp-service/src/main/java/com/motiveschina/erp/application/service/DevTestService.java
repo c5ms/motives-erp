@@ -5,12 +5,11 @@ import com.motiveschina.erp.application.model.dto.QuotationItemDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderItemDto;
 import com.motiveschina.erp.application.service.support.MaterialPlanManager;
-import com.motiveschina.erp.domain.common.partner.Customer;
+import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
-import com.motiveschina.erp.domain.order.Quotation;
-import com.motiveschina.erp.domain.order.QuotationItem;
+import com.motiveschina.erp.domain.common.partner.SupplierRepository;
 import com.motiveschina.erp.domain.order.QuotationRepository;
-import com.motiveschina.erp.domain.order.SalesOrder;
 import com.motiveschina.erp.domain.order.SalesOrderItemType;
 import com.motiveschina.erp.domain.order.SalesOrderRepository;
 import com.motiveschina.erp.domain.order.SalesOrderType;
@@ -20,6 +19,9 @@ import com.motiveschina.erp.domain.plan.material.MaterialPlanRepository;
 import com.motiveschina.erp.domain.plan.material.MaterialRequirement;
 import com.motiveschina.erp.domain.plan.production.ProductionPlanRepository;
 import com.motiveschina.erp.domain.plan.production.ProductionRequirement;
+import com.motiveschina.erp.domain.plan.production.ProductionSchedule;
+import com.motiveschina.erp.domain.purchase.*;
+import com.motiveschina.erp.domain.shared.no.NoType;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
@@ -30,7 +32,6 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Random;
 import java.util.stream.Collectors;
 
@@ -43,10 +44,14 @@ public class DevTestService {
     private final ProductionPlanRepository productionPlanRepository;
     private final DeliveryPlanRepository deliveryPlanRepository;
     private final CustomerRepository customerRepository;
+    private final SupplierRepository supplierRepository;
     private final QuotationService quotationService;
     private final QuotationRepository quotationRepository;
     private final SalesOrderService salesOrderService;
     private final SalesOrderRepository salesOrderRepository;
+    private final MaterialPurchaseOrderRepository materialPurchaseOrderRepository;
+    private final MaterialPurchaseItemRepository materialPurchaseItemRepository;
+    private final MaterialPurchaseDetailRepository materialPurchaseDetailRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public String randomFulfill(Long planId) {
@@ -77,6 +82,31 @@ public class DevTestService {
             selectedRequirements.add(availableRequirements.remove(index));
         }
 
+        var suppliers = supplierRepository.findAll();
+        if (suppliers.isEmpty()) {
+            return "系统中没有供应商，无法创建采购单";
+        }
+
+        var supplier = suppliers.get(random.nextInt(suppliers.size()));
+        var material = plan.getMaterial();
+        var materialCategory = material != null && material.getCategory() != null ? material.getCategory() : MaterialCategory.FABRIC;
+
+        var purchaseOrder = new MaterialPurchaseOrder();
+        purchaseOrder.setSupplier(supplier);
+        purchaseOrder.setDeliveryDate(LocalDate.now().plusDays(30));
+        purchaseOrder.setStyleNo(plan.getStyleNo() != null ? plan.getStyleNo() : "TEST");
+        purchaseOrder.setCustomer(plan.getCustomer());
+        purchaseOrder.setTaxRate(BigDecimal.ZERO);
+        purchaseOrder.setCurrency("CNY");
+        purchaseOrder.setPurchaseType(PurchaseType.AUTONOMOUS_DEVELOPMENT);
+        purchaseOrder.setMaterialCategory(materialCategory);
+        purchaseOrder.setPurpose(PurchasePurpose.PRODUCTION);
+        purchaseOrder.setRemark("开发测试随机满足");
+        purchaseOrder.setNo(ServiceUtils.nextNo(NoType.PURCHASE_ORDER));
+        purchaseOrder.setStatus(MaterialPurchaseOrderStatus.DRAFT);
+        purchaseOrder.setContractStatus(MaterialPurchaseContractStatus.DRAFT);
+        purchaseOrder = materialPurchaseOrderRepository.save(purchaseOrder);
+
         var result = new StringBuilder();
         result.append("随机满足了 ").append(selectedRequirements.size()).append(" 个物料需求：\n");
 
@@ -91,17 +121,39 @@ public class DevTestService {
             var fulfillQtyInt = pendingQtyInt + overflowQty;
             var fulfillQty = BigDecimal.valueOf(fulfillQtyInt);
 
-            var purchaseOrderId = 1000L + random.nextInt(9000);
-            var purchaseOrderItemId = 10000L + random.nextInt(90000);
+            var purchaseItem = new MaterialPurchaseItem();
+            purchaseItem.setMaterialPurchaseOrder(purchaseOrder);
+            purchaseItem.setMaterialPlanId(plan.getId());
+            purchaseItem.setSalesOrderId(requirement.getSalesOrderId());
+            purchaseItem.setMaterialCategory(materialCategory);
+            purchaseItem.setQuantity(fulfillQty);
+            purchaseOrder.getItems().add(purchaseItem);
+            purchaseItem = materialPurchaseItemRepository.save(purchaseItem);
 
-            materialPlanManager.purchaseFor(plan.getId(), requirement.getId(), fulfillQty, purchaseOrderId, purchaseOrderItemId);
 
-            result.append(String.format("- 物料: %s, 需求ID: %d, 满足数量: %s, 采购单ID: %d\n",
+            var purchaseDetail = new MaterialPurchaseDetail();
+            purchaseDetail.setMaterialPurchaseItem(purchaseItem);
+            purchaseDetail.setMaterialRequirementId(requirement.getId());
+            purchaseDetail.setSalesOrderId(requirement.getSalesOrderId());
+            purchaseDetail.setSalesOrderItemId(requirement.getSalesOrderItemId());
+            purchaseDetail.setMaterial(material);
+            purchaseDetail.setQuantity(fulfillQty);
+            purchaseDetail.setPrice(BigDecimal.ZERO);
+            purchaseItem.getDetails().add(purchaseDetail);
+            materialPurchaseDetailRepository.save(purchaseDetail);
+
+            purchaseItem.calculateFromDetails(purchaseOrder.getTaxRate());
+            materialPurchaseItemRepository.save(purchaseItem);
+
+            result.append(String.format("- 物料: %s, 需求ID: %d, 满足数量: %s\n",
                 plan.getMaterial() != null && plan.getMaterial().getName() != null ? plan.getMaterial().getName() : "未知",
                 requirement.getId(),
-                fulfillQty,
-                purchaseOrderId));
+                fulfillQty));
         }
+
+        materialPlanManager.fulfill(purchaseOrder);
+
+        result.append(String.format("\n采购单号: %s\n", purchaseOrder.getNo()));
 
         return result.toString();
     }
@@ -144,7 +196,14 @@ public class DevTestService {
             var scheduleQtyInt = schedulePending + overflowQty;
             var scheduleQty = BigDecimal.valueOf(scheduleQtyInt);
 
-            item.schedule(scheduleQty);
+            var schedule = ProductionSchedule.productionOrder(
+                item,
+                0L,
+                0L,
+                0L,
+                scheduleQty
+            );
+            item.schedule(schedule);
 
             result.append(String.format("- 任务ID: %d,  排产数量: %s\n",
                 item.getId(),
@@ -350,12 +409,12 @@ public class DevTestService {
                 .items(new ArrayList<>())
                 .build();
 
-            var orderItemCount = 1+ random.nextInt(5);
+            var orderItemCount = 1 + random.nextInt(5);
             for (int j = 0; j < orderItemCount; j++) {
                 var color = colors.get(random.nextInt(colors.size()));
                 var size = sizes.get(random.nextInt(sizes.size()));
                 var originalQty = 50 + random.nextInt(200);
-                var cuttingQty = random.nextInt(20) ;
+                var cuttingQty = random.nextInt(20);
 
                 var orderItem = SalesOrderItemDto.builder()
                     .type(SalesOrderItemType.PRODUCT)

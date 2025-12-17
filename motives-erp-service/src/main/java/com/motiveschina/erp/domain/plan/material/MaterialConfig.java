@@ -37,4 +37,7 @@ public class MaterialConfig {
         return config;
     }
 
+    public static MaterialConfig empty() {
+        return new MaterialConfig();
+    }
 }
