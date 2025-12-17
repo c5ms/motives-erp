@@ -148,7 +148,7 @@ class HtmlPrintUtil {
         const config = {...this.DEFAULT_OPTIONS, ...options} as Required<PrintOptions>;
 
         // 创建打印窗口
-        const printWindow = window.open('', '_blank', 'width=800,height=600');
+        const printWindow = window.open('', '_blank', 'width=1080,height=900');
         if (!printWindow) {
           resolve({
             success: false,

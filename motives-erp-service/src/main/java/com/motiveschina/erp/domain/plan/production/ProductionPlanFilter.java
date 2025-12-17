@@ -21,7 +21,7 @@ public final class ProductionPlanFilter implements DomainFilter<ProductionPlan> 
     @Override
     public Specification<ProductionPlan> toSpec() {
         return Specifications.query(ProductionPlan.class)
-            .and(Objects.nonNull(orderId), (root, query, builder) -> builder.equal(root.get(ProductionPlan.Fields.orderId), orderId))
+            .and(Objects.nonNull(orderId), (root, query, builder) -> builder.equal(root.get(ProductionPlan.Fields.salesOrderId), orderId))
             .and(Objects.nonNull(customerId), (root, query, builder) -> builder.equal(root.get(ProductionPlan.Fields.customer).get("id"), customerId))
             .and(Objects.nonNull(type), (root, query, builder) -> builder.equal(root.get(ProductionPlan.Fields.type), type))
             .and(Objects.nonNull(scheduleStatus), (root, query, builder) -> builder.equal(root.get(ProductionPlan.Fields.scheduleStatus), scheduleStatus))

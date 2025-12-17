@@ -13,6 +13,19 @@
           <br>
           <app-array-editor-state :item="row"/>
         </el-table-column>
+        <el-table-column label="订单项" width="180" v-slot="{row}">
+          <div v-if="row.item.salesOrderItem" class="space-x-1 flex">
+            <span>{{ row.item.salesOrderItem.color || '-' }}</span>
+            <span>-</span>
+            <span>{{ row.item.salesOrderItem.size || '-' }}</span>
+            <span>-</span>
+            <span>
+              <span>{{ row.item.salesOrderItem.totalQuantity || 0 }}</span>
+              <app-dict-render v-if="row.item.salesOrder?.unit" :dictionary="bizDictionary.GarmentUnit" :value="row.item.salesOrder.unit" plain class="ml-1"/>
+            </span>
+          </div>
+          <span v-else class="text-gray-400">-</span>
+        </el-table-column>
         <el-table-column label="物料" prop="item.material.name" width="200">
           <template #default="{row}">
             <material-select v-if="row.isEditing" v-model="row.item.materialId" :category="props.item.materialCategory" @change="handleMaterialChange(row)"/>
@@ -91,6 +104,8 @@ import supplierMaterialApi from "@/application/api/supplierMaterialApi.ts";
 import type SupplierMaterialDto from "@/application/model/dto/SupplierMaterialDto.ts";
 import type MaterialRequirementDto from "@/application/model/dto/MaterialRequirementDto.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
 import utils from "@/framework/util/Utils.ts";
 
 const props = defineProps<{

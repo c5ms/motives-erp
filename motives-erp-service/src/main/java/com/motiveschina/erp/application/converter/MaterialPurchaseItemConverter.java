@@ -2,16 +2,13 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseItemDto;
-import com.motiveschina.erp.domain.order.SalesOrder;
-import com.motiveschina.erp.domain.order.SalesOrderRepository;
-import com.motiveschina.erp.domain.plan.material.MaterialPlan;
-import com.motiveschina.erp.domain.plan.material.MaterialPlanRepository;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseItem;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseItemRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -21,8 +18,6 @@ import java.util.stream.Collectors;
 public class MaterialPurchaseItemConverter {
 
     private final MaterialPurchaseItemRepository materialPurchaseItemRepository;
-    private final SalesOrderRepository salesOrderRepository;
-    private final MaterialPlanRepository materialPlanRepository;
 
     public Optional<MaterialPurchaseItemDto> toDto(Long id) {
         if (id == null) {
@@ -37,43 +32,29 @@ public class MaterialPurchaseItemConverter {
         }
 
         var materialPurchaseDetailConverter = SpringUtil.getBean(MaterialPurchaseDetailConverter.class);
+        var materialPlanConverter = SpringUtil.getBean(MaterialPlanConverter.class);
+        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
 
-        // 根据materialPlanId查询MaterialPlan获取demandQty、acquiredQty、pendingQty
-        java.math.BigDecimal demandQty = null;
-        java.math.BigDecimal acquiredQty = null;
-        java.math.BigDecimal pendingQty = null;
-        if (item.getMaterialPlanId() != null) {
-            try {
-                Optional<MaterialPlan> materialPlanOpt = materialPlanRepository.findById(item.getMaterialPlanId());
-                if (materialPlanOpt.isPresent()) {
-                    MaterialPlan materialPlan = materialPlanOpt.get();
-                    demandQty = materialPlan.getDemandQty();
-                    acquiredQty = materialPlan.getAcquiredQty();
-                    if (materialPlan.getQuantity() != null) {
-                        pendingQty = materialPlan.getQuantity().getPendingQty();
-                    }
-                }
-            } catch (NumberFormatException e) {
-                // materialPlanId不是数字，忽略
-            }
-        }
+        // 根据 materialPlanId 查询需求数量信息
+        var materialPlanVo = Optional.ofNullable(item.getMaterialPlanId())
+            .flatMap(materialPlanConverter::toVo)
+            .orElse(null);
 
-        // 根据salesOrderId查询销售订单信息
-        String salesOrderNo = null;
-        String salesOrderCustomerOrderNo = null;
-        String salesOrderStyleNo = null;
-        if (item.getSalesOrderId() != null) {
-            Optional<SalesOrder> salesOrderOpt = salesOrderRepository.findById(item.getSalesOrderId());
-            if (salesOrderOpt.isPresent()) {
-                SalesOrder salesOrder = salesOrderOpt.get();
-                salesOrderNo = salesOrder.getNo() != null ? salesOrder.getNo().toString() : null;
-                salesOrderCustomerOrderNo = salesOrder.getCustomerOrderNo();
-                if (salesOrder.getCustomerOrderItemNo() != null && !salesOrder.getCustomerOrderItemNo().isEmpty()) {
-                    salesOrderCustomerOrderNo = salesOrderCustomerOrderNo + "-" + salesOrder.getCustomerOrderItemNo();
-                }
-                salesOrderStyleNo = salesOrder.getStyleNo();
-            }
+        BigDecimal demandQty = materialPlanVo != null ? materialPlanVo.getDemandQty() : null;
+        BigDecimal acquiredQty = materialPlanVo != null ? materialPlanVo.getAcquiredQty() : null;
+        BigDecimal pendingQty = materialPlanVo != null ? materialPlanVo.getPendingQty() : null;
+
+        // 根据 salesOrderId 查询销售订单信息
+        var salesOrderVo = Optional.ofNullable(item.getSalesOrderId())
+            .flatMap(salesOrderConverter::toVo)
+            .orElse(null);
+
+        String salesOrderNo = salesOrderVo != null && salesOrderVo.getNo() != null ? salesOrderVo.getNo().toString() : null;
+        String salesOrderCustomerOrderNo = salesOrderVo != null ? salesOrderVo.getCustomerOrderNo() : null;
+        if (salesOrderVo != null && salesOrderVo.getCustomerOrderItemNo() != null && !salesOrderVo.getCustomerOrderItemNo().isEmpty()) {
+            salesOrderCustomerOrderNo = (salesOrderCustomerOrderNo != null ? salesOrderCustomerOrderNo : "") + "-" + salesOrderVo.getCustomerOrderItemNo();
         }
+        String salesOrderStyleNo = salesOrderVo != null ? salesOrderVo.getStyleNo() : null;
 
         return MaterialPurchaseItemDto.builder()
             .id(item.getId())

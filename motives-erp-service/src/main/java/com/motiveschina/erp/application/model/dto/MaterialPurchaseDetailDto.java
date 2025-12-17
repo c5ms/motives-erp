@@ -1,6 +1,8 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.MaterialVo;
+import com.motiveschina.erp.application.model.vo.SalesOrderItemVo;
+import com.motiveschina.erp.application.model.vo.SalesOrderVo;
 import com.motiveschina.erp.application.model.vo.SupplierMaterialVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -32,6 +34,12 @@ public class MaterialPurchaseDetailDto {
     @Schema(description = "销售订单明细ID")
     private Long salesOrderItemId;
 
+    @Schema(description = "销售订单项信息")
+    private SalesOrderItemVo salesOrderItem;
+
+    @Schema(description = "销售订单信息")
+    private SalesOrderVo salesOrder;
+
     @Schema(description = "物料ID")
     private Long materialId;
 
@@ -49,6 +57,15 @@ public class MaterialPurchaseDetailDto {
 
     @Schema(description = "采购单价")
     private BigDecimal price;
+
+    @Schema(description = "需求数量")
+    private BigDecimal demandQty;
+
+    @Schema(description = "已采数量")
+    private BigDecimal acquiredQty;
+
+    @Schema(description = "待采数量")
+    private BigDecimal pendingQty;
 
     @Schema(description = "采购项ID")
     private Long materialPurchaseItemId;

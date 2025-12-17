@@ -7,7 +7,7 @@ import com.motiveschina.erp.domain.order.support.SalesOrderMaterialColorListConv
 import com.motiveschina.erp.domain.order.support.SalesOrderMaterialConsumptionListConverter;
 import com.motiveschina.erp.domain.order.support.SalesOrderMaterialSizeListConverter;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.mrp.MrpTracking;
+import com.motiveschina.erp.domain.shared.spi.MaterialPlanTracking;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
@@ -333,7 +333,7 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
         }
     }
 
-    public void updateProgress(List<? extends MrpTracking> plans) {
+    public void updateProgress(List<? extends MaterialPlanTracking> plans) {
         if (plans == null || plans.isEmpty()) {
             this.demandQty = BigDecimal.ZERO;
             this.acquiredQty = BigDecimal.ZERO;
@@ -342,18 +342,18 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
         }
 
         var totalDemandQty = plans.stream()
-            .map(MrpTracking::getDemandQty)
+            .map(MaterialPlanTracking::getDemandQty)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         var totalAcquiredQty = plans.stream()
-            .map(MrpTracking::getAcquiredQty)
+            .map(MaterialPlanTracking::getAcquiredQty)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         this.demandQty = totalDemandQty;
         this.acquiredQty = totalAcquiredQty;
 
-        var allPending = plans.stream().allMatch(MrpTracking::isPendingAll);
-        var allCompleted = plans.stream().allMatch(MrpTracking::hasAcquiredAll);
-        var anyAcquired = plans.stream().anyMatch(MrpTracking::hasAcquiredAny);
+        var allPending = plans.stream().allMatch(MaterialPlanTracking::isPendingAll);
+        var allCompleted = plans.stream().allMatch(MaterialPlanTracking::hasAcquiredAll);
+        var anyAcquired = plans.stream().anyMatch(MaterialPlanTracking::hasAcquiredAny);
 
         if (allCompleted) {
             if (this.status == SalesOrderMaterialStatus.SUBMITTED) {

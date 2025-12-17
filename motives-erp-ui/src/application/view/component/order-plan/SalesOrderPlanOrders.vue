@@ -30,7 +30,7 @@
           <el-button :loading="loading.isLoading" :icon="CheckOne" @click="submitBudgets()" :disabled="!canEditBudgets">提交预算</el-button>
         </template>
         <el-table-column label="加工费" prop="item.budget.processingFee" width="80" v-slot="{row}" align="right">
-          <inline-editor v-model="row.item.budget!.processingFee" type="number" :precision="2" :is-editing="row.isEditing" @change="() => markChanged(row)">
+          <inline-editor v-model="row.item.budget.processingFee" type="number" :precision="2" :is-editing="row.isEditing" @change="() => markChanged(row)">
             <span>{{ Utils.formatter.money(row.item.budget.processingFee, {currency: row.item.currency}) }}</span>
           </inline-editor>
         </el-table-column>

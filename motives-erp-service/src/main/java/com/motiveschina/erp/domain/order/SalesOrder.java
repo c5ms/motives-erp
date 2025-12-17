@@ -81,7 +81,7 @@ public class SalesOrder extends AbstractDomainRoot {
      * 成衣单件预算项构成
      */
     @Convert(converter = SalesOrderBudgetConverter.class)
-    @Column(name = "budget")
+    @Column(name = "budget",nullable = false)
     private SalesOrderBudget budget = SalesOrderBudget.empty();
 
     /**

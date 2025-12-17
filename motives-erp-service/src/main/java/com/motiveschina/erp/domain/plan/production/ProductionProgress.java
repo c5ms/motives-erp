@@ -16,11 +16,11 @@ import java.time.LocalDate;
  * 记录工厂在生产过程中报告的实际生产进度。
  */
 @Entity
-@Table(name = "production_report")
+@Table(name = "production_progress")
 @Getter
 @Setter(AccessLevel.PROTECTED)
 @FieldNameConstants
-public class ProductionReport {
+public class ProductionProgress {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -58,8 +58,8 @@ public class ProductionReport {
      * @param quantity   生产数量
      * @param reportDate 报工日期
      */
-    public static ProductionReport of(ProductionRequirement requirement, BigDecimal quantity, LocalDate reportDate) {
-        var report = new ProductionReport();
+    public static ProductionProgress of(ProductionRequirement requirement, BigDecimal quantity, LocalDate reportDate) {
+        var report = new ProductionProgress();
         report.requirement = requirement;
         report.quantity = quantity != null ? quantity : BigDecimal.ZERO;
         report.reportDate = reportDate != null ? reportDate : LocalDate.now();

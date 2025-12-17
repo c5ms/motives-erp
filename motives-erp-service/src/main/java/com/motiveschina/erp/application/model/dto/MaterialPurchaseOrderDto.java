@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.application.model.vo.CompanyProfileVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
@@ -56,6 +57,12 @@ public class MaterialPurchaseOrderDto {
     @Schema(description = "客户信息")
     private CustomerVo customer;
 
+    @Schema(description = "公司抬头ID")
+    private Long companyProfileId;
+
+    @Schema(description = "公司抬头信息")
+    private CompanyProfileVo companyProfile;
+
     @Schema(description = "税率")
     @NotNull
     private BigDecimal taxRate;
@@ -78,8 +85,8 @@ public class MaterialPurchaseOrderDto {
     @NotNull
     private MaterialCategory materialCategory;
 
-    @Schema(description = "采购需求数量")
-    private BigDecimal demandQty;
+    @Schema(description = "采购数量")
+    private BigDecimal quantity;
 
     @Schema(description = "采购目的")
     @NotNull

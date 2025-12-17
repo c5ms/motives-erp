@@ -32,6 +32,12 @@
                 <customer-select v-if="orderDetail.isEditing" v-model="orderDetail.data.customerId" clearable/>
                 <span v-if="!orderDetail.isEditing">{{ orderDetail.data.customer?.name || '-' }}</span>
               </el-form-item>
+              <el-form-item label="公司抬头" prop="companyProfileId">
+                <el-select v-if="orderDetail.isEditing" v-model="orderDetail.data.companyProfileId" clearable placeholder="请选择公司抬头" style="width: 100%">
+                  <el-option v-for="cp in companyProfiles" :key="cp.id" :label="cp.name" :value="cp.id"/>
+                </el-select>
+                <span v-if="!orderDetail.isEditing">{{ orderDetail.data.companyProfile?.name || '-' }}</span>
+              </el-form-item>
               <el-form-item label="款号" prop="styleNo" :rules="[{required:true,message:'款号必填'}]">
                 <el-input v-if="orderDetail.isEditing" v-model.trim="orderDetail.data.styleNo" :disabled="!!orderDetail.data?.id" maxlength="50" clearable/>
                 <span v-if="!orderDetail.isEditing">{{ orderDetail.data.styleNo || '-' }}</span>
@@ -52,9 +58,9 @@
                 <app-dict-select v-if="orderDetail.isEditing" v-model="orderDetail.data.purpose" :dictionary="SysDictionary.PurchasePurpose" placeholder="请选择采购目的"/>
                 <app-dict-render v-if="!orderDetail.isEditing" :dictionary="SysDictionary.PurchasePurpose" :value="orderDetail.data.purpose"/>
               </el-form-item>
-              <el-form-item label="需求数量" prop="demandQty">
-                <el-input-number v-if="orderDetail.isEditing" v-model="orderDetail.data.demandQty" :precision="2" :min="0" :controls="false" style="width: 100%"/>
-                <span v-if="!orderDetail.isEditing">{{ orderDetail.data.demandQty || '-' }}</span>
+              <el-form-item label="采购数量" prop="quantity" v-if="orderDetail.data?.id">
+                <el-input-number v-if="orderDetail.isEditing" v-model="orderDetail.data.quantity" :precision="2" :min="0" :controls="false" :disabled="true" style="width: 100%"/>
+                <span v-if="!orderDetail.isEditing">{{ orderDetail.data.quantity != null ? orderDetail.data.quantity.toFixed(2) : '-' }}</span>
               </el-form-item>
               <el-form-item label="税率" prop="taxRate" :rules="[{required:true,message:'税率必填'}]">
                 <el-input-number v-if="orderDetail.isEditing" v-model="orderDetail.data.taxRate" :precision="2" :min="0" :max="100" :controls="false" style="width: 100%"/>
@@ -84,13 +90,13 @@
           </el-form>
         </div>
       </app-panel>
-      <material-purchase-order-items v-if="orderDetail.data" :order="orderDetail.data" @saved="loadOrder"/>
+      <material-purchase-order-items v-if="orderDetail.data" :order="orderDetail.data" @saved="handleItemsSaved"/>
     </div>
   </app-page>
 </template>
 
 <script setup lang="ts">
-import {useTemplateRef} from "vue";
+import {computed, ref, useTemplateRef} from "vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import type {MaterialPurchaseOrderDto} from "@/application/model/dto/MaterialPurchaseOrderDto.ts";
 import materialPurchaseOrderApi from "@/application/api/materialPurchaseOrderApi.ts";
@@ -98,6 +104,7 @@ import notifier from "@/framework/util/Notifier.ts";
 import {Back, Check, Delete, Edit, FileText} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
+// @ts-ignore
 import MaterialPurchaseOrderItems from "@/application/view/component/purchase/MaterialPurchaseOrderItems.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import SupplierSelect from "@/application/view/component/select/SupplierSelect.vue";
@@ -108,6 +115,9 @@ import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import materialPurchaseOrderUtils from "@/application/service/MaterialPurchaseOrderService.ts";
+import type {MaterialPurchaseItemDto} from "@/application/model/dto/MaterialPurchaseItemDto.ts";
+import type CompanyProfileDto from "@/application/model/dto/CompanyProfileDto.ts";
+import companyProfileApi from "@/application/api/companyProfileApi.ts";
 
 const props = defineProps<{
   id: number;
@@ -117,17 +127,59 @@ const emits = defineEmits(['saved', 'submit', 'deleted'])
 
 const orderDetail = useDataDetail<MaterialPurchaseOrderDto>()
 const orderForm = useTemplateRef<FormInstance>('orderForm')
+const purchaseItems = ref<MaterialPurchaseItemDto[]>([])
+const companyProfiles = ref<CompanyProfileDto[]>([])
+
+const totalQuantity = computed(() => {
+  if (!purchaseItems.value || purchaseItems.value.length === 0) {
+    return 0;
+  }
+  return purchaseItems.value
+    .reduce((sum, item) => sum + (item.quantity || 0), 0);
+})
 
 const loadOrder = async () => {
   try {
     orderDetail.startLoading();
+    await loadCompanyProfiles();
     const order = await materialPurchaseOrderApi.getById(props.id);
     orderDetail.load(order)
+    // 加载采购项目列表以计算采购数量
+    if (order.id) {
+      const items = await materialPurchaseOrderApi.listItems(order.id);
+      purchaseItems.value = items;
+      // 更新订单的采购数量
+      orderDetail.data.quantity = totalQuantity.value;
+    }
   } catch (error) {
     console.error('加载采购订单失败:', error);
     notifier.messageError('加载采购订单失败');
   } finally {
     orderDetail.finishLoading();
+  }
+};
+
+const handleItemsSaved = async () => {
+  // 重新加载采购项目列表以更新采购数量
+  if (orderDetail.data?.id) {
+    try {
+      const items = await materialPurchaseOrderApi.listItems(orderDetail.data.id);
+      purchaseItems.value = items;
+      // 更新订单的采购数量
+      orderDetail.data.quantity = totalQuantity.value;
+    } catch (error) {
+      console.error('加载采购项目失败:', error);
+    }
+  }
+  await loadOrder();
+};
+
+const loadCompanyProfiles = async () => {
+  try {
+    const result = await companyProfileApi.query({} as any, {page: 0, size: 200});
+    companyProfiles.value = result.items || [];
+  } catch (error) {
+    console.error('加载公司抬头失败:', error);
   }
 };
 

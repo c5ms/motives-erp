@@ -4,8 +4,9 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseDetailDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseItemDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseOrderDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseOrderQuery;
-import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.application.service.support.MaterialPlanManager;
 import com.motiveschina.erp.domain.common.clause.ClauseRepository;
+import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
 import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
 import com.motiveschina.erp.domain.common.material.SupplierMaterial;
@@ -17,7 +18,6 @@ import com.motiveschina.erp.domain.plan.material.MaterialPlanFilter;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanRepository;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanStatus;
 import com.motiveschina.erp.domain.purchase.*;
-import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -40,10 +40,12 @@ public class MaterialPurchaseOrderService {
     private final MaterialPurchaseDetailRepository materialPurchaseDetailRepository;
     private final SupplierRepository supplierRepository;
     private final CustomerRepository customerRepository;
+    private final CompanyProfileRepository companyProfileRepository;
     private final ClauseRepository clauseRepository;
     private final MaterialRepository materialRepository;
     private final SupplierMaterialRepository supplierMaterialRepository;
     private final MaterialPlanRepository materialPlanRepository;
+    private final MaterialPlanManager materialPlanManager;
 
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseOrder save(MaterialPurchaseOrderDto dto) {
@@ -55,14 +57,8 @@ public class MaterialPurchaseOrderService {
         order.setSupplier(supplier);
         order.setDeliveryDate(dto.getDeliveryDate());
         order.setStyleNo(dto.getStyleNo());
-
-        if (dto.getCustomerId() != null) {
-            var customer = customerRepository.require(dto.getCustomerId());
-            order.setCustomer(customer);
-        } else {
-            order.setCustomer(null);
-        }
-
+        order.setCustomer(dto.getCustomerId() != null ? customerRepository.require(dto.getCustomerId()) : null);
+        order.setCompanyProfile(dto.getCompanyProfileId() != null ? companyProfileRepository.require(dto.getCompanyProfileId()) : null);
         order.setTaxRate(dto.getTaxRate());
         order.setCustomContractNo(dto.getCustomContractNo());
         order.setCurrency(dto.getCurrency());
@@ -72,20 +68,11 @@ public class MaterialPurchaseOrderService {
         order.setPurpose(dto.getPurpose());
         order.setRemark(dto.getRemark());
         order.setSigningPlace(dto.getSigningPlace());
-
-        if (dto.getClauseId() != null) {
-            var clause = clauseRepository.require(dto.getClauseId());
-            order.setClause(clause);
-        } else {
-            order.setClause(null);
-        }
-
+        order.setClause(dto.getClauseId() != null ? clauseRepository.require(dto.getClauseId()) : null);
         order.setClauseContent(dto.getClauseContent());
 
         if (order.isNew()) {
-            order.setNo(ServiceUtils.nextNo(NoType.PURCHASE_ORDER));
-            order.setStatus(MaterialPurchaseOrderStatus.DRAFT);
-            order.setContractStatus(MaterialPurchaseContractStatus.DRAFT);
+            order.init();
         }
 
         return materialPurchaseOrderRepository.save(order);
@@ -102,6 +89,7 @@ public class MaterialPurchaseOrderService {
     public MaterialPurchaseOrder submit(Long id) {
         var order = materialPurchaseOrderRepository.require(id);
         order.submit();
+        materialPlanManager.fulfill( order);
         return materialPurchaseOrderRepository.save(order);
     }
 
@@ -315,7 +303,6 @@ public class MaterialPurchaseOrderService {
             .status(MaterialPlanStatus.PENDING)
             .build();
         return materialPlanRepository.query(filter, Sort.by(Sort.Direction.DESC, "id"));
-
     }
 }
 

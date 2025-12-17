@@ -7,11 +7,59 @@
       <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消</el-button>
     </template>
 
-    <el-table :data="editableItems" border empty-text="暂无采购项目" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick" native-scrollbar>
-      <el-table-column label="ID" width="60" prop="item.id" :formatter="appGridFormatter.onEmpty('新')" fixed="left" v-slot="{row}">
-        <span>{{ row.item.id }}</span>
-        <br>
-        <app-array-editor-state :item="row"/>
+    <el-table :data="editableItems" border empty-text="暂无采购项目" :row-class-name="getRowClass" native-scrollbar row-key="item.id" show-overflow-tooltip cell-class-name="bg-blue-100">
+      <el-table-column type="expand" width="50" v-slot="{row: parentRow}">
+        <div class="p-4 pl-12">
+          <el-table :data="parentRow.item.details || []" border size="small" empty-text="暂无采购明细">
+            <el-table-column label="订单项" width="180" v-slot="{row: detail}">
+              <div v-if="detail.salesOrderItem" class="space-x-1 flex">
+                <span>{{ detail.salesOrderItem.color || '-' }}</span>
+                <span>-</span>
+                <span>{{ detail.salesOrderItem.size || '-' }}</span>
+                <span>-</span>
+                <span>
+                  <span>{{ detail.salesOrderItem.totalQuantity || 0 }}</span>
+                  <app-dict-render v-if="detail.salesOrder?.unit" :dictionary="bizDictionary.GarmentUnit" :value="detail.salesOrder.unit" plain class="ml-1"/>
+                </span>
+              </div>
+              <span v-else class="text-gray-400">-</span>
+            </el-table-column>
+            <el-table-column label="物料" prop="material.name" width="150"/>
+            <el-table-column label="供应商物料" prop="supplierMaterial.name" width="220">
+              <template #default="{row: detail}">
+                <div v-if="parentRow.isEditing" class="flex items-center gap-2">
+                  <el-button size="small" type="primary" @click="openSupplierMaterialDialog(parentRow, detail)">选择</el-button>
+                  <span class="text-gray-600 truncate" :title="detail.supplierMaterial?.name">{{ detail.supplierMaterial?.name || '未选择' }}</span>
+                </div>
+                <span v-else>{{ detail.supplierMaterial?.name || '-' }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="采购单位" prop="supplierMaterial.unit" width="100" align="center" :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit,true)"/>
+            <el-table-column label="规格说明" prop="supplierMaterial.specification" width="120" :formatter="appGridFormatter.onEmpty('-')"/>
+            <el-table-column label="成分" prop="supplierMaterial.composition" width="120" :formatter="appGridFormatter.onEmpty('-')"/>
+            <el-table-column label="幅宽(m)" prop="supplierMaterial.width" width="100" :formatter="appGridFormatter.onEmpty('-')"/>
+            <el-table-column label="克重g/m²" prop="supplierMaterial.gramWeight" width="110" align="right" :formatter="appGridFormatter.number(2)"/>
+            <el-table-column label="采购转换比率" prop="supplierMaterial.conversionRate" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
+            <el-table-column label="需求数量" prop="demandQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
+            <el-table-column label="已采数量" prop="acquiredQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
+            <el-table-column label="待采数量" prop="pendingQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
+            <el-table-column label="采购数量" prop="quantity" width="100" align="right">
+              <template #default="{row: detail}">
+                <inline-editor v-if="parentRow.isEditing" v-model="detail.quantity" type="number" :precision="2" :is-editing="parentRow.isEditing" @change="handleInlineDetailChange(parentRow, detail)"/>
+                <span v-else>{{ detail.quantity != null ? utils.formatter.number(detail.quantity, {digits: 2}) : '-' }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="采购单价" prop="price" width="100" align="right">
+              <template #default="{row: detail}">
+                <inline-editor v-if="parentRow.isEditing" v-model="detail.price" type="number" :precision="2" :is-editing="parentRow.isEditing" @change="handleInlineDetailChange(parentRow, detail)"/>
+                <span v-else>{{ detail.price != null ? utils.formatter.money(detail.price, {currency: order.currency}) : '-' }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="小计" width="120" align="right" v-slot="{row: detail}">
+              {{ utils.formatter.money((detail.quantity || 0) * (detail.price || 0), {currency: order.currency}) }}
+            </el-table-column>
+          </el-table>
+        </div>
       </el-table-column>
       <el-table-column label="订单编号" prop="item.salesOrderNo" width="120"/>
       <el-table-column label="客户订单号" prop="item.salesOrderCustomerOrderNo" width="150"/>
@@ -24,19 +72,22 @@
       <el-table-column label="已采购数量" prop="item.acquiredQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
       <el-table-column label="待采购数量" prop="item.pendingQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
       <el-table-column label="采购数量" prop="item.quantity" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
-      <el-table-column label="不含税总金额" prop="item.totalAmount" width="120" align="right" :formatter="appGridFormatter.money()"/>
-      <el-table-column label="税额" prop="item.taxAmount" width="100" align="right" :formatter="appGridFormatter.money()"/>
-      <el-table-column label="含税总金额" prop="item.totalAmountWithTax" width="120" align="right" :formatter="appGridFormatter.money()"/>
-      <el-table-column label="操作" width="300" align="center" fixed="right" v-slot="{row}">
+      <el-table-column label="不含税总金额" prop="item.totalAmount" width="140" align="right" v-slot="{row}">
+        <span>{{ row.item.totalAmount != null ? utils.formatter.money(row.item.totalAmount, {currency: order.currency}) : '-' }}</span>
+      </el-table-column>
+      <el-table-column label="税额" prop="item.taxAmount" width="120" align="right" v-slot="{row}">
+        <span>{{ row.item.taxAmount != null ? utils.formatter.money(row.item.taxAmount, {currency: order.currency}) : '-' }}</span>
+      </el-table-column>
+      <el-table-column label="含税总金额" prop="item.totalAmountWithTax" width="140" align="right" v-slot="{row}">
+        <span>{{ row.item.totalAmountWithTax != null ? utils.formatter.money(row.item.totalAmountWithTax, {currency: order.currency}) : '-' }}</span>
+      </el-table-column>
+      <el-table-column label="操作" width="180" align="center" fixed="right" v-slot="{row}">
         <el-button-group>
-          <el-button type="primary" :icon="Edit" @click="startEdit(row)" :disabled="row.isEditing"/>
-          <el-button type="primary" :icon="List" @click="handleViewDetails(row)"/>
-          <el-button type="warning" :icon="Delete" @click="markDeleted(row)"/>
+          <el-button type="primary" :icon="Edit" @click="startEdit(row)" :disabled="row.isEditing" size="small"/>
+          <el-button type="warning" :icon="Delete" @click="markDeleted(row)" size="small"/>
         </el-button-group>
       </el-table-column>
     </el-table>
-
-    <material-purchase-order-details v-if="selectedItem" :item="selectedItem" :order="props.order" @saved="handleDetailsSaved"/>
 
     <el-dialog v-model="showMaterialPlanSelector" title="选择物料计划" width="1200px" :close-on-click-modal="false" :close-on-press-escape="false">
       <div class="mb-4 space-y-4">
@@ -82,6 +133,52 @@
       </template>
     </el-dialog>
   </app-panel>
+
+  <!-- 供应商物料选择弹窗（单选，带筛选） -->
+  <el-dialog v-model="supplierMaterialDialogVisible" title="选择供应商物料" width="900px" :close-on-click-modal="false" :close-on-press-escape="false">
+    <div class="mb-3">
+      <el-form :model="supplierMaterialFilter" inline label-width="6em">
+        <el-form-item label="名称">
+          <el-input v-model.trim="supplierMaterialFilter.name" placeholder="物料名称" clearable style="width: 200px"/>
+        </el-form-item>
+        <el-form-item label="货号">
+          <el-input v-model.trim="supplierMaterialFilter.supplierProductNo" placeholder="供应商货号" clearable style="width: 200px"/>
+        </el-form-item>
+        <el-form-item label="规格">
+          <el-input v-model.trim="supplierMaterialFilter.specification" placeholder="规格" clearable style="width: 200px"/>
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" :icon="Search" @click="querySupplierMaterials" :loading="supplierMaterialLoading">查询</el-button>
+          <el-button :icon="Undo" @click="resetSupplierMaterialFilter">重置</el-button>
+        </el-form-item>
+      </el-form>
+    </div>
+    <el-table :data="supplierMaterialGrid.rows"
+              border
+              height="450"
+              highlight-current-row
+              row-key="id"
+              ref="supplierMaterialTable"
+              @current-change="handleSupplierMaterialCurrentChange">
+      <el-table-column label="名称" prop="name" min-width="180" show-overflow-tooltip/>
+      <el-table-column label="货号" prop="supplierProductNo" width="140" show-overflow-tooltip/>
+      <el-table-column label="规格" prop="specification" width="140" show-overflow-tooltip/>
+      <el-table-column label="成分" prop="composition" width="140" show-overflow-tooltip/>
+      <el-table-column label="幅宽(m)" prop="width" width="100" :formatter="appGridFormatter.onEmpty('-')"/>
+      <el-table-column label="克重g/m²" prop="gramWeight" width="110" align="right" :formatter="appGridFormatter.number(2)"/>
+      <el-table-column label="采购单位" prop="unit" width="100" align="center" :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit,true)"/>
+      <el-table-column label="转换比率" prop="conversionRate" width="110" align="right" :formatter="appGridFormatter.number(2)"/>
+    </el-table>
+    <template #footer>
+      <div class="flex justify-between items-center">
+        <span class="text-gray-600">单击行选中后点击确定</span>
+        <div class="flex gap-2">
+          <el-button @click="supplierMaterialDialogVisible = false">取消</el-button>
+          <el-button type="primary" :disabled="!selectedSupplierMaterial" @click="confirmSupplierMaterialSelect">确定</el-button>
+        </div>
+      </div>
+    </template>
+  </el-dialog>
 </template>
 
 <script setup lang="ts">
@@ -99,8 +196,6 @@ import XEUtils from "xe-utils/ctor";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-// @ts-ignore
-import MaterialPurchaseOrderDetails from "@/application/view/component/purchase/MaterialPurchaseOrderDetails.vue";
 import InlineEditor from "@/application/view/component/common/InlineEditor.vue";
 import utils from "@/framework/util/Utils.ts";
 import type MaterialPlanDto from "@/application/model/dto/MaterialPlanDto.ts";
@@ -108,6 +203,11 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import type {TableInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
+import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import supplierMaterialApi from "@/application/api/supplierMaterialApi.ts";
+import type SupplierMaterialDto from "@/application/model/dto/SupplierMaterialDto.ts";
+import type SupplierMaterialQuery from "@/application/model/query/SupplierMaterialQuery.ts";
 
 const props = defineProps<{
   order: MaterialPurchaseOrderDto;
@@ -115,7 +215,6 @@ const props = defineProps<{
 
 const loading = useLoading()
 const emits = defineEmits(['saved'])
-const selectedItem = ref<MaterialPurchaseItemDto | null>(null)
 const {order} = toRefs(props)
 const showMaterialPlanSelector = ref(false)
 const materialPlanTable = useTemplateRef<TableInstance>('materialPlanTable')
@@ -142,10 +241,26 @@ const {
   isAnyChange
 } = useArrayEditor<MaterialPurchaseItemDto>([])
 
+const supplierMaterials = ref<SupplierMaterialDto[]>([])
+const supplierMaterialLoading = ref(false)
+const supplierMaterialDialogVisible = ref(false)
+const supplierMaterialFilter = ref<SupplierMaterialQuery>({
+  name: '',
+  supplierProductNo: '',
+  specification: '',
+  supplierId: undefined,
+  category: undefined,
+  status: 'ENABLED'
+})
+const supplierMaterialGrid = useDataGrid<SupplierMaterialDto>({pageSize: 10})
+const supplierMaterialTable = useTemplateRef<TableInstance>('supplierMaterialTable')
+const currentSupplierMaterialContext = ref<{ detail: MaterialPurchaseDetailDto; itemRow: EditableItem<MaterialPurchaseItemDto> } | null>(null)
+const selectedSupplierMaterial = ref<SupplierMaterialDto | null>(null)
 const loadItems = async () => {
   if (!order.value?.id) return
   try {
     loading.startLoading();
+    await loadSupplierMaterials()
     const items = await materialPurchaseOrderApi.listItems(order.value.id);
     initial(items);
   } finally {
@@ -153,12 +268,41 @@ const loadItems = async () => {
   }
 };
 
+const remoteSearchSupplierMaterials = async (keyword: string) => {
+  if (!order.value?.supplierId || !order.value?.materialCategory) {
+    supplierMaterials.value = []
+    return
+  }
+  try {
+    supplierMaterialLoading.value = true
+    const result = await supplierMaterialApi.list({
+      supplierId: order.value.supplierId,
+      category: order.value.materialCategory,
+      status: 'ENABLED',
+      name: keyword || undefined,
+      supplierProductNo: keyword || undefined
+    })
+    supplierMaterials.value = result || []
+  } catch (e) {
+    console.error('加载供应商物料失败:', e)
+  } finally {
+    supplierMaterialLoading.value = false
+  }
+}
+
+const loadSupplierMaterials = (keyword = '') => remoteSearchSupplierMaterials(keyword)
+
 watch(() => order.value?.id, (newId) => {
   if (newId) {
+    loadSupplierMaterials()
     loadItems()
   } else {
     initial([])
   }
+}, {immediate: true})
+
+watch(() => [order.value?.supplierId, order.value?.materialCategory], () => {
+  loadSupplierMaterials()
 }, {immediate: true})
 
 const cancelEdit = async () => {
@@ -247,75 +391,56 @@ const saveAll = async () => {
           // 检查明细是否有未保存的更改（通过检查是否有新明细或已删除的明细）
           const originalDetails = editableItem.original?.details || [];
           const currentDetails = item.details || [];
-          // 检查是否有新明细（没有id）或明细数量有变化
-          const hasNewDetails = currentDetails.some(d => !d.id);
-          const hasDetailCountChange = originalDetails.length !== currentDetails.length;
-          // 检查是否有明细被修改（通过比较原始明细和当前明细）
-          const hasDetailModified = currentDetails.some(currentDetail => {
-            if (!currentDetail.id) return true; // 新明细
-            const originalDetail = originalDetails.find(od => od.id === currentDetail.id);
-            if (!originalDetail) return true; // 找不到原始明细，可能是新添加的
-            // 比较关键字段是否有变化
-            return originalDetail.supplierMaterialId !== currentDetail.supplierMaterialId ||
-                   originalDetail.quantity !== currentDetail.quantity ||
-                   originalDetail.price !== currentDetail.price;
-          });
-          
-          if (hasNewDetails || hasDetailCountChange || hasDetailModified) {
-            itemsWithDetailChanges.push(item)
+          if (originalDetails.length !== currentDetails.length) {
+            itemsWithDetailChanges.push(item);
+          } else {
+            // 检查明细内容是否有变化
+            const hasChanges = currentDetails.some((cd, idx) => {
+              const od = originalDetails[idx];
+              return !od || cd.quantity !== od.quantity || cd.price !== od.price || cd.supplierMaterialId !== od.supplierMaterialId;
+            });
+            if (hasChanges) {
+              itemsWithDetailChanges.push(item);
+            }
           }
         }
       }
     }
     
-    // 批量保存有明细变更的采购项目
-    if (itemsWithDetailChanges.length > 0 && order.value?.id) {
-      // 在保存前，确保所有采购项目的费用字段都已计算
+    if (itemsWithDetailChanges.length > 0) {
+      // 对于有明细更改的项目，也需要保存
       for (const item of itemsWithDetailChanges) {
         if (item.details && item.details.length > 0) {
-          // 如果费用字段未计算，则根据明细重新计算
-          if (item.totalAmountWithTax == null || item.totalAmount == null || item.taxAmount == null) {
-            calculateItemFromDetails(item)
-          }
+          // 重新计算费用字段
+          calculateItemFromDetails(item)
         }
       }
-      await materialPurchaseOrderApi.saveItems(order.value.id, itemsWithDetailChanges);
+      if (order.value?.id) {
+        const savedItems = await materialPurchaseOrderApi.saveItems(order.value.id, itemsWithDetailChanges);
+        XEUtils.merge(itemsWithDetailChanges, savedItems)
+      }
     }
 
-    emits('saved')
     merge()
-    Notifier.messageSuccess("采购项目已保存")
+    Notifier.messageSuccess("采购项目已保存");
+    emits('saved')
+    await loadItems()
+  } catch (e) {
+    if (e !== 'cancel') {
+      console.error('保存采购项目失败:', e);
+      Notifier.messageError("保存失败: " + (e as Error).message);
+    }
   } finally {
     loading.finishLoading();
   }
 }
 
-const handleRowDblClick = (row: EditableItem<MaterialPurchaseItemDto>) => {
-  if (!row.isEditing) {
-    startEdit(row)
-  }
-}
-
-const getRowClass = ({row}: { row: EditableItem<MaterialPurchaseItemDto> }) => {
-  return row.isDeleted ? 'text-gray-300 line-through' : ''
-}
-
-const getMaterialName = (item: MaterialPurchaseItemDto): string => {
-  if (!item.details || item.details.length === 0) {
-    return ''
-  }
-  const materialNames = new Set<string>()
-  item.details.forEach(detail => {
-    if (detail.material?.name) {
-      materialNames.add(detail.material.name)
-    }
-  })
-  return Array.from(materialNames).join('、')
-}
-
 const calculateItemFromDetails = (item: MaterialPurchaseItemDto) => {
-  if (!item || !item.details || item.details.length === 0) {
+  if (!item.details || item.details.length === 0) {
     item.quantity = 0
+    item.demandQty = 0
+    item.acquiredQty = 0
+    item.pendingQty = 0
     item.totalAmountWithTax = 0
     item.totalAmount = 0
     item.taxAmount = 0
@@ -326,6 +451,11 @@ const calculateItemFromDetails = (item: MaterialPurchaseItemDto) => {
   const quantity = item.details.reduce((sum, detail) => {
     return sum + (detail.quantity || 0)
   }, 0)
+
+  // 需求/已采/待采 数量求和
+  const demandQty = item.details.reduce((sum, detail) => sum + (detail.demandQty || 0), 0)
+  const acquiredQty = item.details.reduce((sum, detail) => sum + (detail.acquiredQty || 0), 0)
+  const pendingQty = item.details.reduce((sum, detail) => sum + (detail.pendingQty || 0), 0)
   
   // 计算含税总金额：明细数量*单价求和
   const totalAmountWithTax = item.details.reduce((sum, detail) => {
@@ -335,7 +465,7 @@ const calculateItemFromDetails = (item: MaterialPurchaseItemDto) => {
   }, 0)
   
   // 计算不含税总金额：含税总金额 / (1 + 税率/100)
-  const taxRate = order.value?.taxRate || 0
+  const taxRate = (order.value?.taxRate ?? 0) as number
   let totalAmount = 0
   let taxAmount = 0
   if (taxRate > 0) {
@@ -347,21 +477,139 @@ const calculateItemFromDetails = (item: MaterialPurchaseItemDto) => {
     taxAmount = 0
   }
   
-  // 更新采购项目的相关字段
   item.quantity = quantity
+  item.demandQty = demandQty
+  item.acquiredQty = acquiredQty
+  item.pendingQty = pendingQty
   item.totalAmountWithTax = totalAmountWithTax
   item.totalAmount = totalAmount
   item.taxAmount = taxAmount
 }
 
-const handleViewDetails = (row: EditableItem<MaterialPurchaseItemDto>) => {
-  selectedItem.value = row.item
+const handleInlineDetailChange = (itemRow: EditableItem<MaterialPurchaseItemDto>, _detail: MaterialPurchaseDetailDto) => {
+  markChanged(itemRow)
+  calculateItemFromDetails(itemRow.item)
 }
 
-const handleDetailsSaved = () => {
-  selectedItem.value = null
-  // 不重新加载数据，避免覆盖未保存的更改
-  // loadItems()
+const handleSupplierMaterialChange = (itemRow: EditableItem<MaterialPurchaseItemDto>, detail: MaterialPurchaseDetailDto) => {
+  if (detail.supplierMaterialId) {
+    const sm = supplierMaterials.value.find(sm => sm.id === detail.supplierMaterialId)
+    detail.supplierMaterial = sm ? {
+      id: sm.id,
+      name: sm.name,
+      supplierProductNo: sm.supplierProductNo,
+      unit: sm.unit,
+      specification: sm.specification,
+      composition: sm.composition,
+      width: sm.width,
+      gramWeight: sm.gramWeight,
+      conversionRate: sm.conversionRate
+    } as any : undefined
+  } else {
+    detail.supplierMaterial = undefined
+  }
+  markChanged(itemRow)
+  calculateItemFromDetails(itemRow.item)
+}
+
+const openSupplierMaterialDialog = (itemRow: EditableItem<MaterialPurchaseItemDto>, detail: MaterialPurchaseDetailDto) => {
+  currentSupplierMaterialContext.value = {itemRow, detail}
+  supplierMaterialDialogVisible.value = true
+  selectedSupplierMaterial.value = null
+  const table = get(supplierMaterialTable)
+  if (table) {
+    // 清空当前行选中
+    // @ts-ignore
+    table.setCurrentRow(null)
+  }
+  // 初始化过滤条件
+  supplierMaterialFilter.value = {
+    name: '',
+    supplierProductNo: '',
+    specification: '',
+    supplierId: order.value?.supplierId || undefined,
+    category: order.value?.materialCategory || undefined,
+    status: 'ENABLED'
+  }
+  querySupplierMaterials()
+}
+
+const querySupplierMaterials = async () => {
+  if (!order.value?.supplierId || !order.value?.materialCategory) {
+    supplierMaterials.value = []
+    supplierMaterialGrid.updateRows([])
+    selectedSupplierMaterial.value = null
+    return
+  }
+  try {
+    supplierMaterialLoading.value = true
+    supplierMaterialFilter.value.supplierId = order.value.supplierId
+    supplierMaterialFilter.value.category = order.value.materialCategory
+    const result = await supplierMaterialApi.query(supplierMaterialFilter.value as any, supplierMaterialGrid.pagination)
+    supplierMaterialGrid.updatePage(result)
+  } catch (e) {
+    console.error('查询供应商物料失败:', e)
+  } finally {
+    supplierMaterialLoading.value = false
+  }
+}
+
+const resetSupplierMaterialFilter = () => {
+  supplierMaterialFilter.value = {
+    name: '',
+    supplierProductNo: '',
+    specification: '',
+    supplierId: order.value?.supplierId || undefined,
+    category: order.value?.materialCategory || undefined,
+    status: 'ENABLED'
+  }
+  querySupplierMaterials()
+}
+
+const applySupplierMaterialSelection = (row: SupplierMaterialDto) => {
+  if (!currentSupplierMaterialContext.value) return
+  const {itemRow, detail} = currentSupplierMaterialContext.value
+  detail.supplierMaterialId = row.id
+  detail.supplierMaterial = {
+    id: row.id,
+    name: row.name,
+    supplierProductNo: row.supplierProductNo,
+    unit: row.unit,
+    specification: row.specification,
+    composition: row.composition,
+    width: row.width,
+    gramWeight: row.gramWeight,
+    conversionRate: row.conversionRate
+  } as any
+  supplierMaterialDialogVisible.value = false
+  markChanged(itemRow)
+  calculateItemFromDetails(itemRow.item)
+}
+
+const handleSupplierMaterialCurrentChange = (row: SupplierMaterialDto | null) => {
+  selectedSupplierMaterial.value = row || null
+}
+
+const confirmSupplierMaterialSelect = () => {
+  if (!selectedSupplierMaterial.value) {
+    Notifier.messageWarning('请选择供应商物料')
+    return
+  }
+  applySupplierMaterialSelection(selectedSupplierMaterial.value)
+}
+const getRowClass = ({row}: { row: EditableItem<MaterialPurchaseItemDto> }) => {
+  return row.isDeleted ? 'text-gray-300 line-through' : ''
+}
+
+const getMaterialName = (item: MaterialPurchaseItemDto): string | undefined => {
+  if (item.details && item.details.length > 0) {
+    const materialNames = item.details
+      .map(d => d.material?.name)
+      .filter(name => name)
+      .filter((name, index, self) => self.indexOf(name) === index)
+    return materialNames.join(', ')
+  }
+  return undefined
 }
 
 const handleAddMaterialPlan = () => {
@@ -369,7 +617,6 @@ const handleAddMaterialPlan = () => {
     Notifier.messageWarning('请先保存采购订单')
     return
   }
-  resetMaterialPlanFilter()
   showMaterialPlanSelector.value = true
 }
 
@@ -391,7 +638,16 @@ const loadMaterialPlansForSelector = async () => {
 }
 
 const filteredMaterialPlans = computed(() => {
-  let filtered = [...allMaterialPlans.value]
+  const existingPlanIds = new Set(
+    editableItems
+      .filter(ei => !ei.isDeleted && ei.item.materialPlanId)
+      .map(ei => ei.item.materialPlanId!.toString())
+  )
+
+  let filtered = allMaterialPlans.value.filter(plan => {
+    const pid = plan.id != null ? plan.id.toString() : ''
+    return pid && !existingPlanIds.has(pid)
+  })
   
   if (materialPlanFilter.value.customerId) {
     filtered = filtered.filter(plan => plan.customerId === materialPlanFilter.value.customerId)
@@ -416,8 +672,8 @@ const applyMaterialPlanFilter = () => {
 
 const resetMaterialPlanFilter = () => {
   materialPlanFilter.value = {
-    customerId: order.value?.customerId ?? null,
-    styleNo: order.value?.styleNo || '',
+    customerId: null,
+    styleNo: '',
     materialName: ''
   }
   applyMaterialPlanFilter()
@@ -428,14 +684,23 @@ const handleMaterialPlanRowClick = (row: MaterialPlanDto) => {
 }
 
 const handleConfirmMaterialPlanSelect = async () => {
-  const selectedPlans = materialPlanGrid.selection
-  if (selectedPlans.length === 0) {
-    Notifier.messageWarning('请选择要添加的物料计划')
-    return
-  }
-
   try {
-    // 不再合并，选择几条就展示几条
+    const existingPlanIds = new Set(
+      editableItems
+        .filter(ei => !ei.isDeleted && ei.item.materialPlanId)
+        .map(ei => ei.item.materialPlanId!.toString())
+    )
+
+    const selectedPlans = materialPlanGrid.selection.filter(plan => {
+      const pid = plan.id != null ? plan.id.toString() : ''
+      return pid && !existingPlanIds.has(pid)
+    })
+
+    if (selectedPlans.length === 0) {
+      Notifier.messageWarning('请至少选择一个物料计划')
+      return
+    }
+
     for (const plan of selectedPlans) {
       const details: MaterialPurchaseDetailDto[] = []
       
@@ -448,7 +713,12 @@ const handleConfirmMaterialPlanSelect = async () => {
             price: 0,
             materialRequirementId: req.id,
             salesOrderId: req.salesOrderId,
-            salesOrderItemId: req.salesOrderItemId
+            salesOrderItemId: req.salesOrderItemId,
+            salesOrderItem: req.salesOrderItem,
+            salesOrder: req.salesOrder,
+            demandQty: req.demandQty,
+            acquiredQty: req.acquiredQty,
+            pendingQty: req.pendingQty
           } as MaterialPurchaseDetailDto)
         })
       } else {
@@ -459,7 +729,10 @@ const handleConfirmMaterialPlanSelect = async () => {
           price: 0,
           materialRequirementId: undefined,
           salesOrderId: plan.salesOrderId,
-          salesOrderItemId: undefined
+          salesOrderItemId: undefined,
+          demandQty: plan.demandQty,
+          acquiredQty: plan.acquiredQty,
+          pendingQty: plan.pendingQty
         } as MaterialPurchaseDetailDto)
       }
       
@@ -471,23 +744,19 @@ const handleConfirmMaterialPlanSelect = async () => {
       if (plan.salesOrder) {
         salesOrderNo = plan.salesOrder.no
         salesOrderCustomerOrderNo = plan.salesOrder.customerOrderNo
-        if (plan.salesOrder.customerOrderItemNo) {
-          salesOrderCustomerOrderNo = salesOrderCustomerOrderNo + '-' + plan.salesOrder.customerOrderItemNo
-        }
         salesOrderStyleNo = plan.salesOrder.styleNo
       } else if (plan.styleNo) {
-        // 如果没有salesOrder，使用plan的styleNo
         salesOrderStyleNo = plan.styleNo
       }
       
       addItem({
-        materialCategory: plan.material?.category || order.value?.materialCategory,
-        demandQty: plan.demandQty || 0,
-        acquiredQty: plan.acquiredQty || 0,
-        pendingQty: plan.pendingQty || 0,
-        quantity: 0,
         materialPlanId: plan.id?.toString(),
         salesOrderId: plan.salesOrderId,
+        materialCategory: plan.material?.category || order.value.materialCategory,
+        demandQty: plan.demandQty,
+        acquiredQty: plan.acquiredQty,
+        pendingQty: plan.pendingQty,
+        quantity: 0,
         salesOrderNo: salesOrderNo,
         salesOrderCustomerOrderNo: salesOrderCustomerOrderNo,
         salesOrderStyleNo: salesOrderStyleNo,
@@ -498,6 +767,7 @@ const handleConfirmMaterialPlanSelect = async () => {
     Notifier.messageSuccess('添加成功')
     showMaterialPlanSelector.value = false
     materialPlanGrid.clear()
+    await loadSupplierMaterials()
   } catch (error) {
     console.error('添加物料计划失败:', error)
     Notifier.messageError('添加物料计划失败')
@@ -512,4 +782,3 @@ watch(showMaterialPlanSelector, (newVal) => {
   }
 })
 </script>
-

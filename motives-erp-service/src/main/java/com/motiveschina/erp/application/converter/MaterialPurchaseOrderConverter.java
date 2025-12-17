@@ -31,6 +31,7 @@ public class MaterialPurchaseOrderConverter {
 
         var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
         var customerConverter = SpringUtil.getBean(CustomerConverter.class);
+        var companyProfileConverter = SpringUtil.getBean(CompanyProfileConverter.class);
 
         return MaterialPurchaseOrderDto.builder()
             .id(order.getId())
@@ -42,13 +43,15 @@ public class MaterialPurchaseOrderConverter {
             .styleNo(order.getStyleNo())
             .customerId(order.getCustomer() != null ? order.getCustomer().getId() : null)
             .customer(customerConverter.toVo(order.getCustomer() != null ? order.getCustomer().getId() : null).orElse(null))
+            .companyProfileId(order.getCompanyProfile() != null ? order.getCompanyProfile().getId() : null)
+            .companyProfile(companyProfileConverter.toVo(order.getCompanyProfile() != null ? order.getCompanyProfile().getId() : null).orElse(null))
             .taxRate(order.getTaxRate())
             .customContractNo(order.getCustomContractNo())
             .currency(order.getCurrency())
             .paymentMethod(order.getPaymentMethod())
             .purchaseType(order.getPurchaseType())
             .materialCategory(order.getMaterialCategory())
-            .demandQty(order.getDemandQty())
+            .quantity(order.getQuantity())
             .purpose(order.getPurpose())
             .remark(order.getRemark())
             .signingPlace(order.getSigningPlace())
