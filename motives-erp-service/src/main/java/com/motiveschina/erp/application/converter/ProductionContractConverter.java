@@ -19,6 +19,7 @@ public class ProductionContractConverter {
 
         var companyProfileConverter = SpringUtil.getBean(CompanyProfileConverter.class);
         var sysFileConverter = SpringUtil.getBean(SysFileConverter.class);
+        var clauseConverter = SpringUtil.getBean(ClauseConverter.class);
 
         return ProductionContractDto.builder()
             .id(contract.getId())
@@ -31,6 +32,7 @@ public class ProductionContractConverter {
             .companyProfileId(contract.getCompanyProfile() != null ? contract.getCompanyProfile().getId() : null)
             .companyProfile(companyProfileConverter.toVo(contract.getCompanyProfile() != null ? contract.getCompanyProfile().getId() : null).orElse(null))
             .clauseId(contract.getClause() != null ? contract.getClause().getId() : null)
+            .clause(contract.getClause() != null ? clauseConverter.toVo(contract.getClause()) : null)
             .clauseContent(contract.getClauseContent())
             .signingPlace(contract.getSigningPlace())
             .build();

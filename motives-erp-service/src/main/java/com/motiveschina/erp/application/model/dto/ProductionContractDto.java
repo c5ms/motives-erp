@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.application.model.vo.ClauseVo;
 import com.motiveschina.erp.application.model.vo.CompanyProfileVo;
 import com.motiveschina.erp.application.model.vo.SysFileVo;
 import com.motiveschina.erp.domain.production.ProductionContractStatus;
@@ -48,6 +49,9 @@ public class ProductionContractDto {
 
     @Schema(description = "合同条款ID")
     private Long clauseId;
+
+    @Schema(description = "合同条款", accessMode = Schema.AccessMode.READ_ONLY)
+    private ClauseVo clause;
 
     @Schema(description = "合同条款内容")
     private String clauseContent;

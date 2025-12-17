@@ -1,6 +1,6 @@
 import type CompanyProfileVo from "../vo/CompanyProfileVo";
 import type SysFileDto from "./SysFileDto";
-import type ClauseDto from "@/application/model/dto/ClauseDto.ts";
+import type ClauseVo from "../vo/ClauseVo";
 
 export interface ProductionContractDto {
   id?: number;
@@ -13,7 +13,7 @@ export interface ProductionContractDto {
   companyProfileId?: number;
   companyProfile?: CompanyProfileVo;
   clauseId?: number;
-  clause?: ClauseDto;
+  clause?: ClauseVo;
   clauseContent?: string;
   signingPlace?: string;
 }

@@ -120,24 +120,24 @@
     </style>
 </head>
 <body>
-<!--/*@thymesVar id="order" type="com.motiveschina.erp.domain.production.ProductionOrder"*/-->
+<!--/*@thymesVar id="contract" type="com.motiveschina.erp.domain.production.ProductionContract"*/-->
 <!--/*@thymesVar id="today" type="java.time.LocalDate"*/-->
 <div class="contract-wrapper">
     <h1 class="contract-title">生产加工合同</h1>
 
     <table class="meta-table">
         <tr>
-            <td>合同编号：<span th:text="${order.contract != null ? order.contract.no : ''}">-</span></td>
+            <td>合同编号：<span th:text="${contract.no != null ? contract.no : ''}">-</span></td>
             <td>签订日期：
             <span th:text="${today}">-</span></td>
-            <td>签约地点：<span th:text="${order.contract.signingPlace}">-</span></td>
+            <td>签约地点：<span th:text="${contract.signingPlace != null ? contract.signingPlace : ''}">-</span></td>
         </tr>
     </table>
 
     <div class="section">
-        <p>甲方（客户）：<span th:text="${order.customer != null ? order.customer.name : ''}">某某客户有限公司</span></p>
-        <p>乙方（我方）：<span th:text="${order.companyProfile != null ? order.companyProfile.name : ''}">我方公司名称</span></p>
-        <p>加工单位：<span th:text="${order.factory != null ? order.factory.name : ''}">某某服装加工厂</span></p>
+        <p>甲方（客户）：<span th:text="${contract.productionOrder != null and contract.productionOrder.customer != null ? contract.productionOrder.customer.name : ''}">某某客户有限公司</span></p>
+        <p>乙方（我方）：<span th:text="${contract.companyProfile != null ? contract.companyProfile.name : ''}">我方公司名称</span></p>
+        <p>加工单位：<span th:text="${contract.productionOrder != null and contract.productionOrder.factory != null ? contract.productionOrder.factory.name : ''}">某某服装加工厂</span></p>
     </div>
 
     <div class="section">
@@ -154,19 +154,19 @@
             </thead>
             <tbody>
             <tr>
-                <td th:text="${order.styleNo}">-</td>
+                <td th:text="${contract.productionOrder != null ? contract.productionOrder.styleNo : ''}">-</td>
                 <td class="amount"
-                    th:text="${#numbers.formatInteger(order.totalQuantity != null ? order.totalQuantity : 0, 0)}">0
+                    th:text="${contract.productionOrder != null and contract.productionOrder.totalQuantity != null ? #numbers.formatInteger(contract.productionOrder.totalQuantity, 0) : '0'}">0
                 </td>
                 <td class="amount"
-                    th:text="${#numbers.formatInteger(order.fee != null && order.fee.unitPrice != null ? order.fee.unitPrice : 0, 0)}">
-                    0
+                    th:text="${contract.unitPrice != null ? #numbers.formatDecimal(contract.unitPrice, 2, 2) : '0.00'}">
+                    0.00
                 </td>
                 <td class="amount"
-                    th:text="${#numbers.formatInteger(order.fee != null && order.fee.totalAmount != null ? order.fee.totalAmount : 0, 0)}">
-                    0
+                    th:text="${contract.totalAmount != null ? #numbers.formatDecimal(contract.totalAmount, 2, 2) : '0.00'}">
+                    0.00
                 </td>
-                <td th:text="${order.deliveryDate}">-</td>
+                <td th:text="${contract.productionOrder != null ? contract.productionOrder.deliveryDate : ''}">-</td>
             </tr>
             </tbody>
         </table>
@@ -175,12 +175,12 @@
     <div class="section">
         <div class="section-title"><span>二、合同条款</span></div>
         <div class="clause-box"
-             th:if="${order.clauseContent != null and !#strings.isEmpty(order.clauseContent)}"
-             th:utext="${order.clauseContent}">
+             th:if="${contract.clauseContent != null and !#strings.isEmpty(contract.clauseContent)}"
+             th:utext="${contract.clauseContent}">
             <!-- 合同条款内容 -->
         </div>
         <div class="clause-box clause-empty"
-             th:if="${order.clauseContent == null or #strings.isEmpty(order.clauseContent)}">
+             th:if="${contract.clauseContent == null or #strings.isEmpty(contract.clauseContent)}">
             （合同条款内容未填写）
         </div>
     </div>
@@ -205,7 +205,7 @@
     </table>
 
     <div class="footer-note">
-        本合同由系统根据当前加工单信息自动生成，供双方打印签署及归档使用。如需调整条款内容，请在系统中更新加工单条款后重新生成合同。
+        本合同由系统根据当前合同信息自动生成，供双方打印签署及归档使用。如需调整条款内容，请在系统中更新合同条款后重新保存。
     </div>
 </div>
 </body>

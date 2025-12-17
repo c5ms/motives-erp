@@ -32,7 +32,7 @@
           <span v-else>{{ contractDetail.data.unitPrice || '-' }}</span>
         </el-form-item>
         <el-form-item label="合同总价" prop="totalAmount">
-          <span>{{ contractDetail.data.totalAmount || '-' }}</span>
+          <span>{{ utils.formatter.money(contractDetail.data.totalAmount!) || '-' }}</span>
         </el-form-item>
         <el-form-item label="合同状态" prop="status">
           <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="contractDetail.data.status"/>
@@ -91,6 +91,7 @@ import useDataDetail from "@/framework/util/useDataDetail.ts";
 import productionContractUtils from "@/application/service/ProductionContractService.ts";
 import type {FormInstance} from "element-plus";
 import type CompanyProfileDto from "@/application/model/dto/CompanyProfileDto.ts";
+import utils from "@/framework/util/Utils.ts";
 
 const props = defineProps<{
   contract: ProductionContractDto | null;

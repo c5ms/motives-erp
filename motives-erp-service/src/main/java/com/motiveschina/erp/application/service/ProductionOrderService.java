@@ -278,7 +278,7 @@ public class ProductionOrderService {
                 if (contract.getNo() == null) {
                     contract.setNo(ServiceUtils.nextNo(NoType.PRODUCTION_CONTRACT));
                 }
-                var sysFile = productionContractGenerator.generateContract(order);
+                var sysFile = productionContractGenerator.generateContract(contract);
                 contract.setContractFile(sysFile);
                 productionOrderRepository.save(order);
             }

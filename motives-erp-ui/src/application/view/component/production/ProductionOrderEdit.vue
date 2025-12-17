@@ -44,6 +44,10 @@
                 <el-date-picker v-if="orderDetail.isEditing" v-model="orderDetail.data.deliveryDate" type="date" value-format="YYYY-MM-DD" style="width: 100%"/>
                 <span v-if="!orderDetail.isEditing">{{ orderDetail.data.deliveryDate || '-' }}</span>
               </el-form-item>
+
+              <el-form-item label="总件数" prop="totalQuantity">
+                <span>{{ utils.formatter.number(orderDetail.data.totalQuantity!) || '-' }}</span>
+              </el-form-item>
               <el-form-item label="备注" prop="remark" class="col-span-4">
                 <el-input v-if="orderDetail.isEditing" v-model.trim="orderDetail.data.remark" type="textarea" :rows="3" maxlength="500" clearable/>
                 <span v-if="!orderDetail.isEditing">{{ orderDetail.data.remark || '-' }}</span>
@@ -102,6 +106,7 @@ import useDataDetail from "@/framework/util/useDataDetail.ts";
 import productionOrderUtils from "@/application/service/ProductionOrderService.ts";
 import ProductionOrderItems from "@/application/view/component/production/ProductionOrderItems.vue";
 import ProductionOrderContract from "@/application/view/component/production/ProductionOrderContract.vue";
+import utils from "@/framework/util/Utils.ts";
 
 const props = defineProps<{
   id: number;
