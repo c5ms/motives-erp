@@ -68,12 +68,10 @@
 
       <app-panel title="结算项明细" :icon="TableFile">
         <el-table :data="settlementItems" border empty-text="暂无结算项" height="320">
-          <el-table-column label="采购明细ID" prop="purchaseOrderItemId" width="120" align="right"/>
           <el-table-column label="销售订单ID" prop="salesOrderId" width="120" align="right"/>
           <el-table-column label="物料需求ID" prop="materialRequirementId" width="130" align="right"/>
-          <el-table-column label="销售明细ID" prop="salesOrderItemId" width="130" align="right"/>
-          <el-table-column label="需求数量" prop="quantity" width="120" align="right"/>
-          <el-table-column label="单价" prop="price" width="120" align="right" :formatter="appGridFormatter.money()"/>
+          <el-table-column label="采购数量" prop="quantity" width="120" align="right"/>
+          <el-table-column label="采购单价" prop="price" width="120" align="right" :formatter="appGridFormatter.money()"/>
           <el-table-column label="已结算数量" prop="settledQuantity" width="120" align="right"/>
         </el-table>
       </app-panel>

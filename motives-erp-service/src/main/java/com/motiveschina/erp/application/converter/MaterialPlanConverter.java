@@ -103,10 +103,8 @@ public class MaterialPlanConverter {
             .pendingQty(requirement.getQuantity() != null ? requirement.getQuantity().getPendingQty() : null)
             .status(requirement.getStatus())
             .customerId(requirement.getCustomer() != null ? requirement.getCustomer().getId() : null)
-            .customer(customerConverter.toVo(requirement.getCustomer() != null ? requirement.getCustomer().getId() : null).orElse(null))
             .styleNo(requirement.getStyleNo())
             .salesOrderId(requirement.getSalesOrderId())
-            .salesOrder(salesOrderConverter.toVo(requirement.getSalesOrderId()).orElse(null))
             .salesOrderItemId(requirement.getSalesOrderItemId())
             .salesOrderItem(salesOrderConverter.toItemVo( requirement.getSalesOrderItemId()).orElse(null))
             .build();
