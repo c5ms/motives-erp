@@ -78,8 +78,8 @@ public class MaterialPurchaseOrderDto {
     @NotNull
     private MaterialCategory materialCategory;
 
-    @Schema(description = "采购需求数量")
-    private BigDecimal demandQty;
+    @Schema(description = "采购数量")
+    private BigDecimal quantity;
 
     @Schema(description = "采购目的")
     @NotNull

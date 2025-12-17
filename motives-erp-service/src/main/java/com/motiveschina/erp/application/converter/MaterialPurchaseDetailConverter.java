@@ -31,6 +31,7 @@ public class MaterialPurchaseDetailConverter {
 
         var materialConverter = SpringUtil.getBean(MaterialConverter.class);
         var supplierMaterialConverter = SpringUtil.getBean(SupplierMaterialConverter.class);
+        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
 
         return MaterialPurchaseDetailDto.builder()
             .id(detail.getId())
@@ -38,6 +39,8 @@ public class MaterialPurchaseDetailConverter {
             .materialRequirementId(detail.getMaterialRequirementId())
             .salesOrderId(detail.getSalesOrderId())
             .salesOrderItemId(detail.getSalesOrderItemId())
+            .salesOrderItem(salesOrderConverter.toItemVo(detail.getSalesOrderItemId()).orElse(null))
+            .salesOrder(salesOrderConverter.toVo(detail.getSalesOrderId()).orElse(null))
             .materialId(detail.getMaterial() != null ? detail.getMaterial().getId() : null)
             .material(materialConverter.toVo(detail.getMaterial() != null ? detail.getMaterial().getId() : null).orElse(null))
             .supplierMaterialId(detail.getSupplierMaterial() != null ? detail.getSupplierMaterial().getId() : null)
