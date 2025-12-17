@@ -45,8 +45,9 @@
               </el-form-item>
             </div>
           </el-form>
-          <div class="px-2 pb-4 pt-2 border-t border-t-gray-300 mt-4">
-            <div class="grid grid-cols-4 gap-4 text-sm" v-if="orderDetail.data.contract && orderDetail.data.contract.status !== 'PENDING'">
+
+          <app-field-set title="合同信息" CLASS="bg-blue-50 p-4 rounded">
+            <div v-if="orderDetail.data.contract && orderDetail.data.contract.status !== 'PENDING'" class="grid grid-cols-4 gap-4 text-sm">
               <div>
                 <span class="text-gray-500">合同编号：</span>
                 <span>{{ orderDetail.data.contract.no || '-' }}</span>
@@ -55,11 +56,28 @@
                 <span class="text-gray-500">合同状态：</span>
                 <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="orderDetail.data.contract.status"/>
               </div>
+              <div>
+                <span class="text-gray-500">我方公司抬头：</span>
+                <span>{{ orderDetail.data.contract.companyProfile?.name || '-' }}</span>
+              </div>
+              <div>
+                <span class="text-gray-500">合同条款：</span>
+                <span>{{ orderDetail.data.contract.clause?.name || '-' }}</span>
+              </div>
+              <div>
+                <span class="text-gray-500">合同单价：</span>
+                <span>{{ orderDetail.data.contract.unitPrice ? utils.formatter.money(orderDetail.data.contract.unitPrice) : '-' }}</span>
+              </div>
+              <div>
+                <span class="text-gray-500">合同总价：</span>
+                <span>{{ orderDetail.data.contract.totalAmount ? utils.formatter.money(orderDetail.data.contract.totalAmount) : '-' }}</span>
+              </div>
             </div>
             <div class="text-sm text-gray-500" v-else>
               未做合同
             </div>
-          </div>
+          </app-field-set>
+
         </div>
       </app-panel>
 
@@ -68,7 +86,7 @@
           <production-order-items v-if="orderDetail.data" :items="orderDetail.data.items || []" :order-id="orderDetail.data.id" :order-status="orderDetail.data.status" @saved="loadOrder"/>
         </el-tab-pane>
         <el-tab-pane label="加工合同">
-          <production-order-contract v-if="orderDetail.data" :contract="orderDetail.data.contract" :order-id="orderDetail.data.id!" :order-no="orderDetail.data.no" :order-status="orderDetail.data.status" @saved="loadOrder" @submitted="loadOrder" @revoked="loadOrder"/>
+          <production-order-contract v-if="orderDetail.data" :contract="orderDetail.data.contract!" :order-id="orderDetail.data.id!" :order-no="orderDetail.data.no" :order-status="orderDetail.data.status" @saved="loadOrder" @submitted="loadOrder" @revoked="loadOrder"/>
         </el-tab-pane>
       </el-tabs>
 
@@ -87,10 +105,6 @@ import {Back, Check, Close, Delete, Edit, FileText} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import FactorySelect from "@/application/view/component/select/FactorySelect.vue";
-import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
-import CompanyProfileSelect from "@/application/view/component/select/CompanyProfileSelect.vue";
-import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
@@ -98,6 +112,7 @@ import productionOrderUtils from "@/application/service/ProductionOrderService.t
 import ProductionOrderItems from "@/application/view/component/production/ProductionOrderItems.vue";
 import ProductionOrderContract from "@/application/view/component/production/ProductionOrderContract.vue";
 import utils from "@/framework/util/Utils.ts";
+import AppFieldSet from "@/framework/component/AppFieldSet.vue";
 
 const props = defineProps<{
   id: number;

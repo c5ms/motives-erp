@@ -49,7 +49,7 @@
     <app-panel title="合同文件" class="flex-2 ">
       <template #buttons>
         <el-button-group>
-          <el-button type="primary" :loading="regenerating" @click="handleRegenerateContract" :disabled="!orderId">生成</el-button>
+          <el-button type="primary" :loading="regenerating" @click="handleRegenerateContract" :disabled="!orderId || !canRegenerateContract">生成</el-button>
           <el-button type="primary" @click="handleDownload" :disabled="!hasContract">下载</el-button>
           <el-button type="primary" @click="handlePrint" :disabled="!hasContract">打印</el-button>
         </el-button-group>
@@ -111,6 +111,11 @@ const canSubmitContract = computed(() => {
   const order: ProductionOrderDto = {status: props.orderStatus} as ProductionOrderDto;
   return productionContractUtils.canSubmit(contractDetail.data, order);
 });
+
+const canRegenerateContract = computed(() => {
+  return productionContractUtils.canRegenerateContract(contractDetail.data!);
+});
+
 const contractContent = ref<string>('');
 
 const loadContractContent = async () => {
