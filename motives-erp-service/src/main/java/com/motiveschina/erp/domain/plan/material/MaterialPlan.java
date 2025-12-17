@@ -186,8 +186,9 @@ public class MaterialPlan implements MaterialPlanTracking {
 
 
     public void removeFulfillment(Long requirementId,Long purchaseOrderId, Long purchaseItemId, Long purchaseDetailId) {
-
-
+        AssertionUtils.mustNot(this.hasAcquiredAll(), ALREADY_COMPLETED);
+        var requirement = this.findRequirement(requirementId).orElseThrow(MaterialRequirement.NO_SUCH_MATERIAL_REQUIREMENT::toException);
+        requirement.removeFulfill(purchaseOrderId, purchaseItemId, purchaseDetailId);
     }
 
     private void tidy() {
