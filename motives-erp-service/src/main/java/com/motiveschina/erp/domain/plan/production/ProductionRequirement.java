@@ -60,10 +60,10 @@ public class ProductionRequirement {
     private List<ProductionSchedule> schedules = new ArrayList<>();
 
     /**
-     * 报工记录
+     * 生产记录
      */
     @OneToMany(mappedBy = "requirement", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<ProductionReport> reports = new ArrayList<>();
+    private List<ProductionProgress> progresses = new ArrayList<>();
 
     /**
      * 订单明细ID
@@ -186,11 +186,11 @@ public class ProductionRequirement {
      * @param reportDate 报工日期
      */
     public void report(BigDecimal quantity, LocalDate reportDate) {
-        var report = ProductionReport.of(this, quantity, reportDate);
-        this.reports.add(report);
+        var progress = ProductionProgress.of(this, quantity, reportDate);
+        this.progresses.add(progress);
 
-        var totalProductionActual = this.reports.stream()
-            .map(ProductionReport::getQuantity)
+        var totalProductionActual = this.progresses.stream()
+            .map(ProductionProgress::getQuantity)
             .reduce(BigDecimal.ZERO, BigDecimal::add)
             .intValue();
 
