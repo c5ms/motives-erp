@@ -26,6 +26,8 @@ public class PurchaseSettlementConverter {
     private final MaterialPurchaseDetailRepository materialPurchaseDetailRepository;
     private final SupplierConverter supplierConverter;
     private final CustomerConverter customerConverter;
+    private final SupplierMaterialConverter supplierMaterialConverter;
+    private final SalesOrderConverter salesOrderConverter;
 
     public Optional<PurchaseSettlementDto> toDto(Long id) {
         if (id == null) {
@@ -89,6 +91,8 @@ public class PurchaseSettlementConverter {
                     .salesOrderItemId(detail != null ? detail.getSalesOrderItemId() : null)
                     .quantity(detail != null ? detail.getQuantity() : null)
                     .price(detail != null ? detail.getPrice() : null)
+                    .supplierMaterial(detail != null && detail.getSupplierMaterial() != null ? supplierMaterialConverter.toVo(detail.getSupplierMaterial()) : null)
+                    .salesOrder(item.getSalesOrderId() != null ? salesOrderConverter.toVo(item.getSalesOrderId()).orElse(null) : null)
                     .build();
             })
             .collect(Collectors.toList());

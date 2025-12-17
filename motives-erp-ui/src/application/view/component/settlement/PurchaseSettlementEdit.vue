@@ -68,11 +68,38 @@
 
       <app-panel title="结算项明细" :icon="TableFile">
         <el-table :data="settlementItems" border empty-text="暂无结算项" height="320">
-          <el-table-column label="销售订单ID" prop="salesOrderId" width="120" align="right"/>
-          <el-table-column label="物料需求ID" prop="materialRequirementId" width="130" align="right"/>
+          <el-table-column label="订单编号" prop="salesOrder.no" min-width="140">
+            <template #default="{row}">
+              <span>{{ row.salesOrder?.no || '-' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="款号" prop="salesOrder.styleNo" min-width="120">
+            <template #default="{row}">
+              <span>{{ row.salesOrder?.styleNo || '-' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="客户订单号" prop="salesOrder.customerOrderNo" min-width="160">
+            <template #default="{row}">
+              <span>
+                {{row.salesOrder.customerOrderNo + (row.salesOrder.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '') }}
+              </span>
+            </template>
+          </el-table-column>
+          <el-table-column label="物料" prop="supplierMaterial.name" min-width="160">
+            <template #default="{row}">
+              <span>{{ row.supplierMaterial?.name || '-' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="规格说明" prop="supplierMaterial.specification" min-width="160">
+            <template #default="{row}">
+              <span>{{ row.supplierMaterial?.specification || '-' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="已结算数量" prop="settledQuantity" width="120" align="right"/>
           <el-table-column label="采购数量" prop="quantity" width="120" align="right"/>
           <el-table-column label="采购单价" prop="price" width="120" align="right" :formatter="appGridFormatter.money()"/>
-          <el-table-column label="已结算数量" prop="settledQuantity" width="120" align="right"/>
+          <el-table-column label="结算单价" prop="adjustedPrice" width="120" align="right" :formatter="appGridFormatter.money()" />
+          <el-table-column label="结算数量" prop="adjustedQuantity" width="120" align="right"/>
         </el-table>
       </app-panel>
     </div>
