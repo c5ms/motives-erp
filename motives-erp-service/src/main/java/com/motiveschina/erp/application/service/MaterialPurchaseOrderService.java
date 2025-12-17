@@ -4,7 +4,6 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseDetailDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseItemDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseOrderDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseOrderQuery;
-import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.clause.ClauseRepository;
 import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
 import com.motiveschina.erp.domain.common.material.Material;
@@ -18,7 +17,6 @@ import com.motiveschina.erp.domain.plan.material.MaterialPlanFilter;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanRepository;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanStatus;
 import com.motiveschina.erp.domain.purchase.*;
-import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -92,9 +90,7 @@ public class MaterialPurchaseOrderService {
         order.setClauseContent(dto.getClauseContent());
 
         if (order.isNew()) {
-            order.setNo(ServiceUtils.nextNo(NoType.PURCHASE_ORDER));
-            order.setStatus(MaterialPurchaseOrderStatus.DRAFT);
-            order.setContractStatus(MaterialPurchaseContractStatus.DRAFT);
+            order.init();
         }
 
         return materialPurchaseOrderRepository.save(order);
@@ -324,7 +320,6 @@ public class MaterialPurchaseOrderService {
             .status(MaterialPlanStatus.PENDING)
             .build();
         return materialPlanRepository.query(filter, Sort.by(Sort.Direction.DESC, "id"));
-
     }
 }
 
