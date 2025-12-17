@@ -49,9 +49,9 @@ const {load, items, loading} = useMaterialList(props.category)
 
 const filteredItems = computed(() => items.value.filter(item => item.category === props.category))
 
-const onSelect = (id: MaterialDto) => {
-  input.value = id
-  const dto = items.value.filter(item => item.id === id)[0]!
+const onSelect = (value: any) => {
+  input.value = value
+  const dto = items.value.filter(item => item.id === value)[0]!
   emits('change', get(dto))
 }
 

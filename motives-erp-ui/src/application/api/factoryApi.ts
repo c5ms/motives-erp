@@ -30,6 +30,10 @@ const factoryApi = {
 
   submit(id: number) {
     return http.post<FactoryDto>(`factory.submit?id=${id}`)
+  },
+
+  list(params: FactoryQuery) {
+    return http.get<FactoryDto[]>("factory.list", params);
   }
 };
 

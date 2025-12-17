@@ -41,8 +41,8 @@ public class ProductionPlanConverter {
             .version(plan.getVersion())
             .createAt(plan.getCreateAt())
             .updateAt(plan.getUpdateAt())
-            .orderId(plan.getOrderId())
-            .salesOrder(salesOrderConverter.toVo(plan.getOrderId()).orElse(null))
+            .orderId(plan.getSalesOrderId())
+            .salesOrder(salesOrderConverter.toVo(plan.getSalesOrderId()).orElse(null))
             .customerId(plan.getCustomer() != null ? plan.getCustomer().getId() : null)
             .customer(customerConverter.toVo(plan.getCustomer() != null ? plan.getCustomer().getId() : null).orElse(null))
             .styleNo(plan.getStyleNo())
@@ -74,13 +74,39 @@ public class ProductionPlanConverter {
             .id(requirement.getId())
             .planId(requirement.getPlan() != null ? requirement.getPlan().getId() : null)
             .quantity(requirement.getQuantity())
-            .orderItemId(requirement.getOrderItemId())
-            .salesOrderItem(salesOrderConverter.toItemVo(requirement.getOrderItemId()).orElse(null))
+            .orderItemId(requirement.getSalesOrderItemId())
+            .salesOrderItem(salesOrderConverter.toItemVo(requirement.getSalesOrderItemId()).orElse(null))
             .schedulePending(requirement.getProgress() != null ? requirement.getProgress().getSchedulePending() : null)
             .scheduleActual(requirement.getProgress() != null ? requirement.getProgress().getScheduleActual() : null)
             .productionPending(requirement.getProgress() != null ? requirement.getProgress().getProductionPending() : null)
             .productionActual(requirement.getProgress() != null ? requirement.getProgress().getProductionActual() : null)
             .type(requirement.getType())
+            .build();
+    }
+
+    public Optional<com.motiveschina.erp.application.model.vo.ProductionPlanVo> toVo(Long id) {
+        if (null == id) {
+            return Optional.empty();
+        }
+        return productionPlanRepository.findById(id).map(this::toVo);
+    }
+
+    public com.motiveschina.erp.application.model.vo.ProductionPlanVo toVo(ProductionPlan plan) {
+        if (plan == null) {
+            return null;
+        }
+        return com.motiveschina.erp.application.model.vo.ProductionPlanVo.builder()
+            .id(plan.getId())
+            .orderId(plan.getSalesOrderId())
+            .customerId(plan.getCustomer() != null ? plan.getCustomer().getId() : null)
+            .styleNo(plan.getStyleNo())
+            .type(plan.getType())
+            .scheduleStatus(plan.getScheduleStatus())
+            .productionStatus(plan.getProductionStatus())
+            .schedulePending(plan.getQuantity() != null ? plan.getQuantity().getSchedulePending() : null)
+            .scheduleActual(plan.getQuantity() != null ? plan.getQuantity().getScheduleActual() : null)
+            .productionPending(plan.getQuantity() != null ? plan.getQuantity().getProductionPending() : null)
+            .productionActual(plan.getQuantity() != null ? plan.getQuantity().getProductionActual() : null)
             .build();
     }
 }

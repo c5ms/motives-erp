@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.service;
 
 import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.io.IoUtil;
 import com.motiveschina.erp.application.model.query.SysFileQuery;
 import com.motiveschina.erp.application.service.support.FileManager;
 import com.motiveschina.erp.domain.common.file.SysFile;
@@ -102,6 +103,12 @@ public class SysFileService {
 
     public InputStream inputStream(SysFile sysFile) throws IOException {
         return fileManager.inputStream(sysFile);
+    }
+
+    public String getContentAsString(SysFile sysFile) throws IOException {
+        try (var inputStream = fileManager.inputStream(sysFile)) {
+            return IoUtil.readUtf8(inputStream);
+        }
     }
 
     @Transactional(readOnly = true)

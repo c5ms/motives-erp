@@ -1,8 +1,8 @@
-package com.motiveschina.erp.domain.shared.mrp;
+package com.motiveschina.erp.domain.shared.spi;
 
 import java.math.BigDecimal;
 
-public interface MrpTracking {
+public interface MaterialPlanTracking {
 
     BigDecimal getDemandQty();
 

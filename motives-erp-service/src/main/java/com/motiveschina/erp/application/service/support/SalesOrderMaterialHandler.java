@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class SalesOrderHandler {
+public class SalesOrderMaterialHandler {
 
     private final MaterialRepository materialRepository;
 

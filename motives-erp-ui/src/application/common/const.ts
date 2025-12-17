@@ -88,7 +88,7 @@ export const SystemPages = {
   third_party_company_mgr: 'third.party.company.mgr',
 
   // 财务管理
-  payment_purchase: 'payment.purchase',
+  purchase_settlement: 'purchase.settlement',
   payment_production: 'payment.production',
   payment_delivery: 'payment.delivery',
   payment_register: 'payment.register',

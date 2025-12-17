@@ -11,10 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
+import java.io.*;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.UUID;
@@ -26,6 +23,26 @@ public class FileManager {
 
     private final FileStore fileStore;
     private final SysFileRepository sysFileRepository;
+
+    public SysFile createFile(String directory, String name, byte[] bytes) throws IOException {
+        try (var inputStream = new ByteArrayInputStream(bytes)) {
+            return createFile(directory, name, inputStream);
+        }
+    }
+
+    public SysFile createFile(String directory, String name, InputStream inputStream) throws IOException {
+        var tmp = FileUtil.createTempFile();
+        try {
+            FileUtil.writeFromStream(inputStream, tmp);
+            var sysFile = createFile(directory, name, tmp);
+            sysFile.setName(name);
+            sysFile.setOriginalName(name);
+            sysFileRepository.save(sysFile);
+            return sysFile;
+        } finally {
+            FileUtil.del(tmp);
+        }
+    }
 
     public SysFile createFile(String directory, String name, File file) throws IOException {
         var size = file.length();
@@ -55,8 +72,30 @@ public class FileManager {
         return sysFile;
     }
 
+    public void updateFile(SysFile sysFile, String name, byte[] bytes) throws IOException {
+        try (var inputStream = new ByteArrayInputStream(bytes)) {
+            fileStore.remove(Paths.get(sysFile.getStorePath()));
+            fileStore.store(name, inputStream);
+            sysFile.setName(name);
+            sysFile.setOriginalName(name);
+            sysFileRepository.save(sysFile);
+        }
+    }
 
-    public Path downloadFile(SysFile file) throws IOException {
+
+    public void removeFile(SysFile sysFile) throws IOException {
+        fileStore.remove(Paths.get(sysFile.getStorePath()));
+        sysFileRepository.delete(sysFile);
+    }
+
+    /**
+     * download the file into local disk, be-careful you shell delete the file after using it.
+     *
+     * @param file the file of the system
+     * @return the file on the disk
+     * @throws IOException if the file-Store has any IO exception, i.e. the local disk has no space.
+     */
+    public Path downloadToLocal(SysFile file) throws IOException {
         return fileStore.downloadToTemp(Paths.get(file.getStorePath()));
     }
 

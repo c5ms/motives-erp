@@ -31,6 +31,7 @@ import java.util.Optional;
 public class SalesOrder extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "订单状态无效");
     public static final ErrorCode INVALID_BUDGET_STATUS = SimpleErrorCode.of("INVALID_BUDGET_STATUS", "订单预算状态无效");
+    public static final ErrorCode ORDER_SUBMIT_ERROR_QUOTE_UNBOUND = SimpleErrorCode.of("ORDER_SUBMIT_ERROR_QUOTE_UNBOUND", "订单需要绑定报价才能提交");
 
     /**
      * 订单编号(系统生成)
@@ -80,7 +81,7 @@ public class SalesOrder extends AbstractDomainRoot {
      * 成衣单件预算项构成
      */
     @Convert(converter = SalesOrderBudgetConverter.class)
-    @Column(name = "budget")
+    @Column(name = "budget",nullable = false)
     private SalesOrderBudget budget = SalesOrderBudget.empty();
 
     /**
@@ -316,7 +317,7 @@ public class SalesOrder extends AbstractDomainRoot {
 
     public void submit() {
         AssertionUtils.must(this.status == SalesOrderStatus.DRAFT, SalesOrder.INVALID_STATUS);
-        AssertionUtils.must(this.quotationStatus == SalesOrderQuotationStatus.COMPLETED, SalesOrder.INVALID_STATUS.message("订单需要绑定报价才能提交"));
+        AssertionUtils.must(this.quotationStatus == SalesOrderQuotationStatus.COMPLETED, SalesOrder.ORDER_SUBMIT_ERROR_QUOTE_UNBOUND);
         setStatus(SalesOrderStatus.EFFECTIVE);
     }
 }

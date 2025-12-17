@@ -19,6 +19,7 @@ import com.motiveschina.erp.domain.plan.material.MaterialPlanRepository;
 import com.motiveschina.erp.domain.plan.material.MaterialRequirement;
 import com.motiveschina.erp.domain.plan.production.ProductionPlanRepository;
 import com.motiveschina.erp.domain.plan.production.ProductionRequirement;
+import com.motiveschina.erp.domain.plan.production.ProductionSchedule;
 import com.motiveschina.erp.domain.purchase.*;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import lombok.RequiredArgsConstructor;
@@ -195,7 +196,14 @@ public class DevTestService {
             var scheduleQtyInt = schedulePending + overflowQty;
             var scheduleQty = BigDecimal.valueOf(scheduleQtyInt);
 
-            item.schedule(scheduleQty);
+            var schedule = ProductionSchedule.productionOrder(
+                item,
+                0L,
+                0L,
+                0L,
+                scheduleQty
+            );
+            item.schedule(schedule);
 
             result.append(String.format("- 任务ID: %d,  排产数量: %s\n",
                 item.getId(),

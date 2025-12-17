@@ -33,6 +33,16 @@ import DeliveryPlanType from "@/application/model/enums/DeliveryPlanType.ts";
 import DeliveryRequirementType from "@/application/model/enums/DeliveryRequirementType.ts";
 import DeliveryStatus from "@/application/model/enums/DeliveryStatus.ts";
 import StyleStatus from "@/application/model/enums/StyleStatus.ts";
+import PurchaseSettlementBizType from "@/application/model/enums/PurchaseSettlementBizType.ts";
+import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
+import MaterialPurchaseOrderStatus from "@/application/model/enums/MaterialPurchaseOrderStatus.ts";
+import MaterialPurchaseContractStatus from "@/application/model/enums/MaterialPurchaseContractStatus.ts";
+import PurchaseType from "@/application/model/enums/PurchaseType.ts";
+import PurchasePurpose from "@/application/model/enums/PurchasePurpose.ts";
+import ProductionOrderStatus from "@/application/model/enums/ProductionOrderStatus.ts";
+import ProductionOrderType from "@/application/model/enums/ProductionOrderType.ts";
+import ProductionMode from "@/application/model/enums/ProductionMode.ts";
+import ProductionContractStatus from "@/application/model/enums/ProductionContractStatus.ts";
 import MaterialPurchaseOrderStatus from "@/application/model/enums/MaterialPurchaseOrderStatus.ts";
 import MaterialPurchaseContractStatus from "@/application/model/enums/MaterialPurchaseContractStatus.ts";
 import PurchaseType from "@/application/model/enums/PurchaseType.ts";
@@ -75,6 +85,8 @@ export default {
   DeliveryPlanStatus: Dictionary.fromObject(DeliveryPlanStatus),
   DeliveryStatus: Dictionary.fromObject(DeliveryStatus),
   StyleStatus: Dictionary.fromObject(StyleStatus),
+  PurchaseSettlementBizType: Dictionary.fromObject(PurchaseSettlementBizType),
+  SettlementStatus: Dictionary.fromObject(SettlementStatus),
   MaterialPurchaseOrderStatus: Dictionary.fromObject(MaterialPurchaseOrderStatus),
   MaterialPurchaseContractStatus: Dictionary.fromObject(MaterialPurchaseContractStatus),
   PurchaseType: Dictionary.fromObject(PurchaseType),
