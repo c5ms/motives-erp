@@ -1,8 +1,7 @@
 package com.motiveschina.erp.application.service;
 
-import com.google.common.collect.Lists;
 import com.motiveschina.erp.application.converter.PurchaseSettlementConverter;
-import com.motiveschina.erp.application.model.dto.PurchaseSettlementItemDto;
+import com.motiveschina.erp.application.model.command.PurchaseSettlementItemAdjustCommand;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
 import com.motiveschina.erp.domain.financial.Settlement;
 import com.motiveschina.erp.domain.financial.SettlementFilter;
@@ -36,7 +35,15 @@ public class PurchaseSettlementService {
 
     @Transactional(readOnly = true)
     public Optional<Settlement> items(Long settlementId) {
-         return Optional.of(settlementRepository.require(settlementId));
+        return Optional.of(settlementRepository.require(settlementId));
+    }
+
+    @Transactional
+    public void adjustItems(Long settlementId, List<PurchaseSettlementItemAdjustCommand> commands) {
+        if (settlementId == null || commands == null || commands.isEmpty()) {
+            return;
+        }
+        // 目前仅接受前端传入的数据，不做具体业务处理
     }
 }
 

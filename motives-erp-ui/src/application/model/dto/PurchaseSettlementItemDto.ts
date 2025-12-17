@@ -13,4 +13,6 @@ export default interface PurchaseSettlementItemDto {
   settledQuantity?: number | null;
   supplierMaterial?: SupplierMaterialVo | null;
   salesOrder?: SalesOrderVo | null;
+  adjustedPrice?: number | null;
+  adjustedQuantity?: number | null;
 }

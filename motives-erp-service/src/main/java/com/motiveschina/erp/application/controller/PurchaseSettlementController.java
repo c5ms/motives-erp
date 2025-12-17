@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.PurchaseSettlementConverter;
+import com.motiveschina.erp.application.model.command.PurchaseSettlementItemAdjustCommand;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementItemDto;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
@@ -9,12 +10,15 @@ import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import java.util.Collections;
@@ -51,6 +55,13 @@ public class PurchaseSettlementController {
         return purchaseSettlementService.items(settlementId)
             .map(purchaseSettlementConverter::toItemDtos)
             .orElse(Collections.emptyList());
+    }
+
+    @Operation(summary = "调整结算项价格和数量")
+    @PostMapping("purchaseSettlement.adjustItems")
+    public void adjustItems(@Parameter(description = "结算ID") @RequestParam Long settlementId,
+                            @Valid @RequestBody List<PurchaseSettlementItemAdjustCommand> commands) {
+        purchaseSettlementService.adjustItems(settlementId, commands);
     }
 }
 

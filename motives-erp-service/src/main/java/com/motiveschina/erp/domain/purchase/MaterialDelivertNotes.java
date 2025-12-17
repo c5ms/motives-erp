@@ -38,14 +38,14 @@ public class MaterialDelivertNotes extends AbstractDomainRoot {
     /**
      * 采购单
      */
-    @OneToMany(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_purchase_order_id", nullable = false)
     private MaterialPurchaseOrder materialPurchaseOrder;
-    
+
     /**
      * 采购项目
      */
-    @OneToMany(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_purchase_item_id", nullable = false)
     private MaterialPurchaseItem materialPurchaseItem;
 

@@ -15,6 +15,10 @@ const purchaseSettlementApi = {
 
   items(settlementId: number) {
     return http.get<PurchaseSettlementItemDto[]>("purchaseSettlement.items", {settlementId});
+  },
+
+  adjustItems(settlementId: number, items: Array<{id: number; adjustedPrice: number | null; adjustedQuantity: number | null}>) {
+    return http.post<void>("purchaseSettlement.adjustItems", items, {params: {settlementId}});
   }
 };
 
