@@ -8,12 +8,9 @@
         </template>
         <template #buttons>
           <el-button-group>
-            <el-button type="success" :icon="Check" @click="handleSaveOrder()" v-if="orderDetail.isEditing" :loading="orderDetail.isWriting">保存</el-button>
+            <el-button type="primary" :icon="Check" @click="handleSaveOrder()" v-if="orderDetail.isEditing" :loading="orderDetail.isWriting">保存</el-button>
             <el-button type="primary" :icon="Edit" @click="orderDetail.startEdit()" v-if="!orderDetail.isEditing && productionOrderUtils.canEdit(orderDetail.data!)" :loading="orderDetail.isWriting">修改</el-button>
             <el-button type="primary" :icon="Back" @click="orderDetail.cancelEdit()" v-if="orderDetail.isEditing" :loading="orderDetail.isWriting">取消</el-button>
-          </el-button-group>
-          &nbsp;
-          <el-button-group>
             <el-button type="success" :icon="Check" @click="handleSubmit()" v-if="productionOrderUtils.canSubmit(orderDetail.data!)" :loading="orderDetail.isWriting">提交</el-button>
             <el-button type="warning" :icon="Close" @click="handleRevoke()" v-if="productionOrderUtils.canRevoke(orderDetail.data!)" :loading="orderDetail.isWriting">撤销</el-button>
             <el-button type="danger" :icon="Delete" @click="handleDelete()" v-if="productionOrderUtils.canDelete(orderDetail.data!)" :loading="orderDetail.isWriting">删除</el-button>
@@ -77,7 +74,7 @@
           <production-order-items v-if="orderDetail.data" :items="orderDetail.data.items || []" :order-id="orderDetail.data.id" :order-status="orderDetail.data.status" @saved="loadOrder"/>
         </el-tab-pane>
         <el-tab-pane label="加工合同">
-          <production-order-contract v-if="orderDetail.data" :contract="orderDetail.data.contract" :order-id="orderDetail.data.id!" :order-no="orderDetail.data.no" @saved="loadOrder" @submitted="loadOrder" @revoked="loadOrder"/>
+          <production-order-contract v-if="orderDetail.data" :contract="orderDetail.data.contract" :order-id="orderDetail.data.id!" :order-no="orderDetail.data.no" :order-status="orderDetail.data.status" @saved="loadOrder" @submitted="loadOrder" @revoked="loadOrder"/>
         </el-tab-pane>
       </el-tabs>
 

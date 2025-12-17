@@ -101,6 +101,9 @@ public class ProductionOrderService {
     public ProductionOrder revoke(Long id) {
         var order = productionOrderRepository.require(id);
         AssertionUtils.must(order.getStatus() == ProductionOrderStatus.EFFECTIVE, ProductionOrder.INVALID_STATUS);
+        if (order.getContract() != null && order.getContract().getStatus() == ProductionContractStatus.EFFECTIVE) {
+            throw new IllegalStateException("已提交合同的加工单不能撤销");
+        }
         productionPlanManager.unschedule(order);
         order.revoke();
         productionOrderRepository.save(order);
@@ -274,7 +277,7 @@ public class ProductionOrderService {
         productionOrderRepository.save(order);
 
         try {
-            if (order.getCustomer() != null && order.getFactory() != null && contract.getCompanyProfile() != null && contract.getClauseContent() != null && org.apache.commons.lang3.StringUtils.isNotBlank(contract.getClauseContent())) {
+            if (contract.canGenerate()) {
                 if (contract.getNo() == null) {
                     contract.setNo(ServiceUtils.nextNo(NoType.PRODUCTION_CONTRACT));
                 }

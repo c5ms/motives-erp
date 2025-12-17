@@ -7,6 +7,6 @@ public enum ProductionContractStatus implements DomainEnum {
     PENDING,
     /** 草稿 */
     DRAFT,
-    /** 已提交 */
-    SUBMITTED;
+    /** 生效 */
+    EFFECTIVE;
 }

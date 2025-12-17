@@ -8,14 +8,11 @@
       </template>
       <template #buttons>
         <el-button-group>
-          <el-button type="success" :icon="Check" @click="handleSaveContract()" v-if="contractDetail.isEditing" :loading="contractDetail.isWriting">保存</el-button>
+          <el-button type="primary" :icon="Save" @click="handleSaveContract()" v-if="contractDetail.isEditing" :loading="contractDetail.isWriting">保存</el-button>
           <el-button type="primary" :icon="Edit" @click="contractDetail.startEdit()" v-if="!contractDetail.isEditing && productionContractUtils.canEdit(contractDetail.data!)" :loading="contractDetail.isWriting">修改</el-button>
           <el-button type="primary" :icon="Back" @click="contractDetail.cancelEdit()" v-if="contractDetail.isEditing" :loading="contractDetail.isWriting">取消</el-button>
-        </el-button-group>
-        &nbsp;
-        <el-button-group>
-          <el-button type="success" :icon="Check" @click="handleSubmit()" v-if="productionContractUtils.canSubmit(contractDetail.data!)" :loading="contractDetail.isWriting">提交</el-button>
-          <el-button type="warning" :icon="Close" @click="handleRevoke()" v-if="productionContractUtils.canRevoke(contractDetail.data!)" :loading="contractDetail.isWriting">撤销</el-button>
+          <el-button type="success" :icon="Check" @click="handleSubmit()" v-if="canSubmitContract" :loading="contractDetail.isWriting">提交</el-button>
+          <el-button type="warning" :icon="Back" @click="handleRevoke()" v-if="productionContractUtils.canRevoke(contractDetail.data!)" :loading="contractDetail.isWriting">撤销</el-button>
         </el-button-group>
       </template>
       <el-form ref="contractForm" :model="contractDetail.data" label-width="6em" class="pr-4">
@@ -57,7 +54,7 @@
         </el-button-group>
       </template>
       <div class="overflow-auto">
-        <div v-if="hasContract" class="border rounded shadow bg-gray-50 h-screen overflow-hidden">
+        <div v-if="hasContract" class="bg-gray-50 h-screen overflow-hidden">
           <iframe :src="previewUrl" class="w-full h-full" frameborder="0"></iframe>
         </div>
         <div v-else class="text-sm leading-6 space-y-1 text-gray-400">
@@ -73,7 +70,7 @@
 <script setup lang="ts">
 import {computed, onMounted, ref, useTemplateRef, watch} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import {Back, Check, Close, Edit, FileText} from "@icon-park/vue-next";
+import {Back, Check, Close, Edit, FileText, Save} from "@icon-park/vue-next";
 import type {ProductionContractDto} from "@/application/model/dto/ProductionContractDto";
 import type ClauseDto from "@/application/model/dto/ClauseDto";
 import Notifier from "@/framework/util/Notifier.ts";
@@ -92,11 +89,14 @@ import productionContractUtils from "@/application/service/ProductionContractSer
 import type {FormInstance} from "element-plus";
 import type CompanyProfileDto from "@/application/model/dto/CompanyProfileDto.ts";
 import utils from "@/framework/util/Utils.ts";
+import type {ProductionOrderDto} from "@/application/model/dto/ProductionOrderDto";
+import ProductionOrderStatus from "@/application/model/enums/ProductionOrderStatus.ts";
 
 const props = defineProps<{
   contract: ProductionContractDto | null;
   orderId: number;
   orderNo?: string;
+  orderStatus?: string;
 }>();
 
 const emits = defineEmits(['saved', 'submitted', 'revoked']);
@@ -104,6 +104,14 @@ const emits = defineEmits(['saved', 'submitted', 'revoked']);
 const contractDetail = useDataDetail<ProductionContractDto>(props.contract);
 const contractForm = useTemplateRef<FormInstance>('contractForm');
 const hasContract = computed(() => !!props.contract?.contractFile?.id);
+
+const canSubmitContract = computed(() => {
+  if (!contractDetail.data?.id || !props.orderStatus) {
+    return false;
+  }
+  const order: ProductionOrderDto = {status: props.orderStatus} as ProductionOrderDto;
+  return productionContractUtils.canSubmit(contractDetail.data, order);
+});
 
 const previewUrl = computed(() => {
   const fileId = contractDetail.data?.contractFile?.id;

@@ -3,6 +3,7 @@ package com.motiveschina.erp.domain.production;
 import com.motiveschina.erp.domain.common.clause.Clause;
 import com.motiveschina.erp.domain.common.company.CompanyProfile;
 import com.motiveschina.erp.domain.common.file.SysFile;
+import com.motiveschina.erp.domain.production.ProductionOrderStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
@@ -107,20 +108,21 @@ public class ProductionContract extends AbstractDomainRoot {
     /**
      * 提交加工合同
      * <p>
-     * 将草稿状态的加工合同提交。
+     * 将草稿状态的加工合同提交，提交后生效。
      */
     public void submit() {
         AssertionUtils.must(this.status == ProductionContractStatus.DRAFT, INVALID_STATUS);
-        this.status = ProductionContractStatus.SUBMITTED;
+        AssertionUtils.must(this.productionOrder != null && this.productionOrder.getStatus() == ProductionOrderStatus.EFFECTIVE, INVALID_STATUS.message("只有生效的加工单才能提交合同"));
+        this.status = ProductionContractStatus.EFFECTIVE;
     }
 
     /**
      * 撤销加工合同
      * <p>
-     * 将已提交的加工合同撤销回草稿状态。
+     * 将已生效的加工合同撤销回草稿状态。
      */
     public void revoke() {
-        AssertionUtils.must(this.status == ProductionContractStatus.SUBMITTED, INVALID_STATUS);
+        AssertionUtils.must(this.status == ProductionContractStatus.EFFECTIVE, INVALID_STATUS);
         this.status = ProductionContractStatus.DRAFT;
     }
 
@@ -129,6 +131,32 @@ public class ProductionContract extends AbstractDomainRoot {
      */
     public boolean isPending() {
         return this.status == ProductionContractStatus.PENDING;
+    }
+
+    /**
+     * 判断合同是否可以生成合同文件
+     * <p>
+     * 合同需要满足以下条件才能生成文件：
+     * 1. 加工单必须有客户和加工厂
+     * 2. 合同必须有公司抬头
+     * 3. 合同必须有条款内容
+     *
+     * @return true 表示可以生成合同文件，false 表示不能生成
+     */
+    public boolean canGenerate() {
+        if (this.productionOrder == null) {
+            return false;
+        }
+        if (this.productionOrder.getCustomer() == null || this.productionOrder.getFactory() == null) {
+            return false;
+        }
+        if (this.companyProfile == null) {
+            return false;
+        }
+        if (this.clauseContent == null || this.clauseContent.isBlank()) {
+            return false;
+        }
+        return true;
     }
 
 }

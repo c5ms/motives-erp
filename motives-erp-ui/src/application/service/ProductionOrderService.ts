@@ -16,6 +16,12 @@ export default {
   },
 
   canRevoke(order: ProductionOrderDto) {
-    return !!order?.id && order.status === ProductionOrderStatus.EFFECTIVE.name;
+    if (!order?.id || order.status !== ProductionOrderStatus.EFFECTIVE.name) {
+      return false;
+    }
+    if (order.contract?.status === 'EFFECTIVE') {
+      return false;
+    }
+    return true;
   },
 };

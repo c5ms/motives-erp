@@ -2,6 +2,7 @@ package com.motiveschina.erp.domain.production;
 
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Factory;
+import com.motiveschina.erp.domain.production.ProductionContractStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
@@ -130,6 +131,9 @@ public class ProductionOrder extends AbstractDomainRoot {
      */
     public void revoke() {
         AssertionUtils.must(this.status == ProductionOrderStatus.EFFECTIVE, INVALID_STATUS);
+        if (this.contract != null && this.contract.getStatus() == ProductionContractStatus.EFFECTIVE) {
+            throw new IllegalStateException("已提交合同的加工单不能撤销");
+        }
         this.status = ProductionOrderStatus.DRAFT;
     }
 
