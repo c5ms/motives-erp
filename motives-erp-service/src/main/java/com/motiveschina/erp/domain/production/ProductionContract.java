@@ -63,7 +63,7 @@ public class ProductionContract extends AbstractDomainRoot {
     private ProductionContractStatus status = ProductionContractStatus.PENDING;
 
     /**
-     * 加工单价
+     * 合同单价
      * <p>
      * 每件成衣的加工单价。
      */
@@ -71,7 +71,7 @@ public class ProductionContract extends AbstractDomainRoot {
     private BigDecimal unitPrice = BigDecimal.ZERO;
 
     /**
-     * 总价
+     * 合同总价
      * <p>
      * 根据加工单价和加工数量汇总计算的总价。
      */

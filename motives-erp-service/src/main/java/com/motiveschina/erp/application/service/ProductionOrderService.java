@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.dto.ProductionOrderDto;
 import com.motiveschina.erp.application.model.dto.ProductionOrderItemDto;
 import com.motiveschina.erp.application.model.query.ProductionOrderQuery;
+import com.motiveschina.erp.application.service.support.FileManager;
 import com.motiveschina.erp.application.service.support.ProductionPlanManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.clause.ClauseRepository;
@@ -41,6 +42,7 @@ public class ProductionOrderService {
     private final ProductionPlanManager productionPlanManager;
     private final ProductionPlanRepository productionPlanRepository;
     private final ProductionContractGenerator productionContractGenerator;
+    private final FileManager fileManager;
 
     @Transactional(rollbackFor = Exception.class)
     public ProductionOrder save(ProductionOrderDto dto) {
@@ -74,7 +76,9 @@ public class ProductionOrderService {
         }
 
         order.recalculateTotalAmount();
-        return productionOrderRepository.save(order);
+        var savedOrder = productionOrderRepository.save(order);
+        regenerateContractIfNeeded(savedOrder);
+        return savedOrder;
     }
 
     @Transactional(readOnly = true)
@@ -158,7 +162,8 @@ public class ProductionOrderService {
             saved.add(item);
         }
         order.recalculateTotalAmount();
-        productionOrderRepository.save(order);
+        var savedOrder = productionOrderRepository.save(order);
+        regenerateContractIfNeeded(savedOrder);
         return saved;
     }
 
@@ -179,7 +184,8 @@ public class ProductionOrderService {
             if (!itemsToRemove.isEmpty()) {
                 order.getItems().removeAll(itemsToRemove);
                 order.recalculateTotalAmount();
-                productionOrderRepository.save(order);
+                var savedOrder = productionOrderRepository.save(order);
+                regenerateContractIfNeeded(savedOrder);
             }
         }
     }
@@ -204,7 +210,8 @@ public class ProductionOrderService {
         }
 
         order.recalculateTotalAmount();
-        productionOrderRepository.save(order);
+        var savedOrder = productionOrderRepository.save(order);
+        regenerateContractIfNeeded(savedOrder);
         return item;
     }
 
@@ -342,6 +349,7 @@ public class ProductionOrderService {
             contract.setNo(ServiceUtils.nextNo(NoType.PRODUCTION_CONTRACT));
         }
         try {
+            fileManager.removeFile(contract.getContractFile());
             var sysFile = productionContractGenerator.generateContract(contract);
             contract.setContractFile(sysFile);
             productionOrderRepository.save(order);
@@ -349,6 +357,32 @@ public class ProductionOrderService {
             throw new RuntimeException("生成合同文件失败: " + e.getMessage(), e);
         }
         return contract;
+    }
+
+    /**
+     * 如果合同已经生成过，则重新生成合同文件
+     *
+     * @param order 加工单
+     */
+    private void regenerateContractIfNeeded(ProductionOrder order) {
+        var contract = order.getContract();
+        if (contract == null) {
+            return;
+        }
+        if (contract.getNo() == null || contract.getContractFile() == null) {
+            return;
+        }
+        if (!contract.canGenerate()) {
+            return;
+        }
+        try {
+            fileManager.removeFile(contract.getContractFile());
+            var sysFile = productionContractGenerator.generateContract(contract);
+            contract.setContractFile(sysFile);
+            productionOrderRepository.save(order);
+        } catch (Exception e) {
+            throw new RuntimeException("重新生成合同文件失败: " + e.getMessage(), e);
+        }
     }
 
 }

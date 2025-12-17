@@ -24,7 +24,7 @@
           <el-input v-if="contractDetail.isEditing" v-model.trim="contractDetail.data.signingPlace" maxlength="50" clearable/>
           <span v-else>{{ contractDetail.data.signingPlace || '-' }}</span>
         </el-form-item>
-        <el-form-item label="加工单价" prop="unitPrice">
+        <el-form-item label="合同单价" prop="unitPrice">
           <el-input-number v-if="contractDetail.isEditing" v-model="contractDetail.data.unitPrice" :precision="2" :min="0" :controls="false" align="left" />
           <span v-else>{{ contractDetail.data.unitPrice || '-' }}</span>
         </el-form-item>

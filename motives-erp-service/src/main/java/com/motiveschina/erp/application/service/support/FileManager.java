@@ -72,8 +72,7 @@ public class FileManager {
         return sysFile;
     }
 
-    public void updateFile(Long id, String name, byte[] bytes) throws IOException {
-        var sysFile = sysFileRepository.require(id);
+    public void updateFile(SysFile sysFile, String name, byte[] bytes) throws IOException {
         try (var inputStream = new ByteArrayInputStream(bytes)) {
             fileStore.remove(Paths.get(sysFile.getStorePath()));
             fileStore.store(name, inputStream);
@@ -83,8 +82,8 @@ public class FileManager {
         }
     }
 
-    public void removeFile(Long id) throws IOException {
-        var sysFile = sysFileRepository.require(id);
+
+    public void removeFile(SysFile sysFile) throws IOException {
         fileStore.remove(Paths.get(sysFile.getStorePath()));
         sysFileRepository.delete(sysFile);
     }

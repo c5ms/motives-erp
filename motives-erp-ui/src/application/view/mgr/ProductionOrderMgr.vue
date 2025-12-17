@@ -35,13 +35,13 @@
           <el-table-column label="加工模式" prop="productionMode" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ProductionMode)"/>
           <el-table-column label="加工单类型" prop="type" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ProductionOrderType)"/>
           <el-table-column label="交期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-          <el-table-column label="加工单价" prop="unitPrice" width="100" align="right" :formatter="appGridFormatter.number()"/>
-          <el-table-column label="总价" prop="totalAmount" width="100" align="right" :formatter="appGridFormatter.number()"/>
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ProductionOrderStatus)"/>
           <el-table-column label="合同编号" width="140" v-slot="{row}">
             <span v-if="row.contract?.no">{{ row.contract.no }}</span>
             <span v-else class="text-gray-400">-</span>
           </el-table-column>
+          <el-table-column label="合同单价" prop="contract.unitPrice" width="100" align="right" :formatter="appGridFormatter.number()"/>
+          <el-table-column label="合同总价" prop="contract.totalAmount" width="100" align="right" :formatter="appGridFormatter.number()"/>
           <el-table-column label="合同状态" width="100" align="center" v-slot="{row}">
             <app-dict-render v-if="row.contract?.status" :dictionary="SysDictionary.ProductionContractStatus" :value="row.contract.status"/>
             <span v-else class="text-gray-400">-</span>
