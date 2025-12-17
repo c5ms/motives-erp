@@ -139,8 +139,8 @@ public class ProductionOrder extends AbstractDomainRoot {
     /**
      * 总加工数量
      */
-    @Column(name = "total_quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal totalQuantity = BigDecimal.ZERO;
+    @Column(name = "total_quantity")
+    private Integer totalQuantity = 0;
 
     /**
      * 加工合同
@@ -179,7 +179,7 @@ public class ProductionOrder extends AbstractDomainRoot {
         }
         var unitPrice = Objects.requireNonNullElse(this.fee.getUnitPrice(), BigDecimal.ZERO);
         var totalQuantity = calculateTotalQuantity();
-        this.fee.setTotalAmount(unitPrice.multiply(totalQuantity));
+        this.fee.setTotalAmount(unitPrice.multiply(BigDecimal.valueOf(totalQuantity)));
     }
 
     /**
@@ -187,9 +187,9 @@ public class ProductionOrder extends AbstractDomainRoot {
      * <p>
      * 根据所有加工明细的数量自动合计。
      */
-    public BigDecimal calculateTotalQuantity() {
+    public Integer calculateTotalQuantity() {
         if (this.items == null || this.items.isEmpty()) {
-            this.totalQuantity = BigDecimal.ZERO;
+            this.totalQuantity = 0;
             return this.totalQuantity;
         }
         var quantity = this.items.stream()
@@ -198,7 +198,8 @@ public class ProductionOrder extends AbstractDomainRoot {
             .filter(Objects::nonNull)
             .map(ProductionOrderDetail::getQuantity)
             .filter(Objects::nonNull)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
+            .mapToInt(Integer::intValue)
+            .sum();
         this.totalQuantity = quantity;
         return this.totalQuantity;
     }

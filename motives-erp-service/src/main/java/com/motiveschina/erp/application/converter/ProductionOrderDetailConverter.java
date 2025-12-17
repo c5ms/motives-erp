@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.Optional;
 
 @Component
@@ -37,7 +38,7 @@ public class ProductionOrderDetailConverter {
             .salesOrderId(detail.getSalesOrderId())
             .salesOrderItemId(detail.getSalesOrderItemId())
             .salesOrderItem(salesOrderItemOpt.map(salesOrderConverter::toItemVo).orElse(null))
-            .quantity(detail.getQuantity())
+            .quantity(detail.getQuantity() != null ? BigDecimal.valueOf(detail.getQuantity()) : null)
             .productionOrderItemId(detail.getProductionOrderItem() != null ? detail.getProductionOrderItem().getId() : null)
             .build();
     }

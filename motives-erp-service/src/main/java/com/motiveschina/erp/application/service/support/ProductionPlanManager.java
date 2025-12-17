@@ -118,7 +118,7 @@ public class ProductionPlanManager {
         for (ProductionOrderItem orderItem : productionOrder.getItems()) {
             var plan = productionPlanRepository.require(orderItem.getProductionPlanId());
             for (ProductionOrderDetail orderDetail : orderItem.getDetails()) {
-                if(orderDetail.getQuantity().compareTo(BigDecimal.ZERO)<=0){
+                if(orderDetail.getQuantity() == null || orderDetail.getQuantity() <= 0){
                     continue;
                 }
 
@@ -127,7 +127,7 @@ public class ProductionPlanManager {
                     productionOrder.getId(),
                     orderItem.getId(),
                     orderDetail.getId(),
-                    orderDetail.getQuantity()
+                    BigDecimal.valueOf(orderDetail.getQuantity())
                 );
             }
             productionPlanRepository.save(plan);

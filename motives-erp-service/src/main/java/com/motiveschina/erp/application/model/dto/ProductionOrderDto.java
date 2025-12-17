@@ -101,7 +101,7 @@ public class ProductionOrderDto {
     private BigDecimal totalAmount;
 
     @Schema(description = "总加工数量", accessMode = Schema.AccessMode.READ_ONLY)
-    private BigDecimal totalQuantity;
+    private Integer totalQuantity;
 
     @Schema(description = "状态")
     private ProductionOrderStatus status;

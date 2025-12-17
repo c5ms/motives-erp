@@ -166,7 +166,7 @@ public class ProductionOrderService {
                 detail.setSalesOrderItemId(requirement.getSalesOrderItemId());
                 detail.setCustomer(plan.getCustomer());
                 detail.setStyleNo(plan.getStyleNo());
-                detail.setQuantity(java.math.BigDecimal.valueOf(schedulePending));
+                detail.setQuantity(schedulePending);
                 item.getDetails().add(detail);
             }
 
@@ -214,7 +214,7 @@ public class ProductionOrderService {
                     .filter(i -> Objects.equals(detailDto.getId(), i.getId()))
                     .findFirst()
                     .orElseThrow(() -> new IllegalArgumentException("加工明细不存在"));
-                detail.setQuantity(Optional.ofNullable(detailDto.getQuantity()).orElse(BigDecimal.ZERO));
+                detail.setQuantity(Optional.ofNullable(detailDto.getQuantity()).map(BigDecimal::intValue).orElse(0));
             }
         }
 

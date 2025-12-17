@@ -32,8 +32,9 @@
         </el-table-column>
         <el-table-column label="加工数量" prop="item.quantity" width="150" align="right">
           <template #default="{row}">
-            <inline-editor v-if="row.isEditing && !readonly" v-model="row.item.quantity" type="number" :precision="2" :min="0" :is-editing="row.isEditing" @change="handleDetailChange(row)"/>
-            <span v-else>{{ row.item.quantity != null ? utils.formatter.number(row.item.quantity, {digits: 2}) : '-' }}</span>
+            <inline-editor :isEditing="row.isEditing && !readonly" v-model="row.item.quantity" type="number"  @change="handleDetailChange(row)">
+              {{ row.item.quantity != null ? utils.formatter.number(row.item.quantity, {digits: 2}) : '-' }}
+            </inline-editor>
           </template>
         </el-table-column>
       </el-table>
