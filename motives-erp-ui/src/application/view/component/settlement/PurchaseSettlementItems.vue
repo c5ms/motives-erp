@@ -71,6 +71,15 @@
                          @change="() => onItemChanged(row)"/>
           <span v-else> {{row.item.quantity ?? 0}} </span>
         </el-table-column>
+        <el-table-column label="结算总金额" prop="item.adjustedQuantity" width="100" align="right" header-align="center" v-slot="{row}">
+          <inline-editor v-if="row.isEditing"
+                         v-model="row.item.adjustedQuantity"
+                         type="number"
+                         :precision="2"
+                         :is-editing="row.isEditing"
+                         @change="() => onItemChanged(row)"/>
+          <span v-else> {{row.item.quantity ?? 0}} </span>
+        </el-table-column>
         <el-table-column label="操作" width="120" align="center" header-align="center" v-slot="{row}">
           <app-array-editor-state :item="row"/>
           <el-button-group>
