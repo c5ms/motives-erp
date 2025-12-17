@@ -4,6 +4,7 @@ import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.MaterialFulfillmentDto;
 import com.motiveschina.erp.application.model.dto.MaterialPlanDto;
 import com.motiveschina.erp.application.model.dto.MaterialRequirementDto;
+import com.motiveschina.erp.application.model.vo.MaterialPlanVo;
 import com.motiveschina.erp.domain.plan.material.MaterialFulfillment;
 import com.motiveschina.erp.domain.plan.material.MaterialPlan;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanRepository;
@@ -32,6 +33,16 @@ public class MaterialPlanConverter {
         return materialPlanRepository.findById(id).map(this::toPlanDto);
     }
 
+    /**
+     * 对外统一的 VO 转换方法，保持与其他 Converter 一致的命名
+     */
+    public Optional<MaterialPlanVo> toVo(Long id) {
+        if (id == null) {
+            return Optional.empty();
+        }
+        return materialPlanRepository.findById(id).map(this::toVo);
+    }
+
     public MaterialPlanDto toPlanDto(MaterialPlan plan) {
         if (plan == null) {
             return null;
@@ -57,6 +68,50 @@ public class MaterialPlanConverter {
             .orElse(null);
 
         return MaterialPlanDto.builder()
+            .id(plan.getId())
+            .materialId(plan.getMaterial() != null ? plan.getMaterial().getId() : null)
+            .material(materialConverter.toVo(plan.getMaterial() != null ? plan.getMaterial().getId() : null).orElse(null))
+            .demandQty(plan.getQuantity() != null ? plan.getQuantity().getDemandQty() : null)
+            .acquiredQty(plan.getQuantity() != null ? plan.getQuantity().getAcquiredQty() : null)
+            .pendingQty(plan.getQuantity() != null ? plan.getQuantity().getPendingQty() : null)
+            .status(plan.getStatus())
+            .salesOrderMaterialId(plan.getSalesOrderMaterialId())
+            .salesOrderMaterial(salesOrderMaterialVo)
+            .customerId(plan.getCustomer() != null ? plan.getCustomer().getId() : null)
+            .customer(customerConverter.toVo(plan.getCustomer() != null ? plan.getCustomer().getId() : null).orElse(null))
+            .styleNo(plan.getStyleNo())
+            .type(plan.getType())
+            .salesOrderId(plan.getSalesOrderId())
+            .salesOrder(salesOrderConverter.toVo(plan.getSalesOrderId()).orElse(null))
+            .requirements(toRequirementDtos(plan.getRequirements()))
+            .build();
+    }
+
+    public MaterialPlanVo toVo(MaterialPlan plan) {
+        if (plan == null) {
+            return null;
+        }
+        var materialConverter = SpringUtil.getBean(com.motiveschina.erp.application.converter.MaterialConverter.class);
+        var customerConverter = SpringUtil.getBean(CustomerConverter.class);
+        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
+        var salesOrderMaterialRepository = SpringUtil.getBean(SalesOrderMaterialRepository.class);
+
+        var salesOrderMaterialVo = Optional.ofNullable(plan.getSalesOrderMaterialId())
+            .flatMap(salesOrderMaterialRepository::findById)
+            .map(salesOrderMaterial -> com.motiveschina.erp.application.model.vo.SalesOrderMaterialVo.builder()
+                .id(salesOrderMaterial.getId())
+                .category(salesOrderMaterial.getCategory())
+                .part(salesOrderMaterial.getPart())
+                .subcategory(salesOrderMaterial.getSubcategory())
+                .specification(salesOrderMaterial.getSpecification())
+                .composition(salesOrderMaterial.getComposition())
+                .consumption(salesOrderMaterial.getConsumption())
+                .lossRate(salesOrderMaterial.getLossRate())
+                .unit(salesOrderMaterial.getUnit())
+                .build())
+            .orElse(null);
+
+        return MaterialPlanVo.builder()
             .id(plan.getId())
             .materialId(plan.getMaterial() != null ? plan.getMaterial().getId() : null)
             .material(materialConverter.toVo(plan.getMaterial() != null ? plan.getMaterial().getId() : null).orElse(null))

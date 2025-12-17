@@ -58,6 +58,15 @@ public class MaterialPurchaseDetailDto {
     @Schema(description = "采购单价")
     private BigDecimal price;
 
+    @Schema(description = "需求数量")
+    private BigDecimal demandQty;
+
+    @Schema(description = "已采数量")
+    private BigDecimal acquiredQty;
+
+    @Schema(description = "待采数量")
+    private BigDecimal pendingQty;
+
     @Schema(description = "采购项ID")
     private Long materialPurchaseItemId;
 }

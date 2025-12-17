@@ -28,7 +28,7 @@
         </el-table-column>
         <el-table-column label="物料" prop="item.material.name" width="200">
           <template #default="{row}">
-            <material-select v-if="row.isEditing" v-model="row.item.materialId" :category="props.item.materialCategory" @select="handleMaterialChange(row)"/>
+            <material-select v-if="row.isEditing" v-model="row.item.materialId" :category="props.item.materialCategory" @change="handleMaterialChange(row)"/>
             <span v-else>{{ row.item.material?.name || '-' }}</span>
           </template>
         </el-table-column>

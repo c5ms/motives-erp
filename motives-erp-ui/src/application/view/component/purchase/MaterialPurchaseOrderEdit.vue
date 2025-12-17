@@ -32,6 +32,12 @@
                 <customer-select v-if="orderDetail.isEditing" v-model="orderDetail.data.customerId" clearable/>
                 <span v-if="!orderDetail.isEditing">{{ orderDetail.data.customer?.name || '-' }}</span>
               </el-form-item>
+              <el-form-item label="公司抬头" prop="companyProfileId">
+                <el-select v-if="orderDetail.isEditing" v-model="orderDetail.data.companyProfileId" clearable placeholder="请选择公司抬头" style="width: 100%">
+                  <el-option v-for="cp in companyProfiles" :key="cp.id" :label="cp.name" :value="cp.id"/>
+                </el-select>
+                <span v-if="!orderDetail.isEditing">{{ orderDetail.data.companyProfile?.name || '-' }}</span>
+              </el-form-item>
               <el-form-item label="款号" prop="styleNo" :rules="[{required:true,message:'款号必填'}]">
                 <el-input v-if="orderDetail.isEditing" v-model.trim="orderDetail.data.styleNo" :disabled="!!orderDetail.data?.id" maxlength="50" clearable/>
                 <span v-if="!orderDetail.isEditing">{{ orderDetail.data.styleNo || '-' }}</span>
@@ -110,6 +116,8 @@ import {get} from "@vueuse/core";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import materialPurchaseOrderUtils from "@/application/service/MaterialPurchaseOrderService.ts";
 import type {MaterialPurchaseItemDto} from "@/application/model/dto/MaterialPurchaseItemDto.ts";
+import type CompanyProfileDto from "@/application/model/dto/CompanyProfileDto.ts";
+import companyProfileApi from "@/application/api/companyProfileApi.ts";
 
 const props = defineProps<{
   id: number;
@@ -120,6 +128,7 @@ const emits = defineEmits(['saved', 'submit', 'deleted'])
 const orderDetail = useDataDetail<MaterialPurchaseOrderDto>()
 const orderForm = useTemplateRef<FormInstance>('orderForm')
 const purchaseItems = ref<MaterialPurchaseItemDto[]>([])
+const companyProfiles = ref<CompanyProfileDto[]>([])
 
 const totalQuantity = computed(() => {
   if (!purchaseItems.value || purchaseItems.value.length === 0) {
@@ -132,6 +141,7 @@ const totalQuantity = computed(() => {
 const loadOrder = async () => {
   try {
     orderDetail.startLoading();
+    await loadCompanyProfiles();
     const order = await materialPurchaseOrderApi.getById(props.id);
     orderDetail.load(order)
     // 加载采购项目列表以计算采购数量
@@ -162,6 +172,15 @@ const handleItemsSaved = async () => {
     }
   }
   await loadOrder();
+};
+
+const loadCompanyProfiles = async () => {
+  try {
+    const result = await companyProfileApi.query({} as any, {page: 0, size: 200});
+    companyProfiles.value = result.items || [];
+  } catch (error) {
+    console.error('加载公司抬头失败:', error);
+  }
 };
 
 const handleSaveOrder = async () => {
