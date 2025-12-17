@@ -6,7 +6,9 @@ import com.motiveschina.erp.domain.order.SalesOrderItem;
 import com.motiveschina.erp.domain.order.SalesOrderMaterial;
 import com.motiveschina.erp.domain.order.SalesOrderMaterialRepository;
 import com.motiveschina.erp.domain.plan.material.*;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.purchase.MaterialPurchaseDetail;
+import com.motiveschina.erp.domain.purchase.MaterialPurchaseItem;
+import com.motiveschina.erp.domain.purchase.MaterialPurchaseOrder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -23,34 +25,55 @@ public class MaterialPlanManager {
     private final MaterialRepository materialRepository;
     private final MaterialPlanRepository materialPlanRepository;
     private final SalesOrderMaterialRepository salesOrderMaterialRepository;
+    private final MaterialFulfillmentRepository materialFulfillmentRepository;
 
-    public void generateFor(SalesOrderMaterial soMaterial, List<SalesOrder> orders) {
-        var plans = orders.stream()
+    public List<MaterialPlan> generateFor(SalesOrderMaterial soMaterial, List<SalesOrder> orders) {
+        return orders.stream()
             .filter(SalesOrder::isEffective)
             .map(order -> generateFor(soMaterial, order))
             .toList();
-        soMaterial.updateProgress(plans);
     }
 
-    public void purchaseFor(Long planId, Long requirementId, BigDecimal quantity, Long purchaseOrderId, Long purchaseOrderItemId) {
-        var plan = materialPlanRepository.require(planId);
-        var fulfillment = MaterialFulfillment.purchase(purchaseOrderId, purchaseOrderItemId, quantity);
-        plan.addFulfillment(requirementId, fulfillment);
-        materialPlanRepository.save(plan);
+    public void fulfill(MaterialPurchaseOrder purchaseOrder) {
+        for (MaterialPurchaseItem purchaseItem : purchaseOrder.getItems()) {
+            var plan = materialPlanRepository.require(purchaseItem.getMaterialPlanId());
+            for (MaterialPurchaseDetail purchaseDetail : purchaseItem.getDetails()) {
+                var fulfillment = MaterialFulfillment.purchase(
+                    purchaseOrder.getId(),
+                    purchaseItem.getId(),
+                    purchaseDetail.getId(),
+                    purchaseDetail.getQuantity()
+                );
+                plan.addFulfillment(purchaseDetail.getMaterialRequirementId(), fulfillment);
+            }
+            handlePlanFulfilled(plan);
+        }
+    }
 
+    public void unfulfill(MaterialPurchaseOrder purchaseOrder) {
+        for (MaterialPurchaseItem purchaseItem : purchaseOrder.getItems()) {
+            var plan = materialPlanRepository.require(purchaseItem.getMaterialPlanId());
+            for (MaterialPurchaseDetail purchaseDetail : purchaseItem.getDetails()) {
+                plan.removeFulfillment(
+                    purchaseDetail.getMaterialRequirementId(),
+                    purchaseOrder.getId(),
+                    purchaseItem.getId(),
+                    purchaseDetail.getId()
+                );
+            }
+            handlePlanFulfilled(plan);
+        }
+    }
+
+    private void handlePlanFulfilled(MaterialPlan plan) {
         if (plan.getType() == MaterialPlanType.SALES_ORDER) {
             var plans = materialPlanRepository.findBySalesOrderMaterialId(plan.getSalesOrderMaterialId());
             var soMaterial = salesOrderMaterialRepository.require(plan.getSalesOrderMaterialId());
             soMaterial.updateProgress(plans);
             salesOrderMaterialRepository.save(soMaterial);
         }
-    }
 
-    public boolean hasAnyFulfills(SalesOrderMaterial soMaterial) {
-        return materialPlanRepository
-            .findBySalesOrderIdAndSalesOrderMaterialId(soMaterial.getOrderId(), soMaterial.getId())
-            .map(MaterialPlan::hasAcquiredAny)
-            .orElse(false);
+        materialPlanRepository.save(plan);
     }
 
     private MaterialPlan generateFor(SalesOrderMaterial soMaterial, SalesOrder order) {
@@ -105,8 +128,13 @@ public class MaterialPlanManager {
             .add(BigDecimal.valueOf(item.getTotalQuantity()).multiply(consumption))
             .add(BigDecimal.valueOf(item.getTotalQuantity()).multiply(lossRate))
             .divide(BigDecimal.ONE, 0, RoundingMode.UP);
-
     }
 
+    public boolean hasAnyFulfills(SalesOrder order) {
+        return materialPlanRepository.countBySalesOrderId(order.getId()) > 0;
+    }
 
+    public boolean hasAnyFulfills(SalesOrderMaterial soMaterial) {
+        return materialFulfillmentRepository.countBySalesOrderMaterialId(soMaterial.getId()) > 0;
+    }
 }

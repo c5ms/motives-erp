@@ -18,7 +18,6 @@ import lombok.Setter;
 import org.apache.commons.collections4.CollectionUtils;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.List;
 import java.util.Optional;
 
@@ -266,13 +265,11 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     }
 
 
-
-
     /**
      * 提交物料
      */
     public void submit() {
-        AssertionUtils.must(this.hasConsumption(), INVALID_STATUS.message("物料用量为0，不可提交"));
+        AssertionUtils.must(this.hasConsumption(), INVALID_STATUS.message("物料用量未配置，不可提交"));
         this.status = SalesOrderMaterialStatus.SUBMITTED;
     }
 
@@ -290,7 +287,13 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
 
     private boolean hasConsumption() {
         if (this.isConsumptionSeparated) {
-            return CollectionUtils.isNotEmpty(this.consumptions);
+            if (CollectionUtils.isEmpty(this.consumptions)) {
+                return false;
+            }
+            return this.consumptions.stream().anyMatch(c -> NumberUtil.isGreater(c.getMaterialConsumption(), BigDecimal.ZERO));
+        }
+        if (null == this.consumption) {
+            return false;
         }
         return NumberUtil.isGreater(this.consumption, BigDecimal.ZERO);
     }
@@ -311,7 +314,7 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
      */
     public boolean isReadyForMrp() {
         return this.acquireType == SalesOrderMaterialAcquireType.SELF_PURCHASE &&
-               this.status == SalesOrderMaterialStatus.SUBMITTED;
+            this.status == SalesOrderMaterialStatus.SUBMITTED;
     }
 
     @PrePersist
