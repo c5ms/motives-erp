@@ -90,6 +90,11 @@
               <span>{{ row.supplierMaterial?.name || '-' }}</span>
             </template>
           </el-table-column>
+          <el-table-column label="颜色" prop="supplierMaterial.name" min-width="160">
+            <template #default="{row}">
+              <span>{{ row.supplierMaterial?.name || '-' }}</span>
+            </template>
+          </el-table-column>
           <el-table-column label="规格说明" prop="supplierMaterial.specification" min-width="160">
             <template #default="{row}">
               <span>{{ row.supplierMaterial?.specification || '-' }}</span>
