@@ -1,0 +1,16 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="run-local" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <option name="ACTIVE_PROFILES" value="local" />
+    <module name="motives-erp-service" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="com.motiveschina.ErpApplication" />
+    <extension name="coverage">
+      <pattern>
+        <option name="PATTERN" value="com.motiveschina.*" />
+        <option name="ENABLED" value="true" />
+      </pattern>
+    </extension>
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

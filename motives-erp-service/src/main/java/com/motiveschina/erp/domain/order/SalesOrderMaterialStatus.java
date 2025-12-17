@@ -21,10 +21,6 @@ public enum SalesOrderMaterialStatus implements DomainEnum {
     /**
      * 已撤销
      */
-    CANCELED,
-    /**
-     * 已作废
-     */
-    INVALID;
+    CANCELED;
 
 }

@@ -28,6 +28,9 @@ public class MaterialFulfillment {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private MaterialRequirement requirement;
 
+    @Column(name = "sales_order_material_id", nullable = false)
+    private Long salesOrderMaterialId;
+
     @Column(name = "type", nullable = false, length = 20)
     private MaterialFulfillmentType type;
 
@@ -37,13 +40,22 @@ public class MaterialFulfillment {
     @Column(name = "purchase_item_id")
     private Long purchaseItemId;
 
+    @Column(name = "purchase_detail_id")
+    private Long purchaseDetailId;
+
     @Column(name = "transfer_order_id")
     private Long transferOrderId;
 
     @Column(name = "qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal qty = BigDecimal.valueOf(0);
 
-    public static MaterialFulfillment purchase(Long purchaseOrderId, Long purchaseOrderItemId, BigDecimal quantity) {
+    public static MaterialFulfillment purchase(Long purchaseOrderId,
+                                               Long purchaseOrderItemId,
+                                               Long purchaseOrderDetailId,
+                                               BigDecimal quantity) {
+        if (purchaseOrderId == null || purchaseOrderItemId == null || purchaseOrderDetailId == null) {
+            throw new IllegalArgumentException("采购单ID、采购单条目ID、采购单条目明细ID不能为空");
+        }
         if (quantity.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("采购数量不能小于等于0");
         }
@@ -51,6 +63,7 @@ public class MaterialFulfillment {
         fulfillment.setType(MaterialFulfillmentType.PURCHASE);
         fulfillment.setPurchaseOrderId(purchaseOrderId);
         fulfillment.setPurchaseItemId(purchaseOrderItemId);
+        fulfillment.setPurchaseDetailId(purchaseOrderDetailId);
         fulfillment.setQty(quantity);
         return fulfillment;
     }

@@ -1,0 +1,60 @@
+import http from "@/application/common/http.ts";
+import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
+import type {MaterialPurchaseOrderQuery} from "@/application/model/query/MaterialPurchaseOrderQuery";
+import type {MaterialPurchaseOrderDto} from "@/application/model/dto/MaterialPurchaseOrderDto";
+import type {MaterialPurchaseItemDto} from "@/application/model/dto/MaterialPurchaseItemDto";
+import type {MaterialPurchaseDetailDto} from "@/application/model/dto/MaterialPurchaseDetailDto";
+import type MaterialPlanDto from "@/application/model/dto/MaterialPlanDto";
+
+const materialPurchaseOrderApi = {
+  query(params: MaterialPurchaseOrderQuery, page: PageQuery) {
+    return http.get<PageResult<MaterialPurchaseOrderDto>>('materialPurchaseOrder.query', {...params, ...page})
+  },
+
+  getById(id: number) {
+    return http.get<MaterialPurchaseOrderDto>(`materialPurchaseOrder.getById?id=${id}`)
+  },
+
+  save(dto: MaterialPurchaseOrderDto) {
+    return http.post<MaterialPurchaseOrderDto>('materialPurchaseOrder.save', dto)
+  },
+
+  delete(id: number) {
+    return http.post(`materialPurchaseOrder.delete?id=${id}`)
+  },
+
+  submit(id: number) {
+    return http.post<MaterialPurchaseOrderDto>(`materialPurchaseOrder.submit?id=${id}`)
+  },
+
+  saveItems(orderId: number, items: MaterialPurchaseItemDto[]) {
+    return http.post<MaterialPurchaseItemDto[]>(`materialPurchaseOrder.saveItems?orderId=${orderId}`, items)
+  },
+
+  deleteItems(itemIds: number[]) {
+    return http.post(`materialPurchaseOrder.deleteItems`, itemIds)
+  },
+
+  listItems(orderId: number) {
+    return http.get<MaterialPurchaseItemDto[]>(`materialPurchaseOrder.listItems?orderId=${orderId}`)
+  },
+
+  saveDetails(itemId: number, details: MaterialPurchaseDetailDto[]) {
+    return http.post<MaterialPurchaseDetailDto[]>(`materialPurchaseOrder.saveDetails?itemId=${itemId}`, details)
+  },
+
+  deleteDetails(detailIds: number[]) {
+    return http.post(`materialPurchaseOrder.deleteDetails`, detailIds)
+  },
+
+  listDetails(itemId: number) {
+    return http.get<MaterialPurchaseDetailDto[]>(`materialPurchaseOrder.listDetails?itemId=${itemId}`)
+  },
+
+  listAvailableMaterialPlans(orderId: number) {
+    return http.get<MaterialPlanDto[]>(`materialPurchaseOrder.listAvailableMaterialPlans?orderId=${orderId}`)
+  }
+};
+
+export default materialPurchaseOrderApi;
+

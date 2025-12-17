@@ -219,15 +219,10 @@ watch(showOrderSelector, (newVal) => {
 
 const handleUnbindOrder = async (order: SalesOrderDto) => {
   await Notifier.messageConfirm(`确定要移除订单 ${order.no} 的绑定关系吗？`)
-  try {
-    await salesOrderPlanApi.removeOrders(props.plan.id!, [order.id!])
-    Notifier.messageSuccess('移除成功')
-    await loadOrders()
-    emits('orders-changed')
-  } catch (error) {
-    console.error('移除订单绑定失败:', error)
-    Notifier.messageError('移除失败')
-  }
+  await salesOrderPlanApi.removeOrders(props.plan.id!, [order.id!])
+  Notifier.messageSuccess('移除成功')
+  await loadOrders()
+  emits('orders-changed')
 }
 
 const cancelEdit = async () => {
@@ -284,9 +279,7 @@ const submitBudgets = async () => {
     Notifier.messageSuccess('提交成功')
     await loadOrders()
     emits('orders-changed')
-  } catch (error) {
-    console.error('提交预算失败:', error)
-  } finally {
+  }finally {
     loading.finishLoading()
   }
 }

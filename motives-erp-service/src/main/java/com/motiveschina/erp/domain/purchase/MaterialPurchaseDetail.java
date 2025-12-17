@@ -21,6 +21,7 @@ import java.math.BigDecimal;
 @FieldNameConstants
 public class MaterialPurchaseDetail extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "物料采购明细状态无效");
+    public static final ErrorCode INVALID_PARAMS = SimpleErrorCode.of("INVALID_PARAMS", "参数不正确");
 
     /**
      * 物料需求

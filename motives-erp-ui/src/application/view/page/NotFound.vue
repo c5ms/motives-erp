@@ -7,8 +7,3 @@
     </template>
   </el-result>
 </template>
-
-
-<style>
-@import "tailwindcss";
-</style>

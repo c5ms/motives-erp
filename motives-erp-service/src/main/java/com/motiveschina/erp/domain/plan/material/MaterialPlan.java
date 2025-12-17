@@ -140,9 +140,9 @@ public class MaterialPlan implements MrpTracking {
         return this;
     }
 
-    public void mergeRequirements(List<MaterialRequirement> newRequirements) {
+    public void updateRequirements(List<MaterialRequirement> newRequirements) {
         var protectedRequirements = this.requirements.stream()
-            .filter(materialRequirement -> !materialRequirement.isPendingAll())
+            .filter(MaterialRequirement::hasAcquiredAny)
             .collect(Collectors.toMap(MaterialRequirement::key, req -> req));
 
         var newRequirementsMap = newRequirements.stream()
@@ -172,9 +172,25 @@ public class MaterialPlan implements MrpTracking {
         this.requirements.clear();
         this.requirements.addAll(mergedRequirements);
         this.requirements.forEach(r -> r.setPlan(this));
+        this.requirements.forEach(r -> r.setSalesOrderMaterialId(this.salesOrderMaterialId));
+        this.tidy();
     }
 
-    public void tidy() {
+    public void addFulfillment(Long requirementId, MaterialFulfillment fulfillment) {
+        AssertionUtils.mustNot(this.hasAcquiredAll(), ALREADY_COMPLETED);
+        var requirement = this.findRequirement(requirementId).orElseThrow(MaterialRequirement.NO_SUCH_MATERIAL_REQUIREMENT::toException);
+        requirement.addFulfill(fulfillment);
+        this.tidy();
+    }
+
+
+
+    public void removeFulfillment(Long requirementId,Long purchaseOrderId, Long purchaseItemId, Long purchaseDetailId) {
+
+
+    }
+
+    private void tidy() {
         var activeRequirements = this.requirements.stream()
             .filter(MaterialRequirement::isActive)
             .toList();
@@ -196,13 +212,6 @@ public class MaterialPlan implements MrpTracking {
         }
     }
 
-    public void addFulfillment(Long requirementId, MaterialFulfillment fulfillment) {
-        AssertionUtils.mustNot(this.hasAcquiredAll(), ALREADY_COMPLETED);
-        var requirement = this.findRequirement(requirementId).orElseThrow(MaterialRequirement.NO_SUCH_MATERIAL_REQUIREMENT::toException);
-        requirement.addFulfill(fulfillment);
-        this.tidy();
-    }
-
     @Override
     public BigDecimal getDemandQty() {
         return this.quantity.getDemandQty();
@@ -222,13 +231,7 @@ public class MaterialPlan implements MrpTracking {
 
     @Override
     public boolean isPendingAll() {
-        var activeRequirements = this.requirements.stream()
-            .filter(MaterialRequirement::isActive)
-            .toList();
-        if (CollectionUtils.isEmpty(activeRequirements)) {
-            return false;
-        }
-        return activeRequirements.stream().allMatch(MaterialRequirement::isPendingAll);
+        return !this.quantity.hasAcquiredAny();
     }
 
     @Override
@@ -236,25 +239,21 @@ public class MaterialPlan implements MrpTracking {
         var activeRequirements = this.requirements.stream()
             .filter(MaterialRequirement::isActive)
             .toList();
-        if (CollectionUtils.isEmpty(activeRequirements)) {
-            return true;
-        }
         return activeRequirements.stream().allMatch(MaterialRequirement::hasAcquiredAll);
     }
 
     @Override
     public boolean hasAcquiredAny() {
-        return this.requirements.stream()
-            .filter(MaterialRequirement::isActive)
-            .anyMatch(MaterialRequirement::hasAcquiredAny);
+        return this.quantity.hasAcquiredAny();
     }
 
     public boolean isEmpty() {
-        return CollectionUtils.isEmpty(this.requirements);
+        return CollectionUtils.isEmpty(this.requirements) || null == this.getMaterial();
     }
 
     private Optional<MaterialRequirement> findRequirement(Long requirementId) {
         return this.requirements.stream().filter(req -> req.getId().equals(requirementId)).findFirst();
     }
+
 }
 

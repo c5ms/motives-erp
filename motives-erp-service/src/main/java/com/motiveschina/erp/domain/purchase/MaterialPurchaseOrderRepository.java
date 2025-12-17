@@ -7,4 +7,3 @@ import org.springframework.stereotype.Repository;
 public interface MaterialPurchaseOrderRepository extends DomainRepository<MaterialPurchaseOrder, Long> {
 }
 
-

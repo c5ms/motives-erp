@@ -17,6 +17,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -99,9 +100,15 @@ public class SalesOrderPlanService {
 
     @Transactional(rollbackFor = Exception.class)
     public SalesOrderPlan removeOrders(Long planId, List<Long> orderIds) {
+        var orders = salesOrderRepository.findAllById(orderIds);
+        for (SalesOrder order : orders) {
+            AssertionUtils.mustNot(materialPlanManager.hasAnyFulfills(order), SalesOrderMaterial.INVALID_STATUS.message("该订单的物料已采购，无法从计划中移除"));
+        }
+
         var plan = salesOrderPlanRepository.require(planId);
         plan.removeOrders(orderIds);
         salesOrderPlanRepository.save(plan);
+
         return plan;
     }
 
@@ -121,11 +128,13 @@ public class SalesOrderPlanService {
     public List<SalesOrderMaterial> saveMaterials(Long planId, List<SalesOrderMaterialDto> materialDtos) {
         var plan = salesOrderPlanRepository.require(planId);
         var saved = new ArrayList<SalesOrderMaterial>();
+        var sortNum = 1;
         for (SalesOrderMaterialDto dto : materialDtos) {
             var soMat = Optional.ofNullable(dto.getId())
                 .flatMap(plan::findMaterial)
                 .orElseGet(plan::createNewMaterial);
             soMat.setStyleNo(plan.getStyleNo());
+            soMat.setSortNum(sortNum);
             salesOrderMaterialHandler.merge(soMat, dto);
             salesOrderMaterialRepository.save(soMat);
             saved.add(soMat);
@@ -139,7 +148,8 @@ public class SalesOrderPlanService {
         var materials = salesOrderMaterialRepository.findAllById(materialIds);
 
         for (SalesOrderMaterial material : materials) {
-            AssertionUtils.must(material.getStatus() == SalesOrderMaterialStatus.DRAFT, SalesOrderMaterial.INVALID_STATUS);
+            AssertionUtils.must(material.getStatus() == SalesOrderMaterialStatus.DRAFT, SalesOrderMaterial.INVALID_STATUS.message("只有草稿状态的物料才可以删除"));
+            AssertionUtils.mustNot(materialPlanManager.hasAnyFulfills(material), SalesOrderMaterial.INVALID_STATUS.message("物料已采购，无法删除"));
             salesOrderMaterialRepository.delete(material);
         }
     }
@@ -148,17 +158,27 @@ public class SalesOrderPlanService {
     public SalesOrderMaterial submitMaterial(Long materialId) {
         var material = salesOrderMaterialRepository.require(materialId);
         material.submit();
-        salesOrderMaterialRepository.save(material);
 
-        var plan = material.getPlan();
-        salesOrderPlanRepository.save(plan);
+        var orders = material.getPlan().getOrders();
+        var materialPlans = materialPlanManager.generateFor(material, orders);
+        material.updateProgress(materialPlans);
+
+        AssertionUtils.must(material.getDemandQty().compareTo(BigDecimal.ZERO) > 0, SalesOrderMaterial.INVALID_STATUS.message("没有计算出任何物料的需求量"));
+
+        salesOrderMaterialRepository.save(material);
         return material;
     }
 
     @Transactional(rollbackFor = Exception.class)
     public SalesOrderMaterial revokeMaterial(Long materialId) {
         var material = salesOrderMaterialRepository.require(materialId);
+        AssertionUtils.mustNot(materialPlanManager.hasAnyFulfills(material), SalesOrderMaterial.INVALID_STATUS.message("物料已采购，无法撤销"));
         material.revoke();
+
+        var orders = material.getPlan().getOrders();
+        var materialPlans = materialPlanManager.generateFor(material, orders);
+        material.updateProgress(materialPlans);
+
         salesOrderMaterialRepository.save(material);
         return material;
     }
@@ -199,16 +219,13 @@ public class SalesOrderPlanService {
         var plan = salesOrderPlanRepository.require(planId);
         var orders = plan.getOrders();
         for (SalesOrderMaterial material : plan.getMaterials()) {
-            var materialPlans = orders.stream()
-                .filter(SalesOrder::isEffective)
-                .map(order -> materialPlanManager.generateFor(material, order))
-                .filter(java.util.Objects::nonNull)
-                .toList();
-            material.updateProgress(materialPlans);
+            var plans = materialPlanManager.generateFor(material, orders);
+            material.updateProgress(plans);
         }
         plan.submitMaterialPlan();
         salesOrderPlanRepository.save(plan);
     }
+
 
     @Transactional(rollbackFor = Exception.class)
     public void submitProductionPlan(Long planId) {
@@ -223,9 +240,11 @@ public class SalesOrderPlanService {
 
     public List<MaterialPlan> listMaterialPlan(Long planId) {
         var plan = salesOrderPlanRepository.require(planId);
-        var orderIds = plan.getOrders().stream()
-            .map(SalesOrder::getId)
+        var materials = plan.getMaterials().stream()
+            .map(SalesOrderMaterial::getId)
             .toList();
-        return materialPlanRepository.findAllBySalesOrderIdIn(orderIds);
+        return materialPlanRepository.findBySalesOrderMaterialIdIn(materials);
     }
+
+
 }

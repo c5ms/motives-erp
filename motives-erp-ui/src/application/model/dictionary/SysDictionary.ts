@@ -35,6 +35,10 @@ import DeliveryStatus from "@/application/model/enums/DeliveryStatus.ts";
 import StyleStatus from "@/application/model/enums/StyleStatus.ts";
 import PurchaseSettlementBizType from "@/application/model/enums/PurchaseSettlementBizType.ts";
 import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
+import MaterialPurchaseOrderStatus from "@/application/model/enums/MaterialPurchaseOrderStatus.ts";
+import MaterialPurchaseContractStatus from "@/application/model/enums/MaterialPurchaseContractStatus.ts";
+import PurchaseType from "@/application/model/enums/PurchaseType.ts";
+import PurchasePurpose from "@/application/model/enums/PurchasePurpose.ts";
 import {Dictionary} from "@/framework/util/Dictionary.ts";
 
 export default {
@@ -75,5 +79,9 @@ export default {
   StyleStatus: Dictionary.fromObject(StyleStatus),
   PurchaseSettlementBizType: Dictionary.fromObject(PurchaseSettlementBizType),
   SettlementStatus: Dictionary.fromObject(SettlementStatus),
+  MaterialPurchaseOrderStatus: Dictionary.fromObject(MaterialPurchaseOrderStatus),
+  MaterialPurchaseContractStatus: Dictionary.fromObject(MaterialPurchaseContractStatus),
+  PurchaseType: Dictionary.fromObject(PurchaseType),
+  PurchasePurpose: Dictionary.fromObject(PurchasePurpose),
 };
 

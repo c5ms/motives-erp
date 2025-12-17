@@ -44,19 +44,17 @@ public class MaterialPlanConverter {
 
         var salesOrderMaterialVo = Optional.ofNullable(plan.getSalesOrderMaterialId())
             .flatMap(salesOrderMaterialRepository::findById)
-            .map(salesOrderMaterial -> {
-                var vo = SalesOrderMaterialVo.builder()
-                    .id(salesOrderMaterial.getId())
-                    .category(salesOrderMaterial.getCategory())
-                    .part(salesOrderMaterial.getPart())
-                    .subcategory(salesOrderMaterial.getSubcategory())
-                    .specification(salesOrderMaterial.getSpecification())
-                    .consumption(salesOrderMaterial.getConsumption())
-                    .lossRate(salesOrderMaterial.getLossRate())
-                    .unit(salesOrderMaterial.getUnit())
-                    .build();
-                return vo;
-            })
+            .map(salesOrderMaterial -> com.motiveschina.erp.application.model.vo.SalesOrderMaterialVo.builder()
+                .id(salesOrderMaterial.getId())
+                .category(salesOrderMaterial.getCategory())
+                .part(salesOrderMaterial.getPart())
+                .subcategory(salesOrderMaterial.getSubcategory())
+                .specification(salesOrderMaterial.getSpecification())
+                .composition(salesOrderMaterial.getComposition())
+                .consumption(salesOrderMaterial.getConsumption())
+                .lossRate(salesOrderMaterial.getLossRate())
+                .unit(salesOrderMaterial.getUnit())
+                .build())
             .orElse(null);
 
         return MaterialPlanDto.builder()
@@ -90,17 +88,16 @@ public class MaterialPlanConverter {
         if (requirement == null) {
             return null;
         }
-        var materialConverter = SpringUtil.getBean(com.motiveschina.erp.application.converter.MaterialConverter.class);
-        var customerConverter = SpringUtil.getBean(CustomerConverter.class);
         var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
 
         return MaterialRequirementDto.builder()
             .id(requirement.getId())
             .planId(requirement.getPlan() != null ? requirement.getPlan().getId() : null)
             .materialId(requirement.getMaterial() != null ? requirement.getMaterial().getId() : null)
-            .material(materialConverter.toVo(requirement.getMaterial() != null ? requirement.getMaterial().getId() : null).orElse(null))
-            .materialColor(requirement.getMaterialColor())
-            .materialSize(requirement.getMaterialSize())
+            .materialColor(requirement.getConfig().getMaterialColor())
+            .materialSize(requirement.getConfig().getMaterialSize())
+            .materialConsumption(requirement.getConfig().getMaterialConsumption())
+            .materialLossRate(requirement.getConfig().getMaterialLossRate())
             .demandQty(requirement.getQuantity() != null ? requirement.getQuantity().getDemandQty() : null)
             .acquiredQty(requirement.getQuantity() != null ? requirement.getQuantity().getAcquiredQty() : null)
             .pendingQty(requirement.getQuantity() != null ? requirement.getQuantity().getPendingQty() : null)

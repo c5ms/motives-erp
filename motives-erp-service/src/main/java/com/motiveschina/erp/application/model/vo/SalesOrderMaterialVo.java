@@ -31,6 +31,9 @@ public class SalesOrderMaterialVo {
     @Schema(description = "规格说明")
     private String specification;
 
+    @Schema(description = "成分")
+    private String composition;
+
     @Schema(description = "单用量")
     private BigDecimal consumption;
 

@@ -2,6 +2,7 @@ package com.motiveschina.erp.framework.core;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
@@ -16,6 +17,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 领域聚合根，所有聚合根的基类
@@ -73,5 +75,17 @@ public abstract class AbstractDomainRoot implements Persistable<Long>, DomainRoo
             return clazz.getSimpleName();
         }
         return StringUtils.firstNonBlank(table.name(), clazz.getSimpleName());
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        AbstractDomainRoot that = (AbstractDomainRoot) o;
+        return Objects.equals(id, that.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(id);
     }
 }

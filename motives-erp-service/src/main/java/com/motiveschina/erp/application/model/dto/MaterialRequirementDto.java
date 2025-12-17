@@ -4,8 +4,11 @@ import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.application.model.vo.SalesOrderItemVo;
 import com.motiveschina.erp.application.model.vo.SalesOrderVo;
+import com.motiveschina.erp.domain.plan.material.MaterialConfig;
+import com.motiveschina.erp.domain.plan.material.MaterialQuantity;
 import com.motiveschina.erp.domain.plan.material.MaterialRequirementStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.persistence.Embedded;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -32,16 +35,21 @@ public class MaterialRequirementDto {
     @Schema(description = "物料ID")
     private Long materialId;
 
-    @Schema(description = "物料信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialVo material;
-
     @Size(max = 50, message = "用料颜色长度不能超过50个字符")
-    @Schema(description = "用料颜色")
+    @Schema(description = "用料颜色", accessMode = Schema.AccessMode.READ_ONLY)
     private String materialColor;
 
     @Size(max = 50, message = "用料尺码长度不能超过50个字符")
-    @Schema(description = "用料尺码")
+    @Schema(description = "用料尺码", accessMode = Schema.AccessMode.READ_ONLY)
     private String materialSize;
+
+    @NotNull(message = "用料损耗率不能为空")
+    @Schema(description = "用料损耗率", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal materialLossRate;
+
+    @NotNull(message = "用料消耗量不能为空")
+    @Schema(description = "用料消耗量", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal materialConsumption;
 
     @Schema(description = "需求数量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal demandQty;
@@ -59,9 +67,6 @@ public class MaterialRequirementDto {
     @Schema(description = "客户ID")
     private Long customerId;
 
-    @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private CustomerVo customer;
-
     @NotBlank(message = "款号不能为空")
     @Size(max = 50, message = "款号长度不能超过50个字符")
     @Schema(description = "款号")
@@ -70,9 +75,6 @@ public class MaterialRequirementDto {
     @NotNull(message = "销售订单ID不能为空")
     @Schema(description = "销售订单ID")
     private Long salesOrderId;
-
-    @Schema(description = "销售订单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private SalesOrderVo salesOrder;
 
     @NotNull(message = "销售订单项ID不能为空")
     @Schema(description = "销售订单项ID")

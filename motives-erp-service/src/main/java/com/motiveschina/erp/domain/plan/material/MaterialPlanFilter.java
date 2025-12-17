@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.plan.material;
 
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.framework.core.DomainFilter;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.Builder;
@@ -18,6 +19,7 @@ public final class MaterialPlanFilter implements DomainFilter<MaterialPlan> {
     private MaterialPlanStatus status;
     private String styleNo;
     private String materialName;
+    private MaterialCategory materialCategory;
 
     @Override
     public Specification<MaterialPlan> toSpec() {
@@ -27,6 +29,7 @@ public final class MaterialPlanFilter implements DomainFilter<MaterialPlan> {
             .and(Objects.nonNull(status), (root, query, builder) -> builder.equal(root.get(MaterialPlan.Fields.status), status))
             .and(StringUtils.isNotBlank(styleNo), (root, query, builder) -> builder.like(root.get(MaterialPlan.Fields.styleNo), "%" + styleNo + "%"))
             .and(StringUtils.isNotBlank(materialName), (root, query, builder) -> builder.like(root.get(MaterialPlan.Fields.material).get("name"), "%" + materialName + "%"))
+            .and(Objects.nonNull(materialCategory), (root, query, builder) -> builder.equal(root.get(MaterialPlan.Fields.material).get("category"), materialCategory))
             .getSpec();
     }
 }
