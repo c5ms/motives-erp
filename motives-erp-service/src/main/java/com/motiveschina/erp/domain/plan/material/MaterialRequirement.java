@@ -31,6 +31,7 @@ import java.util.List;
 @Getter
 @Setter(AccessLevel.PROTECTED)
 @FieldNameConstants
+// 物料需求需要增加独立的单用量和损耗
 public class MaterialRequirement implements MrpTracking {
     public static final ErrorCode NO_SUCH_MATERIAL_REQUIREMENT = SimpleErrorCode.of("NO_SUCH_MATERIAL_PLAN", "物料需求不存在");
     public static final ErrorCode ALREADY_CANCELED = SimpleErrorCode.of("ALREADY_CANCELED", "物料需求已撤销，不可再执行");
@@ -48,11 +49,8 @@ public class MaterialRequirement implements MrpTracking {
     @JoinColumn(name = "material_id", nullable = false)
     private Material material;
 
-    @Column(name = "material_color")
-    private String materialColor;
-
-    @Column(name = "material_size")
-    private String materialSize;
+    @Embedded
+    private MaterialConfig config;
 
     @Embedded
     private MaterialQuantity quantity = MaterialQuantity.empty();
@@ -77,23 +75,22 @@ public class MaterialRequirement implements MrpTracking {
     @Column(name = "sales_order_item_id", nullable = false)
     private Long salesOrderItemId;
 
+    @Column(name = "sales_order_material_id", nullable = false)
+    private Long salesOrderMaterialId;
+
     public static MaterialRequirement empty() {
         return new MaterialRequirement();
     }
 
-    public static MaterialRequirement of(Material material, MaterialQuantity quantity, String materialColor, String materialSize) {
+    public static MaterialRequirement of(Material material, MaterialConfig config, MaterialQuantity quantity) {
         var requirement = new MaterialRequirement();
         requirement.material = material;
-        requirement.materialColor = materialColor;
-        requirement.materialSize = materialSize;
         requirement.quantity = quantity;
+        requirement.config = config;
         requirement.status = MaterialRequirementStatus.PENDING;
         return requirement;
     }
 
-    public String key() {
-        return getSalesOrderId() + "_" + getSalesOrderItemId() + "_" + getCustomer().getId() + "_" + getStyleNo();
-    }
 
     public MaterialRequirement forSalesOrder(Long salesOrderId, Long salesOrderItemId) {
         this.salesOrderId = salesOrderId;
@@ -107,14 +104,17 @@ public class MaterialRequirement implements MrpTracking {
         return this;
     }
 
+    public String key() {
+        return salesOrderId + "_" + salesOrderItemId;
+    }
+
     public void cancel() {
         setStatus(MaterialRequirementStatus.CANCELED);
     }
 
     public void updateFrom(MaterialRequirement newReq) {
         this.material = newReq.getMaterial();
-        this.materialColor = newReq.getMaterialColor();
-        this.materialSize = newReq.getMaterialSize();
+        this.config = newReq.getConfig();
         this.quantity = newReq.getQuantity();
         this.tidy();
     }
@@ -124,12 +124,12 @@ public class MaterialRequirement implements MrpTracking {
         AssertionUtils.must(getStatus() != MaterialRequirementStatus.COMPLETED, ALREADY_COMPLETED);
 
         fulfill.setRequirement(this);
+        fulfill.setSalesOrderMaterialId(this.getSalesOrderMaterialId());
         this.fulfills.add(fulfill);
         this.tidy();
     }
 
-
-    public void tidy() {
+    private void tidy() {
         var acquiredQty = this.fulfills.stream().map(MaterialFulfillment::getQty).reduce(BigDecimal.ZERO, BigDecimal::add);
         this.quantity = this.quantity.withAcquiredQty(acquiredQty);
 
@@ -141,11 +141,17 @@ public class MaterialRequirement implements MrpTracking {
 
     // todo 物料具体需求isActive解决了什么问题？
     public boolean isActive() {
-        return this.status != MaterialRequirementStatus.CANCELED && this.quantity.isPositive();
+        if (this.status == MaterialRequirementStatus.CANCELED) {
+            return false;
+        }
+        return !this.isEmpty();
     }
 
     public boolean isEmpty() {
-        return this.material == null || !this.quantity.isPositive();
+        if (null == this.material) {
+            return true;
+        }
+        return this.quantity.isEmpty();
     }
 
     @Override

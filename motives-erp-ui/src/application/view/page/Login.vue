@@ -51,7 +51,7 @@ import {Lock, User} from '@icon-park/vue-next'
 import assets from '@/application/assets'
 import Notifier from "@/framework/util/Notifier.ts";
 import auth from "@/application/store/AuthStore.ts";
-import type LoginCommand from "@/application/model/command/LoginCommand";
+import type LoginCommand from "@/application/model/command/LoginCommand.ts";
 
 const loginFormRef = ref<FormInstance>()
 

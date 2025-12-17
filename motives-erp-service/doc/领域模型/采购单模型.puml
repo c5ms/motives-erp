@@ -91,7 +91,7 @@ package 采购域 #lightblue{
 }
 
 MaterialRequest  "1"--*"n"  MaterialRequirement
-MaterialRequest  "n"--*"n"  物料采购单
+MaterialRequest  "1"--*"n"  物料采购单
 物料采购单  "1"--*"n"  物料采购项目
 物料采购单  "1"--*"n"  物料采购其他费用
 物料采购项目  "1"--*"n" 物料采购明细

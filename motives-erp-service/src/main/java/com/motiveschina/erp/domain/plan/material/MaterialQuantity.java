@@ -63,8 +63,8 @@ public class MaterialQuantity implements MrpTracking {
         return of(this.demandQty, newAcquiredQty, newPendingQty);
     }
 
-    public boolean isPositive() {
-        return this.demandQty.compareTo(BigDecimal.ZERO) > 0;
+    public boolean isEmpty(){
+        return this.demandQty.compareTo(BigDecimal.ZERO) <= 0;
     }
 
     @Override
@@ -74,7 +74,8 @@ public class MaterialQuantity implements MrpTracking {
 
     @Override
     public boolean isPendingAll() {
-        return this.acquiredQty.compareTo(BigDecimal.ZERO) <= 0;
+        return this.acquiredQty.compareTo(BigDecimal.ZERO) <= 0
+            && this.demandQty.compareTo(BigDecimal.ZERO) > 0;
     }
 
     @Override
