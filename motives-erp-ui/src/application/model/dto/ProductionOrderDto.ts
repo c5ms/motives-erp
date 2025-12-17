@@ -1,5 +1,5 @@
-import type {FactoryVo} from "../vo/FactoryVo";
-import type {CustomerVo} from "../vo/CustomerVo";
+import type FactoryVo from "../vo/FactoryVo";
+import type CustomerVo from "../vo/CustomerVo";
 import type {ProductionOrderItemDto} from "./ProductionOrderItemDto";
 import type SysFileDto from "./SysFileDto";
 
