@@ -1,12 +1,15 @@
 package com.motiveschina.erp.domain.purchase;
 
+import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.clause.Clause;
+import com.motiveschina.erp.domain.common.company.CompanyProfile;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
+import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
@@ -62,6 +65,12 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
+    /**
+     * 公司抬头
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "company_profile_id")
+    private CompanyProfile companyProfile;
 
     /**
      * 税率
@@ -78,7 +87,7 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
     /**
      * 币种
      */
-    @Column(name = "currency", length = 50)
+    @Column(name = "currency", nullable = false, length = 50)
     private String currency;
 
     /**
@@ -104,8 +113,8 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
     /**
      * 采购需求数量
      */
-    @Column(name = "demand_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal demandQty = BigDecimal.ZERO;
+    @Column(name = "quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal quantity = BigDecimal.ZERO;
 
     /**
      * 采购目的
@@ -177,6 +186,12 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
     public void submit() {
         AssertionUtils.must(this.status == MaterialPurchaseOrderStatus.DRAFT, INVALID_STATUS);
         this.status = MaterialPurchaseOrderStatus.SUBMITTED;
+    }
+
+    public void init(){
+        this.no = ServiceUtils.nextNo(NoType.PURCHASE_ORDER);
+        this.status = MaterialPurchaseOrderStatus.DRAFT;
+        this.contractStatus = MaterialPurchaseContractStatus.DRAFT;
     }
 
 }

@@ -22,8 +22,8 @@ import java.util.List;
 public class MaterialPurchaseItem extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "物料采购项状态无效");
 
-    @Column(name = "material_plan_id", nullable = false, length = 20)
-    private String materialPlanId;
+    @Column(name = "material_plan_id", nullable = false)
+    private Long materialPlanId;
 
     @Column(name = "sales_order_id", nullable = false)
     private Long salesOrderId;
@@ -36,10 +36,11 @@ public class MaterialPurchaseItem extends AbstractDomainRoot {
     private MaterialCategory materialCategory;
 
     /**
-     * 采购需求数量
+     * 采购数量
      */
-    @Column(name = "demand_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal demandQty = BigDecimal.ZERO;
+    @Column(name = "quantity", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal quantity = BigDecimal.ZERO;
+
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_purchase_order_id")
@@ -56,5 +57,49 @@ public class MaterialPurchaseItem extends AbstractDomainRoot {
      */
     @Embedded
     private MaterialPurchaseFee materialPurchaseItemFee = MaterialPurchaseFee.empty();
+
+    /**
+     * 根据明细计算采购数量、含税总金额、不含税总金额、税额
+     * @param taxRate 税率（百分比，如13表示13%）
+     */
+    public void calculateFromDetails(BigDecimal taxRate) {
+        if (details == null || details.isEmpty()) {
+            this.quantity = BigDecimal.ZERO;
+            this.materialPurchaseItemFee = MaterialPurchaseFee.empty();
+            return;
+        }
+
+        // 计算采购数量：明细数量求和
+        this.quantity = details.stream()
+            .map(MaterialPurchaseDetail::getQuantity)
+            .filter(qty -> qty != null)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        // 计算含税总金额：明细数量*单价求和
+        BigDecimal totalAmountWithTax = details.stream()
+            .map(detail -> {
+                BigDecimal qty = detail.getQuantity() != null ? detail.getQuantity() : BigDecimal.ZERO;
+                BigDecimal price = detail.getPrice() != null ? detail.getPrice() : BigDecimal.ZERO;
+                return qty.multiply(price);
+            })
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        // 计算不含税总金额：含税总金额 / (1 + 税率/100)
+        BigDecimal totalAmount = BigDecimal.ZERO;
+        BigDecimal taxAmount = BigDecimal.ZERO;
+        if (taxRate != null && taxRate.compareTo(BigDecimal.ZERO) > 0) {
+            BigDecimal divisor = BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP));
+            totalAmount = totalAmountWithTax.divide(divisor, DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP);
+            taxAmount = totalAmountWithTax.subtract(totalAmount);
+        } else {
+            totalAmount = totalAmountWithTax;
+            taxAmount = BigDecimal.ZERO;
+        }
+
+        // 更新费用
+        this.materialPurchaseItemFee.setTotalAmountWithTax(totalAmountWithTax);
+        this.materialPurchaseItemFee.setTotalAmount(totalAmount);
+        this.materialPurchaseItemFee.setTaxAmount(taxAmount);
+    }
 
 }

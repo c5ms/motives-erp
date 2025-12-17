@@ -6,11 +6,14 @@ import com.motiveschina.erp.domain.order.SalesOrderItem;
 import com.motiveschina.erp.domain.order.SalesOrderMaterial;
 import com.motiveschina.erp.domain.order.SalesOrderMaterialRepository;
 import com.motiveschina.erp.domain.plan.material.*;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.List;
 
 @Slf4j
 @Component
@@ -21,7 +24,36 @@ public class MaterialPlanManager {
     private final MaterialPlanRepository materialPlanRepository;
     private final SalesOrderMaterialRepository salesOrderMaterialRepository;
 
-    public MaterialPlan generateFor(SalesOrderMaterial soMaterial, SalesOrder order) {
+    public void generateFor(SalesOrderMaterial soMaterial, List<SalesOrder> orders) {
+        var plans = orders.stream()
+            .filter(SalesOrder::isEffective)
+            .map(order -> generateFor(soMaterial, order))
+            .toList();
+        soMaterial.updateProgress(plans);
+    }
+
+    public void purchaseFor(Long planId, Long requirementId, BigDecimal quantity, Long purchaseOrderId, Long purchaseOrderItemId) {
+        var plan = materialPlanRepository.require(planId);
+        var fulfillment = MaterialFulfillment.purchase(purchaseOrderId, purchaseOrderItemId, quantity);
+        plan.addFulfillment(requirementId, fulfillment);
+        materialPlanRepository.save(plan);
+
+        if (plan.getType() == MaterialPlanType.SALES_ORDER) {
+            var plans = materialPlanRepository.findBySalesOrderMaterialId(plan.getSalesOrderMaterialId());
+            var soMaterial = salesOrderMaterialRepository.require(plan.getSalesOrderMaterialId());
+            soMaterial.updateProgress(plans);
+            salesOrderMaterialRepository.save(soMaterial);
+        }
+    }
+
+    public boolean hasAnyFulfills(SalesOrderMaterial soMaterial) {
+        return materialPlanRepository
+            .findBySalesOrderIdAndSalesOrderMaterialId(soMaterial.getOrderId(), soMaterial.getId())
+            .map(MaterialPlan::hasAcquiredAny)
+            .orElse(false);
+    }
+
+    private MaterialPlan generateFor(SalesOrderMaterial soMaterial, SalesOrder order) {
         var material = materialRepository.require(soMaterial.getMaterialId());
         var customer = soMaterial.getPlan().getCustomer();
         var specification = MaterialSpecification.of(soMaterial.getSpecification(), soMaterial.getComposition(), soMaterial.getWidth(), soMaterial.getGramWeight());
@@ -36,49 +68,44 @@ public class MaterialPlanManager {
             .toList();
 
         plan.forSalesOrder(order.getId(), soMaterial.getId(), customer, soMaterial.getStyleNo());
-        plan.mergeRequirements(requirements);
-        plan.tidy();
+        plan.updateRequirements(requirements);
+        materialPlanRepository.save(plan);
 
         if (plan.isEmpty()) {
             materialPlanRepository.delete(plan);
-        }else{
-            materialPlanRepository.save(plan);
         }
 
         return plan;
     }
 
-    public void purchaseFor(Long planId, Long requirementId, BigDecimal quantity, Long purchaseOrderId, Long purchaseOrderItemId) {
-        var plan = materialPlanRepository.require(planId);
-        var fulfillment = MaterialFulfillment.purchase(purchaseOrderId, purchaseOrderItemId, quantity);
-        plan.addFulfillment(requirementId, fulfillment);
-        materialPlanRepository.save(plan);
-
-        ServiceUtils.publishServiceEvent(MaterialFulfilledEvent.of(fulfillment));
-
-        if (plan.getType() == MaterialPlanType.SALES_ORDER) {
-            var plans = materialPlanRepository.findBySalesOrderMaterialId(plan.getSalesOrderMaterialId());
-            var soMaterial = salesOrderMaterialRepository.require(plan.getSalesOrderMaterialId());
-            soMaterial.updateProgress(plans);
-            salesOrderMaterialRepository.save(soMaterial);
-        }
-    }
-
-
-    private MaterialRequirement createRequirement(SalesOrderMaterial soMaterial, SalesOrderItem item) {
+    private MaterialRequirement createRequirement(SalesOrderMaterial soMaterial, SalesOrderItem salesOrderItem) {
         if (!soMaterial.isReadyForMrp()) {
             return MaterialRequirement.empty();
         }
-        var order = item.getSalesOrder();
+        var order = salesOrderItem.getSalesOrder();
         var customer = order.getCustomer();
         var material = materialRepository.require(soMaterial.getMaterialId());
-        var demandQty = MaterialQuantity.ofDemand(soMaterial.calculateDemandQty(item));
-        var materialColor = soMaterial.getMaterialColorBy(item).orElse(null);
-        var materialSize = soMaterial.getMaterialSizeBy(item).orElse(null);
+        var materialColor = soMaterial.getMaterialColorBy(salesOrderItem).orElse(null);
+        var materialSize = soMaterial.getMaterialSizeBy(salesOrderItem).orElse(null);
+        var materialComposition = soMaterial.getConsumptionBy(salesOrderItem);
+        var materialLossRate = soMaterial.getLossRate();
+        var materialConfig = MaterialConfig.of(materialColor, materialSize, materialComposition, materialLossRate);
+        var demandQty = calculateDemandQuantity(salesOrderItem, materialConfig);
         return MaterialRequirement
-            .of(material, demandQty, materialColor, materialSize)
-            .forSalesOrder(order.getId(), item.getId())
+            .of(material, materialConfig, MaterialQuantity.ofDemand(demandQty))
+            .forSalesOrder(salesOrderItem.getId(), salesOrderItem.getId())
             .forCustomerStyle(customer, order.getStyleNo());
+    }
+
+    private BigDecimal calculateDemandQuantity(SalesOrderItem item, MaterialConfig config) {
+        var consumption = config.getMaterialConsumption();
+        var lossRate = config.getMaterialLossRate().divide(BigDecimal.valueOf(100), RoundingMode.HALF_UP);
+
+        return BigDecimal.ZERO
+            .add(BigDecimal.valueOf(item.getTotalQuantity()).multiply(consumption))
+            .add(BigDecimal.valueOf(item.getTotalQuantity()).multiply(lossRate))
+            .divide(BigDecimal.ONE, 0, RoundingMode.UP);
+
     }
 
 

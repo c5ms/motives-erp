@@ -12,6 +12,6 @@ public interface MaterialPlanRepository extends DomainRepository<MaterialPlan, L
 
     List<MaterialPlan> findBySalesOrderMaterialId(Long salesOrderMaterialId);
 
-    List<MaterialPlan> findAllBySalesOrderIdIn(List<Long> orderIds);
+    List<MaterialPlan> findBySalesOrderMaterialIdIn(List<Long> materials);
 }
 

@@ -88,7 +88,7 @@
 
       <sales-order-plan-material-plans :mrp-plans="state.mrpPlans"
                                        :plan="planDetail.data!"
-                                       @calculated="loadMaterialPlans"
+                                       @submitted="loadMaterialPlans();loadPlan();"
                                        v-loading="materialPlansLoading.isLoading"/>
     </div>
   </app-page>
@@ -223,7 +223,6 @@ const handleDelete = async () => {
 };
 
 const activeTab = ref(MaterialCategory.FABRIC.name)
-
 const fabricCount = computed(() => planDetail.data?.fabrics?.length || 0)
 const accessoryCount = computed(() => planDetail.data?.accessories?.length || 0)
 
