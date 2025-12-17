@@ -1,13 +1,21 @@
 package com.motiveschina.erp.domain.production;
 
+import com.motiveschina.erp.domain.common.clause.Clause;
+import com.motiveschina.erp.domain.common.company.CompanyProfile;
 import com.motiveschina.erp.domain.common.file.SysFile;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.core.ErrorCode;
+import com.motiveschina.erp.framework.core.SimpleErrorCode;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+
+import java.math.BigDecimal;
 
 /**
  * 加工合同
@@ -20,6 +28,7 @@ import lombok.experimental.FieldNameConstants;
 @Setter
 @FieldNameConstants
 public class ProductionContract extends AbstractDomainRoot {
+    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "加工合同状态无效");
 
     /**
      * 加工单
@@ -50,6 +59,76 @@ public class ProductionContract extends AbstractDomainRoot {
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
-    private ProductionContractStatus status = ProductionContractStatus.DRAFT;
+    private ProductionContractStatus status = ProductionContractStatus.PENDING;
+
+    /**
+     * 加工单价
+     * <p>
+     * 每件成衣的加工单价。
+     */
+    @Column(name = "unit_price", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal unitPrice = BigDecimal.ZERO;
+
+    /**
+     * 总价
+     * <p>
+     * 根据加工单价和加工数量汇总计算的总价。
+     */
+    @Column(name = "total_amount", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalAmount = BigDecimal.ZERO;
+
+    /**
+     * 我方公司抬头
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "company_profile_id")
+    private CompanyProfile companyProfile;
+
+    /**
+     * 合同条款
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "clause_id")
+    private Clause clause;
+
+    /**
+     * 合同条款内容
+     */
+    @Lob
+    @Column(name = "clause_content")
+    private String clauseContent;
+
+    /**
+     * 签约地点
+     */
+    @Column(name = "signing_place", length = 50)
+    private String signingPlace;
+
+    /**
+     * 提交加工合同
+     * <p>
+     * 将草稿状态的加工合同提交。
+     */
+    public void submit() {
+        AssertionUtils.must(this.status == ProductionContractStatus.DRAFT, INVALID_STATUS);
+        this.status = ProductionContractStatus.SUBMITTED;
+    }
+
+    /**
+     * 撤销加工合同
+     * <p>
+     * 将已提交的加工合同撤销回草稿状态。
+     */
+    public void revoke() {
+        AssertionUtils.must(this.status == ProductionContractStatus.SUBMITTED, INVALID_STATUS);
+        this.status = ProductionContractStatus.DRAFT;
+    }
+
+    /**
+     * 判断是否未作合同
+     */
+    public boolean isPending() {
+        return this.status == ProductionContractStatus.PENDING;
+    }
 
 }

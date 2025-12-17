@@ -20,7 +20,7 @@
       <el-table-column label="物料" width="200" v-slot="{row}" fixed="left">
         <div>
           <inline-edit-property label="物料">
-            <material-select v-if="row.isEditing" v-model="row.item.materialId" :category="props.category" @change="mat=>handleSelectMat( row,mat)"/>
+            <material-select v-if="row.isEditing" v-model="row.item.materialId" :category="props.category" @select="mat=>handleSelectMat( row,mat)"/>
             <span v-else>{{ row.item.material?.name || '-' }}</span>
           </inline-edit-property>
           <inline-edit-property label="规格">

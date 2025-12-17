@@ -38,8 +38,14 @@
           <el-table-column label="加工单价" prop="unitPrice" width="100" align="right" :formatter="appGridFormatter.number()"/>
           <el-table-column label="总价" prop="totalAmount" width="100" align="right" :formatter="appGridFormatter.number()"/>
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ProductionOrderStatus)"/>
-          <el-table-column label="合同编号" prop="contractNo" width="140"/>
-          <el-table-column label="合同状态" prop="contractStatus" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ProductionContractStatus)"/>
+          <el-table-column label="合同编号" width="140" v-slot="{row}">
+            <span v-if="row.contract?.no">{{ row.contract.no }}</span>
+            <span v-else class="text-gray-400">-</span>
+          </el-table-column>
+          <el-table-column label="合同状态" width="100" align="center" v-slot="{row}">
+            <app-dict-render v-if="row.contract?.status" :dictionary="SysDictionary.ProductionContractStatus" :value="row.contract.status"/>
+            <span v-else class="text-gray-400">-</span>
+          </el-table-column>
           <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="备注" prop="remark"/>
@@ -114,6 +120,7 @@ import FactorySelect from "@/application/view/component/select/FactorySelect.vue
 import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
 import {get} from "@vueuse/core";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";

@@ -32,9 +32,8 @@ public class ProductionOrderConverter {
 
         var customerConverter = SpringUtil.getBean(CustomerConverter.class);
         var factoryConverter = SpringUtil.getBean(FactoryConverter.class);
-        var companyProfileConverter = SpringUtil.getBean(CompanyProfileConverter.class);
         var itemConverter = SpringUtil.getBean(ProductionOrderItemConverter.class);
-        var sysFileConverter = SpringUtil.getBean(SysFileConverter.class);
+        var contractConverter = SpringUtil.getBean(ProductionContractConverter.class);
 
         return ProductionOrderDto.builder()
             .id(order.getId())
@@ -44,25 +43,16 @@ public class ProductionOrderConverter {
             .factory(factoryConverter.toVo(order.getFactory() != null ? order.getFactory().getId() : null).orElse(null))
             .customerId(order.getCustomer() != null ? order.getCustomer().getId() : null)
             .customer(customerConverter.toVo(order.getCustomer() != null ? order.getCustomer().getId() : null).orElse(null))
-            .companyProfileId(order.getCompanyProfile() != null ? order.getCompanyProfile().getId() : null)
-            .companyProfile(companyProfileConverter.toVo(order.getCompanyProfile() != null ? order.getCompanyProfile().getId() : null).orElse(null))
             .styleNo(order.getStyleNo())
             .productionMode(order.getProductionMode())
             .type(order.getType())
             .deliveryDate(order.getDeliveryDate())
-            .signingPlace(order.getSigningPlace())
-            .clauseId(order.getClause() != null ? order.getClause().getId() : null)
-            .clauseContent(order.getClauseContent())
-            .contractFile(order.getContract() != null ? sysFileConverter.toVo(order.getContract().getContractFile()) : null)
-            .contractNo(order.getContract() != null ? order.getContract().getNo() : null)
-            .contractStatus(order.getContract() != null ? order.getContract().getStatus() : null)
             .remark(order.getRemark())
-            .unitPrice(order.getFee() != null ? order.getFee().getUnitPrice() : null)
-            .totalAmount(order.getFee() != null ? order.getFee().getTotalAmount() : null)
             .totalQuantity(order.getTotalQuantity())
             .status(order.getStatus())
             .createAt(order.getCreateAt())
             .updateAt(order.getUpdateAt())
+            .contract(contractConverter.toDto(order.getContract()))
             .items(order.getItems() != null ? order.getItems().stream().map(itemConverter::toDto).collect(Collectors.toList()) : null)
             .build();
     }

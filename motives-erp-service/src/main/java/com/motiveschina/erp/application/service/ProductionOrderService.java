@@ -14,8 +14,8 @@ import com.motiveschina.erp.domain.plan.production.ProductionPlanFilter;
 import com.motiveschina.erp.domain.plan.production.ProductionPlanRepository;
 import com.motiveschina.erp.domain.plan.production.ProductionScheduleStatus;
 import com.motiveschina.erp.domain.production.*;
+import com.motiveschina.erp.domain.production.ProductionContractStatus;
 import com.motiveschina.erp.domain.shared.no.NoType;
-import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -48,6 +48,8 @@ public class ProductionOrderService {
             .map(productionOrderRepository::require)
             .orElseGet(ProductionOrder::new);
 
+        AssertionUtils.must(order.getStatus() == ProductionOrderStatus.DRAFT, ProductionOrder.INVALID_STATUS.message("加工单已生效，不允许修改"));
+
         var factory = factoryRepository.require(dto.getFactoryId());
         order.setFactory(factory);
 
@@ -55,42 +57,20 @@ public class ProductionOrderService {
         order.setCustomer(customer);
         order.setStyleNo(dto.getStyleNo());
 
-        if (dto.getCompanyProfileId() != null) {
-            var companyProfile = companyProfileRepository.require(dto.getCompanyProfileId());
-            order.setCompanyProfile(companyProfile);
-        } else {
-            order.setCompanyProfile(null);
-        }
-
         if (order.isNew()) {
             order.setNo(ServiceUtils.nextNo(NoType.PRODUCTION_ORDER));
             order.setStatus(ProductionOrderStatus.DRAFT);
             order.setProductionMode(Optional.ofNullable(dto.getProductionMode()).orElse(ProductionMode.OUTSOURCING));
             order.setType(Optional.ofNullable(dto.getType()).orElse(ProductionOrderType.SALES_ORDER));
+            var contract = new ProductionContract();
+            contract.setProductionOrder(order);
+            order.setContract(contract);
         }
 
         order.setDeliveryDate(dto.getDeliveryDate());
-        order.setSigningPlace(dto.getSigningPlace());
-
-        if (order.getCompanyProfile() != null && org.apache.commons.lang3.StringUtils.isBlank(order.getSigningPlace())) {
-            var signingLocation = order.getCompanyProfile().getSigningLocation();
-            if (org.apache.commons.lang3.StringUtils.isNotBlank(signingLocation)) {
-                order.setSigningPlace(signingLocation);
-            }
-        }
-
-        if (dto.getClauseId() != null) {
-            var clause = clauseRepository.require(dto.getClauseId());
-            order.setClause(clause);
-        } else {
-            order.setClause(null);
-        }
-
-        order.setClauseContent(dto.getClauseContent());
         order.setRemark(dto.getRemark());
-
-        if (dto.getUnitPrice() != null) {
-            order.getFee().setUnitPrice(dto.getUnitPrice());
+        if(order.getContract()==null){
+            order.setContract(new ProductionContract());
         }
 
         order.recalculateTotalAmount();
@@ -120,7 +100,7 @@ public class ProductionOrderService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionOrder revoke(Long id) {
         var order = productionOrderRepository.require(id);
-        AssertionUtils.must(order.getStatus() == ProductionOrderStatus.SUBMITTED, ProductionOrder.INVALID_STATUS);
+        AssertionUtils.must(order.getStatus() == ProductionOrderStatus.EFFECTIVE, ProductionOrder.INVALID_STATUS);
         productionPlanManager.unschedule(order);
         order.revoke();
         productionOrderRepository.save(order);
@@ -132,12 +112,13 @@ public class ProductionOrderService {
         var order = productionOrderRepository.require(id);
         AssertionUtils.must(order.getStatus() == ProductionOrderStatus.DRAFT, ProductionOrder.INVALID_STATUS);
         productionOrderRepository.delete(order);
+        productionPlanManager.unschedule(order);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public List<ProductionOrderItem> addItemsFromPlans(Long orderId, List<Long> planIds) {
         var order = productionOrderRepository.require(orderId);
-        AssertionUtils.must(order.getStatus() == ProductionOrderStatus.DRAFT, ProductionOrder.INVALID_STATUS);
+        AssertionUtils.must(order.getStatus() == ProductionOrderStatus.DRAFT, ProductionOrder.INVALID_STATUS.message("加工单已生效，不允许添加加工项"));
         var saved = new ArrayList<ProductionOrderItem>();
         for (Long planId : planIds) {
             var plan = productionPlanRepository.require(planId);
@@ -188,6 +169,7 @@ public class ProductionOrderService {
     public void deleteItems(List<Long> itemIds) {
         var orders = productionOrderRepository.findAll();
         for (var order : orders) {
+            AssertionUtils.must(order.getStatus() == ProductionOrderStatus.DRAFT, ProductionOrder.INVALID_STATUS.message("加工单已生效，不允许删除加工项"));
             var itemsToRemove = order.getItems().stream()
                 .filter(item -> itemIds.contains(item.getId()))
                 .toList();
@@ -202,7 +184,7 @@ public class ProductionOrderService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionOrderItem saveItem(ProductionOrderItemDto itemDto) {
         var order = productionOrderRepository.require(itemDto.getProductionOrderId());
-        AssertionUtils.must(order.getStatus() == ProductionOrderStatus.DRAFT, ProductionOrder.INVALID_STATUS);
+        AssertionUtils.must(order.getStatus() == ProductionOrderStatus.DRAFT, ProductionOrder.INVALID_STATUS.message("加工单已生效，不允许修改加工项"));
         var item = order.getItems().stream()
             .filter(i -> Objects.equals(itemDto.getId(), i.getId()))
             .findFirst()
@@ -241,22 +223,9 @@ public class ProductionOrderService {
             .toList();
     }
 
-    /**
-     * 生成加工合同文件
-     *
-     * @param orderId 加工单ID
-     * @return 生成的系统文件
-     */
     @Transactional(rollbackFor = Exception.class)
-    public ProductionContract generateContract(Long orderId) throws Exception {
+    public ProductionContract saveContract(Long orderId, com.motiveschina.erp.application.model.dto.ProductionContractDto contractDto) {
         var order = productionOrderRepository.require(orderId);
-        if (order.getCustomer() == null) {
-            throw BusinessException.of("加工单未设置客户");
-        }
-        if (order.getFactory() == null) {
-            throw BusinessException.of("加工单未设置加工厂");
-        }
-
         var contract = Optional.ofNullable(order.getContract()).orElseGet(() -> {
             var c = new ProductionContract();
             c.setProductionOrder(order);
@@ -264,15 +233,92 @@ public class ProductionOrderService {
             return c;
         });
 
-        if (contract.getNo() == null) {
-            contract.setNo(ServiceUtils.nextNo(NoType.PRODUCTION_CONTRACT));
+        AssertionUtils.must(contract.getStatus() == ProductionContractStatus.DRAFT || contract.getStatus() == ProductionContractStatus.PENDING, ProductionContract.INVALID_STATUS.message("加工合同已提交，不允许修改"));
+
+        if (contract.getStatus() == ProductionContractStatus.PENDING) {
+            contract.setStatus(ProductionContractStatus.DRAFT);
         }
 
-        var sysFile = productionContractGenerator.generateContract(order);
+        if (contractDto.getCompanyProfileId() != null) {
+            var companyProfile = companyProfileRepository.require(contractDto.getCompanyProfileId());
+            contract.setCompanyProfile(companyProfile);
+        } else {
+            contract.setCompanyProfile(null);
+        }
 
-        contract.setContractFile(sysFile);
+        if (contractDto.getSigningPlace() != null) {
+            contract.setSigningPlace(contractDto.getSigningPlace());
+        } else if (contract.getCompanyProfile() != null && org.apache.commons.lang3.StringUtils.isBlank(contract.getSigningPlace())) {
+            var signingLocation = contract.getCompanyProfile().getSigningLocation();
+            if (org.apache.commons.lang3.StringUtils.isNotBlank(signingLocation)) {
+                contract.setSigningPlace(signingLocation);
+            }
+        }
+
+        if (contractDto.getClauseId() != null) {
+            var clause = clauseRepository.require(contractDto.getClauseId());
+            contract.setClause(clause);
+        } else {
+            contract.setClause(null);
+        }
+
+        if (contractDto.getClauseContent() != null) {
+            contract.setClauseContent(contractDto.getClauseContent());
+        }
+
+        if (contractDto.getUnitPrice() != null) {
+            contract.setUnitPrice(contractDto.getUnitPrice());
+        }
+
+        order.recalculateTotalAmount();
         productionOrderRepository.save(order);
+
+        try {
+            if (order.getCustomer() != null && order.getFactory() != null && contract.getCompanyProfile() != null && contract.getClauseContent() != null && org.apache.commons.lang3.StringUtils.isNotBlank(contract.getClauseContent())) {
+                if (contract.getNo() == null) {
+                    contract.setNo(ServiceUtils.nextNo(NoType.PRODUCTION_CONTRACT));
+                }
+                var sysFile = productionContractGenerator.generateContract(order);
+                contract.setContractFile(sysFile);
+                productionOrderRepository.save(order);
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("生成合同文件失败: " + e.getMessage(), e);
+        }
 
         return contract;
     }
+
+    /**
+     * 撤销加工合同
+     *
+     * @param orderId 加工单ID
+     * @return 撤销后的加工合同
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionContract revokeContract(Long orderId) {
+        var order = productionOrderRepository.require(orderId);
+        var contract = Optional.ofNullable(order.getContract())
+            .orElseThrow(() -> new IllegalArgumentException("加工合同不存在"));
+        contract.revoke();
+        productionOrderRepository.save(order);
+        return contract;
+    }
+
+    /**
+     * 提交加工合同
+     *
+     * @param orderId 加工单ID
+     * @return 提交后的加工合同
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionContract submitContract(Long orderId) {
+        var order = productionOrderRepository.require(orderId);
+        var contract = Optional.ofNullable(order.getContract())
+            .orElseThrow(() -> new IllegalArgumentException("加工合同不存在"));
+        contract.submit();
+        productionOrderRepository.save(order);
+        return contract;
+    }
+
 }

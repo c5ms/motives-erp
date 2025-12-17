@@ -1,7 +1,5 @@
 package com.motiveschina.erp.domain.production;
 
-import com.motiveschina.erp.domain.common.clause.Clause;
-import com.motiveschina.erp.domain.common.company.CompanyProfile;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Factory;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
@@ -59,13 +57,6 @@ public class ProductionOrder extends AbstractDomainRoot {
     private Customer customer;
 
     /**
-     * 我方公司抬头
-     */
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "company_profile_id")
-    private CompanyProfile companyProfile;
-
-    /**
      * 款号
      */
     @Column(name = "style_no", nullable = false, length = 50)
@@ -92,26 +83,6 @@ public class ProductionOrder extends AbstractDomainRoot {
     private LocalDate deliveryDate;
 
     /**
-     * 合同条款
-     */
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "clause_id")
-    private Clause clause;
-
-    /**
-     * 合同条款内容
-     */
-    @Lob
-    @Column(name = "clause_content")
-    private String clauseContent;
-
-    /**
-     * 签约地点
-     */
-    @Column(name = "signing_place", length = 50)
-    private String signingPlace;
-
-    /**
      * 备注
      */
     @Column(name = "remark", length = 500)
@@ -131,12 +102,6 @@ public class ProductionOrder extends AbstractDomainRoot {
     private List<ProductionOrderItem> items = new ArrayList<>();
 
     /**
-     * 加工费用
-     */
-    @Embedded
-    private ProductionOrderFee fee = ProductionOrderFee.empty();
-
-    /**
      * 总加工数量
      */
     @Column(name = "total_quantity")
@@ -146,7 +111,7 @@ public class ProductionOrder extends AbstractDomainRoot {
      * 加工合同
      */
     @OneToOne(mappedBy = "productionOrder", cascade = CascadeType.ALL, orphanRemoval = true)
-    private ProductionContract contract;
+    private ProductionContract contract=new ProductionContract();
 
     /**
      * 提交加工单
@@ -155,16 +120,16 @@ public class ProductionOrder extends AbstractDomainRoot {
      */
     public void submit() {
         AssertionUtils.must(this.status == ProductionOrderStatus.DRAFT, INVALID_STATUS);
-        this.status = ProductionOrderStatus.SUBMITTED;
+        this.status = ProductionOrderStatus.EFFECTIVE;
     }
 
     /**
      * 撤销加工单
      * <p>
-     * 将已提交的加工单撤销回草稿状态。
+     * 将已生效的加工单撤销回草稿状态。
      */
     public void revoke() {
-        AssertionUtils.must(this.status == ProductionOrderStatus.SUBMITTED, INVALID_STATUS);
+        AssertionUtils.must(this.status == ProductionOrderStatus.EFFECTIVE, INVALID_STATUS);
         this.status = ProductionOrderStatus.DRAFT;
     }
 
@@ -174,12 +139,12 @@ public class ProductionOrder extends AbstractDomainRoot {
      * 根据当前所有加工明细的数量和加工单价，汇总出加工总金额。
      */
     public void recalculateTotalAmount() {
-        if (this.fee == null) {
-            this.fee = ProductionOrderFee.empty();
+        if (this.contract == null) {
+            return;
         }
-        var unitPrice = Objects.requireNonNullElse(this.fee.getUnitPrice(), BigDecimal.ZERO);
+        var unitPrice = Objects.requireNonNullElse(this.contract.getUnitPrice(), BigDecimal.ZERO);
         var totalQuantity = calculateTotalQuantity();
-        this.fee.setTotalAmount(unitPrice.multiply(BigDecimal.valueOf(totalQuantity)));
+        this.contract.setTotalAmount(unitPrice.multiply(BigDecimal.valueOf(totalQuantity)));
     }
 
     /**

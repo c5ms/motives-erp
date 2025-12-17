@@ -4,7 +4,7 @@ import ProductionOrderStatus from "@/application/model/enums/ProductionOrderStat
 export default {
 
   canEdit(order: ProductionOrderDto) {
-    return true;
+    return !!order?.id && order.status === ProductionOrderStatus.DRAFT.name;
   },
 
   canDelete(order: ProductionOrderDto) {
@@ -16,6 +16,6 @@ export default {
   },
 
   canRevoke(order: ProductionOrderDto) {
-    return !!order?.id && order.status === ProductionOrderStatus.SUBMITTED.name;
+    return !!order?.id && order.status === ProductionOrderStatus.EFFECTIVE.name;
   },
 };

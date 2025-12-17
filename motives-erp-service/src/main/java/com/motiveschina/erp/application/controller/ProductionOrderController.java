@@ -1,14 +1,14 @@
 package com.motiveschina.erp.application.controller;
 
+import com.motiveschina.erp.application.converter.ProductionContractConverter;
 import com.motiveschina.erp.application.converter.ProductionOrderConverter;
 import com.motiveschina.erp.application.converter.ProductionOrderItemConverter;
 import com.motiveschina.erp.application.converter.ProductionPlanConverter;
-import com.motiveschina.erp.application.converter.SysFileConverter;
+import com.motiveschina.erp.application.model.dto.ProductionContractDto;
 import com.motiveschina.erp.application.model.dto.ProductionOrderDto;
 import com.motiveschina.erp.application.model.dto.ProductionOrderItemDto;
 import com.motiveschina.erp.application.model.dto.ProductionPlanDto;
 import com.motiveschina.erp.application.model.query.ProductionOrderQuery;
-import com.motiveschina.erp.application.model.vo.SysFileVo;
 import com.motiveschina.erp.application.service.ProductionOrderService;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
@@ -34,7 +34,7 @@ public class ProductionOrderController {
     private final ProductionOrderConverter productionOrderConverter;
     private final ProductionOrderItemConverter productionOrderItemConverter;
     private final ProductionPlanConverter productionPlanConverter;
-    private final SysFileConverter sysFileConverter;
+    private final ProductionContractConverter productionContractConverter;
 
     @Operation(summary = "保存")
     @PostMapping("productionOrder.save")
@@ -117,11 +117,27 @@ public class ProductionOrderController {
             .toList();
     }
 
-    @Operation(summary = "生成加工合同")
-    @PostMapping("productionOrder.generateContract")
-    public SysFileVo generateContract(@Parameter(description = "ID") @RequestParam Long id) throws Exception {
-       var contract=  productionOrderService.generateContract(id);
-       return sysFileConverter.toVo(contract.getContractFile());
+    @Operation(summary = "保存加工合同")
+    @PostMapping("productionOrder.saveContract")
+    public ProductionContractDto saveContract(
+            @Parameter(description = "加工单ID") @RequestParam Long orderId,
+            @Valid @RequestBody ProductionContractDto contractDto) {
+        var contract = productionOrderService.saveContract(orderId, contractDto);
+        return productionContractConverter.toDto(contract);
+    }
+
+    @Operation(summary = "提交加工合同")
+    @PostMapping("productionOrder.submitContract")
+    public ProductionContractDto submitContract(@Parameter(description = "加工单ID") @RequestParam Long orderId) {
+        var contract = productionOrderService.submitContract(orderId);
+        return productionContractConverter.toDto(contract);
+    }
+
+    @Operation(summary = "撤销加工合同")
+    @PostMapping("productionOrder.revokeContract")
+    public ProductionContractDto revokeContract(@Parameter(description = "加工单ID") @RequestParam Long orderId) {
+        var contract = productionOrderService.revokeContract(orderId);
+        return productionContractConverter.toDto(contract);
     }
 
 }

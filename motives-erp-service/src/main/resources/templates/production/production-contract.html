@@ -130,7 +130,7 @@
             <td>合同编号：<span th:text="${order.contract != null ? order.contract.no : ''}">-</span></td>
             <td>签订日期：
             <span th:text="${today}">-</span></td>
-            <td>签约地点：<span th:text="${order.signingPlace}">-</span></td>
+            <td>签约地点：<span th:text="${order.contract.signingPlace}">-</span></td>
         </tr>
     </table>
 

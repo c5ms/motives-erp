@@ -96,7 +96,7 @@ const props = defineProps<{
 }>()
 
 const isReadonly = computed(() => {
-  return props.orderStatus === ProductionOrderStatus.SUBMITTED.name;
+  return props.orderStatus === ProductionOrderStatus.EFFECTIVE.name;
 })
 
 const emits = defineEmits(['saved'])

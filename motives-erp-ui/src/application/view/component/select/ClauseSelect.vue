@@ -25,6 +25,7 @@ import useClauseList from "@/application/view/component/select/store/ClauseList.
 import {onMounted} from "vue";
 import {Refresh} from "@icon-park/vue-next";
 import type ClauseDto from "@/application/model/dto/ClauseDto.ts";
+import {get} from "@vueuse/core";
 
 defineProps<{
   disabled?: boolean
@@ -34,10 +35,10 @@ const emits = defineEmits(['change'])
 const input = defineModel<number | null>()
 const {load, items, loading} = useClauseList()
 
-const onSelect = (value: number | null) => {
+const onSelect = (value: any) => {
   input.value = value
-  const clause = items.value.find(c => c.id === value) as ClauseDto | undefined
-  emits('change', value, clause)
+  const dto = items.value.filter(item => item.id === value)[0]!
+  emits('change', get(dto))
 }
 
 onMounted(() => load())

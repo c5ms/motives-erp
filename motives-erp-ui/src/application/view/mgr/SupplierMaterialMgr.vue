@@ -80,7 +80,7 @@
                 <app-dict-select v-model="supplierMaterialEditor.data.category" :dictionary="SysDictionary.MaterialCategory" placeholder="请选择物料类型" :disabled="!!supplierMaterialEditor.data.id"/>
               </el-form-item>
               <el-form-item label="物料" prop="materialId">
-                <material-select v-model="supplierMaterialEditor.data.materialId" :category="supplierMaterialEditor.data.category" :disabled="!!supplierMaterialEditor.data.id" @change="handleMaterialChange"/>
+                <material-select v-model="supplierMaterialEditor.data.materialId" :category="supplierMaterialEditor.data.category" :disabled="!!supplierMaterialEditor.data.id" @select="handleMaterialChange"/>
               </el-form-item>
               <el-form-item label="供应商" prop="supplierId" :rules="[{required:true,message:'供应商必填'}]">
                 <supplier-select v-model="supplierMaterialEditor.data.supplierId"/>

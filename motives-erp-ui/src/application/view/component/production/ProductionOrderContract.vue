@@ -1,47 +1,80 @@
 <template>
-  <app-panel title="加工合同" :icon="FileText">
-    <template #buttons>
-      <el-button type="primary" :loading="generating" @click="handleGenerateContract" :disabled="!order.id">生成合同</el-button>
-      <el-button type="primary" @click="handleDownload" :disabled="!hasContract">下载合同</el-button>
-      <el-button type="primary" @click="handlePrint" :disabled="!hasContract">打印合同</el-button>
-    </template>
-    <div class="p-4 pr-8">
-      <div class="grid grid-cols-2 gap-4">
-        <div>
-          <el-form :model="order" label-width="6em" class="pr-4">
-            <el-form-item label="合同条款" prop="clauseId">
-              <clause-select v-if="editable"
-                             v-model="order.clauseId"
-                             @change="handleClauseChange"/>
-              <span v-else>{{ selectedClauseName || '-' }}</span>
-            </el-form-item>
-
-            <el-form-item label="条款内容" prop="clauseContent">
-              <rich-text-editor v-if="editable" v-model="order.clauseContent"/>
-              <div v-else class="whitespace-pre-line min-h-10" v-html="order.clauseContent"></div>
-            </el-form-item>
-          </el-form>
+  <div class="flex space-x-2"  v-if="contractDetail.isReady">
+    <app-panel title="合同信息" class="flex-1">
+      <template #title>
+        <span>合同信息</span>
+        <span v-if="contractDetail.data!.no" class="ml-2">{{ contractDetail.data!.no }}</span>
+        <app-dict-render class="ml-2" :dictionary="SysDictionary.ProductionContractStatus" :value="contractDetail.data!.status"/>
+      </template>
+      <template #buttons>
+        <el-button-group>
+          <el-button type="success" :icon="Check" @click="handleSaveContract()" v-if="contractDetail.isEditing" :loading="contractDetail.isWriting">保存</el-button>
+          <el-button type="primary" :icon="Edit" @click="contractDetail.startEdit()" v-if="!contractDetail.isEditing && productionContractUtils.canEdit(contractDetail.data!)" :loading="contractDetail.isWriting">修改</el-button>
+          <el-button type="primary" :icon="Back" @click="contractDetail.cancelEdit()" v-if="contractDetail.isEditing" :loading="contractDetail.isWriting">取消</el-button>
+        </el-button-group>
+        &nbsp;
+        <el-button-group>
+          <el-button type="success" :icon="Check" @click="handleSubmit()" v-if="productionContractUtils.canSubmit(contractDetail.data!)" :loading="contractDetail.isWriting">提交</el-button>
+          <el-button type="warning" :icon="Close" @click="handleRevoke()" v-if="productionContractUtils.canRevoke(contractDetail.data!)" :loading="contractDetail.isWriting">撤销</el-button>
+        </el-button-group>
+      </template>
+      <el-form ref="contractForm" :model="contractDetail.data" label-width="6em" class="pr-4">
+        <el-form-item label="公司抬头" prop="companyProfileId">
+          <company-profile-select v-if="contractDetail.isEditing" v-model="contractDetail.data.companyProfileId" clearable placeholder="请选择公司抬头" @select="handleCompanyProfileChange"/>
+          <span v-else>{{ contractDetail.data.companyProfile?.name || '-' }}</span>
+        </el-form-item>
+        <el-form-item label="签约地点" prop="signingPlace">
+          <el-input v-if="contractDetail.isEditing" v-model.trim="contractDetail.data.signingPlace" maxlength="50" clearable/>
+          <span v-else>{{ contractDetail.data.signingPlace || '-' }}</span>
+        </el-form-item>
+        <el-form-item label="加工单价" prop="unitPrice">
+          <el-input-number v-if="contractDetail.isEditing" v-model="contractDetail.data.unitPrice" :precision="2" :min="0" :controls="false" align="left" />
+          <span v-else>{{ contractDetail.data.unitPrice || '-' }}</span>
+        </el-form-item>
+        <el-form-item label="合同总价" prop="totalAmount">
+          <span>{{ contractDetail.data.totalAmount || '-' }}</span>
+        </el-form-item>
+        <el-form-item label="合同状态" prop="status">
+          <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="contractDetail.data.status"/>
+        </el-form-item>
+        <el-form-item label="合同条款" prop="clauseId">
+          <clause-select v-if="contractDetail.isEditing"
+                         v-model="contractDetail.data.clauseId"
+                         @change="handleClauseChange"/>
+          <span v-else>{{ contractDetail.data.clause?.name || '-' }}</span>
+        </el-form-item>
+        <el-form-item label="条款内容" prop="clauseContent">
+          <rich-text-editor v-if="contractDetail.isEditing" v-model="contractDetail.data.clauseContent"/>
+          <div v-else class="whitespace-pre-line min-h-10" v-html="contractDetail.data.clauseContent"></div>
+        </el-form-item>
+      </el-form>
+    </app-panel>
+    <app-panel title="合同文件" class="flex-2">
+      <template #buttons>
+        <el-button-group>
+          <el-button type="primary" @click="handleDownload" :disabled="!hasContract">下载</el-button>
+          <el-button type="primary" @click="handlePrint" :disabled="!hasContract">打印</el-button>
+        </el-button-group>
+      </template>
+      <div class="overflow-auto">
+        <div v-if="hasContract" class="border rounded shadow bg-gray-50 h-screen overflow-hidden">
+          <iframe :src="previewUrl" class="w-full h-full" frameborder="0"></iframe>
         </div>
-
-        <div class="overflow-auto">
-          <div v-if="hasContract" class="border rounded shadow bg-gray-50 h-screen overflow-hidden">
-            <iframe :src="previewUrl" class="w-full h-full" frameborder="0"></iframe>
-          </div>
-          <div v-else class="text-sm leading-6 space-y-1 text-gray-400">
-            <div class="mb-1">当前尚未生成正式加工合同文件。</div>
-            <div>请先填写合同条款并点击「生成合同」，即可在此查看服务器生成的正式合同预览。</div>
-          </div>
+        <div v-else class="text-sm leading-6 space-y-1 text-gray-400">
+          <el-empty description="当前尚未生成正式加工合同文件">
+            <div>请先填写合同条款并保存合同，系统将自动生成正式合同文件。</div>
+          </el-empty>
         </div>
       </div>
-    </div>
-  </app-panel>
+    </app-panel>
+  </div>
 </template>
 
 <script setup lang="ts">
-import {computed, onMounted, ref} from "vue";
+import {computed, onMounted, ref, useTemplateRef, watch} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import {FileText} from "@icon-park/vue-next";
-import type {ProductionOrderDto} from "@/application/model/dto/ProductionOrderDto";
+import {Back, Check, Close, Edit, FileText} from "@icon-park/vue-next";
+import type {ProductionContractDto} from "@/application/model/dto/ProductionContractDto";
 import type ClauseDto from "@/application/model/dto/ClauseDto";
 import Notifier from "@/framework/util/Notifier.ts";
 import productionOrderApi from "@/application/api/productionOrderApi.ts";
@@ -50,63 +83,117 @@ import {printElement} from "@/framework/util/UseHtmlPrint.ts";
 import ClauseSelect from "@/application/view/component/select/ClauseSelect.vue";
 import useClauseList from "@/application/view/component/select/store/ClauseList.ts";
 import RichTextEditor from "@/application/view/component/common/RichTextEditor.vue";
+import CompanyProfileSelect from "@/application/view/component/select/CompanyProfileSelect.vue";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import useCompanyProfileList from "@/application/view/component/select/store/CompanyProfileList.ts";
+import useDataDetail from "@/framework/util/useDataDetail.ts";
+import productionContractUtils from "@/application/service/ProductionContractService.ts";
+import type {FormInstance} from "element-plus";
+import type CompanyProfileDto from "@/application/model/dto/CompanyProfileDto.ts";
 
 const props = defineProps<{
-  order: ProductionOrderDto;
-  editable: boolean;
+  contract: ProductionContractDto | null;
+  orderId: number;
+  orderNo?: string;
 }>();
 
-const emits = defineEmits(['generated']);
+const emits = defineEmits(['saved', 'submitted', 'revoked']);
 
-const order = props.order;
-
-const {load: loadClauses, items: clauses, loading} = useClauseList();
-const generating = ref(false);
-
-const selectedClauseName = computed(() => {
-  if (!order.clauseId) {
-    return "";
-  }
-  const clause = clauses.value.find(c => c.id === order.clauseId);
-  return clause?.name || "";
-});
-
-const hasContract = computed(() => !!order.contractFile?.id);
+const contractDetail = useDataDetail<ProductionContractDto>(props.contract);
+const contractForm = useTemplateRef<FormInstance>('contractForm');
+const hasContract = computed(() => !!props.contract?.contractFile?.id);
 
 const previewUrl = computed(() => {
-  const fileId = order.contractFile?.id;
+  const fileId = contractDetail.data?.contractFile?.id;
   return fileId ? sysFileApi.getPreviewUrl(fileId) : "";
 });
 
-const handleClauseChange = (clauseId?: number, clause?: ClauseDto) => {
-  const target = clause ?? clauses.value.find(c => c.id === clauseId);
-  if (target && target.content) {
-    order.clauseContent = target.content;
+const handleCompanyProfileChange = (profile:CompanyProfileDto) => {
+  contractDetail.data.companyProfileId=profile.id;
+  contractDetail.data.companyProfile=profile;
+};
+
+const handleClauseChange = ( clause?: ClauseDto) => {
+  contractDetail.data.clauseId = clause?.id;
+  contractDetail.data.clause = clause;
+  contractDetail.data.clauseContent=clause?.content
+};
+
+const handleSaveContract = async () => {
+  if (!props.orderId) {
+    Notifier.messageWarning('加工单ID不存在');
+    return;
+  }
+  try {
+    contractDetail.startWriting();
+    const savedContract = await productionOrderApi.saveContract(props.orderId, contractDetail.data);
+    contractDetail.merge(savedContract);
+    contractDetail.endEdit();
+    Notifier.messageSuccess('加工合同已保存');
+    emits('saved', savedContract);
+  } catch (e) {
+    if (e !== 'cancel') {
+      console.error('保存加工合同失败:', e);
+      Notifier.messageError('保存失败: ' + (e as Error).message);
+    }
+  } finally {
+    contractDetail.finishWriting();
   }
 };
 
-const handleGenerateContract = async () => {
-  if (!order.id) {
-    Notifier.messageWarning('请先保存加工单');
+const handleSubmit = async () => {
+  if (!props.orderId) {
+    Notifier.messageWarning('加工单ID不存在');
     return;
   }
-  await Notifier.messageConfirm('确认生成加工合同吗？');
   try {
-    generating.value = true;
-    order.contractFile=await productionOrderApi.generateContract(order.id);
-    Notifier.messageSuccess('加工合同已生成');
-    emits('generated');
+    await Notifier.messageConfirm('确认提交该加工合同吗？');
+    contractDetail.startWriting();
+    const submittedContract = await productionOrderApi.submitContract(props.orderId);
+    contractDetail.merge(submittedContract);
+    contractDetail.endEdit();
+    Notifier.messageSuccess('加工合同提交成功');
+    emits('submitted', submittedContract);
+    emits('saved', submittedContract);
   } catch (e) {
-    Notifier.messageError('生成加工合同失败');
+    if (e !== 'cancel') {
+      console.error('提交加工合同失败:', e);
+      Notifier.messageError('提交失败: ' + (e as Error).message);
+    }
   } finally {
-    generating.value = false;
+    contractDetail.finishWriting();
+  }
+};
+
+const handleRevoke = async () => {
+  if (!props.orderId) {
+    Notifier.messageWarning('加工单ID不存在');
+    return;
+  }
+  try {
+    await Notifier.messageConfirm('确认撤销该加工合同吗？');
+    contractDetail.startWriting();
+    const revokedContract = await productionOrderApi.revokeContract(props.orderId);
+    contractDetail.merge(revokedContract);
+    contractDetail.endEdit();
+    Notifier.messageSuccess('加工合同撤销成功');
+    emits('revoked', revokedContract);
+    emits('saved', revokedContract);
+  } catch (e) {
+    if (e !== 'cancel') {
+      console.error('撤销加工合同失败:', e);
+      Notifier.messageError('撤销失败: ' + (e as Error).message);
+    }
+  } finally {
+    contractDetail.finishWriting();
   }
 };
 
 const handleDownload = async () => {
-  const fileId = order.contractFile?.id;
+  const fileId = contractDetail.data?.contractFile?.id;
   if (!fileId) {
-    Notifier.messageWarning('当前没有可下载的合同，请先生成合同');
+    Notifier.messageWarning('当前没有可下载的合同，请先保存合同');
     return;
   }
   try {
@@ -117,16 +204,16 @@ const handleDownload = async () => {
 };
 
 const handlePrint = async () => {
-  const fileId = order.contractFile?.id;
+  const fileId = contractDetail.data?.contractFile?.id;
   if (!fileId) {
-    Notifier.messageWarning('当前没有可打印的合同，请先生成合同');
+    Notifier.messageWarning('当前没有可打印的合同，请先保存合同');
     return;
   }
   try {
     const url = sysFileApi.getPreviewUrl(fileId);
     const result = await printElement({
       src: url,
-      title: `生产加工合同 - ${order.no ?? ''}`,
+      title: `生产加工合同 - ${props.orderNo ?? ''}`,
       autoPrint: false,
       autoClose: true,
       margin: '10mm',
@@ -140,6 +227,4 @@ const handlePrint = async () => {
   }
 };
 
-onMounted(() => loadClauses());
 </script>
-

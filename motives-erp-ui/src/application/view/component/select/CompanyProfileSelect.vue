@@ -29,6 +29,7 @@
 import useCompanyProfileList from "@/application/view/component/select/store/CompanyProfileList.ts";
 import {onMounted} from "vue";
 import {Refresh} from "@icon-park/vue-next";
+import {get} from "@vueuse/core";
 
 defineProps<{
   disabled?: boolean
@@ -38,9 +39,10 @@ const emits = defineEmits(['change'])
 const input = defineModel<number | null>()
 const {load, items, loading} = useCompanyProfileList()
 
-const onSelect = (value: number | null) => {
+const onSelect = (value: any) => {
   input.value = value
-  emits('change', value)
+  const dto = items.value.filter(item => item.id === value)[0]!
+  emits('change', get(dto))
 }
 
 onMounted(() => load())

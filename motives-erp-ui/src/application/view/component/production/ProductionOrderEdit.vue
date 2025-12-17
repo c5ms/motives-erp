@@ -31,10 +31,6 @@
               <el-form-item label="客户" prop="customerId" :rules="[{required:true,message:'客户必填'}]">
                 <span>{{ orderDetail.data.customer?.name || '-' }}</span>
               </el-form-item>
-              <el-form-item label="公司抬头" prop="companyProfileId">
-                <company-profile-select v-if="orderDetail.isEditing" v-model="orderDetail.data.companyProfileId" clearable placeholder="请选择公司抬头"/>
-                <span v-else>{{ orderDetail.data.companyProfile?.name || '-' }}</span>
-              </el-form-item>
               <el-form-item label="款号" prop="styleNo" :rules="[{required:true,message:'款号必填'}]">
                 <span>{{ orderDetail.data.styleNo || '-' }}</span>
               </el-form-item>
@@ -48,29 +44,27 @@
                 <el-date-picker v-if="orderDetail.isEditing" v-model="orderDetail.data.deliveryDate" type="date" value-format="YYYY-MM-DD" style="width: 100%"/>
                 <span v-if="!orderDetail.isEditing">{{ orderDetail.data.deliveryDate || '-' }}</span>
               </el-form-item>
-              <el-form-item label="签约地点" prop="signingPlace">
-                <el-input v-if="orderDetail.isEditing" v-model.trim="orderDetail.data.signingPlace" maxlength="50" clearable/>
-                <span v-else>{{ orderDetail.data.signingPlace || '-' }}</span>
-              </el-form-item>
-              <el-form-item label="加工单价" prop="unitPrice">
-                <el-input-number v-if="orderDetail.isEditing" v-model="orderDetail.data.unitPrice" :precision="2" :min="0" :controls="false" style="width: 100%"/>
-                <span v-if="!orderDetail.isEditing">{{ orderDetail.data.unitPrice || '-' }}</span>
-              </el-form-item>
-              <el-form-item label="总价" prop="totalAmount">
-                <span>{{ orderDetail.data.totalAmount || '-' }}</span>
-              </el-form-item>
-              <el-form-item label="合同编号" prop="contractNo">
-                <span>{{ orderDetail.data.contractNo || '-' }}</span>
-              </el-form-item>
-              <el-form-item label="合同状态" prop="contractStatus">
-                <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="orderDetail.data.contractStatus"/>
-              </el-form-item>
               <el-form-item label="备注" prop="remark" class="col-span-4">
                 <el-input v-if="orderDetail.isEditing" v-model.trim="orderDetail.data.remark" type="textarea" :rows="3" maxlength="500" clearable/>
                 <span v-if="!orderDetail.isEditing">{{ orderDetail.data.remark || '-' }}</span>
               </el-form-item>
             </div>
           </el-form>
+          <div class="px-2 pb-4 pt-2 border-t mt-4">
+            <div class="grid grid-cols-4 gap-4 text-sm" v-if="orderDetail.data.contract && orderDetail.data.contract.status !== 'PENDING'">
+              <div>
+                <span class="text-gray-500">合同编号：</span>
+                <span>{{ orderDetail.data.contract.no || '-' }}</span>
+              </div>
+              <div>
+                <span class="text-gray-500">合同状态：</span>
+                <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="orderDetail.data.contract.status"/>
+              </div>
+            </div>
+            <div class="text-sm text-gray-500" v-else>
+              未做合同
+            </div>
+          </div>
         </div>
       </app-panel>
 
@@ -79,7 +73,7 @@
           <production-order-items v-if="orderDetail.data" :items="orderDetail.data.items || []" :order-id="orderDetail.data.id" :order-status="orderDetail.data.status" @saved="loadOrder"/>
         </el-tab-pane>
         <el-tab-pane label="加工合同">
-          <production-order-contract v-if="orderDetail.data" :order="orderDetail.data" :editable="orderDetail.isEditing" @generated="loadOrder"/>
+          <production-order-contract v-if="orderDetail.data" :contract="orderDetail.data.contract" :order-id="orderDetail.data.id!" :order-no="orderDetail.data.no" @saved="loadOrder" @submitted="loadOrder" @revoked="loadOrder"/>
         </el-tab-pane>
       </el-tabs>
 
