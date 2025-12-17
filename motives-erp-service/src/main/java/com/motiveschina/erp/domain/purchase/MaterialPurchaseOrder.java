@@ -1,6 +1,7 @@
 package com.motiveschina.erp.domain.purchase;
 
 import com.motiveschina.erp.domain.common.clause.Clause;
+import com.motiveschina.erp.domain.common.company.CompanyProfile;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Supplier;
@@ -62,6 +63,12 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
+    /**
+     * 公司抬头
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "company_profile_id")
+    private CompanyProfile companyProfile;
 
     /**
      * 税率

@@ -6,6 +6,7 @@ import com.motiveschina.erp.application.model.dto.MaterialPurchaseOrderDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseOrderQuery;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.clause.ClauseRepository;
+import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
 import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
 import com.motiveschina.erp.domain.common.material.SupplierMaterial;
@@ -40,6 +41,7 @@ public class MaterialPurchaseOrderService {
     private final MaterialPurchaseDetailRepository materialPurchaseDetailRepository;
     private final SupplierRepository supplierRepository;
     private final CustomerRepository customerRepository;
+    private final CompanyProfileRepository companyProfileRepository;
     private final ClauseRepository clauseRepository;
     private final MaterialRepository materialRepository;
     private final SupplierMaterialRepository supplierMaterialRepository;
@@ -61,6 +63,13 @@ public class MaterialPurchaseOrderService {
             order.setCustomer(customer);
         } else {
             order.setCustomer(null);
+        }
+
+        if (dto.getCompanyProfileId() != null) {
+            var companyProfile = companyProfileRepository.require(dto.getCompanyProfileId());
+            order.setCompanyProfile(companyProfile);
+        } else {
+            order.setCompanyProfile(null);
         }
 
         order.setTaxRate(dto.getTaxRate());
