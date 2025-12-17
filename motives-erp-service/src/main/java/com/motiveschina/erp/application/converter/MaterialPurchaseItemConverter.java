@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.converter;
 
+import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseItemDto;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseItem;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseItemRepository;
@@ -17,9 +18,6 @@ import java.util.stream.Collectors;
 public class MaterialPurchaseItemConverter {
 
     private final MaterialPurchaseItemRepository materialPurchaseItemRepository;
-    private final MaterialPurchaseDetailConverter materialPurchaseDetailConverter;
-    private final MaterialPlanConverter materialPlanConverter;
-    private final SalesOrderConverter salesOrderConverter;
 
     public Optional<MaterialPurchaseItemDto> toDto(Long id) {
         if (id == null) {
@@ -32,6 +30,10 @@ public class MaterialPurchaseItemConverter {
         if (item == null) {
             return null;
         }
+
+        var materialPurchaseDetailConverter = SpringUtil.getBean(MaterialPurchaseDetailConverter.class);
+        var materialPlanConverter = SpringUtil.getBean(MaterialPlanConverter.class);
+        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
 
         // 根据 materialPlanId 查询需求数量信息
         var materialPlanVo = Optional.ofNullable(item.getMaterialPlanId())

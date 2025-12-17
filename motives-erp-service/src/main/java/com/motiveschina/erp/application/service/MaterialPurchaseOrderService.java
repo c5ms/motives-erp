@@ -55,21 +55,8 @@ public class MaterialPurchaseOrderService {
         order.setSupplier(supplier);
         order.setDeliveryDate(dto.getDeliveryDate());
         order.setStyleNo(dto.getStyleNo());
-
-        if (dto.getCustomerId() != null) {
-            var customer = customerRepository.require(dto.getCustomerId());
-            order.setCustomer(customer);
-        } else {
-            order.setCustomer(null);
-        }
-
-        if (dto.getCompanyProfileId() != null) {
-            var companyProfile = companyProfileRepository.require(dto.getCompanyProfileId());
-            order.setCompanyProfile(companyProfile);
-        } else {
-            order.setCompanyProfile(null);
-        }
-
+        order.setCustomer(dto.getCustomerId() != null ? customerRepository.require(dto.getCustomerId()) : null);
+        order.setCompanyProfile(dto.getCompanyProfileId() != null ? companyProfileRepository.require(dto.getCompanyProfileId()) : null);
         order.setTaxRate(dto.getTaxRate());
         order.setCustomContractNo(dto.getCustomContractNo());
         order.setCurrency(dto.getCurrency());
@@ -79,14 +66,7 @@ public class MaterialPurchaseOrderService {
         order.setPurpose(dto.getPurpose());
         order.setRemark(dto.getRemark());
         order.setSigningPlace(dto.getSigningPlace());
-
-        if (dto.getClauseId() != null) {
-            var clause = clauseRepository.require(dto.getClauseId());
-            order.setClause(clause);
-        } else {
-            order.setClause(null);
-        }
-
+        order.setClause(dto.getClauseId() != null ? clauseRepository.require(dto.getClauseId()) : null);
         order.setClauseContent(dto.getClauseContent());
 
         if (order.isNew()) {
