@@ -2,9 +2,13 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.ProductionPlanDto;
 import com.motiveschina.erp.application.model.dto.ProductionPlanItemDto;
+import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
+import com.motiveschina.erp.application.model.dto.ProductionScheduleItemDto;
 import com.motiveschina.erp.domain.plan.production.ProductionPlan;
 import com.motiveschina.erp.domain.plan.production.ProductionPlanItem;
 import com.motiveschina.erp.domain.plan.production.ProductionPlanRepository;
+import com.motiveschina.erp.domain.plan.production.ProductionSchedule;
+import com.motiveschina.erp.domain.plan.production.ProductionScheduleItem;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -24,6 +28,7 @@ public class ProductionPlanConverter {
     private final ProductionPlanRepository productionPlanRepository;
     private final CustomerConverter customerConverter;
     private final SalesOrderConverter salesOrderConverter;
+    private final FactoryConverter factoryConverter;
 
     public Optional<ProductionPlanDto> toDto(Long id) {
         if (null == id) {
@@ -48,10 +53,11 @@ public class ProductionPlanConverter {
             .styleNo(plan.getStyleNo())
             .scheduleCompleted(plan.getScheduleCompleted())
             .productionCompleted(plan.getProductionCompleted())
-            .pending(plan.getQuantity() != null ? plan.getQuantity().getPending() : null)
+            .demand(plan.getQuantity() != null ? plan.getQuantity().getDemand() : null)
             .scheduled(plan.getQuantity() != null ? plan.getQuantity().getScheduled() : null)
             .produced(plan.getQuantity() != null ? plan.getQuantity().getProduced() : null)
             .items(toItemDtos(plan.getItems()))
+            .schedules(toScheduleDtos(plan.getSchedules()))
             .build();
     }
 
@@ -74,9 +80,53 @@ public class ProductionPlanConverter {
             .type(item.getType())
             .salesOrderItemId(item.getSalesOrderItemId())
             .salesOrderItem(salesOrderConverter.toItemVo(item.getSalesOrderItemId()).orElse(null))
-            .pending(item.getQuantity() != null ? item.getQuantity().getPending() : null)
+            .demand(item.getQuantity() != null ? item.getQuantity().getDemand() : null)
             .scheduled(item.getQuantity() != null ? item.getQuantity().getScheduled() : null)
             .produced(item.getQuantity() != null ? item.getQuantity().getProduced() : null)
+            .build();
+    }
+
+    private List<ProductionScheduleDto> toScheduleDtos(List<ProductionSchedule> schedules) {
+        if (schedules == null || schedules.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return schedules.stream()
+            .map(this::toScheduleDto)
+            .collect(Collectors.toList());
+    }
+
+    public ProductionScheduleDto toScheduleDto(ProductionSchedule schedule) {
+        if (schedule == null) {
+            return null;
+        }
+        return ProductionScheduleDto.builder()
+            .id(schedule.getId())
+            .planId(schedule.getPlan() != null ? schedule.getPlan().getId() : null)
+            .factoryId(schedule.getFactory() != null ? schedule.getFactory().getId() : null)
+            .factory(factoryConverter.toVo(schedule.getFactory() != null ? schedule.getFactory().getId() : null).orElse(null))
+            .quantity(schedule.getQuantity())
+            .items(toScheduleItemDtos(schedule.getItems()))
+            .build();
+    }
+
+    private List<ProductionScheduleItemDto> toScheduleItemDtos(List<ProductionScheduleItem> items) {
+        if (items == null || items.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return items.stream()
+            .map(this::toScheduleItemDto)
+            .collect(Collectors.toList());
+    }
+
+    public ProductionScheduleItemDto toScheduleItemDto(ProductionScheduleItem item) {
+        if (item == null) {
+            return null;
+        }
+        return ProductionScheduleItemDto.builder()
+            .id(item.getId())
+            .scheduleId(item.getSchedule() != null ? item.getSchedule().getId() : null)
+            .planItemId(item.getPlanItem() != null ? item.getPlanItem().getId() : null)
+            .quantity(item.getQuantity())
             .build();
     }
 }

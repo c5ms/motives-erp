@@ -30,8 +30,8 @@ public class ProductionPlanItemDto {
     @Schema(description = "销售订单明细信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SalesOrderItemVo salesOrderItem;
 
-    @Schema(description = "待生产")
-    private Integer pending;
+    @Schema(description = "需求数量")
+    private Integer demand;
 
     @Schema(description = "已排产")
     private Integer scheduled;

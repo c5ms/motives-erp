@@ -11,6 +11,10 @@ import lombok.Setter;
  * 生产进度数量
  * <p>
  * 跟踪生产任务的排产进度和生产进度。
+ * <p>
+ * 排产进度：scheduled / demand
+ * <p>
+ * 生产进度：produced / demand
  */
 @Embeddable
 @Getter
@@ -19,19 +23,19 @@ import lombok.Setter;
 public class ProductionQuantity {
 
     /**
-     * 待生产
+     * 需求数量
      */
-    @Column(name = "pending_qty", nullable = false)
-    private Integer pending = 0;
+    @Column(name = "demand_qty", nullable = false)
+    private Integer demand = 0;
 
     /**
-     * 已排产
+     * 已排产数量
      */
     @Column(name = "scheduled_qty", nullable = false)
     private Integer scheduled = 0;
 
     /**
-     * 已生产
+     * 已生产数量
      */
     @Column(name = "produced_qty", nullable = false)
     private Integer produced = 0;
@@ -40,9 +44,9 @@ public class ProductionQuantity {
         return new ProductionQuantity();
     }
 
-    public static ProductionQuantity of(Integer pending, Integer scheduled, Integer produced) {
+    public static ProductionQuantity of(Integer demand, Integer scheduled, Integer produced) {
         var quantity = new ProductionQuantity();
-        quantity.setPending(pending != null ? pending : 0);
+        quantity.setDemand(demand != null ? demand : 0);
         quantity.setScheduled(scheduled != null ? scheduled : 0);
         quantity.setProduced(produced != null ? produced : 0);
         return quantity;

@@ -73,20 +73,15 @@ public class ProductionPlanItem {
     }
 
     public boolean isActive() {
-        return this.quantity.getPending() > 0 || this.quantity.getScheduled() > 0 || this.quantity.getProduced() > 0;
+        return this.quantity.getDemand() > 0 || this.quantity.getScheduled() > 0 || this.quantity.getProduced() > 0;
     }
 
     public void updateFrom(ProductionPlanItem newItem) {
-        var newDemandQty = newItem.getQuantity().getPending() + newItem.getQuantity().getScheduled() + newItem.getQuantity().getProduced();
+        var newDemandQty = newItem.getQuantity().getDemand();
         var oldScheduled = this.quantity.getScheduled();
         var oldProduced = this.quantity.getProduced();
 
-        var newPendingQty = newDemandQty - oldScheduled - oldProduced;
-        if (newPendingQty < 0) {
-            newPendingQty = 0;
-        }
-
-        this.quantity = ProductionQuantity.of(newPendingQty, oldScheduled, oldProduced);
+        this.quantity = ProductionQuantity.of(newDemandQty, oldScheduled, oldProduced);
     }
 
 }

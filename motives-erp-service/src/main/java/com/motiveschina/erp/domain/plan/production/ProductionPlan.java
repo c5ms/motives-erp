@@ -122,9 +122,9 @@ public class ProductionPlan extends AbstractDomainRoot {
         var activeItems = this.items.stream()
             .filter(ProductionPlanItem::isActive)
             .toList();
-        var pending = activeItems.stream()
+        var demand = activeItems.stream()
             .map(ProductionPlanItem::getQuantity)
-            .map(ProductionQuantity::getPending)
+            .map(ProductionQuantity::getDemand)
             .mapToInt(NumberUtil::nullToZero)
             .sum();
         var scheduled = activeItems.stream()
@@ -137,7 +137,7 @@ public class ProductionPlan extends AbstractDomainRoot {
             .map(ProductionQuantity::getProduced)
             .mapToInt(NumberUtil::nullToZero)
             .sum();
-        this.quantity = ProductionQuantity.of(pending, scheduled, produced);
+        this.quantity = ProductionQuantity.of(demand, scheduled, produced);
     }
 
 }

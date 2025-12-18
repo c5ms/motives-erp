@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.plan.production;
 
+import com.motiveschina.erp.domain.common.partner.Factory;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -29,6 +30,13 @@ public class ProductionSchedule {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "plan_id", nullable = false)
     private ProductionPlan plan;
+
+    /**
+     * 排产工厂
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "factory_id", nullable = false)
+    private Factory factory;
 
     /**
      * 总排产数量

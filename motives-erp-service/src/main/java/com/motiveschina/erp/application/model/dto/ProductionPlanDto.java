@@ -52,8 +52,8 @@ public class ProductionPlanDto {
     @Schema(description = "是否生产完成")
     private Boolean productionCompleted;
 
-    @Schema(description = "待生产")
-    private Integer pending;
+    @Schema(description = "需求数量")
+    private Integer demand;
 
     @Schema(description = "已排产")
     private Integer scheduled;
@@ -64,4 +64,8 @@ public class ProductionPlanDto {
     @Valid
     @Schema(description = "生产需求列表")
     private List<ProductionPlanItemDto> items;
+
+    @Valid
+    @Schema(description = "排产记录列表")
+    private List<ProductionScheduleDto> schedules;
 }
