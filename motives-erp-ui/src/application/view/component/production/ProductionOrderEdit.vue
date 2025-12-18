@@ -86,7 +86,13 @@
           <production-order-items v-if="orderDetail.data" :items="orderDetail.data.items || []" :order-id="orderDetail.data.id" :order-status="orderDetail.data.status" @saved="loadOrder"/>
         </el-tab-pane>
         <el-tab-pane label="加工合同">
-          <production-order-contract v-if="orderDetail.data" :contract="orderDetail.data.contract!" :order-id="orderDetail.data.id!" :order-no="orderDetail.data.no" :order-status="orderDetail.data.status" @saved="loadOrder" @submitted="loadOrder" @revoked="loadOrder"/>
+          <production-order-contract v-if="orderDetail.data"
+                                     :contract="orderDetail.data.contract!"
+                                     :order-id="orderDetail.data.id!"
+                                     :order-no="orderDetail.data.no" :order-status="orderDetail.data.status"
+                                     @saved="loadOrder"
+                                     @submitted="loadOrder"
+                                     @revoked="loadOrder"/>
         </el-tab-pane>
       </el-tabs>
 
