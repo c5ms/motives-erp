@@ -49,6 +49,9 @@
           <el-table-column label="生产进度" width="200" v-slot="{row}">
             <progress-line :value="row.produced || 0" :total="row.demand || 0"/>
           </el-table-column>
+          <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
+            <el-button type="success" :icon="Check" @click="handleCompleteSchedule(row)" :disabled="row.scheduleCompleted" size="small">完成排产</el-button>
+          </el-table-column>
         </el-table>
       </template>
     </app-grid-view>
@@ -57,7 +60,8 @@
 
 <script setup lang="ts">
 import {ref} from "vue";
-import {Search, Undo} from "@icon-park/vue-next";
+import {Search, Undo, Check} from "@icon-park/vue-next";
+import Notifier from "@/framework/util/Notifier.ts";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
@@ -92,6 +96,20 @@ const handleRefreshSchedule = async (row: ProductionPlanDto) => {
   } catch (e) {
     console.error('刷新生产计划失败:', e);
     await queryProductionPlan();
+  }
+};
+
+const handleCompleteSchedule = async (row: ProductionPlanDto) => {
+  try {
+    await Notifier.messageConfirm('确认完成排产吗？完成后将标记该生产计划的排产状态为已完成。');
+    const updated = await productionPlanApi.completeSchedule(row.id!);
+    Object.assign(row, updated);
+    Notifier.messageSuccess('排产已完成');
+  } catch (e) {
+    if (e !== 'cancel') {
+      console.error('完成排产失败:', e);
+      Notifier.messageError('完成排产失败: ' + (e as Error).message);
+    }
   }
 };
 

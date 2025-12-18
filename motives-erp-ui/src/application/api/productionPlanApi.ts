@@ -22,6 +22,9 @@ const productionPlanApi = {
   },
   cancelSchedule(id: number) {
     return http.post<ProductionScheduleDto>(`productionPlan.cancelSchedule?id=${id}`);
+  },
+  completeSchedule(planId: number) {
+    return http.post<ProductionPlanDto>(`productionPlan.completeSchedule?planId=${planId}`);
   }
 };
 

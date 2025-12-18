@@ -1,0 +1,69 @@
+package com.motiveschina.erp.application.converter;
+
+import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
+import com.motiveschina.erp.application.model.dto.ProductionScheduleItemDto;
+import com.motiveschina.erp.domain.plan.production.ProductionSchedule;
+import com.motiveschina.erp.domain.plan.production.ProductionScheduleItem;
+import com.motiveschina.erp.domain.plan.production.ProductionScheduleRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+@Slf4j
+@Component
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class ProductionScheduleConverter {
+
+    private final ProductionScheduleRepository productionScheduleRepository;
+    private final FactoryConverter factoryConverter;
+
+    public Optional<ProductionScheduleDto> toDto(Long id) {
+        if (null == id) {
+            return Optional.empty();
+        }
+        return productionScheduleRepository.findById(id).map(this::toDto);
+    }
+
+    public ProductionScheduleDto toDto(ProductionSchedule schedule) {
+        if (schedule == null) {
+            return null;
+        }
+        return ProductionScheduleDto.builder()
+            .id(schedule.getId())
+            .planId(schedule.getPlan() != null ? schedule.getPlan().getId() : null)
+            .factoryId(schedule.getFactory() != null ? schedule.getFactory().getId() : null)
+            .factory(factoryConverter.toVo(schedule.getFactory() != null ? schedule.getFactory().getId() : null).orElse(null))
+            .quantity(schedule.getQuantity())
+            .status(schedule.getStatus())
+            .items(toItemDtos(schedule.getItems()))
+            .build();
+    }
+
+    private List<ProductionScheduleItemDto> toItemDtos(List<ProductionScheduleItem> items) {
+        if (items == null || items.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return items.stream()
+            .map(this::toItemDto)
+            .collect(Collectors.toList());
+    }
+
+    public ProductionScheduleItemDto toItemDto(ProductionScheduleItem item) {
+        if (item == null) {
+            return null;
+        }
+        return ProductionScheduleItemDto.builder()
+            .id(item.getId())
+            .scheduleId(item.getSchedule() != null ? item.getSchedule().getId() : null)
+            .planItemId(item.getPlanItem() != null ? item.getPlanItem().getId() : null)
+            .quantity(item.getQuantity())
+            .build();
+    }
+}

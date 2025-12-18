@@ -80,4 +80,12 @@ public class ProductionPlanController {
         var schedule = productionPlanService.cancelSchedule(id);
         return productionScheduleConverter.toDto(schedule);
     }
+
+    @Operation(summary = "完成排产")
+    @PostMapping("productionPlan.completeSchedule")
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionPlanDto completeSchedule(@Parameter(description = "生产计划ID") @RequestParam Long planId) {
+        var plan = productionPlanService.completeSchedule(planId);
+        return productionPlanConverter.toDto(plan);
+    }
 }

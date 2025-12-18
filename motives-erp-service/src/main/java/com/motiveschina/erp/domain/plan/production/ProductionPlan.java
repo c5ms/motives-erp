@@ -156,4 +156,8 @@ public class ProductionPlan extends AbstractDomainRoot {
         schedule.submit();
         this.tidyQty();
     }
+
+    public void completeSchedule() {
+        this.scheduleCompleted = true;
+    }
 }
