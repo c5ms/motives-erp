@@ -184,6 +184,9 @@ public class ProductionSchedule {
     }
 
     public void releaseContract() {
+        if (this.contracted) {
+            this.status = ProductionScheduleStatus.SUBMITTED;
+        }
         this.contractId = null;
         this.contractNo = null;
         this.contracted = false;

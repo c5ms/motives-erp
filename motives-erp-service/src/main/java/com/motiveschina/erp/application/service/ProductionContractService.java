@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.dto.ProductionContractDto;
 import com.motiveschina.erp.application.model.query.ProductionContractQuery;
 import com.motiveschina.erp.application.service.support.FileManager;
+import com.motiveschina.erp.application.service.support.ProductionPlanManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.clause.ClauseRepository;
 import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
@@ -10,12 +11,12 @@ import com.motiveschina.erp.domain.common.file.SysFileRepository;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.plan.production.ProductionSchedule;
 import com.motiveschina.erp.domain.plan.production.ProductionScheduleRepository;
+import com.motiveschina.erp.domain.plan.production.ProductionScheduleStatus;
 import com.motiveschina.erp.domain.production.ProductionContract;
 import com.motiveschina.erp.domain.production.ProductionContractFilter;
 import com.motiveschina.erp.domain.production.ProductionContractGenerator;
 import com.motiveschina.erp.domain.production.ProductionContractRepository;
 import com.motiveschina.erp.domain.shared.no.NoType;
-import com.motiveschina.erp.application.service.support.ProductionPlanManager;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -108,8 +109,7 @@ public class ProductionContractService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var contract = productionContractRepository.require(id);
-        AssertionUtils.must(contract.getStatus() == com.motiveschina.erp.domain.production.ProductionContractStatus.DRAFT,
-            ProductionContract.INVALID_STATUS);
+        AssertionUtils.must(contract.getStatus() == com.motiveschina.erp.domain.production.ProductionContractStatus.DRAFT, ProductionContract.INVALID_STATUS);
         productionContractRepository.delete(contract);
     }
 
@@ -123,7 +123,7 @@ public class ProductionContractService {
         }
         var sysFile = productionContractGenerator.generateContract(contract);
         contract.setContractFile(sysFile);
-        contract = productionContractRepository.save(contract);
+        productionContractRepository.save(contract);
         productionPlanManager.execute(contract);
         return contract;
     }
@@ -132,13 +132,19 @@ public class ProductionContractService {
     public ProductionContract revoke(Long id) {
         var contract = productionContractRepository.require(id);
         contract.revoke();
-        return productionContractRepository.save(contract);
+        productionContractRepository.save(contract);
+        productionPlanManager.revoke(contract);
+        return contract;
     }
 
     @Transactional(readOnly = true)
     public List<ProductionSchedule> queryAvailableSchedules(Long contractId) {
         var contract = productionContractRepository.require(contractId);
-        return productionScheduleRepository.findByFactoryId(contract.getFactory().getId());
+        return productionScheduleRepository.findByFactoryIdAndStatusAndContracted(
+            contract.getFactory().getId(),
+            ProductionScheduleStatus.SUBMITTED,
+            false
+        );
     }
 
     @Transactional(rollbackFor = Exception.class)

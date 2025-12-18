@@ -88,9 +88,38 @@ public class ProductionPlanManager {
             if (scheduleId == null) {
                 continue;
             }
-            var schedule = productionScheduleRepository.require(scheduleId);
-            schedule.signContract(contractId, contractNo);
-            productionScheduleRepository.save(schedule);
+            try {
+                var schedule = productionScheduleRepository.require(scheduleId);
+                schedule.signContract(contractId, contractNo);
+                productionScheduleRepository.save(schedule);
+            } catch (Exception e) {
+                log.warn("排产计划不存在: {}", scheduleId, e);
+            }
+        }
+    }
+
+    /**
+     * 撤销合同，解除排产计划的合同关系
+     *
+     * @param contract 加工合同
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void revoke(ProductionContract contract) {
+        if (contract.getItems() == null || contract.getItems().isEmpty()) {
+            return;
+        }
+        for (var item : contract.getItems()) {
+            var scheduleId = item.getScheduleId();
+            if (scheduleId == null) {
+                continue;
+            }
+            try {
+                var schedule = productionScheduleRepository.require(scheduleId);
+                schedule.releaseContract();
+                productionScheduleRepository.save(schedule);
+            } catch (Exception e) {
+                log.warn("排产计划不存在: {}", scheduleId, e);
+            }
         }
     }
 
