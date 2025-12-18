@@ -16,4 +16,8 @@ export default {
   canRevoke(contract: ProductionContractDto) {
     return !!contract?.id && contract.status === ProductionContractStatus.EFFECTIVE.name;
   },
+
+  canRegenerateContract(contract: ProductionContractDto) {
+    return !!contract?.id && contract.status !== ProductionContractStatus.EFFECTIVE.name;
+  },
 };

@@ -49,13 +49,13 @@
     <app-panel title="合同文件" class="flex-2 ">
       <template #buttons>
         <el-button-group>
-          <el-button type="primary" :loading="regenerating" @click="handleRegenerateContract" :disabled="!orderId">生成</el-button>
+          <el-button type="primary" :loading="regenerating" @click="handleRegenerateContract" :disabled="!orderId || !canRegenerateContract">生成</el-button>
           <el-button type="primary" @click="handleDownload" :disabled="!hasContract">下载</el-button>
           <el-button type="primary" @click="handlePrint" :disabled="!hasContract">打印</el-button>
         </el-button-group>
       </template>
       <div v-if="hasContract">
-        <img :src="assets.biz.order_status_completed" class="absolute right-8 w-32 " alt="" >
+        <img :src="assets.biz.order_status_completed" class="absolute right-8 w-32 png-red" alt="" >
         <app-shadow-dom :content="contractContent" container-class="overflow-auto"/>
       </div>
       <div v-else class="text-sm leading-6 space-y-1 text-gray-400">
@@ -111,6 +111,11 @@ const canSubmitContract = computed(() => {
   const order: ProductionOrderDto = {status: props.orderStatus} as ProductionOrderDto;
   return productionContractUtils.canSubmit(contractDetail.data, order);
 });
+
+const canRegenerateContract = computed(() => {
+  return productionContractUtils.canRegenerateContract(contractDetail.data!);
+});
+
 const contractContent = ref<string>('');
 
 const loadContractContent = async () => {
@@ -275,3 +280,14 @@ const handlePrint = async () => {
 };
 
 </script>
+<style>
+/* 原 PNG 为黑色，改成红色 */
+.png-red {
+  filter: invert(20%) sepia(100%) saturate(7000%) hue-rotate(350deg) brightness(90%) contrast(100%);
+}
+
+/* 改成蓝色 */
+.png-blue {
+  filter: invert(30%) sepia(100%) saturate(5000%) hue-rotate(220deg) brightness(90%) contrast(100%);
+}
+</style>

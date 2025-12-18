@@ -129,6 +129,15 @@ public class MaterialRequirement implements MaterialPlanTracking {
         this.tidy();
     }
 
+
+    public void removeFulfill(Long purchaseOrderId, Long purchaseItemId, Long purchaseDetailId) {
+        this.fulfills.removeIf(fulfill ->
+            fulfill.getPurchaseOrderId().equals(purchaseOrderId) &&
+            fulfill.getPurchaseItemId().equals(purchaseItemId) &&
+            fulfill.getPurchaseDetailId().equals(purchaseDetailId)
+        );
+    }
+
     private void tidy() {
         var acquiredQty = this.fulfills.stream().map(MaterialFulfillment::getQty).reduce(BigDecimal.ZERO, BigDecimal::add);
         this.quantity = this.quantity.withAcquiredQty(acquiredQty);

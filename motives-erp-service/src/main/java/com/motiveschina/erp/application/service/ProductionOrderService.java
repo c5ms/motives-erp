@@ -341,6 +341,7 @@ public class ProductionOrderService {
         var order = productionOrderRepository.require(orderId);
         var contract = Optional.ofNullable(order.getContract())
             .orElseThrow(() -> new IllegalArgumentException("加工合同不存在"));
+        AssertionUtils.must(contract.getStatus() != ProductionContractStatus.EFFECTIVE, ProductionContract.INVALID_STATUS.message("已生效的合同不允许重新生成"));
         if (!contract.canGenerate()) {
             throw new IllegalStateException("合同信息不完整，无法生成合同文件");
         }
@@ -348,7 +349,9 @@ public class ProductionOrderService {
             contract.setNo(ServiceUtils.nextNo(NoType.PRODUCTION_CONTRACT));
         }
         try {
-            fileManager.removeFile(contract.getContractFile());
+            if (contract.getContractFile() != null) {
+                fileManager.removeFile(contract.getContractFile());
+            }
             var sysFile = productionContractGenerator.generateContract(contract);
             contract.setContractFile(sysFile);
             productionOrderRepository.save(order);
