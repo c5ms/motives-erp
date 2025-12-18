@@ -56,6 +56,9 @@ public class MaterialPurchaseContractDto {
     @Schema(description = "自定义合同号")
     private String customContractNo;
 
+    @Schema(description = "付款方式")
+    private String paymentMethod;
+
     @Schema(description = "含税总金额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal totalAmountWithTax;
 

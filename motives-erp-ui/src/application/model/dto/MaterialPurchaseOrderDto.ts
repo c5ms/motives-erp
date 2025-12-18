@@ -14,7 +14,6 @@ export interface MaterialPurchaseOrderDto {
   customer?: CustomerVo;
   taxRate?: number;
   currency?: string;
-  paymentMethod?: string;
   purchaseType?: string;
   materialCategory?: string;
   quantity?: number;

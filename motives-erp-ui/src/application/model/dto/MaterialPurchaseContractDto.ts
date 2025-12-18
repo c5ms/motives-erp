@@ -18,5 +18,6 @@ export interface MaterialPurchaseContractDto {
   clauseContent?: string;
   signingPlace?: string;
   customContractNo?: string;
+  paymentMethod?: string;
 }
 

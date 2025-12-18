@@ -34,6 +34,7 @@ public class MaterialPurchaseContractConverter {
             .clauseContent(contract.getClauseContent())
             .signingPlace(contract.getSigningPlace())
             .customContractNo(contract.getCustomContractNo())
+            .paymentMethod(contract.getPaymentMethod())
             .totalAmountWithTax(contract.getMaterialPurchaseOrderFee() != null ? contract.getMaterialPurchaseOrderFee().getTotalAmountWithTax() : null)
             .totalAmount(contract.getMaterialPurchaseOrderFee() != null ? contract.getMaterialPurchaseOrderFee().getTotalAmount() : null)
             .taxAmount(contract.getMaterialPurchaseOrderFee() != null ? contract.getMaterialPurchaseOrderFee().getTaxAmount() : null)

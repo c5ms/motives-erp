@@ -28,6 +28,10 @@
           <el-input v-if="contractDetail.isEditing" v-model.trim="contractDetail.data.customContractNo" maxlength="50" clearable/>
           <span v-else>{{ contractDetail.data.customContractNo || '-' }}</span>
         </el-form-item>
+        <el-form-item label="付款方式" prop="paymentMethod">
+          <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" placeholder="请选择付款方式" clearable/>
+          <app-dict-render v-else :dictionary="bizDictionary.PaymentMethod" :value="contractDetail.data.paymentMethod"/>
+        </el-form-item>
         <el-form-item label="含税总金额" prop="totalAmountWithTax">
           <span>{{ utils.formatter.money(contractDetail.data.totalAmountWithTax!) || '-' }}</span>
         </el-form-item>
@@ -87,8 +91,10 @@ import ClauseSelect from "@/application/view/component/select/ClauseSelect.vue";
 import RichTextEditor from "@/application/view/component/common/RichTextEditor.vue";
 import CompanyProfileSelect from "@/application/view/component/select/CompanyProfileSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
+import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppShadowDom from "@/framework/component/AppShadowDom.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import materialPurchaseContractUtils from "@/application/service/MaterialPurchaseContractService.ts";
 import type {FormInstance} from "element-plus";

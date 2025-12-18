@@ -42,7 +42,7 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
-    private MaterialPurchaseContractStatus status = MaterialPurchaseContractStatus.DRAFT;
+    private MaterialPurchaseContractStatus status = MaterialPurchaseContractStatus.PENDING;
 
     /**
      *  合同文件
@@ -82,6 +82,12 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
      */
     @Column(name = "custom_contract_no", length = 50)
     private String customContractNo;
+
+    /**
+     * 付款方式
+     */
+    @Column(name = "payment_method", length = 50)
+    private String paymentMethod;
 
     /**
      * 采购费用

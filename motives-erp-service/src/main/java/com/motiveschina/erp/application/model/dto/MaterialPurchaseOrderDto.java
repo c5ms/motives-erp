@@ -63,9 +63,6 @@ public class MaterialPurchaseOrderDto {
     @NotNull
     private String currency;
 
-    @Schema(description = "付款方式")
-    private String paymentMethod;
-
     @Schema(description = "采购类型")
     @NotNull
     private PurchaseType purchaseType;

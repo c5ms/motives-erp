@@ -64,16 +64,53 @@
                 <app-dict-select v-if="orderDetail.isEditing" v-model="orderDetail.data.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种"/>
                 <app-dict-render v-if="!orderDetail.isEditing" :dictionary="bizDictionary.Currency" :value="orderDetail.data.currency"/>
               </el-form-item>
-              <el-form-item label="付款方式" prop="paymentMethod">
-                <app-dict-select v-if="orderDetail.isEditing" v-model="orderDetail.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" placeholder="请选择付款方式" clearable/>
-                <app-dict-render v-if="!orderDetail.isEditing" :dictionary="bizDictionary.PaymentMethod" :value="orderDetail.data.paymentMethod"/>
-              </el-form-item>
               <el-form-item label="备注" prop="remark" class="col-span-4">
                 <el-input v-if="orderDetail.isEditing" v-model.trim="orderDetail.data.remark" type="textarea" :rows="3" maxlength="500" clearable/>
                 <span v-if="!orderDetail.isEditing">{{ orderDetail.data.remark || '-' }}</span>
               </el-form-item>
             </div>
           </el-form>
+
+          <app-field-set title="合同信息" CLASS="bg-blue-50 p-4 rounded">
+            <div v-if="orderDetail.data.materialPurchaseContract && orderDetail.data.materialPurchaseContract.status !== 'PENDING'" class="grid grid-cols-4 gap-4 text-sm">
+              <div>
+                <span class="text-gray-500">合同编号：</span>
+                <span>{{ orderDetail.data.materialPurchaseContract.no || '-' }}</span>
+              </div>
+              <div>
+                <span class="text-gray-500">合同状态：</span>
+                <app-dict-render :dictionary="SysDictionary.MaterialPurchaseContractStatus" :value="orderDetail.data.materialPurchaseContract.status"/>
+              </div>
+              <div>
+                <span class="text-gray-500">我方公司抬头：</span>
+                <span>{{ orderDetail.data.materialPurchaseContract.companyProfile?.name || '-' }}</span>
+              </div>
+              <div>
+                <span class="text-gray-500">合同条款：</span>
+                <span>{{ orderDetail.data.materialPurchaseContract.clause?.name || '-' }}</span>
+              </div>
+              <div>
+                <span class="text-gray-500">付款方式：</span>
+                <app-dict-render :dictionary="bizDictionary.PaymentMethod" :value="orderDetail.data.materialPurchaseContract.paymentMethod"/>
+              </div>
+              <div>
+                <span class="text-gray-500">含税总金额：</span>
+                <span>{{ orderDetail.data.materialPurchaseContract.totalAmountWithTax ? utils.formatter.money(orderDetail.data.materialPurchaseContract.totalAmountWithTax, {currency: orderDetail.data.currency}) : '-' }}</span>
+              </div>
+              <div>
+                <span class="text-gray-500">不含税总金额：</span>
+                <span>{{ orderDetail.data.materialPurchaseContract.totalAmount ? utils.formatter.money(orderDetail.data.materialPurchaseContract.totalAmount, {currency: orderDetail.data.currency}) : '-' }}</span>
+              </div>
+              <div>
+                <span class="text-gray-500">税额：</span>
+                <span>{{ orderDetail.data.materialPurchaseContract.taxAmount ? utils.formatter.money(orderDetail.data.materialPurchaseContract.taxAmount, {currency: orderDetail.data.currency}) : '-' }}</span>
+              </div>
+            </div>
+            <div class="text-sm text-gray-500" v-else>
+              未做合同
+            </div>
+          </app-field-set>
+
         </div>
       </app-panel>
       <el-tabs type="border-card">
@@ -117,6 +154,8 @@ import {get} from "@vueuse/core";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import materialPurchaseOrderUtils from "@/application/service/MaterialPurchaseOrderService.ts";
 import type {MaterialPurchaseItemDto} from "@/application/model/dto/MaterialPurchaseItemDto.ts";
+import utils from "@/framework/util/Utils.ts";
+import AppFieldSet from "@/framework/component/AppFieldSet.vue";
 
 const props = defineProps<{
   id: number;

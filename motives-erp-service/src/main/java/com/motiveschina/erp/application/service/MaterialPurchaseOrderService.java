@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseDetailDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseItemDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseOrderDto;
@@ -66,7 +67,6 @@ public class MaterialPurchaseOrderService {
         order.setCustomer(dto.getCustomerId() != null ? customerRepository.require(dto.getCustomerId()) : null);
         order.setTaxRate(dto.getTaxRate());
         order.setCurrency(dto.getCurrency());
-        order.setPaymentMethod(dto.getPaymentMethod());
         order.setPurchaseType(dto.getPurchaseType());
         order.setMaterialCategory(dto.getMaterialCategory());
         order.setPurpose(dto.getPurpose());
@@ -324,7 +324,7 @@ public class MaterialPurchaseOrderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialPurchaseContract saveContract(Long orderId, com.motiveschina.erp.application.model.dto.MaterialPurchaseContractDto contractDto) {
+    public MaterialPurchaseContract saveContract(Long orderId, MaterialPurchaseContractDto contractDto) {
         var order = materialPurchaseOrderRepository.require(orderId);
         var contract = Optional.ofNullable(order.getMaterialPurchaseContract()).orElseGet(() -> {
             var c = new MaterialPurchaseContract();
@@ -342,6 +342,7 @@ public class MaterialPurchaseOrderService {
         contract.setClause(contractDto.getClauseId() != null ? clauseRepository.require(contractDto.getClauseId()) : null);
         contract.setClauseContent(contractDto.getClauseContent());
         contract.setCustomContractNo(contractDto.getCustomContractNo());
+        contract.setPaymentMethod(contractDto.getPaymentMethod());
 
         if (contractDto.getSigningPlace() != null) {
             contract.setSigningPlace(contractDto.getSigningPlace());

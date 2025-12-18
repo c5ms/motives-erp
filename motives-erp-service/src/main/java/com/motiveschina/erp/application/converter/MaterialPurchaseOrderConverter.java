@@ -45,7 +45,6 @@ public class MaterialPurchaseOrderConverter {
             .customer(customerConverter.toVo(order.getCustomer() != null ? order.getCustomer().getId() : null).orElse(null))
             .taxRate(order.getTaxRate())
             .currency(order.getCurrency())
-            .paymentMethod(order.getPaymentMethod())
             .purchaseType(order.getPurchaseType())
             .materialCategory(order.getMaterialCategory())
             .quantity(order.getQuantity())

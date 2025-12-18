@@ -74,12 +74,6 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
     private String currency;
 
     /**
-     * 付款方式
-     */
-    @Column(name = "payment_method", length = 50)
-    private String paymentMethod;
-
-    /**
      * 采购类型
      */
     @Enumerated(EnumType.STRING)
