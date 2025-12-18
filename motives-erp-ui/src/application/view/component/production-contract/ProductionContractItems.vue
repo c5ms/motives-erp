@@ -13,13 +13,16 @@
         {{ row.salesOrder?.customerOrderNo }}{{ row.salesOrder?.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '' }}
       </el-table-column>
       <el-table-column label="款号" prop="salesOrder.styleNo" width="100"/>
-      <el-table-column label="单价" width="120" v-slot="{row}" align="right">
+      <el-table-column label="订单交期" prop="salesOrder.deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+      <el-table-column label="订单数量" prop="salesOrder.totalQuantity" width="100" align="right"/>
+      <el-table-column label="工厂交期" prop="schedule.deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+      <el-table-column label="结算单价" width="120" v-slot="{row}" align="right">
         {{ row.unitPrice ? utils.formatter.money(row.unitPrice) : '' }}
       </el-table-column>
-      <el-table-column label="币种" prop="currency" width="80" align="center"/>
-      <el-table-column label="数量" prop="quantity" width="100" align="right"/>
+      <el-table-column label="结算币种" prop="currency" width="80" align="center"/>
+      <el-table-column label="生产数量" prop="quantity" width="100" align="right"/>
       <el-table-column label="总金额" width="120" v-slot="{row}" align="right">
-        {{ row.totalAmount ? utils.formatter.money(row.totalAmount) : '' }}
+        {{ row.totalAmount ? utils.formatter.money(row.totalAmount,{currency: row.currency}) : '' }}
       </el-table-column>
       <el-table-column label="操作" width="100" fixed="right" align="center" v-slot="{row}">
         <el-button type="danger" :icon="Delete" @click="handleDeleteItem(row)" :loading="loading.isLoading" :disabled="isReadonly">删除</el-button>

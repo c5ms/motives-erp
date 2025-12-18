@@ -1,4 +1,5 @@
 import type SalesOrderVo from "@/application/model/vo/SalesOrderVo.ts";
+import type ProductionScheduleVo from "@/application/model/vo/ProductionScheduleVo.ts";
 
 export interface ProductionContractItemDto {
   id?: number;
@@ -10,4 +11,5 @@ export interface ProductionContractItemDto {
   currency?: string;
   quantity?: number;
   totalAmount?: number;
+  schedule?: ProductionScheduleVo;
 }

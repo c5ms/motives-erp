@@ -15,6 +15,7 @@ import com.motiveschina.erp.domain.production.ProductionContractFilter;
 import com.motiveschina.erp.domain.production.ProductionContractGenerator;
 import com.motiveschina.erp.domain.production.ProductionContractRepository;
 import com.motiveschina.erp.domain.shared.no.NoType;
+import com.motiveschina.erp.application.service.support.ProductionPlanManager;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -39,6 +40,7 @@ public class ProductionContractService {
     private final SysFileRepository sysFileRepository;
     private final ProductionContractGenerator productionContractGenerator;
     private final FileManager fileManager;
+    private final ProductionPlanManager productionPlanManager;
 
     @Transactional(readOnly = true)
     public Page<ProductionContract> query(ProductionContractQuery query, Pageable pageable) {
@@ -121,6 +123,7 @@ public class ProductionContractService {
         var sysFile = productionContractGenerator.generateContract(contract);
         contract.setContractFile(sysFile);
         contract = productionContractRepository.save(contract);
+        productionPlanManager.execute(contract);
         return contract;
     }
 

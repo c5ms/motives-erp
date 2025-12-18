@@ -5,7 +5,7 @@ import ProductionOrderStatus from "@/application/model/enums/ProductionOrderStat
 
 export default {
   canEdit(contract: ProductionContractDto) {
-    return !!contract?.id && contract.status === ProductionContractStatus.DRAFT.name;
+    return !!contract?.id && (contract.status === ProductionContractStatus.DRAFT.name || contract.status === ProductionContractStatus.REVOKED.name);
   },
 
   canDelete(contract: ProductionContractDto) {

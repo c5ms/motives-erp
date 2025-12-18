@@ -180,6 +180,7 @@ public class ProductionSchedule {
         this.contractId = contractId;
         this.contractNo = contractNo;
         this.contracted = true;
+        this.status = ProductionScheduleStatus.EFFECTIVE;
     }
 
     public void releaseContract() {

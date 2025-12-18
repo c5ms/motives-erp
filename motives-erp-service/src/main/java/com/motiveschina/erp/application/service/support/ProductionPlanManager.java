@@ -3,14 +3,13 @@ package com.motiveschina.erp.application.service.support;
 import com.motiveschina.erp.domain.order.SalesOrder;
 import com.motiveschina.erp.domain.order.SalesOrderItem;
 import com.motiveschina.erp.domain.order.SalesOrderItemType;
-import com.motiveschina.erp.domain.plan.production.ProductionPlan;
-import com.motiveschina.erp.domain.plan.production.ProductionPlanItem;
-import com.motiveschina.erp.domain.plan.production.ProductionPlanItemType;
-import com.motiveschina.erp.domain.plan.production.ProductionPlanRepository;
+import com.motiveschina.erp.domain.plan.production.*;
+import com.motiveschina.erp.domain.production.ProductionContract;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,9 +25,11 @@ import java.util.List;
 public class ProductionPlanManager {
 
     private final ProductionPlanRepository productionPlanRepository;
+    private final ProductionScheduleRepository productionScheduleRepository;
 
     /**
      * 为大货订单生产排产计划
+     *
      * @param order 大货订单
      */
     public void planFor(SalesOrder order) {
@@ -70,5 +71,27 @@ public class ProductionPlanManager {
         };
     }
 
+    /**
+     * 执行合同，激活排产计划
+     *
+     * @param contract 加工合同
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void execute(ProductionContract contract) {
+        if (contract.getItems() == null || contract.getItems().isEmpty()) {
+            return;
+        }
+        var contractId = contract.getId();
+        var contractNo = contract.getNo() != null ? contract.getNo().toString() : null;
+        for (var item : contract.getItems()) {
+            var scheduleId = item.getScheduleId();
+            if (scheduleId == null) {
+                continue;
+            }
+            var schedule = productionScheduleRepository.require(scheduleId);
+            schedule.signContract(contractId, contractNo);
+            productionScheduleRepository.save(schedule);
+        }
+    }
 
 }

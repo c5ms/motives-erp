@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleItemDto;
+import com.motiveschina.erp.application.model.vo.ProductionScheduleVo;
 import com.motiveschina.erp.domain.plan.production.ProductionSchedule;
 import com.motiveschina.erp.domain.plan.production.ProductionScheduleItem;
 import com.motiveschina.erp.domain.plan.production.ProductionScheduleRepository;
@@ -79,6 +80,29 @@ public class ProductionScheduleConverter {
             .salesOrderItemId(item.getSalesOrderItemId())
             .salesOrderItem(salesOrderConverter.toItemVo(item.getSalesOrderItemId()).orElse(null))
             .quantity(item.getQuantity())
+            .build();
+    }
+
+    public Optional<ProductionScheduleVo> toVo(Long id) {
+        if (id == null) {
+            return Optional.empty();
+        }
+        return productionScheduleRepository.findById(id).map(this::toVo);
+    }
+
+    public ProductionScheduleVo toVo(ProductionSchedule schedule) {
+        if (schedule == null) {
+            return null;
+        }
+        return ProductionScheduleVo.builder()
+            .id(schedule.getId())
+            .quantity(schedule.getQuantity())
+            .status(schedule.getStatus())
+            .deliveryDate(schedule.getDeliveryDate())
+            .fabricArrivalDate(schedule.getFabricArrivalDate())
+            .unitPrice(schedule.getUnitPrice())
+            .currency(schedule.getCurrency())
+            .totalAmount(schedule.getTotalAmount())
             .build();
     }
 }

@@ -128,7 +128,7 @@ public class ProductionContract extends AbstractDomainRoot {
     }
 
     public void addItemsFromSchedules(List<ProductionSchedule> schedules) {
-        AssertionUtils.must(this.status == ProductionContractStatus.DRAFT, INVALID_STATUS);
+        AssertionUtils.must(this.status == ProductionContractStatus.DRAFT || this.status == ProductionContractStatus.REVOKED, INVALID_STATUS);
         var existingScheduleIds = this.items.stream()
             .map(ProductionContractItem::getScheduleId)
             .collect(Collectors.toSet());
@@ -144,7 +144,7 @@ public class ProductionContract extends AbstractDomainRoot {
             item.setContract(this);
             item.setScheduleId(schedule.getId());
             item.setSalesOrderId(schedule.getSalesOrderId());
-            item.setQuantity(BigDecimal.valueOf(schedule.getQuantity()));
+            item.setQuantity(schedule.getQuantity());
             item.setUnitPrice(schedule.getUnitPrice());
             item.setCurrency(schedule.getCurrency());
             item.tidy();
@@ -156,7 +156,7 @@ public class ProductionContract extends AbstractDomainRoot {
     }
 
     public void removeItem(Long itemId) {
-        AssertionUtils.must(this.status == ProductionContractStatus.DRAFT, INVALID_STATUS);
+        AssertionUtils.must(this.status == ProductionContractStatus.DRAFT || this.status == ProductionContractStatus.REVOKED, INVALID_STATUS);
         this.items.stream()
             .filter(i -> Objects.equals(i.getId(), itemId))
             .findFirst()
