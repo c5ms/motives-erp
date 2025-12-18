@@ -111,7 +111,7 @@ public class PurchaseSettlementConverter {
             .collect(Collectors.toList());
     }
 
-    private SettlementOrderDto toOrderDto(SettlementOrder order) {
+    public SettlementOrderDto toOrderDto(SettlementOrder order) {
         if (order == null) {
             return null;
         }

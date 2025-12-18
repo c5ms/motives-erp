@@ -3,13 +3,16 @@ package com.motiveschina.erp.domain.financial;
 
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.financial.SettlementStatus;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.core.ErrorCode;
+import com.motiveschina.erp.framework.core.SimpleErrorCode;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "settlement_order")
@@ -17,6 +20,8 @@ import java.time.LocalDateTime;
 @Setter
 @FieldNameConstants
 public class SettlementOrder extends AbstractDomainRoot {
+    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "状态不正确");
+    public static final ErrorCode SETTLEMENT_COMPLETED = SimpleErrorCode.of("SETTLEMENT_COMPLETED", "结算已完结，不允许操作");
 
     /**
      * 结算单编号
@@ -76,5 +81,10 @@ public class SettlementOrder extends AbstractDomainRoot {
     @Column(name = "remark", length = 500)
     private String remark;
 
+    public void submit() {
+        AssertionUtils.must(this.status == SettlementOrderStatus.DRAFT, INVALID_STATUS);
+        AssertionUtils.must(this.settlement != null && this.settlement.getStatus() != SettlementStatus.COMPLETED, SETTLEMENT_COMPLETED);
+        this.status = SettlementOrderStatus.EFFECTIVE;
+    }
 
 }

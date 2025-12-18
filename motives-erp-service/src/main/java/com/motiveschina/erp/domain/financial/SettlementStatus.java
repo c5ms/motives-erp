@@ -4,7 +4,7 @@ import com.motiveschina.erp.framework.core.DomainEnum;
 
 public enum SettlementStatus implements DomainEnum {
     /**
-     * 待完成
+     * 未完成
      */
     PENDING,
     /**

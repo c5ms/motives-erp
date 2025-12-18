@@ -1,11 +1,14 @@
 package com.motiveschina.erp.application.service;
 
-import com.motiveschina.erp.application.converter.PurchaseSettlementConverter;
 import com.motiveschina.erp.application.model.command.PurchaseSettlementItemAdjustCommand;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
 import com.motiveschina.erp.domain.financial.Settlement;
 import com.motiveschina.erp.domain.financial.SettlementFilter;
+import com.motiveschina.erp.domain.financial.SettlementOrder;
+import com.motiveschina.erp.domain.financial.SettlementOrderRepository;
 import com.motiveschina.erp.domain.financial.SettlementRepository;
+import com.motiveschina.erp.domain.financial.SettlementStatus;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -20,7 +23,7 @@ import java.util.Optional;
 public class PurchaseSettlementService {
 
     private final SettlementRepository settlementRepository;
-    private final PurchaseSettlementConverter purchaseSettlementConverter;
+    private final SettlementOrderRepository settlementOrderRepository;
 
     @Transactional(readOnly = true)
     public Page<Settlement> query(PurchaseSettlementQuery query, Pageable pageable) {
@@ -44,6 +47,29 @@ public class PurchaseSettlementService {
             return;
         }
         // 目前仅接受前端传入的数据，不做具体业务处理
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public SettlementOrder submitOrder(Long orderId) {
+        var order = settlementOrderRepository.require(orderId);
+        AssertionUtils.must(order.getSettlement() != null && order.getSettlement().getStatus() != SettlementStatus.COMPLETED, SettlementOrder.SETTLEMENT_COMPLETED);
+        order.submit();
+        return settlementOrderRepository.save(order);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteOrder(Long orderId) {
+        var order = settlementOrderRepository.require(orderId);
+        AssertionUtils.must(order.getSettlement() != null && order.getSettlement().getStatus() != SettlementStatus.COMPLETED, SettlementOrder.SETTLEMENT_COMPLETED);
+        //todo 后续限制，只要没有绑定支付单或支付理论都可以删除，删除时需要重新计算订单的费用和已结算数量，同时order的item也需要删除
+        settlementOrderRepository.delete(order);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public Settlement complete(Long settlementId) {
+        var settlement = settlementRepository.require(settlementId);
+        settlement.complete();
+        return settlementRepository.save(settlement);
     }
 }
 

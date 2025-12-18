@@ -31,6 +31,7 @@
                 :orders="row.orders || []"
                 :settlement-status="row.status"
                 :currency="row.currency"
+                @saved="queryPurchaseSettlement"
               />
             </template>
           </el-table-column>
@@ -75,8 +76,9 @@
           <el-table-column label="币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(bizDictionary.Currency)"/>
           <el-table-column label="结汇方式" prop="paymentMethod" width="120" :formatter="appGridFormatter.dict(bizDictionary.PaymentMethod)"/>
           <el-table-column label="结算生成时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="操作" width="100" fixed="right" align="center" v-slot="{row}">
-            <el-button type="success" :icon="Check" @click="handleSettlement(row)">结算</el-button>
+          <el-table-column label="操作" width="180" fixed="right" align="center" v-slot="{row}">
+            <el-button type="primary" :icon="CheckOne" @click="handleSettlement(row)">结算</el-button>
+            <el-button type="success" :icon="CheckOne" @click="handleComplete(row)" :disabled="row.status !== 'PENDING'">完结</el-button>
           </el-table-column>
         </el-table>
       </template>
@@ -90,7 +92,7 @@
 
 <script setup lang="ts">
 import {onMounted, ref} from "vue";
-import {Check, Search, Undo} from "@icon-park/vue-next";
+import {Check, CheckOne, Search, Undo} from "@icon-park/vue-next";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
@@ -108,6 +110,7 @@ import PurchaseSettlementItemList from "@/application/view/component/settlement/
 import {SystemFormats} from "@/application/common/const.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
+import Notifier from "@/framework/util/Notifier.ts";
 
 const purchaseSettlementGrid = useDataGrid<PurchaseSettlementDto>();
 const purchaseSettlementGridParams = useDataGridParams<PurchaseSettlementQuery>({});
@@ -134,6 +137,21 @@ const handleSettlement = (row: PurchaseSettlementDto) => {
     return;
   }
   openById(row.id);
+};
+
+const handleComplete = async (row: PurchaseSettlementDto) => {
+  if (!row?.id) {
+    return;
+  }
+  await Notifier.messageConfirm('完结后无法在进行结算,确认全部结算完成吗？');
+  try {
+    await purchaseSettlementApi.complete(row.id);
+    Notifier.messageSuccess('完结成功');
+    await queryPurchaseSettlement();
+  } catch (error) {
+    console.error('完结结算失败:', error);
+    Notifier.messageError('完结失败');
+  }
 };
 
 onBackToList(() => queryPurchaseSettlement())

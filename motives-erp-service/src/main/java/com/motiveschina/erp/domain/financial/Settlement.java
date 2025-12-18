@@ -6,6 +6,7 @@ import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -101,5 +102,12 @@ public class Settlement extends AbstractDomainRoot {
 
   //todo 费用登记功能根据PO绑定，但是不走结算逻辑，单独结算 （漏费用候补可以走费用登记计算），考虑单独一个模块，因为可能有收和支，和结算两个领域
     //todo 考虑费用登记的数据如何存储
+
+    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "状态不正确");
+
+    public void complete() {
+        AssertionUtils.must(this.status == SettlementStatus.PENDING, INVALID_STATUS);
+        this.status = SettlementStatus.COMPLETED;
+    }
 
 }

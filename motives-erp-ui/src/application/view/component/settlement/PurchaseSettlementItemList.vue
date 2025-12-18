@@ -1,11 +1,11 @@
 <template>
   <app-panel :icon="List">
     <template #title>
-      <span>结算单</span>
+      <span>结算订单</span>
     </template>
    <div class="relative inline-block">
     <el-table :data="orders" border empty-text="暂无结算单" native-scrollbar row-key="id" show-overflow-tooltip>
-      <el-table-column label="结算单编号" prop="no" width="160"   v-slot="{row}">
+      <el-table-column label="结算编号" prop="no" width="160"   v-slot="{row}">
         <span v-if="row.no">{{ row.no }}</span>
         <span v-else class="text-gray-400">-</span>
       </el-table-column>
@@ -19,13 +19,18 @@
         <span v-else class="text-gray-400">-</span>
       </el-table-column>
       <el-table-column label="结算时间" prop="createAt" width="160"  :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+      <el-table-column label="操作" width="150" fixed="right" align="center" v-slot="{row}">
+        <el-button type="success" :icon="Check" @click="handleSubmit(row)" :loading="loading.isLoading" :disabled="row.status !== 'DRAFT' || settlementStatus === 'COMPLETED'">提交</el-button>
+        <el-button type="danger" :icon="Delete" @click="handleDelete(row)" :loading="loading.isLoading" :disabled="settlementStatus === 'COMPLETED'">删除</el-button>
+      </el-table-column>
     </el-table>
    </div>
   </app-panel>
 </template>
 
 <script setup lang="ts">
-import {List} from "@icon-park/vue-next";
+import {computed} from "vue";
+import {Check, Delete, List} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type SettlementOrderDto from "@/application/model/dto/SettlementOrderDto";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
@@ -33,11 +38,54 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import {SystemFormats} from "@/application/common/const.ts";
+import purchaseSettlementApi from "@/application/api/purchaseSettlementApi.ts";
+import Notifier from "@/framework/util/Notifier.ts";
+import {useLoading} from "@/framework/util/UseLoading.ts";
 
 const props = defineProps<{
   orders: SettlementOrderDto[];
   settlementStatus?: string;
   currency?: string;
 }>()
+
+const emits = defineEmits(['saved'])
+
+const loading = useLoading()
+
+const handleSubmit = async (row: SettlementOrderDto) => {
+  if (!row.id) {
+    return
+  }
+  await Notifier.messageConfirm('确认提交该结算单吗？')
+  try {
+    loading.startLoading()
+    await purchaseSettlementApi.submitOrder(row.id)
+    Notifier.messageSuccess('提交成功')
+    emits('saved')
+  } catch (error) {
+    console.error('提交结算单失败:', error)
+    Notifier.messageError('提交失败')
+  } finally {
+    loading.finishLoading()
+  }
+}
+
+const handleDelete = async (row: SettlementOrderDto) => {
+  if (!row.id) {
+    return
+  }
+  await Notifier.messageConfirm('确认删除该结算单吗？')
+  try {
+    loading.startLoading()
+    await purchaseSettlementApi.deleteOrder(row.id)
+    Notifier.messageSuccess('删除成功')
+    emits('saved')
+  } catch (error) {
+    console.error('删除结算单失败:', error)
+    Notifier.messageError('删除失败')
+  } finally {
+    loading.finishLoading()
+  }
+}
 </script>
 
