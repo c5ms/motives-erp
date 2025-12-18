@@ -1,7 +1,7 @@
 <template>
   <div class="p-4 space-y-1">
     <app-toolbar>
-      <el-button type="primary" :icon="Plus" @click="handleAdd" :disabled="!plan?.id">新增排产</el-button>
+      <el-button type="primary" :icon="Plus" @click="handleAdd" :disabled="!plan?.id || !productionPlanService.canSchedule(plan)">新增排产</el-button>
     </app-toolbar>
 
     <div class="grid grid-cols-4 gap-1">
@@ -11,9 +11,9 @@
         </template>
         <template #buttons>
           <el-button-group>
-            <el-button v-if="productionScheduleService.canEdit(sc)" type="primary" :icon="Edit" @click="handleEdit(sc)">修改</el-button>
-            <el-button v-if="productionScheduleService.canSubmit(sc)" type="success" :icon="Check" @click="handleSubmit(sc)">提交</el-button>
-            <el-button v-if="productionScheduleService.canCancel(sc)" type="warning" :icon="Close" @click="handleCancel(sc)">撤销</el-button>
+            <el-button v-if="productionPlanService.canSchedule(plan) && productionScheduleService.canEdit(sc)" type="primary" :icon="Edit" @click="handleEdit(sc)">修改</el-button>
+            <el-button v-if="productionPlanService.canSchedule(plan) && productionScheduleService.canSubmit(sc)" type="success" :icon="Check" @click="handleSubmit(sc)">提交</el-button>
+            <el-button v-if="productionPlanService.canSchedule(plan) && productionScheduleService.canCancel(sc)" type="warning" :icon="Close" @click="handleCancel(sc)">撤销</el-button>
             <el-button v-if="productionScheduleService.canDelete(sc)" type="danger" :icon="Delete" @click="handleDelete(sc)">删除</el-button>
           </el-button-group>
         </template>
@@ -32,14 +32,14 @@
       <app-editor-view :editor="scheduleEditor" @save="saveSchedule" show-logs>
         <template #buttons>
           <el-button-group>
-            <el-button :loading="scheduleEditor.isWriting" @click="handleMaxSchedule" :icon="UpSquare">全量排产</el-button>
-            <el-button :loading="scheduleEditor.isWriting" @click="saveSchedule" :icon="Save" :disabled="!productionScheduleService.canEdit(scheduleEditor.data)">保存排产</el-button>
+            <el-button :loading="scheduleEditor.isWriting" @click="handleMaxSchedule" :icon="UpSquare" :disabled="!productionPlanService.canSchedule(plan)">全量排产</el-button>
+            <el-button :loading="scheduleEditor.isWriting" @click="saveSchedule" :icon="Save" :disabled="!productionPlanService.canSchedule(plan) || !productionScheduleService.canEdit(scheduleEditor.data)">保存排产</el-button>
           </el-button-group>
         </template>
         <div class="px-4">
           <el-form ref="scheduleFormRef" :model="scheduleEditor.data" @submit.prevent label-width="6em">
             <el-form-item label="生产工厂" prop="factoryId" :rules="[{required: true, message: '请选择工厂', trigger: 'change'}]" class="mt-4">
-              <factory-select v-model="scheduleEditor.data.factoryId" placeholder="请选择工厂" style="width: 100%"/>
+              <factory-select v-model="scheduleEditor.data.factoryId" placeholder="请选择工厂" style="width: 100%" :disabled="!productionPlanService.canSchedule(plan)"/>
             </el-form-item>
             <el-table :data="scheduleEditor.data.items" border style="width: 100%">
               <el-table-column label="颜色" prop="salesOrderItem.color" width="100"/>
@@ -50,7 +50,7 @@
                 {{ (row.planItem.demand || 0) - (row.planItem.scheduled || 0) }}
               </el-table-column>
               <el-table-column label="排产数量" prop="quantity" width="200" v-slot="{row}">
-                <el-input-number v-model="row.quantity" :step="1" :min="0"/>
+                <el-input-number v-model="row.quantity" :step="1" :min="0" :disabled="!productionPlanService.canSchedule(plan)"/>
               </el-table-column>
             </el-table>
           </el-form>
@@ -70,6 +70,7 @@ import type ProductionPlanItemDto from "@/application/model/dto/ProductionPlanIt
 import productionPlanApi from "@/application/api/productionPlanApi.ts";
 import FactorySelect from "@/application/view/component/select/FactorySelect.vue";
 import productionScheduleService from "@/application/service/ProductionScheduleService.ts";
+import productionPlanService from "@/application/service/ProductionPlanService.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
@@ -90,6 +91,10 @@ const scheduleEditor = useDataEditor<ProductionScheduleDto>();
 const scheduleFormRef = useTemplateRef<FormInstance>('scheduleFormRef');
 
 const handleAdd = () => {
+  if (!productionPlanService.canSchedule(props.plan)) {
+    Notifier.messageWarning('生产计划已排产完成，不允许新增排产');
+    return;
+  }
   const items = props.plan.items?.map((planItem: ProductionPlanItemDto) => ({
     planItemId: planItem.id,
     salesOrderItemId: planItem.salesOrderItemId,
@@ -106,11 +111,19 @@ const handleAdd = () => {
 };
 
 const handleEdit = (schedule: ProductionScheduleDto) => {
+  if (!productionPlanService.canSchedule(props.plan)) {
+    Notifier.messageWarning('生产计划已排产完成，不允许修改排产');
+    return;
+  }
   scheduleEditor.edit(schedule);
 };
 
 const saveSchedule = async () => {
   if (!scheduleFormRef.value) return;
+  if (!productionPlanService.canSchedule(props.plan)) {
+    Notifier.messageWarning('生产计划已排产完成，不允许保存排产');
+    return;
+  }
   try {
     await scheduleFormRef.value.validate();
     if (!scheduleEditor.data.items || scheduleEditor.data.items.length === 0) {
@@ -144,6 +157,10 @@ const handleDelete = async (schedule: ProductionScheduleDto) => {
 };
 
 const handleSubmit = async (schedule: ProductionScheduleDto) => {
+  if (!productionPlanService.canSchedule(props.plan)) {
+    Notifier.messageWarning('生产计划已排产完成，不允许提交排产');
+    return;
+  }
   await Notifier.messageConfirm('确认提交该排产记录吗？提交后将生效并更新生产计划的排产数量。');
   await productionPlanApi.submitSchedule(schedule.id!);
   Notifier.messageSuccess('排产记录已提交');
@@ -152,6 +169,10 @@ const handleSubmit = async (schedule: ProductionScheduleDto) => {
 };
 
 const handleCancel = async (schedule: ProductionScheduleDto) => {
+  if (!productionPlanService.canSchedule(props.plan)) {
+    Notifier.messageWarning('生产计划已排产完成，不允许撤销排产');
+    return;
+  }
   await Notifier.messageConfirm('确认撤销该排产记录吗？撤销后将重新计算生产计划的排产数量。');
   await productionPlanApi.cancelSchedule(schedule.id!);
   Notifier.messageSuccess('排产记录已撤销');
@@ -160,6 +181,10 @@ const handleCancel = async (schedule: ProductionScheduleDto) => {
 };
 
 const handleMaxSchedule = () => {
+  if (!productionPlanService.canSchedule(props.plan)) {
+    Notifier.messageWarning('生产计划已排产完成，不允许修改排产');
+    return;
+  }
   scheduleEditor.data.items?.forEach((item: ProductionScheduleItemDto) => {
     const pendingQty = (item.planItem?.demand || 0) - (item.planItem?.scheduled || 0);
     item.quantity = Math.max(0, pendingQty);
