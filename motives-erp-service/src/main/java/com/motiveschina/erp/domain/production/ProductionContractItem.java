@@ -14,7 +14,7 @@ import java.math.RoundingMode;
 @Entity
 @Table(name = "production_contract_item")
 @Getter
-@Setter(AccessLevel.PROTECTED)
+@Setter
 @FieldNameConstants
 public class ProductionContractItem extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)

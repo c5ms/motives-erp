@@ -28,6 +28,7 @@ import DevTestMgr from "@/application/view/mgr/DevTestMgr.vue";
 import NotFound from "@/application/page/NotFound.vue";
 import ProductionOrderMgr from "@/application/view/mgr/ProductionOrderMgr.vue";
 import MaterialPurchaseOrderMgr from "@/application/view/mgr/MaterialPurchaseOrderMgr.vue";
+import ProductionContractMgr from "@/application/view/mgr/ProductionContractMgr.vue";
 
 export default createApplication({
   useAuth: false,
@@ -80,8 +81,7 @@ export default createApplication({
       icon: markRaw(FactoryBuilding),
       children: [
         {label: "生产规划", name: SystemPages.production_plan_mgr, path: "/ProductionPlanMgr", component: ProductionPlanMgr},
-        {label: "加工单", name: SystemPages.production_order_mgr, path: "/ProductionOrderMgr", component: markRaw(ProductionOrderMgr)},
-        {label: "生产核料", name: SystemPages.production_material_check, path: "/ProductionMaterialCheck", component: Todo, isDeveloping: true},
+        {label: "加工合同", name: SystemPages.production_contract_mgr, path: "/ProductionContractMgr", component: ProductionContractMgr},
       ]
     },
     {

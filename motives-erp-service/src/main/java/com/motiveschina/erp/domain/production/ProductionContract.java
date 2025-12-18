@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.production;
 
+import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.clause.Clause;
 import com.motiveschina.erp.domain.common.company.CompanyProfile;
 import com.motiveschina.erp.domain.common.file.SysFile;
@@ -7,6 +8,7 @@ import com.motiveschina.erp.domain.common.partner.Factory;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
+import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
@@ -96,6 +98,11 @@ public class ProductionContract extends AbstractDomainRoot {
             return false;
         }
         return true;
+    }
+
+    public void init() {
+        this.no = ServiceUtils.nextNo(NoType.PRODUCTION_CONTRACT);
+        this.status = ProductionContractStatus.PENDING;
     }
 
     public void tidy() {
