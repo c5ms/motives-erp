@@ -61,6 +61,9 @@ public class ProductionPlanDto {
     @Schema(description = "已生产")
     private Integer produced;
 
+    @Schema(description = "预计费用")
+    private java.math.BigDecimal totalAmount;
+
     @Valid
     @Schema(description = "生产需求列表")
     private List<ProductionPlanItemDto> items;

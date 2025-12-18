@@ -57,6 +57,7 @@ public class ProductionPlanConverter {
             .demand(plan.getQuantity() != null ? plan.getQuantity().getDemand() : null)
             .scheduled(plan.getQuantity() != null ? plan.getQuantity().getScheduled() : null)
             .produced(plan.getQuantity() != null ? plan.getQuantity().getProduced() : null)
+            .totalAmount(plan.getTotalAmount())
             .items(toItemDtos(plan.getItems()))
             .schedules(toScheduleDtos(plan.getSchedules()))
             .build();

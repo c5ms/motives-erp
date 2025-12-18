@@ -18,6 +18,7 @@ export default interface ProductionPlanDto {
   demand?: number;
   scheduled?: number;
   produced?: number;
+  totalAmount?: number;
   items?: ProductionPlanItemDto[];
   schedules?: ProductionScheduleDto[];
 }

@@ -54,6 +54,10 @@
           <el-table-column label="订单交期" prop="salesOrder.deliveryDate" width="100" v-slot="{row}">
             <span>{{ row.salesOrder?.deliveryDate || '-' }}</span>
           </el-table-column>
+          <el-table-column label="预计成本" prop="totalAmount" width="120" align="right" v-slot="{row}">
+            <span v-if="row.totalAmount">{{ formatMoney(row.totalAmount, row.schedules?.[0]?.currency) }}</span>
+            <span v-else class="text-gray-400">-</span>
+          </el-table-column>
           <el-table-column label="排产进度" v-slot="{row}">
             <div class="flex justify-center items-center space-x-1">
               <app-tag v-if="row.scheduleCompleted" type="success">已完成</app-tag>
@@ -95,8 +99,13 @@ import type ProductionPlanQuery from "@/application/model/query/ProductionPlanQu
 import ProgressLine from "@/application/view/component/common/ProgressLine.vue";
 import ProductionSchedules from "@/application/view/component/production-plan/ProductionSchedules.vue";
 import AppTag from "@/framework/component/AppTag.vue";
+import utils from "@/framework/util/Utils.ts";
 
 const productionPlanGrid = useDataGrid<ProductionPlanDto>();
+
+const formatMoney = (amount: number, currency?: string) => {
+  return utils.formatter.money(amount, {currency: currency || 'CNY'});
+};
 const productionPlanGridParams = useDataGridParams<ProductionPlanQuery>({});
 
 const queryProductionPlan = async (reset: boolean = false) => {

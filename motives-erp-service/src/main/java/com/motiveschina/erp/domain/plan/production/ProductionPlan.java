@@ -2,6 +2,7 @@ package com.motiveschina.erp.domain.plan.production;
 
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.common.partner.Customer;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -9,8 +10,11 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -67,6 +71,12 @@ public class ProductionPlan extends AbstractDomainRoot {
      * 是否生产完成
      */
     private Boolean productionCompleted = false;
+
+    /**
+     * 总费用
+     */
+    @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalAmount;
 
     public static ProductionPlan empty() {
         var plan = new ProductionPlan();
@@ -145,6 +155,12 @@ public class ProductionPlan extends AbstractDomainRoot {
             .mapToInt(ProductionSchedule::getQuantity)
             .sum();
         this.quantity = this.quantity.withScheduled(scheduled).withDemand(demand);
+
+        var totalAmount = effectiveSchedules.stream()
+            .map(ProductionSchedule::getTotalAmount)
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        this.totalAmount = totalAmount.setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
     }
 
     public Optional<ProductionPlanItem> findItem(Long itemId) {
