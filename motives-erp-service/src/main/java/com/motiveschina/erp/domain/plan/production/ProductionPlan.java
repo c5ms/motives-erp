@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.plan.production;
 
+import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
@@ -10,6 +11,7 @@ import lombok.experimental.FieldNameConstants;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 
 @Entity
@@ -37,6 +39,12 @@ public class ProductionPlan extends AbstractDomainRoot {
     private List<ProductionPlanItem> items = new ArrayList<>();
 
     /**
+     * 排产记录列表
+     */
+    @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ProductionSchedule> schedules = new ArrayList<>();
+
+    /**
      * 客户
      */
     @ManyToOne(fetch = FetchType.LAZY)
@@ -59,5 +67,77 @@ public class ProductionPlan extends AbstractDomainRoot {
      */
     private Boolean productionCompleted = false;
 
+    public static ProductionPlan empty() {
+        var plan = new ProductionPlan();
+        plan.scheduleCompleted = false;
+        plan.productionCompleted = false;
+        return plan;
+    }
+
+    public ProductionPlan forSalesOrder(Customer customer, String styleNo, Long salesOrderId) {
+        this.salesOrderId = salesOrderId;
+        this.customer = customer;
+        this.styleNo = styleNo;
+        return this;
+    }
+
+    // todo  优化排产计划更新功能
+    public void mergeItems(List<ProductionPlanItem> newItems) {
+        var protectedItems = this.items.stream()
+            .filter(item -> !item.isPendingAll())
+            .collect(Collectors.toMap(ProductionPlanItem::key, item -> item));
+
+        var newItemsMap = newItems.stream()
+            .collect(java.util.stream.Collectors.toMap(
+                ProductionPlanItem::key,
+                item -> item
+            ));
+
+        var mergedItems = new ArrayList<ProductionPlanItem>();
+
+        for (var entry : protectedItems.entrySet()) {
+            var key = entry.getKey();
+            var existingItem = entry.getValue();
+            var newItem = newItemsMap.get(key);
+
+            if (newItem != null) {
+                existingItem.updateFrom(newItem);
+            }
+            mergedItems.add(existingItem);
+        }
+
+        for (var entry : newItemsMap.entrySet()) {
+            if (!protectedItems.containsKey(entry.getKey())) {
+                mergedItems.add(entry.getValue());
+            }
+        }
+
+        this.items.clear();
+        this.items.addAll(mergedItems);
+        this.items.forEach(item -> item.setPlan(this));
+        this.tidyQty();
+    }
+
+    public void tidyQty() {
+        var activeItems = this.items.stream()
+            .filter(ProductionPlanItem::isActive)
+            .toList();
+        var pending = activeItems.stream()
+            .map(ProductionPlanItem::getQuantity)
+            .map(ProductionQuantity::getPending)
+            .mapToInt(NumberUtil::nullToZero)
+            .sum();
+        var scheduled = activeItems.stream()
+            .map(ProductionPlanItem::getQuantity)
+            .map(ProductionQuantity::getScheduled)
+            .mapToInt(NumberUtil::nullToZero)
+            .sum();
+        var produced = activeItems.stream()
+            .map(ProductionPlanItem::getQuantity)
+            .map(ProductionQuantity::getProduced)
+            .mapToInt(NumberUtil::nullToZero)
+            .sum();
+        this.quantity = ProductionQuantity.of(pending, scheduled, produced);
+    }
 
 }

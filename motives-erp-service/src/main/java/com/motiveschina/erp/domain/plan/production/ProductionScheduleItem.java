@@ -26,13 +26,16 @@ public class ProductionScheduleItem {
     private Long id;
 
     /**
-     * 生产需求
+     * 生产计划
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "plan_item_id", nullable = false)
-    private ProductionPlanItem requirement;
+    private ProductionPlanItem planItem;
 
 
+    /**
+     * 排产
+     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "schedule_id")
     private ProductionSchedule schedule;

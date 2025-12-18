@@ -39,4 +39,19 @@ public class ProductionQuantity {
     public static ProductionQuantity empty() {
         return new ProductionQuantity();
     }
+
+    public static ProductionQuantity of(Integer pending, Integer scheduled, Integer produced) {
+        var quantity = new ProductionQuantity();
+        quantity.setPending(pending != null ? pending : 0);
+        quantity.setScheduled(scheduled != null ? scheduled : 0);
+        quantity.setProduced(produced != null ? produced : 0);
+        return quantity;
+    }
+
+    public static ProductionQuantity ofDemand(Integer demandQty) {
+        if (demandQty == null || demandQty < 0) {
+            throw new IllegalArgumentException("需求数量不能为负数");
+        }
+        return of(demandQty, 0, 0);
+    }
 }

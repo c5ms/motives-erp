@@ -6,8 +6,6 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -47,11 +45,6 @@ public class ProductionPlanItem {
      */
     private ProductionQuantity quantity = ProductionQuantity.empty();
 
-    /**
-     * 排产记录
-     */
-    @OneToMany(mappedBy = "requirement", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<ProductionSchedule> schedules = new ArrayList<>();
 
     /**
      * 订单明细ID
@@ -59,5 +52,41 @@ public class ProductionPlanItem {
     @Column(name = "sales_order_item_id", nullable = false)
     private Long salesOrderItemId;
 
+    public static ProductionPlanItem of(ProductionPlanItemType type, Integer quantity) {
+        var item = new ProductionPlanItem();
+        item.type = type;
+        item.quantity = ProductionQuantity.ofDemand(quantity);
+        return item;
+    }
+
+    public String key() {
+        return String.format("%s", getSalesOrderItemId());
+    }
+
+    public ProductionPlanItem forSalesOrder(Long orderItemId) {
+        this.salesOrderItemId = orderItemId;
+        return this;
+    }
+
+    public boolean isPendingAll() {
+        return this.quantity.getScheduled() == 0 && this.quantity.getProduced() == 0;
+    }
+
+    public boolean isActive() {
+        return this.quantity.getPending() > 0 || this.quantity.getScheduled() > 0 || this.quantity.getProduced() > 0;
+    }
+
+    public void updateFrom(ProductionPlanItem newItem) {
+        var newDemandQty = newItem.getQuantity().getPending() + newItem.getQuantity().getScheduled() + newItem.getQuantity().getProduced();
+        var oldScheduled = this.quantity.getScheduled();
+        var oldProduced = this.quantity.getProduced();
+
+        var newPendingQty = newDemandQty - oldScheduled - oldProduced;
+        if (newPendingQty < 0) {
+            newPendingQty = 0;
+        }
+
+        this.quantity = ProductionQuantity.of(newPendingQty, oldScheduled, oldProduced);
+    }
 
 }
