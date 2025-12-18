@@ -9,7 +9,8 @@ export default {
   },
 
   canDelete(schedule: ProductionScheduleDto) {
-    return !!schedule?.id && (schedule.status === ProductionScheduleStatus.DRAFT.name || schedule.status === ProductionScheduleStatus.CANCELLED.name);
+    return !!schedule?.id
+      && (schedule.status === ProductionScheduleStatus.DRAFT.name || schedule.status === ProductionScheduleStatus.CANCELLED.name);
   },
 
   canSubmit(schedule: ProductionScheduleDto) {
@@ -20,6 +21,6 @@ export default {
   },
 
   canCancel(schedule: ProductionScheduleDto) {
-    return !!schedule?.id && schedule.status === ProductionScheduleStatus.EFFECTIVE.name;
+    return !!schedule?.id && schedule.status === ProductionScheduleStatus.SUBMITTED.name;
   },
 };

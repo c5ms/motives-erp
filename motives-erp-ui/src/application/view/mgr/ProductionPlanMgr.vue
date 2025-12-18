@@ -43,16 +43,18 @@
           <el-table-column label="订单数量" prop="salesOrder.totalQuantity" width="90" align="right" :formatter="appGridFormatter.number()"/>
           <el-table-column label="客户" prop="customer.name" width="120"/>
           <el-table-column label="款号" prop="styleNo" width="100"/>
-          <el-table-column label="排产完成" prop="scheduleCompleted" width="90" align="center" :formatter="appGridFormatter.yesOrNo('已完成','未完成')"/>
-          <el-table-column label="生产完成" prop="productionCompleted" width="90" align="center" :formatter="appGridFormatter.yesOrNo('已完成','未完成')"/>
           <el-table-column label="排产进度" v-slot="{row}">
-            <div class="flex justify-center items-center">
+            <div class="flex justify-center items-center space-x-1">
+              <app-tag v-if="row.scheduleCompleted" type="success">已完成</app-tag>
+              <app-tag v-if="!row.scheduleCompleted" type="primary">未完成</app-tag>
               <progress-line :value="row.scheduled || 0" :total="row.demand || 0"/>
               <el-button type="primary" :icon="Check" @click="handleCompleteSchedule(row)" :disabled="row.scheduleCompleted">完成</el-button>
             </div>
           </el-table-column>
           <el-table-column label="生产进度" v-slot="{row}">
-            <div class="flex  justify-center items-center">
+            <div class="flex justify-center items-center space-x-1">
+              <app-tag v-if="row.productionCompleted" type="success">已完成</app-tag>
+              <app-tag v-if="!row.productionCompleted" type="primary">未完成</app-tag>
               <progress-line :value="row.produced || 0" :total="row.demand || 0"/>
             </div>
           </el-table-column>
@@ -78,6 +80,7 @@ import type ProductionPlanDto from "@/application/model/dto/ProductionPlanDto";
 import type ProductionPlanQuery from "@/application/model/query/ProductionPlanQuery";
 import ProgressLine from "@/application/view/component/common/ProgressLine.vue";
 import ProductionSchedules from "@/application/view/component/production-plan/ProductionSchedules.vue";
+import AppTag from "@/framework/component/AppTag.vue";
 
 const productionPlanGrid = useDataGrid<ProductionPlanDto>();
 const productionPlanGridParams = useDataGridParams<ProductionPlanQuery>({});

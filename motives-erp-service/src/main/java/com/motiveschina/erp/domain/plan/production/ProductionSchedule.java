@@ -85,7 +85,7 @@ public class ProductionSchedule {
     }
 
     public void submit() {
-        this.status = ProductionScheduleStatus.EFFECTIVE;
+        this.status = ProductionScheduleStatus.SUBMITTED;
     }
 
     public void cancel() {
@@ -93,7 +93,7 @@ public class ProductionSchedule {
     }
 
     public boolean isEffective() {
-        return this.status == ProductionScheduleStatus.EFFECTIVE;
+        return this.status == ProductionScheduleStatus.SUBMITTED;
     }
 
     public Optional<ProductionScheduleItem> findItem(Long itemId) {

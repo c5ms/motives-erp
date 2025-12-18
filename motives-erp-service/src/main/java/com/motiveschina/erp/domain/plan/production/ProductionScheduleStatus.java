@@ -4,6 +4,6 @@ import com.motiveschina.erp.framework.core.DomainEnum;
 
 public enum ProductionScheduleStatus implements DomainEnum {
     DRAFT,
-    EFFECTIVE,
+    SUBMITTED,
     CANCELLED;
 }

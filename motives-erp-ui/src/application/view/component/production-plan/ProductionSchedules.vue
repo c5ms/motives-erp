@@ -18,7 +18,7 @@
           <el-button-group>
             <el-button v-if="productionPlanService.canSchedule(plan) && productionScheduleService.canEdit(sc)" type="primary" :icon="Edit" @click="handleEdit(sc)">修改</el-button>
             <el-button v-if="productionPlanService.canSchedule(plan) && productionScheduleService.canSubmit(sc)" type="success" :icon="Check" @click="handleSubmit(sc)">提交</el-button>
-            <el-button v-if="productionPlanService.canSchedule(plan) && productionScheduleService.canCancel(sc)" type="warning" :icon="Close" @click="handleCancel(sc)">撤销</el-button>
+            <el-button v-if="productionPlanService.canSchedule(plan) && productionScheduleService.canCancel(sc)" type="warning" :icon="Close" @click="handleCancel(sc)">取消</el-button>
             <el-button v-if="productionScheduleService.canDelete(sc)" type="danger" :icon="Delete" @click="handleDelete(sc)">删除</el-button>
           </el-button-group>
         </template>
