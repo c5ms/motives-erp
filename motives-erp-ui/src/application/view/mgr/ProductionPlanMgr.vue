@@ -57,6 +57,8 @@
               <app-tag v-if="row.productionCompleted" type="success">已完成</app-tag>
               <app-tag v-if="!row.productionCompleted" type="primary">未完成</app-tag>
               <progress-line :value="row.produced || 0" :total="row.demand || 0"/>
+              <el-button type="primary" :icon="Check" @click="handleCompleteProduction(row)" v-if="!row.productionCompleted" :disabled="row.productionCompleted">完成</el-button>
+              <el-button type="warning" :icon="Undo" @click="handleUncompleteProduction(row)" v-if="row.productionCompleted" :disabled="!row.productionCompleted">继续</el-button>
             </div>
           </el-table-column>
 
@@ -120,6 +122,20 @@ const handleUncompleteSchedule = async (row: ProductionPlanDto) => {
   const updated = await productionPlanApi.unCompleteSchedule(row.id!);
   Object.assign(row, updated);
   Notifier.messageSuccess('已重排');
+};
+
+const handleCompleteProduction = async (row: ProductionPlanDto) => {
+  await Notifier.messageConfirm('确认完成生产吗？完成后将标记该生产计划的生产状态为已完成。');
+  const updated = await productionPlanApi.completeProduction(row.id!);
+  Object.assign(row, updated);
+  Notifier.messageSuccess('生产已完成');
+};
+
+const handleUncompleteProduction = async (row: ProductionPlanDto) => {
+  await Notifier.messageConfirm('确认继续生产吗？继续后将允许修改该生产计划的生产记录。');
+  const updated = await productionPlanApi.unCompleteProduction(row.id!);
+  Object.assign(row, updated);
+  Notifier.messageSuccess('已继续');
 };
 
 queryProductionPlan();

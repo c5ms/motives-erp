@@ -28,6 +28,12 @@ const productionPlanApi = {
   },
   unCompleteSchedule(planId: number) {
     return http.post<ProductionPlanDto>(`productionPlan.unCompleteSchedule?planId=${planId}`);
+  },
+  completeProduction(planId: number) {
+    return http.post<ProductionPlanDto>(`productionPlan.completeProduction?planId=${planId}`);
+  },
+  unCompleteProduction(planId: number) {
+    return http.post<ProductionPlanDto>(`productionPlan.unCompleteProduction?planId=${planId}`);
   }
 };
 
