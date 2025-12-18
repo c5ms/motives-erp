@@ -306,12 +306,11 @@ public class MaterialPurchaseOrderService {
     @Transactional(readOnly = true)
     public List<MaterialPlan> listAvailableMaterialPlans(Long orderId) {
         var order = materialPurchaseOrderRepository.require(orderId);
-        if (order == null) {
+        if (order == null || order.getCustomer() == null) {
             return List.of();
         }
         var filter = MaterialPlanFilter.builder()
             .customerId(order.getCustomer().getId())
-            .styleNo(order.getStyleNo())
             .materialCategory(order.getMaterialCategory())
             .status(MaterialPlanStatus.PENDING)
             .build();

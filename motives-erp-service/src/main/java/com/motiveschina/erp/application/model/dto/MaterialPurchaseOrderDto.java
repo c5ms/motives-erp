@@ -47,8 +47,8 @@ public class MaterialPurchaseOrderDto {
 
 
     @Schema(description = "款号")
-    @NotNull
     private String styleNo;
+
     @Schema(description = "客户ID")
     private Long customerId;
 

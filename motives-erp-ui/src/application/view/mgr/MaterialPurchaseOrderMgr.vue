@@ -43,7 +43,13 @@
           <el-table-column label="采购单编号" prop="no" width="120" :formatter="appGridFormatter.link(handleOpenOrder)"/>
           <el-table-column label="供应商" prop="supplier.name" width="120"/>
           <el-table-column label="客户" prop="customer.name" width="120"/>
-          <el-table-column label="款号" prop="styleNo" width="100"/>
+          <el-table-column label="款号" prop="styleNo" width="200" v-slot="{row}">
+            <div class="flex flex-wrap gap-1" v-if="row.styleNo">
+              <el-tag v-for="(styleNo, index) in getStyleNos(row.styleNo)" :key="index" size="small" :type="getMaterialCategoryTagType(row.materialCategory)">{{ styleNo }}</el-tag>
+              <el-tag v-if="getStyleNos(row.styleNo).length < (row.styleNo.split('、').length)" size="small" :type="getMaterialCategoryTagType(row.materialCategory)" :title="row.styleNo">等{{ row.styleNo.split('、').length }}个</el-tag>
+            </div>
+            <span v-else class="text-gray-400">-</span>
+          </el-table-column>
           <el-table-column label="交期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="采购类型" prop="purchaseType" width="120" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchaseType)"/>
           <el-table-column label="物料类型" prop="materialCategory" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
@@ -73,9 +79,6 @@
           </el-form-item>
           <el-form-item label="客户" prop="customerId">
             <customer-select v-model="orderCreator.data.customerId" clearable placeholder="请选择客户"/>
-          </el-form-item>
-          <el-form-item label="款号" prop="styleNo" :rules="[{required:true,message:'请输入款号'},{max:50,message:'款号长度不能超过50个字符'}]">
-            <el-input v-model.trim="orderCreator.data.styleNo" :disabled="orderCreator.isEdit" maxlength="50" clearable placeholder="请输入款号"/>
           </el-form-item>
           <el-form-item label="交期" prop="deliveryDate" :rules="[{required:true,message:'请选择交期'}]">
             <el-date-picker v-model="orderCreator.data.deliveryDate" type="date" value-format="YYYY-MM-DD" placeholder="请选择交期" style="width: 100%"/>
@@ -224,10 +227,6 @@ const saveOrder = async () => {
       Notifier.messageError('交期必填');
       return;
     }
-    if (!saveData.styleNo || saveData.styleNo.trim() === '') {
-      Notifier.messageError('款号必填');
-      return;
-    }
     if (saveData.taxRate == null) {
       Notifier.messageError('税率必填');
       return;
@@ -262,6 +261,24 @@ const saveOrder = async () => {
     orderCreator.finishWriting();
   }
 };
+
+const getStyleNos = (styleNoStr: string | undefined): string[] => {
+  if (!styleNoStr) {
+    return [];
+  }
+  // 如果款号太多，只显示前3个，其他的用"等N个"表示
+  const styleNos = styleNoStr.split('、');
+  if (styleNos.length <= 3) {
+    return styleNos;
+  }
+  return styleNos.slice(0, 3);
+}
+
+const getMaterialCategoryTagType = (category: string | undefined): string => {
+  if (!category) return 'info';
+  const categoryEntry = SysDictionary.MaterialCategory.findEntry(category);
+  return categoryEntry?.type || 'info';
+}
 
 onBackToList(() => queryOrder())
 </script>

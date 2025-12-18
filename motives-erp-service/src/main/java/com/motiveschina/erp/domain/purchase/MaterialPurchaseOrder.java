@@ -51,7 +51,7 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
     /**
      * 款号
      */
-    @Column(name = "style_no", nullable = false, length = 50)
+    @Column(name = "style_no", length = 50)
     private String styleNo;
 
     /**

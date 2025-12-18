@@ -33,9 +33,11 @@
                 <customer-select v-if="orderDetail.isEditing" v-model="orderDetail.data.customerId" clearable/>
                 <span v-if="!orderDetail.isEditing">{{ orderDetail.data.customer?.name || '-' }}</span>
               </el-form-item>
-              <el-form-item label="款号" prop="styleNo" :rules="[{required:true,message:'款号必填'}]">
-                <el-input v-if="orderDetail.isEditing" v-model.trim="orderDetail.data.styleNo" :disabled="!!orderDetail.data?.id" maxlength="50" clearable/>
-                <span v-if="!orderDetail.isEditing">{{ orderDetail.data.styleNo || '-' }}</span>
+              <el-form-item label="款号" prop="styleNo" v-if="orderDetail.data?.id">
+                <div class="flex flex-wrap gap-1">
+                  <el-tag v-for="(styleNo, index) in getStyleNos()" :key="index" size="small" :type="getMaterialCategoryTagType()">{{ styleNo }}</el-tag>
+                  <span v-if="getStyleNos().length === 0" class="text-gray-400">-</span>
+                </div>
               </el-form-item>
               <el-form-item label="交期" prop="deliveryDate" :rules="[{required:true,message:'交期必填'}]">
                 <el-date-picker v-if="orderDetail.isEditing" v-model="orderDetail.data.deliveryDate" type="date" value-format="YYYY-MM-DD" style="width: 100%"/>
@@ -72,7 +74,7 @@
             </div>
           </el-form>
 
-          <app-field-set title="合同信息" CLASS="bg-blue-50 p-4 rounded">
+          <app-field-set title="合同信息" CLASS="p-4 rounded">
             <div v-if="orderDetail.data.materialPurchaseContract && orderDetail.data.materialPurchaseContract.status !== 'PENDING'" class="grid grid-cols-4 gap-4 text-sm">
               <div>
                 <span class="text-gray-500">合同编号：</span>
@@ -175,6 +177,26 @@ const totalQuantity = computed(() => {
   return purchaseItems.value
     .reduce((sum, item) => sum + (item.quantity || 0), 0);
 })
+
+const getStyleNos = (): string[] => {
+  if (!purchaseItems.value || purchaseItems.value.length === 0) {
+    return [];
+  }
+  const styleNos = new Set<string>();
+  purchaseItems.value.forEach(item => {
+    if (item.salesOrderStyleNo) {
+      styleNos.add(item.salesOrderStyleNo);
+    }
+  });
+  return Array.from(styleNos).sort();
+}
+
+const getMaterialCategoryTagType = (): string => {
+  const category = orderDetail.data?.materialCategory;
+  if (!category) return 'info';
+  const categoryEntry = SysDictionary.MaterialCategory.findEntry(category);
+  return categoryEntry?.type || 'info';
+}
 
 const loadOrder = async () => {
   try {

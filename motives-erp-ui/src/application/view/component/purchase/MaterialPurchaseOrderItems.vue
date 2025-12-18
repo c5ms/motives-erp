@@ -46,26 +46,26 @@
             <el-table-column label="需求转换数量" width="120" align="right" v-slot="{row: detail}">
               {{ calculateDemandConversionQty(detail) }}
             </el-table-column>
-            <el-table-column label="采购数量" prop="quantity" width="100" align="right">
-              <template #default="{row: detail}">
-                <inline-editor v-if="parentRow.isEditing" v-model="detail.quantity" type="number" :precision="2" :is-editing="parentRow.isEditing" @change="handleInlineDetailChange(parentRow, detail)"/>
-                <span v-else>{{ detail.quantity != null ? utils.formatter.number(detail.quantity, {digits: 2}) : '-' }}</span>
-              </template>
-            </el-table-column>
             <el-table-column label="多采数量" width="100" align="right" v-slot="{row: detail}">
               {{ calculateOverPurchaseQty(detail) }}
             </el-table-column>
             <el-table-column label="多采比率" width="100" align="right" v-slot="{row: detail}">
               {{ calculateOverPurchaseRatio(detail) }}
             </el-table-column>
-            <el-table-column label="采购单价" prop="price" width="100" align="right">
+            <el-table-column label="小计" width="120" align="right" v-slot="{row: detail}">
+              {{ utils.formatter.money((detail.quantity || 0) * (detail.price || 0), {currency: order.currency}) }}
+            </el-table-column>
+            <el-table-column label="采购数量" prop="quantity" width="100" align="right" fixed="right">
+              <template #default="{row: detail}">
+                <inline-editor v-if="parentRow.isEditing" v-model="detail.quantity" type="number" :precision="2" :is-editing="parentRow.isEditing" @change="handleInlineDetailChange(parentRow, detail)"/>
+                <span v-else>{{ detail.quantity != null ? utils.formatter.number(detail.quantity, {digits: 2}) : '-' }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="采购单价" prop="price" width="100" align="right" fixed="right">
               <template #default="{row: detail}">
                 <inline-editor v-if="parentRow.isEditing" v-model="detail.price" type="number" :precision="2" :is-editing="parentRow.isEditing" @change="handleInlineDetailChange(parentRow, detail)"/>
                 <span v-else>{{ detail.price != null ? utils.formatter.money(detail.price, {currency: order.currency}) : '-' }}</span>
               </template>
-            </el-table-column>
-            <el-table-column label="小计" width="120" align="right" v-slot="{row: detail}">
-              {{ utils.formatter.money((detail.quantity || 0) * (detail.price || 0), {currency: order.currency}) }}
             </el-table-column>
           </el-table>
         </div>
@@ -101,9 +101,6 @@
     <el-dialog v-model="showMaterialPlanSelector" title="选择物料计划" width="1200px" :close-on-click-modal="false" :close-on-press-escape="false">
       <div class="mb-4 space-y-4">
         <el-form :model="materialPlanFilter" inline label-width="6em">
-          <el-form-item label="客户">
-            <customer-select v-model="materialPlanFilter.customerId" clearable placeholder="请选择客户" style="width: 200px"/>
-          </el-form-item>
           <el-form-item label="款号">
             <el-input v-model.trim="materialPlanFilter.styleNo" clearable placeholder="请输入款号" style="width: 200px"/>
           </el-form-item>
@@ -229,7 +226,6 @@ const materialPlanTable = useTemplateRef<TableInstance>('materialPlanTable')
 const materialPlanGrid = useDataGrid<MaterialPlanDto>()
 const allMaterialPlans = ref<MaterialPlanDto[]>([])
 const materialPlanFilter = ref({
-  customerId: null as number | null,
   styleNo: '',
   materialName: ''
 })
@@ -616,6 +612,11 @@ const applySupplierMaterialSelection = (row: SupplierMaterialDto) => {
     gramWeight: row.gramWeight,
     conversionRate: row.conversionRate
   } as any
+  // 设置采购数量默认值为需求转换数量
+  const demandConversionQty = calculateDemandConversionQtyValue(detail)
+  if (demandConversionQty != null && (detail.quantity == null || detail.quantity === 0)) {
+    detail.quantity = demandConversionQty
+  }
   supplierMaterialDialogVisible.value = false
   markChanged(itemRow)
   calculateItemFromDetails(itemRow.item)
@@ -684,8 +685,9 @@ const filteredMaterialPlans = computed(() => {
     return pid && !existingPlanIds.has(pid)
   })
   
-  if (materialPlanFilter.value.customerId) {
-    filtered = filtered.filter(plan => plan.customerId === materialPlanFilter.value.customerId)
+  // 自动使用当前采购单的客户进行筛选
+  if (order.value?.customerId) {
+    filtered = filtered.filter(plan => plan.customerId === order.value.customerId)
   }
   
   if (materialPlanFilter.value.styleNo) {
@@ -707,7 +709,6 @@ const applyMaterialPlanFilter = () => {
 
 const resetMaterialPlanFilter = () => {
   materialPlanFilter.value = {
-    customerId: null,
     styleNo: '',
     materialName: ''
   }
@@ -741,10 +742,14 @@ const handleConfirmMaterialPlanSelect = async () => {
       
       if (plan.requirements && plan.requirements.length > 0) {
         plan.requirements.forEach(req => {
+          // 计算需求转换数量作为默认采购数量
+          let defaultQuantity = req.demandQty || 0
+          // 如果有供应商物料和转换比率，计算需求转换数量
+          // 注意：此时还没有选择供应商物料，所以先使用需求数量，后续选择供应商物料时会自动更新
           details.push({
             materialId: plan.materialId,
             material: plan.material,
-            quantity: req.demandQty || 0,
+            quantity: defaultQuantity,
             price: 0,
             materialRequirementId: req.id,
             salesOrderId: req.salesOrderId,
