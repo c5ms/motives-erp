@@ -26,6 +26,7 @@ export interface ProductionContractDto {
   receivingFactoryId?: number;
   receivingFactory?: FactoryVo;
   paymentCurrency?: string;
+  paymentTerm?: string;
   totalQuantity?: number;
   items?: ProductionContractItemDto[];
 }

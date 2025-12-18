@@ -24,7 +24,7 @@
     <app-panel title="合同文件" class="flex-2">
       <template #buttons>
         <el-button-group>
-          <el-button type="primary" :loading="regenerating" @click="handleRegenerateContract" :disabled="!contractId || !canRegenerateContract">生成</el-button>
+          <el-button type="primary" :loading="regenerating" @click="handleRegenerateContract" :disabled="!contract.id || !canRegenerateContract">生成</el-button>
           <el-button type="primary" @click="handleDownload" :disabled="!hasContract">下载</el-button>
           <el-button type="primary" @click="handlePrint" :disabled="!hasContract">打印</el-button>
         </el-button-group>
@@ -62,8 +62,7 @@ import type ClauseVo from "@/application/model/vo/ClauseVo.ts";
 import assets from '@/application/assets/index.ts'
 
 const props = defineProps<{
-  contract: ProductionContractDto | null;
-  contractId: number;
+  contract: ProductionContractDto;
 }>();
 
 const emits = defineEmits(['saved']);
@@ -108,7 +107,7 @@ const handleClauseChange = (clause?: ClauseDto) => {
 };
 
 const handleSaveContract = async () => {
-  if (!props.contractId) {
+  if (!props.contract.id) {
     Notifier.messageWarning('合同ID不存在');
     return;
   }
@@ -130,14 +129,14 @@ const handleSaveContract = async () => {
 };
 
 const handleRegenerateContract = async () => {
-  if (!props.contractId) {
+  if (!props.contract.id) {
     Notifier.messageWarning('合同ID不存在');
     return;
   }
   await Notifier.messageConfirm('确认重新生成加工合同文件吗？');
   try {
     regenerating.value = true;
-    const regeneratedContract = await productionContractApi.regenerateContract(props.contractId);
+    const regeneratedContract = await productionContractApi.regenerateContract(props.contract.id);
     contractDetail.merge(regeneratedContract);
     Notifier.messageSuccess('加工合同文件已重新生成');
     emits('saved', regeneratedContract);
@@ -172,7 +171,7 @@ const handlePrint = async () => {
     const url = sysFileApi.getPreviewUrl(fileId);
     const result = await printElement({
       src: url,
-      title: `生产加工合同 - ${props.contract?.no ?? ''}`,
+      title: `生产加工合同 - ${props.contract.no ?? ''}`,
       autoPrint: false,
       autoClose: true,
       margin: '10mm',
@@ -185,12 +184,6 @@ const handlePrint = async () => {
     Notifier.messageError('打印合同失败');
   }
 };
-
-watch(() => props.contract, (newContract) => {
-  if (newContract) {
-    contractDetail.load(newContract);
-  }
-}, {immediate: true});
 
 </script>
 <style>

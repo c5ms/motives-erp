@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.converter;
 
+import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleItemDto;
 import com.motiveschina.erp.application.model.vo.ProductionScheduleVo;
@@ -23,9 +24,6 @@ import java.util.stream.Collectors;
 public class ProductionScheduleConverter {
 
     private final ProductionScheduleRepository productionScheduleRepository;
-    private final FactoryConverter factoryConverter;
-    private final ProductionPlanConverter productionPlanConverter;
-    private final SalesOrderConverter salesOrderConverter;
 
     public Optional<ProductionScheduleDto> toDto(Long id) {
         if (null == id) {
@@ -38,6 +36,8 @@ public class ProductionScheduleConverter {
         if (schedule == null) {
             return null;
         }
+        var factoryConverter = SpringUtil.getBean(FactoryConverter.class);
+        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
         return ProductionScheduleDto.builder()
             .id(schedule.getId())
             .planId(schedule.getPlan() != null ? schedule.getPlan().getId() : null)
@@ -72,6 +72,8 @@ public class ProductionScheduleConverter {
         if (item == null) {
             return null;
         }
+        var productionPlanConverter = SpringUtil.getBean(ProductionPlanConverter.class);
+        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
         return ProductionScheduleItemDto.builder()
             .id(item.getId())
             .scheduleId(item.getSchedule() != null ? item.getSchedule().getId() : null)

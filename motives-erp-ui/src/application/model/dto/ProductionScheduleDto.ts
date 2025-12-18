@@ -16,5 +16,8 @@ export default interface ProductionScheduleDto {
   unitPrice?: number;
   currency?: string;
   totalAmount?: number;
+  contractId?: number;
+  contractNo?: string;
+  contracted?: boolean;
   items?: ProductionScheduleItemDto[];
 }

@@ -60,6 +60,10 @@
                 <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.paymentCurrency" :dictionary="bizDictionary.Currency" placeholder="请选择付款币种" clearable/>
                 <app-dict-render v-else :dictionary="bizDictionary.Currency" :value="contractDetail.data.paymentCurrency"/>
               </el-form-item>
+              <el-form-item label="付款期限" prop="paymentTerm">
+                <el-input v-if="contractDetail.isEditing" v-model.trim="contractDetail.data.paymentTerm" maxlength="100" clearable/>
+                <span v-else>{{ contractDetail.data.paymentTerm || '-' }}</span>
+              </el-form-item>
               <el-form-item label="总加工数量" prop="totalQuantity">
                 <span>{{ contractDetail.data.totalQuantity != null ? utils.formatter.number(contractDetail.data.totalQuantity) : '-' }}</span>
               </el-form-item>
@@ -73,7 +77,7 @@
           <production-contract-items v-if="contractDetail.data" :items="contractDetail.data.items || []" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" @saved="loadContract"/>
         </el-tab-pane>
         <el-tab-pane label="合同文件">
-          <production-contract-file v-if="contractDetail.data" :contract="contractDetail.data" :contract-id="contractDetail.data.id!" @saved="loadContract"/>
+          <production-contract-file v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
         </el-tab-pane>
       </el-tabs>
     </div>

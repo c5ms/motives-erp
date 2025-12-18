@@ -62,6 +62,7 @@ public class ProductionContractService {
             var factory = factoryRepository.require(dto.getFactoryId());
             contract.setFactory(factory);
             contract.setNo(ServiceUtils.nextNo(NoType.PRODUCTION_CONTRACT));
+            contract.setTaxRate(BigDecimal.valueOf(13));
             AssertionUtils.must(dto.getCompanyProfileId() != null, ProductionContract.COMPANY_PROFILE_REQUIRED);
         }
 
@@ -98,7 +99,7 @@ public class ProductionContractService {
         }
 
         contract.setPaymentCurrency(dto.getPaymentCurrency());
-        contract.setTotalQuantity(dto.getTotalQuantity() != null ? dto.getTotalQuantity() : BigDecimal.ZERO);
+        contract.setPaymentTerm(dto.getPaymentTerm());
 
         contract.tidy();
         return productionContractRepository.save(contract);

@@ -40,6 +40,9 @@ public class ProductionContractDto {
     @Schema(description = "合同文件ID")
     private Long contractFileId;
 
+    @Schema(description = "合同文件信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private SysFileDto contractFile;
+
     @Schema(description = "状态")
     private ProductionContractStatus status;
 
@@ -79,8 +82,11 @@ public class ProductionContractDto {
     @Schema(description = "付款币种")
     private String paymentCurrency;
 
+    @Schema(description = "付款期限")
+    private String paymentTerm;
+
     @Schema(description = "总加工数量")
-    private BigDecimal totalQuantity;
+    private Integer totalQuantity;
 
     @Valid
     @Schema(description = "合同项列表")

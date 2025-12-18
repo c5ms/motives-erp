@@ -66,7 +66,7 @@ public class ProductionContract extends AbstractDomainRoot {
     private Clause clause;
 
     @Lob
-    @Column(name = "clause_content")
+    @Column(name = "clause_content",columnDefinition = "text")
     private String clauseContent;
 
     @Column(name = "signing_place", length = 50)
@@ -88,8 +88,11 @@ public class ProductionContract extends AbstractDomainRoot {
     @Column(name = "payment_currency", length = 50)
     private String paymentCurrency;
 
-    @Column(name = "total_quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal totalQuantity = BigDecimal.ZERO;
+    @Column(name = "payment_term", length = 100)
+    private String paymentTerm;
+
+    @Column(name = "total_quantity", nullable = false)
+    private Integer totalQuantity = 0;
 
     public void submit() {
         AssertionUtils.must(this.status == ProductionContractStatus.DRAFT || this.status == ProductionContractStatus.REVOKED, INVALID_STATUS);
@@ -118,6 +121,7 @@ public class ProductionContract extends AbstractDomainRoot {
     public void tidy() {
         if (this.items == null || this.items.isEmpty()) {
             this.totalAmount = BigDecimal.ZERO;
+            this.totalQuantity = 0;
             return;
         }
         var totalAmount = this.items.stream()
@@ -125,6 +129,12 @@ public class ProductionContract extends AbstractDomainRoot {
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         this.totalAmount = totalAmount.setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        
+        this.totalQuantity = this.items.stream()
+            .map(ProductionContractItem::getQuantity)
+            .filter(Objects::nonNull)
+            .mapToInt(Integer::intValue)
+            .sum();
     }
 
     public void addItemsFromSchedules(List<ProductionSchedule> schedules) {

@@ -10,8 +10,10 @@
         <template #title>
           <div class=" space-x-2 text-sm justify-center">
             <span>{{ sc.factory?.name }}</span>
-            <span>{{ sc.quantity }}</span>
+            <span>{{ sc.quantity }} 件</span>
             <app-dict-render :dictionary="SysDictionary.ProductionScheduleStatus" :value="sc.status"/>
+            <app-tag type="success" v-if="sc.contracted">已签合同</app-tag>
+            <app-tag type="warning" v-if="!sc.contracted">未签合同</app-tag>
           </div>
         </template>
         <template #buttons>
@@ -138,6 +140,7 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppFieldSet from "@/framework/component/AppFieldSet.vue";
+import AppTag from "@/framework/component/AppTag.vue";
 
 const props = defineProps<{
   plan: ProductionPlanDto;

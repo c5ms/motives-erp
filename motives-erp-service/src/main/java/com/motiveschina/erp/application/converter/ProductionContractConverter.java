@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.converter;
 
+import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.ProductionContractDto;
 import com.motiveschina.erp.application.model.dto.ProductionContractItemDto;
 import com.motiveschina.erp.domain.production.ProductionContract;
@@ -20,10 +21,6 @@ import java.util.stream.Collectors;
 public class ProductionContractConverter {
 
     private final ProductionContractRepository productionContractRepository;
-    private final FactoryConverter factoryConverter;
-    private final CompanyProfileConverter companyProfileConverter;
-    private final SalesOrderConverter salesOrderConverter;
-    private final ProductionScheduleConverter productionScheduleConverter;
 
     public Optional<ProductionContractDto> toDto(Long id) {
         if (id == null) {
@@ -36,6 +33,9 @@ public class ProductionContractConverter {
         if (contract == null) {
             return null;
         }
+        var factoryConverter = SpringUtil.getBean(FactoryConverter.class);
+        var companyProfileConverter = SpringUtil.getBean(CompanyProfileConverter.class);
+        var sysFileConverter = SpringUtil.getBean(SysFileConverter.class);
         return ProductionContractDto.builder()
             .id(contract.getId())
             .version(contract.getVersion())
@@ -43,6 +43,7 @@ public class ProductionContractConverter {
             .factoryId(contract.getFactory() != null ? contract.getFactory().getId() : null)
             .factory(factoryConverter.toVo(contract.getFactory() != null ? contract.getFactory().getId() : null).orElse(null))
             .contractFileId(contract.getContractFile() != null ? contract.getContractFile().getId() : null)
+            .contractFile(sysFileConverter.toDto(contract.getContractFile()))
             .status(contract.getStatus())
             .totalAmount(contract.getTotalAmount())
             .companyProfileId(contract.getCompanyProfile() != null ? contract.getCompanyProfile().getId() : null)
@@ -56,6 +57,7 @@ public class ProductionContractConverter {
             .receivingFactoryId(contract.getReceivingFactory() != null ? contract.getReceivingFactory().getId() : null)
             .receivingFactory(factoryConverter.toVo(contract.getReceivingFactory() != null ? contract.getReceivingFactory().getId() : null).orElse(null))
             .paymentCurrency(contract.getPaymentCurrency())
+            .paymentTerm(contract.getPaymentTerm())
             .totalQuantity(contract.getTotalQuantity())
             .items(toItemDtos(contract.getItems()))
             .build();
@@ -74,6 +76,8 @@ public class ProductionContractConverter {
         if (item == null) {
             return null;
         }
+        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
+        var productionScheduleConverter = SpringUtil.getBean(ProductionScheduleConverter.class);
         return ProductionContractItemDto.builder()
             .id(item.getId())
             .version(item.getVersion())

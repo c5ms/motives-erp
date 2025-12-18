@@ -28,6 +28,20 @@
         <el-button type="danger" :icon="Delete" @click="handleDeleteItem(row)" :loading="loading.isLoading" :disabled="isReadonly">删除</el-button>
       </el-table-column>
     </el-table>
+    <div class="mt-2 text-right bg-white p-2">
+      <div class="text-red-600 font-bold text-lg">
+        <span>总数量：{{ totalQuantity }}</span>
+        <template v-if="amountByCurrency.length === 1">
+          <span class="ml-4">总金额：{{ formattedTotalAmount }}</span>
+        </template>
+        <template v-else>
+          <span class="ml-4">总金额：</span>
+          <span v-for="(amount, index) in amountByCurrency" :key="index" class="ml-2">
+            {{ amount.formatted }}<span v-if="index < amountByCurrency.length - 1">，</span>
+          </span>
+        </template>
+      </div>
+    </div>
 
     <el-dialog v-model="showScheduleSelector" title="选择排产" width="1200px" :close-on-click-modal="false" :close-on-press-escape="false">
       <div class="mb-4">
@@ -87,6 +101,41 @@ const props = defineProps<{
 
 const isReadonly = computed(() => {
   return props.contractStatus === ProductionContractStatus.EFFECTIVE.name;
+})
+
+const totalQuantity = computed(() => {
+  if (!props.items || !Array.isArray(props.items)) {
+    return 0
+  }
+  return props.items.reduce((sum, item) => sum + (item.quantity || 0), 0)
+})
+
+const amountByCurrency = computed(() => {
+  const currencyMap = new Map<string, number>()
+  
+  if (!props.items || !Array.isArray(props.items)) {
+    return []
+  }
+  
+  for (const item of props.items) {
+    const amount = item.totalAmount || 0
+    const currency = item.currency || 'CNY'
+    const currentAmount = currencyMap.get(currency) || 0
+    currencyMap.set(currency, currentAmount + amount)
+  }
+  
+  return Array.from(currencyMap.entries()).map(([currency, amount]) => ({
+    currency,
+    amount,
+    formatted: utils.formatter.money(amount, {currency, digits: 2})
+  }))
+})
+
+const formattedTotalAmount = computed(() => {
+  if (amountByCurrency.value.length === 0) {
+    return utils.formatter.money(0, {currency: 'CNY', digits: 2})
+  }
+  return amountByCurrency.value[0].formatted
 })
 
 const emits = defineEmits(['saved'])
