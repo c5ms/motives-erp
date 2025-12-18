@@ -48,7 +48,8 @@
               <app-tag v-if="row.scheduleCompleted" type="success">已完成</app-tag>
               <app-tag v-if="!row.scheduleCompleted" type="primary">未完成</app-tag>
               <progress-line :value="row.scheduled || 0" :total="row.demand || 0"/>
-              <el-button type="primary" :icon="Check" @click="handleCompleteSchedule(row)" :disabled="row.scheduleCompleted">完成</el-button>
+              <el-button type="primary" :icon="Check" @click="handleCompleteSchedule(row)" v-if="!row.scheduleCompleted" :disabled="row.scheduleCompleted">完成</el-button>
+              <el-button type="warning" :icon="Undo" @click="handleUncompleteSchedule(row)" v-if="row.scheduleCompleted" :disabled="!row.scheduleCompleted">重排</el-button>
             </div>
           </el-table-column>
           <el-table-column label="生产进度" v-slot="{row}">
@@ -112,6 +113,13 @@ const handleCompleteSchedule = async (row: ProductionPlanDto) => {
   Object.assign(row, updated);
   Notifier.messageSuccess('排产已完成');
 
+};
+
+const handleUncompleteSchedule = async (row: ProductionPlanDto) => {
+  await Notifier.messageConfirm('确认重排吗？重排后将允许修改该生产计划的排产记录。');
+  const updated = await productionPlanApi.unCompleteSchedule(row.id!);
+  Object.assign(row, updated);
+  Notifier.messageSuccess('已重排');
 };
 
 queryProductionPlan();

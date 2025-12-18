@@ -100,4 +100,12 @@ public class ProductionPlanService {
         productionPlanRepository.save(plan);
         return plan;
     }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionPlan unCompleteSchedule(Long planId) {
+        var plan = productionPlanRepository.require(planId);
+        plan.unCompleteSchedule();
+        productionPlanRepository.save(plan);
+        return plan;
+    }
 }
