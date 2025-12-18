@@ -47,39 +47,55 @@
           </el-button-group>
         </template>
         <div class="px-4">
-          <el-form ref="scheduleFormRef" :model="scheduleEditor.data" @submit.prevent label-width="6em">
-            <el-form-item label="生产工厂" prop="factoryId" :rules="[{required: true, message: '请选择工厂', trigger: 'change'}]" class="mt-4">
-              <factory-select v-model="scheduleEditor.data.factoryId" placeholder="请选择工厂" style="width: 100%" :disabled="!productionPlanService.canSchedule(plan)"/>
-            </el-form-item>
-            <el-form-item label="交期" prop="deliveryDate" class="mt-4">
-              <el-date-picker v-model="scheduleEditor.data.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择交期" clearable style="width: 100%" :disabled="!productionPlanService.canSchedule(plan)"/>
-            </el-form-item>
-            <el-form-item label="面料到场日" prop="fabricArrivalDate" class="mt-4">
-              <el-date-picker v-model="scheduleEditor.data.fabricArrivalDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择主面料到场日" clearable style="width: 100%" :disabled="!productionPlanService.canSchedule(plan)"/>
-            </el-form-item>
-            <el-form-item label="加工单价" prop="unitPrice" class="mt-4">
-              <el-input-number v-model="scheduleEditor.data.unitPrice" :precision="2" :min="0" :controls="false" style="width: 100%" :disabled="!productionPlanService.canSchedule(plan)"/>
-            </el-form-item>
-            <el-form-item label="单价币种" prop="currency" class="mt-4">
-              <app-dict-select v-model="scheduleEditor.data.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种" clearable style="width: 100%" :disabled="!productionPlanService.canSchedule(plan)"/>
-            </el-form-item>
+          <el-descriptions title="订单信息" :column="2" border class="mb-4">
+            <el-descriptions-item label="订单编号">{{ plan.salesOrder?.no || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="客户订单号">{{ plan.salesOrder?.customerOrderNo || '-' }}{{ plan.salesOrder?.customerOrderItemNo ? '-' + plan.salesOrder.customerOrderItemNo : '' }}</el-descriptions-item>
+            <el-descriptions-item label="客户">{{ plan.customer?.name || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="款号">{{ plan.styleNo || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="订单件数">{{ plan.salesOrder?.totalQuantity || 0 }}</el-descriptions-item>
+            <el-descriptions-item label="订单交期">{{ plan.salesOrder?.deliveryDate || '-' }}</el-descriptions-item>
+          </el-descriptions>
+          <el-form ref="scheduleFormRef" :model="scheduleEditor.data" @submit.prevent label-width="8em">
+            <app-field-set title="工厂" CLASS="border border-gray-200 p-3 rounded bg-sky-50">
+              <div class="grid grid-cols-2 ">
+                <el-form-item label="生产工厂" prop="factoryId" :rules="[{required: true, message: '请选择工厂', trigger: 'change'}]" class="col-span-2">
+                  <factory-select v-model="scheduleEditor.data.factoryId" placeholder="请选择工厂" style="width: 100%" :disabled="!productionPlanService.canSchedule(plan)"/>
+                </el-form-item>
+                <el-form-item label="工厂交期" prop="deliveryDate">
+                  <el-date-picker v-model="scheduleEditor.data.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择交期" clearable style="width: 100%" :disabled="!productionPlanService.canSchedule(plan)"/>
+                </el-form-item>
+                <el-form-item label="面料到场日" prop="fabricArrivalDate">
+                  <el-date-picker v-model="scheduleEditor.data.fabricArrivalDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择主面料到场日" clearable style="width: 100%" :disabled="!productionPlanService.canSchedule(plan)"/>
+                </el-form-item>
+              </div>
+            </app-field-set>
 
-            <div>
-              <el-table :data="scheduleEditor.data.items" border>
-                <el-table-column label="颜色" prop="salesOrderItem.color" width="100"/>
-                <el-table-column label="尺码" prop="salesOrderItem.size" width="80"/>
-                <el-table-column label="订单数量" prop="salesOrderItem.totalQuantity" width="100" align="right"/>
-                <el-table-column label="已排数量" prop="planItem.scheduled" width="100" align="right"/>
-                <el-table-column label="待排数量" prop="produced" width="100" align="right" v-slot="{row}">
-                  {{ (row.planItem.demand || 0) - (row.planItem.scheduled || 0) }}
-                </el-table-column>
-                <el-table-column label="排产数量" prop="quantity" width="200" v-slot="{row}">
-                  <el-input-number v-model="row.quantity" :step="1" :min="0" :disabled="!productionPlanService.canSchedule(plan)"/>
-                </el-table-column>
-              </el-table>
-            </div>
-
+            <app-field-set title="加工费" CLASS="border border-gray-200 p-3 rounded bg-sky-50">
+              <div class="grid grid-cols-2">
+                <el-form-item label="币种" prop="currency">
+                  <app-dict-select v-model="scheduleEditor.data.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种" clearable style="width: 100%" :disabled="!productionPlanService.canSchedule(plan)"/>
+                </el-form-item>
+                <el-form-item label="单价" prop="unitPrice">
+                  <el-input-number v-model="scheduleEditor.data.unitPrice" :precision="2" :min="0" :controls="false" style="width: 100%" :disabled="!productionPlanService.canSchedule(plan)"/>
+                </el-form-item>
+              </div>
+            </app-field-set>
           </el-form>
+
+          <div class="mt-1">
+            <el-table :data="scheduleEditor.data.items" border>
+              <el-table-column label="颜色" prop="salesOrderItem.color" width="100"/>
+              <el-table-column label="尺码" prop="salesOrderItem.size" width="80"/>
+              <el-table-column label="订单数量" prop="salesOrderItem.totalQuantity" width="100" align="right"/>
+              <el-table-column label="已排数量" prop="planItem.scheduled" width="100" align="right"/>
+              <el-table-column label="待排数量" prop="produced" width="100" align="right" v-slot="{row}">
+                {{ (row.planItem.demand || 0) - (row.planItem.scheduled || 0) }}
+              </el-table-column>
+              <el-table-column label="排产数量" prop="quantity" width="200" v-slot="{row}">
+                <el-input-number v-model="row.quantity" :step="1" :min="0" :disabled="!productionPlanService.canSchedule(plan)"/>
+              </el-table-column>
+            </el-table>
+          </div>
         </div>
       </app-editor-view>
     </app-editor-window>
@@ -111,6 +127,7 @@ import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import AppFieldSet from "@/framework/component/AppFieldSet.vue";
 
 const props = defineProps<{
   plan: ProductionPlanDto;

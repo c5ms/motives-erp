@@ -32,17 +32,28 @@
         <el-table height="100%" row-key="id" border :data="productionPlanGrid.rows" highlight-current-row show-overflow-tooltip cell-class-name="">
           <el-table-column type="expand" width="50" v-slot="{row}">
            <div class="p-4 ">
-             <production-schedules :schedules="row.schedules" :plan="row" @refresh="handleRefreshSchedule(row)"/>
+             <production-schedules :plan="row" @refresh="handleRefreshSchedule(row)"/>
            </div>
           </el-table-column>
           <el-table-column label="ID" prop="id" width="60"/>
-          <el-table-column label="订单编号" prop="salesOrder.no" width="120"/>
-          <el-table-column label="客户订单号" prop="salesOrder.customerOrderNo" width="120" v-slot="{row}">
-            <span>{{ row.salesOrder?.customerOrderNo }}{{ row.salesOrder?.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '' }}</span>
+          <el-table-column label="订单编号" prop="salesOrder.no" width="120" v-slot="{row}">
+            <span>{{ row.salesOrder?.no || '-' }}</span>
           </el-table-column>
-          <el-table-column label="订单数量" prop="salesOrder.totalQuantity" width="90" align="right" :formatter="appGridFormatter.number()"/>
-          <el-table-column label="客户" prop="customer.name" width="120"/>
-          <el-table-column label="款号" prop="styleNo" width="100"/>
+          <el-table-column label="客户订单号" prop="salesOrder.customerOrderNo" width="150" v-slot="{row}">
+            <span>{{ row.salesOrder?.customerOrderNo || '-' }}{{ row.salesOrder?.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '' }}</span>
+          </el-table-column>
+          <el-table-column label="客户" prop="customer.name" width="120" v-slot="{row}">
+            <span>{{ row.customer?.name || '-' }}</span>
+          </el-table-column>
+          <el-table-column label="款号" prop="styleNo" width="100" v-slot="{row}">
+            <span>{{ row.styleNo || '-' }}</span>
+          </el-table-column>
+          <el-table-column label="订单件数" prop="salesOrder.totalQuantity" width="90" align="right" v-slot="{row}">
+            <span>{{ row.salesOrder?.totalQuantity || 0 }}</span>
+          </el-table-column>
+          <el-table-column label="订单交期" prop="salesOrder.deliveryDate" width="100" v-slot="{row}">
+            <span>{{ row.salesOrder?.deliveryDate || '-' }}</span>
+          </el-table-column>
           <el-table-column label="排产进度" v-slot="{row}">
             <div class="flex justify-center items-center space-x-1">
               <app-tag v-if="row.scheduleCompleted" type="success">已完成</app-tag>
