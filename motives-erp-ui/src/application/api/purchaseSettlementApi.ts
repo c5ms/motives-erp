@@ -3,6 +3,7 @@ import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 import type PurchaseSettlementQuery from "@/application/model/query/PurchaseSettlementQuery";
 import type PurchaseSettlementDto from "@/application/model/dto/PurchaseSettlementDto";
 import type PurchaseSettlementItemDto from "@/application/model/dto/PurchaseSettlementItemDto";
+import type SettlementOrderDto from "@/application/model/dto/SettlementOrderDto";
 
 const purchaseSettlementApi = {
   query(params: PurchaseSettlementQuery, page: PageQuery) {
@@ -18,7 +19,31 @@ const purchaseSettlementApi = {
   },
 
   adjustItems(settlementId: number, items: Array<{id: number; adjustedPrice: number | null; adjustedQuantity: number | null}>) {
-    return http.post<void>("purchaseSettlement.adjustItems", items, {params: {settlementId}});
+    return http.post<void>(`purchaseSettlement.adjustItems?settlementId=${settlementId}`, items);
+  },
+
+  listItems(settlementId: number) {
+    return http.get<PurchaseSettlementItemDto[]>("purchaseSettlement.items", {settlementId});
+  },
+
+  createOrder(command: {settlementId: number; amount?: number | null; currency?: string; paymentMethod?: string; remark?: string | null}) {
+    return http.post<SettlementOrderDto>("purchaseSettlement.createOrder", command);
+  },
+
+  submitOrder(orderId: number) {
+    return http.post<SettlementOrderDto>(`purchaseSettlement.submitOrder?orderId=${orderId}`);
+  },
+
+  deleteOrder(orderId: number) {
+    return http.post<void>(`purchaseSettlement.deleteOrder?orderId=${orderId}`);
+  },
+
+  complete(settlementId: number) {
+    return http.post<PurchaseSettlementDto>(`purchaseSettlement.complete?settlementId=${settlementId}`);
+  },
+
+  rollback(settlementId: number) {
+    return http.post<PurchaseSettlementDto>(`purchaseSettlement.rollback?settlementId=${settlementId}`);
   }
 };
 

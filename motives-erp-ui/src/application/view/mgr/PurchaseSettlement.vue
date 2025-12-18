@@ -17,20 +17,26 @@
         </app-grid-params-field>
       </template>
 
-      <template #title>
-        <el-button type="success" :icon="Check" @click="handleSettlement" :disabled="!selectedSettlementId">结算</el-button>
-        <el-button type="warning" :icon="Check" @click="handlePartialSettlement" :disabled="!selectedSettlementId">部分结算</el-button>
-      </template>
-
       <template #buttons>
         <el-button type="primary" :icon="Search" @click="queryPurchaseSettlement()">查询</el-button>
         <el-button type="primary" :icon="Undo" @click="queryPurchaseSettlement(true)">重置</el-button>
       </template>
 
       <template #data>
-        <el-table height="100%" row-key="id" border :data="purchaseSettlementGrid.rows" highlight-current-row show-overflow-tooltip @current-change="handleRowChange">
+        <el-table height="100%" row-key="id" border :data="purchaseSettlementGrid.rows" highlight-current-row show-overflow-tooltip @current-change="handleRowChange" native-scrollbar cell-class-name="bg-blue-100">
+          <el-table-column type="expand" width="50">
+            <template #default="{row}">
+              <purchase-settlement-item-list
+                :key="row.id"
+                :orders="row.orders || []"
+                :settlement-status="row.status"
+                :currency="row.currency"
+                @saved="queryPurchaseSettlement"
+              />
+            </template>
+          </el-table-column>
           <el-table-column label="采购单号" prop="purchaseOrderNo" width="140"/>
-          <el-table-column label="采购合同号" prop="purchaseContractNo" width="140"/>
+          <el-table-column label="采购合同号" prop="purchaseContractNo" width="140" :formatter="appGridFormatter.link(handleViewDetail)"/>
           <el-table-column label="供应商" width="140">
             <template #default="{row}">
               {{ row.supplier?.shortName || row.supplier?.name || '-' }}
@@ -70,6 +76,11 @@
           <el-table-column label="币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(bizDictionary.Currency)"/>
           <el-table-column label="结汇方式" prop="paymentMethod" width="120" :formatter="appGridFormatter.dict(bizDictionary.PaymentMethod)"/>
           <el-table-column label="结算生成时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="操作" width="180" fixed="right" align="center" v-slot="{row}">
+            <el-button type="primary" :icon="CheckOne" @click="handleSettlement(row)">结算</el-button>
+            <el-button v-if="row.status === 'PENDING'" type="success" :icon="CheckOne" @click="handleComplete(row)">完结</el-button>
+            <el-button v-if="row.status === 'COMPLETED'" type="warning" :icon="Back" @click="handleRollback(row)">回退</el-button>
+          </el-table-column>
         </el-table>
       </template>
     </app-grid-view>
@@ -82,7 +93,8 @@
 
 <script setup lang="ts">
 import {onMounted, ref} from "vue";
-import {Check, Search, Undo} from "@icon-park/vue-next";
+import {useRouter} from "vue-router";
+import {Check, CheckOne, Search, Undo, Back} from "@icon-park/vue-next";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
@@ -96,16 +108,17 @@ import type PurchaseSettlementQuery from "@/application/model/query/PurchaseSett
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import PurchaseSettlementEdit from "@/application/view/component/settlement/PurchaseSettlementEdit.vue";
+import PurchaseSettlementItemList from "@/application/view/component/settlement/PurchaseSettlementItemList.vue";
 import {SystemFormats} from "@/application/common/const.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
-import salesOrderUtils from "@/application/service/SalesOrderService.ts";
-import InlineEditor from "@/application/view/component/common/InlineEditor.vue";
+import Notifier from "@/framework/util/Notifier.ts";
 
 const purchaseSettlementGrid = useDataGrid<PurchaseSettlementDto>();
 const purchaseSettlementGridParams = useDataGridParams<PurchaseSettlementQuery>({});
 const {id, backToList, openById, onBackToList} = useOpenById()
 const selectedSettlementId = ref<number | undefined>();
+const router = useRouter();
 
 const queryPurchaseSettlement = async (reset: boolean = false) => {
   try {
@@ -122,18 +135,67 @@ const handleRowChange = (row: PurchaseSettlementDto | null) => {
   selectedSettlementId.value = row?.id;
 };
 
-const handleSettlement = () => {
-  if (!selectedSettlementId.value) {
+const handleSettlement = async (row: PurchaseSettlementDto) => {
+  if (!row?.id) {
     return;
   }
-  openById(selectedSettlementId.value);
+  try {
+    await Notifier.messageConfirm('点击确认后会生成采购结算单，是否继续？');
+    const order = await purchaseSettlementApi.createOrder({
+      settlementId: row.id,
+      amount: row.unpaidAmount,
+      currency: row.currency,
+      paymentMethod: row.paymentMethod
+    });
+    Notifier.messageSuccess('结算单创建成功');
+    await queryPurchaseSettlement();
+    if (order?.id) {
+      router.push({query: {id: row.id, orderId: order.id}});
+    } else {
+      openById(row.id);
+    }
+  } catch (error: any) {
+    if (error?.message !== '操作被取消') {
+      console.error('创建结算单失败:', error);
+    }
+  }
 };
 
-const handlePartialSettlement = () => {
-  if (!selectedSettlementId.value) {
+const handleComplete = async (row: PurchaseSettlementDto) => {
+  if (!row?.id) {
     return;
   }
-  openById(selectedSettlementId.value);
+  await Notifier.messageConfirm('完结后无法在进行结算,确认全部结算完成吗？');
+  try {
+    await purchaseSettlementApi.complete(row.id);
+    Notifier.messageSuccess('完结成功');
+    await queryPurchaseSettlement();
+  } catch (error) {
+    console.error('完结结算失败:', error);
+    Notifier.messageError('完结失败');
+  }
+};
+
+const handleRollback = async (row: PurchaseSettlementDto) => {
+  if (!row?.id) {
+    return;
+  }
+  await Notifier.messageConfirm('确认回退该结算吗？回退后可以继续进行结算操作。');
+  try {
+    await purchaseSettlementApi.rollback(row.id);
+    Notifier.messageSuccess('回退成功');
+    await queryPurchaseSettlement();
+  } catch (error) {
+    console.error('回退结算失败:', error);
+    Notifier.messageError('回退失败');
+  }
+};
+
+const handleViewDetail = (row: PurchaseSettlementDto) => {
+  if (!row?.id) {
+    return;
+  }
+  router.push({query: {id: row.id, viewOnly: 'true'}});
 };
 
 onBackToList(() => queryPurchaseSettlement())
