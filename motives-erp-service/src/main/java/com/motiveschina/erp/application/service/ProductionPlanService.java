@@ -43,8 +43,7 @@ public class ProductionPlanService {
 
         var plan = productionPlanRepository.require(planId);
         var factory = factoryRepository.require(dto.getFactoryId());
-
-        schedule.forPlan(plan).forFactory(factory);
+        schedule.forPlan(plan).forFactory(factory, dto.getDeliveryDate(), dto.getFabricArrivalDate());
 
         var items = new ArrayList<ProductionScheduleItem>();
         for (var itemDto : CollectionUtil.emptyIfNull(dto.getItems())) {

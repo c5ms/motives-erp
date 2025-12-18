@@ -4,13 +4,13 @@ import com.motiveschina.erp.domain.common.partner.Factory;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
-import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -62,6 +62,18 @@ public class ProductionSchedule {
     @Column(name = "status", nullable = false, length = 20)
     private ProductionScheduleStatus status = ProductionScheduleStatus.DRAFT;
 
+    /**
+     * 交期
+     */
+    @Column(name = "delivery_date")
+    private LocalDate deliveryDate;
+
+    /**
+     * 主面料到场日
+     */
+    @Column(name = "fabric_arrival_date")
+    private LocalDate fabricArrivalDate;
+
     public ProductionSchedule setItems(List<ProductionScheduleItem> items) {
         this.items.clear();
         this.items.addAll(items);
@@ -80,7 +92,7 @@ public class ProductionSchedule {
         this.status = ProductionScheduleStatus.CANCELLED;
     }
 
-    public boolean isEffective(){
+    public boolean isEffective() {
         return this.status == ProductionScheduleStatus.EFFECTIVE;
     }
 
@@ -102,8 +114,10 @@ public class ProductionSchedule {
         return this;
     }
 
-    public ProductionSchedule forFactory(Factory factory) {
+    public ProductionSchedule forFactory(Factory factory, LocalDate deliveryDate, LocalDate fabricArrivalDate) {
         this.factory = factory;
+        this.deliveryDate = deliveryDate;
+        this.fabricArrivalDate = fabricArrivalDate;
         return this;
     }
 

@@ -8,5 +8,7 @@ export default interface ProductionScheduleDto {
   factory?: FactoryVo;
   quantity?: number;
   status?: string;
+  deliveryDate?: string;
+  fabricArrivalDate?: string;
   items?: ProductionScheduleItemDto[];
 }

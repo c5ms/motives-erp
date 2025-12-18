@@ -44,6 +44,8 @@ public class ProductionScheduleConverter {
             .factory(factoryConverter.toVo(schedule.getFactory() != null ? schedule.getFactory().getId() : null).orElse(null))
             .quantity(schedule.getQuantity())
             .status(schedule.getStatus())
+            .deliveryDate(schedule.getDeliveryDate())
+            .fabricArrivalDate(schedule.getFabricArrivalDate())
             .items(toItemDtos(schedule.getItems()))
             .build();
     }

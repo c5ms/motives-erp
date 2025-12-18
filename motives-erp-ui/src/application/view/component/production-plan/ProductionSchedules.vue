@@ -9,8 +9,8 @@
     <div v-else class="mt-2 grid grid-cols-4 gap-1 md:grid-cols-3 2xl:grid-cols-4">
       <app-card v-for="sc in plan.schedules">
         <template #title>
-          <div class="space-x-2">
-            <span class="text-sm">{{ sc.factory?.name }}</span>
+          <div class="space-x-2 text-sm">
+            <span>{{ sc.factory?.name }}</span>
             <span> <app-dict-render :dictionary="SysDictionary.ProductionScheduleStatus" :value="sc.status"/> </span>
           </div>
         </template>
@@ -30,6 +30,12 @@
             <el-table-column label="排产数量" prop="quantity" width="80" class-name="text-blue-500 font-bold" align="right"/>
           </el-table>
         </template>
+        <template #footer>
+          <div class="space-x-2  flex justify-between">
+            <span>交期: {{ sc.deliveryDate }}  ({{ utils.formatter.timeAge(sc.deliveryDate!) }}) </span>
+            <span>主面料: {{sc.fabricArrivalDate}} ({{ utils.formatter.timeAge(sc.fabricArrivalDate!) }}) </span>
+          </div>
+        </template>
       </app-card>
     </div>
 
@@ -45,6 +51,12 @@
           <el-form ref="scheduleFormRef" :model="scheduleEditor.data" @submit.prevent label-width="6em">
             <el-form-item label="生产工厂" prop="factoryId" :rules="[{required: true, message: '请选择工厂', trigger: 'change'}]" class="mt-4">
               <factory-select v-model="scheduleEditor.data.factoryId" placeholder="请选择工厂" style="width: 100%" :disabled="!productionPlanService.canSchedule(plan)"/>
+            </el-form-item>
+            <el-form-item label="交期" prop="deliveryDate" class="mt-4">
+              <el-date-picker v-model="scheduleEditor.data.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择交期" clearable style="width: 100%" :disabled="!productionPlanService.canSchedule(plan)"/>
+            </el-form-item>
+            <el-form-item label="面料到场日" prop="fabricArrivalDate" class="mt-4">
+              <el-date-picker v-model="scheduleEditor.data.fabricArrivalDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择主面料到场日" clearable style="width: 100%" :disabled="!productionPlanService.canSchedule(plan)"/>
             </el-form-item>
             <el-table :data="scheduleEditor.data.items" border style="width: 100%">
               <el-table-column label="颜色" prop="salesOrderItem.color" width="100"/>
@@ -87,6 +99,7 @@ import AppCard from "@/framework/component/AppCard.vue";
 import AppToolbar from "@/framework/component/AppToolbar.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import utils from "@/framework/util/Utils.ts";
 
 const props = defineProps<{
   plan: ProductionPlanDto;
