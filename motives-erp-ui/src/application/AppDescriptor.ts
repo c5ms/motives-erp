@@ -1,9 +1,9 @@
 import {markRaw} from "vue";
 import {Audit, BankCard, ChartLine, FactoryBuilding, Home, Order, Setting, ShoppingCart, Truck, Warehousing} from "@icon-park/vue-next";
 import Analysis from "@/application/view/analysis/Analysis.vue";
-import Todo from "@/application/view/page/Todo.vue";
+import Todo from "@/application/page/Todo.vue";
 import {createApplication} from "@/framework/util/Application.ts";
-import Main from "@/application/view/page/Main.vue";
+import Main from "@/application/page/Main.vue";
 import {SystemPages} from "@/application/common/const.ts";
 import CompanyProfileMgr from "@/application/view/mgr/CompanyProfileMgr.vue";
 import SupplierMgr from "@/application/view/mgr/SupplierMgr.vue";
@@ -25,7 +25,7 @@ import StyleMgr from "@/application/view/mgr/StyleMgr.vue";
 import SysFileMgr from "@/application/view/mgr/SysFileMgr.vue";
 import PurchaseSettlement from "@/application/view/mgr/PurchaseSettlement.vue";
 import DevTestMgr from "@/application/view/mgr/DevTestMgr.vue";
-import NotFound from "@/application/view/page/NotFound.vue";
+import NotFound from "@/application/page/NotFound.vue";
 import ProductionOrderMgr from "@/application/view/mgr/ProductionOrderMgr.vue";
 import MaterialPurchaseOrderMgr from "@/application/view/mgr/MaterialPurchaseOrderMgr.vue";
 
