@@ -3,8 +3,8 @@
     <div class="space-y-1" v-if="purchaseSettlementDetail">
       <app-panel title="结算信息" :icon="FileText" :is-loading="isLoading">
         <template #title>
-          <span>采购结算项</span>
-          <span class="ml-2">{{ purchaseSettlementDetail?.purchaseOrderNo || '-' }}(采购单号)</span>
+          <span>结算单</span>
+          <span v-if="orderNo" class="ml-2">{{ orderNo }}</span>
           <app-dict-render class="ml-2" :dictionary="SysDictionary.SettlementStatus" :value="purchaseSettlementDetail?.status"/>
         </template>
         <div>
@@ -55,7 +55,7 @@
               <el-form-item label="未付金额">
                 <span>{{ utils.formatter.money(purchaseSettlementDetail!.unpaidAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
               </el-form-item>
-              <el-form-item label="结算中金额">
+              <el-form-item label="结算中`金额">
                 <span>{{ utils.formatter.money(purchaseSettlementDetail!.pendingAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
               </el-form-item>
               <el-form-item label="生成时间">
@@ -76,6 +76,7 @@
             :settlement="purchaseSettlementDetail"
             :items="settlementItems"
             :view-only="isViewOnly"
+            :settlement-order-id="orderId"
             @saved="loadPurchaseSettlement"
           />
         </el-tab-pane>
@@ -112,7 +113,6 @@ import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import PurchaseSettlementItems from "@/application/view/component/settlement/PurchaseSettlementItems.vue";
 import PurchaseSettlementOtherFeeItems from "@/application/view/component/settlement/PurchaseSettlementOtherFeeItems.vue";
-import PurchaseSettlementItemList from "@/application/view/component/settlement/PurchaseSettlementItemList.vue";
 
 const props = defineProps<{
   id: number;
@@ -124,6 +124,7 @@ const otherFees = ref<PurchaseSettlementOtherFeeDto[]>([]);
 const isLoading = ref(false);
 const activeTab = ref('MATERIAL');
 const orderId = useRouteQuery<number | undefined>('orderId', undefined, {mode: 'push', transform: (value) => value ? parseInt(value + "") : undefined});
+const orderNo = useRouteQuery<string | undefined>('orderNo', undefined, {mode: 'push', transform: (value) => value || undefined});
 const viewOnly = useRouteQuery<string | undefined>('viewOnly', undefined, {mode: 'push', transform: (value) => value || undefined});
 const highlightOrderId = ref<number | undefined>();
 const router = useRouter();
@@ -135,14 +136,19 @@ const loadPurchaseSettlement = async () => {
     const purchaseSettlement = await purchaseSettlementApi.getById(props.id);
     purchaseSettlementDetail.value = purchaseSettlement || null;
     if (purchaseSettlement?.id) {
-      settlementItems.value = await purchaseSettlementApi.items(purchaseSettlement.id);
+      settlementItems.value = await purchaseSettlementApi.items(purchaseSettlement.id, orderId.value);
     } else {
       settlementItems.value = [];
     }
+
     if (orderId.value) {
       highlightOrderId.value = orderId.value;
       await nextTick();
-      router.replace({query: {id: props.id}});
+      if (orderNo.value) {
+        router.replace({query: {id: props.id, orderId: orderId.value, orderNo: orderNo.value}});
+      } else {
+        router.replace({query: {id: props.id}});
+      }
     }
 
     // TODO 后续接入后端真实数据，目前为演示使用的假数据

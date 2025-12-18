@@ -5,6 +5,7 @@ export default interface PurchaseSettlementItemDto {
   id?: number;
   settlementId?: number;
   salesOrderId?: number;
+  settlementOrderId?: number;
   purchaseOrderItemId?: number;
   materialRequirementId?: number | null;
   salesOrderItemId?: number | null;
@@ -15,4 +16,6 @@ export default interface PurchaseSettlementItemDto {
   salesOrder?: SalesOrderVo | null;
   adjustedPrice?: number | null;
   adjustedQuantity?: number | null;
+  settlementOrderItemId?: number | null;
+  adjustedRemark?: string | null;
 }

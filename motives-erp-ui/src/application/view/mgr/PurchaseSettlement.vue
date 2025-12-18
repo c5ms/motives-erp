@@ -150,7 +150,7 @@ const handleSettlement = async (row: PurchaseSettlementDto) => {
     Notifier.messageSuccess('结算单创建成功');
     await queryPurchaseSettlement();
     if (order?.id) {
-      router.push({query: {id: row.id, orderId: order.id}});
+      router.push({query: {id: row.id, orderId: order.id, orderNo: order.no}});
     } else {
       openById(row.id);
     }

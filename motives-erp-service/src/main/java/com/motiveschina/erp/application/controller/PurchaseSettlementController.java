@@ -1,8 +1,9 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.PurchaseSettlementConverter;
-import com.motiveschina.erp.application.model.command.CreateSettlementOrderCommand;
+import com.motiveschina.erp.application.model.command.SettlementOrderCommand;
 import com.motiveschina.erp.application.model.command.PurchaseSettlementItemAdjustCommand;
+import com.motiveschina.erp.application.model.command.SettlementOrderItemsCommand;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementItemDto;
 import com.motiveschina.erp.application.model.dto.SettlementOrderDto;
@@ -53,9 +54,10 @@ public class PurchaseSettlementController {
 
     @Operation(summary = "查询结算项明细列表")
     @GetMapping("purchaseSettlement.items")
-    public List<PurchaseSettlementItemDto> items(@Parameter(description = "结算ID") @RequestParam Long settlementId) {
+    public List<PurchaseSettlementItemDto> items(@Parameter(description = "结算ID") @RequestParam Long settlementId,
+                                                 @Parameter(description = "结算单ID") @RequestParam(required = false) Long settlementOrderId) {
         return purchaseSettlementService.items(settlementId)
-            .map(purchaseSettlementConverter::toItemDtos)
+            .map(settlement -> purchaseSettlementConverter.toItemDtos(settlement, settlementOrderId))
             .orElse(Collections.emptyList());
     }
 
@@ -68,7 +70,7 @@ public class PurchaseSettlementController {
 
     @Operation(summary = "创建结算单")
     @PostMapping("purchaseSettlement.createOrder")
-    public SettlementOrderDto createOrder(@Valid @RequestBody CreateSettlementOrderCommand command) {
+    public SettlementOrderDto createOrder(@Valid @RequestBody SettlementOrderCommand command) {
         var order = purchaseSettlementService.createOrder(command);
         return purchaseSettlementConverter.toOrderDto(order);
     }
@@ -98,6 +100,12 @@ public class PurchaseSettlementController {
     public PurchaseSettlementDto rollback(@Parameter(description = "结算ID") @RequestParam Long settlementId) {
         var settlement = purchaseSettlementService.rollback(settlementId);
         return purchaseSettlementConverter.toDto(settlement);
+    }
+
+    @Operation(summary = "保存结算单明细")
+    @PostMapping("purchaseSettlement.saveOrderItems")
+    public void saveOrderItems(@Valid @RequestBody SettlementOrderItemsCommand command) {
+        purchaseSettlementService.saveOrderItems(command);
     }
 }
 

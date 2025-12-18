@@ -98,11 +98,13 @@ import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import purchaseSettlementApi from "@/application/api/purchaseSettlementApi.ts";
 import utils from "@/framework/util/Utils.ts";
 import PurchaseSettlementStatLine from "@/application/view/component/settlement/PurchaseSettlementStatLine.vue";
+import type SettlementOrderItemsCommand from "@/application/model/command/SettlementOrderItemsCommand.ts";
 
 const props = defineProps<{
   settlement: PurchaseSettlementDto;
   items: PurchaseSettlementItemDto[];
   viewOnly?: boolean;
+  settlementOrderId?: number;
 }>()
 
 const {items, settlement} = toRefs(props)
@@ -200,23 +202,38 @@ const saveAll = async () => {
   }
   try {
     loading.startLoading()
-    const {changed} = getChangedItems()
-    if (changed.length === 0) {
+    const validItems = editableItems
+      .filter((row: EditableItem<PurchaseSettlementItemDto>) => !row.isDeleted)
+      .map((row: EditableItem<PurchaseSettlementItemDto>) => row.item)
+      .filter((item: PurchaseSettlementItemDto) => 
+        item.adjustedQuantity != null && item.adjustedQuantity > 0 && 
+        item.adjustedPrice != null && item.adjustedPrice > 0
+      )
+    
+    if (validItems.length === 0) {
+      Notifier.messageWarning('没有可保存的数据，请确保结算数量和结算单价都大于0')
       return
     }
-    const payload = changed
-      .filter(item => item.id != null)
-      .map(item => ({
-        id: item.id!,
-        adjustedPrice: item.adjustedPrice ?? null,
-        adjustedQuantity: item.adjustedQuantity ?? null
+
+    if (!props.settlementOrderId) {
+      Notifier.messageWarning('没有可用的结算单')
+      return
+    }
+    
+    const command: SettlementOrderItemsCommand = {
+      settlementId: settlement.value.id,
+      settlementOrderId: props.settlementOrderId,
+      items: validItems.map((item: PurchaseSettlementItemDto) => ({
+        id: item.settlementOrderItemId ?? undefined,
+        purchaseOrderItemId: item.purchaseOrderItemId!,
+        salesOrderId: item.salesOrderId,
+        price: item.adjustedPrice!,
+        quantity: item.adjustedQuantity!,
+        remark: item.adjustedRemark ?? undefined
       }))
-
-    if (payload.length === 0) {
-      return
     }
-
-    await purchaseSettlementApi.adjustItems(settlement.value.id!, payload)
+    
+    await purchaseSettlementApi.saveOrderItems(command)
     merge()
     Notifier.messageSuccess('结算物料项明细已保存')
     emits('saved')
