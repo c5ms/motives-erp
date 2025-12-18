@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.FactoryVo;
+import com.motiveschina.erp.domain.plan.production.ProductionScheduleStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -32,6 +33,9 @@ public class ProductionScheduleDto {
 
     @Schema(description = "总排产数量")
     private BigDecimal quantity;
+
+    @Schema(description = "排产状态")
+    private ProductionScheduleStatus status;
 
     @Valid
     @Schema(description = "排产明细列表")
