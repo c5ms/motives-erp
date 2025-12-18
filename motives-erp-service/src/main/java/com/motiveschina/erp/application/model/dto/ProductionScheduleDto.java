@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.FactoryVo;
+import com.motiveschina.erp.application.model.vo.SalesOrderVo;
 import com.motiveschina.erp.domain.plan.production.ProductionScheduleStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -26,11 +27,17 @@ public class ProductionScheduleDto {
     @Schema(description = "生产计划ID")
     private Long planId;
 
+    @Schema(description = "销售订单ID")
+    private Long salesOrderId;
+
     @Schema(description = "工厂ID")
     private Long factoryId;
 
     @Schema(description = "工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
     private FactoryVo factory;
+
+    @Schema(description = "订单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private SalesOrderVo salesOrder;
 
     @Schema(description = "总排产数量")
     private Integer quantity;
@@ -52,6 +59,15 @@ public class ProductionScheduleDto {
 
     @Schema(description = "总成本")
     private BigDecimal totalAmount;
+
+    @Schema(description = "合同ID")
+    private Long contractId;
+
+    @Schema(description = "合同编号")
+    private String contractNo;
+
+    @Schema(description = "是否已签合同")
+    private Boolean contracted;
 
     @Valid
     @Schema(description = "排产明细列表")

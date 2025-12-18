@@ -7,25 +7,19 @@
       <el-button type="primary" :loading="loading.isLoading" :icon="Plan" @click="handleAddSchedule()" :disabled="isReadonly">添加排产</el-button>
     </template>
     <el-table :data="items" border empty-text="暂无合同项目" native-scrollbar row-key="id" show-overflow-tooltip>
-      <el-table-column label="排产ID" width="100" v-slot="{row}" align="right">
-        <span v-if="row.scheduleId">{{ row.scheduleId }}</span>
-        <span v-else class="text-gray-400">-</span>
+      <el-table-column label="排产ID" prop="scheduleId" width="100" align="right"/>
+      <el-table-column label="订单编号" prop="salesOrder.no" width="120"/>
+      <el-table-column label="客户订单号" width="150" v-slot="{row}">
+        {{ row.salesOrder?.customerOrderNo }}{{ row.salesOrder?.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '' }}
       </el-table-column>
+      <el-table-column label="款号" prop="salesOrder.styleNo" width="100"/>
       <el-table-column label="单价" width="120" v-slot="{row}" align="right">
-        <span v-if="row.unitPrice">{{ utils.formatter.money(row.unitPrice) }}</span>
-        <span v-else class="text-gray-400">-</span>
+        {{ row.unitPrice ? utils.formatter.money(row.unitPrice) : '' }}
       </el-table-column>
-      <el-table-column label="币种" width="80" v-slot="{row}" align="center">
-        <span v-if="row.currency">{{ row.currency }}</span>
-        <span v-else class="text-gray-400">-</span>
-      </el-table-column>
-      <el-table-column label="数量" width="100" v-slot="{row}" align="right">
-        <span v-if="row.quantity">{{ row.quantity }}</span>
-        <span v-else class="text-gray-400">-</span>
-      </el-table-column>
+      <el-table-column label="币种" prop="currency" width="80" align="center"/>
+      <el-table-column label="数量" prop="quantity" width="100" align="right"/>
       <el-table-column label="总金额" width="120" v-slot="{row}" align="right">
-        <span v-if="row.totalAmount">{{ utils.formatter.money(row.totalAmount) }}</span>
-        <span v-else class="text-gray-400">-</span>
+        {{ row.totalAmount ? utils.formatter.money(row.totalAmount) : '' }}
       </el-table-column>
       <el-table-column label="操作" width="100" fixed="right" align="center" v-slot="{row}">
         <el-button type="danger" :icon="Delete" @click="handleDeleteItem(row)" :loading="loading.isLoading" :disabled="isReadonly">删除</el-button>
@@ -39,12 +33,16 @@
       <el-table row-key="id" ref="scheduleTable" border native-scrollbar :data="scheduleGrid.rows" show-overflow-tooltip empty-text="暂无可选择的排产" @selection-change="(selection: ProductionScheduleDto[])=>scheduleGrid.select(selection)" @row-click="handleScheduleRowClick">
         <el-table-column type="selection" width="55" align="center"/>
         <el-table-column label="排产ID" prop="id" width="100" align="right"/>
-        <el-table-column label="加工厂" prop="factory.name" width="120"/>
+        <el-table-column label="订单编号" prop="salesOrder.no" width="120"/>
+        <el-table-column label="客户订单号" width="150" v-slot="{row}">
+          {{ row.salesOrder?.customerOrderNo }}{{ row.salesOrder?.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '' }}
+        </el-table-column>
+        <el-table-column label="款号" prop="salesOrder.styleNo" width="100"/>
         <el-table-column label="数量" prop="quantity" width="100" align="right"/>
         <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ProductionScheduleStatus)"/>
         <el-table-column label="交期" prop="deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
         <el-table-column label="单价" prop="unitPrice" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
-        <el-table-column label="币种" prop="currency" width="80" align="center"/>
+        <el-table-column label="币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
         <el-table-column label="总金额" prop="totalAmount" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
       </el-table>
       <template #footer>
@@ -76,6 +74,7 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import ProductionContractStatus from "@/application/model/enums/ProductionContractStatus.ts";
 import utils from "@/framework/util/Utils.ts";
+import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 
 const props = defineProps<{
   items: ProductionContractItemDto[];

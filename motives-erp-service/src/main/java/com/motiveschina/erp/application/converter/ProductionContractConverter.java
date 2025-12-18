@@ -22,6 +22,7 @@ public class ProductionContractConverter {
     private final ProductionContractRepository productionContractRepository;
     private final FactoryConverter factoryConverter;
     private final CompanyProfileConverter companyProfileConverter;
+    private final SalesOrderConverter salesOrderConverter;
 
     public Optional<ProductionContractDto> toDto(Long id) {
         if (id == null) {
@@ -76,6 +77,8 @@ public class ProductionContractConverter {
             .id(item.getId())
             .version(item.getVersion())
             .scheduleId(item.getScheduleId())
+            .salesOrderId(item.getSalesOrderId())
+            .salesOrder(salesOrderConverter.toVo(item.getSalesOrderId()).orElse(null))
             .unitPrice(item.getUnitPrice())
             .currency(item.getCurrency())
             .quantity(item.getQuantity())

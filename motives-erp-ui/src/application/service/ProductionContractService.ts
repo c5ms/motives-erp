@@ -13,7 +13,7 @@ export default {
   },
 
   canSubmit(contract: ProductionContractDto) {
-    return !!contract?.id && contract.status === ProductionContractStatus.DRAFT.name;
+    return !!contract?.id && (contract.status === ProductionContractStatus.DRAFT.name || contract.status === ProductionContractStatus.REVOKED.name);
   },
 
   canRevoke(contract: ProductionContractDto) {
@@ -25,6 +25,6 @@ export default {
   },
 
   canRegenerateContract(contract: ProductionContractDto) {
-    return !!contract?.id && contract.status !== ProductionContractStatus.EFFECTIVE.name;
+    return !!contract?.id && (contract.status === ProductionContractStatus.DRAFT.name || contract.status === ProductionContractStatus.REVOKED.name);
   },
 };

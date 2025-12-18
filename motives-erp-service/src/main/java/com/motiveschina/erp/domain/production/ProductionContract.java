@@ -32,6 +32,8 @@ import java.util.stream.Collectors;
 @FieldNameConstants
 public class ProductionContract extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "加工合同状态无效");
+    public static final ErrorCode COMPANY_PROFILE_REQUIRED = SimpleErrorCode.of("COMPANY_PROFILE_REQUIRED", "公司抬头不能为空");
+    public static final ErrorCode CANNOT_GENERATE_CONTRACT = SimpleErrorCode.of("CANNOT_GENERATE_CONTRACT", "无法生成合同，请检查合同信息是否完整");
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "factory_id", nullable = false)
@@ -90,7 +92,7 @@ public class ProductionContract extends AbstractDomainRoot {
     private BigDecimal totalQuantity = BigDecimal.ZERO;
 
     public void submit() {
-        AssertionUtils.must(this.status == ProductionContractStatus.DRAFT, INVALID_STATUS);
+        AssertionUtils.must(this.status == ProductionContractStatus.DRAFT || this.status == ProductionContractStatus.REVOKED, INVALID_STATUS);
         this.status = ProductionContractStatus.EFFECTIVE;
     }
 
@@ -141,6 +143,7 @@ public class ProductionContract extends AbstractDomainRoot {
             var item = new ProductionContractItem();
             item.setContract(this);
             item.setScheduleId(schedule.getId());
+            item.setSalesOrderId(schedule.getSalesOrderId());
             item.setQuantity(BigDecimal.valueOf(schedule.getQuantity()));
             item.setUnitPrice(schedule.getUnitPrice());
             item.setCurrency(schedule.getCurrency());

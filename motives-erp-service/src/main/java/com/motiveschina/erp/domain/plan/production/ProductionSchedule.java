@@ -38,6 +38,12 @@ public class ProductionSchedule {
     private ProductionPlan plan;
 
     /**
+     * 销售订单ID
+     */
+    @Column(name = "sales_order_id", nullable = false)
+    private Long salesOrderId;
+
+    /**
      * 排产工厂
      */
     @ManyToOne(fetch = FetchType.LAZY)
@@ -93,6 +99,24 @@ public class ProductionSchedule {
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount;
 
+    /**
+     * 合同ID
+     */
+    @Column(name = "contract_id")
+    private Long contractId;
+
+    /**
+     * 合同编号
+     */
+    @Column(name = "contract_no", length = 50)
+    private String contractNo;
+
+    /**
+     * 是否已签合同
+     */
+    @Column(name = "contracted", nullable = false)
+    private Boolean contracted = false;
+
     public ProductionSchedule setItems(List<ProductionScheduleItem> items) {
         this.items.clear();
         this.items.addAll(items);
@@ -128,6 +152,9 @@ public class ProductionSchedule {
 
     public ProductionSchedule withPlan(ProductionPlan plan) {
         this.plan = plan;
+        if (plan != null) {
+            this.salesOrderId = plan.getSalesOrderId();
+        }
         return this;
     }
 
@@ -147,6 +174,18 @@ public class ProductionSchedule {
         this.currency = currency;
         this.tidy();
         return this;
+    }
+
+    public void signContract(Long contractId, String contractNo) {
+        this.contractId = contractId;
+        this.contractNo = contractNo;
+        this.contracted = true;
+    }
+
+    public void releaseContract() {
+        this.contractId = null;
+        this.contractNo = null;
+        this.contracted = false;
     }
 
     private void tidy() {

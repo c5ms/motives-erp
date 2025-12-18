@@ -40,8 +40,10 @@ public class ProductionScheduleConverter {
         return ProductionScheduleDto.builder()
             .id(schedule.getId())
             .planId(schedule.getPlan() != null ? schedule.getPlan().getId() : null)
+            .salesOrderId(schedule.getSalesOrderId())
             .factoryId(schedule.getFactory() != null ? schedule.getFactory().getId() : null)
             .factory(factoryConverter.toVo(schedule.getFactory() != null ? schedule.getFactory().getId() : null).orElse(null))
+            .salesOrder(salesOrderConverter.toVo(schedule.getSalesOrderId()).orElse(null))
             .quantity(schedule.getQuantity())
             .status(schedule.getStatus())
             .deliveryDate(schedule.getDeliveryDate())
@@ -49,6 +51,9 @@ public class ProductionScheduleConverter {
             .unitPrice(schedule.getUnitPrice())
             .currency(schedule.getCurrency())
             .totalAmount(schedule.getTotalAmount())
+            .contractId(schedule.getContractId())
+            .contractNo(schedule.getContractNo())
+            .contracted(schedule.getContracted())
             .items(toItemDtos(schedule.getItems()))
             .build();
     }

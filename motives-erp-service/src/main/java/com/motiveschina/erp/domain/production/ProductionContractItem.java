@@ -3,7 +3,6 @@ package com.motiveschina.erp.domain.production;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
@@ -24,6 +23,9 @@ public class ProductionContractItem extends AbstractDomainRoot {
     @Column(name = "schedule_id", nullable = false)
     private Long scheduleId;
 
+    @Column(name = "sales_order_id", nullable = false)
+    private Long salesOrderId;
+
     @Column(name = "unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal unitPrice;
 
@@ -35,33 +37,6 @@ public class ProductionContractItem extends AbstractDomainRoot {
 
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount;
-
-    public ProductionContractItem withContract(ProductionContract contract) {
-        this.contract = contract;
-        return this;
-    }
-
-    public ProductionContractItem withScheduleId(Long scheduleId) {
-        this.scheduleId = scheduleId;
-        return this;
-    }
-
-    public ProductionContractItem withUnitPrice(BigDecimal unitPrice) {
-        this.unitPrice = unitPrice;
-        this.tidy();
-        return this;
-    }
-
-    public ProductionContractItem withCurrency(String currency) {
-        this.currency = currency;
-        return this;
-    }
-
-    public ProductionContractItem withQuantity(BigDecimal quantity) {
-        this.quantity = quantity != null ? quantity : BigDecimal.ZERO;
-        this.tidy();
-        return this;
-    }
 
     public void tidy() {
         if (this.unitPrice == null || this.quantity == null || this.quantity.compareTo(BigDecimal.ZERO) == 0) {

@@ -60,6 +60,7 @@ public class ProductionContractService {
             var factory = factoryRepository.require(dto.getFactoryId());
             contract.setFactory(factory);
             contract.setNo(ServiceUtils.nextNo(NoType.PRODUCTION_CONTRACT));
+            AssertionUtils.must(dto.getCompanyProfileId() != null, ProductionContract.COMPANY_PROFILE_REQUIRED);
         }
 
         if (dto.getCompanyProfileId() != null) {
@@ -112,20 +113,15 @@ public class ProductionContractService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionContract submit(Long id) throws Exception {
         var contract = productionContractRepository.require(id);
+        AssertionUtils.must(contract.canGenerate(), ProductionContract.CANNOT_GENERATE_CONTRACT);
         contract.submit();
-        var savedContract = productionContractRepository.save(contract);
-        if (savedContract.canGenerate()) {
-            if (savedContract.getNo() == null) {
-                savedContract.setNo(ServiceUtils.nextNo(NoType.PRODUCTION_CONTRACT));
-            }
-            if (savedContract.getContractFile() != null) {
-                fileManager.removeFile(savedContract.getContractFile());
-            }
-            var sysFile = productionContractGenerator.generateContract(savedContract);
-            savedContract.setContractFile(sysFile);
-            savedContract = productionContractRepository.save(savedContract);
+        if (contract.getContractFile() != null) {
+            fileManager.removeFile(contract.getContractFile());
         }
-        return savedContract;
+        var sysFile = productionContractGenerator.generateContract(contract);
+        contract.setContractFile(sysFile);
+        contract = productionContractRepository.save(contract);
+        return contract;
     }
 
     @Transactional(rollbackFor = Exception.class)
