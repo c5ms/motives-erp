@@ -31,7 +31,7 @@ public class MaterialPurchaseOrderConverter {
 
         var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
         var customerConverter = SpringUtil.getBean(CustomerConverter.class);
-        var companyProfileConverter = SpringUtil.getBean(CompanyProfileConverter.class);
+        var materialPurchaseContractConverter = SpringUtil.getBean(MaterialPurchaseContractConverter.class);
 
         return MaterialPurchaseOrderDto.builder()
             .id(order.getId())
@@ -43,10 +43,7 @@ public class MaterialPurchaseOrderConverter {
             .styleNo(order.getStyleNo())
             .customerId(order.getCustomer() != null ? order.getCustomer().getId() : null)
             .customer(customerConverter.toVo(order.getCustomer() != null ? order.getCustomer().getId() : null).orElse(null))
-            .companyProfileId(order.getCompanyProfile() != null ? order.getCompanyProfile().getId() : null)
-            .companyProfile(companyProfileConverter.toVo(order.getCompanyProfile() != null ? order.getCompanyProfile().getId() : null).orElse(null))
             .taxRate(order.getTaxRate())
-            .customContractNo(order.getCustomContractNo())
             .currency(order.getCurrency())
             .paymentMethod(order.getPaymentMethod())
             .purchaseType(order.getPurchaseType())
@@ -54,14 +51,11 @@ public class MaterialPurchaseOrderConverter {
             .quantity(order.getQuantity())
             .purpose(order.getPurpose())
             .remark(order.getRemark())
-            .signingPlace(order.getSigningPlace())
-            .clauseId(order.getClause() != null ? order.getClause().getId() : null)
-            .clauseContent(order.getClauseContent())
             .status(order.getStatus())
-            .contractStatus(order.getContractStatus())
             .totalAmountWithTax(order.getMaterialPurchaseOrderFee() != null ? order.getMaterialPurchaseOrderFee().getTotalAmountWithTax() : null)
             .totalAmount(order.getMaterialPurchaseOrderFee() != null ? order.getMaterialPurchaseOrderFee().getTotalAmount() : null)
             .taxAmount(order.getMaterialPurchaseOrderFee() != null ? order.getMaterialPurchaseOrderFee().getTaxAmount() : null)
+            .materialPurchaseContract(materialPurchaseContractConverter.toDto(order.getMaterialPurchaseContract()))
             .createAt(order.getCreateAt())
             .updateAt(order.getUpdateAt())
             .build();

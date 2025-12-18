@@ -1,15 +1,11 @@
 package com.motiveschina.erp.domain.purchase;
 
-import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.common.clause.Clause;
-import com.motiveschina.erp.domain.common.company.CompanyProfile;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
-import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
@@ -66,23 +62,10 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
     private Customer customer;
 
     /**
-     * 公司抬头
-     */
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "company_profile_id")
-    private CompanyProfile companyProfile;
-
-    /**
      * 税率
      */
     @Column(name = "tax_rate", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal taxRate = BigDecimal.ZERO;
-
-    /**
-     * 自定义合同号
-     */
-    @Column(name = "custom_contract_no", length = 50)
-    private String customContractNo;
 
     /**
      * 币种
@@ -130,46 +113,11 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
     private String remark;
 
     /**
-     * 签约地点
-     */
-    @Column(name = "signing_place", length = 50)
-    private String signingPlace;
-
-    /**
-     * 合同条款
-     */
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "clause_id")
-    private Clause clause;
-
-    /**
-     * 合同条款内容
-     */
-    @Column(name = "clause_content", length = 500)
-    private String clauseContent;
-
-    /**
      * 状态
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     private MaterialPurchaseOrderStatus status = MaterialPurchaseOrderStatus.DRAFT;
-    /**
-     * 合同状态
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "contract_status", nullable = false, length = 20)
-    private MaterialPurchaseContractStatus contractStatus = MaterialPurchaseContractStatus.DRAFT;
-
-
-    /**
-     * 合同内容
-     */
-    @Lob
-    @Basic(fetch = FetchType.LAZY)
-    @Column(name = "contract_content", columnDefinition = "BLOB")
-    private byte[] contractContent;
 
     /**
      * 采购项
@@ -178,20 +126,34 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
     private List<MaterialPurchaseItem> items = new ArrayList<>();
 
     /**
+     * 采购合同
+     */
+    @OneToOne(mappedBy = "materialPurchaseOrder", cascade = CascadeType.ALL, orphanRemoval = true)
+    private MaterialPurchaseContract materialPurchaseContract = new MaterialPurchaseContract();
+
+    /**
      * 采购费用
      */
     @Embedded
     private MaterialPurchaseFee materialPurchaseOrderFee = MaterialPurchaseFee.empty();
 
+    /**
+     * 提交采购单
+     */
     public void submit() {
         AssertionUtils.must(this.status == MaterialPurchaseOrderStatus.DRAFT, INVALID_STATUS);
-        this.status = MaterialPurchaseOrderStatus.SUBMITTED;
+        this.status = MaterialPurchaseOrderStatus.EFFECTIVE;
     }
 
-    public void init(){
-        this.no = ServiceUtils.nextNo(NoType.PURCHASE_ORDER);
+    /**
+     * 撤销采购单
+     */
+    public void revoke() {
+        AssertionUtils.must(this.status == MaterialPurchaseOrderStatus.EFFECTIVE, INVALID_STATUS);
+        if (this.materialPurchaseContract != null && this.materialPurchaseContract.getStatus() == MaterialPurchaseContractStatus.EFFECTIVE) {
+            throw new IllegalStateException("已提交合同的物料采购单不能撤销");
+        }
         this.status = MaterialPurchaseOrderStatus.DRAFT;
-        this.contractStatus = MaterialPurchaseContractStatus.DRAFT;
     }
 
 }

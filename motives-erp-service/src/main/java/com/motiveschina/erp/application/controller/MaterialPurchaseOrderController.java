@@ -1,13 +1,7 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.converter.MaterialPurchaseDetailConverter;
-import com.motiveschina.erp.application.converter.MaterialPurchaseItemConverter;
-import com.motiveschina.erp.application.converter.MaterialPurchaseOrderConverter;
-import com.motiveschina.erp.application.converter.MaterialPlanConverter;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseDetailDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseItemDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseOrderDto;
-import com.motiveschina.erp.application.model.dto.MaterialPlanDto;
+import com.motiveschina.erp.application.converter.*;
+import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseOrderQuery;
 import com.motiveschina.erp.application.service.MaterialPurchaseOrderService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -35,6 +29,7 @@ public class MaterialPurchaseOrderController {
     private final MaterialPurchaseItemConverter materialPurchaseItemConverter;
     private final MaterialPurchaseDetailConverter materialPurchaseDetailConverter;
     private final MaterialPlanConverter materialPlanConverter;
+    private final MaterialPurchaseContractConverter materialPurchaseContractConverter;
 
     @Operation(summary = "保存")
     @PostMapping("materialPurchaseOrder.save")
@@ -68,6 +63,13 @@ public class MaterialPurchaseOrderController {
     @PostMapping("materialPurchaseOrder.submit")
     public MaterialPurchaseOrderDto submit(@Parameter(description = "ID") @RequestParam Long id) {
         var order = materialPurchaseOrderService.submit(id);
+        return materialPurchaseOrderConverter.toDto(order);
+    }
+
+    @Operation(summary = "撤销")
+    @PostMapping("materialPurchaseOrder.revoke")
+    public MaterialPurchaseOrderDto revoke(@Parameter(description = "ID") @RequestParam Long id) {
+        var order = materialPurchaseOrderService.revoke(id);
         return materialPurchaseOrderConverter.toDto(order);
     }
 
@@ -120,6 +122,35 @@ public class MaterialPurchaseOrderController {
             .stream()
             .map(materialPlanConverter::toPlanDto)
             .toList();
+    }
+
+    @Operation(summary = "保存采购合同")
+    @PostMapping("materialPurchaseOrder.saveContract")
+    public MaterialPurchaseContractDto saveContract(@Parameter(description = "采购单ID") @RequestParam Long orderId,
+                                                    @Valid @RequestBody MaterialPurchaseContractDto contractDto) {
+        var contract = materialPurchaseOrderService.saveContract(orderId, contractDto);
+        return materialPurchaseContractConverter.toDto(contract);
+    }
+
+    @Operation(summary = "提交采购合同")
+    @PostMapping("materialPurchaseOrder.submitContract")
+    public MaterialPurchaseContractDto submitContract(@Parameter(description = "采购单ID") @RequestParam Long orderId) {
+        var contract = materialPurchaseOrderService.submitContract(orderId);
+        return materialPurchaseContractConverter.toDto(contract);
+    }
+
+    @Operation(summary = "撤销采购合同")
+    @PostMapping("materialPurchaseOrder.revokeContract")
+    public MaterialPurchaseContractDto revokeContract(@Parameter(description = "采购单ID") @RequestParam Long orderId) {
+        var contract = materialPurchaseOrderService.revokeContract(orderId);
+        return materialPurchaseContractConverter.toDto(contract);
+    }
+
+    @Operation(summary = "重新生成加工合同文件")
+    @PostMapping("materialPurchaseOrder.regenerateContract")
+    public MaterialPurchaseContractDto regenerateContract(@Parameter(description = "采购单ID") @RequestParam Long orderId) {
+        var contract = materialPurchaseOrderService.regenerateContract(orderId);
+        return materialPurchaseContractConverter.toDto(contract);
     }
 }
 
