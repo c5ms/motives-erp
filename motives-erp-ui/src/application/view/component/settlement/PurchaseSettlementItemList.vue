@@ -19,7 +19,7 @@
         <span v-else class="text-gray-400">-</span>
       </el-table-column>
       <el-table-column label="结算时间" prop="createAt" width="160"  :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-      <el-table-column label="操作" width="150" fixed="right" align="center" v-slot="{row}">
+      <el-table-column label="操作" width="150" fixed="right" align="center" v-slot="{row}" v-if="!viewOnly">
         <el-button type="success" :icon="Check" @click="handleSubmit(row)" :loading="loading.isLoading" :disabled="row.status !== 'DRAFT' || settlementStatus === 'COMPLETED'">提交</el-button>
         <el-button type="danger" :icon="Delete" @click="handleDelete(row)" :loading="loading.isLoading" :disabled="settlementStatus === 'COMPLETED' && row.status !== 'DRAFT'">删除</el-button>
       </el-table-column>
@@ -47,6 +47,7 @@ const props = defineProps<{
   settlementStatus?: string;
   currency?: string;
   highlightOrderId?: number;
+  viewOnly?: boolean;
 }>()
 
 const emits = defineEmits(['saved'])

@@ -195,7 +195,7 @@ const handleViewDetail = (row: PurchaseSettlementDto) => {
   if (!row?.id) {
     return;
   }
-  router.push({query: {id: row.id}});
+  router.push({query: {id: row.id, viewOnly: 'true'}});
 };
 
 onBackToList(() => queryPurchaseSettlement())

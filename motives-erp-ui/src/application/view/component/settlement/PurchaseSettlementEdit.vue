@@ -75,6 +75,7 @@
             v-if="purchaseSettlementDetail"
             :settlement="purchaseSettlementDetail"
             :items="settlementItems"
+            :view-only="isViewOnly"
             @saved="loadPurchaseSettlement"
           />
         </el-tab-pane>
@@ -94,7 +95,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref, nextTick} from "vue";
+import {ref, nextTick, computed} from "vue";
 import {useRouteQuery} from "@vueuse/router";
 import {useRouter} from "vue-router";
 import AppPage from "@/framework/component/AppPage.vue";
@@ -123,8 +124,10 @@ const otherFees = ref<PurchaseSettlementOtherFeeDto[]>([]);
 const isLoading = ref(false);
 const activeTab = ref('MATERIAL');
 const orderId = useRouteQuery<number | undefined>('orderId', undefined, {mode: 'push', transform: (value) => value ? parseInt(value + "") : undefined});
+const viewOnly = useRouteQuery<string | undefined>('viewOnly', undefined, {mode: 'push', transform: (value) => value || undefined});
 const highlightOrderId = ref<number | undefined>();
 const router = useRouter();
+const isViewOnly = computed(() => viewOnly.value === 'true');
 
 const loadPurchaseSettlement = async () => {
   try {

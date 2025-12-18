@@ -1,9 +1,9 @@
 <template>
   <app-panel title="物料项明细" :icon="TableFile">
     <template #buttons>
-      <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing">保存</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Edit" @click="startEditAllItems()" v-if="!isAnyEditing">编辑</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消</el-button>
+      <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing && !viewOnly">保存</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Edit" @click="startEditAllItems()" v-if="!isAnyEditing && !viewOnly">编辑</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing && !viewOnly">取消</el-button>
     </template>
     <div class="relative">
       <el-table :data="editableItems"
@@ -48,8 +48,8 @@
             {{utils.formatter.money((row.item.price || 0) * (row.item.quantity || 0), {currency: settlement.currency})}}
           </span>
         </el-table-column>
-        <el-table-column label="结算数量" prop="item.adjustedQuantity" width="100" align="right"  v-slot="{row}">
-          <inline-editor v-if="row.isEditing"
+        <el-table-column label="结算数量" prop="item.adjustedQuantity" width="100" align="right"  v-slot="{row}" v-if="!viewOnly">
+          <inline-editor v-if="row.isEditing && !viewOnly"
                          v-model="row.item.adjustedQuantity"
                          type="number"
                          :precision="2"
@@ -57,8 +57,8 @@
                          @change="() => onItemChanged(row)"/>
           <span v-else> {{row.item.quantity ?? 0}} </span>
         </el-table-column>
-        <el-table-column label="结算单价" prop="item.adjustedPrice" width="100" align="right"  v-slot="{row}">
-          <inline-editor v-if="row.isEditing"
+        <el-table-column label="结算单价" prop="item.adjustedPrice" width="100" align="right"  v-slot="{row}" v-if="!viewOnly">
+          <inline-editor v-if="row.isEditing && !viewOnly"
                          v-model="row.item.adjustedPrice"
                          type="number"
                          :precision="2"
@@ -66,8 +66,8 @@
                          @change="() => onItemChanged(row)"/>
           <span v-else> {{utils.formatter.money((row.item.adjustedPrice ?? row.item.price) || 0, {currency: settlement.currency})}} </span>
         </el-table-column>
-        <el-table-column label="结算总金额" prop="item.adjustedQuantity" width="100" align="right"  v-slot="{row}">
-          <inline-editor v-if="row.isEditing"
+        <el-table-column label="结算总金额" prop="item.adjustedQuantity" width="100" align="right"  v-slot="{row}" v-if="!viewOnly">
+          <inline-editor v-if="row.isEditing && !viewOnly"
                          v-model="row.item.adjustedQuantity"
                          type="number"
                          :precision="2"
@@ -75,7 +75,7 @@
                          @change="() => onItemChanged(row)"/>
           <span v-else> {{row.item.quantity ?? 0}} </span>
         </el-table-column>
-        <el-table-column label="操作" width="120" align="center" header-align="center" v-slot="{row}">
+        <el-table-column label="操作" width="120" align="center" header-align="center" v-slot="{row}" v-if="!viewOnly">
           <app-array-editor-state :item="row"/>
           <el-button-group>
             <el-button type="primary" :icon="Edit" @click="handleStartEdit(row)" :disabled="row.isEditing"/>
@@ -105,6 +105,7 @@ import PurchaseSettlementStatLine from "@/application/view/component/settlement/
 const props = defineProps<{
   settlement: PurchaseSettlementDto;
   items: PurchaseSettlementItemDto[];
+  viewOnly?: boolean;
 }>()
 
 const {items, settlement} = toRefs(props)
@@ -159,7 +160,7 @@ const startEditAllItems = () => {
 }
 
 const handleRowDblClick = (row: EditableItem<PurchaseSettlementItemDto>) => {
-  if (!row.isEditing) {
+  if (!row.isEditing && !props.viewOnly) {
     handleStartEdit(row)
   }
 }
