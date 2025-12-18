@@ -105,6 +105,7 @@ public class ProductionPlanConverter {
             .factoryId(schedule.getFactory() != null ? schedule.getFactory().getId() : null)
             .factory(factoryConverter.toVo(schedule.getFactory() != null ? schedule.getFactory().getId() : null).orElse(null))
             .quantity(schedule.getQuantity())
+            .status(schedule.getStatus())
             .items(toScheduleItemDtos(schedule.getItems()))
             .build();
     }

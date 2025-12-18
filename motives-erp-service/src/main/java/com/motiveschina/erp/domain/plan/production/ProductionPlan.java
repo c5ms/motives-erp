@@ -11,6 +11,7 @@ import lombok.experimental.FieldNameConstants;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 
@@ -118,7 +119,7 @@ public class ProductionPlan extends AbstractDomainRoot {
         this.tidyQty();
     }
 
-    public void tidyQty() {
+    private void tidyQty() {
         var activeItems = this.items.stream()
             .filter(ProductionPlanItem::isActive)
             .toList();
@@ -140,4 +141,19 @@ public class ProductionPlan extends AbstractDomainRoot {
         this.quantity = ProductionQuantity.of(demand, scheduled, produced);
     }
 
+    public Optional<ProductionPlanItem> findItem(Long itemId) {
+        return this.items.stream()
+            .filter(item -> item.getId() != null && item.getId().equals(itemId))
+            .findFirst();
+    }
+
+    public void cancel(ProductionSchedule schedule) {
+        schedule.cancel();
+        this.tidyQty();
+    }
+
+    public void submit(ProductionSchedule schedule) {
+        schedule.submit();
+        this.tidyQty();
+    }
 }

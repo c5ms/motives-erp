@@ -2,6 +2,9 @@ package com.motiveschina.erp.domain.plan.production;
 
 import com.motiveschina.erp.domain.common.partner.Factory;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.framework.core.ErrorCode;
+import com.motiveschina.erp.framework.core.SimpleErrorCode;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -11,6 +14,8 @@ import lombok.experimental.FieldNameConstants;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 
 @Entity
@@ -50,12 +55,56 @@ public class ProductionSchedule {
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductionScheduleItem> items = new ArrayList<>();
 
+    /**
+     * 排产状态
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false, length = 20)
+    private ProductionScheduleStatus status = ProductionScheduleStatus.DRAFT;
+
+    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
+
     public ProductionSchedule setItems(List<ProductionScheduleItem> items) {
         this.items.clear();
         this.items.addAll(items);
+        this.items.forEach(item -> item.setSchedule(this));
         this.quantity = this.items.stream()
             .map(ProductionScheduleItem::getQuantity)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return this;
+    }
+
+    public void submit() {
+        AssertionUtils.must(this.status == ProductionScheduleStatus.DRAFT, INVALID_STATUS);
+        AssertionUtils.must(this.items != null && !this.items.isEmpty(), SimpleErrorCode.of("NO_SCHEDULE_ITEMS", "排产记录没有明细，无法提交"));
+        this.status = ProductionScheduleStatus.EFFECTIVE;
+    }
+
+    public void cancel() {
+        AssertionUtils.must(this.status == ProductionScheduleStatus.EFFECTIVE, INVALID_STATUS);
+        this.status = ProductionScheduleStatus.CANCELLED;
+    }
+
+    public Optional<ProductionScheduleItem> findItem(Long itemId) {
+        return this.items.stream()
+            .filter(item -> Objects.equals(item.getId(), itemId))
+            .findFirst();
+    }
+
+    public ProductionScheduleItem createNewItem() {
+        var item = new ProductionScheduleItem();
+        item.setSchedule(this);
+        this.items.add(item);
+        return item;
+    }
+
+    public ProductionSchedule forPlan(ProductionPlan plan) {
+        this.plan = plan;
+        return this;
+    }
+
+    public ProductionSchedule forFactory(Factory factory) {
+        this.factory = factory;
         return this;
     }
 

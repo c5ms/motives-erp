@@ -1,20 +1,27 @@
 package com.motiveschina.erp.application.service;
 
+import cn.hutool.core.collection.CollectionUtil;
+import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionPlanQuery;
-import com.motiveschina.erp.domain.plan.production.ProductionPlan;
-import com.motiveschina.erp.domain.plan.production.ProductionPlanFilter;
-import com.motiveschina.erp.domain.plan.production.ProductionPlanRepository;
+import com.motiveschina.erp.domain.common.partner.FactoryRepository;
+import com.motiveschina.erp.domain.plan.production.*;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.Optional;
+
 @Service
 @RequiredArgsConstructor
 public class ProductionPlanService {
 
     private final ProductionPlanRepository productionPlanRepository;
+    private final ProductionScheduleRepository productionScheduleRepository;
+    private final FactoryRepository factoryRepository;
 
     @Transactional(readOnly = true)
     public Page<ProductionPlan> query(ProductionPlanQuery query, Pageable pageable) {
@@ -26,5 +33,62 @@ public class ProductionPlanService {
             .productionCompleted(query.getProductionCompleted())
             .build();
         return productionPlanRepository.query(filter, pageable);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionSchedule saveSchedule(Long planId, ProductionScheduleDto dto) {
+        var schedule = Optional.ofNullable(dto.getId())
+            .map(productionScheduleRepository::require)
+            .orElseGet(ProductionSchedule::new);
+
+        AssertionUtils.must(schedule.getStatus() == ProductionScheduleStatus.DRAFT || schedule.getStatus() == null, ProductionSchedule.INVALID_STATUS);
+
+        var plan = productionPlanRepository.require(planId);
+        var factory = factoryRepository.require(dto.getFactoryId());
+
+        schedule.forPlan(plan).forFactory(factory);
+
+        var items = new ArrayList<ProductionScheduleItem>();
+        for (var itemDto : CollectionUtil.emptyIfNull(dto.getItems())) {
+            var item = Optional.ofNullable(itemDto.getId())
+                .flatMap(schedule::findItem)
+                .orElseGet(schedule::createNewItem);
+            var planItemOpt = plan.findItem(itemDto.getPlanItemId());
+            if (planItemOpt.isEmpty()) {
+                continue;
+            }
+            planItemOpt.ifPresent(item::forPlanItem);
+            item.withQuantity(itemDto.getQuantity());
+            items.add(item);
+        }
+
+        schedule.setItems(items);
+        productionScheduleRepository.save(schedule);
+        return schedule;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteSchedule(Long id) {
+        var schedule = productionScheduleRepository.require(id);
+        AssertionUtils.must(schedule.getStatus() == ProductionScheduleStatus.DRAFT, ProductionSchedule.INVALID_STATUS);
+        productionScheduleRepository.delete(schedule);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionSchedule submitSchedule(Long id) {
+        var schedule = productionScheduleRepository.require(id);
+        var plan = schedule.getPlan();
+        plan.submit(schedule);
+        productionPlanRepository.save(plan);
+        return schedule;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionSchedule cancelSchedule(Long id) {
+        var schedule = productionScheduleRepository.require(id);
+        var plan = schedule.getPlan();
+        plan.cancel(schedule);
+        productionPlanRepository.save(plan);
+        return schedule;
     }
 }

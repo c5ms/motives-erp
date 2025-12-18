@@ -15,7 +15,7 @@ import java.math.BigDecimal;
  * 记录排产信息，涵盖排产来源，同步记录排产数量等信息，形成 "需求 - 排产 - 闭环" 的管理记录。
  */
 @Entity
-@Table(name = "production_schedule")
+@Table(name = "production_schedule_item")
 @Getter
 @Setter(AccessLevel.PROTECTED)
 @FieldNameConstants
@@ -32,7 +32,6 @@ public class ProductionScheduleItem {
     @JoinColumn(name = "plan_item_id", nullable = false)
     private ProductionPlanItem planItem;
 
-
     /**
      * 排产
      */
@@ -45,5 +44,15 @@ public class ProductionScheduleItem {
      */
     @Column(name = "schedule_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal quantity = BigDecimal.ZERO;
+
+    public ProductionScheduleItem forPlanItem(ProductionPlanItem planItem) {
+        this.planItem = planItem;
+        return this;
+    }
+
+    public ProductionScheduleItem withQuantity(BigDecimal quantity) {
+        this.quantity = quantity != null ? quantity : BigDecimal.ZERO;
+        return this;
+    }
 
 }

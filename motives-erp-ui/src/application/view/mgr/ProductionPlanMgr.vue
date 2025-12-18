@@ -30,6 +30,9 @@
 
       <template #data>
         <el-table height="100%" row-key="id" border :data="productionPlanGrid.rows" highlight-current-row show-overflow-tooltip>
+          <el-table-column type="expand" width="50" v-slot="{row}">
+            <production-schedules :schedules="row.schedules" :plan-id="row.id" :plan-items="row.items" @refresh="handleRefreshSchedule(row)"/>
+          </el-table-column>
           <el-table-column label="ID" prop="id" width="80" align="right"/>
           <el-table-column label="订单编号" prop="salesOrder.no" width="120"/>
           <el-table-column label="客户订单号" prop="salesOrder.customerOrderNo" width="120" v-slot="{row}">
@@ -66,6 +69,7 @@ import productionPlanApi from "@/application/api/productionPlanApi.ts";
 import type ProductionPlanDto from "@/application/model/dto/ProductionPlanDto";
 import type ProductionPlanQuery from "@/application/model/query/ProductionPlanQuery";
 import ProgressLine from "@/application/view/component/common/ProgressLine.vue";
+import ProductionSchedules from "@/application/view/component/production-plan/ProductionSchedules.vue";
 
 const productionPlanGrid = useDataGrid<ProductionPlanDto>();
 const productionPlanGridParams = useDataGridParams<ProductionPlanQuery>({});
@@ -78,6 +82,16 @@ const queryProductionPlan = async (reset: boolean = false) => {
     productionPlanGrid.updatePage(result);
   } finally {
     productionPlanGrid.finishLoading();
+  }
+};
+
+const handleRefreshSchedule = async (row: ProductionPlanDto) => {
+  try {
+    const updated = await productionPlanApi.getById(row.id!);
+    Object.assign(row, updated);
+  } catch (e) {
+    console.error('刷新生产计划失败:', e);
+    await queryProductionPlan();
   }
 };
 
