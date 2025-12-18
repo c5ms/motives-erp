@@ -108,4 +108,20 @@ public class ProductionPlanService {
         productionPlanRepository.save(plan);
         return plan;
     }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionPlan completeProduction(Long planId) {
+        var plan = productionPlanRepository.require(planId);
+        plan.completeProduction();
+        productionPlanRepository.save(plan);
+        return plan;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionPlan unCompleteProduction(Long planId) {
+        var plan = productionPlanRepository.require(planId);
+        plan.unCompleteProduction();
+        productionPlanRepository.save(plan);
+        return plan;
+    }
 }

@@ -96,4 +96,20 @@ public class ProductionPlanController {
         var plan = productionPlanService.unCompleteSchedule(planId);
         return productionPlanConverter.toDto(plan);
     }
+
+    @Operation(summary = "完成生产")
+    @PostMapping("productionPlan.completeProduction")
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionPlanDto completeProduction(@Parameter(description = "生产计划ID") @RequestParam Long planId) {
+        var plan = productionPlanService.completeProduction(planId);
+        return productionPlanConverter.toDto(plan);
+    }
+
+    @Operation(summary = "继续生产")
+    @PostMapping("productionPlan.unCompleteProduction")
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionPlanDto unCompleteProduction(@Parameter(description = "生产计划ID") @RequestParam Long planId) {
+        var plan = productionPlanService.unCompleteProduction(planId);
+        return productionPlanConverter.toDto(plan);
+    }
 }

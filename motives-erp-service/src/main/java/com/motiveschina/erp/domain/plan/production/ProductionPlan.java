@@ -170,4 +170,12 @@ public class ProductionPlan extends AbstractDomainRoot {
     public void unCompleteSchedule() {
         this.scheduleCompleted = false;
     }
+
+    public void completeProduction() {
+        this.productionCompleted = true;
+    }
+
+    public void unCompleteProduction() {
+        this.productionCompleted = false;
+    }
 }
