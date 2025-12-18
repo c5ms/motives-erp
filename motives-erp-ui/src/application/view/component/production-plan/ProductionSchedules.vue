@@ -4,7 +4,6 @@
       <el-button type="primary" :icon="Plus" @click="handleAdd" :disabled="!plan?.id || !productionPlanService.canSchedule(plan)">新增排产</el-button>
     </app-toolbar>
 
-
     <el-empty v-if="(plan.schedules?.length||0)<=0" description="尚未排产"/>
     <div v-else class="mt-2 grid grid-cols-4 gap-1 md:grid-cols-3 2xl:grid-cols-4">
       <app-card v-for="sc in plan.schedules">
@@ -16,10 +15,10 @@
         </template>
         <template #buttons>
           <el-button-group>
-            <el-button v-if="productionPlanService.canSchedule(plan) && productionScheduleService.canEdit(sc)" type="primary" :icon="Edit" @click="handleEdit(sc)">修改</el-button>
-            <el-button v-if="productionPlanService.canSchedule(plan) && productionScheduleService.canSubmit(sc)" type="success" :icon="Check" @click="handleSubmit(sc)">提交</el-button>
-            <el-button v-if="productionPlanService.canSchedule(plan) && productionScheduleService.canCancel(sc)" type="warning" :icon="Close" @click="handleCancel(sc)">取消</el-button>
-            <el-button v-if="productionScheduleService.canDelete(sc)" type="danger" :icon="Delete" @click="handleDelete(sc)">删除</el-button>
+            <el-button v-if="productionPlanService.canSchedule(plan) && productionScheduleService.canEdit(sc)" type="primary" :icon="Edit" @click="handleEdit(sc)"></el-button>
+            <el-button v-if="productionPlanService.canSchedule(plan) && productionScheduleService.canSubmit(sc)" type="success" :icon="Check" @click="handleSubmit(sc)"></el-button>
+            <el-button v-if="productionPlanService.canSchedule(plan) && productionScheduleService.canCancel(sc)" type="warning" :icon="Close" @click="handleCancel(sc)"></el-button>
+            <el-button v-if="productionScheduleService.canDelete(sc)" type="danger" :icon="Delete" @click="handleDelete(sc)"></el-button>
           </el-button-group>
         </template>
         <template #default>
@@ -33,13 +32,13 @@
         <template #footer>
           <div class="space-x-2  flex justify-between">
             <span>交期: {{ sc.deliveryDate }}  ({{ utils.formatter.timeAge(sc.deliveryDate!) }}) </span>
-            <span>主面料: {{sc.fabricArrivalDate}} ({{ utils.formatter.timeAge(sc.fabricArrivalDate!) }}) </span>
+            <span>主面料: {{ sc.fabricArrivalDate }} ({{ utils.formatter.timeAge(sc.fabricArrivalDate!) }}) </span>
           </div>
         </template>
       </app-card>
     </div>
 
-    <app-editor-window width="800px" height="600px" :editor="scheduleEditor" title="排产记录">
+    <app-editor-window width="800px" height="800px" :editor="scheduleEditor" title="排产计划">
       <app-editor-view :editor="scheduleEditor" @save="saveSchedule" show-logs>
         <template #buttons>
           <el-button-group>
@@ -58,18 +57,28 @@
             <el-form-item label="面料到场日" prop="fabricArrivalDate" class="mt-4">
               <el-date-picker v-model="scheduleEditor.data.fabricArrivalDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择主面料到场日" clearable style="width: 100%" :disabled="!productionPlanService.canSchedule(plan)"/>
             </el-form-item>
-            <el-table :data="scheduleEditor.data.items" border style="width: 100%">
-              <el-table-column label="颜色" prop="salesOrderItem.color" width="100"/>
-              <el-table-column label="尺码" prop="salesOrderItem.size" width="80"/>
-              <el-table-column label="订单数量" prop="salesOrderItem.totalQuantity" width="100" align="right"/>
-              <el-table-column label="已排数量" prop="planItem.scheduled" width="100" align="right"/>
-              <el-table-column label="待排数量" prop="produced" width="100" align="right" v-slot="{row}">
-                {{ (row.planItem.demand || 0) - (row.planItem.scheduled || 0) }}
-              </el-table-column>
-              <el-table-column label="排产数量" prop="quantity" width="200" v-slot="{row}">
-                <el-input-number v-model="row.quantity" :step="1" :min="0" :disabled="!productionPlanService.canSchedule(plan)"/>
-              </el-table-column>
-            </el-table>
+            <el-form-item label="加工单价" prop="unitPrice" class="mt-4">
+              <el-input-number v-model="scheduleEditor.data.unitPrice" :precision="2" :min="0" :controls="false" style="width: 100%" :disabled="!productionPlanService.canSchedule(plan)"/>
+            </el-form-item>
+            <el-form-item label="单价币种" prop="currency" class="mt-4">
+              <app-dict-select v-model="scheduleEditor.data.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种" clearable style="width: 100%" :disabled="!productionPlanService.canSchedule(plan)"/>
+            </el-form-item>
+
+            <div>
+              <el-table :data="scheduleEditor.data.items" border>
+                <el-table-column label="颜色" prop="salesOrderItem.color" width="100"/>
+                <el-table-column label="尺码" prop="salesOrderItem.size" width="80"/>
+                <el-table-column label="订单数量" prop="salesOrderItem.totalQuantity" width="100" align="right"/>
+                <el-table-column label="已排数量" prop="planItem.scheduled" width="100" align="right"/>
+                <el-table-column label="待排数量" prop="produced" width="100" align="right" v-slot="{row}">
+                  {{ (row.planItem.demand || 0) - (row.planItem.scheduled || 0) }}
+                </el-table-column>
+                <el-table-column label="排产数量" prop="quantity" width="200" v-slot="{row}">
+                  <el-input-number v-model="row.quantity" :step="1" :min="0" :disabled="!productionPlanService.canSchedule(plan)"/>
+                </el-table-column>
+              </el-table>
+            </div>
+
           </el-form>
         </div>
       </app-editor-view>
@@ -98,8 +107,10 @@ import ProductionScheduleStatus from "@/application/model/enums/ProductionSchedu
 import AppCard from "@/framework/component/AppCard.vue";
 import AppToolbar from "@/framework/component/AppToolbar.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
+import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
+import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 
 const props = defineProps<{
   plan: ProductionPlanDto;

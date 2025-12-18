@@ -9,6 +9,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -42,6 +43,15 @@ public class ProductionScheduleDto {
 
     @Schema(description = "主面料到场日")
     private LocalDate fabricArrivalDate;
+
+    @Schema(description = "加工单价")
+    private BigDecimal unitPrice;
+
+    @Schema(description = "单价币种")
+    private String currency;
+
+    @Schema(description = "总成本")
+    private BigDecimal totalAmount;
 
     @Valid
     @Schema(description = "排产明细列表")

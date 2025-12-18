@@ -10,6 +10,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -74,13 +75,29 @@ public class ProductionSchedule {
     @Column(name = "fabric_arrival_date")
     private LocalDate fabricArrivalDate;
 
+    /**
+     * 加工单价
+     */
+    @Column(name = "unit_price", precision = 18, scale = 8)
+    private BigDecimal unitPrice;
+
+    /**
+     * 单价币种
+     */
+    @Column(name = "currency", length = 20)
+    private String currency;
+
+    /**
+     * 总成本
+     */
+    @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalAmount;
+
     public ProductionSchedule setItems(List<ProductionScheduleItem> items) {
         this.items.clear();
         this.items.addAll(items);
         this.items.forEach(item -> item.setSchedule(this));
-        this.quantity = this.items.stream()
-            .mapToInt(ProductionScheduleItem::getQuantity)
-            .sum();
+        this.tidy();
         return this;
     }
 
@@ -109,16 +126,39 @@ public class ProductionSchedule {
         return item;
     }
 
-    public ProductionSchedule forPlan(ProductionPlan plan) {
+    public ProductionSchedule withPlan(ProductionPlan plan) {
         this.plan = plan;
         return this;
     }
 
-    public ProductionSchedule forFactory(Factory factory, LocalDate deliveryDate, LocalDate fabricArrivalDate) {
+    public ProductionSchedule withFactory(Factory factory) {
         this.factory = factory;
+        return this;
+    }
+
+    public ProductionSchedule withTimeLimitation(LocalDate deliveryDate, LocalDate fabricArrivalDate) {
         this.deliveryDate = deliveryDate;
         this.fabricArrivalDate = fabricArrivalDate;
         return this;
+    }
+
+    public ProductionSchedule withUnitPrice(BigDecimal unitPrice, String currency) {
+        this.unitPrice = unitPrice;
+        this.currency = currency;
+        this.tidy();
+        return this;
+    }
+
+    private void tidy() {
+        this.quantity = this.items.stream()
+            .mapToInt(ProductionScheduleItem::getQuantity)
+            .sum();
+        if (this.unitPrice == null || this.quantity == 0) {
+            this.totalAmount = BigDecimal.ZERO;
+            return;
+        }
+        this.totalAmount = this.unitPrice.multiply(BigDecimal.valueOf(this.quantity))
+            .setScale(DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP);
     }
 
 }

@@ -10,5 +10,8 @@ export default interface ProductionScheduleDto {
   status?: string;
   deliveryDate?: string;
   fabricArrivalDate?: string;
+  unitPrice?: number;
+  currency?: string;
+  totalAmount?: number;
   items?: ProductionScheduleItemDto[];
 }

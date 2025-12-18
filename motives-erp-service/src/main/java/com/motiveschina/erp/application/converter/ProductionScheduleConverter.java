@@ -46,6 +46,9 @@ public class ProductionScheduleConverter {
             .status(schedule.getStatus())
             .deliveryDate(schedule.getDeliveryDate())
             .fabricArrivalDate(schedule.getFabricArrivalDate())
+            .unitPrice(schedule.getUnitPrice())
+            .currency(schedule.getCurrency())
+            .totalAmount(schedule.getTotalAmount())
             .items(toItemDtos(schedule.getItems()))
             .build();
     }

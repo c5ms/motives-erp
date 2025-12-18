@@ -123,6 +123,9 @@ public class ProductionPlanConverter {
             .status(schedule.getStatus())
             .deliveryDate(schedule.getDeliveryDate())
             .fabricArrivalDate(schedule.getFabricArrivalDate())
+            .unitPrice(schedule.getUnitPrice())
+            .currency(schedule.getCurrency())
+            .totalAmount(schedule.getTotalAmount())
             .items(toScheduleItemDtos(schedule.getItems()))
             .build();
     }
