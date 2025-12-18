@@ -1,6 +1,6 @@
 import type {SupplierVo} from "../vo/SupplierVo";
 import type {CustomerVo} from "../vo/CustomerVo";
-import type CompanyProfileDto from "./CompanyProfileDto";
+import type {MaterialPurchaseContractDto} from "./MaterialPurchaseContractDto";
 
 export interface MaterialPurchaseOrderDto {
   id?: number;
@@ -12,10 +12,7 @@ export interface MaterialPurchaseOrderDto {
   styleNo?: string;
   customerId?: number;
   customer?: CustomerVo;
-  companyProfileId?: number;
-  companyProfile?: CompanyProfileDto;
   taxRate?: number;
-  customContractNo?: string;
   currency?: string;
   paymentMethod?: string;
   purchaseType?: string;
@@ -23,14 +20,11 @@ export interface MaterialPurchaseOrderDto {
   quantity?: number;
   purpose?: string;
   remark?: string;
-  signingPlace?: string;
-  clauseId?: number;
-  clauseContent?: string;
   status?: string;
-  contractStatus?: string;
   totalAmountWithTax?: number;
   totalAmount?: number;
   taxAmount?: number;
+  materialPurchaseContract?: MaterialPurchaseContractDto;
   createAt?: string;
   updateAt?: string;
 }

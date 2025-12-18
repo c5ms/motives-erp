@@ -5,6 +5,7 @@ import type {MaterialPurchaseOrderDto} from "@/application/model/dto/MaterialPur
 import type {MaterialPurchaseItemDto} from "@/application/model/dto/MaterialPurchaseItemDto";
 import type {MaterialPurchaseDetailDto} from "@/application/model/dto/MaterialPurchaseDetailDto";
 import type MaterialPlanDto from "@/application/model/dto/MaterialPlanDto";
+import type {MaterialPurchaseContractDto} from "@/application/model/dto/MaterialPurchaseContractDto";
 
 const materialPurchaseOrderApi = {
   query(params: MaterialPurchaseOrderQuery, page: PageQuery) {
@@ -53,6 +54,22 @@ const materialPurchaseOrderApi = {
 
   listAvailableMaterialPlans(orderId: number) {
     return http.get<MaterialPlanDto[]>(`materialPurchaseOrder.listAvailableMaterialPlans?orderId=${orderId}`)
+  },
+
+  saveContract(orderId: number, contract: MaterialPurchaseContractDto) {
+    return http.post<MaterialPurchaseContractDto>(`materialPurchaseOrder.saveContract?orderId=${orderId}`, contract)
+  },
+
+  submitContract(orderId: number) {
+    return http.post<MaterialPurchaseContractDto>(`materialPurchaseOrder.submitContract?orderId=${orderId}`)
+  },
+
+  revokeContract(orderId: number) {
+    return http.post<MaterialPurchaseContractDto>(`materialPurchaseOrder.revokeContract?orderId=${orderId}`)
+  },
+
+  regenerateContract(orderId: number) {
+    return http.post<MaterialPurchaseContractDto>(`materialPurchaseOrder.regenerateContract?orderId=${orderId}`)
   }
 };
 
