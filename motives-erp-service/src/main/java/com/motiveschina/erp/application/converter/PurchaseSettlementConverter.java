@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.converter;
 
+import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementItemDto;
 import com.motiveschina.erp.domain.financial.Settlement;
@@ -24,10 +25,6 @@ public class PurchaseSettlementConverter {
     private final SettlementRepository settlementRepository;
     private final MaterialPurchaseOrderRepository materialPurchaseOrderRepository;
     private final MaterialPurchaseDetailRepository materialPurchaseDetailRepository;
-    private final SupplierConverter supplierConverter;
-    private final CustomerConverter customerConverter;
-    private final SupplierMaterialConverter supplierMaterialConverter;
-    private final SalesOrderConverter salesOrderConverter;
 
     public Optional<PurchaseSettlementDto> toDto(Long id) {
         if (id == null) {
@@ -40,6 +37,8 @@ public class PurchaseSettlementConverter {
         if (settlement == null) {
             return null;
         }
+        var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
+        var customerConverter = SpringUtil.getBean(CustomerConverter.class);
         var settlementFee = settlement.getSettlementFee();
         var builder = PurchaseSettlementDto.builder()
             .id(settlement.getId())
@@ -76,6 +75,8 @@ public class PurchaseSettlementConverter {
         if (settlement == null || CollectionUtils.isEmpty(settlement.getItems())) {
             return Collections.emptyList();
         }
+        var supplierMaterialConverter = SpringUtil.getBean(SupplierMaterialConverter.class);
+        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
         return settlement.getItems().stream()
             .map(item -> {
                 var detail = Optional.ofNullable(item.getPurchaseOrderItemId())

@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.converter;
 
+import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.DeliveryPlanDto;
 import com.motiveschina.erp.application.model.dto.DeliveryRequirementDto;
 import com.motiveschina.erp.domain.plan.delivery.DeliveryPlan;
@@ -22,8 +23,6 @@ import java.util.stream.Collectors;
 public class DeliveryPlanConverter {
 
     private final DeliveryPlanRepository deliveryPlanRepository;
-    private final CustomerConverter customerConverter;
-    private final SalesOrderConverter salesOrderConverter;
 
     public Optional<DeliveryPlanDto> toDto(Long id) {
         if (null == id) {
@@ -36,6 +35,8 @@ public class DeliveryPlanConverter {
         if (plan == null) {
             return null;
         }
+        var customerConverter = SpringUtil.getBean(CustomerConverter.class);
+        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
         return DeliveryPlanDto.builder()
             .id(plan.getId())
             .version(plan.getVersion())
@@ -67,6 +68,7 @@ public class DeliveryPlanConverter {
         if (requirement == null) {
             return null;
         }
+        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
         return DeliveryRequirementDto.builder()
             .id(requirement.getId())
             .planId(requirement.getPlan() != null ? requirement.getPlan().getId() : null)

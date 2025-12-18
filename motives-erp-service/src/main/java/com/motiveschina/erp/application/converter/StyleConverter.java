@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.converter;
 
+import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.StyleDto;
 import com.motiveschina.erp.domain.common.style.Style;
 import com.motiveschina.erp.domain.common.style.StyleRepository;
@@ -15,7 +16,6 @@ import java.util.Optional;
 public class StyleConverter {
 
     private final StyleRepository styleRepository;
-    private final CustomerConverter customerConverter;
 
     public Optional<StyleDto> toDto(Long id) {
         if (id == null) {
@@ -28,6 +28,7 @@ public class StyleConverter {
         if (style == null) {
             return null;
         }
+        var customerConverter = SpringUtil.getBean(CustomerConverter.class);
         return StyleDto.builder()
             .id(style.getId())
             .version(style.getVersion())
