@@ -21,8 +21,8 @@ public class SettlementOrderItem extends AbstractDomainRoot {
      * 待结算项
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "settlement_id", nullable = false)
-    private Settlement settlement;
+    @JoinColumn(name = "settlement_order_id", nullable = false)
+    private SettlementOrder settlementOrder;
 
     /**
      * 销售订单号

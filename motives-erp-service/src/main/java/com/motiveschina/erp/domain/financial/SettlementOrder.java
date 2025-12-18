@@ -1,6 +1,7 @@
 package com.motiveschina.erp.domain.financial;
 
 
+import com.google.common.collect.Lists;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.financial.SettlementStatus;
@@ -13,6 +14,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 import java.math.BigDecimal;
+import java.util.List;
 
 @Entity
 @Table(name = "settlement_order")
@@ -80,6 +82,12 @@ public class SettlementOrder extends AbstractDomainRoot {
      */
     @Column(name = "remark", length = 500)
     private String remark;
+
+    /**
+     * 主要结算费用明细
+     */
+    @OneToMany(mappedBy = "settlementOrder", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<SettlementOrderItem> items = Lists.newArrayList();
 
     public void submit() {
         AssertionUtils.must(this.status == SettlementOrderStatus.DRAFT, INVALID_STATUS);

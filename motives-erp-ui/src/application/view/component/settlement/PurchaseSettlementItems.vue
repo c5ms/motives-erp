@@ -55,7 +55,7 @@
                          :precision="2"
                          :is-editing="row.isEditing"
                          @change="() => onItemChanged(row)"/>
-          <span v-else> {{row.item.quantity ?? 0}} </span>
+          <span v-else style="color: blue;"> {{row.item.adjustedQuantity ?? '输入数量'}} </span>
         </el-table-column>
         <el-table-column label="结算单价" prop="item.adjustedPrice" width="100" align="right"  v-slot="{row}" v-if="!viewOnly">
           <inline-editor v-if="row.isEditing && !viewOnly"
@@ -64,16 +64,13 @@
                          :precision="2"
                          :is-editing="row.isEditing"
                          @change="() => onItemChanged(row)"/>
-          <span v-else> {{utils.formatter.money((row.item.adjustedPrice ?? row.item.price) || 0, {currency: settlement.currency})}} </span>
+          <span v-else style="color: blue;"> {{row.item.adjustedPrice != null ? utils.formatter.money(row.item.adjustedPrice, {currency: settlement.currency}) : '输入单价'}} </span>
         </el-table-column>
         <el-table-column label="结算总金额" prop="item.adjustedQuantity" width="100" align="right"  v-slot="{row}" v-if="!viewOnly">
-          <inline-editor v-if="row.isEditing && !viewOnly"
-                         v-model="row.item.adjustedQuantity"
-                         type="number"
-                         :precision="2"
-                         :is-editing="row.isEditing"
-                         @change="() => onItemChanged(row)"/>
-          <span v-else> {{row.item.quantity ?? 0}} </span>
+          <span v-if="row.item.adjustedPrice != null && row.item.adjustedQuantity != null">
+            {{utils.formatter.money((row.item.adjustedPrice || 0) * (row.item.adjustedQuantity || 0), {currency: settlement.currency})}}
+          </span>
+          <span v-else></span>
         </el-table-column>
         <el-table-column label="操作" width="120" align="center" header-align="center" v-slot="{row}" v-if="!viewOnly">
           <app-array-editor-state :item="row"/>
@@ -136,12 +133,6 @@ watch(items, (newItems) => {
 }, {deep: true})
 
 const ensureAdjustFields = (item: PurchaseSettlementItemDto) => {
-  if (item.adjustedPrice == null) {
-    item.adjustedPrice = item.price ?? 0
-  }
-  if (item.adjustedQuantity == null) {
-    item.adjustedQuantity = item.quantity ?? 0
-  }
 }
 
 const onItemChanged = (row: EditableItem<PurchaseSettlementItemDto>) => {
