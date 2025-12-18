@@ -1,11 +1,26 @@
 <template>
-  <div class="p-4 bg-blue-50">
+  <div class="p-4">
     <app-panel title="排产记录" :icon="List">
       <template #buttons>
         <el-button type="primary" :icon="Plus" @click="handleAdd" :disabled="!plan?.id">新增排产</el-button>
       </template>
 
       <el-table :data="plan.schedules" border empty-text="暂无排产记录" native-scrollbar show-overflow-tooltip row-key="id">
+        <el-table-column type="expand" width="50" v-slot="{row}">
+          <div class="p-4  float-right">
+            <el-table :data="row.items" border style="width: 100%">
+              <el-table-column label="颜色" prop="salesOrderItem.color" width="100"/>
+              <el-table-column label="尺码" prop="salesOrderItem.size" width="80"/>
+              <el-table-column label="订单数量" prop="salesOrderItem.totalQuantity" width="100" align="right"/>
+              <el-table-column label="已排数量" prop="planItem.scheduled" width="100" align="right"/>
+              <el-table-column label="排产数量" prop="quantity" width="185">
+                <template #default="{row}">
+                  <el-input-number v-model="row.quantity" :step="1"/>
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
+        </el-table-column>
         <el-table-column label="ID" prop="id" width="60" />
         <el-table-column label="工厂" prop="factory.name" width="200" :formatter="appGridFormatter.link(handleEdit)"/>
         <el-table-column label="工厂简称" prop="factory.shortName" width="120" />

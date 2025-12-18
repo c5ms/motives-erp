@@ -29,7 +29,7 @@
       </template>
 
       <template #data>
-        <el-table height="100%" row-key="id" border :data="productionPlanGrid.rows" highlight-current-row show-overflow-tooltip>
+        <el-table height="100%" row-key="id" border :data="productionPlanGrid.rows" highlight-current-row show-overflow-tooltip cell-class-name="bg-blue-50">
           <el-table-column type="expand" width="50" v-slot="{row}">
             <production-schedules :schedules="row.schedules" :plan="row" @refresh="handleRefreshSchedule(row)"/>
           </el-table-column>

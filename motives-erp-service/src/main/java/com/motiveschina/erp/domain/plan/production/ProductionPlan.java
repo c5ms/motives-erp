@@ -148,6 +148,7 @@ public class ProductionPlan extends AbstractDomainRoot {
 
     public void submit(ProductionSchedule schedule) {
         schedule.submit();
+
         this.tidyQty();
     }
 
