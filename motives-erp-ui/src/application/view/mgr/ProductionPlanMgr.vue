@@ -31,7 +31,7 @@
       <template #data>
         <el-table height="100%" row-key="id" border :data="productionPlanGrid.rows" highlight-current-row show-overflow-tooltip>
           <el-table-column type="expand" width="50" v-slot="{row}">
-            <production-schedules :schedules="row.schedules" :plan-id="row.id" :plan-items="row.items" @refresh="handleRefreshSchedule(row)"/>
+            <production-schedules :schedules="row.schedules" :plan="row" @refresh="handleRefreshSchedule(row)"/>
           </el-table-column>
           <el-table-column label="ID" prop="id" width="80" align="right"/>
           <el-table-column label="订单编号" prop="salesOrder.no" width="120"/>

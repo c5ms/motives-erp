@@ -32,7 +32,7 @@ public class ProductionScheduleDto {
     private FactoryVo factory;
 
     @Schema(description = "总排产数量")
-    private BigDecimal quantity;
+    private Integer quantity;
 
     @Schema(description = "排产状态")
     private ProductionScheduleStatus status;

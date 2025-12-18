@@ -45,7 +45,6 @@ public class ProductionPlanItem {
      */
     private ProductionQuantity quantity = ProductionQuantity.empty();
 
-
     /**
      * 订单明细ID
      */
@@ -80,7 +79,6 @@ public class ProductionPlanItem {
         var newDemandQty = newItem.getQuantity().getDemand();
         var oldScheduled = this.quantity.getScheduled();
         var oldProduced = this.quantity.getProduced();
-
         this.quantity = ProductionQuantity.of(newDemandQty, oldScheduled, oldProduced);
     }
 

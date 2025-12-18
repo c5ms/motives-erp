@@ -23,6 +23,8 @@ public class ProductionScheduleConverter {
 
     private final ProductionScheduleRepository productionScheduleRepository;
     private final FactoryConverter factoryConverter;
+    private final ProductionPlanConverter productionPlanConverter;
+    private final SalesOrderConverter salesOrderConverter;
 
     public Optional<ProductionScheduleDto> toDto(Long id) {
         if (null == id) {
@@ -63,6 +65,9 @@ public class ProductionScheduleConverter {
             .id(item.getId())
             .scheduleId(item.getSchedule() != null ? item.getSchedule().getId() : null)
             .planItemId(item.getPlanItem() != null ? item.getPlanItem().getId() : null)
+            .planItem(productionPlanConverter.toPlanItemVo(item.getPlanItem()))
+            .salesOrderItemId(item.getSalesOrderItemId())
+            .salesOrderItem(salesOrderConverter.toItemVo(item.getSalesOrderItemId()).orElse(null))
             .quantity(item.getQuantity())
             .build();
     }

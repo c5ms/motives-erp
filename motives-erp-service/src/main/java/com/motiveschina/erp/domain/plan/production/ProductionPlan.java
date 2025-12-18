@@ -128,17 +128,11 @@ public class ProductionPlan extends AbstractDomainRoot {
             .map(ProductionQuantity::getDemand)
             .mapToInt(NumberUtil::nullToZero)
             .sum();
-        var scheduled = activeItems.stream()
-            .map(ProductionPlanItem::getQuantity)
-            .map(ProductionQuantity::getScheduled)
-            .mapToInt(NumberUtil::nullToZero)
+        var scheduled = this.schedules.stream()
+            .filter(ProductionSchedule::isEffective)
+            .mapToInt(ProductionSchedule::getQuantity)
             .sum();
-        var produced = activeItems.stream()
-            .map(ProductionPlanItem::getQuantity)
-            .map(ProductionQuantity::getProduced)
-            .mapToInt(NumberUtil::nullToZero)
-            .sum();
-        this.quantity = ProductionQuantity.of(demand, scheduled, produced);
+        this.quantity = this.quantity.withScheduled(scheduled).withDemand(demand);
     }
 
     public Optional<ProductionPlanItem> findItem(Long itemId) {

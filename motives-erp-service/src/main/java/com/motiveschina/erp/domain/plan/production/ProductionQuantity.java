@@ -2,10 +2,7 @@ package com.motiveschina.erp.domain.plan.production;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
-import lombok.AccessLevel;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 /**
  * 生产进度数量
@@ -17,6 +14,7 @@ import lombok.Setter;
  * 生产进度：produced / demand
  */
 @Embeddable
+@With
 @Getter
 @Setter(AccessLevel.PROTECTED)
 @EqualsAndHashCode
@@ -40,16 +38,23 @@ public class ProductionQuantity {
     @Column(name = "produced_qty", nullable = false)
     private Integer produced = 0;
 
+
+
+    protected ProductionQuantity() {
+    }
+
+    public ProductionQuantity(Integer demand, Integer scheduled, Integer produced) {
+        this.setDemand(demand != null ? demand : 0);
+        this.setScheduled(scheduled != null ? scheduled : 0);
+        this.setProduced(produced != null ? produced : 0);
+    }
+
     public static ProductionQuantity empty() {
         return new ProductionQuantity();
     }
 
     public static ProductionQuantity of(Integer demand, Integer scheduled, Integer produced) {
-        var quantity = new ProductionQuantity();
-        quantity.setDemand(demand != null ? demand : 0);
-        quantity.setScheduled(scheduled != null ? scheduled : 0);
-        quantity.setProduced(produced != null ? produced : 0);
-        return quantity;
+        return new ProductionQuantity(demand, scheduled, produced);
     }
 
     public static ProductionQuantity ofDemand(Integer demandQty) {
@@ -58,4 +63,17 @@ public class ProductionQuantity {
         }
         return of(demandQty, 0, 0);
     }
+
+    public ProductionQuantity withDemand(Integer demand) {
+        return of(demand, scheduled, produced);
+    }
+
+    public ProductionQuantity withScheduled(Integer scheduled) {
+        return of(demand, scheduled, 0);
+    }
+
+    public ProductionQuantity withProduced(Integer produced) {
+        return of(demand, scheduled, produced);
+    }
+
 }

@@ -24,6 +24,7 @@ import java.util.Optional;
 @Setter(AccessLevel.PROTECTED)
 @FieldNameConstants
 public class ProductionSchedule {
+    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -47,7 +48,7 @@ public class ProductionSchedule {
      * 总排产数量
      */
     @Column(name = "schedule_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal quantity = BigDecimal.ZERO;
+    private Integer quantity = 0;
 
     /**
      * 排产明细
@@ -62,27 +63,27 @@ public class ProductionSchedule {
     @Column(name = "status", nullable = false, length = 20)
     private ProductionScheduleStatus status = ProductionScheduleStatus.DRAFT;
 
-    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
 
     public ProductionSchedule setItems(List<ProductionScheduleItem> items) {
         this.items.clear();
         this.items.addAll(items);
         this.items.forEach(item -> item.setSchedule(this));
         this.quantity = this.items.stream()
-            .map(ProductionScheduleItem::getQuantity)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
+            .mapToInt(ProductionScheduleItem::getQuantity)
+            .sum();
         return this;
     }
 
     public void submit() {
-        AssertionUtils.must(this.status == ProductionScheduleStatus.DRAFT, INVALID_STATUS);
-        AssertionUtils.must(this.items != null && !this.items.isEmpty(), SimpleErrorCode.of("NO_SCHEDULE_ITEMS", "排产记录没有明细，无法提交"));
         this.status = ProductionScheduleStatus.EFFECTIVE;
     }
 
     public void cancel() {
-        AssertionUtils.must(this.status == ProductionScheduleStatus.EFFECTIVE, INVALID_STATUS);
         this.status = ProductionScheduleStatus.CANCELLED;
+    }
+
+    public boolean isEffective(){
+        return this.status == ProductionScheduleStatus.EFFECTIVE;
     }
 
     public Optional<ProductionScheduleItem> findItem(Long itemId) {

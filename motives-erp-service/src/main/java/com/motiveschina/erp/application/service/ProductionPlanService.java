@@ -53,7 +53,11 @@ public class ProductionPlanService {
             var item = Optional.ofNullable(itemDto.getId())
                 .flatMap(schedule::findItem)
                 .orElseGet(schedule::createNewItem);
-            var planItemOpt = plan.findItem(itemDto.getPlanItemId());
+            var planItemId = itemDto.getPlanItemId();
+            if (planItemId == null) {
+                continue;
+            }
+            var planItemOpt = plan.findItem(planItemId);
             if (planItemOpt.isEmpty()) {
                 continue;
             }
@@ -70,7 +74,7 @@ public class ProductionPlanService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteSchedule(Long id) {
         var schedule = productionScheduleRepository.require(id);
-        AssertionUtils.must(schedule.getStatus() == ProductionScheduleStatus.DRAFT, ProductionSchedule.INVALID_STATUS);
+        AssertionUtils.must(schedule.getStatus() != ProductionScheduleStatus.EFFECTIVE, ProductionSchedule.INVALID_STATUS);
         productionScheduleRepository.delete(schedule);
     }
 

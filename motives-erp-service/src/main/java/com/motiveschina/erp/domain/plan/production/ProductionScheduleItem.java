@@ -40,18 +40,25 @@ public class ProductionScheduleItem {
     private ProductionSchedule schedule;
 
     /**
+     * 订单明细ID
+     */
+    @Column(name = "sales_order_item_id", nullable = false)
+    private Long salesOrderItemId;
+
+    /**
      * 排产数量
      */
     @Column(name = "schedule_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal quantity = BigDecimal.ZERO;
+    private Integer quantity = 0;
 
     public ProductionScheduleItem forPlanItem(ProductionPlanItem planItem) {
         this.planItem = planItem;
+        this.salesOrderItemId = planItem.getSalesOrderItemId();
         return this;
     }
 
-    public ProductionScheduleItem withQuantity(BigDecimal quantity) {
-        this.quantity = quantity != null ? quantity : BigDecimal.ZERO;
+    public ProductionScheduleItem withQuantity(Integer quantity) {
+        this.quantity = quantity != null ? quantity : 0;
         return this;
     }
 

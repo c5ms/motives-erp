@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.model.dto.ProductionPlanDto;
 import com.motiveschina.erp.application.model.dto.ProductionPlanItemDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleItemDto;
+import com.motiveschina.erp.application.model.vo.ProductionPlanItemVo;
 import com.motiveschina.erp.domain.plan.production.ProductionPlan;
 import com.motiveschina.erp.domain.plan.production.ProductionPlanItem;
 import com.motiveschina.erp.domain.plan.production.ProductionPlanRepository;
@@ -86,6 +87,20 @@ public class ProductionPlanConverter {
             .build();
     }
 
+    public ProductionPlanItemVo toPlanItemVo(ProductionPlanItem item) {
+        if (item == null) {
+            return null;
+        }
+        return ProductionPlanItemVo.builder()
+            .id(item.getId())
+            .type(item.getType())
+            .salesOrderItemId(item.getSalesOrderItemId())
+            .demand(item.getQuantity() != null ? item.getQuantity().getDemand() : null)
+            .scheduled(item.getQuantity() != null ? item.getQuantity().getScheduled() : null)
+            .produced(item.getQuantity() != null ? item.getQuantity().getProduced() : null)
+            .build();
+    }
+
     private List<ProductionScheduleDto> toScheduleDtos(List<ProductionSchedule> schedules) {
         if (schedules == null || schedules.isEmpty()) {
             return Collections.emptyList();
@@ -127,6 +142,9 @@ public class ProductionPlanConverter {
             .id(item.getId())
             .scheduleId(item.getSchedule() != null ? item.getSchedule().getId() : null)
             .planItemId(item.getPlanItem() != null ? item.getPlanItem().getId() : null)
+            .planItem(toPlanItemVo(item.getPlanItem()))
+            .salesOrderItemId(item.getSalesOrderItemId())
+            .salesOrderItem(salesOrderConverter.toItemVo(item.getSalesOrderItemId()).orElse(null))
             .quantity(item.getQuantity())
             .build();
     }
