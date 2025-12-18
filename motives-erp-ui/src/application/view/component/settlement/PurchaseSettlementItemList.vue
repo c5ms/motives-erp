@@ -4,7 +4,7 @@
       <span>结算订单</span>
     </template>
    <div class="relative inline-block">
-    <el-table :data="orders" border empty-text="暂无结算单" native-scrollbar row-key="id" show-overflow-tooltip>
+    <el-table :data="orders" border empty-text="暂无结算单" native-scrollbar row-key="id" show-overflow-tooltip :row-class-name="getRowClassName">
       <el-table-column label="结算编号" prop="no" width="160"   v-slot="{row}">
         <span v-if="row.no">{{ row.no }}</span>
         <span v-else class="text-gray-400">-</span>
@@ -46,11 +46,19 @@ const props = defineProps<{
   orders: SettlementOrderDto[];
   settlementStatus?: string;
   currency?: string;
+  highlightOrderId?: number;
 }>()
 
 const emits = defineEmits(['saved'])
 
 const loading = useLoading()
+
+const getRowClassName = ({row}: {row: SettlementOrderDto}) => {
+  if (props.highlightOrderId && row.id === props.highlightOrderId) {
+    return 'highlight-row';
+  }
+  return '';
+}
 
 const handleSubmit = async (row: SettlementOrderDto) => {
   if (!row.id) {
@@ -89,3 +97,11 @@ const handleDelete = async (row: SettlementOrderDto) => {
 }
 </script>
 
+<style scoped>
+:deep(.highlight-row) {
+  background-color: #e6f7ff !important;
+}
+:deep(.highlight-row:hover) {
+  background-color: #bae7ff !important;
+}
+</style>

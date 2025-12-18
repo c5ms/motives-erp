@@ -26,6 +26,10 @@ const purchaseSettlementApi = {
     return http.get<PurchaseSettlementItemDto[]>("purchaseSettlement.items", {settlementId});
   },
 
+  createOrder(command: {settlementId: number; amount?: number | null; currency?: string; paymentMethod?: string; remark?: string | null}) {
+    return http.post<SettlementOrderDto>("purchaseSettlement.createOrder", command);
+  },
+
   submitOrder(orderId: number) {
     return http.post<SettlementOrderDto>(`purchaseSettlement.submitOrder?orderId=${orderId}`);
   },

@@ -36,7 +36,7 @@
             </template>
           </el-table-column>
           <el-table-column label="采购单号" prop="purchaseOrderNo" width="140"/>
-          <el-table-column label="采购合同号" prop="purchaseContractNo" width="140"/>
+          <el-table-column label="采购合同号" prop="purchaseContractNo" width="140" :formatter="appGridFormatter.link(handleViewDetail)"/>
           <el-table-column label="供应商" width="140">
             <template #default="{row}">
               {{ row.supplier?.shortName || row.supplier?.name || '-' }}
@@ -93,6 +93,7 @@
 
 <script setup lang="ts">
 import {onMounted, ref} from "vue";
+import {useRouter} from "vue-router";
 import {Check, CheckOne, Search, Undo, Back} from "@icon-park/vue-next";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -117,6 +118,7 @@ const purchaseSettlementGrid = useDataGrid<PurchaseSettlementDto>();
 const purchaseSettlementGridParams = useDataGridParams<PurchaseSettlementQuery>({});
 const {id, backToList, openById, onBackToList} = useOpenById()
 const selectedSettlementId = ref<number | undefined>();
+const router = useRouter();
 
 const queryPurchaseSettlement = async (reset: boolean = false) => {
   try {
@@ -133,11 +135,30 @@ const handleRowChange = (row: PurchaseSettlementDto | null) => {
   selectedSettlementId.value = row?.id;
 };
 
-const handleSettlement = (row: PurchaseSettlementDto) => {
+const handleSettlement = async (row: PurchaseSettlementDto) => {
   if (!row?.id) {
     return;
   }
-  openById(row.id);
+  try {
+    await Notifier.messageConfirm('点击确认后会生成采购结算单，是否继续？');
+    const order = await purchaseSettlementApi.createOrder({
+      settlementId: row.id,
+      amount: row.unpaidAmount,
+      currency: row.currency,
+      paymentMethod: row.paymentMethod
+    });
+    Notifier.messageSuccess('结算单创建成功');
+    await queryPurchaseSettlement();
+    if (order?.id) {
+      router.push({query: {id: row.id, orderId: order.id}});
+    } else {
+      openById(row.id);
+    }
+  } catch (error: any) {
+    if (error?.message !== '操作被取消') {
+      console.error('创建结算单失败:', error);
+    }
+  }
 };
 
 const handleComplete = async (row: PurchaseSettlementDto) => {
@@ -168,6 +189,13 @@ const handleRollback = async (row: PurchaseSettlementDto) => {
     console.error('回退结算失败:', error);
     Notifier.messageError('回退失败');
   }
+};
+
+const handleViewDetail = (row: PurchaseSettlementDto) => {
+  if (!row?.id) {
+    return;
+  }
+  router.push({query: {id: row.id}});
 };
 
 onBackToList(() => queryPurchaseSettlement())

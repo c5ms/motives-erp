@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.model.command.CreateSettlementOrderCommand;
 import com.motiveschina.erp.application.model.command.PurchaseSettlementItemAdjustCommand;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
 import com.motiveschina.erp.domain.financial.Settlement;
@@ -11,11 +12,13 @@ import com.motiveschina.erp.domain.financial.SettlementRepository;
 import com.motiveschina.erp.domain.financial.SettlementStatus;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -81,6 +84,23 @@ public class PurchaseSettlementService {
         var settlement = settlementRepository.require(settlementId);
         settlement.rollback();
         return settlementRepository.save(settlement);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public SettlementOrder createOrder(CreateSettlementOrderCommand command) {
+        var settlement = settlementRepository.require(command.getSettlementId());
+        AssertionUtils.must(settlement.getStatus() != SettlementStatus.COMPLETED, SettlementOrder.SETTLEMENT_COMPLETED);
+        
+        var order = new SettlementOrder();
+        order.setSettlement(settlement);
+        order.setType(settlement.getType());
+        order.setAmount(ObjectUtils.defaultIfNull(command.getAmount(), BigDecimal.ZERO));
+        order.setCurrency(ObjectUtils.defaultIfNull(command.getCurrency(), settlement.getCurrency()));
+        order.setPaymentMethod(ObjectUtils.defaultIfNull(command.getPaymentMethod(), settlement.getPaymentMethod()));
+        order.setRemark(command.getRemark());
+        order.setStatus(SettlementOrderStatus.DRAFT);
+        
+        return settlementOrderRepository.save(order);
     }
 }
 

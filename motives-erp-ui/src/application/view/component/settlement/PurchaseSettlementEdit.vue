@@ -94,7 +94,9 @@
 </template>
 
 <script setup lang="ts">
-import {ref} from "vue";
+import {ref, nextTick} from "vue";
+import {useRouteQuery} from "@vueuse/router";
+import {useRouter} from "vue-router";
 import AppPage from "@/framework/component/AppPage.vue";
 import type PurchaseSettlementDto from "@/application/model/dto/PurchaseSettlementDto";
 import type PurchaseSettlementItemDto from "@/application/model/dto/PurchaseSettlementItemDto";
@@ -109,6 +111,7 @@ import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import PurchaseSettlementItems from "@/application/view/component/settlement/PurchaseSettlementItems.vue";
 import PurchaseSettlementOtherFeeItems from "@/application/view/component/settlement/PurchaseSettlementOtherFeeItems.vue";
+import PurchaseSettlementItemList from "@/application/view/component/settlement/PurchaseSettlementItemList.vue";
 
 const props = defineProps<{
   id: number;
@@ -119,6 +122,9 @@ const settlementItems = ref<PurchaseSettlementItemDto[]>([]);
 const otherFees = ref<PurchaseSettlementOtherFeeDto[]>([]);
 const isLoading = ref(false);
 const activeTab = ref('MATERIAL');
+const orderId = useRouteQuery<number | undefined>('orderId', undefined, {mode: 'push', transform: (value) => value ? parseInt(value + "") : undefined});
+const highlightOrderId = ref<number | undefined>();
+const router = useRouter();
 
 const loadPurchaseSettlement = async () => {
   try {
@@ -129,6 +135,11 @@ const loadPurchaseSettlement = async () => {
       settlementItems.value = await purchaseSettlementApi.items(purchaseSettlement.id);
     } else {
       settlementItems.value = [];
+    }
+    if (orderId.value) {
+      highlightOrderId.value = orderId.value;
+      await nextTick();
+      router.replace({query: {id: props.id}});
     }
 
     // TODO 后续接入后端真实数据，目前为演示使用的假数据
