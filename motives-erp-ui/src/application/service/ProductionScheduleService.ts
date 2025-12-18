@@ -3,7 +3,9 @@ import ProductionScheduleStatus from "@/application/model/enums/ProductionSchedu
 
 export default {
   canEdit(schedule: ProductionScheduleDto) {
-    return !schedule?.id || schedule.status === ProductionScheduleStatus.DRAFT.name;
+    return !schedule?.id
+      || schedule.status === ProductionScheduleStatus.DRAFT.name
+      || schedule.status === ProductionScheduleStatus.CANCELLED.name;
   },
 
   canDelete(schedule: ProductionScheduleDto) {
@@ -11,7 +13,10 @@ export default {
   },
 
   canSubmit(schedule: ProductionScheduleDto) {
-    return !!schedule?.id && schedule.status === ProductionScheduleStatus.DRAFT.name && schedule.items && schedule.items.length > 0;
+    return !!schedule?.id
+      && (schedule.status === ProductionScheduleStatus.DRAFT.name || schedule.status === ProductionScheduleStatus.CANCELLED.name )
+      && schedule.items
+      && schedule.items.length > 0;
   },
 
   canCancel(schedule: ProductionScheduleDto) {

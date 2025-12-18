@@ -6,9 +6,6 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
  * 生产需求
  * <p>
@@ -80,6 +77,10 @@ public class ProductionPlanItem {
         var oldScheduled = this.quantity.getScheduled();
         var oldProduced = this.quantity.getProduced();
         this.quantity = ProductionQuantity.of(newDemandQty, oldScheduled, oldProduced);
+    }
+
+    public void updateScheduled(Integer scheduled) {
+        this.quantity = this.quantity.withScheduled(scheduled);
     }
 
 }

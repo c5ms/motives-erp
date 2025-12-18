@@ -62,7 +62,6 @@ public class ProductionSchedule {
     @Column(name = "status", nullable = false, length = 20)
     private ProductionScheduleStatus status = ProductionScheduleStatus.DRAFT;
 
-
     public ProductionSchedule setItems(List<ProductionScheduleItem> items) {
         this.items.clear();
         this.items.addAll(items);
@@ -74,13 +73,10 @@ public class ProductionSchedule {
     }
 
     public void submit() {
-        AssertionUtils.must(this.status == ProductionScheduleStatus.DRAFT, INVALID_STATUS);
-        AssertionUtils.must(this.items != null && !this.items.isEmpty(), SimpleErrorCode.of("NO_SCHEDULE_ITEMS", "排产记录没有明细，无法提交"));
         this.status = ProductionScheduleStatus.EFFECTIVE;
     }
 
     public void cancel() {
-        AssertionUtils.must(this.status == ProductionScheduleStatus.EFFECTIVE, INVALID_STATUS);
         this.status = ProductionScheduleStatus.CANCELLED;
     }
 

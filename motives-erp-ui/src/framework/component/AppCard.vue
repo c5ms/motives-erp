@@ -8,7 +8,7 @@ const slots = defineSlots<{
 </script>
 
 <template>
-  <div class="cursor-pointer border border-gray-300  duration-150 rounded hover:bg-gray-100 hover:border-gray-400 hover:shadow hover:shadow-gray-300 flex flex-col bg-white">
+  <div class="cursor-pointer border border-gray-300  duration-150 rounded hover:bg-gray-100 hover:border-gray-400 flex flex-col bg-white">
     <div class="border-b border-b-gray-200 p-2" v-if="slots.title || slots.buttons">
       <div class="flex justify-between items-start">
         <div class="text-lg font-semibold text-gray-800 truncate">

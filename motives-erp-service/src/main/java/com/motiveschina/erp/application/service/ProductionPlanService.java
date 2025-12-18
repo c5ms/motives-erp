@@ -41,8 +41,6 @@ public class ProductionPlanService {
             .map(productionScheduleRepository::require)
             .orElseGet(ProductionSchedule::new);
 
-        AssertionUtils.must(schedule.getStatus() == ProductionScheduleStatus.DRAFT || schedule.getStatus() == null, ProductionSchedule.INVALID_STATUS);
-
         var plan = productionPlanRepository.require(planId);
         var factory = factoryRepository.require(dto.getFactoryId());
 

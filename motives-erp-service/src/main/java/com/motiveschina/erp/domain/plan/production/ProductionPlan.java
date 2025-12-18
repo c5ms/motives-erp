@@ -120,6 +120,19 @@ public class ProductionPlan extends AbstractDomainRoot {
     }
 
     private void tidyQty() {
+        var effectiveSchedules = this.schedules.stream()
+            .filter(ProductionSchedule::isEffective)
+            .toList();
+
+        for (var item : this.items) {
+            var scheduledQty = effectiveSchedules.stream()
+                .flatMap(schedule -> schedule.getItems().stream())
+                .filter(scheduleItem -> scheduleItem.getPlanItem() != null && scheduleItem.getPlanItem().equals(item))
+                .mapToInt(ProductionScheduleItem::getQuantity)
+                .sum();
+            item.updateScheduled(scheduledQty);
+        }
+
         var activeItems = this.items.stream()
             .filter(ProductionPlanItem::isActive)
             .toList();
@@ -128,8 +141,7 @@ public class ProductionPlan extends AbstractDomainRoot {
             .map(ProductionQuantity::getDemand)
             .mapToInt(NumberUtil::nullToZero)
             .sum();
-        var scheduled = this.schedules.stream()
-            .filter(ProductionSchedule::isEffective)
+        var scheduled = effectiveSchedules.stream()
             .mapToInt(ProductionSchedule::getQuantity)
             .sum();
         this.quantity = this.quantity.withScheduled(scheduled).withDemand(demand);
@@ -148,7 +160,6 @@ public class ProductionPlan extends AbstractDomainRoot {
 
     public void submit(ProductionSchedule schedule) {
         schedule.submit();
-
         this.tidyQty();
     }
 
