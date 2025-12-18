@@ -54,7 +54,7 @@
           <el-table-column label="采购类型" prop="purchaseType" width="120" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchaseType)"/>
           <el-table-column label="物料类型" prop="materialCategory" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
           <el-table-column label="采购目的" prop="purpose" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchasePurpose)"/>
-          <el-table-column label="需求数量" prop="quantity" width="100" align="right" :formatter="appGridFormatter.number()"/>
+          <el-table-column label="采购数量" prop="quantity" width="100" align="right" :formatter="appGridFormatter.number()"/>
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseOrderStatus)"/>
           <el-table-column label="合同状态" prop="materialPurchaseContract.status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseContractStatus)"/>
           <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
