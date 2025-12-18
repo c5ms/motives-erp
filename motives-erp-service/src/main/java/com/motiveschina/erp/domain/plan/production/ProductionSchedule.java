@@ -11,7 +11,6 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -75,10 +74,13 @@ public class ProductionSchedule {
     }
 
     public void submit() {
+        AssertionUtils.must(this.status == ProductionScheduleStatus.DRAFT, INVALID_STATUS);
+        AssertionUtils.must(this.items != null && !this.items.isEmpty(), SimpleErrorCode.of("NO_SCHEDULE_ITEMS", "排产记录没有明细，无法提交"));
         this.status = ProductionScheduleStatus.EFFECTIVE;
     }
 
     public void cancel() {
+        AssertionUtils.must(this.status == ProductionScheduleStatus.EFFECTIVE, INVALID_STATUS);
         this.status = ProductionScheduleStatus.CANCELLED;
     }
 

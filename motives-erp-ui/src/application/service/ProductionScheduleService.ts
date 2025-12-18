@@ -7,11 +7,11 @@ export default {
   },
 
   canDelete(schedule: ProductionScheduleDto) {
-    return !!schedule?.id && schedule.status !== ProductionScheduleStatus.EFFECTIVE.name ;
+    return !!schedule?.id && (schedule.status === ProductionScheduleStatus.DRAFT.name || schedule.status === ProductionScheduleStatus.CANCELLED.name);
   },
 
   canSubmit(schedule: ProductionScheduleDto) {
-    return !!schedule?.id && schedule.status !== ProductionScheduleStatus.EFFECTIVE.name;
+    return !!schedule?.id && schedule.status === ProductionScheduleStatus.DRAFT.name && schedule.items && schedule.items.length > 0;
   },
 
   canCancel(schedule: ProductionScheduleDto) {

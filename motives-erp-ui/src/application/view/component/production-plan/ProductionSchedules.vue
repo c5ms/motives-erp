@@ -6,23 +6,17 @@
       </template>
 
       <el-table :data="plan.schedules" border empty-text="暂无排产记录" native-scrollbar show-overflow-tooltip row-key="id">
-        <el-table-column label="ID" prop="id" width="80" align="right"/>
-        <el-table-column label="工厂" width="200" v-slot="{row}">
-          <span v-if="row.factory?.name">{{ row.factory.name }}</span>
-          <span v-else class="text-gray-400">-</span>
-        </el-table-column>
-        <el-table-column label="工厂简称" width="120" v-slot="{row}">
-          <span v-if="row.factory?.shortName">{{ row.factory.shortName }}</span>
-          <span v-else class="text-gray-400">-</span>
-        </el-table-column>
+        <el-table-column label="ID" prop="id" width="60" />
+        <el-table-column label="工厂" prop="factory.name" width="200" :formatter="appGridFormatter.link(handleEdit)"/>
+        <el-table-column label="工厂简称" prop="factory.shortName" width="120" />
         <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ProductionScheduleStatus)"/>
         <el-table-column label="排产数量" prop="quantity" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
-        <el-table-column label="操作" width="250" align="center" fixed="right" v-slot="{row}">
+        <el-table-column label="操作" width="200" align="center" fixed="right" v-slot="{row}">
           <el-button-group>
-            <el-button type="primary" :icon="Edit" @click="handleEdit(row)" :disabled="!productionScheduleService.canEdit(row)" size="small">修改</el-button>
-            <el-button type="success" :icon="Check" @click="handleSubmit(row)" :disabled="!productionScheduleService.canSubmit(row)" size="small">提交</el-button>
-            <el-button type="warning" :icon="Close" @click="handleCancel(row)" :disabled="!productionScheduleService.canCancel(row)" size="small">撤销</el-button>
-            <el-button type="danger" :icon="Delete" @click="handleDelete(row)" :disabled="!productionScheduleService.canDelete(row)" size="small">删除</el-button>
+            <el-button v-if="productionScheduleService.canEdit(row)" type="primary" :icon="Edit" @click="handleEdit(row)" size="small">修改</el-button>
+            <el-button v-if="productionScheduleService.canSubmit(row)" type="success" :icon="Check" @click="handleSubmit(row)" size="small">提交</el-button>
+            <el-button v-if="productionScheduleService.canCancel(row)" type="warning" :icon="Close" @click="handleCancel(row)" size="small">撤销</el-button>
+            <el-button v-if="productionScheduleService.canDelete(row)" type="danger" :icon="Delete" @click="handleDelete(row)" size="small">删除</el-button>
           </el-button-group>
         </el-table-column>
       </el-table>
@@ -35,30 +29,24 @@
             <el-button :loading="scheduleEditor.isWriting" @click="saveSchedule"  :icon="Save" :disabled="!productionScheduleService.canEdit(scheduleEditor.data)">保存排产</el-button>
           </el-button-group>
         </template>
-
-        <template #default>
-          <div class="px-4">
-            <el-form ref="scheduleFormRef" :model="scheduleEditor.data" @submit.prevent label-width="6em">
-
-              <el-form-item label="生产工厂" prop="factoryId" :rules="[{required: true, message: '请选择工厂', trigger: 'change'}]">
-                <factory-select v-model="scheduleEditor.data.factoryId" placeholder="请选择工厂" style="width: 100%"/>
-              </el-form-item>
-
-              <el-table :data="scheduleEditor.data.items" border style="width: 100%">
-                <el-table-column label="颜色" prop="salesOrderItem.color" width="100"/>
-                <el-table-column label="尺码" prop="salesOrderItem.size" width="80"/>
-                <el-table-column label="订单数量" prop="salesOrderItem.totalQuantity" width="100" align="right"/>
-                <el-table-column label="已排数量" prop="planItem.scheduled" width="100" align="right"/>
-                <el-table-column label="排产数量" prop="quantity" width="200">
-                  <template #default="{row}">
-                    <el-input-number v-model="row.quantity" :precision="2" :min="0" :step="1" style="width: 100%"/>
-                  </template>
-                </el-table-column>
-              </el-table>
-
-            </el-form>
-          </div>
-        </template>
+        <div class="px-4">
+          <el-form ref="scheduleFormRef" :model="scheduleEditor.data" @submit.prevent label-width="6em">
+            <el-form-item label="生产工厂" prop="factoryId" :rules="[{required: true, message: '请选择工厂', trigger: 'change'}]">
+              <factory-select v-model="scheduleEditor.data.factoryId" placeholder="请选择工厂" style="width: 100%"/>
+            </el-form-item>
+            <el-table :data="scheduleEditor.data.items" border style="width: 100%">
+              <el-table-column label="颜色" prop="salesOrderItem.color" width="100"/>
+              <el-table-column label="尺码" prop="salesOrderItem.size" width="80"/>
+              <el-table-column label="订单数量" prop="salesOrderItem.totalQuantity" width="100" align="right"/>
+              <el-table-column label="已排数量" prop="planItem.scheduled" width="100" align="right"/>
+              <el-table-column label="排产数量" prop="quantity" width="200">
+                <template #default="{row}">
+                  <el-input-number v-model="row.quantity" :step="1"/>
+                </template>
+              </el-table-column>
+            </el-table>
+          </el-form>
+        </div>
       </app-editor-view>
     </app-editor-window>
   </div>

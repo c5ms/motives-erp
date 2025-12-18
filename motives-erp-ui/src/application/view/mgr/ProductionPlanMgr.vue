@@ -33,7 +33,7 @@
           <el-table-column type="expand" width="50" v-slot="{row}">
             <production-schedules :schedules="row.schedules" :plan="row" @refresh="handleRefreshSchedule(row)"/>
           </el-table-column>
-          <el-table-column label="ID" prop="id" width="80" align="right"/>
+          <el-table-column label="ID" prop="id" width="60"/>
           <el-table-column label="订单编号" prop="salesOrder.no" width="120"/>
           <el-table-column label="客户订单号" prop="salesOrder.customerOrderNo" width="120" v-slot="{row}">
             <span>{{ row.salesOrder?.customerOrderNo }}{{ row.salesOrder?.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '' }}</span>

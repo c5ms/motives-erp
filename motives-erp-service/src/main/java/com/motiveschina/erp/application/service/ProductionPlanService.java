@@ -74,7 +74,7 @@ public class ProductionPlanService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteSchedule(Long id) {
         var schedule = productionScheduleRepository.require(id);
-        AssertionUtils.must(schedule.getStatus() != ProductionScheduleStatus.EFFECTIVE, ProductionSchedule.INVALID_STATUS);
+        AssertionUtils.must(schedule.getStatus() == ProductionScheduleStatus.DRAFT || schedule.getStatus() == ProductionScheduleStatus.CANCELLED, ProductionSchedule.INVALID_STATUS);
         productionScheduleRepository.delete(schedule);
     }
 
