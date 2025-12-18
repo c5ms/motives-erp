@@ -239,7 +239,6 @@ const saveAll = async () => {
     emits('saved')
   } catch (e) {
     console.error('保存结算物料项明细失败:', e)
-    Notifier.messageError('保存失败: ' + (e as Error).message)
   } finally {
     loading.finishLoading()
   }

@@ -31,7 +31,9 @@
                 :orders="row.orders || []"
                 :settlement-status="row.status"
                 :currency="row.currency"
+                :settlement-id="row.id"
                 @saved="queryPurchaseSettlement"
+                @view-order="handleViewOrder"
               />
             </template>
           </el-table-column>
@@ -197,6 +199,10 @@ const handleViewDetail = (row: PurchaseSettlementDto) => {
   }
   sessionStorage.setItem(`purchaseSettlement_${row.id}_viewOnly`, 'true');
   router.push({query: {id: row.id}});
+};
+
+const handleViewOrder = (data: {settlementId: number; orderId: number; orderNo?: string}) => {
+  router.push({query: {id: data.settlementId, orderId: data.orderId, orderNo: data.orderNo}});
 };
 
 onBackToList(() => queryPurchaseSettlement())
