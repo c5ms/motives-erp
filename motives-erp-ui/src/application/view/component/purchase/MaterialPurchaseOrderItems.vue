@@ -43,11 +43,20 @@
             <el-table-column label="需求数量" prop="demandQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
             <el-table-column label="已采数量" prop="acquiredQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
             <el-table-column label="待采数量" prop="pendingQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
+            <el-table-column label="需求转换数量" width="120" align="right" v-slot="{row: detail}">
+              {{ calculateDemandConversionQty(detail) }}
+            </el-table-column>
             <el-table-column label="采购数量" prop="quantity" width="100" align="right">
               <template #default="{row: detail}">
                 <inline-editor v-if="parentRow.isEditing" v-model="detail.quantity" type="number" :precision="2" :is-editing="parentRow.isEditing" @change="handleInlineDetailChange(parentRow, detail)"/>
                 <span v-else>{{ detail.quantity != null ? utils.formatter.number(detail.quantity, {digits: 2}) : '-' }}</span>
               </template>
+            </el-table-column>
+            <el-table-column label="多采数量" width="100" align="right" v-slot="{row: detail}">
+              {{ calculateOverPurchaseQty(detail) }}
+            </el-table-column>
+            <el-table-column label="多采比率" width="100" align="right" v-slot="{row: detail}">
+              {{ calculateOverPurchaseRatio(detail) }}
             </el-table-column>
             <el-table-column label="采购单价" prop="price" width="100" align="right">
               <template #default="{row: detail}">
@@ -64,7 +73,7 @@
       <el-table-column label="订单编号" prop="item.salesOrderNo" width="120"/>
       <el-table-column label="客户订单号" prop="item.salesOrderCustomerOrderNo" width="150"/>
       <el-table-column label="款号" prop="item.salesOrderStyleNo" width="100"/>
-      <el-table-column label="物料类别" prop="item.materialCategory" width="120" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
+      <el-table-column label="物料类别" prop="item.materialCategory" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
       <el-table-column label="物料" width="150" v-slot="{row}">
         <span>{{ getMaterialName(row.item) || '-' }}</span>
       </el-table-column>
@@ -81,7 +90,7 @@
       <el-table-column label="含税总金额" prop="item.totalAmountWithTax" width="140" align="right" v-slot="{row}">
         <span>{{ row.item.totalAmountWithTax != null ? utils.formatter.money(row.item.totalAmountWithTax, {currency: order.currency}) : '-' }}</span>
       </el-table-column>
-      <el-table-column label="操作" width="180" align="center" fixed="right" v-slot="{row}">
+      <el-table-column label="操作" width="100" align="center" fixed="right" v-slot="{row}">
         <el-button-group>
           <el-button type="primary" :icon="Edit" @click="startEdit(row)" :disabled="row.isEditing" size="small"/>
           <el-button type="warning" :icon="Delete" @click="markDeleted(row)" size="small"/>
@@ -488,6 +497,54 @@ const calculateItemFromDetails = (item: MaterialPurchaseItemDto) => {
 const handleInlineDetailChange = (itemRow: EditableItem<MaterialPurchaseItemDto>, _detail: MaterialPurchaseDetailDto) => {
   markChanged(itemRow)
   calculateItemFromDetails(itemRow.item)
+}
+
+const calculateDemandConversionQty = (detail: MaterialPurchaseDetailDto): string => {
+  const demandQty = detail.demandQty
+  const conversionRate = detail.supplierMaterial?.conversionRate
+  if (demandQty == null || conversionRate == null || conversionRate === 0) {
+    return '-'
+  }
+  const result = demandQty / conversionRate
+  return utils.formatter.number(result, {digits: 2})
+}
+
+const calculateOverPurchaseQty = (detail: MaterialPurchaseDetailDto): string => {
+  const quantity = detail.quantity
+  const demandConversionQty = calculateDemandConversionQtyValue(detail)
+  if (quantity == null || demandConversionQty == null) {
+    return '-'
+  }
+  const result = quantity - demandConversionQty
+  return utils.formatter.number(result, {digits: 2})
+}
+
+const calculateOverPurchaseRatio = (detail: MaterialPurchaseDetailDto): string => {
+  const demandConversionQty = calculateDemandConversionQtyValue(detail)
+  const overPurchaseQty = calculateOverPurchaseQtyValue(detail)
+  if (demandConversionQty == null || demandConversionQty === 0 || overPurchaseQty == null) {
+    return '-'
+  }
+  const result = (overPurchaseQty / demandConversionQty) * 100
+  return utils.formatter.number(result, {digits: 2}) + '%'
+}
+
+const calculateDemandConversionQtyValue = (detail: MaterialPurchaseDetailDto): number | null => {
+  const demandQty = detail.demandQty
+  const conversionRate = detail.supplierMaterial?.conversionRate
+  if (demandQty == null || conversionRate == null || conversionRate === 0) {
+    return null
+  }
+  return demandQty / conversionRate
+}
+
+const calculateOverPurchaseQtyValue = (detail: MaterialPurchaseDetailDto): number | null => {
+  const quantity = detail.quantity
+  const demandConversionQty = calculateDemandConversionQtyValue(detail)
+  if (quantity == null || demandConversionQty == null) {
+    return null
+  }
+  return quantity - demandConversionQty
 }
 
 const openSupplierMaterialDialog = (itemRow: EditableItem<MaterialPurchaseItemDto>, detail: MaterialPurchaseDetailDto) => {
