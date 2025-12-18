@@ -17,18 +17,23 @@
         </app-grid-params-field>
       </template>
 
-      <template #title>
-        <el-button type="success" :icon="Check" @click="handleSettlement" :disabled="!selectedSettlementId">结算</el-button>
-        <el-button type="warning" :icon="Check" @click="handlePartialSettlement" :disabled="!selectedSettlementId">部分结算</el-button>
-      </template>
-
       <template #buttons>
         <el-button type="primary" :icon="Search" @click="queryPurchaseSettlement()">查询</el-button>
         <el-button type="primary" :icon="Undo" @click="queryPurchaseSettlement(true)">重置</el-button>
       </template>
 
       <template #data>
-        <el-table height="100%" row-key="id" border :data="purchaseSettlementGrid.rows" highlight-current-row show-overflow-tooltip @current-change="handleRowChange">
+        <el-table height="100%" row-key="id" border :data="purchaseSettlementGrid.rows" highlight-current-row show-overflow-tooltip @current-change="handleRowChange" native-scrollbar cell-class-name="bg-blue-100">
+          <el-table-column type="expand" width="50">
+            <template #default="{row}">
+              <purchase-settlement-item-list
+                :key="row.id"
+                :orders="row.orders || []"
+                :settlement-status="row.status"
+                :currency="row.currency"
+              />
+            </template>
+          </el-table-column>
           <el-table-column label="采购单号" prop="purchaseOrderNo" width="140"/>
           <el-table-column label="采购合同号" prop="purchaseContractNo" width="140"/>
           <el-table-column label="供应商" width="140">
@@ -70,6 +75,9 @@
           <el-table-column label="币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(bizDictionary.Currency)"/>
           <el-table-column label="结汇方式" prop="paymentMethod" width="120" :formatter="appGridFormatter.dict(bizDictionary.PaymentMethod)"/>
           <el-table-column label="结算生成时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="操作" width="100" fixed="right" align="center" v-slot="{row}">
+            <el-button type="success" :icon="Check" @click="handleSettlement(row)">结算</el-button>
+          </el-table-column>
         </el-table>
       </template>
     </app-grid-view>
@@ -96,11 +104,10 @@ import type PurchaseSettlementQuery from "@/application/model/query/PurchaseSett
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import PurchaseSettlementEdit from "@/application/view/component/settlement/PurchaseSettlementEdit.vue";
+import PurchaseSettlementItemList from "@/application/view/component/settlement/PurchaseSettlementItemList.vue";
 import {SystemFormats} from "@/application/common/const.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
-import salesOrderUtils from "@/application/service/SalesOrderService.ts";
-import InlineEditor from "@/application/view/component/common/InlineEditor.vue";
 
 const purchaseSettlementGrid = useDataGrid<PurchaseSettlementDto>();
 const purchaseSettlementGridParams = useDataGridParams<PurchaseSettlementQuery>({});
@@ -122,18 +129,11 @@ const handleRowChange = (row: PurchaseSettlementDto | null) => {
   selectedSettlementId.value = row?.id;
 };
 
-const handleSettlement = () => {
-  if (!selectedSettlementId.value) {
+const handleSettlement = (row: PurchaseSettlementDto) => {
+  if (!row?.id) {
     return;
   }
-  openById(selectedSettlementId.value);
-};
-
-const handlePartialSettlement = () => {
-  if (!selectedSettlementId.value) {
-    return;
-  }
-  openById(selectedSettlementId.value);
+  openById(row.id);
 };
 
 onBackToList(() => queryPurchaseSettlement())
