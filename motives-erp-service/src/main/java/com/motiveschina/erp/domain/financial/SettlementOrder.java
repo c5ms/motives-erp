@@ -73,7 +73,7 @@ public class SettlementOrder extends AbstractDomainRoot {
     /**
      * 状态
      */
-     @Enumerated(EnumType.STRING)
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
     private SettlementOrderStatus status = SettlementOrderStatus.DRAFT;
 
