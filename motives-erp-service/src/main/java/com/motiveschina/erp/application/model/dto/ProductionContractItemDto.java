@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.application.model.vo.ProductionScheduleVo;
 import com.motiveschina.erp.application.model.vo.SalesOrderVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
@@ -37,11 +38,14 @@ public class ProductionContractItemDto {
     private String currency;
 
     @Schema(description = "数量")
-    private BigDecimal quantity;
+    private Integer quantity;
 
     @Schema(description = "总金额")
     private BigDecimal totalAmount;
 
     @Schema(description = "订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SalesOrderVo salesOrder;
+
+    @Schema(description = "排产计划信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private ProductionScheduleVo schedule;
 }

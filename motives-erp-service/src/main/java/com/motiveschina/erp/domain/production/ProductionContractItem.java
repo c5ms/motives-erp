@@ -32,18 +32,18 @@ public class ProductionContractItem extends AbstractDomainRoot {
     @Column(name = "currency", length = 20)
     private String currency;
 
-    @Column(name = "quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal quantity = BigDecimal.ZERO;
+    @Column(name = "quantity", nullable = false)
+    private Integer quantity = 0;
 
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount;
 
     public void tidy() {
-        if (this.unitPrice == null || this.quantity == null || this.quantity.compareTo(BigDecimal.ZERO) == 0) {
+        if (this.unitPrice == null || this.quantity == null || this.quantity == 0) {
             this.totalAmount = BigDecimal.ZERO;
             return;
         }
-        this.totalAmount = this.unitPrice.multiply(this.quantity)
+        this.totalAmount = this.unitPrice.multiply(BigDecimal.valueOf(this.quantity))
             .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
     }
 }
