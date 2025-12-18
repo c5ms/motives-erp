@@ -86,7 +86,7 @@
 
 <script setup lang="ts">
 import {computed, ref, watch} from "vue";
-import {Back, Check, Delete, Edit, List, Plus} from "@icon-park/vue-next";
+import {Back, Check, Delete, Edit, List} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {MaterialPurchaseItemDto} from "@/application/model/dto/MaterialPurchaseItemDto.ts";
 import type {MaterialPurchaseOrderDto} from "@/application/model/dto/MaterialPurchaseOrderDto.ts";
@@ -127,8 +127,6 @@ const {
   markDeleted,
   startEdit,
   startEditAll,
-  addItem,
-  getChangedItems,
   merge,
   restore,
   initial,
@@ -188,8 +186,8 @@ const calculateItemFromDetails = () => {
   
   // 计算不含税总金额：含税总金额 / (1 + 税率/100)
   const taxRate = props.order.taxRate || 0
-  let totalAmount = 0
-  let taxAmount = 0
+  let totalAmount: number
+  let taxAmount: number
   if (taxRate > 0) {
     const divisor = 1 + (taxRate / 100)
     totalAmount = totalAmountWithTax / divisor

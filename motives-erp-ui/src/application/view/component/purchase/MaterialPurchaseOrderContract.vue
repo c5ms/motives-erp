@@ -299,8 +299,5 @@ const handlePrint = async () => {
 }
 
 /* 改成蓝色 */
-.png-blue {
-  filter: invert(30%) sepia(100%) saturate(5000%) hue-rotate(220deg) brightness(90%) contrast(100%);
-}
 </style>
 

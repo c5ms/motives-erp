@@ -183,7 +183,7 @@
 
 <script setup lang="ts">
 import {computed, ref, toRefs, useTemplateRef, watch} from "vue";
-import {Back, Check, Delete, Edit, List, Plan, Plus, Refresh, Search, Undo} from "@icon-park/vue-next";
+import {Back, Check, Delete, Edit, List, Plan, Refresh, Search, Undo} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {MaterialPurchaseOrderDto} from "@/application/model/dto/MaterialPurchaseOrderDto.ts";
 import type {MaterialPurchaseItemDto} from "@/application/model/dto/MaterialPurchaseItemDto.ts";
@@ -193,7 +193,6 @@ import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import XEUtils from "xe-utils/ctor";
-import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import InlineEditor from "@/application/view/component/common/InlineEditor.vue";
@@ -466,8 +465,8 @@ const calculateItemFromDetails = (item: MaterialPurchaseItemDto) => {
   
   // 计算不含税总金额：含税总金额 / (1 + 税率/100)
   const taxRate = (order.value?.taxRate ?? 0) as number
-  let totalAmount = 0
-  let taxAmount = 0
+  let totalAmount: number
+  let taxAmount: number
   if (taxRate > 0) {
     const divisor = 1 + (taxRate / 100)
     totalAmount = totalAmountWithTax / divisor
@@ -487,27 +486,6 @@ const calculateItemFromDetails = (item: MaterialPurchaseItemDto) => {
 }
 
 const handleInlineDetailChange = (itemRow: EditableItem<MaterialPurchaseItemDto>, _detail: MaterialPurchaseDetailDto) => {
-  markChanged(itemRow)
-  calculateItemFromDetails(itemRow.item)
-}
-
-const handleSupplierMaterialChange = (itemRow: EditableItem<MaterialPurchaseItemDto>, detail: MaterialPurchaseDetailDto) => {
-  if (detail.supplierMaterialId) {
-    const sm = supplierMaterials.value.find(sm => sm.id === detail.supplierMaterialId)
-    detail.supplierMaterial = sm ? {
-      id: sm.id,
-      name: sm.name,
-      supplierProductNo: sm.supplierProductNo,
-      unit: sm.unit,
-      specification: sm.specification,
-      composition: sm.composition,
-      width: sm.width,
-      gramWeight: sm.gramWeight,
-      conversionRate: sm.conversionRate
-    } as any : undefined
-  } else {
-    detail.supplierMaterial = undefined
-  }
   markChanged(itemRow)
   calculateItemFromDetails(itemRow.item)
 }

@@ -182,6 +182,10 @@ public class MaterialPurchaseOrderService {
             }
         }
 
+        // 重新计算采购单的采购数量和费用
+        order.calculateFromItems();
+        materialPurchaseOrderRepository.save(order);
+
         return saved;
     }
 
@@ -219,7 +223,9 @@ public class MaterialPurchaseOrderService {
         var saved = new ArrayList<MaterialPurchaseDetail>();
 
         // 提取所有 materialId 和 supplierMaterialId 进行批量查询
-        assert detailDtos != null;
+        if (detailDtos == null) {
+            return saved;
+        }
         Set<Long> materialIds = detailDtos.stream()
             .map(MaterialPurchaseDetailDto::getMaterialId)
             .filter(Objects::nonNull)

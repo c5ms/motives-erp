@@ -15,6 +15,7 @@
           &nbsp;
           <el-button-group>
             <el-button type="success" :icon="Check" @click="handleSubmit()" v-if="materialPurchaseOrderUtils.canSubmit(orderDetail.data!)" :loading="orderDetail.isWriting">提交</el-button>
+            <el-button type="warning" :icon="Close" @click="handleRevoke()" v-if="materialPurchaseOrderUtils.canRevoke(orderDetail.data!)" :loading="orderDetail.isWriting">撤销</el-button>
             <el-button type="danger" :icon="Delete" @click="handleDelete()" v-if="materialPurchaseOrderUtils.canDelete(orderDetail.data!)" :loading="orderDetail.isWriting">删除</el-button>
           </el-button-group>
         </template>
@@ -137,7 +138,7 @@ import AppPage from "@/framework/component/AppPage.vue";
 import type {MaterialPurchaseOrderDto} from "@/application/model/dto/MaterialPurchaseOrderDto.ts";
 import materialPurchaseOrderApi from "@/application/api/materialPurchaseOrderApi.ts";
 import notifier from "@/framework/util/Notifier.ts";
-import {Back, Check, Delete, Edit, FileText} from "@icon-park/vue-next";
+import {Back, Check, Close, Delete, Edit, FileText} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 // @ts-ignore
@@ -182,8 +183,7 @@ const loadOrder = async () => {
     orderDetail.load(order)
     // 加载采购项目列表以计算采购数量
     if (order.id) {
-      const items = await materialPurchaseOrderApi.listItems(order.id);
-      purchaseItems.value = items;
+      purchaseItems.value = await materialPurchaseOrderApi.listItems(order.id);
       // 更新订单的采购数量
       orderDetail.data.quantity = totalQuantity.value;
     }
@@ -199,8 +199,7 @@ const handleItemsSaved = async () => {
   // 重新加载采购项目列表以更新采购数量
   if (orderDetail.data?.id) {
     try {
-      const items = await materialPurchaseOrderApi.listItems(orderDetail.data.id);
-      purchaseItems.value = items;
+      purchaseItems.value = await materialPurchaseOrderApi.listItems(orderDetail.data.id);
       // 更新订单的采购数量
       orderDetail.data.quantity = totalQuantity.value;
     } catch (error) {
@@ -238,6 +237,24 @@ const handleSubmit = async () => {
     notifier.messageSuccess('采购订单提交成功');
     emits('submit');
     await loadOrder()
+  } finally {
+    orderDetail.finishWriting();
+  }
+};
+
+const handleRevoke = async () => {
+  try {
+    await notifier.messageConfirm('确认撤销该采购订单吗？');
+    orderDetail.startWriting();
+    const resp = await materialPurchaseOrderApi.revoke(orderDetail.data!.id!);
+    orderDetail.merge(resp);
+    orderDetail.endEdit();
+    notifier.messageSuccess('采购订单撤销成功');
+    emits('saved');
+    await loadOrder();
+  } catch (error) {
+    console.error('撤销采购订单失败:', error);
+    notifier.messageError('撤销失败: ' + (error as Error).message);
   } finally {
     orderDetail.finishWriting();
   }

@@ -150,4 +150,48 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
         this.status = MaterialPurchaseOrderStatus.DRAFT;
     }
 
+    /**
+     * 根据采购项目重新计算采购数量和费用
+     */
+    public void calculateFromItems() {
+        if (this.items == null || this.items.isEmpty()) {
+            this.quantity = BigDecimal.ZERO;
+            this.materialPurchaseOrderFee = MaterialPurchaseFee.empty();
+            return;
+        }
+
+        // 计算采购数量：所有采购项目的数量求和
+        this.quantity = this.items.stream()
+            .map(MaterialPurchaseItem::getQuantity)
+            .filter(qty -> qty != null)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        // 计算费用：所有采购项目的费用求和
+        BigDecimal totalAmountWithTax = this.items.stream()
+            .map(item -> item.getMaterialPurchaseItemFee() != null 
+                ? item.getMaterialPurchaseItemFee().getTotalAmountWithTax() 
+                : BigDecimal.ZERO)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal totalAmount = this.items.stream()
+            .map(item -> item.getMaterialPurchaseItemFee() != null 
+                ? item.getMaterialPurchaseItemFee().getTotalAmount() 
+                : BigDecimal.ZERO)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal taxAmount = this.items.stream()
+            .map(item -> item.getMaterialPurchaseItemFee() != null 
+                ? item.getMaterialPurchaseItemFee().getTaxAmount() 
+                : BigDecimal.ZERO)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        // 更新费用
+        if (this.materialPurchaseOrderFee == null) {
+            this.materialPurchaseOrderFee = MaterialPurchaseFee.empty();
+        }
+        this.materialPurchaseOrderFee.setTotalAmountWithTax(totalAmountWithTax);
+        this.materialPurchaseOrderFee.setTotalAmount(totalAmount);
+        this.materialPurchaseOrderFee.setTaxAmount(taxAmount);
+    }
+
 }

@@ -48,10 +48,9 @@
           <el-table-column label="采购类型" prop="purchaseType" width="120" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchaseType)"/>
           <el-table-column label="物料类型" prop="materialCategory" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
           <el-table-column label="采购目的" prop="purpose" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchasePurpose)"/>
-          <el-table-column label="需求数量" prop="demandQty" width="100" align="right" :formatter="appGridFormatter.number()"/>
+          <el-table-column label="需求数量" prop="quantity" width="100" align="right" :formatter="appGridFormatter.number()"/>
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseOrderStatus)"/>
-          <el-table-column label="合同状态" prop="contractStatus" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseContractStatus)"/>
-          <el-table-column label="合同号" prop="customContractNo" width="120"/>
+          <el-table-column label="合同状态" prop="materialPurchaseContract.status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseContractStatus)"/>
           <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
@@ -95,9 +94,6 @@
           </el-form-item>
           <el-form-item label="币种" prop="currency" :rules="[{required:true,message:'请选择币种'}]">
             <app-dict-select v-model="orderCreator.data.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种"/>
-          </el-form-item>
-          <el-form-item label="需求数量" prop="demandQty" :rules="[{type:'number',min:0,message:'需求数量必须大于等于0'}]">
-            <el-input-number v-model="orderCreator.data.demandQty" :precision="2" :min="0" :controls="false" style="width: 100%" placeholder="请输入需求数量"/>
           </el-form-item>
           <el-form-item label="备注" prop="remark" class="col-span-2">
             <el-input v-model.trim="orderCreator.data.remark" type="textarea" :rows="3" maxlength="500" clearable placeholder="请输入备注信息"/>
@@ -182,8 +178,7 @@ const deleteOrder = async (order: MaterialPurchaseOrderDto) => {
 const handleCreateOrder = async () => {
   orderCreator.edit({
     status: MaterialPurchaseOrderStatus.DRAFT.name,
-    taxRate: 0,
-    demandQty: 0
+    taxRate: 0
   });
 };
 
@@ -200,7 +195,12 @@ const handleCopyOrder = async (order: MaterialPurchaseOrderDto) => {
       delete copy.version;
       delete copy.no;
       copy.status = MaterialPurchaseOrderStatus.DRAFT.name;
-      copy.contractStatus = MaterialPurchaseContractStatus.DRAFT.name;
+      if (copy.materialPurchaseContract) {
+        copy.materialPurchaseContract.id = undefined;
+        copy.materialPurchaseContract.version = undefined;
+        copy.materialPurchaseContract.no = undefined;
+        copy.materialPurchaseContract.status = MaterialPurchaseContractStatus.DRAFT.name;
+      }
       copy.createAt = undefined;
       copy.updateAt = undefined;
       orderCreator.edit(copy);
