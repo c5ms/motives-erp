@@ -27,7 +27,13 @@
         <el-table height="100%" row-key="id" border :data="contractGrid.rows" highlight-current-row show-overflow-tooltip>
           <el-table-column label="合同编号" prop="no" width="140" :formatter="appGridFormatter.link(handleOpenContract)"/>
           <el-table-column label="加工厂" prop="factory.name" width="120"/>
+          <el-table-column label="公司抬头" prop="companyProfile.name" width="120"/>
+          <el-table-column label="签订日期" prop="signingDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="总加工数量" prop="totalQuantity" width="100" align="right" :formatter="appGridFormatter.number()"/>
           <el-table-column label="总金额" prop="totalAmount" width="120" align="right" :formatter="appGridFormatter.number()"/>
+          <el-table-column label="付款方式" prop="paymentMethod" width="100" align="center" :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)"/>
+          <el-table-column label="付款币种" prop="paymentCurrency" width="100" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
+          <el-table-column label="收款工厂" prop="receivingFactory.name" width="120"/>
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ProductionContractStatus)"/>
           <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
@@ -84,6 +90,7 @@ import {get} from "@vueuse/core";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import productionContractUtils from "@/application/service/ProductionContractService.ts";
+import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 
 const contractGrid = useDataGrid<ProductionContractDto>();
 const contractGridParams = useDataGridParams<ProductionContractQuery>({})

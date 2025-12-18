@@ -29,6 +29,7 @@ import NotFound from "@/application/page/NotFound.vue";
 import ProductionOrderMgr from "@/application/view/mgr/ProductionOrderMgr.vue";
 import MaterialPurchaseOrderMgr from "@/application/view/mgr/MaterialPurchaseOrderMgr.vue";
 import ProductionContractMgr from "@/application/view/mgr/ProductionContractMgr.vue";
+import ProductionScheduleMgr from "@/application/view/mgr/ProductionScheduleMgr.vue";
 
 export default createApplication({
   useAuth: false,
@@ -81,6 +82,7 @@ export default createApplication({
       icon: markRaw(FactoryBuilding),
       children: [
         {label: "生产规划", name: SystemPages.production_plan_mgr, path: "/ProductionPlanMgr", component: ProductionPlanMgr},
+        {label: "排产计划表", name: SystemPages.production_schedule_mgr, path: "/ProductionScheduleMgr", component: ProductionScheduleMgr},
         {label: "加工合同", name: SystemPages.production_contract_mgr, path: "/ProductionContractMgr", component: ProductionContractMgr},
       ]
     },
