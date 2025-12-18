@@ -14,55 +14,41 @@
                 show-summary
                 :summary-method="summaryMethod"
                 native-scrollbar>
-        <el-table-column label="订单编号" prop="item.salesOrder.no" width="120" header-align="center" v-slot="{row}">
+        <el-table-column label="订单编号" prop="item.salesOrder.no" width="120"  v-slot="{row}">
           <span>{{ row.item.salesOrder?.no || '-' }}</span>
         </el-table-column>
-        <el-table-column label="款号" prop="item.salesOrder.styleNo" width="120" header-align="center" v-slot="{row}">
+        <el-table-column label="款号" prop="item.salesOrder.styleNo" width="120"  v-slot="{row}">
           <span>{{ row.item.salesOrder?.styleNo || '-' }}</span>
         </el-table-column>
-        <el-table-column label="客户订单号" prop="item.salesOrder.customerOrderNo" width="160" header-align="center" v-slot="{row}">
+        <el-table-column label="客户订单号" prop="item.salesOrder.customerOrderNo" width="160"  v-slot="{row}">
           <span>
             {{row.item.salesOrder.customerOrderNo + (row.item.salesOrder.customerOrderItemNo ? '-' + row.item.salesOrder.customerOrderItemNo : '') }}
           </span>
         </el-table-column>
-        <el-table-column label="物料" prop="item.supplierMaterial.name" width="130" header-align="center" v-slot="{row}">
+        <el-table-column label="物料" prop="item.supplierMaterial.name" width="130"  v-slot="{row}">
           <span>{{ row.item.supplierMaterial?.name || '-' }}</span>
         </el-table-column>
-        <el-table-column label="颜色" prop="item.supplierMaterial.name" width="130" header-align="center" v-slot="{row}">
+        <el-table-column label="颜色" prop="item.supplierMaterial.name" width="130"  v-slot="{row}">
           <span>{{ row.item.supplierMaterial?.name || '-' }}</span>
         </el-table-column>
-        <el-table-column label="规格说明" prop="item.supplierMaterial.specification" width="160" header-align="center" v-slot="{row}">
+        <el-table-column label="规格说明" prop="item.supplierMaterial.specification" width="160"  v-slot="{row}">
           <span>{{ row.item.supplierMaterial?.specification || '-' }}</span>
         </el-table-column>
-        <el-table-column label="已结算数量" prop="item.settledQuantity" width="100" align="right" header-align="center" v-slot="{row}">
+        <el-table-column label="已结数量" prop="item.settledQuantity" width="100" align="right"  v-slot="{row}">
           <span>{{ row.item.settledQuantity ?? 0 }}</span>
         </el-table-column>
-        <el-table-column label="采购单价" prop="item.price" width="100" align="right" header-align="center" v-slot="{row}">
-          <span>{{ utils.formatter.money(row.item.price || 0, {currency: settlement.currency}) }}</span>
-        </el-table-column>
-        <el-table-column label="采购数量" prop="item.quantity" width="100" align="right" header-align="center" v-slot="{row}">
+        <el-table-column label="订单数量" prop="item.quantity" width="100" align="right"  v-slot="{row}">
           <span>{{ row.item.quantity ?? 0 }}</span>
         </el-table-column>
-        <el-table-column label="采购总金额" prop="purchaseTotalAmount" width="140" align="right" header-align="center" v-slot="{row}">
+        <el-table-column label="订单单价" prop="item.price" width="100" align="right"  v-slot="{row}">
+          <span>{{ utils.formatter.money(row.item.price || 0, {currency: settlement.currency}) }}</span>
+        </el-table-column>
+        <el-table-column label="订单总金额" prop="purchaseTotalAmount" width="140" align="right" v-slot="{row}">
           <span>
-            {{
-              utils.formatter.money(
-                (row.item.price || 0) * (row.item.quantity || 0),
-                {currency: settlement.currency}
-              )
-            }}
+            {{utils.formatter.money((row.item.price || 0) * (row.item.quantity || 0), {currency: settlement.currency})}}
           </span>
         </el-table-column>
-        <el-table-column label="结算单价" prop="item.adjustedPrice" width="100" align="right" header-align="center" v-slot="{row}">
-          <inline-editor v-if="row.isEditing"
-                         v-model="row.item.adjustedPrice"
-                         type="number"
-                         :precision="2"
-                         :is-editing="row.isEditing"
-                         @change="() => onItemChanged(row)"/>
-          <span v-else> {{utils.formatter.money((row.item.adjustedPrice ?? row.item.price) || 0, {currency: settlement.currency})}} </span>
-        </el-table-column>
-        <el-table-column label="结算数量" prop="item.adjustedQuantity" width="100" align="right" header-align="center" v-slot="{row}">
+        <el-table-column label="结算数量" prop="item.adjustedQuantity" width="100" align="right"  v-slot="{row}">
           <inline-editor v-if="row.isEditing"
                          v-model="row.item.adjustedQuantity"
                          type="number"
@@ -71,7 +57,16 @@
                          @change="() => onItemChanged(row)"/>
           <span v-else> {{row.item.quantity ?? 0}} </span>
         </el-table-column>
-        <el-table-column label="结算总金额" prop="item.adjustedQuantity" width="100" align="right" header-align="center" v-slot="{row}">
+        <el-table-column label="结算单价" prop="item.adjustedPrice" width="100" align="right"  v-slot="{row}">
+          <inline-editor v-if="row.isEditing"
+                         v-model="row.item.adjustedPrice"
+                         type="number"
+                         :precision="2"
+                         :is-editing="row.isEditing"
+                         @change="() => onItemChanged(row)"/>
+          <span v-else> {{utils.formatter.money((row.item.adjustedPrice ?? row.item.price) || 0, {currency: settlement.currency})}} </span>
+        </el-table-column>
+        <el-table-column label="结算总金额" prop="item.adjustedQuantity" width="100" align="right"  v-slot="{row}">
           <inline-editor v-if="row.isEditing"
                          v-model="row.item.adjustedQuantity"
                          type="number"

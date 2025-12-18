@@ -6,6 +6,7 @@ import com.motiveschina.erp.domain.financial.Settlement;
 import com.motiveschina.erp.domain.financial.SettlementFilter;
 import com.motiveschina.erp.domain.financial.SettlementOrder;
 import com.motiveschina.erp.domain.financial.SettlementOrderRepository;
+import com.motiveschina.erp.domain.financial.SettlementOrderStatus;
 import com.motiveschina.erp.domain.financial.SettlementRepository;
 import com.motiveschina.erp.domain.financial.SettlementStatus;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -60,15 +61,25 @@ public class PurchaseSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteOrder(Long orderId) {
         var order = settlementOrderRepository.require(orderId);
-        AssertionUtils.must(order.getSettlement() != null && order.getSettlement().getStatus() != SettlementStatus.COMPLETED, SettlementOrder.SETTLEMENT_COMPLETED);
+        if (order.getSettlement() != null && order.getSettlement().getStatus() == SettlementStatus.COMPLETED) {
+            AssertionUtils.must(order.getStatus() == SettlementOrderStatus.DRAFT, SettlementOrder.SETTLEMENT_COMPLETED);
+        }
         //todo 后续限制，只要没有绑定支付单或支付理论都可以删除，删除时需要重新计算订单的费用和已结算数量，同时order的item也需要删除
         settlementOrderRepository.delete(order);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public Settlement complete(Long settlementId) {
+        //todo 如果有其他费用结算未结算，不让关闭
         var settlement = settlementRepository.require(settlementId);
         settlement.complete();
+        return settlementRepository.save(settlement);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public Settlement rollback(Long settlementId) {
+        var settlement = settlementRepository.require(settlementId);
+        settlement.rollback();
         return settlementRepository.save(settlement);
     }
 }

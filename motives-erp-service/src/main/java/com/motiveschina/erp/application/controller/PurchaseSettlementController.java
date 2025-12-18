@@ -84,5 +84,12 @@ public class PurchaseSettlementController {
         var settlement = purchaseSettlementService.complete(settlementId);
         return purchaseSettlementConverter.toDto(settlement);
     }
+
+    @Operation(summary = "回退结算")
+    @PostMapping("purchaseSettlement.rollback")
+    public PurchaseSettlementDto rollback(@Parameter(description = "结算ID") @RequestParam Long settlementId) {
+        var settlement = purchaseSettlementService.rollback(settlementId);
+        return purchaseSettlementConverter.toDto(settlement);
+    }
 }
 

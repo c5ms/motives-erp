@@ -36,6 +36,10 @@ const purchaseSettlementApi = {
 
   complete(settlementId: number) {
     return http.post<PurchaseSettlementDto>(`purchaseSettlement.complete?settlementId=${settlementId}`);
+  },
+
+  rollback(settlementId: number) {
+    return http.post<PurchaseSettlementDto>(`purchaseSettlement.rollback?settlementId=${settlementId}`);
   }
 };
 

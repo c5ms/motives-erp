@@ -78,7 +78,8 @@
           <el-table-column label="结算生成时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="操作" width="180" fixed="right" align="center" v-slot="{row}">
             <el-button type="primary" :icon="CheckOne" @click="handleSettlement(row)">结算</el-button>
-            <el-button type="success" :icon="CheckOne" @click="handleComplete(row)" :disabled="row.status !== 'PENDING'">完结</el-button>
+            <el-button v-if="row.status === 'PENDING'" type="success" :icon="CheckOne" @click="handleComplete(row)">完结</el-button>
+            <el-button v-if="row.status === 'COMPLETED'" type="warning" :icon="Back" @click="handleRollback(row)">回退</el-button>
           </el-table-column>
         </el-table>
       </template>
@@ -92,7 +93,7 @@
 
 <script setup lang="ts">
 import {onMounted, ref} from "vue";
-import {Check, CheckOne, Search, Undo} from "@icon-park/vue-next";
+import {Check, CheckOne, Search, Undo, Back} from "@icon-park/vue-next";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
@@ -151,6 +152,21 @@ const handleComplete = async (row: PurchaseSettlementDto) => {
   } catch (error) {
     console.error('完结结算失败:', error);
     Notifier.messageError('完结失败');
+  }
+};
+
+const handleRollback = async (row: PurchaseSettlementDto) => {
+  if (!row?.id) {
+    return;
+  }
+  await Notifier.messageConfirm('确认回退该结算吗？回退后可以继续进行结算操作。');
+  try {
+    await purchaseSettlementApi.rollback(row.id);
+    Notifier.messageSuccess('回退成功');
+    await queryPurchaseSettlement();
+  } catch (error) {
+    console.error('回退结算失败:', error);
+    Notifier.messageError('回退失败');
   }
 };
 

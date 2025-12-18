@@ -24,6 +24,7 @@ public class Settlement extends AbstractDomainRoot {
 
     public static final ErrorCode SETTLEMENT_ERROR = SimpleErrorCode.of("SETTLEMENT_ERROR", "结算项生成失败");
     public static final ErrorCode SETTLEMENT_TYPE_ERROR = SimpleErrorCode.of("SETTLEMENT_TYPE_ERROR", "结算项类型有误");
+    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "状态不正确");
 
     /**
      * 采购单ID
@@ -103,11 +104,15 @@ public class Settlement extends AbstractDomainRoot {
   //todo 费用登记功能根据PO绑定，但是不走结算逻辑，单独结算 （漏费用候补可以走费用登记计算），考虑单独一个模块，因为可能有收和支，和结算两个领域
     //todo 考虑费用登记的数据如何存储
 
-    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "状态不正确");
 
     public void complete() {
         AssertionUtils.must(this.status == SettlementStatus.PENDING, INVALID_STATUS);
         this.status = SettlementStatus.COMPLETED;
+    }
+
+    public void rollback() {
+        AssertionUtils.must(this.status == SettlementStatus.COMPLETED, INVALID_STATUS);
+        this.status = SettlementStatus.PENDING;
     }
 
 }
