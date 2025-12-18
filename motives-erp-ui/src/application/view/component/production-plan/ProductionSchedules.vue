@@ -1,13 +1,18 @@
 <template>
-  <div class="p-4 space-y-1">
+  <div>
     <app-toolbar>
       <el-button type="primary" :icon="Plus" @click="handleAdd" :disabled="!plan?.id || !productionPlanService.canSchedule(plan)">新增排产</el-button>
     </app-toolbar>
 
-    <div class="grid grid-cols-4 gap-1">
+
+    <el-empty v-if="(plan.schedules?.length||0)<=0" description="尚未排产"/>
+    <div v-else class="mt-2 grid grid-cols-4 gap-1 md:grid-cols-3 2xl:grid-cols-4">
       <app-card v-for="sc in plan.schedules">
         <template #title>
-          <span>{{ sc.factory?.name }}</span>
+          <div class="space-x-2">
+            <span class="text-sm">{{ sc.factory?.name }}</span>
+            <span> <app-dict-render :dictionary="SysDictionary.ProductionScheduleStatus" :value="sc.status"/> </span>
+          </div>
         </template>
         <template #buttons>
           <el-button-group>
@@ -80,6 +85,8 @@ import type ProductionPlanDto from "@/application/model/dto/ProductionPlanDto.ts
 import ProductionScheduleStatus from "@/application/model/enums/ProductionScheduleStatus.ts";
 import AppCard from "@/framework/component/AppCard.vue";
 import AppToolbar from "@/framework/component/AppToolbar.vue";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 
 const props = defineProps<{
   plan: ProductionPlanDto;

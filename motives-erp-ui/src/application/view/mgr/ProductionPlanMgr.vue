@@ -29,9 +29,11 @@
       </template>
 
       <template #data>
-        <el-table height="100%" row-key="id" border :data="productionPlanGrid.rows" highlight-current-row show-overflow-tooltip cell-class-name="bg-blue-50">
+        <el-table height="100%" row-key="id" border :data="productionPlanGrid.rows" highlight-current-row show-overflow-tooltip cell-class-name="">
           <el-table-column type="expand" width="50" v-slot="{row}">
-            <production-schedules :schedules="row.schedules" :plan="row" @refresh="handleRefreshSchedule(row)"/>
+           <div class="p-4 ">
+             <production-schedules :schedules="row.schedules" :plan="row" @refresh="handleRefreshSchedule(row)"/>
+           </div>
           </el-table-column>
           <el-table-column label="ID" prop="id" width="60"/>
           <el-table-column label="订单编号" prop="salesOrder.no" width="120"/>
@@ -44,14 +46,17 @@
           <el-table-column label="排产完成" prop="scheduleCompleted" width="90" align="center" :formatter="appGridFormatter.yesOrNo('已完成','未完成')"/>
           <el-table-column label="生产完成" prop="productionCompleted" width="90" align="center" :formatter="appGridFormatter.yesOrNo('已完成','未完成')"/>
           <el-table-column label="排产进度" v-slot="{row}">
-            <progress-line :value="row.scheduled || 0" :total="row.demand || 0"/>
+            <div class="flex justify-center items-center">
+              <progress-line :value="row.scheduled || 0" :total="row.demand || 0"/>
+              <el-button type="primary" :icon="Check" @click="handleCompleteSchedule(row)" :disabled="row.scheduleCompleted">完成</el-button>
+            </div>
           </el-table-column>
           <el-table-column label="生产进度" v-slot="{row}">
-            <progress-line :value="row.produced || 0" :total="row.demand || 0"/>
+            <div class="flex  justify-center items-center">
+              <progress-line :value="row.produced || 0" :total="row.demand || 0"/>
+            </div>
           </el-table-column>
-          <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
-            <el-button type="success" :icon="Check" @click="handleCompleteSchedule(row)" :disabled="row.scheduleCompleted" size="small">完成排产</el-button>
-          </el-table-column>
+
         </el-table>
       </template>
     </app-grid-view>
