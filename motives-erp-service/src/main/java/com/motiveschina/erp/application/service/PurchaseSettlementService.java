@@ -113,7 +113,7 @@ public class PurchaseSettlementService {
 
     @Transactional(rollbackFor = Exception.class)
     public void saveOrderItems(SettlementOrderItemsCommand command) {
-        //todo ai写的 需要 review
+        //todo ai写的 需要 review,需要更新已结算数量
         var settlement = settlementRepository.require(command.getSettlementId());
         AssertionUtils.must(settlement.getStatus() != SettlementStatus.COMPLETED, SettlementOrder.SETTLEMENT_COMPLETED);
 
