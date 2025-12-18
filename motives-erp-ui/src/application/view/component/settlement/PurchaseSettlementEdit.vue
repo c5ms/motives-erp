@@ -125,14 +125,16 @@ const isLoading = ref(false);
 const activeTab = ref('MATERIAL');
 const orderId = useRouteQuery<number | undefined>('orderId', undefined, {mode: 'push', transform: (value) => value ? parseInt(value + "") : undefined});
 const orderNo = useRouteQuery<string | undefined>('orderNo', undefined, {mode: 'push', transform: (value) => value || undefined});
-const viewOnly = useRouteQuery<string | undefined>('viewOnly', undefined, {mode: 'push', transform: (value) => value || undefined});
 const highlightOrderId = ref<number | undefined>();
 const router = useRouter();
-const isViewOnly = computed(() => viewOnly.value === 'true');
+const isViewOnly = ref(false);
 
 const loadPurchaseSettlement = async () => {
   try {
     isLoading.value = true;
+    const viewOnlyKey = `purchaseSettlement_${props.id}_viewOnly`;
+    isViewOnly.value = sessionStorage.getItem(viewOnlyKey) === 'true';
+    
     const purchaseSettlement = await purchaseSettlementApi.getById(props.id);
     purchaseSettlementDetail.value = purchaseSettlement || null;
     if (purchaseSettlement?.id) {
@@ -149,6 +151,10 @@ const loadPurchaseSettlement = async () => {
       } else {
         router.replace({query: {id: props.id}});
       }
+    }
+    
+    if (isViewOnly.value) {
+      sessionStorage.removeItem(viewOnlyKey);
     }
 
     // TODO 后续接入后端真实数据，目前为演示使用的假数据
