@@ -5,7 +5,7 @@ import com.motiveschina.erp.framework.core.DomainEnum;
 /**
  * 生产需求类型
  */
-public enum ProductionRequirementType implements DomainEnum {
+public enum ProductionPlanItemType implements DomainEnum {
     /**
      * 大货成衣
      */

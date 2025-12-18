@@ -18,7 +18,7 @@ import com.motiveschina.erp.domain.plan.delivery.DeliveryRequirement;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanRepository;
 import com.motiveschina.erp.domain.plan.material.MaterialRequirement;
 import com.motiveschina.erp.domain.plan.production.ProductionPlanRepository;
-import com.motiveschina.erp.domain.plan.production.ProductionRequirement;
+import com.motiveschina.erp.domain.plan.production.ProductionPlanItem;
 import com.motiveschina.erp.domain.plan.production.ProductionSchedule;
 import com.motiveschina.erp.domain.purchase.*;
 import com.motiveschina.erp.domain.shared.no.NoType;
@@ -154,117 +154,6 @@ public class DevTestService {
         materialPlanManager.fulfill(purchaseOrder);
 
         result.append(String.format("\n采购单号: %s\n", purchaseOrder.getNo()));
-
-        return result.toString();
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public String randomSchedule(Long planId) {
-        var plan = productionPlanRepository.findById(planId).orElse(null);
-        if (plan == null) {
-            return "生产计划不存在";
-        }
-
-        var items = plan.getItems();
-        if (items == null || items.isEmpty()) {
-            return "该生产计划没有生产需求";
-        }
-
-        var availableItems = items.stream()
-            .filter(item -> item.getProgress().getSchedulePending() > 0)
-            .collect(Collectors.toList());
-
-        if (availableItems.isEmpty()) {
-            return "没有待排产的需求";
-        }
-
-        var random = new Random();
-        var scheduleCount = Math.min(availableItems.size(), random.nextInt(availableItems.size()) + 1);
-        var selectedItems = new ArrayList<ProductionRequirement>();
-
-        for (int i = 0; i < scheduleCount; i++) {
-            var index = random.nextInt(availableItems.size());
-            selectedItems.add(availableItems.remove(index));
-        }
-
-        var result = new StringBuilder();
-        result.append("随机排产了 ").append(selectedItems.size()).append(" 个任务：\n");
-
-        for (var item : selectedItems) {
-            var schedulePending = item.getProgress().getSchedulePending();
-            var overflowQty = 10 + random.nextInt(11);
-            var scheduleQtyInt = schedulePending + overflowQty;
-            var scheduleQty = BigDecimal.valueOf(scheduleQtyInt);
-
-            var schedule = ProductionSchedule.productionOrder(
-                item,
-                0L,
-                0L,
-                0L,
-                scheduleQty
-            );
-            item.schedule(schedule);
-
-            result.append(String.format("- 任务ID: %d,  排产数量: %s\n",
-                item.getId(),
-                scheduleQty));
-        }
-
-        plan.tidyQty();
-        productionPlanRepository.save(plan);
-
-        return result.toString();
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public String randomReport(Long planId) {
-        var plan = productionPlanRepository.findById(planId).orElse(null);
-        if (plan == null) {
-            return "生产计划不存在";
-        }
-
-        var items = plan.getItems();
-        if (items == null || items.isEmpty()) {
-            return "该生产计划没有生产需求";
-        }
-
-        var availableItems = items.stream()
-            .filter(item -> item.getProgress().getProductionPending() > 0)
-            .collect(Collectors.toList());
-
-        if (availableItems.isEmpty()) {
-            return "没有待报工的需求";
-        }
-
-        var random = new Random();
-        var reportCount = Math.min(availableItems.size(), random.nextInt(availableItems.size()) + 1);
-        var selectedItems = new ArrayList<ProductionRequirement>();
-
-        for (int i = 0; i < reportCount; i++) {
-            var index = random.nextInt(availableItems.size());
-            selectedItems.add(availableItems.remove(index));
-        }
-
-        var result = new StringBuilder();
-        result.append("随机报工了 ").append(selectedItems.size()).append(" 个任务：\n");
-
-        for (var item : selectedItems) {
-            var productionPending = item.getProgress().getProductionPending();
-            var overflowQty = 10 + random.nextInt(11);
-            var reportQtyInt = productionPending + overflowQty;
-            var reportQty = BigDecimal.valueOf(reportQtyInt);
-
-            var reportDate = LocalDate.now().minusDays(random.nextInt(7));
-            item.report(reportQty, reportDate);
-
-            result.append(String.format("- 任务ID: %d,  报工数量: %s, 报工日期: %s\n",
-                item.getId(),
-                reportQty,
-                reportDate));
-        }
-
-        plan.tidyQty();
-        productionPlanRepository.save(plan);
 
         return result.toString();
     }

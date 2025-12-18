@@ -10,8 +10,5 @@ import java.util.Optional;
 @Repository
 public interface ProductionPlanRepository extends DomainRepository<ProductionPlan, Long> {
 
-    Optional<ProductionPlan> findBySalesOrderId(@Param("salesOrderId") Long orderId);
-
-    List<ProductionPlan> findByScheduleStatus(@Param("scheduleStatus") ProductionScheduleStatus scheduleStatus);
 
 }

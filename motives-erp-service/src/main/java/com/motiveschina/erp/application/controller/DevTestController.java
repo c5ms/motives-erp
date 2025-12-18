@@ -23,18 +23,6 @@ public class DevTestController {
         return devTestService.randomFulfill(planId);
     }
 
-    @Operation(summary = "随机排产", description = "开发测试用，随机对生产计划中的需求进行排产")
-    @GetMapping("devTest.randomSchedule")
-    public String randomSchedule(@Parameter(description = "生产计划ID") @RequestParam Long planId) {
-        return devTestService.randomSchedule(planId);
-    }
-
-    @Operation(summary = "随机报工", description = "开发测试用，随机对生产计划中的需求进行报工")
-    @GetMapping("devTest.randomReport")
-    public String randomReport(@Parameter(description = "生产计划ID") @RequestParam Long planId) {
-        return devTestService.randomReport(planId);
-    }
-
     @Operation(summary = "随机出货", description = "开发测试用，随机对出货计划中的需求进行出货")
     @GetMapping("devTest.randomDeliverySchedule")
     public String randomDeliverySchedule(@Parameter(description = "出货计划ID") @RequestParam Long planId) {
