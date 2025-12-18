@@ -48,6 +48,13 @@ public class ProductionContractConverter {
             .clauseId(contract.getClause() != null ? contract.getClause().getId() : null)
             .clauseContent(contract.getClauseContent())
             .signingPlace(contract.getSigningPlace())
+            .signingDate(contract.getSigningDate())
+            .taxRate(contract.getTaxRate())
+            .paymentMethod(contract.getPaymentMethod())
+            .receivingFactoryId(contract.getReceivingFactory() != null ? contract.getReceivingFactory().getId() : null)
+            .receivingFactory(factoryConverter.toVo(contract.getReceivingFactory() != null ? contract.getReceivingFactory().getId() : null).orElse(null))
+            .paymentCurrency(contract.getPaymentCurrency())
+            .totalQuantity(contract.getTotalQuantity())
             .items(toItemDtos(contract.getItems()))
             .build();
     }

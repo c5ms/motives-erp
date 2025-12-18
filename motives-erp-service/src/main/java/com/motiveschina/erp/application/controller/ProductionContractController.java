@@ -1,7 +1,9 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.ProductionContractConverter;
+import com.motiveschina.erp.application.converter.ProductionScheduleConverter;
 import com.motiveschina.erp.application.model.dto.ProductionContractDto;
+import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionContractQuery;
 import com.motiveschina.erp.application.service.ProductionContractService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -16,7 +18,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @RestController
 @Tag(name = "加工合同管理", description = "加工合同的管理接口")
@@ -25,6 +29,7 @@ public class ProductionContractController {
 
     private final ProductionContractService productionContractService;
     private final ProductionContractConverter productionContractConverter;
+    private final ProductionScheduleConverter productionScheduleConverter;
 
     @Operation(summary = "保存")
     @PostMapping("productionContract.save")
@@ -52,5 +57,51 @@ public class ProductionContractController {
         var result = productionContractService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements())
             .map(productionContractConverter::toDto);
+    }
+
+    @Operation(summary = "提交")
+    @PostMapping("productionContract.submit")
+    public ProductionContractDto submit(@Parameter(description = "ID") @RequestParam Long id) throws Exception {
+        var contract = productionContractService.submit(id);
+        return productionContractConverter.toDto(contract);
+    }
+
+    @Operation(summary = "撤销")
+    @PostMapping("productionContract.revoke")
+    public ProductionContractDto revoke(@Parameter(description = "ID") @RequestParam Long id) {
+        var contract = productionContractService.revoke(id);
+        return productionContractConverter.toDto(contract);
+    }
+
+    @Operation(summary = "查询可做合同的排产")
+    @GetMapping("productionContract.queryAvailableSchedules")
+    public List<ProductionScheduleDto> queryAvailableSchedules(@Parameter(description = "合同ID") @RequestParam Long contractId) {
+        var result = productionContractService.queryAvailableSchedules(contractId);
+        return result.stream()
+            .map(productionScheduleConverter::toDto)
+            .collect(Collectors.toList());
+    }
+
+    @Operation(summary = "从排产添加合同项")
+    @PostMapping("productionContract.addItemsFromSchedules")
+    public ProductionContractDto addItemsFromSchedules(@Parameter(description = "合同ID") @RequestParam Long contractId,
+                                                       @RequestBody List<Long> scheduleIds) {
+        var contract = productionContractService.addItemsFromSchedules(contractId, scheduleIds);
+        return productionContractConverter.toDto(contract);
+    }
+
+    @Operation(summary = "删除合同项")
+    @PostMapping("productionContract.removeItem")
+    public ProductionContractDto removeItem(@Parameter(description = "合同ID") @RequestParam Long contractId,
+                                            @Parameter(description = "合同项ID") @RequestParam Long itemId) {
+        var contract = productionContractService.removeItem(contractId, itemId);
+        return productionContractConverter.toDto(contract);
+    }
+
+    @Operation(summary = "重新生成合同文件")
+    @PostMapping("productionContract.regenerateContract")
+    public ProductionContractDto regenerateContract(@Parameter(description = "合同ID") @RequestParam Long contractId) throws Exception {
+        var contract = productionContractService.regenerateContract(contractId);
+        return productionContractConverter.toDto(contract);
     }
 }

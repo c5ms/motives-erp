@@ -109,7 +109,7 @@ const canSubmitContract = computed(() => {
     return false;
   }
   const order: ProductionOrderDto = {status: props.orderStatus} as ProductionOrderDto;
-  return productionContractUtils.canSubmit(contractDetail.data, order);
+  return productionContractUtils.canSubmitWithOrder(contractDetail.data, order);
 });
 
 const canRegenerateContract = computed(() => {

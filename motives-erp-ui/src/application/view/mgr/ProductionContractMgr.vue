@@ -49,7 +49,7 @@
         </div>
       </el-form>
       <div class="text-center">
-        <el-button type="primary" size="default" :loading="contractCreator.isLoading" @click="saveContract" :icon="Save">保存</el-button>
+        <el-button type="primary" size="default" :loading="contractCreator.isLoading" @click="saveContract" :icon="Save">创建</el-button>
       </div>
     </app-editor-view>
   </app-editor-window>

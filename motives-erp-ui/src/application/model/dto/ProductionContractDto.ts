@@ -20,5 +20,12 @@ export interface ProductionContractDto {
   clause?: ClauseVo;
   clauseContent?: string;
   signingPlace?: string;
+  signingDate?: string;
+  taxRate?: number;
+  paymentMethod?: string;
+  receivingFactoryId?: number;
+  receivingFactory?: FactoryVo;
+  paymentCurrency?: string;
+  totalQuantity?: number;
   items?: ProductionContractItemDto[];
 }

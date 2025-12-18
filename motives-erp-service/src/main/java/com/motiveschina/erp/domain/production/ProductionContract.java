@@ -1,29 +1,29 @@
 package com.motiveschina.erp.domain.production;
 
-import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.clause.Clause;
 import com.motiveschina.erp.domain.common.company.CompanyProfile;
 import com.motiveschina.erp.domain.common.file.SysFile;
 import com.motiveschina.erp.domain.common.partner.Factory;
+import com.motiveschina.erp.domain.plan.production.ProductionSchedule;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
-import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "production_contract")
@@ -47,7 +47,7 @@ public class ProductionContract extends AbstractDomainRoot {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
-    private ProductionContractStatus status = ProductionContractStatus.PENDING;
+    private ProductionContractStatus status = ProductionContractStatus.DRAFT;
 
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount;
@@ -70,6 +70,25 @@ public class ProductionContract extends AbstractDomainRoot {
     @Column(name = "signing_place", length = 50)
     private String signingPlace;
 
+    @Column(name = "signing_date")
+    private LocalDate signingDate;
+
+    @Column(name = "tax_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal taxRate = BigDecimal.ZERO;
+
+    @Column(name = "payment_method", length = 50)
+    private String paymentMethod;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "receiving_factory_id")
+    private Factory receivingFactory;
+
+    @Column(name = "payment_currency", length = 50)
+    private String paymentCurrency;
+
+    @Column(name = "total_quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalQuantity = BigDecimal.ZERO;
+
     public void submit() {
         AssertionUtils.must(this.status == ProductionContractStatus.DRAFT, INVALID_STATUS);
         this.status = ProductionContractStatus.EFFECTIVE;
@@ -77,12 +96,9 @@ public class ProductionContract extends AbstractDomainRoot {
 
     public void revoke() {
         AssertionUtils.must(this.status == ProductionContractStatus.EFFECTIVE, INVALID_STATUS);
-        this.status = ProductionContractStatus.DRAFT;
+        this.status = ProductionContractStatus.REVOKED;
     }
 
-    public boolean isPending() {
-        return this.status == ProductionContractStatus.PENDING;
-    }
 
     public boolean canGenerate() {
         if (this.factory == null) {
@@ -94,15 +110,7 @@ public class ProductionContract extends AbstractDomainRoot {
         if (this.companyProfile == null) {
             return false;
         }
-        if (this.clauseContent == null || this.clauseContent.isBlank()) {
-            return false;
-        }
-        return true;
-    }
-
-    public void init() {
-        this.no = ServiceUtils.nextNo(NoType.PRODUCTION_CONTRACT);
-        this.status = ProductionContractStatus.PENDING;
+        return this.clauseContent != null && !this.clauseContent.isBlank();
     }
 
     public void tidy() {
@@ -115,5 +123,44 @@ public class ProductionContract extends AbstractDomainRoot {
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         this.totalAmount = totalAmount.setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+    }
+
+    public void addItemsFromSchedules(List<ProductionSchedule> schedules) {
+        AssertionUtils.must(this.status == ProductionContractStatus.DRAFT, INVALID_STATUS);
+        var existingScheduleIds = this.items.stream()
+            .map(ProductionContractItem::getScheduleId)
+            .collect(Collectors.toSet());
+
+        var newItems = new ArrayList<ProductionContractItem>();
+        for (ProductionSchedule schedule : schedules) {
+            if (existingScheduleIds.contains(schedule.getId())) {
+                continue;
+            }
+            AssertionUtils.must(Objects.equals(schedule.getFactory().getId(), this.factory.getId()), INVALID_STATUS);
+
+            var item = new ProductionContractItem();
+            item.setContract(this);
+            item.setScheduleId(schedule.getId());
+            item.setQuantity(BigDecimal.valueOf(schedule.getQuantity()));
+            item.setUnitPrice(schedule.getUnitPrice());
+            item.setCurrency(schedule.getCurrency());
+            item.tidy();
+            newItems.add(item);
+        }
+
+        this.items.addAll(newItems);
+        this.tidy();
+    }
+
+    public void removeItem(Long itemId) {
+        AssertionUtils.must(this.status == ProductionContractStatus.DRAFT, INVALID_STATUS);
+        this.items.stream()
+            .filter(i -> Objects.equals(i.getId(), itemId))
+            .findFirst()
+            .ifPresent(i -> {
+                this.items.remove(i);
+                this.tidy();
+            });
+
     }
 }

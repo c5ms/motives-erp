@@ -12,6 +12,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 @Data
@@ -59,6 +60,27 @@ public class ProductionContractDto {
 
     @Schema(description = "签约地点")
     private String signingPlace;
+
+    @Schema(description = "签订日期")
+    private LocalDate signingDate;
+
+    @Schema(description = "税率")
+    private BigDecimal taxRate;
+
+    @Schema(description = "付款方式")
+    private String paymentMethod;
+
+    @Schema(description = "收款工厂ID")
+    private Long receivingFactoryId;
+
+    @Schema(description = "收款工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private FactoryVo receivingFactory;
+
+    @Schema(description = "付款币种")
+    private String paymentCurrency;
+
+    @Schema(description = "总加工数量")
+    private BigDecimal totalQuantity;
 
     @Valid
     @Schema(description = "合同项列表")

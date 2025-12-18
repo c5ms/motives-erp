@@ -1,17 +1,20 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.ProductionContractDto;
-import com.motiveschina.erp.application.model.dto.ProductionContractItemDto;
 import com.motiveschina.erp.application.model.query.ProductionContractQuery;
+import com.motiveschina.erp.application.service.support.FileManager;
+import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.clause.ClauseRepository;
 import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
 import com.motiveschina.erp.domain.common.file.SysFileRepository;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
+import com.motiveschina.erp.domain.plan.production.ProductionSchedule;
 import com.motiveschina.erp.domain.plan.production.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.production.ProductionContract;
 import com.motiveschina.erp.domain.production.ProductionContractFilter;
-import com.motiveschina.erp.domain.production.ProductionContractItem;
+import com.motiveschina.erp.domain.production.ProductionContractGenerator;
 import com.motiveschina.erp.domain.production.ProductionContractRepository;
+import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -20,21 +23,22 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class ProductionContractService {
 
     private final ProductionContractRepository productionContractRepository;
+    private final ProductionScheduleRepository productionScheduleRepository;
     private final FactoryRepository factoryRepository;
     private final CompanyProfileRepository companyProfileRepository;
     private final ClauseRepository clauseRepository;
     private final SysFileRepository sysFileRepository;
-    private final ProductionScheduleRepository productionScheduleRepository;
+    private final ProductionContractGenerator productionContractGenerator;
+    private final FileManager fileManager;
 
     @Transactional(readOnly = true)
     public Page<ProductionContract> query(ProductionContractQuery query, Pageable pageable) {
@@ -52,8 +56,11 @@ public class ProductionContractService {
             .map(productionContractRepository::require)
             .orElseGet(ProductionContract::new);
 
-        var factory = factoryRepository.require(dto.getFactoryId());
-        contract.setFactory(factory);
+        if (contract.isNew()) {
+            var factory = factoryRepository.require(dto.getFactoryId());
+            contract.setFactory(factory);
+            contract.setNo(ServiceUtils.nextNo(NoType.PRODUCTION_CONTRACT));
+        }
 
         if (dto.getCompanyProfileId() != null) {
             var companyProfile = companyProfileRepository.require(dto.getCompanyProfileId());
@@ -78,45 +85,88 @@ public class ProductionContractService {
         }
 
         contract.setSigningPlace(dto.getSigningPlace());
+        contract.setSigningDate(dto.getSigningDate());
+        contract.setTaxRate(dto.getTaxRate() != null ? dto.getTaxRate() : BigDecimal.ZERO);
+        contract.setPaymentMethod(dto.getPaymentMethod());
 
-        if (contract.isNew()) {
-            contract.init();
+        if (dto.getReceivingFactoryId() != null) {
+            var receivingFactory = factoryRepository.require(dto.getReceivingFactoryId());
+            contract.setReceivingFactory(receivingFactory);
         }
 
-        var items = new ArrayList<ProductionContractItem>();
-        if (dto.getItems() != null && !dto.getItems().isEmpty()) {
-            for (ProductionContractItemDto itemDto : dto.getItems()) {
-                var item = Optional.ofNullable(itemDto.getId())
-                    .map(id -> contract.getItems().stream()
-                        .filter(i -> Objects.equals(i.getId(), id))
-                        .findFirst()
-                        .orElseGet(ProductionContractItem::new))
-                    .orElseGet(ProductionContractItem::new);
+        contract.setPaymentCurrency(dto.getPaymentCurrency());
+        contract.setTotalQuantity(dto.getTotalQuantity() != null ? dto.getTotalQuantity() : BigDecimal.ZERO);
 
-                item.setContract(contract);
-                item.setScheduleId(itemDto.getScheduleId());
-                item.setUnitPrice(itemDto.getUnitPrice());
-                item.setCurrency(itemDto.getCurrency());
-
-                var schedule = productionScheduleRepository.require(itemDto.getScheduleId());
-                item.setQuantity(BigDecimal.valueOf(schedule.getQuantity()));
-
-                item.tidy();
-                items.add(item);
-            }
-        }
-        contract.setItems(items);
         contract.tidy();
-
         return productionContractRepository.save(contract);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var contract = productionContractRepository.require(id);
-        AssertionUtils.must(contract.getStatus() == com.motiveschina.erp.domain.production.ProductionContractStatus.PENDING ||
-            contract.getStatus() == com.motiveschina.erp.domain.production.ProductionContractStatus.DRAFT,
+        AssertionUtils.must(contract.getStatus() == com.motiveschina.erp.domain.production.ProductionContractStatus.DRAFT,
             ProductionContract.INVALID_STATUS);
         productionContractRepository.delete(contract);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionContract submit(Long id) throws Exception {
+        var contract = productionContractRepository.require(id);
+        contract.submit();
+        var savedContract = productionContractRepository.save(contract);
+        if (savedContract.canGenerate()) {
+            if (savedContract.getNo() == null) {
+                savedContract.setNo(ServiceUtils.nextNo(NoType.PRODUCTION_CONTRACT));
+            }
+            if (savedContract.getContractFile() != null) {
+                fileManager.removeFile(savedContract.getContractFile());
+            }
+            var sysFile = productionContractGenerator.generateContract(savedContract);
+            savedContract.setContractFile(sysFile);
+            savedContract = productionContractRepository.save(savedContract);
+        }
+        return savedContract;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionContract revoke(Long id) {
+        var contract = productionContractRepository.require(id);
+        contract.revoke();
+        return productionContractRepository.save(contract);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductionSchedule> queryAvailableSchedules(Long contractId) {
+        var contract = productionContractRepository.require(contractId);
+        return productionScheduleRepository.findByFactoryId(contract.getFactory().getId());
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionContract addItemsFromSchedules(Long contractId, List<Long> scheduleIds) {
+        var contract = productionContractRepository.require(contractId);
+        var schedules = scheduleIds.stream()
+            .map(productionScheduleRepository::require)
+            .collect(Collectors.toList());
+        contract.addItemsFromSchedules(schedules);
+        return productionContractRepository.save(contract);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionContract removeItem(Long contractId, Long itemId) {
+        var contract = productionContractRepository.require(contractId);
+        contract.removeItem(itemId);
+        return productionContractRepository.save(contract);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionContract regenerateContract(Long contractId) throws Exception {
+        var contract = productionContractRepository.require(contractId);
+        AssertionUtils.must(contract.canGenerate(), ProductionContract.INVALID_STATUS);
+        if (contract.getContractFile() != null) {
+            fileManager.removeFile(contract.getContractFile());
+        }
+        var sysFile = productionContractGenerator.generateContract(contract);
+        contract.setContractFile(sysFile);
+        return productionContractRepository.save(contract);
     }
 }

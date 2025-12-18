@@ -47,7 +47,7 @@
           </el-form>
 
           <app-field-set title="合同信息" CLASS="bg-blue-50 p-4 rounded">
-            <div v-if="orderDetail.data.contract && orderDetail.data.contract.status !== 'PENDING'" class="grid grid-cols-4 gap-4 text-sm">
+            <div v-if="orderDetail.data.contract && orderDetail.data.contract.status === 'EFFECTIVE'" class="grid grid-cols-4 gap-4 text-sm">
               <div>
                 <span class="text-gray-500">合同编号：</span>
                 <span>{{ orderDetail.data.contract.no || '-' }}</span>
