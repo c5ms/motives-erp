@@ -4,14 +4,11 @@ import type ProductionPlanQuery from "@/application/model/query/ProductionPlanQu
 import type ProductionPlanDto from "@/application/model/dto/ProductionPlanDto";
 
 const productionPlanApi = {
+  getById(id: number) {
+    return http.get<ProductionPlanDto>(`productionPlan.getById?id=${id}`);
+  },
   query(params: ProductionPlanQuery, page: PageQuery) {
     return http.get<PageResult<ProductionPlanDto>>("productionPlan.query", {...params, ...page});
-  },
-  completeSchedule(planId: number) {
-    return http.post(`productionPlan.completeSchedule?planId=${planId}`);
-  },
-  completeProduction(planId: number) {
-    return http.post(`productionPlan.completeProduction?planId=${planId}`);
   }
 };
 
