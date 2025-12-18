@@ -211,7 +211,7 @@ public class MaterialPurchaseOrderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public List<MaterialPurchaseDetail> saveDetails(Long itemId, List<MaterialPurchaseDetailDto> detailDtos) {
+    public void saveDetails(Long itemId, List<MaterialPurchaseDetailDto> detailDtos) {
         // 校验参数
         AssertionUtils.must(itemId != null && detailDtos != null, MaterialPurchaseDetail.INVALID_PARAMS);
 
@@ -220,11 +220,9 @@ public class MaterialPurchaseOrderService {
         // 初始化 details 集合防止空指针
         item.setDetails(Optional.ofNullable(item.getDetails()).orElseGet(ArrayList::new));
 
-        var saved = new ArrayList<MaterialPurchaseDetail>();
-
         // 提取所有 materialId 和 supplierMaterialId 进行批量查询
         if (detailDtos == null) {
-            return saved;
+            return;
         }
         Set<Long> materialIds = detailDtos.stream()
             .map(MaterialPurchaseDetailDto::getMaterialId)
@@ -288,7 +286,6 @@ public class MaterialPurchaseOrderService {
             detail.setPrice(dto.getPrice());
 
             materialPurchaseDetailRepository.save(detail);
-            saved.add(detail);
         }
 
         // 根据明细计算并更新采购项目的采购数量、含税总金额、不含税总金额、税额
@@ -298,14 +295,6 @@ public class MaterialPurchaseOrderService {
         }
 
         materialPurchaseItemRepository.save(item); // 最后再保存主实体
-        return saved;
-    }
-
-
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteDetails(List<Long> detailIds) {
-        var details = materialPurchaseDetailRepository.findAllById(detailIds);
-        materialPurchaseDetailRepository.deleteAll(details);
     }
 
     @Transactional(readOnly = true)

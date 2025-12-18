@@ -94,20 +94,6 @@ public class MaterialPurchaseOrderController {
         return items.stream().map(materialPurchaseItemConverter::toDto).toList();
     }
 
-    @Operation(summary = "保存采购明细")
-    @PostMapping("materialPurchaseOrder.saveDetails")
-    public List<MaterialPurchaseDetailDto> saveDetails(@Parameter(description = "采购项ID") @RequestParam Long itemId,
-                                                        @Valid @RequestBody List<MaterialPurchaseDetailDto> detailDtos) {
-        var details = materialPurchaseOrderService.saveDetails(itemId, detailDtos);
-        return details.stream().map(materialPurchaseDetailConverter::toDto).toList();
-    }
-
-    @Operation(summary = "删除采购明细")
-    @PostMapping("materialPurchaseOrder.deleteDetails")
-    public void deleteDetails(@RequestBody List<Long> detailIds) {
-        materialPurchaseOrderService.deleteDetails(detailIds);
-    }
-
     @Operation(summary = "查询采购明细列表")
     @GetMapping("materialPurchaseOrder.listDetails")
     public List<MaterialPurchaseDetailDto> listDetails(@Parameter(description = "采购项ID") @RequestParam Long itemId) {
