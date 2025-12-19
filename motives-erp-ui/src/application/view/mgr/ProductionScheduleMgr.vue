@@ -30,7 +30,9 @@
         <el-table height="100%" row-key="id" border :data="scheduleGrid.rows" highlight-current-row show-overflow-tooltip>
           <el-table-column label="ID" prop="id" width="80" />
           <el-table-column label="加工厂" prop="factory.name" width="120"/>
-          <el-table-column label="订单编号" prop="salesOrder.no" width="120"/>
+          <el-table-column label="订单编号" prop="salesOrder.no" width="120" v-slot="{row}">
+            <sales-order-detail-dialog v-if="row.salesOrder?.no" :no="row.salesOrder.no"/>
+          </el-table-column>
           <el-table-column label="客户订单号" width="150" v-slot="{row}">
             {{ row.salesOrder?.customerOrderNo }}{{ row.salesOrder?.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '' }}
           </el-table-column>
@@ -71,6 +73,7 @@ import {SystemFormats} from "@/application/common/const.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
+import SalesOrderDetailDialog from "@/application/view/component/order/SalesOrderDetailDialog.vue";
 
 const scheduleGrid = useDataGrid<ProductionScheduleDto>();
 const scheduleGridParams = useDataGridParams<ProductionScheduleQuery>({})
