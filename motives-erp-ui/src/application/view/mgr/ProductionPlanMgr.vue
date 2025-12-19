@@ -68,7 +68,7 @@
               <app-tag v-if="!row.scheduleCompleted" type="primary">未完成</app-tag>
               <progress-line :value="row.scheduled || 0" :total="row.demand || 0"/>
               <el-button type="primary" :icon="Check" @click="handleCompleteSchedule(row)" v-if="!row.scheduleCompleted" :disabled="row.scheduleCompleted">完成</el-button>
-              <el-button type="warning" :icon="Undo" @click="handleUncompleteSchedule(row)" v-if="row.scheduleCompleted" :disabled="!row.scheduleCompleted">重排</el-button>
+              <el-button type="primary" :icon="Undo" @click="handleUncompleteSchedule(row)" v-if="row.scheduleCompleted" :disabled="!row.scheduleCompleted">重排</el-button>
             </div>
           </el-table-column>
           <el-table-column label="生产进度" v-slot="{row}">
@@ -77,7 +77,7 @@
               <app-tag v-if="!row.productionCompleted" type="primary">未完成</app-tag>
               <progress-line :value="row.produced || 0" :total="row.demand || 0"/>
               <el-button type="primary" :icon="Check" @click="handleCompleteProduction(row)" v-if="!row.productionCompleted" :disabled="row.productionCompleted">完成</el-button>
-              <el-button type="warning" :icon="Undo" @click="handleUncompleteProduction(row)" v-if="row.productionCompleted" :disabled="!row.productionCompleted">继续</el-button>
+              <el-button type="primary" :icon="Undo" @click="handleUncompleteProduction(row)" v-if="row.productionCompleted" :disabled="!row.productionCompleted">继续</el-button>
             </div>
           </el-table-column>
 
