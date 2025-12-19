@@ -1,9 +1,9 @@
 <template>
   <app-panel title="物料项明细" :icon="TableFile">
     <template #buttons>
-      <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing && !viewOnly">保存</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Edit" @click="startEditAllItems()" v-if="!isAnyEditing && !viewOnly">编辑</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing && !viewOnly">取消</el-button>
+      <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing">保存</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Edit" @click="startEditAllItems()" v-if="!isAnyEditing">编辑</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消</el-button>
     </template>
     <div class="relative">
       <el-table :data="editableItems"
@@ -48,8 +48,8 @@
             {{utils.formatter.money((row.item.price || 0) * (row.item.quantity || 0), {currency: settlement.currency})}}
           </span>
         </el-table-column>
-        <el-table-column label="结算数量" prop="item.adjustedQuantity" width="100" align="right"  v-slot="{row}" v-if="!viewOnly">
-          <inline-editor v-if="row.isEditing && !viewOnly"
+        <el-table-column label="结算数量" prop="item.adjustedQuantity" width="100" align="right"  v-slot="{row}">
+          <inline-editor v-if="row.isEditing"
                          v-model="row.item.adjustedQuantity"
                          type="number"
                          :precision="2"
@@ -57,8 +57,8 @@
                          @change="() => onItemChanged(row)"/>
           <span v-else style="color: blue;"> {{row.item.adjustedQuantity ?? '输入数量'}} </span>
         </el-table-column>
-        <el-table-column label="结算单价" prop="item.adjustedPrice" width="100" align="right"  v-slot="{row}" v-if="!viewOnly">
-          <inline-editor v-if="row.isEditing && !viewOnly"
+        <el-table-column label="结算单价" prop="item.adjustedPrice" width="100" align="right"  v-slot="{row}">
+          <inline-editor v-if="row.isEditing"
                          v-model="row.item.adjustedPrice"
                          type="number"
                          :precision="2"
@@ -66,13 +66,13 @@
                          @change="() => onItemChanged(row)"/>
           <span v-else style="color: blue;"> {{row.item.adjustedPrice != null ? utils.formatter.money(row.item.adjustedPrice, {currency: settlement.currency}) : '输入单价'}} </span>
         </el-table-column>
-        <el-table-column label="结算总金额" prop="item.adjustedQuantity" width="100" align="right"  v-slot="{row}" v-if="!viewOnly">
+        <el-table-column label="结算总金额" prop="item.adjustedQuantity" width="100" align="right"  v-slot="{row}">
           <span v-if="row.item.adjustedPrice != null && row.item.adjustedQuantity != null">
             {{utils.formatter.money((row.item.adjustedPrice || 0) * (row.item.adjustedQuantity || 0), {currency: settlement.currency})}}
           </span>
           <span v-else></span>
         </el-table-column>
-        <el-table-column label="操作" width="120" align="center" header-align="center" v-slot="{row}" v-if="!viewOnly">
+        <el-table-column label="操作" width="120" align="center" header-align="center" v-slot="{row}">
           <app-array-editor-state :item="row"/>
           <el-button-group>
             <el-button type="primary" :icon="Edit" @click="handleStartEdit(row)" :disabled="row.isEditing"/>
@@ -103,7 +103,6 @@ import type SettlementOrderItemsCommand from "@/application/model/command/Settle
 const props = defineProps<{
   settlement: PurchaseSettlementDto;
   items: PurchaseSettlementItemDto[];
-  viewOnly?: boolean;
   settlementOrderId?: number;
 }>()
 
@@ -153,7 +152,7 @@ const startEditAllItems = () => {
 }
 
 const handleRowDblClick = (row: EditableItem<PurchaseSettlementItemDto>) => {
-  if (!row.isEditing && !props.viewOnly) {
+  if (!row.isEditing) {
     handleStartEdit(row)
   }
 }
@@ -176,6 +175,7 @@ const summaryMethod = ({columns, data}: { columns: any[]; data: EditableItem<Pur
       sums[index] = '合计'
       return
     }
+    const columnLabel = column.label
     if (column.property === 'item.settledQuantity') {
       const total = data.reduce((sum, row) => sum + (row.item.settledQuantity ?? 0), 0)
       sums[index] = total
@@ -186,6 +186,16 @@ const summaryMethod = ({columns, data}: { columns: any[]; data: EditableItem<Pur
       const totalAmount = data.reduce((sum, row) => {
         const price = row.item.price || 0
         const qty = row.item.quantity || 0
+        return sum + price * qty
+      }, 0)
+      sums[index] = formatMoney(totalAmount)
+    } else if (columnLabel === '结算数量' && column.property === 'item.adjustedQuantity') {
+      const total = data.reduce((sum, row) => sum + (row.item.adjustedQuantity ?? 0), 0)
+      sums[index] = total
+    } else if (columnLabel === '结算总金额') {
+      const totalAmount = data.reduce((sum, row) => {
+        const price = row.item.adjustedPrice ?? 0
+        const qty = row.item.adjustedQuantity ?? 0
         return sum + price * qty
       }, 0)
       sums[index] = formatMoney(totalAmount)

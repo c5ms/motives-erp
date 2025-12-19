@@ -38,7 +38,7 @@
             </template>
           </el-table-column>
           <el-table-column label="采购单号" prop="purchaseOrderNo" width="140"/>
-          <el-table-column label="采购合同号" prop="purchaseContractNo" width="140" :formatter="appGridFormatter.link(handleViewDetail)"/>
+          <el-table-column label="采购合同号" prop="purchaseContractNo" width="140"/>
           <el-table-column label="供应商" width="140">
             <template #default="{row}">
               {{ row.supplier?.shortName || row.supplier?.name || '-' }}
@@ -191,14 +191,6 @@ const handleRollback = async (row: PurchaseSettlementDto) => {
     console.error('回退结算失败:', error);
     Notifier.messageError('回退失败');
   }
-};
-
-const handleViewDetail = (row: PurchaseSettlementDto) => {
-  if (!row?.id) {
-    return;
-  }
-  sessionStorage.setItem(`purchaseSettlement_${row.id}_viewOnly`, 'true');
-  router.push({query: {id: row.id}});
 };
 
 const handleViewOrder = (data: {settlementId: number; orderId: number; orderNo?: string}) => {

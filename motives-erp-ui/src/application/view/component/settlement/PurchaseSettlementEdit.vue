@@ -3,7 +3,7 @@
     <div class="space-y-1" v-if="purchaseSettlementDetail">
       <app-panel title="结算信息" :icon="FileText" :is-loading="isLoading">
         <template #title>
-          <span>结算单</span>
+          <span>结算单1</span>
           <span v-if="orderNo" class="ml-2">{{ orderNo }}</span>
           <app-dict-render class="ml-2" :dictionary="SysDictionary.SettlementStatus" :value="purchaseSettlementDetail?.status"/>
         </template>
@@ -75,7 +75,6 @@
             v-if="purchaseSettlementDetail"
             :settlement="purchaseSettlementDetail"
             :items="settlementItems"
-            :view-only="isViewOnly"
             :settlement-order-id="orderId"
             @saved="loadPurchaseSettlement"
           />
@@ -96,7 +95,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref, nextTick, computed} from "vue";
+import {ref, nextTick} from "vue";
 import {useRouteQuery} from "@vueuse/router";
 import {useRouter} from "vue-router";
 import AppPage from "@/framework/component/AppPage.vue";
@@ -127,14 +126,10 @@ const orderId = useRouteQuery<number | undefined>('orderId', undefined, {mode: '
 const orderNo = useRouteQuery<string | undefined>('orderNo', undefined, {mode: 'push', transform: (value) => value || undefined});
 const highlightOrderId = ref<number | undefined>();
 const router = useRouter();
-const isViewOnly = ref(false);
 
 const loadPurchaseSettlement = async () => {
   try {
     isLoading.value = true;
-    const viewOnlyKey = `purchaseSettlement_${props.id}_viewOnly`;
-    isViewOnly.value = sessionStorage.getItem(viewOnlyKey) === 'true';
-    
     const purchaseSettlement = await purchaseSettlementApi.getById(props.id);
     purchaseSettlementDetail.value = purchaseSettlement || null;
     if (purchaseSettlement?.id) {
@@ -151,10 +146,6 @@ const loadPurchaseSettlement = async () => {
       } else {
         router.replace({query: {id: props.id}});
       }
-    }
-    
-    if (isViewOnly.value) {
-      sessionStorage.removeItem(viewOnlyKey);
     }
 
     // TODO 后续接入后端真实数据，目前为演示使用的假数据
