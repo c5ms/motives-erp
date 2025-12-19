@@ -34,15 +34,14 @@
           <el-table-column label="预算" prop="budgetStatus" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderPlanBudgetStatus)"/>
           <el-table-column label="物料" prop="materialPlanStatus" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderPlanMaterialStatus)"/>
           <el-table-column label="客户" prop="customer.name" width="100"/>
-          <el-table-column label="客户订单" prop="customerOrderNos" width="100" :formatter="appGridFormatter.array()"/>
           <el-table-column label="款号" prop="styleNo" width="100"/>
-          <el-table-column label="颜色" prop="colors" width="150" :formatter="appGridFormatter.array()"/>
-          <el-table-column label="尺码" prop="sizes" width="150" :formatter="appGridFormatter.array()"/>
+          <el-table-column label="客户订单" prop="customerOrderNos"   :formatter="appGridFormatter.array()"/>
+          <el-table-column label="颜色" prop="colors"  :formatter="appGridFormatter.array()"/>
           <el-table-column label="采购进度" width="100" v-slot="{row}">
             <progress-line :value="row.materialCompletedCount || 0" :total="row.materialDemandCount || 0"/>
           </el-table-column>
-          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+<!--          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>-->
+<!--          <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>-->
           <el-table-column label="备注" prop="remark"/>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
