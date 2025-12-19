@@ -71,6 +71,12 @@ public class SettlementOrder extends AbstractDomainRoot {
     private String paymentMethod;
 
     /**
+     * 是否存在其他费用
+     */
+    @Column(name = "has_other_fee")
+    private Boolean hasOtherFee;
+
+    /**
      * 状态
      */
     @Enumerated(EnumType.STRING)

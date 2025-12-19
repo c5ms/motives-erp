@@ -70,7 +70,7 @@ public class Settlement extends AbstractDomainRoot {
     private SettlementFee settlementFee = SettlementFee.empty();
 
     /**
-     * 结算状态 (整单结算时结算完成)
+     * 结算状态
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
@@ -87,6 +87,18 @@ public class Settlement extends AbstractDomainRoot {
      */
     @Column(name = "payment_method", length = 50)
     private String paymentMethod;
+
+    /**
+     * 是否存在其他费用
+     */
+    @Column(name = "has_other_fee")
+    private Boolean hasOtherFee;
+
+    /**
+     * 其他费用是否已结算
+     */
+    @Column(name = "other_fee_settled")
+    private Boolean otherFeeSettled;
 
 
     /**
