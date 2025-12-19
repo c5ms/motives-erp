@@ -165,8 +165,6 @@ import AppTag from "@/framework/component/AppTag.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import utils from "@/framework/util/Utils.ts";
 import type QuotationItemDto from "@/application/model/dto/QuotationItemDto.ts";
-import SalesOrderStatus from "@/application/model/enums/SalesOrderStatus.ts";
-import SalesOrderScheduleStatus from "@/application/model/enums/SalesOrderScheduleStatus.ts";
 
 const props = defineProps<{
   id: number;
