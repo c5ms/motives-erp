@@ -13,7 +13,7 @@
             <el-button type="primary" :icon="Edit" @click="salesOrderDetail.startEdit()" v-if="!salesOrderDetail.isEditing && salesOrderUtils.canEdit(salesOrderDetail.data!)" :loading="salesOrderDetail.isWriting">编辑</el-button>
             <el-button type="primary" :icon="Back" @click="salesOrderDetail.cancelEdit()" v-if="salesOrderDetail.isEditing" :loading="salesOrderDetail.isWriting">取消</el-button>
             <el-button type="success" :icon="Check" @click="handleSubmit()" :disabled="!salesOrderUtils.canSubmit(salesOrderDetail.data!)" :loading="salesOrderDetail.isWriting">提交</el-button>
-            <el-button type="primary" :icon="Send" @click="handleApplyProductionPlan()" :disabled="!canApplyProductionPlan()" :loading="salesOrderDetail.isWriting">申请排产</el-button>
+            <el-button type="primary" :icon="Send" @click="handleApplyProductionPlan()" :disabled="!salesOrderUtils.canApplyProductionSchedule(salesOrderDetail.data!)" :loading="salesOrderDetail.isWriting">申请排产</el-button>
             <el-button type="danger" :icon="Delete" @click="handleDelete()" :disabled="!salesOrderUtils.canDelete(salesOrderDetail.data!)" :loading="salesOrderDetail.isWriting">删除</el-button>
           </el-button-group>
         </template>
@@ -238,12 +238,6 @@ const handleQuotationItemConfirm = (items: Array<QuotationItemDto>) => {
   salesOrderDetail.data!.quotation = item
   salesOrderDetail.data!.quotationItemId = item.id || null
   salesOrderDetail.data!.quotationId = item.quotationId || null
-}
-
-const canApplyProductionPlan = () => {
-  return salesOrderDetail.data?.id
-    && salesOrderDetail.data.status === SalesOrderStatus.EFFECTIVE.name
-    && salesOrderDetail.data.scheduleStatus === SalesOrderScheduleStatus.PENDING.name;
 }
 
 const handleApplyProductionPlan = async () => {
