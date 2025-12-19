@@ -3,7 +3,8 @@ package com.motiveschina.erp.domain.production;
 import com.motiveschina.erp.domain.common.clause.Clause;
 import com.motiveschina.erp.domain.common.company.CompanyProfile;
 import com.motiveschina.erp.domain.common.file.SysFile;
-import com.motiveschina.erp.domain.production.ProductionOrderStatus;
+import com.motiveschina.erp.domain.common.partner.Factory;
+import com.motiveschina.erp.domain.plan.production.ProductionSchedule;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
@@ -17,12 +18,13 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
-/**
- * 加工合同
- * <p>
- * 加工单的合同信息，包含合同文件、条款、签约地点等。
- */
 @Entity
 @Table(name = "production_contract")
 @Getter
@@ -31,132 +33,147 @@ import java.math.BigDecimal;
 public class ProductionContract extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "加工合同状态无效");
 
-    /**
-     * 加工单
-     */
-    @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "production_order_id", nullable = false, unique = true)
-    private ProductionOrder productionOrder;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "factory_id", nullable = false)
+    private Factory factory;
 
-    /**
-     * 合同编号
-     */
     @Convert(converter = NoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
     private No no;
 
-
-    /**
-     * 合同文件
-     * <p>
-     * 系统文件，存储加工合同文档。
-     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "contract_file_id")
     private SysFile contractFile;
 
-    /**
-     * 合同状态
-     */
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
-    private ProductionContractStatus status = ProductionContractStatus.PENDING;
+    private ProductionContractStatus status = ProductionContractStatus.DRAFT;
 
-    /**
-     * 合同单价
-     * <p>
-     * 每件成衣的加工单价。
-     */
-    @Column(name = "unit_price", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal unitPrice = BigDecimal.ZERO;
+    @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalAmount;
 
-    /**
-     * 合同总价
-     * <p>
-     * 根据加工单价和加工数量汇总计算的总价。
-     */
-    @Column(name = "total_amount", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal totalAmount = BigDecimal.ZERO;
+    @OneToMany(mappedBy = "contract", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ProductionContractItem> items = new ArrayList<>();
 
-    /**
-     * 我方公司抬头
-     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "company_profile_id")
     private CompanyProfile companyProfile;
 
-    /**
-     * 合同条款
-     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "clause_id")
     private Clause clause;
 
-    /**
-     * 合同条款内容
-     */
     @Lob
-    @Column(name = "clause_content")
+    @Column(name = "clause_content",columnDefinition = "text")
     private String clauseContent;
 
-    /**
-     * 签约地点
-     */
     @Column(name = "signing_place", length = 50)
     private String signingPlace;
 
-    /**
-     * 提交加工合同
-     * <p>
-     * 将草稿状态的加工合同提交，提交后生效。
-     */
+    @Column(name = "signing_date")
+    private LocalDate signingDate;
+
+    @Column(name = "tax_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal taxRate = BigDecimal.ZERO;
+
+    @Column(name = "payment_method", length = 50)
+    private String paymentMethod;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "receiving_factory_id")
+    private Factory receivingFactory;
+
+    @Column(name = "payment_currency", length = 50)
+    private String paymentCurrency;
+
+    @Column(name = "payment_term", length = 100)
+    private String paymentTerm;
+
+    @Column(name = "total_quantity", nullable = false)
+    private Integer totalQuantity = 0;
+
+    @Column(name = "is_deleted", nullable = false)
+    private Boolean isDeleted = false;
+
+    public void softDelete() {
+        this.isDeleted = true;
+    }
+
     public void submit() {
-        AssertionUtils.must(this.status == ProductionContractStatus.DRAFT, INVALID_STATUS);
-        AssertionUtils.must(this.productionOrder != null && this.productionOrder.getStatus() == ProductionOrderStatus.EFFECTIVE, INVALID_STATUS.message("只有生效的加工单才能提交合同"));
+        AssertionUtils.must(this.status == ProductionContractStatus.DRAFT || this.status == ProductionContractStatus.REVOKED, INVALID_STATUS);
+        AssertionUtils.must(isCompleted(), INVALID_STATUS.message("合同信息不完整"));
         this.status = ProductionContractStatus.EFFECTIVE;
     }
 
-    /**
-     * 撤销加工合同
-     * <p>
-     * 将已生效的加工合同撤销回草稿状态。
-     */
+    public boolean isCompleted() {
+return  this.factory != null
+            && this.items != null && !this.items.isEmpty()
+            && this.companyProfile != null
+            && (this.clause != null || (this.clauseContent != null && !this.clauseContent.isBlank()));
+
+    }
+
     public void revoke() {
         AssertionUtils.must(this.status == ProductionContractStatus.EFFECTIVE, INVALID_STATUS);
-        this.status = ProductionContractStatus.DRAFT;
+        this.status = ProductionContractStatus.REVOKED;
     }
 
-    /**
-     * 判断是否未作合同
-     */
-    public boolean isPending() {
-        return this.status == ProductionContractStatus.PENDING;
+    public void tidy() {
+        if (this.items == null || this.items.isEmpty()) {
+            this.totalAmount = BigDecimal.ZERO;
+            this.totalQuantity = 0;
+            return;
+        }
+        var totalAmount = this.items.stream()
+            .map(ProductionContractItem::getTotalAmount)
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        this.totalAmount = totalAmount.setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+
+        this.totalQuantity = this.items.stream()
+            .map(ProductionContractItem::getQuantity)
+            .filter(Objects::nonNull)
+            .mapToInt(Integer::intValue)
+            .sum();
     }
 
-    /**
-     * 判断合同是否可以生成合同文件
-     * <p>
-     * 合同需要满足以下条件才能生成文件：
-     * 1. 加工单必须有客户和加工厂
-     * 2. 合同必须有公司抬头
-     * 3. 合同必须有条款内容
-     *
-     * @return true 表示可以生成合同文件，false 表示不能生成
-     */
-    public boolean canGenerate() {
-        if (this.productionOrder == null) {
-            return false;
+    public void addItemsFromSchedules(List<ProductionSchedule> schedules) {
+        AssertionUtils.must(this.status == ProductionContractStatus.DRAFT || this.status == ProductionContractStatus.REVOKED, INVALID_STATUS);
+        var existingScheduleIds = this.items.stream()
+            .map(ProductionContractItem::getScheduleId)
+            .collect(Collectors.toSet());
+
+        var newItems = new ArrayList<ProductionContractItem>();
+        for (ProductionSchedule schedule : schedules) {
+            if (existingScheduleIds.contains(schedule.getId())) {
+                continue;
+            }
+            AssertionUtils.must(Objects.equals(schedule.getFactory().getId(), this.factory.getId()), INVALID_STATUS);
+
+            var item = new ProductionContractItem();
+            item.setContract(this);
+            item.setScheduleId(schedule.getId());
+            item.setSalesOrderId(schedule.getSalesOrderId());
+            item.setQuantity(schedule.getQuantity());
+            item.setUnitPrice(schedule.getUnitPrice());
+            item.setCurrency(schedule.getCurrency());
+            item.tidy();
+            newItems.add(item);
         }
-        if (this.productionOrder.getCustomer() == null || this.productionOrder.getFactory() == null) {
-            return false;
-        }
-        if (this.companyProfile == null) {
-            return false;
-        }
-        if (this.clauseContent == null || this.clauseContent.isBlank()) {
-            return false;
-        }
-        return true;
+
+        this.items.addAll(newItems);
+        this.tidy();
     }
 
+    public void removeItem(Long itemId) {
+        AssertionUtils.must(this.status == ProductionContractStatus.DRAFT || this.status == ProductionContractStatus.REVOKED, INVALID_STATUS);
+        this.items.stream()
+            .filter(i -> Objects.equals(i.getId(), itemId))
+            .findFirst()
+            .ifPresent(i -> {
+                this.items.remove(i);
+                this.tidy();
+            });
+
+    }
 }

@@ -4,10 +4,7 @@ import com.motiveschina.erp.application.model.dto.SalesOrderDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderItemDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderSampleDto;
 import com.motiveschina.erp.application.model.query.SalesOrderQuery;
-import com.motiveschina.erp.application.service.support.ColorUtils;
-import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.application.service.support.SizeUtils;
-import com.motiveschina.erp.application.service.support.StyleManager;
+import com.motiveschina.erp.application.service.support.*;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.order.*;
 import com.motiveschina.erp.domain.order.event.SalesOrderItemChangeEvent;
@@ -32,6 +29,8 @@ public class SalesOrderService {
     private final QuotationRepository quotationRepository;
     private final SalesOrderItemRepository salesOrderItemRepository;
     private final StyleManager styleManager;
+    private final ProductionPlanManager productionPlanManager;
+    private final DeliveryPlanManager deliveryPlanManager;
 
     @Transactional(rollbackFor = Exception.class)
     public SalesOrder save(SalesOrderDto dto) {
@@ -63,6 +62,7 @@ public class SalesOrderService {
             salesOrder.setStatus(SalesOrderStatus.DRAFT);
             salesOrder.setQuotationStatus(SalesOrderQuotationStatus.PENDING);
             salesOrder.setBudgetStatus(SalesOrderBudgetStatus.PENDING);
+            salesOrder.setScheduleStatus(SalesOrderScheduleStatus.PENDING);
             //复制订单时item同步
             if (!dto.getItems().isEmpty()) {
                 for (SalesOrderItemDto dt : dto.getItems()) {
@@ -92,7 +92,6 @@ public class SalesOrderService {
         salesOrder.tidyState();
         return salesOrderRepository.save(salesOrder);
     }
-
 
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
@@ -208,6 +207,13 @@ public class SalesOrderService {
         salesOrderRepository.save(salesOrder);
 
         ServiceUtils.publishServiceEvent(SalesOrderItemChangeEvent.deleted(salesOrder, removed));
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public SalesOrder applyProductionPlan(Long id) {
+        var salesOrder = salesOrderRepository.require(id);
+        productionPlanManager.planFor(salesOrder);
+        return salesOrderRepository.save(salesOrder);
     }
 }
 

@@ -42,6 +42,12 @@ public class SalesOrderController {
         return salesOrderConverter.toDto(id);
     }
 
+    @Operation(summary = "根据订单编号获取")
+    @GetMapping("salesOrder.getByNo")
+    public Optional<SalesOrderDto> getByNo(@Parameter(description = "订单编号") @RequestParam String no) {
+        return salesOrderConverter.toDtoByNo(no);
+    }
+
     @Operation(summary = "分页查询")
     @GetMapping("salesOrder.query")
     public PageResult<SalesOrderDto> query(@ParameterObject SalesOrderQuery query,
@@ -92,6 +98,13 @@ public class SalesOrderController {
     public void deleteSamples(@Parameter(description = "订单ID") @RequestParam Long orderId,
                               @RequestBody List<Long> sampleIds) {
         salesOrderService.deleteSamples(orderId, sampleIds);
+    }
+
+    @Operation(summary = "申请排产")
+    @PostMapping("salesOrder.applyProductionPlan")
+    public SalesOrderDto applyProductionPlan(@Parameter(description = "订单ID") @RequestParam Long id) {
+        var salesOrder = salesOrderService.applyProductionPlan(id);
+        return salesOrderConverter.toDto(salesOrder);
     }
 
 }

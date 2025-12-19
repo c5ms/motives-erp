@@ -128,16 +128,15 @@
     <table class="meta-table">
         <tr>
             <td>合同编号：<span th:text="${contract.no != null ? contract.no : ''}">-</span></td>
-            <td>签订日期：
-            <span th:text="${today}">-</span></td>
+            <td>签订日期：<span th:text="${contract.signingDate != null ? contract.signingDate : today}">-</span></td>
             <td>签约地点：<span th:text="${contract.signingPlace != null ? contract.signingPlace : ''}">-</span></td>
         </tr>
     </table>
 
     <div class="section">
-        <p>甲方（客户）：<span th:text="${contract.productionOrder != null and contract.productionOrder.customer != null ? contract.productionOrder.customer.name : ''}">某某客户有限公司</span></p>
+        <p>甲方（客户）：<span th:text="${contract.receivingFactory != null ? contract.receivingFactory.name : (items != null and !items.isEmpty() and items[0].customer != null ? items[0].customer.name : '')}">某某客户有限公司</span></p>
         <p>乙方（我方）：<span th:text="${contract.companyProfile != null ? contract.companyProfile.name : ''}">我方公司名称</span></p>
-        <p>加工单位：<span th:text="${contract.productionOrder != null and contract.productionOrder.factory != null ? contract.productionOrder.factory.name : ''}">某某服装加工厂</span></p>
+        <p>加工单位：<span th:text="${contract.factory != null ? contract.factory.name : ''}">某某服装加工厂</span></p>
     </div>
 
     <div class="section">
@@ -145,28 +144,30 @@
         <table class="detail-table">
             <thead>
             <tr>
-                <th style="width: 20%;">款号</th>
-                <th style="width: 20%;">总数量</th>
-                <th style="width: 20%;">加工单价</th>
-                <th style="width: 20%;">加工总金额</th>
+                <th style="width: 15%;">款号</th>
+                <th style="width: 15%;">数量</th>
+                <th style="width: 15%;">加工单价</th>
+                <th style="width: 15%;">币种</th>
+                <th style="width: 20%;">加工金额</th>
                 <th style="width: 20%;">交期</th>
             </tr>
             </thead>
             <tbody>
-            <tr>
-                <td th:text="${contract.productionOrder != null ? contract.productionOrder.styleNo : ''}">-</td>
-                <td class="amount"
-                    th:text="${contract.productionOrder != null and contract.productionOrder.totalQuantity != null ? #numbers.formatInteger(contract.productionOrder.totalQuantity, 0) : '0'}">0
-                </td>
-                <td class="amount"
-                    th:text="${contract.unitPrice != null ? #numbers.formatDecimal(contract.unitPrice, 2, 2) : '0.00'}">
-                    0.00
-                </td>
-                <td class="amount"
-                    th:text="${contract.totalAmount != null ? #numbers.formatDecimal(contract.totalAmount, 2, 2) : '0.00'}">
-                    0.00
-                </td>
-                <td th:text="${contract.productionOrder != null ? contract.productionOrder.deliveryDate : ''}">-</td>
+            <tr th:each="itemView : ${items}">
+                <td th:text="${itemView.styleNo != null ? itemView.styleNo : ''}">-</td>
+                <td class="amount" th:text="${itemView.quantity != null ? #numbers.formatDecimal(itemView.quantity, 0, 0) : '0'}">0</td>
+                <td class="amount" th:text="${itemView.unitPrice != null ? #numbers.formatDecimal(itemView.unitPrice, 2, 2) : '0.00'}">0.00</td>
+                <td th:text="${itemView.currency != null ? itemView.currency : ''}">-</td>
+                <td class="amount" th:text="${itemView.totalAmount != null ? #numbers.formatDecimal(itemView.totalAmount, 2, 2) : '0.00'}">0.00</td>
+                <td th:text="${itemView.deliveryDate != null ? itemView.deliveryDate : ''}">-</td>
+            </tr>
+            <tr th:if="${items == null or items.isEmpty()}">
+                <td colspan="6" style="text-align: center; color: #666666;">暂无合同项</td>
+            </tr>
+            <tr th:if="${items != null and !items.isEmpty()}">
+                <td colspan="4" style="text-align: right; font-weight: bold;">合计：</td>
+                <td class="amount" style="font-weight: bold;" th:text="${contract.totalAmount != null ? #numbers.formatDecimal(contract.totalAmount, 2, 2) : '0.00'}">0.00</td>
+                <td></td>
             </tr>
             </tbody>
         </table>

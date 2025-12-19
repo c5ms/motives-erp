@@ -46,7 +46,6 @@ public class SalesOrderPlanConverter {
             .status(plan.getStatus())
             .budgetStatus(progress.getBudgetStatus())
             .materialPlanStatus(progress.getMaterialPlanStatus())
-            .productionPlanStatus(progress.getProductionPlanStatus())
             .remark(plan.getRemark())
             .sizes(plan.getSizes())
             .colors(plan.getColors())

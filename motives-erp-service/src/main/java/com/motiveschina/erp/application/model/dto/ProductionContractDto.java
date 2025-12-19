@@ -1,17 +1,19 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.application.model.vo.ClauseVo;
 import com.motiveschina.erp.application.model.vo.CompanyProfileVo;
-import com.motiveschina.erp.application.model.vo.SysFileVo;
+import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.domain.production.ProductionContractStatus;
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 
 @Data
 @Builder
@@ -23,39 +25,70 @@ public class ProductionContractDto {
     @Schema(description = "ID")
     private Long id;
 
-    @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "版本号")
     private Long version;
 
-    @Schema(description = "合同编号", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "合同编号")
     private No no;
 
-    @Schema(description = "合同文件", accessMode = Schema.AccessMode.READ_ONLY)
-    private SysFileVo contractFile;
+    @Schema(description = "工厂ID")
+    private Long factoryId;
 
-    @Schema(description = "合同状态", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private FactoryVo factory;
+
+    @Schema(description = "合同文件ID")
+    private Long contractFileId;
+
+    @Schema(description = "合同文件信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private SysFileDto contractFile;
+
+    @Schema(description = "状态")
     private ProductionContractStatus status;
 
-    @Schema(description = "加工单价")
-    private BigDecimal unitPrice;
-
-    @Schema(description = "总价", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "总金额")
     private BigDecimal totalAmount;
 
-    @Schema(description = "我方公司抬头ID")
+    @Schema(description = "公司抬头ID")
     private Long companyProfileId;
 
-    @Schema(description = "我方公司抬头", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "公司抬头信息", accessMode = Schema.AccessMode.READ_ONLY)
     private CompanyProfileVo companyProfile;
 
     @Schema(description = "合同条款ID")
     private Long clauseId;
-
-    @Schema(description = "合同条款", accessMode = Schema.AccessMode.READ_ONLY)
-    private ClauseVo clause;
 
     @Schema(description = "合同条款内容")
     private String clauseContent;
 
     @Schema(description = "签约地点")
     private String signingPlace;
+
+    @Schema(description = "签订日期")
+    private LocalDate signingDate;
+
+    @Schema(description = "税率")
+    private BigDecimal taxRate;
+
+    @Schema(description = "付款方式")
+    private String paymentMethod;
+
+    @Schema(description = "收款工厂ID")
+    private Long receivingFactoryId;
+
+    @Schema(description = "收款工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private FactoryVo receivingFactory;
+
+    @Schema(description = "付款币种")
+    private String paymentCurrency;
+
+    @Schema(description = "付款期限")
+    private String paymentTerm;
+
+    @Schema(description = "总加工数量")
+    private Integer totalQuantity;
+
+    @Valid
+    @Schema(description = "合同项列表")
+    private List<ProductionContractItemDto> items;
 }

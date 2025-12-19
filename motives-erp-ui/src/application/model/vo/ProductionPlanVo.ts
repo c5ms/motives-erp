@@ -19,3 +19,5 @@ export default interface ProductionPlanVo {
   productionPending?: number;
   productionActual?: number;
 }
+
+

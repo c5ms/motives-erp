@@ -211,6 +211,13 @@ public class SalesOrder extends AbstractDomainRoot {
     private SalesOrderBudgetStatus budgetStatus = SalesOrderBudgetStatus.PENDING;
 
     /**
+     * 排产状态
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "schedule_status", nullable = false, length = 20)
+    private SalesOrderScheduleStatus scheduleStatus = SalesOrderScheduleStatus.PENDING;
+
+    /**
      * 备注
      */
     @Column(name = "remark")
@@ -320,4 +327,14 @@ public class SalesOrder extends AbstractDomainRoot {
         AssertionUtils.must(this.quotationStatus == SalesOrderQuotationStatus.COMPLETED, SalesOrder.ORDER_SUBMIT_ERROR_QUOTE_UNBOUND);
         setStatus(SalesOrderStatus.EFFECTIVE);
     }
+
+
+    public void completeSchedule() {
+        this.scheduleStatus = SalesOrderScheduleStatus.COMPLETED;
+    }
+
+    public void pendingSchedule() {
+        this.scheduleStatus = SalesOrderScheduleStatus.IN_PROGRESS;
+    }
+
 }

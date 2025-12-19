@@ -34,8 +34,6 @@ public class SalesOrderPlanService {
     private final SalesOrderMaterialHandler salesOrderMaterialHandler;
     private final MaterialPlanManager materialPlanManager;
     private final MaterialPlanRepository materialPlanRepository;
-    private final ProductionPlanManager productionPlanManager;
-    private final DeliveryPlanManager deliveryPlanManager;
 
     @Transactional(rollbackFor = Exception.class)
     public SalesOrderPlan save(SalesOrderPlanDto dto) {
@@ -223,18 +221,6 @@ public class SalesOrderPlanService {
             material.updateProgress(plans);
         }
         plan.submitMaterialPlan();
-        salesOrderPlanRepository.save(plan);
-    }
-
-
-    @Transactional(rollbackFor = Exception.class)
-    public void submitProductionPlan(Long planId) {
-        var plan = salesOrderPlanRepository.require(planId);
-        for (SalesOrder order : plan.getOrders()) {
-            productionPlanManager.planFor(order);
-            deliveryPlanManager.planFor(order);
-        }
-        plan.submitProductionPlan();
         salesOrderPlanRepository.save(plan);
     }
 

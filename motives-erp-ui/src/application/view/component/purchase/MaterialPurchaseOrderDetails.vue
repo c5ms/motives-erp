@@ -67,7 +67,9 @@
 
       <app-panel title="物料需求" :icon="List" class="mt-4" v-if="materialRequirements.length > 0">
         <el-table :data="materialRequirements" border empty-text="暂无物料需求" native-scrollbar>
-          <el-table-column label="订单编号" prop="salesOrder.no" width="120"/>
+          <el-table-column label="订单编号" prop="salesOrder.no" width="120" v-slot="{row}">
+            <sales-order-detail-dialog v-if="row.salesOrder?.no" :no="row.salesOrder.no"/>
+          </el-table-column>
           <el-table-column label="客户订单号" width="120" v-slot="{row}">
             <span>{{ row.salesOrder?.customerOrderNo }}{{ row.salesOrderItem?.customerOrderItemNo ? '-' + row.salesOrderItem.customerOrderItemNo : '' }}</span>
           </el-table-column>
@@ -107,6 +109,7 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import utils from "@/framework/util/Utils.ts";
+import SalesOrderDetailDialog from "@/application/view/component/order/SalesOrderDetailDialog.vue";
 
 const props = defineProps<{
   item: MaterialPurchaseItemDto;
