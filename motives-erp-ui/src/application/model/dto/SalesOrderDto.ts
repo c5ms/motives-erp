@@ -34,6 +34,7 @@ export default interface SalesOrderDto {
   incoterms?: string;
   paymentMethod?: string;
   status?: string;
+  scheduleStatus?:string;
   quotationStatus?: string;
   budgetStatus?: string;
   remark?: string;

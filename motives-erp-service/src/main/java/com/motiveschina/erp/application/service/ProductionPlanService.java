@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.service;
 import cn.hutool.core.collection.CollectionUtil;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionPlanQuery;
+import com.motiveschina.erp.application.service.support.ProductionPlanManager;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.plan.production.*;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -22,6 +23,7 @@ public class ProductionPlanService {
     private final ProductionPlanRepository productionPlanRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
     private final FactoryRepository factoryRepository;
+    private final ProductionPlanManager productionPlanManager;
 
     @Transactional(readOnly = true)
     public Page<ProductionPlan> query(ProductionPlanQuery query, Pageable pageable) {
@@ -99,32 +101,28 @@ public class ProductionPlanService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionPlan completeSchedule(Long planId) {
         var plan = productionPlanRepository.require(planId);
-        plan.completeSchedule();
-        productionPlanRepository.save(plan);
+        productionPlanManager.completeSchedule(plan);
         return plan;
     }
 
     @Transactional(rollbackFor = Exception.class)
     public ProductionPlan unCompleteSchedule(Long planId) {
         var plan = productionPlanRepository.require(planId);
-        plan.unCompleteSchedule();
-        productionPlanRepository.save(plan);
+        productionPlanManager.unCompleteSchedule(plan);
         return plan;
     }
 
     @Transactional(rollbackFor = Exception.class)
     public ProductionPlan completeProduction(Long planId) {
         var plan = productionPlanRepository.require(planId);
-        plan.completeProduction();
-        productionPlanRepository.save(plan);
+        productionPlanManager.completeProduction(plan);
         return plan;
     }
 
     @Transactional(rollbackFor = Exception.class)
     public ProductionPlan unCompleteProduction(Long planId) {
         var plan = productionPlanRepository.require(planId);
-        plan.unCompleteProduction();
-        productionPlanRepository.save(plan);
+        productionPlanManager.unCompleteProduction(plan);
         return plan;
     }
 }

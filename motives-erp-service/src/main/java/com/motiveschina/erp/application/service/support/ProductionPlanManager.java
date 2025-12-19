@@ -3,6 +3,8 @@ package com.motiveschina.erp.application.service.support;
 import com.motiveschina.erp.domain.order.SalesOrder;
 import com.motiveschina.erp.domain.order.SalesOrderItem;
 import com.motiveschina.erp.domain.order.SalesOrderItemType;
+import com.motiveschina.erp.domain.order.SalesOrderScheduleStatus;
+import com.motiveschina.erp.domain.order.SalesOrderRepository;
 import com.motiveschina.erp.domain.plan.production.*;
 import com.motiveschina.erp.domain.production.ProductionContract;
 import lombok.RequiredArgsConstructor;
@@ -26,12 +28,14 @@ public class ProductionPlanManager {
 
     private final ProductionPlanRepository productionPlanRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
+    private final SalesOrderRepository salesOrderRepository;
 
     /**
      * 为大货订单生产排产计划
      *
      * @param order 大货订单
      */
+    @Transactional(rollbackFor = Exception.class)
     public void planFor(SalesOrder order) {
         if (!order.isEffective()) {
             return;
@@ -41,6 +45,8 @@ public class ProductionPlanManager {
             .orElseGet(() -> ProductionPlan.empty().forSalesOrder(order.getCustomer(), order.getStyleNo(), order.getId()));
         plan.mergeItems(newItems);
         productionPlanRepository.save(plan);
+        order.setScheduleStatus(SalesOrderScheduleStatus.IN_PROGRESS);
+        salesOrderRepository.save(order);
     }
 
     private List<ProductionPlanItem> getRequestItems(SalesOrder order) {
@@ -123,6 +129,62 @@ public class ProductionPlanManager {
             schedule.releaseContract();
             productionScheduleRepository.save(schedule);
         }
+    }
+
+    /**
+     * 完成排产
+     *
+     * @param plan 生产计划
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void completeSchedule(ProductionPlan plan) {
+        plan.completeSchedule();
+        productionPlanRepository.save(plan);
+        updateOrderScheduleStatus(plan.getSalesOrderId(), SalesOrderScheduleStatus.COMPLETED);
+    }
+
+    /**
+     * 继续排产
+     *
+     * @param plan 生产计划
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void unCompleteSchedule(ProductionPlan plan) {
+        plan.unCompleteSchedule();
+        productionPlanRepository.save(plan);
+        updateOrderScheduleStatus(plan.getSalesOrderId(), SalesOrderScheduleStatus.IN_PROGRESS);
+    }
+
+    /**
+     * 完成生产
+     *
+     * @param plan 生产计划
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void completeProduction(ProductionPlan plan) {
+        plan.completeProduction();
+        productionPlanRepository.save(plan);
+    }
+
+    /**
+     * 继续生产
+     *
+     * @param plan 生产计划
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void unCompleteProduction(ProductionPlan plan) {
+        plan.unCompleteProduction();
+        productionPlanRepository.save(plan);
+    }
+
+    private void updateOrderScheduleStatus(Long salesOrderId, SalesOrderScheduleStatus status) {
+        if (salesOrderId == null) {
+            return;
+        }
+        salesOrderRepository.findById(salesOrderId).ifPresent(order -> {
+            order.setScheduleStatus(status);
+            salesOrderRepository.save(order);
+        });
     }
 
 }

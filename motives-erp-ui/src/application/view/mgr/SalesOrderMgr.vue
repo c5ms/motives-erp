@@ -36,6 +36,7 @@
           <el-table-column label="状态" prop="status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderStatus)"/>
           <el-table-column label="报价" prop="quotationStatus" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderQuotationStatus)"/>
           <el-table-column label="预算" prop="budgetStatus" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderBudgetStatus)"/>
+          <el-table-column label="排产" prop="scheduleStatus" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderScheduleStatus)"/>
           <el-table-column label="客户" prop="customerName" width="120"/>
           <el-table-column label="客户单号" prop="customerOrderNo" width="140" v-slot="{row}">
             <span>{{ row.customerOrderNo + '' + (row.customerOrderItemNo ? '-' + row.customerOrderItemNo : '') }} </span>
@@ -48,10 +49,11 @@
           <el-table-column label="尺码" prop="sizes" width="150" :formatter="appGridFormatter.array()"/>
           <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
+          <el-table-column label="操作" width="180" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
               <el-button :icon="Copy" @click="handleCopySalesOrder(row)"/>
               <el-button :icon="Delete" @click="deleteSalesOrder(row)" :disabled="!salesOrderUtils.canDelete(row)"/>
+              <el-button type="primary" :icon="Send" @click="handleApplyProductionPlan(row)" >申请排产</el-button>
             </el-button-group>
           </el-table-column>
         </el-table>
@@ -114,7 +116,7 @@
 
 <script setup lang="ts">
 import {onMounted, useTemplateRef} from "vue";
-import {Add, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Add, Copy, Delete, Save, Search, Send, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -141,6 +143,7 @@ import {useOpenById} from "@/framework/util/useOpenById.ts";
 import SalesOrderEdit from "@/application/view/component/order/SalesOrderEdit.vue";
 import {get} from "@vueuse/core";
 import SalesOrderType from "@/application/model/enums/SalesOrderType.ts";
+import SalesOrderScheduleStatus from "@/application/model/enums/SalesOrderScheduleStatus.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 
@@ -224,6 +227,29 @@ const saveSalesOrder = async () => {
     salesOrderCreator.finishWriting();
   }
 };
+
+const canApplyProductionPlan = (salesOrder: SalesOrderDto) => {
+  return salesOrder?.id
+    && salesOrder.status === SalesOrderStatus.EFFECTIVE.name
+    && salesOrder.scheduleStatus === SalesOrderScheduleStatus.PENDING.name;
+}
+
+const handleApplyProductionPlan = async (salesOrder: SalesOrderDto) => {
+  if (!salesOrder?.id) {
+    return;
+  }
+  await Notifier.messageConfirm('确定要为该订单申请排产吗？');
+  try {
+    salesOrderCreator.startWriting();
+    await salesOrderApi.applyProductionPlan(salesOrder.id);
+    Notifier.messageSuccess('申请排产成功');
+    await querySalesOrder();
+  } catch (e) {
+    salesOrderCreator.addError(e as Error);
+  } finally {
+    salesOrderCreator.finishWriting();
+  }
+}
 
 onBackToList(() => querySalesOrder())
 onMounted(querySalesOrder);

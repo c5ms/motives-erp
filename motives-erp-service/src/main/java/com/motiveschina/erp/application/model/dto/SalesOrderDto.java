@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.QuotationItemVo;
 import com.motiveschina.erp.domain.order.SalesOrderBudgetStatus;
+import com.motiveschina.erp.domain.order.SalesOrderScheduleStatus;
 import com.motiveschina.erp.domain.order.SalesOrderQuotationStatus;
 import com.motiveschina.erp.domain.order.SalesOrderStatus;
 import com.motiveschina.erp.domain.order.SalesOrderType;
@@ -159,6 +160,10 @@ public class SalesOrderDto {
     @Schema(description = "预算状态")
     @Builder.Default
     private SalesOrderBudgetStatus budgetStatus = SalesOrderBudgetStatus.PENDING;
+
+    @Schema(description = "排产状态")
+    @Builder.Default
+    private SalesOrderScheduleStatus scheduleStatus = SalesOrderScheduleStatus.PENDING;
 
     @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime createAt;

@@ -62,6 +62,7 @@ public class SalesOrderService {
             salesOrder.setStatus(SalesOrderStatus.DRAFT);
             salesOrder.setQuotationStatus(SalesOrderQuotationStatus.PENDING);
             salesOrder.setBudgetStatus(SalesOrderBudgetStatus.PENDING);
+            salesOrder.setScheduleStatus(SalesOrderScheduleStatus.PENDING);
             //复制订单时item同步
             if (!dto.getItems().isEmpty()) {
                 for (SalesOrderItemDto dt : dto.getItems()) {
@@ -206,6 +207,13 @@ public class SalesOrderService {
         salesOrderRepository.save(salesOrder);
 
         ServiceUtils.publishServiceEvent(SalesOrderItemChangeEvent.deleted(salesOrder, removed));
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public SalesOrder applyProductionPlan(Long id) {
+        var salesOrder = salesOrderRepository.require(id);
+        productionPlanManager.planFor(salesOrder);
+        return salesOrderRepository.save(salesOrder);
     }
 }
 

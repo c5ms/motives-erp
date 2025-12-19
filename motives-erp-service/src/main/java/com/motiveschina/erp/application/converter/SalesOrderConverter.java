@@ -61,6 +61,7 @@ public class SalesOrderConverter {
             .budget(budget)
             .quotationStatus(salesOrder.getQuotationStatus())
             .budgetStatus(salesOrder.getBudgetStatus())
+            .scheduleStatus(salesOrder.getScheduleStatus())
             .unitPrice(salesOrder.getUnitPrice())
             .deliveryDate(salesOrder.getDeliveryDate())
             .deliveryAddress(salesOrder.getDeliveryAddress())

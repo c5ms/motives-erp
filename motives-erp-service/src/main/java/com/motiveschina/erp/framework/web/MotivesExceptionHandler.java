@@ -114,7 +114,7 @@ public class MotivesExceptionHandler {
                 return ResponseEntity.status(status).body(problem);
             }
             if (RequestLogContext.getCurrentError().isEmpty()) {
-                log.error(e.getMessage(), e);
+                log.error(e.getMessage(), ExceptionUtils.getRootCause(e));
             }
         }
 

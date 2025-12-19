@@ -40,6 +40,10 @@ const salesOrderApi = {
 
   deleteSamples(orderId: number, sampleIds: number[]) {
     return http.post(`salesOrder.deleteSamples?orderId=${orderId}`, sampleIds);
+  },
+
+  applyProductionPlan(id: number) {
+    return http.post<SalesOrderDto>(`salesOrder.applyProductionPlan?id=${id}`);
   }
 };
 
