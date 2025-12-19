@@ -67,6 +67,7 @@ public class PurchaseSettlementConverter {
             .status(settlement.getStatus())
             .currency(settlement.getCurrency())
             .paymentMethod(settlement.getPaymentMethod())
+            .otherFeeSettled(settlement.getOtherFeeSettled())
             .createAt(settlement.getCreateAt())
             .updateAt(settlement.getUpdateAt());
 
@@ -157,6 +158,7 @@ public class PurchaseSettlementConverter {
             .currency(order.getCurrency())
             .paymentMethod(order.getPaymentMethod())
             .status(order.getStatus())
+            .hasOtherFee(order.getHasOtherFee())
             .remark(order.getRemark())
             .createAt(order.getCreateAt())
             .updateAt(order.getUpdateAt())

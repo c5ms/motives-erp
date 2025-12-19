@@ -60,7 +60,13 @@
               </el-form-item>
               <el-form-item label="结算中金额">
                 <span>{{ utils.formatter.money(purchaseSettlementDetail!.pendingAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
-              </el-form-item> 
+              </el-form-item>
+              <el-form-item class="other-fee-form-item">
+                <div class="other-fee-checkbox-wrapper">
+                  <span class="checkbox-text">其他费用(勾选结算)</span>
+                  <el-checkbox :model-value="isOtherFeeSettled" @click="handleOtherFeeSettledClick" class="other-fee-checkbox" :disabled="!orderId || otherFeeSettledLoading.isLoading"/>
+                </div>
+              </el-form-item>
             </div>
           </el-form>
         </div>
@@ -106,6 +112,7 @@ import type SettlementOrderDto from "@/application/model/dto/SettlementOrderDto"
 import purchaseSettlementApi from "@/application/api/purchaseSettlementApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {Check, FileText} from "@icon-park/vue-next";
+import {ElIcon} from "element-plus";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
@@ -129,6 +136,7 @@ const orderNo = useRouteQuery<string | undefined>('orderNo', undefined, {mode: '
 const highlightOrderId = ref<number | undefined>();
 const router = useRouter();
 const submitLoading = useLoading();
+const otherFeeSettledLoading = useLoading();
 
 const currentOrder = computed(() => {
   if (!orderId.value || !purchaseSettlementDetail.value?.orders) {
@@ -140,6 +148,46 @@ const currentOrder = computed(() => {
 const canSubmit = computed(() => {
   return currentOrder.value?.status === 'DRAFT' && purchaseSettlementDetail.value?.status !== 'COMPLETED';
 });
+
+const isOtherFeeSettled = computed({
+  get: () => {
+    return currentOrder.value?.hasOtherFee === true;
+  },
+  set: (value: boolean) => {
+    if (currentOrder.value) {
+      currentOrder.value.hasOtherFee = value;
+    }
+  }
+});
+
+const handleOtherFeeSettledClick = async (event: Event) => {
+  event.preventDefault();
+  if (!orderId.value || !purchaseSettlementDetail.value?.id) {
+    return;
+  }
+  const currentValue = isOtherFeeSettled.value;
+  const newValue = !currentValue;
+  const message = newValue ? '是否确认结算其他费用明细？' : '是否取消结算其他费用明细？';
+  try {
+    await Notifier.messageConfirm(message);
+  } catch (error) {
+    return;
+  }
+  try {
+    otherFeeSettledLoading.startLoading();
+    await purchaseSettlementApi.updateOtherFeeSettled({
+      settlementId: purchaseSettlementDetail.value.id,
+      orderId: orderId.value,
+      hasOtherFee: newValue
+    });
+    Notifier.messageSuccess(newValue ? '添加成功' : '取消成功');
+    await loadPurchaseSettlement();
+  } catch (error) {
+    console.error('更新其他费用结算状态失败:', error);
+  } finally {
+    otherFeeSettledLoading.finishLoading();
+  }
+};
 
 const handleSubmit = async () => {
   if (!orderId.value) {
@@ -217,4 +265,78 @@ const loadPurchaseSettlement = async () => {
 
 loadPurchaseSettlement()
 </script>
+
+<style scoped>
+.other-fee-form-item {
+  grid-column: 1;
+  margin-bottom: 0;
+}
+
+.other-fee-form-item :deep(.el-form-item__label) {
+  display: none;
+}
+
+.other-fee-form-item :deep(.el-form-item__content) {
+  display: flex;
+  justify-content: flex-start;
+  margin-left: 0 !important;
+  padding-left: 0;
+}
+
+.other-fee-checkbox-wrapper {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+}
+
+.checkbox-text {
+  font-size: 14px;
+  color: #606266;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.other-fee-checkbox {
+  margin: 0;
+}
+
+.other-fee-checkbox :deep(.el-checkbox__input .el-checkbox__inner) {
+  width: 16px;
+  height: 16px;
+  border-width: 1px;
+}
+
+.other-fee-checkbox :deep(.el-checkbox__input.is-checked .el-checkbox__inner) {
+  background-color: var(--el-color-success);
+  border-color: var(--el-color-success);
+}
+
+.other-fee-checkbox :deep(.el-checkbox__label) {
+  padding-left: 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+.other-fee-checkbox :deep(.el-checkbox__input.is-checked + .el-checkbox__label) {
+  color: #67c23a;
+  font-weight: 500;
+}
+
+.checkbox-text {
+  letter-spacing: 0.3px;
+}
+
+.other-fee-checkbox :deep(.el-checkbox__input.is-disabled + .el-checkbox__label .checkbox-label) {
+  background: linear-gradient(135deg, #c0c4cc 0%, #d3d4d6 100%);
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.other-fee-checkbox :deep(.el-checkbox__input.is-disabled + .el-checkbox__label .checkbox-label:hover) {
+  transform: none;
+  box-shadow: none;
+}
+</style>
 

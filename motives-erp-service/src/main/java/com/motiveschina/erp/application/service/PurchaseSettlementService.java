@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.command.SettlementOrderCommand;
 import com.motiveschina.erp.application.model.command.PurchaseSettlementItemAdjustCommand;
 import com.motiveschina.erp.application.model.command.SettlementOrderItemsCommand;
+import com.motiveschina.erp.application.model.command.UpdateOtherFeeSettledCommand;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.financial.Settlement;
@@ -164,6 +165,26 @@ public class PurchaseSettlementService {
 
             settlementOrderItemRepository.save(item);
         }
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void updateOtherFeeSettled(UpdateOtherFeeSettledCommand command) {
+        var settlement = settlementRepository.require(command.getSettlementId());
+        var order = settlementOrderRepository.require(command.getOrderId());
+        AssertionUtils.must(order.getSettlement().getId().equals(settlement.getId()), SettlementOrder.INVALID_STATUS);
+        if (command.getHasOtherFee() && settlement.getOtherFeeSettled() != null && settlement.getOtherFeeSettled()) {
+            AssertionUtils.must(false, Settlement.OTHER_FEE_ALREADY_SETTLED);
+        }
+        
+        order.setHasOtherFee(command.getHasOtherFee());
+        if (command.getHasOtherFee()) {
+            settlement.setOtherFeeSettled(true);
+        } else {
+            settlement.setOtherFeeSettled(false);
+        }
+        
+        settlementOrderRepository.save(order);
+        settlementRepository.save(settlement);
     }
 }
 

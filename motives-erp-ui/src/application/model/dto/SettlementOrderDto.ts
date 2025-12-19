@@ -9,6 +9,7 @@ export default interface SettlementOrderDto {
   currency?: string;
   paymentMethod?: string;
   status?: string;
+  hasOtherFee?: boolean;
   remark?: string | null;
   createAt?: string;
   updateAt?: string;

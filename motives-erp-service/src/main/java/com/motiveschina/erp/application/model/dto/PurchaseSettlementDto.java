@@ -83,6 +83,9 @@ public class PurchaseSettlementDto {
     @Size(max = 50, message = "结汇方式长度不能超过50个字符")
     private String paymentMethod;
 
+    @Schema(description = "其他费用是否已结算")
+    private Boolean otherFeeSettled;
+
     @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime createAt;
 

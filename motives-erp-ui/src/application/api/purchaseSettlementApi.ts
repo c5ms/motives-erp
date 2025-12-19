@@ -53,6 +53,10 @@ const purchaseSettlementApi = {
 
   saveOrderItems(command: SettlementOrderItemsCommand) {
     return http.post<void>("purchaseSettlement.saveOrderItems", command);
+  },
+
+  updateOtherFeeSettled(command: {settlementId: number; orderId: number; hasOtherFee: boolean}) {
+    return http.post<void>("purchaseSettlement.updateOtherFeeSettled", command);
   }
 };
 
