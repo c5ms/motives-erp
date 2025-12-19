@@ -1,9 +1,11 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.PurchaseSettlementConverter;
+import com.motiveschina.erp.application.model.command.CreateSettlementOrderCommand;
 import com.motiveschina.erp.application.model.command.PurchaseSettlementItemAdjustCommand;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementItemDto;
+import com.motiveschina.erp.application.model.dto.SettlementOrderDto;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
 import com.motiveschina.erp.application.service.PurchaseSettlementService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -62,6 +64,40 @@ public class PurchaseSettlementController {
     public void adjustItems(@Parameter(description = "结算ID") @RequestParam Long settlementId,
                             @Valid @RequestBody List<PurchaseSettlementItemAdjustCommand> commands) {
         purchaseSettlementService.adjustItems(settlementId, commands);
+    }
+
+    @Operation(summary = "创建结算单")
+    @PostMapping("purchaseSettlement.createOrder")
+    public SettlementOrderDto createOrder(@Valid @RequestBody CreateSettlementOrderCommand command) {
+        var order = purchaseSettlementService.createOrder(command);
+        return purchaseSettlementConverter.toOrderDto(order);
+    }
+
+    @Operation(summary = "提交结算单")
+    @PostMapping("purchaseSettlement.submitOrder")
+    public SettlementOrderDto submitOrder(@Parameter(description = "结算单ID") @RequestParam Long orderId) {
+        var order = purchaseSettlementService.submitOrder(orderId);
+        return purchaseSettlementConverter.toOrderDto(order);
+    }
+
+    @Operation(summary = "删除结算单")
+    @PostMapping("purchaseSettlement.deleteOrder")
+    public void deleteOrder(@Parameter(description = "结算单ID") @RequestParam Long orderId) {
+        purchaseSettlementService.deleteOrder(orderId);
+    }
+
+    @Operation(summary = "完结结算")
+    @PostMapping("purchaseSettlement.complete")
+    public PurchaseSettlementDto complete(@Parameter(description = "结算ID") @RequestParam Long settlementId) {
+        var settlement = purchaseSettlementService.complete(settlementId);
+        return purchaseSettlementConverter.toDto(settlement);
+    }
+
+    @Operation(summary = "回退结算")
+    @PostMapping("purchaseSettlement.rollback")
+    public PurchaseSettlementDto rollback(@Parameter(description = "结算ID") @RequestParam Long settlementId) {
+        var settlement = purchaseSettlementService.rollback(settlementId);
+        return purchaseSettlementConverter.toDto(settlement);
     }
 }
 

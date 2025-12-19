@@ -3,7 +3,10 @@ package com.motiveschina.erp.application.converter;
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementItemDto;
+import com.motiveschina.erp.application.model.dto.SettlementOrderDto;
 import com.motiveschina.erp.domain.financial.Settlement;
+import com.motiveschina.erp.domain.financial.SettlementOrder;
+import com.motiveschina.erp.domain.financial.SettlementOrderRepository;
 import com.motiveschina.erp.domain.financial.SettlementRepository;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseDetailRepository;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseOrderRepository;
@@ -23,6 +26,7 @@ import java.util.stream.Collectors;
 public class PurchaseSettlementConverter {
 
     private final SettlementRepository settlementRepository;
+    private final SettlementOrderRepository settlementOrderRepository;
     private final MaterialPurchaseOrderRepository materialPurchaseOrderRepository;
     private final MaterialPurchaseDetailRepository materialPurchaseDetailRepository;
 
@@ -68,6 +72,15 @@ public class PurchaseSettlementConverter {
                     .customer(customerConverter.toVo(order.getCustomer() != null ? order.getCustomer().getId() : null).orElse(null)));
         }
 
+        List<SettlementOrder> orders = settlementOrderRepository.findBySettlementId(settlement.getId());
+        if (CollectionUtils.isNotEmpty(orders)) {
+            builder.orders(orders.stream()
+                .map(this::toOrderDto)
+                .collect(Collectors.toList()));
+        } else {
+            builder.orders(Collections.emptyList());
+        }
+
         return builder.build();
     }
 
@@ -97,6 +110,27 @@ public class PurchaseSettlementConverter {
                     .build();
             })
             .collect(Collectors.toList());
+    }
+
+    public SettlementOrderDto toOrderDto(SettlementOrder order) {
+        if (order == null) {
+            return null;
+        }
+        return SettlementOrderDto.builder()
+            .id(order.getId())
+            .version(order.getVersion())
+            .no(order.getNo() != null ? order.getNo().toString() : null)
+            .settlementId(order.getSettlement() != null ? order.getSettlement().getId() : null)
+            .paymentOrderId(order.getPaymentOrderId())
+            .type(order.getType())
+            .amount(order.getAmount())
+            .currency(order.getCurrency())
+            .paymentMethod(order.getPaymentMethod())
+            .status(order.getStatus())
+            .remark(order.getRemark())
+            .createAt(order.getCreateAt())
+            .updateAt(order.getUpdateAt())
+            .build();
     }
 }
 

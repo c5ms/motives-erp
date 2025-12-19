@@ -38,10 +38,10 @@ public class PurchaseSettlementItemDto {
     @Schema(description = "销售订单明细ID")
     private Long salesOrderItemId;
 
-    @Schema(description = "采购数量")
+    @Schema(description = "订单数量")
     private BigDecimal quantity;
 
-    @Schema(description = "采购单价")
+    @Schema(description = "订单单价")
     private BigDecimal price;
 
     @Schema(description = "供应商物料信息", accessMode = Schema.AccessMode.READ_ONLY)

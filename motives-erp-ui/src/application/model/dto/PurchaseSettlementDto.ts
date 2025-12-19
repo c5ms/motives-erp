@@ -1,5 +1,6 @@
 import type CustomerVo from "../vo/CustomerVo";
 import type SupplierVo from "../vo/SupplierVo";
+import type SettlementOrderDto from "./SettlementOrderDto";
 
 export default interface PurchaseSettlementDto {
   id?: number;
@@ -23,5 +24,6 @@ export default interface PurchaseSettlementDto {
   paymentMethod?: string;
   createAt?: string;
   updateAt?: string;
+  orders?: SettlementOrderDto[];
 }
 
