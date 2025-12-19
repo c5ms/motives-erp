@@ -22,6 +22,7 @@ export default interface PurchaseSettlementDto {
   status?: string;
   currency?: string;
   paymentMethod?: string;
+  otherFeeSettled?: boolean;
   createAt?: string;
   updateAt?: string;
   orders?: SettlementOrderDto[];

@@ -1,8 +1,6 @@
 package com.motiveschina.erp.domain.financial;
 
 import com.google.common.collect.Lists;
-import com.motiveschina.erp.domain.purchase.MaterialPurchaseFee;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
@@ -11,8 +9,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
-
-import java.math.BigDecimal;
 import java.util.List;
 
 @Entity
@@ -25,6 +21,7 @@ public class Settlement extends AbstractDomainRoot {
     public static final ErrorCode SETTLEMENT_ERROR = SimpleErrorCode.of("SETTLEMENT_ERROR", "结算项生成失败");
     public static final ErrorCode SETTLEMENT_TYPE_ERROR = SimpleErrorCode.of("SETTLEMENT_TYPE_ERROR", "结算项类型有误");
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "状态不正确");
+    public static final ErrorCode OTHER_FEE_ALREADY_SETTLED = SimpleErrorCode.of("OTHER_FEE_ALREADY_SETTLED", "其他费用已结算，不允许操作");
 
     /**
      * 采购单ID
@@ -70,7 +67,7 @@ public class Settlement extends AbstractDomainRoot {
     private SettlementFee settlementFee = SettlementFee.empty();
 
     /**
-     * 结算状态 (整单结算时结算完成)
+     * 结算状态
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
@@ -87,6 +84,18 @@ public class Settlement extends AbstractDomainRoot {
      */
     @Column(name = "payment_method", length = 50)
     private String paymentMethod;
+
+    /**
+     * 是否存在其他费用
+     */
+    @Column(name = "has_other_fee")
+    private Boolean hasOtherFee;
+
+    /**
+     * 其他费用是否已结算
+     */
+    @Column(name = "other_fee_settled")
+    private Boolean otherFeeSettled;
 
 
     /**

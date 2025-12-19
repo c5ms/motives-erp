@@ -31,12 +31,14 @@
                 :orders="row.orders || []"
                 :settlement-status="row.status"
                 :currency="row.currency"
+                :settlement-id="row.id"
                 @saved="queryPurchaseSettlement"
+                @view-order="handleViewOrder"
               />
             </template>
           </el-table-column>
           <el-table-column label="采购单号" prop="purchaseOrderNo" width="140"/>
-          <el-table-column label="采购合同号" prop="purchaseContractNo" width="140" :formatter="appGridFormatter.link(handleViewDetail)"/>
+          <el-table-column label="采购合同号" prop="purchaseContractNo" width="140"/>
           <el-table-column label="供应商" width="140">
             <template #default="{row}">
               {{ row.supplier?.shortName || row.supplier?.name || '-' }}
@@ -94,7 +96,7 @@
 <script setup lang="ts">
 import {onMounted, ref} from "vue";
 import {useRouter} from "vue-router";
-import {Check, CheckOne, Search, Undo, Back} from "@icon-park/vue-next";
+import {CheckOne, Search, Undo, Back} from "@icon-park/vue-next";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
@@ -116,7 +118,7 @@ import Notifier from "@/framework/util/Notifier.ts";
 
 const purchaseSettlementGrid = useDataGrid<PurchaseSettlementDto>();
 const purchaseSettlementGridParams = useDataGridParams<PurchaseSettlementQuery>({});
-const {id, backToList, openById, onBackToList} = useOpenById()
+const {id, openById, onBackToList} = useOpenById()
 const selectedSettlementId = ref<number | undefined>();
 const router = useRouter();
 
@@ -150,7 +152,7 @@ const handleSettlement = async (row: PurchaseSettlementDto) => {
     Notifier.messageSuccess('结算单创建成功');
     await queryPurchaseSettlement();
     if (order?.id) {
-      router.push({query: {id: row.id, orderId: order.id}});
+      router.push({query: {id: row.id, orderId: order.id, orderNo: order.no}});
     } else {
       openById(row.id);
     }
@@ -191,11 +193,8 @@ const handleRollback = async (row: PurchaseSettlementDto) => {
   }
 };
 
-const handleViewDetail = (row: PurchaseSettlementDto) => {
-  if (!row?.id) {
-    return;
-  }
-  router.push({query: {id: row.id, viewOnly: 'true'}});
+const handleViewOrder = (data: {settlementId: number; orderId: number; orderNo?: string}) => {
+  router.push({query: {id: data.settlementId, orderId: data.orderId, orderNo: data.orderNo}});
 };
 
 onBackToList(() => queryPurchaseSettlement())

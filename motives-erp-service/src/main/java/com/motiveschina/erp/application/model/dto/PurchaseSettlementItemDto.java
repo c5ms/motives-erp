@@ -49,5 +49,17 @@ public class PurchaseSettlementItemDto {
 
     @Schema(description = "销售订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SalesOrderVo salesOrder;
+
+    @Schema(description = "结算单明细ID")
+    private Long settlementOrderItemId;
+
+    @Schema(description = "结算单价")
+    private BigDecimal adjustedPrice;
+
+    @Schema(description = "结算数量")
+    private BigDecimal adjustedQuantity;
+
+    @Schema(description = "结算单明细备注")
+    private String adjustedRemark;
 }
 

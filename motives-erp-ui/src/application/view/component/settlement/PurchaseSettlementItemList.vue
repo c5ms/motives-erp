@@ -5,10 +5,7 @@
     </template>
    <div class="relative inline-block">
     <el-table :data="orders" border empty-text="暂无结算单" native-scrollbar row-key="id" show-overflow-tooltip :row-class-name="getRowClassName">
-      <el-table-column label="结算编号" prop="no" width="160"   v-slot="{row}">
-        <span v-if="row.no">{{ row.no }}</span>
-        <span v-else class="text-gray-400">-</span>
-      </el-table-column>
+      <el-table-column label="结算编号" prop="no" width="160" :formatter="appGridFormatter.link(handleViewOrder)"/>
       <el-table-column label="结算金额" prop="amount" width="140" align="right" v-slot="{row}">
         <span>{{ utils.formatter.money(row.amount || 0, {currency: row.currency || currency}) }}</span>
       </el-table-column>
@@ -19,7 +16,7 @@
         <span v-else class="text-gray-400">-</span>
       </el-table-column>
       <el-table-column label="结算时间" prop="createAt" width="160"  :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-      <el-table-column label="操作" width="150" fixed="right" align="center" v-slot="{row}" v-if="!viewOnly">
+      <el-table-column label="操作" width="150" fixed="right" align="center" v-slot="{row}">
         <el-button type="success" :icon="Check" @click="handleSubmit(row)" :loading="loading.isLoading" :disabled="row.status !== 'DRAFT' || settlementStatus === 'COMPLETED'">提交</el-button>
         <el-button type="danger" :icon="Delete" @click="handleDelete(row)" :loading="loading.isLoading" :disabled="settlementStatus === 'COMPLETED' && row.status !== 'DRAFT'">删除</el-button>
       </el-table-column>
@@ -47,10 +44,10 @@ const props = defineProps<{
   settlementStatus?: string;
   currency?: string;
   highlightOrderId?: number;
-  viewOnly?: boolean;
+  settlementId?: number;
 }>()
 
-const emits = defineEmits(['saved'])
+const emits = defineEmits(['saved', 'viewOrder'])
 
 const loading = useLoading()
 
@@ -95,6 +92,17 @@ const handleDelete = async (row: SettlementOrderDto) => {
   } finally {
     loading.finishLoading()
   }
+}
+
+const handleViewOrder = (row: SettlementOrderDto) => {
+  if (!row.id || !props.settlementId) {
+    return
+  }
+  emits('viewOrder', {
+    settlementId: props.settlementId,
+    orderId: row.id,
+    orderNo: row.no
+  })
 }
 </script>
 

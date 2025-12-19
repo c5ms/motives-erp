@@ -1,11 +1,12 @@
 package com.motiveschina.erp.application.converter;
 
-import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementItemDto;
 import com.motiveschina.erp.application.model.dto.SettlementOrderDto;
 import com.motiveschina.erp.domain.financial.Settlement;
 import com.motiveschina.erp.domain.financial.SettlementOrder;
+import com.motiveschina.erp.domain.financial.SettlementOrderItem;
+import com.motiveschina.erp.domain.financial.SettlementOrderItemRepository;
 import com.motiveschina.erp.domain.financial.SettlementOrderRepository;
 import com.motiveschina.erp.domain.financial.SettlementRepository;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseDetailRepository;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -27,8 +29,13 @@ public class PurchaseSettlementConverter {
 
     private final SettlementRepository settlementRepository;
     private final SettlementOrderRepository settlementOrderRepository;
+    private final SettlementOrderItemRepository settlementOrderItemRepository;
     private final MaterialPurchaseOrderRepository materialPurchaseOrderRepository;
     private final MaterialPurchaseDetailRepository materialPurchaseDetailRepository;
+    private final SupplierConverter supplierConverter;
+    private final CustomerConverter customerConverter;
+    private final SupplierMaterialConverter supplierMaterialConverter;
+    private final SalesOrderConverter salesOrderConverter;
 
     public Optional<PurchaseSettlementDto> toDto(Long id) {
         if (id == null) {
@@ -41,8 +48,6 @@ public class PurchaseSettlementConverter {
         if (settlement == null) {
             return null;
         }
-        var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
-        var customerConverter = SpringUtil.getBean(CustomerConverter.class);
         var settlementFee = settlement.getSettlementFee();
         var builder = PurchaseSettlementDto.builder()
             .id(settlement.getId())
@@ -62,6 +67,7 @@ public class PurchaseSettlementConverter {
             .status(settlement.getStatus())
             .currency(settlement.getCurrency())
             .paymentMethod(settlement.getPaymentMethod())
+            .otherFeeSettled(settlement.getOtherFeeSettled())
             .createAt(settlement.getCreateAt())
             .updateAt(settlement.getUpdateAt());
 
@@ -85,17 +91,31 @@ public class PurchaseSettlementConverter {
     }
 
     public List<PurchaseSettlementItemDto> toItemDtos(Settlement settlement) {
+        return toItemDtos(settlement, null);
+    }
+
+    public List<PurchaseSettlementItemDto> toItemDtos(Settlement settlement, Long settlementOrderId) {
         if (settlement == null || CollectionUtils.isEmpty(settlement.getItems())) {
             return Collections.emptyList();
         }
-        var supplierMaterialConverter = SpringUtil.getBean(SupplierMaterialConverter.class);
-        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
+
+        java.util.Map<Long, SettlementOrderItem> orderItemMap = new HashMap<>();
+        if (settlementOrderId != null) {
+            var orderItems = settlementOrderItemRepository.findByOrderId(settlementOrderId);
+            orderItems.forEach(orderItem -> {
+                if (orderItem.getPurchaseOrderItemId() != null) {
+                    orderItemMap.put(orderItem.getPurchaseOrderItemId(), orderItem);
+                }
+            });
+        }
+
         return settlement.getItems().stream()
             .map(item -> {
                 var detail = Optional.ofNullable(item.getPurchaseOrderItemId())
                     .flatMap(materialPurchaseDetailRepository::findById)
                     .orElse(null);
-                return PurchaseSettlementItemDto.builder()
+
+                var builder = PurchaseSettlementItemDto.builder()
                     .id(item.getId())
                     .settlementId(settlement.getId())
                     .salesOrderId(item.getSalesOrderId())
@@ -106,8 +126,19 @@ public class PurchaseSettlementConverter {
                     .quantity(detail != null ? detail.getQuantity() : null)
                     .price(detail != null ? detail.getPrice() : null)
                     .supplierMaterial(detail != null && detail.getSupplierMaterial() != null ? supplierMaterialConverter.toVo(detail.getSupplierMaterial()) : null)
-                    .salesOrder(item.getSalesOrderId() != null ? salesOrderConverter.toVo(item.getSalesOrderId()).orElse(null) : null)
-                    .build();
+                    .salesOrder(item.getSalesOrderId() != null ? salesOrderConverter.toVo(item.getSalesOrderId()).orElse(null) : null);
+
+                if (settlementOrderId != null && item.getPurchaseOrderItemId() != null) {
+                    var orderItem = orderItemMap.get(item.getPurchaseOrderItemId());
+                    if (orderItem != null) {
+                        builder.settlementOrderItemId(orderItem.getId())
+                            .adjustedPrice(orderItem.getPrice())
+                            .adjustedQuantity(orderItem.getQuantity())
+                            .adjustedRemark(orderItem.getRemark());
+                    }
+                }
+
+                return builder.build();
             })
             .collect(Collectors.toList());
     }
@@ -127,6 +158,7 @@ public class PurchaseSettlementConverter {
             .currency(order.getCurrency())
             .paymentMethod(order.getPaymentMethod())
             .status(order.getStatus())
+            .hasOtherFee(order.getHasOtherFee())
             .remark(order.getRemark())
             .createAt(order.getCreateAt())
             .updateAt(order.getUpdateAt())

@@ -1,9 +1,9 @@
 <template>
   <app-panel title="物料项明细" :icon="TableFile">
     <template #buttons>
-      <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing && !viewOnly">保存</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Edit" @click="startEditAllItems()" v-if="!isAnyEditing && !viewOnly">编辑</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing && !viewOnly">取消</el-button>
+      <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing" :disabled="!canEdit">保存</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Edit" @click="startEditAllItems()" v-if="!isAnyEditing" :disabled="!canEdit">编辑</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消</el-button>
     </template>
     <div class="relative">
       <el-table :data="editableItems"
@@ -11,11 +11,12 @@
                 empty-text="暂无物料项"
                 :row-class-name="getRowClass"
                 @row-dblclick="handleRowDblClick"
+                :row-style="getRowStyle"
                 show-summary
                 :summary-method="summaryMethod"
                 native-scrollbar>
         <el-table-column label="订单编号" prop="item.salesOrder.no" width="120"  v-slot="{row}">
-          <sales-order-detail-dialog v-if="row.item.salesOrder?.no" :no="row.item.salesOrder.no"/>
+          <span>{{ row.item.salesOrder?.no || '-' }}</span>
         </el-table-column>
         <el-table-column label="款号" prop="item.salesOrder.styleNo" width="120"  v-slot="{row}">
           <span>{{ row.item.salesOrder?.styleNo || '-' }}</span>
@@ -48,37 +49,34 @@
             {{utils.formatter.money((row.item.price || 0) * (row.item.quantity || 0), {currency: settlement.currency})}}
           </span>
         </el-table-column>
-        <el-table-column label="结算数量" prop="item.adjustedQuantity" width="100" align="right"  v-slot="{row}" v-if="!viewOnly">
-          <inline-editor v-if="row.isEditing && !viewOnly"
+        <el-table-column label="结算数量" prop="item.adjustedQuantity" width="100" align="right"  v-slot="{row}">
+          <inline-editor v-if="row.isEditing"
                          v-model="row.item.adjustedQuantity"
                          type="number"
                          :precision="2"
                          :is-editing="row.isEditing"
                          @change="() => onItemChanged(row)"/>
-          <span v-else> {{row.item.quantity ?? 0}} </span>
+          <span v-else style="color: blue;"> {{row.item.adjustedQuantity ?? '输入数量'}} </span>
         </el-table-column>
-        <el-table-column label="结算单价" prop="item.adjustedPrice" width="100" align="right"  v-slot="{row}" v-if="!viewOnly">
-          <inline-editor v-if="row.isEditing && !viewOnly"
+        <el-table-column label="结算单价" prop="item.adjustedPrice" width="100" align="right"  v-slot="{row}">
+          <inline-editor v-if="row.isEditing"
                          v-model="row.item.adjustedPrice"
                          type="number"
                          :precision="2"
                          :is-editing="row.isEditing"
                          @change="() => onItemChanged(row)"/>
-          <span v-else> {{utils.formatter.money((row.item.adjustedPrice ?? row.item.price) || 0, {currency: settlement.currency})}} </span>
+          <span v-else style="color: blue;"> {{row.item.adjustedPrice != null ? utils.formatter.money(row.item.adjustedPrice, {currency: settlement.currency}) : '输入单价'}} </span>
         </el-table-column>
-        <el-table-column label="结算总金额" prop="item.adjustedQuantity" width="100" align="right"  v-slot="{row}" v-if="!viewOnly">
-          <inline-editor v-if="row.isEditing && !viewOnly"
-                         v-model="row.item.adjustedQuantity"
-                         type="number"
-                         :precision="2"
-                         :is-editing="row.isEditing"
-                         @change="() => onItemChanged(row)"/>
-          <span v-else> {{row.item.quantity ?? 0}} </span>
+        <el-table-column label="结算总金额" prop="item.adjustedQuantity" width="100" align="right"  v-slot="{row}">
+          <span v-if="row.item.adjustedPrice != null && row.item.adjustedQuantity != null">
+            {{utils.formatter.money((row.item.adjustedPrice || 0) * (row.item.adjustedQuantity || 0), {currency: settlement.currency})}}
+          </span>
+          <span v-else></span>
         </el-table-column>
-        <el-table-column label="操作" width="120" align="center" header-align="center" v-slot="{row}" v-if="!viewOnly">
+        <el-table-column label="操作" width="120" align="center" header-align="center" v-slot="{row}">
           <app-array-editor-state :item="row"/>
           <el-button-group>
-            <el-button type="primary" :icon="Edit" @click="handleStartEdit(row)" :disabled="row.isEditing"/>
+            <el-button type="primary" :icon="Edit" @click="handleStartEdit(row)" :disabled="row.isEditing || !canEdit"/>
           </el-button-group>
         </el-table-column>
       </el-table>
@@ -89,10 +87,11 @@
 
 <script setup lang="ts">
 import {Back, Check, Edit, TableFile} from "@icon-park/vue-next";
-import {toRefs, watch} from "vue";
+import {computed, toRefs, watch} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type PurchaseSettlementDto from "@/application/model/dto/PurchaseSettlementDto";
 import type PurchaseSettlementItemDto from "@/application/model/dto/PurchaseSettlementItemDto";
+import type SettlementOrderDto from "@/application/model/dto/SettlementOrderDto";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
@@ -101,18 +100,29 @@ import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import purchaseSettlementApi from "@/application/api/purchaseSettlementApi.ts";
 import utils from "@/framework/util/Utils.ts";
 import PurchaseSettlementStatLine from "@/application/view/component/settlement/PurchaseSettlementStatLine.vue";
-import SalesOrderDetailDialog from "@/application/view/component/order/SalesOrderDetailDialog.vue";
+import type SettlementOrderItemsCommand from "@/application/model/command/SettlementOrderItemsCommand.ts";
 
 const props = defineProps<{
   settlement: PurchaseSettlementDto;
   items: PurchaseSettlementItemDto[];
-  viewOnly?: boolean;
+  settlementOrderId?: number;
 }>()
 
 const {items, settlement} = toRefs(props)
 
 const loading = useLoading()
 const emits = defineEmits(['saved'])
+
+const currentOrder = computed(() => {
+  if (!props.settlementOrderId || !settlement.value?.orders) {
+    return null;
+  }
+  return settlement.value.orders.find(order => order.id === props.settlementOrderId) || null;
+});
+
+const canEdit = computed(() => {
+  return currentOrder.value?.status === 'DRAFT' && settlement.value?.status !== 'COMPLETED';
+});
 
 const formatMoney = (amount?: number | null) => {
   const currency = settlement.value?.currency || 'CNY'
@@ -137,12 +147,6 @@ watch(items, (newItems) => {
 }, {deep: true})
 
 const ensureAdjustFields = (item: PurchaseSettlementItemDto) => {
-  if (item.adjustedPrice == null) {
-    item.adjustedPrice = item.price ?? 0
-  }
-  if (item.adjustedQuantity == null) {
-    item.adjustedQuantity = item.quantity ?? 0
-  }
 }
 
 const onItemChanged = (row: EditableItem<PurchaseSettlementItemDto>) => {
@@ -161,9 +165,16 @@ const startEditAllItems = () => {
 }
 
 const handleRowDblClick = (row: EditableItem<PurchaseSettlementItemDto>) => {
-  if (!row.isEditing && !props.viewOnly) {
+  if (!row.isEditing && canEdit.value) {
     handleStartEdit(row)
   }
+}
+
+const getRowStyle = ({row}: { row: EditableItem<PurchaseSettlementItemDto> }) => {
+  if (!canEdit.value) {
+    return { cursor: 'not-allowed' };
+  }
+  return {};
 }
 
 const getRowClass = ({row}: { row: EditableItem<PurchaseSettlementItemDto> }) => {
@@ -184,6 +195,7 @@ const summaryMethod = ({columns, data}: { columns: any[]; data: EditableItem<Pur
       sums[index] = '合计'
       return
     }
+    const columnLabel = column.label
     if (column.property === 'item.settledQuantity') {
       const total = data.reduce((sum, row) => sum + (row.item.settledQuantity ?? 0), 0)
       sums[index] = total
@@ -194,6 +206,16 @@ const summaryMethod = ({columns, data}: { columns: any[]; data: EditableItem<Pur
       const totalAmount = data.reduce((sum, row) => {
         const price = row.item.price || 0
         const qty = row.item.quantity || 0
+        return sum + price * qty
+      }, 0)
+      sums[index] = formatMoney(totalAmount)
+    } else if (columnLabel === '结算数量' && column.property === 'item.adjustedQuantity') {
+      const total = data.reduce((sum, row) => sum + (row.item.adjustedQuantity ?? 0), 0)
+      sums[index] = total
+    } else if (columnLabel === '结算总金额') {
+      const totalAmount = data.reduce((sum, row) => {
+        const price = row.item.adjustedPrice ?? 0
+        const qty = row.item.adjustedQuantity ?? 0
         return sum + price * qty
       }, 0)
       sums[index] = formatMoney(totalAmount)
@@ -210,29 +232,46 @@ const saveAll = async () => {
   }
   try {
     loading.startLoading()
-    const {changed} = getChangedItems()
-    if (changed.length === 0) {
+    const validItems = editableItems
+      .filter((row: EditableItem<PurchaseSettlementItemDto>) => !row.isDeleted)
+      .map((row: EditableItem<PurchaseSettlementItemDto>) => row.item)
+      .filter((item: PurchaseSettlementItemDto) => {
+        if (item.settlementOrderItemId != null) {
+          return item.adjustedQuantity != null && item.adjustedPrice != null
+        }
+        return item.adjustedQuantity != null && item.adjustedQuantity > 0 && 
+               item.adjustedPrice != null && item.adjustedPrice > 0
+      })
+    
+    if (validItems.length === 0) {
+      Notifier.messageWarning('没有可保存的数据，请确保结算数量和结算单价都已填写')
       return
     }
-    const payload = changed
-      .filter(item => item.id != null)
-      .map(item => ({
-        id: item.id!,
-        adjustedPrice: item.adjustedPrice ?? null,
-        adjustedQuantity: item.adjustedQuantity ?? null
+
+    if (!props.settlementOrderId) {
+      Notifier.messageWarning('没有可用的结算单')
+      return
+    }
+    
+    const command: SettlementOrderItemsCommand = {
+      settlementId: settlement.value.id,
+      settlementOrderId: props.settlementOrderId,
+      items: validItems.map((item: PurchaseSettlementItemDto) => ({
+        id: item.settlementOrderItemId ?? undefined,
+        purchaseOrderItemId: item.purchaseOrderItemId!,
+        salesOrderId: item.salesOrderId,
+        price: item.adjustedPrice!,
+        quantity: item.adjustedQuantity!,
+        remark: item.adjustedRemark ?? undefined
       }))
-
-    if (payload.length === 0) {
-      return
     }
-
-    await purchaseSettlementApi.adjustItems(settlement.value.id!, payload)
+    
+    await purchaseSettlementApi.saveOrderItems(command)
     merge()
     Notifier.messageSuccess('结算物料项明细已保存')
     emits('saved')
   } catch (e) {
     console.error('保存结算物料项明细失败:', e)
-    Notifier.messageError('保存失败: ' + (e as Error).message)
   } finally {
     loading.finishLoading()
   }

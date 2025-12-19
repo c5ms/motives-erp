@@ -48,6 +48,9 @@ public class SettlementOrderDto {
     @Schema(description = "状态")
     private SettlementOrderStatus status;
 
+    @Schema(description = "是否存在其他费用")
+    private Boolean hasOtherFee;
+
     @Schema(description = "备注")
     private String remark;
 
