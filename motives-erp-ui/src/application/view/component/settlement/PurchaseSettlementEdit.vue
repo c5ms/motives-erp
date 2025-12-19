@@ -165,6 +165,9 @@ const handleOtherFeeSettledClick = async (event: Event) => {
   if (!orderId.value || !purchaseSettlementDetail.value?.id) {
     return;
   }
+  if (currentOrder.value?.status !== 'DRAFT' || purchaseSettlementDetail.value?.status === 'COMPLETED') {
+    return;
+  }
   const currentValue = isOtherFeeSettled.value;
   const newValue = !currentValue;
   const message = newValue ? '是否确认结算其他费用明细？' : '是否取消结算其他费用明细？';
