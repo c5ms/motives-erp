@@ -5,9 +5,6 @@ import cn.hutool.extra.template.TemplateConfig;
 import cn.hutool.extra.template.TemplateEngine;
 import cn.hutool.extra.template.TemplateUtil;
 import cn.hutool.extra.template.engine.thymeleaf.ThymeleafEngine;
-import com.motiveschina.erp.domain.common.dictionary.BizDict;
-import com.motiveschina.erp.domain.common.dictionary.BizDictRepository;
-import com.motiveschina.erp.domain.common.dictionary.BizDictStatus;
 import com.motiveschina.erp.domain.common.file.SysFile;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseContractGenerator;
@@ -19,16 +16,12 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
 public class DefaultMaterialPurchaseContractGenerator implements MaterialPurchaseContractGenerator {
 
-    private static final String DICTIONARY_MATERIAL_UNIT = "MaterialUnit";
-
     private final FileManager fileManager;
-    private final BizDictRepository bizDictRepository;
     private final MaterialPurchaseDetailAggregator materialPurchaseDetailAggregator;
 
     @Override
@@ -46,27 +39,13 @@ public class DefaultMaterialPurchaseContractGenerator implements MaterialPurchas
         TemplateEngine engine = TemplateUtil.createEngine(config);
         Template template = engine.getTemplate("purchase/purchase-contract.html");
 
-        Map<String, String> unitLabelMap = buildUnitLabelMap();
         var aggregatedDetails = materialPurchaseDetailAggregator.aggregateDetails(contract.getMaterialPurchaseOrder());
 
         Map<String, Object> model = new HashMap<>();
         model.put("contract", contract);
         model.put("today", LocalDate.now());
-        model.put("unitLabelMap", unitLabelMap);
         model.put("aggregatedDetails", aggregatedDetails);
         return template.render(model);
-    }
-
-    private Map<String, String> buildUnitLabelMap() {
-        return bizDictRepository.findByDictionary(DICTIONARY_MATERIAL_UNIT).stream()
-            .filter(bizDict -> bizDict.getStatus() == BizDictStatus.ENABLED)
-            .collect(Collectors.toMap(
-                BizDict::getCode,
-                bizDict -> bizDict.getLabel() != null && !bizDict.getLabel().trim().isEmpty() 
-                    ? bizDict.getLabel() 
-                    : bizDict.getCode(),
-                (existing, replacement) -> existing
-            ));
     }
 }
 
