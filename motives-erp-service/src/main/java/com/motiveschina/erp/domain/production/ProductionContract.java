@@ -64,7 +64,7 @@ public class ProductionContract extends AbstractDomainRoot {
     private Clause clause;
 
     @Lob
-    @Column(name = "clause_content",columnDefinition = "text")
+    @Column(name = "clause_content", columnDefinition = "text")
     private String clauseContent;
 
     @Column(name = "signing_place", length = 50)
@@ -106,11 +106,10 @@ public class ProductionContract extends AbstractDomainRoot {
     }
 
     public boolean isCompleted() {
-return  this.factory != null
-            && this.items != null && !this.items.isEmpty()
-            && this.companyProfile != null
-            && (this.clause != null || (this.clauseContent != null && !this.clauseContent.isBlank()));
-
+        return this.factory != null
+               && this.items != null && !this.items.isEmpty()
+               && this.companyProfile != null
+               && (this.clause != null || (this.clauseContent != null && !this.clauseContent.isBlank()));
     }
 
     public void revoke() {

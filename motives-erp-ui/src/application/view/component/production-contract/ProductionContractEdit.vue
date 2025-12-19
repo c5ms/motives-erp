@@ -170,11 +170,6 @@ const handleSubmit = async () => {
     emits('submitted', submittedContract);
     emits('saved', submittedContract);
     await loadContract();
-  } catch (e) {
-    if (e !== 'cancel') {
-      console.error('提交加工合同失败:', e);
-      notifier.messageError('提交失败: ' + (e as Error).message);
-    }
   } finally {
     contractDetail.finishWriting();
   }
@@ -191,12 +186,7 @@ const handleRevoke = async () => {
     emits('revoked', revokedContract);
     emits('saved', revokedContract);
     await loadContract();
-  } catch (e) {
-    if (e !== 'cancel') {
-      console.error('撤销加工合同失败:', e);
-      notifier.messageError('撤销失败: ' + (e as Error).message);
-    }
-  } finally {
+  }  finally {
     contractDetail.finishWriting();
   }
 };
@@ -208,8 +198,6 @@ const handleDelete = async () => {
     await productionContractApi.delete(contractDetail.data!.id!);
     notifier.messageSuccess('加工合同删除成功');
     emits('deleted');
-  } catch (error) {
-    console.error('删除加工合同失败:', error);
   } finally {
     contractDetail.finishWriting();
   }

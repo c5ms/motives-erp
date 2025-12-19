@@ -6,9 +6,6 @@
         <app-grid-params-field label="加工厂">
           <factory-select v-model="scheduleGridParams.query.factoryId" clearable placeholder="全部"/>
         </app-grid-params-field>
-        <app-grid-params-field label="排产状态">
-          <app-dict-select v-model="scheduleGridParams.query.status" :dictionary="SysDictionary.ProductionScheduleStatus" clearable placeholder="全部"/>
-        </app-grid-params-field>
         <app-grid-params-field label="合同状态">
           <el-select v-model="scheduleGridParams.query.contracted" clearable placeholder="全部" style="width: 100%">
             <el-option label="已签合同" :value="true"/>
@@ -38,7 +35,6 @@
           </el-table-column>
           <el-table-column label="款号" prop="salesOrder.styleNo" width="100"/>
           <el-table-column label="加工数量" prop="quantity" width="100" align="right"/>
-          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ProductionScheduleStatus)"/>
           <el-table-column label="合同状态" width="100" align="center" v-slot="{row}">
             <app-tag type="success" v-if="row.contracted">已签合同</app-tag>
             <app-tag type="warning" v-else>未签合同</app-tag>

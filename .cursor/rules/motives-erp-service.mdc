@@ -1,7 +1,7 @@
 ---
 alwaysApply: true
 ---
-# motives-ops-service 开发规范
+# motives-erp-service 开发规范
 
 [MODE: STRICT]  # 启用严格模式
 

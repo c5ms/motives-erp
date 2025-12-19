@@ -65,21 +65,6 @@ public class ProductionPlanController {
         productionPlanService.deleteSchedule(id);
     }
 
-    @Operation(summary = "提交排产记录")
-    @PostMapping("productionPlan.submitSchedule")
-    @Transactional(rollbackFor = Exception.class)
-    public ProductionScheduleDto submitSchedule(@Parameter(description = "排产记录ID") @RequestParam Long id) {
-        var schedule = productionPlanService.submitSchedule(id);
-        return productionScheduleConverter.toDto(schedule);
-    }
-
-    @Operation(summary = "取消排产记录")
-    @PostMapping("productionPlan.cancelSchedule")
-    @Transactional(rollbackFor = Exception.class)
-    public ProductionScheduleDto cancelSchedule(@Parameter(description = "排产记录ID") @RequestParam Long id) {
-        var schedule = productionPlanService.cancelSchedule(id);
-        return productionScheduleConverter.toDto(schedule);
-    }
 
     @Operation(summary = "完成排产")
     @PostMapping("productionPlan.completeSchedule")

@@ -12,7 +12,6 @@
             <el-button type="primary" :icon="Edit" @click="salesOrderDetail.startEdit()" v-if="!salesOrderDetail.isEditing && salesOrderUtils.canEdit(salesOrderDetail.data!)" :loading="salesOrderDetail.isWriting">编辑</el-button>
             <el-button type="primary" :icon="Back" @click="salesOrderDetail.cancelEdit()" v-if="salesOrderDetail.isEditing" :loading="salesOrderDetail.isWriting">取消</el-button>
             <el-button type="success" :icon="Check" @click="handleSubmit()" :disabled="!salesOrderUtils.canSubmit(salesOrderDetail.data!)" :loading="salesOrderDetail.isWriting">提交</el-button>
-            <el-button type="primary" :icon="Send" @click="handleApplyProductionPlan()" :disabled="!salesOrderUtils.canApplyProductionSchedule(salesOrderDetail.data!)" :loading="salesOrderDetail.isWriting">申请排产</el-button>
             <el-button type="danger" :icon="Delete" @click="handleDelete()" :disabled="!salesOrderUtils.canDelete(salesOrderDetail.data!)" :loading="salesOrderDetail.isWriting">删除</el-button>
           </el-button-group>
         </template>
@@ -149,7 +148,7 @@ import AppPage from "@/framework/component/AppPage.vue";
 import type SalesOrderDto from "@/application/model/dto/SalesOrderDto";
 import salesOrderApi from "@/application/api/salesOrderApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import {Back, Check, Delete, Edit, FileText, Send} from "@icon-park/vue-next";
+import {Back, Check, Delete, Edit, FileText} from "@icon-park/vue-next";
 import salesOrderUtils from "@/application/service/SalesOrderService.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
@@ -245,23 +244,6 @@ const handleQuotationItemConfirm = (items: Array<QuotationItemDto>) => {
   salesOrderDetail.data!.quotation = item
   salesOrderDetail.data!.quotationItemId = item.id || null
   salesOrderDetail.data!.quotationId = item.quotationId || null
-}
-
-const handleApplyProductionPlan = async () => {
-  if (!salesOrderDetail.data?.id) {
-    return;
-  }
-  await Notifier.messageConfirm('确定要为该订单申请排产吗？');
-  try {
-    salesOrderDetail.startWriting();
-    await salesOrderApi.applyProductionPlan(salesOrderDetail.data.id);
-    Notifier.messageSuccess('申请排产成功');
-    await loadSalesOrder();
-  } catch (e) {
-    Notifier.messageError('申请排产失败: ' + (e as Error).message);
-  } finally {
-    salesOrderDetail.finishWriting();
-  }
 }
 
 loadSalesOrder()

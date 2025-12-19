@@ -24,7 +24,6 @@ import java.util.Optional;
 @Setter(AccessLevel.PROTECTED)
 @FieldNameConstants
 public class ProductionSchedule {
-    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -62,12 +61,6 @@ public class ProductionSchedule {
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductionScheduleItem> items = new ArrayList<>();
 
-    /**
-     * 排产状态
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false, length = 20)
-    private ProductionScheduleStatus status = ProductionScheduleStatus.DRAFT;
 
     /**
      * 交期
@@ -125,17 +118,6 @@ public class ProductionSchedule {
         return this;
     }
 
-    public void submit() {
-        this.status = ProductionScheduleStatus.SUBMITTED;
-    }
-
-    public void cancel() {
-        this.status = ProductionScheduleStatus.CANCELLED;
-    }
-
-    public boolean isEffective() {
-        return this.status == ProductionScheduleStatus.SUBMITTED;
-    }
 
     public Optional<ProductionScheduleItem> findItem(Long itemId) {
         return this.items.stream()
@@ -180,13 +162,9 @@ public class ProductionSchedule {
         this.contractId = contractId;
         this.contractNo = contractNo;
         this.contracted = true;
-        this.status = ProductionScheduleStatus.EFFECTIVE;
     }
 
     public void releaseContract() {
-        if (this.contracted) {
-            this.status = ProductionScheduleStatus.SUBMITTED;
-        }
         this.contractId = null;
         this.contractNo = null;
         this.contracted = false;

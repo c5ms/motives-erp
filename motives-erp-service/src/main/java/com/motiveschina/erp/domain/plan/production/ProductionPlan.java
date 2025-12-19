@@ -4,6 +4,9 @@ import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.core.ErrorCode;
+import com.motiveschina.erp.framework.core.SimpleErrorCode;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -25,6 +28,7 @@ import java.util.stream.Collectors;
 @Setter(AccessLevel.PROTECTED)
 @FieldNameConstants
 public class ProductionPlan extends AbstractDomainRoot {
+    public static final ErrorCode CANNOT_DELETE_SCHEDULE = SimpleErrorCode.of("CANNOT_DELETE_SCHEDULE", "已签合同的排产记录不能删除");
 
     /**
      * 销售订单
@@ -130,9 +134,7 @@ public class ProductionPlan extends AbstractDomainRoot {
     }
 
     private void tidyQty() {
-        var effectiveSchedules = this.schedules.stream()
-            .filter(ProductionSchedule::isEffective)
-            .toList();
+        var effectiveSchedules = this.schedules;
 
         for (var item : this.items) {
             var scheduledQty = effectiveSchedules.stream()
@@ -169,13 +171,29 @@ public class ProductionPlan extends AbstractDomainRoot {
             .findFirst();
     }
 
-    public void cancel(ProductionSchedule schedule) {
-        schedule.cancel();
+    public Optional<ProductionSchedule> findSchedule(Long scheduleId) {
+        if (scheduleId == null) {
+            return Optional.empty();
+        }
+        return this.schedules.stream()
+            .filter(schedule -> schedule.getId() != null && schedule.getId().equals(scheduleId))
+            .findFirst();
+    }
+
+    public void putSchedule(ProductionSchedule schedule) {
+        schedule.withPlan(this);
+        if (schedule.getId() == null) {
+            this.schedules.add(schedule);
+        } else {
+            this.schedules.removeIf(s -> Objects.equals(s.getId(), schedule.getId()));
+            this.schedules.add(schedule);
+        }
         this.tidyQty();
     }
 
-    public void submit(ProductionSchedule schedule) {
-        schedule.submit();
+    public void removeSchedule(ProductionSchedule schedule) {
+        AssertionUtils.must(!schedule.getContracted(), CANNOT_DELETE_SCHEDULE);
+        this.schedules.removeIf(s -> Objects.equals(s.getId(), schedule.getId()));
         this.tidyQty();
     }
 

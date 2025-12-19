@@ -1,6 +1,5 @@
 import type SalesOrderDto from "@/application/model/dto/SalesOrderDto.ts";
 import SalesOrderStatus from "@/application/model/enums/SalesOrderStatus.ts";
-import SalesOrderScheduleStatus from "@/application/model/enums/SalesOrderScheduleStatus.ts";
 
 export default {
 
@@ -14,10 +13,6 @@ export default {
 
   canSubmit(salesOrder: SalesOrderDto) {
     return !!salesOrder?.id && salesOrder?.status === SalesOrderStatus.DRAFT.name;
-  },
-
-  canApplyProductionSchedule(salesOrder: SalesOrderDto) {
-    return !!salesOrder?.id && salesOrder?.status === SalesOrderStatus.EFFECTIVE.name && salesOrder?.scheduleStatus === SalesOrderScheduleStatus.PENDING.name;
   },
 };
 

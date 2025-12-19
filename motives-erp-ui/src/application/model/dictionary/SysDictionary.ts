@@ -26,7 +26,6 @@ import MaterialFulfillmentType from "@/application/model/enums/MaterialFulfillme
 import ProductionPlanStatus from "@/application/model/enums/ProductionPlanStatus.ts";
 import ProductionPlanType from "@/application/model/enums/ProductionPlanType.ts";
 import ProductionRequirementType from "@/application/model/enums/ProductionRequirementType.ts";
-import ProductionScheduleStatus from "@/application/model/enums/ProductionScheduleStatus.ts";
 import ProductionStatus from "@/application/model/enums/ProductionStatus.ts";
 import DeliveryPlanStatus from "@/application/model/enums/DeliveryPlanStatus.ts";
 import DeliveryPlanType from "@/application/model/enums/DeliveryPlanType.ts";
@@ -76,7 +75,6 @@ export default {
   ProductionPlanType: Dictionary.fromObject(ProductionPlanType),
   ProductionRequirementType: Dictionary.fromObject(ProductionRequirementType),
   ProductionPlanStatus: Dictionary.fromObject(ProductionPlanStatus),
-  ProductionScheduleStatus: Dictionary.fromObject(ProductionScheduleStatus),
   ProductionStatus: Dictionary.fromObject(ProductionStatus),
   DeliveryPlanType: Dictionary.fromObject(DeliveryPlanType),
   DeliveryRequirementType: Dictionary.fromObject(DeliveryRequirementType),

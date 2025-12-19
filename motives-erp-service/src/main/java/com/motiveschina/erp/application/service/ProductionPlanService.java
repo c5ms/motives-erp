@@ -6,7 +6,6 @@ import com.motiveschina.erp.application.model.query.ProductionPlanQuery;
 import com.motiveschina.erp.application.service.support.ProductionPlanManager;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.plan.production.*;
-import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -39,11 +38,11 @@ public class ProductionPlanService {
 
     @Transactional(rollbackFor = Exception.class)
     public ProductionSchedule saveSchedule(Long planId, ProductionScheduleDto dto) {
+        var plan = productionPlanRepository.require(planId);
         var schedule = Optional.ofNullable(dto.getId())
-            .map(productionScheduleRepository::require)
+            .flatMap(plan::findSchedule)
             .orElseGet(ProductionSchedule::new);
 
-        var plan = productionPlanRepository.require(planId);
         var factory = factoryRepository.require(dto.getFactoryId());
         schedule.withPlan(plan)
             .withFactory(factory)
@@ -67,35 +66,20 @@ public class ProductionPlanService {
             item.withQuantity(itemDto.getQuantity());
             items.add(item);
         }
-
         schedule.setItems(items);
-        productionScheduleRepository.save(schedule);
+
+        plan.putSchedule(schedule);
+        productionPlanRepository.save(plan);
         return schedule;
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void deleteSchedule(Long id) {
         var schedule = productionScheduleRepository.require(id);
-        AssertionUtils.must(schedule.getStatus() == ProductionScheduleStatus.DRAFT || schedule.getStatus() == ProductionScheduleStatus.CANCELLED, ProductionSchedule.INVALID_STATUS);
+        var plan = schedule.getPlan();
+        plan.removeSchedule(schedule);
         productionScheduleRepository.delete(schedule);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public ProductionSchedule submitSchedule(Long id) {
-        var schedule = productionScheduleRepository.require(id);
-        var plan = schedule.getPlan();
-        plan.submit(schedule);
         productionPlanRepository.save(plan);
-        return schedule;
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public ProductionSchedule cancelSchedule(Long id) {
-        var schedule = productionScheduleRepository.require(id);
-        var plan = schedule.getPlan();
-        plan.cancel(schedule);
-        productionPlanRepository.save(plan);
-        return schedule;
     }
 
     @Transactional(rollbackFor = Exception.class)

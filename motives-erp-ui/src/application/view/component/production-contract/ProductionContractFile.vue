@@ -25,7 +25,6 @@
       <template #buttons>
         <el-button-group>
           <el-button type="primary" :loading="regenerating" @click="handleRegenerateContract" :disabled="!contract.id || !canRegenerateContract">生成</el-button>
-          <el-button type="primary" @click="handleDownload" :disabled="!hasContract">下载</el-button>
           <el-button type="primary" @click="handlePrint" :disabled="!hasContract">打印</el-button>
         </el-button-group>
       </template>
@@ -145,19 +144,6 @@ const handleRegenerateContract = async () => {
     Notifier.messageError('重新生成加工合同文件失败: ' + (e as Error).message);
   } finally {
     regenerating.value = false;
-  }
-};
-
-const handleDownload = async () => {
-  const fileId = contractDetail.data?.contractFile?.id;
-  if (!fileId) {
-    Notifier.messageWarning('当前没有可下载的合同，请先保存合同');
-    return;
-  }
-  try {
-    await sysFileApi.download(fileId);
-  } catch {
-    Notifier.messageError('合同下载失败');
   }
 };
 

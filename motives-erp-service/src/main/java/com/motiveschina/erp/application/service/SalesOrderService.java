@@ -117,7 +117,9 @@ public class SalesOrderService {
     public SalesOrder submit(Long id) {
         var salesOrder = salesOrderRepository.require(id);
         salesOrder.submit();
-        return salesOrderRepository.save(salesOrder);
+        salesOrder = salesOrderRepository.save(salesOrder);
+        productionPlanManager.planFor(salesOrder);
+        return salesOrder;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -209,11 +211,5 @@ public class SalesOrderService {
         ServiceUtils.publishServiceEvent(SalesOrderItemChangeEvent.deleted(salesOrder, removed));
     }
 
-    @Transactional(rollbackFor = Exception.class)
-    public SalesOrder applyProductionPlan(Long id) {
-        var salesOrder = salesOrderRepository.require(id);
-        productionPlanManager.planFor(salesOrder);
-        return salesOrderRepository.save(salesOrder);
-    }
 }
 

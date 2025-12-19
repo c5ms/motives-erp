@@ -47,7 +47,6 @@ public class ClauseConverter {
         vo.setId(clause.getId());
         vo.setName(clause.getName());
         vo.setType(clause.getType());
-        vo.setContent(clause.getContent());
         return vo;
     }
 }

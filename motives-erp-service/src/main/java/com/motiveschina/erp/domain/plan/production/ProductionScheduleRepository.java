@@ -9,6 +9,6 @@ import java.util.List;
 @Repository
 public interface ProductionScheduleRepository extends DomainRepository<ProductionSchedule, Long> {
 
-    List<ProductionSchedule> findByFactoryIdAndStatusAndContracted(@Param("factoryId") Long factoryId, @Param("status") ProductionScheduleStatus status, @Param("contracted") Boolean contracted);
+    List<ProductionSchedule> findByFactoryIdAndContracted(@Param("factoryId") Long factoryId, @Param("contracted") Boolean contracted);
 
 }

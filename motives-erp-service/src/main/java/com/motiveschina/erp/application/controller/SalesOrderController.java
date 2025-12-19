@@ -100,12 +100,5 @@ public class SalesOrderController {
         salesOrderService.deleteSamples(orderId, sampleIds);
     }
 
-    @Operation(summary = "申请排产")
-    @PostMapping("salesOrder.applyProductionPlan")
-    public SalesOrderDto applyProductionPlan(@Parameter(description = "订单ID") @RequestParam Long id) {
-        var salesOrder = salesOrderService.applyProductionPlan(id);
-        return salesOrderConverter.toDto(salesOrder);
-    }
-
 }
 

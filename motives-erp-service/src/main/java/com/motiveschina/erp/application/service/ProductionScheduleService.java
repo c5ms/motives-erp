@@ -21,7 +21,6 @@ public class ProductionScheduleService {
         var filter = ProductionScheduleFilter.builder()
             .factoryId(query.getFactoryId())
             .salesOrderId(query.getSalesOrderId())
-            .status(query.getStatus())
             .contracted(query.getContracted())
             .contractId(query.getContractId())
             .build();

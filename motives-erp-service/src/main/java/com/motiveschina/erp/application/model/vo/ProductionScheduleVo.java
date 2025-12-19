@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.model.vo;
 
-import com.motiveschina.erp.domain.plan.production.ProductionScheduleStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -22,9 +21,6 @@ public class ProductionScheduleVo {
 
     @Schema(description = "总排产数量")
     private Integer quantity;
-
-    @Schema(description = "排产状态")
-    private ProductionScheduleStatus status;
 
     @Schema(description = "交期")
     private LocalDate deliveryDate;
