@@ -81,8 +81,13 @@ public class PurchaseSettlementService {
 
     @Transactional(rollbackFor = Exception.class)
     public Settlement complete(Long settlementId) {
-        //todo 如果有其他费用结算未结算，不让关闭
         var settlement = settlementRepository.require(settlementId);
+        var orders = settlement.getOrders();
+        if (orders != null && !orders.isEmpty()) {
+            var hasUnsettledOrder = orders.stream()
+                .anyMatch(order -> order.getStatus() != SettlementOrderStatus.SETTLED);
+            AssertionUtils.must(!hasUnsettledOrder, Settlement.SETTLEMENT_ORDER_UNSETTLED);
+        }
         settlement.complete();
         return settlementRepository.save(settlement);
     }
@@ -103,10 +108,9 @@ public class PurchaseSettlementService {
         order.setNo(ServiceUtils.nextNo(NoType.SETTLEMENT_ORDER));
         order.setSettlement(settlement);
         order.setType(settlement.getType());
-        order.setAmount(ObjectUtils.defaultIfNull(command.getAmount(), BigDecimal.ZERO));
-        order.setCurrency(ObjectUtils.defaultIfNull(command.getCurrency(), settlement.getCurrency()));
-        order.setPaymentMethod(ObjectUtils.defaultIfNull(command.getPaymentMethod(), settlement.getPaymentMethod()));
-        order.setRemark(command.getRemark());
+        order.getFee().setTotalAmount(BigDecimal.ZERO);
+        order.setCurrency(settlement.getCurrency());
+        order.setPaymentMethod(settlement.getPaymentMethod());
         order.setStatus(SettlementOrderStatus.UNSETTLED);
 
         return settlementOrderRepository.save(order);

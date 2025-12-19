@@ -22,6 +22,7 @@ public class Settlement extends AbstractDomainRoot {
     public static final ErrorCode SETTLEMENT_TYPE_ERROR = SimpleErrorCode.of("SETTLEMENT_TYPE_ERROR", "结算项类型有误");
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "状态不正确");
     public static final ErrorCode OTHER_FEE_ALREADY_SETTLED = SimpleErrorCode.of("OTHER_FEE_ALREADY_SETTLED", "其他费用已结算，不允许操作");
+    public static final ErrorCode SETTLEMENT_ORDER_UNSETTLED = SimpleErrorCode.of("SETTLEMENT_ORDER_UNSETTLED", "存在未结算的结算单，不允许完结");
 
     /**
      * 采购单ID
@@ -64,7 +65,7 @@ public class Settlement extends AbstractDomainRoot {
      * 结算项费用组成
      */
     @Embedded
-    private SettlementFee settlementFee = SettlementFee.empty();
+    private SettlementFee fee = SettlementFee.empty();
 
     /**
      * 结算状态
@@ -88,6 +89,7 @@ public class Settlement extends AbstractDomainRoot {
     /**
      * 是否存在其他费用
      */
+    //todo 其他费用需要从合同那边取过来
     @Column(name = "has_other_fee")
     private Boolean hasOtherFee;
 
@@ -99,7 +101,7 @@ public class Settlement extends AbstractDomainRoot {
 
 
     /**
-     * 主要结算费用明细
+     * 已结算物料列表
      */
     @OneToMany(mappedBy = "settlement", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<SettlementItem> items = Lists.newArrayList();

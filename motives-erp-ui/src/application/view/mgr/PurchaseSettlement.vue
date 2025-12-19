@@ -145,10 +145,7 @@ const handleSettlement = async (row: PurchaseSettlementDto) => {
   try {
     await Notifier.messageConfirm('点击确认后会生成采购结算单，是否继续？');
     const order = await purchaseSettlementApi.createOrder({
-      settlementId: row.id,
-      amount: row.unpaidAmount,
-      currency: row.currency,
-      paymentMethod: row.paymentMethod
+      settlementId: row.id
     });
     Notifier.messageSuccess('结算单创建成功');
     await queryPurchaseSettlement();
@@ -175,7 +172,6 @@ const handleComplete = async (row: PurchaseSettlementDto) => {
     await queryPurchaseSettlement();
   } catch (error) {
     console.error('完结结算失败:', error);
-    Notifier.messageError('完结失败');
   }
 };
 

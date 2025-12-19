@@ -51,12 +51,11 @@ public class SettlementOrder extends AbstractDomainRoot {
     @Column(name = "type", length = 20)
     private SettlementBizType type;
 
-
     /**
-     * 金额
+     * 结算项费用组成
      */
-    @Column(name = "amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal amount = BigDecimal.ZERO;
+    @Embedded
+    private SettlementOrderFee fee = SettlementOrderFee.empty();
 
     /**
      * 结算币种
