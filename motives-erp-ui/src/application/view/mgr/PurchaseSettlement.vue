@@ -9,10 +9,10 @@
         <app-grid-params-field label="采购合同号">
           <el-input v-model="purchaseSettlementGridParams.query.purchaseContractNo" clearable placeholder="请输入采购合同号"/>
         </app-grid-params-field>
-        <app-grid-params-field label="结算类型">
+        <app-grid-params-field label="类型">
           <app-dict-select v-model="purchaseSettlementGridParams.query.type" :dictionary="SysDictionary.PurchaseSettlementBizType" clearable placeholder="全部"/>
         </app-grid-params-field>
-        <app-grid-params-field label="结算状态">
+        <app-grid-params-field label="状态">
           <app-dict-select v-model="purchaseSettlementGridParams.query.status" :dictionary="SysDictionary.SettlementStatus" clearable placeholder="全部"/>
         </app-grid-params-field>
       </template>
@@ -49,8 +49,8 @@
               {{ row.customer?.shortName || row.customer?.name || '-' }}
             </template>
           </el-table-column>
-          <el-table-column label="结算类型" prop="type" width="120" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchaseSettlementBizType)"/>
-          <el-table-column label="结算状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SettlementStatus)"/>
+          <el-table-column label="类型" prop="type" width="120" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchaseSettlementBizType)"/>
+          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SettlementStatus)"/>
           <el-table-column label="合同金额" prop="contractAmount" width="120" align="right" v-slot="{row}">
             <span>{{ utils.formatter.money(row.contractAmount!, {currency: row.currency}) }}</span>
           </el-table-column>
@@ -80,8 +80,8 @@
           <el-table-column label="结算生成时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="操作" width="180" fixed="right" align="center" v-slot="{row}">
             <el-button type="primary" :icon="CheckOne" @click="handleSettlement(row)">结算</el-button>
-            <el-button v-if="row.status === 'PENDING'" type="success" :icon="CheckOne" @click="handleComplete(row)">完结</el-button>
-            <el-button v-if="row.status === 'COMPLETED'" type="warning" :icon="Back" @click="handleRollback(row)">回退</el-button>
+            <el-button v-if="row.status === SettlementStatus.PENDING.name" type="success" :icon="CheckOne" @click="handleComplete(row)">完结</el-button>
+            <el-button v-if="row.status === SettlementStatus.COMPLETED.name" type="warning" :icon="Back" @click="handleRollback(row)">回退</el-button>
           </el-table-column>
         </el-table>
       </template>
@@ -115,6 +115,7 @@ import {SystemFormats} from "@/application/common/const.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import Notifier from "@/framework/util/Notifier.ts";
+import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
 
 const purchaseSettlementGrid = useDataGrid<PurchaseSettlementDto>();
 const purchaseSettlementGridParams = useDataGridParams<PurchaseSettlementQuery>({});

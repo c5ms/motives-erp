@@ -121,6 +121,8 @@ import utils from "@/framework/util/Utils.ts";
 import PurchaseSettlementItems from "@/application/view/component/settlement/PurchaseSettlementItems.vue";
 import PurchaseSettlementOtherFeeItems from "@/application/view/component/settlement/PurchaseSettlementOtherFeeItems.vue";
 import {useLoading} from "@/framework/util/UseLoading.ts";
+import SettlementOrderStatus from "@/application/model/enums/SettlementOrderStatus.ts";
+import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
 
 const props = defineProps<{
   id: number;
@@ -146,7 +148,7 @@ const currentOrder = computed(() => {
 });
 
 const canSubmit = computed(() => {
-  return currentOrder.value?.status === 'DRAFT' && purchaseSettlementDetail.value?.status !== 'COMPLETED';
+  return currentOrder.value?.status === SettlementOrderStatus.UNSETTLED.name && purchaseSettlementDetail.value?.status !== SettlementStatus.COMPLETED.name;
 });
 
 const isOtherFeeSettled = computed({
@@ -165,7 +167,7 @@ const handleOtherFeeSettledClick = async (event: Event) => {
   if (!orderId.value || !purchaseSettlementDetail.value?.id) {
     return;
   }
-  if (currentOrder.value?.status !== 'DRAFT' || purchaseSettlementDetail.value?.status === 'COMPLETED') {
+  if (currentOrder.value?.status !== SettlementOrderStatus.UNSETTLED.name || purchaseSettlementDetail.value?.status === SettlementStatus.COMPLETED.name) {
     return;
   }
   const currentValue = isOtherFeeSettled.value;

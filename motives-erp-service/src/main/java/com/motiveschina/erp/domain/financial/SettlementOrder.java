@@ -81,7 +81,7 @@ public class SettlementOrder extends AbstractDomainRoot {
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
-    private SettlementOrderStatus status = SettlementOrderStatus.DRAFT;
+    private SettlementOrderStatus status = SettlementOrderStatus.UNSETTLED;
 
     /**
      * 备注
@@ -96,9 +96,9 @@ public class SettlementOrder extends AbstractDomainRoot {
     private List<SettlementOrderItem> items = Lists.newArrayList();
 
     public void submit() {
-        AssertionUtils.must(this.status == SettlementOrderStatus.DRAFT, INVALID_STATUS);
+        AssertionUtils.must(this.status == SettlementOrderStatus.UNSETTLED, INVALID_STATUS);
         AssertionUtils.must(this.settlement != null && this.settlement.getStatus() != SettlementStatus.COMPLETED, SETTLEMENT_COMPLETED);
-        this.status = SettlementOrderStatus.EFFECTIVE;
+        this.status = SettlementOrderStatus.SETTLED;
     }
 
 }

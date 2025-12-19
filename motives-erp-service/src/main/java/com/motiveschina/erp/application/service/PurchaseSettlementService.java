@@ -73,7 +73,7 @@ public class PurchaseSettlementService {
     public void deleteOrder(Long orderId) {
         var order = settlementOrderRepository.require(orderId);
         if (order.getSettlement() != null && order.getSettlement().getStatus() == SettlementStatus.COMPLETED) {
-            AssertionUtils.must(order.getStatus() == SettlementOrderStatus.DRAFT, SettlementOrder.SETTLEMENT_COMPLETED);
+            AssertionUtils.must(order.getStatus() == SettlementOrderStatus.UNSETTLED, SettlementOrder.SETTLEMENT_COMPLETED);
         }
         //todo 后续限制，只要没有绑定支付单或支付理论都可以删除，删除时需要重新计算订单的费用和已结算数量，同时order的item也需要删除
         settlementOrderRepository.delete(order);
@@ -107,7 +107,7 @@ public class PurchaseSettlementService {
         order.setCurrency(ObjectUtils.defaultIfNull(command.getCurrency(), settlement.getCurrency()));
         order.setPaymentMethod(ObjectUtils.defaultIfNull(command.getPaymentMethod(), settlement.getPaymentMethod()));
         order.setRemark(command.getRemark());
-        order.setStatus(SettlementOrderStatus.DRAFT);
+        order.setStatus(SettlementOrderStatus.UNSETTLED);
 
         return settlementOrderRepository.save(order);
     }
@@ -120,7 +120,7 @@ public class PurchaseSettlementService {
 
         var order = settlementOrderRepository.require(command.getSettlementOrderId());
         AssertionUtils.must(order.getSettlement().getId().equals(command.getSettlementId()), SettlementOrder.INVALID_STATUS);
-        AssertionUtils.must(order.getStatus() == SettlementOrderStatus.DRAFT, SettlementOrder.INVALID_STATUS);
+        AssertionUtils.must(order.getStatus() == SettlementOrderStatus.UNSETTLED, SettlementOrder.INVALID_STATUS);
 
         var existingItems = settlementOrderItemRepository.findByOrderIds(List.of(command.getSettlementOrderId()));
         var existingItemMapById = existingItems.stream()

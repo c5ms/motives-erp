@@ -13,8 +13,8 @@
       <el-table-column label="结算状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SettlementOrderStatus)"/>
       <el-table-column label="结算时间" prop="createAt" width="160"  :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
       <el-table-column label="操作" width="150" fixed="right" align="center" v-slot="{row}">
-        <el-button type="success" :icon="Check" @click="handleSubmit(row)" :loading="loading.isLoading" :disabled="row.status !== 'DRAFT' || settlementStatus === 'COMPLETED'">提交</el-button>
-        <el-button type="danger" :icon="Delete" @click="handleDelete(row)" :loading="loading.isLoading" :disabled="settlementStatus === 'COMPLETED' && row.status !== 'DRAFT'">删除</el-button>
+        <el-button type="success" :icon="Check" @click="handleSubmit(row)" :loading="loading.isLoading" :disabled="row.status !== SettlementOrderStatus.UNSETTLED.name|| settlementStatus === SettlementStatus.COMPLETED.name">提交</el-button>
+        <el-button type="danger" :icon="Delete" @click="handleDelete(row)" :loading="loading.isLoading" :disabled="settlementStatus === SettlementStatus.COMPLETED.name && row.status !== SettlementOrderStatus.UNSETTLED.name">删除</el-button>
       </el-table-column>
     </el-table>
    </div>
@@ -34,6 +34,8 @@ import {SystemFormats} from "@/application/common/const.ts";
 import purchaseSettlementApi from "@/application/api/purchaseSettlementApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
+import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
+import SettlementOrderStatus from "@/application/model/enums/SettlementOrderStatus.ts";
 
 const props = defineProps<{
   orders: SettlementOrderDto[];

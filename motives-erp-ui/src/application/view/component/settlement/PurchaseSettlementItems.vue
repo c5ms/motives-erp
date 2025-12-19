@@ -101,6 +101,8 @@ import purchaseSettlementApi from "@/application/api/purchaseSettlementApi.ts";
 import utils from "@/framework/util/Utils.ts";
 import PurchaseSettlementStatLine from "@/application/view/component/settlement/PurchaseSettlementStatLine.vue";
 import type SettlementOrderItemsCommand from "@/application/model/command/SettlementOrderItemsCommand.ts";
+import SettlementOrderStatus from "@/application/model/enums/SettlementOrderStatus.ts";
+import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
 
 const props = defineProps<{
   settlement: PurchaseSettlementDto;
@@ -121,7 +123,7 @@ const currentOrder = computed(() => {
 });
 
 const canEdit = computed(() => {
-  return currentOrder.value?.status === 'DRAFT' && settlement.value?.status !== 'COMPLETED';
+  return currentOrder.value?.status === SettlementOrderStatus.UNSETTLED.name && settlement.value?.status !== SettlementStatus.COMPLETED.name;
 });
 
 const formatMoney = (amount?: number | null) => {
