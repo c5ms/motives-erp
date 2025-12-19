@@ -2,7 +2,7 @@
   <div v-if="props.value" class="app-dictionary" :class="{
     'is-plain': props.plain,
     'is-info': entry.type == 'info'|| !entry.type && !props.plain,
-    'is-primary': entry.type == 'primary'|| !entry.type && !props.plain,
+    'is-primary': props.type=='primary'||entry.type == 'primary'  && !props.plain,
     'is-warning': props.type=='warning'||entry.type == 'warning'  && !props.plain,
     'is-danger': props.type=='danger'||entry.type == 'danger'  && !props.plain ,
     'is-success':props.type=='success'|| entry.type == 'success'   && !props.plain,

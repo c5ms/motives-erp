@@ -36,7 +36,6 @@ export default {
       if (!cellValue) {
         return <span>-</span>
       }
-      const entry = dict.findEntry(cellValue)
       return (<AppDictRender dictionary={dict} value={cellValue} plain={plain}/>)
     }
   },
