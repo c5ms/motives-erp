@@ -10,7 +10,10 @@
     </template>
 
     <el-table row-key="id" border :data="editableOrders" show-overflow-tooltip native-scrollbar empty-text="暂无相关订单" @row-dblclick="handleRowDblClick">
-      <el-table-column label="订单编号" prop="item.no" width="120" :formatter="appGridFormatter.onEmpty('待生成')"/>
+      <el-table-column label="订单编号" prop="item.no" width="120" v-slot="{row}">
+        <sales-order-detail-dialog v-if="row.item.no" :no="row.item.no"/>
+        <span v-else class="text-gray-400">待生成</span>
+      </el-table-column>
       <el-table-column label="客户订单号" prop="item.customerOrderNo" width="120" v-slot="{row}">
         <span>{{ row.item.customerOrderNo + '' + (row.item.customerOrderItemNo ? '-' + row.item.customerOrderItemNo : '') }} </span>
       </el-table-column>
@@ -81,7 +84,9 @@
                 @selection-change="(selection:SalesOrderDto[])=>orderGrid.select(selection)"
                 @row-click="handleRowClick">
         <el-table-column type="selection" width="55" align="center"/>
-        <el-table-column label="订单编号" prop="no" width="140"/>
+        <el-table-column label="订单编号" prop="no" width="140" v-slot="{row}">
+          <sales-order-detail-dialog v-if="row.no" :no="row.no"/>
+        </el-table-column>
         <el-table-column label="客户订单号" width="120" v-slot="{row}">
           <span>{{ row.customerOrderNo + '' + (row.customerOrderItemNo ? '-' + row.customerOrderItemNo : '') }} </span>
         </el-table-column>
@@ -130,6 +135,7 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import type {TableInstance} from 'element-plus';
 import {get} from "@vueuse/core";
 import salesOrderPlanService from "@/application/service/SalesOrderPlanService.ts";
+import SalesOrderDetailDialog from "@/application/view/component/order/SalesOrderDetailDialog.vue";
 
 const props = defineProps<{
   plan: SalesOrderPlanDto
