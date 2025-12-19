@@ -32,8 +32,6 @@ import java.util.stream.Collectors;
 @FieldNameConstants
 public class ProductionContract extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "加工合同状态无效");
-    public static final ErrorCode COMPANY_PROFILE_REQUIRED = SimpleErrorCode.of("COMPANY_PROFILE_REQUIRED", "公司抬头不能为空");
-    public static final ErrorCode CANNOT_GENERATE_CONTRACT = SimpleErrorCode.of("CANNOT_GENERATE_CONTRACT", "无法生成合同，请检查合同信息是否完整");
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "factory_id", nullable = false)
@@ -96,10 +94,19 @@ public class ProductionContract extends AbstractDomainRoot {
 
     public void submit() {
         AssertionUtils.must(this.status == ProductionContractStatus.DRAFT || this.status == ProductionContractStatus.REVOKED, INVALID_STATUS);
+        checkCanSubmit();
         this.status = ProductionContractStatus.EFFECTIVE;
     }
 
+    public void checkCanSubmit() {
+        AssertionUtils.must(this.factory != null, INVALID_STATUS.message("加工厂不能为空"));
+        AssertionUtils.must(this.items != null && !this.items.isEmpty(), INVALID_STATUS.message("合同项不能为空"));
+        AssertionUtils.must(this.companyProfile != null, INVALID_STATUS.message("公司抬头不能为空"));
+        AssertionUtils.must(this.clause != null || (this.clauseContent != null && !this.clauseContent.isBlank()), INVALID_STATUS.message("条款不能为空"));
+    }
+
     public void revoke() {
+
         AssertionUtils.must(this.status == ProductionContractStatus.EFFECTIVE, INVALID_STATUS);
         this.status = ProductionContractStatus.REVOKED;
     }
@@ -129,7 +136,7 @@ public class ProductionContract extends AbstractDomainRoot {
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         this.totalAmount = totalAmount.setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-        
+
         this.totalQuantity = this.items.stream()
             .map(ProductionContractItem::getQuantity)
             .filter(Objects::nonNull)

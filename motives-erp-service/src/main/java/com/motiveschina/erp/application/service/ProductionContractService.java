@@ -64,7 +64,6 @@ public class ProductionContractService {
             contract.setFactory(factory);
             contract.setNo(ServiceUtils.nextNo(NoType.PRODUCTION_CONTRACT));
             contract.setTaxRate(BigDecimal.valueOf(13));
-            AssertionUtils.must(dto.getCompanyProfileId() != null, ProductionContract.COMPANY_PROFILE_REQUIRED);
         }
 
         if (dto.getCompanyProfileId() != null) {
@@ -116,7 +115,7 @@ public class ProductionContractService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionContract submit(Long id) throws Exception {
         var contract = productionContractRepository.require(id);
-        AssertionUtils.must(contract.canGenerate(), ProductionContract.CANNOT_GENERATE_CONTRACT);
+        contract.checkCanSubmit();
         contract.submit();
         if (contract.getContractFile() != null) {
             fileManager.removeFile(contract.getContractFile());

@@ -90,6 +90,9 @@ public class ProductionPlanManager {
             }
             try {
                 var schedule = productionScheduleRepository.require(scheduleId);
+                if (schedule.getContracted()) {
+                    continue;
+                }
                 schedule.signContract(contractId, contractNo);
                 productionScheduleRepository.save(schedule);
             } catch (Exception e) {
@@ -113,13 +116,12 @@ public class ProductionPlanManager {
             if (scheduleId == null) {
                 continue;
             }
-            try {
-                var schedule = productionScheduleRepository.require(scheduleId);
-                schedule.releaseContract();
-                productionScheduleRepository.save(schedule);
-            } catch (Exception e) {
-                log.warn("排产计划不存在: {}", scheduleId, e);
+            var schedule = productionScheduleRepository.require(scheduleId);
+            if (!schedule.getId().equals(item.getScheduleId())) {
+                continue;
             }
+            schedule.releaseContract();
+            productionScheduleRepository.save(schedule);
         }
     }
 

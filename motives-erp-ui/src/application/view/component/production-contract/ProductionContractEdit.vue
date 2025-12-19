@@ -23,7 +23,7 @@
                 <span>{{ contractDetail.data.no || '-' }}</span>
               </el-form-item>
               <el-form-item label="加工厂" prop="factoryId" :rules="[{required:true,message:'加工厂必填'}]">
-                <factory-select v-if="contractDetail.isEditing" v-model="contractDetail.data.factoryId" placeholder="请选择加工厂"/>
+                <factory-select v-if="contractDetail.isEditing" v-model="contractDetail.data.factoryId" placeholder="请选择加工厂" :disabled="true"/>
                 <span v-else>{{ contractDetail.data.factory?.name || '-' }}</span>
               </el-form-item>
               <el-form-item label="总金额" prop="totalAmount">

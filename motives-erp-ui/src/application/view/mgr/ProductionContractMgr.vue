@@ -49,8 +49,14 @@
     <app-editor-view :editor="contractCreator" @save="saveContract" show-logs>
       <el-form ref="ContractCreateForm" :model="contractCreator.data" @submit.prevent label-width="8em">
         <div class=" p-4 pr-8">
+          <el-form-item label="公司抬头" prop="companyProfileId" :rules="[{required:true,message:'公司抬头必填'}]">
+            <company-profile-select v-model="contractCreator.data.companyProfileId" :disabled="contractCreator.isEdit" placeholder="请选择公司抬头"/>
+          </el-form-item>
           <el-form-item label="加工厂" prop="factoryId" :rules="[{required:true,message:'加工厂必填'}]">
             <factory-select v-model="contractCreator.data.factoryId" :disabled="contractCreator.isEdit" placeholder="请选择加工厂"/>
+          </el-form-item>
+          <el-form-item label="合同条款" prop="clauseId">
+            <clause-select v-model="contractCreator.data.clauseId" :disabled="contractCreator.isEdit" placeholder="请选择合同条款" @change="handleClauseChange"/>
           </el-form-item>
         </div>
       </el-form>
@@ -84,7 +90,10 @@ import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import ProductionContractEdit from "@/application/view/component/production-contract/ProductionContractEdit.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import FactorySelect from "@/application/view/component/select/FactorySelect.vue";
+import CompanyProfileSelect from "@/application/view/component/select/CompanyProfileSelect.vue";
+import ClauseSelect from "@/application/view/component/select/ClauseSelect.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
+import type ClauseDto from "@/application/model/dto/ClauseDto.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import {get} from "@vueuse/core";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
@@ -128,6 +137,18 @@ const handleDeleteContract = async (contract: ProductionContractDto) => {
 
 const handleCreateContract = async () => {
   contractCreator.edit({});
+};
+
+const handleClauseChange = (clause: ClauseDto) => {
+  if (clause) {
+    contractCreator.data.clauseId = clause.id;
+    if (clause.content) {
+      contractCreator.data.clauseContent = clause.content;
+    }
+  } else {
+    contractCreator.data.clauseId = undefined;
+    contractCreator.data.clauseContent = undefined;
+  }
 };
 
 const saveContract = async () => {
