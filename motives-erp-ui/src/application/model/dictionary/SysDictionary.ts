@@ -92,8 +92,6 @@ export default {
   MaterialDeliveryNotesStatus: Dictionary.fromObject(MaterialDeliveryNotesStatus),
   PurchaseSettlementBizType: Dictionary.fromObject(PurchaseSettlementBizType),
   SettlementStatus: Dictionary.fromObject(SettlementStatus),
-  ProductionOrderStatus: Dictionary.fromObject(ProductionOrderStatus),
-  ProductionOrderType: Dictionary.fromObject(ProductionOrderType),
   ProductionMode: Dictionary.fromObject(ProductionMode),
   ProductionContractStatus: Dictionary.fromObject(ProductionContractStatus),
   SettlementOrderStatus: Dictionary.fromObject(SettlementOrderStatus),

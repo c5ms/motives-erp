@@ -41,7 +41,6 @@ public class DevTestService {
 
     private final MaterialPlanManager materialPlanManager;
     private final MaterialPlanRepository materialPlanRepository;
-    private final ProductionPlanRepository productionPlanRepository;
     private final DeliveryPlanRepository deliveryPlanRepository;
     private final CustomerRepository customerRepository;
     private final SupplierRepository supplierRepository;
@@ -53,110 +52,6 @@ public class DevTestService {
     private final MaterialPurchaseItemRepository materialPurchaseItemRepository;
     private final MaterialPurchaseDetailRepository materialPurchaseDetailRepository;
 
-    @Transactional(rollbackFor = Exception.class)
-    public String randomFulfill(Long planId) {
-        var plan = materialPlanRepository.findById(planId).orElse(null);
-        if (plan == null) {
-            return "物料计划不存在";
-        }
-
-        var requirements = plan.getRequirements();
-        if (requirements == null || requirements.isEmpty()) {
-            return "该物料计划没有物料需求";
-        }
-
-        var availableRequirements = requirements.stream()
-            .filter(req -> req.isPendingAny() && req.isActive())
-            .collect(Collectors.toList());
-
-        if (availableRequirements.isEmpty()) {
-            return "没有待满足的物料需求";
-        }
-
-        var random = new Random();
-        var fulfillCount = Math.min(availableRequirements.size(), random.nextInt(availableRequirements.size()) + 1);
-        var selectedRequirements = new ArrayList<MaterialRequirement>();
-
-        for (int i = 0; i < fulfillCount; i++) {
-            var index = random.nextInt(availableRequirements.size());
-            selectedRequirements.add(availableRequirements.remove(index));
-        }
-
-        var suppliers = supplierRepository.findAll();
-        if (suppliers.isEmpty()) {
-            return "系统中没有供应商，无法创建采购单";
-        }
-
-        var supplier = suppliers.get(random.nextInt(suppliers.size()));
-        var material = plan.getMaterial();
-        var materialCategory = material != null && material.getCategory() != null ? material.getCategory() : MaterialCategory.FABRIC;
-
-        var purchaseOrder = new MaterialPurchaseOrder();
-        purchaseOrder.setSupplier(supplier);
-        purchaseOrder.setDeliveryDate(LocalDate.now().plusDays(30));
-        purchaseOrder.setStyleNo(plan.getStyleNo() != null ? plan.getStyleNo() : "TEST");
-        purchaseOrder.setCustomer(plan.getCustomer());
-        purchaseOrder.setTaxRate(BigDecimal.ZERO);
-        purchaseOrder.setCurrency("CNY");
-        purchaseOrder.setPurchaseType(PurchaseType.AUTONOMOUS_DEVELOPMENT);
-        purchaseOrder.setMaterialCategory(materialCategory);
-        purchaseOrder.setPurpose(PurchasePurpose.PRODUCTION);
-        purchaseOrder.setRemark("开发测试随机满足");
-        purchaseOrder.setNo(ServiceUtils.nextNo(NoType.PURCHASE_ORDER));
-        purchaseOrder.setStatus(MaterialPurchaseOrderStatus.DRAFT);
-        purchaseOrder.setContractStatus(MaterialPurchaseContractStatus.DRAFT);
-        purchaseOrder = materialPurchaseOrderRepository.save(purchaseOrder);
-
-        var result = new StringBuilder();
-        result.append("随机满足了 ").append(selectedRequirements.size()).append(" 个物料需求：\n");
-
-        for (var requirement : selectedRequirements) {
-            var pendingQty = requirement.getQuantity().getPendingQty();
-            if (pendingQty.compareTo(BigDecimal.ZERO) <= 0) {
-                continue;
-            }
-
-            var pendingQtyInt = pendingQty.intValue();
-            var overflowQty = 2 + random.nextInt(5);
-            var fulfillQtyInt = pendingQtyInt + overflowQty;
-            var fulfillQty = BigDecimal.valueOf(fulfillQtyInt);
-
-            var purchaseItem = new MaterialPurchaseItem();
-            purchaseItem.setMaterialPurchaseOrder(purchaseOrder);
-            purchaseItem.setMaterialPlanId(plan.getId());
-            purchaseItem.setSalesOrderId(requirement.getSalesOrderId());
-            purchaseItem.setMaterialCategory(materialCategory);
-            purchaseItem.setQuantity(fulfillQty);
-            purchaseOrder.getItems().add(purchaseItem);
-            purchaseItem = materialPurchaseItemRepository.save(purchaseItem);
-
-
-            var purchaseDetail = new MaterialPurchaseDetail();
-            purchaseDetail.setMaterialPurchaseItem(purchaseItem);
-            purchaseDetail.setMaterialRequirementId(requirement.getId());
-            purchaseDetail.setSalesOrderId(requirement.getSalesOrderId());
-            purchaseDetail.setSalesOrderItemId(requirement.getSalesOrderItemId());
-            purchaseDetail.setMaterial(material);
-            purchaseDetail.setQuantity(fulfillQty);
-            purchaseDetail.setPrice(BigDecimal.ZERO);
-            purchaseItem.getDetails().add(purchaseDetail);
-            materialPurchaseDetailRepository.save(purchaseDetail);
-
-            purchaseItem.calculateFromDetails(purchaseOrder.getTaxRate());
-            materialPurchaseItemRepository.save(purchaseItem);
-
-            result.append(String.format("- 物料: %s, 需求ID: %d, 满足数量: %s\n",
-                plan.getMaterial() != null && plan.getMaterial().getName() != null ? plan.getMaterial().getName() : "未知",
-                requirement.getId(),
-                fulfillQty));
-        }
-
-        materialPlanManager.fulfill(purchaseOrder);
-
-        result.append(String.format("\n采购单号: %s\n", purchaseOrder.getNo()));
-
-        return result.toString();
-    }
 
     @Transactional(rollbackFor = Exception.class)
     public String randomDeliverySchedule(Long planId) {

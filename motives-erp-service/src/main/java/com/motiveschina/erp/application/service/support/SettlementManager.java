@@ -60,7 +60,7 @@ public class SettlementManager {
         var settlement = new Settlement();
         settlement.setPurchaseOrderId(order.getId());
         settlement.setPurchaseOrderNo(order.getNo().toString());
-        settlement.setPurchaseContractNo(order.getCustomContractNo());
+        settlement.setPurchaseContractNo(order.getMaterialPurchaseContract().getCustomContractNo());
         settlement.getSettlementFee().setContractAmount(order.getMaterialPurchaseOrderFee().getTotalAmountWithTax());
         settlement.getSettlementFee().setTotalAmount(BigDecimal.ZERO);
         settlement.getSettlementFee().setDeductionAmount(BigDecimal.ZERO);
@@ -71,7 +71,7 @@ public class SettlementManager {
         settlement.getSettlementFee().setPendingAmount(BigDecimal.ZERO);
         settlement.setType(type);
         settlement.setCurrency(order.getCurrency());
-        settlement.setPaymentMethod(order.getPaymentMethod());
+        settlement.setPaymentMethod(order.getMaterialPurchaseContract().getPaymentMethod());
         settlement.setStatus(SettlementStatus.PENDING);
         if (CollectionUtils.isNotEmpty(order.getItems())) {
             List<SettlementItem> allSettlementItems = Lists.newArrayList();

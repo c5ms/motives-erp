@@ -17,11 +17,6 @@ public class DevTestController {
 
     private final DevTestService devTestService;
 
-    @Operation(summary = "随机满足物料", description = "开发测试用，随机对物料计划中的需求进行满足")
-    @PostMapping("devTest.randomFulfill")
-    public String randomFulfill(@Parameter(description = "物料计划ID") @RequestParam Long planId) {
-        return devTestService.randomFulfill(planId);
-    }
 
     @Operation(summary = "随机出货", description = "开发测试用，随机对出货计划中的需求进行出货")
     @GetMapping("devTest.randomDeliverySchedule")
