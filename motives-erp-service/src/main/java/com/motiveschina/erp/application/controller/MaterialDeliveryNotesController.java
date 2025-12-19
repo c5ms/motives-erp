@@ -62,6 +62,27 @@ public class MaterialDeliveryNotesController {
         return materialDeliveryNotesConverter.toDto(notes);
     }
 
+    @Operation(summary = "标记已发出")
+    @PostMapping("materialDeliveryNotes.markSent")
+    public MaterialDeliveryNotesDto markSent(@Parameter(description = "ID") @RequestParam Long id) {
+        var notes = materialDeliveryNotesService.markSent(id);
+        return materialDeliveryNotesConverter.toDto(notes);
+    }
+
+    @Operation(summary = "标记已收货")
+    @PostMapping("materialDeliveryNotes.markReceived")
+    public MaterialDeliveryNotesDto markReceived(@Parameter(description = "ID") @RequestParam Long id) {
+        var notes = materialDeliveryNotesService.markReceived(id);
+        return materialDeliveryNotesConverter.toDto(notes);
+    }
+
+    @Operation(summary = "作废")
+    @PostMapping("materialDeliveryNotes.cancel")
+    public MaterialDeliveryNotesDto cancel(@Parameter(description = "ID") @RequestParam Long id) {
+        var notes = materialDeliveryNotesService.cancel(id);
+        return materialDeliveryNotesConverter.toDto(notes);
+    }
+
     @Operation(summary = "根据采购单ID查询列表")
     @GetMapping("materialDeliveryNotes.listByOrderId")
     public List<MaterialDeliveryNotesDto> listByOrderId(@Parameter(description = "采购单ID") @RequestParam Long orderId) {

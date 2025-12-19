@@ -8,47 +8,50 @@
       <el-table-column type="expand" width="50" v-slot="{row: parentRow}">
         <div class="p-4 pl-12">
           <el-table :data="parentRow.item.items || []" border size="small" empty-text="暂无采购项目">
-            <el-table-column label="款号" width="120" v-slot="{row: item}">
+            <el-table-column label="款号" width="100" v-slot="{row: item}">
               <span>{{ getStyleNo(item) || '-' }}</span>
             </el-table-column>
-            <el-table-column label="采购项目" width="200" v-slot="{row: item}">
+            <el-table-column label="采购项目" min-width="150" v-slot="{row: item}">
               <span>{{ getMaterialNameOnly(item) || '-' }}</span>
             </el-table-column>
-            <el-table-column label="供应商物料" prop="supplierMaterial.name" width="150" show-overflow-tooltip/>
-            <el-table-column label="品名" prop="supplierProductNo" width="120"/>
-            <el-table-column label="颜色" prop="color" width="100"/>
-            <el-table-column label="规格" prop="specification" width="120" show-overflow-tooltip/>
-            <el-table-column label="成份" prop="composition" width="120" show-overflow-tooltip/>
-            <el-table-column label="基本数量" width="150" align="right" v-slot="{row: item}">
+            <el-table-column label="供应商物料" prop="supplierMaterial.name" min-width="180" show-overflow-tooltip/>
+            <el-table-column label="品名" prop="supplierProductNo" width="100"/>
+            <el-table-column label="颜色" prop="color" width="80"/>
+            <el-table-column label="规格" prop="specification" width="100" show-overflow-tooltip/>
+            <el-table-column label="成份" prop="composition" width="100" show-overflow-tooltip/>
+            <el-table-column label="基本数量" width="110" align="right" v-slot="{row: item}">
               <div class="flex items-center justify-end gap-2">
                 <span>{{ formatNumber(item.baseQty) }}</span>
                 <app-dict-render v-if="getMaterialUnit(item)" :dictionary="bizDictionary.MaterialUnit" :value="getMaterialUnit(item)" plain class="text-gray-500 whitespace-nowrap"/>
               </div>
             </el-table-column>
-            <el-table-column label="发货数量" width="150" align="right" v-slot="{row: item}">
+            <el-table-column label="发货数量" width="110" align="right" v-slot="{row: item}">
               <div class="flex items-center justify-end gap-2">
                 <span>{{ formatNumber(item.qty) }}</span>
                 <app-dict-render v-if="getSupplierMaterialUnit(item)" :dictionary="bizDictionary.MaterialUnit" :value="getSupplierMaterialUnit(item)" plain class="text-gray-500 whitespace-nowrap"/>
               </div>
             </el-table-column>
-            <el-table-column label="转换比率" prop="conversionRate" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
-            <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
+            <el-table-column label="转换比率" prop="conversionRate" width="80" align="right" :formatter="appGridFormatter.number(2)"/>
+            <el-table-column label="备注" prop="remark" min-width="150" show-overflow-tooltip/>
           </el-table>
         </div>
       </el-table-column>
       <el-table-column label="送货单号" prop="item.no" width="120"/>
-      <el-table-column label="目的地类型" prop="item.destinationType" width="120" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialDeliveryDestinationType)"/>
-      <el-table-column label="收货方" prop="item.consignee" width="auto"/>
-      <el-table-column label="到货日期" prop="item.deliveryDate" width="120" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-      <el-table-column label="地址" prop="item.address" width="200" show-overflow-tooltip/>
-      <el-table-column label="电话" prop="item.tel" width="120"/>
-      <el-table-column label="联系人" prop="item.contact" width="100"/>
-      <el-table-column label="送货进展" prop="item.deliveryProgress" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialDeliveryProgress)"/>
-      <el-table-column label="操作" width="240" align="center" fixed="right" v-slot="{row}">
+      <el-table-column label="状态" prop="item.status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialDeliveryNotesStatus)"/>
+      <el-table-column label="目的地类型" prop="item.destinationType" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialDeliveryDestinationType)"/>
+      <el-table-column label="收货方" prop="item.consignee" min-width="120"/>
+      <el-table-column label="到货日期" prop="item.deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+      <el-table-column label="地址" prop="item.address" min-width="150" show-overflow-tooltip/>
+      <el-table-column label="电话" prop="item.tel" width="100"/>
+      <el-table-column label="联系人" prop="item.contact" width="80"/>
+      <el-table-column label="送货进展" prop="item.deliveryProgress" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialDeliveryProgress)"/>
+      <el-table-column label="操作" width="280" align="center" fixed="right" v-slot="{row}">
         <el-button-group>
-          <el-button type="primary" :icon="Edit" @click="handleEdit(row)" :disabled="row.isEditing || !isNotSent(row)" size="small"/>
-          <el-button type="success" :icon="Check" @click="handleSubmit(row)" :disabled="row.isEditing || !isNotSent(row)" size="small">发出</el-button>
-          <el-button type="warning" :icon="Delete" @click="handleDelete(row)" :disabled="row.isEditing || !isNotSent(row)" size="small"/>
+          <el-button type="primary" :icon="Edit" @click="handleEdit(row)" :disabled="row.isEditing || !materialDeliveryNotesService.canEdit(row.item)" size="small" v-if="materialDeliveryNotesService.canEdit(row.item)"/>
+          <el-button type="success" :icon="Check" @click="handleSubmit(row)" :disabled="row.isEditing || !materialDeliveryNotesService.canSubmit(row.item)" size="small" v-if="materialDeliveryNotesService.canSubmit(row.item)">提交</el-button>
+          <el-button type="primary" :icon="Send" @click="handleMarkSent(row)" :disabled="row.isEditing || !materialDeliveryNotesService.canMarkSent(row.item)" size="small" v-if="materialDeliveryNotesService.canMarkSent(row.item)">发出</el-button>
+          <el-button type="success" :icon="Check" @click="handleMarkReceived(row)" :disabled="row.isEditing || !materialDeliveryNotesService.canMarkReceived(row.item)" size="small" v-if="materialDeliveryNotesService.canMarkReceived(row.item)">收货</el-button>
+          <el-button type="warning" :icon="Delete" @click="handleDelete(row)" :disabled="row.isEditing || !materialDeliveryNotesService.canDelete(row.item)" size="small" v-if="materialDeliveryNotesService.canDelete(row.item)"/>
         </el-button-group>
       </el-table-column>
     </el-table>
@@ -96,47 +99,47 @@
           </div>
           <div class="pr-2">
             <el-table :data="editingNote.items || []" border size="small" empty-text="请添加采购项目" native-scrollbar>
-            <el-table-column label="款号" width="120" v-slot="{row: item}">
+            <el-table-column label="款号" width="100" v-slot="{row: item}">
               <span>{{ getStyleNo(item) || '-' }}</span>
             </el-table-column>
-            <el-table-column label="采购项目" width="200" v-slot="{row: item, $index}">
+            <el-table-column label="采购项目" min-width="150" v-slot="{row: item, $index}">
               <el-select v-model="item.materialPurchaseItemId" filterable placeholder="请选择采购项目" style="width: 100%" @change="handleItemChange(item, $index)">
                 <el-option v-for="pi in purchaseItems" :key="pi.id" :value="pi.id" :label="getMaterialName(pi)"/>
               </el-select>
             </el-table-column>
-            <el-table-column label="供应商物料" width="150" v-slot="{row: item}">
+            <el-table-column label="供应商物料" min-width="180" v-slot="{row: item}">
               <el-select v-model="item.supplierMaterialId" filterable clearable placeholder="请选择供应商物料" style="width: 100%" @focus="loadSupplierMaterials" disabled>
                 <el-option v-for="sm in supplierMaterials" :key="sm.id" :value="sm.id" :label="sm.name"/>
               </el-select>
             </el-table-column>
-            <el-table-column label="品名" width="120" v-slot="{row: item}">
+            <el-table-column label="品名" width="100" v-slot="{row: item}">
               <el-input v-model.trim="item.supplierProductNo" maxlength="100" clearable placeholder="请输入品名" disabled/>
             </el-table-column>
-            <el-table-column label="颜色" width="100" v-slot="{row: item}">
+            <el-table-column label="颜色" width="80" v-slot="{row: item}">
               <el-input v-model.trim="item.color" maxlength="50" clearable placeholder="请输入颜色"/>
             </el-table-column>
-            <el-table-column label="规格" width="120" v-slot="{row: item}">
+            <el-table-column label="规格" width="100" v-slot="{row: item}">
               <el-input v-model.trim="item.specification" maxlength="100" clearable placeholder="请输入规格"/>
             </el-table-column>
-            <el-table-column label="成份" width="120" v-slot="{row: item}">
+            <el-table-column label="成份" width="100" v-slot="{row: item}">
               <el-input v-model.trim="item.composition" maxlength="100" clearable placeholder="请输入成份"/>
             </el-table-column>
-            <el-table-column label="基本数量" width="150" fixed="right" v-slot="{row: item}">
+            <el-table-column label="基本数量" width="110" fixed="right" v-slot="{row: item}">
               <div class="flex items-center gap-2">
                 <el-input-number v-model="item.baseQty" :precision="2" :min="0" :controls="false" style="flex: 1" placeholder="请输入基本数量"/>
                 <app-dict-render v-if="getMaterialUnit(item)" :dictionary="bizDictionary.MaterialUnit" :value="getMaterialUnit(item)" plain class="text-gray-500 whitespace-nowrap"/>
               </div>
             </el-table-column>
-            <el-table-column label="发货数量" width="150" fixed="right" v-slot="{row: item}">
+            <el-table-column label="发货数量" width="110" fixed="right" v-slot="{row: item}">
               <div class="flex items-center gap-2">
                 <el-input-number v-model="item.qty" :precision="2" :min="0" :controls="false" style="flex: 1" placeholder="请输入发货数量"/>
                 <app-dict-render v-if="getSupplierMaterialUnit(item)" :dictionary="bizDictionary.MaterialUnit" :value="getSupplierMaterialUnit(item)" plain class="text-gray-500 whitespace-nowrap"/>
               </div>
             </el-table-column>
-            <el-table-column label="转换比率" width="100" v-slot="{row: item}">
+            <el-table-column label="转换比率" width="80" v-slot="{row: item}">
               <el-input-number v-model="item.conversionRate" :precision="2" :min="0" :controls="false" style="width: 100%" placeholder="请输入转换比率" disabled/>
             </el-table-column>
-            <el-table-column label="备注" width="150" v-slot="{row: item}">
+            <el-table-column label="备注" width="120" v-slot="{row: item}">
               <el-input v-model.trim="item.remark" maxlength="500" clearable placeholder="请输入备注"/>
             </el-table-column>
             <el-table-column label="操作" width="80" align="center" fixed="right" v-slot="{row: item, $index}">
@@ -158,7 +161,7 @@
 
 <script setup lang="ts">
 import {ref, toRefs, watch} from "vue";
-import {Back, Check, Delete, Edit, Plus, Truck} from "@icon-park/vue-next";
+import {Back, Check, Delete, Edit, Plus, Send, Truck} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {MaterialPurchaseOrderDto} from "@/application/model/dto/MaterialPurchaseOrderDto.ts";
 import type {MaterialPurchaseItemDto} from "@/application/model/dto/MaterialPurchaseItemDto.ts";
@@ -185,6 +188,7 @@ import supplierMaterialApi from "@/application/api/supplierMaterialApi.ts";
 import type SupplierMaterialDto from "@/application/model/dto/SupplierMaterialDto.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
+import materialDeliveryNotesService from "@/application/service/MaterialDeliveryNotesService.ts";
 
 const props = defineProps<{
   order: MaterialPurchaseOrderDto;
@@ -333,8 +337,8 @@ const saveAll = async () => {
         const noteToSave = {...note}
         if (!noteToSave.id) {
           delete noteToSave.no
-          noteToSave.deliveryProgress = MaterialDeliveryProgress.SENT.name
-          noteToSave.status = MaterialDeliveryNotesStatus.SUBMITTED.name
+          noteToSave.deliveryProgress = MaterialDeliveryProgress.NOT_SENT.name
+          noteToSave.status = MaterialDeliveryNotesStatus.DRAFT.name
         }
         await materialDeliveryNotesApi.save(noteToSave);
       }
@@ -426,22 +430,54 @@ const handleAdd = () => {
   showEditDialog.value = true
 }
 
-const isNotSent = (row: EditableItem<MaterialDeliveryNotesDto>): boolean => {
-  return !row.item.deliveryProgress || row.item.deliveryProgress === MaterialDeliveryProgress.NOT_SENT.name
-}
-
 const handleSubmit = async (row: EditableItem<MaterialDeliveryNotesDto>) => {
   if (!row.item.id) return
   try {
-    await Notifier.messageConfirm('是否确认货物已发出，货物发出后，无法进行修改和删除！')
+    await Notifier.messageConfirm('确认提交该送货通知单吗？提交后将生效。')
     loading.startLoading()
     await materialDeliveryNotesApi.submit(row.item.id)
-    Notifier.messageSuccess('货物已发出')
+    Notifier.messageSuccess('提交成功')
     await loadItems()
   } catch (e) {
     if (e !== 'cancel') {
-      console.error('发出失败:', e)
-      Notifier.messageError('发出失败: ' + (e as Error).message)
+      console.error('提交失败:', e)
+      Notifier.messageError('提交失败: ' + (e as Error).message)
+    }
+  } finally {
+    loading.finishLoading()
+  }
+}
+
+const handleMarkSent = async (row: EditableItem<MaterialDeliveryNotesDto>) => {
+  if (!row.item.id) return
+  try {
+    await Notifier.messageConfirm('确认货物已发出吗？')
+    loading.startLoading()
+    await materialDeliveryNotesApi.markSent(row.item.id)
+    Notifier.messageSuccess('已标记为发出')
+    await loadItems()
+  } catch (e) {
+    if (e !== 'cancel') {
+      console.error('标记失败:', e)
+      Notifier.messageError('标记失败: ' + (e as Error).message)
+    }
+  } finally {
+    loading.finishLoading()
+  }
+}
+
+const handleMarkReceived = async (row: EditableItem<MaterialDeliveryNotesDto>) => {
+  if (!row.item.id) return
+  try {
+    await Notifier.messageConfirm('确认货物已收货吗？')
+    loading.startLoading()
+    await materialDeliveryNotesApi.markReceived(row.item.id)
+    Notifier.messageSuccess('已标记为收货')
+    await loadItems()
+  } catch (e) {
+    if (e !== 'cancel') {
+      console.error('标记失败:', e)
+      Notifier.messageError('标记失败: ' + (e as Error).message)
     }
   } finally {
     loading.finishLoading()
@@ -452,7 +488,7 @@ const handleDelete = async (row: EditableItem<MaterialDeliveryNotesDto>) => {
   if (!row.item.id) return
   if (row.item.status === MaterialDeliveryNotesStatus.DRAFT.name) {
     try {
-      await Notifier.messageConfirm('当前状态为草稿，删除以后，数据直接被删除并无法恢复，是否确认！')
+      await Notifier.messageConfirm('当前状态为草稿，删除后将直接物理删除并无法恢复，是否确认？')
       loading.startLoading()
       await materialDeliveryNotesApi.delete(row.item.id)
       Notifier.messageSuccess('删除成功')
@@ -465,8 +501,21 @@ const handleDelete = async (row: EditableItem<MaterialDeliveryNotesDto>) => {
     } finally {
       loading.finishLoading()
     }
-  } else {
-    markDeleted(row)
+  } else if (materialDeliveryNotesService.canCancel(row.item)) {
+    try {
+      await Notifier.messageConfirm('确认作废该送货通知单吗？')
+      loading.startLoading()
+      await materialDeliveryNotesApi.cancel(row.item.id)
+      Notifier.messageSuccess('已作废')
+      await loadItems()
+    } catch (e) {
+      if (e !== 'cancel') {
+        console.error('作废失败:', e)
+        Notifier.messageError('作废失败: ' + (e as Error).message)
+      }
+    } finally {
+      loading.finishLoading()
+    }
   }
 }
 

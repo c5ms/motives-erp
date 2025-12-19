@@ -91,7 +91,7 @@ public class MaterialDeliveryNotesService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var notes = materialDeliveryNotesRepository.require(id);
-        AssertionUtils.must(notes.getStatus() == MaterialDeliveryNotesStatus.DRAFT, MaterialDeliveryNotes.INVALID_STATUS.message("只有草稿状态的送货通知单可以删除"));
+        AssertionUtils.must(notes.getStatus() == MaterialDeliveryNotesStatus.DRAFT, MaterialDeliveryNotes.INVALID_STATUS.message("只有草稿状态的送货通知单可以物理删除"));
         materialDeliveryNotesRepository.delete(notes);
     }
 
@@ -99,8 +99,34 @@ public class MaterialDeliveryNotesService {
     public MaterialDeliveryNotes submit(Long id) {
         var notes = materialDeliveryNotesRepository.require(id);
         AssertionUtils.must(notes.getStatus() == MaterialDeliveryNotesStatus.DRAFT, MaterialDeliveryNotes.INVALID_STATUS.message("只有草稿状态的送货通知单可以提交"));
+        notes.setStatus(MaterialDeliveryNotesStatus.EFFECTIVE);
+        return materialDeliveryNotesRepository.save(notes);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public MaterialDeliveryNotes markSent(Long id) {
+        var notes = materialDeliveryNotesRepository.require(id);
+        AssertionUtils.must(notes.getStatus() == MaterialDeliveryNotesStatus.EFFECTIVE, MaterialDeliveryNotes.INVALID_STATUS.message("只有生效状态的送货通知单可以标记已发出"));
+        AssertionUtils.must(notes.getStatus() != MaterialDeliveryNotesStatus.CANCELLED, MaterialDeliveryNotes.INVALID_STATUS.message("作废状态的送货通知单不能进行操作"));
         notes.setDeliveryProgress(MaterialDeliveryProgress.SENT);
-        notes.setStatus(MaterialDeliveryNotesStatus.SUBMITTED);
+        return materialDeliveryNotesRepository.save(notes);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public MaterialDeliveryNotes markReceived(Long id) {
+        var notes = materialDeliveryNotesRepository.require(id);
+        AssertionUtils.must(notes.getStatus() != MaterialDeliveryNotesStatus.CANCELLED, MaterialDeliveryNotes.INVALID_STATUS.message("作废状态的送货通知单不能进行操作"));
+        AssertionUtils.must(notes.getDeliveryProgress() == MaterialDeliveryProgress.SENT, MaterialDeliveryNotes.INVALID_STATUS.message("只有已发出状态的送货通知单可以标记已收货"));
+        notes.setDeliveryProgress(MaterialDeliveryProgress.RECEIVED);
+        return materialDeliveryNotesRepository.save(notes);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public MaterialDeliveryNotes cancel(Long id) {
+        var notes = materialDeliveryNotesRepository.require(id);
+        AssertionUtils.must(notes.getStatus() == MaterialDeliveryNotesStatus.EFFECTIVE, MaterialDeliveryNotes.INVALID_STATUS.message("只有生效状态的送货通知单可以作废"));
+        AssertionUtils.must(notes.getDeliveryProgress() != MaterialDeliveryProgress.RECEIVED, MaterialDeliveryNotes.INVALID_STATUS.message("已签收的送货通知单不能作废"));
+        notes.setStatus(MaterialDeliveryNotesStatus.CANCELLED);
         return materialDeliveryNotesRepository.save(notes);
     }
 

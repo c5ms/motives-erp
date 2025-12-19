@@ -8,6 +8,7 @@ import com.motiveschina.erp.application.model.query.MaterialPurchaseOrderQuery;
 import com.motiveschina.erp.application.service.support.FileManager;
 import com.motiveschina.erp.application.service.support.MaterialPlanManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.application.service.support.SettlementManager;
 import com.motiveschina.erp.domain.common.clause.ClauseRepository;
 import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
 import com.motiveschina.erp.domain.common.material.Material;
@@ -53,6 +54,7 @@ public class MaterialPurchaseOrderService {
     private final MaterialPlanManager materialPlanManager;
     private final MaterialPurchaseContractGenerator materialPurchaseContractGenerator;
     private final FileManager fileManager;
+    private final SettlementManager settlementManager;
 
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseOrder save(MaterialPurchaseOrderDto dto) {
@@ -380,6 +382,7 @@ public class MaterialPurchaseOrderService {
         var contract = Optional.ofNullable(order.getMaterialPurchaseContract())
             .orElseThrow(() -> new IllegalArgumentException("加工合同不存在"));
         contract.submit();
+        settlementManager.generateSettlement(order);
         materialPurchaseOrderRepository.save(order);
         return contract;
     }

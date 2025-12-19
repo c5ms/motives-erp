@@ -24,6 +24,18 @@ const materialDeliveryNotesApi = {
     return http.post<MaterialDeliveryNotesDto>(`materialDeliveryNotes.submit?id=${id}`)
   },
 
+  markSent(id: number) {
+    return http.post<MaterialDeliveryNotesDto>(`materialDeliveryNotes.markSent?id=${id}`)
+  },
+
+  markReceived(id: number) {
+    return http.post<MaterialDeliveryNotesDto>(`materialDeliveryNotes.markReceived?id=${id}`)
+  },
+
+  cancel(id: number) {
+    return http.post<MaterialDeliveryNotesDto>(`materialDeliveryNotes.cancel?id=${id}`)
+  },
+
   listByOrderId(orderId: number) {
     return http.get<MaterialDeliveryNotesDto[]>(`materialDeliveryNotes.listByOrderId?orderId=${orderId}`)
   }
