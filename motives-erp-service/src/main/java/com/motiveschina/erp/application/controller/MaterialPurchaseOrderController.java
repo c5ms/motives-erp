@@ -132,7 +132,7 @@ public class MaterialPurchaseOrderController {
         return materialPurchaseContractConverter.toDto(contract);
     }
 
-    @Operation(summary = "重新生成加工合同文件")
+    @Operation(summary = "重新生成采购合同文件")
     @PostMapping("materialPurchaseOrder.regenerateContract")
     public MaterialPurchaseContractDto regenerateContract(@Parameter(description = "采购单ID") @RequestParam Long orderId) {
         var contract = materialPurchaseOrderService.regenerateContract(orderId);
