@@ -116,8 +116,6 @@ public class SalesOrderService {
     public SalesOrder submit(Long id) {
         var salesOrder = salesOrderRepository.require(id);
         salesOrder.submit();
-        productionPlanManager.planFor(salesOrder);
-        deliveryPlanManager.planFor(salesOrder);
         return salesOrderRepository.save(salesOrder);
     }
 
