@@ -25,15 +25,8 @@ public class SalesOrderPlanProgress {
     @Column(name = "material_plan_status", nullable = false, length = 20)
     private SalesOrderPlanMaterialStatus materialPlanStatus = SalesOrderPlanMaterialStatus.PENDING;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "production_plan_status", nullable = false, length = 20)
-    private SalesOrderPlanProductionStatus productionPlanStatus = SalesOrderPlanProductionStatus.PENDING;
-
     @Column(name = "material_plan_generated_at")
     private LocalDateTime materialPlanGeneratedAt;
-
-    @Column(name = "production_plan_generated_at")
-    private LocalDateTime productionPlanGeneratedAt;
 
     public static SalesOrderPlanProgress empty() {
         return new SalesOrderPlanProgress();
@@ -46,15 +39,6 @@ public class SalesOrderPlanProgress {
 
     public void pendingMaterialPlan() {
         this.materialPlanStatus = SalesOrderPlanMaterialStatus.PENDING;
-    }
-
-    public void submitProductionPlan() {
-        this.productionPlanStatus = SalesOrderPlanProductionStatus.COMPLETED;
-        this.productionPlanGeneratedAt = LocalDateTime.now();
-    }
-
-    public void pendingProductionPlan() {
-        this.productionPlanStatus = SalesOrderPlanProductionStatus.PENDING;
     }
 
     public void updateBudgetStatus(boolean allCompleted, boolean hasDraft) {

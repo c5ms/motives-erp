@@ -7,7 +7,6 @@
     <template #buttons>
       <el-button type="primary" :icon="Plus" @click="showOrderSelector = true">添加订单</el-button>
       <el-button type="primary" :icon="Refresh" @click="loadOrders()">刷新</el-button>
-      <el-button type="primary" :icon="Send" :loading="loading.isLoading" @click="handleGenerateMps">申请排产</el-button>
     </template>
 
     <el-table row-key="id" border :data="editableOrders" show-overflow-tooltip native-scrollbar empty-text="暂无相关订单" @row-dblclick="handleRowDblClick">
@@ -111,7 +110,7 @@
 
 <script setup lang="ts">
 import {computed, ref, useTemplateRef, watch} from 'vue'
-import {Back, Check, CheckOne, Delete, Edit, List, Plus, Refresh, Send} from "@icon-park/vue-next";
+import {Back, Check, CheckOne, Delete, Edit, List, Plus, Refresh} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type SalesOrderDto from "@/application/model/dto/SalesOrderDto.ts";
@@ -280,20 +279,6 @@ const submitBudgets = async () => {
     await loadOrders()
     emits('orders-changed')
   }finally {
-    loading.finishLoading()
-  }
-}
-
-const handleGenerateMps = async () => {
-  await Notifier.messageConfirm('确定要为当前计划申请排产吗？')
-  try {
-    loading.startLoading()
-    await salesOrderPlanApi.submitProductionPlan(props.plan.id!)
-    Notifier.messageSuccess('申请排产成功')
-    emits('orders-changed')
-  } catch (error) {
-    console.error('申请排产失败:', error)
-  } finally {
     loading.finishLoading()
   }
 }

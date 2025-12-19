@@ -92,37 +92,30 @@ public class ProductionContract extends AbstractDomainRoot {
     @Column(name = "total_quantity", nullable = false)
     private Integer totalQuantity = 0;
 
+    @Column(name = "is_deleted", nullable = false)
+    private Boolean isDeleted = false;
+
+    public void softDelete() {
+        this.isDeleted = true;
+    }
+
     public void submit() {
         AssertionUtils.must(this.status == ProductionContractStatus.DRAFT || this.status == ProductionContractStatus.REVOKED, INVALID_STATUS);
-        checkCanSubmit();
+        AssertionUtils.must(isCompleted(), INVALID_STATUS.message("合同信息不完整"));
         this.status = ProductionContractStatus.EFFECTIVE;
     }
 
-    public void checkCanSubmit() {
-        AssertionUtils.must(this.factory != null, INVALID_STATUS.message("加工厂不能为空"));
-        AssertionUtils.must(this.items != null && !this.items.isEmpty(), INVALID_STATUS.message("合同项不能为空"));
-        AssertionUtils.must(this.companyProfile != null, INVALID_STATUS.message("公司抬头不能为空"));
-        AssertionUtils.must(this.clause != null || (this.clauseContent != null && !this.clauseContent.isBlank()), INVALID_STATUS.message("条款不能为空"));
+    public boolean isCompleted() {
+return  this.factory != null
+            && this.items != null && !this.items.isEmpty()
+            && this.companyProfile != null
+            && (this.clause != null || (this.clauseContent != null && !this.clauseContent.isBlank()));
+
     }
 
     public void revoke() {
-
         AssertionUtils.must(this.status == ProductionContractStatus.EFFECTIVE, INVALID_STATUS);
         this.status = ProductionContractStatus.REVOKED;
-    }
-
-
-    public boolean canGenerate() {
-        if (this.factory == null) {
-            return false;
-        }
-        if (this.items == null || this.items.isEmpty()) {
-            return false;
-        }
-        if (this.companyProfile == null) {
-            return false;
-        }
-        return this.clauseContent != null && !this.clauseContent.isBlank();
     }
 
     public void tidy() {

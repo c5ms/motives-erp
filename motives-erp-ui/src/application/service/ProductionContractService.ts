@@ -9,7 +9,7 @@ export default {
   },
 
   canDelete(contract: ProductionContractDto) {
-    return !!contract?.id && contract.status === ProductionContractStatus.DRAFT.name;
+    return !!contract?.id && (contract.status === ProductionContractStatus.DRAFT.name || contract.status === ProductionContractStatus.REVOKED.name);
   },
 
   canSubmit(contract: ProductionContractDto) {

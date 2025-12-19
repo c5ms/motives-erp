@@ -161,12 +161,6 @@ public class SalesOrderPlanController {
         salesOrderPlanService.submitMaterialPlan(planId);
     }
 
-    @Operation(summary = "提交生产计划")
-    @PostMapping("salesOrderPlan.submitProductionPlan")
-    public void submitProductionPlan(@Parameter(description = "执行计划ID") @RequestParam Long planId) {
-        salesOrderPlanService.submitProductionPlan(planId);
-    }
-
     @Operation(summary = "列出物料计划")
     @GetMapping("salesOrderPlan.listMaterialPlan")
     public List<MaterialPlanDto> listMaterialPlan(@Parameter(description = "执行计划ID") @RequestParam Long planId) {

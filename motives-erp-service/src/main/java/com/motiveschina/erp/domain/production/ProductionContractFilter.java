@@ -12,7 +12,6 @@ import java.util.Objects;
 @Builder
 public final class ProductionContractFilter implements DomainFilter<ProductionContract> {
 
-    private Long scheduleId;
     private Long factoryId;
     private Long planId;
     private ProductionContractStatus status;
@@ -20,12 +19,9 @@ public final class ProductionContractFilter implements DomainFilter<ProductionCo
     @Override
     public Specification<ProductionContract> toSpec() {
         return Specifications.query(ProductionContract.class)
-            .and(Objects.nonNull(scheduleId), (root, query, builder) -> {
-                var itemsJoin = root.join(ProductionContract.Fields.items);
-                return builder.equal(itemsJoin.get(ProductionContractItem.Fields.scheduleId), scheduleId);
-            })
             .and(Objects.nonNull(factoryId), (root, query, builder) -> builder.equal(root.get(ProductionContract.Fields.factory).get("id"), factoryId))
             .and(Objects.nonNull(status), (root, query, builder) -> builder.equal(root.get(ProductionContract.Fields.status), status))
+            .and((root, query, builder) -> builder.equal(root.get(ProductionContract.Fields.isDeleted), false))
             .getSpec();
     }
 }

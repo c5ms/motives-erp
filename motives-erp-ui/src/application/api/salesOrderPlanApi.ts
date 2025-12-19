@@ -76,10 +76,6 @@ const salesOrderPlanApi = {
     return http.post(`salesOrderPlan.submitMaterialPlan?planId=${planId}`);
   },
 
-  submitProductionPlan(planId: number) {
-    return http.post(`salesOrderPlan.submitProductionPlan?planId=${planId}`);
-  },
-
   listMaterialPlan(planId: number) {
     return http.get<MaterialPlanDto[]>(`salesOrderPlan.listMaterialPlan?planId=${planId}`);
   }

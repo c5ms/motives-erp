@@ -106,15 +106,6 @@ public class SalesOrderPlan extends AbstractDomainRoot {
         this.progress.submitMaterialPlan();
     }
 
-    public void submitProductionPlan() {
-        this.mustBeEffective();
-        this.progress.submitProductionPlan();
-    }
-
-    public void pendingProductionPlan(){
-        this.progress.pendingProductionPlan();
-    }
-
     public void pendingMaterialPlan(){
         this.progress.pendingMaterialPlan();
     }

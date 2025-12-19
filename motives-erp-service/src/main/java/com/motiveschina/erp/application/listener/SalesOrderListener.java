@@ -21,7 +21,6 @@ public class SalesOrderListener {
         if (null != planId) {
             salesOrderPlanRepository.findById(planId).ifPresent(plan -> {
                 plan.pendingMaterialPlan();
-                plan.pendingProductionPlan();
                 salesOrderPlanRepository.save(plan);
             });
         }
