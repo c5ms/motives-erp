@@ -11,6 +11,7 @@ public enum NoType {
     QUOTATION("BJD", "报价单"),
     SALES_ORDER_PLAN("GD", "跟单计划"),
     PURCHASE_ORDER("CG", "采购单"),
+    PURCHASE_CONTRACT("CGHT", "采购合同"),
     PRODUCTION_ORDER("JG", "加工单"),
     PRODUCTION_CONTRACT("MQI", "加工合同"),;
 

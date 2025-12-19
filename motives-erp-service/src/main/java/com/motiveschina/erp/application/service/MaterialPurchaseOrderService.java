@@ -1,10 +1,13 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseDetailDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseItemDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseOrderDto;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseOrderQuery;
+import com.motiveschina.erp.application.service.support.FileManager;
 import com.motiveschina.erp.application.service.support.MaterialPlanManager;
+import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.clause.ClauseRepository;
 import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
 import com.motiveschina.erp.domain.common.material.Material;
@@ -18,8 +21,10 @@ import com.motiveschina.erp.domain.plan.material.MaterialPlanFilter;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanRepository;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanStatus;
 import com.motiveschina.erp.domain.purchase.*;
+import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -46,6 +51,8 @@ public class MaterialPurchaseOrderService {
     private final SupplierMaterialRepository supplierMaterialRepository;
     private final MaterialPlanRepository materialPlanRepository;
     private final MaterialPlanManager materialPlanManager;
+    private final MaterialPurchaseContractGenerator materialPurchaseContractGenerator;
+    private final FileManager fileManager;
 
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseOrder save(MaterialPurchaseOrderDto dto) {
@@ -58,23 +65,21 @@ public class MaterialPurchaseOrderService {
         order.setDeliveryDate(dto.getDeliveryDate());
         order.setStyleNo(dto.getStyleNo());
         order.setCustomer(dto.getCustomerId() != null ? customerRepository.require(dto.getCustomerId()) : null);
-        order.setCompanyProfile(dto.getCompanyProfileId() != null ? companyProfileRepository.require(dto.getCompanyProfileId()) : null);
         order.setTaxRate(dto.getTaxRate());
-        order.setCustomContractNo(dto.getCustomContractNo());
         order.setCurrency(dto.getCurrency());
-        order.setPaymentMethod(dto.getPaymentMethod());
         order.setPurchaseType(dto.getPurchaseType());
         order.setMaterialCategory(dto.getMaterialCategory());
         order.setPurpose(dto.getPurpose());
         order.setRemark(dto.getRemark());
-        order.setSigningPlace(dto.getSigningPlace());
-        order.setClause(dto.getClauseId() != null ? clauseRepository.require(dto.getClauseId()) : null);
-        order.setClauseContent(dto.getClauseContent());
 
         if (order.isNew()) {
-            order.init();
+            order.setNo(ServiceUtils.nextNo(NoType.PURCHASE_ORDER));
+            order.setStatus(MaterialPurchaseOrderStatus.DRAFT);
+            order.getMaterialPurchaseContract().setMaterialPurchaseOrder(order);
         }
-
+        if (order.getMaterialPurchaseContract() == null) {
+            order.setMaterialPurchaseContract(new MaterialPurchaseContract());
+        }
         return materialPurchaseOrderRepository.save(order);
     }
 
@@ -91,6 +96,19 @@ public class MaterialPurchaseOrderService {
         order.submit();
         materialPlanManager.fulfill( order);
         return materialPurchaseOrderRepository.save(order);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public MaterialPurchaseOrder revoke(Long id) {
+        var order = materialPurchaseOrderRepository.require(id);
+        AssertionUtils.must(order.getStatus() == MaterialPurchaseOrderStatus.EFFECTIVE, MaterialPurchaseOrder.INVALID_STATUS);
+        if (order.getMaterialPurchaseContract() != null && order.getMaterialPurchaseContract().getStatus() == MaterialPurchaseContractStatus.EFFECTIVE) {
+            throw new IllegalStateException("已提交合同的物料采购单不能撤销");
+        }
+        materialPlanManager.unfulfill(order);
+        order.revoke();
+        materialPurchaseOrderRepository.save(order);
+        return order;
     }
 
     @Transactional(readOnly = true)
@@ -164,6 +182,10 @@ public class MaterialPurchaseOrderService {
             }
         }
 
+        // 重新计算采购单的采购数量和费用
+        order.calculateFromItems();
+        materialPurchaseOrderRepository.save(order);
+
         return saved;
     }
 
@@ -189,7 +211,7 @@ public class MaterialPurchaseOrderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public List<MaterialPurchaseDetail> saveDetails(Long itemId, List<MaterialPurchaseDetailDto> detailDtos) {
+    public void saveDetails(Long itemId, List<MaterialPurchaseDetailDto> detailDtos) {
         // 校验参数
         AssertionUtils.must(itemId != null && detailDtos != null, MaterialPurchaseDetail.INVALID_PARAMS);
 
@@ -198,10 +220,10 @@ public class MaterialPurchaseOrderService {
         // 初始化 details 集合防止空指针
         item.setDetails(Optional.ofNullable(item.getDetails()).orElseGet(ArrayList::new));
 
-        var saved = new ArrayList<MaterialPurchaseDetail>();
-
         // 提取所有 materialId 和 supplierMaterialId 进行批量查询
-        assert detailDtos != null;
+        if (detailDtos == null) {
+            return;
+        }
         Set<Long> materialIds = detailDtos.stream()
             .map(MaterialPurchaseDetailDto::getMaterialId)
             .filter(Objects::nonNull)
@@ -264,7 +286,6 @@ public class MaterialPurchaseOrderService {
             detail.setPrice(dto.getPrice());
 
             materialPurchaseDetailRepository.save(detail);
-            saved.add(detail);
         }
 
         // 根据明细计算并更新采购项目的采购数量、含税总金额、不含税总金额、税额
@@ -274,14 +295,6 @@ public class MaterialPurchaseOrderService {
         }
 
         materialPurchaseItemRepository.save(item); // 最后再保存主实体
-        return saved;
-    }
-
-
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteDetails(List<Long> detailIds) {
-        var details = materialPurchaseDetailRepository.findAllById(detailIds);
-        materialPurchaseDetailRepository.deleteAll(details);
     }
 
     @Transactional(readOnly = true)
@@ -293,16 +306,146 @@ public class MaterialPurchaseOrderService {
     @Transactional(readOnly = true)
     public List<MaterialPlan> listAvailableMaterialPlans(Long orderId) {
         var order = materialPurchaseOrderRepository.require(orderId);
-        if (order == null) {
+        if (order == null || order.getCustomer() == null) {
             return List.of();
         }
         var filter = MaterialPlanFilter.builder()
             .customerId(order.getCustomer().getId())
-            .styleNo(order.getStyleNo())
             .materialCategory(order.getMaterialCategory())
             .status(MaterialPlanStatus.PENDING)
             .build();
         return materialPlanRepository.query(filter, Sort.by(Sort.Direction.DESC, "id"));
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public MaterialPurchaseContract saveContract(Long orderId, MaterialPurchaseContractDto contractDto) {
+        var order = materialPurchaseOrderRepository.require(orderId);
+        var contract = Optional.ofNullable(order.getMaterialPurchaseContract()).orElseGet(() -> {
+            var c = new MaterialPurchaseContract();
+            c.setMaterialPurchaseOrder(order);
+            order.setMaterialPurchaseContract(c);
+            return c;
+        });
+
+        AssertionUtils.must(contract.getStatus() == MaterialPurchaseContractStatus.DRAFT || contract.getStatus() == MaterialPurchaseContractStatus.PENDING, MaterialPurchaseContract.INVALID_STATUS.message("采购合同已提交，不允许修改"));
+        if (contract.getStatus() == MaterialPurchaseContractStatus.PENDING) {
+            contract.setStatus(MaterialPurchaseContractStatus.DRAFT);
+        }
+
+        contract.setCompanyProfile(contractDto.getCompanyProfileId() != null ? companyProfileRepository.require(contractDto.getCompanyProfileId()) : null);
+        contract.setClause(contractDto.getClauseId() != null ? clauseRepository.require(contractDto.getClauseId()) : null);
+        contract.setClauseContent(contractDto.getClauseContent());
+        contract.setCustomContractNo(contractDto.getCustomContractNo());
+        contract.setPaymentMethod(contractDto.getPaymentMethod());
+
+        if (contractDto.getSigningPlace() != null) {
+            contract.setSigningPlace(contractDto.getSigningPlace());
+        } else if (contract.getCompanyProfile() != null && StringUtils.isBlank(contract.getSigningPlace())) {
+            var signingLocation = contract.getCompanyProfile().getSigningLocation();
+            if (StringUtils.isNotBlank(signingLocation)) {
+                contract.setSigningPlace(signingLocation);
+            }
+        }
+
+        if (order.getMaterialPurchaseOrderFee() != null) {
+            var contractFee = contract.getMaterialPurchaseOrderFee();
+            if (contractFee == null) {
+                contractFee = MaterialPurchaseFee.empty();
+                contract.setMaterialPurchaseOrderFee(contractFee);
+            }
+            contractFee.setTotalAmountWithTax(order.getMaterialPurchaseOrderFee().getTotalAmountWithTax());
+            contractFee.setTotalAmount(order.getMaterialPurchaseOrderFee().getTotalAmount());
+            contractFee.setTaxAmount(order.getMaterialPurchaseOrderFee().getTaxAmount());
+        }
+        materialPurchaseOrderRepository.save(order);
+
+        try {
+            if (contract.canGenerate()) {
+                if (contract.getNo() == null) {
+                    contract.setNo(ServiceUtils.nextNo(NoType.PURCHASE_CONTRACT));
+                }
+                var sysFile = materialPurchaseContractGenerator.generateContract(contract);
+                contract.setContractFile(sysFile);
+                materialPurchaseOrderRepository.save(order);
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("生成合同文件失败: " + e.getMessage(), e);
+        }
+        return contract;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public MaterialPurchaseContract submitContract(Long orderId) {
+        var order = materialPurchaseOrderRepository.require(orderId);
+        var contract = Optional.ofNullable(order.getMaterialPurchaseContract())
+            .orElseThrow(() -> new IllegalArgumentException("加工合同不存在"));
+        contract.submit();
+        materialPurchaseOrderRepository.save(order);
+        return contract;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public MaterialPurchaseContract revokeContract(Long orderId) {
+        var order = materialPurchaseOrderRepository.require(orderId);
+        var contract = Optional.ofNullable(order.getMaterialPurchaseContract())
+            .orElseThrow(() -> new IllegalArgumentException("采购合同不存在"));
+        contract.revoke();
+        materialPurchaseOrderRepository.save(order);
+        return contract;
+    }
+
+    /**
+     * 重新生成采购合同文件
+     *
+     * @param orderId 物料采购单ID
+     * @return 重新生成后的采购合同
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public MaterialPurchaseContract regenerateContract(Long orderId) {
+        var order = materialPurchaseOrderRepository.require(orderId);
+        var contract = Optional.ofNullable(order.getMaterialPurchaseContract())
+            .orElseThrow(() -> new IllegalArgumentException("采购合同不存在"));
+        if (!contract.canGenerate()) {
+            throw new IllegalStateException("合同信息不完整，无法生成合同文件");
+        }
+        if (contract.getNo() == null) {
+            contract.setNo(ServiceUtils.nextNo(NoType.PURCHASE_CONTRACT));
+        }
+        try {
+            fileManager.removeFile(contract.getContractFile());
+            var sysFile = materialPurchaseContractGenerator.generateContract(contract);
+            contract.setContractFile(sysFile);
+            materialPurchaseOrderRepository.save(order);
+        } catch (Exception e) {
+            throw new RuntimeException("生成合同文件失败: " + e.getMessage(), e);
+        }
+        return contract;
+    }
+
+    /**
+     * 如果合同已经生成过，则重新生成合同文件
+     *
+     * @param order 加工单
+     */
+    private void regenerateContractIfNeeded(MaterialPurchaseOrder order) {
+        var contract = order.getMaterialPurchaseContract();
+        if (contract == null) {
+            return;
+        }
+        if (contract.getNo() == null || contract.getContractFile() == null) {
+            return;
+        }
+        if (!contract.canGenerate()) {
+            return;
+        }
+        try {
+            fileManager.removeFile(contract.getContractFile());
+            var sysFile = materialPurchaseContractGenerator.generateContract(contract);
+            contract.setContractFile(sysFile);
+            materialPurchaseOrderRepository.save(order);
+        } catch (Exception e) {
+            throw new RuntimeException("重新生成合同文件失败: " + e.getMessage(), e);
+        }
     }
 }
 
