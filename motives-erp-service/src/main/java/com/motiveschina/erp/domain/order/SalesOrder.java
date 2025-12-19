@@ -327,4 +327,14 @@ public class SalesOrder extends AbstractDomainRoot {
         AssertionUtils.must(this.quotationStatus == SalesOrderQuotationStatus.COMPLETED, SalesOrder.ORDER_SUBMIT_ERROR_QUOTE_UNBOUND);
         setStatus(SalesOrderStatus.EFFECTIVE);
     }
+
+
+    public void completeSchedule() {
+        this.scheduleStatus = SalesOrderScheduleStatus.COMPLETED;
+    }
+
+    public void pendingSchedule() {
+        this.scheduleStatus = SalesOrderScheduleStatus.IN_PROGRESS;
+    }
+
 }

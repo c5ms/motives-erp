@@ -183,7 +183,7 @@ public class ProductionPlan extends AbstractDomainRoot {
         this.scheduleCompleted = true;
     }
 
-    public void unCompleteSchedule() {
+    public void pendingSchedule() {
         this.scheduleCompleted = false;
     }
 
@@ -191,7 +191,8 @@ public class ProductionPlan extends AbstractDomainRoot {
         this.productionCompleted = true;
     }
 
-    public void unCompleteProduction() {
+    public void pendingProduction() {
         this.productionCompleted = false;
     }
+
 }

@@ -106,9 +106,9 @@ public class ProductionPlanService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionPlan unCompleteSchedule(Long planId) {
+    public ProductionPlan pendingSchedule(Long planId) {
         var plan = productionPlanRepository.require(planId);
-        productionPlanManager.unCompleteSchedule(plan);
+        productionPlanManager.pendingSchedule(plan);
         return plan;
     }
 
@@ -120,9 +120,9 @@ public class ProductionPlanService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionPlan unCompleteProduction(Long planId) {
+    public ProductionPlan pendingProduction(Long planId) {
         var plan = productionPlanRepository.require(planId);
-        productionPlanManager.unCompleteProduction(plan);
+        productionPlanManager.pendingProduction(plan);
         return plan;
     }
 }

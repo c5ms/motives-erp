@@ -90,10 +90,10 @@ public class ProductionPlanController {
     }
 
     @Operation(summary = "重排")
-    @PostMapping("productionPlan.unCompleteSchedule")
+    @PostMapping("productionPlan.pendingSchedule")
     @Transactional(rollbackFor = Exception.class)
     public ProductionPlanDto unCompleteSchedule(@Parameter(description = "生产计划ID") @RequestParam Long planId) {
-        var plan = productionPlanService.unCompleteSchedule(planId);
+        var plan = productionPlanService.pendingSchedule(planId);
         return productionPlanConverter.toDto(plan);
     }
 
@@ -106,10 +106,10 @@ public class ProductionPlanController {
     }
 
     @Operation(summary = "继续生产")
-    @PostMapping("productionPlan.unCompleteProduction")
+    @PostMapping("productionPlan.pendingProduction")
     @Transactional(rollbackFor = Exception.class)
     public ProductionPlanDto unCompleteProduction(@Parameter(description = "生产计划ID") @RequestParam Long planId) {
-        var plan = productionPlanService.unCompleteProduction(planId);
+        var plan = productionPlanService.pendingProduction(planId);
         return productionPlanConverter.toDto(plan);
     }
 }

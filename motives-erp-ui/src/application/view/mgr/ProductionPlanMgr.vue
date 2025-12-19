@@ -144,7 +144,7 @@ const handleCompleteSchedule = async (row: ProductionPlanDto) => {
 
 const handleUncompleteSchedule = async (row: ProductionPlanDto) => {
   await Notifier.messageConfirm('确认重排吗？重排后将允许修改该生产计划的排产记录。');
-  const updated = await productionPlanApi.unCompleteSchedule(row.id!);
+  const updated = await productionPlanApi.pendingSchedule(row.id!);
   Object.assign(row, updated);
   Notifier.messageSuccess('已重排');
 };
@@ -158,7 +158,7 @@ const handleCompleteProduction = async (row: ProductionPlanDto) => {
 
 const handleUncompleteProduction = async (row: ProductionPlanDto) => {
   await Notifier.messageConfirm('确认继续生产吗？继续后将允许修改该生产计划的生产记录。');
-  const updated = await productionPlanApi.unCompleteProduction(row.id!);
+  const updated = await productionPlanApi.pendingProduction(row.id!);
   Object.assign(row, updated);
   Notifier.messageSuccess('已继续');
 };

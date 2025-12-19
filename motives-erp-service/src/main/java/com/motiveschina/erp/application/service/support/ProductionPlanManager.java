@@ -3,7 +3,6 @@ package com.motiveschina.erp.application.service.support;
 import com.motiveschina.erp.domain.order.SalesOrder;
 import com.motiveschina.erp.domain.order.SalesOrderItem;
 import com.motiveschina.erp.domain.order.SalesOrderItemType;
-import com.motiveschina.erp.domain.order.SalesOrderScheduleStatus;
 import com.motiveschina.erp.domain.order.SalesOrderRepository;
 import com.motiveschina.erp.domain.plan.production.*;
 import com.motiveschina.erp.domain.production.ProductionContract;
@@ -41,11 +40,13 @@ public class ProductionPlanManager {
             return;
         }
         var newItems = getRequestItems(order);
-        var plan = productionPlanRepository.findBySalesOrderId(order.getId())
-            .orElseGet(() -> ProductionPlan.empty().forSalesOrder(order.getCustomer(), order.getStyleNo(), order.getId()));
+        var plan = productionPlanRepository.findBySalesOrderId(order.getId()).orElseGet(ProductionPlan::empty);
+        plan.forSalesOrder(order.getCustomer(), order.getStyleNo(), order.getId());
         plan.mergeItems(newItems);
+        plan.pendingSchedule();
         productionPlanRepository.save(plan);
-        order.setScheduleStatus(SalesOrderScheduleStatus.IN_PROGRESS);
+
+        order.pendingSchedule();
         salesOrderRepository.save(order);
     }
 
@@ -94,16 +95,13 @@ public class ProductionPlanManager {
             if (scheduleId == null) {
                 continue;
             }
-            try {
-                var schedule = productionScheduleRepository.require(scheduleId);
-                if (schedule.getContracted()) {
-                    continue;
-                }
-                schedule.signContract(contractId, contractNo);
-                productionScheduleRepository.save(schedule);
-            } catch (Exception e) {
-                log.warn("排产计划不存在: {}", scheduleId, e);
+            var schedule = productionScheduleRepository.require(scheduleId);
+            if (schedule.getContracted()) {
+                continue;
             }
+            schedule.signContract(contractId, contractNo);
+            productionScheduleRepository.save(schedule);
+
         }
     }
 
@@ -140,7 +138,10 @@ public class ProductionPlanManager {
     public void completeSchedule(ProductionPlan plan) {
         plan.completeSchedule();
         productionPlanRepository.save(plan);
-        updateOrderScheduleStatus(plan.getSalesOrderId(), SalesOrderScheduleStatus.COMPLETED);
+
+        var order = salesOrderRepository.require(plan.getSalesOrderId());
+        order.completeSchedule();
+        salesOrderRepository.save(order);
     }
 
     /**
@@ -149,10 +150,13 @@ public class ProductionPlanManager {
      * @param plan 生产计划
      */
     @Transactional(rollbackFor = Exception.class)
-    public void unCompleteSchedule(ProductionPlan plan) {
-        plan.unCompleteSchedule();
+    public void pendingSchedule(ProductionPlan plan) {
+        plan.pendingSchedule();
         productionPlanRepository.save(plan);
-        updateOrderScheduleStatus(plan.getSalesOrderId(), SalesOrderScheduleStatus.IN_PROGRESS);
+
+        var order = salesOrderRepository.require(plan.getSalesOrderId());
+        order.pendingSchedule();
+        salesOrderRepository.save(order);
     }
 
     /**
@@ -172,19 +176,9 @@ public class ProductionPlanManager {
      * @param plan 生产计划
      */
     @Transactional(rollbackFor = Exception.class)
-    public void unCompleteProduction(ProductionPlan plan) {
-        plan.unCompleteProduction();
+    public void pendingProduction(ProductionPlan plan) {
+        plan.pendingProduction();
         productionPlanRepository.save(plan);
-    }
-
-    private void updateOrderScheduleStatus(Long salesOrderId, SalesOrderScheduleStatus status) {
-        if (salesOrderId == null) {
-            return;
-        }
-        salesOrderRepository.findById(salesOrderId).ifPresent(order -> {
-            order.setScheduleStatus(status);
-            salesOrderRepository.save(order);
-        });
     }
 
 }
