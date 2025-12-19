@@ -15,7 +15,7 @@
           <el-button type="warning" :icon="Back" @click="handleRevoke()" v-if="materialPurchaseContractUtils.canRevoke(contractDetail.data!)" :loading="contractDetail.isWriting">撤销</el-button>
         </el-button-group>
       </template>
-      <el-form ref="contractForm" :model="contractDetail.data" label-width="6em" class="pr-4">
+      <el-form ref="contractForm" :model="contractDetail.data" label-width="8em" class="pr-4">
         <el-form-item label="公司抬头" prop="companyProfileId">
           <company-profile-select v-if="contractDetail.isEditing" v-model="contractDetail.data.companyProfileId" clearable placeholder="请选择公司抬头" @select="handleCompanyProfileChange"/>
           <span v-else>{{ contractDetail.data.companyProfile?.name || '-' }}</span>
@@ -60,7 +60,7 @@
       <template #buttons>
         <el-button-group>
           <el-button type="primary" :loading="regenerating" @click="handleRegenerateContract" :disabled="!orderId || !canRegenerateContract">生成</el-button>
-          <el-button type="primary" @click="handleDownload" :disabled="!hasContract">下载</el-button>
+<!--          <el-button type="primary" @click="handleDownload" :disabled="!hasContract">下载</el-button>-->
           <el-button type="primary" @click="handlePrint" :disabled="!hasContract">打印</el-button>
         </el-button-group>
       </template>
@@ -281,7 +281,7 @@ const handlePrint = async () => {
       autoPrint: false,
       autoClose: true,
       margin: '10mm',
-      orientation: 'portrait'
+      orientation: 'landscape'
     });
     if (!result.success && result.message) {
       Notifier.messageError(result.message);

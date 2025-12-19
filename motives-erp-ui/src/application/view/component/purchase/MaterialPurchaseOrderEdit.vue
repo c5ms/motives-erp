@@ -116,8 +116,25 @@
 
         </div>
       </app-panel>
-      <material-purchase-order-items v-if="orderDetail.data" :order="orderDetail.data" @saved="handleItemsSaved"/>
-      <material-delivery-notes v-if="orderDetail.data" :order="orderDetail.data" @saved="handleItemsSaved"/>
+
+      <el-tabs type="border-card">
+        <el-tab-pane label="采购项目">
+          <material-purchase-order-items v-if="orderDetail.data" :order="orderDetail.data" @saved="handleItemsSaved"/>
+        </el-tab-pane>
+        <el-tab-pane label="采购合同">
+          <material-purchase-order-contract v-if="orderDetail.data"
+                                            :contract="orderDetail.data.materialPurchaseContract!"
+                                            :order-id="orderDetail.data.id!"
+                                            :order-status="orderDetail.data.status"
+                                            @saved="loadOrder"
+                                            @submitted="loadOrder"
+                                            @revoked="loadOrder"/>
+        </el-tab-pane>
+        <el-tab-pane label="送货通知">
+          <material-delivery-notes v-if="orderDetail.data" :order="orderDetail.data" @saved="handleItemsSaved"/>
+        </el-tab-pane>
+      </el-tabs>
+
     </div>
   </app-page>
 </template>
@@ -147,6 +164,7 @@ import materialPurchaseOrderUtils from "@/application/service/MaterialPurchaseOr
 import type {MaterialPurchaseItemDto} from "@/application/model/dto/MaterialPurchaseItemDto.ts";
 import utils from "@/framework/util/Utils.ts";
 import AppFieldSet from "@/framework/component/AppFieldSet.vue";
+import MaterialPurchaseOrderContract from "@/application/view/component/purchase/MaterialPurchaseOrderContract.vue";
 
 const props = defineProps<{
   id: number;

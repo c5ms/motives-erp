@@ -10,7 +10,7 @@
     <el-table :data="editableItems" border empty-text="暂无采购项目" :row-class-name="getRowClass" native-scrollbar row-key="item.id" show-overflow-tooltip cell-class-name="bg-blue-100">
       <el-table-column type="expand" width="50" v-slot="{row: parentRow}">
         <div class="p-4 pl-12">
-          <el-table :data="parentRow.item.details || []" border size="small" empty-text="暂无采购明细">
+          <el-table :data="parentRow.item.details || []" border size="small" empty-text="暂无采购明细" native-scrollbar>
             <el-table-column label="订单项" width="180" v-slot="{row: detail}">
               <div v-if="detail.salesOrderItem" class="space-x-1 flex">
                 <span>{{ detail.salesOrderItem.color || '-' }}</span>
@@ -25,43 +25,47 @@
               <span v-else class="text-gray-400">-</span>
             </el-table-column>
             <el-table-column label="物料" prop="material.name" width="150"/>
-            <el-table-column label="供应商物料" prop="supplierMaterial.name" width="220">
+            <el-table-column label="供应商物料" prop="supplierMaterial.name" min-width="280">
               <template #default="{row: detail}">
                 <div v-if="parentRow.isEditing" class="flex items-center gap-2">
                   <el-button size="small" type="primary" @click="openSupplierMaterialDialog(parentRow, detail)">选择</el-button>
-                  <span class="text-gray-600 truncate" :title="detail.supplierMaterial?.name">{{ detail.supplierMaterial?.name || '未选择' }}</span>
+                  <div v-if="detail.supplierMaterial" class="flex flex-col gap-0.5">
+                    <div class="text-sm font-medium">{{ detail.supplierMaterial.name }} - {{ detail.supplierMaterial.supplierProductNo }}</div>
+                  </div>
+                  <span v-else class="text-gray-400">未选择</span>
                 </div>
-                <span v-else>{{ detail.supplierMaterial?.name || '-' }}</span>
+                <div v-else-if="detail.supplierMaterial" class="flex flex-col gap-0.5">
+                  <div class="text-sm font-medium">{{ detail.supplierMaterial.name }} - {{ detail.supplierMaterial.supplierProductNo }}</div>
+                </div>
+                <span v-else class="text-gray-400">-</span>
               </template>
             </el-table-column>
-            <el-table-column label="采购单位" prop="supplierMaterial.unit" width="100" align="center" :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit,true)"/>
-            <el-table-column label="规格说明" prop="supplierMaterial.specification" width="120" :formatter="appGridFormatter.onEmpty('-')"/>
-            <el-table-column label="成分" prop="supplierMaterial.composition" width="120" :formatter="appGridFormatter.onEmpty('-')"/>
-            <el-table-column label="幅宽(m)" prop="supplierMaterial.width" width="100" :formatter="appGridFormatter.onEmpty('-')"/>
-            <el-table-column label="克重g/m²" prop="supplierMaterial.gramWeight" width="110" align="right" :formatter="appGridFormatter.number(2)"/>
-            <el-table-column label="采购转换比率" prop="supplierMaterial.conversionRate" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
-            <el-table-column label="需求数量" prop="demandQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
-            <el-table-column label="已采数量" prop="acquiredQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
-            <el-table-column label="待采数量" prop="pendingQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
-            <el-table-column label="需求转换数量" width="120" align="right" v-slot="{row: detail}">
+            <el-table-column label="采购单位" prop="supplierMaterial.unit" width="80" align="center" :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit,true)"/>
+            <el-table-column label="幅宽(m)" prop="supplierMaterial.width" width="75" :formatter="appGridFormatter.onEmpty('-')"/>
+            <el-table-column label="克重" prop="supplierMaterial.gramWeight" width="70" align="right" :formatter="appGridFormatter.number(2)"/>
+            <el-table-column label="转换比率" prop="supplierMaterial.conversionRate" width="80" align="right" :formatter="appGridFormatter.number(2)"/>
+            <el-table-column label="需求" prop="demandQty" width="70" align="right" :formatter="appGridFormatter.number(2)"/>
+            <el-table-column label="已采" prop="acquiredQty" width="70" align="right" :formatter="appGridFormatter.number(2)"/>
+            <el-table-column label="待采" prop="pendingQty" width="70" align="right" :formatter="appGridFormatter.number(2)"/>
+            <el-table-column label="需求转换" width="80" align="right" v-slot="{row: detail}">
               {{ calculateDemandConversionQty(detail) }}
             </el-table-column>
-            <el-table-column label="多采数量" width="100" align="right" v-slot="{row: detail}">
+            <el-table-column label="多采" width="70" align="right" v-slot="{row: detail}">
               {{ calculateOverPurchaseQty(detail) }}
             </el-table-column>
-            <el-table-column label="多采比率" width="100" align="right" v-slot="{row: detail}">
+            <el-table-column label="多采率" width="70" align="right" v-slot="{row: detail}">
               {{ calculateOverPurchaseRatio(detail) }}
             </el-table-column>
-            <el-table-column label="小计" width="120" align="right" v-slot="{row: detail}">
+            <el-table-column label="小计" width="90" align="right" v-slot="{row: detail}">
               {{ utils.formatter.money((detail.quantity || 0) * (detail.price || 0), {currency: order.currency}) }}
             </el-table-column>
-            <el-table-column label="采购数量" prop="quantity" width="100" align="right" fixed="right">
+            <el-table-column label="数量" prop="quantity" width="80" align="right" fixed="right">
               <template #default="{row: detail}">
                 <inline-editor v-if="parentRow.isEditing" v-model="detail.quantity" type="number" :precision="2" :is-editing="parentRow.isEditing" @change="handleInlineDetailChange(parentRow, detail)"/>
                 <span v-else>{{ detail.quantity != null ? utils.formatter.number(detail.quantity, {digits: 2}) : '-' }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="采购单价" prop="price" width="100" align="right" fixed="right">
+            <el-table-column label="单价" prop="price" width="80" align="right" fixed="right">
               <template #default="{row: detail}">
                 <inline-editor v-if="parentRow.isEditing" v-model="detail.price" type="number" :precision="2" :is-editing="parentRow.isEditing" @change="handleInlineDetailChange(parentRow, detail)"/>
                 <span v-else>{{ detail.price != null ? utils.formatter.money(detail.price, {currency: order.currency}) : '-' }}</span>
@@ -79,17 +83,17 @@
       <el-table-column label="物料" width="150" v-slot="{row}">
         <span>{{ getMaterialName(row.item) || '-' }}</span>
       </el-table-column>
-      <el-table-column label="需求数量" prop="item.demandQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
-      <el-table-column label="已采购数量" prop="item.acquiredQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
-      <el-table-column label="待采购数量" prop="item.pendingQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
-      <el-table-column label="采购数量" prop="item.quantity" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
-      <el-table-column label="不含税总金额" prop="item.totalAmount" width="140" align="right" v-slot="{row}">
+      <el-table-column label="需求" prop="item.demandQty" width="70" align="right" :formatter="appGridFormatter.number(2)"/>
+      <el-table-column label="已采" prop="item.acquiredQty" width="70" align="right" :formatter="appGridFormatter.number(2)"/>
+      <el-table-column label="待采" prop="item.pendingQty" width="70" align="right" :formatter="appGridFormatter.number(2)"/>
+      <el-table-column label="采购数量" prop="item.quantity" width="80" align="right" :formatter="appGridFormatter.number(2)"/>
+      <el-table-column label="不含税金额" prop="item.totalAmount" width="110" align="right" v-slot="{row}">
         <span>{{ row.item.totalAmount != null ? utils.formatter.money(row.item.totalAmount, {currency: order.currency}) : '-' }}</span>
       </el-table-column>
-      <el-table-column label="税额" prop="item.taxAmount" width="120" align="right" v-slot="{row}">
+      <el-table-column label="税额" prop="item.taxAmount" width="90" align="right" v-slot="{row}">
         <span>{{ row.item.taxAmount != null ? utils.formatter.money(row.item.taxAmount, {currency: order.currency}) : '-' }}</span>
       </el-table-column>
-      <el-table-column label="含税总金额" prop="item.totalAmountWithTax" width="140" align="right" v-slot="{row}">
+      <el-table-column label="含税金额" prop="item.totalAmountWithTax" width="110" align="right" v-slot="{row}">
         <span>{{ row.item.totalAmountWithTax != null ? utils.formatter.money(row.item.totalAmountWithTax, {currency: order.currency}) : '-' }}</span>
       </el-table-column>
       <el-table-column label="操作" width="100" align="center" fixed="right" v-slot="{row}">

@@ -4,7 +4,7 @@
       <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="handleAdd()">新建送货通知</el-button>
     </template>
 
-    <el-table :data="editableItems" border empty-text="暂无送货通知单" :row-class-name="getRowClass" native-scrollbar row-key="item.id" show-overflow-tooltip>
+    <el-table :data="editableItems" border empty-text="暂无送货通知单" :row-class-name="getRowClass" native-scrollbar row-key="item.id" show-overflow-tooltip >
       <el-table-column type="expand" width="50" v-slot="{row: parentRow}">
         <div class="p-4 pl-12">
           <el-table :data="parentRow.item.items || []" border size="small" empty-text="暂无采购项目">
@@ -53,7 +53,7 @@
       </el-table-column>
     </el-table>
 
-    <el-dialog v-model="showEditDialog" :title="editingNote?.id ? '编辑送货通知单' : '新建送货通知单'" width="1400px" :close-on-click-modal="false" :close-on-press-escape="false">
+    <el-dialog v-model="showEditDialog" :title="editingNote?.id ? '编辑送货通知单' : '新建送货通知单'" width="1400px" :close-on-click-modal="false" :close-on-press-escape="false" >
       <el-form ref="noteForm" :model="editingNote" label-width="8em" v-if="editingNote">
         <div class="grid grid-cols-3 gap-4 mb-4">
           <el-form-item label="送货单号" prop="no">
@@ -95,7 +95,7 @@
             </div>
           </div>
           <div class="pr-2">
-            <el-table :data="editingNote.items || []" border size="small" empty-text="请添加采购项目">
+            <el-table :data="editingNote.items || []" border size="small" empty-text="请添加采购项目" native-scrollbar>
             <el-table-column label="款号" width="120" v-slot="{row: item}">
               <span>{{ getStyleNo(item) || '-' }}</span>
             </el-table-column>

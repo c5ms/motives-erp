@@ -124,6 +124,7 @@ public class MaterialPlanManager {
         var consumption = config.getMaterialConsumption();
         var lossRate = config.getMaterialLossRate().divide(BigDecimal.valueOf(100), RoundingMode.HALF_UP);
 
+        // todo  不需要取整，保留小数
         return BigDecimal.ZERO
             .add(BigDecimal.valueOf(item.getTotalQuantity()).multiply(consumption))
             .add(BigDecimal.valueOf(item.getTotalQuantity()).multiply(lossRate))
