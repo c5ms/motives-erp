@@ -47,12 +47,11 @@
                 <app-dict-render v-if="!salesOrderDetail.isEditing" :dictionary="SysDictionary.SalesOrderType" :value="salesOrderDetail.data.orderType"/>
               </el-form-item>
               <el-form-item label="客户单号" prop="customerOrderNo" :rules="[{required: true, message: '客户单号必填'}]">
-                <el-input v-model.trim="salesOrderDetail.data.customerOrderNo" maxlength="50" clearable v-if="salesOrderDetail.isEditing"/>
-                <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.customerOrderNo || '-' }}</span>
-              </el-form-item>
-              <el-form-item label="客户子单号" prop="customerOrderItemNo">
-                <el-input v-model.trim="salesOrderDetail.data.customerOrderItemNo" maxlength="50" clearable v-if="salesOrderDetail.isEditing"/>
-                <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.customerOrderItemNo || '-' }}</span>
+                <div v-if="salesOrderDetail.isEditing" class="flex gap-2">
+                  <el-input v-model.trim="salesOrderDetail.data.customerOrderNo" maxlength="50" clearable style="flex: 1"/>
+                  <el-input v-model.trim="salesOrderDetail.data.customerOrderItemNo" maxlength="50" clearable placeholder="子单号" style="flex: 1"/>
+                </div>
+                <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.customerOrderNo }}{{ salesOrderDetail.data.customerOrderItemNo ? '-' + salesOrderDetail.data.customerOrderItemNo : '' }}</span>
               </el-form-item>
               <el-form-item label="产品品名" prop="productName">
                 <el-input v-model.trim="salesOrderDetail.data.productName" maxlength="50" clearable v-if="salesOrderDetail.isEditing"/>
@@ -115,13 +114,21 @@
           </el-form>
 
           <div class="border-t p-4 border-gray-200">
-            <div class="flex gap-2 items-center">
-              <span class="text-gray-600 ml-4">报价</span>
-              <app-dict-render :dictionary="SysDictionary.SalesOrderQuotationStatus" :value="salesOrderDetail.data!.quotationStatus"/>
-              <span class="text-gray-600 ml-4">预算</span>
-              <app-dict-render :dictionary="SysDictionary.SalesOrderBudgetStatus" :value="salesOrderDetail.data!.budgetStatus"/>
-              <span class="text-gray-600 ml-4">排产</span>
-              <app-dict-render :dictionary="SysDictionary.SalesOrderScheduleStatus" :value="salesOrderDetail.data!.scheduleStatus"/>
+            <div class="flex gap-3 items-center">
+              <div class="flex items-center gap-1.5">
+                <span class="text-gray-500 text-sm">报价</span>
+                <app-dict-render :dictionary="SysDictionary.SalesOrderQuotationStatus" :value="salesOrderDetail.data!.quotationStatus"/>
+              </div>
+              <span class="text-gray-300">|</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-gray-500 text-sm">预算</span>
+                <app-dict-render :dictionary="SysDictionary.SalesOrderBudgetStatus" :value="salesOrderDetail.data!.budgetStatus"/>
+              </div>
+              <span class="text-gray-300">|</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-gray-500 text-sm">排产</span>
+                <app-dict-render :dictionary="SysDictionary.SalesOrderScheduleStatus" :value="salesOrderDetail.data!.scheduleStatus"/>
+              </div>
             </div>
           </div>
 

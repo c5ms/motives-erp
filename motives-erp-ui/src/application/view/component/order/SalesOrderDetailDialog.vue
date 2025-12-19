@@ -1,24 +1,34 @@
 <template>
   <span class="inline-block cursor-pointer text-primary hover:underline" @click="showDialog = true">{{ no }}</span>
-  <el-dialog v-model="showDialog" title="订单详情" width="1200px" :close-on-click-modal="false" append-to-body lock-scroll>
+  <app-window v-model="showDialog" title="订单详情" width="1200px" height="90%" @close="showDialog = false" >
     <div v-if="salesOrderDetail.isLoading" class="text-center py-8">加载中...</div>
-    <div v-else-if="salesOrderDetail.isReady && salesOrderDetail.data" class="space-y-4">
+    <div v-else-if="salesOrderDetail.isReady && salesOrderDetail.data" class="space-y-4 p-4">
       <el-descriptions :column="2" border>
-        <el-descriptions-item label="订单编号">{{ salesOrderDetail.data.no }}</el-descriptions-item>
-        <el-descriptions-item label="订单状态">
-          <app-dict-render :dictionary="SysDictionary.SalesOrderStatus" :value="salesOrderDetail.data.status"/>
-        </el-descriptions-item>
+        <el-descriptions-item label="订单编号" :span="2">{{ salesOrderDetail.data.no }}</el-descriptions-item>
         <el-descriptions-item label="订单类型">
           <app-dict-render :dictionary="SysDictionary.SalesOrderType" :value="salesOrderDetail.data.orderType"/>
         </el-descriptions-item>
         <el-descriptions-item label="执行状态">
-          <div class="flex gap-2 items-center">
-            <span class="text-gray-600">报价</span>
-            <app-dict-render :dictionary="SysDictionary.SalesOrderQuotationStatus" :value="salesOrderDetail.data.quotationStatus"/>
-            <span class="text-gray-600 ml-2">预算</span>
-            <app-dict-render :dictionary="SysDictionary.SalesOrderBudgetStatus" :value="salesOrderDetail.data.budgetStatus"/>
-            <span class="text-gray-600 ml-2">排产</span>
-            <app-dict-render :dictionary="SysDictionary.SalesOrderScheduleStatus" :value="salesOrderDetail.data.scheduleStatus"/>
+          <div class="flex gap-3 items-center">
+            <div class="flex items-center gap-1.5">
+              <span class="text-gray-500 text-sm">单据</span>
+              <app-dict-render :dictionary="SysDictionary.SalesOrderStatus" :value="salesOrderDetail.data.status"/>
+            </div>
+            <span class="text-gray-300">|</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-gray-500 text-sm">报价</span>
+              <app-dict-render :dictionary="SysDictionary.SalesOrderQuotationStatus" :value="salesOrderDetail.data.quotationStatus"/>
+            </div>
+            <span class="text-gray-300">|</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-gray-500 text-sm">预算</span>
+              <app-dict-render :dictionary="SysDictionary.SalesOrderBudgetStatus" :value="salesOrderDetail.data.budgetStatus"/>
+            </div>
+            <span class="text-gray-300">|</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-gray-500 text-sm">排产</span>
+              <app-dict-render :dictionary="SysDictionary.SalesOrderScheduleStatus" :value="salesOrderDetail.data.scheduleStatus"/>
+            </div>
           </div>
         </el-descriptions-item>
         <el-descriptions-item label="客户">{{ salesOrderDetail.data.customerName }}</el-descriptions-item>
@@ -29,24 +39,24 @@
         <el-descriptions-item label="成衣单位">
           <app-dict-render :dictionary="bizDictionary.GarmentUnit" :value="salesOrderDetail.data.unit"/>
         </el-descriptions-item>
-        <el-descriptions-item label="成衣尺码" >
+        <el-descriptions-item label="成衣尺码">
           <div class="flex flex-wrap gap-1">
             <app-tag v-for="(size, index) in salesOrderDetail.data.sizes" :key="index">{{ size }}</app-tag>
           </div>
         </el-descriptions-item>
-        <el-descriptions-item label="成衣颜色" >
+        <el-descriptions-item label="成衣颜色">
           <div class="flex flex-wrap gap-1">
             <app-tag v-for="(color, index) in salesOrderDetail.data.colors" :key="index">{{ color }}</app-tag>
           </div>
         </el-descriptions-item>
         <el-descriptions-item label="来单日期">{{ salesOrderDetail.data.orderDate }}</el-descriptions-item>
         <el-descriptions-item label="大货交期">{{ salesOrderDetail.data.deliveryDate }}</el-descriptions-item>
-        <el-descriptions-item label="报价">
+        <el-descriptions-item label="报价单价">
           <span v-if="salesOrderDetail.data.quotation">
             {{ utils.formatter.money(salesOrderDetail.data.quotation?.unitPrice || 0, {currency: salesOrderDetail.data.quotation?.currency}) }}
           </span>
         </el-descriptions-item>
-        <el-descriptions-item label="成衣单价">
+        <el-descriptions-item label="订单单价">
           <span v-if="salesOrderDetail.data.unitPrice">{{ utils.formatter.money(salesOrderDetail.data.unitPrice, {currency: salesOrderDetail.data.currency}) }}</span>
         </el-descriptions-item>
         <el-descriptions-item label="结算币种">
@@ -58,7 +68,7 @@
         <el-descriptions-item label="价格条款">
           <app-dict-render :dictionary="bizDictionary.Incoterms" :value="salesOrderDetail.data.incoterms"/>
         </el-descriptions-item>
-        <el-descriptions-item label="交货地址" >{{ salesOrderDetail.data.deliveryAddress }}</el-descriptions-item>
+        <el-descriptions-item label="交货地址">{{ salesOrderDetail.data.deliveryAddress }}</el-descriptions-item>
         <el-descriptions-item label="款描述" :span="2">{{ salesOrderDetail.data.styleDescription }}</el-descriptions-item>
         <el-descriptions-item label="订单备注" :span="2">{{ salesOrderDetail.data.remark }}</el-descriptions-item>
       </el-descriptions>
@@ -116,17 +126,13 @@
       </div>
     </div>
     <div v-else-if="!salesOrderDetail.isLoading" class="text-center py-8 text-gray-500">订单不存在</div>
-    <template #footer>
-      <el-button @click="showDialog = false">关闭</el-button>
-    </template>
-  </el-dialog>
+  </app-window>
 </template>
 
 <script setup lang="ts">
 import {ref, watch} from "vue";
 import type SalesOrderDto from "@/application/model/dto/SalesOrderDto";
 import salesOrderApi from "@/application/api/salesOrderApi.ts";
-import Notifier from "@/framework/util/Notifier.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
@@ -135,6 +141,7 @@ import useDataDetail from "@/framework/util/useDataDetail.ts";
 import utils from "@/framework/util/Utils.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import {SystemFormats} from "@/application/common/const.ts";
+import AppWindow from "@/framework/component/AppWindow.vue";
 
 const props = defineProps<{
   no: string;
@@ -150,16 +157,7 @@ const loadSalesOrder = async () => {
   try {
     salesOrderDetail.startLoading();
     const salesOrder = await salesOrderApi.getByNo(props.no);
-    if (salesOrder) {
-      salesOrderDetail.load(salesOrder);
-    } else {
-      salesOrderDetail.load(null);
-      Notifier.messageWarning('订单不存在');
-    }
-  } catch (error) {
-    console.error('加载销售订单失败:', error);
-    Notifier.messageError('加载销售订单失败');
-    salesOrderDetail.load(null);
+    salesOrderDetail.load(salesOrder);
   } finally {
     salesOrderDetail.finishLoading();
   }
