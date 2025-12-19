@@ -101,6 +101,11 @@ public class SalesOrderPlan extends AbstractDomainRoot {
         this.status = SalesOrderPlanStatus.CLOSED;
     }
 
+    public void reopen() {
+        AssertionUtils.must(this.status == SalesOrderPlanStatus.CLOSED, SalesOrderPlan.INVALID_STATUS);
+        this.status = SalesOrderPlanStatus.EFFECTIVE;
+    }
+
     public void submitMaterialPlan() {
         this.mustBeEffective();
         this.progress.submitMaterialPlan();

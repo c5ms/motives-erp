@@ -112,6 +112,13 @@ public class SalesOrderPlanController {
         return salesOrderPlanConverter.toDto(plan);
     }
 
+    @Operation(summary = "重新开启")
+    @PostMapping("salesOrderPlan.reopen")
+    public SalesOrderPlanDto reopen(@Parameter(description = "执行计划ID") @RequestParam Long planId) {
+        var plan = salesOrderPlanService.reopen(planId);
+        return salesOrderPlanConverter.toDto(plan);
+    }
+
     @Operation(summary = "保存物料")
     @PostMapping("salesOrderPlan.saveMaterials")
     public List<SalesOrderMaterialDto> saveMaterials(@Parameter(description = "执行计划ID") @RequestParam Long planId,

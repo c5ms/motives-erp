@@ -5,23 +5,34 @@ import type SalesOrderDto from "@/application/model/dto/SalesOrderDto.ts";
 
 export default {
 
+  isClosed(plan: SalesOrderPlanDto) {
+    return !!plan?.status && plan.status === SalesOrderPlanStatus.CLOSED.name;
+  },
+
   canEdit(plan: SalesOrderPlanDto) {
-    return true;
+    return !this.isClosed(plan);
   },
 
   canDelete(plan: SalesOrderPlanDto) {
-    return !!plan.id && plan.status === SalesOrderPlanStatus.DRAFT.name;
+    return !this.isClosed(plan) && !!plan.id && plan.status === SalesOrderPlanStatus.DRAFT.name;
   },
 
   canSubmit(plan: SalesOrderPlanDto) {
-    return !!plan?.id && plan?.status === SalesOrderPlanStatus.DRAFT.name;
+    return !this.isClosed(plan) && !!plan?.id && plan?.status === SalesOrderPlanStatus.DRAFT.name;
   },
 
   canClose(plan: SalesOrderPlanDto) {
-    return !!plan?.id && plan?.status === SalesOrderPlanStatus.EFFECTIVE.name;
+    return !this.isClosed(plan) && !!plan?.id && plan?.status === SalesOrderPlanStatus.EFFECTIVE.name;
   },
 
-  canEditBudget(order: SalesOrderDto) {
-    return order.budgetStatus !== SalesOrderBudgetStatus.COMPLETED.name
+  canReopen(plan: SalesOrderPlanDto) {
+    return this.isClosed(plan) && !!plan?.id;
+  },
+
+  canEditBudget(order: SalesOrderDto, plan?: SalesOrderPlanDto) {
+    if (plan && this.isClosed(plan)) {
+      return false;
+    }
+    return order.budgetStatus !== SalesOrderBudgetStatus.COMPLETED.name;
   },
 };

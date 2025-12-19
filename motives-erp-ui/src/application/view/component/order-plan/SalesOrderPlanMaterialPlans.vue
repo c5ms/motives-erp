@@ -4,7 +4,7 @@
       <span>物料需求</span>
     </template>
     <template #buttons>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Calculator" @click="handleCalculate">重算物料需求</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Calculator" @click="handleCalculate" :disabled="salesOrderPlanService.isClosed(props.plan)">重算物料需求</el-button>
     </template>
     <el-table :data="mrpPlans" border empty-text="暂无物料需求" native-scrollbar row-key="id" show-overflow-tooltip cell-class-name="bg-blue-100">
       <el-table-column type="expand" width="50"  v-slot="{row}">
@@ -86,6 +86,7 @@ import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import type SalesOrderPlanDto from "@/application/model/dto/SalesOrderPlanDto.ts";
 import SalesOrderDetailDialog from "@/application/view/component/order/SalesOrderDetailDialog.vue";
+import salesOrderPlanService from "@/application/service/SalesOrderPlanService.ts";
 
 const props = defineProps<{
   mrpPlans: MaterialPlanDto[];
