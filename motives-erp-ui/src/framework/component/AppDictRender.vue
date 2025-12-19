@@ -50,7 +50,7 @@ const entry = computed<DictionaryEntry>(() => {
   @apply inline-block text-xs border  duration-150 cursor-default rounded p-1;
 
   &.is-info {
-    @apply bg-sky-100  text-gray-500 border-gray-300
+    @apply bg-sky-100  text-gray-500 border-gray-200
   }
 
   &.is-primary {
