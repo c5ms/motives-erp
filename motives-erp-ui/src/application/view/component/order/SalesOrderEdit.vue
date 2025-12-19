@@ -5,7 +5,6 @@
         <template #title>
           <span>订单</span>
           <span v-if="salesOrderDetail.data!.no" class="ml-2">{{ salesOrderDetail.data!.no }}</span>
-          <app-dict-render :dictionary="SysDictionary.SalesOrderStatus" :value="salesOrderDetail.data!.status"/>
         </template>
         <template #buttons>
           <el-button-group>
@@ -109,28 +108,35 @@
                 <el-input v-model.trim="salesOrderDetail.data.remark" maxlength="500" type="textarea" :rows="3" show-word-limit v-if="salesOrderDetail.isEditing"/>
                 <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.remark || '-' }}</span>
               </el-form-item>
+
+              <el-form-item label="订单状态" class="col-span-4">
+                <div class="flex gap-3 items-center ">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-gray-500 text-sm">单据</span>
+                    <app-dict-render :dictionary="SysDictionary.SalesOrderStatus" :value="salesOrderDetail.data!.status"/>
+                  </div>
+                  <span class="text-gray-300">|</span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-gray-500 text-sm">报价</span>
+                    <app-dict-render :dictionary="SysDictionary.SalesOrderQuotationStatus" :value="salesOrderDetail.data!.quotationStatus"/>
+                  </div>
+                  <span class="text-gray-300">|</span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-gray-500 text-sm">预算</span>
+                    <app-dict-render :dictionary="SysDictionary.SalesOrderBudgetStatus" :value="salesOrderDetail.data!.budgetStatus"/>
+                  </div>
+                  <span class="text-gray-300">|</span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-gray-500 text-sm">排产</span>
+                    <app-dict-render :dictionary="SysDictionary.SalesOrderScheduleStatus" :value="salesOrderDetail.data!.scheduleStatus"/>
+                  </div>
+                </div>
+              </el-form-item>
             </div>
 
           </el-form>
 
-          <div class="border-t p-4 border-gray-200">
-            <div class="flex gap-3 items-center">
-              <div class="flex items-center gap-1.5">
-                <span class="text-gray-500 text-sm">报价</span>
-                <app-dict-render :dictionary="SysDictionary.SalesOrderQuotationStatus" :value="salesOrderDetail.data!.quotationStatus"/>
-              </div>
-              <span class="text-gray-300">|</span>
-              <div class="flex items-center gap-1.5">
-                <span class="text-gray-500 text-sm">预算</span>
-                <app-dict-render :dictionary="SysDictionary.SalesOrderBudgetStatus" :value="salesOrderDetail.data!.budgetStatus"/>
-              </div>
-              <span class="text-gray-300">|</span>
-              <div class="flex items-center gap-1.5">
-                <span class="text-gray-500 text-sm">排产</span>
-                <app-dict-render :dictionary="SysDictionary.SalesOrderScheduleStatus" :value="salesOrderDetail.data!.scheduleStatus"/>
-              </div>
-            </div>
-          </div>
+
 
         </div>
       </app-panel>
