@@ -3,18 +3,14 @@
     <template #title>
       <span>结算订单</span>
     </template>
-   <div class="relative inline-block">
-    <el-table :data="orders" border empty-text="暂无结算单" native-scrollbar row-key="id" show-overflow-tooltip :row-class-name="getRowClassName">
+   <div class="relative">
+    <el-table :data="orders" border empty-text="暂无结算单" native-scrollbar row-key="id" show-overflow-tooltip :row-class-name="getRowClassName" style="width: 100%">
       <el-table-column label="结算编号" prop="no" width="160" :formatter="appGridFormatter.link(handleViewOrder)"/>
       <el-table-column label="结算金额" prop="amount" width="140" align="right" v-slot="{row}">
         <span>{{ utils.formatter.money(row.amount || 0, {currency: row.currency || currency}) }}</span>
       </el-table-column>
       <el-table-column label="结算币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(bizDictionary.Currency)"/>
       <el-table-column label="结算状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SettlementOrderStatus)"/>
-      <el-table-column label="备注" prop="remark" min-width="200"   v-slot="{row}">
-        <span v-if="row.remark">{{ row.remark }}</span>
-        <span v-else class="text-gray-400">-</span>
-      </el-table-column>
       <el-table-column label="结算时间" prop="createAt" width="160"  :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
       <el-table-column label="操作" width="150" fixed="right" align="center" v-slot="{row}">
         <el-button type="success" :icon="Check" @click="handleSubmit(row)" :loading="loading.isLoading" :disabled="row.status !== 'DRAFT' || settlementStatus === 'COMPLETED'">提交</el-button>
@@ -107,6 +103,11 @@ const handleViewOrder = (row: SettlementOrderDto) => {
 </script>
 
 <style scoped>
+.relative {
+  width: 100%;
+  overflow-x: auto;
+}
+
 :deep(.highlight-row) {
   background-color: #e6f7ff !important;
 }
