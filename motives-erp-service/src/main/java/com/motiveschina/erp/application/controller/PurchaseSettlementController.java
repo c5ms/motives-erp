@@ -4,7 +4,7 @@ import com.motiveschina.erp.application.converter.PurchaseSettlementConverter;
 import com.motiveschina.erp.application.model.command.SettlementOrderCommand;
 import com.motiveschina.erp.application.model.command.PurchaseSettlementItemAdjustCommand;
 import com.motiveschina.erp.application.model.command.SettlementOrderItemsCommand;
-import com.motiveschina.erp.application.model.command.UpdateOtherFeeSettledCommand;
+import com.motiveschina.erp.application.model.command.OtherFeeSettledCommand;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementItemDto;
 import com.motiveschina.erp.application.model.dto.SettlementOrderDto;
@@ -111,7 +111,7 @@ public class PurchaseSettlementController {
 
     @Operation(summary = "更新其他费用结算状态")
     @PostMapping("purchaseSettlement.updateOtherFeeSettled")
-    public void updateOtherFeeSettled(@Valid @RequestBody UpdateOtherFeeSettledCommand command) {
+    public void updateOtherFeeSettled(@Valid @RequestBody OtherFeeSettledCommand command) {
         purchaseSettlementService.updateOtherFeeSettled(command);
     }
 }
