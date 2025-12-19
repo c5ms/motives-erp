@@ -133,31 +133,7 @@
                 </div>
               </el-form-item>
             </div>
-
           </el-form>
-
-          <div class="border-t p-4 border-gray-200">
-            <div class="flex gap-3 items-center">
-              <div class="flex items-center gap-1.5">
-                <span class="text-gray-500 text-sm">报价</span>
-                <app-dict-render :dictionary="SysDictionary.SalesOrderQuotationStatus" :value="salesOrderDetail.data!.quotationStatus"/>
-              </div>
-              <span class="text-gray-300">|</span>
-              <div class="flex items-center gap-1.5">
-                <span class="text-gray-500 text-sm">预算</span>
-                <app-dict-render :dictionary="SysDictionary.SalesOrderBudgetStatus" :value="salesOrderDetail.data!.budgetStatus"/>
-              </div>
-              <span class="text-gray-300">|</span>
-              <div class="flex items-center gap-1.5">
-                <span class="text-gray-500 text-sm">排产</span>
-                <app-dict-render :dictionary="SysDictionary.SalesOrderScheduleStatus" :value="salesOrderDetail.data!.scheduleStatus"/>
-              </div>
-            </div>
-          </div>
-
-
-
-
         </div>
       </app-panel>
 
