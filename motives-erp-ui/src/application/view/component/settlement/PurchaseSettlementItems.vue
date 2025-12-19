@@ -235,13 +235,16 @@ const saveAll = async () => {
     const validItems = editableItems
       .filter((row: EditableItem<PurchaseSettlementItemDto>) => !row.isDeleted)
       .map((row: EditableItem<PurchaseSettlementItemDto>) => row.item)
-      .filter((item: PurchaseSettlementItemDto) => 
-        item.adjustedQuantity != null && item.adjustedQuantity > 0 && 
-        item.adjustedPrice != null && item.adjustedPrice > 0
-      )
+      .filter((item: PurchaseSettlementItemDto) => {
+        if (item.settlementOrderItemId != null) {
+          return item.adjustedQuantity != null && item.adjustedPrice != null
+        }
+        return item.adjustedQuantity != null && item.adjustedQuantity > 0 && 
+               item.adjustedPrice != null && item.adjustedPrice > 0
+      })
     
     if (validItems.length === 0) {
-      Notifier.messageWarning('没有可保存的数据，请确保结算数量和结算单价都大于0')
+      Notifier.messageWarning('没有可保存的数据，请确保结算数量和结算单价都已填写')
       return
     }
 
