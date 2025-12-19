@@ -18,7 +18,7 @@
       </template>
 
       <template #title>
-        <span>排产计划一览</span>
+        <app-icon :icon="Calendar"/>
       </template>
 
       <template #buttons>
@@ -28,25 +28,25 @@
 
       <template #data>
         <el-table height="100%" row-key="id" border :data="scheduleGrid.rows" highlight-current-row show-overflow-tooltip>
-          <el-table-column label="排产ID" prop="id" width="100" align="right"/>
+          <el-table-column label="ID" prop="id" width="80" />
           <el-table-column label="加工厂" prop="factory.name" width="120"/>
           <el-table-column label="订单编号" prop="salesOrder.no" width="120"/>
           <el-table-column label="客户订单号" width="150" v-slot="{row}">
             {{ row.salesOrder?.customerOrderNo }}{{ row.salesOrder?.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '' }}
           </el-table-column>
           <el-table-column label="款号" prop="salesOrder.styleNo" width="100"/>
-          <el-table-column label="数量" prop="quantity" width="100" align="right"/>
+          <el-table-column label="加工数量" prop="quantity" width="100" align="right"/>
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ProductionScheduleStatus)"/>
           <el-table-column label="合同状态" width="100" align="center" v-slot="{row}">
             <app-tag type="success" v-if="row.contracted">已签合同</app-tag>
             <app-tag type="warning" v-else>未签合同</app-tag>
           </el-table-column>
           <el-table-column label="合同编号" prop="contractNo" width="140"/>
-          <el-table-column label="交期" prop="deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="工厂交期" prop="deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="主面料到场日" prop="fabricArrivalDate" width="120" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-          <el-table-column label="单价" prop="unitPrice" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
-          <el-table-column label="币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
-          <el-table-column label="总金额" prop="totalAmount" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
+          <el-table-column label="结算单价" prop="unitPrice" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
+          <el-table-column label="结算币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
+          <el-table-column label="结算总金额" prop="totalAmount" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
         </el-table>
       </template>
     </app-grid-view>
@@ -54,7 +54,7 @@
 </template>
 
 <script setup lang="ts">
-import {Search, Undo} from "@icon-park/vue-next";
+import {Calendar, Search, Undo} from "@icon-park/vue-next";
 import productionScheduleApi from '@/application/api/productionScheduleApi.ts';
 import type ProductionScheduleDto from '@/application/model/dto/ProductionScheduleDto.ts';
 import type {ProductionScheduleQuery} from '@/application/model/query/ProductionScheduleQuery';
@@ -70,6 +70,7 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppTag from "@/framework/component/AppTag.vue";
+import AppIcon from "@/framework/component/AppIcon.vue";
 
 const scheduleGrid = useDataGrid<ProductionScheduleDto>();
 const scheduleGridParams = useDataGridParams<ProductionScheduleQuery>({})

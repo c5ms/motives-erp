@@ -1,6 +1,6 @@
 <template>
   <app-page>
-    <app-grid-view :grid="productionPlanGrid" @query="queryProductionPlan" query-form-label-width="5em" pagination show-query-form>
+    <app-grid-view :grid="productionPlanGrid" @query="queryProductionPlan" query-form-label-width="5em" pagination show-query-form >
 
       <template #form>
         <app-grid-params-field label="客户">
@@ -21,6 +21,10 @@
             <el-option label="否" :value="false"/>
           </el-select>
         </app-grid-params-field>
+      </template>
+
+      <template #title>
+        <app-icon :icon="Calendar"/>
       </template>
 
       <template #buttons>
@@ -84,7 +88,7 @@
 </template>
 
 <script setup lang="ts">
-import {Check, Search, Undo} from "@icon-park/vue-next";
+import {Calendar, Check, Schedule, Search, Undo} from "@icon-park/vue-next";
 import Notifier from "@/framework/util/Notifier.ts";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -100,6 +104,7 @@ import ProgressLine from "@/application/view/component/common/ProgressLine.vue";
 import ProductionSchedules from "@/application/view/component/production-plan/ProductionSchedules.vue";
 import AppTag from "@/framework/component/AppTag.vue";
 import utils from "@/framework/util/Utils.ts";
+import AppIcon from "@/framework/component/AppIcon.vue";
 
 const productionPlanGrid = useDataGrid<ProductionPlanDto>();
 

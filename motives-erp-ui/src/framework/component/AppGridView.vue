@@ -10,12 +10,12 @@
     <div class="app-grid__body">
 
       <div class="app-grid__toolbar">
-        <div>
+        <div class="flex items-center">
           <span v-if="!$slots.title">{{ title }}</span>
           <slot v-if="$slots.title" name="title"/>
         </div>
 
-        <div class="flex justify-center">
+        <div class="flex items-center">
           <slot name="buttons"/>
         </div>
       </div>

@@ -9,6 +9,7 @@
       <app-card v-for="sc in plan.schedules">
         <template #title>
           <div class=" space-x-2 text-sm justify-center">
+            <span>#{{sc.id}}</span>
             <span>{{ sc.factory?.name }}</span>
             <span>{{ sc.quantity }} 件</span>
             <app-dict-render :dictionary="SysDictionary.ProductionScheduleStatus" :value="sc.status"/>
