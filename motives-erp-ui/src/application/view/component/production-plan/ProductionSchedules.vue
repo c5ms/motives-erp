@@ -12,16 +12,11 @@
             <span>#{{sc.id}}</span>
             <span>{{ sc.factory?.name }}</span>
             <span>{{ sc.quantity }} 件</span>
-            <app-dict-render :dictionary="SysDictionary.ProductionScheduleStatus" :value="sc.status"/>
-            <app-tag type="success" v-if="sc.contracted">已签合同</app-tag>
-            <app-tag type="warning" v-if="!sc.contracted">未签合同</app-tag>
           </div>
         </template>
         <template #buttons>
           <el-button-group>
             <el-button v-if="productionPlanService.canSchedule(plan) && productionScheduleService.canEdit(sc)" type="primary" :icon="Edit" @click="handleEdit(sc)"></el-button>
-            <el-button v-if="productionPlanService.canSchedule(plan) && productionScheduleService.canSubmit(sc)" type="success" :icon="Check" @click="handleSubmit(sc)"></el-button>
-            <el-button v-if="productionPlanService.canSchedule(plan) && productionScheduleService.canCancel(sc)" type="warning" :icon="Close" @click="handleCancel(sc)"></el-button>
             <el-button v-if="productionScheduleService.canDelete(sc)" type="danger" :icon="Delete" @click="handleDelete(sc)"></el-button>
           </el-button-group>
         </template>
@@ -49,6 +44,12 @@
               <el-table-column label="排产数量" prop="quantity" width="80" class-name="text-blue-500 font-bold" align="right"/>
             </el-table>
           </div>
+        </template>
+        <template #footer>
+         <div class="space-x-1">
+           <app-tag type="success" v-if="sc.contracted">已签合同</app-tag>
+           <app-tag type="warning" v-if="!sc.contracted">未签合同</app-tag>
+         </div>
         </template>
       </app-card>
     </div>
@@ -121,7 +122,7 @@
 <script setup lang="ts">
 import Notifier from "@/framework/util/Notifier.ts";
 import {useTemplateRef} from "vue";
-import {Check, Close, Delete, Edit, Plus, Save, UpSquare} from "@icon-park/vue-next";
+import {Delete, Edit, Plus, Save, UpSquare} from "@icon-park/vue-next";
 import type ProductionScheduleDto from "@/application/model/dto/ProductionScheduleDto.ts";
 import type ProductionScheduleItemDto from "@/application/model/dto/ProductionScheduleItemDto.ts";
 import type ProductionPlanItemDto from "@/application/model/dto/ProductionPlanItemDto.ts";
@@ -135,7 +136,6 @@ import AppEditorView from "@/framework/component/AppEditorView.vue";
 import type {FormInstance} from "element-plus";
 
 import type ProductionPlanDto from "@/application/model/dto/ProductionPlanDto.ts";
-import ProductionScheduleStatus from "@/application/model/enums/ProductionScheduleStatus.ts";
 import AppCard from "@/framework/component/AppCard.vue";
 import AppToolbar from "@/framework/component/AppToolbar.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
@@ -171,7 +171,6 @@ const handleAdd = () => {
 
   scheduleEditor.edit({
     factoryId: undefined,
-    status: ProductionScheduleStatus.DRAFT.name,
     items: items
   });
 };
@@ -222,29 +221,6 @@ const handleDelete = async (schedule: ProductionScheduleDto) => {
   emits('refresh');
 };
 
-const handleSubmit = async (schedule: ProductionScheduleDto) => {
-  if (!productionPlanService.canSchedule(props.plan)) {
-    Notifier.messageWarning('生产计划已排产完成，不允许提交排产');
-    return;
-  }
-  await Notifier.messageConfirm('确认提交该排产记录吗？提交后将生效并更新生产计划的排产数量。');
-  await productionPlanApi.submitSchedule(schedule.id!);
-  Notifier.messageSuccess('排产记录已提交');
-  emits('refresh');
-
-};
-
-const handleCancel = async (schedule: ProductionScheduleDto) => {
-  if (!productionPlanService.canSchedule(props.plan)) {
-    Notifier.messageWarning('生产计划已排产完成，不允许撤销排产');
-    return;
-  }
-  await Notifier.messageConfirm('确认撤销该排产记录吗？撤销后将重新计算生产计划的排产数量。');
-  await productionPlanApi.cancelSchedule(schedule.id!);
-  Notifier.messageSuccess('排产记录已撤销');
-  emits('refresh');
-
-};
 
 const handleMaxSchedule = () => {
   if (!productionPlanService.canSchedule(props.plan)) {
