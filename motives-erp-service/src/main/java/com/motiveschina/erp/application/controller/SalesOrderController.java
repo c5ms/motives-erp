@@ -42,6 +42,12 @@ public class SalesOrderController {
         return salesOrderConverter.toDto(id);
     }
 
+    @Operation(summary = "根据订单编号获取")
+    @GetMapping("salesOrder.getByNo")
+    public Optional<SalesOrderDto> getByNo(@Parameter(description = "订单编号") @RequestParam String no) {
+        return salesOrderConverter.toDtoByNo(no);
+    }
+
     @Operation(summary = "分页查询")
     @GetMapping("salesOrder.query")
     public PageResult<SalesOrderDto> query(@ParameterObject SalesOrderQuery query,

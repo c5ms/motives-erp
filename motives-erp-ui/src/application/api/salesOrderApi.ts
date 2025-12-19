@@ -14,6 +14,10 @@ const salesOrderApi = {
     return http.get<SalesOrderDto>(`salesOrder.getById?id=${id}`);
   },
 
+  getByNo(no: string) {
+    return http.get<SalesOrderDto>(`salesOrder.getByNo?no=${no}`);
+  },
+
   save(salesOrder: SalesOrderDto) {
     return http.post<SalesOrderDto>("salesOrder.save", salesOrder);
   },
