@@ -23,7 +23,7 @@
       </template>
 
       <template #data>
-        <el-table height="100%" row-key="id" border :data="purchaseSettlementGrid.rows" highlight-current-row show-overflow-tooltip @current-change="handleRowChange" native-scrollbar cell-class-name="bg-blue-100">
+        <el-table height="100%" row-key="id" border :data="purchaseSettlementGrid.rows" highlight-current-row show-overflow-tooltip @current-change="handleRowChange" native-scrollbar cell-class-name="bg-blue-100" style="width: 100%">
           <el-table-column type="expand" width="50">
             <template #default="{row}">
               <purchase-settlement-item-list
