@@ -1,8 +1,6 @@
 package com.motiveschina.erp.application.model.query;
 
-import com.motiveschina.erp.domain.plan.production.ProductionPlanStatus;
-import com.motiveschina.erp.domain.plan.production.ProductionPlanType;
-import com.motiveschina.erp.domain.plan.production.ProductionScheduleStatus;
+import com.motiveschina.erp.domain.plan.production.ProductionPlanItemType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -11,17 +9,17 @@ import lombok.Data;
 public class ProductionPlanQuery {
 
     @Schema(description = "销售订单ID")
-    private Long orderId;
+    private Long salesOrderId;
 
     @Schema(description = "客户ID")
     private Long customerId;
 
-    @Schema(description = "计划类型")
-    private ProductionPlanType type;
+    @Schema(description = "款号")
+    private String styleNo;
 
-    @Schema(description = "排产状态")
-    private ProductionScheduleStatus scheduleStatus;
+    @Schema(description = "是否排产完成")
+    private Boolean scheduleCompleted;
 
-    @Schema(description = "生产状态")
-    private ProductionPlanStatus productionStatus;
+    @Schema(description = "是否生产完成")
+    private Boolean productionCompleted;
 }

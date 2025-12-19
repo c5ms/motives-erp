@@ -6,7 +6,6 @@ import com.motiveschina.erp.application.model.dto.SalesOrderItemDto;
 import com.motiveschina.erp.application.model.vo.SalesOrderItemVo;
 import com.motiveschina.erp.application.model.vo.SalesOrderVo;
 import com.motiveschina.erp.application.model.vo.QuotationItemVo;
-import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.order.QuotationRepository;
 import com.motiveschina.erp.application.model.dto.SalesOrderSampleDto;
 import com.motiveschina.erp.domain.order.SalesOrder;
@@ -41,6 +40,18 @@ public class SalesOrderConverter {
         return salesOrderRepository.findById(id).map(this::toDto);
     }
 
+    public Optional<SalesOrderDto> toDtoByNo(String no) {
+        if (no == null || no.isBlank()) {
+            return Optional.empty();
+        }
+        try {
+            var orderNo = com.motiveschina.erp.domain.shared.no.No.parse(no);
+            return salesOrderRepository.findByNo(orderNo).map(this::toDto);
+        } catch (Exception e) {
+            return Optional.empty();
+        }
+    }
+
     public SalesOrderDto toDto(SalesOrder salesOrder) {
         if (salesOrder == null) {
             return null;
@@ -61,6 +72,7 @@ public class SalesOrderConverter {
             .budget(budget)
             .quotationStatus(salesOrder.getQuotationStatus())
             .budgetStatus(salesOrder.getBudgetStatus())
+            .scheduleStatus(salesOrder.getScheduleStatus())
             .unitPrice(salesOrder.getUnitPrice())
             .deliveryDate(salesOrder.getDeliveryDate())
             .deliveryAddress(salesOrder.getDeliveryAddress())

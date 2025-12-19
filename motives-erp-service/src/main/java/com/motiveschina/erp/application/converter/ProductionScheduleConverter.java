@@ -1,0 +1,110 @@
+package com.motiveschina.erp.application.converter;
+
+import cn.hutool.extra.spring.SpringUtil;
+import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
+import com.motiveschina.erp.application.model.dto.ProductionScheduleItemDto;
+import com.motiveschina.erp.application.model.vo.ProductionScheduleVo;
+import com.motiveschina.erp.domain.plan.production.ProductionSchedule;
+import com.motiveschina.erp.domain.plan.production.ProductionScheduleItem;
+import com.motiveschina.erp.domain.plan.production.ProductionScheduleRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+@Slf4j
+@Component
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class ProductionScheduleConverter {
+
+    private final ProductionScheduleRepository productionScheduleRepository;
+
+    public Optional<ProductionScheduleDto> toDto(Long id) {
+        if (null == id) {
+            return Optional.empty();
+        }
+        return productionScheduleRepository.findById(id).map(this::toDto);
+    }
+
+    public ProductionScheduleDto toDto(ProductionSchedule schedule) {
+        if (schedule == null) {
+            return null;
+        }
+        var factoryConverter = SpringUtil.getBean(FactoryConverter.class);
+        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
+        return ProductionScheduleDto.builder()
+            .id(schedule.getId())
+            .planId(schedule.getPlan() != null ? schedule.getPlan().getId() : null)
+            .salesOrderId(schedule.getSalesOrderId())
+            .factoryId(schedule.getFactory() != null ? schedule.getFactory().getId() : null)
+            .factory(factoryConverter.toVo(schedule.getFactory() != null ? schedule.getFactory().getId() : null).orElse(null))
+            .salesOrder(salesOrderConverter.toVo(schedule.getSalesOrderId()).orElse(null))
+            .quantity(schedule.getQuantity())
+            .status(schedule.getStatus())
+            .deliveryDate(schedule.getDeliveryDate())
+            .fabricArrivalDate(schedule.getFabricArrivalDate())
+            .unitPrice(schedule.getUnitPrice())
+            .currency(schedule.getCurrency())
+            .totalAmount(schedule.getTotalAmount())
+            .contractId(schedule.getContractId())
+            .contractNo(schedule.getContractNo())
+            .contracted(schedule.getContracted())
+            .items(toItemDtos(schedule.getItems()))
+            .build();
+    }
+
+    private List<ProductionScheduleItemDto> toItemDtos(List<ProductionScheduleItem> items) {
+        if (items == null || items.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return items.stream()
+            .map(this::toItemDto)
+            .collect(Collectors.toList());
+    }
+
+    public ProductionScheduleItemDto toItemDto(ProductionScheduleItem item) {
+        if (item == null) {
+            return null;
+        }
+        var productionPlanConverter = SpringUtil.getBean(ProductionPlanConverter.class);
+        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
+        return ProductionScheduleItemDto.builder()
+            .id(item.getId())
+            .scheduleId(item.getSchedule() != null ? item.getSchedule().getId() : null)
+            .planItemId(item.getPlanItem() != null ? item.getPlanItem().getId() : null)
+            .planItem(productionPlanConverter.toPlanItemVo(item.getPlanItem()))
+            .salesOrderItemId(item.getSalesOrderItemId())
+            .salesOrderItem(salesOrderConverter.toItemVo(item.getSalesOrderItemId()).orElse(null))
+            .quantity(item.getQuantity())
+            .build();
+    }
+
+    public Optional<ProductionScheduleVo> toVo(Long id) {
+        if (id == null) {
+            return Optional.empty();
+        }
+        return productionScheduleRepository.findById(id).map(this::toVo);
+    }
+
+    public ProductionScheduleVo toVo(ProductionSchedule schedule) {
+        if (schedule == null) {
+            return null;
+        }
+        return ProductionScheduleVo.builder()
+            .id(schedule.getId())
+            .quantity(schedule.getQuantity())
+            .status(schedule.getStatus())
+            .deliveryDate(schedule.getDeliveryDate())
+            .fabricArrivalDate(schedule.getFabricArrivalDate())
+            .unitPrice(schedule.getUnitPrice())
+            .currency(schedule.getCurrency())
+            .totalAmount(schedule.getTotalAmount())
+            .build();
+    }
+}

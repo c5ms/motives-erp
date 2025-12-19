@@ -3,7 +3,6 @@ package com.motiveschina.erp.application.model.dto;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.domain.order.SalesOrderPlanBudgetStatus;
 import com.motiveschina.erp.domain.order.SalesOrderPlanMaterialStatus;
-import com.motiveschina.erp.domain.order.SalesOrderPlanProductionStatus;
 import com.motiveschina.erp.domain.order.SalesOrderPlanStatus;
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -53,9 +52,6 @@ public class SalesOrderPlanDto {
 
     @Schema(description = "物料计划状态", accessMode = Schema.AccessMode.READ_ONLY)
     private SalesOrderPlanMaterialStatus materialPlanStatus;
-
-    @Schema(description = "生产计划状态", accessMode = Schema.AccessMode.READ_ONLY)
-    private SalesOrderPlanProductionStatus productionPlanStatus;
 
     @Schema(description = "备注")
     private String remark;

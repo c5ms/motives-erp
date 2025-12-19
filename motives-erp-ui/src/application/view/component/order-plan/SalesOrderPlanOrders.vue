@@ -7,11 +7,13 @@
     <template #buttons>
       <el-button type="primary" :icon="Plus" @click="showOrderSelector = true">添加订单</el-button>
       <el-button type="primary" :icon="Refresh" @click="loadOrders()">刷新</el-button>
-      <el-button type="primary" :icon="Send" :loading="loading.isLoading" @click="handleGenerateMps">申请排产</el-button>
     </template>
 
     <el-table row-key="id" border :data="editableOrders" show-overflow-tooltip native-scrollbar empty-text="暂无相关订单" @row-dblclick="handleRowDblClick">
-      <el-table-column label="订单编号" prop="item.no" width="120" :formatter="appGridFormatter.onEmpty('待生成')"/>
+      <el-table-column label="订单编号" prop="item.no" width="120" v-slot="{row}">
+        <sales-order-detail-dialog v-if="row.item.no" :no="row.item.no"/>
+        <span v-else class="text-gray-400">待生成</span>
+      </el-table-column>
       <el-table-column label="客户订单号" prop="item.customerOrderNo" width="120" v-slot="{row}">
         <span>{{ row.item.customerOrderNo + '' + (row.item.customerOrderItemNo ? '-' + row.item.customerOrderItemNo : '') }} </span>
       </el-table-column>
@@ -82,7 +84,9 @@
                 @selection-change="(selection:SalesOrderDto[])=>orderGrid.select(selection)"
                 @row-click="handleRowClick">
         <el-table-column type="selection" width="55" align="center"/>
-        <el-table-column label="订单编号" prop="no" width="140"/>
+        <el-table-column label="订单编号" prop="no" width="140" v-slot="{row}">
+          <sales-order-detail-dialog v-if="row.no" :no="row.no"/>
+        </el-table-column>
         <el-table-column label="客户订单号" width="120" v-slot="{row}">
           <span>{{ row.customerOrderNo + '' + (row.customerOrderItemNo ? '-' + row.customerOrderItemNo : '') }} </span>
         </el-table-column>
@@ -111,7 +115,7 @@
 
 <script setup lang="ts">
 import {computed, ref, useTemplateRef, watch} from 'vue'
-import {Back, Check, CheckOne, Delete, Edit, List, Plus, Refresh, Send} from "@icon-park/vue-next";
+import {Back, Check, CheckOne, Delete, Edit, List, Plus, Refresh} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type SalesOrderDto from "@/application/model/dto/SalesOrderDto.ts";
@@ -131,6 +135,7 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import type {TableInstance} from 'element-plus';
 import {get} from "@vueuse/core";
 import salesOrderPlanService from "@/application/service/SalesOrderPlanService.ts";
+import SalesOrderDetailDialog from "@/application/view/component/order/SalesOrderDetailDialog.vue";
 
 const props = defineProps<{
   plan: SalesOrderPlanDto
@@ -280,20 +285,6 @@ const submitBudgets = async () => {
     await loadOrders()
     emits('orders-changed')
   }finally {
-    loading.finishLoading()
-  }
-}
-
-const handleGenerateMps = async () => {
-  await Notifier.messageConfirm('确定要为当前计划申请排产吗？')
-  try {
-    loading.startLoading()
-    await salesOrderPlanApi.submitProductionPlan(props.plan.id!)
-    Notifier.messageSuccess('申请排产成功')
-    emits('orders-changed')
-  } catch (error) {
-    console.error('申请排产失败:', error)
-  } finally {
     loading.finishLoading()
   }
 }

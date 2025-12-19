@@ -36,6 +36,10 @@
           <el-table-column label="状态" prop="status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderStatus)"/>
           <el-table-column label="报价" prop="quotationStatus" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderQuotationStatus)"/>
           <el-table-column label="预算" prop="budgetStatus" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderBudgetStatus)"/>
+          <el-table-column label="排产" prop="scheduleStatus" width="100" align="center" v-slot="{row}">
+            <el-button v-if="salesOrderUtils.canApplyProductionSchedule(row)" type="primary"  @click="handleApplyProductionPlan(row)">申请</el-button>
+            <app-dict-render v-else :dictionary="SysDictionary.SalesOrderScheduleStatus" :value="row.scheduleStatus"/>
+          </el-table-column>
           <el-table-column label="客户" prop="customerName" width="120"/>
           <el-table-column label="客户单号" prop="customerOrderNo" width="140" v-slot="{row}">
             <span>{{ row.customerOrderNo + '' + (row.customerOrderItemNo ? '-' + row.customerOrderItemNo : '') }} </span>
@@ -134,15 +138,17 @@ import type SalesOrderDto from "@/application/model/dto/SalesOrderDto";
 import type SalesOrderItemDto from "@/application/model/dto/SalesOrderItemDto";
 import type SalesOrderQuery from "@/application/model/query/SalesOrderQuery";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import SalesOrderStatus from "@/application/model/enums/SalesOrderStatus.ts";
 import salesOrderUtils from "@/application/service/SalesOrderService.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import SalesOrderEdit from "@/application/view/component/order/SalesOrderEdit.vue";
 import {get} from "@vueuse/core";
 import SalesOrderType from "@/application/model/enums/SalesOrderType.ts";
+import SalesOrderStatus from "@/application/model/enums/SalesOrderStatus.ts";
+import SalesOrderScheduleStatus from "@/application/model/enums/SalesOrderScheduleStatus.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
 
 const salesOrderCreateForm = useTemplateRef<FormInstance>("salesOrderCreateForm");
 const salesOrderCreator = useDataEditor<SalesOrderDto>();
@@ -224,6 +230,23 @@ const saveSalesOrder = async () => {
     salesOrderCreator.finishWriting();
   }
 };
+
+const handleApplyProductionPlan = async (salesOrder: SalesOrderDto) => {
+  if (!salesOrder?.id) {
+    return;
+  }
+  await Notifier.messageConfirm('确定要为该订单申请排产吗？');
+  try {
+    salesOrderCreator.startWriting();
+    await salesOrderApi.applyProductionPlan(salesOrder.id);
+    Notifier.messageSuccess('申请排产成功');
+    await querySalesOrder();
+  } catch (e) {
+    salesOrderCreator.addError(e as Error);
+  } finally {
+    salesOrderCreator.finishWriting();
+  }
+}
 
 onBackToList(() => querySalesOrder())
 onMounted(querySalesOrder);

@@ -14,6 +14,10 @@ const salesOrderApi = {
     return http.get<SalesOrderDto>(`salesOrder.getById?id=${id}`);
   },
 
+  getByNo(no: string) {
+    return http.get<SalesOrderDto>(`salesOrder.getByNo?no=${no}`);
+  },
+
   save(salesOrder: SalesOrderDto) {
     return http.post<SalesOrderDto>("salesOrder.save", salesOrder);
   },
@@ -40,6 +44,10 @@ const salesOrderApi = {
 
   deleteSamples(orderId: number, sampleIds: number[]) {
     return http.post(`salesOrder.deleteSamples?orderId=${orderId}`, sampleIds);
+  },
+
+  applyProductionPlan(id: number) {
+    return http.post<SalesOrderDto>(`salesOrder.applyProductionPlan?id=${id}`);
   }
 };
 

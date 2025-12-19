@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.converter;
 
+import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.MaterialRequirementDto;
 import com.motiveschina.erp.application.model.vo.MaterialRequirementVo;
 import com.motiveschina.erp.domain.plan.material.MaterialRequirement;
@@ -16,7 +17,6 @@ import java.util.Optional;
 public class MaterialRequirementConverter {
 
     private final MaterialRequirementRepository materialRequirementRepository;
-    private final SalesOrderConverter salesOrderConverter;
 
     public Optional<MaterialRequirementDto> toDto(Long id) {
         if (id == null) {
@@ -36,7 +36,7 @@ public class MaterialRequirementConverter {
         if (requirement == null) {
             return null;
         }
-
+        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
         return MaterialRequirementDto.builder()
             .id(requirement.getId())
             .planId(requirement.getPlan() != null ? requirement.getPlan().getId() : null)
@@ -61,6 +61,7 @@ public class MaterialRequirementConverter {
         if (requirement == null) {
             return null;
         }
+        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
         return MaterialRequirementVo.builder()
             .id(requirement.getId())
             .planId(requirement.getPlan() != null ? requirement.getPlan().getId() : null)

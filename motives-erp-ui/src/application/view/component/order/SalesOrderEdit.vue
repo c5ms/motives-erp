@@ -5,17 +5,15 @@
         <template #title>
           <span>订单</span>
           <span v-if="salesOrderDetail.data!.no" class="ml-2">{{ salesOrderDetail.data!.no }}</span>
-          <app-dict-render class="ml-2" :dictionary="SysDictionary.SalesOrderStatus" :value="salesOrderDetail.data!.status"/>
+          <app-dict-render :dictionary="SysDictionary.SalesOrderStatus" :value="salesOrderDetail.data!.status"/>
         </template>
         <template #buttons>
           <el-button-group>
             <el-button type="success" :icon="Check" @click="handleSaveOrder()" v-if="salesOrderDetail.isEditing" :loading="salesOrderDetail.isWriting">保存</el-button>
             <el-button type="primary" :icon="Edit" @click="salesOrderDetail.startEdit()" v-if="!salesOrderDetail.isEditing && salesOrderUtils.canEdit(salesOrderDetail.data!)" :loading="salesOrderDetail.isWriting">编辑</el-button>
             <el-button type="primary" :icon="Back" @click="salesOrderDetail.cancelEdit()" v-if="salesOrderDetail.isEditing" :loading="salesOrderDetail.isWriting">取消</el-button>
-          </el-button-group>
-          &nbsp;
-          <el-button-group>
             <el-button type="success" :icon="Check" @click="handleSubmit()" :disabled="!salesOrderUtils.canSubmit(salesOrderDetail.data!)" :loading="salesOrderDetail.isWriting">提交</el-button>
+            <el-button type="primary" :icon="Send" @click="handleApplyProductionPlan()" :disabled="!salesOrderUtils.canApplyProductionSchedule(salesOrderDetail.data!)" :loading="salesOrderDetail.isWriting">申请排产</el-button>
             <el-button type="danger" :icon="Delete" @click="handleDelete()" :disabled="!salesOrderUtils.canDelete(salesOrderDetail.data!)" :loading="salesOrderDetail.isWriting">删除</el-button>
           </el-button-group>
         </template>
@@ -49,12 +47,11 @@
                 <app-dict-render v-if="!salesOrderDetail.isEditing" :dictionary="SysDictionary.SalesOrderType" :value="salesOrderDetail.data.orderType"/>
               </el-form-item>
               <el-form-item label="客户单号" prop="customerOrderNo" :rules="[{required: true, message: '客户单号必填'}]">
-                <el-input v-model.trim="salesOrderDetail.data.customerOrderNo" maxlength="50" clearable v-if="salesOrderDetail.isEditing"/>
-                <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.customerOrderNo || '-' }}</span>
-              </el-form-item>
-              <el-form-item label="客户子单号" prop="customerOrderItemNo">
-                <el-input v-model.trim="salesOrderDetail.data.customerOrderItemNo" maxlength="50" clearable v-if="salesOrderDetail.isEditing"/>
-                <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.customerOrderItemNo || '-' }}</span>
+                <div v-if="salesOrderDetail.isEditing" class="flex gap-2">
+                  <el-input v-model.trim="salesOrderDetail.data.customerOrderNo" maxlength="50" clearable style="flex: 1"/>
+                  <el-input v-model.trim="salesOrderDetail.data.customerOrderItemNo" maxlength="50" clearable placeholder="子单号" style="flex: 1"/>
+                </div>
+                <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.customerOrderNo }}{{ salesOrderDetail.data.customerOrderItemNo ? '-' + salesOrderDetail.data.customerOrderItemNo : '' }}</span>
               </el-form-item>
               <el-form-item label="产品品名" prop="productName">
                 <el-input v-model.trim="salesOrderDetail.data.productName" maxlength="50" clearable v-if="salesOrderDetail.isEditing"/>
@@ -115,6 +112,26 @@
             </div>
 
           </el-form>
+
+          <div class="border-t p-4 border-gray-200">
+            <div class="flex gap-3 items-center">
+              <div class="flex items-center gap-1.5">
+                <span class="text-gray-500 text-sm">报价</span>
+                <app-dict-render :dictionary="SysDictionary.SalesOrderQuotationStatus" :value="salesOrderDetail.data!.quotationStatus"/>
+              </div>
+              <span class="text-gray-300">|</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-gray-500 text-sm">预算</span>
+                <app-dict-render :dictionary="SysDictionary.SalesOrderBudgetStatus" :value="salesOrderDetail.data!.budgetStatus"/>
+              </div>
+              <span class="text-gray-300">|</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-gray-500 text-sm">排产</span>
+                <app-dict-render :dictionary="SysDictionary.SalesOrderScheduleStatus" :value="salesOrderDetail.data!.scheduleStatus"/>
+              </div>
+            </div>
+          </div>
+
         </div>
       </app-panel>
 
@@ -130,7 +147,7 @@ import AppPage from "@/framework/component/AppPage.vue";
 import type SalesOrderDto from "@/application/model/dto/SalesOrderDto";
 import salesOrderApi from "@/application/api/salesOrderApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import {Back, Check, Delete, Edit, FileText} from "@icon-park/vue-next";
+import {Back, Check, Delete, Edit, FileText, Send} from "@icon-park/vue-next";
 import salesOrderUtils from "@/application/service/SalesOrderService.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
@@ -146,6 +163,8 @@ import AppTag from "@/framework/component/AppTag.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import utils from "@/framework/util/Utils.ts";
 import type QuotationItemDto from "@/application/model/dto/QuotationItemDto.ts";
+import SalesOrderStatus from "@/application/model/enums/SalesOrderStatus.ts";
+import SalesOrderScheduleStatus from "@/application/model/enums/SalesOrderScheduleStatus.ts";
 
 const props = defineProps<{
   id: number;
@@ -226,6 +245,23 @@ const handleQuotationItemConfirm = (items: Array<QuotationItemDto>) => {
   salesOrderDetail.data!.quotation = item
   salesOrderDetail.data!.quotationItemId = item.id || null
   salesOrderDetail.data!.quotationId = item.quotationId || null
+}
+
+const handleApplyProductionPlan = async () => {
+  if (!salesOrderDetail.data?.id) {
+    return;
+  }
+  await Notifier.messageConfirm('确定要为该订单申请排产吗？');
+  try {
+    salesOrderDetail.startWriting();
+    await salesOrderApi.applyProductionPlan(salesOrderDetail.data.id);
+    Notifier.messageSuccess('申请排产成功');
+    await loadSalesOrder();
+  } catch (e) {
+    Notifier.messageError('申请排产失败: ' + (e as Error).message);
+  } finally {
+    salesOrderDetail.finishWriting();
+  }
 }
 
 loadSalesOrder()

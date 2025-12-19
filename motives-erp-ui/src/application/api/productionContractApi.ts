@@ -1,0 +1,50 @@
+import http from "@/application/common/http.ts";
+import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
+import type {ProductionContractQuery} from "@/application/model/query/ProductionContractQuery";
+import type {ProductionContractDto} from "@/application/model/dto/ProductionContractDto";
+import type ProductionScheduleDto from "@/application/model/dto/ProductionScheduleDto.ts";
+import type {ProductionContractItemDto} from "@/application/model/dto/ProductionContractItemDto.ts";
+
+const productionContractApi = {
+  query(params: ProductionContractQuery, page: PageQuery) {
+    return http.get<PageResult<ProductionContractDto>>('productionContract.query', {...params, ...page})
+  },
+
+  getById(id: number) {
+    return http.get<ProductionContractDto>(`productionContract.getById?id=${id}`)
+  },
+
+  save(dto: ProductionContractDto) {
+    return http.post<ProductionContractDto>('productionContract.save', dto)
+  },
+
+  delete(id: number) {
+    return http.post(`productionContract.delete?id=${id}`)
+  },
+
+  submit(id: number) {
+    return http.post<ProductionContractDto>(`productionContract.submit?id=${id}`)
+  },
+
+  revoke(id: number) {
+    return http.post<ProductionContractDto>(`productionContract.revoke?id=${id}`)
+  },
+
+  queryAvailableSchedules(contractId: number) {
+    return http.get<ProductionScheduleDto[]>(`productionContract.queryAvailableSchedules?contractId=${contractId}`)
+  },
+
+  addItemsFromSchedules(contractId: number, scheduleIds: number[]) {
+    return http.post<ProductionContractDto>(`productionContract.addItemsFromSchedules?contractId=${contractId}`, scheduleIds)
+  },
+
+  removeItem(contractId: number, itemId: number) {
+    return http.post<ProductionContractDto>(`productionContract.removeItem?contractId=${contractId}&itemId=${itemId}`)
+  },
+
+  regenerateContract(contractId: number) {
+    return http.post<ProductionContractDto>(`productionContract.regenerateContract?contractId=${contractId}`)
+  },
+};
+
+export default productionContractApi;

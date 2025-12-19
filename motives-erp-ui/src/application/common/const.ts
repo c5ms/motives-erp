@@ -39,6 +39,7 @@ export const SystemPages = {
   sales_order_plan_mgr: 'sales.order.plan.mgr',
   production_schedule_mgr: 'production.schedule.mgr',
   production_plan_mgr: 'production.plan.mgr',
+  production_contract_mgr: 'production.contract.mgr',
   production_bom_mgr: 'production.bom.mgr',
   material_requirement_mgr: 'material.requirement.mgr',
   garment_requirement_mgr: 'garment.requirement.mgr',

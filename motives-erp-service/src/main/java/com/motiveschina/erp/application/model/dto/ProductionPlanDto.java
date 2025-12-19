@@ -2,9 +2,6 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.SalesOrderVo;
-import com.motiveschina.erp.domain.plan.production.ProductionPlanStatus;
-import com.motiveschina.erp.domain.plan.production.ProductionPlanType;
-import com.motiveschina.erp.domain.plan.production.ProductionScheduleStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -35,7 +32,7 @@ public class ProductionPlanDto {
     private LocalDateTime updateAt;
 
     @Schema(description = "销售订单ID")
-    private Long orderId;
+    private Long salesOrderId;
 
     @Schema(description = "销售订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SalesOrderVo salesOrder;
@@ -49,28 +46,29 @@ public class ProductionPlanDto {
     @Schema(description = "款号")
     private String styleNo;
 
-    @Schema(description = "计划类型")
-    private ProductionPlanType type;
+    @Schema(description = "是否排产完成")
+    private Boolean scheduleCompleted;
 
-    @Schema(description = "排产状态")
-    private ProductionScheduleStatus scheduleStatus;
+    @Schema(description = "是否生产完成")
+    private Boolean productionCompleted;
 
-    @Schema(description = "生产状态")
-    private ProductionPlanStatus productionStatus;
-
-    @Schema(description = "待排产")
-    private Integer schedulePending;
+    @Schema(description = "需求数量")
+    private Integer demand;
 
     @Schema(description = "已排产")
-    private Integer scheduleActual;
-
-    @Schema(description = "待生产")
-    private Integer productionPending;
+    private Integer scheduled;
 
     @Schema(description = "已生产")
-    private Integer productionActual;
+    private Integer produced;
+
+    @Schema(description = "预计费用")
+    private java.math.BigDecimal totalAmount;
 
     @Valid
     @Schema(description = "生产需求列表")
-    private List<ProductionRequirementDto> items;
+    private List<ProductionPlanItemDto> items;
+
+    @Valid
+    @Schema(description = "排产记录列表")
+    private List<ProductionScheduleDto> schedules;
 }

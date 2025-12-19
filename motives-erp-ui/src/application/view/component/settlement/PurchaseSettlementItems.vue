@@ -15,7 +15,7 @@
                 :summary-method="summaryMethod"
                 native-scrollbar>
         <el-table-column label="订单编号" prop="item.salesOrder.no" width="120"  v-slot="{row}">
-          <span>{{ row.item.salesOrder?.no || '-' }}</span>
+          <sales-order-detail-dialog v-if="row.item.salesOrder?.no" :no="row.item.salesOrder.no"/>
         </el-table-column>
         <el-table-column label="款号" prop="item.salesOrder.styleNo" width="120"  v-slot="{row}">
           <span>{{ row.item.salesOrder?.styleNo || '-' }}</span>
@@ -101,6 +101,7 @@ import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import purchaseSettlementApi from "@/application/api/purchaseSettlementApi.ts";
 import utils from "@/framework/util/Utils.ts";
 import PurchaseSettlementStatLine from "@/application/view/component/settlement/PurchaseSettlementStatLine.vue";
+import SalesOrderDetailDialog from "@/application/view/component/order/SalesOrderDetailDialog.vue";
 
 const props = defineProps<{
   settlement: PurchaseSettlementDto;
