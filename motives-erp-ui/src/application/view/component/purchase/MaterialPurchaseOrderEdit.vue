@@ -91,6 +91,7 @@
         </div>
       </app-panel>
       <material-purchase-order-items v-if="orderDetail.data" :order="orderDetail.data" @saved="handleItemsSaved"/>
+      <material-delivery-notes v-if="orderDetail.data" :order="orderDetail.data" @saved="handleItemsSaved"/>
     </div>
   </app-page>
 </template>
@@ -106,6 +107,8 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 // @ts-ignore
 import MaterialPurchaseOrderItems from "@/application/view/component/purchase/MaterialPurchaseOrderItems.vue";
+// @ts-ignore
+import MaterialDeliveryNotes from "@/application/view/component/purchase/MaterialDeliveryNotes.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import SupplierSelect from "@/application/view/component/select/SupplierSelect.vue";
 import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
