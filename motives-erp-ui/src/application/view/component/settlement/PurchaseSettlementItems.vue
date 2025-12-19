@@ -1,8 +1,8 @@
 <template>
   <app-panel title="物料项明细" :icon="TableFile">
     <template #buttons>
-      <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing">保存</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Edit" @click="startEditAllItems()" v-if="!isAnyEditing">编辑</el-button>
+      <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing" :disabled="!canEdit">保存</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Edit" @click="startEditAllItems()" v-if="!isAnyEditing" :disabled="!canEdit">编辑</el-button>
       <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消</el-button>
     </template>
     <div class="relative">
@@ -11,6 +11,7 @@
                 empty-text="暂无物料项"
                 :row-class-name="getRowClass"
                 @row-dblclick="handleRowDblClick"
+                :row-style="getRowStyle"
                 show-summary
                 :summary-method="summaryMethod"
                 native-scrollbar>
@@ -75,7 +76,7 @@
         <el-table-column label="操作" width="120" align="center" header-align="center" v-slot="{row}">
           <app-array-editor-state :item="row"/>
           <el-button-group>
-            <el-button type="primary" :icon="Edit" @click="handleStartEdit(row)" :disabled="row.isEditing"/>
+            <el-button type="primary" :icon="Edit" @click="handleStartEdit(row)" :disabled="row.isEditing || !canEdit"/>
           </el-button-group>
         </el-table-column>
       </el-table>
@@ -86,10 +87,11 @@
 
 <script setup lang="ts">
 import {Back, Check, Edit, TableFile} from "@icon-park/vue-next";
-import {toRefs, watch} from "vue";
+import {computed, toRefs, watch} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type PurchaseSettlementDto from "@/application/model/dto/PurchaseSettlementDto";
 import type PurchaseSettlementItemDto from "@/application/model/dto/PurchaseSettlementItemDto";
+import type SettlementOrderDto from "@/application/model/dto/SettlementOrderDto";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
@@ -110,6 +112,17 @@ const {items, settlement} = toRefs(props)
 
 const loading = useLoading()
 const emits = defineEmits(['saved'])
+
+const currentOrder = computed(() => {
+  if (!props.settlementOrderId || !settlement.value?.orders) {
+    return null;
+  }
+  return settlement.value.orders.find(order => order.id === props.settlementOrderId) || null;
+});
+
+const canEdit = computed(() => {
+  return currentOrder.value?.status === 'DRAFT' && settlement.value?.status !== 'COMPLETED';
+});
 
 const formatMoney = (amount?: number | null) => {
   const currency = settlement.value?.currency || 'CNY'
@@ -152,9 +165,16 @@ const startEditAllItems = () => {
 }
 
 const handleRowDblClick = (row: EditableItem<PurchaseSettlementItemDto>) => {
-  if (!row.isEditing) {
+  if (!row.isEditing && canEdit.value) {
     handleStartEdit(row)
   }
+}
+
+const getRowStyle = ({row}: { row: EditableItem<PurchaseSettlementItemDto> }) => {
+  if (!canEdit.value) {
+    return { cursor: 'not-allowed' };
+  }
+  return {};
 }
 
 const getRowClass = ({row}: { row: EditableItem<PurchaseSettlementItemDto> }) => {

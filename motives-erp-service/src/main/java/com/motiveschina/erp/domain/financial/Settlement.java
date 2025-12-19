@@ -1,8 +1,6 @@
 package com.motiveschina.erp.domain.financial;
 
 import com.google.common.collect.Lists;
-import com.motiveschina.erp.domain.purchase.MaterialPurchaseFee;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
@@ -11,8 +9,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
-
-import java.math.BigDecimal;
 import java.util.List;
 
 @Entity

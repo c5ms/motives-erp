@@ -96,7 +96,7 @@
 <script setup lang="ts">
 import {onMounted, ref} from "vue";
 import {useRouter} from "vue-router";
-import {Check, CheckOne, Search, Undo, Back} from "@icon-park/vue-next";
+import {CheckOne, Search, Undo, Back} from "@icon-park/vue-next";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
@@ -118,7 +118,7 @@ import Notifier from "@/framework/util/Notifier.ts";
 
 const purchaseSettlementGrid = useDataGrid<PurchaseSettlementDto>();
 const purchaseSettlementGridParams = useDataGridParams<PurchaseSettlementQuery>({});
-const {id, backToList, openById, onBackToList} = useOpenById()
+const {id, openById, onBackToList} = useOpenById()
 const selectedSettlementId = ref<number | undefined>();
 const router = useRouter();
 

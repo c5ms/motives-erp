@@ -3,9 +3,12 @@
     <div class="space-y-1" v-if="purchaseSettlementDetail">
       <app-panel title="结算信息" :icon="FileText" :is-loading="isLoading">
         <template #title>
-          <span>结算单1</span>
+          <span>结算单</span>
           <span v-if="orderNo" class="ml-2">{{ orderNo }}</span>
-          <app-dict-render class="ml-2" :dictionary="SysDictionary.SettlementStatus" :value="purchaseSettlementDetail?.status"/>
+          <app-dict-render class="ml-2" :dictionary="SysDictionary.SettlementOrderStatus" :value="currentOrder?.status"/>
+        </template>
+        <template #buttons>
+          <el-button type="success" :icon="Check" @click="handleSubmit" :loading="submitLoading.isLoading" :disabled="!canSubmit">提交</el-button>
         </template>
         <div>
           <el-form label-width="10em" class="pr-24">
@@ -22,11 +25,8 @@
               <el-form-item label="客户">
                 <span>{{ purchaseSettlementDetail?.customer?.shortName || purchaseSettlementDetail?.customer?.name || '-' }}</span>
               </el-form-item>
-              <el-form-item label="结算类型">
-                <app-dict-render :dictionary="SysDictionary.PurchaseSettlementBizType" :value="purchaseSettlementDetail?.type"/>
-              </el-form-item>
-              <el-form-item label="结算状态">
-                <app-dict-render :dictionary="SysDictionary.SettlementStatus" :value="purchaseSettlementDetail?.status"/>
+              <el-form-item label="生成时间">
+                <span>{{ purchaseSettlementDetail?.createAt || '-' }}</span>
               </el-form-item>
               <el-form-item label="付款币种">
                 <app-dict-render :dictionary="bizDictionary.Currency" :value="purchaseSettlementDetail?.currency"/>
@@ -34,6 +34,9 @@
               <el-form-item label="结汇方式">
                 <app-dict-render :dictionary="bizDictionary.PaymentMethod" :value="purchaseSettlementDetail?.paymentMethod"/>
               </el-form-item>
+              <el-form-item label="结算类型">
+                <app-dict-render :dictionary="SysDictionary.PurchaseSettlementBizType" :value="purchaseSettlementDetail?.type"/>
+              </el-form-item>   
               <el-form-item label="合同金额">
                 <span>{{ utils.formatter.money(purchaseSettlementDetail!.contractAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
               </el-form-item>
@@ -55,12 +58,9 @@
               <el-form-item label="未付金额">
                 <span>{{ utils.formatter.money(purchaseSettlementDetail!.unpaidAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
               </el-form-item>
-              <el-form-item label="结算中`金额">
+              <el-form-item label="结算中金额">
                 <span>{{ utils.formatter.money(purchaseSettlementDetail!.pendingAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
-              </el-form-item>
-              <el-form-item label="生成时间">
-                <span>{{ purchaseSettlementDetail?.createAt || '-' }}</span>
-              </el-form-item>
+              </el-form-item> 
             </div>
           </el-form>
         </div>
@@ -95,16 +95,17 @@
 </template>
 
 <script setup lang="ts">
-import {ref, nextTick} from "vue";
+import {computed, ref, nextTick} from "vue";
 import {useRouteQuery} from "@vueuse/router";
 import {useRouter} from "vue-router";
 import AppPage from "@/framework/component/AppPage.vue";
 import type PurchaseSettlementDto from "@/application/model/dto/PurchaseSettlementDto";
 import type PurchaseSettlementItemDto from "@/application/model/dto/PurchaseSettlementItemDto";
 import type PurchaseSettlementOtherFeeDto from "@/application/model/dto/PurchaseSettlementOtherFeeDto";
+import type SettlementOrderDto from "@/application/model/dto/SettlementOrderDto";
 import purchaseSettlementApi from "@/application/api/purchaseSettlementApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import {FileText} from "@icon-park/vue-next";
+import {Check, FileText} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
@@ -112,6 +113,7 @@ import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import PurchaseSettlementItems from "@/application/view/component/settlement/PurchaseSettlementItems.vue";
 import PurchaseSettlementOtherFeeItems from "@/application/view/component/settlement/PurchaseSettlementOtherFeeItems.vue";
+import {useLoading} from "@/framework/util/UseLoading.ts";
 
 const props = defineProps<{
   id: number;
@@ -126,6 +128,36 @@ const orderId = useRouteQuery<number | undefined>('orderId', undefined, {mode: '
 const orderNo = useRouteQuery<string | undefined>('orderNo', undefined, {mode: 'push', transform: (value) => value || undefined});
 const highlightOrderId = ref<number | undefined>();
 const router = useRouter();
+const submitLoading = useLoading();
+
+const currentOrder = computed(() => {
+  if (!orderId.value || !purchaseSettlementDetail.value?.orders) {
+    return null;
+  }
+  return purchaseSettlementDetail.value.orders.find(order => order.id === orderId.value) || null;
+});
+
+const canSubmit = computed(() => {
+  return currentOrder.value?.status === 'DRAFT' && purchaseSettlementDetail.value?.status !== 'COMPLETED';
+});
+
+const handleSubmit = async () => {
+  if (!orderId.value) {
+    return;
+  }
+  await Notifier.messageConfirm('确认提交该结算单吗？');
+  try {
+    submitLoading.startLoading();
+    await purchaseSettlementApi.submitOrder(orderId.value);
+    Notifier.messageSuccess('提交成功');
+    await loadPurchaseSettlement();
+  } catch (error) {
+    console.error('提交结算单失败:', error);
+    Notifier.messageError('提交失败');
+  } finally {
+    submitLoading.finishLoading();
+  }
+};
 
 const loadPurchaseSettlement = async () => {
   try {
