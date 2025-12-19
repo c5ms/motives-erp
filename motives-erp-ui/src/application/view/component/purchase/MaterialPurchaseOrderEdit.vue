@@ -116,20 +116,8 @@
 
         </div>
       </app-panel>
-      <el-tabs type="border-card">
-        <el-tab-pane label="采购项目">
-          <material-purchase-order-items v-if="orderDetail.data" :order="orderDetail.data" @saved="handleItemsSaved"/>
-        </el-tab-pane>
-        <el-tab-pane label="采购合同">
-          <material-purchase-order-contract v-if="orderDetail.data"
-                                            :contract="orderDetail.data.materialPurchaseContract!"
-                                            :order-id="orderDetail.data.id!"
-                                            :order-status="orderDetail.data.status"
-                                            @saved="loadOrder"
-                                            @submitted="loadOrder"
-                                            @revoked="loadOrder"/>
-        </el-tab-pane>
-      </el-tabs>
+      <material-purchase-order-items v-if="orderDetail.data" :order="orderDetail.data" @saved="handleItemsSaved"/>
+      <material-delivery-notes v-if="orderDetail.data" :order="orderDetail.data" @saved="handleItemsSaved"/>
     </div>
   </app-page>
 </template>
@@ -146,7 +134,7 @@ import AppDictRender from "@/framework/component/AppDictRender.vue";
 // @ts-ignore
 import MaterialPurchaseOrderItems from "@/application/view/component/purchase/MaterialPurchaseOrderItems.vue";
 // @ts-ignore
-import MaterialPurchaseOrderContract from "@/application/view/component/purchase/MaterialPurchaseOrderContract.vue";
+import MaterialDeliveryNotes from "@/application/view/component/purchase/MaterialDeliveryNotes.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import SupplierSelect from "@/application/view/component/select/SupplierSelect.vue";
 import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";

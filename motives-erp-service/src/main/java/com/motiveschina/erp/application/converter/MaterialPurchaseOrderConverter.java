@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseOrderDto;
+import com.motiveschina.erp.application.model.vo.MaterialPurchaseOrderVo;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseOrder;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseOrderRepository;
 import lombok.RequiredArgsConstructor;
@@ -85,6 +86,23 @@ public class MaterialPurchaseOrderConverter {
             .materialPurchaseContract(materialPurchaseContractConverter.toDto(order.getMaterialPurchaseContract()))
             .createAt(order.getCreateAt())
             .updateAt(order.getUpdateAt())
+            .build();
+    }
+
+    public Optional<MaterialPurchaseOrderVo> toVo(Long id) {
+        if (id == null) {
+            return Optional.empty();
+        }
+        return materialPurchaseOrderRepository.findById(id).map(this::toVo);
+    }
+
+    public MaterialPurchaseOrderVo toVo(MaterialPurchaseOrder order) {
+        if (order == null) {
+            return null;
+        }
+        return MaterialPurchaseOrderVo.builder()
+            .id(order.getId())
+            .no(order.getNo())
             .build();
     }
 }
