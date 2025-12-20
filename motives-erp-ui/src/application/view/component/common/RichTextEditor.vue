@@ -2,7 +2,7 @@
 import {onBeforeUnmount, ref, shallowRef} from 'vue'
 import {Editor, Toolbar} from '@wangeditor-next/editor-for-vue'
 import type {IEditorConfig, IToolbarConfig} from '@wangeditor-next/editor';
-import AppBlock from "@/framework/component/AppBlock.vue";
+import AppPanel from "@/framework/component/AppPanel.vue";
 
 // 编辑器实例，必须用 shallowRef
 const editorRef = shallowRef()
@@ -18,7 +18,6 @@ const toolbarConfig: Partial<IToolbarConfig> = {
     'group-image',
     'codeBlock',
     'blockquote',
-    'fullScreen'
   ]
 
 }
@@ -44,25 +43,24 @@ const handleCreated = (editor: any) => {
 </script>
 
 <template>
-  <div class="w-full h-full border border-gray-200 flex flex-col">
+    <div class="w-full h-full border border-gray-200 flex flex-col bg-white z-50" >
       <Toolbar class="border-b border-b-gray-200"
                :editor="editorRef"
                :defaultConfig="toolbarConfig"
                :mode="mode"/>
-      <app-block>
-        <Editor style="height:100%;"
-                class="grow overflow-auto custom-editor"
-                v-model="model"
-                :defaultConfig="editorConfig"
-                :mode="mode"
-                @onCreated="handleCreated"/>
-      </app-block>
-  </div>
+      <Editor style="height:100%;"
+              class="grow overflow-auto custom-editor"
+              v-model="model"
+              :defaultConfig="editorConfig"
+              :mode="mode"
+              @onCreated="handleCreated"/>
+    </div>
 
 </template>
 
 <style>
 @import '@wangeditor-next/editor/dist/css/style.css';
+
 .custom-editor {
   h1, h2, h3, h4, h5, h6 {
     font-size: revert;

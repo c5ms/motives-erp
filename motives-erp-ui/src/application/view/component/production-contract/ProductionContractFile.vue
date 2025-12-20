@@ -1,6 +1,6 @@
 <template>
   <div class="flex space-x-2" v-if="contractDetail.isReady">
-    <app-panel title="合同条款" class="flex-1">
+    <app-panel title="合同条款" class="flex-2">
       <template #buttons>
         <el-button-group>
           <el-button type="primary" :icon="Save" @click="handleSaveContract()" v-if="contractDetail.isEditing" :loading="contractDetail.isWriting">保存</el-button>
@@ -16,19 +16,19 @@
           <span v-else>{{ contractDetail.data.clause?.name || '-' }}</span>
         </el-form-item>
         <el-form-item label="" prop="clauseContent">
-          <div class="h-156 w-full " v-if="contractDetail.isEditing">
+          <div class="h-156 w-full" v-if="contractDetail.isEditing">
             <rich-text-editor v-model="contractDetail.data.clauseContent"/>
           </div>
-          <div v-else class="border border-gray-200 w-full rounded bg-gray-50 overflow-auto p-2">
+          <div v-else class="h-auto border border-gray-200 w-full rounded bg-gray-50 overflow-auto p-2">
             <app-shadow-dom :content="contractDetail.data.clauseContent" container-class="overflow-auto"/>
           </div>
         </el-form-item>
       </el-form>
     </app-panel>
-    <app-panel title="合同文件" class="flex-2">
+    <app-panel title="合同文件" class="flex-3">
       <template #buttons>
         <el-button-group>
-          <el-button type="primary" :loading="regenerating" @click="handleRegenerateContract" :disabled="!contract.id || !canRegenerateContract">生成</el-button>
+          <el-button type="primary" :loading="regenerating" @click="handleRegenerateContract" :disabled="!contract.id || !productionContractUtils.canRegenerateContract(contractDetail.data!)">生成</el-button>
           <el-button type="primary" @click="handlePrint" :disabled="!hasContract">打印</el-button>
         </el-button-group>
       </template>
@@ -74,10 +74,6 @@ const contractDetail = useDataDetail<ProductionContractDto>(props.contract);
 const contractForm = useTemplateRef<FormInstance>('contractForm');
 const regenerating = ref(false);
 const hasContract = computed(() => !!contractDetail.data?.contractFile?.id);
-const canRegenerateContract = computed(() => {
-  return productionContractUtils.canRegenerateContract(contractDetail.data!);
-});
-
 const contractContent = ref<string>('');
 
 const loadContractContent = async () => {

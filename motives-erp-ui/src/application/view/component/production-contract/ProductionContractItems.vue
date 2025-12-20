@@ -1,7 +1,7 @@
 <template>
   <app-panel :icon="List">
     <template #title>
-      <span>合同项目</span>
+      <span>排产项目</span>
     </template>
     <template #buttons>
       <el-button type="primary" :loading="loading.isLoading" :icon="Plan" @click="handleAddSchedule()" :disabled="isReadonly">添加排产</el-button>
