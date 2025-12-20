@@ -28,6 +28,7 @@
       </template>
 
       <template #buttons>
+        <el-checkbox v-model="showDetailMode" label="显示详情" /> &nbsp;
         <el-button type="primary" :icon="Search" @click="queryProductionPlan()">查询</el-button>
         <el-button type="primary" :icon="Undo" @click="queryProductionPlan(true)">重置</el-button>
       </template>
@@ -36,7 +37,7 @@
         <el-table height="100%" row-key="id" border :data="productionPlanGrid.rows" highlight-current-row show-overflow-tooltip cell-class-name="">
           <el-table-column type="expand" width="50" v-slot="{row}">
            <div class="p-2 bg-blue-50">
-             <production-schedules :plan="row" @refresh="handleRefreshSchedule(row)"/>
+             <production-schedules :plan="row" :show-detail="showDetailMode" @refresh="handleRefreshSchedule(row)"/>
            </div>
           </el-table-column>
           <el-table-column label="ID" prop="id" width="60"/>
@@ -97,9 +98,11 @@ import AppTag from "@/framework/component/AppTag.vue";
 import utils from "@/framework/util/Utils.ts";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import SalesOrderNoRender from "@/application/view/component/order/SalesOrderNoRender.vue";
+import {ref} from "vue";
 
 const productionPlanGrid = useDataGrid<ProductionPlanDto>();
 const productionPlanGridParams = useDataGridParams<ProductionPlanQuery>({});
+const showDetailMode = ref(false);
 
 const formatMoney = (amount: number, currency?: string) => {
   return utils.formatter.money(amount, {currency: currency || 'CNY'});

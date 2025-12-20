@@ -6,7 +6,7 @@
 
     <el-empty v-if="(plan.schedules?.length||0)<=0" description="尚未排产，请点击上方排产按钮进行排产"/>
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3">
-      <app-card v-for="sc in plan.schedules" class="hover:shadow-lg transition-shadow">
+      <app-card v-for="sc in plan.schedules" >
         <template #title>
           <div class="flex items-center justify-between space-x-2">
             <div class="flex items-center space-x-2">
@@ -28,7 +28,7 @@
         <template #default>
           <div class="space-y-2">
             <div class="grid grid-cols-2 gap-2">
-              <div class="bg-blue-50 p-2 rounded border border-blue-200">
+              <div class="bg-blue-50 p-2 rounded border border-blue-300">
                 <div class="text-xs text-gray-600 mb-1">工厂交期</div>
                 <div class="font-semibold text-blue-700 space-x-2">
                   <span>{{ sc.deliveryDate || '-' }}</span>
@@ -36,7 +36,7 @@
                 </div>
 
               </div>
-              <div class="bg-green-50 p-2 rounded border border-green-200">
+              <div class="bg-green-50 p-2 rounded border border-green-300">
                 <div class="text-xs text-gray-600 mb-1">面料到场</div>
                 <div class="font-semibold text-green-700 space-x-2">
                   <span>{{ sc.fabricArrivalDate || '-' }}</span>
@@ -59,7 +59,7 @@
               </div>
             </div>
 
-            <el-table :data="sc.items" border size="small" :show-header="true">
+            <el-table v-if="props.showDetail" :data="sc.items" border size="small" :show-header="true">
               <el-table-column label="颜色" prop="salesOrderItem.color"  align="center"/>
               <el-table-column label="尺码" prop="salesOrderItem.size"  align="center"/>
               <el-table-column label="订单" prop="salesOrderItem.totalQuantity"  align="right" class-name="text-gray-600"/>
@@ -194,6 +194,7 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 
 const props = defineProps<{
   plan: ProductionPlanDto;
+  showDetail?: boolean;
 }>()
 
 const emits = defineEmits(['refresh']);
