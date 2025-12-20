@@ -116,50 +116,44 @@
             <app-field-set title="工厂及费用信息" class="border border-gray-200 p-4 rounded-lg bg-sky-50 mb-4">
               <div class="grid grid-cols-2 ">
                 <el-form-item label="生产工厂" prop="factoryId" :rules="[{required: true, message: '请选择工厂', trigger: 'change'}]" class="col-span-2">
-                  <factory-select v-model="scheduleEditor.data.factoryId" placeholder="请选择工厂" style="width: 100%" :disabled="!productionPlanService.canSchedule(plan)"/>
+                  <factory-select v-model="scheduleEditor.data.factoryId" placeholder="请选择工厂"  :disabled="!productionPlanService.canSchedule(plan)"/>
                 </el-form-item>
                 <el-form-item label="工厂交期" prop="deliveryDate" :rules="[{required: true, message: '请选择工厂交期', trigger: 'change'}]">
-                  <el-date-picker v-model="scheduleEditor.data.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择交期" style="width: 100%" :disabled="!productionPlanService.canSchedule(plan)"/>
+                  <el-date-picker v-model="scheduleEditor.data.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择交期"  :disabled="!productionPlanService.canSchedule(plan)"/>
                 </el-form-item>
                 <el-form-item label="面料到场日" prop="fabricArrivalDate" :rules="[{required: true, message: '请选择主面料到场日', trigger: 'change'}]">
-                  <el-date-picker v-model="scheduleEditor.data.fabricArrivalDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择主面料到场日" style="width: 100%" :disabled="!productionPlanService.canSchedule(plan)"/>
+                  <el-date-picker v-model="scheduleEditor.data.fabricArrivalDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择主面料到场日"  :disabled="!productionPlanService.canSchedule(plan)"/>
                 </el-form-item>
                 <el-form-item label="加工费币种" prop="currency" :rules="[{required: true, message: '请选择币种', trigger: 'change'}]">
-                  <app-dict-select v-model="scheduleEditor.data.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种" style="width: 100%" :disabled="!productionPlanService.canSchedule(plan)"/>
+                  <app-dict-select v-model="scheduleEditor.data.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种"  :disabled="!productionPlanService.canSchedule(plan)"/>
                 </el-form-item>
                 <el-form-item label="加工费单价" prop="unitPrice" :rules="[{required: true, message: '请输入单价', trigger: 'blur'}]">
-                  <el-input-number v-model="scheduleEditor.data.unitPrice" :precision="2" :min="0" :controls="false" style="width: 100%" :disabled="!productionPlanService.canSchedule(plan)"/>
+                  <el-input-number v-model="scheduleEditor.data.unitPrice" :precision="2" :min="0" :controls="false" align="left" :disabled="!productionPlanService.canSchedule(plan)"/>
                 </el-form-item>
               </div>
             </app-field-set>
           </el-form>
 
-          <div class="border border-gray-200 rounded-lg overflow-hidden">
-            <div class="bg-gray-50 px-3 py-2 border-b border-gray-200">
-              <div class="flex items-center justify-between">
-                <span class="font-semibold text-gray-700">排产明细</span>
-                <span class="text-xs text-gray-500">共 {{ scheduleEditor.data.items?.length || 0 }} 项</span>
-              </div>
-            </div>
-            <el-table :data="scheduleEditor.data.items" border stripe size="default" class="w-full">
-              <el-table-column label="颜色" prop="salesOrderItem.color" width="90" align="center" class-name="font-semibold"/>
-              <el-table-column label="尺码" prop="salesOrderItem.size" width="80" align="center" class-name="font-semibold"/>
-              <el-table-column label="订单数量" prop="salesOrderItem.totalQuantity" width="100" align="right" class-name="text-gray-600"/>
-              <el-table-column label="已排数量" prop="planItem.scheduled" width="100" align="right" class-name="text-blue-500"/>
-              <el-table-column label="待排数量" width="100" align="right" v-slot="{row}" class-name="text-orange-600 font-semibold">
-                {{ (row.planItem.demand || 0) - (row.planItem.scheduled || 0) }}
-              </el-table-column>
-              <el-table-column label="本次排产" prop="quantity" min-width="150" align="left" v-slot="{row}">
-                <el-input-number v-model="row.quantity" :step="1" :min="0" :max="(row.planItem.demand || 0) - (row.planItem.scheduled || 0)" style="width: 100%" :disabled="!productionPlanService.canSchedule(plan)"/>
-              </el-table-column>
-            </el-table>
-            <div v-if="scheduleEditor.data.items && scheduleEditor.data.items.length > 0" class="bg-gray-50 px-3 py-2 border-t border-gray-200">
-              <div class="flex items-center justify-between text-sm">
-                <span class="text-gray-600">本次排产合计：</span>
-                <span class="font-bold text-blue-600 text-lg">{{ getTotalScheduleQuantity() }} 件</span>
-              </div>
+
+          <el-table :data="scheduleEditor.data.items" border stripe >
+            <el-table-column label="颜色" prop="salesOrderItem.color" width="90" align="center" class-name="font-semibold"/>
+            <el-table-column label="尺码" prop="salesOrderItem.size" width="80" align="center" class-name="font-semibold"/>
+            <el-table-column label="订单数量" prop="salesOrderItem.totalQuantity" width="100" align="right" class-name="text-gray-600"/>
+            <el-table-column label="已排数量" prop="planItem.scheduled" width="100" align="right" class-name="text-blue-500"/>
+            <el-table-column label="待排数量" width="100" align="right" v-slot="{row}" class-name="text-orange-600 font-semibold">
+              {{ (row.planItem.demand || 0) - (row.planItem.scheduled || 0) }}
+            </el-table-column>
+            <el-table-column label="本次排产" prop="quantity" min-width="150" align="left" v-slot="{row}">
+              <el-input-number v-model="row.quantity" :step="1" :min="0" :disabled="!productionPlanService.canSchedule(plan)"/>
+            </el-table-column>
+          </el-table>
+          <div v-if="scheduleEditor.data.items && scheduleEditor.data.items.length > 0" class="bg-gray-50 px-3 py-2 border border-gray-200 mt-1">
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-gray-600">本次排产合计：</span>
+              <span class="font-bold text-blue-600 text-lg">{{ getTotalScheduleQuantity() }} 件</span>
             </div>
           </div>
+          
         </div>
       </app-editor-view>
     </app-editor-window>
