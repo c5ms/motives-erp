@@ -1,6 +1,6 @@
-import type {ThirdPartyCompanyContactDto} from "./ThirdPartyCompanyContactDto";
+import type {ThirdCompanyContactDto} from "./ThirdCompanyContactDto";
 
-export default interface ThirdPartyCompanyDto {
+export default interface ThirdCompanyDto {
   id?: number;
   version?: number;
   name?: string;
@@ -21,6 +21,5 @@ export default interface ThirdPartyCompanyDto {
   bankAccount?: string;
   remark?: string;
   status?: string;
-  contacts?: ThirdPartyCompanyContactDto[];
+  contacts?: ThirdCompanyContactDto[];
 }
-
