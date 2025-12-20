@@ -68,6 +68,8 @@ public class ProductionPlanService {
         }
         schedule.setItems(items);
 
+        productionScheduleRepository.save(schedule);
+
         plan.putSchedule(schedule);
         productionPlanRepository.save(plan);
         return schedule;
