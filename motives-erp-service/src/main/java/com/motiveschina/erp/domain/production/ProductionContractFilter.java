@@ -21,7 +21,6 @@ public final class ProductionContractFilter implements DomainFilter<ProductionCo
         return Specifications.query(ProductionContract.class)
             .and(Objects.nonNull(factoryId), (root, query, builder) -> builder.equal(root.get(ProductionContract.Fields.factory).get("id"), factoryId))
             .and(Objects.nonNull(status), (root, query, builder) -> builder.equal(root.get(ProductionContract.Fields.status), status))
-            .and((root, query, builder) -> builder.equal(root.get(ProductionContract.Fields.isDeleted), false))
             .getSpec();
     }
 }

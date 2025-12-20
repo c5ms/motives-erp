@@ -32,6 +32,7 @@ import java.util.stream.Collectors;
 @FieldNameConstants
 public class ProductionContract extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "加工合同状态无效");
+    public static final ErrorCode CANNOT_DELETE = SimpleErrorCode.of("CANNOT_DELETE", "只有草稿或撤销状态的合同可以删除");
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "factory_id", nullable = false)
@@ -92,13 +93,6 @@ public class ProductionContract extends AbstractDomainRoot {
     @Column(name = "total_quantity", nullable = false)
     private Integer totalQuantity = 0;
 
-    @Column(name = "is_deleted", nullable = false)
-    private Boolean isDeleted = false;
-
-    public void softDelete() {
-        this.isDeleted = true;
-    }
-
     public void submit() {
         AssertionUtils.must(this.status == ProductionContractStatus.DRAFT || this.status == ProductionContractStatus.REVOKED, INVALID_STATUS);
         AssertionUtils.must(isCompleted(), INVALID_STATUS.message("合同信息不完整"));
@@ -115,6 +109,10 @@ public class ProductionContract extends AbstractDomainRoot {
     public void revoke() {
         AssertionUtils.must(this.status == ProductionContractStatus.EFFECTIVE, INVALID_STATUS);
         this.status = ProductionContractStatus.REVOKED;
+    }
+
+    public boolean canDelete() {
+        return this.status == ProductionContractStatus.DRAFT || this.status == ProductionContractStatus.REVOKED;
     }
 
     public void tidy() {

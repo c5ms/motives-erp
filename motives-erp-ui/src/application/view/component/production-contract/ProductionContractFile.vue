@@ -1,11 +1,10 @@
 <template>
   <div class="flex space-x-2" v-if="contractDetail.isReady">
-    {{ props.contract?.contractFile?.id }}
     <app-panel title="合同条款" class="flex-2">
       <template #buttons>
         <el-button-group>
           <el-button type="primary" :icon="Save" @click="handleSaveContract()" v-if="contractDetail.isEditing" :loading="contractDetail.isWriting">保存</el-button>
-          <el-button type="primary" :icon="Edit" @click="contractDetail.startEdit()" v-if="!contractDetail.isEditing && productionContractUtils.canEdit(contractDetail.data!)" :loading="contractDetail.isWriting">修改</el-button>
+          <el-button type="primary" :icon="Edit" @click="contractDetail.startEdit()" v-if="permissions.canStartEdit()" :loading="contractDetail.isWriting">修改</el-button>
           <el-button type="primary" :icon="Back" @click="contractDetail.cancelEdit()" v-if="contractDetail.isEditing" :loading="contractDetail.isWriting">取消</el-button>
         </el-button-group>
       </template>
@@ -29,7 +28,7 @@
     <app-panel title="合同文件" class="flex-3">
       <template #buttons>
         <el-button-group>
-          <el-button type="primary" :loading="regenerating" @click="handleRegenerateContract" :disabled="!contract.id || !productionContractUtils.canRegenerateContract(contractDetail.data!)">生成</el-button>
+          <el-button type="primary" :loading="regenerating" @click="handleRegenerateContract" :disabled="!contract.id || !permissions.regenerate()">生成</el-button>
           <el-button type="primary" @click="handlePrint" :disabled="!hasContract">打印</el-button>
         </el-button-group>
       </template>
@@ -74,6 +73,18 @@ const contractForm = useTemplateRef<FormInstance>('contractForm');
 const regenerating = ref(false);
 const contractContent = ref<string>('');
 const hasContract = computed<boolean>(() => !!props.contract.contractFile?.id);
+
+const permissions = {
+  canStartEdit() {
+    return !contractDetail.isEditing && productionContractUtils.canEdit(contractDetail.data!);
+  },
+  edit() {
+    return productionContractUtils.canEdit(contractDetail.data!);
+  },
+  regenerate() {
+    return productionContractUtils.canRegenerateContract(contractDetail.data!);
+  }
+}
 
 const loadContractContent = async () => {
   const fileId = props.contract?.contractFile?.id;

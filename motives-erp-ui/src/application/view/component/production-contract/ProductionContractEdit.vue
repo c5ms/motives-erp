@@ -9,11 +9,11 @@
         <template #buttons>
           <el-button-group>
             <el-button type="primary" :icon="Check" @click="handleSaveContract()" v-if="contractDetail.isEditing" :loading="contractDetail.isWriting">保存</el-button>
-            <el-button type="primary" :icon="Edit" @click="contractDetail.startEdit()" v-if="!contractDetail.isEditing && productionContractUtils.canEdit(contractDetail.data!)" :loading="contractDetail.isWriting">修改</el-button>
+            <el-button type="primary" :icon="Edit" @click="contractDetail.startEdit()" v-if="permissions.canStartEdit()" :loading="contractDetail.isWriting">修改</el-button>
             <el-button type="primary" :icon="Back" @click="contractDetail.cancelEdit()" v-if="contractDetail.isEditing" :loading="contractDetail.isWriting">取消</el-button>
-            <el-button type="success" :icon="Check" @click="handleSubmit()" v-if="productionContractUtils.canSubmit(contractDetail.data!)" :loading="contractDetail.isWriting">提交</el-button>
-            <el-button type="warning" :icon="Close" @click="handleRevoke()" v-if="productionContractUtils.canRevoke(contractDetail.data!)" :loading="contractDetail.isWriting">撤销</el-button>
-            <el-button type="danger" :icon="Delete" @click="handleDelete()" v-if="productionContractUtils.canDelete(contractDetail.data!)" :loading="contractDetail.isWriting">删除</el-button>
+            <el-button type="success" :icon="Check" @click="handleSubmit()" v-if="permissions.submit()" :loading="contractDetail.isWriting">提交</el-button>
+            <el-button type="warning" :icon="Close" @click="handleRevoke()" v-if="permissions.revoke()" :loading="contractDetail.isWriting">撤销</el-button>
+            <el-button type="danger" :icon="Delete" @click="handleDelete()" v-if="permissions.delete()" :loading="contractDetail.isWriting">删除</el-button>
           </el-button-group>
         </template>
         <div v-if="contractDetail.isReady">
@@ -116,6 +116,24 @@ const emits = defineEmits(['saved', 'deleted', 'submitted', 'revoked'])
 
 const contractDetail = useDataDetail<ProductionContractDto>()
 const contractForm = useTemplateRef<FormInstance>('contractForm')
+
+const permissions = {
+  canStartEdit() {
+    return !contractDetail.isEditing && productionContractUtils.canEdit(contractDetail.data!);
+  },
+  edit() {
+    return productionContractUtils.canEdit(contractDetail.data!);
+  },
+  delete() {
+    return productionContractUtils.canDelete(contractDetail.data!);
+  },
+  submit() {
+    return productionContractUtils.canSubmit(contractDetail.data!);
+  },
+  revoke() {
+    return productionContractUtils.canRevoke(contractDetail.data!);
+  }
+}
 
 const loadContract = async () => {
   try {

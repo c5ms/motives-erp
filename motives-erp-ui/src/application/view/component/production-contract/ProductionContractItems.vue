@@ -4,7 +4,7 @@
       <span>排产项目</span>
     </template>
     <template #buttons>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Plan" @click="handleAddSchedule()" :disabled="isReadonly">添加排产</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Plan" @click="handleAddSchedule()" :disabled="!permissions.add()">添加排产</el-button>
     </template>
     <el-table :data="items" border empty-text="暂无合同项目" native-scrollbar row-key="id" show-overflow-tooltip>
       <el-table-column label="排产ID" prop="scheduleId" width="100" align="right"/>
@@ -27,7 +27,7 @@
         {{ row.totalAmount ? utils.formatter.money(row.totalAmount,{currency: row.currency}) : '' }}
       </el-table-column>
       <el-table-column label="操作" width="100" fixed="right" align="center" v-slot="{row}">
-        <el-button type="danger" :icon="Delete" @click="handleDeleteItem(row)" :loading="loading.isLoading" :disabled="isReadonly">删除</el-button>
+        <el-button type="danger" :icon="Delete" @click="handleDeleteItem(row)" :loading="loading.isLoading" :disabled="!permissions.delete(row)">删除</el-button>
       </el-table-column>
     </el-table>
     <div class="mt-2 text-right bg-white p-2">
@@ -103,9 +103,14 @@ const props = defineProps<{
   contractStatus?: string;
 }>()
 
-const isReadonly = computed(() => {
-  return props.contractStatus === ProductionContractStatus.EFFECTIVE.name;
-})
+const permissions = {
+  add() {
+    return props.contractStatus === ProductionContractStatus.DRAFT.name || props.contractStatus === ProductionContractStatus.REVOKED.name;
+  },
+  delete(item: ProductionContractItemDto) {
+    return (props.contractStatus === ProductionContractStatus.DRAFT.name || props.contractStatus === ProductionContractStatus.REVOKED.name) && !!item.id;
+  }
+}
 
 const totalQuantity = computed(() => {
   if (!props.items || !Array.isArray(props.items)) {
@@ -150,6 +155,10 @@ const scheduleGrid = useDataGrid<ProductionScheduleDto>()
 const scheduleTable = useTemplateRef<{toggleRowSelection: (row: ProductionScheduleDto) => void}>('scheduleTable')
 
 const handleAddSchedule = () => {
+  if (!permissions.add()) {
+    Notifier.messageWarning('合同已生效，不允许添加排产')
+    return
+  }
   if (!props.contractId) {
     Notifier.messageWarning('请先保存合同')
     return
@@ -206,6 +215,10 @@ const handleConfirmScheduleSelect = async () => {
 }
 
 const handleDeleteItem = async (row: ProductionContractItemDto) => {
+  if (!permissions.delete(row)) {
+    Notifier.messageWarning('合同已生效，不允许删除合同项')
+    return
+  }
   if (!row.id || !props.contractId) {
     return
   }

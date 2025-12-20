@@ -10,10 +10,7 @@ import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.plan.production.ProductionSchedule;
 import com.motiveschina.erp.domain.plan.production.ProductionScheduleRepository;
-import com.motiveschina.erp.domain.production.ProductionContract;
-import com.motiveschina.erp.domain.production.ProductionContractFilter;
-import com.motiveschina.erp.domain.production.ProductionContractGenerator;
-import com.motiveschina.erp.domain.production.ProductionContractRepository;
+import com.motiveschina.erp.domain.production.*;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +19,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
@@ -96,14 +94,9 @@ public class ProductionContractService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var contract = productionContractRepository.require(id);
-        AssertionUtils.must(contract.getStatus() == com.motiveschina.erp.domain.production.ProductionContractStatus.DRAFT || contract.getStatus() == com.motiveschina.erp.domain.production.ProductionContractStatus.REVOKED, ProductionContract.INVALID_STATUS.message("只有草稿或撤销状态的合同可以删除"));
+        AssertionUtils.must(contract.canDelete(), ProductionContract.CANNOT_DELETE);
         productionPlanManager.revoke(contract);
-        if (contract.getStatus() == com.motiveschina.erp.domain.production.ProductionContractStatus.DRAFT) {
-            productionContractRepository.delete(contract);
-        } else {
-            contract.softDelete();
-            productionContractRepository.save(contract);
-        }
+        productionContractRepository.delete(contract);
     }
 
     @Transactional(rollbackFor = Exception.class)
