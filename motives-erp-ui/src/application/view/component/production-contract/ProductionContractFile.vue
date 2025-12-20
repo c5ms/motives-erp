@@ -58,7 +58,7 @@ import ClauseSelect from "@/application/view/component/select/ClauseSelect.vue";
 import RichTextEditor from "@/application/view/component/common/RichTextEditor.vue";
 import AppHtmlRender from "@/framework/component/AppHtmlRender.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
-import productionContractUtils from "@/application/service/ProductionContractService.ts";
+import ProductionContractService from "@/application/service/ProductionContractService.ts";
 import type {FormInstance} from "element-plus";
 import type ClauseVo from "@/application/model/vo/ClauseVo.ts";
 
@@ -76,13 +76,13 @@ const hasContract = computed<boolean>(() => !!props.contract.contractFile?.id);
 
 const permissions = {
   canStartEdit() {
-    return !contractDetail.isEditing && productionContractUtils.canEdit(contractDetail.data!);
+    return !contractDetail.isEditing && ProductionContractService.canEdit(contractDetail.data!);
   },
   edit() {
-    return productionContractUtils.canEdit(contractDetail.data!);
+    return ProductionContractService.canEdit(contractDetail.data!);
   },
   regenerate() {
-    return productionContractUtils.canRegenerateContract(contractDetail.data!);
+    return ProductionContractService.canRegenerateContract(contractDetail.data!);
   }
 }
 
@@ -119,11 +119,6 @@ const handleSaveContract = async () => {
     contractDetail.endEdit();
     Notifier.messageSuccess('加工合同已保存');
     emits('saved', savedContract);
-  } catch (e) {
-    if (e !== 'cancel') {
-      console.error('保存加工合同失败:', e);
-      Notifier.messageError('保存失败: ' + (e as Error).message);
-    }
   } finally {
     contractDetail.finishWriting();
   }
@@ -141,9 +136,6 @@ const handleRegenerateContract = async () => {
     contractDetail.merge(regeneratedContract);
     Notifier.messageSuccess('加工合同文件已重新生成');
     emits('saved', regeneratedContract);
-  } catch (e) {
-    console.error('重新生成加工合同文件失败:', e);
-    Notifier.messageError('重新生成加工合同文件失败: ' + (e as Error).message);
   } finally {
     regenerating.value = false;
   }

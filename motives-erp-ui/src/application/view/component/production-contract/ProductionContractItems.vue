@@ -206,10 +206,7 @@ const handleConfirmScheduleSelect = async () => {
     Notifier.messageSuccess('添加成功')
     showScheduleSelector.value = false
     emits('saved')
-  } catch (error) {
-    console.error('添加排产失败:', error)
-    Notifier.messageError('添加失败')
-  } finally {
+  }  finally {
     loading.finishLoading()
   }
 }
@@ -228,10 +225,7 @@ const handleDeleteItem = async (row: ProductionContractItemDto) => {
     await productionContractApi.removeItem(props.contractId, row.id)
     Notifier.messageSuccess('删除成功')
     emits('saved')
-  } catch (error) {
-    console.error('删除合同项失败:', error)
-    Notifier.messageError('删除失败')
-  } finally {
+  }  finally {
     loading.finishLoading()
   }
 }

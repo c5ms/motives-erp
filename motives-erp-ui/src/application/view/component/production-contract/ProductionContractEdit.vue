@@ -164,12 +164,7 @@ const handleSaveContract = async () => {
     contractDetail.endEdit()
     notifier.messageSuccess("加工合同信息已保存");
     emits('saved');
-  } catch (e) {
-    if (e !== 'cancel') {
-      console.error('保存加工合同失败:', e);
-      notifier.messageError("保存失败: " + (e as Error).message);
-    }
-  } finally {
+  }  finally {
     contractDetail.finishWriting();
   }
 }
