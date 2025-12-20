@@ -133,8 +133,6 @@
               </div>
             </app-field-set>
           </el-form>
-
-
           <el-table :data="scheduleEditor.data.items" border stripe >
             <el-table-column label="颜色" prop="salesOrderItem.color" width="90" align="center" class-name="font-semibold"/>
             <el-table-column label="尺码" prop="salesOrderItem.size" width="80" align="center" class-name="font-semibold"/>
@@ -143,17 +141,16 @@
             <el-table-column label="待排数量" width="100" align="right" v-slot="{row}" class-name="text-orange-600 font-semibold">
               {{ (row.planItem.demand || 0) - (row.planItem.scheduled || 0) }}
             </el-table-column>
-            <el-table-column label="本次排产" prop="quantity" min-width="150" align="left" v-slot="{row}">
+            <el-table-column label="排产数量" prop="quantity" min-width="150" align="left" v-slot="{row}">
               <el-input-number v-model="row.quantity" :step="1" :min="0" :disabled="!productionPlanService.canSchedule(plan)"/>
             </el-table-column>
           </el-table>
           <div v-if="scheduleEditor.data.items && scheduleEditor.data.items.length > 0" class="bg-gray-50 px-3 py-2 border border-gray-200 mt-1">
             <div class="flex items-center justify-between text-sm">
-              <span class="text-gray-600">本次排产合计：</span>
+              <span class="text-gray-600">排产数量合计：</span>
               <span class="font-bold text-blue-600 text-lg">{{ getTotalScheduleQuantity() }} 件</span>
             </div>
           </div>
-          
         </div>
       </app-editor-view>
     </app-editor-window>
@@ -175,7 +172,6 @@ import useDataEditor from "@/framework/util/useDataEditor.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import type {FormInstance} from "element-plus";
-
 import type ProductionPlanDto from "@/application/model/dto/ProductionPlanDto.ts";
 import AppCard from "@/framework/component/AppCard.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";

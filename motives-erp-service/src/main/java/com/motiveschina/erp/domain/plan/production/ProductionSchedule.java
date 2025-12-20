@@ -118,7 +118,6 @@ public class ProductionSchedule {
         return this;
     }
 
-
     public Optional<ProductionScheduleItem> findItem(Long itemId) {
         return this.items.stream()
             .filter(item -> Objects.equals(item.getId(), itemId))
