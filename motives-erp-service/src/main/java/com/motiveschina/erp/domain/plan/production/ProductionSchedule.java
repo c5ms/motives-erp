@@ -61,7 +61,6 @@ public class ProductionSchedule {
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductionScheduleItem> items = new ArrayList<>();
 
-
     /**
      * 交期
      */
