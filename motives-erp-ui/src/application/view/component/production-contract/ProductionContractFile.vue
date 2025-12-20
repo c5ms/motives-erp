@@ -15,9 +15,13 @@
                          @change="handleClauseChange"/>
           <span v-else>{{ contractDetail.data.clause?.name || '-' }}</span>
         </el-form-item>
-        <el-form-item label="条款内容" prop="clauseContent">
-          <rich-text-editor v-if="contractDetail.isEditing" v-model="contractDetail.data.clauseContent"/>
-          <div v-else class="whitespace-pre-line min-h-10" v-html="contractDetail.data.clauseContent"></div>
+        <el-form-item label="" prop="clauseContent">
+          <div class="h-156 w-full " v-if="contractDetail.isEditing">
+            <rich-text-editor v-model="contractDetail.data.clauseContent"/>
+          </div>
+          <div v-else class="border border-gray-200 w-full rounded bg-gray-50 overflow-auto p-2">
+            <app-shadow-dom :content="contractDetail.data.clauseContent" container-class="overflow-auto"/>
+          </div>
         </el-form-item>
       </el-form>
     </app-panel>
