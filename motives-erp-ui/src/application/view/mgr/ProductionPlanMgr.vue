@@ -99,11 +99,11 @@ import AppIcon from "@/framework/component/AppIcon.vue";
 import SalesOrderNoRender from "@/application/view/component/order/SalesOrderNoRender.vue";
 
 const productionPlanGrid = useDataGrid<ProductionPlanDto>();
+const productionPlanGridParams = useDataGridParams<ProductionPlanQuery>({});
 
 const formatMoney = (amount: number, currency?: string) => {
   return utils.formatter.money(amount, {currency: currency || 'CNY'});
 };
-const productionPlanGridParams = useDataGridParams<ProductionPlanQuery>({});
 
 const queryProductionPlan = async (reset: boolean = false) => {
   try {
@@ -130,7 +130,6 @@ const handleCompleteSchedule = async (row: ProductionPlanDto) => {
   await Notifier.messageConfirm('确认完成排产吗？完成后将标记该生产计划的排产状态为已完成。');
   const updated = await productionPlanApi.completeSchedule(row.id!);
   Object.assign(row, updated);
-  Notifier.messageSuccess('排产已完成');
 
 };
 
@@ -138,21 +137,18 @@ const handlePendingSchedule = async (row: ProductionPlanDto) => {
   await Notifier.messageConfirm('确认重排吗？重排后将允许修改该生产计划的排产记录。');
   const updated = await productionPlanApi.pendingSchedule(row.id!);
   Object.assign(row, updated);
-  Notifier.messageSuccess('已重排');
 };
 
 const handleCompleteProduction = async (row: ProductionPlanDto) => {
   await Notifier.messageConfirm('确认完成生产吗？完成后将标记该生产计划的生产状态为已完成。');
   const updated = await productionPlanApi.completeProduction(row.id!);
   Object.assign(row, updated);
-  Notifier.messageSuccess('生产已完成');
 };
 
 const handlePendingProduction = async (row: ProductionPlanDto) => {
   await Notifier.messageConfirm('确认继续生产吗？继续后将允许修改该生产计划的生产记录。');
   const updated = await productionPlanApi.pendingProduction(row.id!);
   Object.assign(row, updated);
-  Notifier.messageSuccess('已继续');
 };
 
 queryProductionPlan();

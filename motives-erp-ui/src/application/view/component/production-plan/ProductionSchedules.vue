@@ -1,28 +1,28 @@
 <template>
-  <div>
-<!--    <app-toolbar>-->
-<!--      <el-button type="primary" :icon="Plus" @click="handleAdd" :disabled="!plan?.id || !productionPlanService.canSchedule(plan)">新增排产</el-button>-->
-<!--    </app-toolbar>-->
+  <app-panel title="排产表" :icon="Schedule" :allow-maximize="false" >
+    <template #buttons>
+      <el-button type="primary" :icon="AddOne" @click="handleAdd" :disabled="!permissions.add()">排产</el-button>
+    </template>
 
     <el-empty v-if="(plan.schedules?.length||0)<=0" description="尚未排产"/>
-    <div v-else class="mt-2 grid grid-cols-4 gap-1 md:grid-cols-3 2xl:grid-cols-4">
+    <div class="grid grid-cols-4 gap-1 md:grid-cols-3 2xl:grid-cols-4">
       <app-card v-for="sc in plan.schedules">
         <template #title>
           <div class=" space-x-2 text-sm justify-center">
-            <span>#{{sc.id}}</span>
+            <span>#{{ sc.id }}</span>
             <span>{{ sc.factory?.name }}</span>
             <span>{{ sc.quantity }} 件</span>
           </div>
         </template>
         <template #buttons>
           <el-button-group>
-            <el-button v-if="productionPlanService.canSchedule(plan) && productionScheduleService.canEdit(sc)" type="primary" :icon="Edit" @click="handleEdit(sc)"></el-button>
-            <el-button v-if="productionScheduleService.canDelete(sc)" type="danger" :icon="Delete" @click="handleDelete(sc)"></el-button>
+            <el-button v-if="permissions.edit( sc)" type="primary" :icon="Setting" @click="handleEdit(sc)"></el-button>
+            <el-button v-if="permissions.delete( sc)" type="danger" :icon="Delete" @click="handleDelete(sc)"></el-button>
           </el-button-group>
         </template>
         <template #default>
           <div class="space-y-1">
-            <el-descriptions :column="2" size="small" border>
+            <el-descriptions :column="2"  border>
               <el-descriptions-item label="工厂交期">
                 <span>{{ sc.deliveryDate || '-' }}</span>
                 <span class="text-gray-500 ml-1" v-if="sc.deliveryDate">({{ utils.formatter.timeAge(sc.deliveryDate!) }})</span>
@@ -46,10 +46,10 @@
           </div>
         </template>
         <template #footer>
-         <div class="space-x-1">
-           <app-tag type="success" v-if="sc.contracted">已签合同</app-tag>
-           <app-tag type="warning" v-if="!sc.contracted">未签合同</app-tag>
-         </div>
+          <div class="space-x-1">
+            <app-tag type="success" v-if="sc.contracted">已签合同</app-tag>
+            <app-tag type="warning" v-if="!sc.contracted">未签合同</app-tag>
+          </div>
         </template>
       </app-card>
     </div>
@@ -116,13 +116,13 @@
         </div>
       </app-editor-view>
     </app-editor-window>
-  </div>
+  </app-panel>
 </template>
 
 <script setup lang="ts">
 import Notifier from "@/framework/util/Notifier.ts";
 import {useTemplateRef} from "vue";
-import {Delete, Edit, Plus, Save, UpSquare} from "@icon-park/vue-next";
+import {Delete, AddItem, Save, Schedule, Setting, UpSquare, AddOne} from "@icon-park/vue-next";
 import type ProductionScheduleDto from "@/application/model/dto/ProductionScheduleDto.ts";
 import type ProductionScheduleItemDto from "@/application/model/dto/ProductionScheduleItemDto.ts";
 import type ProductionPlanItemDto from "@/application/model/dto/ProductionPlanItemDto.ts";
@@ -138,14 +138,14 @@ import type {FormInstance} from "element-plus";
 import type ProductionPlanDto from "@/application/model/dto/ProductionPlanDto.ts";
 import AppCard from "@/framework/component/AppCard.vue";
 import AppToolbar from "@/framework/component/AppToolbar.vue";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppFieldSet from "@/framework/component/AppFieldSet.vue";
 import AppTag from "@/framework/component/AppTag.vue";
 import SalesOrderNoRender from "@/application/view/component/order/SalesOrderNoRender.vue";
+import AppPage from "@/framework/component/AppPage.vue";
+import AppPanel from "@/framework/component/AppPanel.vue";
 
 const props = defineProps<{
   plan: ProductionPlanDto;
@@ -155,6 +155,18 @@ const emits = defineEmits(['refresh']);
 
 const scheduleEditor = useDataEditor<ProductionScheduleDto>();
 const scheduleFormRef = useTemplateRef<FormInstance>('scheduleFormRef');
+
+const permissions = {
+  add() {
+    return productionPlanService.canSchedule(props.plan);
+  },
+  edit(sc: ProductionScheduleDto) {
+    return productionPlanService.canSchedule(props.plan) && productionScheduleService.canEdit(sc);
+  },
+  delete(sc: ProductionScheduleDto) {
+    return productionPlanService.canSchedule(props.plan) && productionScheduleService.canDelete(sc)
+  }
+}
 
 const handleAdd = () => {
   if (!productionPlanService.canSchedule(props.plan)) {
@@ -220,7 +232,6 @@ const handleDelete = async (schedule: ProductionScheduleDto) => {
   Notifier.messageSuccess('排产记录已删除');
   emits('refresh');
 };
-
 
 const handleMaxSchedule = () => {
   if (!productionPlanService.canSchedule(props.plan)) {

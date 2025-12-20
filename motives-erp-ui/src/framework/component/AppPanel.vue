@@ -113,7 +113,7 @@ watch(() => props.collapsed, (newValue) => {
 }
 
 .app-panel {
-  @apply overflow-hidden  bg-white rounded-lg  border border-gray-200 ;
+  @apply overflow-hidden  bg-white rounded-lg  border border-gray-200;
 
   &.is-full {
     @apply fixed left-0 top-0 w-full h-full z-50 bg-white p-2 border-0;
