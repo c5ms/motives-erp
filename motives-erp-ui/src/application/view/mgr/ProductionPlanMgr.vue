@@ -1,12 +1,12 @@
 <template>
   <app-page>
-    <app-grid-view :grid="productionPlanGrid" @query="queryProductionPlan" query-form-label-width="5em" pagination show-query-form >
+    <app-grid-view :grid="productionPlanGrid" @query="queryProductionPlan" query-form-label-width="4em" pagination show-query-form >
 
       <template #form>
-        <app-grid-params-field label="客户">
+        <app-grid-params-field label="客户" >
           <customer-select v-model="productionPlanGridParams.query.customerId" clearable placeholder="全部"/>
         </app-grid-params-field>
-        <app-grid-params-field label="款号">
+        <app-grid-params-field label="款号" >
           <el-input v-model.trim="productionPlanGridParams.query.styleNo" clearable placeholder="请输入款号"/>
         </app-grid-params-field>
         <app-grid-params-field label="排产完成">

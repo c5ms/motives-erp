@@ -21,7 +21,7 @@
       </template>
 
       <template #title>
-        <el-button type="warning" :icon="Check" @click="handleRandomFulfill" :disabled="!selectedPlanId">随机满足物料</el-button>
+<!--        <el-button type="warning" :icon="Check" @click="handleRandomFulfill" :disabled="!selectedPlanId">随机满足物料</el-button>-->
       </template>
 
       <template #buttons>
@@ -68,11 +68,9 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import materialPlanApi from "@/application/api/materialPlanApi.ts";
-import devTestApi from "@/application/api/devTestApi.ts";
 import type MaterialPlanDto from "@/application/model/dto/MaterialPlanDto";
 import type MaterialPlanQuery from "@/application/model/query/MaterialPlanQuery";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import {SystemFormats} from "@/application/common/const.ts";
 import ProgressLine from "@/application/view/component/common/ProgressLine.vue";
 import SalesOrderNoRender from "@/application/view/component/order/SalesOrderNoRender.vue";
 

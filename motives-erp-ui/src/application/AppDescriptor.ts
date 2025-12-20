@@ -24,7 +24,6 @@ import MaterialPlanMgr from "@/application/view/mgr/MaterialPlanMgr.vue";
 import StyleMgr from "@/application/view/mgr/StyleMgr.vue";
 import SysFileMgr from "@/application/view/mgr/SysFileMgr.vue";
 import PurchaseSettlement from "@/application/view/mgr/PurchaseSettlement.vue";
-import DevTestMgr from "@/application/view/mgr/DevTestMgr.vue";
 import NotFound from "@/application/page/NotFound.vue";
 import MaterialPurchaseOrderMgr from "@/application/view/mgr/MaterialPurchaseOrderMgr.vue";
 import ProductionContractMgr from "@/application/view/mgr/ProductionContractMgr.vue";
@@ -44,7 +43,6 @@ export default createApplication({
         {label: "审批任务", name: SystemPages.approval_task_mgr, path: "/ReviewTaskMgr", component: Todo, isDeveloping: true},
         {label: "审批办理", name: SystemPages.approval_flow_mgr, path: "/ReviewFlowMgr", component: Todo, isDeveloping: true},
         {label: "部门管理", name: SystemPages.system_dept_mgr, path: "/DepartmentMgr", component: Todo, isDeveloping: true},
-        {label: "开发测试", name: SystemPages.dev_test_mgr, path: "/DevTestMgr", component: DevTestMgr},
       ]
     },
     {
