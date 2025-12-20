@@ -1,81 +1,119 @@
 <template>
-  <app-panel title="排产表" :icon="Schedule" :allow-maximize="false" >
+  <app-panel title="排产表" :icon="Schedule" :allow-maximize="false">
     <template #buttons>
       <el-button type="primary" :icon="AddOne" @click="handleAdd" :disabled="!permissions.add()">排产</el-button>
     </template>
 
-    <el-empty v-if="(plan.schedules?.length||0)<=0" description="尚未排产"/>
-    <div class="grid grid-cols-4 gap-1 md:grid-cols-3 2xl:grid-cols-4">
-      <app-card v-for="sc in plan.schedules">
+    <el-empty v-if="(plan.schedules?.length||0)<=0" description="尚未排产，请点击上方排产按钮进行排产"/>
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3">
+      <app-card v-for="sc in plan.schedules" class="hover:shadow-lg transition-shadow">
         <template #title>
-          <div class=" space-x-2 text-sm justify-center">
-            <span>#{{ sc.id }}</span>
-            <span>{{ sc.factory?.name }}</span>
-            <span>{{ sc.quantity }} 件</span>
+          <div class="flex items-center justify-between space-x-2">
+            <div class="flex items-center space-x-2">
+              <span class="text-xs text-gray-500 font-mono">#{{ sc.id }}</span>
+              <span class="font-semibold text-blue-500">{{ sc.factory?.name }}</span>
+            </div>
+            <div class="flex items-center space-x-1">
+              <span class="text-sm font-bold text-orange-600">{{ sc.quantity || 0 }}</span>
+              <span class="text-xs text-gray-500">件</span>
+            </div>
           </div>
         </template>
         <template #buttons>
           <el-button-group>
-            <el-button v-if="permissions.edit( sc)" type="primary" :icon="Setting" @click="handleEdit(sc)"></el-button>
-            <el-button v-if="permissions.delete( sc)" type="danger" :icon="Delete" @click="handleDelete(sc)"></el-button>
+            <el-button v-if="permissions.edit(sc)" type="primary" size="small" :icon="Setting" @click="handleEdit(sc)" title="编辑排产"></el-button>
+            <el-button v-if="permissions.delete(sc)" type="danger" size="small" :icon="Delete" @click="handleDelete(sc)" title="删除排产"></el-button>
           </el-button-group>
         </template>
         <template #default>
-          <div class="space-y-1">
-            <el-descriptions :column="2"  border>
-              <el-descriptions-item label="工厂交期">
-                <span>{{ sc.deliveryDate || '-' }}</span>
-                <span class="text-gray-500 ml-1" v-if="sc.deliveryDate">({{ utils.formatter.timeAge(sc.deliveryDate!) }})</span>
-              </el-descriptions-item>
-              <el-descriptions-item label="主面料">
-                <span>{{ sc.fabricArrivalDate || '-' }}</span>
-                <span class="text-gray-500 ml-1" v-if="sc.fabricArrivalDate">({{ utils.formatter.timeAge(sc.fabricArrivalDate!) }})</span>
-              </el-descriptions-item>
-              <el-descriptions-item label="加工费" :span="2">
-              <span class="font-bold text-red-600">
-                {{ sc.quantity || 0 }}件 × {{ sc.unitPrice ? utils.formatter.money(sc.unitPrice, {currency: sc.currency}) : '-' }}/件 = {{ sc.totalAmount ? utils.formatter.money(sc.totalAmount, {currency: sc.currency}) : '-' }}
-              </span>
-              </el-descriptions-item>
-            </el-descriptions>
-            <el-table :data="sc.items" border style="width: 100%">
-              <el-table-column label="颜色" prop="salesOrderItem.color"/>
-              <el-table-column label="尺码" prop="salesOrderItem.size"/>
-              <el-table-column label="订单数量" prop="salesOrderItem.totalQuantity" width="80" align="right"/>
-              <el-table-column label="排产数量" prop="quantity" width="80" class-name="text-blue-500 font-bold" align="right"/>
+          <div class="space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <div class="bg-blue-50 p-2 rounded border border-blue-200">
+                <div class="text-xs text-gray-600 mb-1">工厂交期</div>
+                <div class="font-semibold text-blue-700 space-x-2">
+                  <span>{{ sc.deliveryDate || '-' }}</span>
+                  <span v-if="sc.deliveryDate" class="text-xs text-gray-500 mt-0.5">{{ utils.formatter.timeAge(sc.deliveryDate!) }}</span>
+                </div>
+
+              </div>
+              <div class="bg-green-50 p-2 rounded border border-green-200">
+                <div class="text-xs text-gray-600 mb-1">面料到场</div>
+                <div class="font-semibold text-green-700 space-x-2">
+                  <span>{{ sc.fabricArrivalDate || '-' }}</span>
+                  <span v-if="sc.fabricArrivalDate" class="text-xs text-gray-500 mt-0.5">{{ utils.formatter.timeAge(sc.fabricArrivalDate!) }}</span></div>
+              </div>
+            </div>
+            <div class="bg-orange-50 p-2 rounded border border-orange-200">
+              <div class="text-xs text-gray-600 mb-1">加工费用</div>
+              <div class="space-y-0.5">
+                <div class="text-sm">
+                  <span class="font-semibold">{{ sc.quantity || 0 }}</span>
+                  <span class="text-gray-500"> 件 × </span>
+                  <span class="font-semibold text-orange-600">{{ sc.unitPrice ? utils.formatter.money(sc.unitPrice, {currency: sc.currency}) : '-' }}</span>
+                  <span class="text-gray-500"> /件</span>
+                  <span class="text-base font-bold text-orange-600 pt-1">
+                    = {{ sc.totalAmount ? utils.formatter.money(sc.totalAmount, {currency: sc.currency}) : '-' }}
+                  </span>
+                </div>
+
+              </div>
+            </div>
+
+            <el-table :data="sc.items" border size="small" :show-header="true">
+              <el-table-column label="颜色" prop="salesOrderItem.color"  align="center"/>
+              <el-table-column label="尺码" prop="salesOrderItem.size"  align="center"/>
+              <el-table-column label="订单" prop="salesOrderItem.totalQuantity"  align="right" class-name="text-gray-600"/>
+              <el-table-column label="排产" prop="quantity"  align="left" class-name="text-blue-600 font-bold"/>
             </el-table>
+
           </div>
         </template>
         <template #footer>
-          <div class="space-x-1">
-            <app-tag type="success" v-if="sc.contracted">已签合同</app-tag>
-            <app-tag type="warning" v-if="!sc.contracted">未签合同</app-tag>
+          <div class="flex items-center justify-between">
+            <div class="space-x-1">
+              <app-tag type="success" size="small" v-if="sc.contracted">已签合同</app-tag>
+              <app-tag type="warning" size="small" v-else>未签合同</app-tag>
+            </div>
+            <div class="text-xs text-gray-500">
+              共 {{ sc.items?.length || 0 }} 个明细
+            </div>
           </div>
         </template>
       </app-card>
     </div>
 
-    <app-editor-window width="800px" height="800px" :editor="scheduleEditor" title="排产计划">
+    <app-editor-window width="900px" height="850px" :editor="scheduleEditor" title="排产计划">
       <app-editor-view :editor="scheduleEditor" @save="saveSchedule" show-logs>
         <template #buttons>
           <el-button-group>
-            <el-button :loading="scheduleEditor.isWriting" @click="handleMaxSchedule" :icon="UpSquare" :disabled="!productionPlanService.canSchedule(plan)">全量排产</el-button>
-            <el-button :loading="scheduleEditor.isWriting" @click="saveSchedule" :icon="Save" :disabled="!productionPlanService.canSchedule(plan) || !productionScheduleService.canEdit(scheduleEditor.data)">保存排产</el-button>
+            <el-button :loading="scheduleEditor.isWriting" @click="handleMaxSchedule" :icon="UpSquare" :disabled="!productionPlanService.canSchedule(plan)" type="info">全量排产</el-button>
+            <el-button :loading="scheduleEditor.isWriting" @click="saveSchedule" :icon="Save" :disabled="!productionPlanService.canSchedule(plan) || !productionScheduleService.canEdit(scheduleEditor.data)" type="primary">保存排产</el-button>
           </el-button-group>
         </template>
-        <div class="px-4">
-          <el-descriptions :column="2" border class="mb-4">
-            <el-descriptions-item label="订单编号">
-              <sales-order-no-render v-if="plan.salesOrder?.no" :no="plan.salesOrder.no"/>
-              <span v-else class="text-gray-400">-</span>
-            </el-descriptions-item>
-            <el-descriptions-item label="客户订单号">{{ plan.salesOrder?.customerOrderNo || '-' }}{{ plan.salesOrder?.customerOrderItemNo ? '-' + plan.salesOrder.customerOrderItemNo : '' }}</el-descriptions-item>
-            <el-descriptions-item label="客户">{{ plan.customer?.name || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="款号">{{ plan.styleNo || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="订单件数">{{ plan.salesOrder?.totalQuantity || 0 }}</el-descriptions-item>
-            <el-descriptions-item label="订单交期">{{ plan.salesOrder?.deliveryDate || '-' }}</el-descriptions-item>
-          </el-descriptions>
-          <el-form ref="scheduleFormRef" :model="scheduleEditor.data" @submit.prevent label-width="8em">
-            <app-field-set title="工厂及费用" CLASS="border border-gray-200 p-3 rounded bg-sky-50">
+        <div class="px-4 py-2">
+          <div class="bg-gradient-to-r from-blue-50 to-sky-50 border border-blue-200 rounded-lg p-3 mb-4">
+            <el-descriptions :column="2" border size="small">
+              <el-descriptions-item label="订单编号">
+                <sales-order-no-render v-if="plan.salesOrder?.no" :no="plan.salesOrder.no"/>
+                <span v-else class="text-gray-400">-</span>
+              </el-descriptions-item>
+              <el-descriptions-item label="客户订单号">
+                <span class="font-semibold">{{ plan.salesOrder?.customerOrderNo || '-' }}{{ plan.salesOrder?.customerOrderItemNo ? '-' + plan.salesOrder.customerOrderItemNo : '' }}</span>
+              </el-descriptions-item>
+              <el-descriptions-item label="客户">{{ plan.customer?.name || '-' }}</el-descriptions-item>
+              <el-descriptions-item label="款号">
+                <span class="font-mono font-semibold">{{ plan.styleNo || '-' }}</span>
+              </el-descriptions-item>
+              <el-descriptions-item label="订单件数">
+                <span class="font-semibold text-blue-600">{{ plan.salesOrder?.totalQuantity || 0 }}</span>
+              </el-descriptions-item>
+              <el-descriptions-item label="订单交期">
+                <span class="font-semibold">{{ plan.salesOrder?.deliveryDate || '-' }}</span>
+              </el-descriptions-item>
+            </el-descriptions>
+          </div>
+          <el-form ref="scheduleFormRef" :model="scheduleEditor.data" @submit.prevent label-width="9em">
+            <app-field-set title="工厂及费用信息" class="border border-gray-200 p-4 rounded-lg bg-sky-50 mb-4">
               <div class="grid grid-cols-2 ">
                 <el-form-item label="生产工厂" prop="factoryId" :rules="[{required: true, message: '请选择工厂', trigger: 'change'}]" class="col-span-2">
                   <factory-select v-model="scheduleEditor.data.factoryId" placeholder="请选择工厂" style="width: 100%" :disabled="!productionPlanService.canSchedule(plan)"/>
@@ -86,9 +124,6 @@
                 <el-form-item label="面料到场日" prop="fabricArrivalDate" :rules="[{required: true, message: '请选择主面料到场日', trigger: 'change'}]">
                   <el-date-picker v-model="scheduleEditor.data.fabricArrivalDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择主面料到场日" style="width: 100%" :disabled="!productionPlanService.canSchedule(plan)"/>
                 </el-form-item>
-              </div>
-
-              <div class="grid grid-cols-2">
                 <el-form-item label="加工费币种" prop="currency" :rules="[{required: true, message: '请选择币种', trigger: 'change'}]">
                   <app-dict-select v-model="scheduleEditor.data.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种" style="width: 100%" :disabled="!productionPlanService.canSchedule(plan)"/>
                 </el-form-item>
@@ -99,19 +134,31 @@
             </app-field-set>
           </el-form>
 
-          <div class="mt-1">
-            <el-table :data="scheduleEditor.data.items" border>
-              <el-table-column label="颜色" prop="salesOrderItem.color" width="100"/>
-              <el-table-column label="尺码" prop="salesOrderItem.size" width="80"/>
-              <el-table-column label="订单数量" prop="salesOrderItem.totalQuantity" width="100" align="right"/>
-              <el-table-column label="已排数量" prop="planItem.scheduled" width="100" align="right"/>
-              <el-table-column label="待排数量" prop="produced" width="100" align="right" v-slot="{row}">
+          <div class="border border-gray-200 rounded-lg overflow-hidden">
+            <div class="bg-gray-50 px-3 py-2 border-b border-gray-200">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-gray-700">排产明细</span>
+                <span class="text-xs text-gray-500">共 {{ scheduleEditor.data.items?.length || 0 }} 项</span>
+              </div>
+            </div>
+            <el-table :data="scheduleEditor.data.items" border stripe size="default" class="w-full">
+              <el-table-column label="颜色" prop="salesOrderItem.color" width="90" align="center" class-name="font-semibold"/>
+              <el-table-column label="尺码" prop="salesOrderItem.size" width="80" align="center" class-name="font-semibold"/>
+              <el-table-column label="订单数量" prop="salesOrderItem.totalQuantity" width="100" align="right" class-name="text-gray-600"/>
+              <el-table-column label="已排数量" prop="planItem.scheduled" width="100" align="right" class-name="text-blue-500"/>
+              <el-table-column label="待排数量" width="100" align="right" v-slot="{row}" class-name="text-orange-600 font-semibold">
                 {{ (row.planItem.demand || 0) - (row.planItem.scheduled || 0) }}
               </el-table-column>
-              <el-table-column label="本次排产" prop="quantity" width="200" align="left" v-slot="{row}">
-                <el-input-number v-model="row.quantity" :step="1" :min="0" align="left" :disabled="!productionPlanService.canSchedule(plan)"/>
+              <el-table-column label="本次排产" prop="quantity" min-width="150" align="left" v-slot="{row}">
+                <el-input-number v-model="row.quantity" :step="1" :min="0" :max="(row.planItem.demand || 0) - (row.planItem.scheduled || 0)" style="width: 100%" :disabled="!productionPlanService.canSchedule(plan)"/>
               </el-table-column>
             </el-table>
+            <div v-if="scheduleEditor.data.items && scheduleEditor.data.items.length > 0" class="bg-gray-50 px-3 py-2 border-t border-gray-200">
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-gray-600">本次排产合计：</span>
+                <span class="font-bold text-blue-600 text-lg">{{ getTotalScheduleQuantity() }} 件</span>
+              </div>
+            </div>
           </div>
         </div>
       </app-editor-view>
@@ -122,7 +169,7 @@
 <script setup lang="ts">
 import Notifier from "@/framework/util/Notifier.ts";
 import {useTemplateRef} from "vue";
-import {Delete, AddItem, Save, Schedule, Setting, UpSquare, AddOne} from "@icon-park/vue-next";
+import {AddOne, Delete, Save, Schedule, Setting, UpSquare} from "@icon-park/vue-next";
 import type ProductionScheduleDto from "@/application/model/dto/ProductionScheduleDto.ts";
 import type ProductionScheduleItemDto from "@/application/model/dto/ProductionScheduleItemDto.ts";
 import type ProductionPlanItemDto from "@/application/model/dto/ProductionPlanItemDto.ts";
@@ -137,14 +184,12 @@ import type {FormInstance} from "element-plus";
 
 import type ProductionPlanDto from "@/application/model/dto/ProductionPlanDto.ts";
 import AppCard from "@/framework/component/AppCard.vue";
-import AppToolbar from "@/framework/component/AppToolbar.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import utils from "@/framework/util/Utils.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppFieldSet from "@/framework/component/AppFieldSet.vue";
 import AppTag from "@/framework/component/AppTag.vue";
 import SalesOrderNoRender from "@/application/view/component/order/SalesOrderNoRender.vue";
-import AppPage from "@/framework/component/AppPage.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 
 const props = defineProps<{
@@ -242,5 +287,11 @@ const handleMaxSchedule = () => {
     const pendingQty = (item.planItem?.demand || 0) - (item.planItem?.scheduled || 0);
     item.quantity = Math.max(0, pendingQty);
   });
+  Notifier.messageSuccess('已自动填充待排数量');
+};
+
+const getTotalScheduleQuantity = () => {
+  if (!scheduleEditor.data.items) return 0;
+  return scheduleEditor.data.items.reduce((sum, item) => sum + (item.quantity || 0), 0);
 };
 </script>
