@@ -1,8 +1,8 @@
 <template>
   <div>
-    <app-toolbar>
-      <el-button type="primary" :icon="Plus" @click="handleAdd" :disabled="!plan?.id || !productionPlanService.canSchedule(plan)">新增排产</el-button>
-    </app-toolbar>
+<!--    <app-toolbar>-->
+<!--      <el-button type="primary" :icon="Plus" @click="handleAdd" :disabled="!plan?.id || !productionPlanService.canSchedule(plan)">新增排产</el-button>-->
+<!--    </app-toolbar>-->
 
     <el-empty v-if="(plan.schedules?.length||0)<=0" description="尚未排产"/>
     <div v-else class="mt-2 grid grid-cols-4 gap-1 md:grid-cols-3 2xl:grid-cols-4">

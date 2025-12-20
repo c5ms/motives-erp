@@ -35,7 +35,7 @@
       <template #data>
         <el-table height="100%" row-key="id" border :data="productionPlanGrid.rows" highlight-current-row show-overflow-tooltip cell-class-name="">
           <el-table-column type="expand" width="50" v-slot="{row}">
-           <div class="p-4 ">
+           <div class="p-2 bg-blue-50">
              <production-schedules :plan="row" @refresh="handleRefreshSchedule(row)"/>
            </div>
           </el-table-column>
@@ -49,18 +49,11 @@
           <el-table-column label="客户" prop="customer.name" width="120" v-slot="{row}">
             <span>{{ row.customer?.name || '-' }}</span>
           </el-table-column>
-          <el-table-column label="款号" prop="styleNo" width="100" v-slot="{row}">
-            <span>{{ row.styleNo || '-' }}</span>
-          </el-table-column>
-          <el-table-column label="订单件数" prop="salesOrder.totalQuantity" width="90" align="right" v-slot="{row}">
-            <span>{{ row.salesOrder?.totalQuantity || 0 }}</span>
-          </el-table-column>
-          <el-table-column label="订单交期" prop="salesOrder.deliveryDate" width="100" v-slot="{row}">
-            <span>{{ row.salesOrder?.deliveryDate || '-' }}</span>
-          </el-table-column>
+          <el-table-column label="款号" prop="styleNo" width="100" v-slot="{row}"/>
+          <el-table-column label="订单件数" prop="salesOrder.totalQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)"/>
+          <el-table-column label="订单交期" prop="salesOrder.deliveryDate" width="100" />
           <el-table-column label="预计成本" prop="totalAmount" width="120" align="right" v-slot="{row}">
-            <span v-if="row.totalAmount">{{ formatMoney(row.totalAmount, row.schedules?.[0]?.currency) }}</span>
-            <span v-else class="text-gray-400">-</span>
+            <span >{{ formatMoney(row.totalAmount, row.schedules?.[0]?.currency) }}</span>
           </el-table-column>
           <el-table-column label="排产进度" v-slot="{row}">
             <div class="flex justify-center items-center space-x-1">
@@ -127,11 +120,11 @@ const queryProductionPlan = async (reset: boolean = false) => {
 
 const handleRefreshSchedule = async (row: ProductionPlanDto) => {
   try {
+    productionPlanGrid.startLoading();
     const updated = await productionPlanApi.getById(row.id!);
     Object.assign(row, updated);
-  } catch (e) {
-    console.error('刷新生产计划失败:', e);
-    await queryProductionPlan();
+  } finally {
+    productionPlanGrid.finishLoading();
   }
 };
 
