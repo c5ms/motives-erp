@@ -75,7 +75,7 @@
         </div>
       </el-table-column>
       <el-table-column label="订单编号" prop="item.salesOrderNo" width="120" v-slot="{row}">
-        <sales-order-detail-dialog v-if="row.item.salesOrderNo" :no="row.item.salesOrderNo"/>
+        <sales-order-no-render v-if="row.item.salesOrderNo" :no="row.item.salesOrderNo"/>
       </el-table-column>
       <el-table-column label="客户订单号" prop="item.salesOrderCustomerOrderNo" width="150"/>
       <el-table-column label="款号" prop="item.salesOrderStyleNo" width="100"/>
@@ -123,7 +123,7 @@
       <el-table row-key="id" ref="materialPlanTable" border native-scrollbar :data="materialPlanGrid.rows" show-overflow-tooltip empty-text="暂无可选择的物料计划" @selection-change="(selection: MaterialPlanDto[])=>materialPlanGrid.select(selection)" @row-click="handleMaterialPlanRowClick">
         <el-table-column type="selection" width="55" align="center"/>
         <el-table-column label="订单编号" prop="salesOrder.no" width="120" v-slot="{row}">
-          <sales-order-detail-dialog v-if="row.salesOrder?.no" :no="row.salesOrder.no"/>
+          <sales-order-no-render v-if="row.salesOrder?.no" :no="row.salesOrder.no"/>
         </el-table-column>
         <el-table-column label="客户订单号" width="120" v-slot="{row}">
           <span>{{ row.salesOrder?.customerOrderNo }}{{ row.salesOrder?.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '' }}</span>
@@ -221,7 +221,7 @@ import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import supplierMaterialApi from "@/application/api/supplierMaterialApi.ts";
 import type SupplierMaterialDto from "@/application/model/dto/SupplierMaterialDto.ts";
 import type SupplierMaterialQuery from "@/application/model/query/SupplierMaterialQuery.ts";
-import SalesOrderDetailDialog from "@/application/view/component/order/SalesOrderDetailDialog.vue";
+import SalesOrderNoRender from "@/application/view/component/order/SalesOrderNoRender.vue";
 
 const props = defineProps<{
   order: MaterialPurchaseOrderDto;

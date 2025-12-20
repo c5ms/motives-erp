@@ -73,7 +73,7 @@
         <el-descriptions-item label="订单备注" :span="2">{{ salesOrderDetail.data.remark }}</el-descriptions-item>
       </el-descriptions>
       <div v-if="salesOrderDetail.data.budget">
-        <div class="text-lg font-semibold mb-2">预算信息</div>
+        <div class="text-lg font-semibold mb-2 border-b border-b-gray-300">预算信息</div>
         <el-descriptions :column="7" border direction="vertical">
           <el-descriptions-item label="加工费">
             <span v-if="salesOrderDetail.data.budget.processingFee != null">{{ utils.formatter.money(salesOrderDetail.data.budget.processingFee, {currency: salesOrderDetail.data.currency}) }}</span>
@@ -99,7 +99,7 @@
         </el-descriptions>
       </div>
       <div v-if="salesOrderDetail.data.items && salesOrderDetail.data.items.length > 0">
-        <div class="text-lg font-semibold mb-2">订单明细</div>
+        <div class="text-lg font-semibold mb-2  border-b border-b-gray-300">订单明细</div>
         <el-table :data="salesOrderDetail.data.items" border>
           <el-table-column label="颜色" prop="color" width="120"/>
           <el-table-column label="外文颜色" prop="colorEn" width="120"/>
@@ -113,7 +113,7 @@
         </el-table>
       </div>
       <div v-if="salesOrderDetail.data.samples && salesOrderDetail.data.samples.length > 0">
-        <div class="text-lg font-semibold mb-2">样品明细</div>
+        <div class="text-lg font-semibold mb-2  border-b border-b-gray-300">样品明细</div>
         <el-table :data="salesOrderDetail.data.samples" border>
           <el-table-column label="样品类型" prop="name" width="150"/>
           <el-table-column label="交付时间" prop="deliveryTime" width="150" :formatter="appGridFormatter.date(SystemFormats.date)"/>

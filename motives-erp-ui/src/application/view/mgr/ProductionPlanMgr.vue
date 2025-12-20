@@ -41,10 +41,10 @@
           </el-table-column>
           <el-table-column label="ID" prop="id" width="60"/>
           <el-table-column label="订单编号" prop="salesOrder.no" width="120" v-slot="{row}">
-            <sales-order-detail-dialog v-if="row.salesOrder?.no" :no="row.salesOrder.no"/>
+            <sales-order-no-render v-if="row.salesOrder?.no" :no="row.salesOrder.no"/>
           </el-table-column>
           <el-table-column label="客户订单号" prop="salesOrder.customerOrderNo" width="150" v-slot="{row}">
-            <span>{{ row.salesOrder?.customerOrderNo || '-' }}{{ row.salesOrder?.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '' }}</span>
+            <span>{{ row.salesOrder?.customerOrderNo }}{{ row.salesOrder?.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '' }}</span>
           </el-table-column>
           <el-table-column label="客户" prop="customer.name" width="120" v-slot="{row}">
             <span>{{ row.customer?.name || '-' }}</span>
@@ -98,7 +98,7 @@ import ProductionSchedules from "@/application/view/component/production-plan/Pr
 import AppTag from "@/framework/component/AppTag.vue";
 import utils from "@/framework/util/Utils.ts";
 import AppIcon from "@/framework/component/AppIcon.vue";
-import SalesOrderDetailDialog from "@/application/view/component/order/SalesOrderDetailDialog.vue";
+import SalesOrderNoRender from "@/application/view/component/order/SalesOrderNoRender.vue";
 
 const productionPlanGrid = useDataGrid<ProductionPlanDto>();
 

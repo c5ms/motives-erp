@@ -65,7 +65,7 @@
         <div class="px-4">
           <el-descriptions :column="2" border class="mb-4">
             <el-descriptions-item label="订单编号">
-              <sales-order-detail-dialog v-if="plan.salesOrder?.no" :no="plan.salesOrder.no"/>
+              <sales-order-no-render v-if="plan.salesOrder?.no" :no="plan.salesOrder.no"/>
               <span v-else class="text-gray-400">-</span>
             </el-descriptions-item>
             <el-descriptions-item label="客户订单号">{{ plan.salesOrder?.customerOrderNo || '-' }}{{ plan.salesOrder?.customerOrderItemNo ? '-' + plan.salesOrder.customerOrderItemNo : '' }}</el-descriptions-item>
@@ -145,7 +145,7 @@ import utils from "@/framework/util/Utils.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppFieldSet from "@/framework/component/AppFieldSet.vue";
 import AppTag from "@/framework/component/AppTag.vue";
-import SalesOrderDetailDialog from "@/application/view/component/order/SalesOrderDetailDialog.vue";
+import SalesOrderNoRender from "@/application/view/component/order/SalesOrderNoRender.vue";
 
 const props = defineProps<{
   plan: ProductionPlanDto;
