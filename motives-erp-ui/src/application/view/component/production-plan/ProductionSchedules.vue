@@ -86,7 +86,6 @@
       <app-editor-view :editor="scheduleEditor" @save="saveSchedule" show-logs>
         <template #buttons>
           <el-button-group>
-            <el-button :loading="scheduleEditor.isWriting" @click="handleMaxSchedule" :icon="UpSquare" :disabled="!productionPlanService.canSchedule(plan)" type="info">全量排产</el-button>
             <el-button :loading="scheduleEditor.isWriting" @click="saveSchedule" :icon="Save" :disabled="!productionPlanService.canSchedule(plan) || !productionScheduleService.canEdit(scheduleEditor.data)" type="primary">保存排产</el-button>
           </el-button-group>
         </template>
@@ -141,8 +140,16 @@
             <el-table-column label="待排数量" width="100" align="right" v-slot="{row}" class-name="text-orange-600 font-semibold">
               {{ (row.planItem.demand || 0) - (row.planItem.scheduled || 0) }}
             </el-table-column>
-            <el-table-column label="排产数量" prop="quantity" min-width="150" align="left" v-slot="{row}">
-              <el-input-number v-model="row.quantity" :step="1" :min="0" :disabled="!productionPlanService.canSchedule(plan)"/>
+            <el-table-column label="排产数量" prop="quantity" min-width="150" align="left" >
+              <template #header>
+                <div class="flex justify-between">
+                  <span>排产数量</span>
+                  <el-button text :loading="scheduleEditor.isWriting" @click="handleMaxSchedule" :icon="UpSquare" :disabled="!productionPlanService.canSchedule(plan)" >全量排产</el-button>
+                </div>
+              </template>
+              <template #default="{row}">
+                <el-input-number v-model="row.quantity" :step="1" :min="0" :disabled="!productionPlanService.canSchedule(plan)"/>
+              </template>
             </el-table-column>
           </el-table>
           <div v-if="scheduleEditor.data.items && scheduleEditor.data.items.length > 0" class="bg-gray-50 px-3 py-2 border border-gray-200 mt-1">

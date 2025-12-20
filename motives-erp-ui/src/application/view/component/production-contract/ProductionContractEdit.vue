@@ -45,7 +45,7 @@
                 <span v-else>{{ contractDetail.data.signingDate || '-' }}</span>
               </el-form-item>
               <el-form-item label="税率" prop="taxRate">
-                <el-input-number v-if="contractDetail.isEditing" v-model="contractDetail.data.taxRate" :precision="2" :min="0" :max="100" :controls="false" align="left"/>
+                <el-input-number v-if="contractDetail.isEditing" v-model="contractDetail.data.taxRate" :min="0" :max="100" :controls="false" align="left"/>
                 <span v-else>{{ contractDetail.data.taxRate != null ? contractDetail.data.taxRate + '%' : '-' }}</span>
               </el-form-item>
               <el-form-item label="付款方式" prop="paymentMethod">
@@ -122,9 +122,6 @@ const loadContract = async () => {
     contractDetail.startLoading();
     const contract = await productionContractApi.getById(props.id);
     contractDetail.load(contract)
-  } catch (error) {
-    console.error('加载加工合同失败:', error);
-    notifier.messageError('加载加工合同失败');
   } finally {
     contractDetail.finishLoading();
   }
@@ -186,7 +183,7 @@ const handleRevoke = async () => {
     emits('revoked', revokedContract);
     emits('saved', revokedContract);
     await loadContract();
-  }  finally {
+  } finally {
     contractDetail.finishWriting();
   }
 };

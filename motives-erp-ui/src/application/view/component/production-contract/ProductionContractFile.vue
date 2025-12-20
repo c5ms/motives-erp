@@ -1,5 +1,6 @@
 <template>
   <div class="flex space-x-2" v-if="contractDetail.isReady">
+    {{ props.contract?.contractFile?.id }}
     <app-panel title="合同条款" class="flex-2">
       <template #buttons>
         <el-button-group>
@@ -33,7 +34,6 @@
         </el-button-group>
       </template>
       <div v-if="hasContract">
-<!--        <img :src="assets.biz.order_status_completed" class="absolute right-8 w-32 png-red" alt="">-->
         <app-html-render :content="contractContent" container-class="overflow-auto"/>
       </div>
       <div v-else class="text-sm leading-6 space-y-1 text-gray-400">
@@ -62,7 +62,6 @@ import useDataDetail from "@/framework/util/useDataDetail.ts";
 import productionContractUtils from "@/application/service/ProductionContractService.ts";
 import type {FormInstance} from "element-plus";
 import type ClauseVo from "@/application/model/vo/ClauseVo.ts";
-import assets from '@/application/assets/index.ts'
 
 const props = defineProps<{
   contract: ProductionContractDto;
@@ -73,11 +72,11 @@ const emits = defineEmits(['saved']);
 const contractDetail = useDataDetail<ProductionContractDto>(props.contract);
 const contractForm = useTemplateRef<FormInstance>('contractForm');
 const regenerating = ref(false);
-const hasContract = computed(() => !!contractDetail.data?.contractFile?.id);
 const contractContent = ref<string>('');
+const hasContract = computed<boolean>(() => !!props.contract.contractFile?.id);
 
 const loadContractContent = async () => {
-  const fileId = contractDetail.data?.contractFile?.id;
+  const fileId = props.contract?.contractFile?.id;
   if (!fileId) {
     contractContent.value = '';
     return;
@@ -90,14 +89,6 @@ const loadContractContent = async () => {
     contractContent.value = '';
   }
 };
-
-watch([hasContract, () => contractDetail.data?.contractFile?.id], () => {
-  if (hasContract.value) {
-    loadContractContent();
-  } else {
-    contractContent.value = '';
-  }
-}, {immediate: true});
 
 const handleClauseChange = (clause?: ClauseDto) => {
   contractDetail.data.clauseId = clause?.id;
@@ -170,9 +161,7 @@ const handlePrint = async () => {
   }
 };
 
+watch(() => props.contract.contractFile?.id, (id) => loadContractContent(), {immediate: true});
+
 </script>
-<style>
-.png-red {
-  filter: invert(20%) sepia(100%) saturate(7000%) hue-rotate(350deg) brightness(90%) contrast(100%);
-}
-</style>
+
