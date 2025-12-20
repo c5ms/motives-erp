@@ -20,7 +20,7 @@
             <rich-text-editor v-model="contractDetail.data.clauseContent"/>
           </div>
           <div v-else class="h-auto border border-gray-200 w-full rounded bg-gray-50 overflow-auto p-2">
-            <app-shadow-dom :content="contractDetail.data.clauseContent" container-class="overflow-auto"/>
+            <app-html-render :content="contractDetail.data.clauseContent" container-class="overflow-auto"/>
           </div>
         </el-form-item>
       </el-form>
@@ -33,8 +33,8 @@
         </el-button-group>
       </template>
       <div v-if="hasContract">
-        <img :src="assets.biz.order_status_completed" class="absolute right-8 w-32 png-red" alt="">
-        <app-shadow-dom :content="contractContent" container-class="overflow-auto"/>
+<!--        <img :src="assets.biz.order_status_completed" class="absolute right-8 w-32 png-red" alt="">-->
+        <app-html-render :content="contractContent" container-class="overflow-auto"/>
       </div>
       <div v-else class="text-sm leading-6 space-y-1 text-gray-400">
         <el-empty description="当前尚未生成正式加工合同文件">
@@ -54,10 +54,10 @@ import type ClauseDto from "@/application/model/dto/ClauseDto";
 import Notifier from "@/framework/util/Notifier.ts";
 import productionContractApi from "@/application/api/productionContractApi.ts";
 import sysFileApi from "@/application/api/sysFileApi.ts";
-import {printElement} from "@/framework/util/UseHtmlPrint.ts";
+import {printHtml} from "@/framework/util/UseHtmlPrint.ts";
 import ClauseSelect from "@/application/view/component/select/ClauseSelect.vue";
 import RichTextEditor from "@/application/view/component/common/RichTextEditor.vue";
-import AppShadowDom from "@/framework/component/AppShadowDom.vue";
+import AppHtmlRender from "@/framework/component/AppHtmlRender.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import productionContractUtils from "@/application/service/ProductionContractService.ts";
 import type {FormInstance} from "element-plus";
@@ -154,14 +154,13 @@ const handlePrint = async () => {
     return;
   }
   try {
-    const url = sysFileApi.getPreviewUrl(fileId);
-    const result = await printElement({
-      src: url,
+    const result = await printHtml({
+      src: sysFileApi.getPreviewUrl(fileId),
       title: `生产加工合同 - ${props.contract.no ?? ''}`,
       autoPrint: false,
       autoClose: true,
       margin: '10mm',
-      orientation: 'portrait'
+      orientation: 'landscape'
     });
     if (!result.success && result.message) {
       Notifier.messageError(result.message);

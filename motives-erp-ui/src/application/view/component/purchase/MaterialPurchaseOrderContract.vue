@@ -66,7 +66,7 @@
       </template>
       <div v-if="hasContract">
         <img :src="assets.biz.order_status_completed" class="absolute right-8 w-32 png-red" alt="" >
-        <app-shadow-dom :content="contractContent" container-class="overflow-auto"/>
+        <app-html-render :content="contractContent" container-class="overflow-auto"/>
       </div>
       <div v-else class="text-sm leading-6 space-y-1 text-gray-400">
         <el-empty description="当前尚未生成正式采购合同文件">
@@ -86,13 +86,13 @@ import type ClauseDto from "@/application/model/dto/ClauseDto";
 import Notifier from "@/framework/util/Notifier.ts";
 import materialPurchaseOrderApi from "@/application/api/materialPurchaseOrderApi.ts";
 import sysFileApi from "@/application/api/sysFileApi.ts";
-import {printElement} from "@/framework/util/UseHtmlPrint.ts";
+import {printHtml} from "@/framework/util/UseHtmlPrint.ts";
 import ClauseSelect from "@/application/view/component/select/ClauseSelect.vue";
 import RichTextEditor from "@/application/view/component/common/RichTextEditor.vue";
 import CompanyProfileSelect from "@/application/view/component/select/CompanyProfileSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import AppShadowDom from "@/framework/component/AppShadowDom.vue";
+import AppHtmlRender from "@/framework/component/AppHtmlRender.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
@@ -275,7 +275,7 @@ const handlePrint = async () => {
   }
   try {
     const url = sysFileApi.getPreviewUrl(fileId);
-    const result = await printElement({
+    const result = await printHtml({
       src: url,
       title: `物料采购合同 - ${props.contract?.no ?? ''}`,
       autoPrint: false,

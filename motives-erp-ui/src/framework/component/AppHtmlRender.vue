@@ -11,7 +11,7 @@ const props = withDefaults(defineProps<{
   containerStyle?: string | Record<string, string>;
   mode?: 'open' | 'closed';
 }>(), {
-  mode: 'open'
+  mode: 'closed'
 });
 
 const emits = defineEmits<{
