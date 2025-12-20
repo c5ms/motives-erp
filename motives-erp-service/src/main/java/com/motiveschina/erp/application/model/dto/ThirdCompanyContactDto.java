@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Schema(description = "三方公司联系人")
-public class ThirdPartyCompanyContactDto {
+public class ThirdCompanyContactDto {
     @Schema(description = "ID")
     private Long id;
 
@@ -36,4 +36,3 @@ public class ThirdPartyCompanyContactDto {
     @Schema(description = "备注")
     private String remark;
 }
-

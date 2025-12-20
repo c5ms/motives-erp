@@ -12,7 +12,7 @@ import MaterialMgr from "@/application/view/mgr/MaterialMgr.vue";
 import ClauseMgr from "@/application/view/mgr/ClauseMgr.vue";
 import BizDictMgr from "@/application/view/mgr/BizDictMgr.vue";
 import FactoryMgr from "@/application/view/mgr/FactoryMgr.vue";
-import ThirdPartyCompanyMgr from "./view/mgr/ThirdPartyCompanyMgr.vue";
+import ThirdCompanyMgr from "./view/mgr/ThirdCompanyMgr.vue";
 import LogisticsCompanyMgr from "@/application/view/mgr/LogisticsCompanyMgr.vue";
 import SalesOrderMgr from "@/application/view/mgr/SalesOrderMgr.vue";
 import QuotationMgr from "@/application/view/mgr/QuotationMgr.vue";
@@ -55,7 +55,7 @@ export default createApplication({
         {label: "供应商", name: SystemPages.supplier_mgr, path: "/SupplierMgr", component: SupplierMgr},
         {label: "加工厂", name: SystemPages.factory_mgr, path: "/FactoryMgr", component: FactoryMgr},
         {label: "物流公司", name: SystemPages.logistics_company_mgr, path: "/LogisticsCompanyMgr", component: LogisticsCompanyMgr},
-        {label: "三方公司", name: SystemPages.third_party_company_mgr, path: "/ThirdPartyCompanyMgr", component: ThirdPartyCompanyMgr},
+        {label: "三方公司", name: SystemPages.third_party_company_mgr, path: "/ThirdCompanyMgr", component: ThirdCompanyMgr},
         {label: "公司抬头", name: SystemPages.company_profile_mgr, path: "/CompanyProfileMgr", component: CompanyProfileMgr},
         {label: "物料字典", name: SystemPages.material_mgr, path: "/MaterialMgr", component: MaterialMgr},
         {label: "供应商物料", name: SystemPages.supplier_material_mgr, path: "/SupplierMaterialMgr", component: SupplierMaterialMgr},

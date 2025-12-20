@@ -7,11 +7,11 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "com_third_party_company_contact")
-public class ThirdPartyCompanyContact extends AbstractContact{
+@Table(name = "com_third_company_contact")
+public class ThirdCompanyContact extends AbstractContact{
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "third_party_company_id",nullable = false)
-    private ThirdPartyCompany thirdPartyCompany;
+    private ThirdCompany thirdCompany;
 
 }

@@ -16,7 +16,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Schema(description = "三方公司")
-public class ThirdPartyCompanyDto {
+public class ThirdCompanyDto {
     @Schema(description = "ID")
     private Long id;
 
@@ -97,6 +97,5 @@ public class ThirdPartyCompanyDto {
     private PartnerStatus status;
 
     @Schema(description = "联系人列表")
-    private List<ThirdPartyCompanyContactDto> contacts;
+    private List<ThirdCompanyContactDto> contacts;
 }
-

@@ -46,9 +46,7 @@
           <el-table-column label="客户订单号" prop="salesOrder.customerOrderNo" width="150" v-slot="{row}">
             <span>{{ row.salesOrder?.customerOrderNo }}{{ row.salesOrder?.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '' }}</span>
           </el-table-column>
-          <el-table-column label="客户" prop="customer.name" width="120" v-slot="{row}">
-            <span>{{ row.customer?.name || '-' }}</span>
-          </el-table-column>
+          <el-table-column label="客户" prop="customer.name" width="120" />
           <el-table-column label="款号" prop="styleNo" width="100" v-slot="{row}"/>
           <el-table-column label="订单件数" prop="salesOrder.totalQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)"/>
           <el-table-column label="订单交期" prop="salesOrder.deliveryDate" width="100" />
@@ -61,7 +59,7 @@
               <app-tag v-if="!row.scheduleCompleted" type="primary">未完成</app-tag>
               <progress-line :value="row.scheduled || 0" :total="row.demand || 0"/>
               <el-button type="primary" :icon="Check" @click="handleCompleteSchedule(row)" v-if="!row.scheduleCompleted" :disabled="row.scheduleCompleted">完成</el-button>
-              <el-button type="primary" :icon="Undo" @click="handleUncompleteSchedule(row)" v-if="row.scheduleCompleted" :disabled="!row.scheduleCompleted">重排</el-button>
+              <el-button type="primary" :icon="Undo" @click="handlePendingSchedule(row)" v-if="row.scheduleCompleted" :disabled="!row.scheduleCompleted">重排</el-button>
             </div>
           </el-table-column>
           <el-table-column label="生产进度" v-slot="{row}">
@@ -70,7 +68,7 @@
               <app-tag v-if="!row.productionCompleted" type="primary">未完成</app-tag>
               <progress-line :value="row.produced || 0" :total="row.demand || 0"/>
               <el-button type="primary" :icon="Check" @click="handleCompleteProduction(row)" v-if="!row.productionCompleted" :disabled="row.productionCompleted">完成</el-button>
-              <el-button type="primary" :icon="Undo" @click="handleUncompleteProduction(row)" v-if="row.productionCompleted" :disabled="!row.productionCompleted">继续</el-button>
+              <el-button type="primary" :icon="Undo" @click="handlePendingProduction(row)" v-if="row.productionCompleted" :disabled="!row.productionCompleted">继续</el-button>
             </div>
           </el-table-column>
 
@@ -136,7 +134,7 @@ const handleCompleteSchedule = async (row: ProductionPlanDto) => {
 
 };
 
-const handleUncompleteSchedule = async (row: ProductionPlanDto) => {
+const handlePendingSchedule = async (row: ProductionPlanDto) => {
   await Notifier.messageConfirm('确认重排吗？重排后将允许修改该生产计划的排产记录。');
   const updated = await productionPlanApi.pendingSchedule(row.id!);
   Object.assign(row, updated);
@@ -150,7 +148,7 @@ const handleCompleteProduction = async (row: ProductionPlanDto) => {
   Notifier.messageSuccess('生产已完成');
 };
 
-const handleUncompleteProduction = async (row: ProductionPlanDto) => {
+const handlePendingProduction = async (row: ProductionPlanDto) => {
   await Notifier.messageConfirm('确认继续生产吗？继续后将允许修改该生产计划的生产记录。');
   const updated = await productionPlanApi.pendingProduction(row.id!);
   Object.assign(row, updated);

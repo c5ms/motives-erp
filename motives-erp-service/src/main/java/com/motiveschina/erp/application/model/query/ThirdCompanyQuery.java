@@ -6,7 +6,7 @@ import lombok.Data;
 
 @Data
 @Schema(description = "三方公司查询条件")
-public class ThirdPartyCompanyQuery {
+public class ThirdCompanyQuery {
 
     @Schema(description = "三方公司名称")
     private String name;
@@ -17,4 +17,3 @@ public class ThirdPartyCompanyQuery {
     @Schema(description = "状态")
     private PartnerStatus status;
 }
-

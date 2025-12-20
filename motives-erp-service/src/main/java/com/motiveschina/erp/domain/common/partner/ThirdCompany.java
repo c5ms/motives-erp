@@ -14,11 +14,11 @@ import java.util.List;
 import java.util.Optional;
 
 @Entity
-@Table(name = "com_third_party_company")
+@Table(name = "com_third_company")
 @Getter
 @Setter
 @FieldNameConstants
-public class ThirdPartyCompany extends AbstractDomainRoot {
+public class ThirdCompany extends AbstractDomainRoot {
 
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
     public static final ErrorCode DUPLICATE_NAME = SimpleErrorCode.of("DUPLICATE_NAME", "三方公司名称已存在");
@@ -80,19 +80,19 @@ public class ThirdPartyCompany extends AbstractDomainRoot {
     @Column(name = "status", length = 20)
     private PartnerStatus status = PartnerStatus.DRAFT; // 默认草稿
 
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "thirdPartyCompany")
-    private List<ThirdPartyCompanyContact> contacts = new ArrayList<>(); // 联系人列表
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "thirdCompany")
+    private List<ThirdCompanyContact> contacts = new ArrayList<>(); // 联系人列表
 
 
 
-    public ThirdPartyCompany setContacts(List<ThirdPartyCompanyContact> contacts) {
+    public ThirdCompany setContacts(List<ThirdCompanyContact> contacts) {
         this.contacts.clear();
         this.contacts.addAll(contacts);
-        this.contacts.forEach(contact -> contact.setThirdPartyCompany(this));
+        this.contacts.forEach(contact -> contact.setThirdCompany(this));
         return this;
     }
 
-    public Optional<ThirdPartyCompanyContact> findContact(Long id) {
+    public Optional<ThirdCompanyContact> findContact(Long id) {
         return contacts.stream().filter(contact -> contact.getId().equals(id)).findFirst();
     }
 
