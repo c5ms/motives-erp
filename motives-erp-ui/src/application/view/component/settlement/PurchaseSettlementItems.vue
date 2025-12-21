@@ -123,7 +123,7 @@ const currentOrder = computed(() => {
 });
 
 const canEdit = computed(() => {
-  return currentOrder.value?.status === SettlementOrderStatus.UNSETTLED.name && settlement.value?.status !== SettlementStatus.COMPLETED.name;
+  return currentOrder.value?.status === SettlementOrderStatus.UNSETTLED.name && settlement.value?.status !== SettlementStatus.COMPLETED.name && settlement.value?.status !== SettlementStatus.CANCEL.name;
 });
 
 const formatMoney = (amount?: number | null) => {

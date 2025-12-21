@@ -49,9 +49,6 @@
               <el-form-item label="补款金额">
                 <span>{{ utils.formatter.money(purchaseSettlementDetail!.additionAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
               </el-form-item>
-              <el-form-item label="应付金额">
-                <span>{{ utils.formatter.money(purchaseSettlementDetail!.payableAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
-              </el-form-item>
               <el-form-item v-if="currentOrder" label="本单总金额">
                 <span>{{ utils.formatter.money(currentOrder?.totalAmount || 0, {currency: purchaseSettlementDetail!.currency}) }}</span>
               </el-form-item>
@@ -66,12 +63,6 @@
               </el-form-item>
               <el-form-item label="已付金额">
                 <span>{{ utils.formatter.money(purchaseSettlementDetail!.paidAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
-              </el-form-item>
-              <el-form-item label="未付金额">
-                <span>{{ utils.formatter.money(purchaseSettlementDetail!.unpaidAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
-              </el-form-item>
-              <el-form-item label="结算中金额">
-                <span>{{ utils.formatter.money(purchaseSettlementDetail!.pendingAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
               </el-form-item>
               <el-form-item class="other-fee-form-item">
                 <div class="other-fee-checkbox-wrapper">
@@ -160,7 +151,7 @@ const currentOrder = computed(() => {
 });
 
 const canSubmit = computed(() => {
-  return currentOrder.value?.status === SettlementOrderStatus.UNSETTLED.name && purchaseSettlementDetail.value?.status !== SettlementStatus.COMPLETED.name;
+  return currentOrder.value?.status === SettlementOrderStatus.UNSETTLED.name && purchaseSettlementDetail.value?.status !== SettlementStatus.COMPLETED.name && purchaseSettlementDetail.value?.status !== SettlementStatus.CANCEL.name;
 });
 
 const isOtherFeeSettled = computed({
@@ -179,7 +170,7 @@ const handleOtherFeeSettledClick = async (event: Event) => {
   if (!orderId.value || !purchaseSettlementDetail.value?.id) {
     return;
   }
-  if (currentOrder.value?.status !== SettlementOrderStatus.UNSETTLED.name || purchaseSettlementDetail.value?.status === SettlementStatus.COMPLETED.name) {
+  if (currentOrder.value?.status !== SettlementOrderStatus.UNSETTLED.name || purchaseSettlementDetail.value?.status === SettlementStatus.COMPLETED.name || purchaseSettlementDetail.value?.status === SettlementStatus.CANCEL.name) {
     return;
   }
   const currentValue = isOtherFeeSettled.value;

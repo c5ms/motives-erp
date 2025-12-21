@@ -61,14 +61,22 @@ public class SettlementManager {
         settlement.setPurchaseOrderId(order.getId());
         settlement.setPurchaseOrderNo(order.getNo().toString());
         settlement.setPurchaseContractNo(order.getCustomContractNo());
-        settlement.getFee().setContractAmount(order.getMaterialPurchaseOrderFee().getTotalAmountWithTax());
-        settlement.getFee().setTotalAmount(BigDecimal.ZERO);
-        settlement.getFee().setDeductionAmount(BigDecimal.ZERO);
-        settlement.getFee().setAdditionAmount(BigDecimal.ZERO);
-        settlement.getFee().setPayableAmount(order.getMaterialPurchaseOrderFee().getTotalAmountWithTax());
-        settlement.getFee().setPaidAmount(BigDecimal.ZERO);
-        settlement.getFee().setUnpaidAmount(order.getMaterialPurchaseOrderFee().getTotalAmountWithTax());
-        settlement.getFee().setPendingAmount(BigDecimal.ZERO);
+        var fee =  settlement.getFee();
+        fee.setContractAmount(order.getMaterialPurchaseOrderFee().getTotalAmountWithTax());
+        //todo 占位到时候改成order的getOtherAmount
+        fee.setOtherAmount(fee.getOtherAmount());
+        fee.setTotalAmount(fee.getContractAmount().add(fee.getOtherAmount()));
+        fee.setSettlementAmount(BigDecimal.ZERO);
+        fee.setDeductionAmount(BigDecimal.ZERO);
+        fee.setAdditionAmount(BigDecimal.ZERO);
+        fee.setPaidAmount(BigDecimal.ZERO);
+        settlement.setFee(fee);
+        settlement.setHasOtherFee(Boolean.FALSE);
+        //todo 占位到时候改成order的getOtherAmount
+        if(fee.getOtherAmount().compareTo(BigDecimal.ZERO)>0){
+            settlement.setHasOtherFee(Boolean.TRUE);
+        }
+        settlement.setOtherFeeSettled(Boolean.FALSE);
         settlement.setType(type);
         settlement.setCurrency(order.getCurrency());
         settlement.setPaymentMethod(order.getPaymentMethod());

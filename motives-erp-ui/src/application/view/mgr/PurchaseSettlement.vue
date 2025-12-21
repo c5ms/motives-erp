@@ -63,23 +63,14 @@
           <el-table-column label="扣款金额" prop="deductionAmount" width="120" align="right" v-slot="{row}">
             <span>{{ utils.formatter.money(row.deductionAmount!, {currency: row.currency}) }}</span>
           </el-table-column>
-          <el-table-column label="应付金额" prop="payableAmount" width="120" align="right" v-slot="{row}">
-            <span>{{ utils.formatter.money(row.payableAmount!, {currency: row.currency}) }}</span>
-          </el-table-column>
           <el-table-column label="已付金额" prop="paidAmount" width="120" align="right" v-slot="{row}">
             <span>{{ utils.formatter.money(row.paidAmount!, {currency: row.currency}) }}</span>
-          </el-table-column>
-          <el-table-column label="未付金额" prop="unpaidAmount" width="120" align="right" v-slot="{row}">
-            <span>{{ utils.formatter.money(row.unpaidAmount!, {currency: row.currency}) }}</span>
-          </el-table-column>
-          <el-table-column label="结算中金额" prop="pendingAmount" width="120" align="right" v-slot="{row}">
-            <span>{{ utils.formatter.money(row.pendingAmount!, {currency: row.currency}) }}</span>
           </el-table-column>
           <el-table-column label="币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(bizDictionary.Currency)"/>
           <el-table-column label="结汇方式" prop="paymentMethod" width="120" :formatter="appGridFormatter.dict(bizDictionary.PaymentMethod)"/>
           <el-table-column label="结算生成时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="操作" width="180" fixed="right" align="center" v-slot="{row}">
-            <el-button type="primary" :icon="CheckOne" @click="handleSettlement(row)">结算</el-button>
+            <el-button v-if="row.status === SettlementStatus.PENDING.name" type="primary" :icon="CheckOne" @click="handleSettlement(row)">结算</el-button>
             <el-button v-if="row.status === SettlementStatus.PENDING.name" type="success" :icon="CheckOne" @click="handleComplete(row)">完结</el-button>
             <el-button v-if="row.status === SettlementStatus.COMPLETED.name" type="warning" :icon="Back" @click="handleRollback(row)">回退</el-button>
           </el-table-column>

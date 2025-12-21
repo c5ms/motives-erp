@@ -60,17 +60,8 @@ public class PurchaseSettlementDto {
     @Schema(description = "补款金额")
     private BigDecimal additionAmount;
 
-    @Schema(description = "应付金额")
-    private BigDecimal payableAmount;
-
     @Schema(description = "已付金额")
     private BigDecimal paidAmount;
-
-    @Schema(description = "未付金额")
-    private BigDecimal unpaidAmount;
-
-    @Schema(description = "结算中金额")
-    private BigDecimal pendingAmount;
 
     @Schema(description = "结算状态")
     private SettlementStatus status;
