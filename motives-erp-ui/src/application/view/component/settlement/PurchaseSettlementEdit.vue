@@ -52,6 +52,18 @@
               <el-form-item label="应付金额">
                 <span>{{ utils.formatter.money(purchaseSettlementDetail!.payableAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
               </el-form-item>
+              <el-form-item v-if="currentOrder" label="本单总金额">
+                <span>{{ utils.formatter.money(currentOrder?.totalAmount || 0, {currency: purchaseSettlementDetail!.currency}) }}</span>
+              </el-form-item>
+              <el-form-item v-if="currentOrder" label="本单物料金额">
+                <span>{{ utils.formatter.money(currentOrder?.amount || 0, {currency: purchaseSettlementDetail!.currency}) }}</span>
+              </el-form-item>
+              <el-form-item v-if="currentOrder" label="本单其他费用">
+                <span>{{ utils.formatter.money(currentOrder?.otherAmount || 0, {currency: purchaseSettlementDetail!.currency}) }}</span>
+              </el-form-item>
+              <el-form-item v-if="currentOrder" label="本单补扣金额">
+                <span>{{ utils.formatter.money((currentOrder?.additionAmount || 0) - (currentOrder?.deductionAmount || 0), {currency: purchaseSettlementDetail!.currency}) }}</span>
+              </el-form-item>
               <el-form-item label="已付金额">
                 <span>{{ utils.formatter.money(purchaseSettlementDetail!.paidAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
               </el-form-item>

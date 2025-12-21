@@ -48,7 +48,7 @@ public class PurchaseSettlementConverter {
         if (settlement == null) {
             return null;
         }
-        var settlementFee = settlement.getSettlementFee();
+        var settlementFee = settlement.getFee();
         var builder = PurchaseSettlementDto.builder()
             .id(settlement.getId())
             .version(settlement.getVersion())
@@ -147,6 +147,7 @@ public class PurchaseSettlementConverter {
         if (order == null) {
             return null;
         }
+        var fee = order.getFee();
         return SettlementOrderDto.builder()
             .id(order.getId())
             .version(order.getVersion())
@@ -154,7 +155,11 @@ public class PurchaseSettlementConverter {
             .settlementId(order.getSettlement() != null ? order.getSettlement().getId() : null)
             .paymentOrderId(order.getPaymentOrderId())
             .type(order.getType())
-            .amount(order.getAmount())
+            .totalAmount(fee != null ? fee.getTotalAmount() : null)
+            .amount(fee != null ? fee.getAmount() : null)
+            .otherAmount(fee != null ? fee.getOtherAmount() : null)
+            .deductionAmount(fee != null ? fee.getDeductionAmount() : null)
+            .additionAmount(fee != null ? fee.getAdditionAmount() : null)
             .currency(order.getCurrency())
             .paymentMethod(order.getPaymentMethod())
             .status(order.getStatus())

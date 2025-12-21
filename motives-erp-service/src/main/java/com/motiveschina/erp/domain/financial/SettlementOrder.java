@@ -82,6 +82,7 @@ public class SettlementOrder extends AbstractDomainRoot {
     @Column(name = "status", length = 20)
     private SettlementOrderStatus status = SettlementOrderStatus.UNSETTLED;
 
+
     /**
      * 备注
      */

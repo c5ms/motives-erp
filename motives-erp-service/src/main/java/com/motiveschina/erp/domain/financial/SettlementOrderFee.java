@@ -36,7 +36,7 @@ public class SettlementOrderFee {
     private BigDecimal otherAmount = BigDecimal.ZERO;
 
     /**
-     * 扣补金额
+     * 扣款金额
      */
     @Column(name = "deduction_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal deductionAmount = BigDecimal.ZERO;
@@ -46,6 +46,7 @@ public class SettlementOrderFee {
      */
     @Column(name = "addition_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal additionAmount = BigDecimal.ZERO;
+
 
     public static SettlementOrderFee empty() {
         return new SettlementOrderFee();

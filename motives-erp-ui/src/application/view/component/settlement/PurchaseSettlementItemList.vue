@@ -6,8 +6,20 @@
    <div class="relative">
     <el-table :data="orders" border empty-text="暂无结算单" native-scrollbar row-key="id" show-overflow-tooltip :row-class-name="getRowClassName" style="width: 100%">
       <el-table-column label="结算编号" prop="no" width="160" :formatter="appGridFormatter.link(handleViewOrder)"/>
-      <el-table-column label="结算金额" prop="amount" width="140" align="right" v-slot="{row}">
+      <el-table-column label="总金额" prop="totalAmount" width="140" align="right" v-slot="{row}">
+        <span>{{ utils.formatter.money(row.totalAmount || 0, {currency: row.currency || currency}) }}</span>
+      </el-table-column>
+      <el-table-column label="物料金额" prop="amount" width="120" align="right" v-slot="{row}">
         <span>{{ utils.formatter.money(row.amount || 0, {currency: row.currency || currency}) }}</span>
+      </el-table-column>
+      <el-table-column label="其他费用" prop="otherAmount" width="120" align="right" v-slot="{row}">
+        <span>{{ utils.formatter.money(row.otherAmount || 0, {currency: row.currency || currency}) }}</span>
+      </el-table-column>
+      <el-table-column label="扣款金额" prop="deductionAmount" width="120" align="right" v-slot="{row}">
+        <span>{{ utils.formatter.money(row.deductionAmount || 0, {currency: row.currency || currency}) }}</span>
+      </el-table-column>
+      <el-table-column label="补款金额" prop="additionAmount" width="120" align="right" v-slot="{row}">
+        <span>{{ utils.formatter.money(row.additionAmount || 0, {currency: row.currency || currency}) }}</span>
       </el-table-column>
       <el-table-column label="结算币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(bizDictionary.Currency)"/>
       <el-table-column label="结算状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SettlementOrderStatus)"/>
