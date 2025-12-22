@@ -55,6 +55,13 @@ public class SupplierMaterialConverter {
             .build();
     }
 
+    public Optional<SupplierMaterialVo> toVo(Long id) {
+        if (id == null) {
+            return Optional.empty();
+        }
+        return supplierMaterialRepository.findById(id).map(this::toVo);
+    }
+
     public SupplierMaterialVo toVo(SupplierMaterial supplierMaterial) {
         if (supplierMaterial == null) {
             return null;
