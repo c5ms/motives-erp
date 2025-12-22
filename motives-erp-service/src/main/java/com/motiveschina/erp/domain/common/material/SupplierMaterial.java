@@ -98,11 +98,10 @@ public class SupplierMaterial extends AbstractDomainRoot {
     }
 
     public void registerPrice(String currency, BigDecimal unitPrice, LocalDate date) {
-        var price = SupplierMaterialPrice.builder()
+        this.latestPrice = SupplierMaterialPrice.builder()
             .currency(currency)
             .unitPrice(unitPrice)
             .date(date)
             .build();
-        this.latestPrice = price;
     }
 }

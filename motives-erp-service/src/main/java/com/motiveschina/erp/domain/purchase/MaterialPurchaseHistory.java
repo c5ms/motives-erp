@@ -1,7 +1,11 @@
-package com.motiveschina.erp.domain.common.material;
+package com.motiveschina.erp.domain.purchase;
 
+import com.motiveschina.erp.domain.common.material.Material;
+import com.motiveschina.erp.domain.common.material.SupplierMaterial;
 import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -12,7 +16,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "com_material_purchase_history")
+@Table(name = "material_purchase_history")
 @Getter
 @Setter
 @FieldNameConstants
@@ -39,8 +43,9 @@ public class MaterialPurchaseHistory extends AbstractDomainRoot {
     @Column(name = "currency", nullable = false, length = 50)
     private String currency;
 
+    @Convert(converter = NoJpaConverter.class)
     @Column(name = "contract_no", length = 50)
-    private String contractNo;
+    private No contractNo;
 
     @Column(name = "custom_contract_no", length = 50)
     private String customContractNo;

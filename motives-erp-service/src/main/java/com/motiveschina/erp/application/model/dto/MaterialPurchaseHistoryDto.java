@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.model.dto;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.application.model.vo.SupplierMaterialVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
+import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -40,7 +41,7 @@ public class MaterialPurchaseHistoryDto {
     private String currency;
 
     @Schema(description = "合同编号")
-    private String contractNo;
+    private No contractNo;
 
     @Schema(description = "自定义合同号")
     private String customContractNo;

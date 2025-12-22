@@ -2,13 +2,12 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.MaterialPurchaseHistoryConverter;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseHistoryDto;
-import com.motiveschina.erp.domain.common.material.MaterialPurchaseHistory;
-import com.motiveschina.erp.domain.common.material.MaterialPurchaseHistoryRepository;
+import com.motiveschina.erp.domain.purchase.MaterialPurchaseHistory;
+import com.motiveschina.erp.domain.purchase.MaterialPurchaseHistoryRepository;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;

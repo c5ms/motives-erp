@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseHistoryDto;
-import com.motiveschina.erp.domain.common.material.MaterialPurchaseHistory;
+import com.motiveschina.erp.domain.purchase.MaterialPurchaseHistory;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

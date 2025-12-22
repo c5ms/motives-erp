@@ -1,12 +1,12 @@
 package com.motiveschina.erp.application.listener;
 
-import com.motiveschina.erp.domain.common.material.MaterialPurchaseHistory;
-import com.motiveschina.erp.domain.common.material.MaterialPurchaseHistoryRepository;
+import com.motiveschina.erp.domain.purchase.MaterialPurchaseHistory;
+import com.motiveschina.erp.domain.purchase.MaterialPurchaseHistoryRepository;
 import com.motiveschina.erp.domain.common.material.SupplierMaterial;
 import com.motiveschina.erp.domain.common.material.SupplierMaterialRepository;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseDetail;
-import com.motiveschina.erp.domain.purchase.event.MaterialPurchaseContractSubmittedEvent;
 import com.motiveschina.erp.domain.purchase.event.MaterialPurchaseContractRevokedEvent;
+import com.motiveschina.erp.domain.purchase.event.MaterialPurchaseContractSubmittedEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
@@ -17,6 +17,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -54,11 +55,7 @@ public class PurchaseOrderListener {
                     history.setUnitPrice(detail.getPrice());
                     history.setCurrency(currency);
                     if (contract != null) {
-                        if (contract.getCustomContractNo() != null && !contract.getCustomContractNo().trim().isEmpty()) {
-                            history.setContractNo(contract.getCustomContractNo());
-                        } else if (contract.getNo() != null) {
-                            history.setContractNo(contract.getNo().toString());
-                        }
+                        history.setContractNo(contract.getNo());
                         history.setCustomContractNo(contract.getCustomContractNo());
                     }
                     history.setPurchaseDate(deliveryDate);
@@ -83,20 +80,27 @@ public class PurchaseOrderListener {
         var purchaseOrder = event.getPurchaseOrder();
         var contract = purchaseOrder.getMaterialPurchaseContract();
         if (contract != null) {
-            String contractNo = null;
-            if (contract.getCustomContractNo() != null && !contract.getCustomContractNo().trim().isEmpty()) {
-                contractNo = contract.getCustomContractNo();
-            } else if (contract.getNo() != null) {
-                contractNo = contract.getNo().toString();
-            }
-            if (contractNo != null) {
-                for (var item : purchaseOrder.getItems()) {
-                    for (var detail : item.getDetails()) {
-                        if (detail.getSupplierMaterial() != null) {
-                            materialPurchaseHistoryRepository.deleteBySupplierMaterialIdAndContractNo(detail.getSupplierMaterial().getId(), contractNo);
-                        }
-                    }
+            var supplierMaterials = purchaseOrder.getItems().stream()
+                .flatMap(item -> item.getDetails().stream())
+                .map(MaterialPurchaseDetail::getSupplierMaterial)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+
+            for (var supplierMaterial : supplierMaterials) {
+                materialPurchaseHistoryRepository.deleteBySupplierMaterialIdAndContractNo(supplierMaterial.getId(), contract.getNo());
+
+                var latestHistory = materialPurchaseHistoryRepository.findTop1BySupplierMaterialIdOrderByPurchaseDateDesc(supplierMaterial.getId())
+                    .stream()
+                    .findFirst();
+
+                if (latestHistory.isPresent()) {
+                    var history = latestHistory.get();
+                    supplierMaterial.registerPrice(history.getCurrency(), history.getUnitPrice(), history.getPurchaseDate());
+                } else {
+                    supplierMaterial.setLatestPrice(null);
                 }
+                supplierMaterialRepository.save(supplierMaterial);
             }
         }
     }

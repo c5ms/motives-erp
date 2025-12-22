@@ -36,7 +36,7 @@
       <template #data>
         <el-table height="100%" row-key="id" border :data="supplierMaterialGrid.rows" highlight-current-row show-overflow-tooltip>
           <el-table-column label="名称" prop="name" :formatter="appGridFormatter.link(handleEditSupplierMaterial)"/>
-          <el-table-column label="物料类型" prop="category" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
+          <el-table-column label="类型" prop="category" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
           <el-table-column label="物料分类" prop="subcategory" width="80" v-slot="{row}">
             <app-dict-render v-if="row.category===MaterialCategory.FABRIC.name" :dictionary="bizDictionary.FabricType" :value="row.subcategory"/>
             <app-dict-render v-if="row.category===MaterialCategory.ACCESSORY.name" :dictionary="bizDictionary.AccessoryType" :value="row.subcategory"/>
@@ -84,10 +84,10 @@
               <el-form-item label="名称" prop="name" :rules="[{required:true,message:'名称必填'}]">
                 <el-input v-model.trim="supplierMaterialEditor.data.name" maxlength="200" clearable/>
               </el-form-item>
-                <el-form-item label="物料类型" prop="category" :rules="[{required:true,message:'物料类型必填'}]">
+                <el-form-item label="类型" prop="category" :rules="[{required:true,message:'物料类型必填'}]">
                 <app-dict-select v-model="supplierMaterialEditor.data.category" :dictionary="SysDictionary.MaterialCategory" placeholder="请选择物料类型" :disabled="!!supplierMaterialEditor.data.id"/>
               </el-form-item>
-                <el-form-item label="物料分类" prop="materialId">
+                <el-form-item label="物料" prop="materialId">
                 <material-select v-model="supplierMaterialEditor.data.materialId" :category="supplierMaterialEditor.data.category" :disabled="!!supplierMaterialEditor.data.id" @select="handleMaterialChange"/>
               </el-form-item>
               <el-form-item label="供应商" prop="supplierId" :rules="[{required:true,message:'供应商必填'}]">
