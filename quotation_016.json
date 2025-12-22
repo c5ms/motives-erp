@@ -1,0 +1,30 @@
+{
+  "styleNo": "STYLE-2024-016",
+  "season": "2024秋冬",
+  "productName": "羊毛衫",
+  "attachment": "https://example.com/attachment16.pdf",
+  "remark": "测试报价单数据 - 羊毛衫系列",
+  "quotationRound": 2,
+  "items": [
+    {
+      "color": "深蓝色",
+      "qty": 1571,
+      "unitCost": 78.71,
+      "unitPrice": 138.17,
+      "currency": "EUR",
+      "isReturn": false,
+      "incoterms": "DDP",
+      "remark": "深蓝色款"
+    },
+    {
+      "color": "粉色",
+      "qty": 1144,
+      "unitCost": 17.11,
+      "unitPrice": 28.09,
+      "currency": "USD",
+      "isReturn": false,
+      "incoterms": "CIF",
+      "remark": "粉色款"
+    }
+  ]
+}

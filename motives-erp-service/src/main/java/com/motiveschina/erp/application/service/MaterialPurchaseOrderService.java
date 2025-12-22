@@ -55,6 +55,7 @@ public class MaterialPurchaseOrderService {
     private final MaterialPurchaseContractGenerator materialPurchaseContractGenerator;
     private final FileManager fileManager;
     private final SettlementManager settlementManager;
+    private final MaterialPurchaseHistoryRepository materialPurchaseHistoryRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseOrder save(MaterialPurchaseOrderDto dto) {
@@ -384,6 +385,14 @@ public class MaterialPurchaseOrderService {
         contract.submit();
         settlementManager.generateSettlement(order);
         materialPurchaseOrderRepository.save(order);
+
+        for (var item : order.getItems()) {
+            for (var detail : item.getDetails()) {
+                var history = MaterialPurchaseHistory.from(detail);
+                materialPurchaseHistoryRepository.save(history);
+            }
+        }
+
         return contract;
     }
 
@@ -394,6 +403,9 @@ public class MaterialPurchaseOrderService {
             .orElseThrow(() -> new IllegalArgumentException("采购合同不存在"));
         contract.revoke();
         materialPurchaseOrderRepository.save(order);
+
+        materialPurchaseHistoryRepository.deleteByMaterialPurchaseOrderId(orderId);
+
         return contract;
     }
 

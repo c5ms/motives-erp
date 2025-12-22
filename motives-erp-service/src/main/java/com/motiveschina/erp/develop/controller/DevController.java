@@ -20,6 +20,8 @@ import com.motiveschina.erp.develop.dto.CreateTestQuotationItemDto;
 import com.motiveschina.erp.develop.dto.CreateTestSalesOrderBudgetDto;
 import com.motiveschina.erp.develop.dto.CreateTestSalesOrderDto;
 import com.motiveschina.erp.develop.dto.CreateTestSalesOrderItemDto;
+import cn.hutool.core.io.FileUtil;
+import cn.hutool.json.JSONUtil;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.plan.production.ProductionPlanRepository;
 import com.motiveschina.erp.domain.plan.production.ProductionScheduleRepository;
@@ -33,9 +35,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.io.File;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
@@ -243,5 +248,98 @@ public class DevController {
                 .build();
             productionScheduleService.saveSchedule(planId, scheduleDto);
         }
+    }
+
+    @Operation(summary = "导入测试数据", description = "开发测试用，从 dev 目录导入所有 JSON 测试数据文件")
+    @PostMapping("dev.importTestData")
+    public String importTestData() {
+        var userDir = new File(System.getProperty("user.dir"));
+        File devDir;
+        if (userDir.getName().equals("motives-erp-service")) {
+            devDir = new File(userDir, "dev");
+        } else {
+            devDir = new File(userDir, "motives-erp-service/dev");
+        }
+        if (!devDir.exists() || !devDir.isDirectory()) {
+            return "dev 目录不存在: " + devDir.getAbsolutePath();
+        }
+        var jsonFiles = FileUtil.loopFiles(devDir, file -> file.getName().endsWith(".json"));
+        if (jsonFiles.isEmpty()) {
+            return "dev 目录下没有找到 JSON 文件";
+        }
+        var random = new Random();
+        var availableCustomerIds = Arrays.asList(1L, 2L, 3L, 4L, 5L, 6L, 7L);
+        var successCount = 0;
+        var failCount = 0;
+        var errors = new ArrayList<String>();
+        for (var jsonFile : jsonFiles) {
+            try {
+                var jsonContent = FileUtil.readString(jsonFile, StandardCharsets.UTF_8);
+                var jsonObject = JSONUtil.parseObj(jsonContent);
+                if (jsonObject.containsKey("orderDate")) {
+                    var dto = JSONUtil.toBean(jsonContent, CreateTestSalesOrderDto.class);
+                    var customerId = availableCustomerIds.get(random.nextInt(availableCustomerIds.size()));
+                    dto.setCustomerId(customerId);
+                    salesOrderService.save(convertToSalesOrderDto(dto));
+                    successCount++;
+                } else {
+                    var dto = JSONUtil.toBean(jsonContent, CreateTestQuotationDto.class);
+                    var customerId = availableCustomerIds.get(random.nextInt(availableCustomerIds.size()));
+                    dto.setCustomerId(customerId);
+                    quotationService.save(convertToQuotationDto(dto));
+                    successCount++;
+                }
+            } catch (Exception e) {
+                failCount++;
+                errors.add(jsonFile.getName() + ": " + e.getMessage());
+            }
+        }
+        var result = String.format("导入完成：成功 %d 个，失败 %d 个", successCount, failCount);
+        if (!errors.isEmpty()) {
+            result += "\n错误详情：\n" + String.join("\n", errors);
+        }
+        return result;
+    }
+
+    private QuotationDto convertToQuotationDto(CreateTestQuotationDto dto) {
+        return QuotationDto.builder()
+            .customerId(dto.getCustomerId())
+            .styleNo(dto.getStyleNo())
+            .season(dto.getSeason())
+            .productName(dto.getProductName())
+            .attachment(dto.getAttachment())
+            .remark(dto.getRemark())
+            .quotationRound(dto.getQuotationRound() != null ? dto.getQuotationRound() : 1)
+            .items(convertQuotationItems(dto.getItems()))
+            .build();
+    }
+
+    private SalesOrderDto convertToSalesOrderDto(CreateTestSalesOrderDto dto) {
+        return SalesOrderDto.builder()
+            .customerId(dto.getCustomerId())
+            .orderDate(dto.getOrderDate())
+            .styleNo(dto.getStyleNo())
+            .styleDescription(dto.getStyleDescription())
+            .orderType(dto.getOrderType())
+            .customerOrderNo(dto.getCustomerOrderNo())
+            .customerOrderItemNo(dto.getCustomerOrderItemNo())
+            .budget(convertBudget(dto.getBudget()))
+            .unitPrice(dto.getUnitPrice())
+            .deliveryDate(dto.getDeliveryDate())
+            .deliveryAddress(dto.getDeliveryAddress())
+            .image(dto.getImage())
+            .productName(dto.getProductName())
+            .currency(dto.getCurrency())
+            .unit(dto.getUnit())
+            .sizes(dto.getSizes())
+            .colors(dto.getColors())
+            .season(dto.getSeason())
+            .incoterms(dto.getIncoterms())
+            .paymentMethod(dto.getPaymentMethod())
+            .remark(dto.getRemark())
+            .items(convertSalesOrderItems(dto.getItems()))
+            .quotationId(dto.getQuotationId())
+            .quotationItemId(dto.getQuotationItemId())
+            .build();
     }
 }

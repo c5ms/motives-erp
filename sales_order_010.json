@@ -1,0 +1,103 @@
+{
+  "orderDate": "2024-04-23",
+  "styleNo": "STYLE-2024-110",
+  "styleDescription": "短裤 - 2025春夏款",
+  "orderType": "DOMESTIC",
+  "customerOrderNo": "CUST-ORD-2024-110",
+  "customerOrderItemNo": "ITEM-002",
+  "budget": {
+    "processingFee": 15.87,
+    "materialFee": 31.11,
+    "shippingFee": 5.69,
+    "managementFee": 5.45,
+    "otherFee": 2.09,
+    "unitPrice": 60.21
+  },
+  "unitPrice": 71.42,
+  "deliveryDate": "2024-08-03",
+  "deliveryAddress": "上海市浦东新区外高桥保税区",
+  "image": "https://example.com/image110.jpg",
+  "productName": "短裤",
+  "currency": "CNY",
+  "unit": "条",
+  "sizes": [
+    "34",
+    "36",
+    "38",
+    "30"
+  ],
+  "colors": [
+    "黄色",
+    "藏青色",
+    "红色"
+  ],
+  "season": "2025春夏",
+  "incoterms": "FOB",
+  "paymentMethod": "银行转账",
+  "remark": "测试订单数据 - 短裤大货订单",
+  "items": [
+    {
+      "color": "黄色",
+      "colorEn": "Yellow",
+      "colorCode": "YLW000",
+      "size": "30",
+      "originalQuantity": 156,
+      "cuttingQuantity": 7,
+      "remark": "黄色30码"
+    },
+    {
+      "color": "黄色",
+      "colorEn": "Yellow",
+      "colorCode": "YLW000",
+      "size": "38",
+      "originalQuantity": 309,
+      "cuttingQuantity": 24,
+      "remark": "黄色38码"
+    },
+    {
+      "color": "藏青色",
+      "colorEn": "Navy",
+      "colorCode": "NVY001",
+      "size": "36",
+      "originalQuantity": 396,
+      "cuttingQuantity": 29,
+      "remark": "藏青色36码"
+    },
+    {
+      "color": "藏青色",
+      "colorEn": "Navy",
+      "colorCode": "NVY001",
+      "size": "30",
+      "originalQuantity": 222,
+      "cuttingQuantity": 11,
+      "remark": "藏青色30码"
+    },
+    {
+      "color": "红色",
+      "colorEn": "Red",
+      "colorCode": "RED002",
+      "size": "30",
+      "originalQuantity": 489,
+      "cuttingQuantity": 41,
+      "remark": "红色30码"
+    },
+    {
+      "color": "红色",
+      "colorEn": "Red",
+      "colorCode": "RED002",
+      "size": "34",
+      "originalQuantity": 335,
+      "cuttingQuantity": 32,
+      "remark": "红色34码"
+    },
+    {
+      "color": "红色",
+      "colorEn": "Red",
+      "colorCode": "RED002",
+      "size": "38",
+      "originalQuantity": 672,
+      "cuttingQuantity": 55,
+      "remark": "红色38码"
+    }
+  ]
+}

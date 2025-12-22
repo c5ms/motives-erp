@@ -1,0 +1,40 @@
+{
+  "styleNo": "STYLE-2024-020",
+  "season": "2024秋冬",
+  "productName": "POLO衫",
+  "attachment": "https://example.com/attachment20.pdf",
+  "remark": "测试报价单数据 - POLO衫系列",
+  "quotationRound": 1,
+  "items": [
+    {
+      "color": "白色",
+      "qty": 1273,
+      "unitCost": 66.96,
+      "unitPrice": 111.23,
+      "currency": "USD",
+      "isReturn": false,
+      "incoterms": "CIF",
+      "remark": "白色款"
+    },
+    {
+      "color": "咖啡色",
+      "qty": 1771,
+      "unitCost": 74.19,
+      "unitPrice": 111.03,
+      "currency": "CNY",
+      "isReturn": true,
+      "incoterms": "CIF",
+      "remark": "咖啡色款"
+    },
+    {
+      "color": "蓝色",
+      "qty": 1837,
+      "unitCost": 88.14,
+      "unitPrice": 152.59,
+      "currency": "EUR",
+      "isReturn": false,
+      "incoterms": "FOB",
+      "remark": "蓝色款"
+    }
+  ]
+}
