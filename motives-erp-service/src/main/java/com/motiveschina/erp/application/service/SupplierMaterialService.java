@@ -42,7 +42,6 @@ public class SupplierMaterialService {
         supplierMaterial.setSupplierId(dto.getSupplierId());
         supplierMaterial.setSupplierProductNo(dto.getSupplierProductNo());
         supplierMaterial.setInternalProductNo(dto.getInternalProductNo());
-        supplierMaterial.setCurrency(dto.getCurrency());
         supplierMaterial.setUnit(dto.getUnit());
         supplierMaterial.setInvoiceName(dto.getInvoiceName());
         supplierMaterial.setCustomsName(dto.getCustomsName());

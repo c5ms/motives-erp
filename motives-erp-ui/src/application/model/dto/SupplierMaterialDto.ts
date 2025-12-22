@@ -10,7 +10,6 @@ export default interface SupplierMaterialDto {
   supplierId?: number;
   supplierProductNo?: string;
   internalProductNo?: string;
-  currency?: string;
   unit?: string;
   invoiceName?: string;
   customsName?: string;
@@ -21,7 +20,6 @@ export default interface SupplierMaterialDto {
   gramWeight?: number;
   conversionRate?: number;
   status?: string;
-  prices?: SupplierMaterialPrice[];
   latestPrice?: SupplierMaterialPrice;
   supplier?: SupplierVo;
 }

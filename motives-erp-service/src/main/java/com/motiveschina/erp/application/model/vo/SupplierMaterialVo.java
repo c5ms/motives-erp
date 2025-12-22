@@ -42,9 +42,6 @@ public class SupplierMaterialVo {
     @Schema(description = "公司内部品号")
     private String internalProductNo;
 
-    @Schema(description = "采购币种")
-    private String currency;
-
     @Schema(description = "采购单位")
     private String unit;
 

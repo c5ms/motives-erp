@@ -7,7 +7,6 @@ export default interface SupplierMaterialVo {
   supplierId?: number;
   supplierProductNo?: string;
   internalProductNo?: string;
-  currency?: string;
   unit?: string;
   invoiceName?: string;
   customsName?: string;

@@ -14,7 +14,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 @Data
 @Builder
@@ -52,10 +51,6 @@ public class SupplierMaterialDto {
     @Schema(description = "公司内部品号")
     private String internalProductNo;
 
-    @Size(max = 50, message = "采购币种长度不能超过50个字符")
-    @Schema(description = "采购币种")
-    private String currency;
-
     @Size(max = 50, message = "采购单位长度不能超过50个字符")
     @Schema(description = "采购单位")
     private String unit;
@@ -92,9 +87,6 @@ public class SupplierMaterialDto {
 
     @Schema(description = "状态")
     private SupplierMaterialStatus status;
-
-    @Schema(description = "价格列表", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<SupplierMaterialPrice> prices;
 
     @Schema(description = "最新价格", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierMaterialPrice latestPrice;
