@@ -1,219 +1,203 @@
 <template>
-  <app-panel title="排产表" :icon="Schedule" :allow-maximize="false">
-    <template #buttons>
-      <el-button type="primary" :icon="AddOne" @click="handleAdd" :disabled="!permissions.add()">排产</el-button>
-    </template>
+  <div class="p-1 h-full flex flex-col space-y-1">
+    <el-descriptions :column="2" border size="small">
+      <el-descriptions-item label="订单编号">
+        <sales-order-detail-link v-if="props.plan.salesOrder?.no" :no="props.plan.salesOrder.no"/>
+        <span v-else class="text-gray-400">-</span>
+      </el-descriptions-item>
+      <el-descriptions-item label="客户订单号">
+        <span class="font-semibold">{{ props.plan.salesOrder?.customerOrderNo || '-' }}{{ props.plan.salesOrder?.customerOrderItemNo ? '-' + props.plan.salesOrder.customerOrderItemNo : '' }}</span>
+      </el-descriptions-item>
+      <el-descriptions-item label="客户">{{ props.plan.customer?.shortName || '-' }}</el-descriptions-item>
+      <el-descriptions-item label="款号">
+        <span class="font-mono font-semibold">{{ props.plan.styleNo || '-' }}</span>
+      </el-descriptions-item>
+      <el-descriptions-item label="订单件数">
+        <span class="font-semibold text-blue-600">{{ props.plan.salesOrder?.totalQuantity || 0 }}</span>
+      </el-descriptions-item>
+      <el-descriptions-item label="订单交期">
+        <span class="font-semibold">{{ plan.salesOrder?.deliveryDate || '-' }}</span>
+      </el-descriptions-item>
+    </el-descriptions>
 
-    <el-empty v-if="(plan.schedules?.length||0)<=0" description="尚未排产，请点击上方排产按钮进行排产"/>
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3">
-      <app-card v-for="sc in plan.schedules" >
-        <template #title>
-          <div class="flex items-center justify-between space-x-2">
-            <div class="flex items-center space-x-2">
-              <span class="text-xs text-gray-500 font-mono">#{{ sc.id }}</span>
-              <span class="font-semibold text-blue-500">{{ sc.factory?.name }}</span>
-            </div>
-            <div class="flex items-center space-x-1">
-              <span class="text-sm font-bold text-orange-600">{{ sc.quantity || 0 }}</span>
-              <span class="text-xs text-gray-500">件</span>
-            </div>
-          </div>
-        </template>
-        <template #buttons>
-          <el-button-group>
-            <el-button v-if="permissions.edit(sc)" type="primary" size="small" :icon="Setting" @click="handleEdit(sc)" title="编辑排产"></el-button>
-            <el-button v-if="permissions.delete(sc)" type="danger" size="small" :icon="Delete" @click="handleDelete(sc)" title="删除排产"></el-button>
-          </el-button-group>
-        </template>
-        <template #default>
-          <div class="space-y-2">
-            <div class="grid grid-cols-2 gap-2">
-              <div class="bg-blue-50 p-2 rounded border border-blue-300">
-                <div class="text-xs text-gray-600 mb-1">工厂交期</div>
-                <div class="font-semibold text-blue-700 space-x-2">
-                  <span>{{ sc.deliveryDate || '-' }}</span>
-                  <span v-if="sc.deliveryDate" class="text-xs text-gray-500 mt-0.5">{{ utils.formatter.timeAge(sc.deliveryDate!) }}</span>
-                </div>
-
-              </div>
-              <div class="bg-green-50 p-2 rounded border border-green-300">
-                <div class="text-xs text-gray-600 mb-1">面料到场</div>
-                <div class="font-semibold text-green-700 space-x-2">
-                  <span>{{ sc.fabricArrivalDate || '-' }}</span>
-                  <span v-if="sc.fabricArrivalDate" class="text-xs text-gray-500 mt-0.5">{{ utils.formatter.timeAge(sc.fabricArrivalDate!) }}</span></div>
-              </div>
-            </div>
-            <div class="bg-orange-50 p-2 rounded border border-orange-200">
-              <div class="text-xs text-gray-600 mb-1">加工费用</div>
-              <div class="space-y-0.5">
-                <div class="text-sm">
-                  <span class="font-semibold">{{ sc.quantity || 0 }}</span>
-                  <span class="text-gray-500"> 件 × </span>
-                  <span class="font-semibold text-orange-600">{{ sc.unitPrice ? utils.formatter.money(sc.unitPrice, {currency: sc.currency}) : '-' }}</span>
-                  <span class="text-gray-500"> /件</span>
-                  <span class="text-base font-bold text-orange-600 pt-1">
-                    = {{ sc.totalAmount ? utils.formatter.money(sc.totalAmount, {currency: sc.currency}) : '-' }}
-                  </span>
-                </div>
-
-              </div>
-            </div>
-
-            <el-table v-if="props.showDetail" :data="sc.items" border size="small" :show-header="true">
-              <el-table-column label="颜色" prop="salesOrderItem.color"  align="center"/>
-              <el-table-column label="尺码" prop="salesOrderItem.size"  align="center"/>
-              <el-table-column label="订单" prop="salesOrderItem.totalQuantity"  align="right" class-name="text-gray-600"/>
-              <el-table-column label="排产" prop="quantity"  align="left" class-name="text-blue-600 font-bold"/>
-            </el-table>
-
-          </div>
-        </template>
-        <template #footer>
-          <div class="flex items-center justify-between">
-            <div class="space-x-1">
-              <app-tag type="success" size="small" v-if="sc.contracted">已签合同</app-tag>
-              <app-tag type="warning" size="small" v-else>未签合同</app-tag>
-            </div>
-            <div class="text-xs text-gray-500">
-              共 {{ sc.items?.length || 0 }} 个明细
-            </div>
-          </div>
-        </template>
-      </app-card>
+    <div class="flex justify-center items-center space-x-1 border p-1 border-gray-200 bg-blue-50 w-full">
+      <div class="w-12">
+        <app-tag v-if="plan.scheduleCompleted" type="success">已完成</app-tag>
+        <app-tag v-if="!plan.scheduleCompleted" type="primary">未完成</app-tag>
+      </div>
+      <div class="grow">
+        <progress-line :value="plan.scheduled || 0" :total="plan.demand || 0" warning-if-overflow />
+      </div>
+      <el-button type="primary" :icon="Check" @click="handleCompleteSchedule" v-if="!plan.scheduleCompleted" :disabled="plan.scheduleCompleted">完成排产</el-button>
+      <el-button type="primary" :icon="Undo" @click="handlePendingSchedule" v-if="plan.scheduleCompleted" :disabled="!plan.scheduleCompleted">继续排产</el-button>
     </div>
 
-    <app-editor-window width="900px" height="850px" :editor="scheduleEditor" title="排产计划">
-      <app-editor-view :editor="scheduleEditor" @save="saveSchedule" show-logs>
+    <div class="flex-1 flex gap-1 grow">
+      <app-panel title="排产列表" :isLoading="isLoading" class="flex-1">
         <template #buttons>
-          <el-button-group>
-            <el-button :loading="scheduleEditor.isWriting" @click="saveSchedule" :icon="Save" :disabled="!productionPlanService.canSchedule(plan) || !productionScheduleService.canEdit(scheduleEditor.data)" type="primary">保存排产</el-button>
-          </el-button-group>
+          <el-button v-if="isDev" type="warning" :icon="MagicStick" size="small" :loading="isRandomFilling" @click="handleRandomFill">随机排产</el-button>
+          <el-button type="primary" :icon="Refresh" size="small" :loading="isLoading" @click="querySchedules()">刷新</el-button>
         </template>
-        <div class="px-4 py-2">
-          <div class="bg-gradient-to-r from-blue-50 to-sky-50 border border-blue-200 rounded-lg p-3 mb-4">
-            <el-descriptions :column="2" border size="small">
-              <el-descriptions-item label="订单编号">
-                <sales-order-no-render v-if="plan.salesOrder?.no" :no="plan.salesOrder.no"/>
-                <span v-else class="text-gray-400">-</span>
-              </el-descriptions-item>
-              <el-descriptions-item label="客户订单号">
-                <span class="font-semibold">{{ plan.salesOrder?.customerOrderNo || '-' }}{{ plan.salesOrder?.customerOrderItemNo ? '-' + plan.salesOrder.customerOrderItemNo : '' }}</span>
-              </el-descriptions-item>
-              <el-descriptions-item label="客户">{{ plan.customer?.name || '-' }}</el-descriptions-item>
-              <el-descriptions-item label="款号">
-                <span class="font-mono font-semibold">{{ plan.styleNo || '-' }}</span>
-              </el-descriptions-item>
-              <el-descriptions-item label="订单件数">
-                <span class="font-semibold text-blue-600">{{ plan.salesOrder?.totalQuantity || 0 }}</span>
-              </el-descriptions-item>
-              <el-descriptions-item label="订单交期">
-                <span class="font-semibold">{{ plan.salesOrder?.deliveryDate || '-' }}</span>
-              </el-descriptions-item>
-            </el-descriptions>
-          </div>
-          <el-form ref="scheduleFormRef" :model="scheduleEditor.data" @submit.prevent label-width="9em">
-            <app-field-set title="工厂及费用信息" class="border border-gray-200 p-4 rounded-lg bg-sky-50 mb-4">
-              <div class="grid grid-cols-2 ">
-                <el-form-item label="生产工厂" prop="factoryId" :rules="[{required: true, message: '请选择工厂', trigger: 'change'}]" class="col-span-2">
-                  <factory-select v-model="scheduleEditor.data.factoryId" placeholder="请选择工厂"  :disabled="!productionPlanService.canSchedule(plan)"/>
-                </el-form-item>
-                <el-form-item label="工厂交期" prop="deliveryDate" :rules="[{required: true, message: '请选择工厂交期', trigger: 'change'}]">
-                  <el-date-picker v-model="scheduleEditor.data.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择交期"  :disabled="!productionPlanService.canSchedule(plan)"/>
-                </el-form-item>
-                <el-form-item label="面料到场日" prop="fabricArrivalDate" :rules="[{required: true, message: '请选择主面料到场日', trigger: 'change'}]">
-                  <el-date-picker v-model="scheduleEditor.data.fabricArrivalDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择主面料到场日"  :disabled="!productionPlanService.canSchedule(plan)"/>
-                </el-form-item>
-                <el-form-item label="加工费币种" prop="currency" :rules="[{required: true, message: '请选择币种', trigger: 'change'}]">
-                  <app-dict-select v-model="scheduleEditor.data.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种"  :disabled="!productionPlanService.canSchedule(plan)"/>
-                </el-form-item>
-                <el-form-item label="加工费单价" prop="unitPrice" :rules="[{required: true, message: '请输入单价', trigger: 'blur'}]">
-                  <el-input-number v-model="scheduleEditor.data.unitPrice" :precision="2" :min="0" :controls="false" align="left" :disabled="!productionPlanService.canSchedule(plan)"/>
-                </el-form-item>
-              </div>
-            </app-field-set>
-          </el-form>
-          <el-table :data="scheduleEditor.data.items" border stripe >
-            <el-table-column label="颜色" prop="salesOrderItem.color" width="90" align="center" class-name="font-semibold"/>
-            <el-table-column label="尺码" prop="salesOrderItem.size" width="80" align="center" class-name="font-semibold"/>
-            <el-table-column label="订单数量" prop="salesOrderItem.totalQuantity" width="100" align="right" class-name="text-gray-600"/>
-            <el-table-column label="已排数量" prop="planItem.scheduled" width="100" align="right" class-name="text-blue-500"/>
-            <el-table-column label="待排数量" width="100" align="right" v-slot="{row}" class-name="text-orange-600 font-semibold">
-              {{ (row.planItem.demand || 0) - (row.planItem.scheduled || 0) }}
+        <div class="space-y-2">
+          <production-schedule-chart :schedules="schedules"/>
+          <el-table height="auto" row-key="id" border :data="schedules" highlight-current-row show-overflow-tooltip @row-click="handleSelectSchedule" :row-class-name="getRowClassName">
+            <el-table-column label="#" prop="id" width="60" align="center"/>
+            <el-table-column label="工厂" prop="factory.shortName" v-slot="{row}">
+              <span class="font-semibold text-blue-500">{{ row.factory?.shortName || '-' }}</span>
             </el-table-column>
-            <el-table-column label="排产数量" prop="quantity" min-width="150" align="left" >
-              <template #header>
-                <div class="flex justify-between">
-                  <span>排产数量</span>
-                  <el-button text :loading="scheduleEditor.isWriting" @click="handleMaxSchedule" :icon="UpSquare" :disabled="!productionPlanService.canSchedule(plan)" >全量排产</el-button>
-                </div>
-              </template>
-              <template #default="{row}">
-                <el-input-number v-model="row.quantity" :step="1" :min="0" :disabled="!productionPlanService.canSchedule(plan)"/>
-              </template>
+            <el-table-column label="工厂交期" prop="deliveryDate" width="110" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+            <el-table-column label="面料到场" prop="fabricArrivalDate" width="110" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+            <el-table-column label="排产数量" prop="quantity" width="60" align="right" v-slot="{row}">
+              <span class="font-semibold text-orange-600">{{ row.quantity || 0 }}</span>
+            </el-table-column>
+            <el-table-column label="加工单价" width="80" align="right" v-slot="{row}">
+              <span class="text-orange-600">{{ row.unitPrice ? formatMoney(row.unitPrice, row.currency) : '-' }}</span>
+            </el-table-column>
+            <el-table-column label="总金额" width="80" align="right" v-slot="{row}">
+              <span class="font-bold text-orange-600">{{ row.totalAmount ? formatMoney(row.totalAmount, row.currency) : '-' }}</span>
+            </el-table-column>
+            <el-table-column label="合同状态" width="80" align="center" v-slot="{row}">
+              <app-tag type="success" size="small" v-if="row.contracted">已签合同</app-tag>
+              <app-tag type="warning" size="small" v-else>未签合同</app-tag>
             </el-table-column>
           </el-table>
-          <div v-if="scheduleEditor.data.items && scheduleEditor.data.items.length > 0" class="bg-gray-50 px-3 py-2 border border-gray-200 mt-1">
-            <div class="flex items-center justify-between text-sm">
-              <span class="text-gray-600">排产数量合计：</span>
-              <span class="font-bold text-blue-600 text-lg">{{ getTotalScheduleQuantity() }} 件</span>
-            </div>
-          </div>
         </div>
-      </app-editor-view>
-    </app-editor-window>
-  </app-panel>
+      </app-panel>
+      <app-panel class="flex-1">
+        <template #title>
+          {{scheduleEditor.isEdit ? `编辑排产 #${scheduleEditor.data.id}` : '新建排产'}}
+        </template>
+        <template #buttons>
+          <el-button type="primary" :icon="AddOne" size="small" @click="handleNew" v-if="scheduleEditor.isEdit && canSchedule">新建</el-button>
+          <el-button type="danger" :icon="Delete" size="small" @click="handleDelete(scheduleEditor.data)" v-if="scheduleEditor.isEdit && permissions.delete(scheduleEditor.data)">删除</el-button>
+          <el-button type="primary" :icon="Save" size="small" :loading="scheduleEditor.isWriting" @click="handleSave" v-if="canSchedule">{{ scheduleEditor.isEdit ? '更新' : '保存' }}</el-button>
+        </template>
+        <el-form ref="scheduleFormRef" :model="scheduleEditor.data" label-width="7em" @submit.prevent>
+          <el-form-item label="生产工厂" prop="factoryId" :rules="[{required: true, message: '请选择工厂', trigger: 'change'}]">
+            <factory-select v-model="scheduleEditor.data.factoryId" placeholder="请选择工厂" :disabled="scheduleEditor.isEdit || !canSchedule"/>
+          </el-form-item>
+          <el-form-item label="工厂交期" prop="deliveryDate" :rules="[{required: true, message: '请选择工厂交期', trigger: 'change'}]">
+            <el-date-picker v-model="scheduleEditor.data.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择交期" :disabled="scheduleEditor.isEdit || !canSchedule"/>
+          </el-form-item>
+          <el-form-item label="面料到场日" prop="fabricArrivalDate" :rules="[{required: true, message: '请选择主面料到场日', trigger: 'change'}]">
+            <el-date-picker v-model="scheduleEditor.data.fabricArrivalDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择主面料到场日" :disabled="scheduleEditor.isEdit || !canSchedule"/>
+          </el-form-item>
+          <el-form-item label="加工费币种" prop="currency" :rules="[{required: true, message: '请选择币种', trigger: 'change'}]" >
+            <app-dict-select  v-model="scheduleEditor.data.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种" :disabled="scheduleEditor.isEdit || !canSchedule"/>
+          </el-form-item>
+          <el-form-item label="加工费单价" prop="unitPrice" :rules="[{required: true, message: '请输入单价', trigger: 'blur'}]">
+            <el-input-number v-model="scheduleEditor.data.unitPrice" align="left" :precision="2" :min="0" :controls="false" :disabled="scheduleEditor.isEdit || !canSchedule"/>
+          </el-form-item>
+          <el-form-item label="排产项目" v-if="scheduleEditor.data.items && scheduleEditor.data.items.length > 0">
+            <el-table :data="scheduleEditor.data.items" border stripe size="small">
+              <el-table-column label="颜色" prop="salesOrderItem.color" width="60" align="center" class-name="font-semibold"/>
+              <el-table-column label="尺码" prop="salesOrderItem.size" width="60" align="center" class-name="font-semibold"/>
+              <el-table-column label="订单数量" prop="salesOrderItem.totalQuantity" width="80" align="right" class-name="text-gray-600"/>
+              <el-table-column label="已排数量" prop="planItem.scheduled" width="80" align="right" class-name="text-blue-500"/>
+              <el-table-column label="待排数量" width="80" align="right" v-slot="{row}" class-name="text-orange-600 font-semibold">
+                {{ (row.planItem?.demand || 0) - (row.planItem?.scheduled || 0) }}
+              </el-table-column>
+              <el-table-column label="排产数量" prop="quantity" min-width="80" align="left">
+                <template #header>
+                  <div class="flex justify-between">
+                    <span>排产数量</span>
+                    <el-button text :loading="scheduleEditor.isWriting" @click="handleMaxSchedule" :icon="UpSquare" :disabled="!canSchedule" size="small">全量排产</el-button>
+                  </div>
+                </template>
+                <template #default="{row}">
+                  <el-input-number v-model="row.quantity" :step="1" :min="0"  :disabled="!canSchedule"/>
+                </template>
+              </el-table-column>
+            </el-table>
+            <div v-if="scheduleEditor.data.items && scheduleEditor.data.items.length > 0" class="bg-gray-50 px-3 py-2 border border-gray-200 mt-1">
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-gray-600">排产数量合计：</span>
+                <span class="font-bold text-blue-600 text-lg">{{ getTotalScheduleQuantity() }} 件</span>
+              </div>
+            </div>
+          </el-form-item>
+        </el-form>
+      </app-panel>
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
-import Notifier from "@/framework/util/Notifier.ts";
-import {useTemplateRef} from "vue";
-import {AddOne, Delete, Save, Schedule, Setting, UpSquare} from "@icon-park/vue-next";
+import {AddOne, Check, Delete, Refresh, Save, Undo, UpSquare} from "@icon-park/vue-next";
+import {MagicStick} from "@element-plus/icons-vue";
+import AppPanel from "@/framework/component/AppPanel.vue";
+import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
+import {SystemDefaults, SystemFormats} from "@/application/common/const.ts";
+import productionScheduleApi from "@/application/api/productionScheduleApi.ts";
 import type ProductionScheduleDto from "@/application/model/dto/ProductionScheduleDto.ts";
 import type ProductionScheduleItemDto from "@/application/model/dto/ProductionScheduleItemDto.ts";
+import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
+import type ProductionPlanDto from "@/application/model/dto/ProductionPlanDto.ts";
 import type ProductionPlanItemDto from "@/application/model/dto/ProductionPlanItemDto.ts";
-import productionPlanApi from "@/application/api/productionPlanApi.ts";
+import {computed, onMounted, ref, useTemplateRef} from "vue";
+import useDataEditor from "@/framework/util/useDataEditor.ts";
+import Notifier from "@/framework/util/Notifier.ts";
+import type {FormInstance} from "element-plus";
 import FactorySelect from "@/application/view/component/select/FactorySelect.vue";
+import AppDictSelect from "@/framework/component/AppDictSelect.vue";
+import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import AppTag from "@/framework/component/AppTag.vue";
+import ProgressLine from "@/application/view/component/common/ProgressLine.vue";
 import productionScheduleService from "@/application/service/ProductionScheduleService.ts";
 import productionPlanService from "@/application/service/ProductionPlanService.ts";
-import useDataEditor from "@/framework/util/useDataEditor.ts";
-import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
-import AppEditorView from "@/framework/component/AppEditorView.vue";
-import type {FormInstance} from "element-plus";
-import type ProductionPlanDto from "@/application/model/dto/ProductionPlanDto.ts";
-import AppCard from "@/framework/component/AppCard.vue";
-import AppDictSelect from "@/framework/component/AppDictSelect.vue";
+import productionPlanApi from "@/application/api/productionPlanApi.ts";
 import utils from "@/framework/util/Utils.ts";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import AppFieldSet from "@/framework/component/AppFieldSet.vue";
-import AppTag from "@/framework/component/AppTag.vue";
-import SalesOrderNoRender from "@/application/view/component/order/SalesOrderNoRender.vue";
-import AppPanel from "@/framework/component/AppPanel.vue";
+import ProductionScheduleChart from "./ProductionScheduleChart.vue";
 
 const props = defineProps<{
   plan: ProductionPlanDto;
-  showDetail?: boolean;
-}>()
+}>();
 
-const emits = defineEmits(['refresh']);
+const emits = defineEmits<{
+  changed: [];
+}>();
 
+const schedules = ref<ProductionScheduleDto[]>([]);
+const isLoading = ref(false);
+const isRandomFilling = ref(false);
 const scheduleEditor = useDataEditor<ProductionScheduleDto>();
 const scheduleFormRef = useTemplateRef<FormInstance>('scheduleFormRef');
 
-const permissions = {
-  add() {
-    return productionPlanService.canSchedule(props.plan);
-  },
-  edit(sc: ProductionScheduleDto) {
-    return productionPlanService.canSchedule(props.plan) && productionScheduleService.canEdit(sc);
-  },
-  delete(sc: ProductionScheduleDto) {
-    return productionPlanService.canSchedule(props.plan) && productionScheduleService.canDelete(sc)
-  }
-}
+const isDev = !import.meta.env.PROD;
 
-const handleAdd = () => {
-  if (!productionPlanService.canSchedule(props.plan)) {
-    Notifier.messageWarning('生产计划已排产完成，不允许新增排产');
+const canSchedule = computed(() => {
+  return productionPlanService.canSchedule(props.plan);
+});
+
+const permissions = {
+  edit(schedule: ProductionScheduleDto) {
+    return canSchedule.value && productionScheduleService.canEdit(schedule);
+  },
+  delete(schedule: ProductionScheduleDto) {
+    return canSchedule.value && productionScheduleService.canDelete(schedule);
+  }
+};
+
+const formatMoney = (amount: number, currency?: string) => {
+  return utils.formatter.money(amount, {currency: currency || 'CNY'});
+};
+
+const querySchedules = async () => {
+  try {
+    isLoading.value = true;
+    schedules.value = await productionScheduleApi.listByPlanId(props.plan.id!);
+  } finally {
+    isLoading.value = false;
+  }
+};
+
+const getTotalScheduleQuantity = () => {
+  if (!scheduleEditor.data.items) return 0;
+  return scheduleEditor.data.items.reduce((sum, item) => sum + (item.quantity || 0), 0);
+};
+
+const handleNew = () => {
+  if (!canSchedule.value) {
     return;
   }
   const items = props.plan.items?.map((planItem: ProductionPlanItemDto) => ({
@@ -222,25 +206,31 @@ const handleAdd = () => {
     salesOrderItem: planItem.salesOrderItem,
     planItem: planItem,
     quantity: (planItem.demand || 0) - (planItem.scheduled || 0)
-  } as ProductionScheduleItemDto))
+  } as ProductionScheduleItemDto));
 
   scheduleEditor.edit({
     factoryId: undefined,
+    currency: SystemDefaults.currency,
     items: items
-  });
+  } as ProductionScheduleDto);
 };
 
-const handleEdit = (schedule: ProductionScheduleDto) => {
-  if (!productionPlanService.canSchedule(props.plan)) {
-    Notifier.messageWarning('生产计划已排产完成，不允许修改排产');
-    return;
-  }
+const getRowClassName = ({row}: { row: ProductionScheduleDto }) => {
+  return row.id === scheduleEditor.data.id ? 'current-row' : '';
+};
+
+const handleSelectSchedule = (schedule: ProductionScheduleDto) => {
   scheduleEditor.edit(schedule);
+  if (schedule.items && schedule.items.length > 0) {
+    scheduleEditor.data.items = schedule.items.map(item => ({
+      ...item
+    }));
+  }
 };
 
-const saveSchedule = async () => {
+const handleSave = async () => {
   if (!scheduleFormRef.value) return;
-  if (!productionPlanService.canSchedule(props.plan)) {
+  if (!canSchedule.value) {
     Notifier.messageWarning('生产计划已排产完成，不允许保存排产');
     return;
   }
@@ -260,36 +250,84 @@ const saveSchedule = async () => {
       return;
     }
     scheduleEditor.startWriting();
-    const saved = await productionPlanApi.saveSchedule(props.plan.id, scheduleEditor.data);
+    const saved = await productionScheduleApi.saveSchedule(props.plan.id, scheduleEditor.data);
     scheduleEditor.merge(saved);
-    scheduleEditor.addSuccess(scheduleEditor.data.id ? '排产记录已更新' : '排产记录已创建')
-    emits('refresh');
+    Notifier.messageSuccess(scheduleEditor.isEdit ? '排产记录已更新' : '排产记录已创建');
+    await querySchedules();
+    emits('changed');
   } finally {
     scheduleEditor.finishWriting();
   }
 };
 
 const handleDelete = async (schedule: ProductionScheduleDto) => {
-  await Notifier.messageConfirm('确认删除该排产记录吗？');
-  await productionPlanApi.deleteSchedule(schedule.id!);
-  Notifier.messageSuccess('排产记录已删除');
-  emits('refresh');
+  if (!schedule.id) {
+    return;
+  }
+  try {
+    await Notifier.messageConfirm('确认删除该排产记录吗？');
+    isLoading.value = true;
+    await productionScheduleApi.deleteSchedule(schedule.id);
+    Notifier.messageSuccess('删除成功');
+    await querySchedules();
+    handleNew();
+    emits('changed');
+  } finally {
+    isLoading.value = false;
+  }
 };
 
 const handleMaxSchedule = () => {
-  if (!productionPlanService.canSchedule(props.plan)) {
+  if (!canSchedule.value) {
     Notifier.messageWarning('生产计划已排产完成，不允许修改排产');
     return;
   }
   scheduleEditor.data.items?.forEach((item: ProductionScheduleItemDto) => {
     const pendingQty = (item.planItem?.demand || 0) - (item.planItem?.scheduled || 0);
-    item.quantity = Math.max(0, pendingQty);
+    if (scheduleEditor.isEdit) {
+      // 已保存的数据：当前排产数量 + 待排数量
+      item.quantity = (item.quantity || 0) + Math.max(0, pendingQty);
+    } else {
+      // 新建数据：直接填充待排数量
+      item.quantity = Math.max(0, pendingQty);
+    }
   });
   Notifier.messageSuccess('已自动填充待排数量');
 };
 
-const getTotalScheduleQuantity = () => {
-  if (!scheduleEditor.data.items) return 0;
-  return scheduleEditor.data.items.reduce((sum, item) => sum + (item.quantity || 0), 0);
+const handleCompleteSchedule = async () => {
+  await Notifier.messageConfirm('确认完成排产吗？完成后将标记该生产计划的排产状态为已完成。');
+  const updated = await productionPlanApi.completeSchedule(props.plan.id!);
+  Object.assign(props.plan, updated);
+  emits('changed');
 };
+
+const handlePendingSchedule = async () => {
+  await Notifier.messageConfirm('确认重排吗？重排后将允许修改该生产计划的排产记录。');
+  const updated = await productionPlanApi.pendingSchedule(props.plan.id!);
+  Object.assign(props.plan, updated);
+  emits('changed');
+};
+
+
+const handleRandomFill = async () => {
+  try {
+    await Notifier.messageConfirm('确认随机排产吗？将生成4条随机排产记录，尽量分配给不同工厂。');
+    isRandomFilling.value = true;
+    await productionScheduleApi.randomFill(props.plan.id!);
+    Notifier.messageSuccess('随机排产完成');
+    await querySchedules();
+    emits('changed');
+  } finally {
+    isRandomFilling.value = false;
+  }
+};
+
+onMounted(async () => {
+  await querySchedules();
+  if (canSchedule.value) {
+    handleNew();
+  }
+});
+
 </script>

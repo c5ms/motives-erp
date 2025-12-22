@@ -1,6 +1,8 @@
 <template>
-  <span class="inline-block cursor-pointer text-primary hover:underline" @click="showDialog = true">{{ no }}</span>
-  <app-window v-model="showDialog" title="订单详情" width="1200px" height="90%" @close="showDialog = false" >
+  <el-link type="primary" @click="showDialog = true">
+    <slot>{{ no }}</slot>
+  </el-link>
+  <app-window v-model="showDialog" title="订单详情" width="1200px" height="90%" @close="showDialog = false">
     <div v-if="salesOrderDetail.isLoading" class="text-center py-8">加载中...</div>
     <div v-else-if="salesOrderDetail.isReady && salesOrderDetail.data" class="space-y-4 p-4">
       <el-descriptions :column="2" border>
@@ -144,7 +146,7 @@ import {SystemFormats} from "@/application/common/const.ts";
 import AppWindow from "@/framework/component/AppWindow.vue";
 
 const props = defineProps<{
-  no: string;
+  no?: string;
 }>()
 
 const showDialog = ref(false);

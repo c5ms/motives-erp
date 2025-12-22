@@ -29,7 +29,3 @@ const props = defineProps<Props>()
 
 </script>
 
-<style>
-@import "tailwindcss";
-
-</style>

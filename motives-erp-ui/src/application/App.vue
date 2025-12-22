@@ -68,7 +68,6 @@ onMounted(initialize)
 </script>
 
 <style>
-@import "tailwindcss";
 
 .loading {
   background-color: #303133;

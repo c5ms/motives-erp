@@ -31,7 +31,7 @@
               </el-form-item>
               <el-form-item label="客户" prop="customerId">
                 <customer-select v-if="orderDetail.isEditing" v-model="orderDetail.data.customerId" clearable/>
-                <span v-if="!orderDetail.isEditing">{{ orderDetail.data.customer?.name || '-' }}</span>
+                <span v-if="!orderDetail.isEditing">{{ orderDetail.data.customer?.shortName || '-' }}</span>
               </el-form-item>
               <el-form-item label="款号" prop="styleNo" v-if="orderDetail.data?.id">
                 <div class="flex flex-wrap gap-1">

@@ -20,8 +20,6 @@ import java.util.Optional;
 public class ProductionPlanService {
 
     private final ProductionPlanRepository productionPlanRepository;
-    private final ProductionScheduleRepository productionScheduleRepository;
-    private final FactoryRepository factoryRepository;
     private final ProductionPlanManager productionPlanManager;
 
     @Transactional(readOnly = true)
@@ -34,54 +32,6 @@ public class ProductionPlanService {
             .productionCompleted(query.getProductionCompleted())
             .build();
         return productionPlanRepository.query(filter, pageable);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public ProductionSchedule saveSchedule(Long planId, ProductionScheduleDto dto) {
-        var plan = productionPlanRepository.require(planId);
-        var schedule = Optional.ofNullable(dto.getId())
-            .flatMap(plan::findSchedule)
-            .orElseGet(ProductionSchedule::new);
-
-        var factory = factoryRepository.require(dto.getFactoryId());
-        schedule.withPlan(plan)
-            .withFactory(factory)
-            .withTimeLimitation(dto.getDeliveryDate(), dto.getFabricArrivalDate())
-            .withUnitPrice(dto.getUnitPrice(), dto.getCurrency());
-
-        var items = new ArrayList<ProductionScheduleItem>();
-        for (var itemDto : CollectionUtil.emptyIfNull(dto.getItems())) {
-            var item = Optional.ofNullable(itemDto.getId())
-                .flatMap(schedule::findItem)
-                .orElseGet(schedule::createNewItem);
-            var planItemId = itemDto.getPlanItemId();
-            if (planItemId == null) {
-                continue;
-            }
-            var planItemOpt = plan.findItem(planItemId);
-            if (planItemOpt.isEmpty()) {
-                continue;
-            }
-            planItemOpt.ifPresent(item::forPlanItem);
-            item.withQuantity(itemDto.getQuantity());
-            items.add(item);
-        }
-        schedule.setItems(items);
-
-        productionScheduleRepository.save(schedule);
-
-        plan.putSchedule(schedule);
-        productionPlanRepository.save(plan);
-        return schedule;
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteSchedule(Long id) {
-        var schedule = productionScheduleRepository.require(id);
-        var plan = schedule.getPlan();
-        plan.removeSchedule(schedule);
-        productionScheduleRepository.delete(schedule);
-        productionPlanRepository.save(plan);
     }
 
     @Transactional(rollbackFor = Exception.class)

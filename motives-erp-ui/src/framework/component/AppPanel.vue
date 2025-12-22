@@ -86,7 +86,7 @@ watch(() => props.collapsed, (newValue) => {
 </script>
 
 <style>
-@import "tailwindcss";
+@reference "tailwindcss";
 
 @keyframes app-panel-zoomIn {
   from {
@@ -123,6 +123,7 @@ watch(() => props.collapsed, (newValue) => {
 
 .app-panel-container {
   @apply flex flex-col size-full;
+
   &.is-full {
     @apply rounded  overflow-hidden border border-gray-300 h-full;
   }

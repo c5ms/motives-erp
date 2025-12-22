@@ -25,7 +25,7 @@ const props = withDefaults(defineProps<{
 
 
 <style>
-@import "tailwindcss";
+@reference "tailwindcss";
 
 .app-tag {
   @apply inline-block text-xs border  duration-150 cursor-default rounded p-1;

@@ -19,7 +19,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
@@ -95,7 +94,7 @@ public class ProductionContractService {
     public void delete(Long id) {
         var contract = productionContractRepository.require(id);
         AssertionUtils.must(contract.canDelete(), ProductionContract.CANNOT_DELETE);
-        productionPlanManager.revoke(contract);
+        productionPlanManager.revokeContract(contract);
         productionContractRepository.delete(contract);
     }
 
@@ -104,7 +103,7 @@ public class ProductionContractService {
         var contract = productionContractRepository.require(id);
         contract.submit();
         generateContractFileIfPossible(contract);
-        productionPlanManager.execute(contract);
+        productionPlanManager.contract(contract);
         productionContractRepository.save(contract);
         return contract;
     }
@@ -114,7 +113,7 @@ public class ProductionContractService {
         var contract = productionContractRepository.require(id);
         contract.revoke();
         productionContractRepository.save(contract);
-        productionPlanManager.revoke(contract);
+        productionPlanManager.revokeContract(contract);
         return contract;
     }
 

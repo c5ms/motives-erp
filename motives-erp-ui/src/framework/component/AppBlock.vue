@@ -24,5 +24,5 @@ onMounted(() => {
 </script>
 
 <style>
-@import "tailwindcss";
+@reference "tailwindcss";
 </style>

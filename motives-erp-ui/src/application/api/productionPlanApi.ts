@@ -11,12 +11,6 @@ const productionPlanApi = {
   query(params: ProductionPlanQuery, page: PageQuery) {
     return http.get<PageResult<ProductionPlanDto>>("productionPlan.query", {...params, ...page});
   },
-  saveSchedule(planId: number, schedule: ProductionScheduleDto) {
-    return http.post<ProductionScheduleDto>(`productionPlan.saveSchedule?planId=${planId}`, schedule);
-  },
-  deleteSchedule(id: number) {
-    return http.post(`productionPlan.deleteSchedule?id=${id}`);
-  },
   completeSchedule(planId: number) {
     return http.post<ProductionPlanDto>(`productionPlan.completeSchedule?planId=${planId}`);
   },

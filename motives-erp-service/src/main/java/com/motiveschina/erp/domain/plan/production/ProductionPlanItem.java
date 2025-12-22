@@ -13,7 +13,7 @@ import lombok.experimental.FieldNameConstants;
  * 跟踪该需求的排产进度和生产进度。
  */
 @Entity
-@Table(name = "production_requirement")
+@Table(name = "production_plan_item")
 @Getter
 @Setter(AccessLevel.PROTECTED)
 @FieldNameConstants
@@ -81,6 +81,10 @@ public class ProductionPlanItem {
 
     public void updateScheduled(Integer scheduled) {
         this.quantity = this.quantity.withScheduled(scheduled);
+    }
+
+    public void updateProduced(Integer produced) {
+        this.quantity = this.quantity.withProduced(produced);
     }
 
 }

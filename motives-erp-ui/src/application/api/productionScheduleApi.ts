@@ -7,6 +7,18 @@ const productionScheduleApi = {
   query(params: ProductionScheduleQuery, page: PageQuery) {
     return http.get<PageResult<ProductionScheduleDto>>('productionSchedule.query', {...params, ...page})
   },
+  listByPlanId(planId: number) {
+    return http.get<ProductionScheduleDto[]>(`productionSchedule.listByPlanId?planId=${planId}`);
+  },
+  saveSchedule(planId: number, schedule: ProductionScheduleDto) {
+    return http.post<ProductionScheduleDto>(`productionSchedule.saveSchedule?planId=${planId}`, schedule);
+  },
+  deleteSchedule(id: number) {
+    return http.post(`productionSchedule.deleteSchedule?id=${id}`);
+  },
+  randomFill(planId: number) {
+    return http.post(`dev.randomFillProductionSchedules?planId=${planId}`);
+  }
 };
 
 export default productionScheduleApi;

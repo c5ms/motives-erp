@@ -24,7 +24,7 @@
               </el-form-item>
               <el-form-item label="加工厂" prop="factoryId" :rules="[{required:true,message:'加工厂必填'}]">
                 <factory-select v-if="contractDetail.isEditing" v-model="contractDetail.data.factoryId" placeholder="请选择加工厂" :disabled="true"/>
-                <span v-else>{{ contractDetail.data.factory?.name || '-' }}</span>
+                <span v-else>{{ contractDetail.data.factory?.shortName || '-' }}</span>
               </el-form-item>
               <el-form-item label="总金额" prop="totalAmount">
                 <span>{{ contractDetail.data.totalAmount ? utils.formatter.money(contractDetail.data.totalAmount) : '-' }}</span>
@@ -54,7 +54,7 @@
               </el-form-item>
               <el-form-item label="收款工厂" prop="receivingFactoryId">
                 <factory-select v-if="contractDetail.isEditing" v-model="contractDetail.data.receivingFactoryId" clearable placeholder="请选择收款工厂" @change="handleReceivingFactoryChange"/>
-                <span v-else>{{ contractDetail.data.receivingFactory?.name || '-' }}</span>
+                <span v-else>{{ contractDetail.data.receivingfactory?.shortName || '-' }}</span>
               </el-form-item>
               <el-form-item label="付款币种" prop="paymentCurrency">
                 <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.paymentCurrency" :dictionary="bizDictionary.Currency" placeholder="请选择付款币种" clearable/>

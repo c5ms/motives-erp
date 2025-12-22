@@ -121,7 +121,7 @@ const formattedDisplay = computed(() => {
 </template>
 
 <style>
-@import "tailwindcss";
+  @reference "tailwindcss";
 
 .app-inline-editor {
   @apply w-full outline-none focus:bg-yellow-200 bg-yellow-50 resize-none  border border-gray-200  align-top;

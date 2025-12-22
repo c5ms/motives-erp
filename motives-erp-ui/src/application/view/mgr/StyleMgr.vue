@@ -27,7 +27,7 @@
 
       <template #data>
         <el-table height="100%" row-key="id" border :data="styleGrid.rows" highlight-current-row show-overflow-tooltip>
-          <el-table-column label="客户" prop="customer.name" width="150"/>
+          <el-table-column label="客户" prop="customer.shortName" width="150"/>
           <el-table-column label="款号" prop="styleNo" width="120"/>
           <el-table-column label="款式名称" prop="styleName" width="200"/>
           <el-table-column label="款式描述" prop="styleDescription" min-width="200" show-overflow-tooltip/>

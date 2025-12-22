@@ -57,7 +57,7 @@ const onChange = () => {
 </script>
 
 <style>
-@import "tailwindcss";
+@reference "tailwindcss";
 
 .motives-input {
   @apply space-x-1 text-sm flex w-full justify-center items-center;

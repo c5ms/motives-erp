@@ -19,5 +19,5 @@ const props = defineProps<{
 </template>
 
 <style>
-@import "tailwindcss";
+@reference "tailwindcss";
 </style>

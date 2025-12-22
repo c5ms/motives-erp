@@ -63,10 +63,7 @@
                 <app-dict-select v-model="salesOrderDetail.data.unit" :dictionary="bizDictionary.GarmentUnit" placeholder="全部" clearable v-if="salesOrderDetail.isEditing"/>
                 <app-dict-render v-if="!salesOrderDetail.isEditing" :dictionary="bizDictionary.GarmentUnit" :value="salesOrderDetail.data.unit"/>
               </el-form-item>
-              <el-form-item label="交货地址" prop="deliveryAddress">
-                <el-input v-model.trim="salesOrderDetail.data.deliveryAddress" maxlength="500" clearable v-if="salesOrderDetail.isEditing"/>
-                <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.deliveryAddress || '-' }}</span>
-              </el-form-item>
+
               <el-form-item label="大货交期" prop="deliveryDate" :rules="[{required: true, message: '大货交期必填'}]">
                 <el-date-picker v-model="salesOrderDetail.data.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日期" clearable style="width: 100%" v-if="salesOrderDetail.isEditing"/>
                 <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.deliveryDate || '-' }}</span>
@@ -106,6 +103,10 @@
               <el-form-item label="订单备注" prop="remark" class="col-span-4">
                 <el-input v-model.trim="salesOrderDetail.data.remark" maxlength="500" type="textarea" :rows="3" show-word-limit v-if="salesOrderDetail.isEditing"/>
                 <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.remark || '-' }}</span>
+              </el-form-item>
+              <el-form-item label="交货地址" prop="deliveryAddress" class="col-span-4">
+                <el-input v-model.trim="salesOrderDetail.data.deliveryAddress" maxlength="500" clearable v-if="salesOrderDetail.isEditing"/>
+                <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.deliveryAddress || '-' }}</span>
               </el-form-item>
 
               <el-form-item label="订单状态" class="col-span-4">
