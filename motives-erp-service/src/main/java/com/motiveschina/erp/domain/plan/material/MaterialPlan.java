@@ -2,6 +2,7 @@ package com.motiveschina.erp.domain.plan.material;
 
 import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.partner.Customer;
+import com.motiveschina.erp.domain.plan.materialv2.MaterialQuantity;
 import com.motiveschina.erp.domain.shared.spi.MaterialPlanTracking;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;

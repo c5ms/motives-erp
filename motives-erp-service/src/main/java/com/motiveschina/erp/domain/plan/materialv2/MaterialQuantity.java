@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.plan.material;
+package com.motiveschina.erp.domain.plan.materialv2;
 
 import com.motiveschina.erp.domain.shared.spi.MaterialPlanTracking;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;

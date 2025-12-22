@@ -65,7 +65,6 @@ public class ProductionPlanManager {
         salesOrderRepository.save(order);
     }
 
-
     /**
      * 签订合同
      *

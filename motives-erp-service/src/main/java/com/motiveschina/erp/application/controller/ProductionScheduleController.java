@@ -28,7 +28,7 @@ public class ProductionScheduleController {
     private final ProductionScheduleConverter productionScheduleConverter;
 
     @Operation(summary = "分页查询")
-    @GetMapping("productionSchedule.query")
+    @GetMapping("productionSchedule. ")
     public PageResult<ProductionScheduleDto> query(@ParameterObject ProductionScheduleQuery query,
                                                     @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = productionScheduleService.query(query, pageable);

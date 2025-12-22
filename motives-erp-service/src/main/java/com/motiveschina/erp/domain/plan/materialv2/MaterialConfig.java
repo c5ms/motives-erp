@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.plan.material;
+package com.motiveschina.erp.domain.plan.materialv2;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;

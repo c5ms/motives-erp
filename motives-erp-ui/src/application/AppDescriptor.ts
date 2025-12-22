@@ -30,6 +30,7 @@ import ProductionContractMgr from "@/application/view/mgr/ProductionContractMgr.
 import ProductionScheduleMgr from "@/application/view/mgr/ProductionScheduleMgr.vue";
 import ProductionReportMgr from "@/application/view/mgr/ProductionReportMgr.vue";
 import MaterialPurchaseHistoryMgr from "@/application/view/mgr/MaterialPurchaseHistoryMgr.vue";
+import MaterialPlanMgrV2 from "@/application/view/mgr/MaterialPlanMgrV2.vue";
 
 export default createApplication({
   useAuth: false,
@@ -72,7 +73,7 @@ export default createApplication({
         {label: "报价单", name: SystemPages.bulk_quotation, path: "/QuotationMgr", component: QuotationMgr},
         {label: "大货订单", name: SystemPages.sales_order_mgr, path: "/SalesOrderMgr", component: SalesOrderMgr},
         {label: "大货计划", name: SystemPages.sales_order_plan_mgr, path: "/SalesOrderPlanMgr", component: SalesOrderPlanMgr},
-        {label: "物料计划", name: SystemPages.material_plan_mgr, path: "/MaterialPlanMgr", component: MaterialPlanMgr},
+        {label: "物料计划", name: SystemPages.material_plan_mgr, path: "/MaterialPlanMgr", component: MaterialPlanMgrV2},
         {label: "出运计划", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", component: DeliveryPlanMgr},
       ]
     },

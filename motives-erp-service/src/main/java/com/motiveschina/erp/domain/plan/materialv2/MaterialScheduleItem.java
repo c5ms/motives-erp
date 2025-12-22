@@ -1,0 +1,58 @@
+package com.motiveschina.erp.domain.plan.materialv2;
+
+import com.motiveschina.erp.domain.common.material.SupplierMaterial;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.FieldNameConstants;
+
+import java.math.BigDecimal;
+
+@Entity
+@Table(name = "mrp_material_schedule_item")
+@Getter
+@Setter(AccessLevel.PROTECTED)
+@FieldNameConstants
+public class MaterialScheduleItem {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "plan_item_id", nullable = false)
+    private MaterialPlanItem planItem;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "schedule_id")
+    private MaterialSchedule schedule;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "supplier_material_id")
+    private SupplierMaterial supplierMaterial;
+
+    @Column(name = "sales_order_item_id", nullable = false)
+    private Long salesOrderItemId;
+
+    @Column(name = "schedule_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal quantity = BigDecimal.ZERO;
+
+    public MaterialScheduleItem forPlanItem(MaterialPlanItem planItem) {
+        this.planItem = planItem;
+        this.salesOrderItemId = planItem.getSalesOrderItemId();
+        return this;
+    }
+
+    public MaterialScheduleItem withQuantity(BigDecimal quantity) {
+        this.quantity = quantity != null ? quantity : BigDecimal.ZERO;
+        return this;
+    }
+
+    public MaterialScheduleItem withSupplierMaterial(SupplierMaterial supplierMaterial) {
+        this.supplierMaterial = supplierMaterial;
+        return this;
+    }
+
+}
