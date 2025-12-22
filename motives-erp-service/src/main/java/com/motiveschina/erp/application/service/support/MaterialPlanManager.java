@@ -116,7 +116,7 @@ public class MaterialPlanManager {
         var demandQty = calculateDemandQuantity(salesOrderItem, materialConfig);
         return MaterialRequirement
             .of(material, materialConfig, MaterialQuantity.ofDemand(demandQty))
-            .forSalesOrder(salesOrderItem.getId(), salesOrderItem.getId())
+            .forSalesOrder(order.getId(), salesOrderItem.getId())
             .forCustomerStyle(customer, order.getStyleNo());
     }
 
