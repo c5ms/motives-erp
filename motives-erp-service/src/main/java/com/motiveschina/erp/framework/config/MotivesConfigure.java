@@ -143,11 +143,11 @@ public class MotivesConfigure implements WebMvcConfigurer {
     }
 
     @Bean
-    GroupedOpenApi restApi() {
+    GroupedOpenApi devApi() {
         return GroupedOpenApi.builder()
-            .group("rest-api")
-            .displayName("rest")
-            .pathsToMatch("/**")
+            .group("dev-api")
+            .displayName("dev")
+            .pathsToMatch("/dev.**")
             .build();
     }
 

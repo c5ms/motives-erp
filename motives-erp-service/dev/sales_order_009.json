@@ -1,0 +1,74 @@
+{
+  "orderDate": "2024-06-08",
+  "styleNo": "STYLE-2024-109",
+  "styleDescription": "POLO衫 - 2024春季款",
+  "orderType": "DOMESTIC",
+  "customerOrderNo": "CUST-ORD-2024-109",
+  "customerOrderItemNo": "ITEM-001",
+  "budget": {
+    "processingFee": 37.99,
+    "materialFee": 47.27,
+    "shippingFee": 8.04,
+    "managementFee": 11.65,
+    "otherFee": 3.11,
+    "unitPrice": 108.06
+  },
+  "unitPrice": 140.58,
+  "deliveryDate": "2024-09-15",
+  "deliveryAddress": "江苏省苏州市工业园区",
+  "image": "https://example.com/image109.jpg",
+  "productName": "POLO衫",
+  "currency": "CNY",
+  "unit": "件",
+  "sizes": [
+    "XL",
+    "M",
+    "XS"
+  ],
+  "colors": [
+    "紫色",
+    "橙色"
+  ],
+  "season": "2024春季",
+  "incoterms": "FOB",
+  "paymentMethod": "T/T",
+  "remark": "测试订单数据 - POLO衫大货订单",
+  "items": [
+    {
+      "color": "紫色",
+      "colorEn": "Purple",
+      "colorCode": "PRP000",
+      "size": "XL",
+      "originalQuantity": 485,
+      "cuttingQuantity": 37,
+      "remark": "紫色XL码"
+    },
+    {
+      "color": "紫色",
+      "colorEn": "Purple",
+      "colorCode": "PRP000",
+      "size": "XS",
+      "originalQuantity": 564,
+      "cuttingQuantity": 38,
+      "remark": "紫色XS码"
+    },
+    {
+      "color": "橙色",
+      "colorEn": "Orange",
+      "colorCode": "ORG001",
+      "size": "M",
+      "originalQuantity": 432,
+      "cuttingQuantity": 39,
+      "remark": "橙色M码"
+    },
+    {
+      "color": "橙色",
+      "colorEn": "Orange",
+      "colorCode": "ORG001",
+      "size": "XS",
+      "originalQuantity": 710,
+      "cuttingQuantity": 40,
+      "remark": "橙色XS码"
+    }
+  ]
+}
