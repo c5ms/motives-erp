@@ -1,4 +1,5 @@
 import type {SupplierVo} from "../vo/SupplierVo";
+import type SupplierMaterialPrice from "./SupplierMaterialPrice";
 
 export default interface SupplierMaterialDto {
   id?: number;
@@ -20,5 +21,7 @@ export default interface SupplierMaterialDto {
   gramWeight?: number;
   conversionRate?: number;
   status?: string;
+  prices?: SupplierMaterialPrice[];
+  latestPrice?: SupplierMaterialPrice;
   supplier?: SupplierVo;
 }

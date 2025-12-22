@@ -8,7 +8,11 @@ import lombok.RequiredArgsConstructor;
 @Getter
 @RequiredArgsConstructor
 public class MaterialPurchaseContractSubmittedEvent  implements DomainEvent {
-    
+
     private final MaterialPurchaseOrder purchaseOrder;
-    
+
+    public static MaterialPurchaseContractSubmittedEvent of(MaterialPurchaseOrder purchaseOrder) {
+        return new MaterialPurchaseContractSubmittedEvent(purchaseOrder);
+    }
+
 }

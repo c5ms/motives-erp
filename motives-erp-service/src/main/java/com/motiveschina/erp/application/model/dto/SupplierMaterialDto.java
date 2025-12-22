@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.domain.common.material.SupplierMaterialPrice;
 import com.motiveschina.erp.domain.common.material.SupplierMaterialStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -13,6 +14,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Data
 @Builder
@@ -90,6 +92,12 @@ public class SupplierMaterialDto {
 
     @Schema(description = "状态")
     private SupplierMaterialStatus status;
+
+    @Schema(description = "价格列表", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<SupplierMaterialPrice> prices;
+
+    @Schema(description = "最新价格", accessMode = Schema.AccessMode.READ_ONLY)
+    private SupplierMaterialPrice latestPrice;
 
     @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo supplier;

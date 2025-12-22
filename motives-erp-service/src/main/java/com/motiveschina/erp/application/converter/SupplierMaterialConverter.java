@@ -52,6 +52,8 @@ public class SupplierMaterialConverter {
             .gramWeight(supplierMaterial.getGramWeight())
             .conversionRate(supplierMaterial.getConversionRate())
             .status(supplierMaterial.getStatus())
+            .prices(supplierMaterial.getPrices())
+            .latestPrice(supplierMaterial.getLatestPrice())
             .supplier(supplierConverter.toVo(supplierMaterial.getSupplierId()).orElse(null))
             .build();
     }
@@ -87,6 +89,7 @@ public class SupplierMaterialConverter {
             .gramWeight(supplierMaterial.getGramWeight())
             .conversionRate(supplierMaterial.getConversionRate())
             .status(supplierMaterial.getStatus())
+            .latestPrice(supplierMaterial.getLatestPrice())
             .build();
     }
 }

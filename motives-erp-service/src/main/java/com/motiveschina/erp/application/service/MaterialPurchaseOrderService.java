@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseDetailDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseItemDto;
@@ -22,6 +23,7 @@ import com.motiveschina.erp.domain.plan.material.MaterialPlanFilter;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanRepository;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanStatus;
 import com.motiveschina.erp.domain.purchase.*;
+import com.motiveschina.erp.domain.purchase.event.MaterialPurchaseContractSubmittedEvent;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -392,6 +394,8 @@ public class MaterialPurchaseOrderService {
                 materialPurchaseHistoryRepository.save(history);
             }
         }
+
+        SpringUtil.publishEvent(MaterialPurchaseContractSubmittedEvent.of( order));
 
         return contract;
     }

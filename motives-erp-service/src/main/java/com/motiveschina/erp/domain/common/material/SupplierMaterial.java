@@ -1,5 +1,7 @@
 package com.motiveschina.erp.domain.common.material;
 
+import com.motiveschina.erp.domain.common.material.support.SupplierMaterialPriceConverter;
+import com.motiveschina.erp.domain.common.material.support.SupplierMaterialPriceListConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
@@ -10,6 +12,9 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "com_supplier_material")
@@ -79,6 +84,14 @@ public class SupplierMaterial extends AbstractDomainRoot {
     @Column(name = "status", nullable = false, length = 20)
     private SupplierMaterialStatus status = SupplierMaterialStatus.DRAFT;
 
+    @Convert(converter = SupplierMaterialPriceListConverter.class)
+    @Column(name = "prices", columnDefinition = "JSON")
+    private List<SupplierMaterialPrice> prices = new ArrayList<>();
+
+    @Convert(converter = SupplierMaterialPriceConverter.class)
+    @Column(name = "latest_price", columnDefinition = "JSON")
+    private SupplierMaterialPrice latestPrice;
+
     public void enable() {
         AssertionUtils.must(this.status == SupplierMaterialStatus.DISABLED, INVALID_STATUS);
         this.status = SupplierMaterialStatus.ENABLED;
@@ -92,5 +105,19 @@ public class SupplierMaterial extends AbstractDomainRoot {
     public void submit() {
         AssertionUtils.must(this.status == SupplierMaterialStatus.DRAFT, INVALID_STATUS);
         this.status = SupplierMaterialStatus.ENABLED;
+    }
+
+    public void registerPrice(String currency, BigDecimal unitPrice, LocalDate date) {
+        if (prices == null) {
+            prices = new ArrayList<>();
+        }
+        prices.removeIf(p -> currency.equals(p.getCurrency()));
+        var price = SupplierMaterialPrice.builder()
+            .currency(currency)
+            .unitPrice(unitPrice)
+            .date(date)
+            .build();
+        prices.add(price);
+        this.latestPrice = price;
     }
 }

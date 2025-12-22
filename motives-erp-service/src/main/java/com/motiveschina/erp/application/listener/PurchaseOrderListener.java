@@ -1,29 +1,50 @@
 package com.motiveschina.erp.application.listener;
 
-import com.motiveschina.erp.application.service.support.ProductionPlanManager;
-import com.motiveschina.erp.domain.order.SalesOrderPlanRepository;
-import com.motiveschina.erp.domain.order.SalesOrderScheduleStatus;
-import com.motiveschina.erp.domain.order.event.SalesOrderItemChangeEvent;
+import com.motiveschina.erp.domain.common.material.SupplierMaterial;
+import com.motiveschina.erp.domain.common.material.SupplierMaterialRepository;
+import com.motiveschina.erp.domain.purchase.MaterialPurchaseDetail;
 import com.motiveschina.erp.domain.purchase.event.MaterialPurchaseContractSubmittedEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class PurchaseOrderListener {
 
-    private final SalesOrderPlanRepository salesOrderPlanRepository;
-    private final ProductionPlanManager productionPlanManager;
+    private final SupplierMaterialRepository supplierMaterialRepository;
 
     @EventListener
+    @Transactional
     public void on(MaterialPurchaseContractSubmittedEvent event) {
-        event.getPurchaseOrder().getItems()
-            .stream().flatMap(item -> item.getDetails().stream())
-        // TODO 根据采购明细的供应商物料分组，找到其中物料最大的价格，然后设置供应商物料的最新采购价格为它
-        ;
+        var purchaseOrder = event.getPurchaseOrder();
+        var deliveryDate = purchaseOrder.getDeliveryDate() != null ? purchaseOrder.getDeliveryDate() : LocalDate.now();
+        var currency = purchaseOrder.getCurrency();
+
+        var detailMap = purchaseOrder.getItems().stream()
+            .flatMap(item -> item.getDetails().stream())
+            .filter(detail -> detail.getSupplierMaterial() != null && detail.getPrice() != null)
+            .collect(Collectors.groupingBy(
+                MaterialPurchaseDetail::getSupplierMaterial,
+                Collectors.maxBy(Comparator.comparing(MaterialPurchaseDetail::getPrice))
+            ));
+
+        for (Map.Entry<SupplierMaterial, java.util.Optional<MaterialPurchaseDetail>> entry : detailMap.entrySet()) {
+            var supplierMaterial = entry.getKey();
+            var maxPriceDetail = entry.getValue().orElse(null);
+            if (maxPriceDetail != null && maxPriceDetail.getPrice() != null) {
+                supplierMaterial.registerPrice(currency, maxPriceDetail.getPrice(), deliveryDate);
+                supplierMaterialRepository.save(supplierMaterial);
+            }
+        }
     }
 
 }

@@ -47,6 +47,13 @@
           <el-table-column label="采购币种" prop="currency" width="80" :formatter="appGridFormatter.dict(bizDictionary.Currency)"/>
           <el-table-column label="采购单位" prop="unit" width="80" :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit)"/>
           <el-table-column label="颜色" prop="color" width="100"/>
+          <el-table-column label="最新价格" width="180" v-slot="{row}">
+            <div v-if="row.latestPrice" class="flex justify-between items-center">
+              <span>{{ utils.formatter.money(row.latestPrice.unitPrice, row.latestPrice.currency) }} </span>
+              <app-dict-render :dictionary="bizDictionary.Currency" :value="row.latestPrice.currency"/>
+              <div class="text-xs text-gray-500">{{ row.latestPrice.date }}</div>
+            </div>
+          </el-table-column>
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SupplierMaterialStatus)"/>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
@@ -125,8 +132,24 @@
                 </el-form-item>
               </el-form>
             </div>
-            <div class="flex-1 border-l border-gray-200 pl-4">
+            <div class="flex-1 border-l border-gray-200 pl-4 space-y-1">
               <material-purchase-history-price :supplier-material-id="supplierMaterialEditor.data.id"/>
+              <app-panel title="最新价格">
+                <el-table :data="supplierMaterialEditor.data.prices" border>
+                  <el-table-column label="日期" prop="date" width="110" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+                  <el-table-column label="币种" prop="currency" width="80" align="center">
+                    <template #default="{row}">
+                      <app-dict-render :dictionary="bizDictionary.Currency" :value="row.currency"/>
+                    </template>
+                  </el-table-column>
+                  <el-table-column label="单价" prop="unitPrice" width="120" align="right">
+                    <template #default="{row}">
+                      <span v-if="row.unitPrice">{{ utils.formatter.money(row.unitPrice, {currency: row.currency}) }}</span>
+                      <span v-else class="text-gray-400">-</span>
+                    </template>
+                  </el-table-column>
+                </el-table>
+              </app-panel>
             </div>
           </div>
         </template>
@@ -163,6 +186,9 @@ import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import MaterialPurchaseHistoryPrice from "@/application/view/component/purchase/MaterialPurchaseHistoryPrice.vue";
+import utils from "@/framework/util/Utils.ts";
+import {SystemFormats} from "@/application/common/const.ts";
+import AppPanel from "@/framework/component/AppPanel.vue";
 
 const supplierMaterialForm = useTemplateRef<FormInstance>('supplierMaterialForm')
 const supplierMaterialEditor = useDataEditor<SupplierMaterialDto>();

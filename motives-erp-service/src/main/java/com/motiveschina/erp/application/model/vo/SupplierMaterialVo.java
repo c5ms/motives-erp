@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.model.vo;
 
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.domain.common.material.SupplierMaterialPrice;
 import com.motiveschina.erp.domain.common.material.SupplierMaterialStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -73,4 +74,7 @@ public class SupplierMaterialVo {
 
     @Schema(description = "状态")
     private SupplierMaterialStatus status;
+
+    @Schema(description = "最新价格")
+    private SupplierMaterialPrice latestPrice;
 }
