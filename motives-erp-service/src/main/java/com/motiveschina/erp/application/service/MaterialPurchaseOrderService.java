@@ -106,8 +106,9 @@ public class MaterialPurchaseOrderService {
             .anyMatch(fee -> fee.getStatus() == MaterialPurchaseOtherFeeStatus.DRAFT);
         AssertionUtils.mustNot(hasUnsubmittedFees, MaterialPurchaseOrder.HAS_UNSUBMITTED_OTHER_FEES);
         order.submit();
-        materialPlanManager.fulfill( order);
-        return materialPurchaseOrderRepository.save(order);
+        materialPurchaseOrderRepository.save(order);
+        materialPlanManager.syncFulfillment(order);
+        return order;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -117,9 +118,9 @@ public class MaterialPurchaseOrderService {
         if (order.getMaterialPurchaseContract() != null && order.getMaterialPurchaseContract().getStatus() == MaterialPurchaseContractStatus.EFFECTIVE) {
             throw new IllegalStateException("已提交合同的物料采购单不能撤销");
         }
-        materialPlanManager.unfulfill(order);
         order.revoke();
         materialPurchaseOrderRepository.save(order);
+        materialPlanManager.syncFulfillment(order);
         return order;
     }
 
@@ -199,6 +200,7 @@ public class MaterialPurchaseOrderService {
         order.syncFeeToContract();
         materialPurchaseOrderRepository.save(order);
 
+        materialPlanManager.syncFulfillment(order);
         return saved;
     }
 

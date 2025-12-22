@@ -9,6 +9,7 @@ import com.motiveschina.erp.domain.plan.material.*;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseDetail;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseItem;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseOrder;
+import com.motiveschina.erp.domain.purchase.MaterialPurchaseOrderStatus;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -35,9 +36,11 @@ public class MaterialPlanManager {
         soMaterial.updateProgress(plans);
     }
 
-    public void fulfill(MaterialPurchaseOrder purchaseOrder) {
+    public void syncFulfillment(MaterialPurchaseOrder purchaseOrder) {
         for (MaterialPurchaseItem purchaseItem : purchaseOrder.getItems()) {
             var plan = materialPlanRepository.require(purchaseItem.getMaterialPlanId());
+            plan.removeFulfillment(purchaseOrder.getId());
+
             for (MaterialPurchaseDetail purchaseDetail : purchaseItem.getDetails()) {
                 var fulfillment = MaterialFulfillment.purchase(
                     purchaseOrder.getId(),
@@ -46,35 +49,17 @@ public class MaterialPlanManager {
                     purchaseDetail.getQuantity()
                 );
                 plan.addFulfillment(purchaseDetail.getMaterialRequirementId(), fulfillment);
+
             }
             materialPlanRepository.save(plan);
-            handlePlanFulfilled(plan);
-        }
-    }
 
-    public void unfulfill(MaterialPurchaseOrder purchaseOrder) {
-        for (MaterialPurchaseItem purchaseItem : purchaseOrder.getItems()) {
-            var plan = materialPlanRepository.require(purchaseItem.getMaterialPlanId());
-            for (MaterialPurchaseDetail purchaseDetail : purchaseItem.getDetails()) {
-                plan.removeFulfillment(
-                    purchaseDetail.getMaterialRequirementId(),
-                    purchaseOrder.getId(),
-                    purchaseItem.getId(),
-                    purchaseDetail.getId()
-                );
+            if (plan.getType() == MaterialPlanType.SALES_ORDER) {
+                var soMaterial = salesOrderMaterialRepository.require(plan.getSalesOrderMaterialId());
+                var plans = materialPlanRepository.findBySalesOrderMaterialId(plan.getSalesOrderMaterialId());
+                soMaterial.updateProgress(plans);
+                salesOrderMaterialRepository.save(soMaterial);
             }
-            materialPlanRepository.save(plan);
-            handlePlanFulfilled(plan);
 
-        }
-    }
-
-    private void handlePlanFulfilled(MaterialPlan plan) {
-        if (plan.getType() == MaterialPlanType.SALES_ORDER) {
-            var soMaterial = salesOrderMaterialRepository.require(plan.getSalesOrderMaterialId());
-            var plans = materialPlanRepository.findBySalesOrderMaterialId(plan.getSalesOrderMaterialId());
-            soMaterial.updateProgress(plans);
-            salesOrderMaterialRepository.save(soMaterial);
         }
     }
 
