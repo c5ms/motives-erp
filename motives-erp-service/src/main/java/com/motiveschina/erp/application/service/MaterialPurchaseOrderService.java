@@ -436,31 +436,5 @@ public class MaterialPurchaseOrderService {
         }
         return contract;
     }
-
-    /**
-     * 如果合同已经生成过，则重新生成合同文件
-     *
-     * @param order 加工单
-     */
-    private void regenerateContractIfNeeded(MaterialPurchaseOrder order) {
-        var contract = order.getMaterialPurchaseContract();
-        if (contract == null) {
-            return;
-        }
-        if (contract.getNo() == null || contract.getContractFile() == null) {
-            return;
-        }
-        if (!contract.canGenerate()) {
-            return;
-        }
-        try {
-            fileManager.removeFile(contract.getContractFile());
-            var sysFile = materialPurchaseContractGenerator.generateContract(contract);
-            contract.setContractFile(sysFile);
-            materialPurchaseOrderRepository.save(order);
-        } catch (Exception e) {
-            throw new RuntimeException("重新生成合同文件失败: " + e.getMessage(), e);
-        }
-    }
 }
 
