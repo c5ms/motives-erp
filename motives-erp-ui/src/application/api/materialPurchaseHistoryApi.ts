@@ -6,6 +6,9 @@ import type MaterialPurchaseHistoryDto from "@/application/model/dto/MaterialPur
 const materialPurchaseHistoryApi = {
   query(params: MaterialPurchaseHistoryQuery, page: PageQuery) {
     return http.get<PageResult<MaterialPurchaseHistoryDto>>('materialPurchaseHistory.query', {...params, ...page})
+  },
+  queryBySupplierMaterial(supplierMaterialId: number) {
+    return http.get<MaterialPurchaseHistoryDto[]>('materialPurchaseHistory.queryBySupplierMaterial', {supplierMaterialId})
   }
 };
 
