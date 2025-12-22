@@ -53,7 +53,7 @@ const classes = computed(() => {
 </template>
 
 <style>
-@import "tailwindcss";
+@reference "tailwindcss";
 
 .app-editor-view__logs {
   @apply text-sm p-2 bg-gray-100 border-t border-t-gray-200 overflow-hidden ;

@@ -77,10 +77,10 @@
             <el-input v-model.trim="salesOrderCreator.data.season" maxlength="50" clearable placeholder="请输入款季"/>
           </el-form-item>
           <el-form-item label="来单日期" prop="orderDate" :rules="[{required: true, message: '订单日期必填'}]">
-            <el-date-picker v-model="salesOrderCreator.data.orderDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日期" clearable style="width: 100%"/>
+            <el-date-picker v-model="salesOrderCreator.data.orderDate" type="date" :value-format="SystemFormats.date" :format="SystemFormats.date" placeholder="选择日期" clearable style="width: 100%"/>
           </el-form-item>
           <el-form-item label="大货交期" prop="deliveryDate" :rules="[{required: true, message: '大货交期必填'}]">
-            <el-date-picker v-model="salesOrderCreator.data.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日期" clearable style="width: 100%"/>
+            <el-date-picker v-model="salesOrderCreator.data.deliveryDate" type="date" :value-format="SystemFormats.date" :format="SystemFormats.date" placeholder="选择日期" clearable style="width: 100%"/>
           </el-form-item>
           <el-form-item label="客户单号" prop="customerOrderNo" :rules="[{required: true, message: '客户单号必填'}]">
             <el-input v-model.trim="salesOrderCreator.data.customerOrderNo" maxlength="50" clearable placeholder="请输入客户单号"/>

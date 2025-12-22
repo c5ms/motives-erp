@@ -89,7 +89,7 @@ const handleFull = () => {
 </script>
 
 <style>
-@import "tailwindcss";
+@reference "tailwindcss";
 
 .app-window {
   @apply flex justify-center items-center fixed inset-0  h-screen w-screen;

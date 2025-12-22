@@ -26,9 +26,9 @@
       <template #data>
         <el-table height="100%" row-key="id" border :data="scheduleGrid.rows" highlight-current-row show-overflow-tooltip>
           <el-table-column label="ID" prop="id" width="80" />
-          <el-table-column label="加工厂" prop="factory.name" width="120"/>
+          <el-table-column label="加工厂" prop="factory.shortName" width="120"/>
           <el-table-column label="订单编号" prop="salesOrder.no" width="120" v-slot="{row}">
-            <sales-order-no-render v-if="row.salesOrder?.no" :no="row.salesOrder.no"/>
+            <sales-order-detail-link v-if="row.salesOrder?.no" :no="row.salesOrder.no"/>
           </el-table-column>
           <el-table-column label="客户订单号" width="150" v-slot="{row}">
             {{ row.salesOrder?.customerOrderNo }}{{ row.salesOrder?.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '' }}
@@ -39,7 +39,12 @@
             <app-tag type="success" v-if="row.contracted">已签合同</app-tag>
             <app-tag type="warning" v-else>未签合同</app-tag>
           </el-table-column>
-          <el-table-column label="合同编号" prop="contractNo" width="140"/>
+          <el-table-column label="合同编号" prop="contractNo" width="140" v-slot="{row}">
+            <production-contract-detail-link v-if="row.contractId" :contract-id="row.contractId" :contract-no="row.contractNo">
+              {{ row.contractNo || '-' }}
+            </production-contract-detail-link>
+            <span v-else class="text-gray-400">-</span>
+          </el-table-column>
           <el-table-column label="工厂交期" prop="deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="主面料到场日" prop="fabricArrivalDate" width="120" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="结算单价" prop="unitPrice" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
@@ -69,7 +74,8 @@ import {SystemFormats} from "@/application/common/const.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
-import SalesOrderNoRender from "@/application/view/component/order/SalesOrderNoRender.vue";
+import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
+import ProductionContractDetailLink from "@/application/view/component/production-contract/ProductionContractDetailLink.vue";
 
 const scheduleGrid = useDataGrid<ProductionScheduleDto>();
 const scheduleGridParams = useDataGridParams<ProductionScheduleQuery>({})

@@ -7,6 +7,12 @@ import com.motiveschina.erp.application.model.dto.QuotationItemDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderBudgetDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderItemDto;
+import com.motiveschina.erp.application.model.dto.ProductionReportDto;
+import com.motiveschina.erp.application.model.dto.ProductionReportItemDto;
+import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
+import com.motiveschina.erp.application.model.dto.ProductionScheduleItemDto;
+import com.motiveschina.erp.application.service.ProductionReportService;
+import com.motiveschina.erp.application.service.ProductionScheduleService;
 import com.motiveschina.erp.application.service.QuotationService;
 import com.motiveschina.erp.application.service.SalesOrderService;
 import com.motiveschina.erp.develop.dto.CreateTestQuotationDto;
@@ -14,16 +20,29 @@ import com.motiveschina.erp.develop.dto.CreateTestQuotationItemDto;
 import com.motiveschina.erp.develop.dto.CreateTestSalesOrderBudgetDto;
 import com.motiveschina.erp.develop.dto.CreateTestSalesOrderDto;
 import com.motiveschina.erp.develop.dto.CreateTestSalesOrderItemDto;
+import cn.hutool.core.io.FileUtil;
+import cn.hutool.json.JSONUtil;
+import com.motiveschina.erp.domain.common.partner.FactoryRepository;
+import com.motiveschina.erp.domain.plan.production.ProductionPlanRepository;
+import com.motiveschina.erp.domain.plan.production.ProductionScheduleRepository;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.io.File;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Random;
 
 @RestController
 @Tag(name = "开发测试接口", description = "开发测试用的临时接口")
@@ -34,6 +53,11 @@ public class DevController {
     private final QuotationConverter quotationConverter;
     private final SalesOrderService salesOrderService;
     private final SalesOrderConverter salesOrderConverter;
+    private final ProductionPlanRepository productionPlanRepository;
+    private final ProductionScheduleRepository productionScheduleRepository;
+    private final ProductionReportService productionReportService;
+    private final ProductionScheduleService productionScheduleService;
+    private final FactoryRepository factoryRepository;
 
     @Operation(summary = "创建测试报价单", description = "开发测试用，创建测试报价单")
     @PostMapping("dev.createTestQuotation")
@@ -140,5 +164,182 @@ public class DevController {
             result.add(itemDto);
         }
         return result;
+    }
+
+    @Operation(summary = "随机填日报", description = "开发测试用，为指定生产计划随机生成日报数据")
+    @PostMapping("dev.randomFillProductionReports")
+    public void randomFillProductionReports(@Parameter(description = "生产计划ID") @RequestParam Long planId) {
+        var plan = productionPlanRepository.require(planId);
+        var schedules = productionScheduleRepository.findByPlanId(planId);
+        if (schedules.isEmpty()) {
+            return;
+        }
+        var random = new Random();
+        var today = LocalDate.now();
+        for (int i = 0; i < 7; i++) {
+            var reportDate = today.minusDays(i);
+            var schedule = schedules.get(random.nextInt(schedules.size()));
+            var factory = schedule.getFactory();
+            var reportDto = ProductionReportDto.builder()
+                .planId(planId)
+                .reportDate(reportDate)
+                .factoryId(factory.getId())
+                .remark("随机生成的测试数据")
+                .items(plan.getItems().stream().map(planItem -> {
+                    var pendingQty = (planItem.getQuantity().getDemand() - planItem.getQuantity().getProduced());
+                    var quantity = pendingQty > 0 ? random.nextInt(Math.min(pendingQty, 50)) + 1 : 0;
+                    var defectiveQuantity = quantity > 0 ? random.nextInt(Math.min(quantity / 10 + 1, 5)) : 0;
+                    return ProductionReportItemDto.builder()
+                        .planItemId(planItem.getId())
+                        .quantity(quantity)
+                        .defectiveQuantity(defectiveQuantity)
+                        .build();
+                }).filter(item -> item.getQuantity() > 0).toList())
+                .build();
+            productionReportService.save(reportDto);
+        }
+    }
+
+    @Operation(summary = "随机排产", description = "开发测试用，为指定生产计划随机生成排产数据")
+    @PostMapping("dev.randomFillProductionSchedules")
+    public void randomFillProductionSchedules(@Parameter(description = "生产计划ID") @RequestParam Long planId) {
+        var plan = productionPlanRepository.require(planId);
+        var factories = productionScheduleRepository.findFactoryIdsByPlanId(planId);
+        if (factories.isEmpty()) {
+            var allFactories = factoryRepository.findAll();
+            if (allFactories.isEmpty()) {
+                return;
+            }
+            factories = allFactories;
+        }
+        var random = new Random();
+        var currencies = List.of("CNY", "USD", "EUR");
+        var today = LocalDate.now();
+        var usedFactoryIndices = new java.util.HashSet<Integer>();
+        var targetCount = 4;
+        for (int i = 0; i < targetCount; i++) {
+            var factoryIndex = random.nextInt(factories.size());
+            if (factories.size() >= targetCount) {
+                while (usedFactoryIndices.contains(factoryIndex)) {
+                    factoryIndex = random.nextInt(factories.size());
+                }
+                usedFactoryIndices.add(factoryIndex);
+            }
+            var factory = factories.get(factoryIndex);
+            var deliveryDate = today.plusDays(30 + random.nextInt(60));
+            var fabricArrivalDate = deliveryDate.minusDays(7 + random.nextInt(14));
+            var currency = currencies.get(random.nextInt(currencies.size()));
+            var unitPrice = BigDecimal.valueOf(10 + random.nextDouble() * 50).setScale(2, java.math.RoundingMode.HALF_UP);
+            var scheduleDto = ProductionScheduleDto.builder()
+                .planId(planId)
+                .factoryId(factory.getId())
+                .deliveryDate(deliveryDate)
+                .fabricArrivalDate(fabricArrivalDate)
+                .currency(currency)
+                .unitPrice(unitPrice)
+                .items(plan.getItems().stream().map(planItem -> {
+                    var pendingQty = (planItem.getQuantity().getDemand() - planItem.getQuantity().getScheduled());
+                    var quantity = pendingQty > 0 ? random.nextInt(Math.min(pendingQty, 100)) + 1 : 0;
+                    return ProductionScheduleItemDto.builder()
+                        .planItemId(planItem.getId())
+                        .quantity(quantity)
+                        .build();
+                }).filter(item -> item.getQuantity() > 0).toList())
+                .build();
+            productionScheduleService.saveSchedule(planId, scheduleDto);
+        }
+    }
+
+    @Operation(summary = "导入测试数据", description = "开发测试用，从 dev 目录导入所有 JSON 测试数据文件")
+    @PostMapping("dev.importTestData")
+    public String importTestData() {
+        var userDir = new File(System.getProperty("user.dir"));
+        File devDir;
+        if (userDir.getName().equals("motives-erp-service")) {
+            devDir = new File(userDir, "dev");
+        } else {
+            devDir = new File(userDir, "motives-erp-service/dev");
+        }
+        if (!devDir.exists() || !devDir.isDirectory()) {
+            return "dev 目录不存在: " + devDir.getAbsolutePath();
+        }
+        var jsonFiles = FileUtil.loopFiles(devDir, file -> file.getName().endsWith(".json"));
+        if (jsonFiles.isEmpty()) {
+            return "dev 目录下没有找到 JSON 文件";
+        }
+        var random = new Random();
+        var availableCustomerIds = Arrays.asList(1L, 2L, 3L, 4L, 5L, 6L, 7L);
+        var successCount = 0;
+        var failCount = 0;
+        var errors = new ArrayList<String>();
+        for (var jsonFile : jsonFiles) {
+            try {
+                var jsonContent = FileUtil.readString(jsonFile, StandardCharsets.UTF_8);
+                var jsonObject = JSONUtil.parseObj(jsonContent);
+                if (jsonObject.containsKey("orderDate")) {
+                    var dto = JSONUtil.toBean(jsonContent, CreateTestSalesOrderDto.class);
+                    var customerId = availableCustomerIds.get(random.nextInt(availableCustomerIds.size()));
+                    dto.setCustomerId(customerId);
+                    salesOrderService.save(convertToSalesOrderDto(dto));
+                    successCount++;
+                } else {
+                    var dto = JSONUtil.toBean(jsonContent, CreateTestQuotationDto.class);
+                    var customerId = availableCustomerIds.get(random.nextInt(availableCustomerIds.size()));
+                    dto.setCustomerId(customerId);
+                    quotationService.save(convertToQuotationDto(dto));
+                    successCount++;
+                }
+            } catch (Exception e) {
+                failCount++;
+                errors.add(jsonFile.getName() + ": " + e.getMessage());
+            }
+        }
+        var result = String.format("导入完成：成功 %d 个，失败 %d 个", successCount, failCount);
+        if (!errors.isEmpty()) {
+            result += "\n错误详情：\n" + String.join("\n", errors);
+        }
+        return result;
+    }
+
+    private QuotationDto convertToQuotationDto(CreateTestQuotationDto dto) {
+        return QuotationDto.builder()
+            .customerId(dto.getCustomerId())
+            .styleNo(dto.getStyleNo())
+            .season(dto.getSeason())
+            .productName(dto.getProductName())
+            .attachment(dto.getAttachment())
+            .remark(dto.getRemark())
+            .quotationRound(dto.getQuotationRound() != null ? dto.getQuotationRound() : 1)
+            .items(convertQuotationItems(dto.getItems()))
+            .build();
+    }
+
+    private SalesOrderDto convertToSalesOrderDto(CreateTestSalesOrderDto dto) {
+        return SalesOrderDto.builder()
+            .customerId(dto.getCustomerId())
+            .orderDate(dto.getOrderDate())
+            .styleNo(dto.getStyleNo())
+            .styleDescription(dto.getStyleDescription())
+            .orderType(dto.getOrderType())
+            .customerOrderNo(dto.getCustomerOrderNo())
+            .customerOrderItemNo(dto.getCustomerOrderItemNo())
+            .budget(convertBudget(dto.getBudget()))
+            .unitPrice(dto.getUnitPrice())
+            .deliveryDate(dto.getDeliveryDate())
+            .deliveryAddress(dto.getDeliveryAddress())
+            .image(dto.getImage())
+            .productName(dto.getProductName())
+            .currency(dto.getCurrency())
+            .unit(dto.getUnit())
+            .sizes(dto.getSizes())
+            .colors(dto.getColors())
+            .season(dto.getSeason())
+            .incoterms(dto.getIncoterms())
+            .paymentMethod(dto.getPaymentMethod())
+            .remark(dto.getRemark())
+            .items(convertSalesOrderItems(dto.getItems()))
+            .quotationId(dto.getQuotationId())
+            .quotationItemId(dto.getQuotationItemId())
+            .build();
     }
 }

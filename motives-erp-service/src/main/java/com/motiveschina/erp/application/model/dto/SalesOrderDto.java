@@ -72,7 +72,7 @@ public class SalesOrderDto {
     @Schema(description = "成衣单价")
     private BigDecimal unitPrice;
 
-    @NotNull(message = "大货交期日期不能为空")
+//    @NotNull(message = "大货交期日期不能为空")
     @Schema(description = "大货交期日期")
     private LocalDate deliveryDate;
 

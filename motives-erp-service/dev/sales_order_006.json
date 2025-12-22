@@ -1,0 +1,86 @@
+{
+  "orderDate": "2024-02-18",
+  "styleNo": "STYLE-2024-106",
+  "styleDescription": "马甲 - 2024冬季款",
+  "orderType": "FOREIGN",
+  "customerOrderNo": "CUST-ORD-2024-106",
+  "customerOrderItemNo": "ITEM-001",
+  "budget": {
+    "processingFee": 13.5,
+    "materialFee": 13.05,
+    "shippingFee": 2.32,
+    "managementFee": 3.57,
+    "otherFee": 1.14,
+    "unitPrice": 33.58
+  },
+  "unitPrice": 38.23,
+  "deliveryDate": "2024-04-25",
+  "deliveryAddress": "天津市滨海新区",
+  "image": "https://example.com/image106.jpg",
+  "productName": "马甲",
+  "currency": "USD",
+  "unit": "件",
+  "sizes": [
+    "XS",
+    "S",
+    "XXL",
+    "L",
+    "XL",
+    "M"
+  ],
+  "colors": [
+    "酒红色",
+    "黄色"
+  ],
+  "season": "2024冬季",
+  "incoterms": "FOB",
+  "paymentMethod": "L/C",
+  "remark": "测试订单数据 - 马甲大货订单",
+  "items": [
+    {
+      "color": "酒红色",
+      "colorEn": "Wine Red",
+      "colorCode": "WNR000",
+      "size": "XL",
+      "originalQuantity": 248,
+      "cuttingQuantity": 14,
+      "remark": "酒红色XL码"
+    },
+    {
+      "color": "酒红色",
+      "colorEn": "Wine Red",
+      "colorCode": "WNR000",
+      "size": "XS",
+      "originalQuantity": 653,
+      "cuttingQuantity": 48,
+      "remark": "酒红色XS码"
+    },
+    {
+      "color": "酒红色",
+      "colorEn": "Wine Red",
+      "colorCode": "WNR000",
+      "size": "XXL",
+      "originalQuantity": 278,
+      "cuttingQuantity": 14,
+      "remark": "酒红色XXL码"
+    },
+    {
+      "color": "黄色",
+      "colorEn": "Yellow",
+      "colorCode": "YLW001",
+      "size": "S",
+      "originalQuantity": 466,
+      "cuttingQuantity": 30,
+      "remark": "黄色S码"
+    },
+    {
+      "color": "黄色",
+      "colorEn": "Yellow",
+      "colorCode": "YLW001",
+      "size": "XS",
+      "originalQuantity": 702,
+      "cuttingQuantity": 55,
+      "remark": "黄色XS码"
+    }
+  ]
+}

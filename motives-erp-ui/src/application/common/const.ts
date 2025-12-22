@@ -3,6 +3,10 @@ export const SystemFormats = {
   datetime: 'YYYY-MM-DD HH:mm:ss',
 }
 
+export const SystemDefaults={
+  currency:'USD'
+}
+
 export const SystemPages = {
   // 系统首页
   homepage: 'homepage',
@@ -24,7 +28,7 @@ export const SystemPages = {
 
   // 销售管理
   style_mgr: 'style.mgr',
-  customer_mgr: 'customer.mgr',
+  customer_mgr: 'factory.mgr',
   sample_order_mgr: 'sample.development',
   bulk_quotation: 'bulk.quotation',
   material_sales: 'material.sales',
@@ -40,6 +44,7 @@ export const SystemPages = {
   production_schedule_mgr: 'production.schedule.mgr',
   production_plan_mgr: 'production.plan.mgr',
   production_contract_mgr: 'production.contract.mgr',
+  production_report_mgr: 'production.report.mgr',
   production_bom_mgr: 'production.bom.mgr',
   material_requirement_mgr: 'material.requirement.mgr',
   garment_requirement_mgr: 'garment.requirement.mgr',
@@ -58,6 +63,7 @@ export const SystemPages = {
   // 采购管理
   supplier_mgr: 'supplier.mgr',
   purchase_order_mgr: 'purchase.order.mgr',
+  material_purchase_history_mgr: 'material.purchase.history.mgr',
   garment_purchase: 'garment.purchase',
   material_purchase: 'material.purchase',
   material_acceptance: 'material.acceptance',

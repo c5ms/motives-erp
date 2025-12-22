@@ -9,7 +9,7 @@
     <el-table :data="items" border empty-text="暂无合同项目" native-scrollbar row-key="id" show-overflow-tooltip>
       <el-table-column label="排产ID" prop="scheduleId" width="100" align="right"/>
       <el-table-column label="订单编号" prop="salesOrder.no" width="120" v-slot="{row}">
-        <sales-order-no-render v-if="row.salesOrder?.no" :no="row.salesOrder.no"/>
+        <sales-order-detail-link v-if="row.salesOrder?.no" :no="row.salesOrder.no"/>
       </el-table-column>
       <el-table-column label="客户订单号" width="150" v-slot="{row}">
         {{ row.salesOrder?.customerOrderNo }}{{ row.salesOrder?.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '' }}
@@ -53,7 +53,7 @@
         <el-table-column type="selection" width="55" align="center"/>
         <el-table-column label="ID" prop="id" width="80" />
         <el-table-column label="订单编号" prop="salesOrder.no" width="120" v-slot="{row}">
-          <sales-order-no-render v-if="row.salesOrder?.no" :no="row.salesOrder.no"/>
+          <sales-order-detail-link v-if="row.salesOrder?.no" :no="row.salesOrder.no"/>
         </el-table-column>
         <el-table-column label="客户订单号" width="150" v-slot="{row}">
           {{ row.salesOrder?.customerOrderNo }}{{ row.salesOrder?.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '' }}
@@ -95,7 +95,7 @@ import {SystemFormats} from "@/application/common/const.ts";
 import ProductionContractStatus from "@/application/model/enums/ProductionContractStatus.ts";
 import utils from "@/framework/util/Utils.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import SalesOrderNoRender from "@/application/view/component/order/SalesOrderNoRender.vue";
+import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
 
 const props = defineProps<{
   items: ProductionContractItemDto[];

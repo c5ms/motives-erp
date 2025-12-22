@@ -75,7 +75,7 @@ const onOpened = () => {
 </script>
 
 <style>
-@import "tailwindcss";
+@reference "tailwindcss";
 
 .app-selector {
   @apply w-full;

@@ -28,6 +28,8 @@ import NotFound from "@/application/page/NotFound.vue";
 import MaterialPurchaseOrderMgr from "@/application/view/mgr/MaterialPurchaseOrderMgr.vue";
 import ProductionContractMgr from "@/application/view/mgr/ProductionContractMgr.vue";
 import ProductionScheduleMgr from "@/application/view/mgr/ProductionScheduleMgr.vue";
+import ProductionReportMgr from "@/application/view/mgr/ProductionReportMgr.vue";
+import MaterialPurchaseHistoryMgr from "@/application/view/mgr/MaterialPurchaseHistoryMgr.vue";
 
 export default createApplication({
   useAuth: false,
@@ -80,6 +82,7 @@ export default createApplication({
       children: [
         {label: "生产计划", name: SystemPages.production_plan_mgr, path: "/ProductionPlanMgr", component: ProductionPlanMgr},
         {label: "排产跟踪", name: SystemPages.production_schedule_mgr, path: "/ProductionScheduleMgr", component: ProductionScheduleMgr},
+        {label: "生产日报", name: SystemPages.production_report_mgr, path: "/ProductionReportMgr", component: ProductionReportMgr},
         {label: "加工合同", name: SystemPages.production_contract_mgr, path: "/ProductionContractMgr", component: ProductionContractMgr},
       ]
     },
@@ -88,6 +91,7 @@ export default createApplication({
       icon: markRaw(ShoppingCart),
       children: [
         {label: "物料采购单", name: SystemPages.purchase_order_mgr, path: "/PurchaseOrderMgr", component: MaterialPurchaseOrderMgr},
+        {label: "物料采购历史", name: SystemPages.material_purchase_history_mgr, path: "/MaterialPurchaseHistoryMgr", component: MaterialPurchaseHistoryMgr},
         {label: "成衣采购单", name: SystemPages.garment_purchase, path: "/GarmentPurchase", component: Todo, isDeveloping: true},
         {label: "工厂收料单", name: SystemPages.factory_receipt, path: "/FactoryReceipt", component: Todo, isDeveloping: true},
       ]

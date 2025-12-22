@@ -31,7 +31,7 @@ export default {
     }
   },
 
-  dict(dict: Dictionary,plain: boolean = false) {
+  dict(dict: Dictionary, plain: boolean = false) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue) {
         return <span>-</span>

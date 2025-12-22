@@ -87,7 +87,7 @@ provide('app-grid-view-config', config)
 </script>
 
 <style>
-@import "tailwindcss";
+@reference "tailwindcss";
 
 .app-grid {
   @apply space-y-1  h-full flex flex-col ;
@@ -115,7 +115,7 @@ provide('app-grid-view-config', config)
 }
 
 .app-grid__toolbar {
-  @apply bg-gray-50 p-2 flex  justify-between items-center  border-b border-gray-200;
+  @apply bg-gray-50 p-2 flex  justify-between items-center  border-b border-gray-200 text-sm;
 }
 
 .app-grid__data-container {

@@ -42,7 +42,7 @@
         <el-table height="100%" row-key="id" border :data="orderGrid.rows" highlight-current-row show-overflow-tooltip>
           <el-table-column label="采购单编号" prop="no" width="120" :formatter="appGridFormatter.link(handleOpenOrder)"/>
           <el-table-column label="供应商" prop="supplier.name" width="120"/>
-          <el-table-column label="客户" prop="customer.name" width="120"/>
+          <el-table-column label="客户" prop="customer.shortName" width="120"/>
           <el-table-column label="款号" prop="styleNo" width="200" v-slot="{row}">
             <div class="flex flex-wrap gap-1" v-if="row.styleNo">
               <el-tag v-for="(styleNo, index) in getStyleNos(row.styleNo)" :key="index" size="small" :type="getMaterialCategoryTagType(row.materialCategory)">{{ styleNo }}</el-tag>

@@ -88,7 +88,7 @@ const handleLogin = async () => {
 </script>
 
 <style scoped>
-@import "tailwindcss";
+@reference "tailwindcss";
 
 .login-page-modal {
   @apply absolute top-0 min-h-screen w-full flex items-center justify-center bg-gray-900/80 bg-cover;

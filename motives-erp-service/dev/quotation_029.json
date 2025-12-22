@@ -1,0 +1,50 @@
+{
+  "styleNo": "STYLE-2024-029",
+  "season": "2024春夏",
+  "productName": "T恤",
+  "attachment": "https://example.com/attachment29.pdf",
+  "remark": "测试报价单数据 - T恤系列",
+  "quotationRound": 3,
+  "items": [
+    {
+      "color": "蓝色",
+      "qty": 510,
+      "unitCost": 89.18,
+      "unitPrice": 137.73,
+      "currency": "EUR",
+      "isReturn": false,
+      "incoterms": "DDP",
+      "remark": "蓝色款"
+    },
+    {
+      "color": "军绿色",
+      "qty": 997,
+      "unitCost": 30.67,
+      "unitPrice": 37.75,
+      "currency": "CNY",
+      "isReturn": false,
+      "incoterms": "DDP",
+      "remark": "军绿色款"
+    },
+    {
+      "color": "红色",
+      "qty": 1307,
+      "unitCost": 21.3,
+      "unitPrice": 33.6,
+      "currency": "USD",
+      "isReturn": true,
+      "incoterms": "DDP",
+      "remark": "红色款"
+    },
+    {
+      "color": "酒红色",
+      "qty": 808,
+      "unitCost": 25.07,
+      "unitPrice": 41.58,
+      "currency": "CNY",
+      "isReturn": true,
+      "incoterms": "FOB",
+      "remark": "酒红色款"
+    }
+  ]
+}
