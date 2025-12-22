@@ -40,10 +40,10 @@
               <el-form-item label="结算类型">
                 <app-dict-render :dictionary="SysDictionary.PurchaseSettlementBizType" :value="purchaseSettlementDetail?.type"/>
               </el-form-item>
-              <el-form-item label="应付总金额">
+              <el-form-item label="应付金额">
                 <span>{{ utils.formatter.money(purchaseSettlementDetail!.totalAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
               </el-form-item>
-              <el-form-item label="结算总金额">
+              <el-form-item label="结算金额">
                 <span>{{ utils.formatter.money(purchaseSettlementDetail!.settlementAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
               </el-form-item>
               <el-form-item label="扣款金额">
@@ -59,7 +59,7 @@
             <div class="mt-4 border-t pt-4" v-if="currentOrder">
               <div class="text-sm font-semibold mb-3 text-gray-700">结算单费用</div>
               <div class="grid grid-cols-5">
-                <el-form-item label="结算总金额">
+                <el-form-item label="结算金额">
                   <span>{{ utils.formatter.money(currentOrder?.totalAmount || 0, {currency: purchaseSettlementDetail!.currency}) }}</span>
                 </el-form-item>
                 <el-form-item label="物料金额">

@@ -16,11 +16,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -59,11 +57,16 @@ public class PurchaseSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteOrder(Long orderId) {
         var order = settlementOrderRepository.require(orderId);
+        var settlement = order.getSettlement();
         if (order.getSettlement() != null && order.getSettlement().getStatus() == SettlementStatus.COMPLETED) {
             AssertionUtils.must(order.getStatus() == SettlementOrderStatus.UNSETTLED, SettlementOrder.SETTLEMENT_COMPLETED);
         }
         //todo 后续限制，只要没有绑定支付单或支付理论都可以删除，删除时需要重新计算订单的费用和已结算数量，同时order的item也需要删除
         settlementOrderRepository.delete(order);
+        if (settlement != null) {
+            settlement.calculateFee();
+            settlementRepository.save(settlement);
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -161,7 +164,10 @@ public class PurchaseSettlementService {
             settlementOrderItemRepository.save(item);
         }
 
+        order.calculateFee();
+        settlementOrderRepository.save(order);
         settlement.updateSettledQuantity();
+        settlement.calculateFee();
         settlementRepository.save(settlement);
     }
 
@@ -175,7 +181,9 @@ public class PurchaseSettlementService {
         }
         order.setHasOtherFee(command.getHasOtherFee());
         settlement.setOtherFeeSettled(command.getHasOtherFee());
+        order.calculateFee();
         settlementOrderRepository.save(order);
+        settlement.calculateFee();
         settlementRepository.save(settlement);
     }
 
