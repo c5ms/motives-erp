@@ -6,6 +6,7 @@ import type {MaterialPurchaseItemDto} from "@/application/model/dto/MaterialPurc
 import type {MaterialPurchaseDetailDto} from "@/application/model/dto/MaterialPurchaseDetailDto";
 import type MaterialPlanDto from "@/application/model/dto/MaterialPlanDto";
 import type {MaterialPurchaseContractDto} from "@/application/model/dto/MaterialPurchaseContractDto";
+import type {MaterialPurchaseOtherFeeDto} from "@/application/model/dto/MaterialPurchaseOtherFeeDto";
 
 const materialPurchaseOrderApi = {
   query(params: MaterialPurchaseOrderQuery, page: PageQuery) {
@@ -66,6 +67,30 @@ const materialPurchaseOrderApi = {
 
   regenerateContract(orderId: number) {
     return http.post<MaterialPurchaseContractDto>(`materialPurchaseOrder.regenerateContract?orderId=${orderId}`)
+  },
+
+  saveOtherFee(orderId: number, fee: MaterialPurchaseOtherFeeDto) {
+    return http.post<MaterialPurchaseOtherFeeDto>(`materialPurchaseOrder.saveOtherFee?orderId=${orderId}`, fee)
+  },
+
+  deleteOtherFee(feeId: number) {
+    return http.post(`materialPurchaseOrder.deleteOtherFee?feeId=${feeId}`)
+  },
+
+  listOtherFees(orderId: number) {
+    return http.get<MaterialPurchaseOtherFeeDto[]>(`materialPurchaseOrder.listOtherFees?orderId=${orderId}`)
+  },
+
+  submitOtherFee(feeId: number) {
+    return http.post<MaterialPurchaseOtherFeeDto>(`materialPurchaseOrder.submitOtherFee?feeId=${feeId}`)
+  },
+
+  revokeOtherFee(feeId: number) {
+    return http.post<MaterialPurchaseOtherFeeDto>(`materialPurchaseOrder.revokeOtherFee?feeId=${feeId}`)
+  },
+
+  listAvailableSalesOrderIds(orderId: number) {
+    return http.get<number[]>(`materialPurchaseOrder.listAvailableSalesOrderIds?orderId=${orderId}`)
   }
 };
 

@@ -130,12 +130,12 @@
         <tr>
             <td>需方：<span th:text="${contract.companyProfile != null ? contract.companyProfile.name : ''}">-</span></td>
             <td>合同编号：<span th:text="${contract != null and contract.no != null ? contract.no : ''}">-</span></td>
-            <td>合同币种：<span th:text="${contract.materialPurchaseOrder != null and contract.materialPurchaseOrder.currency != null ? contract.materialPurchaseOrder.currency : ''}">-</span></td>
+            <td>合同币种：<span th:text="${currencyLabel != null ? currencyLabel : '-'}">-</span></td>
             <td>签约地点：<span th:text="${contract.signingPlace != null ? contract.signingPlace : ''}">-</span></td>
         </tr>
         <tr>
             <td>供方：<span th:text="${contract.materialPurchaseOrder != null and contract.materialPurchaseOrder.supplier != null ? contract.materialPurchaseOrder.supplier.name : ''}">-</span></td>
-            <td>合同账期：<span th:text="${contract != null and contract.paymentMethod != null ? contract.paymentMethod : ''}">-</span></td>
+            <td>合同账期：<span th:text="${paymentMethodLabel != null ? paymentMethodLabel : '-'}">-</span></td>
             <td>增值税率：<span th:text="${contract.materialPurchaseOrder != null and contract.materialPurchaseOrder.taxRate != null ? #numbers.formatDecimal(contract.materialPurchaseOrder.taxRate, 0, 2) : ''}">-</span>%</td>
             <td>签订日期：<span th:text="${today}">-</span></td>
         </tr>

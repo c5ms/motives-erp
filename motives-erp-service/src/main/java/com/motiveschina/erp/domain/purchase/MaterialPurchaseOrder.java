@@ -27,6 +27,7 @@ import java.util.List;
 @FieldNameConstants
 public class MaterialPurchaseOrder extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "采购单状态无效");
+    public static final ErrorCode HAS_UNSUBMITTED_OTHER_FEES = SimpleErrorCode.of("HAS_UNSUBMITTED_OTHER_FEES", "存在未提交的其他费用，不能提交采购单");
 
     /**
      * 编号
@@ -132,6 +133,12 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
     private MaterialPurchaseFee materialPurchaseOrderFee = MaterialPurchaseFee.empty();
 
     /**
+     * 其他费用集合
+     */
+    @OneToMany(mappedBy = "materialPurchaseOrder", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<MaterialPurchaseOtherFee> otherFees = new ArrayList<>();
+
+    /**
      * 提交采购单
      */
     public void submit() {
@@ -151,47 +158,101 @@ public class MaterialPurchaseOrder extends AbstractDomainRoot {
     }
 
     /**
+     * 同步费用到采购合同
+     */
+    public void syncFeeToContract() {
+        if (this.materialPurchaseContract != null && this.materialPurchaseOrderFee != null) {
+            var contractFee = this.materialPurchaseContract.getMaterialPurchaseOrderFee();
+            if (contractFee == null) {
+                contractFee = MaterialPurchaseFee.empty();
+                this.materialPurchaseContract.setMaterialPurchaseOrderFee(contractFee);
+            }
+            contractFee.setTotalAmountWithTax(this.materialPurchaseOrderFee.getTotalAmountWithTax());
+            contractFee.setTotalAmount(this.materialPurchaseOrderFee.getTotalAmount());
+            contractFee.setTaxAmount(this.materialPurchaseOrderFee.getTaxAmount());
+        }
+    }
+
+    /**
      * 根据采购项目重新计算采购数量和费用
      */
     public void calculateFromItems() {
         if (this.items == null || this.items.isEmpty()) {
             this.quantity = BigDecimal.ZERO;
             this.materialPurchaseOrderFee = MaterialPurchaseFee.empty();
-            return;
+        } else {
+            // 计算采购数量：所有采购项目的数量求和
+            this.quantity = this.items.stream()
+                .map(MaterialPurchaseItem::getQuantity)
+                .filter(qty -> qty != null)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            // 计算费用：所有采购项目的费用求和
+            BigDecimal totalAmountWithTax = this.items.stream()
+                .map(item -> item.getMaterialPurchaseItemFee() != null
+                    ? item.getMaterialPurchaseItemFee().getTotalAmountWithTax()
+                    : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            BigDecimal totalAmount = this.items.stream()
+                .map(item -> item.getMaterialPurchaseItemFee() != null
+                    ? item.getMaterialPurchaseItemFee().getTotalAmount()
+                    : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            BigDecimal taxAmount = this.items.stream()
+                .map(item -> item.getMaterialPurchaseItemFee() != null
+                    ? item.getMaterialPurchaseItemFee().getTaxAmount()
+                    : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            // 更新费用
+            if (this.materialPurchaseOrderFee == null) {
+                this.materialPurchaseOrderFee = MaterialPurchaseFee.empty();
+            }
+            this.materialPurchaseOrderFee.setTotalAmountWithTax(totalAmountWithTax);
+            this.materialPurchaseOrderFee.setTotalAmount(totalAmount);
+            this.materialPurchaseOrderFee.setTaxAmount(taxAmount);
         }
 
-        // 计算采购数量：所有采购项目的数量求和
-        this.quantity = this.items.stream()
-            .map(MaterialPurchaseItem::getQuantity)
-            .filter(qty -> qty != null)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        // 计算其他费用合计（只计算已提交的其他费用）
+        BigDecimal otherFeeTotal = BigDecimal.ZERO;
+        if (this.otherFees != null && !this.otherFees.isEmpty()) {
+            otherFeeTotal = this.otherFees.stream()
+                .filter(fee -> fee.getStatus() == MaterialPurchaseOtherFeeStatus.EFFECTIVE)
+                .map(fee -> fee.getOtherFee() != null ? fee.getOtherFee() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        }
 
-        // 计算费用：所有采购项目的费用求和
-        BigDecimal totalAmountWithTax = this.items.stream()
-            .map(item -> item.getMaterialPurchaseItemFee() != null 
-                ? item.getMaterialPurchaseItemFee().getTotalAmountWithTax() 
-                : BigDecimal.ZERO)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        BigDecimal totalAmount = this.items.stream()
-            .map(item -> item.getMaterialPurchaseItemFee() != null 
-                ? item.getMaterialPurchaseItemFee().getTotalAmount() 
-                : BigDecimal.ZERO)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        BigDecimal taxAmount = this.items.stream()
-            .map(item -> item.getMaterialPurchaseItemFee() != null 
-                ? item.getMaterialPurchaseItemFee().getTaxAmount() 
-                : BigDecimal.ZERO)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        // 更新费用
+        // 将其他费用加到含税总金额、不含税总金额和税额中
         if (this.materialPurchaseOrderFee == null) {
             this.materialPurchaseOrderFee = MaterialPurchaseFee.empty();
         }
-        this.materialPurchaseOrderFee.setTotalAmountWithTax(totalAmountWithTax);
-        this.materialPurchaseOrderFee.setTotalAmount(totalAmount);
-        this.materialPurchaseOrderFee.setTaxAmount(taxAmount);
+        BigDecimal currentTotalAmountWithTax = this.materialPurchaseOrderFee.getTotalAmountWithTax() != null
+            ? this.materialPurchaseOrderFee.getTotalAmountWithTax()
+            : BigDecimal.ZERO;
+        BigDecimal currentTotalAmount = this.materialPurchaseOrderFee.getTotalAmount() != null
+            ? this.materialPurchaseOrderFee.getTotalAmount()
+            : BigDecimal.ZERO;
+        BigDecimal currentTaxAmount = this.materialPurchaseOrderFee.getTaxAmount() != null
+            ? this.materialPurchaseOrderFee.getTaxAmount()
+            : BigDecimal.ZERO;
+
+        // 其他费用作为含税金额，需要按税率拆分
+        if (otherFeeTotal.compareTo(BigDecimal.ZERO) > 0 && this.taxRate != null && this.taxRate.compareTo(BigDecimal.ZERO) > 0) {
+            BigDecimal divisor = BigDecimal.ONE.add(this.taxRate.divide(BigDecimal.valueOf(100), DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP));
+            BigDecimal otherFeeTotalAmount = otherFeeTotal.divide(divisor, DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP);
+            BigDecimal otherFeeTaxAmount = otherFeeTotal.subtract(otherFeeTotalAmount);
+            currentTotalAmount = currentTotalAmount.add(otherFeeTotalAmount);
+            currentTaxAmount = currentTaxAmount.add(otherFeeTaxAmount);
+        } else {
+            currentTotalAmount = currentTotalAmount.add(otherFeeTotal);
+        }
+        currentTotalAmountWithTax = currentTotalAmountWithTax.add(otherFeeTotal);
+
+        this.materialPurchaseOrderFee.setTotalAmountWithTax(currentTotalAmountWithTax);
+        this.materialPurchaseOrderFee.setTotalAmount(currentTotalAmount);
+        this.materialPurchaseOrderFee.setTaxAmount(currentTaxAmount);
     }
 
 }

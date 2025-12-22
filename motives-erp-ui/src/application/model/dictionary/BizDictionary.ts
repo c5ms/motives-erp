@@ -40,6 +40,11 @@ const BizDictionary = {
     code: 'GarmentUnit',
     label: '成衣单位',
     extension: [],
+  }),
+  FeeType: Dictionary.fromSchema({
+    code: 'FeeType',
+    label: '费用类型',
+    extension: [],
   })
 }
 

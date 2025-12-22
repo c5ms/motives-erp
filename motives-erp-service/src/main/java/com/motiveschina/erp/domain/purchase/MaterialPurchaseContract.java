@@ -99,6 +99,12 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
     private MaterialPurchaseFee materialPurchaseOrderFee = MaterialPurchaseFee.empty();
 
     /**
+     * 其他费用集合
+     */
+    @OneToMany(mappedBy = "materialPurchaseContract", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<MaterialPurchaseOtherFee> otherFees = new ArrayList<>();
+
+    /**
      * 物料采购合同汇总
      */
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "materialPurchaseContract")
