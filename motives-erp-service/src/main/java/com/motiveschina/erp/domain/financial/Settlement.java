@@ -13,6 +13,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Entity
@@ -175,6 +176,15 @@ public class Settlement extends AbstractDomainRoot {
                 settlementItem.setSettledQuantity(totalQuantity);
             }
         }
+    }
+
+    public void removeOrder(Long orderId) {
+        if (orderId == null || CollectionUtils.isEmpty(this.orders)) {
+            return;
+        }
+        this.orders.removeIf(order -> Objects.equals(order.getId(), orderId));
+        updateSettledQuantity();
+        calculateFee();
     }
 
 }

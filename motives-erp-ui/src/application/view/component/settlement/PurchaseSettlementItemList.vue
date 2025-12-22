@@ -87,13 +87,13 @@ const handleSubmit = async (row: SettlementOrderDto) => {
 }
 
 const handleDelete = async (row: SettlementOrderDto) => {
-  if (!row.id) {
+  if (!row.id || !props.settlementId) {
     return
   }
   await Notifier.messageConfirm('确认删除该结算单吗？')
   try {
     loading.startLoading()
-    await purchaseSettlementApi.deleteOrder(row.id)
+    await purchaseSettlementApi.deleteOrder(row.id, props.settlementId)
     Notifier.messageSuccess('删除成功')
     emits('saved')
   } catch (error) {

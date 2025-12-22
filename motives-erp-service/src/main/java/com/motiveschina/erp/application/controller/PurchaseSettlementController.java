@@ -27,7 +27,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @RestController
 @Tag(name = "采购结算管理", description = "采购结算的管理接口")
@@ -78,8 +77,9 @@ public class PurchaseSettlementController {
 
     @Operation(summary = "删除结算单")
     @PostMapping("purchaseSettlement.deleteOrder")
-    public void deleteOrder(@Parameter(description = "结算单ID") @RequestParam Long orderId) {
-        purchaseSettlementService.deleteOrder(orderId);
+    public void deleteOrder(@Parameter(description = "结算ID") @RequestParam Long settlementId,
+                            @Parameter(description = "结算单ID") @RequestParam Long orderId) {
+        purchaseSettlementService.deleteOrder(settlementId, orderId);
     }
 
     @Operation(summary = "完结结算")

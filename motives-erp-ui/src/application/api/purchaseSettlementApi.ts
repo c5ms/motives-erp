@@ -34,8 +34,8 @@ const purchaseSettlementApi = {
     return http.post<SettlementOrderDto>(`purchaseSettlement.submitOrder?orderId=${orderId}`);
   },
 
-  deleteOrder(orderId: number) {
-    return http.post<void>(`purchaseSettlement.deleteOrder?orderId=${orderId}`);
+  deleteOrder(orderId: number, settlementId: number) {
+    return http.post<void>(`purchaseSettlement.deleteOrder?orderId=${orderId}&settlementId=${settlementId}`);
   },
 
   complete(settlementId: number) {
