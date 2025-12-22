@@ -74,6 +74,10 @@ public class SupplierMaterialDto {
     @Schema(description = "成分")
     private String composition;
 
+    @Size(max = 50, message = "颜色长度不能超过50个字符")
+    @Schema(description = "颜色")
+    private String color;
+
     @Size(max = 50, message = "幅宽长度不能超过50个字符")
     @Schema(description = "幅宽(m)")
     private String width;

@@ -59,6 +59,9 @@ public class SupplierMaterialVo {
     @Schema(description = "成分")
     private String composition;
 
+    @Schema(description = "颜色")
+    private String color;
+
     @Schema(description = "幅宽(m)")
     private String width;
 

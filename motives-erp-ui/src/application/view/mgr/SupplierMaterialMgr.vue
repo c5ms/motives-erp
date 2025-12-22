@@ -46,6 +46,7 @@
           <el-table-column label="公司内部品号" prop="internalProductNo" width="100"/>
           <el-table-column label="采购币种" prop="currency" width="80" :formatter="appGridFormatter.dict(bizDictionary.Currency)"/>
           <el-table-column label="采购单位" prop="unit" width="80" :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit)"/>
+          <el-table-column label="颜色" prop="color" width="100"/>
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SupplierMaterialStatus)"/>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
@@ -77,10 +78,10 @@
                 <el-form-item label="名称" prop="name" :rules="[{required:true,message:'名称必填'}]">
                   <el-input v-model.trim="supplierMaterialEditor.data.name" maxlength="200" clearable/>
                 </el-form-item>
-                <el-form-item label="类型" prop="category" :rules="[{required:true,message:'物料类型必填'}]">
+                <el-form-item label="物料类型" prop="category" :rules="[{required:true,message:'物料类型必填'}]">
                   <app-dict-select v-model="supplierMaterialEditor.data.category" :dictionary="SysDictionary.MaterialCategory" placeholder="请选择物料类型" :disabled="!!supplierMaterialEditor.data.id"/>
                 </el-form-item>
-                <el-form-item label="物料" prop="materialId">
+                <el-form-item label="物料分类" prop="materialId">
                   <material-select v-model="supplierMaterialEditor.data.materialId" :category="supplierMaterialEditor.data.category" :disabled="!!supplierMaterialEditor.data.id" @select="handleMaterialChange"/>
                 </el-form-item>
                 <el-form-item label="供应商" prop="supplierId" :rules="[{required:true,message:'供应商必填'}]">
@@ -109,6 +110,9 @@
                 </el-form-item>
                 <el-form-item label="成分" prop="composition">
                   <el-input v-model.trim="supplierMaterialEditor.data.composition" maxlength="100" clearable/>
+                </el-form-item>
+                <el-form-item label="颜色" prop="color">
+                  <el-input v-model.trim="supplierMaterialEditor.data.color" maxlength="50" clearable/>
                 </el-form-item>
                 <el-form-item label="幅宽(m)" prop="width">
                   <el-input v-model.trim="supplierMaterialEditor.data.width" maxlength="50" clearable/>

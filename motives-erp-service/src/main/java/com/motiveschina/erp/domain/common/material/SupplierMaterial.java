@@ -18,8 +18,6 @@ import java.math.BigDecimal;
 @FieldNameConstants
 public class SupplierMaterial extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
-    public static final ErrorCode DUPLICATED_SUPPLIER_PRODUCT_NO = SimpleErrorCode.of("DUPLICATED_SUPPLIER_PRODUCT_NO", "同一供应商的品号不能重复");
-    public static final ErrorCode MATERIAL_CANNOT_BE_CHANGED = SimpleErrorCode.of("MATERIAL_CANNOT_BE_CHANGED", "物料字典已保存，不能修改");
 
     @Column(name = "name", nullable = false, length = 200)
     private String name;
@@ -62,6 +60,9 @@ public class SupplierMaterial extends AbstractDomainRoot {
 
     @Column(name = "composition", length = 100)
     private String composition;
+
+    @Column(name = "color", length = 50)
+    private String color;
 
     @Column(name = "width", length = 50)
     private String width;

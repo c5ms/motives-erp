@@ -15,6 +15,7 @@ export default interface SupplierMaterialDto {
   customsName?: string;
   specification?: string;
   composition?: string;
+  color?: string;
   width?: string;
   gramWeight?: number;
   conversionRate?: number;
