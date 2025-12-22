@@ -80,7 +80,6 @@
           </el-button-group>
         </el-table-column>
       </el-table>
-      <purchase-settlement-stat-line :settlement="settlement"/>
     </div>
   </app-panel>
 </template>
@@ -99,7 +98,6 @@ import InlineEditor from "@/application/view/component/common/InlineEditor.vue";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import purchaseSettlementApi from "@/application/api/purchaseSettlementApi.ts";
 import utils from "@/framework/util/Utils.ts";
-import PurchaseSettlementStatLine from "@/application/view/component/settlement/PurchaseSettlementStatLine.vue";
 import type SettlementOrderItemsCommand from "@/application/model/command/SettlementOrderItemsCommand.ts";
 import SettlementOrderStatus from "@/application/model/enums/SettlementOrderStatus.ts";
 import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
