@@ -15,11 +15,11 @@
       <el-table-column label="其他费用" prop="otherAmount" width="120" align="right" v-slot="{row}">
         <span>{{ utils.formatter.money(row.otherAmount || 0, {currency: row.currency || currency}) }}</span>
       </el-table-column>
-      <el-table-column label="扣款金额" prop="deductionAmount" width="120" align="right" v-slot="{row}">
-        <span>{{ utils.formatter.money(row.deductionAmount || 0, {currency: row.currency || currency}) }}</span>
-      </el-table-column>
       <el-table-column label="补款金额" prop="additionAmount" width="120" align="right" v-slot="{row}">
         <span>{{ utils.formatter.money(row.additionAmount || 0, {currency: row.currency || currency}) }}</span>
+      </el-table-column>
+      <el-table-column label="扣款金额" prop="deductionAmount" width="120" align="right" v-slot="{row}">
+        <span>{{ utils.formatter.money(row.deductionAmount || 0, {currency: row.currency || currency}) }}</span>
       </el-table-column>
       <el-table-column label="结算币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(bizDictionary.Currency)"/>
       <el-table-column label="结算状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SettlementOrderStatus)"/>

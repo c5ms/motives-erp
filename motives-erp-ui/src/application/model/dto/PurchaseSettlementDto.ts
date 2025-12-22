@@ -14,6 +14,7 @@ export default interface PurchaseSettlementDto {
   contractAmount?: number | null;
   totalAmount?: number | null;
   settlementAmount?: number | null;
+  otherAmount?: number | null;
   deductionAmount?: number | null;
   additionAmount?: number | null;
   paidAmount?: number | null;

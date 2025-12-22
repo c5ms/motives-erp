@@ -56,17 +56,19 @@ public class PurchaseSettlementService {
 
     @Transactional(rollbackFor = Exception.class)
     public void deleteOrder(Long orderId) {
+        //todo 后续限制，只要没有绑定支付单或支付理论都可以删除
         var order = settlementOrderRepository.require(orderId);
         var settlement = order.getSettlement();
         if (order.getSettlement() != null && order.getSettlement().getStatus() == SettlementStatus.COMPLETED) {
             AssertionUtils.must(order.getStatus() == SettlementOrderStatus.UNSETTLED, SettlementOrder.SETTLEMENT_COMPLETED);
         }
-        //todo 后续限制，只要没有绑定支付单或支付理论都可以删除，删除时需要重新计算订单的费用和已结算数量，同时order的item也需要删除
         settlementOrderRepository.delete(order);
         if (settlement != null) {
             settlement.calculateFee();
+            settlement.updateSettledQuantity();
             settlementRepository.save(settlement);
         }
+
     }
 
     @Transactional(rollbackFor = Exception.class)

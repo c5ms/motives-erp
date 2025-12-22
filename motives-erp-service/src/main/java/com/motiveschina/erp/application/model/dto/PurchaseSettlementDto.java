@@ -57,6 +57,9 @@ public class PurchaseSettlementDto {
     @Schema(description = "结算总金额")
     private BigDecimal settlementAmount;
 
+    @Schema(description = "其他费用金额")
+    private BigDecimal otherAmount;
+
     @Schema(description = "扣款金额")
     private BigDecimal deductionAmount;
 

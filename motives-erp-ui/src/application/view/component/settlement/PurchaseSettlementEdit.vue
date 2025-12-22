@@ -46,11 +46,11 @@
               <el-form-item label="结算金额">
                 <span>{{ utils.formatter.money(purchaseSettlementDetail!.settlementAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
               </el-form-item>
-              <el-form-item label="扣款金额">
-                <span>{{ utils.formatter.money(purchaseSettlementDetail!.deductionAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
-              </el-form-item>
               <el-form-item label="补款金额">
                 <span>{{ utils.formatter.money(purchaseSettlementDetail!.additionAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
+              </el-form-item>
+              <el-form-item label="扣款金额">
+                <span>{{ utils.formatter.money(purchaseSettlementDetail!.deductionAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
               </el-form-item>
               <el-form-item label="已付金额">
                 <span>{{ utils.formatter.money(purchaseSettlementDetail!.paidAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
@@ -68,17 +68,21 @@
                 <el-form-item label="其他费用">
                   <span>{{ utils.formatter.money(currentOrder?.otherAmount || 0, {currency: purchaseSettlementDetail!.currency}) }}</span>
                 </el-form-item>
-                <el-form-item label="扣款金额">
-                  <span>{{ utils.formatter.money(currentOrder?.deductionAmount || 0, {currency: purchaseSettlementDetail!.currency}) }}</span>
-                </el-form-item>
                 <el-form-item label="补款金额">
                   <span>{{ utils.formatter.money(currentOrder?.additionAmount || 0, {currency: purchaseSettlementDetail!.currency}) }}</span>
                 </el-form-item>
+                <el-form-item label="扣款金额">
+                  <span>{{ utils.formatter.money(currentOrder?.deductionAmount || 0, {currency: purchaseSettlementDetail!.currency}) }}</span>
+                </el-form-item>
               </div>
-              <div class="mt-3">
+              <div class="mt-3" v-if="(purchaseSettlementDetail?.otherAmount || 0) > 0">
                 <el-form-item class="other-fee-form-item">
                   <div class="other-fee-checkbox-wrapper">
-                    <span class="checkbox-text">其他费用(勾选结算)</span>
+                    <span class="checkbox-text">其他费用:</span>
+                    <span class="checkbox-text">
+                      {{ utils.formatter.money(purchaseSettlementDetail!.otherAmount!, {currency: purchaseSettlementDetail!.currency}) }}
+                    </span>
+                    <span class="checkbox-text">(勾选结算)</span>
                     <el-checkbox :model-value="isOtherFeeSettled" @click="handleOtherFeeSettledClick" class="other-fee-checkbox" :disabled="!orderId || otherFeeSettledLoading.isLoading"/>
                   </div>
                 </el-form-item>
