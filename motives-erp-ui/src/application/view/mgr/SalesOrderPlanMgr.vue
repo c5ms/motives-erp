@@ -33,7 +33,7 @@
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderPlanStatus)"/>
           <el-table-column label="预算" prop="budgetStatus" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderPlanBudgetStatus)"/>
           <el-table-column label="物料" prop="materialPlanStatus" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderPlanMaterialStatus)"/>
-          <el-table-column label="客户" prop="customer.name" width="100"/>
+          <el-table-column label="客户" prop="customer.shortName" width="100"/>
           <el-table-column label="款号" prop="styleNo" width="100"/>
           <el-table-column label="客户订单" prop="customerOrderNos"   :formatter="appGridFormatter.array()"/>
           <el-table-column label="颜色" prop="colors"  :formatter="appGridFormatter.array()"/>

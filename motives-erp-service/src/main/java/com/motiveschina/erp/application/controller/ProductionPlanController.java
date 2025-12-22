@@ -49,23 +49,6 @@ public class ProductionPlanController {
             .map(productionPlanConverter::toDto);
     }
 
-    @Operation(summary = "保存排产记录")
-    @PostMapping("productionPlan.saveSchedule")
-    @Transactional(rollbackFor = Exception.class)
-    public ProductionScheduleDto saveSchedule(@Parameter(description = "生产计划ID") @RequestParam Long planId,
-                                              @Valid @RequestBody ProductionScheduleDto dto) {
-        var schedule = productionPlanService.saveSchedule(planId, dto);
-        return productionScheduleConverter.toDto(schedule);
-    }
-
-    @Operation(summary = "删除排产记录")
-    @PostMapping("productionPlan.deleteSchedule")
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteSchedule(@Parameter(description = "排产记录ID") @RequestParam Long id) {
-        productionPlanService.deleteSchedule(id);
-    }
-
-
     @Operation(summary = "完成排产")
     @PostMapping("productionPlan.completeSchedule")
     @Transactional(rollbackFor = Exception.class)

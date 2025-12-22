@@ -22,7 +22,7 @@ const props = defineProps<{
 </template>
 
 <style>
-@import "tailwindcss";
+  @reference "tailwindcss";
 
 .app-property-span {
   @apply flex flex-row border border-gray-200;

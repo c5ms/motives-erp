@@ -36,7 +36,7 @@ const loadContent = () => {
   }
 
   if (!shadowRoot) {
-    shadowRoot = containerRef.value.attachShadow({ mode: props.mode });
+    shadowRoot = containerRef.value.attachShadow({mode: props.mode});
   }
   shadowRoot.innerHTML = htmlContent;
   emits('loaded');
@@ -44,7 +44,7 @@ const loadContent = () => {
 
 watch(() => props.content, () => {
   loadContent();
-}, { immediate: false });
+}, {immediate: false});
 
 onMounted(() => {
   loadContent();

@@ -172,7 +172,7 @@
                 <div class="flex items-center">
                   <img :src="customer.avatar" alt="客户头像" class="w-8 h-8 rounded-full">
                   <div class="ml-3">
-                    <p class="text-sm font-medium text-gray-900">{{ customer.name }}</p>
+                    <p class="text-sm font-medium text-gray-900">{{ customer.shortName }}</p>
                     <p class="text-xs text-gray-500">{{ customer.country }}</p>
                   </div>
                 </div>
@@ -221,7 +221,7 @@
                     <div class="flex items-center">
                       <img :src="order.customer.avatar" alt="客户头像" class="w-8 h-8 rounded-full">
                       <div class="ml-3">
-                        <p class="text-sm font-medium text-gray-900">{{ order.customer.name }}</p>
+                        <p class="text-sm font-medium text-gray-900">{{ order.customer.shortName }}</p>
                         <p class="text-xs text-gray-500">{{ order.customer.country }}</p>
                       </div>
                     </div>
@@ -558,7 +558,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-@import "tailwindcss";
+  @reference "tailwindcss";
 
 :root {
   --primary: #165DFF;

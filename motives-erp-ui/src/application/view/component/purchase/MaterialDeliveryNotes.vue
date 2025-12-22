@@ -67,7 +67,7 @@
           </el-form-item>
           <el-form-item label="工厂" prop="factoryId" :rules="[{required:true,message:'工厂必填'}]">
             <el-select v-model="editingNote.factoryId" filterable placeholder="请选择工厂" style="width: 100%" @focus="loadFactories" @change="handleFactoryChange">
-              <el-option v-for="factory in factories" :key="factory.id" :value="factory.id" :label="factory.name"/>
+              <el-option v-for="factory in factories" :key="factory.id" :value="factory.id" :label="factory.shortName"/>
             </el-select>
           </el-form-item>
           <el-form-item label="收货方" prop="consignee">
@@ -275,7 +275,7 @@ const handleFactoryChange = async (factoryId: number | null) => {
   await loadFactoryDetail(factoryId)
   const factory = factoryDetails.value.get(factoryId)
   if (factory) {
-    editingNote.value.consignee = factory.name || ''
+    editingNote.value.consignee = factory.shortName || ''
     editingNote.value.address = factory.address || ''
     editingNote.value.tel = factory.phone || ''
     if (factory.contacts && factory.contacts.length > 0) {
@@ -422,7 +422,7 @@ const handleAdd = () => {
   }
   editingNote.value = {
     materialPurchaseOrderId: order.value.id,
-    destinationType: MaterialDeliveryDestinationType.FACTORY.name,
+    destinationType: MaterialDeliveryDestinationType.factory.shortName,
     deliveryProgress: MaterialDeliveryProgress.NOT_SENT.name,
     status: MaterialDeliveryNotesStatus.DRAFT.name,
     items: []

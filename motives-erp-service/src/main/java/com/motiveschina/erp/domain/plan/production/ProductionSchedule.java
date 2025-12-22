@@ -2,8 +2,6 @@ package com.motiveschina.erp.domain.plan.production;
 
 import com.motiveschina.erp.domain.common.partner.Factory;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.framework.core.ErrorCode;
-import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -109,6 +107,22 @@ public class ProductionSchedule {
     @Column(name = "contracted", nullable = false)
     private Boolean contracted = false;
 
+    /**
+     * 创建排产记录
+     *
+     * @param plan    生产计划
+     * @param factory 工厂
+     * @return 排产记录
+     */
+    public static ProductionSchedule create(ProductionPlan plan, Factory factory) {
+        var schedule = new ProductionSchedule();
+        schedule.plan = plan;
+        schedule.salesOrderId = plan.getSalesOrderId();
+        schedule.factory = factory;
+        schedule.setItems(new ArrayList<>());
+        return schedule;
+    }
+
     public ProductionSchedule setItems(List<ProductionScheduleItem> items) {
         this.items.clear();
         this.items.addAll(items);
@@ -132,9 +146,7 @@ public class ProductionSchedule {
 
     public ProductionSchedule withPlan(ProductionPlan plan) {
         this.plan = plan;
-        if (plan != null) {
-            this.salesOrderId = plan.getSalesOrderId();
-        }
+        this.salesOrderId = plan.getSalesOrderId();
         return this;
     }
 
@@ -179,5 +191,4 @@ public class ProductionSchedule {
         this.totalAmount = this.unitPrice.multiply(BigDecimal.valueOf(this.quantity))
             .setScale(DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP);
     }
-
 }

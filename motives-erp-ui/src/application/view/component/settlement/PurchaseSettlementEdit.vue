@@ -23,7 +23,7 @@
                 <span>{{ purchaseSettlementDetail?.supplier?.shortName || purchaseSettlementDetail?.supplier?.name || '-' }}</span>
               </el-form-item>
               <el-form-item label="客户">
-                <span>{{ purchaseSettlementDetail?.customer?.shortName || purchaseSettlementDetail?.customer?.name || '-' }}</span>
+                <span>{{ purchaseSettlementDetail?.customer?.shortName || purchaseSettlementDetail?.customer?.shortName || '-' }}</span>
               </el-form-item>
               <el-form-item label="生成时间">
                 <span>{{ purchaseSettlementDetail?.createAt || '-' }}</span>

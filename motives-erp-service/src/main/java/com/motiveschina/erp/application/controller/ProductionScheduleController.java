@@ -6,14 +6,18 @@ import com.motiveschina.erp.application.model.query.ProductionScheduleQuery;
 import com.motiveschina.erp.application.service.ProductionScheduleService;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @Tag(name = "排产计划管理", description = "排产计划的管理接口")
@@ -31,4 +35,29 @@ public class ProductionScheduleController {
         return PageResult.of(result.getContent(), result.getTotalElements())
             .map(productionScheduleConverter::toDto);
     }
+
+
+    @Operation(summary = "保存排产记录")
+    @PostMapping("productionSchedule.saveSchedule")
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionScheduleDto saveSchedule(@Parameter(description = "生产计划ID") @RequestParam Long planId,
+                                              @Valid @RequestBody ProductionScheduleDto dto) {
+        var schedule = productionScheduleService.saveSchedule(planId, dto);
+        return productionScheduleConverter.toDto(schedule);
+    }
+
+    @Operation(summary = "删除排产记录")
+    @PostMapping("productionSchedule.deleteSchedule")
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteSchedule(@Parameter(description = "排产记录ID") @RequestParam Long id) {
+        productionScheduleService.deleteSchedule(id);
+    }
+
+    @Operation(summary = "根据生产计划ID查询排产列表")
+    @GetMapping("productionSchedule.listByPlanId")
+    public List<ProductionScheduleDto> listByPlanId(@Parameter(description = "生产计划ID") @RequestParam Long planId) {
+        var schedules = productionScheduleService.listByPlanId(planId);
+        return schedules.stream().map(productionScheduleConverter::toDto).toList();
+    }
+
 }

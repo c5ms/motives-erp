@@ -342,7 +342,7 @@ class FormatterUtils {
 
     const formatter = new Intl.NumberFormat(locale, {
       style: 'currency',
-      currency: currency,
+      currency: currency || 'CNY',
       currencyDisplay: 'narrowSymbol',
       minimumFractionDigits: digits,
       maximumFractionDigits: digits
@@ -365,7 +365,6 @@ class FormatterUtils {
 
     return formatter.format(value / 100);
   }
-
 
 
   /**

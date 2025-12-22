@@ -5,7 +5,7 @@
       <div class="mb-4 flex gap-4 items-center">
         <div class="flex items-center gap-2">
           <span class="text-gray-600">客户：</span>
-          <span>{{ customer?.name || '-' }}</span>
+          <span>{{ customer?.shortName || '-' }}</span>
         </div>
         <div class="flex items-center gap-2">
           <span class="text-gray-600">报价款号：</span>

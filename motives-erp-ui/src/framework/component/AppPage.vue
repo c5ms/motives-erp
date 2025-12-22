@@ -33,7 +33,7 @@ const props = defineProps({
 </script>
 
 <style>
-@import "tailwindcss";
+@reference "tailwindcss";
 
 .app-pager {
   @apply size-full relative overflow-auto;
