@@ -136,6 +136,7 @@ public class MaterialRequirement implements MaterialPlanTracking {
             fulfill.getPurchaseItemId().equals(purchaseItemId) &&
             fulfill.getPurchaseDetailId().equals(purchaseDetailId)
         );
+        this.tidy();
     }
 
     private void tidy() {

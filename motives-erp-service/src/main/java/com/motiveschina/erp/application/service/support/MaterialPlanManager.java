@@ -47,6 +47,7 @@ public class MaterialPlanManager {
                 );
                 plan.addFulfillment(purchaseDetail.getMaterialRequirementId(), fulfillment);
             }
+            materialPlanRepository.save(plan);
             handlePlanFulfilled(plan);
         }
     }
@@ -62,19 +63,19 @@ public class MaterialPlanManager {
                     purchaseDetail.getId()
                 );
             }
+            materialPlanRepository.save(plan);
             handlePlanFulfilled(plan);
+
         }
     }
 
     private void handlePlanFulfilled(MaterialPlan plan) {
         if (plan.getType() == MaterialPlanType.SALES_ORDER) {
-            var plans = materialPlanRepository.findBySalesOrderMaterialId(plan.getSalesOrderMaterialId());
             var soMaterial = salesOrderMaterialRepository.require(plan.getSalesOrderMaterialId());
+            var plans = materialPlanRepository.findBySalesOrderMaterialId(plan.getSalesOrderMaterialId());
             soMaterial.updateProgress(plans);
             salesOrderMaterialRepository.save(soMaterial);
         }
-
-        materialPlanRepository.save(plan);
     }
 
     private MaterialPlan generateFor(SalesOrderMaterial soMaterial, SalesOrder order) {
