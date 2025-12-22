@@ -6,10 +6,14 @@ import cn.hutool.extra.template.TemplateEngine;
 import cn.hutool.extra.template.TemplateUtil;
 import cn.hutool.extra.template.engine.thymeleaf.ThymeleafEngine;
 import com.motiveschina.erp.domain.common.file.SysFile;
+import com.motiveschina.erp.domain.common.material.SupplierMaterialRepository;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseContractGenerator;
+import com.motiveschina.erp.domain.purchase.MaterialPurchaseContractSummary;
+import com.motiveschina.erp.domain.purchase.MaterialPurchaseContractSummaryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -23,14 +27,43 @@ public class DefaultMaterialPurchaseContractGenerator implements MaterialPurchas
 
     private final FileManager fileManager;
     private final MaterialPurchaseDetailAggregator materialPurchaseDetailAggregator;
+    private final MaterialPurchaseContractSummaryRepository materialPurchaseContractSummaryRepository;
+    private final SupplierMaterialRepository supplierMaterialRepository;
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public SysFile generateContract(MaterialPurchaseContract contract) throws IOException {
         var order = contract.getMaterialPurchaseOrder();
+        saveContractSummaries(contract);
         var fileName = String.format("物料采购合同-%s.html", contract.getNo() != null ? contract.getNo().toString() : (order.getNo() != null ? order.getNo().toString() : order.getId()));
         var directory = "/contract/purchase";
         var content = buildContractContent(contract);
         return fileManager.createFile(directory, fileName, content.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private void saveContractSummaries(MaterialPurchaseContract contract) {
+        if (contract.getId() != null) {
+            materialPurchaseContractSummaryRepository.deleteByContractId(contract.getId());
+        }
+        var order = contract.getMaterialPurchaseOrder();
+        var taxRate = order != null ? order.getTaxRate() : null;
+        var aggregatedDetails = materialPurchaseDetailAggregator.aggregateDetails(order);
+        var summaries = aggregatedDetails.stream()
+            .map(detail -> {
+                var summary = new MaterialPurchaseContractSummary();
+                summary.setMaterialPurchaseContract(contract);
+                summary.setMaterialPurchaseOrder(order);
+                if (detail.getSupplierMaterialId() != null) {
+                    supplierMaterialRepository.findById(detail.getSupplierMaterialId()).ifPresent(summary::setSupplierMaterial);
+                }
+                summary.setPrice(detail.getPrice());
+                summary.setQuantity(detail.getQuantity());
+                summary.setUnitLabel(detail.getUnitLabel());
+                summary.calculateFee(taxRate);
+                return summary;
+            })
+            .toList();
+        materialPurchaseContractSummaryRepository.saveAll(summaries);
     }
 
     private String buildContractContent(MaterialPurchaseContract contract) {

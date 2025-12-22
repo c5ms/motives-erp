@@ -84,22 +84,8 @@ public class MaterialPurchaseItem extends AbstractDomainRoot {
             })
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        // 计算不含税总金额：含税总金额 / (1 + 税率/100)
-        BigDecimal totalAmount = BigDecimal.ZERO;
-        BigDecimal taxAmount = BigDecimal.ZERO;
-        if (taxRate != null && taxRate.compareTo(BigDecimal.ZERO) > 0) {
-            BigDecimal divisor = BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP));
-            totalAmount = totalAmountWithTax.divide(divisor, DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP);
-            taxAmount = totalAmountWithTax.subtract(totalAmount);
-        } else {
-            totalAmount = totalAmountWithTax;
-            taxAmount = BigDecimal.ZERO;
-        }
-
         // 更新费用
-        this.materialPurchaseItemFee.setTotalAmountWithTax(totalAmountWithTax);
-        this.materialPurchaseItemFee.setTotalAmount(totalAmount);
-        this.materialPurchaseItemFee.setTaxAmount(taxAmount);
+        this.materialPurchaseItemFee.calculateFromTotalAmountWithTax(totalAmountWithTax, taxRate);
     }
 
 }

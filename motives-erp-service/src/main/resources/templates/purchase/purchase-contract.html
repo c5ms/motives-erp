@@ -173,7 +173,7 @@
                     <td class="amount" th:text="${detail.quantity != null ? #numbers.formatDecimal(detail.quantity, 2, 2) : '0.00'}">0.00</td>
                     <td class="amount" th:text="${detail.price != null ? #numbers.formatDecimal(detail.price, 2, 2) : '0.00'}">0.00</td>
                     <td class="amount" th:text="${detail.quantity != null and detail.price != null ? #numbers.formatDecimal(detail.quantity * detail.price, 2, 2) : '0.00'}">0.00</td>
-                    <td th:text="${detail.deliveryDate != null ? #temporals.format(detail.deliveryDate, 'yyyy-MM-dd') : '-'}">-</td>
+                    <td th:text="${contract.materialPurchaseOrder != null and contract.materialPurchaseOrder.deliveryDate != null ? #temporals.format(contract.materialPurchaseOrder.deliveryDate, 'yyyy-MM-dd') : '-'}">-</td>
                 </tr>
                 <!-- 列表为空时显示提示行 -->
                 <tr th:if="${#lists.isEmpty(aggregatedDetails)}">
