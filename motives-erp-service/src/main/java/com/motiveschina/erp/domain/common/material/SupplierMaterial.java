@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.common.material;
 
+import com.motiveschina.erp.domain.common.material.support.SupplierMaterialPriceConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
@@ -10,6 +11,7 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "com_supplier_material")
@@ -18,8 +20,6 @@ import java.math.BigDecimal;
 @FieldNameConstants
 public class SupplierMaterial extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
-    public static final ErrorCode DUPLICATED_SUPPLIER_PRODUCT_NO = SimpleErrorCode.of("DUPLICATED_SUPPLIER_PRODUCT_NO", "同一供应商的品号不能重复");
-    public static final ErrorCode MATERIAL_CANNOT_BE_CHANGED = SimpleErrorCode.of("MATERIAL_CANNOT_BE_CHANGED", "物料字典已保存，不能修改");
 
     @Column(name = "name", nullable = false, length = 200)
     private String name;
@@ -43,9 +43,6 @@ public class SupplierMaterial extends AbstractDomainRoot {
     @Column(name = "internal_product_no", length = 100)
     private String internalProductNo;
 
-    @Column(name = "currency", length = 50)
-    private String currency;
-
     @Column(name = "unit", length = 50)
     private String unit;
 
@@ -63,6 +60,9 @@ public class SupplierMaterial extends AbstractDomainRoot {
     @Column(name = "composition", length = 100)
     private String composition;
 
+    @Column(name = "color", length = 50)
+    private String color;
+
     @Column(name = "width", length = 50)
     private String width;
 
@@ -78,6 +78,10 @@ public class SupplierMaterial extends AbstractDomainRoot {
     @Column(name = "status", nullable = false, length = 20)
     private SupplierMaterialStatus status = SupplierMaterialStatus.DRAFT;
 
+    @Convert(converter = SupplierMaterialPriceConverter.class)
+    @Column(name = "latest_price", columnDefinition = "JSON")
+    private SupplierMaterialPrice latestPrice;
+
     public void enable() {
         AssertionUtils.must(this.status == SupplierMaterialStatus.DISABLED, INVALID_STATUS);
         this.status = SupplierMaterialStatus.ENABLED;
@@ -91,5 +95,13 @@ public class SupplierMaterial extends AbstractDomainRoot {
     public void submit() {
         AssertionUtils.must(this.status == SupplierMaterialStatus.DRAFT, INVALID_STATUS);
         this.status = SupplierMaterialStatus.ENABLED;
+    }
+
+    public void registerPrice(String currency, BigDecimal unitPrice, LocalDate date) {
+        this.latestPrice = SupplierMaterialPrice.builder()
+            .currency(currency)
+            .unitPrice(unitPrice)
+            .date(date)
+            .build();
     }
 }

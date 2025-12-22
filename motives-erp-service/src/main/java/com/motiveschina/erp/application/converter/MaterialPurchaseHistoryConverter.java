@@ -18,29 +18,19 @@ public class MaterialPurchaseHistoryConverter {
         if (history == null) {
             return null;
         }
+        var materialConverter = SpringUtil.getBean(MaterialConverter.class);
         var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
         var supplierMaterialConverter = SpringUtil.getBean(SupplierMaterialConverter.class);
-        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
-        var materialPurchaseOrderConverter = SpringUtil.getBean(MaterialPurchaseOrderConverter.class);
+        var contractConverter = SpringUtil.getBean(MaterialPurchaseContractConverter.class);
         return MaterialPurchaseHistoryDto.builder()
             .id(history.getId())
+            .material(history.getMaterial() != null ? materialConverter.toVo(history.getMaterial()) : null)
             .supplier(supplierConverter.toVo(history.getSupplier() != null ? history.getSupplier().getId() : null).orElse(null))
             .supplierMaterial(history.getSupplierMaterial() != null ? supplierMaterialConverter.toVo(history.getSupplierMaterial()) : null)
-            .materialRequirementId(history.getMaterialRequirementId())
-            .materialPurchaseOrder(materialPurchaseOrderConverter.toVo(history.getMaterialPurchaseOrder() != null ? history.getMaterialPurchaseOrder().getId() : null).orElse(null))
-            .materialPurchaseItemId(history.getMaterialPurchaseItem() != null ? history.getMaterialPurchaseItem().getId() : null)
-            .materialPurchaseDetailId(history.getMaterialPurchaseDetail() != null ? history.getMaterialPurchaseDetail().getId() : null)
-            .salesOrderId(history.getSalesOrderId())
-            .salesOrder(salesOrderConverter.toVo(history.getSalesOrderId()).orElse(null))
-            .salesOrderItemId(history.getSalesOrderItemId())
-            .salesOrderItem(salesOrderConverter.toItemVo(history.getSalesOrderItemId()).orElse(null))
             .quantity(history.getQuantity())
             .unitPrice(history.getUnitPrice())
-            .purchaseType(history.getPurchaseType())
-            .purpose(history.getPurpose())
             .currency(history.getCurrency())
-            .contractNo(history.getContractNo() != null ? history.getContractNo().toString() : null)
-            .customContractNo(history.getCustomContractNo())
+            .contract(history.getContract() != null ? contractConverter.toVo(history.getContract()) : null)
             .purchaseDate(history.getPurchaseDate())
             .build();
     }

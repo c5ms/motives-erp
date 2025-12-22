@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractDto;
+import com.motiveschina.erp.application.model.vo.MaterialPurchaseContractVo;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseContract;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -11,6 +12,17 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class MaterialPurchaseContractConverter {
+
+    public MaterialPurchaseContractVo toVo(MaterialPurchaseContract contract) {
+        if (contract == null) {
+            return null;
+        }
+        return MaterialPurchaseContractVo.builder()
+            .id(contract.getId())
+            .no(contract.getNo())
+            .customContractNo(contract.getCustomContractNo())
+            .build();
+    }
 
     public MaterialPurchaseContractDto toDto(MaterialPurchaseContract contract) {
         if (contract == null) {

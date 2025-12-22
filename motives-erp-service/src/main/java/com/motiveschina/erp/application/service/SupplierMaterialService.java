@@ -31,29 +31,23 @@ public class SupplierMaterialService {
             .map(supplierMaterialRepository::require)
             .orElseGet(SupplierMaterial::new);
 
-        AssertionUtils.must(supplierMaterialRepository.findBySupplierIdAndSupplierProductNo(dto.getSupplierId(), dto.getSupplierProductNo(), dto.getId()).isEmpty(), SupplierMaterial.DUPLICATED_SUPPLIER_PRODUCT_NO);
-
         if (supplierMaterial.isNew()) {
             var material = materialRepository.require(dto.getMaterialId());
-            AssertionUtils.must(material.getCategory() == dto.getCategory(), SupplierMaterial.MATERIAL_CANNOT_BE_CHANGED);
             supplierMaterial.setCategory(dto.getCategory());
             supplierMaterial.setMaterialId(material.getId());
             supplierMaterial.setSubcategory(material.getSubcategory());
             supplierMaterial.setStatus(SupplierMaterialStatus.DRAFT);
-        } else {
-            AssertionUtils.must(supplierMaterial.getMaterialId() == null || supplierMaterial.getMaterialId().equals(dto.getMaterialId()), SupplierMaterial.MATERIAL_CANNOT_BE_CHANGED);
         }
-
         supplierMaterial.setName(dto.getName());
         supplierMaterial.setSupplierId(dto.getSupplierId());
         supplierMaterial.setSupplierProductNo(dto.getSupplierProductNo());
         supplierMaterial.setInternalProductNo(dto.getInternalProductNo());
-        supplierMaterial.setCurrency(dto.getCurrency());
         supplierMaterial.setUnit(dto.getUnit());
         supplierMaterial.setInvoiceName(dto.getInvoiceName());
         supplierMaterial.setCustomsName(dto.getCustomsName());
         supplierMaterial.setSpecification(dto.getSpecification());
         supplierMaterial.setComposition(dto.getComposition());
+        supplierMaterial.setColor(dto.getColor());
         supplierMaterial.setWidth(dto.getWidth());
         supplierMaterial.setGramWeight(dto.getGramWeight());
         supplierMaterial.setConversionRate(dto.getConversionRate());

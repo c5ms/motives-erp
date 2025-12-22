@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseDetailDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseItemDto;
@@ -22,6 +23,8 @@ import com.motiveschina.erp.domain.plan.material.MaterialPlanFilter;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanRepository;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanStatus;
 import com.motiveschina.erp.domain.purchase.*;
+import com.motiveschina.erp.domain.purchase.event.MaterialPurchaseContractSubmittedEvent;
+import com.motiveschina.erp.domain.purchase.event.MaterialPurchaseContractRevokedEvent;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -55,7 +58,6 @@ public class MaterialPurchaseOrderService {
     private final MaterialPurchaseContractGenerator materialPurchaseContractGenerator;
     private final FileManager fileManager;
     private final SettlementManager settlementManager;
-    private final MaterialPurchaseHistoryRepository materialPurchaseHistoryRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseOrder save(MaterialPurchaseOrderDto dto) {
@@ -386,12 +388,7 @@ public class MaterialPurchaseOrderService {
         settlementManager.generateSettlement(order);
         materialPurchaseOrderRepository.save(order);
 
-        for (var item : order.getItems()) {
-            for (var detail : item.getDetails()) {
-                var history = MaterialPurchaseHistory.from(detail);
-                materialPurchaseHistoryRepository.save(history);
-            }
-        }
+        SpringUtil.publishEvent(MaterialPurchaseContractSubmittedEvent.of(order));
 
         return contract;
     }
@@ -404,7 +401,7 @@ public class MaterialPurchaseOrderService {
         contract.revoke();
         materialPurchaseOrderRepository.save(order);
 
-        materialPurchaseHistoryRepository.deleteByMaterialPurchaseOrderId(orderId);
+        SpringUtil.publishEvent(MaterialPurchaseContractRevokedEvent.of(order));
 
         return contract;
     }

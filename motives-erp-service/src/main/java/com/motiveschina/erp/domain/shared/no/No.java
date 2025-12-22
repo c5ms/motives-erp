@@ -36,23 +36,23 @@ public class No {
 
     @JsonCreator
     public static No parse(String str) {
-        Assert.notBlank(str, "Invalid order no, the str is blank");
+        Assert.notBlank(str, "Invalid order no, the str is blank : " + str);
         var dashIndex = str.indexOf("-");
         var mainStr = dashIndex > 0 ? str.substring(0, dashIndex) : str;
         var subStr = dashIndex > 0 ? str.substring(dashIndex + 1) : "";
         var type = getOrderType(mainStr);
         if (null == type) {
-            throw new IllegalArgumentException("Invalid order no, no such type");
+            throw new IllegalArgumentException("Invalid order no, no such type : " + str);
         }
         var codeLength = type.getCode().length();
         if (mainStr.length() != codeLength + DATE_FORMAT.length() + 5) {
-            throw new IllegalArgumentException("Invalid order no, the length of main is not enough");
+            throw new IllegalArgumentException("Invalid order no, the length of main is not enough : " + str);
         }
         var date = LocalDate.parse(mainStr.substring(codeLength, codeLength + DATE_FORMAT.length()), DateTimeFormatter.ofPattern(DATE_FORMAT));
         var seq = Long.parseLong(mainStr.substring(codeLength + DATE_FORMAT.length()));
         var subNo = StringUtils.isNotBlank(subStr) ? Long.parseLong(subStr) : 0;
         if (subNo < 0) {
-            throw new IllegalArgumentException("Invalid order no, sub sequence number must be non-negative");
+            throw new IllegalArgumentException("Invalid order no, sub sequence number must be non-negative : " + str);
         }
         return new No(type, date, seq, subNo);
     }
