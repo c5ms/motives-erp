@@ -9,7 +9,6 @@ import com.motiveschina.erp.domain.plan.material.*;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseDetail;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseItem;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseOrder;
-import com.motiveschina.erp.domain.purchase.MaterialPurchaseOrderStatus;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -29,7 +28,7 @@ public class MaterialPlanManager {
     private final MaterialFulfillmentRepository materialFulfillmentRepository;
 
     public void generateFor(SalesOrderMaterial soMaterial, List<SalesOrder> orders) {
-        var plans= orders.stream()
+        var plans = orders.stream()
             .filter(SalesOrder::isEffective)
             .map(order -> generateFor(soMaterial, order))
             .toList();
@@ -37,9 +36,19 @@ public class MaterialPlanManager {
     }
 
     public void syncFulfillment(MaterialPurchaseOrder purchaseOrder) {
+        var allFulfillment = materialFulfillmentRepository.findAllByPurchaseOrderId(purchaseOrder.getId());
+
+        var affectedPlan = allFulfillment.stream()
+            .map(MaterialFulfillment::getRequirement)
+            .map(MaterialRequirement::getPlan)
+            .toList();
+
+        for (MaterialPlan materialPlan : affectedPlan) {
+            materialPlan.removeFulfillment(purchaseOrder.getId());
+        }
+
         for (MaterialPurchaseItem purchaseItem : purchaseOrder.getItems()) {
             var plan = materialPlanRepository.require(purchaseItem.getMaterialPlanId());
-            plan.removeFulfillment(purchaseOrder.getId());
 
             for (MaterialPurchaseDetail purchaseDetail : purchaseItem.getDetails()) {
                 var fulfillment = MaterialFulfillment.purchase(
