@@ -32,6 +32,10 @@ public class MaterialPurchaseHistory extends AbstractDomainRoot {
     @JoinColumn(name = "supplier_material_id", nullable = false)
     private SupplierMaterial supplierMaterial;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "material_purchase_contract_id")
+    private MaterialPurchaseContract contract;
+
     @Column(name = "quantity", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal quantity;
 
@@ -41,9 +45,6 @@ public class MaterialPurchaseHistory extends AbstractDomainRoot {
     @Column(name = "currency", nullable = false, length = 50)
     private String currency;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "material_purchase_contract_id")
-    private MaterialPurchaseContract contract;
 
     @Column(name = "purchase_date", nullable = false)
     private LocalDate purchaseDate;
