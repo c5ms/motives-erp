@@ -568,14 +568,15 @@ const openSupplierMaterialDialog = (itemRow: EditableItem<MaterialPurchaseItemDt
     supplierProductNo: '',
     specification: '',
     supplierId: order.value?.supplierId || undefined,
-    category: order.value?.materialCategory || undefined,
+    category: itemRow.item.materialCategory || undefined,
+    subcategory: detail.material?.subcategory || undefined,
     status: 'ENABLED'
   }
   querySupplierMaterials()
 }
 
 const querySupplierMaterials = async () => {
-  if (!order.value?.supplierId || !order.value?.materialCategory) {
+  if (!order.value?.supplierId || !currentSupplierMaterialContext.value?.itemRow.item.materialCategory) {
     supplierMaterials.value = []
     supplierMaterialGrid.updateRows([])
     selectedSupplierMaterial.value = null
@@ -584,7 +585,8 @@ const querySupplierMaterials = async () => {
   try {
     supplierMaterialLoading.value = true
     supplierMaterialFilter.value.supplierId = order.value.supplierId
-    supplierMaterialFilter.value.category = order.value.materialCategory
+    supplierMaterialFilter.value.category = currentSupplierMaterialContext.value.itemRow.item.materialCategory
+    supplierMaterialFilter.value.subcategory = currentSupplierMaterialContext.value.detail.material?.subcategory
     const result = await supplierMaterialApi.query(supplierMaterialFilter.value as any, supplierMaterialGrid.pagination)
     supplierMaterialGrid.updatePage(result)
   } catch (e) {
@@ -600,7 +602,8 @@ const resetSupplierMaterialFilter = () => {
     supplierProductNo: '',
     specification: '',
     supplierId: order.value?.supplierId || undefined,
-    category: order.value?.materialCategory || undefined,
+    category: currentSupplierMaterialContext.value?.itemRow.item.materialCategory || undefined,
+    subcategory: currentSupplierMaterialContext.value?.detail.material?.subcategory || undefined,
     status: 'ENABLED'
   }
   querySupplierMaterials()

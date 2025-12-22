@@ -98,6 +98,7 @@ public class SupplierMaterialService {
         var filter = SupplierMaterialFilter.builder()
             .name(query.getName())
             .category(query.getCategory())
+            .subcategory(query.getSubcategory())
             .supplierId(query.getSupplierId())
             .supplierProductNo(query.getSupplierProductNo())
             .status(query.getStatus())
