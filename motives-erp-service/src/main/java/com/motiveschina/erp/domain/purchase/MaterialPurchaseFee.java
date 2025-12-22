@@ -52,4 +52,16 @@ public class MaterialPurchaseFee {
         }
         this.taxAmount = this.totalAmount.multiply(taxRate).divide(BigDecimal.valueOf(100), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
     }
+
+    public void calculateFromTotalAmountWithTax(BigDecimal totalAmountWithTax, BigDecimal taxRate) {
+        this.totalAmountWithTax = totalAmountWithTax;
+        if (taxRate != null && taxRate.compareTo(BigDecimal.ZERO) > 0) {
+            BigDecimal divisor = BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP));
+            this.totalAmount = totalAmountWithTax.divide(divisor, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+            this.taxAmount = totalAmountWithTax.subtract(this.totalAmount);
+        } else {
+            this.totalAmount = totalAmountWithTax;
+            this.taxAmount = BigDecimal.ZERO;
+        }
+    }
 }

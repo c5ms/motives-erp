@@ -14,6 +14,9 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Table(name = "material_purchase_contract")
 @Getter
@@ -94,6 +97,12 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
      */
     @Embedded
     private MaterialPurchaseFee materialPurchaseOrderFee = MaterialPurchaseFee.empty();
+
+    /**
+     * 物料采购合同汇总
+     */
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "materialPurchaseContract")
+    private List<MaterialPurchaseContractSummary> contractSummaryList = new ArrayList<>();
 
     public boolean isDraft() {
         return status == MaterialPurchaseContractStatus.DRAFT;
