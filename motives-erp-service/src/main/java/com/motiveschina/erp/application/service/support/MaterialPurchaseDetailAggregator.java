@@ -1,12 +1,12 @@
 package com.motiveschina.erp.application.service.support;
 
+import cn.hutool.extra.spring.SpringUtil;
+import com.motiveschina.erp.application.converter.SupplierMaterialConverter;
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractSummaryDto;
 import com.motiveschina.erp.domain.common.dictionary.BizDictRepository;
 import com.motiveschina.erp.domain.common.dictionary.BizDictStatus;
-import com.motiveschina.erp.domain.common.material.SupplierMaterial;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseDetail;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseOrder;
-import lombok.Builder;
-import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
@@ -14,13 +14,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.*;
 
-/**
- * 物料采购明细聚合工具类
- * 用于在 Thymeleaf 模板中整合相同的采购明细数据
- */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -28,34 +23,12 @@ public class MaterialPurchaseDetailAggregator {
 
     private static final String DICTIONARY_MATERIAL_UNIT = "MaterialUnit";
 
-    private final BizDictRepository bizDictRepository;
-
-    /**
-     * 聚合后的明细数据
-     */
-    @Getter
-    @Builder
-    public static class AggregatedDetail {
-        private SupplierMaterial supplierMaterial;
-        private BigDecimal price;
-        private BigDecimal quantity;
-        private LocalDate deliveryDate;
-        private String unitLabel;
-    }
-
-    /**
-     * 从采购单中聚合所有明细数据
-     * 按 supplierMaterial.id + price 分组，数量累加
-     *
-     * @param order 采购单
-     * @return 聚合后的明细列表
-     */
-    public List<AggregatedDetail> aggregateDetails(MaterialPurchaseOrder order) {
+    public List<MaterialPurchaseContractSummaryDto> aggregateDetails(MaterialPurchaseOrder order) {
         if (order == null || CollectionUtils.isEmpty(order.getItems())) {
             return Collections.emptyList();
         }
 
-        Map<String, AggregatedDetail> groupedMap = new LinkedHashMap<>();
+        Map<String, MaterialPurchaseContractSummaryDto> groupedMap = new LinkedHashMap<>();
 
         order.getItems().stream()
             .filter(item -> CollectionUtils.isNotEmpty(item.getDetails()))
@@ -72,13 +45,13 @@ public class MaterialPurchaseDetailAggregator {
             && detail.getPrice() != null;
     }
 
-    private void processDetail(MaterialPurchaseDetail detail, MaterialPurchaseOrder order, Map<String, AggregatedDetail> groupedMap) {
+    private void processDetail(MaterialPurchaseDetail detail, MaterialPurchaseOrder order, Map<String, MaterialPurchaseContractSummaryDto> groupedMap) {
         String key = buildGroupKey(detail);
         groupedMap.compute(key, (k, existing) -> {
             if (existing != null) {
                 return mergeDetail(existing, detail);
             } else {
-                return createAggregatedDetail(detail, order);
+                return createSummary(detail, order);
             }
         });
     }
@@ -87,32 +60,34 @@ public class MaterialPurchaseDetailAggregator {
         return detail.getSupplierMaterial().getId() + "_" + detail.getPrice();
     }
 
-    private AggregatedDetail mergeDetail(AggregatedDetail existing, MaterialPurchaseDetail detail) {
+    private MaterialPurchaseContractSummaryDto mergeDetail(MaterialPurchaseContractSummaryDto existing, MaterialPurchaseDetail detail) {
         BigDecimal existingQty = Optional.ofNullable(existing.getQuantity()).orElse(BigDecimal.ZERO);
         BigDecimal newQty = Optional.ofNullable(detail.getQuantity()).orElse(BigDecimal.ZERO);
         BigDecimal totalQty = existingQty.add(newQty);
 
-        return AggregatedDetail.builder()
-            .supplierMaterial(existing.getSupplierMaterial())
-            .price(existing.getPrice())
-            .quantity(totalQty)
-            .deliveryDate(existing.getDeliveryDate())
-            .unitLabel(existing.getUnitLabel())
-            .build();
+        var merged = new MaterialPurchaseContractSummaryDto();
+        merged.setSupplierMaterialId(existing.getSupplierMaterialId());
+        merged.setSupplierMaterial(existing.getSupplierMaterial());
+        merged.setPrice(existing.getPrice());
+        merged.setQuantity(totalQty);
+        merged.setUnitLabel(existing.getUnitLabel());
+        return merged;
     }
 
-    private AggregatedDetail createAggregatedDetail(MaterialPurchaseDetail detail, MaterialPurchaseOrder order) {
-        SupplierMaterial supplierMaterial = detail.getSupplierMaterial();
+    private MaterialPurchaseContractSummaryDto createSummary(MaterialPurchaseDetail detail, MaterialPurchaseOrder order) {
+        var supplierMaterial = detail.getSupplierMaterial();
         String unit = supplierMaterial != null ? supplierMaterial.getUnit() : null;
         String unitLabel = getUnitLabel(unit);
 
-        return AggregatedDetail.builder()
-            .supplierMaterial(supplierMaterial)
-            .price(detail.getPrice())
-            .quantity(Optional.ofNullable(detail.getQuantity()).orElse(BigDecimal.ZERO))
-            .deliveryDate(order.getDeliveryDate())
-            .unitLabel(unitLabel)
-            .build();
+        var supplierMaterialConverter = SpringUtil.getBean(SupplierMaterialConverter.class);
+
+        var summary = new MaterialPurchaseContractSummaryDto();
+        summary.setSupplierMaterialId(supplierMaterial != null ? supplierMaterial.getId() : null);
+        summary.setSupplierMaterial(supplierMaterial != null ? supplierMaterialConverter.toVo(supplierMaterial) : null);
+        summary.setPrice(detail.getPrice());
+        summary.setQuantity(Optional.ofNullable(detail.getQuantity()).orElse(BigDecimal.ZERO));
+        summary.setUnitLabel(unitLabel);
+        return summary;
     }
 
     /**
@@ -128,6 +103,7 @@ public class MaterialPurchaseDetailAggregator {
         }
 
         try {
+            var bizDictRepository = SpringUtil.getBean(BizDictRepository.class);
             return bizDictRepository.findByDictionaryAndCode(DICTIONARY_MATERIAL_UNIT, unit)
                 .filter(bizDict -> bizDict.getStatus() == BizDictStatus.ENABLED)
                 .map(bizDict -> StringUtils.isNotBlank(bizDict.getLabel()) ? bizDict.getLabel() : unit)
