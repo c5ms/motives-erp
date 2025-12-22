@@ -27,11 +27,12 @@ public class MaterialPlanManager {
     private final SalesOrderMaterialRepository salesOrderMaterialRepository;
     private final MaterialFulfillmentRepository materialFulfillmentRepository;
 
-    public List<MaterialPlan> generateFor(SalesOrderMaterial soMaterial, List<SalesOrder> orders) {
-        return orders.stream()
+    public void generateFor(SalesOrderMaterial soMaterial, List<SalesOrder> orders) {
+        var plans= orders.stream()
             .filter(SalesOrder::isEffective)
             .map(order -> generateFor(soMaterial, order))
             .toList();
+        soMaterial.updateProgress(plans);
     }
 
     public void fulfill(MaterialPurchaseOrder purchaseOrder) {
