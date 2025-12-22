@@ -21,6 +21,7 @@ public class MaterialPurchaseHistoryConverter {
         var materialConverter = SpringUtil.getBean(MaterialConverter.class);
         var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
         var supplierMaterialConverter = SpringUtil.getBean(SupplierMaterialConverter.class);
+        var contractConverter = SpringUtil.getBean(MaterialPurchaseContractConverter.class);
         return MaterialPurchaseHistoryDto.builder()
             .id(history.getId())
             .material(history.getMaterial() != null ? materialConverter.toVo(history.getMaterial()) : null)
@@ -29,8 +30,7 @@ public class MaterialPurchaseHistoryConverter {
             .quantity(history.getQuantity())
             .unitPrice(history.getUnitPrice())
             .currency(history.getCurrency())
-            .contractNo(history.getContractNo())
-            .customContractNo(history.getCustomContractNo())
+            .contract(history.getContract() != null ? contractConverter.toVo(history.getContract()) : null)
             .purchaseDate(history.getPurchaseDate())
             .build();
     }

@@ -4,8 +4,6 @@ import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.material.SupplierMaterial;
 import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.no.No;
-import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -43,12 +41,9 @@ public class MaterialPurchaseHistory extends AbstractDomainRoot {
     @Column(name = "currency", nullable = false, length = 50)
     private String currency;
 
-    @Convert(converter = NoJpaConverter.class)
-    @Column(name = "contract_no", length = 50)
-    private No contractNo;
-
-    @Column(name = "custom_contract_no", length = 50)
-    private String customContractNo;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "material_purchase_contract_id")
+    private MaterialPurchaseContract contract;
 
     @Column(name = "purchase_date", nullable = false)
     private LocalDate purchaseDate;

@@ -2,9 +2,9 @@
   <app-panel title="采购历史" :icon="History">
     <el-table  row-key="id" border :data="historyList" highlight-current-row show-overflow-tooltip size="small">
         <el-table-column label="采购日期" prop="purchaseDate" width="110" align="center" :formatter="appGridFormatter.date(SystemFormats.date)" fixed="left"/>
-        <el-table-column label="采购合同" prop="contractNo" width="150" v-slot="{row}">
-          <span v-if="row.contractNo">{{ row.contractNo }}</span>
-          <span v-else-if="row.customContractNo" class="text-gray-500">{{ row.customContractNo }}</span>
+        <el-table-column label="采购合同" prop="contract" width="150" v-slot="{row}">
+          <span v-if="row.contract?.no">{{ row.contract.no }}</span>
+          <span v-else-if="row.contract?.customContractNo" class="text-gray-500">{{ row.contract.customContractNo }}</span>
           <span v-else class="text-gray-400">-</span>
         </el-table-column>
         <el-table-column label="供应商" prop="supplier.shortName" width="120"/>

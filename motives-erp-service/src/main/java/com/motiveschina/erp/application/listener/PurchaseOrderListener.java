@@ -54,10 +54,7 @@ public class PurchaseOrderListener {
                     history.setQuantity(detail.getQuantity() != null ? detail.getQuantity() : BigDecimal.ZERO);
                     history.setUnitPrice(detail.getPrice());
                     history.setCurrency(currency);
-                    if (contract != null) {
-                        history.setContractNo(contract.getNo());
-                        history.setCustomContractNo(contract.getCustomContractNo());
-                    }
+                    history.setContract(contract);
                     history.setPurchaseDate(deliveryDate);
                     materialPurchaseHistoryRepository.save(history);
                 }
@@ -88,7 +85,7 @@ public class PurchaseOrderListener {
                 .toList();
 
             for (var supplierMaterial : supplierMaterials) {
-                materialPurchaseHistoryRepository.deleteBySupplierMaterialIdAndContractNo(supplierMaterial.getId(), contract.getNo());
+                materialPurchaseHistoryRepository.deleteBySupplierMaterialIdAndContractId(supplierMaterial.getId(), contract.getId());
 
                 var latestHistory = materialPurchaseHistoryRepository.findTop1BySupplierMaterialIdOrderByPurchaseDateDesc(supplierMaterial.getId())
                     .stream()

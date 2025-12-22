@@ -1,6 +1,7 @@
 import type MaterialVo from "../vo/MaterialVo";
 import type SupplierMaterialVo from "../vo/SupplierMaterialVo";
 import type SupplierVo from "../vo/SupplierVo";
+import type MaterialPurchaseContractVo from "../vo/MaterialPurchaseContractVo";
 
 export default interface MaterialPurchaseHistoryDto {
   id?: number;
@@ -10,7 +11,6 @@ export default interface MaterialPurchaseHistoryDto {
   quantity?: number;
   unitPrice?: number;
   currency?: string;
-  contractNo?: string;
-  customContractNo?: string;
+  contract?: MaterialPurchaseContractVo;
   purchaseDate?: string;
 }
