@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseDetailDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseItemDto;
@@ -23,6 +24,8 @@ import com.motiveschina.erp.domain.plan.material.MaterialPlanFilter;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanRepository;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanStatus;
 import com.motiveschina.erp.domain.purchase.*;
+import com.motiveschina.erp.domain.purchase.event.MaterialPurchaseContractSubmittedEvent;
+import com.motiveschina.erp.domain.purchase.event.MaterialPurchaseContractRevokedEvent;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -393,12 +396,7 @@ public class MaterialPurchaseOrderService {
         settlementManager.generateSettlement(order);
         materialPurchaseOrderRepository.save(order);
 
-        for (var item : order.getItems()) {
-            for (var detail : item.getDetails()) {
-                var history = MaterialPurchaseHistory.from(detail);
-                materialPurchaseHistoryRepository.save(history);
-            }
-        }
+        SpringUtil.publishEvent(MaterialPurchaseContractSubmittedEvent.of(order));
 
         return contract;
     }
@@ -411,7 +409,7 @@ public class MaterialPurchaseOrderService {
         contract.revoke();
         materialPurchaseOrderRepository.save(order);
 
-        materialPurchaseHistoryRepository.deleteByMaterialPurchaseOrderId(orderId);
+        SpringUtil.publishEvent(MaterialPurchaseContractRevokedEvent.of(order));
 
         return contract;
     }
@@ -481,12 +479,12 @@ public class MaterialPurchaseOrderService {
         AssertionUtils.must(fee.getStatus() == MaterialPurchaseOtherFeeStatus.DRAFT, MaterialPurchaseOtherFee.INVALID_STATUS);
         var orderId = fee.getMaterialPurchaseOrder() != null ? fee.getMaterialPurchaseOrder().getId() : null;
         var contract = fee.getMaterialPurchaseContract();
-        
+
         // 从关联的合同中移除引用，避免 Hibernate 合并已删除的实例
         if (contract != null && contract.getOtherFees() != null) {
             contract.getOtherFees().remove(fee);
         }
-        
+
         materialPurchaseOtherFeeRepository.delete(fee);
         recalculateOrderFee(orderId);
     }

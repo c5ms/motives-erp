@@ -7,12 +7,12 @@ export default interface SupplierMaterialVo {
   supplierId?: number;
   supplierProductNo?: string;
   internalProductNo?: string;
-  currency?: string;
   unit?: string;
   invoiceName?: string;
   customsName?: string;
   specification?: string;
   composition?: string;
+  color?: string;
   width?: string;
   gramWeight?: number;
   conversionRate?: number;

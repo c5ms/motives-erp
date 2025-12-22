@@ -72,7 +72,7 @@ public class SupplierMaterialController {
     @Operation(summary = "分页查询")
     @GetMapping("supplierMaterial.query")
     public PageResult<SupplierMaterialDto> query(@ParameterObject SupplierMaterialQuery query,
-                                                @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+                                                 @ParameterObject @PageableDefault(sort = {"supplierProductNo", "color", "id"}, direction = Sort.Direction.DESC) Pageable pageable) {
         var result = supplierMaterialService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements()).map(supplierMaterialConverter::toDto);
     }
@@ -80,7 +80,7 @@ public class SupplierMaterialController {
     @Operation(summary = "列表查询")
     @GetMapping("supplierMaterial.list")
     public List<SupplierMaterialDto> list(@ParameterObject SupplierMaterialQuery query,
-                                         @ParameterObject @SortDefault(sort = "id", direction = Direction.DESC) Sort sort) {
+                                          @ParameterObject @SortDefault(sort = "id", direction = Direction.DESC) Sort sort) {
         var supplierMaterials = supplierMaterialService.list(query, sort);
         return supplierMaterials.stream().map(supplierMaterialConverter::toDto).toList();
     }

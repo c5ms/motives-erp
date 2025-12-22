@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.model.vo;
 
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.domain.common.material.SupplierMaterialPrice;
 import com.motiveschina.erp.domain.common.material.SupplierMaterialStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -41,9 +42,6 @@ public class SupplierMaterialVo {
     @Schema(description = "公司内部品号")
     private String internalProductNo;
 
-    @Schema(description = "采购币种")
-    private String currency;
-
     @Schema(description = "采购单位")
     private String unit;
 
@@ -59,6 +57,9 @@ public class SupplierMaterialVo {
     @Schema(description = "成分")
     private String composition;
 
+    @Schema(description = "颜色")
+    private String color;
+
     @Schema(description = "幅宽(m)")
     private String width;
 
@@ -70,4 +71,7 @@ public class SupplierMaterialVo {
 
     @Schema(description = "状态")
     private SupplierMaterialStatus status;
+
+    @Schema(description = "最新价格")
+    private SupplierMaterialPrice latestPrice;
 }
