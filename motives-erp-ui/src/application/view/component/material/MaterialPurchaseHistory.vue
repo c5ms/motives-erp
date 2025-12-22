@@ -53,10 +53,6 @@ const loadHistory = async () => {
   }
 };
 
-watch(() => props.supplierMaterialId, () => {
-  loadHistory();
-}, {immediate: true});
-
 onMounted(() => {
   loadHistory();
 });
