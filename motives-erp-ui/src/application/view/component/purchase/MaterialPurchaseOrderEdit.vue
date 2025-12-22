@@ -126,6 +126,7 @@
                                             :contract="orderDetail.data.materialPurchaseContract!"
                                             :order-id="orderDetail.data.id!"
                                             :order-status="orderDetail.data.status"
+                                            :currency="orderDetail.data.currency"
                                             @saved="loadOrder"
                                             @submitted="loadOrder"
                                             @revoked="loadOrder"/>

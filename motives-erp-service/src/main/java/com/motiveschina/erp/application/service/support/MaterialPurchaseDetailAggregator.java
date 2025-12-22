@@ -8,7 +8,6 @@ import com.motiveschina.erp.domain.common.dictionary.BizDictStatus;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseDetail;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseOrder;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
@@ -16,12 +15,13 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.util.*;
 
-@Slf4j
 @Component
 @RequiredArgsConstructor
 public class MaterialPurchaseDetailAggregator {
 
-    private static final String DICTIONARY_MATERIAL_UNIT = "MaterialUnit";
+    public static final String DICTIONARY_MATERIAL_UNIT = "MaterialUnit";
+    public static final String DICTIONARY_CURRENCY = "Currency";
+    public static final String DICTIONARY_PAYMENT_METHOD = "PaymentMethod";
 
     public List<MaterialPurchaseContractSummaryDto> aggregateDetails(MaterialPurchaseOrder order) {
         if (order == null || CollectionUtils.isEmpty(order.getItems())) {
@@ -76,8 +76,6 @@ public class MaterialPurchaseDetailAggregator {
 
     private MaterialPurchaseContractSummaryDto createSummary(MaterialPurchaseDetail detail, MaterialPurchaseOrder order) {
         var supplierMaterial = detail.getSupplierMaterial();
-        String unit = supplierMaterial != null ? supplierMaterial.getUnit() : null;
-        String unitLabel = getUnitLabel(unit);
 
         var supplierMaterialConverter = SpringUtil.getBean(SupplierMaterialConverter.class);
 
@@ -86,31 +84,32 @@ public class MaterialPurchaseDetailAggregator {
         summary.setSupplierMaterial(supplierMaterial != null ? supplierMaterialConverter.toVo(supplierMaterial) : null);
         summary.setPrice(detail.getPrice());
         summary.setQuantity(Optional.ofNullable(detail.getQuantity()).orElse(BigDecimal.ZERO));
-        summary.setUnitLabel(unitLabel);
+        String unit = supplierMaterial != null ? supplierMaterial.getUnit() : null;
+        summary.setUnitLabel(getDictLabel(DICTIONARY_MATERIAL_UNIT, unit));
         return summary;
     }
 
     /**
-     * 获取物料单位的显示文本
-     * 通过 MaterialUnit 字典将单位代码转换为显示文本
+     * 获取字典项的显示文本
+     * 通过指定字典将代码转换为显示文本
      *
-     * @param unit 单位代码
-     * @return 单位显示文本，如果 unit 为空或找不到对应的字典项，返回 "-" 或原始值
+     * @param dictionary 字典名称
+     * @param code 字典代码
+     * @return 显示文本，如果 code 为空或找不到对应的字典项，返回 "-" 或原始值
      */
-    private String getUnitLabel(String unit) {
-        if (StringUtils.isBlank(unit)) {
+    public String getDictLabel(String dictionary, String code) {
+        if (StringUtils.isBlank(code)) {
             return "-";
         }
 
         try {
             var bizDictRepository = SpringUtil.getBean(BizDictRepository.class);
-            return bizDictRepository.findByDictionaryAndCode(DICTIONARY_MATERIAL_UNIT, unit)
+            return bizDictRepository.findByDictionaryAndCode(dictionary, code)
                 .filter(bizDict -> bizDict.getStatus() == BizDictStatus.ENABLED)
-                .map(bizDict -> StringUtils.isNotBlank(bizDict.getLabel()) ? bizDict.getLabel() : unit)
-                .orElse(unit);
+                .map(bizDict -> StringUtils.isNotBlank(bizDict.getLabel()) ? bizDict.getLabel() : code)
+                .orElse(code);
         } catch (Exception e) {
-            log.warn("获取物料单位字典失败，单位代码: {}", unit, e);
-            return unit;
+            return code;
         }
     }
 }

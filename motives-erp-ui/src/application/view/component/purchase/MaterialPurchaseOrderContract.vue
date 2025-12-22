@@ -33,13 +33,13 @@
           <app-dict-render v-else :dictionary="bizDictionary.PaymentMethod" :value="contractDetail.data.paymentMethod"/>
         </el-form-item>
         <el-form-item label="含税总金额" prop="totalAmountWithTax">
-          <span>{{ utils.formatter.money(contractDetail.data.totalAmountWithTax!) || '-' }}</span>
+          <span>{{ contractDetail.data.totalAmountWithTax != null ? utils.formatter.money(contractDetail.data.totalAmountWithTax, {currency: currency}) : '-' }}</span>
         </el-form-item>
         <el-form-item label="不含税总金额" prop="totalAmount">
-          <span>{{ utils.formatter.money(contractDetail.data.totalAmount!) || '-' }}</span>
+          <span>{{ contractDetail.data.totalAmount != null ? utils.formatter.money(contractDetail.data.totalAmount, {currency: currency}) : '-' }}</span>
         </el-form-item>
         <el-form-item label="税额" prop="taxAmount">
-          <span>{{ utils.formatter.money(contractDetail.data.taxAmount!) || '-' }}</span>
+          <span>{{ contractDetail.data.taxAmount != null ? utils.formatter.money(contractDetail.data.taxAmount, {currency: currency}) : '-' }}</span>
         </el-form-item>
         <el-form-item label="合同状态" prop="status">
           <app-dict-render :dictionary="SysDictionary.MaterialPurchaseContractStatus" :value="contractDetail.data.status"/>
@@ -108,6 +108,7 @@ const props = defineProps<{
   contract: MaterialPurchaseContractDto | null;
   orderId: number;
   orderStatus?: string;
+  currency?: string;
 }>();
 
 const emits = defineEmits(['saved', 'submitted', 'revoked']);
