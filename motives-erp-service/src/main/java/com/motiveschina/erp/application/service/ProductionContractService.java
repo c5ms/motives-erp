@@ -7,15 +7,10 @@ import com.motiveschina.erp.application.service.support.ProductionPlanManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.clause.ClauseRepository;
 import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
-import com.motiveschina.erp.domain.common.file.SysFileRepository;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.plan.production.ProductionSchedule;
 import com.motiveschina.erp.domain.plan.production.ProductionScheduleRepository;
-import com.motiveschina.erp.domain.plan.production.ProductionScheduleStatus;
-import com.motiveschina.erp.domain.production.ProductionContract;
-import com.motiveschina.erp.domain.production.ProductionContractFilter;
-import com.motiveschina.erp.domain.production.ProductionContractGenerator;
-import com.motiveschina.erp.domain.production.ProductionContractRepository;
+import com.motiveschina.erp.domain.production.*;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -38,7 +33,6 @@ public class ProductionContractService {
     private final FactoryRepository factoryRepository;
     private final CompanyProfileRepository companyProfileRepository;
     private final ClauseRepository clauseRepository;
-    private final SysFileRepository sysFileRepository;
     private final ProductionContractGenerator productionContractGenerator;
     private final FileManager fileManager;
     private final ProductionPlanManager productionPlanManager;
@@ -73,32 +67,24 @@ public class ProductionContractService {
         if (dto.getClauseId() != null) {
             var clause = clauseRepository.require(dto.getClauseId());
             contract.setClause(clause);
-            if (clause.getContent() != null) {
-                contract.setClauseContent(clause.getContent());
-            }
+            contract.setClauseContent(clause.getContent());
         }
 
         if (dto.getClauseContent() != null) {
             contract.setClauseContent(dto.getClauseContent());
         }
 
-        if (dto.getContractFileId() != null) {
-            var contractFile = sysFileRepository.require(dto.getContractFileId());
-            contract.setContractFile(contractFile);
-        }
-
         contract.setSigningPlace(dto.getSigningPlace());
         contract.setSigningDate(dto.getSigningDate());
         contract.setTaxRate(dto.getTaxRate() != null ? dto.getTaxRate() : BigDecimal.ZERO);
         contract.setPaymentMethod(dto.getPaymentMethod());
+        contract.setPaymentCurrency(dto.getPaymentCurrency());
+        contract.setPaymentTerm(dto.getPaymentTerm());
 
         if (dto.getReceivingFactoryId() != null) {
             var receivingFactory = factoryRepository.require(dto.getReceivingFactoryId());
             contract.setReceivingFactory(receivingFactory);
         }
-
-        contract.setPaymentCurrency(dto.getPaymentCurrency());
-        contract.setPaymentTerm(dto.getPaymentTerm());
 
         contract.tidy();
         return productionContractRepository.save(contract);
@@ -107,22 +93,17 @@ public class ProductionContractService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var contract = productionContractRepository.require(id);
-        AssertionUtils.must(contract.getStatus() == com.motiveschina.erp.domain.production.ProductionContractStatus.DRAFT || contract.getStatus() == com.motiveschina.erp.domain.production.ProductionContractStatus.REVOKED, ProductionContract.INVALID_STATUS.message("只有草稿或撤销状态的合同可以删除"));
-        productionPlanManager.revoke(contract);
-        if (contract.getStatus() == com.motiveschina.erp.domain.production.ProductionContractStatus.DRAFT) {
-            productionContractRepository.delete(contract);
-        } else {
-            contract.softDelete();
-            productionContractRepository.save(contract);
-        }
+        AssertionUtils.must(contract.canDelete(), ProductionContract.CANNOT_DELETE);
+        productionPlanManager.revokeContract(contract);
+        productionContractRepository.delete(contract);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public ProductionContract submit(Long id) throws Exception {
         var contract = productionContractRepository.require(id);
         contract.submit();
-        generateContractFileIfNecessary( contract);
-        productionPlanManager.execute(contract);
+        generateContractFileIfPossible(contract);
+        productionPlanManager.contract(contract);
         productionContractRepository.save(contract);
         return contract;
     }
@@ -132,16 +113,15 @@ public class ProductionContractService {
         var contract = productionContractRepository.require(id);
         contract.revoke();
         productionContractRepository.save(contract);
-        productionPlanManager.revoke(contract);
+        productionPlanManager.revokeContract(contract);
         return contract;
     }
 
     @Transactional(readOnly = true)
     public List<ProductionSchedule> queryAvailableSchedules(Long contractId) {
         var contract = productionContractRepository.require(contractId);
-        return productionScheduleRepository.findByFactoryIdAndStatusAndContracted(
+        return productionScheduleRepository.findByFactoryIdAndContracted(
             contract.getFactory().getId(),
-            ProductionScheduleStatus.SUBMITTED,
             false
         );
     }
@@ -166,11 +146,11 @@ public class ProductionContractService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionContract regenerateContract(Long contractId) throws Exception {
         var contract = productionContractRepository.require(contractId);
-        generateContractFileIfNecessary(contract);
+        generateContractFileIfPossible(contract);
         return productionContractRepository.save(contract);
     }
 
-    private void generateContractFileIfNecessary(ProductionContract contract) throws Exception {
+    private void generateContractFileIfPossible(ProductionContract contract) throws Exception {
         if (contract.isCompleted()) {
             if (contract.getContractFile() != null) {
                 fileManager.removeFile(contract.getContractFile());

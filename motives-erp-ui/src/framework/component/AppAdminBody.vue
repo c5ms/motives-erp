@@ -113,7 +113,7 @@ const handleBack = () => {
 </template>
 
 <style>
-@import "tailwindcss";
+@reference "tailwindcss";
 @import "animate.css";
 
 @keyframes app-admin-view-zoomIn {

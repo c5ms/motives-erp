@@ -3,3 +3,4 @@ export default interface FactoryVo {
   name?: string;
   shortName?: string;
 }
+

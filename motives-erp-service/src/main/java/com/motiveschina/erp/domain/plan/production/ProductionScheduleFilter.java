@@ -14,7 +14,6 @@ public final class ProductionScheduleFilter implements DomainFilter<ProductionSc
 
     private Long factoryId;
     private Long salesOrderId;
-    private ProductionScheduleStatus status;
     private Boolean contracted;
     private Long contractId;
 
@@ -23,7 +22,6 @@ public final class ProductionScheduleFilter implements DomainFilter<ProductionSc
         return Specifications.query(ProductionSchedule.class)
             .and(Objects.nonNull(factoryId), (root, query, builder) -> builder.equal(root.get(ProductionSchedule.Fields.factory).get("id"), factoryId))
             .and(Objects.nonNull(salesOrderId), (root, query, builder) -> builder.equal(root.get(ProductionSchedule.Fields.salesOrderId), salesOrderId))
-            .and(Objects.nonNull(status), (root, query, builder) -> builder.equal(root.get(ProductionSchedule.Fields.status), status))
             .and(Objects.nonNull(contracted), (root, query, builder) -> builder.equal(root.get(ProductionSchedule.Fields.contracted), contracted))
             .and(Objects.nonNull(contractId), (root, query, builder) -> builder.equal(root.get(ProductionSchedule.Fields.contractId), contractId))
             .getSpec();

@@ -61,5 +61,4 @@ public class ProductionScheduleItem {
         this.quantity = quantity != null ? quantity : 0;
         return this;
     }
-
 }

@@ -76,6 +76,13 @@ public class SalesOrderPlanService {
         return salesOrderPlanRepository.save(plan);
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    public SalesOrderPlan reopen(Long id) {
+        var plan = salesOrderPlanRepository.require(id);
+        plan.reopen();
+        return salesOrderPlanRepository.save(plan);
+    }
+
     @Transactional(readOnly = true)
     public Page<SalesOrderPlan> query(SalesOrderPlanQuery query, Pageable pageable) {
         var filter = SalesOrderPlanFilter.builder()

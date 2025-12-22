@@ -32,7 +32,7 @@
 
                 <div class="app-user" v-if="application.useAuth">
                   <div class="text-sm font-medium">
-                    <span>{{ authentication.displayName }}</span>
+                    <span>{{ auth.displayName }}</span>
                     <span>&nbsp;|&nbsp;</span>
                     <span>{{ authentication.displayDeptName }}</span>
                   </div>
@@ -99,7 +99,6 @@ const handleLogout = async () => {
 </script>
 
 <style>
-@import "tailwindcss";
 @import "@/framework/theme/theme.css";
 
 .app-frame {

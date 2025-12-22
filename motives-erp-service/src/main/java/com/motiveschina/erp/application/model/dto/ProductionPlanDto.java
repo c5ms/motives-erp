@@ -67,8 +67,4 @@ public class ProductionPlanDto {
     @Valid
     @Schema(description = "生产需求列表")
     private List<ProductionPlanItemDto> items;
-
-    @Valid
-    @Schema(description = "排产记录列表")
-    private List<ProductionScheduleDto> schedules;
 }

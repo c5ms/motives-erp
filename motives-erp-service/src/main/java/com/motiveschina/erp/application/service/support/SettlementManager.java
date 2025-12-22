@@ -49,7 +49,7 @@ public class SettlementManager {
      */
     @Transactional(rollbackFor = Exception.class)
     public void invalidateSettlement(MaterialPurchaseOrder materialPurchaseOrder) {
-       //todo 后续实现，如果产生结算提交，不可作废
+        //todo 后续实现，如果产生结算提交，不可作废
     }
 
     private Settlement buildSettlement(MaterialPurchaseOrder order) {

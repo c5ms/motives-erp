@@ -110,7 +110,7 @@
                     </el-col>
                     <el-col :span="12">
                       <el-form-item label="发展日期" prop="developmentDate">
-                        <el-date-picker v-model="customerEditor.data.developmentDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日期" clearable/>
+                        <el-date-picker v-model="customerEditor.data.developmentDate" type="date" :value-format="SystemFormats.date" :format="SystemFormats.date" placeholder="选择日期" clearable/>
                       </el-form-item>
                     </el-col>
                   </el-row>
@@ -282,6 +282,7 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
 import customerUtils from "@/application/service/CustomerService.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import {SystemFormats} from "@/application/common/const.ts";
 
 const customerForm = useTemplateRef<FormInstance>("customerForm");
 const customerEditor = useDataEditor<CustomerDto>();

@@ -4,6 +4,8 @@ import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.core.ErrorCode;
+import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -25,6 +27,7 @@ import java.util.stream.Collectors;
 @Setter(AccessLevel.PROTECTED)
 @FieldNameConstants
 public class ProductionPlan extends AbstractDomainRoot {
+    public static final ErrorCode CANNOT_DELETE_SCHEDULE = SimpleErrorCode.of("CANNOT_DELETE_SCHEDULE", "已签合同的排产记录不能删除");
 
     /**
      * 销售订单
@@ -42,12 +45,6 @@ public class ProductionPlan extends AbstractDomainRoot {
      */
     @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductionPlanItem> items = new ArrayList<>();
-
-    /**
-     * 排产记录列表
-     */
-    @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<ProductionSchedule> schedules = new ArrayList<>();
 
     /**
      * 客户
@@ -78,7 +75,7 @@ public class ProductionPlan extends AbstractDomainRoot {
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount;
 
-    public static ProductionPlan empty() {
+    public static ProductionPlan create() {
         var plan = new ProductionPlan();
         plan.scheduleCompleted = false;
         plan.productionCompleted = false;
@@ -92,7 +89,6 @@ public class ProductionPlan extends AbstractDomainRoot {
         return this;
     }
 
-    // todo  优化排产计划更新功能
     public void mergeItems(List<ProductionPlanItem> newItems) {
         var protectedItems = this.items.stream()
             .filter(item -> !item.isPendingAll())
@@ -129,54 +125,10 @@ public class ProductionPlan extends AbstractDomainRoot {
         this.tidyQty();
     }
 
-    private void tidyQty() {
-        var effectiveSchedules = this.schedules.stream()
-            .filter(ProductionSchedule::isEffective)
-            .toList();
-
-        for (var item : this.items) {
-            var scheduledQty = effectiveSchedules.stream()
-                .flatMap(schedule -> schedule.getItems().stream())
-                .filter(scheduleItem -> scheduleItem.getPlanItem() != null && scheduleItem.getPlanItem().equals(item))
-                .mapToInt(ProductionScheduleItem::getQuantity)
-                .sum();
-            item.updateScheduled(scheduledQty);
-        }
-
-        var activeItems = this.items.stream()
-            .filter(ProductionPlanItem::isActive)
-            .toList();
-        var demand = activeItems.stream()
-            .map(ProductionPlanItem::getQuantity)
-            .map(ProductionQuantity::getDemand)
-            .mapToInt(NumberUtil::nullToZero)
-            .sum();
-        var scheduled = effectiveSchedules.stream()
-            .mapToInt(ProductionSchedule::getQuantity)
-            .sum();
-        this.quantity = this.quantity.withScheduled(scheduled).withDemand(demand);
-
-        var totalAmount = effectiveSchedules.stream()
-            .map(ProductionSchedule::getTotalAmount)
-            .filter(Objects::nonNull)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-        this.totalAmount = totalAmount.setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-    }
-
     public Optional<ProductionPlanItem> findItem(Long itemId) {
         return this.items.stream()
             .filter(item -> item.getId() != null && item.getId().equals(itemId))
             .findFirst();
-    }
-
-    public void cancel(ProductionSchedule schedule) {
-        schedule.cancel();
-        this.tidyQty();
-    }
-
-    public void submit(ProductionSchedule schedule) {
-        schedule.submit();
-        this.tidyQty();
     }
 
     public void completeSchedule() {
@@ -193,6 +145,64 @@ public class ProductionPlan extends AbstractDomainRoot {
 
     public void pendingProduction() {
         this.productionCompleted = false;
+    }
+
+    public void updateScheduleProgress(List<ProductionSchedule> schedules) {
+        if (schedules == null) {
+            schedules = List.of();
+        }
+
+        for (var item : this.items) {
+            var scheduledQty = schedules.stream()
+                .flatMap(schedule -> schedule.getItems().stream())
+                .filter(scheduleItem -> scheduleItem.getPlanItem() != null && Objects.equals(scheduleItem.getPlanItem().getId(), item.getId()))
+                .mapToInt(ProductionScheduleItem::getQuantity)
+                .sum();
+            item.updateScheduled(scheduledQty);
+        }
+
+        var totalAmount = schedules.stream()
+            .map(ProductionSchedule::getTotalAmount)
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        this.totalAmount = totalAmount.setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+
+        this.tidyQty();
+    }
+
+    public void updateProductionProgress(List<ProductionReport> reports) {
+        for (var item : this.items) {
+            var producedQty = reports.stream()
+                .flatMap(report -> report.getItems().stream())
+                .filter(reportItem -> Objects.equals(item.getId(), reportItem.getPlanItem().getId()))
+                .mapToInt(ProductionReportItem::getQuantity)
+                .sum();
+            item.updateProduced(producedQty);
+        }
+
+        this.tidyQty();
+    }
+
+    private void tidyQty() {
+        var activeItems = this.items.stream()
+            .filter(ProductionPlanItem::isActive)
+            .toList();
+        var demand = activeItems.stream()
+            .map(ProductionPlanItem::getQuantity)
+            .map(ProductionQuantity::getDemand)
+            .mapToInt(NumberUtil::nullToZero)
+            .sum();
+        var produced = activeItems.stream()
+            .map(ProductionPlanItem::getQuantity)
+            .map(ProductionQuantity::getProduced)
+            .mapToInt(NumberUtil::nullToZero)
+            .sum();
+        var scheduled = activeItems.stream()
+            .map(ProductionPlanItem::getQuantity)
+            .map(ProductionQuantity::getScheduled)
+            .mapToInt(NumberUtil::nullToZero)
+            .sum();
+        this.quantity = ProductionQuantity.of(demand, scheduled, produced);
     }
 
 }

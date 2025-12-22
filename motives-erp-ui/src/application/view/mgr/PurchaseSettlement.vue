@@ -46,7 +46,7 @@
           </el-table-column>
           <el-table-column label="客户" width="140">
             <template #default="{row}">
-              {{ row.customer?.shortName || row.customer?.name || '-' }}
+              {{ row.customer?.shortName || row.customer?.shortName || '-' }}
             </template>
           </el-table-column>
           <el-table-column label="类型" prop="type" width="120" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchaseSettlementBizType)"/>

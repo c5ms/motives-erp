@@ -44,7 +44,7 @@ const entry = computed<DictionaryEntry>(() => {
 
 
 <style>
-@import "tailwindcss";
+@reference "tailwindcss";
 
 .app-dictionary {
   @apply inline-block text-xs border  duration-150 cursor-default rounded p-1;

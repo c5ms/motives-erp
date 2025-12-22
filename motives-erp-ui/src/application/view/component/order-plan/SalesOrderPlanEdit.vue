@@ -12,11 +12,9 @@
             <el-button type="success" :icon="Check" @click="handleSavePlan()" v-if="planDetail.isEditing" :loading="planDetail.isWriting">保存</el-button>
             <el-button type="primary" :icon="Edit" @click="planDetail.startEdit()" v-if="!planDetail.isEditing && salesOrderPlanUtils.canEdit(planDetail.data!)" :loading="planDetail.isWriting">修改</el-button>
             <el-button type="primary" :icon="Back" @click="planDetail.cancelEdit()" v-if="planDetail.isEditing" :loading="planDetail.isWriting">取消</el-button>
-          </el-button-group>
-          &nbsp;
-          <el-button-group>
             <el-button type="success" :icon="Check" @click="handleSubmit()" v-if="salesOrderPlanUtils.canSubmit(planDetail.data!)" :loading="planDetail.isWriting">提交</el-button>
             <el-button type="warning" :icon="Close" @click="handleClose()" v-if="salesOrderPlanUtils.canClose(planDetail.data!)" :loading="planDetail.isWriting">结束</el-button>
+            <el-button type="primary" :icon="Refresh" @click="handleReopen()" v-if="salesOrderPlanUtils.canReopen(planDetail.data!)" :loading="planDetail.isWriting">开启</el-button>
             <el-button type="danger" :icon="Delete" @click="handleDelete()" v-if="salesOrderPlanUtils.canDelete(planDetail.data!)" :loading="planDetail.isWriting">删除</el-button>
           </el-button-group>
         </template>
@@ -100,7 +98,7 @@ import AppPage from "@/framework/component/AppPage.vue";
 import type SalesOrderPlanDto from "@/application/model/dto/SalesOrderPlanDto.ts";
 import salesOrderPlanApi from "@/application/api/salesOrderPlanApi.ts";
 import notifier from "@/framework/util/Notifier.ts";
-import {Back, Check, Close, Delete, Edit, Plan} from "@icon-park/vue-next";
+import {Back, Check, Close, Delete, Edit, Plan, Refresh} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SalesOrderPlanOrders from "@/application/view/component/order-plan/SalesOrderPlanOrders.vue";
@@ -203,6 +201,22 @@ const handleClose = async () => {
     await loadPlan()
   } catch (error) {
     console.error('结束计划失败:', error);
+  } finally {
+    planDetail.finishWriting();
+  }
+};
+
+const handleReopen = async () => {
+  try {
+    await notifier.messageConfirm('确认重新开启该计划吗？');
+    planDetail.startWriting();
+    const resp = await salesOrderPlanApi.reopen(planDetail.data!.id!);
+    planDetail.merge(resp);
+    planDetail.endEdit()
+    notifier.messageSuccess('计划已重新开启');
+    await loadPlan()
+  } catch (error) {
+    console.error('重新开启计划失败:', error);
   } finally {
     planDetail.finishWriting();
   }

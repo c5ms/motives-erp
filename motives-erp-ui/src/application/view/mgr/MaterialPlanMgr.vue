@@ -21,7 +21,7 @@
       </template>
 
       <template #title>
-        <el-button type="warning" :icon="Check" @click="handleRandomFulfill" :disabled="!selectedPlanId">随机满足物料</el-button>
+<!--        <el-button type="warning" :icon="Check" @click="handleRandomFulfill" :disabled="!selectedPlanId">随机满足物料</el-button>-->
       </template>
 
       <template #buttons>
@@ -33,13 +33,13 @@
         <el-table height="100%" row-key="id" border :data="materialPlanGrid.rows" highlight-current-row show-overflow-tooltip @current-change="handleRowChange">
           <el-table-column label="ID" prop="id" width="80" align="right"/>
           <el-table-column label="订单编号" prop="salesOrder.no" width="120" v-slot="{row}">
-            <sales-order-detail-dialog v-if="row.salesOrder?.no" :no="row.salesOrder.no"/>
+            <sales-order-detail-link :no="row.salesOrder.no"/>
           </el-table-column>
           <el-table-column label="客户订单号" prop="salesOrder.customerOrderNo" width="120" v-slot="{row}">
             <span>{{ row.salesOrder?.customerOrderNo }}{{ row.salesOrder?.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '' }}</span>
           </el-table-column>
           <el-table-column label="订单数量" prop="salesOrder.totalQuantity" width="90" :formatter="appGridFormatter.number(2)"/>
-          <el-table-column label="客户" prop="customer.name" width="120"/>
+          <el-table-column label="客户" prop="customer.shortName" width="120"/>
           <el-table-column label="款号" prop="styleNo" width="100"/>
           <el-table-column label="物料" prop="material.name" width="150"/>
           <el-table-column label="单用量" prop="salesOrderMaterial.consumption" width="60" :formatter="appGridFormatter.number(2)"/>
@@ -68,13 +68,11 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import materialPlanApi from "@/application/api/materialPlanApi.ts";
-import devTestApi from "@/application/api/devTestApi.ts";
 import type MaterialPlanDto from "@/application/model/dto/MaterialPlanDto";
 import type MaterialPlanQuery from "@/application/model/query/MaterialPlanQuery";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import {SystemFormats} from "@/application/common/const.ts";
 import ProgressLine from "@/application/view/component/common/ProgressLine.vue";
-import SalesOrderDetailDialog from "@/application/view/component/order/SalesOrderDetailDialog.vue";
+import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
 
 const materialPlanGrid = useDataGrid<MaterialPlanDto>();
 const materialPlanGridParams = useDataGridParams<MaterialPlanQuery>({});

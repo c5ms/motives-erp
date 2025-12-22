@@ -3,14 +3,10 @@ package com.motiveschina.erp.application.converter;
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.ProductionPlanDto;
 import com.motiveschina.erp.application.model.dto.ProductionPlanItemDto;
-import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
-import com.motiveschina.erp.application.model.dto.ProductionScheduleItemDto;
 import com.motiveschina.erp.application.model.vo.ProductionPlanItemVo;
 import com.motiveschina.erp.domain.plan.production.ProductionPlan;
 import com.motiveschina.erp.domain.plan.production.ProductionPlanItem;
 import com.motiveschina.erp.domain.plan.production.ProductionPlanRepository;
-import com.motiveschina.erp.domain.plan.production.ProductionSchedule;
-import com.motiveschina.erp.domain.plan.production.ProductionScheduleItem;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -59,7 +55,6 @@ public class ProductionPlanConverter {
             .produced(plan.getQuantity() != null ? plan.getQuantity().getProduced() : null)
             .totalAmount(plan.getTotalAmount())
             .items(toItemDtos(plan.getItems()))
-            .schedules(toScheduleDtos(plan.getSchedules()))
             .build();
     }
 
@@ -101,15 +96,5 @@ public class ProductionPlanConverter {
             .scheduled(item.getQuantity() != null ? item.getQuantity().getScheduled() : null)
             .produced(item.getQuantity() != null ? item.getQuantity().getProduced() : null)
             .build();
-    }
-
-    private List<ProductionScheduleDto> toScheduleDtos(List<ProductionSchedule> schedules) {
-        if (schedules == null || schedules.isEmpty()) {
-            return Collections.emptyList();
-        }
-        var productionScheduleConverter = SpringUtil.getBean(ProductionScheduleConverter.class);
-        return schedules.stream()
-            .map(productionScheduleConverter::toDto)
-            .collect(Collectors.toList());
     }
 }

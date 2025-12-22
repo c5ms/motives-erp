@@ -5,6 +5,6 @@ import com.motiveschina.erp.framework.core.DomainEnum;
 public enum MaterialPurchaseOrderStatus implements DomainEnum {
     /** 草稿 */
     DRAFT,
-    /** 已提交 */
-    SUBMITTED;
+    /** 已生效 */
+    EFFECTIVE;;
 }

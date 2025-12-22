@@ -48,6 +48,10 @@ const salesOrderPlanApi = {
     return http.post<SalesOrderPlanDto>(`salesOrderPlan.close?planId=${id}`)
   },
 
+  reopen(id: number) {
+    return http.post<SalesOrderPlanDto>(`salesOrderPlan.reopen?planId=${id}`)
+  },
+
   saveMaterials(planId: number, materials: SalesOrderMaterialDto[]) {
     return http.post<SalesOrderMaterialDto[]>(`salesOrderPlan.saveMaterials?planId=${planId}`, materials)
   },

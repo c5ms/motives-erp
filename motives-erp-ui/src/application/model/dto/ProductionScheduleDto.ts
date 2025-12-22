@@ -10,7 +10,6 @@ export default interface ProductionScheduleDto {
   factory?: FactoryVo;
   salesOrder?: SalesOrderVo;
   quantity?: number;
-  status?: string;
   deliveryDate?: string;
   fabricArrivalDate?: string;
   unitPrice?: number;

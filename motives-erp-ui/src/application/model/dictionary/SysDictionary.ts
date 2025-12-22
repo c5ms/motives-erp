@@ -26,7 +26,6 @@ import MaterialFulfillmentType from "@/application/model/enums/MaterialFulfillme
 import ProductionPlanStatus from "@/application/model/enums/ProductionPlanStatus.ts";
 import ProductionPlanType from "@/application/model/enums/ProductionPlanType.ts";
 import ProductionRequirementType from "@/application/model/enums/ProductionRequirementType.ts";
-import ProductionScheduleStatus from "@/application/model/enums/ProductionScheduleStatus.ts";
 import ProductionStatus from "@/application/model/enums/ProductionStatus.ts";
 import DeliveryPlanStatus from "@/application/model/enums/DeliveryPlanStatus.ts";
 import DeliveryPlanType from "@/application/model/enums/DeliveryPlanType.ts";
@@ -42,6 +41,9 @@ import MaterialPurchaseContractStatus from "@/application/model/enums/MaterialPu
 import PurchaseType from "@/application/model/enums/PurchaseType.ts";
 import PurchasePurpose from "@/application/model/enums/PurchasePurpose.ts";
 import SettlementOrderStatus from "@/application/model/enums/SettlementOrderStatus.ts";
+import MaterialDeliveryDestinationType from "@/application/model/enums/MaterialDeliveryDestinationType.ts";
+import MaterialDeliveryProgress from "@/application/model/enums/MaterialDeliveryProgress.ts";
+import MaterialDeliveryNotesStatus from "@/application/model/enums/MaterialDeliveryNotesStatus.ts";
 import SettlementOrderFeeDetailType from "@/application/model/enums/SettlementOrderFeeDetailType.ts";
 import {Dictionary} from "@/framework/util/Dictionary.ts";
 
@@ -74,19 +76,21 @@ export default {
   ProductionPlanType: Dictionary.fromObject(ProductionPlanType),
   ProductionRequirementType: Dictionary.fromObject(ProductionRequirementType),
   ProductionPlanStatus: Dictionary.fromObject(ProductionPlanStatus),
-  ProductionScheduleStatus: Dictionary.fromObject(ProductionScheduleStatus),
   ProductionStatus: Dictionary.fromObject(ProductionStatus),
   DeliveryPlanType: Dictionary.fromObject(DeliveryPlanType),
   DeliveryRequirementType: Dictionary.fromObject(DeliveryRequirementType),
   DeliveryPlanStatus: Dictionary.fromObject(DeliveryPlanStatus),
   DeliveryStatus: Dictionary.fromObject(DeliveryStatus),
   StyleStatus: Dictionary.fromObject(StyleStatus),
-  PurchaseSettlementBizType: Dictionary.fromObject(PurchaseSettlementBizType),
-  SettlementStatus: Dictionary.fromObject(SettlementStatus),
   MaterialPurchaseOrderStatus: Dictionary.fromObject(MaterialPurchaseOrderStatus),
   MaterialPurchaseContractStatus: Dictionary.fromObject(MaterialPurchaseContractStatus),
   PurchaseType: Dictionary.fromObject(PurchaseType),
   PurchasePurpose: Dictionary.fromObject(PurchasePurpose),
+  MaterialDeliveryDestinationType: Dictionary.fromObject(MaterialDeliveryDestinationType),
+  MaterialDeliveryProgress: Dictionary.fromObject(MaterialDeliveryProgress),
+  MaterialDeliveryNotesStatus: Dictionary.fromObject(MaterialDeliveryNotesStatus),
+  PurchaseSettlementBizType: Dictionary.fromObject(PurchaseSettlementBizType),
+  SettlementStatus: Dictionary.fromObject(SettlementStatus),
   ProductionMode: Dictionary.fromObject(ProductionMode),
   ProductionContractStatus: Dictionary.fromObject(ProductionContractStatus),
   SettlementOrderStatus: Dictionary.fromObject(SettlementOrderStatus),

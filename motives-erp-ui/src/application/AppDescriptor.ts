@@ -12,7 +12,7 @@ import MaterialMgr from "@/application/view/mgr/MaterialMgr.vue";
 import ClauseMgr from "@/application/view/mgr/ClauseMgr.vue";
 import BizDictMgr from "@/application/view/mgr/BizDictMgr.vue";
 import FactoryMgr from "@/application/view/mgr/FactoryMgr.vue";
-import ThirdPartyCompanyMgr from "./view/mgr/ThirdPartyCompanyMgr.vue";
+import ThirdCompanyMgr from "./view/mgr/ThirdCompanyMgr.vue";
 import LogisticsCompanyMgr from "@/application/view/mgr/LogisticsCompanyMgr.vue";
 import SalesOrderMgr from "@/application/view/mgr/SalesOrderMgr.vue";
 import QuotationMgr from "@/application/view/mgr/QuotationMgr.vue";
@@ -24,11 +24,11 @@ import MaterialPlanMgr from "@/application/view/mgr/MaterialPlanMgr.vue";
 import StyleMgr from "@/application/view/mgr/StyleMgr.vue";
 import SysFileMgr from "@/application/view/mgr/SysFileMgr.vue";
 import PurchaseSettlement from "@/application/view/mgr/PurchaseSettlement.vue";
-import DevTestMgr from "@/application/view/mgr/DevTestMgr.vue";
 import NotFound from "@/application/page/NotFound.vue";
 import MaterialPurchaseOrderMgr from "@/application/view/mgr/MaterialPurchaseOrderMgr.vue";
 import ProductionContractMgr from "@/application/view/mgr/ProductionContractMgr.vue";
 import ProductionScheduleMgr from "@/application/view/mgr/ProductionScheduleMgr.vue";
+import ProductionReportMgr from "@/application/view/mgr/ProductionReportMgr.vue";
 
 export default createApplication({
   useAuth: false,
@@ -44,7 +44,6 @@ export default createApplication({
         {label: "审批任务", name: SystemPages.approval_task_mgr, path: "/ReviewTaskMgr", component: Todo, isDeveloping: true},
         {label: "审批办理", name: SystemPages.approval_flow_mgr, path: "/ReviewFlowMgr", component: Todo, isDeveloping: true},
         {label: "部门管理", name: SystemPages.system_dept_mgr, path: "/DepartmentMgr", component: Todo, isDeveloping: true},
-        {label: "开发测试", name: SystemPages.dev_test_mgr, path: "/DevTestMgr", component: DevTestMgr},
       ]
     },
     {
@@ -55,7 +54,7 @@ export default createApplication({
         {label: "供应商", name: SystemPages.supplier_mgr, path: "/SupplierMgr", component: SupplierMgr},
         {label: "加工厂", name: SystemPages.factory_mgr, path: "/FactoryMgr", component: FactoryMgr},
         {label: "物流公司", name: SystemPages.logistics_company_mgr, path: "/LogisticsCompanyMgr", component: LogisticsCompanyMgr},
-        {label: "三方公司", name: SystemPages.third_party_company_mgr, path: "/ThirdPartyCompanyMgr", component: ThirdPartyCompanyMgr},
+        {label: "三方公司", name: SystemPages.third_party_company_mgr, path: "/ThirdCompanyMgr", component: ThirdCompanyMgr},
         {label: "公司抬头", name: SystemPages.company_profile_mgr, path: "/CompanyProfileMgr", component: CompanyProfileMgr},
         {label: "物料字典", name: SystemPages.material_mgr, path: "/MaterialMgr", component: MaterialMgr},
         {label: "供应商物料", name: SystemPages.supplier_material_mgr, path: "/SupplierMaterialMgr", component: SupplierMaterialMgr},
@@ -82,6 +81,7 @@ export default createApplication({
       children: [
         {label: "生产计划", name: SystemPages.production_plan_mgr, path: "/ProductionPlanMgr", component: ProductionPlanMgr},
         {label: "排产跟踪", name: SystemPages.production_schedule_mgr, path: "/ProductionScheduleMgr", component: ProductionScheduleMgr},
+        {label: "生产日报", name: SystemPages.production_report_mgr, path: "/ProductionReportMgr", component: ProductionReportMgr},
         {label: "加工合同", name: SystemPages.production_contract_mgr, path: "/ProductionContractMgr", component: ProductionContractMgr},
       ]
     },

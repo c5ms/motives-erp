@@ -4,7 +4,7 @@
       <span>物料需求</span>
     </template>
     <template #buttons>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Calculator" @click="handleCalculate">重算物料需求</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Calculator" @click="handleCalculate" :disabled="salesOrderPlanService.isClosed(props.plan)">重算物料需求</el-button>
     </template>
     <el-table :data="mrpPlans" border empty-text="暂无物料需求" native-scrollbar row-key="id" show-overflow-tooltip cell-class-name="bg-blue-100">
       <el-table-column type="expand" width="50"  v-slot="{row}">
@@ -41,7 +41,7 @@
       </el-table-column>
       <el-table-column label="#" prop="id" width="60" />
       <el-table-column label="订单编号" width="120" v-slot="{row}">
-        <sales-order-detail-dialog v-if="row.salesOrder?.no" :no="row.salesOrder.no"/>
+        <sales-order-detail-link v-if="row.salesOrder?.no" :no="row.salesOrder.no"/>
       </el-table-column>
       <el-table-column label="客户订单号" prop="salesOrder.customerOrderNo" width="120" v-slot="{row}">
         <span>{{ row.salesOrder?.customerOrderNo }}{{ row.salesOrder?.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '' }}</span>
@@ -85,7 +85,8 @@ import salesOrderPlanApi from "@/application/api/salesOrderPlanApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import type SalesOrderPlanDto from "@/application/model/dto/SalesOrderPlanDto.ts";
-import SalesOrderDetailDialog from "@/application/view/component/order/SalesOrderDetailDialog.vue";
+import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
+import salesOrderPlanService from "@/application/service/SalesOrderPlanService.ts";
 
 const props = defineProps<{
   mrpPlans: MaterialPlanDto[];

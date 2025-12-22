@@ -36,10 +36,7 @@
           <el-table-column label="状态" prop="status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderStatus)"/>
           <el-table-column label="报价" prop="quotationStatus" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderQuotationStatus)"/>
           <el-table-column label="预算" prop="budgetStatus" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderBudgetStatus)"/>
-          <el-table-column label="排产" prop="scheduleStatus" width="100" align="center" v-slot="{row}">
-            <el-button v-if="salesOrderUtils.canApplyProductionSchedule(row)" type="primary"  @click="handleApplyProductionPlan(row)">申请</el-button>
-            <app-dict-render v-else :dictionary="SysDictionary.SalesOrderScheduleStatus" :value="row.scheduleStatus"/>
-          </el-table-column>
+          <el-table-column label="排产" prop="scheduleStatus" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderScheduleStatus)"/>
           <el-table-column label="客户" prop="customerName" width="120"/>
           <el-table-column label="客户单号" prop="customerOrderNo" width="140" v-slot="{row}">
             <span>{{ row.customerOrderNo + '' + (row.customerOrderItemNo ? '-' + row.customerOrderItemNo : '') }} </span>
@@ -80,10 +77,10 @@
             <el-input v-model.trim="salesOrderCreator.data.season" maxlength="50" clearable placeholder="请输入款季"/>
           </el-form-item>
           <el-form-item label="来单日期" prop="orderDate" :rules="[{required: true, message: '订单日期必填'}]">
-            <el-date-picker v-model="salesOrderCreator.data.orderDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日期" clearable style="width: 100%"/>
+            <el-date-picker v-model="salesOrderCreator.data.orderDate" type="date" :value-format="SystemFormats.date" :format="SystemFormats.date" placeholder="选择日期" clearable style="width: 100%"/>
           </el-form-item>
           <el-form-item label="大货交期" prop="deliveryDate" :rules="[{required: true, message: '大货交期必填'}]">
-            <el-date-picker v-model="salesOrderCreator.data.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日期" clearable style="width: 100%"/>
+            <el-date-picker v-model="salesOrderCreator.data.deliveryDate" type="date" :value-format="SystemFormats.date" :format="SystemFormats.date" placeholder="选择日期" clearable style="width: 100%"/>
           </el-form-item>
           <el-form-item label="客户单号" prop="customerOrderNo" :rules="[{required: true, message: '客户单号必填'}]">
             <el-input v-model.trim="salesOrderCreator.data.customerOrderNo" maxlength="50" clearable placeholder="请输入客户单号"/>
@@ -230,23 +227,6 @@ const saveSalesOrder = async () => {
     salesOrderCreator.finishWriting();
   }
 };
-
-const handleApplyProductionPlan = async (salesOrder: SalesOrderDto) => {
-  if (!salesOrder?.id) {
-    return;
-  }
-  await Notifier.messageConfirm('确定要为该订单申请排产吗？');
-  try {
-    salesOrderCreator.startWriting();
-    await salesOrderApi.applyProductionPlan(salesOrder.id);
-    Notifier.messageSuccess('申请排产成功');
-    await querySalesOrder();
-  } catch (e) {
-    salesOrderCreator.addError(e as Error);
-  } finally {
-    salesOrderCreator.finishWriting();
-  }
-}
 
 onBackToList(() => querySalesOrder())
 onMounted(querySalesOrder);

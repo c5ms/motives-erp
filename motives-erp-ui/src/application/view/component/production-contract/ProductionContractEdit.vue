@@ -9,11 +9,11 @@
         <template #buttons>
           <el-button-group>
             <el-button type="primary" :icon="Check" @click="handleSaveContract()" v-if="contractDetail.isEditing" :loading="contractDetail.isWriting">保存</el-button>
-            <el-button type="primary" :icon="Edit" @click="contractDetail.startEdit()" v-if="!contractDetail.isEditing && productionContractUtils.canEdit(contractDetail.data!)" :loading="contractDetail.isWriting">修改</el-button>
+            <el-button type="primary" :icon="Edit" @click="contractDetail.startEdit()" v-if="permissions.canStartEdit()" :loading="contractDetail.isWriting">修改</el-button>
             <el-button type="primary" :icon="Back" @click="contractDetail.cancelEdit()" v-if="contractDetail.isEditing" :loading="contractDetail.isWriting">取消</el-button>
-            <el-button type="success" :icon="Check" @click="handleSubmit()" v-if="productionContractUtils.canSubmit(contractDetail.data!)" :loading="contractDetail.isWriting">提交</el-button>
-            <el-button type="warning" :icon="Close" @click="handleRevoke()" v-if="productionContractUtils.canRevoke(contractDetail.data!)" :loading="contractDetail.isWriting">撤销</el-button>
-            <el-button type="danger" :icon="Delete" @click="handleDelete()" v-if="productionContractUtils.canDelete(contractDetail.data!)" :loading="contractDetail.isWriting">删除</el-button>
+            <el-button type="success" :icon="Check" @click="handleSubmit()" v-if="permissions.submit()" :loading="contractDetail.isWriting">提交</el-button>
+            <el-button type="warning" :icon="Close" @click="handleRevoke()" v-if="permissions.revoke()" :loading="contractDetail.isWriting">撤销</el-button>
+            <el-button type="danger" :icon="Delete" @click="handleDelete()" v-if="permissions.delete()" :loading="contractDetail.isWriting">删除</el-button>
           </el-button-group>
         </template>
         <div v-if="contractDetail.isReady">
@@ -24,7 +24,7 @@
               </el-form-item>
               <el-form-item label="加工厂" prop="factoryId" :rules="[{required:true,message:'加工厂必填'}]">
                 <factory-select v-if="contractDetail.isEditing" v-model="contractDetail.data.factoryId" placeholder="请选择加工厂" :disabled="true"/>
-                <span v-else>{{ contractDetail.data.factory?.name || '-' }}</span>
+                <span v-else>{{ contractDetail.data.factory?.shortName || '-' }}</span>
               </el-form-item>
               <el-form-item label="总金额" prop="totalAmount">
                 <span>{{ contractDetail.data.totalAmount ? utils.formatter.money(contractDetail.data.totalAmount) : '-' }}</span>
@@ -45,7 +45,7 @@
                 <span v-else>{{ contractDetail.data.signingDate || '-' }}</span>
               </el-form-item>
               <el-form-item label="税率" prop="taxRate">
-                <el-input-number v-if="contractDetail.isEditing" v-model="contractDetail.data.taxRate" :precision="2" :min="0" :max="100" :controls="false" style="width: 100%"/>
+                <el-input-number v-if="contractDetail.isEditing" v-model="contractDetail.data.taxRate" :min="0" :max="100" :controls="false" align="left"/>
                 <span v-else>{{ contractDetail.data.taxRate != null ? contractDetail.data.taxRate + '%' : '-' }}</span>
               </el-form-item>
               <el-form-item label="付款方式" prop="paymentMethod">
@@ -54,7 +54,7 @@
               </el-form-item>
               <el-form-item label="收款工厂" prop="receivingFactoryId">
                 <factory-select v-if="contractDetail.isEditing" v-model="contractDetail.data.receivingFactoryId" clearable placeholder="请选择收款工厂" @change="handleReceivingFactoryChange"/>
-                <span v-else>{{ contractDetail.data.receivingFactory?.name || '-' }}</span>
+                <span v-else>{{ contractDetail.data.receivingfactory?.shortName || '-' }}</span>
               </el-form-item>
               <el-form-item label="付款币种" prop="paymentCurrency">
                 <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.paymentCurrency" :dictionary="bizDictionary.Currency" placeholder="请选择付款币种" clearable/>
@@ -73,7 +73,7 @@
       </app-panel>
 
       <el-tabs type="border-card">
-        <el-tab-pane label="合同项">
+        <el-tab-pane label="排产项目">
           <production-contract-items v-if="contractDetail.data" :items="contractDetail.data.items || []" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" @saved="loadContract"/>
         </el-tab-pane>
         <el-tab-pane label="合同文件">
@@ -117,14 +117,29 @@ const emits = defineEmits(['saved', 'deleted', 'submitted', 'revoked'])
 const contractDetail = useDataDetail<ProductionContractDto>()
 const contractForm = useTemplateRef<FormInstance>('contractForm')
 
+const permissions = {
+  canStartEdit() {
+    return !contractDetail.isEditing && productionContractUtils.canEdit(contractDetail.data!);
+  },
+  edit() {
+    return productionContractUtils.canEdit(contractDetail.data!);
+  },
+  delete() {
+    return productionContractUtils.canDelete(contractDetail.data!);
+  },
+  submit() {
+    return productionContractUtils.canSubmit(contractDetail.data!);
+  },
+  revoke() {
+    return productionContractUtils.canRevoke(contractDetail.data!);
+  }
+}
+
 const loadContract = async () => {
   try {
     contractDetail.startLoading();
     const contract = await productionContractApi.getById(props.id);
     contractDetail.load(contract)
-  } catch (error) {
-    console.error('加载加工合同失败:', error);
-    notifier.messageError('加载加工合同失败');
   } finally {
     contractDetail.finishLoading();
   }
@@ -149,12 +164,7 @@ const handleSaveContract = async () => {
     contractDetail.endEdit()
     notifier.messageSuccess("加工合同信息已保存");
     emits('saved');
-  } catch (e) {
-    if (e !== 'cancel') {
-      console.error('保存加工合同失败:', e);
-      notifier.messageError("保存失败: " + (e as Error).message);
-    }
-  } finally {
+  }  finally {
     contractDetail.finishWriting();
   }
 }
@@ -170,11 +180,6 @@ const handleSubmit = async () => {
     emits('submitted', submittedContract);
     emits('saved', submittedContract);
     await loadContract();
-  } catch (e) {
-    if (e !== 'cancel') {
-      console.error('提交加工合同失败:', e);
-      notifier.messageError('提交失败: ' + (e as Error).message);
-    }
   } finally {
     contractDetail.finishWriting();
   }
@@ -191,11 +196,6 @@ const handleRevoke = async () => {
     emits('revoked', revokedContract);
     emits('saved', revokedContract);
     await loadContract();
-  } catch (e) {
-    if (e !== 'cancel') {
-      console.error('撤销加工合同失败:', e);
-      notifier.messageError('撤销失败: ' + (e as Error).message);
-    }
   } finally {
     contractDetail.finishWriting();
   }
@@ -208,8 +208,6 @@ const handleDelete = async () => {
     await productionContractApi.delete(contractDetail.data!.id!);
     notifier.messageSuccess('加工合同删除成功');
     emits('deleted');
-  } catch (error) {
-    console.error('删除加工合同失败:', error);
   } finally {
     contractDetail.finishWriting();
   }

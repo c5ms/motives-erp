@@ -15,6 +15,7 @@
           &nbsp;
           <el-button-group>
             <el-button type="success" :icon="Check" @click="handleSubmit()" v-if="materialPurchaseOrderUtils.canSubmit(orderDetail.data!)" :loading="orderDetail.isWriting">提交</el-button>
+            <el-button type="warning" :icon="Close" @click="handleRevoke()" v-if="materialPurchaseOrderUtils.canRevoke(orderDetail.data!)" :loading="orderDetail.isWriting">撤销</el-button>
             <el-button type="danger" :icon="Delete" @click="handleDelete()" v-if="materialPurchaseOrderUtils.canDelete(orderDetail.data!)" :loading="orderDetail.isWriting">删除</el-button>
           </el-button-group>
         </template>
@@ -30,17 +31,13 @@
               </el-form-item>
               <el-form-item label="客户" prop="customerId">
                 <customer-select v-if="orderDetail.isEditing" v-model="orderDetail.data.customerId" clearable/>
-                <span v-if="!orderDetail.isEditing">{{ orderDetail.data.customer?.name || '-' }}</span>
+                <span v-if="!orderDetail.isEditing">{{ orderDetail.data.customer?.shortName || '-' }}</span>
               </el-form-item>
-              <el-form-item label="公司抬头" prop="companyProfileId">
-                <el-select v-if="orderDetail.isEditing" v-model="orderDetail.data.companyProfileId" clearable placeholder="请选择公司抬头" style="width: 100%">
-                  <el-option v-for="cp in companyProfiles" :key="cp.id" :label="cp.name" :value="cp.id"/>
-                </el-select>
-                <span v-if="!orderDetail.isEditing">{{ orderDetail.data.companyProfile?.name || '-' }}</span>
-              </el-form-item>
-              <el-form-item label="款号" prop="styleNo" :rules="[{required:true,message:'款号必填'}]">
-                <el-input v-if="orderDetail.isEditing" v-model.trim="orderDetail.data.styleNo" :disabled="!!orderDetail.data?.id" maxlength="50" clearable/>
-                <span v-if="!orderDetail.isEditing">{{ orderDetail.data.styleNo || '-' }}</span>
+              <el-form-item label="款号" prop="styleNo" v-if="orderDetail.data?.id">
+                <div class="flex flex-wrap gap-1">
+                  <el-tag v-for="(styleNo, index) in getStyleNos()" :key="index" size="small" :type="getMaterialCategoryTagType()">{{ styleNo }}</el-tag>
+                  <span v-if="getStyleNos().length === 0" class="text-gray-400">-</span>
+                </div>
               </el-form-item>
               <el-form-item label="交期" prop="deliveryDate" :rules="[{required:true,message:'交期必填'}]">
                 <el-date-picker v-if="orderDetail.isEditing" v-model="orderDetail.data.deliveryDate" type="date" value-format="YYYY-MM-DD" style="width: 100%"/>
@@ -70,27 +67,74 @@
                 <app-dict-select v-if="orderDetail.isEditing" v-model="orderDetail.data.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种"/>
                 <app-dict-render v-if="!orderDetail.isEditing" :dictionary="bizDictionary.Currency" :value="orderDetail.data.currency"/>
               </el-form-item>
-              <el-form-item label="付款方式" prop="paymentMethod">
-                <app-dict-select v-if="orderDetail.isEditing" v-model="orderDetail.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" placeholder="请选择付款方式" clearable/>
-                <app-dict-render v-if="!orderDetail.isEditing" :dictionary="bizDictionary.PaymentMethod" :value="orderDetail.data.paymentMethod"/>
-              </el-form-item>
-              <el-form-item label="自定义合同号" prop="customContractNo">
-                <el-input v-if="orderDetail.isEditing" v-model.trim="orderDetail.data.customContractNo" maxlength="50" clearable/>
-                <span v-if="!orderDetail.isEditing">{{ orderDetail.data.customContractNo || '-' }}</span>
-              </el-form-item>
-              <el-form-item label="签约地点" prop="signingPlace">
-                <el-input v-if="orderDetail.isEditing" v-model.trim="orderDetail.data.signingPlace" maxlength="50" clearable/>
-                <span v-if="!orderDetail.isEditing">{{ orderDetail.data.signingPlace || '-' }}</span>
-              </el-form-item>
               <el-form-item label="备注" prop="remark" class="col-span-4">
                 <el-input v-if="orderDetail.isEditing" v-model.trim="orderDetail.data.remark" type="textarea" :rows="3" maxlength="500" clearable/>
                 <span v-if="!orderDetail.isEditing">{{ orderDetail.data.remark || '-' }}</span>
               </el-form-item>
             </div>
           </el-form>
+
+          <app-field-set title="合同信息" CLASS="p-4 rounded">
+            <div v-if="orderDetail.data.materialPurchaseContract && orderDetail.data.materialPurchaseContract.status !== 'PENDING'" class="grid grid-cols-4 gap-4 text-sm">
+              <div>
+                <span class="text-gray-500">合同编号：</span>
+                <span>{{ orderDetail.data.materialPurchaseContract.no || '-' }}</span>
+              </div>
+              <div>
+                <span class="text-gray-500">合同状态：</span>
+                <app-dict-render :dictionary="SysDictionary.MaterialPurchaseContractStatus" :value="orderDetail.data.materialPurchaseContract.status"/>
+              </div>
+              <div>
+                <span class="text-gray-500">我方公司抬头：</span>
+                <span>{{ orderDetail.data.materialPurchaseContract.companyProfile?.name || '-' }}</span>
+              </div>
+              <div>
+                <span class="text-gray-500">合同条款：</span>
+                <span>{{ orderDetail.data.materialPurchaseContract.clause?.name || '-' }}</span>
+              </div>
+              <div>
+                <span class="text-gray-500">付款方式：</span>
+                <app-dict-render :dictionary="bizDictionary.PaymentMethod" :value="orderDetail.data.materialPurchaseContract.paymentMethod"/>
+              </div>
+              <div>
+                <span class="text-gray-500">含税总金额：</span>
+                <span>{{ orderDetail.data.materialPurchaseContract.totalAmountWithTax ? utils.formatter.money(orderDetail.data.materialPurchaseContract.totalAmountWithTax, {currency: orderDetail.data.currency}) : '-' }}</span>
+              </div>
+              <div>
+                <span class="text-gray-500">不含税总金额：</span>
+                <span>{{ orderDetail.data.materialPurchaseContract.totalAmount ? utils.formatter.money(orderDetail.data.materialPurchaseContract.totalAmount, {currency: orderDetail.data.currency}) : '-' }}</span>
+              </div>
+              <div>
+                <span class="text-gray-500">税额：</span>
+                <span>{{ orderDetail.data.materialPurchaseContract.taxAmount ? utils.formatter.money(orderDetail.data.materialPurchaseContract.taxAmount, {currency: orderDetail.data.currency}) : '-' }}</span>
+              </div>
+            </div>
+            <div class="text-sm text-gray-500" v-else>
+              未做合同
+            </div>
+          </app-field-set>
+
         </div>
       </app-panel>
-      <material-purchase-order-items v-if="orderDetail.data" :order="orderDetail.data" @saved="handleItemsSaved"/>
+
+      <el-tabs type="border-card">
+        <el-tab-pane label="采购项目">
+          <material-purchase-order-items v-if="orderDetail.data" :order="orderDetail.data" @saved="handleItemsSaved"/>
+        </el-tab-pane>
+        <el-tab-pane label="采购合同">
+          <material-purchase-order-contract v-if="orderDetail.data"
+                                            :contract="orderDetail.data.materialPurchaseContract!"
+                                            :order-id="orderDetail.data.id!"
+                                            :order-status="orderDetail.data.status"
+                                            @saved="loadOrder"
+                                            @submitted="loadOrder"
+                                            @revoked="loadOrder"/>
+        </el-tab-pane>
+        <el-tab-pane label="送货通知">
+          <material-delivery-notes v-if="orderDetail.data" :order="orderDetail.data" @saved="handleItemsSaved"/>
+        </el-tab-pane>
+      </el-tabs>
+
     </div>
   </app-page>
 </template>
@@ -101,11 +145,13 @@ import AppPage from "@/framework/component/AppPage.vue";
 import type {MaterialPurchaseOrderDto} from "@/application/model/dto/MaterialPurchaseOrderDto.ts";
 import materialPurchaseOrderApi from "@/application/api/materialPurchaseOrderApi.ts";
 import notifier from "@/framework/util/Notifier.ts";
-import {Back, Check, Delete, Edit, FileText} from "@icon-park/vue-next";
+import {Back, Check, Close, Delete, Edit, FileText} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 // @ts-ignore
 import MaterialPurchaseOrderItems from "@/application/view/component/purchase/MaterialPurchaseOrderItems.vue";
+// @ts-ignore
+import MaterialDeliveryNotes from "@/application/view/component/purchase/MaterialDeliveryNotes.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import SupplierSelect from "@/application/view/component/select/SupplierSelect.vue";
 import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
@@ -116,8 +162,9 @@ import {get} from "@vueuse/core";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import materialPurchaseOrderUtils from "@/application/service/MaterialPurchaseOrderService.ts";
 import type {MaterialPurchaseItemDto} from "@/application/model/dto/MaterialPurchaseItemDto.ts";
-import type CompanyProfileDto from "@/application/model/dto/CompanyProfileDto.ts";
-import companyProfileApi from "@/application/api/companyProfileApi.ts";
+import utils from "@/framework/util/Utils.ts";
+import AppFieldSet from "@/framework/component/AppFieldSet.vue";
+import MaterialPurchaseOrderContract from "@/application/view/component/purchase/MaterialPurchaseOrderContract.vue";
 
 const props = defineProps<{
   id: number;
@@ -128,7 +175,6 @@ const emits = defineEmits(['saved', 'submit', 'deleted'])
 const orderDetail = useDataDetail<MaterialPurchaseOrderDto>()
 const orderForm = useTemplateRef<FormInstance>('orderForm')
 const purchaseItems = ref<MaterialPurchaseItemDto[]>([])
-const companyProfiles = ref<CompanyProfileDto[]>([])
 
 const totalQuantity = computed(() => {
   if (!purchaseItems.value || purchaseItems.value.length === 0) {
@@ -138,16 +184,34 @@ const totalQuantity = computed(() => {
     .reduce((sum, item) => sum + (item.quantity || 0), 0);
 })
 
+const getStyleNos = (): string[] => {
+  if (!purchaseItems.value || purchaseItems.value.length === 0) {
+    return [];
+  }
+  const styleNos = new Set<string>();
+  purchaseItems.value.forEach(item => {
+    if (item.salesOrderStyleNo) {
+      styleNos.add(item.salesOrderStyleNo);
+    }
+  });
+  return Array.from(styleNos).sort();
+}
+
+const getMaterialCategoryTagType = (): string => {
+  const category = orderDetail.data?.materialCategory;
+  if (!category) return 'info';
+  const categoryEntry = SysDictionary.MaterialCategory.findEntry(category);
+  return categoryEntry?.type || 'info';
+}
+
 const loadOrder = async () => {
   try {
     orderDetail.startLoading();
-    await loadCompanyProfiles();
     const order = await materialPurchaseOrderApi.getById(props.id);
     orderDetail.load(order)
     // 加载采购项目列表以计算采购数量
     if (order.id) {
-      const items = await materialPurchaseOrderApi.listItems(order.id);
-      purchaseItems.value = items;
+      purchaseItems.value = await materialPurchaseOrderApi.listItems(order.id);
       // 更新订单的采购数量
       orderDetail.data.quantity = totalQuantity.value;
     }
@@ -163,8 +227,7 @@ const handleItemsSaved = async () => {
   // 重新加载采购项目列表以更新采购数量
   if (orderDetail.data?.id) {
     try {
-      const items = await materialPurchaseOrderApi.listItems(orderDetail.data.id);
-      purchaseItems.value = items;
+      purchaseItems.value = await materialPurchaseOrderApi.listItems(orderDetail.data.id);
       // 更新订单的采购数量
       orderDetail.data.quantity = totalQuantity.value;
     } catch (error) {
@@ -172,15 +235,6 @@ const handleItemsSaved = async () => {
     }
   }
   await loadOrder();
-};
-
-const loadCompanyProfiles = async () => {
-  try {
-    const result = await companyProfileApi.query({} as any, {page: 0, size: 200});
-    companyProfiles.value = result.items || [];
-  } catch (error) {
-    console.error('加载公司抬头失败:', error);
-  }
 };
 
 const handleSaveOrder = async () => {
@@ -211,6 +265,24 @@ const handleSubmit = async () => {
     notifier.messageSuccess('采购订单提交成功');
     emits('submit');
     await loadOrder()
+  } finally {
+    orderDetail.finishWriting();
+  }
+};
+
+const handleRevoke = async () => {
+  try {
+    await notifier.messageConfirm('确认撤销该采购订单吗？');
+    orderDetail.startWriting();
+    const resp = await materialPurchaseOrderApi.revoke(orderDetail.data!.id!);
+    orderDetail.merge(resp);
+    orderDetail.endEdit();
+    notifier.messageSuccess('采购订单撤销成功');
+    emits('saved');
+    await loadOrder();
+  } catch (error) {
+    console.error('撤销采购订单失败:', error);
+    notifier.messageError('撤销失败: ' + (error as Error).message);
   } finally {
     orderDetail.finishWriting();
   }

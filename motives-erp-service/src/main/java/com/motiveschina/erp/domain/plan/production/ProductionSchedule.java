@@ -2,8 +2,6 @@ package com.motiveschina.erp.domain.plan.production;
 
 import com.motiveschina.erp.domain.common.partner.Factory;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.framework.core.ErrorCode;
-import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -24,7 +22,6 @@ import java.util.Optional;
 @Setter(AccessLevel.PROTECTED)
 @FieldNameConstants
 public class ProductionSchedule {
-    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -61,13 +58,6 @@ public class ProductionSchedule {
      */
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductionScheduleItem> items = new ArrayList<>();
-
-    /**
-     * 排产状态
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false, length = 20)
-    private ProductionScheduleStatus status = ProductionScheduleStatus.DRAFT;
 
     /**
      * 交期
@@ -117,24 +107,28 @@ public class ProductionSchedule {
     @Column(name = "contracted", nullable = false)
     private Boolean contracted = false;
 
+    /**
+     * 创建排产记录
+     *
+     * @param plan    生产计划
+     * @param factory 工厂
+     * @return 排产记录
+     */
+    public static ProductionSchedule create(ProductionPlan plan, Factory factory) {
+        var schedule = new ProductionSchedule();
+        schedule.plan = plan;
+        schedule.salesOrderId = plan.getSalesOrderId();
+        schedule.factory = factory;
+        schedule.setItems(new ArrayList<>());
+        return schedule;
+    }
+
     public ProductionSchedule setItems(List<ProductionScheduleItem> items) {
         this.items.clear();
         this.items.addAll(items);
         this.items.forEach(item -> item.setSchedule(this));
         this.tidy();
         return this;
-    }
-
-    public void submit() {
-        this.status = ProductionScheduleStatus.SUBMITTED;
-    }
-
-    public void cancel() {
-        this.status = ProductionScheduleStatus.CANCELLED;
-    }
-
-    public boolean isEffective() {
-        return this.status == ProductionScheduleStatus.SUBMITTED;
     }
 
     public Optional<ProductionScheduleItem> findItem(Long itemId) {
@@ -152,9 +146,7 @@ public class ProductionSchedule {
 
     public ProductionSchedule withPlan(ProductionPlan plan) {
         this.plan = plan;
-        if (plan != null) {
-            this.salesOrderId = plan.getSalesOrderId();
-        }
+        this.salesOrderId = plan.getSalesOrderId();
         return this;
     }
 
@@ -180,13 +172,9 @@ public class ProductionSchedule {
         this.contractId = contractId;
         this.contractNo = contractNo;
         this.contracted = true;
-        this.status = ProductionScheduleStatus.EFFECTIVE;
     }
 
     public void releaseContract() {
-        if (this.contracted) {
-            this.status = ProductionScheduleStatus.SUBMITTED;
-        }
         this.contractId = null;
         this.contractNo = null;
         this.contracted = false;
@@ -203,5 +191,4 @@ public class ProductionSchedule {
         this.totalAmount = this.unitPrice.multiply(BigDecimal.valueOf(this.quantity))
             .setScale(DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP);
     }
-
 }

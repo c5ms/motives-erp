@@ -1,15 +1,15 @@
 <template>
   <app-panel :icon="List">
     <template #title>
-      <span>合同项目</span>
+      <span>排产项目</span>
     </template>
     <template #buttons>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Plan" @click="handleAddSchedule()" :disabled="isReadonly">添加排产</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Plan" @click="handleAddSchedule()" :disabled="!permissions.add()">添加排产</el-button>
     </template>
     <el-table :data="items" border empty-text="暂无合同项目" native-scrollbar row-key="id" show-overflow-tooltip>
       <el-table-column label="排产ID" prop="scheduleId" width="100" align="right"/>
       <el-table-column label="订单编号" prop="salesOrder.no" width="120" v-slot="{row}">
-        <sales-order-detail-dialog v-if="row.salesOrder?.no" :no="row.salesOrder.no"/>
+        <sales-order-detail-link v-if="row.salesOrder?.no" :no="row.salesOrder.no"/>
       </el-table-column>
       <el-table-column label="客户订单号" width="150" v-slot="{row}">
         {{ row.salesOrder?.customerOrderNo }}{{ row.salesOrder?.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '' }}
@@ -27,7 +27,7 @@
         {{ row.totalAmount ? utils.formatter.money(row.totalAmount,{currency: row.currency}) : '' }}
       </el-table-column>
       <el-table-column label="操作" width="100" fixed="right" align="center" v-slot="{row}">
-        <el-button type="danger" :icon="Delete" @click="handleDeleteItem(row)" :loading="loading.isLoading" :disabled="isReadonly">删除</el-button>
+        <el-button type="danger" :icon="Delete" @click="handleDeleteItem(row)" :loading="loading.isLoading" :disabled="!permissions.delete(row)">删除</el-button>
       </el-table-column>
     </el-table>
     <div class="mt-2 text-right bg-white p-2">
@@ -53,14 +53,13 @@
         <el-table-column type="selection" width="55" align="center"/>
         <el-table-column label="ID" prop="id" width="80" />
         <el-table-column label="订单编号" prop="salesOrder.no" width="120" v-slot="{row}">
-          <sales-order-detail-dialog v-if="row.salesOrder?.no" :no="row.salesOrder.no"/>
+          <sales-order-detail-link v-if="row.salesOrder?.no" :no="row.salesOrder.no"/>
         </el-table-column>
         <el-table-column label="客户订单号" width="150" v-slot="{row}">
           {{ row.salesOrder?.customerOrderNo }}{{ row.salesOrder?.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '' }}
         </el-table-column>
         <el-table-column label="款号" prop="salesOrder.styleNo" width="100"/>
         <el-table-column label="数量" prop="quantity" width="100" align="right"/>
-        <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ProductionScheduleStatus)"/>
         <el-table-column label="交期" prop="deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
         <el-table-column label="单价" prop="unitPrice" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
         <el-table-column label="币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
@@ -96,7 +95,7 @@ import {SystemFormats} from "@/application/common/const.ts";
 import ProductionContractStatus from "@/application/model/enums/ProductionContractStatus.ts";
 import utils from "@/framework/util/Utils.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import SalesOrderDetailDialog from "@/application/view/component/order/SalesOrderDetailDialog.vue";
+import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
 
 const props = defineProps<{
   items: ProductionContractItemDto[];
@@ -104,9 +103,14 @@ const props = defineProps<{
   contractStatus?: string;
 }>()
 
-const isReadonly = computed(() => {
-  return props.contractStatus === ProductionContractStatus.EFFECTIVE.name;
-})
+const permissions = {
+  add() {
+    return props.contractStatus === ProductionContractStatus.DRAFT.name || props.contractStatus === ProductionContractStatus.REVOKED.name;
+  },
+  delete(item: ProductionContractItemDto) {
+    return (props.contractStatus === ProductionContractStatus.DRAFT.name || props.contractStatus === ProductionContractStatus.REVOKED.name) && !!item.id;
+  }
+}
 
 const totalQuantity = computed(() => {
   if (!props.items || !Array.isArray(props.items)) {
@@ -151,6 +155,10 @@ const scheduleGrid = useDataGrid<ProductionScheduleDto>()
 const scheduleTable = useTemplateRef<{toggleRowSelection: (row: ProductionScheduleDto) => void}>('scheduleTable')
 
 const handleAddSchedule = () => {
+  if (!permissions.add()) {
+    Notifier.messageWarning('合同已生效，不允许添加排产')
+    return
+  }
   if (!props.contractId) {
     Notifier.messageWarning('请先保存合同')
     return
@@ -198,15 +206,16 @@ const handleConfirmScheduleSelect = async () => {
     Notifier.messageSuccess('添加成功')
     showScheduleSelector.value = false
     emits('saved')
-  } catch (error) {
-    console.error('添加排产失败:', error)
-    Notifier.messageError('添加失败')
-  } finally {
+  }  finally {
     loading.finishLoading()
   }
 }
 
 const handleDeleteItem = async (row: ProductionContractItemDto) => {
+  if (!permissions.delete(row)) {
+    Notifier.messageWarning('合同已生效，不允许删除合同项')
+    return
+  }
   if (!row.id || !props.contractId) {
     return
   }
@@ -216,10 +225,7 @@ const handleDeleteItem = async (row: ProductionContractItemDto) => {
     await productionContractApi.removeItem(props.contractId, row.id)
     Notifier.messageSuccess('删除成功')
     emits('saved')
-  } catch (error) {
-    console.error('删除合同项失败:', error)
-    Notifier.messageError('删除失败')
-  } finally {
+  }  finally {
     loading.finishLoading()
   }
 }

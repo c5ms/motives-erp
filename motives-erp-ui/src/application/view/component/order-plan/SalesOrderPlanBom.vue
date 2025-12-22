@@ -5,31 +5,31 @@
       <span v-if="isFabric">面料清单</span>
     </template>
     <template #buttons>
-      <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing">保存</el-button>
+      <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing" :disabled="salesOrderPlanService.isClosed(props.plan)">保存</el-button>
       <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addNew()">添加</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addNew()" :disabled="salesOrderPlanService.isClosed(props.plan)">添加</el-button>
     </template>
-    <el-table :data="editableItems" border empty-text="暂无面料项目" :row-class-name="getRowClass" @row-dblclick="(row:EditableItem<SalesOrderMaterialDto>)=>handleStartEdit(row)" native-scrollbar key="item.id">
+    <el-table :data="editableItems" border empty-text="暂无面料项目" :row-class-name="getRowClass" @row-dblclick="(row:EditableItem<SalesOrderMaterialDto>)=>{if(!salesOrderPlanService.isClosed(props.plan)) handleStartEdit(row)}" native-scrollbar key="item.id">
       <el-table-column label="#" width="60" prop="item.id" :formatter="appGridFormatter.onEmpty('新')" fixed="left" v-slot="{row}">
         <app-array-editor-state :item="row"/>
         <span> {{ row.item.id }}</span>
       </el-table-column>
       <el-table-column label="部位" width="120" v-slot="{row}" fixed="left">
-        <inline-editor type="textarea" border :is-editing="row.isEditing" v-model="row.item.part" @change="markChanged(row)" CLASS="h-18 line-clamp-3"/>
+        <inline-editor type="textarea" border :is-editing="row.isEditing && !salesOrderPlanService.isClosed(props.plan)" v-model="row.item.part" @change="markChanged(row)" CLASS="h-18 line-clamp-3"/>
       </el-table-column>
       <el-table-column label="物料" width="200" v-slot="{row}" fixed="left">
         <div>
           <inline-edit-property label="物料">
-            <material-select v-if="row.isEditing" v-model="row.item.materialId" :category="props.category" @select="mat=>handleSelectMat( row,mat)"/>
+            <material-select v-if="row.isEditing && !salesOrderPlanService.isClosed(props.plan)" v-model="row.item.materialId" :category="props.category" @select="mat=>handleSelectMat( row,mat)"/>
             <span v-else>{{ row.item.material?.name || '-' }}</span>
           </inline-edit-property>
           <inline-edit-property label="规格">
-            <inline-editor :is-editing="row.isEditing" v-model="row.item.specification" @change="markChanged(row)"/>
+            <inline-editor :is-editing="row.isEditing && !salesOrderPlanService.isClosed(props.plan)" v-model="row.item.specification" @change="markChanged(row)"/>
           </inline-edit-property>
         </div>
       </el-table-column>
       <el-table-column label="成分" width="200" v-slot="{row}">
-        <inline-editor type="textarea" border :is-editing="row.isEditing" v-model="row.item.composition" @change="markChanged(row)" CLASS="h-18 line-clamp-3"/>
+        <inline-editor type="textarea" border :is-editing="row.isEditing && !salesOrderPlanService.isClosed(props.plan)" v-model="row.item.composition" @change="markChanged(row)" CLASS="h-18 line-clamp-3"/>
       </el-table-column>
       <el-table-column label="参数" width="200" v-slot="{row}" v-if="false">
         <inline-edit-property label="幅宽">
@@ -44,17 +44,17 @@
           <div class="flex-1">
             <inline-edit-property label="用量">
               <div class="flex items-center space-x-1">
-                <inline-editor :is-editing="row.isEditing" type="number" :disabled="row.item.isConsumptionSeparated" v-model="row.item.consumption" @change="markChanged(row)">
+                <inline-editor :is-editing="row.isEditing && !salesOrderPlanService.isClosed(props.plan)" type="number" :disabled="row.item.isConsumptionSeparated || salesOrderPlanService.isClosed(props.plan)" v-model="row.item.consumption" @change="markChanged(row)">
                   <template #suffix>
                     <app-dict-render :dictionary="bizDictionary.MaterialUnit" v-if="row.item.material" :value="row.item.material.unit" plain/>
                   </template>
                 </inline-editor>
-                <el-checkbox v-model="row.item.isConsumptionSeparated" :disabled="!row.isEditing " @change="markChanged(row)">分量</el-checkbox>
+                <el-checkbox v-model="row.item.isConsumptionSeparated" :disabled="!row.isEditing || salesOrderPlanService.isClosed(props.plan)" @change="markChanged(row)">分量</el-checkbox>
               </div>
             </inline-edit-property>
             <inline-edit-property label="损耗">
               <div class="flex items-center space-x-1">
-                <inline-editor :is-editing="row.isEditing" type="number" v-model="row.item.lossRate" @change="markChanged(row)"/>
+                <inline-editor :is-editing="row.isEditing && !salesOrderPlanService.isClosed(props.plan)" type="number" v-model="row.item.lossRate" @change="markChanged(row)"/>
                 <span>%</span>
               </div>
             </inline-edit-property>
@@ -62,17 +62,17 @@
           <div class="flex-1">
             <inline-edit-property label="颜色">
               <div class="flex  items-center space-x-1">
-                <inline-editor :is-editing="row.isEditing"
-                               :disabled="row.item.isColorSeparated"
+                <inline-editor :is-editing="row.isEditing && !salesOrderPlanService.isClosed(props.plan)"
+                               :disabled="row.item.isColorSeparated || salesOrderPlanService.isClosed(props.plan)"
                                v-model="row.item.color"
                                @change="markChanged(row)"/>
-                <el-checkbox v-model="row.item.isColorSeparated" :disabled="!row.isEditing " @change="markChanged(row)">分色</el-checkbox>
+                <el-checkbox v-model="row.item.isColorSeparated" :disabled="!row.isEditing || salesOrderPlanService.isClosed(props.plan)" @change="markChanged(row)">分色</el-checkbox>
               </div>
             </inline-edit-property>
             <inline-edit-property label="尺码" >
               <div class="flex  items-center space-x-1" v-if="isAccessory">
-                <inline-editor :is-editing="row.isEditing" :disabled="row.item.isSizeSeparated || !isAccessory" v-model="row.item.size" @change="markChanged(row)"/>
-                <el-checkbox v-model="row.item.isSizeSeparated" :disabled="!row.isEditing || !isAccessory " @change="markChanged(row)">分码</el-checkbox>
+                <inline-editor :is-editing="row.isEditing && !salesOrderPlanService.isClosed(props.plan)" :disabled="row.item.isSizeSeparated || !isAccessory || salesOrderPlanService.isClosed(props.plan)" v-model="row.item.size" @change="markChanged(row)"/>
+                <el-checkbox v-model="row.item.isSizeSeparated" :disabled="!row.isEditing || !isAccessory || salesOrderPlanService.isClosed(props.plan)" @change="markChanged(row)">分码</el-checkbox>
               </div>
               <div v-else class="text-gray-300">
                 不支持
@@ -84,7 +84,7 @@
       <el-table-column label="配色" align="center" label-class-name="bg-blue-100">
         <div v-if="props.plan.colors?.length==0">无订单可配置</div>
         <el-table-column v-for="(color) in props.plan.colors" :label="color" width="80" v-slot="{row}">
-          <inline-editor :is-editing="row.isEditing && row.item.isColorSeparated"
+          <inline-editor :is-editing="row.isEditing && row.item.isColorSeparated && !salesOrderPlanService.isClosed(props.plan)"
                          type="textarea"
                          border
                          CLASS="h-18 line-clamp-3"
@@ -96,7 +96,7 @@
       <el-table-column label="配码" align="center" label-class-name="bg-blue-100" v-if="isAccessory">
         <div v-if="props.plan.sizes?.length==0">无订单可配置</div>
         <el-table-column v-for="(size) in props.plan.sizes" :label="size" width="80" v-slot="{row}">
-          <inline-editor :is-editing="row.isEditing && row.item.isSizeSeparated"
+          <inline-editor :is-editing="row.isEditing && row.item.isSizeSeparated && !salesOrderPlanService.isClosed(props.plan)"
                          type="textarea"
                          border
                          CLASS="h-18 line-clamp-3"
@@ -107,7 +107,7 @@
       <el-table-column label="用量" align="center" label-class-name="bg-green-100">
         <div v-if="props.plan.sizes?.length==0">无订单可配置</div>
         <el-table-column v-for="(size) in props.plan.sizes" :label="size" width="80" v-slot="{row}">
-          <inline-editor :is-editing="row.isEditing && row.item.isConsumptionSeparated"
+          <inline-editor :is-editing="row.isEditing && row.item.isConsumptionSeparated && !salesOrderPlanService.isClosed(props.plan)"
                          type="number"
                          border
                          :precision="2"
@@ -130,10 +130,10 @@
       </el-table-column>
       <el-table-column label="操作" width="120" align="center" v-slot="{row}" fixed="right">
         <el-button-group>
-          <el-button type="success" :icon="Check" @click="handleSubmit(row)" :loading="loading.isLoading" v-if="!isAnyEditing && SalesOrderMaterialService.canSubmit(row.item)"/>
-          <el-button type="danger" :icon="Close" @click="handleRevoke(row)" :loading="loading.isLoading" v-if="!isAnyEditing && SalesOrderMaterialService.canRevoke(row.item)"/>
-          <el-button type="primary" :icon="Edit" @click="handleStartEdit(row)" :disabled="row.isEditing || !SalesOrderMaterialService.canEdit(row.item)"/>
-          <el-button type="warning" :icon="Delete" @click="handleDelete(row)" :disabled="!SalesOrderMaterialService.canDelete(row.item)"/>
+          <el-button type="success" :icon="Check" @click="handleSubmit(row)" :loading="loading.isLoading" v-if="!isAnyEditing && SalesOrderMaterialService.canSubmit(row.item)" :disabled="salesOrderPlanService.isClosed(props.plan)"/>
+          <el-button type="danger" :icon="Close" @click="handleRevoke(row)" :loading="loading.isLoading" v-if="!isAnyEditing && SalesOrderMaterialService.canRevoke(row.item)" :disabled="salesOrderPlanService.isClosed(props.plan)"/>
+          <el-button type="primary" :icon="Edit" @click="handleStartEdit(row)" :disabled="row.isEditing || !SalesOrderMaterialService.canEdit(row.item) || salesOrderPlanService.isClosed(props.plan)"/>
+          <el-button type="warning" :icon="Delete" @click="handleDelete(row)" :disabled="!SalesOrderMaterialService.canDelete(row.item) || salesOrderPlanService.isClosed(props.plan)"/>
         </el-button-group>
       </el-table-column>
     </el-table>
@@ -166,6 +166,7 @@ import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import salesOrderPlanService from "@/application/service/SalesOrderPlanService.ts";
 
 const props = defineProps<{
   plan: SalesOrderPlanDto;

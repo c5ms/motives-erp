@@ -1,7 +1,6 @@
 import type CustomerVo from "@/application/model/vo/CustomerVo.ts";
 import type SalesOrderVo from "@/application/model/vo/SalesOrderVo.ts";
 import type ProductionPlanItemDto from "@/application/model/dto/ProductionPlanItemDto.ts";
-import type ProductionScheduleDto from "@/application/model/dto/ProductionScheduleDto.ts";
 
 export default interface ProductionPlanDto {
   id?: number;
@@ -20,5 +19,4 @@ export default interface ProductionPlanDto {
   produced?: number;
   totalAmount?: number;
   items?: ProductionPlanItemDto[];
-  schedules?: ProductionScheduleDto[];
 }
