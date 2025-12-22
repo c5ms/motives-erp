@@ -9,7 +9,11 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+import org.apache.commons.collections4.CollectionUtils;
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "settlement")
@@ -89,7 +93,6 @@ public class Settlement extends AbstractDomainRoot {
     /**
      * 是否存在其他费用
      */
-    //todo 其他费用需要从合同那边取过来
     @Column(name = "has_other_fee")
     private Boolean hasOtherFee;
 
@@ -98,7 +101,6 @@ public class Settlement extends AbstractDomainRoot {
      */
     @Column(name = "other_fee_settled")
     private Boolean otherFeeSettled;
-
 
     /**
      * 已结算物料列表
@@ -124,6 +126,55 @@ public class Settlement extends AbstractDomainRoot {
     public void rollback() {
         AssertionUtils.must(this.status == SettlementStatus.COMPLETED, INVALID_STATUS);
         this.status = SettlementStatus.PENDING;
+    }
+
+    public void calculateFee() {
+        var settlementAmount = BigDecimal.ZERO;
+        var deductionAmount = BigDecimal.ZERO;
+        var additionAmount = BigDecimal.ZERO;
+
+        if (CollectionUtils.isNotEmpty(this.orders)) {
+            for (var order : this.orders) {
+                if (order != null && order.getFee() != null) {
+                    var orderFee = order.getFee();
+                    if (orderFee.getTotalAmount() != null) {
+                        settlementAmount = settlementAmount.add(orderFee.getTotalAmount());
+                    }
+                    if (orderFee.getDeductionAmount() != null) {
+                        deductionAmount = deductionAmount.add(orderFee.getDeductionAmount());
+                    }
+                    if (orderFee.getAdditionAmount() != null) {
+                        additionAmount = additionAmount.add(orderFee.getAdditionAmount());
+                    }
+                }
+            }
+        }
+
+        this.fee.setSettlementAmount(settlementAmount);
+        this.fee.setDeductionAmount(deductionAmount);
+        this.fee.setAdditionAmount(additionAmount);
+    }
+
+    public void updateSettledQuantity() {
+        if (CollectionUtils.isEmpty(this.orders) || CollectionUtils.isEmpty(this.items)) {
+            return;
+        }
+
+        Map<Long, BigDecimal> quantityMap = this.orders.stream()
+            .filter(order -> order != null && CollectionUtils.isNotEmpty(order.getItems()))
+            .flatMap(order -> order.getItems().stream())
+            .filter(item -> item != null && item.getPurchaseOrderItemId() != null && item.getQuantity() != null)
+            .collect(Collectors.groupingBy(
+                SettlementOrderItem::getPurchaseOrderItemId,
+                Collectors.reducing(BigDecimal.ZERO, SettlementOrderItem::getQuantity, BigDecimal::add)
+            ));
+
+        for (var settlementItem : this.items) {
+            if (settlementItem != null && settlementItem.getPurchaseOrderItemId() != null) {
+                BigDecimal totalQuantity = quantityMap.getOrDefault(settlementItem.getPurchaseOrderItemId(), BigDecimal.ZERO);
+                settlementItem.setSettledQuantity(totalQuantity);
+            }
+        }
     }
 
 }

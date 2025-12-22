@@ -23,14 +23,6 @@ const purchaseSettlementApi = {
     return http.get<PurchaseSettlementItemDto[]>("purchaseSettlement.items", params);
   },
 
-  adjustItems(settlementId: number, items: Array<{id: number; adjustedPrice: number | null; adjustedQuantity: number | null}>) {
-    return http.post<void>(`purchaseSettlement.adjustItems?settlementId=${settlementId}`, items);
-  },
-
-  listItems(settlementId: number) {
-    return http.get<PurchaseSettlementItemDto[]>("purchaseSettlement.items", {settlementId});
-  },
-
   createOrder(command: {settlementId: number; amount?: number | null; currency?: string; paymentMethod?: string; remark?: string | null}) {
     return http.post<SettlementOrderDto>("purchaseSettlement.createOrder", command);
   },

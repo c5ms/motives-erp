@@ -1,7 +1,6 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.command.SettlementOrderCommand;
-import com.motiveschina.erp.application.model.command.PurchaseSettlementItemAdjustCommand;
 import com.motiveschina.erp.application.model.command.SettlementOrderItemsCommand;
 import com.motiveschina.erp.application.model.command.OtherFeeSettledCommand;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
@@ -18,7 +17,6 @@ import com.motiveschina.erp.domain.financial.SettlementStatus;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -53,13 +51,6 @@ public class PurchaseSettlementService {
         return Optional.of(settlementRepository.require(settlementId));
     }
 
-    @Transactional
-    public void adjustItems(Long settlementId, List<PurchaseSettlementItemAdjustCommand> commands) {
-        if (settlementId == null || commands == null || commands.isEmpty()) {
-            return;
-        }
-        // 目前仅接受前端传入的数据，不做具体业务处理
-    }
 
     @Transactional(rollbackFor = Exception.class)
     public SettlementOrder submitOrder(Long orderId) {
@@ -108,7 +99,12 @@ public class PurchaseSettlementService {
         order.setNo(ServiceUtils.nextNo(NoType.SETTLEMENT_ORDER));
         order.setSettlement(settlement);
         order.setType(settlement.getType());
-        order.getFee().setTotalAmount(BigDecimal.ZERO);
+        var fee = order.getFee();
+        fee.setTotalAmount(BigDecimal.ZERO);
+        fee.setAmount(BigDecimal.ZERO);
+        fee.setOtherAmount(BigDecimal.ZERO);
+        fee.setDeductionAmount(BigDecimal.ZERO);
+        fee.setAdditionAmount(BigDecimal.ZERO);
         order.setCurrency(settlement.getCurrency());
         order.setPaymentMethod(settlement.getPaymentMethod());
         order.setStatus(SettlementOrderStatus.UNSETTLED);
@@ -118,7 +114,6 @@ public class PurchaseSettlementService {
 
     @Transactional(rollbackFor = Exception.class)
     public void saveOrderItems(SettlementOrderItemsCommand command) {
-        //todo ai写的 需要 review,需要更新已结算数量
         var settlement = settlementRepository.require(command.getSettlementId());
         AssertionUtils.must(settlement.getStatus() != SettlementStatus.COMPLETED, SettlementOrder.SETTLEMENT_COMPLETED);
 
@@ -169,6 +164,11 @@ public class PurchaseSettlementService {
 
             settlementOrderItemRepository.save(item);
         }
+
+        settlement.getOrders().size();
+        settlement.getItems().size();
+        settlement.updateSettledQuantity();
+        settlementRepository.save(settlement);
     }
 
     @Transactional(rollbackFor = Exception.class)

@@ -62,13 +62,6 @@ public class PurchaseSettlementController {
             .orElse(Collections.emptyList());
     }
 
-    @Operation(summary = "调整结算项价格和数量")
-    @PostMapping("purchaseSettlement.adjustItems")
-    public void adjustItems(@Parameter(description = "结算ID") @RequestParam Long settlementId,
-                            @Valid @RequestBody List<PurchaseSettlementItemAdjustCommand> commands) {
-        purchaseSettlementService.adjustItems(settlementId, commands);
-    }
-
     @Operation(summary = "创建结算单")
     @PostMapping("purchaseSettlement.createOrder")
     public SettlementOrderDto createOrder(@Valid @RequestBody SettlementOrderCommand command) {

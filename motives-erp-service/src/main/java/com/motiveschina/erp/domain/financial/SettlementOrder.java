@@ -82,7 +82,6 @@ public class SettlementOrder extends AbstractDomainRoot {
     @Column(name = "status", length = 20)
     private SettlementOrderStatus status = SettlementOrderStatus.UNSETTLED;
 
-
     /**
      * 备注
      */
@@ -94,6 +93,12 @@ public class SettlementOrder extends AbstractDomainRoot {
      */
     @OneToMany(mappedBy = "settlementOrder", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<SettlementOrderItem> items = Lists.newArrayList();
+
+    /**
+     * 扣补款费用明细
+     */
+    @OneToMany(mappedBy = "settlementOrder", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<SettlementOrderFeeDetail> feeDetails = Lists.newArrayList();
 
     public void submit() {
         AssertionUtils.must(this.status == SettlementOrderStatus.UNSETTLED, INVALID_STATUS);
