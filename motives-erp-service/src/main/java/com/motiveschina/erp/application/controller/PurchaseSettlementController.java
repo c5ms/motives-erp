@@ -2,12 +2,13 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.PurchaseSettlementConverter;
 import com.motiveschina.erp.application.model.command.SettlementOrderCommand;
-import com.motiveschina.erp.application.model.command.PurchaseSettlementItemAdjustCommand;
 import com.motiveschina.erp.application.model.command.SettlementOrderItemsCommand;
+import com.motiveschina.erp.application.model.command.SettlementOrderFeeDetailsCommand;
 import com.motiveschina.erp.application.model.command.OtherFeeSettledCommand;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementItemDto;
 import com.motiveschina.erp.application.model.dto.SettlementOrderDto;
+import com.motiveschina.erp.application.model.dto.SettlementOrderFeeDetailDto;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
 import com.motiveschina.erp.application.service.PurchaseSettlementService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -106,6 +107,28 @@ public class PurchaseSettlementController {
     @PostMapping("purchaseSettlement.updateOtherFeeSettled")
     public void updateOtherFeeSettled(@Valid @RequestBody OtherFeeSettledCommand command) {
         purchaseSettlementService.updateOtherFeeSettled(command);
+    }
+
+    @Operation(summary = "查询扣补款明细列表")
+    @GetMapping("purchaseSettlement.feeDetails")
+    public List<SettlementOrderFeeDetailDto> feeDetails(@Parameter(description = "结算单ID") @RequestParam Long settlementOrderId) {
+        return purchaseSettlementService.feeDetails(settlementOrderId)
+            .stream()
+            .map(purchaseSettlementConverter::toFeeDetailDto)
+            .toList();
+    }
+
+    @Operation(summary = "保存结算单扣补款明细")
+    @PostMapping("purchaseSettlement.saveOrderFeeDetails")
+    public void saveOrderFeeDetails(@Valid @RequestBody SettlementOrderFeeDetailsCommand command) {
+        purchaseSettlementService.saveOrderFeeDetails(command);
+    }
+
+    @Operation(summary = "删除结算单扣补款明细")
+    @PostMapping("purchaseSettlement.deleteOrderFeeDetails")
+    public void deleteOrderFeeDetails(@Parameter(description = "结算单ID") @RequestParam Long settlementOrderId,
+                                      @RequestBody List<Long> detailIds) {
+        purchaseSettlementService.deleteOrderFeeDetails(settlementOrderId, detailIds);
     }
 }
 

@@ -2,9 +2,7 @@ package com.motiveschina.erp.domain.financial;
 
 
 import com.google.common.collect.Lists;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.No;
-import com.motiveschina.erp.domain.financial.SettlementStatus;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
@@ -13,6 +11,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+import org.apache.commons.collections4.CollectionUtils;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -104,6 +103,65 @@ public class SettlementOrder extends AbstractDomainRoot {
         AssertionUtils.must(this.status == SettlementOrderStatus.UNSETTLED, INVALID_STATUS);
         AssertionUtils.must(this.settlement != null && this.settlement.getStatus() != SettlementStatus.COMPLETED, SETTLEMENT_COMPLETED);
         this.status = SettlementOrderStatus.SETTLED;
+    }
+
+    public void calculateFee() {
+        var amount = BigDecimal.ZERO;
+        if (CollectionUtils.isNotEmpty(this.items)) {
+            amount = this.items.stream()
+                .filter(item -> item != null && item.getTotalAmount() != null)
+                .map(SettlementOrderItem::getTotalAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        }
+
+        var otherAmount = BigDecimal.ZERO;
+        if (Boolean.TRUE.equals(this.hasOtherFee)) {
+            otherAmount = new BigDecimal("100");
+        }
+
+        var deductionAmount = BigDecimal.ZERO;
+        if (CollectionUtils.isNotEmpty(this.feeDetails)) {
+            deductionAmount = this.feeDetails.stream()
+                .filter(detail -> detail != null && detail.getType() == SettlementOrderFeeDetailType.DEDUCTION && detail.getFee() != null)
+                .map(SettlementOrderFeeDetail::getFee)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        }
+
+        var additionAmount = BigDecimal.ZERO;
+        if (CollectionUtils.isNotEmpty(this.feeDetails)) {
+            additionAmount = this.feeDetails.stream()
+                .filter(detail -> detail != null && detail.getType() == SettlementOrderFeeDetailType.ADDITION && detail.getFee() != null)
+                .map(SettlementOrderFeeDetail::getFee)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        }
+
+        var totalAmount = amount.add(otherAmount).subtract(deductionAmount).add(additionAmount);
+
+        this.fee.setAmount(amount);
+        this.fee.setOtherAmount(otherAmount);
+        this.fee.setDeductionAmount(deductionAmount);
+        this.fee.setAdditionAmount(additionAmount);
+        this.fee.setTotalAmount(totalAmount);
+    }
+
+    public List<SettlementOrderFeeDetail> removeFeeDetails(List<Long> detailIds) {
+        var removed = detailIds.stream()
+            .map(this::findFeeDetail)
+            .filter(java.util.Optional::isPresent)
+            .map(java.util.Optional::get)
+            .toList();
+        this.feeDetails.removeAll(removed);
+        calculateFee();
+        return removed;
+    }
+
+    public java.util.Optional<SettlementOrderFeeDetail> findFeeDetail(Long detailId) {
+        if (detailId == null) {
+            return java.util.Optional.empty();
+        }
+        return this.feeDetails.stream()
+            .filter(detail -> java.util.Objects.equals(detail.getId(), detailId))
+            .findFirst();
     }
 
 }

@@ -3,11 +3,13 @@ package com.motiveschina.erp.application.converter;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementItemDto;
 import com.motiveschina.erp.application.model.dto.SettlementOrderDto;
+import com.motiveschina.erp.application.model.dto.SettlementOrderFeeDetailDto;
 import com.motiveschina.erp.domain.financial.Settlement;
 import com.motiveschina.erp.domain.financial.SettlementOrder;
 import com.motiveschina.erp.domain.financial.SettlementOrderItem;
 import com.motiveschina.erp.domain.financial.SettlementOrderItemRepository;
 import com.motiveschina.erp.domain.financial.SettlementOrderRepository;
+import com.motiveschina.erp.domain.financial.SettlementOrderFeeDetail;
 import com.motiveschina.erp.domain.financial.SettlementRepository;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseDetailRepository;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseOrderRepository;
@@ -164,6 +166,21 @@ public class PurchaseSettlementConverter {
             .remark(order.getRemark())
             .createAt(order.getCreateAt())
             .updateAt(order.getUpdateAt())
+            .build();
+    }
+
+    public SettlementOrderFeeDetailDto toFeeDetailDto(SettlementOrderFeeDetail detail) {
+        if (detail == null) {
+            return null;
+        }
+        return SettlementOrderFeeDetailDto.builder()
+            .id(detail.getId())
+            .version(detail.getVersion())
+            .settlementOrderId(detail.getSettlementOrder() != null ? detail.getSettlementOrder().getId() : null)
+            .name(detail.getName())
+            .type(detail.getType())
+            .fee(detail.getFee())
+            .remark(detail.getRemark())
             .build();
     }
 }

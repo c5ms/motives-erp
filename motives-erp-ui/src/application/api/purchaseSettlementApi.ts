@@ -5,6 +5,8 @@ import type PurchaseSettlementDto from "@/application/model/dto/PurchaseSettleme
 import type PurchaseSettlementItemDto from "@/application/model/dto/PurchaseSettlementItemDto";
 import type SettlementOrderDto from "@/application/model/dto/SettlementOrderDto";
 import type SettlementOrderItemsCommand from "@/application/model/command/SettlementOrderItemsCommand";
+import type SettlementOrderFeeDetailDto from "@/application/model/dto/SettlementOrderFeeDetailDto";
+import type SettlementOrderFeeDetailsCommand from "@/application/model/command/SettlementOrderFeeDetailsCommand";
 
 const purchaseSettlementApi = {
   query(params: PurchaseSettlementQuery, page: PageQuery) {
@@ -49,6 +51,18 @@ const purchaseSettlementApi = {
 
   updateOtherFeeSettled(command: {settlementId: number; orderId: number; hasOtherFee: boolean}) {
     return http.post<void>("purchaseSettlement.updateOtherFeeSettled", command);
+  },
+
+  feeDetails(settlementOrderId: number) {
+    return http.get<SettlementOrderFeeDetailDto[]>("purchaseSettlement.feeDetails", {settlementOrderId});
+  },
+
+  saveOrderFeeDetails(command: SettlementOrderFeeDetailsCommand) {
+    return http.post<void>("purchaseSettlement.saveOrderFeeDetails", command);
+  },
+
+  deleteOrderFeeDetails(settlementOrderId: number, detailIds: number[]) {
+    return http.post<void>(`purchaseSettlement.deleteOrderFeeDetails?settlementOrderId=${settlementOrderId}`, detailIds);
   }
 };
 

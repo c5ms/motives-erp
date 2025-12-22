@@ -88,6 +88,17 @@
             @saved="loadPurchaseSettlement"
           />
         </el-tab-pane>
+        <el-tab-pane name="FEE_DETAIL">
+          <template #label>
+            <span>扣补款明细</span>
+          </template>
+          <purchase-settlement-fee-details
+            v-if="purchaseSettlementDetail"
+            :settlement="purchaseSettlementDetail"
+            :settlement-order-id="orderId"
+            @saved="loadPurchaseSettlement"
+          />
+        </el-tab-pane>
         <el-tab-pane name="OTHER">
           <template #label>
             <span>其他费用明细</span>
@@ -122,6 +133,7 @@ import AppDictRender from "@/framework/component/AppDictRender.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import PurchaseSettlementItems from "@/application/view/component/settlement/PurchaseSettlementItems.vue";
+import PurchaseSettlementFeeDetails from "@/application/view/component/settlement/PurchaseSettlementFeeDetails.vue";
 import PurchaseSettlementOtherFeeItems from "@/application/view/component/settlement/PurchaseSettlementOtherFeeItems.vue";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import SettlementOrderStatus from "@/application/model/enums/SettlementOrderStatus.ts";
