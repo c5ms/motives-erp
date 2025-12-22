@@ -60,7 +60,7 @@ public class SettlementManager {
         var settlement = new Settlement();
         settlement.setPurchaseOrderId(order.getId());
         settlement.setPurchaseOrderNo(order.getNo().toString());
-        settlement.setPurchaseContractNo(order.getCustomContractNo());
+        settlement.setPurchaseContractNo(order.getMaterialPurchaseContract().getCustomContractNo());
         var fee =  settlement.getFee();
         fee.setContractAmount(order.getMaterialPurchaseOrderFee().getTotalAmountWithTax());
         //todo 占位到时候改成order的getOtherAmount
@@ -79,7 +79,7 @@ public class SettlementManager {
         settlement.setOtherFeeSettled(Boolean.FALSE);
         settlement.setType(type);
         settlement.setCurrency(order.getCurrency());
-        settlement.setPaymentMethod(order.getPaymentMethod());
+        settlement.setPaymentMethod(order.getMaterialPurchaseContract().getPaymentMethod());
         settlement.setStatus(SettlementStatus.PENDING);
         if (CollectionUtils.isNotEmpty(order.getItems())) {
             List<SettlementItem> allSettlementItems = Lists.newArrayList();
