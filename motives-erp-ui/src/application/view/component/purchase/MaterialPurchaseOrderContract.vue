@@ -41,6 +41,9 @@
         <el-form-item label="税额" prop="taxAmount">
           <span>{{ contractDetail.data.taxAmount != null ? utils.formatter.money(contractDetail.data.taxAmount, {currency: currency}) : '-' }}</span>
         </el-form-item>
+        <el-form-item label="其他费用合计" prop="otherFeeTotal">
+          <span>{{ otherFeeTotal != null ? utils.formatter.money(otherFeeTotal, {currency: currency}) : '-' }}</span>
+        </el-form-item>
         <el-form-item label="合同状态" prop="status">
           <app-dict-render :dictionary="SysDictionary.MaterialPurchaseContractStatus" :value="contractDetail.data.status"/>
         </el-form-item>
@@ -103,6 +106,7 @@ import utils from "@/framework/util/Utils.ts";
 import type {MaterialPurchaseOrderDto} from "@/application/model/dto/MaterialPurchaseOrderDto";
 import type ClauseVo from "@/application/model/vo/ClauseVo.ts";
 import assets from '@/application/assets/index.ts'
+import type {MaterialPurchaseOtherFeeDto} from "@/application/model/dto/MaterialPurchaseOtherFeeDto.ts";
 
 const props = defineProps<{
   contract: MaterialPurchaseContractDto | null;
@@ -130,6 +134,25 @@ const canRegenerateContract = computed(() => {
 });
 
 const contractContent = ref<string>('');
+const otherFees = ref<MaterialPurchaseOtherFeeDto[]>([]);
+const otherFeeTotal = computed(() => {
+  return otherFees.value
+    .filter(fee => fee.status === 'EFFECTIVE')
+    .reduce((sum, fee) => sum + (fee.otherFee || 0), 0);
+});
+
+const loadOtherFees = async () => {
+  if (!props.orderId) {
+    otherFees.value = [];
+    return;
+  }
+  try {
+    otherFees.value = await materialPurchaseOrderApi.listOtherFees(props.orderId);
+  } catch (error) {
+    console.error('加载其他费用失败:', error);
+    otherFees.value = [];
+  }
+};
 
 const loadContractContent = async () => {
   const fileId = contractDetail.data?.contractFile?.id;
@@ -145,6 +168,12 @@ const loadContractContent = async () => {
     contractContent.value = '';
   }
 };
+
+watch(() => props.orderId, (newOrderId) => {
+  if (newOrderId) {
+    loadOtherFees();
+  }
+}, {immediate: true});
 
 watch([hasContract, () => contractDetail.data?.contractFile?.id], () => {
   if (hasContract.value) {
