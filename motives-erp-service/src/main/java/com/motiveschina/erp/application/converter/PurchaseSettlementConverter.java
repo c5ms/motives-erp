@@ -63,6 +63,7 @@ public class PurchaseSettlementConverter {
             .type(settlement.getType())
             .contractAmount(settlementFee.getContractAmount())
             .totalAmount(settlementFee.getTotalAmount())
+            .settlementAmount(settlementFee.getSettlementAmount())
             .deductionAmount(settlementFee.getDeductionAmount())
             .additionAmount(settlementFee.getAdditionAmount())
             .paidAmount(settlementFee.getPaidAmount())

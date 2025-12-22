@@ -19,7 +19,7 @@ public class SettlementFee {
 
 
     /**
-     * 合同金额(包含合同其他费用)
+     * 合同金额
      */
     @Column(name = "contract_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal contractAmount = BigDecimal.ZERO;
@@ -31,7 +31,7 @@ public class SettlementFee {
     private BigDecimal otherAmount = BigDecimal.ZERO;
 
     /**
-     * 应付总金额
+     * 应付总金额（初始化合同费用,后需要根据结算实际情况联动）
      */
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount = BigDecimal.ZERO;

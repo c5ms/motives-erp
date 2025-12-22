@@ -17,7 +17,6 @@
         </el-table-column>
         <el-table-column label="备注" prop="remark" header-align="center" width="450"/>
       </el-table>
-      <purchase-settlement-stat-line :settlement="settlement"/>
     </div>
   </app-panel>
 </template>
@@ -29,7 +28,6 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import utils from "@/framework/util/Utils.ts";
 import type PurchaseSettlementDto from "@/application/model/dto/PurchaseSettlementDto";
 import type PurchaseSettlementOtherFeeDto from "@/application/model/dto/PurchaseSettlementOtherFeeDto";
-import PurchaseSettlementStatLine from "@/application/view/component/settlement/PurchaseSettlementStatLine.vue";
 
 const props = defineProps<{
   settlement: PurchaseSettlementDto;

@@ -51,11 +51,11 @@
           </el-table-column>
           <el-table-column label="类型" prop="type" width="120" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchaseSettlementBizType)"/>
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SettlementStatus)"/>
-          <el-table-column label="合同金额" prop="contractAmount" width="120" align="right" v-slot="{row}">
-            <span>{{ utils.formatter.money(row.contractAmount!, {currency: row.currency}) }}</span>
-          </el-table-column>
-          <el-table-column label="结算金额" prop="totalAmount" width="120" align="right" v-slot="{row}">
+          <el-table-column label="应付总金额" prop="totalAmount" width="120" align="right" v-slot="{row}">
             <span>{{ utils.formatter.money(row.totalAmount!, {currency: row.currency}) }}</span>
+          </el-table-column>
+          <el-table-column label="结算总金额" prop="settlementAmount" width="120" align="right" v-slot="{row}">
+            <span>{{ utils.formatter.money(row.settlementAmount!, {currency: row.currency}) }}</span>
           </el-table-column>
           <el-table-column label="补款金额" prop="additionAmount" width="120" align="right" v-slot="{row}">
             <span>{{ utils.formatter.money(row.additionAmount!, {currency: row.currency}) }}</span>

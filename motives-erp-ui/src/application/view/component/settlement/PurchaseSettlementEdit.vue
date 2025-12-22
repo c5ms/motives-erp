@@ -40,11 +40,11 @@
               <el-form-item label="结算类型">
                 <app-dict-render :dictionary="SysDictionary.PurchaseSettlementBizType" :value="purchaseSettlementDetail?.type"/>
               </el-form-item>
-              <el-form-item label="合同金额">
-                <span>{{ utils.formatter.money(purchaseSettlementDetail!.contractAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
-              </el-form-item>
-              <el-form-item label="结算金额">
+              <el-form-item label="应付总金额">
                 <span>{{ utils.formatter.money(purchaseSettlementDetail!.totalAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
+              </el-form-item>
+              <el-form-item label="结算总金额">
+                <span>{{ utils.formatter.money(purchaseSettlementDetail!.settlementAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
               </el-form-item>
               <el-form-item label="扣款金额">
                 <span>{{ utils.formatter.money(purchaseSettlementDetail!.deductionAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
@@ -58,20 +58,20 @@
             </div>
             <div class="mt-4 border-t pt-4" v-if="currentOrder">
               <div class="text-sm font-semibold mb-3 text-gray-700">结算单费用</div>
-              <div class="grid grid-cols-4">
-                <el-form-item label="本单总金额">
+              <div class="grid grid-cols-5">
+                <el-form-item label="结算总金额">
                   <span>{{ utils.formatter.money(currentOrder?.totalAmount || 0, {currency: purchaseSettlementDetail!.currency}) }}</span>
                 </el-form-item>
-                <el-form-item label="本单物料金额">
+                <el-form-item label="物料金额">
                   <span>{{ utils.formatter.money(currentOrder?.amount || 0, {currency: purchaseSettlementDetail!.currency}) }}</span>
                 </el-form-item>
-                <el-form-item label="本单其他费用">
+                <el-form-item label="其他费用">
                   <span>{{ utils.formatter.money(currentOrder?.otherAmount || 0, {currency: purchaseSettlementDetail!.currency}) }}</span>
                 </el-form-item>
-                <el-form-item label="本单扣款金额">
+                <el-form-item label="扣款金额">
                   <span>{{ utils.formatter.money(currentOrder?.deductionAmount || 0, {currency: purchaseSettlementDetail!.currency}) }}</span>
                 </el-form-item>
-                <el-form-item label="本单补款金额">
+                <el-form-item label="补款金额">
                   <span>{{ utils.formatter.money(currentOrder?.additionAmount || 0, {currency: purchaseSettlementDetail!.currency}) }}</span>
                 </el-form-item>
               </div>
