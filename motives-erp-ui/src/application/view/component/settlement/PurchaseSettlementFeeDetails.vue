@@ -16,13 +16,21 @@
                 show-summary
                 :summary-method="summaryMethod"
                 native-scrollbar>
+        <el-table-column label="订单编号" prop="item.salesOrderId" width="200"  v-slot="{row}">
+          <el-select v-if="row.isEditing" v-model="row.item.salesOrderId" filterable clearable placeholder="请选择订单编号" style="width: 100%" @change="() => onItemChanged(row)">
+            <el-option v-for="order in salesOrders" :key="order.id" :value="order.id" :label="getSalesOrderOptionLabel(order)"/>
+          </el-select>
+          <span v-else>
+            {{getSalesOrderLabel(row.item.salesOrderId) || '-'}}
+          </span>
+        </el-table-column>
         <el-table-column label="名称" prop="item.name" width="200"  v-slot="{row}">
           <inline-editor v-if="row.isEditing"
                          v-model="row.item.name"
                          type="text"
                          :is-editing="row.isEditing"
                          @change="() => onItemChanged(row)"/>
-          <span v-else style="color: blue;"> {{row.item.name || '输入名称'}} </span>
+          <span v-else>{{row.item.name || '输入名称'}}</span>
         </el-table-column>
         <el-table-column label="扣补款类型" prop="item.type" width="120"  v-slot="{row}">
           <app-dict-select v-if="row.isEditing"
@@ -84,6 +92,7 @@ import type SettlementOrderFeeDetailsCommand from "@/application/model/command/S
 import SettlementOrderStatus from "@/application/model/enums/SettlementOrderStatus.ts";
 import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
 import SettlementOrderFeeDetailType from "@/application/model/enums/SettlementOrderFeeDetailType.ts";
+import type SalesOrderVo from "@/application/model/vo/SalesOrderVo.ts";
 
 const props = defineProps<{
   settlement: PurchaseSettlementDto;
@@ -95,6 +104,7 @@ const {settlement} = toRefs(props)
 const loading = useLoading()
 const emits = defineEmits(['saved'])
 const items = ref<SettlementOrderFeeDetailDto[]>([])
+const salesOrders = ref<SalesOrderVo[]>([])
 
 const currentOrder = computed(() => {
   if (!props.settlementOrderId || !settlement.value?.orders) {
@@ -125,8 +135,52 @@ const loadItems = async () => {
   }
 }
 
+const loadSalesOrders = async () => {
+  if (!settlement.value?.id) {
+    salesOrders.value = []
+    return
+  }
+  try {
+    salesOrders.value = await purchaseSettlementApi.salesOrders(settlement.value.id)
+  } catch (error) {
+    console.error('加载销售订单列表失败:', error)
+    salesOrders.value = []
+  }
+}
+
+const getSalesOrderOptionLabel = (order: SalesOrderVo) => {
+  if (!order) {
+    return ''
+  }
+  if (order.no && order.styleNo) {
+    return `${order.no}(${order.styleNo})`
+  }
+  if (order.no) {
+    return order.no
+  }
+  if (order.styleNo) {
+    return order.styleNo
+  }
+  return ''
+}
+
+const getSalesOrderLabel = (salesOrderId?: number) => {
+  if (!salesOrderId) {
+    return null
+  }
+  const order = salesOrders.value.find(o => o.id === salesOrderId)
+  if (!order) {
+    return null
+  }
+  return getSalesOrderOptionLabel(order)
+}
+
 watch(() => props.settlementOrderId, () => {
   loadItems()
+}, {immediate: true})
+
+watch(() => settlement.value?.id, () => {
+  loadSalesOrders()
 }, {immediate: true})
 
 const {
@@ -166,6 +220,7 @@ const startEditAllItems = () => {
 
 const addItem = () => {
   const newItem: SettlementOrderFeeDetailDto = {
+    salesOrderId: undefined,
     name: '',
     type: SettlementOrderFeeDetailType.DEDUCTION.name,
     fee: 0,
@@ -242,15 +297,28 @@ const saveAll = async () => {
     }
     
     if (changed.length > 0) {
-      const validItems = changed.filter((item: SettlementOrderFeeDetailDto) => {
-        return item.name && item.type && item.fee != null
-      })
+      for (let i = 0; i < editableItems.length; i++) {
+        const item = editableItems[i].item;
+        if (item.salesOrderId == null) {
+          Notifier.messageWarning(`第${i + 1}行：订单编号不能为空`)
+          return
+        }
+        if (!item.name || item.name.trim() === '') {
+          Notifier.messageWarning(`第${i + 1}行：名称不能为空`)
+          return
+        }
+        if (item.fee == null) {
+          Notifier.messageWarning(`第${i + 1}行：费用不能为空`)
+          return
+        }
+      }
       
       const command: SettlementOrderFeeDetailsCommand = {
         settlementId: settlement.value.id,
         settlementOrderId: props.settlementOrderId,
-        items: validItems.map((item: SettlementOrderFeeDetailDto) => ({
+        items: changed.map((item: SettlementOrderFeeDetailDto) => ({
           id: item.id ?? undefined,
+          salesOrderId: item.salesOrderId!,
           name: item.name!,
           type: item.type!,
           fee: item.fee!,

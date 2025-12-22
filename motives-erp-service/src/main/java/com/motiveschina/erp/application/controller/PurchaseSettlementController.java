@@ -5,10 +5,8 @@ import com.motiveschina.erp.application.model.command.SettlementOrderCommand;
 import com.motiveschina.erp.application.model.command.SettlementOrderItemsCommand;
 import com.motiveschina.erp.application.model.command.SettlementOrderFeeDetailsCommand;
 import com.motiveschina.erp.application.model.command.OtherFeeSettledCommand;
-import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
-import com.motiveschina.erp.application.model.dto.PurchaseSettlementItemDto;
-import com.motiveschina.erp.application.model.dto.SettlementOrderDto;
-import com.motiveschina.erp.application.model.dto.SettlementOrderFeeDetailDto;
+import com.motiveschina.erp.application.model.dto.*;
+import com.motiveschina.erp.application.model.vo.SalesOrderVo;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
 import com.motiveschina.erp.application.service.PurchaseSettlementService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -29,6 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @RestController
 @Tag(name = "采购结算管理", description = "采购结算的管理接口")
@@ -129,6 +128,13 @@ public class PurchaseSettlementController {
     public void deleteOrderFeeDetails(@Parameter(description = "结算单ID") @RequestParam Long settlementOrderId,
                                       @RequestBody List<Long> detailIds) {
         purchaseSettlementService.deleteOrderFeeDetails(settlementOrderId, detailIds);
+    }
+
+    @Operation(summary = "查询结算关联的销售订单列表")
+    @GetMapping("purchaseSettlement.salesOrders")
+    public List<SalesOrderVo> salesOrders(@Parameter(description = "结算ID") @RequestParam Long settlementId) {
+        var salesOrderIds = purchaseSettlementService.getSettlementSalesOrderIds(settlementId);
+        return purchaseSettlementConverter.toSalesOrderVo(salesOrderIds);
     }
 }
 

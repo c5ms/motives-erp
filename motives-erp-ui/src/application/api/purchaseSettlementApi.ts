@@ -7,6 +7,7 @@ import type SettlementOrderDto from "@/application/model/dto/SettlementOrderDto"
 import type SettlementOrderItemsCommand from "@/application/model/command/SettlementOrderItemsCommand";
 import type SettlementOrderFeeDetailDto from "@/application/model/dto/SettlementOrderFeeDetailDto";
 import type SettlementOrderFeeDetailsCommand from "@/application/model/command/SettlementOrderFeeDetailsCommand";
+import type SalesOrderVo from "@/application/model/vo/SalesOrderVo";
 
 const purchaseSettlementApi = {
   query(params: PurchaseSettlementQuery, page: PageQuery) {
@@ -63,6 +64,10 @@ const purchaseSettlementApi = {
 
   deleteOrderFeeDetails(settlementOrderId: number, detailIds: number[]) {
     return http.post<void>(`purchaseSettlement.deleteOrderFeeDetails?settlementOrderId=${settlementOrderId}`, detailIds);
+  },
+
+  salesOrders(settlementId: number) {
+    return http.get<SalesOrderVo[]>("purchaseSettlement.salesOrders", {settlementId});
   }
 };
 

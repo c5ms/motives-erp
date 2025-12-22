@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementItemDto;
 import com.motiveschina.erp.application.model.dto.SettlementOrderDto;
 import com.motiveschina.erp.application.model.dto.SettlementOrderFeeDetailDto;
+import com.motiveschina.erp.application.model.vo.SalesOrderVo;
 import com.motiveschina.erp.domain.financial.Settlement;
 import com.motiveschina.erp.domain.financial.SettlementOrder;
 import com.motiveschina.erp.domain.financial.SettlementOrderItem;
@@ -13,6 +14,7 @@ import com.motiveschina.erp.domain.financial.SettlementOrderFeeDetail;
 import com.motiveschina.erp.domain.financial.SettlementRepository;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseDetailRepository;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseOrderRepository;
+import com.motiveschina.erp.domain.order.SalesOrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
@@ -38,6 +40,7 @@ public class PurchaseSettlementConverter {
     private final CustomerConverter customerConverter;
     private final SupplierMaterialConverter supplierMaterialConverter;
     private final SalesOrderConverter salesOrderConverter;
+    private final SalesOrderRepository salesOrderRepository;
 
     public Optional<PurchaseSettlementDto> toDto(Long id) {
         if (id == null) {
@@ -177,11 +180,22 @@ public class PurchaseSettlementConverter {
             .id(detail.getId())
             .version(detail.getVersion())
             .settlementOrderId(detail.getSettlementOrder() != null ? detail.getSettlementOrder().getId() : null)
+            .salesOrderId(detail.getSalesOrderId())
             .name(detail.getName())
             .type(detail.getType())
             .fee(detail.getFee())
             .remark(detail.getRemark())
             .build();
+    }
+
+    public List<SalesOrderVo> toSalesOrderVo(List<Long> salesOrderIds) {
+        if (salesOrderIds == null || salesOrderIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+        var salesOrders = salesOrderRepository.findAllById(salesOrderIds);
+        return salesOrders.stream()
+            .map(salesOrderConverter::toVo)
+            .collect(Collectors.toList());
     }
 }
 

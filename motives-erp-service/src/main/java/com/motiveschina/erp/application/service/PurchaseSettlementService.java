@@ -6,17 +6,7 @@ import com.motiveschina.erp.application.model.command.SettlementOrderFeeDetailsC
 import com.motiveschina.erp.application.model.command.OtherFeeSettledCommand;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.financial.Settlement;
-import com.motiveschina.erp.domain.financial.SettlementFilter;
-import com.motiveschina.erp.domain.financial.SettlementOrder;
-import com.motiveschina.erp.domain.financial.SettlementOrderItem;
-import com.motiveschina.erp.domain.financial.SettlementOrderItemRepository;
-import com.motiveschina.erp.domain.financial.SettlementOrderRepository;
-import com.motiveschina.erp.domain.financial.SettlementOrderFeeDetail;
-import com.motiveschina.erp.domain.financial.SettlementOrderFeeDetailRepository;
-import com.motiveschina.erp.domain.financial.SettlementOrderStatus;
-import com.motiveschina.erp.domain.financial.SettlementRepository;
-import com.motiveschina.erp.domain.financial.SettlementStatus;
+import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -219,6 +210,7 @@ public class PurchaseSettlementService {
                 item.setSettlementOrder(order);
             }
 
+            item.setSalesOrderId(itemCommand.getSalesOrderId());
             item.setName(itemCommand.getName());
             item.setType(itemCommand.getType());
             item.setFee(itemCommand.getFee());
@@ -248,6 +240,15 @@ public class PurchaseSettlementService {
         settlementOrderRepository.save(order);
         Objects.requireNonNull(settlement).calculateFee();
         settlementRepository.save(settlement);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Long> getSettlementSalesOrderIds(Long settlementId) {
+        var settlement = settlementRepository.require(settlementId);
+        return settlement.getItems().stream()
+            .map(SettlementItem::getSalesOrderId)
+            .distinct()
+            .toList();
     }
 }
 

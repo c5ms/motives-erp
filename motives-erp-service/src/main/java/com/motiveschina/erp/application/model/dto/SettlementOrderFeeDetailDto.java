@@ -25,6 +25,9 @@ public class SettlementOrderFeeDetailDto {
     @Schema(description = "结算单ID")
     private Long settlementOrderId;
 
+    @Schema(description = "销售订单ID")
+    private Long salesOrderId;
+
     @Schema(description = "名称")
     private String name;
 

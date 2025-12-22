@@ -2,6 +2,7 @@ export default interface SettlementOrderFeeDetailDto {
   id?: number;
   version?: number;
   settlementOrderId?: number;
+  salesOrderId?: number;
   name?: string;
   type?: string;
   fee?: number;

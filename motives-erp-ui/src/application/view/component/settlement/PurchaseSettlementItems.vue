@@ -15,21 +15,21 @@
                 show-summary
                 :summary-method="summaryMethod"
                 native-scrollbar>
-        <el-table-column label="订单编号" prop="item.salesOrder.no" width="120"  v-slot="{row}">
+        <el-table-column label="订单编号" prop="item.salesOrder.no" width="120" fixed="left" v-slot="{row}">
           <span>{{ row.item.salesOrder?.no || '-' }}</span>
         </el-table-column>
-        <el-table-column label="款号" prop="item.salesOrder.styleNo" width="120"  v-slot="{row}">
+        <el-table-column label="款号" prop="item.salesOrder.styleNo" width="120" fixed="left" v-slot="{row}">
           <span>{{ row.item.salesOrder?.styleNo || '-' }}</span>
         </el-table-column>
-        <el-table-column label="客户订单号" prop="item.salesOrder.customerOrderNo" width="160"  v-slot="{row}">
+        <el-table-column label="客户订单号" prop="item.salesOrder.customerOrderNo" width="160" fixed="left" v-slot="{row}">
           <span>
             {{row.item.salesOrder.customerOrderNo + (row.item.salesOrder.customerOrderItemNo ? '-' + row.item.salesOrder.customerOrderItemNo : '') }}
           </span>
         </el-table-column>
-        <el-table-column label="物料" prop="item.supplierMaterial.name" width="130"  v-slot="{row}">
+        <el-table-column label="物料" prop="item.supplierMaterial.name" width="130" fixed="left" v-slot="{row}">
           <span>{{ row.item.supplierMaterial?.name || '-' }}</span>
         </el-table-column>
-        <el-table-column label="颜色" prop="item.supplierMaterial.name" width="130"  v-slot="{row}">
+        <el-table-column label="颜色" prop="item.supplierMaterial.name" width="130" fixed="left" v-slot="{row}">
           <span>{{ row.item.supplierMaterial?.name || '-' }}</span>
         </el-table-column>
         <el-table-column label="规格说明" prop="item.supplierMaterial.specification" width="160"  v-slot="{row}">
