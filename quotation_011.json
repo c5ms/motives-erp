@@ -1,0 +1,30 @@
+{
+  "styleNo": "STYLE-2024-011",
+  "season": "2024秋季",
+  "productName": "运动服",
+  "attachment": "https://example.com/attachment11.pdf",
+  "remark": "测试报价单数据 - 运动服系列",
+  "quotationRound": 3,
+  "items": [
+    {
+      "color": "卡其色",
+      "qty": 1496,
+      "unitCost": 55.53,
+      "unitPrice": 97.27,
+      "currency": "USD",
+      "isReturn": false,
+      "incoterms": "FOB",
+      "remark": "卡其色款"
+    },
+    {
+      "color": "藏青色",
+      "qty": 1340,
+      "unitCost": 21.81,
+      "unitPrice": 28.6,
+      "currency": "USD",
+      "isReturn": true,
+      "incoterms": "FOB",
+      "remark": "藏青色款"
+    }
+  ]
+}

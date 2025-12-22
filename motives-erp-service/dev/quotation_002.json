@@ -1,0 +1,60 @@
+{
+  "styleNo": "STYLE-2024-002",
+  "season": "2024冬季",
+  "productName": "长裤",
+  "attachment": "https://example.com/attachment2.pdf",
+  "remark": "测试报价单数据 - 长裤系列",
+  "quotationRound": 2,
+  "items": [
+    {
+      "color": "粉色",
+      "qty": 1957,
+      "unitCost": 88.89,
+      "unitPrice": 147.14,
+      "currency": "CNY",
+      "isReturn": false,
+      "incoterms": "EXW",
+      "remark": "粉色款"
+    },
+    {
+      "color": "绿色",
+      "qty": 996,
+      "unitCost": 38.62,
+      "unitPrice": 51.33,
+      "currency": "EUR",
+      "isReturn": false,
+      "incoterms": "DDP",
+      "remark": "绿色款"
+    },
+    {
+      "color": "红色",
+      "qty": 498,
+      "unitCost": 45.51,
+      "unitPrice": 64.0,
+      "currency": "USD",
+      "isReturn": false,
+      "incoterms": "DDP",
+      "remark": "红色款"
+    },
+    {
+      "color": "黑色",
+      "qty": 1398,
+      "unitCost": 25.61,
+      "unitPrice": 44.9,
+      "currency": "EUR",
+      "isReturn": true,
+      "incoterms": "DDP",
+      "remark": "黑色款"
+    },
+    {
+      "color": "驼色",
+      "qty": 1482,
+      "unitCost": 31.34,
+      "unitPrice": 38.92,
+      "currency": "CNY",
+      "isReturn": true,
+      "incoterms": "EXW",
+      "remark": "驼色款"
+    }
+  ]
+}

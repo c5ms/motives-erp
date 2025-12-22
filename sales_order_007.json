@@ -1,0 +1,130 @@
+{
+  "orderDate": "2024-01-30",
+  "styleNo": "STYLE-2024-107",
+  "styleDescription": "牛仔裤 - 2024春夏款",
+  "orderType": "DOMESTIC",
+  "customerOrderNo": "CUST-ORD-2024-107",
+  "customerOrderItemNo": "ITEM-002",
+  "budget": {
+    "processingFee": 18.28,
+    "materialFee": 25.21,
+    "shippingFee": 5.4,
+    "managementFee": 4.69,
+    "otherFee": 1.64,
+    "unitPrice": 55.22
+  },
+  "unitPrice": 56.59,
+  "deliveryDate": "2024-05-16",
+  "deliveryAddress": "江苏省苏州市工业园区",
+  "image": "https://example.com/image107.jpg",
+  "productName": "牛仔裤",
+  "currency": "CNY",
+  "unit": "条",
+  "sizes": [
+    "34",
+    "38",
+    "32"
+  ],
+  "colors": [
+    "酒红色",
+    "红色",
+    "咖啡色",
+    "藏青色"
+  ],
+  "season": "2024春夏",
+  "incoterms": "DDP",
+  "paymentMethod": "T/T",
+  "remark": "测试订单数据 - 牛仔裤大货订单",
+  "items": [
+    {
+      "color": "酒红色",
+      "colorEn": "Wine Red",
+      "colorCode": "WNR000",
+      "size": "34",
+      "originalQuantity": 511,
+      "cuttingQuantity": 38,
+      "remark": "酒红色34码"
+    },
+    {
+      "color": "酒红色",
+      "colorEn": "Wine Red",
+      "colorCode": "WNR000",
+      "size": "38",
+      "originalQuantity": 210,
+      "cuttingQuantity": 17,
+      "remark": "酒红色38码"
+    },
+    {
+      "color": "红色",
+      "colorEn": "Red",
+      "colorCode": "RED001",
+      "size": "34",
+      "originalQuantity": 722,
+      "cuttingQuantity": 45,
+      "remark": "红色34码"
+    },
+    {
+      "color": "红色",
+      "colorEn": "Red",
+      "colorCode": "RED001",
+      "size": "32",
+      "originalQuantity": 167,
+      "cuttingQuantity": 10,
+      "remark": "红色32码"
+    },
+    {
+      "color": "红色",
+      "colorEn": "Red",
+      "colorCode": "RED001",
+      "size": "38",
+      "originalQuantity": 381,
+      "cuttingQuantity": 38,
+      "remark": "红色38码"
+    },
+    {
+      "color": "咖啡色",
+      "colorEn": "Brown",
+      "colorCode": "BRN002",
+      "size": "38",
+      "originalQuantity": 617,
+      "cuttingQuantity": 57,
+      "remark": "咖啡色38码"
+    },
+    {
+      "color": "咖啡色",
+      "colorEn": "Brown",
+      "colorCode": "BRN002",
+      "size": "32",
+      "originalQuantity": 201,
+      "cuttingQuantity": 11,
+      "remark": "咖啡色32码"
+    },
+    {
+      "color": "咖啡色",
+      "colorEn": "Brown",
+      "colorCode": "BRN002",
+      "size": "34",
+      "originalQuantity": 770,
+      "cuttingQuantity": 73,
+      "remark": "咖啡色34码"
+    },
+    {
+      "color": "藏青色",
+      "colorEn": "Navy",
+      "colorCode": "NVY003",
+      "size": "38",
+      "originalQuantity": 333,
+      "cuttingQuantity": 29,
+      "remark": "藏青色38码"
+    },
+    {
+      "color": "藏青色",
+      "colorEn": "Navy",
+      "colorCode": "NVY003",
+      "size": "32",
+      "originalQuantity": 447,
+      "cuttingQuantity": 36,
+      "remark": "藏青色32码"
+    }
+  ]
+}

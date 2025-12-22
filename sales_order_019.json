@@ -1,0 +1,130 @@
+{
+  "orderDate": "2024-06-05",
+  "styleNo": "STYLE-2024-119",
+  "styleDescription": "半身裙 - 2024秋季款",
+  "orderType": "FOREIGN",
+  "customerOrderNo": "CUST-ORD-2024-119",
+  "customerOrderItemNo": "ITEM-003",
+  "budget": {
+    "processingFee": 27.66,
+    "materialFee": 63.69,
+    "shippingFee": 10.58,
+    "managementFee": 9.34,
+    "otherFee": 5.2,
+    "unitPrice": 116.47
+  },
+  "unitPrice": 128.8,
+  "deliveryDate": "2024-09-29",
+  "deliveryAddress": "深圳市南山区",
+  "image": "https://example.com/image119.jpg",
+  "productName": "半身裙",
+  "currency": "EUR",
+  "unit": "件",
+  "sizes": [
+    "XS",
+    "M",
+    "L"
+  ],
+  "colors": [
+    "军绿色",
+    "藏青色",
+    "米白色",
+    "驼色"
+  ],
+  "season": "2024秋季",
+  "incoterms": "EXW",
+  "paymentMethod": "T/T",
+  "remark": "测试订单数据 - 半身裙大货订单",
+  "items": [
+    {
+      "color": "军绿色",
+      "colorEn": "Army Green",
+      "colorCode": "AGN000",
+      "size": "XS",
+      "originalQuantity": 543,
+      "cuttingQuantity": 43,
+      "remark": "军绿色XS码"
+    },
+    {
+      "color": "军绿色",
+      "colorEn": "Army Green",
+      "colorCode": "AGN000",
+      "size": "L",
+      "originalQuantity": 156,
+      "cuttingQuantity": 8,
+      "remark": "军绿色L码"
+    },
+    {
+      "color": "军绿色",
+      "colorEn": "Army Green",
+      "colorCode": "AGN000",
+      "size": "M",
+      "originalQuantity": 630,
+      "cuttingQuantity": 40,
+      "remark": "军绿色M码"
+    },
+    {
+      "color": "藏青色",
+      "colorEn": "Navy",
+      "colorCode": "NVY001",
+      "size": "XS",
+      "originalQuantity": 330,
+      "cuttingQuantity": 27,
+      "remark": "藏青色XS码"
+    },
+    {
+      "color": "藏青色",
+      "colorEn": "Navy",
+      "colorCode": "NVY001",
+      "size": "L",
+      "originalQuantity": 631,
+      "cuttingQuantity": 49,
+      "remark": "藏青色L码"
+    },
+    {
+      "color": "藏青色",
+      "colorEn": "Navy",
+      "colorCode": "NVY001",
+      "size": "M",
+      "originalQuantity": 180,
+      "cuttingQuantity": 13,
+      "remark": "藏青色M码"
+    },
+    {
+      "color": "米白色",
+      "colorEn": "Beige",
+      "colorCode": "BGE002",
+      "size": "L",
+      "originalQuantity": 228,
+      "cuttingQuantity": 21,
+      "remark": "米白色L码"
+    },
+    {
+      "color": "米白色",
+      "colorEn": "Beige",
+      "colorCode": "BGE002",
+      "size": "M",
+      "originalQuantity": 410,
+      "cuttingQuantity": 39,
+      "remark": "米白色M码"
+    },
+    {
+      "color": "驼色",
+      "colorEn": "Camel",
+      "colorCode": "CAM003",
+      "size": "L",
+      "originalQuantity": 706,
+      "cuttingQuantity": 44,
+      "remark": "驼色L码"
+    },
+    {
+      "color": "驼色",
+      "colorEn": "Camel",
+      "colorCode": "CAM003",
+      "size": "XS",
+      "originalQuantity": 275,
+      "cuttingQuantity": 23,
+      "remark": "驼色XS码"
+    }
+  ]
+}

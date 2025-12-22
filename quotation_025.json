@@ -1,0 +1,30 @@
+{
+  "styleNo": "STYLE-2024-025",
+  "season": "2024春夏",
+  "productName": "牛仔裤",
+  "attachment": "https://example.com/attachment25.pdf",
+  "remark": "测试报价单数据 - 牛仔裤系列",
+  "quotationRound": 3,
+  "items": [
+    {
+      "color": "橙色",
+      "qty": 1112,
+      "unitCost": 95.03,
+      "unitPrice": 125.34,
+      "currency": "EUR",
+      "isReturn": false,
+      "incoterms": "DDP",
+      "remark": "橙色款"
+    },
+    {
+      "color": "酒红色",
+      "qty": 508,
+      "unitCost": 74.26,
+      "unitPrice": 102.55,
+      "currency": "EUR",
+      "isReturn": true,
+      "incoterms": "CIF",
+      "remark": "酒红色款"
+    }
+  ]
+}
