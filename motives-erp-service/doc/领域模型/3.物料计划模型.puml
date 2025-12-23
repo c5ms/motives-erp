@@ -1,70 +1,133 @@
 @startuml
 
-title 物料需求计划
-'left to right direction
+title 物料计划业务模型
+left to right direction
 
-
-package "计划域 - MRP" #lightblue{
-
-    class MaterialRequest {
-       id: Long
-       type: 销售订单|备料单|物料销售单
-       quantity: 需求数量，已满足量，待获取量
-       material: 物料
-       status: 待完成|已完成
-
-       -- 备料单类 --
-
-       -- 物料销售单类 --
-
-       -- 销售订单类 --
-       salesOrderMaterialId: 订单物料
-       salesOrderExecutionId: 订单执行计划
-       materialSpecification: 订单物料规格 ????
-       customer: 客户
-       styleNo: 款式
+package 订单域 #lightblue{
+    object SalesOrder {
+        * 订单ID
+        * 客户
+        * 款号
+        ---
+        其他属性...
     }
-
-    note top of MaterialRequest:描述了一个物料的整体需求情况，\n明确需原因（如大货生产、备料、销售卖料等）以及物料要求。
-
-
-    class MaterialRequirement {
-       id: Long
-       material: 物料
-       materialSize: String
-       materialColor: String
-       fulfills: 满足情况
-       quantity: 需求数量，已满足量，待获取量
-       status: 待采购|已撤销|采购中|已采购|不采购
-
-       -- 备料单类 --
-
-       -- 物料销售单类 --
-
-       -- 销售订单类 --
-       salesOrderId: 销售订单
-       salesOrderItemId: 销售订单行
+    
+    object SalesOrderItem {
+        * 订单明细ID
+        * 颜色
+        * 尺码
+        * 数量
+        ---
+        其他属性...
     }
-    note top of MaterialRequirement: 绑定具体业务场景信息（如大货订单号、BOM 明细、备料单编号等）\n明确物料的规格、颜色、尺码、需求量等核心要素，是采购人员创建采购单的直接依据。
-
-    class MaterialFulfillment {
-       id: Long
-       type: 采购|调拨
-       qty: BigDecimal
-
-       -- 采购类 --
-       purchaseOrderId: Long
-       purchaseOrderItemId: Long
-
-       -- 调拨类 --
-       transferOrderId: Long
-       transferOrderItemId: Long
+    
+    object SalesOrderMaterial {
+        * 物料ID
+        * 物料分类
+        * 规格
+        ---
+        其他属性...
     }
-     note top of MaterialFulfillment: 记录 Material Requirement 最终满足状态的实体，\n涵盖补给来源（库存调用、采购入库、自产完工、跨部门调拨等），\n同步记录满足数量、完成时间、未满足缺口等信息，\n形成 “需求 - 采购/补给 - 闭环” 的管理记录。
 }
 
+package "计划域 - 物料计划(MRP)" #lightgreen{
 
+    object MaterialPlanV2 {
+        * 物料
+        * 销售订单ID
+        * 用料(BOM物料)ID
+        * 客户
+        * 款号
+        ---
+        汇总数量:MaterialQuantity
+        采购完成标志:Boolean
+        ---
+        + mergeItems(新需求列表): 合并物料需求
+        + updateScheduleProgress(排产列表): 更新排产进度
+        + completePurchase(): 完成采购
+        + pendingPurchase(): 待采购
+    }
+    note top of MaterialPlanV2: 物料计划是MRP的核心实体。\n一个物料计划对应一个订单中的一个物料（BOM物料），\n描述该物料的整体需求情况，\n跟踪采购进度。
 
-MaterialRequest         "1" *-[#595959,plain]-|> "N" MaterialRequirement
-MaterialRequirement     "1" *-[#595959,plain]-|> "N" MaterialFulfillment
+    object MaterialPlanItem {
+        * 物料计划ID
+        * 订单明细ID
+        ---
+        物料配置:MaterialConfig
+        进度数量:MaterialQuantity
+        ---
+        + updateFrom(新需求): 更新需求数量
+        + updateAcquired(已满足量): 更新已满足数量
+        + key(): 构建唯一键
+    }
+    note top of MaterialPlanItem: 物料计划项是SKU级别的物料需求，\n每个计划项对应一个订单明细项（订单明细ID）。\n跟踪该需求的采购进度，\n支持多次排产。
+
+    object MaterialQuantity {
+        * 需求数量:BigDecimal
+        * 已满足数量:BigDecimal
+        * 待获取数量:BigDecimal
+        ---
+        + ofDemand(需求数量): 根据需求数量创建
+        + withAcquiredQty(已满足量): 更新已满足数量
+        + getFulfillmentRate(): 获取满足率
+    }
+    note top of MaterialQuantity: 物料进度数量值对象，\n跟踪物料需求的采购进度。\n包含三个维度：需求数量、已满足数量、待获取数量。
+
+    object MaterialConfig {
+        * 物料颜色:String
+        * 物料尺码:String
+        * 物料单耗:BigDecimal
+        * 物料损耗率:BigDecimal
+    }
+    note top of MaterialConfig: 物料配置值对象，\n描述物料的颜色、尺码、单耗、损耗率等配置信息。
+
+    object MaterialSchedule {
+        * 物料计划ID
+        * 供应商
+        * 销售订单ID
+        * 用料(BOM物料)ID
+        ---
+        排产数量:BigDecimal
+        交期:LocalDate
+        单价:BigDecimal
+        币种:String
+        总金额:BigDecimal
+        ---
+        供应商物料
+        供应商物料颜色
+        是否项级别:Boolean
+        ---
+        合同ID
+        合同编号
+        是否已签合同:Boolean
+        ---
+        + signContract(合同ID, 合同编号): 签订合同
+        + releaseContract(): 解除合同
+    }
+    note top of MaterialSchedule: 物料排产记录，\n记录每次向供应商采购的排产信息。\n一个物料计划可以有多次排产记录（对应不同供应商）。\n排产后可以签订采购合同。
+
+    object MaterialScheduleItem {
+        * 物料排产ID
+        * 物料计划项ID
+        * 订单明细ID
+        ---
+        排产数量:BigDecimal
+        单价:BigDecimal
+        供应商物料
+        供应商物料颜色
+    }
+    note top of MaterialScheduleItem: 物料排产项，\n记录排产中每个订单明细项的排产数量。\n关联到物料计划项，用于跟踪具体SKU的排产情况。
+}
+
+' 关系
+SalesOrder "1" *-- "N" MaterialPlanV2 : 一个订单可以有多个物料计划
+SalesOrderMaterial "1" *-- "N" MaterialPlanV2 : 一个BOM物料可以有多个物料计划
+MaterialPlanV2 "1" *-- "N" MaterialPlanItem : 一个计划包含多个计划项
+MaterialPlanItem "1" *-- "1" MaterialQuantity : 每个计划项有进度跟踪
+MaterialPlanItem "1" *-- "1" MaterialConfig : 每个计划项有物料配置
+MaterialPlanV2 "1" *-- "N" MaterialSchedule : 一个计划可以有多次排产
+MaterialSchedule "1" *-- "N" MaterialScheduleItem : 一个排产包含多个排产项
+MaterialPlanItem "1" -- "N" MaterialScheduleItem : 一个计划项可以有多个排产项
+SalesOrderItem "1" -- "1" MaterialPlanItem : 一个订单明细对应一个计划项
+
 @enduml
