@@ -22,6 +22,7 @@ public class MaterialPurchaseDetailAggregator {
     public static final String DICTIONARY_MATERIAL_UNIT = "MaterialUnit";
     public static final String DICTIONARY_CURRENCY = "Currency";
     public static final String DICTIONARY_PAYMENT_METHOD = "PaymentMethod";
+    public static final String DICTIONARY_FEE_TYPE = "FeeType";
 
     public List<MaterialPurchaseContractSummaryDto> aggregateDetails(MaterialPurchaseOrder order) {
         if (order == null || CollectionUtils.isEmpty(order.getItems())) {
