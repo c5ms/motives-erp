@@ -6,8 +6,6 @@ import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.order.support.SalesOrderMaterialColorListConverter;
 import com.motiveschina.erp.domain.order.support.SalesOrderMaterialConsumptionListConverter;
 import com.motiveschina.erp.domain.order.support.SalesOrderMaterialSizeListConverter;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.spi.MaterialPlanTracking;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
@@ -152,18 +150,6 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
     private BigDecimal lossRate;
 
     /**
-     * 需求数量
-     */
-    @Column(name = "demand_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal demandQty = BigDecimal.valueOf(0);
-
-    /**
-     * 已获取数量
-     */
-    @Column(name = "acquired_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal acquiredQty = BigDecimal.valueOf(0);
-
-    /**
      * 排序
      */
     @Column(name = "sort_num")
@@ -264,7 +250,6 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
             .orElse(BigDecimal.ZERO);
     }
 
-
     /**
      * 提交物料
      */
@@ -277,8 +262,7 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
      * 撤销物料
      */
     public void revoke() {
-        AssertionUtils.mustNot(this.hasAcquired(), INVALID_STATUS.message("该物料已采购，不能撤销"));
-        if (this.hasAcquired()) {
+        if (this.progress.isHasPurchased()) {
             this.status = SalesOrderMaterialStatus.CANCELED;
         } else {
             this.status = SalesOrderMaterialStatus.DRAFT;
@@ -298,9 +282,6 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
         return NumberUtil.isGreater(this.consumption, BigDecimal.ZERO);
     }
 
-    public boolean hasAcquired() {
-        return NumberUtil.isGreater(this.acquiredQty, BigDecimal.ZERO);
-    }
 
     public boolean isCompleted() {
         return this.progress == SalesOrderMaterialProgress.COMPLETED;
@@ -333,38 +314,15 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
         }
     }
 
-    public void updateProgress(List<? extends MaterialPlanTracking> plans) {
-        if (plans == null || plans.isEmpty()) {
-            this.demandQty = BigDecimal.ZERO;
-            this.acquiredQty = BigDecimal.ZERO;
-            this.progress = SalesOrderMaterialProgress.PENDING;
-            return;
-        }
+    public void completePurchase() {
+        this.progress = SalesOrderMaterialProgress.COMPLETED;
+    }
 
-        var totalDemandQty = plans.stream()
-            .map(MaterialPlanTracking::getDemandQty)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-        var totalAcquiredQty = plans.stream()
-            .map(MaterialPlanTracking::getAcquiredQty)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
+    public void pendingPurchaseProgress() {
+        this.progress = SalesOrderMaterialProgress.IN_PROGRESS;
+    }
 
-        this.demandQty = totalDemandQty;
-        this.acquiredQty = totalAcquiredQty;
-
-        var allPending = plans.stream().allMatch(MaterialPlanTracking::isPendingAll);
-        var allCompleted = plans.stream().allMatch(MaterialPlanTracking::hasAcquiredAll);
-        var anyAcquired = plans.stream().anyMatch(MaterialPlanTracking::hasAcquiredAny);
-
-        if (allCompleted) {
-            if (this.status == SalesOrderMaterialStatus.SUBMITTED) {
-                this.progress = SalesOrderMaterialProgress.COMPLETED;
-            }
-        } else if (allPending) {
-            this.progress = SalesOrderMaterialProgress.PENDING;
-        } else if (anyAcquired) {
-            this.progress = SalesOrderMaterialProgress.IN_PROGRESS;
-        } else {
-            this.progress = SalesOrderMaterialProgress.PENDING;
-        }
+    public void pendingPurchaseForAll() {
+        this.progress = SalesOrderMaterialProgress.PENDING;
     }
 }

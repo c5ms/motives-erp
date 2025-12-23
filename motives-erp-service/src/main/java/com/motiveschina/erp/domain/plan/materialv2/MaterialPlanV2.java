@@ -47,6 +47,9 @@ public class MaterialPlanV2 extends AbstractDomainRoot {
     @Column(name = "style_no")
     private String styleNo;
 
+    @Column(name = "purchase_completed", nullable = false)
+    private Boolean purchaseCompleted = false;
+
     @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialPlanItem> items = new ArrayList<>();
 
@@ -153,25 +156,16 @@ public class MaterialPlanV2 extends AbstractDomainRoot {
         return CollectionUtils.isEmpty(this.items) || null == this.getMaterial();
     }
 
-    public boolean hasAcquiredAll() {
-        var activeItems = this.items.stream()
-            .filter(MaterialPlanItem::isActive)
-            .toList();
-        return activeItems.stream().allMatch(MaterialPlanItem::hasAcquiredAll);
-    }
-
-    public boolean hasAcquiredAny() {
-        return this.quantity.hasAcquiredAny();
-    }
-
     public boolean isPendingAll() {
         return !this.quantity.hasAcquiredAny();
     }
 
-    public boolean isPendingAny() {
-        return this.items.stream()
-            .filter(MaterialPlanItem::isActive)
-            .anyMatch(MaterialPlanItem::isPendingAny);
+    public void completePurchase() {
+        this.purchaseCompleted = true;
+    }
+
+    public void pendingPurchase() {
+        this.purchaseCompleted = false;
     }
 
 }

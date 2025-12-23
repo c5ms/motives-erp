@@ -71,6 +71,7 @@ public class MaterialPlanConverterV2 {
             .styleNo(plan.getStyleNo())
             .salesOrderId(plan.getSalesOrderId())
             .salesOrder(salesOrderConverter.toVo(plan.getSalesOrderId()).orElse(null))
+            .purchaseCompleted(plan.getPurchaseCompleted())
             .items(toItemDtos(plan.getItems()))
             .build();
     }

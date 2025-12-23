@@ -60,6 +60,9 @@ public class MaterialPlanDtoV2 {
     @Schema(description = "销售订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SalesOrderVo salesOrder;
 
+    @Schema(description = "是否采购完成")
+    private Boolean purchaseCompleted;
+
     @Valid
     @Schema(description = "需求明细")
     private List<MaterialPlanItemDto> items;

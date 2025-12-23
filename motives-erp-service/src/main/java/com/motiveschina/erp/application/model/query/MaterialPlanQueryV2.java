@@ -21,4 +21,7 @@ public class MaterialPlanQueryV2 {
 
     @Schema(description = "销售订单物料ID")
     private Long salesOrderMaterialId;
+
+    @Schema(description = "是否采购完成")
+    private Boolean purchaseCompleted;
 }

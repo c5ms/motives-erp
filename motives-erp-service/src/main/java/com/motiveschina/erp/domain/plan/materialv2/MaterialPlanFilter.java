@@ -18,6 +18,7 @@ public final class MaterialPlanFilter implements DomainFilter<MaterialPlanV2> {
     private String materialName;
     private Long salesOrderId;
     private Long salesOrderMaterialId;
+    private Boolean purchaseCompleted;
 
     @Override
     public Specification<MaterialPlanV2> toSpec() {
@@ -27,6 +28,7 @@ public final class MaterialPlanFilter implements DomainFilter<MaterialPlanV2> {
             .and(StringUtils.isNotBlank(materialName), (root, query, builder) -> builder.like(root.get(MaterialPlanV2.Fields.material).get("name"), "%" + materialName + "%"))
             .and(Objects.nonNull(salesOrderId), (root, query, builder) -> builder.equal(root.get(MaterialPlanV2.Fields.salesOrderId), salesOrderId))
             .and(Objects.nonNull(salesOrderMaterialId), (root, query, builder) -> builder.equal(root.get(MaterialPlanV2.Fields.salesOrderMaterialId), salesOrderMaterialId))
+            .and(Objects.nonNull(purchaseCompleted), (root, query, builder) -> builder.equal(root.get(MaterialPlanV2.Fields.purchaseCompleted), purchaseCompleted))
             .getSpec();
     }
 }
