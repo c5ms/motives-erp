@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.dto.PurchaseContractDto;
 import com.motiveschina.erp.application.model.query.PurchaseContractQuery;
 import com.motiveschina.erp.application.service.support.FileManager;
+import com.motiveschina.erp.application.service.support.MaterialPlanManagerV2;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.clause.ClauseRepository;
 import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
@@ -36,6 +37,7 @@ public class PurchaseContractService {
     private final ClauseRepository clauseRepository;
     private final PurchaseContractGenerator purchaseContractGenerator;
     private final FileManager fileManager;
+    private final MaterialPlanManagerV2 materialPlanManagerV2;
 
     @Transactional(readOnly = true)
     public Page<PurchaseContract> query(PurchaseContractQuery query, Pageable pageable) {
@@ -75,13 +77,13 @@ public class PurchaseContractService {
         contract.setSigningPlace(dto.getSigningPlace());
         contract.setCustomContractNo(dto.getCustomContractNo());
         contract.setPaymentMethod(dto.getPaymentMethod());
-        
+
         if (dto.getTaxRate() != null) {
             contract.setTaxRate(dto.getTaxRate());
         } else if (contract.isNew()) {
             contract.setTaxRate(java.math.BigDecimal.ZERO);
         }
-        
+
         if (dto.getCurrency() != null && !dto.getCurrency().isBlank()) {
             contract.setCurrency(dto.getCurrency());
         } else if (contract.isNew()) {
@@ -105,6 +107,7 @@ public class PurchaseContractService {
         contract.submit();
         generateContractFileIfPossible(contract);
         purchaseContractRepository.save(contract);
+        materialPlanManagerV2.contract(contract);
         return contract;
     }
 
@@ -113,6 +116,7 @@ public class PurchaseContractService {
         var contract = purchaseContractRepository.require(id);
         contract.revoke();
         purchaseContractRepository.save(contract);
+        materialPlanManagerV2.revokeContract(contract);
         return contract;
     }
 
@@ -126,10 +130,7 @@ public class PurchaseContractService {
     @Transactional(readOnly = true)
     public List<MaterialSchedule> queryAvailableSchedules(Long contractId) {
         var contract = purchaseContractRepository.require(contractId);
-        return materialScheduleRepository.findBySupplierIdAndOrdered(
-            contract.getSupplier().getId(),
-            false
-        );
+        return materialScheduleRepository.findBySupplierIdAndContracted(contract.getSupplier().getId(), false);
     }
 
     @Transactional(rollbackFor = Exception.class)

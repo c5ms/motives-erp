@@ -11,6 +11,7 @@ import java.util.List;
 @Repository
 public interface MaterialScheduleRepository extends DomainRepository<MaterialSchedule, Long> {
 
+    List<MaterialSchedule> findBySupplierIdAndContracted(@Param("supplierId") Long supplierId, @Param("contracted") Boolean contracted);
 
     List<MaterialSchedule> findByPlanId(@Param("planId") Long planId);
 

@@ -6,6 +6,7 @@ import com.motiveschina.erp.domain.order.SalesOrderItem;
 import com.motiveschina.erp.domain.order.SalesOrderMaterial;
 import com.motiveschina.erp.domain.order.SalesOrderMaterialRepository;
 import com.motiveschina.erp.domain.plan.materialv2.*;
+import com.motiveschina.erp.domain.purchasev2.PurchaseContract;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -113,6 +114,44 @@ public class MaterialPlanManagerV2 {
         var scheduleCount = materialScheduleRepository.countBySalesOrderMaterialId(plan.getSalesOrderMaterialId());
         soMaterial.pendingPurchase(scheduleCount);
         salesOrderMaterialRepository.save(soMaterial);
+    }
+
+    public void contract(PurchaseContract contract) {
+        if (contract.getItems() == null || contract.getItems().isEmpty()) {
+            return;
+        }
+        var contractId = contract.getId();
+        var contractNo = contract.getNo() != null ? contract.getNo().toString() : null;
+        for (var item : contract.getItems()) {
+            var scheduleId = item.getScheduleId();
+            if (scheduleId == null) {
+                continue;
+            }
+            var schedule = materialScheduleRepository.require(scheduleId);
+            if (schedule.getContracted()) {
+                continue;
+            }
+            schedule.signContract(contractId, contractNo);
+            materialScheduleRepository.save(schedule);
+        }
+    }
+
+    public void revokeContract(PurchaseContract contract) {
+        if (contract.getItems() == null || contract.getItems().isEmpty()) {
+            return;
+        }
+        for (var item : contract.getItems()) {
+            var scheduleId = item.getScheduleId();
+            if (scheduleId == null) {
+                continue;
+            }
+            var schedule = materialScheduleRepository.require(scheduleId);
+            if (!schedule.getId().equals(item.getScheduleId())) {
+                continue;
+            }
+            schedule.releaseContract();
+            materialScheduleRepository.save(schedule);
+        }
     }
 
     private BigDecimal calculateDemandQuantity(Integer orderQuantity, BigDecimal consumption, BigDecimal lossRate) {
