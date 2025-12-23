@@ -4,7 +4,9 @@ import com.motiveschina.erp.application.model.command.BudgetSaveCommand;
 import com.motiveschina.erp.application.model.dto.SalesOrderMaterialDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderPlanDto;
 import com.motiveschina.erp.application.model.query.SalesOrderPlanQuery;
-import com.motiveschina.erp.application.service.support.*;
+import com.motiveschina.erp.application.service.support.MaterialPlanManager;
+import com.motiveschina.erp.application.service.support.SalesOrderMaterialHandler;
+import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.order.*;
 import com.motiveschina.erp.domain.plan.material.MaterialPlan;
@@ -17,7 +19,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -164,11 +165,10 @@ public class SalesOrderPlanService {
         var material = salesOrderMaterialRepository.require(materialId);
         material.submit();
 
-        var orders = material.getPlan().getOrders();
-        var materialPlans = materialPlanManager.generateFor(material, orders);
-        material.updateProgress(materialPlans);
-
-        AssertionUtils.must(material.getDemandQty().compareTo(BigDecimal.ZERO) > 0, SalesOrderMaterial.INVALID_STATUS.message("没有计算出任何物料的需求量"));
+        if (material.getPlan().isEffective()) {
+            var orders = material.getPlan().getOrders();
+            materialPlanManager.generateFor(material, orders);
+        }
 
         salesOrderMaterialRepository.save(material);
         return material;
@@ -180,9 +180,10 @@ public class SalesOrderPlanService {
         AssertionUtils.mustNot(materialPlanManager.hasAnyFulfills(material), SalesOrderMaterial.INVALID_STATUS.message("物料已采购，无法撤销"));
         material.revoke();
 
-        var orders = material.getPlan().getOrders();
-        var materialPlans = materialPlanManager.generateFor(material, orders);
-        material.updateProgress(materialPlans);
+        if (material.getPlan().isEffective()) {
+            var orders = material.getPlan().getOrders();
+            materialPlanManager.generateFor(material, orders);
+        }
 
         salesOrderMaterialRepository.save(material);
         return material;
@@ -222,11 +223,12 @@ public class SalesOrderPlanService {
     @Transactional(rollbackFor = Exception.class)
     public void submitMaterialPlan(Long planId) {
         var plan = salesOrderPlanRepository.require(planId);
+
         var orders = plan.getOrders();
         for (SalesOrderMaterial material : plan.getMaterials()) {
-            var plans = materialPlanManager.generateFor(material, orders);
-            material.updateProgress(plans);
+            materialPlanManager.generateFor(material, orders);
         }
+
         plan.submitMaterialPlan();
         salesOrderPlanRepository.save(plan);
     }

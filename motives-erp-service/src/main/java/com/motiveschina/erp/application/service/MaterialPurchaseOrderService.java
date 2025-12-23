@@ -1,9 +1,7 @@
 package com.motiveschina.erp.application.service;
 
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseDetailDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseItemDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseOrderDto;
+import cn.hutool.extra.spring.SpringUtil;
+import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseOrderQuery;
 import com.motiveschina.erp.application.service.support.FileManager;
 import com.motiveschina.erp.application.service.support.MaterialPlanManager;
@@ -22,6 +20,8 @@ import com.motiveschina.erp.domain.plan.material.MaterialPlanFilter;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanRepository;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanStatus;
 import com.motiveschina.erp.domain.purchase.*;
+import com.motiveschina.erp.domain.purchase.event.MaterialPurchaseContractRevokedEvent;
+import com.motiveschina.erp.domain.purchase.event.MaterialPurchaseContractSubmittedEvent;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -56,6 +56,7 @@ public class MaterialPurchaseOrderService {
     private final FileManager fileManager;
     private final SettlementManager settlementManager;
     private final MaterialPurchaseHistoryRepository materialPurchaseHistoryRepository;
+    private final MaterialPurchaseOtherFeeRepository materialPurchaseOtherFeeRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseOrder save(MaterialPurchaseOrderDto dto) {
@@ -96,9 +97,14 @@ public class MaterialPurchaseOrderService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseOrder submit(Long id) {
         var order = materialPurchaseOrderRepository.require(id);
+        var otherFees = materialPurchaseOtherFeeRepository.findByOrderId(id);
+        var hasUnsubmittedFees = otherFees.stream()
+            .anyMatch(fee -> fee.getStatus() == MaterialPurchaseOtherFeeStatus.DRAFT);
+        AssertionUtils.mustNot(hasUnsubmittedFees, MaterialPurchaseOrder.HAS_UNSUBMITTED_OTHER_FEES);
         order.submit();
-        materialPlanManager.fulfill( order);
-        return materialPurchaseOrderRepository.save(order);
+        materialPurchaseOrderRepository.save(order);
+        materialPlanManager.syncFulfillment(order);
+        return order;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -108,9 +114,9 @@ public class MaterialPurchaseOrderService {
         if (order.getMaterialPurchaseContract() != null && order.getMaterialPurchaseContract().getStatus() == MaterialPurchaseContractStatus.EFFECTIVE) {
             throw new IllegalStateException("已提交合同的物料采购单不能撤销");
         }
-        materialPlanManager.unfulfill(order);
         order.revoke();
         materialPurchaseOrderRepository.save(order);
+        materialPlanManager.syncFulfillment(order);
         return order;
     }
 
@@ -187,8 +193,10 @@ public class MaterialPurchaseOrderService {
 
         // 重新计算采购单的采购数量和费用
         order.calculateFromItems();
+        order.syncFeeToContract();
         materialPurchaseOrderRepository.save(order);
 
+        materialPlanManager.syncFulfillment(order);
         return saved;
     }
 
@@ -386,12 +394,7 @@ public class MaterialPurchaseOrderService {
         settlementManager.generateSettlement(order);
         materialPurchaseOrderRepository.save(order);
 
-        for (var item : order.getItems()) {
-            for (var detail : item.getDetails()) {
-                var history = MaterialPurchaseHistory.from(detail);
-                materialPurchaseHistoryRepository.save(history);
-            }
-        }
+        SpringUtil.publishEvent(MaterialPurchaseContractSubmittedEvent.of(order));
 
         return contract;
     }
@@ -404,7 +407,7 @@ public class MaterialPurchaseOrderService {
         contract.revoke();
         materialPurchaseOrderRepository.save(order);
 
-        materialPurchaseHistoryRepository.deleteByMaterialPurchaseOrderId(orderId);
+        SpringUtil.publishEvent(MaterialPurchaseContractRevokedEvent.of(order));
 
         return contract;
     }
@@ -437,30 +440,100 @@ public class MaterialPurchaseOrderService {
         return contract;
     }
 
-    /**
-     * 如果合同已经生成过，则重新生成合同文件
-     *
-     * @param order 加工单
-     */
-    private void regenerateContractIfNeeded(MaterialPurchaseOrder order) {
-        var contract = order.getMaterialPurchaseContract();
-        if (contract == null) {
+    @Transactional(rollbackFor = Exception.class)
+    public MaterialPurchaseOtherFee saveOtherFee(Long orderId, MaterialPurchaseOtherFeeDto dto) {
+        var order = materialPurchaseOrderRepository.require(orderId);
+        var contract = Optional.ofNullable(order.getMaterialPurchaseContract())
+            .orElseThrow(() -> new IllegalArgumentException("采购合同不存在"));
+
+        var fee = Optional.ofNullable(dto.getId())
+            .flatMap(materialPurchaseOtherFeeRepository::findById)
+            .orElseGet(() -> {
+                var newFee = new MaterialPurchaseOtherFee();
+                newFee.setMaterialPurchaseOrder(order);
+                newFee.setMaterialPurchaseContract(contract);
+                order.getOtherFees().add(newFee);
+                contract.getOtherFees().add(newFee);
+                return newFee;
+            });
+
+        if (fee.getId() == null) {
+            fee.setSalesOrderId(dto.getSalesOrderId());
+        }
+        fee.setFeeType(dto.getFeeType());
+        fee.setOtherFee(dto.getOtherFee());
+        fee.setOtherFeeDesc(dto.getOtherFeeDesc());
+
+        var savedFee = materialPurchaseOtherFeeRepository.save(fee);
+        order.calculateFromItems();
+        order.syncFeeToContract();
+        materialPurchaseOrderRepository.save(order);
+        return savedFee;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteOtherFee(Long feeId) {
+        var fee = materialPurchaseOtherFeeRepository.require(feeId);
+        AssertionUtils.must(fee.getStatus() == MaterialPurchaseOtherFeeStatus.DRAFT, MaterialPurchaseOtherFee.INVALID_STATUS);
+        var orderId = fee.getMaterialPurchaseOrder() != null ? fee.getMaterialPurchaseOrder().getId() : null;
+        var contract = fee.getMaterialPurchaseContract();
+
+        // 从关联的合同中移除引用，避免 Hibernate 合并已删除的实例
+        if (contract != null && contract.getOtherFees() != null) {
+            contract.getOtherFees().remove(fee);
+        }
+
+        materialPurchaseOtherFeeRepository.delete(fee);
+        recalculateOrderFee(orderId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<MaterialPurchaseOtherFee> listOtherFees(Long orderId) {
+        return materialPurchaseOtherFeeRepository.findByOrderId(orderId);
+    }
+
+    private void recalculateOrderFee(Long orderId) {
+        if (orderId == null) {
             return;
         }
-        if (contract.getNo() == null || contract.getContractFile() == null) {
-            return;
-        }
-        if (!contract.canGenerate()) {
-            return;
-        }
-        try {
-            fileManager.removeFile(contract.getContractFile());
-            var sysFile = materialPurchaseContractGenerator.generateContract(contract);
-            contract.setContractFile(sysFile);
-            materialPurchaseOrderRepository.save(order);
-        } catch (Exception e) {
-            throw new RuntimeException("重新生成合同文件失败: " + e.getMessage(), e);
-        }
+        var order = materialPurchaseOrderRepository.require(orderId);
+        var otherFees = materialPurchaseOtherFeeRepository.findByOrderId(orderId);
+        order.getOtherFees().clear();
+        order.getOtherFees().addAll(otherFees);
+        order.calculateFromItems();
+        order.syncFeeToContract();
+        materialPurchaseOrderRepository.save(order);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public MaterialPurchaseOtherFee submitOtherFee(Long feeId) {
+        var fee = materialPurchaseOtherFeeRepository.require(feeId);
+        var orderId = fee.getMaterialPurchaseOrder() != null ? fee.getMaterialPurchaseOrder().getId() : null;
+        fee.submit();
+        materialPurchaseOtherFeeRepository.save(fee);
+        recalculateOrderFee(orderId);
+        return fee;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public MaterialPurchaseOtherFee revokeOtherFee(Long feeId) {
+        var fee = materialPurchaseOtherFeeRepository.require(feeId);
+        var orderId = fee.getMaterialPurchaseOrder() != null ? fee.getMaterialPurchaseOrder().getId() : null;
+        fee.revoke();
+        materialPurchaseOtherFeeRepository.save(fee);
+        recalculateOrderFee(orderId);
+        return fee;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Long> listAvailableSalesOrderIds(Long orderId) {
+        var order = materialPurchaseOrderRepository.require(orderId);
+        return order.getItems().stream()
+            .map(MaterialPurchaseItem::getSalesOrderId)
+            .filter(Objects::nonNull)
+            .distinct()
+            .sorted()
+            .collect(Collectors.toList());
     }
 }
 

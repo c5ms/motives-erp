@@ -3,9 +3,6 @@ package com.motiveschina.erp.domain.plan.material;
 import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.shared.spi.MaterialPlanTracking;
-import com.motiveschina.erp.framework.core.ErrorCode;
-import com.motiveschina.erp.framework.core.SimpleErrorCode;
-import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -39,9 +36,6 @@ import java.util.stream.Collectors;
 @Setter(AccessLevel.PROTECTED)
 @FieldNameConstants
 public class MaterialPlan implements MaterialPlanTracking {
-
-    public static final ErrorCode NO_SUCH_MATERIAL_PLAN = SimpleErrorCode.of("NO_SUCH_MATERIAL_PLAN", "物料计划不存在");
-    public static final ErrorCode ALREADY_COMPLETED = SimpleErrorCode.of("ALREADY_COMPLETED", "物料需求计划已完成，不允许继续执行");
 
 
     @Id
@@ -177,18 +171,14 @@ public class MaterialPlan implements MaterialPlanTracking {
     }
 
     public void addFulfillment(Long requirementId, MaterialFulfillment fulfillment) {
-        AssertionUtils.mustNot(this.hasAcquiredAll(), ALREADY_COMPLETED);
-        var requirement = this.findRequirement(requirementId).orElseThrow(MaterialRequirement.NO_SUCH_MATERIAL_REQUIREMENT::toException);
-        requirement.addFulfill(fulfillment);
+        this.findRequirement(requirementId).ifPresent(req -> req.addFulfill(fulfillment));
         this.tidy();
     }
-
-
-
-    public void removeFulfillment(Long requirementId,Long purchaseOrderId, Long purchaseItemId, Long purchaseDetailId) {
-        AssertionUtils.mustNot(this.hasAcquiredAll(), ALREADY_COMPLETED);
-        var requirement = this.findRequirement(requirementId).orElseThrow(MaterialRequirement.NO_SUCH_MATERIAL_REQUIREMENT::toException);
-        requirement.removeFulfill(purchaseOrderId, purchaseItemId, purchaseDetailId);
+    public void removeFulfillment(Long purchaseOrderId) {
+        for (MaterialRequirement requirement : this.requirements) {
+            requirement.removeFulfill(purchaseOrderId);
+        }
+        this.tidy();
     }
 
     private void tidy() {
@@ -255,6 +245,7 @@ public class MaterialPlan implements MaterialPlanTracking {
     private Optional<MaterialRequirement> findRequirement(Long requirementId) {
         return this.requirements.stream().filter(req -> req.getId().equals(requirementId)).findFirst();
     }
+
 
 }
 

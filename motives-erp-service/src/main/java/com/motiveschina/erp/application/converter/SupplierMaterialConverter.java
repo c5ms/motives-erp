@@ -41,16 +41,17 @@ public class SupplierMaterialConverter {
             .supplierId(supplierMaterial.getSupplierId())
             .supplierProductNo(supplierMaterial.getSupplierProductNo())
             .internalProductNo(supplierMaterial.getInternalProductNo())
-            .currency(supplierMaterial.getCurrency())
             .unit(supplierMaterial.getUnit())
             .invoiceName(supplierMaterial.getInvoiceName())
             .customsName(supplierMaterial.getCustomsName())
             .specification(supplierMaterial.getSpecification())
             .composition(supplierMaterial.getComposition())
+            .color(supplierMaterial.getColor())
             .width(supplierMaterial.getWidth())
             .gramWeight(supplierMaterial.getGramWeight())
             .conversionRate(supplierMaterial.getConversionRate())
             .status(supplierMaterial.getStatus())
+            .latestPrice(supplierMaterial.getLatestPrice())
             .supplier(supplierConverter.toVo(supplierMaterial.getSupplierId()).orElse(null))
             .build();
     }
@@ -75,16 +76,17 @@ public class SupplierMaterialConverter {
             .supplierId(supplierMaterial.getSupplierId())
             .supplierProductNo(supplierMaterial.getSupplierProductNo())
             .internalProductNo(supplierMaterial.getInternalProductNo())
-            .currency(supplierMaterial.getCurrency())
             .unit(supplierMaterial.getUnit())
             .invoiceName(supplierMaterial.getInvoiceName())
             .customsName(supplierMaterial.getCustomsName())
             .specification(supplierMaterial.getSpecification())
             .composition(supplierMaterial.getComposition())
+            .color(supplierMaterial.getColor())
             .width(supplierMaterial.getWidth())
             .gramWeight(supplierMaterial.getGramWeight())
             .conversionRate(supplierMaterial.getConversionRate())
             .status(supplierMaterial.getStatus())
+            .latestPrice(supplierMaterial.getLatestPrice())
             .build();
     }
 }

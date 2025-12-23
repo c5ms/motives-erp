@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.domain.common.material.SupplierMaterialPrice;
 import com.motiveschina.erp.domain.common.material.SupplierMaterialStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -50,10 +51,6 @@ public class SupplierMaterialDto {
     @Schema(description = "公司内部品号")
     private String internalProductNo;
 
-    @Size(max = 50, message = "采购币种长度不能超过50个字符")
-    @Schema(description = "采购币种")
-    private String currency;
-
     @Size(max = 50, message = "采购单位长度不能超过50个字符")
     @Schema(description = "采购单位")
     private String unit;
@@ -74,6 +71,10 @@ public class SupplierMaterialDto {
     @Schema(description = "成分")
     private String composition;
 
+    @Size(max = 50, message = "颜色长度不能超过50个字符")
+    @Schema(description = "颜色")
+    private String color;
+
     @Size(max = 50, message = "幅宽长度不能超过50个字符")
     @Schema(description = "幅宽(m)")
     private String width;
@@ -86,6 +87,9 @@ public class SupplierMaterialDto {
 
     @Schema(description = "状态")
     private SupplierMaterialStatus status;
+
+    @Schema(description = "最新价格", accessMode = Schema.AccessMode.READ_ONLY)
+    private SupplierMaterialPrice latestPrice;
 
     @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo supplier;

@@ -6,4 +6,6 @@ import java.util.List;
 
 public interface MaterialFulfillmentRepository extends JpaRepository<MaterialFulfillment, Long> {
     int countBySalesOrderMaterialId(Long salesOrderMaterialId);
+
+    List<MaterialFulfillment> findAllByPurchaseOrderId(Long purchaseOrderId);
 }

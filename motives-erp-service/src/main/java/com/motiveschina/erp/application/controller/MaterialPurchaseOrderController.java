@@ -30,6 +30,7 @@ public class MaterialPurchaseOrderController {
     private final MaterialPurchaseDetailConverter materialPurchaseDetailConverter;
     private final MaterialPlanConverter materialPlanConverter;
     private final MaterialPurchaseContractConverter materialPurchaseContractConverter;
+    private final MaterialPurchaseOtherFeeConverter materialPurchaseOtherFeeConverter;
 
     @Operation(summary = "保存")
     @PostMapping("materialPurchaseOrder.save")
@@ -137,6 +138,50 @@ public class MaterialPurchaseOrderController {
     public MaterialPurchaseContractDto regenerateContract(@Parameter(description = "采购单ID") @RequestParam Long orderId) {
         var contract = materialPurchaseOrderService.regenerateContract(orderId);
         return materialPurchaseContractConverter.toDto(contract);
+    }
+
+    @Operation(summary = "保存其他费用")
+    @PostMapping("materialPurchaseOrder.saveOtherFee")
+    public MaterialPurchaseOtherFeeDto saveOtherFee(@Parameter(description = "采购订单ID") @RequestParam Long orderId,
+                                                    @Valid @RequestBody MaterialPurchaseOtherFeeDto dto) {
+        var fee = materialPurchaseOrderService.saveOtherFee(orderId, dto);
+        return materialPurchaseOtherFeeConverter.toDto(fee);
+    }
+
+    @Operation(summary = "删除其他费用")
+    @PostMapping("materialPurchaseOrder.deleteOtherFee")
+    public void deleteOtherFee(@Parameter(description = "其他费用ID") @RequestParam Long feeId) {
+        materialPurchaseOrderService.deleteOtherFee(feeId);
+    }
+
+    @Operation(summary = "查询其他费用列表")
+    @GetMapping("materialPurchaseOrder.listOtherFees")
+    public List<MaterialPurchaseOtherFeeDto> listOtherFees(@Parameter(description = "采购订单ID") @RequestParam Long orderId) {
+        var fees = materialPurchaseOrderService.listOtherFees(orderId);
+        return fees.stream()
+            .map(materialPurchaseOtherFeeConverter::toDto)
+            .filter(f -> f != null)
+            .toList();
+    }
+
+    @Operation(summary = "提交其他费用")
+    @PostMapping("materialPurchaseOrder.submitOtherFee")
+    public MaterialPurchaseOtherFeeDto submitOtherFee(@Parameter(description = "其他费用ID") @RequestParam Long feeId) {
+        var fee = materialPurchaseOrderService.submitOtherFee(feeId);
+        return materialPurchaseOtherFeeConverter.toDto(fee);
+    }
+
+    @Operation(summary = "撤销其他费用")
+    @PostMapping("materialPurchaseOrder.revokeOtherFee")
+    public MaterialPurchaseOtherFeeDto revokeOtherFee(@Parameter(description = "其他费用ID") @RequestParam Long feeId) {
+        var fee = materialPurchaseOrderService.revokeOtherFee(feeId);
+        return materialPurchaseOtherFeeConverter.toDto(fee);
+    }
+
+    @Operation(summary = "查询可用销售订单ID列表")
+    @GetMapping("materialPurchaseOrder.listAvailableSalesOrderIds")
+    public List<Long> listAvailableSalesOrderIds(@Parameter(description = "采购订单ID") @RequestParam Long orderId) {
+        return materialPurchaseOrderService.listAvailableSalesOrderIds(orderId);
     }
 }
 
