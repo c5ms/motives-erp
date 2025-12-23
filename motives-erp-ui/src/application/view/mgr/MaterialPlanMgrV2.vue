@@ -53,12 +53,12 @@
             <div class=" border border-gray-300 rounded p-2 bg-blue-50">
               <div class=" grid grid-cols-2 gap-2 w-full">
                 <div class="flex items-center">
-                  <span>需求数量：</span>
-                  <span>{{ row.demandQty }}</span>
+                  <span>未采数量：</span>
+                  <span>{{ row.pendingQty }}</span>
                 </div>
                 <div class="flex items-center">
-                  <span>待采数量：</span>
-                  <span>{{ row.pendingQty }}</span>
+                  <span>需求数量：</span>
+                  <span>{{ row.demandQty }}</span>
                 </div>
               </div>
               <div class="flex justify-center items-center space-x-1">

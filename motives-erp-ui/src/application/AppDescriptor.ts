@@ -94,11 +94,7 @@ export default createApplication({
       children: [
         {label: "物料计划", name: SystemPages.material_plan_mgr, path: "/MaterialPlanMgr", component: MaterialPlanMgrV2},
         {label: "物料跟踪", name: SystemPages.material_schedule_mgr, path: "/MaterialScheduleMgr", component: MaterialScheduleMgr},
-        {label: "物料采购单", name: SystemPages.purchase_order_mgr, path: "/PurchaseOrderMgr", component: MaterialPurchaseOrderMgr},
-        {label: "物料采购历史", name: SystemPages.material_purchase_history_mgr, path: "/MaterialPurchaseHistoryMgr", component: MaterialPurchaseHistoryMgr},
-        {label: "成衣采购单", name: SystemPages.garment_purchase, path: "/GarmentPurchase", component: Todo, isDeveloping: true},
         {label: "采购合同", name: SystemPages.purchase_contract_mgr, path: "/PurchaseContractMgr", component: PurchaseContractMgr},
-        {label: "工厂收料单", name: SystemPages.factory_receipt, path: "/FactoryReceipt", component: Todo, isDeveloping: true},
       ]
     },
 

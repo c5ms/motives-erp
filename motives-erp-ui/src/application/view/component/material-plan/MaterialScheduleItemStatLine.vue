@@ -23,7 +23,7 @@ const totalQuantity = computed(() => {
   if (!props.items || !Array.isArray(props.items)) {
     return 0
   }
-  return props.items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)
+  return utils.formatter.number(props.items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0), {digits: 2})
 })
 
 const totalAmount = computed(() => {

@@ -16,7 +16,7 @@
     <el-option v-for="item in items"
                :key="item.id"
                :value="item.id"
-               :label="item.name">
+               :label="item.shortName">
       <div class="flex justify-between">
         <span>{{ item.name }}</span>
         <span v-if="item.shortName" class="text-gray-400">({{ item.shortName }})</span>

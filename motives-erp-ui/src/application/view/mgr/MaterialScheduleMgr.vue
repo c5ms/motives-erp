@@ -25,6 +25,11 @@
 
       <template #data>
         <el-table height="100%" row-key="id" border :data="scheduleGrid.rows" highlight-current-row show-overflow-tooltip>
+          <el-table-column type="expand" width="50" v-slot="{row}">
+            <div class="p-4 pl-12 bg-blue-50">
+              <material-schedule-items :items="row.items" disabled :currency="row.currency"/>
+            </div>
+          </el-table-column>
           <el-table-column label="ID" prop="id" width="80" />
           <el-table-column label="供应商" prop="supplier.shortName" width="120"/>
           <el-table-column label="订单编号" prop="salesOrder.no" width="120" v-slot="{row}">
@@ -51,7 +56,7 @@
             <app-tag type="warning" v-else>未签合同</app-tag>
           </el-table-column>
           <el-table-column label="合同编号" prop="contractNo" width="140" v-slot="{row}">
-            <span v-if="row.contractNo" class="text-blue-600 cursor-pointer">{{ row.contractNo }}</span>
+            <purchase-contract-detail-link v-if="row.contractId" :contract-id="row.contractId" :contract-no="row.contractNo"/>
             <span v-else class="text-gray-400">-</span>
           </el-table-column>
         </el-table>
@@ -77,9 +82,19 @@ import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
+import PurchaseContractDetailLink from "@/application/view/component/purchase-contract/PurchaseContractDetailLink.vue";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
+import utils from "@/framework/util/Utils.ts";
+import MaterialScheduleItems from "@/application/view/component/material-plan/MaterialScheduleItems.vue";
 
 const scheduleGrid = useDataGrid<MaterialScheduleDto>();
 const scheduleGridParams = useDataGridParams<MaterialScheduleQuery>({})
+
+
+const formatMoney = (amount?: number, currency?: string) => {
+  if (amount == null) return '-';
+  return utils.formatter.money(amount, {currency: currency || 'CNY'});
+};
 
 const querySchedule = async (reset: boolean = false) => {
   try {

@@ -10,9 +10,8 @@
         <span class="font-bold">{{ plan.material?.name || '-' }}</span>
 
         <span>(</span>
-        <span class="inline-block w-3"></span>
         <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="plan.salesOrderMaterial?.category" plain/>
-        <span class="inline-block w-3"></span>
+        <span class="inline-block mx-1">-</span>
         <app-dict-render v-if="plan.salesOrderMaterial?.category === MaterialCategory.FABRIC.name" :dictionary="bizDictionary.FabricType" :value="plan.salesOrderMaterial?.subcategory" plain/>
         <app-dict-render v-if="plan.salesOrderMaterial?.category === MaterialCategory.ACCESSORY.name" :dictionary="bizDictionary.AccessoryType" :value="plan.salesOrderMaterial?.subcategory" plain/>
         <span>)</span>
@@ -23,7 +22,7 @@
         <span>+</span>
         <span class="text-orange-600 font-semibold">{{ plan.salesOrderMaterial?.lossRate }}%</span>
         <span>=</span>
-        <span class="text-orange-600 font-semibold">{{ (plan.salesOrderMaterial?.consumption || 0) + (plan.salesOrderMaterial?.lossRate/100 || 0) }}</span>
+        <span class="text-orange-600 font-semibold">{{ (plan.salesOrderMaterial?.consumption || 0) + (plan.salesOrderMaterial?.lossRate ?? 0) / 100 }}</span>
       </div>
       <div class="flex items-center ">
         <span class="text-gray-500">成分：</span>

@@ -19,46 +19,46 @@
 
     <app-panel title="采购计划列表" :isLoading="isLoading" class="flex-1">
       <template #buttons>
-        <el-button type="primary" :icon="Plus" size="small" :loading="isLoading" @click="handleAddNew">新增采购计划</el-button>
+        <el-button type="primary" :icon="Plus" size="small" :loading="isLoading" @click="handleAddNew" :disabled="plan.purchaseCompleted">新增采购计划</el-button>
         <el-button type="primary" :icon="Refresh" size="small" :loading="isLoading" @click="querySchedules()">刷新</el-button>
       </template>
       <el-table height="auto" row-key="id" border :data="editableSchedules" highlight-current-row show-overflow-tooltip native-scrollbar>
         <el-table-column type="expand" width="50" v-slot="{row}">
-          <material-schedule-items :items="row.item.items" :disabled="row.item.contracted || !row.isEditing" :is-saving="savingScheduleId === row.item.id" :supplier-id="row.item.supplierId" :material-id="props.plan.materialId" :unit-price="row.item.unitPrice" :currency="row.item.currency" :item-level="row.item.itemLevel" @change="handleItemsChange(row)"/>
+          <material-schedule-items :items="row.item.items" :disabled="row.item.contracted || !row.isEditing || plan.purchaseCompleted" :is-saving="savingScheduleId === row.item.id" :supplier-id="row.item.supplierId" :material-id="props.plan.materialId" :unit-price="row.item.unitPrice" :currency="row.item.currency" :item-level="row.item.itemLevel" @change="handleItemsChange(row)"/>
         </el-table-column>
         <el-table-column label="#" prop="item.id" width="60" align="center" v-slot="{row}">
           <span v-if="row.item.id">{{ row.item.id }}</span>
           <app-tag type="info" size="small" v-else>新建</app-tag>
         </el-table-column>
         <el-table-column label="供应商" min-width="150" v-slot="{row}">
-          <supplier-select v-if="row.isEditing && !row.item.contracted" v-model="row.item.supplierId" placeholder="请选择供应商" @change="handleSupplierChange(row)"/>
+          <supplier-select v-if="row.isEditing && !row.item.contracted && !plan.purchaseCompleted" v-model="row.item.supplierId" placeholder="请选择供应商" @change="handleSupplierChange(row)"/>
           <span v-else class="font-semibold text-blue-500">{{ row.item.supplier?.shortName || '-' }}</span>
         </el-table-column>
         <el-table-column label="交期" width="130" v-slot="{row}">
-          <el-date-picker v-if="row.isEditing && !row.item.contracted" v-model="row.item.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择交期" @change="handleScheduleChange(row)"/>
+          <el-date-picker v-if="row.isEditing && !row.item.contracted && !plan.purchaseCompleted" v-model="row.item.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择交期" @change="handleScheduleChange(row)"/>
           <span v-else>{{ row.item.deliveryDate || '-' }}</span>
         </el-table-column>
         <el-table-column label="分采" width="60" align="center" v-slot="{row}">
-          <el-switch v-if="row.isEditing && !row.item.contracted" v-model="row.item.itemLevel" @change="handleItemLevelChange(row)"/>
+          <el-switch v-if="row.isEditing && !row.item.contracted && !plan.purchaseCompleted" v-model="row.item.itemLevel" @change="handleItemLevelChange(row)"/>
           <app-tag v-else :type="row.item.itemLevel ? 'success' : 'info'" size="small">{{ row.item.itemLevel ? '是' : '否' }}</app-tag>
         </el-table-column>
         <el-table-column label="供应商物料" min-width="160" align="left" v-slot="{row}">
-          <supplier-material-select v-if="row.isEditing && !row.item.contracted && !row.item.itemLevel" v-model="row.item.supplierMaterialId" :supplier-id="row.item.supplierId" :material-id="props.plan.materialId" @change="handleScheduleSupplierMaterialChange(row, $event)"/>
+          <supplier-material-select v-if="row.isEditing && !row.item.contracted && !row.item.itemLevel && !plan.purchaseCompleted" v-model="row.item.supplierMaterialId" :supplier-id="row.item.supplierId" :material-id="props.plan.materialId" @change="handleScheduleSupplierMaterialChange(row, $event)"/>
           <span v-else-if="!row.item.itemLevel" class="text-gray-600">{{ formatSupplierMaterialFromVo(row.item.supplierMaterial) || '-' }}</span>
           <span v-else class="text-gray-400">不可用</span>
         </el-table-column>
         <el-table-column label="供应商料色" width="120" align="left" v-slot="{row}">
-          <el-input v-if="row.isEditing && !row.item.contracted && !row.item.itemLevel" v-model.trim="row.item.supplierMaterialColor" placeholder="请输入颜色" @change="handleScheduleChange(row)"/>
+          <el-input v-if="row.isEditing && !row.item.contracted && !row.item.itemLevel && !plan.purchaseCompleted" v-model.trim="row.item.supplierMaterialColor" placeholder="请输入颜色" @change="handleScheduleChange(row)"/>
           <span v-else-if="!row.item.itemLevel" class="text-gray-600">{{ row.item.supplierMaterialColor || '-' }}</span>
           <span v-else class="text-gray-400">不可用</span>
         </el-table-column>
         <el-table-column label="单价" width="90" align="right" v-slot="{row}">
-          <el-input-number v-if="row.isEditing && !row.item.contracted && !row.item.itemLevel" v-model="row.item.unitPrice" :precision="2" :min="0" :controls="false" @change="handleScheduleChange(row)"/>
+          <el-input-number v-if="row.isEditing && !row.item.contracted && !row.item.itemLevel && !plan.purchaseCompleted" v-model="row.item.unitPrice" :precision="2" :min="0" :controls="false" @change="handleScheduleChange(row)"/>
           <span v-else-if="!row.item.itemLevel">{{ row.item.unitPrice ? formatMoney(row.item.unitPrice, row.item.currency) : '-' }}</span>
           <span v-else class="text-gray-400">不可用</span>
         </el-table-column>
         <el-table-column label="币种" width="100" align="center" v-slot="{row}">
-          <app-dict-select v-if="row.isEditing && !row.item.contracted" v-model="row.item.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种" @change="handleScheduleChange(row)"/>
+          <app-dict-select v-if="row.isEditing && !row.item.contracted && !plan.purchaseCompleted" v-model="row.item.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种" @change="handleScheduleChange(row)"/>
           <app-dict-render v-else :dictionary="bizDictionary.Currency" :value="row.item.currency"/>
         </el-table-column>
         <el-table-column label="采购数量" width="80" align="right" v-slot="{row}">
@@ -72,15 +72,15 @@
           <app-tag type="warning" size="small" v-else>未签合同</app-tag>
         </el-table-column>
         <el-table-column label="合同编号" prop="item.contractNo" width="140" v-slot="{row}">
-          <span v-if="row.item.contractNo" class="text-blue-600 cursor-pointer">{{ row.item.contractNo }}</span>
+          <purchase-contract-detail-link v-if="row.item.contractId" :contract-id="row.item.contractId" :contract-no="row.item.contractNo"/>
           <span v-else class="text-gray-400">-</span>
         </el-table-column>
         <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
           <el-button-group>
-            <el-button type="primary" :icon="Edit" @click="handleEdit(row)" :disabled="row.isEditing || row.item.contracted" size="small" v-if="!row.isEditing && !row.item.contracted"></el-button>
-            <el-button type="success" :icon="Check" @click="handleSave(row)" :loading="savingScheduleId === row.item.id" :disabled="!row.isEditing || row.item.contracted" size="small" v-if="row.isEditing"></el-button>
+            <el-button type="primary" :icon="Edit" @click="handleEdit(row)" :disabled="row.isEditing || row.item.contracted || plan.purchaseCompleted" size="small" v-if="!row.isEditing && !row.item.contracted && !plan.purchaseCompleted"></el-button>
+            <el-button type="success" :icon="Check" @click="handleSave(row)" :loading="savingScheduleId === row.item.id" :disabled="!row.isEditing || row.item.contracted || plan.purchaseCompleted" size="small" v-if="row.isEditing"></el-button>
             <el-button type="warning" :icon="Close" @click="handleCancel(row)" :disabled="savingScheduleId === row.item.id" size="small" v-if="row.isEditing"></el-button>
-            <el-button type="danger" :icon="Delete" @click="handleDelete(row.item)" :disabled="row.item.contracted || row.isEditing" size="small" v-if="!row.isEditing && !row.item.contracted"></el-button>
+            <el-button type="danger" :icon="Delete" @click="handleDelete(row.item)" :disabled="row.item.contracted || row.isEditing || plan.purchaseCompleted" size="small" v-if="!row.isEditing && !row.item.contracted && !plan.purchaseCompleted"></el-button>
           </el-button-group>
         </el-table-column>
       </el-table>
@@ -111,6 +111,8 @@ import XEUtils from "xe-utils/ctor";
 import SupplierMaterialSelect from "../select/SupplierMaterialSelect.vue";
 import SalesOrderSummary from "@/application/view/component/order/SalesOrderSummary.vue";
 import MaterialPlanSummary from "./MaterialPlanSummary.vue";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
+import PurchaseContractDetailLink from "@/application/view/component/purchase-contract/PurchaseContractDetailLink.vue";
 
 const props = defineProps<{
   plan: MaterialPlanDtoV2;
@@ -152,6 +154,10 @@ const querySchedules = async () => {
 };
 
 const handleAddNew = () => {
+  if (props.plan.purchaseCompleted) {
+    Notifier.messageWarning('该物料计划已完成，不允许新增采购计划');
+    return;
+  }
   const items = props.plan.items?.map((planItem: MaterialPlanItemDto) => ({
     planItemId: planItem.id,
     salesOrderItemId: planItem.salesOrderItemId,
@@ -187,6 +193,10 @@ const handleAddNew = () => {
 };
 
 const handleEdit = (row: EditableSchedule) => {
+  if (props.plan.purchaseCompleted) {
+    Notifier.messageWarning('该物料计划已完成，不允许编辑采购计划');
+    return;
+  }
   row.originalItem = {...row.item};
   row.isEditing = true;
   row.item = XEUtils.clone(row.item, true)
@@ -280,6 +290,10 @@ const calculateTotalAmount = (schedule: MaterialScheduleDto) => {
 };
 
 const handleSave = async (row: EditableSchedule) => {
+  if (props.plan.purchaseCompleted) {
+    Notifier.messageWarning('该物料计划已完成，不允许保存采购计划');
+    return;
+  }
   if (!row.item.supplierId) {
     Notifier.messageWarning('请选择供应商');
     return;
@@ -330,6 +344,10 @@ const handleSave = async (row: EditableSchedule) => {
 };
 
 const handleDelete = async (schedule: MaterialScheduleDto) => {
+  if (props.plan.purchaseCompleted) {
+    Notifier.messageWarning('该物料计划已完成，不允许删除采购计划');
+    return;
+  }
   if (!schedule.id) {
     return;
   }

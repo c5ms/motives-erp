@@ -27,7 +27,7 @@
       <el-table-column label="需求数量" prop="planItem.demandQty" width="160" align="right"  v-slot="{row}">
         <progress-line :value="row.planItem.acquiredQty || 0" :total="row.planItem.demandQty || 0" warning-if-overflow/>
       </el-table-column>
-      <el-table-column label="待采数量" width="80" align="right" v-slot="{row}" class-name="text-orange-600 font-semibold">
+      <el-table-column label="待采数量" width="80" align="right" v-slot="{row}" >
         {{ utils.formatter.number((row.planItem?.demandQty || 0) - (row.planItem?.acquiredQty || 0),{digits:2}) }}
       </el-table-column>
       <el-table-column label="采购数量" prop="quantity" width="140" align="left">
@@ -50,7 +50,7 @@
         </template>
         <template #default="{row}">
           <el-input-number v-if="!disabled && itemLevel" v-model="row.unitPrice" :precision="2" :min="0" :controls="false" align="left" @change="handleUnitPriceChange" />
-          <span v-else class="text-orange-600 font-semibold">{{ formatUnitPrice(row) }}</span>
+          <span v-else >{{ formatUnitPrice(row) }}</span>
         </template>
       </el-table-column>
     </el-table>
@@ -61,7 +61,6 @@
 <script setup lang="ts">
 import {UpSquare} from "@icon-park/vue-next";
 import type MaterialScheduleItemDto from "@/application/model/dto/MaterialScheduleItemDto.ts";
-import {ref} from "vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import utils from "@/framework/util/Utils.ts";
 import MaterialScheduleItemStatLine from "./MaterialScheduleItemStatLine.vue";
@@ -104,6 +103,9 @@ const formatSupplierMaterialFromVo = (sm?: any): string => {
 };
 
 const handleMaxSchedule = () => {
+  if (props.disabled) {
+    return;
+  }
   props.items?.forEach((item: MaterialScheduleItemDto) => {
     item.quantity = (item.planItem?.pendingQty || 0) + (item.quantity || 0);
   });
@@ -143,6 +145,9 @@ const handleSupplierMaterialColorChange = () => {
 };
 
 const handleFillAllUnitPrice = () => {
+  if (props.disabled) {
+    return;
+  }
   if (!props.items || props.items.length === 0) {
     return;
   }
