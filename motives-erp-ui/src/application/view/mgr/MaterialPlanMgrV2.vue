@@ -39,9 +39,9 @@
         <el-table height="100%" row-key="id" border :data="materialPlanGrid.rows" highlight-current-row show-overflow-tooltip>
           <el-table-column type="expand"  v-slot="{row}">
             <div class="p-8 px-16 bg-sky-100">
-              <div class="bg-white shadow shadow-gray-300 rounded p-2">
+              <app-card>
                 <material-schedules :plan="row" @changed="handleRefreshSchedule(row)"/>
-              </div>
+              </app-card>
             </div>
           </el-table-column>
           <el-table-column label="ID" prop="id" width="60"/>
@@ -65,8 +65,7 @@
           </el-table-column>
           <el-table-column label="物料名称" prop="material.name" min-width="150"/>
           <el-table-column label="需求数量" prop="demandQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
-<!--          <el-table-column label="已采购数量" prop="acquiredQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>-->
-          <el-table-column label="待采购数量" prop="pendingQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
+          <el-table-column label="待采数量" prop="pendingQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
           <el-table-column label="采购进度" min-width="280" v-slot="{row}">
             <div class="flex justify-center items-center space-x-1">
               <app-tag v-if="row.purchaseCompleted" type="success">已完成</app-tag>
@@ -74,7 +73,7 @@
               <progress-line :value="row.acquiredQty || 0" :total="row.demandQty || 0" warning-if-overflow/>
               <el-button type="success" :icon="Check" size="small" @click="handleCompletePurchase(row)" v-if="!row.purchaseCompleted">完成</el-button>
               <el-button type="primary" :icon="Undo" size="small" @click="handlePendingPurchase(row)" v-if="row.purchaseCompleted">继续</el-button>
-              <el-button type="primary" :icon="ShoppingCart" size="small" @click="handleOpenSchedules(row)">编排</el-button>
+<!--              <el-button type="primary" :icon="ShoppingCart" size="small" @click="handleOpenSchedules(row)">编排</el-button>-->
             </div>
           </el-table-column>
         </el-table>
@@ -111,6 +110,7 @@ import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppTag from "@/framework/component/AppTag.vue";
+import AppCard from "@/framework/component/AppCard.vue";
 
 const materialPlanGrid = useDataGrid<MaterialPlanDtoV2>();
 const materialPlanGridParams = useDataGridParams<MaterialPlanQueryV2>({});

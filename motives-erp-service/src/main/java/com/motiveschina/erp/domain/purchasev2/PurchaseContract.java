@@ -35,7 +35,8 @@ public class PurchaseContract extends AbstractDomainRoot {
     @Column(name = "no", unique = true, length = 50)
     private No no;
 
-    @OneToMany(mappedBy = "purchaseContract", cascade = CascadeType.ALL, orphanRemoval = true)
+//    @OneToMany(mappedBy = "purchaseContract", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Transient
     private List<MaterialSchedule> materialSchedules = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -82,7 +83,7 @@ public class PurchaseContract extends AbstractDomainRoot {
     @Embedded
     private PurchaseFee purchaseFee = PurchaseFee.empty();
 
-    @OneToMany(mappedBy = "purchaseContract", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "contract", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PurchaseContractItem> items = new ArrayList<>();
 
     @OneToMany(mappedBy = "purchaseContract", cascade = CascadeType.ALL, orphanRemoval = true)

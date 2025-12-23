@@ -70,7 +70,7 @@
               <progress-line :value="row.scheduled || 0" :total="row.demand || 0"  warning-if-overflow/>
               <el-button type="success" :icon="Check"  @click="handleCompleteSchedule(row)" v-if="!row.scheduleCompleted">完成</el-button>
               <el-button type="primary" :icon="Undo"  @click="handlePendingSchedule(row)" v-if="row.scheduleCompleted">继续</el-button>
-              <el-button type="primary" :icon="Schedule"  @click="handleOpenSchedules(row)">排产</el-button>
+<!--              <el-button type="primary" :icon="Schedule"  @click="handleOpenSchedules(row)">排产</el-button>-->
             </div>
           </el-table-column>
           <el-table-column label="生产进度" min-width="380" v-slot="{row}">
@@ -80,18 +80,18 @@
               <progress-line :value="row.produced || 0" :total="row.demand || 0"  warning-if-overflow/>
               <el-button type="success" :icon="Check"  @click="handleCompleteProduction(row)" v-if="!row.productionCompleted">完成</el-button>
               <el-button type="primary" :icon="Undo"  @click="handlePendingProduction(row)" v-if="row.productionCompleted">继续</el-button>
-              <el-button type="primary" :icon="List"  @click="handleOpenReports(row)" >日报</el-button>
+<!--              <el-button type="primary" :icon="List"  @click="handleOpenReports(row)" >日报</el-button>-->
             </div>
           </el-table-column>
         </el-table>
       </template>
     </app-grid-view>
-    <app-window v-model="reportsWindow.isVisible" width="1400px" height="90%" :title="`生产日报 - ${reportsWindow.data.salesOrder?.no }`" :icon="List" @close="reportsWindow.close()">
-      <production-reports :plan="reportsWindow.data!" @changed="handleRefreshRepoerts(reportsWindow.data)"/>
-    </app-window>
-    <app-window v-model="schedulesWindow.isVisible" width="1400px" height="90%" :title="`排产管理 - ${schedulesWindow.data.salesOrder?.no }`" :icon="Schedule" @close="schedulesWindow.close()">
-      <production-schedules :plan="schedulesWindow.data!" @changed="handleRefreshSchedule(schedulesWindow.data)"/>
-    </app-window>
+<!--    <app-window v-model="reportsWindow.isVisible" width="1400px" height="90%" :title="`生产日报 - ${reportsWindow.data.salesOrder?.no }`" :icon="List" @close="reportsWindow.close()">-->
+<!--      <production-reports :plan="reportsWindow.data!" @changed="handleRefreshRepoerts(reportsWindow.data)"/>-->
+<!--    </app-window>-->
+<!--    <app-window v-model="schedulesWindow.isVisible" width="1400px" height="90%" :title="`排产管理 - ${schedulesWindow.data.salesOrder?.no }`" :icon="Schedule" @close="schedulesWindow.close()">-->
+<!--      <production-schedules :plan="schedulesWindow.data!" @changed="handleRefreshSchedule(schedulesWindow.data)"/>-->
+<!--    </app-window>-->
 
   </app-page>
 </template>
