@@ -36,13 +36,13 @@
       </template>
 
       <template #data>
-        <el-table height="100%" row-key="id" border :data="materialPlanGrid.rows" highlight-current-row show-overflow-tooltip>
+        <el-table height="100%" row-key="id" border :data="materialPlanGrid.rows" highlight-current-row show-overflow-tooltip :show-header="false">
           <el-table-column type="expand" v-slot="{row}">
             <div class="p-3 px-12 bg-sky-100">
               <material-schedules :plan="row" @changed="handleRefreshSchedule(row)"/>
             </div>
           </el-table-column>
-          <el-table-column label="ID" prop="id" width="60"/>
+          <el-table-column label="ID" prop="id" width="60" class-name="text-2xl" align="center"/>
           <el-table-column label="订单" v-slot="{row}">
             <sales-order-summary :sales-order="row.salesOrder" :customer="row.customer"/>
           </el-table-column>
