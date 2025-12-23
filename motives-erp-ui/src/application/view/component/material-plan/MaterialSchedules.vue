@@ -112,9 +112,7 @@
           <app-tag v-else :type="row.item.itemLevel ? 'success' : 'info'" size="small">{{ row.item.itemLevel ? '是' : '否' }}</app-tag>
         </el-table-column>
         <el-table-column label="供应商物料" min-width="160" align="left" v-slot="{row}">
-          <el-select v-if="row.isEditing && !row.item.ordered && !row.item.itemLevel" v-model="row.item.supplierMaterialId" placeholder="请选择供应商物料" default-first-option clearable filterable @change="handleScheduleSupplierMaterialChange(row)" style="width: 100%">
-            <el-option v-for="sm in getScheduleSupplierMaterials(row)" :key="sm.id" :label="formatSupplierMaterial(sm)" :value="sm.id"/>
-          </el-select>
+          <supplier-material-select v-if="row.isEditing && !row.item.ordered && !row.item.itemLevel" v-model="row.item.supplierMaterialId" :supplier-id="row.item.supplierId" :material-id="props.plan.materialId" @change="handleScheduleSupplierMaterialChange(row, $event)"/>
           <span v-else-if="!row.item.itemLevel" class="text-gray-600">{{ formatSupplierMaterialFromVo(row.item.supplierMaterial) || '-' }}</span>
           <span v-else class="text-gray-400">不可用</span>
         </el-table-column>
@@ -178,8 +176,7 @@ import materialPlanApiV2 from "@/application/api/materialPlanApiV2.ts";
 import utils from "@/framework/util/Utils.ts";
 import MaterialScheduleItems from "./MaterialScheduleItems.vue";
 import XEUtils from "xe-utils/ctor";
-import type SupplierMaterialDto from "@/application/model/dto/SupplierMaterialDto.ts";
-import supplierMaterialApi from "@/application/api/supplierMaterialApi.ts";
+import SupplierMaterialSelect from "./SupplierMaterialSelect.vue";
 
 const props = defineProps<{
   plan: MaterialPlanDtoV2;
@@ -200,7 +197,6 @@ const schedules = ref<MaterialScheduleDto[]>([]);
 const editableSchedules = ref<EditableSchedule[]>([]);
 const isLoading = ref(false);
 const savingScheduleId = ref<number | undefined>();
-const scheduleSupplierMaterialsCache = ref<Map<number, SupplierMaterialDto[]>>(new Map());
 let nextNewId = 0;
 
 const formatMoney = (amount: number, currency?: string) => {
@@ -275,21 +271,6 @@ const handleCancel = (row: EditableSchedule) => {
   row.originalItem = undefined;
 };
 
-const getScheduleSupplierMaterials = (row: EditableSchedule): SupplierMaterialDto[] => {
-  if (!row.item.supplierId || !props.plan.materialId) {
-    return [];
-  }
-  const cacheKey = row.item.supplierId * 1000000 + props.plan.materialId;
-  return scheduleSupplierMaterialsCache.value.get(cacheKey) || [];
-};
-
-const formatSupplierMaterial = (sm: SupplierMaterialDto): string => {
-  const parts: string[] = [];
-  if (sm.name) parts.push(sm.name);
-  if (sm.supplierProductNo) parts.push(`[${sm.supplierProductNo}]`);
-  return parts.join(' ') || '-';
-};
-
 const formatSupplierMaterialFromVo = (sm?: any): string => {
   if (!sm) return '';
   const parts: string[] = [];
@@ -298,31 +279,7 @@ const formatSupplierMaterialFromVo = (sm?: any): string => {
   return parts.join(' ') || '';
 };
 
-const loadScheduleSupplierMaterials = async (supplierId: number) => {
-  if (!supplierId || !props.plan.materialId) {
-    return;
-  }
-  const cacheKey = supplierId * 1000000 + props.plan.materialId;
-  if (scheduleSupplierMaterialsCache.value.has(cacheKey)) {
-    return;
-  }
-  try {
-    const materials = await supplierMaterialApi.list({
-      supplierId: supplierId,
-      materialId: props.plan.materialId,
-      status: 'ENABLED'
-    });
-    scheduleSupplierMaterialsCache.value.set(cacheKey, materials || []);
-  } catch (e) {
-    console.error('加载供应商物料失败:', e);
-    scheduleSupplierMaterialsCache.value.set(cacheKey, []);
-  }
-};
-
 const handleSupplierChange = (row: EditableSchedule) => {
-  if (row.item.supplierId) {
-    loadScheduleSupplierMaterials(row.item.supplierId);
-  }
   handleScheduleChange(row);
 };
 
@@ -340,22 +297,19 @@ const handleItemLevelChange = (row: EditableSchedule) => {
   handleScheduleChange(row);
 };
 
-const handleScheduleSupplierMaterialChange = (row: EditableSchedule) => {
-  if (row.item.supplierMaterialId) {
-    const selected = getScheduleSupplierMaterials(row).find(sm => sm.id === row.item.supplierMaterialId);
-    if (selected) {
-      row.item.supplierMaterial = {
-        id: selected.id,
-        name: selected.name,
-        supplierProductNo: selected.supplierProductNo,
-        unit: selected.unit,
-        specification: selected.specification,
-        composition: selected.composition,
-        width: selected.width,
-        gramWeight: selected.gramWeight,
-        conversionRate: selected.conversionRate
-      } as any;
-    }
+const handleScheduleSupplierMaterialChange = (row: EditableSchedule, supplierMaterial?: any) => {
+  if (supplierMaterial) {
+    row.item.supplierMaterial = {
+      id: supplierMaterial.id,
+      name: supplierMaterial.name,
+      supplierProductNo: supplierMaterial.supplierProductNo,
+      unit: supplierMaterial.unit,
+      specification: supplierMaterial.specification,
+      composition: supplierMaterial.composition,
+      width: supplierMaterial.width,
+      gramWeight: supplierMaterial.gramWeight,
+      conversionRate: supplierMaterial.conversionRate
+    } as any;
   } else {
     row.item.supplierMaterial = undefined;
   }

@@ -17,9 +17,7 @@
         <span class="font-semibold">{{ row.planItem?.materialLossRate || '-' }}%</span>
       </el-table-column>
       <el-table-column label="供应商物料" min-width="160" align="left" v-slot="{row}">
-        <el-select v-if="!disabled && itemLevel" v-model="row.supplierMaterialId" placeholder="请选择供应商物料" default-first-option clearable filterable @change="handleSupplierMaterialChange(row)" style="width: 100%">
-          <el-option v-for="sm in getSupplierMaterials(row)" :key="sm.id" :label="formatSupplierMaterial(sm)" :value="sm.id"/>
-        </el-select>
+        <supplier-material-select v-if="!disabled && itemLevel" v-model="row.supplierMaterialId" :supplier-id="supplierId" :material-id="materialId" :disabled="disabled" @change="handleSupplierMaterialChange(row, $event)"/>
         <span v-else class="text-gray-600">{{ formatSupplierMaterialFromVo(row.supplierMaterial) || '-' }}</span>
       </el-table-column>
       <el-table-column label="需求数量" prop="planItem.demandQty" width="160" align="right"  v-slot="{row}">
@@ -59,13 +57,12 @@
 <script setup lang="ts">
 import {UpSquare} from "@icon-park/vue-next";
 import type MaterialScheduleItemDto from "@/application/model/dto/MaterialScheduleItemDto.ts";
-import type SupplierMaterialDto from "@/application/model/dto/SupplierMaterialDto.ts";
-import {ref, watch} from "vue";
+import {ref} from "vue";
 import Notifier from "@/framework/util/Notifier.ts";
-import supplierMaterialApi from "@/application/api/supplierMaterialApi.ts";
 import utils from "@/framework/util/Utils.ts";
 import MaterialScheduleItemStatLine from "./MaterialScheduleItemStatLine.vue";
 import ProgressLine from "@/application/view/component/common/ProgressLine.vue";
+import SupplierMaterialSelect from "./SupplierMaterialSelect.vue";
 
 const props = withDefaults(defineProps<{
   items?: MaterialScheduleItemDto[];
@@ -86,26 +83,12 @@ const emits = defineEmits<{
   change: [];
 }>();
 
-const supplierMaterials = ref<SupplierMaterialDto[]>([]);
-const loadingSupplierMaterials = ref(false);
-
 const formatOrderItem = (salesOrderItem?: any) => {
   if (!salesOrderItem) return '-';
   const color = salesOrderItem.color || '';
   const size = salesOrderItem.size || '';
   const quantity = salesOrderItem.totalQuantity || 0;
   return `${color} - ${size} - ${quantity} `;
-};
-
-const getSupplierMaterials = (row: MaterialScheduleItemDto): SupplierMaterialDto[] => {
-  return supplierMaterials.value;
-};
-
-const formatSupplierMaterial = (sm: SupplierMaterialDto): string => {
-  const parts: string[] = [];
-  if (sm.name) parts.push(sm.name);
-  if (sm.supplierProductNo) parts.push(`[${sm.supplierProductNo}]`);
-  return parts.join(' ') || '-';
 };
 
 const formatSupplierMaterialFromVo = (sm?: any): string => {
@@ -115,34 +98,6 @@ const formatSupplierMaterialFromVo = (sm?: any): string => {
   if (sm.supplierProductNo) parts.push(`[${sm.supplierProductNo}]`);
   return parts.join(' ') || '';
 };
-
-const loadSupplierMaterials = async () => {
-  if (!props.supplierId || !props.materialId) {
-    supplierMaterials.value = [];
-    return;
-  }
-  if (loadingSupplierMaterials.value) {
-    return;
-  }
-  try {
-    loadingSupplierMaterials.value = true;
-    const materials = await supplierMaterialApi.list({
-      supplierId: props.supplierId,
-      materialId: props.materialId,
-      status: 'ENABLED'
-    });
-    supplierMaterials.value = materials || [];
-  } catch (e) {
-    console.error('加载供应商物料失败:', e);
-    supplierMaterials.value = [];
-  } finally {
-    loadingSupplierMaterials.value = false;
-  }
-};
-
-watch([() => props.supplierId, () => props.materialId], () => {
-  loadSupplierMaterials();
-}, {immediate: true});
 
 const handleMaxSchedule = () => {
   props.items?.forEach((item: MaterialScheduleItemDto) => {
@@ -156,22 +111,19 @@ const handleQuantityChange = () => {
   emits('change');
 };
 
-const handleSupplierMaterialChange = (row: MaterialScheduleItemDto) => {
-  if (row.supplierMaterialId) {
-    const selected = supplierMaterials.value.find(sm => sm.id === row.supplierMaterialId);
-    if (selected) {
-      row.supplierMaterial = {
-        id: selected.id,
-        name: selected.name,
-        supplierProductNo: selected.supplierProductNo,
-        unit: selected.unit,
-        specification: selected.specification,
-        composition: selected.composition,
-        width: selected.width,
-        gramWeight: selected.gramWeight,
-        conversionRate: selected.conversionRate
-      } as any;
-    }
+const handleSupplierMaterialChange = (row: MaterialScheduleItemDto, supplierMaterial?: any) => {
+  if (supplierMaterial) {
+    row.supplierMaterial = {
+      id: supplierMaterial.id,
+      name: supplierMaterial.name,
+      supplierProductNo: supplierMaterial.supplierProductNo,
+      unit: supplierMaterial.unit,
+      specification: supplierMaterial.specification,
+      composition: supplierMaterial.composition,
+      width: supplierMaterial.width,
+      gramWeight: supplierMaterial.gramWeight,
+      conversionRate: supplierMaterial.conversionRate
+    } as any;
   } else {
     row.supplierMaterial = undefined;
   }
