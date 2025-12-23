@@ -11,7 +11,7 @@
         <span class="font-semibold">{{ row.planItem?.materialSize || '-' }}</span>
       </el-table-column>
       <el-table-column label="供应商物料" min-width="200" align="left" v-slot="{row}">
-        <el-select v-if="!disabled" v-model="row.supplierMaterialId" placeholder="请选择供应商物料" clearable filterable @change="handleSupplierMaterialChange(row)" style="width: 100%">
+        <el-select v-if="!disabled" v-model="row.supplierMaterialId" placeholder="请选择供应商物料" default-first-option clearable filterable @change="handleSupplierMaterialChange(row)" style="width: 100%">
           <el-option v-for="sm in getSupplierMaterials(row)" :key="sm.id" :label="formatSupplierMaterial(sm)" :value="sm.id"/>
         </el-select>
         <span v-else class="text-gray-600">{{ getSelectedSupplierMaterialName(row) || '-' }}</span>
@@ -48,7 +48,7 @@
 import {UpSquare} from "@icon-park/vue-next";
 import type MaterialScheduleItemDto from "@/application/model/dto/MaterialScheduleItemDto.ts";
 import type SupplierMaterialDto from "@/application/model/dto/SupplierMaterialDto.ts";
-import {computed, ref, watch} from "vue";
+import {ref, watch} from "vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import supplierMaterialApi from "@/application/api/supplierMaterialApi.ts";
 import utils from "@/framework/util/Utils.ts";
@@ -142,7 +142,7 @@ const getTotalQuantity = () => {
 
 const handleMaxSchedule = () => {
   props.items?.forEach((item: MaterialScheduleItemDto) => {
-    item.quantity = item.planItem?.pendingQty+item.quantity;
+    item.quantity = (item.planItem?.pendingQty || 0) + (item.quantity || 0);
   });
   emits('change');
   Notifier.messageSuccess('已自动填充待采购数量');

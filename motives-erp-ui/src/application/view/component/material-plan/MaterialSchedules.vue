@@ -14,21 +14,21 @@
       </el-descriptions-item>
     </el-descriptions>
     <el-descriptions :column="9" border size="small" direction="vertical">
-      <el-descriptions-item label="物料" >
+      <el-descriptions-item label="物料">
         <span class="font-semibold text-blue-600">{{ props.plan.material?.name || '-' }}</span>
       </el-descriptions-item>
-      <el-descriptions-item label="部位" >
-        <span>{{ plan.salesOrderMaterial.part }}</span>
+      <el-descriptions-item label="部位">
+        <span>{{ plan.salesOrderMaterial?.part }}</span>
       </el-descriptions-item>
-      <el-descriptions-item label="物料类型" >
-        <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="plan.salesOrderMaterial.category" plain/>
+      <el-descriptions-item label="物料类型">
+        <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="plan.salesOrderMaterial?.category" plain/>
       </el-descriptions-item>
-      <el-descriptions-item label="物料分类" >
-        <app-dict-render v-if="plan.salesOrderMaterial.category === MaterialCategory.FABRIC.name" :dictionary="bizDictionary.FabricType" :value="plan.salesOrderMaterial.subcategory" plain/>
-        <app-dict-render v-if="plan.salesOrderMaterial.category === MaterialCategory.ACCESSORY.name" :dictionary="bizDictionary.AccessoryType" :value="plan.salesOrderMaterial.subcategory" plain/>
+      <el-descriptions-item label="物料分类">
+        <app-dict-render v-if="plan.salesOrderMaterial?.category === MaterialCategory.FABRIC.name" :dictionary="bizDictionary.FabricType" :value="plan.salesOrderMaterial?.subcategory" plain/>
+        <app-dict-render v-if="plan.salesOrderMaterial?.category === MaterialCategory.ACCESSORY.name" :dictionary="bizDictionary.AccessoryType" :value="plan.salesOrderMaterial?.subcategory" plain/>
       </el-descriptions-item>
-      <el-descriptions-item label="损耗率" >
-        <span>{{ plan.salesOrderMaterial.lossRate }}%</span>
+      <el-descriptions-item label="损耗率">
+        <span>{{ plan.salesOrderMaterial?.lossRate }}%</span>
       </el-descriptions-item>
       <el-descriptions-item label="规格">
         <span>{{ plan.salesOrderMaterial?.specification }}</span>
@@ -46,7 +46,7 @@
 
     <div class="flex justify-center items-center space-x-1 border p-1 border-gray-200 bg-blue-50 w-full">
       <div class="grow">
-        <progress-line :value="plan.acquiredQty || 0" :total="plan.demandQty || 0" warning-if-overflow />
+        <progress-line :value="plan.acquiredQty || 0" :total="plan.demandQty || 0" warning-if-overflow/>
       </div>
       <span class="text-sm text-gray-600 ml-2">已采购: {{ plan.acquiredQty || 0 }} / 需求: {{ plan.demandQty || 0 }}</span>
     </div>
@@ -91,7 +91,7 @@
           <app-tag type="warning" size="small" v-else>未下单</app-tag>
         </el-table-column>
         <el-table-column label="采购单号" prop="item.purchaseOrderNo" width="140" v-slot="{row}">
-          <span v-if="row.item.purchaseOrderNo" class="text-blue-600 cursor-pointer" @click.stop="handleOpenPurchaseOrder(row.item)">{{ row.item.purchaseOrderNo }}</span>
+          <span v-if="row.item.purchaseOrderNo" class="text-blue-600 cursor-pointer">{{ row.item.purchaseOrderNo }}</span>
           <span v-else class="text-gray-400">-</span>
         </el-table-column>
         <el-table-column label="操作" width="200" align="center" fixed="right" v-slot="{row}">
@@ -110,8 +110,7 @@
 <script setup lang="ts">
 import {Check, Close, Delete, Edit, Plus, Refresh} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import {SystemDefaults, SystemFormats} from "@/application/common/const.ts";
+import {SystemDefaults} from "@/application/common/const.ts";
 import materialScheduleApiV2 from "@/application/api/materialScheduleApiV2.ts";
 import type MaterialScheduleDto from "@/application/model/dto/MaterialScheduleDto.ts";
 import type MaterialScheduleItemDto from "@/application/model/dto/MaterialScheduleItemDto.ts";
@@ -131,6 +130,7 @@ import ProgressLine from "@/application/view/component/common/ProgressLine.vue";
 import materialPlanApiV2 from "@/application/api/materialPlanApiV2.ts";
 import utils from "@/framework/util/Utils.ts";
 import MaterialScheduleItems from "./MaterialScheduleItems.vue";
+import XEUtils from "xe-utils/ctor";
 
 const props = defineProps<{
   plan: MaterialPlanDtoV2;
@@ -141,6 +141,7 @@ const emits = defineEmits<{
 }>();
 
 interface EditableSchedule {
+  id?: number;
   item: MaterialScheduleDto;
   isEditing: boolean;
   originalItem?: MaterialScheduleDto;
@@ -150,6 +151,7 @@ const schedules = ref<MaterialScheduleDto[]>([]);
 const editableSchedules = ref<EditableSchedule[]>([]);
 const isLoading = ref(false);
 const savingScheduleId = ref<number | undefined>();
+let nextNewId = 0;
 
 const formatMoney = (amount: number, currency?: string) => {
   return utils.formatter.money(amount, {currency: currency || 'CNY'});
@@ -160,6 +162,7 @@ const querySchedules = async () => {
     isLoading.value = true;
     schedules.value = await materialScheduleApiV2.listByPlanId(props.plan.id!);
     editableSchedules.value = schedules.value.map(schedule => ({
+      id: schedule.id,
       item: {...schedule},
       isEditing: false
     }));
@@ -193,34 +196,18 @@ const handleAddNew = () => {
   };
 
   editableSchedules.value.unshift({
+    id: nextNewId--,
     item: newSchedule,
     isEditing: true,
     originalItem: undefined
   });
+  savingScheduleId.value = -1
 };
 
 const handleEdit = (row: EditableSchedule) => {
   row.originalItem = {...row.item};
   row.isEditing = true;
-  if (!row.item.items || row.item.items.length === 0) {
-    const items = props.plan.items?.map((planItem: MaterialPlanItemDto) => ({
-      planItemId: planItem.id,
-      salesOrderItemId: planItem.salesOrderItemId,
-      salesOrderItem: planItem.salesOrderItem,
-      planItem: {
-        id: planItem.id,
-        demandQty: planItem.demandQty,
-        acquiredQty: planItem.acquiredQty,
-        pendingQty: planItem.pendingQty,
-        materialColor: planItem.materialColor,
-        materialSize: planItem.materialSize,
-        materialConsumption: planItem.materialConsumption,
-        materialLossRate: planItem.materialLossRate
-      },
-      quantity: Math.max(0, (Number(planItem.demandQty) || 0) - (Number(planItem.acquiredQty) || 0))
-    } as MaterialScheduleItemDto));
-    row.item.items = items;
-  }
+  row.item = XEUtils.clone(row.item, true)
 };
 
 const handleCancel = (row: EditableSchedule) => {
@@ -329,11 +316,6 @@ const refreshPlan = async () => {
   }
 };
 
-const handleOpenPurchaseOrder = (schedule: MaterialScheduleDto) => {
-  if (schedule.purchaseOrderId) {
-    window.open(`/materialPurchaseOrder/${schedule.purchaseOrderId}`, '_blank');
-  }
-};
 
 onMounted(async () => {
   await querySchedules();

@@ -64,7 +64,7 @@
       </template>
     </app-grid-view>
     <app-window v-model="schedulesWindow.isVisible" width="1400px" height="90%" :title="`采购编排 - ${schedulesWindow.data.salesOrder?.no || schedulesWindow.data.styleNo}`" :icon="ShoppingCart" @close="schedulesWindow.close()">
-      <material-schedules :plan="schedulesWindow.data!" @changed="handleRefreshSchedule(schedulesWindow.data)"/>
+      <material-schedules :plan="schedulesWindow.data!" />
     </app-window>
 
   </app-page>
@@ -104,18 +104,6 @@ const queryMaterialPlan = async (reset: boolean = false) => {
     materialPlanGrid.startLoading();
     const result = await materialPlanApiV2.query(materialPlanGridParams.query, materialPlanGrid.pagination);
     materialPlanGrid.updatePage(result);
-  } finally {
-    materialPlanGrid.finishLoading();
-  }
-};
-
-const handleRefreshSchedule = async (row: MaterialPlanDtoV2) => {
-  try {
-    materialPlanGrid.startLoading();
-    const updated = await materialPlanApiV2.getById(row.id!);
-    Object.assign(row, updated);
-    schedulesWindow.merge(updated);
-    await queryMaterialPlan();
   } finally {
     materialPlanGrid.finishLoading();
   }

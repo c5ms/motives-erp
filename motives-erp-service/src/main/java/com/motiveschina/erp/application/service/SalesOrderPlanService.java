@@ -5,6 +5,7 @@ import com.motiveschina.erp.application.model.dto.SalesOrderMaterialDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderPlanDto;
 import com.motiveschina.erp.application.model.query.SalesOrderPlanQuery;
 import com.motiveschina.erp.application.service.support.MaterialPlanManager;
+import com.motiveschina.erp.application.service.support.MaterialPlanManagerV2;
 import com.motiveschina.erp.application.service.support.SalesOrderMaterialHandler;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
