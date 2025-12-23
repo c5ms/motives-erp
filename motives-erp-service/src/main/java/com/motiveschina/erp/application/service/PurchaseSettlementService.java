@@ -18,7 +18,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -182,14 +181,12 @@ public class PurchaseSettlementService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void deleteOrderFeeDetails(Long settlementOrderId, List<Long> detailIds) {
-        var order = settlementOrderRepository.require(settlementOrderId);
+    public void deleteOrderFeeDetails(Long settlementId, Long settlementOrderId, List<Long> detailIds) {
+        var settlement = settlementRepository.require(settlementId);
+        var order = settlement.findOrder(settlementOrderId).orElseThrow(Settlement.SETTLEMENT_ORDER_NOT_EXIST::toException);
         AssertionUtils.must(order.getStatus() == SettlementOrderStatus.UNSETTLED, SettlementOrder.INVALID_STATUS);
-        var settlement = order.getSettlement();
-        AssertionUtils.must(settlement != null && settlement.getStatus() != SettlementStatus.COMPLETED, SettlementOrder.SETTLEMENT_COMPLETED);
+        AssertionUtils.must(settlement.getStatus() != SettlementStatus.COMPLETED, SettlementOrder.SETTLEMENT_COMPLETED);
         order.removeFeeDetails(detailIds);
-        settlementOrderRepository.save(order);
-        Objects.requireNonNull(settlement).calculateFee();
         settlementRepository.save(settlement);
     }
 

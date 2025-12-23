@@ -125,9 +125,10 @@ public class PurchaseSettlementController {
 
     @Operation(summary = "删除结算单扣补款明细")
     @PostMapping("purchaseSettlement.deleteOrderFeeDetails")
-    public void deleteOrderFeeDetails(@Parameter(description = "结算单ID") @RequestParam Long settlementOrderId,
+    public void deleteOrderFeeDetails(@Parameter(description = "结算ID") @RequestParam Long settlementId,
+                                      @Parameter(description = "结算单ID") @RequestParam Long settlementOrderId,
                                       @RequestBody List<Long> detailIds) {
-        purchaseSettlementService.deleteOrderFeeDetails(settlementOrderId, detailIds);
+        purchaseSettlementService.deleteOrderFeeDetails(settlementId, settlementOrderId, detailIds);
     }
 
     @Operation(summary = "查询结算关联的销售订单列表")

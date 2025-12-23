@@ -63,8 +63,8 @@ const purchaseSettlementApi = {
     return http.post<void>("purchaseSettlement.saveOrderFeeDetails", command);
   },
 
-  deleteOrderFeeDetails(settlementOrderId: number, detailIds: number[]) {
-    return http.post<void>(`purchaseSettlement.deleteOrderFeeDetails?settlementOrderId=${settlementOrderId}`, detailIds);
+  deleteOrderFeeDetails(settlementId: number, settlementOrderId: number, detailIds: number[]) {
+    return http.post<void>(`purchaseSettlement.deleteOrderFeeDetails?settlementId=${settlementId}&settlementOrderId=${settlementOrderId}`, detailIds);
   },
 
   salesOrders(settlementId: number) {

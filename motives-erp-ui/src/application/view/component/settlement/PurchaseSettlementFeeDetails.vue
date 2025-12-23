@@ -293,7 +293,7 @@ const saveAll = async () => {
     
     if (deleted.length > 0) {
       const ids = deleted.map(item => item!.id!).filter(id => id != null)
-      await purchaseSettlementApi.deleteOrderFeeDetails(props.settlementOrderId, ids)
+      await purchaseSettlementApi.deleteOrderFeeDetails(settlement.value.id, props.settlementOrderId, ids)
     }
     
     if (changed.length > 0) {
