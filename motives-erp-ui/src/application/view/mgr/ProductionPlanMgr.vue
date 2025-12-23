@@ -37,6 +37,18 @@
 
       <template #data>
         <el-table height="100%" row-key="id" border :data="productionPlanGrid.rows" highlight-current-row show-overflow-tooltip>
+          <el-table-column type="expand"  v-slot="{row}">
+            <div class="p-8 px-32 bg-blue-100">
+              <el-tabs type="border-card" >
+                <el-tab-pane label="排产" >
+                  <production-schedules :plan="row"  @changed="handleRefreshSchedule(row)"/>
+                </el-tab-pane>
+                <el-tab-pane label="日报" >
+                  <production-reports :plan="row"  @changed="handleRefreshSchedule(row)"/>
+                </el-tab-pane>
+              </el-tabs>
+            </div>
+          </el-table-column>
           <el-table-column label="ID" prop="id" width="60"/>
           <el-table-column label="订单编号" prop="salesOrder.no" width="120" v-slot="{row}">
             <sales-order-detail-link v-if="row.salesOrder?.no" :no="row.salesOrder.no"/>
@@ -102,6 +114,7 @@ import AppIcon from "@/framework/component/AppIcon.vue";
 import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
 import AppWindow from "@/framework/component/AppWindow.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
+import MaterialSchedules from "@/application/view/component/material-plan/MaterialSchedules.vue";
 
 const productionPlanGrid = useDataGrid<ProductionPlanDto>();
 const productionPlanGridParams = useDataGridParams<ProductionPlanQuery>({});

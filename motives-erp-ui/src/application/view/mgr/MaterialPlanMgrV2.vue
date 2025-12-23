@@ -31,6 +31,13 @@
 
       <template #data>
         <el-table height="100%" row-key="id" border :data="materialPlanGrid.rows" highlight-current-row show-overflow-tooltip>
+          <el-table-column type="expand"  v-slot="{row}">
+            <div class="p-8 px-32 bg-sky-100">
+              <div class="bg-white shadow shadow-gray-300 rounded p-2">
+                <material-schedules :plan="row" @changed="handleRefreshSchedule(row)"/>
+              </div>
+            </div>
+          </el-table-column>
           <el-table-column label="ID" prop="id" width="60"/>
           <el-table-column label="订单编号" width="120" v-slot="{row}">
             <sales-order-detail-link v-if="row.salesOrder?.no" :no="row.salesOrder.no"/>

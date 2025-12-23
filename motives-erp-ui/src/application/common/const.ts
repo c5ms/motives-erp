@@ -64,6 +64,7 @@ export const SystemPages = {
   supplier_mgr: 'supplier.mgr',
   purchase_order_mgr: 'purchase.order.mgr',
   material_purchase_history_mgr: 'material.purchase.history.mgr',
+  material_schedule_mgr: 'material.schedule.mgr',
   garment_purchase: 'garment.purchase',
   material_purchase: 'material.purchase',
   material_acceptance: 'material.acceptance',

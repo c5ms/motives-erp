@@ -109,12 +109,7 @@
                 </template>
               </el-table-column>
             </el-table>
-            <div v-if="scheduleEditor.data.items && scheduleEditor.data.items.length > 0" class="bg-gray-50 px-3 py-2 border border-gray-200 mt-1">
-              <div class="flex items-center justify-between text-sm">
-                <span class="text-gray-600">排产数量合计：</span>
-                <span class="font-bold text-blue-600 text-lg">{{ getTotalScheduleQuantity() }} 件</span>
-              </div>
-            </div>
+            <production-schedule-item-stat-line v-if="scheduleEditor.data.items && scheduleEditor.data.items.length > 0" :items="scheduleEditor.data.items" :unit-price="scheduleEditor.data.unitPrice" :currency="scheduleEditor.data.currency"/>
           </el-form-item>
         </el-form>
       </app-panel>
@@ -148,6 +143,7 @@ import productionPlanService from "@/application/service/ProductionPlanService.t
 import productionPlanApi from "@/application/api/productionPlanApi.ts";
 import utils from "@/framework/util/Utils.ts";
 import ProductionScheduleChart from "./ProductionScheduleChart.vue";
+import ProductionScheduleItemStatLine from "./ProductionScheduleItemStatLine.vue";
 
 const props = defineProps<{
   plan: ProductionPlanDto;
@@ -189,11 +185,6 @@ const querySchedules = async () => {
   } finally {
     isLoading.value = false;
   }
-};
-
-const getTotalScheduleQuantity = () => {
-  if (!scheduleEditor.data.items) return 0;
-  return scheduleEditor.data.items.reduce((sum, item) => sum + (item.quantity || 0), 0);
 };
 
 const handleNew = () => {
