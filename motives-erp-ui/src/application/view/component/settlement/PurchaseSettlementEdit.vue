@@ -251,8 +251,10 @@ const loadPurchaseSettlement = async () => {
     purchaseSettlementDetail.value = purchaseSettlement || null;
     if (purchaseSettlement?.id) {
       settlementItems.value = await purchaseSettlementApi.items(purchaseSettlement.id, orderId.value);
+      otherFees.value = await purchaseSettlementApi.otherFees(purchaseSettlement.id);
     } else {
       settlementItems.value = [];
+      otherFees.value = [];
     }
 
     if (orderId.value) {
@@ -264,34 +266,6 @@ const loadPurchaseSettlement = async () => {
         router.replace({query: {id: props.id}});
       }
     }
-
-    // TODO 后续接入后端真实数据，目前为演示使用的假数据
-    otherFees.value = [
-      {
-        id: 1,
-        settlementId: purchaseSettlement?.id,
-        feeName: '报关费',
-        styleNo: purchaseSettlement?.purchaseContractNo || purchaseSettlement?.purchaseOrderNo || '',
-        amount: 100,
-        remark: '示例报关费用'
-      },
-      {
-        id: 2,
-        settlementId: purchaseSettlement?.id,
-        feeName: '检测费',
-        styleNo: purchaseSettlement?.purchaseContractNo || purchaseSettlement?.purchaseOrderNo || '',
-        amount: 50,
-        remark: '示例第三方检测费用'
-      },
-      {
-        id: 3,
-        settlementId: purchaseSettlement?.id,
-        feeName: '其他服务费',
-        styleNo: purchaseSettlement?.purchaseContractNo || purchaseSettlement?.purchaseOrderNo || '',
-        amount: 80,
-        remark: '示例其他费用'
-      }
-    ];
   } catch (error) {
     console.error('加载采购结算失败:', error);
     Notifier.messageError('加载采购结算失败');

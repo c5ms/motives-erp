@@ -136,5 +136,12 @@ public class PurchaseSettlementController {
         var salesOrderIds = purchaseSettlementService.getSettlementSalesOrderIds(settlementId);
         return purchaseSettlementConverter.toSalesOrderVo(salesOrderIds);
     }
+
+    @Operation(summary = "查询其他费用明细列表")
+    @GetMapping("purchaseSettlement.otherFees")
+    public List<PurchaseSettlementOtherFeeDto> otherFees(@Parameter(description = "结算ID") @RequestParam Long settlementId) {
+        var otherFees = purchaseSettlementService.getOtherFees(settlementId);
+        return purchaseSettlementConverter.toOtherFeeDtos(otherFees, settlementId);
+    }
 }
 

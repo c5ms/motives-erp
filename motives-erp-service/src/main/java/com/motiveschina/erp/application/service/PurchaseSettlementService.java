@@ -7,6 +7,8 @@ import com.motiveschina.erp.application.model.command.OtherFeeSettledCommand;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.financial.*;
+import com.motiveschina.erp.domain.purchase.MaterialPurchaseOtherFee;
+import com.motiveschina.erp.domain.purchase.MaterialPurchaseOtherFeeRepository;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -27,8 +30,8 @@ public class PurchaseSettlementService {
 
     private final SettlementRepository settlementRepository;
     private final SettlementOrderRepository settlementOrderRepository;
-    private final SettlementOrderItemRepository settlementOrderItemRepository;
     private final SettlementOrderFeeDetailRepository settlementOrderFeeDetailRepository;
+    private final MaterialPurchaseOtherFeeRepository materialPurchaseOtherFeeRepository;
 
     @Transactional(readOnly = true)
     public Page<Settlement> query(PurchaseSettlementQuery query, Pageable pageable) {
@@ -197,6 +200,13 @@ public class PurchaseSettlementService {
             .map(SettlementItem::getSalesOrderId)
             .distinct()
             .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<MaterialPurchaseOtherFee> getOtherFees(Long settlementId) {
+        var settlement = settlementRepository.require(settlementId);
+        //todo 这块是有问题的，需要等平哥改完在调整
+        return materialPurchaseOtherFeeRepository.findByOrderId(settlement.getPurchaseOrderId());
     }
 }
 

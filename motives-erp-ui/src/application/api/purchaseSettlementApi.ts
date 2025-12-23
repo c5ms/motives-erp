@@ -8,6 +8,7 @@ import type SettlementOrderItemsCommand from "@/application/model/command/Settle
 import type SettlementOrderFeeDetailDto from "@/application/model/dto/SettlementOrderFeeDetailDto";
 import type SettlementOrderFeeDetailsCommand from "@/application/model/command/SettlementOrderFeeDetailsCommand";
 import type SalesOrderVo from "@/application/model/vo/SalesOrderVo";
+import type PurchaseSettlementOtherFeeDto from "@/application/model/dto/PurchaseSettlementOtherFeeDto";
 
 const purchaseSettlementApi = {
   query(params: PurchaseSettlementQuery, page: PageQuery) {
@@ -68,6 +69,10 @@ const purchaseSettlementApi = {
 
   salesOrders(settlementId: number) {
     return http.get<SalesOrderVo[]>("purchaseSettlement.salesOrders", {settlementId});
+  },
+
+  otherFees(settlementId: number) {
+    return http.get<PurchaseSettlementOtherFeeDto[]>("purchaseSettlement.otherFees", {settlementId});
   }
 };
 
