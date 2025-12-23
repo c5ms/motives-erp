@@ -63,20 +63,24 @@
           <el-table-column label="预计成本" prop="totalAmount" width="100" align="right" v-slot="{row}">
             <span>{{ formatMoney(row.totalAmount) }}</span>
           </el-table-column>
-          <el-table-column label="排产进度" min-width="200" v-slot="{row}">
+          <el-table-column label="排产进度" min-width="280" v-slot="{row}">
             <div class="flex justify-center items-center space-x-1">
               <app-tag v-if="row.scheduleCompleted" type="success">已完成</app-tag>
               <app-tag v-if="!row.scheduleCompleted" type="primary">未完成</app-tag>
               <progress-line :value="row.scheduled || 0" :total="row.demand || 0"  warning-if-overflow/>
-              <el-button type="primary" :icon="Schedule" @click="handleOpenSchedules(row)">排产</el-button>
+              <el-button type="success" :icon="Check"  @click="handleCompleteSchedule(row)" v-if="!row.scheduleCompleted">完成</el-button>
+              <el-button type="primary" :icon="Undo"  @click="handlePendingSchedule(row)" v-if="row.scheduleCompleted">继续</el-button>
+              <el-button type="primary" :icon="Schedule"  @click="handleOpenSchedules(row)">排产</el-button>
             </div>
           </el-table-column>
-          <el-table-column label="生产进度" min-width="300" v-slot="{row}">
+          <el-table-column label="生产进度" min-width="380" v-slot="{row}">
             <div class="flex justify-center items-center space-x-1">
               <app-tag v-if="row.productionCompleted" type="success">已完成</app-tag>
               <app-tag v-if="!row.productionCompleted" type="primary">未完成</app-tag>
               <progress-line :value="row.produced || 0" :total="row.demand || 0"  warning-if-overflow/>
-              <el-button type="primary" :icon="List" @click="handleOpenReports(row)" >日报</el-button>
+              <el-button type="success" :icon="Check"  @click="handleCompleteProduction(row)" v-if="!row.productionCompleted">完成</el-button>
+              <el-button type="primary" :icon="Undo"  @click="handlePendingProduction(row)" v-if="row.productionCompleted">继续</el-button>
+              <el-button type="primary" :icon="List"  @click="handleOpenReports(row)" >日报</el-button>
             </div>
           </el-table-column>
         </el-table>
@@ -164,6 +168,58 @@ const handleOpenReports = (row: ProductionPlanDto) => {
 
 const handleOpenSchedules = (row: ProductionPlanDto) => {
   schedulesWindow.edit(row);
+};
+
+const handleCompleteSchedule = async (row: ProductionPlanDto) => {
+  try {
+    await Notifier.messageConfirm('确认完成排产吗？完成后将标记该生产计划的排产状态为已完成。');
+    productionPlanGrid.startLoading();
+    const updated = await productionPlanApi.completeSchedule(row.id!);
+    Object.assign(row, updated);
+    await queryProductionPlan();
+    Notifier.messageSuccess('排产已完成');
+  } finally {
+    productionPlanGrid.finishLoading();
+  }
+};
+
+const handlePendingSchedule = async (row: ProductionPlanDto) => {
+  try {
+    await Notifier.messageConfirm('确认继续排产吗？继续后将允许修改该生产计划的排产记录。');
+    productionPlanGrid.startLoading();
+    const updated = await productionPlanApi.pendingSchedule(row.id!);
+    Object.assign(row, updated);
+    await queryProductionPlan();
+    Notifier.messageSuccess('已继续排产');
+  } finally {
+    productionPlanGrid.finishLoading();
+  }
+};
+
+const handleCompleteProduction = async (row: ProductionPlanDto) => {
+  try {
+    await Notifier.messageConfirm('确认完成生产吗？完成后将标记该生产计划的生产状态为已完成。');
+    productionPlanGrid.startLoading();
+    const updated = await productionPlanApi.completeProduction(row.id!);
+    Object.assign(row, updated);
+    await queryProductionPlan();
+    Notifier.messageSuccess('生产已完成');
+  } finally {
+    productionPlanGrid.finishLoading();
+  }
+};
+
+const handlePendingProduction = async (row: ProductionPlanDto) => {
+  try {
+    await Notifier.messageConfirm('确认继续生产吗？继续后将允许修改该生产计划的生产记录。');
+    productionPlanGrid.startLoading();
+    const updated = await productionPlanApi.pendingProduction(row.id!);
+    Object.assign(row, updated);
+    await queryProductionPlan();
+    Notifier.messageSuccess('已继续生产');
+  } finally {
+    productionPlanGrid.finishLoading();
+  }
 };
 
 queryProductionPlan();
