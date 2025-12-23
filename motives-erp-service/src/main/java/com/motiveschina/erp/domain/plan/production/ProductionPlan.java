@@ -95,7 +95,7 @@ public class ProductionPlan extends AbstractDomainRoot {
             .collect(Collectors.toMap(ProductionPlanItem::key, item -> item));
 
         var newItemsMap = newItems.stream()
-            .collect(java.util.stream.Collectors.toMap(
+            .collect(Collectors.toMap(
                 ProductionPlanItem::key,
                 item -> item
             ));
