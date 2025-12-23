@@ -78,7 +78,7 @@ public class ProductionScheduleService {
     public void deleteSchedule(Long id) {
         var schedule = productionScheduleRepository.require(id);
         AssertionUtils.must(!schedule.getContracted(), ProductionPlan.CANNOT_DELETE_SCHEDULE);
-        productionPlanManager.revokeSchedule(schedule);
+        productionPlanManager.deleteSchedule(schedule);
     }
 
     @Transactional(readOnly = true)

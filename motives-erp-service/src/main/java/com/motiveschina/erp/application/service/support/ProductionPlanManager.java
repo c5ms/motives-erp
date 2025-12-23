@@ -178,7 +178,7 @@ public class ProductionPlanManager {
      *
      * @param schedule 排产记录
      */
-    public void revokeSchedule(ProductionSchedule schedule) {
+    public void deleteSchedule(ProductionSchedule schedule) {
         var plan = schedule.getPlan();
         productionScheduleRepository.delete(schedule);
         var allSchedules = productionScheduleRepository.findByPlanId(plan.getId());
@@ -204,7 +204,7 @@ public class ProductionPlanManager {
      *
      * @param report 生产日报
      */
-    public void revokeReport(ProductionReport report) {
+    public void deleteReport(ProductionReport report) {
         var plan = report.getPlan();
         productionReportRepository.delete(report);
         var allReports = productionReportRepository.findByPlanId(plan.getId());

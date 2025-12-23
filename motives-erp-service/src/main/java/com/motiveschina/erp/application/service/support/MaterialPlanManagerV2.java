@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -39,26 +40,26 @@ public class MaterialPlanManagerV2 {
             .findBySalesOrderIdAndSalesOrderMaterialId(order.getId(), soMaterial.getId())
             .orElseGet(() -> MaterialPlanV2.create(material));
 
-        var items = order.getItems().stream()
-            .map(item -> createPlanItem(soMaterial, item))
-            .filter(Objects::nonNull)
-            .filter(item -> item.getQuantity().getDemandQty().compareTo(BigDecimal.ZERO) > 0)
-            .toList();
+        var items = new ArrayList<MaterialPlanItem>();
+        if (soMaterial.isReadyForMrp()) {
+            order.getItems().stream()
+                .map(item -> createPlanItem(soMaterial, item))
+                .filter(Objects::nonNull)
+                .filter(item -> item.getQuantity().getDemandQty().compareTo(BigDecimal.ZERO) > 0)
+                .forEach(items::add);
+        }
 
         plan.withSalesOrder(order.getId(), soMaterial.getId(), customer, soMaterial.getStyleNo());
         plan.mergeItems(items);
-        materialPlanRepositoryV2.save(plan);
 
         if (plan.isEmpty()) {
             materialPlanRepositoryV2.delete(plan);
-            return;
+        } else {
+            materialPlanRepositoryV2.save(plan);
         }
     }
 
     private MaterialPlanItem createPlanItem(SalesOrderMaterial soMaterial, SalesOrderItem salesOrderItem) {
-        if (!soMaterial.isReadyForMrp()) {
-            return null;
-        }
         var orderQuantity = salesOrderItem.getTotalQuantity();
         if (orderQuantity == null || orderQuantity <= 0) {
             return null;
@@ -83,18 +84,16 @@ public class MaterialPlanManagerV2 {
         plan.updateScheduleProgress(allSchedules);
         materialPlanRepositoryV2.save(plan);
 
-        // 调整物料采购状态
         this.pendingPurchase(plan);
     }
 
-    public void revokeSchedule(MaterialSchedule schedule) {
+    public void deleteSchedule(MaterialSchedule schedule) {
         var plan = schedule.getPlan();
         materialScheduleRepository.delete(schedule);
         var allSchedules = materialScheduleRepository.findByPlanId(plan.getId());
         plan.updateScheduleProgress(allSchedules);
         materialPlanRepositoryV2.save(plan);
 
-        // 调整物料采购状态
         this.pendingPurchase(plan);
     }
 
@@ -111,13 +110,9 @@ public class MaterialPlanManagerV2 {
         materialPlanRepositoryV2.save(plan);
 
         var soMaterial = salesOrderMaterialRepository.require(plan.getSalesOrderMaterialId());
-       var scheduleCount= materialScheduleRepository.countBySalesOrderMaterialId(plan.getSalesOrderMaterialId());
-
-       if(scheduleCount>0){
-           soMaterial.pendingPurchaseProgress();
-       }else{
-           soMaterial.pendingPurchaseForAll();
-       }
+        var scheduleCount = materialScheduleRepository.countBySalesOrderMaterialId(plan.getSalesOrderMaterialId());
+        soMaterial.pendingPurchase(scheduleCount);
+        salesOrderMaterialRepository.save(soMaterial);
     }
 
     private BigDecimal calculateDemandQuantity(Integer orderQuantity, BigDecimal consumption, BigDecimal lossRate) {

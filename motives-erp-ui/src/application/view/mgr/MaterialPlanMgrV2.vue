@@ -67,12 +67,14 @@
           <el-table-column label="需求数量" prop="demandQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
 <!--          <el-table-column label="已采购数量" prop="acquiredQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>-->
           <el-table-column label="待采购数量" prop="pendingQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
-          <el-table-column label="采购进度" min-width="200" v-slot="{row}">
+          <el-table-column label="采购进度" min-width="280" v-slot="{row}">
             <div class="flex justify-center items-center space-x-1">
               <app-tag v-if="row.purchaseCompleted" type="success">已完成</app-tag>
               <app-tag v-if="!row.purchaseCompleted" type="primary">未完成</app-tag>
               <progress-line :value="row.acquiredQty || 0" :total="row.demandQty || 0" warning-if-overflow/>
-              <el-button type="primary" :icon="ShoppingCart" @click="handleOpenSchedules(row)">采购编排</el-button>
+              <el-button type="success" :icon="Check" size="small" @click="handleCompletePurchase(row)" v-if="!row.purchaseCompleted">完成</el-button>
+              <el-button type="primary" :icon="Undo" size="small" @click="handlePendingPurchase(row)" v-if="row.purchaseCompleted">继续</el-button>
+              <el-button type="primary" :icon="ShoppingCart" size="small" @click="handleOpenSchedules(row)">编排</el-button>
             </div>
           </el-table-column>
         </el-table>
@@ -86,7 +88,7 @@
 </template>
 
 <script setup lang="ts">
-import {ShoppingCart, Search, Undo} from "@icon-park/vue-next";
+import {Check, ShoppingCart, Search, Undo} from "@icon-park/vue-next";
 import Notifier from "@/framework/util/Notifier.ts";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -139,6 +141,32 @@ const handleRefreshSchedule = async (row: MaterialPlanDtoV2) => {
 
 const handleOpenSchedules = (row: MaterialPlanDtoV2) => {
   schedulesWindow.edit(row);
+};
+
+const handleCompletePurchase = async (row: MaterialPlanDtoV2) => {
+  try {
+    await Notifier.messageConfirm('确认完成采购吗？完成后将标记该物料计划的采购状态为已完成。');
+    materialPlanGrid.startLoading();
+    const updated = await materialPlanApiV2.completePurchase(row.id!);
+    Object.assign(row, updated);
+    await queryMaterialPlan();
+    Notifier.messageSuccess('采购已完成');
+  } finally {
+    materialPlanGrid.finishLoading();
+  }
+};
+
+const handlePendingPurchase = async (row: MaterialPlanDtoV2) => {
+  try {
+    await Notifier.messageConfirm('确认继续采购吗？继续后将允许修改该物料计划的采购记录。');
+    materialPlanGrid.startLoading();
+    const updated = await materialPlanApiV2.pendingPurchase(row.id!);
+    Object.assign(row, updated);
+    await queryMaterialPlan();
+    Notifier.messageSuccess('已继续采购');
+  } finally {
+    materialPlanGrid.finishLoading();
+  }
 };
 
 const getMaterialCategory = (subcategory?: string): string | undefined => {

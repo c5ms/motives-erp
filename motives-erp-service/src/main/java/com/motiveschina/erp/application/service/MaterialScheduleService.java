@@ -99,7 +99,7 @@ public class MaterialScheduleService {
     public void deleteSchedule(Long id) {
         var schedule = materialScheduleRepository.require(id);
         AssertionUtils.must(!Boolean.TRUE.equals(schedule.getOrdered()), MaterialPlanV2.CANNOT_DELETE_SCHEDULE);
-        materialPlanManagerV2.revokeSchedule(schedule);
+        materialPlanManagerV2.deleteSchedule(schedule);
     }
 
     @Transactional(readOnly = true)

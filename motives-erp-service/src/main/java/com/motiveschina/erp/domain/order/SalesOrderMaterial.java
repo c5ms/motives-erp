@@ -294,8 +294,7 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
      * @return true 表示该物料已经可以计算MRP，false 表示该物料不能计算MRP
      */
     public boolean isReadyForMrp() {
-        return this.acquireType == SalesOrderMaterialAcquireType.SELF_PURCHASE &&
-            this.status == SalesOrderMaterialStatus.SUBMITTED;
+        return this.acquireType == SalesOrderMaterialAcquireType.SELF_PURCHASE && this.status == SalesOrderMaterialStatus.SUBMITTED;
     }
 
     @PrePersist
@@ -318,11 +317,11 @@ public class SalesOrderMaterial extends AbstractDomainRoot {
         this.progress = SalesOrderMaterialProgress.COMPLETED;
     }
 
-    public void pendingPurchaseProgress() {
-        this.progress = SalesOrderMaterialProgress.IN_PROGRESS;
-    }
-
-    public void pendingPurchaseForAll() {
-        this.progress = SalesOrderMaterialProgress.PENDING;
+    public void pendingPurchase(long scheduleCount) {
+        if (scheduleCount > 0) {
+            this.progress = SalesOrderMaterialProgress.IN_PROGRESS;
+        } else {
+            this.progress = SalesOrderMaterialProgress.PENDING;
+        }
     }
 }
