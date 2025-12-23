@@ -1,9 +1,7 @@
 package com.motiveschina.erp.domain.plan.production;
 
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
-import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
@@ -14,7 +12,7 @@ import lombok.experimental.FieldNameConstants;
  * 记录日报中每个排产项目的生产数量。
  */
 @Entity
-@Table(name = "production_daily_report_item")
+@Table(name = "production_report_item")
 @Getter
 @Setter(AccessLevel.PROTECTED)
 @FieldNameConstants
