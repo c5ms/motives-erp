@@ -2,8 +2,6 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.SalesOrderVo;
-import com.motiveschina.erp.domain.plan.delivery.DeliveryPlanStatus;
-import com.motiveschina.erp.domain.plan.delivery.DeliveryPlanType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;

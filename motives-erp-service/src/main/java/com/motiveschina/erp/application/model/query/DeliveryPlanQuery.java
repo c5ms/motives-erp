@@ -1,7 +1,5 @@
 package com.motiveschina.erp.application.model.query;
 
-import com.motiveschina.erp.domain.plan.delivery.DeliveryPlanStatus;
-import com.motiveschina.erp.domain.plan.delivery.DeliveryPlanType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

@@ -1,7 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.SalesOrderItemVo;
-import com.motiveschina.erp.domain.plan.delivery.DeliveryRequirementType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
