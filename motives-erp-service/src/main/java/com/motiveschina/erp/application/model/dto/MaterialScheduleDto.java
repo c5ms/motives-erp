@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.SalesOrderVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
+import com.motiveschina.erp.application.model.vo.SupplierMaterialVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -49,6 +50,15 @@ public class MaterialScheduleDto {
 
     @Schema(description = "单价币种")
     private String currency;
+
+    @Schema(description = "供应商物料ID")
+    private Long supplierMaterialId;
+
+    @Schema(description = "供应商物料信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private SupplierMaterialVo supplierMaterial;
+
+    @Schema(description = "是否详情采购")
+    private Boolean itemLevel;
 
     @Schema(description = "总金额")
     private BigDecimal totalAmount;

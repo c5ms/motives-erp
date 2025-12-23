@@ -1,5 +1,6 @@
 import type MaterialPlanItemVo from "../vo/MaterialPlanItemVo";
 import type SalesOrderItemVo from "../vo/SalesOrderItemVo";
+import type SupplierMaterialVo from "../vo/SupplierMaterialVo";
 
 export default interface MaterialScheduleItemDto {
   id?: number;
@@ -9,5 +10,7 @@ export default interface MaterialScheduleItemDto {
   salesOrderItemId?: number;
   salesOrderItem?: SalesOrderItemVo;
   supplierMaterialId?: number;
+  supplierMaterial?: SupplierMaterialVo;
   quantity?: number;
+  unitPrice?: number;
 }

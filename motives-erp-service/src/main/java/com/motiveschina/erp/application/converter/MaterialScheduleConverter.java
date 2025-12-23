@@ -36,6 +36,7 @@ public class MaterialScheduleConverter {
         var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
         var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
         var materialPlanConverterV2 = SpringUtil.getBean(MaterialPlanConverterV2.class);
+        var supplierMaterialConverter = SpringUtil.getBean(SupplierMaterialConverter.class);
         return MaterialScheduleDto.builder()
             .id(schedule.getId())
             .planId(schedule.getPlan() != null ? schedule.getPlan().getId() : null)
@@ -47,6 +48,9 @@ public class MaterialScheduleConverter {
             .deliveryDate(schedule.getDeliveryDate())
             .unitPrice(schedule.getUnitPrice())
             .currency(schedule.getCurrency())
+            .supplierMaterialId(schedule.getSupplierMaterial() != null ? schedule.getSupplierMaterial().getId() : null)
+            .supplierMaterial(supplierMaterialConverter.toVo(schedule.getSupplierMaterial()))
+            .itemLevel(schedule.getItemLevel())
             .totalAmount(schedule.getTotalAmount())
             .purchaseOrderId(schedule.getPurchaseOrderId())
             .purchaseOrderNo(schedule.getPurchaseOrderNo())
@@ -69,6 +73,7 @@ public class MaterialScheduleConverter {
             return null;
         }
         var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
+        var supplierMaterialConverter = SpringUtil.getBean(SupplierMaterialConverter.class);
         return MaterialScheduleItemDto.builder()
             .id(item.getId())
             .scheduleId(item.getSchedule() != null ? item.getSchedule().getId() : null)
@@ -77,7 +82,9 @@ public class MaterialScheduleConverter {
             .salesOrderItemId(item.getSalesOrderItemId())
             .salesOrderItem(salesOrderConverter.toItemVo(item.getSalesOrderItemId()).orElse(null))
             .supplierMaterialId(item.getSupplierMaterial() != null ? item.getSupplierMaterial().getId() : null)
+            .supplierMaterial(supplierMaterialConverter.toVo(item.getSupplierMaterial()))
             .quantity(item.getQuantity())
+            .unitPrice(item.getUnitPrice())
             .build();
     }
 

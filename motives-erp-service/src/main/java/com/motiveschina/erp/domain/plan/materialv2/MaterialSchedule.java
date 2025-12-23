@@ -52,6 +52,13 @@ public class MaterialSchedule {
     @Column(name = "currency", length = 20)
     private String currency;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "supplier_material_id")
+    private com.motiveschina.erp.domain.common.material.SupplierMaterial supplierMaterial;
+
+    @Column(name = "item_level", nullable = false)
+    private Boolean itemLevel = false;
+
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount;
 
@@ -117,6 +124,16 @@ public class MaterialSchedule {
         return this;
     }
 
+    public MaterialSchedule withSupplierMaterial(com.motiveschina.erp.domain.common.material.SupplierMaterial supplierMaterial) {
+        this.supplierMaterial = supplierMaterial;
+        return this;
+    }
+
+    public MaterialSchedule withItemLevel(Boolean itemLevel) {
+        this.itemLevel = itemLevel != null ? itemLevel : false;
+        return this;
+    }
+
     public void order(Long purchaseOrderId, String purchaseOrderNo) {
         this.purchaseOrderId = purchaseOrderId;
         this.purchaseOrderNo = purchaseOrderNo;
@@ -133,6 +150,16 @@ public class MaterialSchedule {
         this.quantity = this.items.stream()
             .map(MaterialScheduleItem::getQuantity)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        var itemTotalAmount = this.items.stream()
+            .filter(item -> item.getUnitPrice() != null && item.getQuantity() != null)
+            .map(item -> item.getUnitPrice().multiply(item.getQuantity()))
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        if (itemTotalAmount.compareTo(BigDecimal.ZERO) > 0) {
+            this.totalAmount = itemTotalAmount.setScale(DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP);
+            return;
+        }
 
         if (this.unitPrice == null || this.quantity.compareTo(BigDecimal.ZERO) == 0) {
             this.totalAmount = BigDecimal.ZERO;

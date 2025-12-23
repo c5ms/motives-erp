@@ -4,16 +4,16 @@
       {{ label }}
     </div>
     <div class="flex-1 relative h-6 bg-gray-200 rounded overflow-hidden">
-      <div 
+      <div
         class="absolute left-0 top-0 h-full transition-all duration-300"
-        :class="progressColorClass" 
+        :class="progressColorClass"
         :style="{ width: `${Math.min(percentage, 100)}%` }"
       />
-      <div class="absolute inset-0 flex items-center justify-between px-2 text-xs font-medium text-gray-700 z-10">
-        <span v-if="showOverflowWarning" class="text-orange-600 font-semibold">
+      <div class="absolute inset-0 flex items-center justify-between px-2 text-xs  z-10">
+        <span v-if="showOverflowWarning" class="font-semibold text-gray-600">
           +{{ formatNumber(overflowRatio) }}%
         </span>
-        <span class="ml-auto">{{ formatNumber(value) }}/{{ formatNumber(total) }}</span>
+        <span class="ml-auto  text-gray-600">{{ formatNumber(value) }}/{{ formatNumber(total) }}</span>
       </div>
     </div>
   </div>
@@ -60,10 +60,10 @@ const progressColorClass = computed(() => {
     return 'bg-green-500';
   }
   const ratio = overflowRatio.value;
-  if (ratio <= 3) return 'bg-green-500';
-  if (ratio <= 7) return 'bg-orange-500';
-  if (ratio <= 10) return 'bg-red-500';
-  return 'bg-red-600';
+  if (ratio <= 3) return ['bg-green-500', 'text-black'];
+  if (ratio <= 7) return ['bg-orange-500', 'text-white'];
+  if (ratio <= 10) return ['bg-red-500', 'text-white'];
+  return ['bg-red-600', 'text-white'];
 });
 
 const formatNumber = (num: number) => {

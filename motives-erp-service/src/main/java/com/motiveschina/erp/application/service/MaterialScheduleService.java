@@ -48,10 +48,17 @@ public class MaterialScheduleService {
             .flatMap(materialScheduleRepository::findById)
             .orElseGet(() -> MaterialSchedule.create(plan, supplier));
 
+        var itemLevel = dto.getItemLevel() != null ? dto.getItemLevel() : false;
+        var scheduleSupplierMaterial = dto.getSupplierMaterialId() != null
+            ? supplierMaterialRepository.findById(dto.getSupplierMaterialId()).orElse(null)
+            : null;
+
         schedule.withPlan(plan)
             .withSupplier(supplier)
             .withTimeLimitation(dto.getDeliveryDate())
-            .withUnitPrice(dto.getUnitPrice(), dto.getCurrency());
+            .withUnitPrice(dto.getUnitPrice(), dto.getCurrency())
+            .withSupplierMaterial(scheduleSupplierMaterial)
+            .withItemLevel(itemLevel);
 
         var items = new ArrayList<MaterialScheduleItem>();
         for (var itemDto : CollectionUtil.emptyIfNull(dto.getItems())) {
@@ -68,11 +75,18 @@ public class MaterialScheduleService {
             }
             planItemOpt.ifPresent(item::forPlanItem);
             item.withQuantity(itemDto.getQuantity());
-            if (itemDto.getSupplierMaterialId() != null) {
-                var supplierMaterial = supplierMaterialRepository.findById(itemDto.getSupplierMaterialId()).orElse(null);
-                item.withSupplierMaterial(supplierMaterial);
+
+            if (itemLevel) {
+                item.withUnitPrice(itemDto.getUnitPrice());
+                if (itemDto.getSupplierMaterialId() != null) {
+                    var supplierMaterial = supplierMaterialRepository.findById(itemDto.getSupplierMaterialId()).orElse(null);
+                    item.withSupplierMaterial(supplierMaterial);
+                } else {
+                    item.withSupplierMaterial(null);
+                }
             } else {
-                item.withSupplierMaterial(null);
+                item.withUnitPrice(dto.getUnitPrice());
+                item.withSupplierMaterial(scheduleSupplierMaterial);
             }
             items.add(item);
         }

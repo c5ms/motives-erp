@@ -39,6 +39,9 @@ public class MaterialScheduleItem {
     @Column(name = "schedule_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal quantity = BigDecimal.ZERO;
 
+    @Column(name = "unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal unitPrice;
+
     public MaterialScheduleItem forPlanItem(MaterialPlanItem planItem) {
         this.planItem = planItem;
         this.salesOrderItemId = planItem.getSalesOrderItemId();
@@ -52,6 +55,11 @@ public class MaterialScheduleItem {
 
     public MaterialScheduleItem withSupplierMaterial(SupplierMaterial supplierMaterial) {
         this.supplierMaterial = supplierMaterial;
+        return this;
+    }
+
+    public MaterialScheduleItem withUnitPrice(BigDecimal unitPrice) {
+        this.unitPrice = unitPrice;
         return this;
     }
 
