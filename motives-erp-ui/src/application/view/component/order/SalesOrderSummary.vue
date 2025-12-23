@@ -1,7 +1,7 @@
 <template>
-  <div class="bg-white border border-gray-200 rounded p-3">
+  <div class="bg-white border border-gray-200 rounded p-3 ">
     <div class="text-sm font-semibold text-gray-600 mb-2 pb-1 border-b border-gray-200">订单信息</div>
-    <div class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+    <div class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm ">
       <div class="flex items-center">
         <span class="text-gray-500 w-20 flex-shrink-0">订单编号：</span>
         <sales-order-detail-link v-if="salesOrder?.no" :no="salesOrder.no" class="font-semibold text-blue-600"/>

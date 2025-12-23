@@ -51,10 +51,15 @@
     </div>
 
     <div class="flex justify-center items-center space-x-1 border p-1 border-gray-200 bg-blue-50 w-full">
+      <div class="w-12">
+        <app-tag v-if="plan.purchaseCompleted" type="success">已完成</app-tag>
+        <app-tag v-if="!plan.purchaseCompleted" type="primary">未完成</app-tag>
+      </div>
       <div class="grow">
         <progress-line :value="plan.acquiredQty || 0" :total="plan.demandQty || 0" warning-if-overflow/>
       </div>
-      <span class="text-sm text-gray-600 ml-2">已采购: {{ plan.acquiredQty || 0 }} / 需求: {{ plan.demandQty || 0 }}</span>
+      <el-button type="primary" :icon="Check" @click="handleCompletePurchase" v-if="!plan.purchaseCompleted" :disabled="plan.purchaseCompleted">完成采购</el-button>
+      <el-button type="primary" :icon="Undo" @click="handlePendingPurchase" v-if="plan.purchaseCompleted" :disabled="!plan.purchaseCompleted">继续采购</el-button>
     </div>
 
     <app-panel title="采购计划列表" :isLoading="isLoading" class="flex-1">
@@ -124,7 +129,7 @@
 </template>
 
 <script setup lang="ts">
-import {Check, Close, Delete, Edit, Plus, Refresh} from "@icon-park/vue-next";
+import {Check, Close, Delete, Edit, Plus, Refresh, Undo} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import {SystemDefaults} from "@/application/common/const.ts";
 import materialScheduleApiV2 from "@/application/api/materialScheduleApiV2.ts";
@@ -392,6 +397,19 @@ const refreshPlan = async () => {
   }
 };
 
+const handleCompletePurchase = async () => {
+  await Notifier.messageConfirm('确认完成采购吗？完成后将标记该物料计划的采购状态为已完成。');
+  const updated = await materialPlanApiV2.completePurchase(props.plan.id!);
+  Object.assign(props.plan, updated);
+  emits('changed');
+};
+
+const handlePendingPurchase = async () => {
+  await Notifier.messageConfirm('确认继续采购吗？继续后将允许修改该物料计划的采购记录。');
+  const updated = await materialPlanApiV2.pendingPurchase(props.plan.id!);
+  Object.assign(props.plan, updated);
+  emits('changed');
+};
 
 onMounted(async () => {
   await querySchedules();

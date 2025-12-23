@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.plan.materialv2;
 
+import com.motiveschina.erp.domain.common.material.SupplierMaterial;
 import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import jakarta.persistence.*;
@@ -33,6 +34,9 @@ public class MaterialSchedule {
     @Column(name = "sales_order_id", nullable = false)
     private Long salesOrderId;
 
+    @Column(name = "sales_order_material_id", nullable = false)
+    private Long salesOrderMaterialId;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supplier_id", nullable = false)
     private Supplier supplier;
@@ -54,7 +58,7 @@ public class MaterialSchedule {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supplier_material_id")
-    private com.motiveschina.erp.domain.common.material.SupplierMaterial supplierMaterial;
+    private SupplierMaterial supplierMaterial;
 
     @Column(name = "item_level", nullable = false)
     private Boolean itemLevel = false;
@@ -104,6 +108,7 @@ public class MaterialSchedule {
     public MaterialSchedule withPlan(MaterialPlanV2 plan) {
         this.plan = plan;
         this.salesOrderId = plan.getSalesOrderId();
+        this.salesOrderMaterialId = plan.getSalesOrderMaterialId();
         return this;
     }
 
@@ -124,7 +129,7 @@ public class MaterialSchedule {
         return this;
     }
 
-    public MaterialSchedule withSupplierMaterial(com.motiveschina.erp.domain.common.material.SupplierMaterial supplierMaterial) {
+    public MaterialSchedule withSupplierMaterial(SupplierMaterial supplierMaterial) {
         this.supplierMaterial = supplierMaterial;
         return this;
     }

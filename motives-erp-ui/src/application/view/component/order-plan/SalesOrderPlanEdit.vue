@@ -135,7 +135,7 @@ const loadMaterialPlans = async () => {
   if (!planDetail.data?.id) return
   try {
     materialPlansLoading.startLoading()
-    state.mrpPlans = await salesOrderPlanApi.listMaterialPlan(planDetail.data.id)
+    state.mrpPlans = await salesOrderPlanApi.listMaterialPlanV2(planDetail.data.id)
   } catch (e) {
     console.error('加载物料需求失败:', e)
   } finally {

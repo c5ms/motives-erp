@@ -1,27 +1,26 @@
 <template>
   <app-panel :icon="List">
     <template #title>
-      <span>物料需求</span>
+      <span>物料计划</span>
     </template>
     <template #buttons>
       <el-button type="primary" :loading="loading.isLoading" :icon="Calculator" @click="handleCalculate" :disabled="salesOrderPlanService.isClosed(props.plan)">重算物料需求</el-button>
     </template>
-    <el-table :data="mrpPlans" border empty-text="暂无物料需求" native-scrollbar row-key="id" show-overflow-tooltip cell-class-name="bg-blue-100">
+    <el-table :data="mrpPlans" border empty-text="暂无物料计划" native-scrollbar row-key="id" show-overflow-tooltip>
       <el-table-column type="expand" width="50"  v-slot="{row}">
-          <div class="p-4 pl-12 ">
-            <el-table :data="row.requirements || []" border size="small" empty-text="暂无需求明细">
-              <el-table-column label="订单项" width="180" v-slot="{row: req}">
-                <div v-if="req.salesOrderItem" class="space-x-1 flex">
-                  <span>{{ req.salesOrderItem.color || '-' }}</span>
+          <div class="p-4 pl-12 bg-sky-100">
+            <el-table :data="row.items || []" border size="small" empty-text="该计划为空">
+              <el-table-column label="订单项" width="180" v-slot="{row: item}">
+                <div v-if="item.salesOrderItem" class="space-x-1 flex">
+                  <span>{{ item.salesOrderItem.color || '-' }}</span>
                   <span>-</span>
-                  <span>{{ req.salesOrderItem.size || '-' }}</span>
+                  <span>{{ item.salesOrderItem.size || '-' }}</span>
                   <span>-</span>
                   <span>
-                    <span>{{ req.salesOrderItem.totalQuantity || 0 }}</span>
-                    <app-dict-render v-if="req.salesOrder?.unit" :dictionary="bizDictionary.GarmentUnit" :value="req.salesOrder.unit" plain class="ml-1"/>
+                    <span>{{ item.salesOrderItem.totalQuantity || 0 }}</span>
+                    <app-dict-render v-if="row.salesOrder?.unit" :dictionary="bizDictionary.GarmentUnit" :value="row.salesOrder.unit" plain class="ml-1"/>
                   </span>
                 </div>
-                <span v-else class="text-gray-400">-</span>
               </el-table-column>
               <el-table-column label="物料颜色" prop="materialColor" width="90" />
               <el-table-column label="物料尺码" prop="materialSize" width="90" />
@@ -29,13 +28,10 @@
               <el-table-column label="单用量" prop="materialConsumption" width="60" :formatter="appGridFormatter.number(2)"/>
               <el-table-column label="损耗率" prop="materialLossRate" width="60" :formatter="appGridFormatter.suffix('%')"/>
               <el-table-column label="需求数量" prop="demandQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
-              <el-table-column label="已采/需求" prop="acquiredQty" width="200" align="right" :formatter="appGridFormatter.number(2)" v-slot="{row: req}">
-                <progress-line :value="req.acquiredQty || 0" :total="req.demandQty" warning-if-overflow/>
+              <el-table-column label="采购进度" prop="acquiredQty" width="200" align="right" :formatter="appGridFormatter.number(2)" v-slot="{row: item}">
+                <progress-line :value="item.acquiredQty || 0" :total="item.demandQty || 0" warning-if-overflow/>
               </el-table-column>
-              <el-table-column label="待采" prop="pendingQty" width="60" align="right" :formatter="appGridFormatter.number(2)"/>
-              <el-table-column label="状态" prop="status" width="100" align="center" v-slot="{row: req}">
-                <app-dict-render :dictionary="SysDictionary.MaterialRequirementStatus" :value="req.status"/>
-              </el-table-column>
+              <el-table-column label="未采" prop="pendingQty" width="60" align="right" :formatter="appGridFormatter.number(2)"/>
             </el-table>
           </div>
       </el-table-column>
@@ -59,13 +55,14 @@
         <span v-if="!row.material" class="text-gray-400">-</span>
       </el-table-column>
       <el-table-column label="物料名称" prop="material.name" min-width="150"/>
-      <el-table-column label="已采/需求" prop="acquiredQty" width="200" align="right" :formatter="appGridFormatter.number(2)" v-slot="{row}">
+      <el-table-column label="采购进度" prop="acquiredQty" width="200" align="right" :formatter="appGridFormatter.number(2)" v-slot="{row}">
         <progress-line :value="row.acquiredQty || 0" :total="row.demandQty" warning-if-overflow/>
       </el-table-column>
-      <el-table-column label="待采数量" prop="pendingQty" width="90" align="right" :formatter="appGridFormatter.number(2)"/>
+      <el-table-column label="未采数量" prop="pendingQty" width="90" align="right" :formatter="appGridFormatter.number(2)"/>
       <el-table-column label="单位" prop="material.unit" align="center" width="60" :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit,true)"/>
-      <el-table-column label="状态" prop="status" width="100" align="center" v-slot="{row}">
-        <app-dict-render :dictionary="SysDictionary.MaterialPlanStatus" :value="row.status"/>
+      <el-table-column label="采购完成" width="100" align="center" v-slot="{row}">
+        <app-tag v-if="row.purchaseCompleted" type="success">已完成</app-tag>
+        <app-tag v-if="!row.purchaseCompleted" type="primary">未完成</app-tag>
       </el-table-column>
     </el-table>
   </app-panel>
@@ -75,7 +72,7 @@
 import {Calculator, List} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import type MaterialPlanDto from "@/application/model/dto/MaterialPlanDto.ts";
+import type MaterialPlanDtoV2 from "@/application/model/dto/MaterialPlanDtoV2";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
@@ -87,9 +84,10 @@ import {useLoading} from "@/framework/util/UseLoading.ts";
 import type SalesOrderPlanDto from "@/application/model/dto/SalesOrderPlanDto.ts";
 import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
 import salesOrderPlanService from "@/application/service/SalesOrderPlanService.ts";
+import AppTag from "@/framework/component/AppTag.vue";
 
 const props = defineProps<{
-  mrpPlans: MaterialPlanDto[];
+  mrpPlans: MaterialPlanDtoV2[];
   plan: SalesOrderPlanDto;
 }>()
 

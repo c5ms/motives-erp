@@ -15,6 +15,12 @@
         <app-grid-params-field label="订单编号">
           <el-input v-model.trim="materialPlanGridParams.query.salesOrderId" clearable placeholder="请输入订单ID"/>
         </app-grid-params-field>
+        <app-grid-params-field label="采购完成">
+          <el-select v-model="materialPlanGridParams.query.purchaseCompleted" clearable placeholder="全部">
+            <el-option label="是" :value="true"/>
+            <el-option label="否" :value="false"/>
+          </el-select>
+        </app-grid-params-field>
       </template>
 
       <template #title>
@@ -59,10 +65,12 @@
           </el-table-column>
           <el-table-column label="物料名称" prop="material.name" min-width="150"/>
           <el-table-column label="需求数量" prop="demandQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
-          <el-table-column label="已采购数量" prop="acquiredQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
+<!--          <el-table-column label="已采购数量" prop="acquiredQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>-->
           <el-table-column label="待采购数量" prop="pendingQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
           <el-table-column label="采购进度" min-width="200" v-slot="{row}">
             <div class="flex justify-center items-center space-x-1">
+              <app-tag v-if="row.purchaseCompleted" type="success">已完成</app-tag>
+              <app-tag v-if="!row.purchaseCompleted" type="primary">未完成</app-tag>
               <progress-line :value="row.acquiredQty || 0" :total="row.demandQty || 0" warning-if-overflow/>
               <el-button type="primary" :icon="ShoppingCart" @click="handleOpenSchedules(row)">采购编排</el-button>
             </div>
@@ -100,6 +108,7 @@ import AppDictRender from "@/framework/component/AppDictRender.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import AppTag from "@/framework/component/AppTag.vue";
 
 const materialPlanGrid = useDataGrid<MaterialPlanDtoV2>();
 const materialPlanGridParams = useDataGridParams<MaterialPlanQueryV2>({});

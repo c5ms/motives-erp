@@ -1,7 +1,7 @@
 import type SalesOrderVo from "@/application/model/vo/SalesOrderVo.ts";
 import type ProductionScheduleVo from "@/application/model/vo/ProductionScheduleVo.ts";
 
-export interface ProductionContractItemDto {
+export default interface ProductionContractItemDto {
   id?: number;
   version?: number;
   scheduleId: number;

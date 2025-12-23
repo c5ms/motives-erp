@@ -1,4 +1,4 @@
-export interface MaterialPurchaseContractVo {
+export default interface MaterialPurchaseContractVo {
   id?: number;
   no?: string;
   customContractNo?: string;

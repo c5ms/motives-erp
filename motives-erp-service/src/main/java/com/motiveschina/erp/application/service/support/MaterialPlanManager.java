@@ -30,13 +30,6 @@ public class MaterialPlanManager {
     private final SalesOrderMaterialRepository salesOrderMaterialRepository;
     private final MaterialFulfillmentRepository materialFulfillmentRepository;
 
-    public void generateFor(SalesOrderMaterial soMaterial, List<SalesOrder> orders) {
-        var plans = orders.stream()
-            .filter(SalesOrder::isEffective)
-            .map(order -> generateFor(soMaterial, order))
-            .toList();
-        soMaterial.updateProgress(plans);
-    }
 
     public void syncFulfillment(MaterialPurchaseOrder purchaseOrder) {
         var allFulfillment = materialFulfillmentRepository.findAllByPurchaseOrderId(purchaseOrder.getId());
@@ -68,7 +61,6 @@ public class MaterialPlanManager {
             if (plan.getType() == MaterialPlanType.SALES_ORDER) {
                 var soMaterial = salesOrderMaterialRepository.require(plan.getSalesOrderMaterialId());
                 var plans = materialPlanRepository.findBySalesOrderMaterialId(plan.getSalesOrderMaterialId());
-                soMaterial.updateProgress(plans);
                 salesOrderMaterialRepository.save(soMaterial);
             }
 

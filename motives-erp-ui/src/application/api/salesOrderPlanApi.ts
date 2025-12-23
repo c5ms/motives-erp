@@ -6,6 +6,7 @@ import type SalesOrderPlanDto from "@/application/model/dto/SalesOrderPlanDto";
 import type SalesOrderMaterialDto from "@/application/model/dto/SalesOrderMaterialDto";
 import type BudgetSaveCommand from "@/application/model/command/BudgetSaveCommand";
 import type MaterialPlanDto from "@/application/model/dto/MaterialPlanDto";
+import type MaterialPlanDtoV2 from "@/application/model/dto/MaterialPlanDtoV2";
 
 const salesOrderPlanApi = {
   query(params: SalesOrderPlanQuery, page: PageQuery) {
@@ -82,6 +83,10 @@ const salesOrderPlanApi = {
 
   listMaterialPlan(planId: number) {
     return http.get<MaterialPlanDto[]>(`salesOrderPlan.listMaterialPlan?planId=${planId}`);
+  },
+
+  listMaterialPlanV2(planId: number) {
+    return http.get<MaterialPlanDtoV2[]>(`salesOrderPlan.listMaterialPlanV2?planId=${planId}`);
   }
 };
 

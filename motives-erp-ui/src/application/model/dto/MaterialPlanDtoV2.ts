@@ -18,6 +18,7 @@ export default interface MaterialPlanDtoV2 {
   styleNo?: string;
   salesOrderId?: number;
   salesOrder?: SalesOrderVo;
+  purchaseCompleted?: boolean;
   specification?: string;
   composition?: string;
   width?: string;

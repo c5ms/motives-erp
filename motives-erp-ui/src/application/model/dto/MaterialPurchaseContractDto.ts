@@ -2,7 +2,7 @@ import type CompanyProfileVo from "../vo/CompanyProfileVo";
 import type SysFileDto from "./SysFileDto";
 import type ClauseVo from "../vo/ClauseVo";
 
-export interface MaterialPurchaseContractDto {
+export default interface MaterialPurchaseContractDto {
   id?: number;
   version?: number;
   no?: string;

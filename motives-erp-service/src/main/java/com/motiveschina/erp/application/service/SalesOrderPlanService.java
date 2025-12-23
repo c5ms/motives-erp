@@ -4,7 +4,6 @@ import com.motiveschina.erp.application.model.command.BudgetSaveCommand;
 import com.motiveschina.erp.application.model.dto.SalesOrderMaterialDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderPlanDto;
 import com.motiveschina.erp.application.model.query.SalesOrderPlanQuery;
-import com.motiveschina.erp.application.service.support.MaterialPlanManager;
 import com.motiveschina.erp.application.service.support.MaterialPlanManagerV2;
 import com.motiveschina.erp.application.service.support.SalesOrderMaterialHandler;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
@@ -12,6 +11,8 @@ import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.order.*;
 import com.motiveschina.erp.domain.plan.material.MaterialPlan;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanRepository;
+import com.motiveschina.erp.domain.plan.materialv2.MaterialPlanV2;
+import com.motiveschina.erp.domain.plan.materialv2.MaterialPlanRepositoryV2;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -37,6 +38,7 @@ public class SalesOrderPlanService {
 //    private final MaterialPlanManager materialPlanManager;
     private final MaterialPlanManagerV2 materialPlanManagerV2;
     private final MaterialPlanRepository materialPlanRepository;
+    private final MaterialPlanRepositoryV2 materialPlanRepositoryV2;
 
     @Transactional(rollbackFor = Exception.class)
     public SalesOrderPlan save(SalesOrderPlanDto dto) {
@@ -231,5 +233,18 @@ public class SalesOrderPlanService {
         return materialPlanRepository.findBySalesOrderMaterialIdIn(materials);
     }
 
+    @Transactional(readOnly = true)
+    public List<MaterialPlanV2> listMaterialPlanV2(Long planId) {
+        var plan = salesOrderPlanRepository.require(planId);
+        var materials = plan.getMaterials().stream()
+            .map(SalesOrderMaterial::getId)
+            .toList();
+        if (materials.isEmpty()) {
+            return List.of();
+        }
+        return materialPlanRepositoryV2.findAll().stream()
+            .filter(p -> materials.contains(p.getSalesOrderMaterialId()))
+            .toList();
+    }
 
 }
