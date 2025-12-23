@@ -1,56 +1,58 @@
 <template>
   <div class="p-1 h-full flex flex-col space-y-2">
-    <div class="grid grid-cols-2 gap-2">
+    <div class="grid grid-cols-2 gap-2 ">
       <sales-order-summary :sales-order="props.plan.salesOrder" :customer="props.plan.customer"/>
       <div class="bg-white border border-gray-200 rounded p-3">
-        <div class="text-sm font-semibold text-gray-600 mb-2 pb-1 border-b border-gray-200">物料信息</div>
+        <div class="text-sm font-semibold text-gray-600 mb-2 pb-1 border-b border-gray-200">物料需求</div>
         <div class="space-y-2 text-sm">
-          <div class="flex items-center">
-            <span class="text-gray-500 w-20 flex-shrink-0">物料名称：</span>
-            <span class="font-semibold text-blue-600">{{ props.plan.material?.name || '-' }}</span>
-          </div>
-          <div class="flex items-center gap-4">
+          <div class=" items-center grid grid-cols-2 gap-4">
             <div class="flex items-center">
-              <span class="text-gray-500 w-20 flex-shrink-0">部位：</span>
+              <span class="text-gray-500  ">物料：</span>
+              <span>{{ props.plan.material?.name || '-' }}</span>
+            </div>
+            <div class="flex items-center">
+              <span class="text-gray-500  ">损耗：</span>
+              <span class="text-orange-600 font-semibold">{{ plan.salesOrderMaterial?.lossRate }}%</span>
+            </div>
+          </div>
+          <div class=" items-center grid grid-cols-4 gap-4">
+            <div class="flex items-center">
+              <span class="text-gray-500  ">部位：</span>
               <span>{{ plan.salesOrderMaterial?.part || '-' }}</span>
             </div>
             <div class="flex items-center">
-              <span class="text-gray-500 w-16 flex-shrink-0">类型：</span>
+              <span class="text-gray-500  ">类型：</span>
               <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="plan.salesOrderMaterial?.category" plain/>
             </div>
             <div class="flex items-center" v-if="plan.salesOrderMaterial?.category">
-              <span class="text-gray-500 w-16 flex-shrink-0">分类：</span>
+              <span class="text-gray-500  ">分类：</span>
               <app-dict-render v-if="plan.salesOrderMaterial?.category === MaterialCategory.FABRIC.name" :dictionary="bizDictionary.FabricType" :value="plan.salesOrderMaterial?.subcategory" plain/>
               <app-dict-render v-if="plan.salesOrderMaterial?.category === MaterialCategory.ACCESSORY.name" :dictionary="bizDictionary.AccessoryType" :value="plan.salesOrderMaterial?.subcategory" plain/>
             </div>
           </div>
-          <div class="flex items-center gap-4 flex-wrap">
-            <div class="flex items-center" v-if="plan.salesOrderMaterial?.specification">
-              <span class="text-gray-500 w-16 flex-shrink-0">规格：</span>
-              <span>{{ plan.salesOrderMaterial.specification }}</span>
+          <div class=" items-center grid grid-cols-4 gap-4">
+            <div class="flex items-center">
+              <span class="text-gray-500  ">规格：</span>
+              <span>{{ plan.salesOrderMaterial?.specification }}</span>
             </div>
-            <div class="flex items-center" v-if="plan.salesOrderMaterial?.composition">
-              <span class="text-gray-500 w-16 flex-shrink-0">成分：</span>
-              <span>{{ plan.salesOrderMaterial.composition }}</span>
+            <div class="flex items-center">
+              <span class="text-gray-500  ">成分：</span>
+              <span>{{ plan.salesOrderMaterial?.composition }}</span>
             </div>
-            <div class="flex items-center" v-if="plan.salesOrderMaterial?.width">
-              <span class="text-gray-500 w-16 flex-shrink-0">幅宽：</span>
-              <span>{{ plan.salesOrderMaterial.width }}</span>
+            <div class="flex items-center">
+              <span class="text-gray-500  ">幅宽：</span>
+              <span>{{ plan.salesOrderMaterial?.width }}</span>
             </div>
-            <div class="flex items-center" v-if="plan.salesOrderMaterial?.gramWeight">
-              <span class="text-gray-500 w-16 flex-shrink-0">克重：</span>
-              <span>{{ plan.salesOrderMaterial.gramWeight }}</span>
-            </div>
-            <div class="flex items-center" v-if="plan.salesOrderMaterial?.lossRate">
-              <span class="text-gray-500 w-16 flex-shrink-0">损耗率：</span>
-              <span class="text-orange-600 font-semibold">{{ plan.salesOrderMaterial.lossRate }}%</span>
+            <div class="flex items-center">
+              <span class="text-gray-500  ">克重：</span>
+              <span>{{ plan.salesOrderMaterial?.gramWeight }}</span>
             </div>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="flex justify-center items-center space-x-1 border p-1 border-gray-200 bg-blue-50 w-full">
+    <div class="flex justify-center items-center space-x-1 border p-1 border-gray-200 bg-blue-50 w-full hidden">
       <div class="w-12">
         <app-tag v-if="plan.purchaseCompleted" type="success">已完成</app-tag>
         <app-tag v-if="!plan.purchaseCompleted" type="primary">未完成</app-tag>
@@ -76,15 +78,15 @@
           <app-tag type="info" size="small" v-else>新建</app-tag>
         </el-table-column>
         <el-table-column label="供应商" min-width="150" v-slot="{row}">
-          <supplier-select v-if="row.isEditing && !row.item.ordered" v-model="row.item.supplierId" placeholder="请选择供应商" @change="handleSupplierChange(row)" />
+          <supplier-select v-if="row.isEditing && !row.item.ordered" v-model="row.item.supplierId" placeholder="请选择供应商" @change="handleSupplierChange(row)"/>
           <span v-else class="font-semibold text-blue-500">{{ row.item.supplier?.shortName || '-' }}</span>
         </el-table-column>
         <el-table-column label="交期" width="130" v-slot="{row}">
-          <el-date-picker v-if="row.isEditing && !row.item.ordered" v-model="row.item.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择交期" @change="handleScheduleChange(row)" />
+          <el-date-picker v-if="row.isEditing && !row.item.ordered" v-model="row.item.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择交期" @change="handleScheduleChange(row)"/>
           <span v-else>{{ row.item.deliveryDate || '-' }}</span>
         </el-table-column>
         <el-table-column label="分采" width="60" align="center" v-slot="{row}">
-          <el-switch v-if="row.isEditing && !row.item.ordered" v-model="row.item.itemLevel" @change="handleItemLevelChange(row)" />
+          <el-switch v-if="row.isEditing && !row.item.ordered" v-model="row.item.itemLevel" @change="handleItemLevelChange(row)"/>
           <app-tag v-else :type="row.item.itemLevel ? 'success' : 'info'" size="small">{{ row.item.itemLevel ? '是' : '否' }}</app-tag>
         </el-table-column>
         <el-table-column label="供应商物料" min-width="160" align="left" v-slot="{row}">
@@ -92,13 +94,18 @@
           <span v-else-if="!row.item.itemLevel" class="text-gray-600">{{ formatSupplierMaterialFromVo(row.item.supplierMaterial) || '-' }}</span>
           <span v-else class="text-gray-400">不可用</span>
         </el-table-column>
+        <el-table-column label="供应商料色" width="120" align="left" v-slot="{row}">
+          <el-input v-if="row.isEditing && !row.item.ordered && !row.item.itemLevel" v-model.trim="row.item.supplierMaterialColor" placeholder="请输入颜色" @change="handleScheduleChange(row)"/>
+          <span v-else-if="!row.item.itemLevel" class="text-gray-600">{{ row.item.supplierMaterialColor || '-' }}</span>
+          <span v-else class="text-gray-400">不可用</span>
+        </el-table-column>
         <el-table-column label="单价" width="90" align="right" v-slot="{row}">
-          <el-input-number v-if="row.isEditing && !row.item.ordered && !row.item.itemLevel" v-model="row.item.unitPrice" :precision="2" :min="0" :controls="false" @change="handleScheduleChange(row)" />
-          <span v-else-if="!row.item.itemLevel" class="text-orange-600">{{ row.item.unitPrice ? formatMoney(row.item.unitPrice, row.item.currency) : '-' }}</span>
+          <el-input-number v-if="row.isEditing && !row.item.ordered && !row.item.itemLevel" v-model="row.item.unitPrice" :precision="2" :min="0" :controls="false" @change="handleScheduleChange(row)"/>
+          <span v-else-if="!row.item.itemLevel">{{ row.item.unitPrice ? formatMoney(row.item.unitPrice, row.item.currency) : '-' }}</span>
           <span v-else class="text-gray-400">不可用</span>
         </el-table-column>
         <el-table-column label="币种" width="100" align="center" v-slot="{row}">
-          <app-dict-select v-if="row.isEditing && !row.item.ordered" v-model="row.item.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种" @change="handleScheduleChange(row)" />
+          <app-dict-select v-if="row.isEditing && !row.item.ordered" v-model="row.item.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种" @change="handleScheduleChange(row)"/>
           <app-dict-render v-else :dictionary="bizDictionary.Currency" :value="row.item.currency"/>
         </el-table-column>
         <el-table-column label="采购数量" width="80" align="right" v-slot="{row}">
@@ -135,7 +142,6 @@ import {SystemDefaults} from "@/application/common/const.ts";
 import materialScheduleApiV2 from "@/application/api/materialScheduleApiV2.ts";
 import type MaterialScheduleDto from "@/application/model/dto/MaterialScheduleDto.ts";
 import type MaterialScheduleItemDto from "@/application/model/dto/MaterialScheduleItemDto.ts";
-import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
 import type MaterialPlanDtoV2 from "@/application/model/dto/MaterialPlanDtoV2.ts";
 import type MaterialPlanItemDto from "@/application/model/dto/MaterialPlanItemDto.ts";
 import {onMounted, ref} from "vue";
@@ -303,6 +309,7 @@ const syncScheduleToItems = (row: EditableSchedule) => {
   row.item.items.forEach((item: MaterialScheduleItemDto) => {
     item.unitPrice = row.item.unitPrice;
     item.supplierMaterialId = row.item.supplierMaterialId;
+    item.supplierMaterialColor = row.item.supplierMaterialColor;
   });
 };
 

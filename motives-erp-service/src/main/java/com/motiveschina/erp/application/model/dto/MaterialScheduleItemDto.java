@@ -47,4 +47,7 @@ public class MaterialScheduleItemDto {
 
     @Schema(description = "单价")
     private BigDecimal unitPrice;
+
+    @Schema(description = "供应商物料颜色")
+    private String supplierMaterialColor;
 }

@@ -20,6 +20,10 @@
         <supplier-material-select v-if="!disabled && itemLevel" v-model="row.supplierMaterialId" :supplier-id="supplierId" :material-id="materialId" :disabled="disabled" @change="handleSupplierMaterialChange(row, $event)"/>
         <span v-else class="text-gray-600">{{ formatSupplierMaterialFromVo(row.supplierMaterial) || '-' }}</span>
       </el-table-column>
+      <el-table-column label="供应商料色" width="120" align="left" v-slot="{row}">
+        <el-input v-if="!disabled && itemLevel" v-model.trim="row.supplierMaterialColor" placeholder="请输入颜色" @change="handleSupplierMaterialColorChange" />
+        <span v-else class="text-gray-600">{{ row.supplierMaterialColor || '-' }}</span>
+      </el-table-column>
       <el-table-column label="需求数量" prop="planItem.demandQty" width="160" align="right"  v-slot="{row}">
         <progress-line :value="row.planItem.acquiredQty || 0" :total="row.planItem.demandQty || 0" warning-if-overflow/>
       </el-table-column>
@@ -131,6 +135,10 @@ const handleSupplierMaterialChange = (row: MaterialScheduleItemDto, supplierMate
 };
 
 const handleUnitPriceChange = () => {
+  emits('change');
+};
+
+const handleSupplierMaterialColorChange = () => {
   emits('change');
 };
 

@@ -58,6 +58,7 @@ public class MaterialScheduleService {
             .withTimeLimitation(dto.getDeliveryDate())
             .withUnitPrice(dto.getUnitPrice(), dto.getCurrency())
             .withSupplierMaterial(scheduleSupplierMaterial)
+            .withSupplierMaterialColor(dto.getSupplierMaterialColor())
             .withItemLevel(itemLevel);
 
         var items = new ArrayList<MaterialScheduleItem>();
@@ -84,9 +85,11 @@ public class MaterialScheduleService {
                 } else {
                     item.withSupplierMaterial(null);
                 }
+                item.withSupplierMaterialColor(itemDto.getSupplierMaterialColor());
             } else {
                 item.withUnitPrice(dto.getUnitPrice());
                 item.withSupplierMaterial(scheduleSupplierMaterial);
+                item.withSupplierMaterialColor(dto.getSupplierMaterialColor());
             }
             items.add(item);
         }
