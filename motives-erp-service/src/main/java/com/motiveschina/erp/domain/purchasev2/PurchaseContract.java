@@ -4,7 +4,6 @@ import com.motiveschina.erp.domain.common.clause.Clause;
 import com.motiveschina.erp.domain.common.company.CompanyProfile;
 import com.motiveschina.erp.domain.common.file.SysFile;
 import com.motiveschina.erp.domain.common.partner.Supplier;
-import com.motiveschina.erp.domain.plan.materialv2.MaterialSchedule;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
@@ -34,9 +33,6 @@ public class PurchaseContract extends AbstractDomainRoot {
     @Convert(converter = NoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
     private No no;
-
-    @OneToMany(mappedBy = "purchaseContract", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<MaterialSchedule> materialSchedules = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supplier_id", nullable = false)
@@ -84,6 +80,9 @@ public class PurchaseContract extends AbstractDomainRoot {
 
     @OneToMany(mappedBy = "purchaseContract", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PurchaseContractItem> items = new ArrayList<>();
+
+    @OneToMany(mappedBy = "purchaseContract", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<PurchaseContractSummary> contractSummaryList = new ArrayList<>();
 
     @OneToMany(mappedBy = "purchaseContract", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PurchaseOtherFee> otherFees = new ArrayList<>();

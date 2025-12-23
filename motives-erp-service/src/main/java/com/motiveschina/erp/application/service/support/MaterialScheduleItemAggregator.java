@@ -2,12 +2,14 @@ package com.motiveschina.erp.application.service.support;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.converter.SupplierMaterialConverter;
-import com.motiveschina.erp.application.model.dto.PurchaseContractItemDto;
+import com.motiveschina.erp.application.model.dto.PurchaseContractSummaryDto;
 import com.motiveschina.erp.domain.common.dictionary.BizDictRepository;
 import com.motiveschina.erp.domain.common.dictionary.BizDictStatus;
 import com.motiveschina.erp.domain.plan.materialv2.MaterialSchedule;
 import com.motiveschina.erp.domain.plan.materialv2.MaterialScheduleItem;
+import com.motiveschina.erp.domain.plan.materialv2.MaterialScheduleRepository;
 import com.motiveschina.erp.domain.purchasev2.PurchaseContract;
+import com.motiveschina.erp.domain.purchasev2.PurchaseContractItem;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -15,6 +17,7 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -25,15 +28,33 @@ public class MaterialScheduleItemAggregator {
     public static final String DICTIONARY_PAYMENT_METHOD = "PaymentMethod";
     public static final String DICTIONARY_FEE_TYPE = "FeeType";
 
-    public List<PurchaseContractItemDto> aggregateItems(PurchaseContract contract) {
-        if (contract == null || CollectionUtils.isEmpty(contract.getMaterialSchedules())) {
+    public List<PurchaseContractSummaryDto> aggregateItems(PurchaseContract contract) {
+        if (contract == null || CollectionUtils.isEmpty(contract.getItems())) {
             return Collections.emptyList();
         }
 
-        Map<String, PurchaseContractItemDto> groupedMap = new LinkedHashMap<>();
+        var scheduleIds = contract.getItems().stream()
+            .map(PurchaseContractItem::getScheduleId)
+            .filter(Objects::nonNull)
+            .distinct()
+            .collect(Collectors.toList());
 
-        contract.getMaterialSchedules().stream()
+        if (CollectionUtils.isEmpty(scheduleIds)) {
+            return Collections.emptyList();
+        }
+        var materialScheduleRepository = SpringUtil.getBean(MaterialScheduleRepository.class);
+
+        var schedules = materialScheduleRepository.findAllById(scheduleIds).stream()
             .filter(schedule -> CollectionUtils.isNotEmpty(schedule.getItems()))
+            .toList();
+
+        if (CollectionUtils.isEmpty(schedules)) {
+            return Collections.emptyList();
+        }
+
+        Map<String, PurchaseContractSummaryDto> groupedMap = new LinkedHashMap<>();
+
+        schedules.stream()
             .flatMap(schedule -> schedule.getItems().stream()
                 .filter(this::isValidItem)
                 .map(item -> new ScheduleItemContext(schedule, item)))
@@ -48,7 +69,7 @@ public class MaterialScheduleItemAggregator {
             && item.getUnitPrice() != null;
     }
 
-    private void processItem(ScheduleItemContext context, Map<String, PurchaseContractItemDto> groupedMap) {
+    private void processItem(ScheduleItemContext context, Map<String, PurchaseContractSummaryDto> groupedMap) {
         String key = buildGroupKey(context.item);
         groupedMap.compute(key, (k, existing) -> {
             if (existing != null) {
@@ -63,12 +84,12 @@ public class MaterialScheduleItemAggregator {
         return item.getSupplierMaterial().getId() + "_" + item.getUnitPrice();
     }
 
-    private PurchaseContractItemDto mergeItem(PurchaseContractItemDto existing, MaterialScheduleItem item) {
+    private PurchaseContractSummaryDto mergeItem(PurchaseContractSummaryDto existing, MaterialScheduleItem item) {
         BigDecimal existingQty = Optional.ofNullable(existing.getQuantity()).orElse(BigDecimal.ZERO);
         BigDecimal newQty = Optional.ofNullable(item.getQuantity()).orElse(BigDecimal.ZERO);
         BigDecimal totalQty = existingQty.add(newQty);
 
-        var merged = new PurchaseContractItemDto();
+        var merged = new PurchaseContractSummaryDto();
         merged.setSupplierMaterialId(existing.getSupplierMaterialId());
         merged.setSupplierMaterial(existing.getSupplierMaterial());
         merged.setPrice(existing.getPrice());
@@ -77,11 +98,11 @@ public class MaterialScheduleItemAggregator {
         return merged;
     }
 
-    private PurchaseContractItemDto createSummary(ScheduleItemContext context) {
+    private PurchaseContractSummaryDto createSummary(ScheduleItemContext context) {
         var supplierMaterial = context.item.getSupplierMaterial();
         var supplierMaterialConverter = SpringUtil.getBean(SupplierMaterialConverter.class);
 
-        var summary = new PurchaseContractItemDto();
+        var summary = new PurchaseContractSummaryDto();
         summary.setSupplierMaterialId(supplierMaterial != null ? supplierMaterial.getId() : null);
         summary.setSupplierMaterial(supplierMaterial != null ? supplierMaterialConverter.toVo(supplierMaterial) : null);
         summary.setPrice(context.item.getUnitPrice());

@@ -84,6 +84,10 @@ public class PurchaseContractDto {
     private List<PurchaseContractItemDto> items;
 
     @Valid
+    @Schema(description = "合同汇总列表", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<PurchaseContractSummaryDto> contractSummaryList;
+
+    @Valid
     @Schema(description = "其他费用列表")
     private List<PurchaseOtherFeeDto> otherFees;
 }

@@ -9,13 +9,13 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface PurchaseContractItemRepository extends DomainRepository<PurchaseContractItem, Long> {
+public interface PurchaseContractSummaryRepository extends DomainRepository<PurchaseContractSummary, Long> {
 
-    @Query("SELECT i FROM PurchaseContractItem i WHERE i.contract.id = :contractId")
-    List<PurchaseContractItem> findByContractId(@Param("contractId") Long contractId);
+    @Query("SELECT s FROM PurchaseContractSummary s WHERE s.purchaseContract.id = :contractId")
+    List<PurchaseContractSummary> findByContractId(@Param("contractId") Long contractId);
 
     @Modifying
-    @Query("DELETE FROM PurchaseContractItem i WHERE i.contract.id = :contractId")
+    @Query("DELETE FROM PurchaseContractSummary s WHERE s.purchaseContract.id = :contractId")
     void deleteByContractId(@Param("contractId") Long contractId);
 
 }
