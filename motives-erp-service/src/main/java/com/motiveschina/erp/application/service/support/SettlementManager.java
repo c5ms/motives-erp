@@ -13,10 +13,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -48,11 +45,17 @@ public class SettlementManager {
 
     /**
      * 废除结算项
-     * @param materialPurchaseOrder
+     * @param order
      */
     @Transactional(rollbackFor = Exception.class)
-    public void invalidateSettlement(MaterialPurchaseOrder materialPurchaseOrder) {
-        //todo 后续实现，如果产生结算提交，不可作废
+    public void invalidateSettlement(MaterialPurchaseOrder order) {
+        AssertionUtils.must(order != null && order.getId() != null, Settlement.SETTLEMENT_ERROR);
+        var filter = SettlementFilter.builder()
+            .purchaseOrderId(order.getId())
+            .build();
+        var settlement = settlementRepository.queryOne(filter).orElseThrow(Settlement.SETTLEMENT_NOT_EXIST::toException);
+        settlement.invalidate();
+        settlementRepository.save(settlement);
     }
 
     private Settlement buildSettlement(MaterialPurchaseOrder order) {

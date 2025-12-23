@@ -19,9 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -134,43 +132,22 @@ public class PurchaseSettlementService {
         var settlement = settlementRepository.require(command.getSettlementId());
         AssertionUtils.must(settlement.getStatus() != SettlementStatus.COMPLETED, SettlementOrder.SETTLEMENT_COMPLETED);
 
-        var order = settlementOrderRepository.require(command.getSettlementOrderId());
-        AssertionUtils.must(order.getSettlement().getId().equals(command.getSettlementId()), SettlementOrder.INVALID_STATUS);
+        var order = settlement.findOrder(command.getSettlementOrderId()).orElseThrow(Settlement.SETTLEMENT_NOT_EXIST::toException);
         AssertionUtils.must(order.getStatus() == SettlementOrderStatus.UNSETTLED, SettlementOrder.INVALID_STATUS);
 
-        var existingItems = settlementOrderFeeDetailRepository.findByOrderId(command.getSettlementOrderId());
-        var existingItemMapById = existingItems.stream()
-            .collect(Collectors.toMap(
-                item -> item.getId(),
-                item -> item,
-                (a, b) -> a
-            ));
-
         for (var itemCommand : command.getItems()) {
-            SettlementOrderFeeDetail item;
-
+            SettlementOrderFeeDetail detail;
             if (itemCommand.getId() != null) {
-                var existingItem = existingItemMapById.get(itemCommand.getId());
-                AssertionUtils.must(existingItem != null, SettlementOrder.INVALID_STATUS);
-                var finalItem = Objects.requireNonNull(existingItem);
-                AssertionUtils.must(finalItem.getSettlementOrder().getId().equals(order.getId()), SettlementOrder.INVALID_STATUS);
-                item = finalItem;
+                detail = order.findFeeDetail(itemCommand.getId()).orElseThrow(SettlementOrder.INVALID_DATA::toException);
             } else {
-                item = new SettlementOrderFeeDetail();
-                item.setSettlementOrder(order);
+                detail = order.createNewFeeDetail();
             }
-
-            item.setSalesOrderId(itemCommand.getSalesOrderId());
-            item.setName(itemCommand.getName());
-            item.setType(itemCommand.getType());
-            item.setFee(itemCommand.getFee());
-            item.setRemark(itemCommand.getRemark());
-
-            settlementOrderFeeDetailRepository.save(item);
+            detail.setSalesOrderId(itemCommand.getSalesOrderId());
+            detail.setName(itemCommand.getName());
+            detail.setType(itemCommand.getType());
+            detail.setFee(itemCommand.getFee());
+            detail.setRemark(itemCommand.getRemark());
         }
-
-        order.calculateFee();
-        settlementOrderRepository.save(order);
         settlement.calculateFee();
         settlementRepository.save(settlement);
     }

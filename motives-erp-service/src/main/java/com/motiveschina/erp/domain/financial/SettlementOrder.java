@@ -171,6 +171,13 @@ public class SettlementOrder extends AbstractDomainRoot {
             .findFirst();
     }
 
+    public SettlementOrderFeeDetail createNewFeeDetail() {
+        var detail = new SettlementOrderFeeDetail();
+        detail.setSettlementOrder(this);
+        this.feeDetails.add(detail);
+        return detail;
+    }
+
     public void updateItems(List<SettlementOrderItemsCommand.SettlementOrderItemCommand> itemCommands) {
         AssertionUtils.must(this.status == SettlementOrderStatus.UNSETTLED, INVALID_STATUS);
         AssertionUtils.must(this.settlement != null && this.settlement.getStatus() != SettlementStatus.COMPLETED, SETTLEMENT_COMPLETED);

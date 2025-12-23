@@ -54,7 +54,7 @@ public class PurchaseSettlementController {
 
     @Operation(summary = "查询结算项明细列表")
     @GetMapping("purchaseSettlement.items")
-    public List<PurchaseSettlementItemDto> items(@Parameter(description = "结算ID") @RequestParam Long settlementId,
+    public List<PurchaseSettlementItemDto> items(@Parameter(description = "结算项ID") @RequestParam Long settlementId,
                                                  @Parameter(description = "结算单ID") @RequestParam(required = false) Long settlementOrderId) {
         return purchaseSettlementService.items(settlementId)
             .map(settlement -> purchaseSettlementConverter.toItemDtos(settlement, settlementOrderId))
@@ -77,21 +77,21 @@ public class PurchaseSettlementController {
 
     @Operation(summary = "删除结算单")
     @PostMapping("purchaseSettlement.deleteOrder")
-    public void deleteOrder(@Parameter(description = "结算ID") @RequestParam Long settlementId,
+    public void deleteOrder(@Parameter(description = "结算项ID") @RequestParam Long settlementId,
                             @Parameter(description = "结算单ID") @RequestParam Long orderId) {
         purchaseSettlementService.deleteOrder(settlementId, orderId);
     }
 
     @Operation(summary = "完结结算")
     @PostMapping("purchaseSettlement.complete")
-    public PurchaseSettlementDto complete(@Parameter(description = "结算ID") @RequestParam Long settlementId) {
+    public PurchaseSettlementDto complete(@Parameter(description = "结算项ID") @RequestParam Long settlementId) {
         var settlement = purchaseSettlementService.complete(settlementId);
         return purchaseSettlementConverter.toDto(settlement);
     }
 
     @Operation(summary = "回退结算")
     @PostMapping("purchaseSettlement.rollback")
-    public PurchaseSettlementDto rollback(@Parameter(description = "结算ID") @RequestParam Long settlementId) {
+    public PurchaseSettlementDto rollback(@Parameter(description = "结算项ID") @RequestParam Long settlementId) {
         var settlement = purchaseSettlementService.rollback(settlementId);
         return purchaseSettlementConverter.toDto(settlement);
     }
@@ -125,7 +125,7 @@ public class PurchaseSettlementController {
 
     @Operation(summary = "删除结算单扣补款明细")
     @PostMapping("purchaseSettlement.deleteOrderFeeDetails")
-    public void deleteOrderFeeDetails(@Parameter(description = "结算ID") @RequestParam Long settlementId,
+    public void deleteOrderFeeDetails(@Parameter(description = "结算项ID") @RequestParam Long settlementId,
                                       @Parameter(description = "结算单ID") @RequestParam Long settlementOrderId,
                                       @RequestBody List<Long> detailIds) {
         purchaseSettlementService.deleteOrderFeeDetails(settlementId, settlementOrderId, detailIds);
@@ -133,14 +133,14 @@ public class PurchaseSettlementController {
 
     @Operation(summary = "查询结算关联的销售订单列表")
     @GetMapping("purchaseSettlement.salesOrders")
-    public List<SalesOrderVo> salesOrders(@Parameter(description = "结算ID") @RequestParam Long settlementId) {
+    public List<SalesOrderVo> salesOrders(@Parameter(description = "结算项ID") @RequestParam Long settlementId) {
         var salesOrderIds = purchaseSettlementService.getSettlementSalesOrderIds(settlementId);
         return purchaseSettlementConverter.toSalesOrderVo(salesOrderIds);
     }
 
     @Operation(summary = "查询其他费用明细列表")
     @GetMapping("purchaseSettlement.otherFees")
-    public List<PurchaseSettlementOtherFeeDto> otherFees(@Parameter(description = "结算ID") @RequestParam Long settlementId) {
+    public List<PurchaseSettlementOtherFeeDto> otherFees(@Parameter(description = "结算项ID") @RequestParam Long settlementId) {
         var otherFees = purchaseSettlementService.getOtherFees(settlementId);
         return purchaseSettlementConverter.toOtherFeeDtos(otherFees, settlementId);
     }
