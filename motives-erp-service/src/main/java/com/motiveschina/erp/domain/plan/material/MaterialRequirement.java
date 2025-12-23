@@ -35,7 +35,6 @@ import java.util.List;
 @FieldNameConstants
 // 物料需求需要增加独立的单用量和损耗
 public class MaterialRequirement implements MaterialPlanTracking {
-    public static final ErrorCode NO_SUCH_MATERIAL_REQUIREMENT = SimpleErrorCode.of("NO_SUCH_MATERIAL_PLAN", "物料需求不存在");
     public static final ErrorCode ALREADY_CANCELED = SimpleErrorCode.of("ALREADY_CANCELED", "物料需求已撤销，不可再执行");
     public static final ErrorCode ALREADY_COMPLETED = SimpleErrorCode.of("ALREADY_COMPLETED", "物料需求已完成，不可再执行");
 
@@ -131,14 +130,11 @@ public class MaterialRequirement implements MaterialPlanTracking {
         this.tidy();
     }
 
-
-    public void removeFulfill(Long purchaseOrderId, Long purchaseItemId, Long purchaseDetailId) {
-        this.fulfills.removeIf(fulfill ->
-            fulfill.getPurchaseOrderId().equals(purchaseOrderId) &&
-            fulfill.getPurchaseItemId().equals(purchaseItemId) &&
-            fulfill.getPurchaseDetailId().equals(purchaseDetailId)
-        );
+    public void removeFulfill(Long purchaseOrderId) {
+        this.fulfills.removeIf(fulfill -> fulfill.getPurchaseOrderId().equals(purchaseOrderId));
+        this.tidy();
     }
+
 
     private void tidy() {
         var acquiredQty = this.fulfills.stream().map(MaterialFulfillment::getQty).reduce(BigDecimal.ZERO, BigDecimal::add);

@@ -73,11 +73,17 @@ public class DefaultMaterialPurchaseContractGenerator implements MaterialPurchas
         Template template = engine.getTemplate("purchase/purchase-contract.html");
 
         var aggregatedDetails = materialPurchaseDetailAggregator.aggregateDetails(contract.getMaterialPurchaseOrder());
+        var order = contract.getMaterialPurchaseOrder();
+
+        String currencyLabel = materialPurchaseDetailAggregator.getDictLabel(MaterialPurchaseDetailAggregator.DICTIONARY_CURRENCY, order.getCurrency());
+        String paymentMethodLabel = materialPurchaseDetailAggregator.getDictLabel(MaterialPurchaseDetailAggregator.DICTIONARY_PAYMENT_METHOD, contract.getPaymentMethod());
 
         Map<String, Object> model = new HashMap<>();
         model.put("contract", contract);
         model.put("today", LocalDate.now());
         model.put("aggregatedDetails", aggregatedDetails);
+        model.put("currencyLabel", currencyLabel);
+        model.put("paymentMethodLabel", paymentMethodLabel);
         return template.render(model);
     }
 }

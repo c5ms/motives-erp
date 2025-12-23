@@ -30,16 +30,29 @@ public class MaterialPlanManager {
     private final SalesOrderMaterialRepository salesOrderMaterialRepository;
     private final MaterialFulfillmentRepository materialFulfillmentRepository;
 
-    public List<MaterialPlan> generateFor(SalesOrderMaterial soMaterial, List<SalesOrder> orders) {
-        return orders.stream()
+    public void generateFor(SalesOrderMaterial soMaterial, List<SalesOrder> orders) {
+        var plans = orders.stream()
             .filter(SalesOrder::isEffective)
             .map(order -> generateFor(soMaterial, order))
             .toList();
+        soMaterial.updateProgress(plans);
     }
 
-    public void fulfill(MaterialPurchaseOrder purchaseOrder) {
+    public void syncFulfillment(MaterialPurchaseOrder purchaseOrder) {
+        var allFulfillment = materialFulfillmentRepository.findAllByPurchaseOrderId(purchaseOrder.getId());
+
+        var affectedPlan = allFulfillment.stream()
+            .map(MaterialFulfillment::getRequirement)
+            .map(MaterialRequirement::getPlan)
+            .toList();
+
+        for (MaterialPlan materialPlan : affectedPlan) {
+            materialPlan.removeFulfillment(purchaseOrder.getId());
+        }
+
         for (MaterialPurchaseItem purchaseItem : purchaseOrder.getItems()) {
             var plan = materialPlanRepository.require(purchaseItem.getMaterialPlanId());
+
             for (MaterialPurchaseDetail purchaseDetail : purchaseItem.getDetails()) {
                 var fulfillment = MaterialFulfillment.purchase(
                     purchaseOrder.getId(),
@@ -48,35 +61,18 @@ public class MaterialPlanManager {
                     purchaseDetail.getQuantity()
                 );
                 plan.addFulfillment(purchaseDetail.getMaterialRequirementId(), fulfillment);
+
             }
-            handlePlanFulfilled(plan);
-        }
-    }
+            materialPlanRepository.save(plan);
 
-    public void unfulfill(MaterialPurchaseOrder purchaseOrder) {
-        for (MaterialPurchaseItem purchaseItem : purchaseOrder.getItems()) {
-            var plan = materialPlanRepository.require(purchaseItem.getMaterialPlanId());
-            for (MaterialPurchaseDetail purchaseDetail : purchaseItem.getDetails()) {
-                plan.removeFulfillment(
-                    purchaseDetail.getMaterialRequirementId(),
-                    purchaseOrder.getId(),
-                    purchaseItem.getId(),
-                    purchaseDetail.getId()
-                );
+            if (plan.getType() == MaterialPlanType.SALES_ORDER) {
+                var soMaterial = salesOrderMaterialRepository.require(plan.getSalesOrderMaterialId());
+                var plans = materialPlanRepository.findBySalesOrderMaterialId(plan.getSalesOrderMaterialId());
+                soMaterial.updateProgress(plans);
+                salesOrderMaterialRepository.save(soMaterial);
             }
-            handlePlanFulfilled(plan);
-        }
-    }
 
-    private void handlePlanFulfilled(MaterialPlan plan) {
-        if (plan.getType() == MaterialPlanType.SALES_ORDER) {
-            var plans = materialPlanRepository.findBySalesOrderMaterialId(plan.getSalesOrderMaterialId());
-            var soMaterial = salesOrderMaterialRepository.require(plan.getSalesOrderMaterialId());
-            soMaterial.updateProgress(plans);
-            salesOrderMaterialRepository.save(soMaterial);
         }
-
-        materialPlanRepository.save(plan);
     }
 
     private MaterialPlan generateFor(SalesOrderMaterial soMaterial, SalesOrder order) {

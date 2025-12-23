@@ -1,9 +1,9 @@
 <template>
   <app-panel title="采购项目" :icon="List">
     <template #buttons>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Plan" @click="handleAddMaterialPlan()">添加物料计划</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Plan" @click="handleAddMaterialPlan()" :disabled="!canEdit">添加物料计划</el-button>
       <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing">保存</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Edit" @click="startEditAll()" v-if="!isAnyEditing">编辑</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Edit" @click="startEditAll()" v-if="!isAnyEditing" :disabled="!canEdit">编辑</el-button>
       <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消</el-button>
     </template>
 
@@ -27,7 +27,7 @@
             <el-table-column label="物料" prop="material.name" width="150"/>
             <el-table-column label="供应商物料" prop="supplierMaterial.name" min-width="280">
               <template #default="{row: detail}">
-                <div v-if="parentRow.isEditing" class="flex items-center gap-2">
+                <div v-if="parentRow.isEditing && canEdit" class="flex items-center gap-2">
                   <el-button size="small" type="primary" @click="openSupplierMaterialDialog(parentRow, detail)">选择</el-button>
                   <div v-if="detail.supplierMaterial" class="flex flex-col gap-0.5">
                     <div class="text-sm font-medium">{{ detail.supplierMaterial.name }} - {{ detail.supplierMaterial.supplierProductNo }}</div>
@@ -61,13 +61,13 @@
             </el-table-column>
             <el-table-column label="数量" prop="quantity" width="80" align="right" fixed="right">
               <template #default="{row: detail}">
-                <inline-editor v-if="parentRow.isEditing" v-model="detail.quantity" type="number" :precision="2" :is-editing="parentRow.isEditing" @change="handleInlineDetailChange(parentRow, detail)"/>
+                <inline-editor v-if="parentRow.isEditing && canEdit" v-model="detail.quantity" type="number" :precision="2" :is-editing="parentRow.isEditing" @change="handleInlineDetailChange(parentRow, detail)"/>
                 <span v-else>{{ detail.quantity != null ? utils.formatter.number(detail.quantity, {digits: 2}) : '-' }}</span>
               </template>
             </el-table-column>
             <el-table-column label="单价" prop="price" width="80" align="right" fixed="right">
               <template #default="{row: detail}">
-                <inline-editor v-if="parentRow.isEditing" v-model="detail.price" type="number" :precision="2" :is-editing="parentRow.isEditing" @change="handleInlineDetailChange(parentRow, detail)"/>
+                <inline-editor v-if="parentRow.isEditing && canEdit" v-model="detail.price" type="number" :precision="2" :is-editing="parentRow.isEditing" @change="handleInlineDetailChange(parentRow, detail)"/>
                 <span v-else>{{ detail.price != null ? utils.formatter.money(detail.price, {currency: order.currency}) : '-' }}</span>
               </template>
             </el-table-column>
@@ -98,8 +98,8 @@
       </el-table-column>
       <el-table-column label="操作" width="100" align="center" fixed="right" v-slot="{row}">
         <el-button-group>
-          <el-button type="primary" :icon="Edit" @click="startEdit(row)" :disabled="row.isEditing" size="small"/>
-          <el-button type="warning" :icon="Delete" @click="markDeleted(row)" size="small"/>
+          <el-button type="primary" :icon="Edit" @click="startEdit(row)" :disabled="row.isEditing || !canEdit" size="small"/>
+          <el-button type="warning" :icon="Delete" @click="markDeleted(row)" :disabled="!canEdit" size="small"/>
         </el-button-group>
       </el-table-column>
     </el-table>
@@ -222,6 +222,7 @@ import supplierMaterialApi from "@/application/api/supplierMaterialApi.ts";
 import type SupplierMaterialDto from "@/application/model/dto/SupplierMaterialDto.ts";
 import type SupplierMaterialQuery from "@/application/model/query/SupplierMaterialQuery.ts";
 import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
+import materialPurchaseOrderUtils from "@/application/service/MaterialPurchaseOrderService.ts";
 
 const props = defineProps<{
   order: MaterialPurchaseOrderDto;
@@ -230,6 +231,7 @@ const props = defineProps<{
 const loading = useLoading()
 const emits = defineEmits(['saved'])
 const {order} = toRefs(props)
+const canEdit = computed(() => materialPurchaseOrderUtils.canEdit(order.value))
 const showMaterialPlanSelector = ref(false)
 const materialPlanTable = useTemplateRef<TableInstance>('materialPlanTable')
 const materialPlanGrid = useDataGrid<MaterialPlanDto>()
@@ -568,14 +570,15 @@ const openSupplierMaterialDialog = (itemRow: EditableItem<MaterialPurchaseItemDt
     supplierProductNo: '',
     specification: '',
     supplierId: order.value?.supplierId || undefined,
-    category: order.value?.materialCategory || undefined,
+    category: itemRow.item.materialCategory || undefined,
+    subcategory: detail.material?.subcategory || undefined,
     status: 'ENABLED'
   }
   querySupplierMaterials()
 }
 
 const querySupplierMaterials = async () => {
-  if (!order.value?.supplierId || !order.value?.materialCategory) {
+  if (!order.value?.supplierId || !currentSupplierMaterialContext.value?.itemRow.item.materialCategory) {
     supplierMaterials.value = []
     supplierMaterialGrid.updateRows([])
     selectedSupplierMaterial.value = null
@@ -584,7 +587,8 @@ const querySupplierMaterials = async () => {
   try {
     supplierMaterialLoading.value = true
     supplierMaterialFilter.value.supplierId = order.value.supplierId
-    supplierMaterialFilter.value.category = order.value.materialCategory
+    supplierMaterialFilter.value.category = currentSupplierMaterialContext.value.itemRow.item.materialCategory
+    supplierMaterialFilter.value.subcategory = currentSupplierMaterialContext.value.detail.material?.subcategory
     const result = await supplierMaterialApi.query(supplierMaterialFilter.value as any, supplierMaterialGrid.pagination)
     supplierMaterialGrid.updatePage(result)
   } catch (e) {
@@ -600,7 +604,8 @@ const resetSupplierMaterialFilter = () => {
     supplierProductNo: '',
     specification: '',
     supplierId: order.value?.supplierId || undefined,
-    category: order.value?.materialCategory || undefined,
+    category: currentSupplierMaterialContext.value?.itemRow.item.materialCategory || undefined,
+    subcategory: currentSupplierMaterialContext.value?.detail.material?.subcategory || undefined,
     status: 'ENABLED'
   }
   querySupplierMaterials()
@@ -658,6 +663,10 @@ const getMaterialName = (item: MaterialPurchaseItemDto): string | undefined => {
 }
 
 const handleAddMaterialPlan = () => {
+  if (!canEdit.value) {
+    Notifier.messageWarning('采购单已提交，无法添加物料计划')
+    return
+  }
   if (!order.value?.id) {
     Notifier.messageWarning('请先保存采购订单')
     return
@@ -729,6 +738,10 @@ const handleMaterialPlanRowClick = (row: MaterialPlanDto) => {
 }
 
 const handleConfirmMaterialPlanSelect = async () => {
+  if (!canEdit.value) {
+    Notifier.messageWarning('采购单已提交，无法添加物料计划')
+    return
+  }
   try {
     const existingPlanIds = new Set(
       editableItems

@@ -4,7 +4,9 @@ import com.motiveschina.erp.application.model.command.BudgetSaveCommand;
 import com.motiveschina.erp.application.model.dto.SalesOrderMaterialDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderPlanDto;
 import com.motiveschina.erp.application.model.query.SalesOrderPlanQuery;
-import com.motiveschina.erp.application.service.support.*;
+import com.motiveschina.erp.application.service.support.MaterialPlanManager;
+import com.motiveschina.erp.application.service.support.SalesOrderMaterialHandler;
+import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.order.*;
 import com.motiveschina.erp.domain.plan.material.MaterialPlan;
@@ -17,7 +19,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -211,10 +212,12 @@ public class SalesOrderPlanService {
     @Transactional(rollbackFor = Exception.class)
     public void submitMaterialPlan(Long planId) {
         var plan = salesOrderPlanRepository.require(planId);
+
         var orders = plan.getOrders();
         for (SalesOrderMaterial material : plan.getMaterials()) {
             materialPlanManagerV2.planFor(material,orders);
         }
+
         plan.submitMaterialPlan();
         salesOrderPlanRepository.save(plan);
     }

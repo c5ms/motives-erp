@@ -121,11 +121,15 @@
         <el-tab-pane label="采购项目">
           <material-purchase-order-items v-if="orderDetail.data" :order="orderDetail.data" @saved="handleItemsSaved"/>
         </el-tab-pane>
+        <el-tab-pane label="其他费用">
+          <material-purchase-order-other-fees v-if="orderDetail.data" :order="orderDetail.data" @saved="handleItemsSaved"/>
+        </el-tab-pane>
         <el-tab-pane label="采购合同">
           <material-purchase-order-contract v-if="orderDetail.data"
                                             :contract="orderDetail.data.materialPurchaseContract!"
                                             :order-id="orderDetail.data.id!"
                                             :order-status="orderDetail.data.status"
+                                            :currency="orderDetail.data.currency"
                                             @saved="loadOrder"
                                             @submitted="loadOrder"
                                             @revoked="loadOrder"/>
@@ -150,6 +154,8 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 // @ts-ignore
 import MaterialPurchaseOrderItems from "@/application/view/component/purchase/MaterialPurchaseOrderItems.vue";
+// @ts-ignore
+import MaterialPurchaseOrderOtherFees from "@/application/view/component/purchase/MaterialPurchaseOrderOtherFees.vue";
 // @ts-ignore
 import MaterialDeliveryNotes from "@/application/view/component/purchase/MaterialDeliveryNotes.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
