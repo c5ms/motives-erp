@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.purchasev2;
 
-import com.motiveschina.erp.domain.common.material.SupplierMaterial;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
@@ -20,20 +19,19 @@ public class PurchaseContractItem extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "purchase_contract_id", nullable = false)
-    private PurchaseContract contract;
+    private PurchaseContract purchaseContract;
 
-    @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "supplier_material_id")
-    private SupplierMaterial supplierMaterial;
+    @Column(name = "schedule_id", nullable = false)
+    private Long scheduleId;
+
+    @Column(name = "sales_order_id", nullable = false)
+    private Long salesOrderId;
 
     @Column(name = "quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal quantity = BigDecimal.ZERO;
 
     @Column(name = "price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal price = BigDecimal.ZERO;
-
-    @Transient
-    private String unitLabel;
 
     @Embedded
     private PurchaseFee purchaseFee = PurchaseFee.empty();

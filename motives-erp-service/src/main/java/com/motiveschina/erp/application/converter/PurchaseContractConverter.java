@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.converter;
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.PurchaseContractDto;
 import com.motiveschina.erp.application.model.dto.PurchaseContractItemDto;
+import com.motiveschina.erp.application.model.dto.PurchaseContractSummaryDto;
 import com.motiveschina.erp.application.model.dto.PurchaseOtherFeeDto;
 import com.motiveschina.erp.domain.purchasev2.PurchaseContract;
 import com.motiveschina.erp.domain.purchasev2.PurchaseContractRepository;
@@ -21,6 +22,7 @@ public class PurchaseContractConverter {
 
     private final PurchaseContractRepository purchaseContractRepository;
     private final PurchaseContractItemConverter purchaseContractItemConverter;
+    private final PurchaseContractSummaryConverter purchaseContractSummaryConverter;
     private final PurchaseOtherFeeConverter purchaseOtherFeeConverter;
 
     public Optional<PurchaseContractDto> toDto(Long id) {
@@ -42,6 +44,10 @@ public class PurchaseContractConverter {
 
         List<PurchaseContractItemDto> items = contract.getItems() != null
             ? contract.getItems().stream().map(purchaseContractItemConverter::toDto).toList()
+            : Collections.emptyList();
+
+        List<PurchaseContractSummaryDto> contractSummaryList = contract.getContractSummaryList() != null
+            ? contract.getContractSummaryList().stream().map(purchaseContractSummaryConverter::toDto).toList()
             : Collections.emptyList();
 
         List<PurchaseOtherFeeDto> otherFees = contract.getOtherFees() != null
@@ -69,6 +75,7 @@ public class PurchaseContractConverter {
             .totalAmount(contract.getPurchaseFee() != null ? contract.getPurchaseFee().getTotalAmount() : null)
             .taxAmount(contract.getPurchaseFee() != null ? contract.getPurchaseFee().getTaxAmount() : null)
             .items(items)
+            .contractSummaryList(contractSummaryList)
             .otherFees(otherFees)
             .build();
     }

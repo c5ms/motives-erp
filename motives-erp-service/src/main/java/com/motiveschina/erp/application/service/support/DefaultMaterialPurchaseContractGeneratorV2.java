@@ -4,14 +4,16 @@ import cn.hutool.extra.template.Template;
 import cn.hutool.extra.template.TemplateConfig;
 import cn.hutool.extra.template.TemplateEngine;
 import cn.hutool.extra.template.TemplateUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.extra.template.engine.thymeleaf.ThymeleafEngine;
-import com.motiveschina.erp.application.model.dto.PurchaseContractItemDto;
+import com.motiveschina.erp.application.converter.PurchaseContractSummaryConverter;
+import com.motiveschina.erp.application.model.dto.PurchaseContractSummaryDto;
 import com.motiveschina.erp.domain.common.file.SysFile;
 import com.motiveschina.erp.domain.common.material.SupplierMaterialRepository;
 import com.motiveschina.erp.domain.purchasev2.PurchaseContract;
 import com.motiveschina.erp.domain.purchasev2.PurchaseContractGenerator;
-import com.motiveschina.erp.domain.purchasev2.PurchaseContractItem;
-import com.motiveschina.erp.domain.purchasev2.PurchaseContractItemRepository;
+import com.motiveschina.erp.domain.purchasev2.PurchaseContractSummary;
+import com.motiveschina.erp.domain.purchasev2.PurchaseContractSummaryRepository;
 import com.motiveschina.erp.domain.purchasev2.PurchaseOtherFeeStatus;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
@@ -32,44 +34,44 @@ public class DefaultMaterialPurchaseContractGeneratorV2 implements PurchaseContr
 
     private final FileManager fileManager;
     private final MaterialScheduleItemAggregator materialScheduleItemAggregator;
-    private final PurchaseContractItemRepository purchaseContractItemRepository;
+    private final PurchaseContractSummaryRepository purchaseContractSummaryRepository;
     private final SupplierMaterialRepository supplierMaterialRepository;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public SysFile generateContract(PurchaseContract contract) throws IOException {
-        saveContractItems(contract);
+        saveContractSummaries(contract);
         var fileName = String.format("采购合同-%s.html", contract.getNo() != null ? contract.getNo().toString() : contract.getId());
         var directory = "/contract/purchase";
         var content = buildContractContent(contract);
         return fileManager.createFile(directory, fileName, content.getBytes(StandardCharsets.UTF_8));
     }
 
-    private void saveContractItems(PurchaseContract contract) {
+    private void saveContractSummaries(PurchaseContract contract) {
         if (contract.getId() != null) {
-            purchaseContractItemRepository.deleteByContractId(contract.getId());
+            purchaseContractSummaryRepository.deleteByContractId(contract.getId());
         }
 
-        var aggregatedItems = materialScheduleItemAggregator.aggregateItems(contract);
-        if (CollectionUtils.isEmpty(aggregatedItems)) {
+        var summaryDtos = materialScheduleItemAggregator.aggregateItems(contract);
+        if (CollectionUtils.isEmpty(summaryDtos)) {
             return;
         }
 
-        var items = aggregatedItems.stream()
+        var summaries = summaryDtos.stream()
             .map(dto -> {
-                var item = new PurchaseContractItem();
-                item.setContract(contract);
+                var summary = new PurchaseContractSummary();
+                summary.setPurchaseContract(contract);
                 if (dto.getSupplierMaterialId() != null) {
-                    supplierMaterialRepository.findById(dto.getSupplierMaterialId()).ifPresent(item::setSupplierMaterial);
+                    supplierMaterialRepository.findById(dto.getSupplierMaterialId()).ifPresent(summary::setSupplierMaterial);
                 }
-                item.setPrice(dto.getPrice());
-                item.setQuantity(dto.getQuantity());
-                item.setUnitLabel(dto.getUnitLabel());
-                item.calculateFee(contract.getTaxRate());
-                return item;
+                summary.setPrice(dto.getPrice());
+                summary.setQuantity(dto.getQuantity());
+                summary.setUnitLabel(dto.getUnitLabel());
+                summary.calculateFee(contract.getTaxRate());
+                return summary;
             })
             .toList();
-        purchaseContractItemRepository.saveAll(items);
+        purchaseContractSummaryRepository.saveAll(summaries);
     }
 
     private String buildContractContent(PurchaseContract contract) {
@@ -78,19 +80,25 @@ public class DefaultMaterialPurchaseContractGeneratorV2 implements PurchaseContr
         TemplateEngine engine = TemplateUtil.createEngine(config);
         Template template = engine.getTemplate("purchase/purchase-contractV2.html");
 
-        var aggregatedItems = materialScheduleItemAggregator.aggregateItems(contract);
-
         String currencyLabel = materialScheduleItemAggregator.getDictLabel(MaterialScheduleItemAggregator.DICTIONARY_CURRENCY, contract.getCurrency());
         String paymentMethodLabel = materialScheduleItemAggregator.getDictLabel(MaterialScheduleItemAggregator.DICTIONARY_PAYMENT_METHOD, contract.getPaymentMethod());
 
-        BigDecimal totalQuantity = aggregatedItems.stream()
-            .map(PurchaseContractItemDto::getQuantity)
+        var purchaseContractSummaryConverter = SpringUtil.getBean(PurchaseContractSummaryConverter.class);
+        var contractSummaries = contract.getContractSummaryList() != null
+            ? contract.getContractSummaryList().stream()
+                .map(purchaseContractSummaryConverter::toDto)
+                .filter(Objects::nonNull)
+                .toList()
+            : java.util.Collections.<PurchaseContractSummaryDto>emptyList();
+
+        BigDecimal totalQuantity = contractSummaries.stream()
+            .map(PurchaseContractSummaryDto::getQuantity)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        BigDecimal totalAmount = aggregatedItems.stream()
-            .filter(item -> item.getQuantity() != null && item.getPrice() != null)
-            .map(item -> item.getQuantity().multiply(item.getPrice()))
+        BigDecimal totalAmount = contractSummaries.stream()
+            .filter(summary -> summary.getQuantity() != null && summary.getPrice() != null)
+            .map(summary -> summary.getQuantity().multiply(summary.getPrice()))
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         var otherFees = contract.getOtherFees() != null
@@ -116,7 +124,6 @@ public class DefaultMaterialPurchaseContractGeneratorV2 implements PurchaseContr
         Map<String, Object> model = new HashMap<>();
         model.put("contract", contract);
         model.put("today", LocalDate.now());
-        model.put("aggregatedDetails", aggregatedItems);
         model.put("currencyLabel", currencyLabel);
         model.put("paymentMethodLabel", paymentMethodLabel);
         model.put("totalQuantity", totalQuantity);
