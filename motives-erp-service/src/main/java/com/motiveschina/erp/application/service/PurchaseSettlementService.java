@@ -148,7 +148,7 @@ public class PurchaseSettlementService {
             detail.setFee(itemCommand.getFee());
             detail.setRemark(itemCommand.getRemark());
         }
-        settlement.calculateFee();
+        order.calculateFee();
         settlementRepository.save(settlement);
     }
 

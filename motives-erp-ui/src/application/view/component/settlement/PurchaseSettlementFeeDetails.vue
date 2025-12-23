@@ -24,15 +24,11 @@
             {{getSalesOrderLabel(row.item.salesOrderId) || '-'}}
           </span>
         </el-table-column>
-        <el-table-column label="名称" prop="item.name" width="200"  v-slot="{row}">
-          <inline-editor v-if="row.isEditing"
-                         v-model="row.item.name"
-                         type="text"
-                         :is-editing="row.isEditing"
-                         @change="() => onItemChanged(row)"/>
-          <span v-else>{{row.item.name || '输入名称'}}</span>
+        <el-table-column label="费用类型" prop="item.name" width="200" align="center"  v-slot="{row}">
+          <app-dict-select v-if="row.isEditing" v-model="row.item.name" :dictionary="bizDictionary.FeeType" placeholder="请选择费用类型" clearable @change="() => onItemChanged(row)"/>
+          <app-dict-render v-else :dictionary="bizDictionary.FeeType" :value="row.item.name"/>
         </el-table-column>
-        <el-table-column label="扣补款类型" prop="item.type" width="120"  v-slot="{row}">
+        <el-table-column label="扣补款类型" prop="item.type" width="120" align="center" v-slot="{row}">
           <app-dict-select v-if="row.isEditing"
                           v-model="row.item.type"
                           :dictionary="SysDictionary.SettlementOrderFeeDetailType"
@@ -88,6 +84,7 @@ import utils from "@/framework/util/Utils.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
+import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import type SettlementOrderFeeDetailsCommand from "@/application/model/command/SettlementOrderFeeDetailsCommand.ts";
 import SettlementOrderStatus from "@/application/model/enums/SettlementOrderStatus.ts";
 import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
@@ -304,7 +301,7 @@ const saveAll = async () => {
           return
         }
         if (!item.name || item.name.trim() === '') {
-          Notifier.messageWarning(`第${i + 1}行：名称不能为空`)
+          Notifier.messageWarning(`第${i + 1}行：费用类型不能为空`)
           return
         }
         if (item.fee == null) {

@@ -30,7 +30,7 @@ public class SettlementOrderFeeDetail extends AbstractDomainRoot {
     private Long salesOrderId;
 
     /**
-     * 名称
+     * 费用类型
      */
     @Column(name = "name", length = 50)
     private String name;
