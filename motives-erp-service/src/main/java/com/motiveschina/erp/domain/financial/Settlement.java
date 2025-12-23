@@ -26,10 +26,12 @@ public class Settlement extends AbstractDomainRoot {
 
     public static final ErrorCode SETTLEMENT_ERROR = SimpleErrorCode.of("SETTLEMENT_ERROR", "结算项生成失败");
     public static final ErrorCode SETTLEMENT_TYPE_ERROR = SimpleErrorCode.of("SETTLEMENT_TYPE_ERROR", "结算项类型有误");
+    public static final ErrorCode SETTLEMENT_NOT_EXIST = SimpleErrorCode.of("SETTLEMENT_NOT_EXIST", "结算单不存在");
+    public static final ErrorCode SETTLEMENT_ORDER_NOT_EXIST = SimpleErrorCode.of("SETTLEMENT_ORDER_NOT_EXIST", "结算单不存在");
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "状态不正确");
     public static final ErrorCode OTHER_FEE_ALREADY_SETTLED = SimpleErrorCode.of("OTHER_FEE_ALREADY_SETTLED", "其他费用已结算，不允许操作");
     public static final ErrorCode SETTLEMENT_ORDER_UNSETTLED = SimpleErrorCode.of("SETTLEMENT_ORDER_UNSETTLED", "存在未结算的结算单，不允许完结");
-    public static final ErrorCode SETTLEMENT_ORDER_NOT_EXIST = SimpleErrorCode.of("SETTLEMENT_ORDER_NOT_EXIST", "结算单不存在");
+
     /**
      * 采购单ID
      */

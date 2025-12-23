@@ -109,59 +109,9 @@ public class PurchaseSettlementService {
 
     @Transactional(rollbackFor = Exception.class)
     public void saveOrderItems(SettlementOrderItemsCommand command) {
-        var order = settlementOrderRepository.require(command.getSettlementOrderId());
-        AssertionUtils.must(order.getStatus() == SettlementOrderStatus.UNSETTLED, SettlementOrder.INVALID_STATUS);
-
-        var settlement = order.getSettlement();
-        AssertionUtils.must(settlement.getStatus() != SettlementStatus.COMPLETED, SettlementOrder.SETTLEMENT_COMPLETED);
-
-        var existingItems = order.getItems();
-        //用结算单item存在数据进行匹配
-        var existingItemMapById = existingItems.stream()
-            .collect(Collectors.toMap(
-                item -> item.getId(),
-                item -> item,
-                (a, b) -> a
-            ));
-        //确保同一采购订单明细ID在同一结算单下不重复创建
-        var existingItemMapByKey = existingItems.stream()
-            .collect(Collectors.toMap(
-                item -> order.getId() + "_" + item.getPurchaseOrderItemId(),
-                item -> item,
-                (a, b) -> a
-            ));
-
-        for (var itemCommand : command.getItems()) {
-            SettlementOrderItem item;
-
-            if (itemCommand.getId() != null) {
-                var existingItem = existingItemMapById.get(itemCommand.getId());
-                AssertionUtils.must(existingItem != null, SettlementOrder.INVALID_DATA);
-                item = existingItem;
-            } else {
-                var key = order.getId() + "_" + itemCommand.getPurchaseOrderItemId();
-                var existingItem = existingItemMapByKey.get(key);
-                if (existingItem != null) {
-                    item = existingItem;
-                } else {
-                    item = new SettlementOrderItem();
-                    item.setSettlementOrder(order);
-                }
-            }
-            item.setPurchaseOrderItemId(itemCommand.getPurchaseOrderItemId());
-            item.setSalesOrderId(itemCommand.getSalesOrderId());
-            item.setPrice(itemCommand.getPrice());
-            item.setQuantity(itemCommand.getQuantity());
-            item.setTotalAmount(itemCommand.getPrice().multiply(itemCommand.getQuantity()));
-            item.setRemark(itemCommand.getRemark());
-
-            settlementOrderItemRepository.save(item);
-        }
-
-        order.calculateFee();
-        settlementOrderRepository.save(order);
-        settlement.updateSettledQuantity();
-        settlement.calculateFee();
+        var settlement = settlementRepository.require(command.getSettlementId());
+        var order = settlement.findOrder(command.getSettlementOrderId()).orElseThrow(Settlement.SETTLEMENT_ORDER_NOT_EXIST::toException);
+        order.updateItems(command.getItems());
         settlementRepository.save(settlement);
     }
 
@@ -188,7 +138,7 @@ public class PurchaseSettlementService {
 
         var existingItems = settlementOrderFeeDetailRepository.findByOrderId(command.getSettlementOrderId());
         var existingItemMapById = existingItems.stream()
-            .collect(java.util.stream.Collectors.toMap(
+            .collect(Collectors.toMap(
                 item -> item.getId(),
                 item -> item,
                 (a, b) -> a

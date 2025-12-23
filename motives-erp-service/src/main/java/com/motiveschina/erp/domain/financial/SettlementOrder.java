@@ -2,6 +2,7 @@ package com.motiveschina.erp.domain.financial;
 
 
 import com.google.common.collect.Lists;
+import com.motiveschina.erp.application.model.command.SettlementOrderItemsCommand;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
@@ -14,6 +15,10 @@ import lombok.experimental.FieldNameConstants;
 import org.apache.commons.collections4.CollectionUtils;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "settlement_order")
@@ -149,21 +154,64 @@ public class SettlementOrder extends AbstractDomainRoot {
     public List<SettlementOrderFeeDetail> removeFeeDetails(List<Long> detailIds) {
         var removed = detailIds.stream()
             .map(this::findFeeDetail)
-            .filter(java.util.Optional::isPresent)
-            .map(java.util.Optional::get)
+            .filter(Optional::isPresent)
+            .map(Optional::get)
             .toList();
         this.feeDetails.removeAll(removed);
-        calculateFee();
+        this.calculateFee();
         return removed;
     }
 
-    public java.util.Optional<SettlementOrderFeeDetail> findFeeDetail(Long detailId) {
+    public Optional<SettlementOrderFeeDetail> findFeeDetail(Long detailId) {
         if (detailId == null) {
-            return java.util.Optional.empty();
+            return Optional.empty();
         }
         return this.feeDetails.stream()
-            .filter(detail -> java.util.Objects.equals(detail.getId(), detailId))
+            .filter(detail -> Objects.equals(detail.getId(), detailId))
             .findFirst();
     }
+
+    public void updateItems(List<SettlementOrderItemsCommand.SettlementOrderItemCommand> itemCommands) {
+        AssertionUtils.must(this.status == SettlementOrderStatus.UNSETTLED, INVALID_STATUS);
+        AssertionUtils.must(this.settlement != null && this.settlement.getStatus() != SettlementStatus.COMPLETED, SETTLEMENT_COMPLETED);
+        //查询当前结算订单现有的item集合
+        var existingItems = this.items;
+        var existingItemMapById = existingItems.stream()
+            .collect(Collectors.toMap(
+                SettlementOrderItem::getId,
+                Function.identity(),
+                (a, b) -> a
+            ));
+        //查询当前结算订单通过PurchaseOrderItemId进行整理的集合
+        var existingItemMapByKey = existingItems.stream()
+            .collect(Collectors.toMap(
+                item -> this.getId() + "_" + item.getPurchaseOrderItemId(),
+                Function.identity(),
+                (a, b) -> a
+            ));
+        for (var itemCommand : itemCommands) {
+            SettlementOrderItem item;
+            if (itemCommand.getId() != null) {
+                item = existingItemMapById.get(itemCommand.getId());
+                AssertionUtils.must(item != null, INVALID_DATA);
+            } else {
+                var key = this.getId() + "_" + itemCommand.getPurchaseOrderItemId();
+                item = existingItemMapByKey.get(key);
+                if (item == null) {
+                    item = new SettlementOrderItem();
+                    item.setSettlementOrder(this);
+                    this.items.add(item);
+                }
+            }
+            item.setPurchaseOrderItemId(itemCommand.getPurchaseOrderItemId());
+            item.setSalesOrderId(itemCommand.getSalesOrderId());
+            item.setPrice(itemCommand.getPrice());
+            item.setQuantity(itemCommand.getQuantity());
+            item.setTotalAmount(itemCommand.getPrice().multiply(itemCommand.getQuantity()));
+            item.setRemark(itemCommand.getRemark());
+        }
+        this.calculateFee();
+    }
+
 
 }
