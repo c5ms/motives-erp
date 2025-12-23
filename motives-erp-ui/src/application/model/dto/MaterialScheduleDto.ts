@@ -17,9 +17,10 @@ export default interface MaterialScheduleDto {
   supplierMaterialId?: number;
   supplierMaterial?: SupplierMaterialVo;
   itemLevel?: boolean;
+  supplierMaterialColor?: string;
   totalAmount?: number;
-  purchaseOrderId?: number;
-  purchaseOrderNo?: string;
-  ordered?: boolean;
+  contractId?: number;
+  contractNo?: string;
+  contracted?: boolean;
   items?: MaterialScheduleItemDto[];
 }

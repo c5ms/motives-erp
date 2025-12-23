@@ -33,8 +33,7 @@ public class MaterialScheduleService {
         var filter = MaterialScheduleFilter.builder()
             .supplierId(query.getSupplierId())
             .salesOrderId(query.getSalesOrderId())
-            .ordered(query.getOrdered())
-            .purchaseOrderId(query.getPurchaseOrderId())
+            .contracted(query.getContracted())
             .build();
         return materialScheduleRepository.query(filter, pageable);
     }
@@ -58,6 +57,7 @@ public class MaterialScheduleService {
             .withTimeLimitation(dto.getDeliveryDate())
             .withUnitPrice(dto.getUnitPrice(), dto.getCurrency())
             .withSupplierMaterial(scheduleSupplierMaterial)
+            .withSupplierMaterialColor(dto.getSupplierMaterialColor())
             .withItemLevel(itemLevel);
 
         var items = new ArrayList<MaterialScheduleItem>();
@@ -79,14 +79,16 @@ public class MaterialScheduleService {
             if (itemLevel) {
                 item.withUnitPrice(itemDto.getUnitPrice());
                 if (itemDto.getSupplierMaterialId() != null) {
-                    var supplierMaterial = supplierMaterialRepository.findById(itemDto.getSupplierMaterialId()).orElse(null);
+                    var supplierMaterial = supplierMaterialRepository.require(itemDto.getSupplierMaterialId());
                     item.withSupplierMaterial(supplierMaterial);
                 } else {
                     item.withSupplierMaterial(null);
                 }
+                item.withSupplierMaterialColor(itemDto.getSupplierMaterialColor());
             } else {
                 item.withUnitPrice(dto.getUnitPrice());
                 item.withSupplierMaterial(scheduleSupplierMaterial);
+                item.withSupplierMaterialColor(dto.getSupplierMaterialColor());
             }
             items.add(item);
         }
@@ -98,8 +100,8 @@ public class MaterialScheduleService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteSchedule(Long id) {
         var schedule = materialScheduleRepository.require(id);
-        AssertionUtils.must(!Boolean.TRUE.equals(schedule.getOrdered()), MaterialPlanV2.CANNOT_DELETE_SCHEDULE);
-        materialPlanManagerV2.revokeSchedule(schedule);
+        AssertionUtils.must(!Boolean.TRUE.equals(schedule.getContracted()), MaterialPlanV2.CANNOT_DELETE_SCHEDULE);
+        materialPlanManagerV2.deleteSchedule(schedule);
     }
 
     @Transactional(readOnly = true)

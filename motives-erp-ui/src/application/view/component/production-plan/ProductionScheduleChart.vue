@@ -15,11 +15,17 @@ const props = defineProps<{
 
 const chartRef = ref<HTMLDivElement | null>(null);
 let chartInstance: echarts.ECharts | null = null;
+let resizeObserver: ResizeObserver | null = null;
 
 const updateChart = () => {
   if (!chartRef.value) return;
   if (!chartInstance) {
-    chartInstance = echarts.init(chartRef.value);
+    const rect = chartRef.value.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      chartInstance = echarts.init(chartRef.value);
+    } else {
+      return;
+    }
   }
   const factoryMap = new Map<string, number>();
   props.schedules.forEach(schedule => {
@@ -88,20 +94,39 @@ const handleChartResize = () => {
 watch(() => props.schedules, () => {
   nextTick(() => {
     updateChart();
+    handleChartResize();
   });
 }, {deep: true});
 
 onMounted(() => {
   nextTick(() => {
     if (chartRef.value && !chartInstance) {
-      chartInstance = echarts.init(chartRef.value);
-      updateChart();
       window.addEventListener('resize', handleChartResize);
+      
+      if (ResizeObserver && chartRef.value) {
+        resizeObserver = new ResizeObserver(() => {
+          if (!chartInstance && chartRef.value) {
+            const rect = chartRef.value.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+              updateChart();
+            }
+          } else {
+            handleChartResize();
+          }
+        });
+        resizeObserver.observe(chartRef.value);
+      }
+      
+      updateChart();
     }
   });
 });
 
 onUnmounted(() => {
+  if (resizeObserver) {
+    resizeObserver.disconnect();
+    resizeObserver = null;
+  }
   if (chartInstance) {
     window.removeEventListener('resize', handleChartResize);
     chartInstance.dispose();

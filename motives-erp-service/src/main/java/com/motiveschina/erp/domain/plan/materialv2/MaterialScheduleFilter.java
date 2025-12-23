@@ -14,16 +14,14 @@ public final class MaterialScheduleFilter implements DomainFilter<MaterialSchedu
 
     private Long supplierId;
     private Long salesOrderId;
-    private Boolean ordered;
-    private Long purchaseOrderId;
+    private Boolean contracted;
 
     @Override
     public Specification<MaterialSchedule> toSpec() {
         return Specifications.query(MaterialSchedule.class)
             .and(Objects.nonNull(supplierId), (root, query, builder) -> builder.equal(root.get(MaterialSchedule.Fields.supplier).get("id"), supplierId))
             .and(Objects.nonNull(salesOrderId), (root, query, builder) -> builder.equal(root.get(MaterialSchedule.Fields.salesOrderId), salesOrderId))
-            .and(Objects.nonNull(ordered), (root, query, builder) -> builder.equal(root.get(MaterialSchedule.Fields.ordered), ordered))
-            .and(Objects.nonNull(purchaseOrderId), (root, query, builder) -> builder.equal(root.get(MaterialSchedule.Fields.purchaseOrderId), purchaseOrderId))
+            .and(Objects.nonNull(contracted), (root, query, builder) -> builder.equal(root.get(MaterialSchedule.Fields.contracted), contracted))
             .getSpec();
     }
 }

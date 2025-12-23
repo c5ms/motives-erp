@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.plan.materialv2;
 
+import com.motiveschina.erp.domain.common.material.SupplierMaterial;
 import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import jakarta.persistence.*;
@@ -33,6 +34,9 @@ public class MaterialSchedule {
     @Column(name = "sales_order_id", nullable = false)
     private Long salesOrderId;
 
+    @Column(name = "sales_order_material_id", nullable = false)
+    private Long salesOrderMaterialId;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supplier_id", nullable = false)
     private Supplier supplier;
@@ -54,22 +58,25 @@ public class MaterialSchedule {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supplier_material_id")
-    private com.motiveschina.erp.domain.common.material.SupplierMaterial supplierMaterial;
+    private SupplierMaterial supplierMaterial;
 
     @Column(name = "item_level", nullable = false)
     private Boolean itemLevel = false;
 
+    @Column(name = "supplier_material_color", length = 50)
+    private String supplierMaterialColor;
+
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount;
 
-    @Column(name = "purchase_order_id")
-    private Long purchaseOrderId;
+    @Column(name = "contract_id")
+    private Long contractId;
 
-    @Column(name = "purchase_order_no", length = 50)
-    private String purchaseOrderNo;
+    @Column(name = "contract_no", length = 50)
+    private String contractNo;
 
-    @Column(name = "ordered", nullable = false)
-    private Boolean ordered = false;
+    @Column(name = "contracted", nullable = false)
+    private Boolean contracted = false;
 
     public static MaterialSchedule create(MaterialPlanV2 plan, Supplier supplier) {
         var schedule = new MaterialSchedule();
@@ -104,6 +111,7 @@ public class MaterialSchedule {
     public MaterialSchedule withPlan(MaterialPlanV2 plan) {
         this.plan = plan;
         this.salesOrderId = plan.getSalesOrderId();
+        this.salesOrderMaterialId = plan.getSalesOrderMaterialId();
         return this;
     }
 
@@ -124,7 +132,7 @@ public class MaterialSchedule {
         return this;
     }
 
-    public MaterialSchedule withSupplierMaterial(com.motiveschina.erp.domain.common.material.SupplierMaterial supplierMaterial) {
+    public MaterialSchedule withSupplierMaterial(SupplierMaterial supplierMaterial) {
         this.supplierMaterial = supplierMaterial;
         return this;
     }
@@ -134,16 +142,21 @@ public class MaterialSchedule {
         return this;
     }
 
-    public void order(Long purchaseOrderId, String purchaseOrderNo) {
-        this.purchaseOrderId = purchaseOrderId;
-        this.purchaseOrderNo = purchaseOrderNo;
-        this.ordered = true;
+    public MaterialSchedule withSupplierMaterialColor(String supplierMaterialColor) {
+        this.supplierMaterialColor = supplierMaterialColor;
+        return this;
     }
 
-    public void releaseOrder() {
-        this.purchaseOrderId = null;
-        this.purchaseOrderNo = null;
-        this.ordered = false;
+    public void signContract(Long contractId, String contractNo) {
+        this.contractId = contractId;
+        this.contractNo = contractNo;
+        this.contracted = true;
+    }
+
+    public void releaseContract() {
+        this.contractId = null;
+        this.contractNo = null;
+        this.contracted = false;
     }
 
     private void tidy() {

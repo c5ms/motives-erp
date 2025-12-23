@@ -42,6 +42,9 @@ public class MaterialScheduleItem {
     @Column(name = "unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal unitPrice;
 
+    @Column(name = "supplier_material_color", length = 50)
+    private String supplierMaterialColor;
+
     public MaterialScheduleItem forPlanItem(MaterialPlanItem planItem) {
         this.planItem = planItem;
         this.salesOrderItemId = planItem.getSalesOrderItemId();
@@ -60,6 +63,11 @@ public class MaterialScheduleItem {
 
     public MaterialScheduleItem withUnitPrice(BigDecimal unitPrice) {
         this.unitPrice = unitPrice;
+        return this;
+    }
+
+    public MaterialScheduleItem withSupplierMaterialColor(String supplierMaterialColor) {
+        this.supplierMaterialColor = supplierMaterialColor;
         return this;
     }
 

@@ -1,4 +1,4 @@
-export interface MaterialPurchaseItemVo {
+export default interface MaterialPurchaseItemVo {
   id?: number;
 }
 

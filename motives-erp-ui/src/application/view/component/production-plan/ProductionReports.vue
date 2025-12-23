@@ -1,24 +1,6 @@
 <template>
   <div class="p-1 h-full flex flex-col space-y-1">
-    <el-descriptions :column="2" border size="small">
-      <el-descriptions-item label="订单编号">
-        <sales-order-detail-link v-if="props.plan.salesOrder?.no" :no="props.plan.salesOrder.no"/>
-        <span v-else class="text-gray-400">-</span>
-      </el-descriptions-item>
-      <el-descriptions-item label="客户订单号">
-        <span class="font-semibold">{{ props.plan.salesOrder?.customerOrderNo || '-' }}{{ props.plan.salesOrder?.customerOrderItemNo ? '-' + props.plan.salesOrder.customerOrderItemNo : '' }}</span>
-      </el-descriptions-item>
-      <el-descriptions-item label="客户">{{ props.plan.customer?.shortName || '-' }}</el-descriptions-item>
-      <el-descriptions-item label="款号">
-        <span class="font-mono font-semibold">{{ props.plan.styleNo || '-' }}</span>
-      </el-descriptions-item>
-      <el-descriptions-item label="订单件数">
-        <span class="font-semibold text-blue-600">{{ props.plan.salesOrder?.totalQuantity || 0 }}</span>
-      </el-descriptions-item>
-      <el-descriptions-item label="订单交期">
-        <span class="font-semibold">{{ plan.salesOrder?.deliveryDate || '-' }}</span>
-      </el-descriptions-item>
-    </el-descriptions>
+    <sales-order-summary :sales-order="props.plan.salesOrder" :customer="props.plan.customer"/>
 
     <div class="flex justify-center items-center space-x-1 border p-1 border-gray-200 bg-blue-50 w-full">
       <div class="w-12">
@@ -114,7 +96,6 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import productionReportApi from "@/application/api/productionReportApi.ts";
 import type ProductionReportDto from "@/application/model/dto/ProductionReportDto.ts";
 import type ProductionReportItemDto from "@/application/model/dto/ProductionReportItemDto.ts";
-import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
 import {SystemFormats} from "@/application/common/const.ts";
 import type ProductionPlanDto from "@/application/model/dto/ProductionPlanDto.ts";
 import type FactoryDto from "@/application/model/dto/FactoryDto.ts";
@@ -128,6 +109,7 @@ import AppTag from "@/framework/component/AppTag.vue";
 import productionPlanApi from "@/application/api/productionPlanApi.ts";
 import dayjs from "dayjs";
 import {MagicStick} from "@element-plus/icons-vue";
+import SalesOrderSummary from "@/application/view/component/order/SalesOrderSummary.vue";
 
 const props = defineProps<{
   plan: ProductionPlanDto;

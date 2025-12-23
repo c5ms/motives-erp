@@ -1,4 +1,4 @@
-export interface MaterialPurchaseOtherFeeDto {
+export default interface MaterialPurchaseOtherFeeDto {
   id?: number;
   version?: number;
   salesOrderId?: number;

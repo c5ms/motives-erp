@@ -4,27 +4,31 @@
       <el-table-column label="订单项目" min-width="100" align="left" v-slot="{row}">
         <span class="font-semibold">{{ formatOrderItem(row.salesOrderItem) }}</span>
       </el-table-column>
-      <el-table-column label="物料颜色" width="100" align="left" v-slot="{row}">
+      <el-table-column label="需求颜色" width="100" align="left" v-slot="{row}">
         <span class="font-semibold">{{ row.planItem?.materialColor || '-' }}</span>
       </el-table-column>
-      <el-table-column label="物料尺码" width="80" align="left" v-slot="{row}">
+      <el-table-column label="需求尺码" width="80" align="left" v-slot="{row}">
         <span class="font-semibold">{{ row.planItem?.materialSize || '-' }}</span>
       </el-table-column>
-      <el-table-column label="单用量" width="60" align="left" v-slot="{row}">
+      <el-table-column label="用量" width="50" align="left" v-slot="{row}">
         <span class="font-semibold">{{ row.planItem?.materialConsumption || '-' }}</span>
       </el-table-column>
-      <el-table-column label="损耗率" width="60" align="left" v-slot="{row}">
+      <el-table-column label="损耗" width="50" align="left" v-slot="{row}">
         <span class="font-semibold">{{ row.planItem?.materialLossRate || '-' }}%</span>
       </el-table-column>
       <el-table-column label="供应商物料" min-width="160" align="left" v-slot="{row}">
         <supplier-material-select v-if="!disabled && itemLevel" v-model="row.supplierMaterialId" :supplier-id="supplierId" :material-id="materialId" :disabled="disabled" @change="handleSupplierMaterialChange(row, $event)"/>
         <span v-else class="text-gray-600">{{ formatSupplierMaterialFromVo(row.supplierMaterial) || '-' }}</span>
       </el-table-column>
+      <el-table-column label="供应商料色" width="120" align="left" v-slot="{row}">
+        <el-input v-if="!disabled && itemLevel" v-model.trim="row.supplierMaterialColor" placeholder="请输入颜色" @change="handleSupplierMaterialColorChange" />
+        <span v-else class="text-gray-600">{{ row.supplierMaterialColor || '-' }}</span>
+      </el-table-column>
       <el-table-column label="需求数量" prop="planItem.demandQty" width="160" align="right"  v-slot="{row}">
         <progress-line :value="row.planItem.acquiredQty || 0" :total="row.planItem.demandQty || 0" warning-if-overflow/>
       </el-table-column>
       <el-table-column label="待采数量" width="80" align="right" v-slot="{row}" class-name="text-orange-600 font-semibold">
-        {{ (row.planItem?.demandQty || 0) - (row.planItem?.acquiredQty || 0) }}
+        {{ utils.formatter.number((row.planItem?.demandQty || 0) - (row.planItem?.acquiredQty || 0),{digits:2}) }}
       </el-table-column>
       <el-table-column label="采购数量" prop="quantity" width="140" align="left">
         <template #header>
@@ -62,7 +66,7 @@ import Notifier from "@/framework/util/Notifier.ts";
 import utils from "@/framework/util/Utils.ts";
 import MaterialScheduleItemStatLine from "./MaterialScheduleItemStatLine.vue";
 import ProgressLine from "@/application/view/component/common/ProgressLine.vue";
-import SupplierMaterialSelect from "./SupplierMaterialSelect.vue";
+import SupplierMaterialSelect from "../select/SupplierMaterialSelect.vue";
 
 const props = withDefaults(defineProps<{
   items?: MaterialScheduleItemDto[];
@@ -131,6 +135,10 @@ const handleSupplierMaterialChange = (row: MaterialScheduleItemDto, supplierMate
 };
 
 const handleUnitPriceChange = () => {
+  emits('change');
+};
+
+const handleSupplierMaterialColorChange = () => {
   emits('change');
 };
 

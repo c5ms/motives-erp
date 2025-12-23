@@ -14,6 +14,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -40,6 +41,20 @@ public class MaterialPlanControllerV2 {
         var result = materialPlanServiceV2.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements())
             .map(materialPlanConverterV2::toDto);
+    }
+
+    @Operation(summary = "完成采购")
+    @PostMapping("materialPlanV2.completePurchase")
+    public MaterialPlanDtoV2 completePurchase(@Parameter(description = "物料计划ID") @RequestParam Long planId) {
+        var plan = materialPlanServiceV2.completePurchase(planId);
+        return materialPlanConverterV2.toDto(plan);
+    }
+
+    @Operation(summary = "继续采购")
+    @PostMapping("materialPlanV2.pendingPurchase")
+    public MaterialPlanDtoV2 pendingPurchase(@Parameter(description = "物料计划ID") @RequestParam Long planId) {
+        var plan = materialPlanServiceV2.pendingPurchase(planId);
+        return materialPlanConverterV2.toDto(plan);
     }
 
 }

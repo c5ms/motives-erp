@@ -4,7 +4,7 @@ import com.motiveschina.erp.domain.common.material.MaterialRepository;
 import com.motiveschina.erp.domain.order.SalesOrder;
 import com.motiveschina.erp.domain.order.SalesOrderItem;
 import com.motiveschina.erp.domain.order.SalesOrderMaterial;
-import com.motiveschina.erp.domain.plan.material.MaterialSpecification;
+import com.motiveschina.erp.domain.order.SalesOrderMaterialRepository;
 import com.motiveschina.erp.domain.plan.materialv2.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -12,7 +12,9 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Slf4j
 @Component
@@ -22,6 +24,7 @@ public class MaterialPlanManagerV2 {
     private final MaterialRepository materialRepository;
     private final MaterialPlanRepositoryV2 materialPlanRepositoryV2;
     private final MaterialScheduleRepository materialScheduleRepository;
+    private final SalesOrderMaterialRepository salesOrderMaterialRepository;
 
     public void planFor(SalesOrderMaterial soMaterial, List<SalesOrder> orders) {
         orders.stream()
@@ -29,7 +32,7 @@ public class MaterialPlanManagerV2 {
             .forEach(order -> planFor(soMaterial, order));
     }
 
-    private MaterialPlanV2 planFor(SalesOrderMaterial soMaterial, SalesOrder order) {
+    private void planFor(SalesOrderMaterial soMaterial, SalesOrder order) {
         var material = materialRepository.require(soMaterial.getMaterialId());
         var customer = soMaterial.getPlan().getCustomer();
 
@@ -37,26 +40,26 @@ public class MaterialPlanManagerV2 {
             .findBySalesOrderIdAndSalesOrderMaterialId(order.getId(), soMaterial.getId())
             .orElseGet(() -> MaterialPlanV2.create(material));
 
-        var items = order.getItems().stream()
-            .map(item -> createPlanItem(soMaterial, item))
-            .filter(item -> item != null && item.getQuantity().getDemandQty().compareTo(BigDecimal.ZERO) > 0)
-            .toList();
+        var items = new ArrayList<MaterialPlanItem>();
+        if (soMaterial.isReadyForMrp()) {
+            order.getItems().stream()
+                .map(item -> createPlanItem(soMaterial, item))
+                .filter(Objects::nonNull)
+                .filter(item -> item.getQuantity().getDemandQty().compareTo(BigDecimal.ZERO) > 0)
+                .forEach(items::add);
+        }
 
         plan.withSalesOrder(order.getId(), soMaterial.getId(), customer, soMaterial.getStyleNo());
         plan.mergeItems(items);
-        materialPlanRepositoryV2.save(plan);
 
         if (plan.isEmpty()) {
             materialPlanRepositoryV2.delete(plan);
+        } else {
+            materialPlanRepositoryV2.save(plan);
         }
-
-        return plan;
     }
 
     private MaterialPlanItem createPlanItem(SalesOrderMaterial soMaterial, SalesOrderItem salesOrderItem) {
-        if (!soMaterial.isReadyForMrp()) {
-            return null;
-        }
         var orderQuantity = salesOrderItem.getTotalQuantity();
         if (orderQuantity == null || orderQuantity <= 0) {
             return null;
@@ -76,17 +79,40 @@ public class MaterialPlanManagerV2 {
     public void schedule(MaterialSchedule schedule) {
         materialScheduleRepository.save(schedule);
         var plan = schedule.getPlan();
+
         var allSchedules = materialScheduleRepository.findByPlanId(plan.getId());
         plan.updateScheduleProgress(allSchedules);
         materialPlanRepositoryV2.save(plan);
+
+        this.pendingPurchase(plan);
     }
 
-    public void revokeSchedule(MaterialSchedule schedule) {
+    public void deleteSchedule(MaterialSchedule schedule) {
         var plan = schedule.getPlan();
         materialScheduleRepository.delete(schedule);
         var allSchedules = materialScheduleRepository.findByPlanId(plan.getId());
         plan.updateScheduleProgress(allSchedules);
         materialPlanRepositoryV2.save(plan);
+
+        this.pendingPurchase(plan);
+    }
+
+    public void completePurchase(MaterialPlanV2 plan) {
+        plan.completePurchase();
+        materialPlanRepositoryV2.save(plan);
+
+        var soMaterial = salesOrderMaterialRepository.require(plan.getSalesOrderMaterialId());
+        soMaterial.completePurchase();
+    }
+
+    public void pendingPurchase(MaterialPlanV2 plan) {
+        plan.pendingPurchase();
+        materialPlanRepositoryV2.save(plan);
+
+        var soMaterial = salesOrderMaterialRepository.require(plan.getSalesOrderMaterialId());
+        var scheduleCount = materialScheduleRepository.countBySalesOrderMaterialId(plan.getSalesOrderMaterialId());
+        soMaterial.pendingPurchase(scheduleCount);
+        salesOrderMaterialRepository.save(soMaterial);
     }
 
     private BigDecimal calculateDemandQuantity(Integer orderQuantity, BigDecimal consumption, BigDecimal lossRate) {

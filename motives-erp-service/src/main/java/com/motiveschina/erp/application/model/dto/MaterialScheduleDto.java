@@ -60,17 +60,20 @@ public class MaterialScheduleDto {
     @Schema(description = "是否详情采购")
     private Boolean itemLevel;
 
+    @Schema(description = "供应商物料颜色")
+    private String supplierMaterialColor;
+
     @Schema(description = "总金额")
     private BigDecimal totalAmount;
 
-    @Schema(description = "采购订单ID")
-    private Long purchaseOrderId;
+    @Schema(description = "合同ID")
+    private Long contractId;
 
-    @Schema(description = "采购订单编号")
-    private String purchaseOrderNo;
+    @Schema(description = "合同编号")
+    private String contractNo;
 
-    @Schema(description = "是否已下单")
-    private Boolean ordered;
+    @Schema(description = "是否已签合同")
+    private Boolean contracted;
 
     @Valid
     @Schema(description = "满足计划明细列表")

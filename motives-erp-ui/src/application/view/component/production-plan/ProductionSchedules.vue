@@ -1,24 +1,6 @@
 <template>
   <div class="p-1 h-full flex flex-col space-y-1">
-    <el-descriptions :column="2" border size="small">
-      <el-descriptions-item label="订单编号">
-        <sales-order-detail-link v-if="props.plan.salesOrder?.no" :no="props.plan.salesOrder.no"/>
-        <span v-else class="text-gray-400">-</span>
-      </el-descriptions-item>
-      <el-descriptions-item label="客户订单号">
-        <span class="font-semibold">{{ props.plan.salesOrder?.customerOrderNo || '-' }}{{ props.plan.salesOrder?.customerOrderItemNo ? '-' + props.plan.salesOrder.customerOrderItemNo : '' }}</span>
-      </el-descriptions-item>
-      <el-descriptions-item label="客户">{{ props.plan.customer?.shortName || '-' }}</el-descriptions-item>
-      <el-descriptions-item label="款号">
-        <span class="font-mono font-semibold">{{ props.plan.styleNo || '-' }}</span>
-      </el-descriptions-item>
-      <el-descriptions-item label="订单件数">
-        <span class="font-semibold text-blue-600">{{ props.plan.salesOrder?.totalQuantity || 0 }}</span>
-      </el-descriptions-item>
-      <el-descriptions-item label="订单交期">
-        <span class="font-semibold">{{ plan.salesOrder?.deliveryDate || '-' }}</span>
-      </el-descriptions-item>
-    </el-descriptions>
+    <sales-order-summary :sales-order="props.plan.salesOrder" :customer="props.plan.customer"/>
 
     <div class="flex justify-center items-center space-x-1 border p-1 border-gray-200 bg-blue-50 w-full">
       <div class="w-12">
@@ -109,12 +91,7 @@
                 </template>
               </el-table-column>
             </el-table>
-            <div v-if="scheduleEditor.data.items && scheduleEditor.data.items.length > 0" class="bg-gray-50 px-3 py-2 border border-gray-200 mt-1">
-              <div class="flex items-center justify-between text-sm">
-                <span class="text-gray-600">排产数量合计：</span>
-                <span class="font-bold text-blue-600 text-lg">{{ getTotalScheduleQuantity() }} 件</span>
-              </div>
-            </div>
+            <production-schedule-item-stat-line v-if="scheduleEditor.data.items && scheduleEditor.data.items.length > 0" :items="scheduleEditor.data.items" :unit-price="scheduleEditor.data.unitPrice" :currency="scheduleEditor.data.currency"/>
           </el-form-item>
         </el-form>
       </app-panel>
@@ -131,7 +108,6 @@ import {SystemDefaults, SystemFormats} from "@/application/common/const.ts";
 import productionScheduleApi from "@/application/api/productionScheduleApi.ts";
 import type ProductionScheduleDto from "@/application/model/dto/ProductionScheduleDto.ts";
 import type ProductionScheduleItemDto from "@/application/model/dto/ProductionScheduleItemDto.ts";
-import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
 import type ProductionPlanDto from "@/application/model/dto/ProductionPlanDto.ts";
 import type ProductionPlanItemDto from "@/application/model/dto/ProductionPlanItemDto.ts";
 import {computed, onMounted, ref, useTemplateRef} from "vue";
@@ -148,6 +124,8 @@ import productionPlanService from "@/application/service/ProductionPlanService.t
 import productionPlanApi from "@/application/api/productionPlanApi.ts";
 import utils from "@/framework/util/Utils.ts";
 import ProductionScheduleChart from "./ProductionScheduleChart.vue";
+import ProductionScheduleItemStatLine from "./ProductionScheduleItemStatLine.vue";
+import SalesOrderSummary from "@/application/view/component/order/SalesOrderSummary.vue";
 
 const props = defineProps<{
   plan: ProductionPlanDto;
@@ -189,11 +167,6 @@ const querySchedules = async () => {
   } finally {
     isLoading.value = false;
   }
-};
-
-const getTotalScheduleQuantity = () => {
-  if (!scheduleEditor.data.items) return 0;
-  return scheduleEditor.data.items.reduce((sum, item) => sum + (item.quantity || 0), 0);
 };
 
 const handleNew = () => {

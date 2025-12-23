@@ -1,7 +1,7 @@
-import type {MaterialPurchaseItemVo} from "../vo/MaterialPurchaseItemVo";
+import type MaterialPurchaseItemVo  from "../vo/MaterialPurchaseItemVo";
 import type SupplierMaterialVo from "../vo/SupplierMaterialVo";
 
-export interface MaterialDeliveryNotesItemDto {
+export default interface MaterialDeliveryNotesItemDto {
   id?: number;
   version?: number;
   materialPurchaseItemId?: number;

@@ -49,7 +49,7 @@ const overflowRatio = computed(() => {
 });
 
 const showOverflowWarning = computed(() => {
-  return props.warningIfOverflow && isOverflow.value && overflowRatio.value > 0;
+  return props.warningIfOverflow && isOverflow.value && overflowRatio.value > -1;
 });
 
 const progressColorClass = computed(() => {

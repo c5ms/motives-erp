@@ -1,6 +1,6 @@
-import type {MaterialPurchaseDetailDto} from "./MaterialPurchaseDetailDto";
+import type MaterialPurchaseDetailDto  from "./MaterialPurchaseDetailDto";
 
-export interface MaterialPurchaseItemDto {
+export default interface MaterialPurchaseItemDto {
   id?: number;
   version?: number;
   materialPlanId?: string;

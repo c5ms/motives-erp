@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
 @FieldNameConstants
 public class MaterialPlanV2 extends AbstractDomainRoot {
 
-    public static final ErrorCode CANNOT_DELETE_SCHEDULE = SimpleErrorCode.of("CANNOT_DELETE_SCHEDULE", "已下单的满足计划不能删除");
+    public static final ErrorCode CANNOT_DELETE_SCHEDULE = SimpleErrorCode.of("CANNOT_DELETE_SCHEDULE", "已签合同的满足计划不能删除");
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_id", nullable = false)
@@ -46,6 +46,9 @@ public class MaterialPlanV2 extends AbstractDomainRoot {
 
     @Column(name = "style_no")
     private String styleNo;
+
+    @Column(name = "purchase_completed", nullable = false)
+    private Boolean purchaseCompleted = false;
 
     @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialPlanItem> items = new ArrayList<>();
@@ -153,25 +156,16 @@ public class MaterialPlanV2 extends AbstractDomainRoot {
         return CollectionUtils.isEmpty(this.items) || null == this.getMaterial();
     }
 
-    public boolean hasAcquiredAll() {
-        var activeItems = this.items.stream()
-            .filter(MaterialPlanItem::isActive)
-            .toList();
-        return activeItems.stream().allMatch(MaterialPlanItem::hasAcquiredAll);
-    }
-
-    public boolean hasAcquiredAny() {
-        return this.quantity.hasAcquiredAny();
-    }
-
     public boolean isPendingAll() {
         return !this.quantity.hasAcquiredAny();
     }
 
-    public boolean isPendingAny() {
-        return this.items.stream()
-            .filter(MaterialPlanItem::isActive)
-            .anyMatch(MaterialPlanItem::isPendingAny);
+    public void completePurchase() {
+        this.purchaseCompleted = true;
+    }
+
+    public void pendingPurchase() {
+        this.purchaseCompleted = false;
     }
 
 }

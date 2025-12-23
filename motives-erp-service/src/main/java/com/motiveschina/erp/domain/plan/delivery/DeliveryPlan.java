@@ -1,24 +1,22 @@
 package com.motiveschina.erp.domain.plan.delivery;
 
-import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.core.ErrorCode;
+import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+import org.apache.commons.collections4.CollectionUtils;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
-/**
- * 出货计划
- * <p>
- * 描述需要出货的出货任务集合，用于业务部门向物流部门申请出货。
- * 承载了业务到物流部门的连接作用，跟踪出货进度。
- */
 @Entity
 @Table(name = "delivery_plan")
 @Getter
@@ -26,67 +24,53 @@ import java.util.stream.Collectors;
 @FieldNameConstants
 public class DeliveryPlan extends AbstractDomainRoot {
 
-    /**
-     * 销售订单
-     */
-    @Column(name = "sales_order_id", nullable = false)
-    private Long orderId;
+    public static final ErrorCode CANNOT_DELETE_SCHEDULE = SimpleErrorCode.of("CANNOT_DELETE_SCHEDULE", "已签合同的出运计划不能删除");
 
-    /**
-     * 汇总数量
-     */
+    @Column(name = "sales_order_id", nullable = false)
+    private Long salesOrderId;
+
+    @Embedded
     private DeliveryQuantity quantity = DeliveryQuantity.empty();
 
-    /**
-     * 出货需求列表
-     */
     @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<DeliveryRequirement> items = new ArrayList<>();
+    private List<DeliveryPlanItem> items = new ArrayList<>();
 
-    /**
-     * 客户
-     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
 
-    /**
-     * 款号
-     */
     @Column(name = "style_no", nullable = false, length = 50)
     private String styleNo;
 
-    /**
-     * 计划类型
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "type", nullable = false, length = 50)
-    private DeliveryPlanType type = DeliveryPlanType.SALES_ORDER;
+    @Column(name = "schedule_completed", nullable = false)
+    private Boolean scheduleCompleted = false;
 
-    /**
-     * 计划状态
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false, length = 50)
-    private DeliveryPlanStatus status = DeliveryPlanStatus.PENDING;
+    @Column(name = "delivery_completed", nullable = false)
+    private Boolean deliveryCompleted = false;
 
-    /**
-     * 合并新的出货需求
-     *
-     * @param newItems 新的出货需求列表
-     */
-    public void mergeItems(List<DeliveryRequirement> newItems) {
+    public static DeliveryPlan create() {
+        var plan = new DeliveryPlan();
+        plan.scheduleCompleted = false;
+        plan.deliveryCompleted = false;
+        return plan;
+    }
+
+    public DeliveryPlan forSalesOrder(Customer customer, String styleNo, Long salesOrderId) {
+        this.salesOrderId = salesOrderId;
+        this.customer = customer;
+        this.styleNo = styleNo;
+        return this;
+    }
+
+    public DeliveryPlan mergeItems(List<DeliveryPlanItem> newItems) {
         var protectedItems = this.items.stream()
             .filter(item -> !item.isPendingAll())
-            .collect(Collectors.toMap(DeliveryRequirement::key, item -> item));
+            .collect(Collectors.toMap(DeliveryPlanItem::key, item -> item));
 
         var newItemsMap = newItems.stream()
-            .collect(java.util.stream.Collectors.toMap(
-                DeliveryRequirement::key,
-                item -> item
-            ));
+            .collect(Collectors.toMap(DeliveryPlanItem::key, item -> item));
 
-        var mergedItems = new ArrayList<DeliveryRequirement>();
+        var mergedItems = new ArrayList<DeliveryPlanItem>();
 
         for (var entry : protectedItems.entrySet()) {
             var key = entry.getKey();
@@ -109,55 +93,76 @@ public class DeliveryPlan extends AbstractDomainRoot {
         this.items.addAll(mergedItems);
         this.items.forEach(item -> item.setPlan(this));
         this.tidyQty();
-    }
-
-    /**
-     * 汇总所有明细项的数量信息
-     */
-    public void tidyQty() {
-        var activeItems = this.items.stream()
-            .filter(DeliveryRequirement::isActive)
-            .toList();
-        var deliveryPending = activeItems.stream()
-            .map(DeliveryRequirement::getProgress)
-            .map(DeliveryQuantity::getDeliveryPending)
-            .mapToInt(NumberUtil::nullToZero)
-            .sum();
-        var deliveryActual = activeItems.stream()
-            .map(DeliveryRequirement::getProgress)
-            .map(DeliveryQuantity::getDeliveryActual)
-            .mapToInt(NumberUtil::nullToZero)
-            .sum();
-        this.quantity = DeliveryQuantity.of(deliveryPending, deliveryActual);
-    }
-
-    public static DeliveryPlan empty() {
-        var plan = new DeliveryPlan();
-        plan.status = DeliveryPlanStatus.PENDING;
-        return plan;
-    }
-
-
-    /**
-     * 设置销售订单场景信息
-     *
-     * @param orderId 销售订单
-     * @return this
-     */
-    public DeliveryPlan forSalesOrder(Customer customer, String styleNo, Long orderId) {
-        this.orderId = orderId;
-        this.customer = customer;
-        this.styleNo = styleNo;
-        this.type = DeliveryPlanType.SALES_ORDER;
         return this;
     }
 
-    /**
-     * 出运完成
-     */
+    public Optional<DeliveryPlanItem> findItem(Long itemId) {
+        return this.items.stream()
+            .filter(item -> item.getId() != null && item.getId().equals(itemId))
+            .findFirst();
+    }
+
+    public void completeSchedule() {
+        this.scheduleCompleted = true;
+    }
+
+    public DeliveryPlan pendingSchedule() {
+        this.scheduleCompleted = false;
+        return this;
+    }
+
     public void completeDelivery() {
-        this.status = DeliveryPlanStatus.COMPLETED;
+        this.deliveryCompleted = true;
+    }
+
+    public void pendingDelivery() {
+        this.deliveryCompleted = false;
+    }
+
+    public void updateScheduleProgress(List<DeliverySchedule> schedules) {
+        if (schedules == null) {
+            schedules = List.of();
+        }
+
+        for (var item : this.items) {
+            var shippedQty = schedules.stream()
+                .flatMap(schedule -> schedule.getItems().stream())
+                .filter(scheduleItem -> scheduleItem.getPlanItem() != null && scheduleItem.getPlanItem().getId().equals(item.getId()))
+                .map(DeliveryScheduleItem::getQuantity)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+            item.updateShipped(shippedQty);
+        }
+
         this.tidyQty();
     }
 
+    private void tidyQty() {
+        var activeItems = this.items.stream()
+            .filter(DeliveryPlanItem::isActive)
+            .toList();
+
+        if (CollectionUtils.isEmpty(activeItems)) {
+            this.quantity = DeliveryQuantity.empty();
+            return;
+        }
+
+        var demandQty = activeItems.stream()
+            .map(DeliveryPlanItem::getQuantity)
+            .map(DeliveryQuantity::getDemandQty)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        var shippedQty = activeItems.stream()
+            .map(DeliveryPlanItem::getQuantity)
+            .map(DeliveryQuantity::getShippedQty)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        var pendingQty = activeItems.stream()
+            .map(DeliveryPlanItem::getQuantity)
+            .map(DeliveryQuantity::getPendingQty)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        this.quantity = DeliveryQuantity.of(demandQty, shippedQty, pendingQty);
+    }
+
 }
+

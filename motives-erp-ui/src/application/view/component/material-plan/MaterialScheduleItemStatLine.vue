@@ -1,6 +1,6 @@
 <template>
   <div class=" text-right  p-2 bg-gray-50 px-3 py-2 border border-gray-200 mt-2">
-    <div class="text-red-600 font-bold text-lg">
+    <div class="text-red-600 font-bold">
       <span>采购数量合计：{{ totalQuantity }}</span>
       <template v-if="hasPriceInfo">
         <span class="ml-4">总金额：{{ formattedTotalAmount }}</span>
