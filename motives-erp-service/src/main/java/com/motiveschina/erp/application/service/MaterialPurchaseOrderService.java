@@ -1,11 +1,7 @@
 package com.motiveschina.erp.application.service;
 
 import cn.hutool.extra.spring.SpringUtil;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseDetailDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseItemDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseOrderDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseOtherFeeDto;
+import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseOrderQuery;
 import com.motiveschina.erp.application.service.support.FileManager;
 import com.motiveschina.erp.application.service.support.MaterialPlanManager;
@@ -24,8 +20,8 @@ import com.motiveschina.erp.domain.plan.material.MaterialPlanFilter;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanRepository;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanStatus;
 import com.motiveschina.erp.domain.purchase.*;
-import com.motiveschina.erp.domain.purchase.event.MaterialPurchaseContractSubmittedEvent;
 import com.motiveschina.erp.domain.purchase.event.MaterialPurchaseContractRevokedEvent;
+import com.motiveschina.erp.domain.purchase.event.MaterialPurchaseContractSubmittedEvent;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -106,8 +102,9 @@ public class MaterialPurchaseOrderService {
             .anyMatch(fee -> fee.getStatus() == MaterialPurchaseOtherFeeStatus.DRAFT);
         AssertionUtils.mustNot(hasUnsubmittedFees, MaterialPurchaseOrder.HAS_UNSUBMITTED_OTHER_FEES);
         order.submit();
-        materialPlanManager.fulfill( order);
-        return materialPurchaseOrderRepository.save(order);
+        materialPurchaseOrderRepository.save(order);
+        materialPlanManager.syncFulfillment(order);
+        return order;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -117,9 +114,9 @@ public class MaterialPurchaseOrderService {
         if (order.getMaterialPurchaseContract() != null && order.getMaterialPurchaseContract().getStatus() == MaterialPurchaseContractStatus.EFFECTIVE) {
             throw new IllegalStateException("已提交合同的物料采购单不能撤销");
         }
-        materialPlanManager.unfulfill(order);
         order.revoke();
         materialPurchaseOrderRepository.save(order);
+        materialPlanManager.syncFulfillment(order);
         return order;
     }
 
@@ -199,6 +196,7 @@ public class MaterialPurchaseOrderService {
         order.syncFeeToContract();
         materialPurchaseOrderRepository.save(order);
 
+        materialPlanManager.syncFulfillment(order);
         return saved;
     }
 
