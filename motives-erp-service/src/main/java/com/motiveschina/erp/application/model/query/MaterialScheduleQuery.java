@@ -13,9 +13,6 @@ public class MaterialScheduleQuery {
     @Schema(description = "销售订单ID")
     private Long salesOrderId;
 
-    @Schema(description = "是否已下单")
-    private Boolean ordered;
-
-    @Schema(description = "采购订单ID")
-    private Long purchaseOrderId;
+    @Schema(description = "是否已签合同")
+    private Boolean contracted;
 }

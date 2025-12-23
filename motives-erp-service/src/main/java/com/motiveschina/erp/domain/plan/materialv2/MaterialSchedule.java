@@ -69,14 +69,14 @@ public class MaterialSchedule {
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount;
 
-    @Column(name = "purchase_order_id")
-    private Long purchaseOrderId;
+    @Column(name = "contract_id")
+    private Long contractId;
 
-    @Column(name = "purchase_order_no", length = 50)
-    private String purchaseOrderNo;
+    @Column(name = "contract_no", length = 50)
+    private String contractNo;
 
-    @Column(name = "ordered", nullable = false)
-    private Boolean ordered = false;
+    @Column(name = "contracted", nullable = false)
+    private Boolean contracted = false;
 
     public static MaterialSchedule create(MaterialPlanV2 plan, Supplier supplier) {
         var schedule = new MaterialSchedule();
@@ -147,16 +147,16 @@ public class MaterialSchedule {
         return this;
     }
 
-    public void order(Long purchaseOrderId, String purchaseOrderNo) {
-        this.purchaseOrderId = purchaseOrderId;
-        this.purchaseOrderNo = purchaseOrderNo;
-        this.ordered = true;
+    public void signContract(Long contractId, String contractNo) {
+        this.contractId = contractId;
+        this.contractNo = contractNo;
+        this.contracted = true;
     }
 
-    public void releaseOrder() {
-        this.purchaseOrderId = null;
-        this.purchaseOrderNo = null;
-        this.ordered = false;
+    public void releaseContract() {
+        this.contractId = null;
+        this.contractNo = null;
+        this.contracted = false;
     }
 
     private void tidy() {

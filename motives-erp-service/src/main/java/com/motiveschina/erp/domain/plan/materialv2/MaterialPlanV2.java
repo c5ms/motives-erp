@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
 @FieldNameConstants
 public class MaterialPlanV2 extends AbstractDomainRoot {
 
-    public static final ErrorCode CANNOT_DELETE_SCHEDULE = SimpleErrorCode.of("CANNOT_DELETE_SCHEDULE", "已下单的满足计划不能删除");
+    public static final ErrorCode CANNOT_DELETE_SCHEDULE = SimpleErrorCode.of("CANNOT_DELETE_SCHEDULE", "已签合同的满足计划不能删除");
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_id", nullable = false)

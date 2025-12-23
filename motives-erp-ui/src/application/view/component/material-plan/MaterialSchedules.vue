@@ -1,58 +1,11 @@
 <template>
   <div class="p-1 h-full flex flex-col space-y-2">
     <div class="grid grid-cols-2 gap-2 ">
-      <sales-order-summary :sales-order="props.plan.salesOrder" :customer="props.plan.customer"/>
-      <div class="bg-white border border-gray-200 rounded p-3">
-        <div class="text-sm font-semibold text-gray-600 mb-2 pb-1 border-b border-gray-200">物料需求</div>
-        <div class="space-y-2 text-sm">
-          <div class=" items-center grid grid-cols-2 gap-4">
-            <div class="flex items-center">
-              <span class="text-gray-500  ">物料：</span>
-              <span>{{ props.plan.material?.name || '-' }}</span>
-            </div>
-            <div class="flex items-center">
-              <span class="text-gray-500  ">损耗：</span>
-              <span class="text-orange-600 font-semibold">{{ plan.salesOrderMaterial?.lossRate }}%</span>
-            </div>
-          </div>
-          <div class=" items-center grid grid-cols-4 gap-4">
-            <div class="flex items-center">
-              <span class="text-gray-500  ">部位：</span>
-              <span>{{ plan.salesOrderMaterial?.part || '-' }}</span>
-            </div>
-            <div class="flex items-center">
-              <span class="text-gray-500  ">类型：</span>
-              <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="plan.salesOrderMaterial?.category" plain/>
-            </div>
-            <div class="flex items-center" v-if="plan.salesOrderMaterial?.category">
-              <span class="text-gray-500  ">分类：</span>
-              <app-dict-render v-if="plan.salesOrderMaterial?.category === MaterialCategory.FABRIC.name" :dictionary="bizDictionary.FabricType" :value="plan.salesOrderMaterial?.subcategory" plain/>
-              <app-dict-render v-if="plan.salesOrderMaterial?.category === MaterialCategory.ACCESSORY.name" :dictionary="bizDictionary.AccessoryType" :value="plan.salesOrderMaterial?.subcategory" plain/>
-            </div>
-          </div>
-          <div class=" items-center grid grid-cols-4 gap-4">
-            <div class="flex items-center">
-              <span class="text-gray-500  ">规格：</span>
-              <span>{{ plan.salesOrderMaterial?.specification }}</span>
-            </div>
-            <div class="flex items-center">
-              <span class="text-gray-500  ">成分：</span>
-              <span>{{ plan.salesOrderMaterial?.composition }}</span>
-            </div>
-            <div class="flex items-center">
-              <span class="text-gray-500  ">幅宽：</span>
-              <span>{{ plan.salesOrderMaterial?.width }}</span>
-            </div>
-            <div class="flex items-center">
-              <span class="text-gray-500  ">克重：</span>
-              <span>{{ plan.salesOrderMaterial?.gramWeight }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
+<!--      <sales-order-summary :sales-order="props.plan.salesOrder" :customer="props.plan.customer"/>-->
+<!--      <material-plan-summary :plan="props.plan"/>-->
     </div>
 
-    <div class="flex justify-center items-center space-x-1 border p-1 border-gray-200 bg-blue-50 w-full hidden">
+    <div class="hidden border p-1 border-gray-200 bg-blue-50 w-full">
       <div class="w-12">
         <app-tag v-if="plan.purchaseCompleted" type="success">已完成</app-tag>
         <app-tag v-if="!plan.purchaseCompleted" type="primary">未完成</app-tag>
@@ -71,41 +24,41 @@
       </template>
       <el-table height="auto" row-key="id" border :data="editableSchedules" highlight-current-row show-overflow-tooltip native-scrollbar>
         <el-table-column type="expand" width="50" v-slot="{row}">
-          <material-schedule-items :items="row.item.items" :disabled="row.item.ordered || !row.isEditing" :is-saving="savingScheduleId === row.item.id" :supplier-id="row.item.supplierId" :material-id="props.plan.materialId" :unit-price="row.item.unitPrice" :currency="row.item.currency" :item-level="row.item.itemLevel" @change="handleItemsChange(row)"/>
+          <material-schedule-items :items="row.item.items" :disabled="row.item.contracted || !row.isEditing" :is-saving="savingScheduleId === row.item.id" :supplier-id="row.item.supplierId" :material-id="props.plan.materialId" :unit-price="row.item.unitPrice" :currency="row.item.currency" :item-level="row.item.itemLevel" @change="handleItemsChange(row)"/>
         </el-table-column>
         <el-table-column label="#" prop="item.id" width="60" align="center" v-slot="{row}">
           <span v-if="row.item.id">{{ row.item.id }}</span>
           <app-tag type="info" size="small" v-else>新建</app-tag>
         </el-table-column>
         <el-table-column label="供应商" min-width="150" v-slot="{row}">
-          <supplier-select v-if="row.isEditing && !row.item.ordered" v-model="row.item.supplierId" placeholder="请选择供应商" @change="handleSupplierChange(row)"/>
+          <supplier-select v-if="row.isEditing && !row.item.contracted" v-model="row.item.supplierId" placeholder="请选择供应商" @change="handleSupplierChange(row)"/>
           <span v-else class="font-semibold text-blue-500">{{ row.item.supplier?.shortName || '-' }}</span>
         </el-table-column>
         <el-table-column label="交期" width="130" v-slot="{row}">
-          <el-date-picker v-if="row.isEditing && !row.item.ordered" v-model="row.item.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择交期" @change="handleScheduleChange(row)"/>
+          <el-date-picker v-if="row.isEditing && !row.item.contracted" v-model="row.item.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择交期" @change="handleScheduleChange(row)"/>
           <span v-else>{{ row.item.deliveryDate || '-' }}</span>
         </el-table-column>
         <el-table-column label="分采" width="60" align="center" v-slot="{row}">
-          <el-switch v-if="row.isEditing && !row.item.ordered" v-model="row.item.itemLevel" @change="handleItemLevelChange(row)"/>
+          <el-switch v-if="row.isEditing && !row.item.contracted" v-model="row.item.itemLevel" @change="handleItemLevelChange(row)"/>
           <app-tag v-else :type="row.item.itemLevel ? 'success' : 'info'" size="small">{{ row.item.itemLevel ? '是' : '否' }}</app-tag>
         </el-table-column>
         <el-table-column label="供应商物料" min-width="160" align="left" v-slot="{row}">
-          <supplier-material-select v-if="row.isEditing && !row.item.ordered && !row.item.itemLevel" v-model="row.item.supplierMaterialId" :supplier-id="row.item.supplierId" :material-id="props.plan.materialId" @change="handleScheduleSupplierMaterialChange(row, $event)"/>
+          <supplier-material-select v-if="row.isEditing && !row.item.contracted && !row.item.itemLevel" v-model="row.item.supplierMaterialId" :supplier-id="row.item.supplierId" :material-id="props.plan.materialId" @change="handleScheduleSupplierMaterialChange(row, $event)"/>
           <span v-else-if="!row.item.itemLevel" class="text-gray-600">{{ formatSupplierMaterialFromVo(row.item.supplierMaterial) || '-' }}</span>
           <span v-else class="text-gray-400">不可用</span>
         </el-table-column>
         <el-table-column label="供应商料色" width="120" align="left" v-slot="{row}">
-          <el-input v-if="row.isEditing && !row.item.ordered && !row.item.itemLevel" v-model.trim="row.item.supplierMaterialColor" placeholder="请输入颜色" @change="handleScheduleChange(row)"/>
+          <el-input v-if="row.isEditing && !row.item.contracted && !row.item.itemLevel" v-model.trim="row.item.supplierMaterialColor" placeholder="请输入颜色" @change="handleScheduleChange(row)"/>
           <span v-else-if="!row.item.itemLevel" class="text-gray-600">{{ row.item.supplierMaterialColor || '-' }}</span>
           <span v-else class="text-gray-400">不可用</span>
         </el-table-column>
         <el-table-column label="单价" width="90" align="right" v-slot="{row}">
-          <el-input-number v-if="row.isEditing && !row.item.ordered && !row.item.itemLevel" v-model="row.item.unitPrice" :precision="2" :min="0" :controls="false" @change="handleScheduleChange(row)"/>
+          <el-input-number v-if="row.isEditing && !row.item.contracted && !row.item.itemLevel" v-model="row.item.unitPrice" :precision="2" :min="0" :controls="false" @change="handleScheduleChange(row)"/>
           <span v-else-if="!row.item.itemLevel">{{ row.item.unitPrice ? formatMoney(row.item.unitPrice, row.item.currency) : '-' }}</span>
           <span v-else class="text-gray-400">不可用</span>
         </el-table-column>
         <el-table-column label="币种" width="100" align="center" v-slot="{row}">
-          <app-dict-select v-if="row.isEditing && !row.item.ordered" v-model="row.item.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种" @change="handleScheduleChange(row)"/>
+          <app-dict-select v-if="row.isEditing && !row.item.contracted" v-model="row.item.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种" @change="handleScheduleChange(row)"/>
           <app-dict-render v-else :dictionary="bizDictionary.Currency" :value="row.item.currency"/>
         </el-table-column>
         <el-table-column label="采购数量" width="80" align="right" v-slot="{row}">
@@ -114,20 +67,20 @@
         <el-table-column label="总金额" width="100" align="right" v-slot="{row}">
           <span class="font-bold text-orange-600">{{ row.item.totalAmount ? formatMoney(row.item.totalAmount, row.item.currency) : '-' }}</span>
         </el-table-column>
-        <el-table-column label="下单状态" width="100" align="center" v-slot="{row}">
-          <app-tag type="success" size="small" v-if="row.item.ordered">已下单</app-tag>
-          <app-tag type="warning" size="small" v-else>未下单</app-tag>
+        <el-table-column label="合同状态" width="100" align="center" v-slot="{row}">
+          <app-tag type="success" size="small" v-if="row.item.contracted">已签合同</app-tag>
+          <app-tag type="warning" size="small" v-else>未签合同</app-tag>
         </el-table-column>
-        <el-table-column label="采购单号" prop="item.purchaseOrderNo" width="140" v-slot="{row}">
-          <span v-if="row.item.purchaseOrderNo" class="text-blue-600 cursor-pointer">{{ row.item.purchaseOrderNo }}</span>
+        <el-table-column label="合同编号" prop="item.contractNo" width="140" v-slot="{row}">
+          <span v-if="row.item.contractNo" class="text-blue-600 cursor-pointer">{{ row.item.contractNo }}</span>
           <span v-else class="text-gray-400">-</span>
         </el-table-column>
         <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
           <el-button-group>
-            <el-button type="primary" :icon="Edit" @click="handleEdit(row)" :disabled="row.isEditing || row.item.ordered" size="small" v-if="!row.isEditing && !row.item.ordered"></el-button>
-            <el-button type="success" :icon="Check" @click="handleSave(row)" :loading="savingScheduleId === row.item.id" :disabled="!row.isEditing || row.item.ordered" size="small" v-if="row.isEditing"></el-button>
+            <el-button type="primary" :icon="Edit" @click="handleEdit(row)" :disabled="row.isEditing || row.item.contracted" size="small" v-if="!row.isEditing && !row.item.contracted"></el-button>
+            <el-button type="success" :icon="Check" @click="handleSave(row)" :loading="savingScheduleId === row.item.id" :disabled="!row.isEditing || row.item.contracted" size="small" v-if="row.isEditing"></el-button>
             <el-button type="warning" :icon="Close" @click="handleCancel(row)" :disabled="savingScheduleId === row.item.id" size="small" v-if="row.isEditing"></el-button>
-            <el-button type="danger" :icon="Delete" @click="handleDelete(row.item)" :disabled="row.item.ordered || row.isEditing" size="small" v-if="!row.isEditing && !row.item.ordered"></el-button>
+            <el-button type="danger" :icon="Delete" @click="handleDelete(row.item)" :disabled="row.item.contracted || row.isEditing" size="small" v-if="!row.isEditing && !row.item.contracted"></el-button>
           </el-button-group>
         </el-table-column>
       </el-table>
@@ -148,10 +101,7 @@ import {onMounted, ref} from "vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import SupplierSelect from "@/application/view/component/select/SupplierSelect.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 import ProgressLine from "@/application/view/component/common/ProgressLine.vue";
 import materialPlanApiV2 from "@/application/api/materialPlanApiV2.ts";
@@ -160,6 +110,7 @@ import MaterialScheduleItems from "./MaterialScheduleItems.vue";
 import XEUtils from "xe-utils/ctor";
 import SupplierMaterialSelect from "../select/SupplierMaterialSelect.vue";
 import SalesOrderSummary from "@/application/view/component/order/SalesOrderSummary.vue";
+import MaterialPlanSummary from "./MaterialPlanSummary.vue";
 
 const props = defineProps<{
   plan: MaterialPlanDtoV2;

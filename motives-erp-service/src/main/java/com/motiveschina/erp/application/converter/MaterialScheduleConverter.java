@@ -53,9 +53,9 @@ public class MaterialScheduleConverter {
             .itemLevel(schedule.getItemLevel())
             .supplierMaterialColor(schedule.getSupplierMaterialColor())
             .totalAmount(schedule.getTotalAmount())
-            .purchaseOrderId(schedule.getPurchaseOrderId())
-            .purchaseOrderNo(schedule.getPurchaseOrderNo())
-            .ordered(schedule.getOrdered())
+            .contractId(schedule.getContractId())
+            .contractNo(schedule.getContractNo())
+            .contracted(schedule.getContracted())
             .items(toItemDtos(schedule.getItems(), materialPlanConverterV2))
             .build();
     }

@@ -6,10 +6,10 @@
         <app-grid-params-field label="供应商">
           <supplier-select v-model="scheduleGridParams.query.supplierId" clearable placeholder="全部"/>
         </app-grid-params-field>
-        <app-grid-params-field label="下单状态">
-          <el-select v-model="scheduleGridParams.query.ordered" clearable placeholder="全部" style="width: 100%">
-            <el-option label="已下单" :value="true"/>
-            <el-option label="未下单" :value="false"/>
+        <app-grid-params-field label="合同状态">
+          <el-select v-model="scheduleGridParams.query.contracted" clearable placeholder="全部" style="width: 100%">
+            <el-option label="已签合同" :value="true"/>
+            <el-option label="未签合同" :value="false"/>
           </el-select>
         </app-grid-params-field>
       </template>
@@ -46,12 +46,12 @@
           <el-table-column label="单价" prop="unitPrice" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
           <el-table-column label="币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
           <el-table-column label="总金额" prop="totalAmount" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
-          <el-table-column label="下单状态" width="100" align="center" v-slot="{row}">
-            <app-tag type="success" v-if="row.ordered">已下单</app-tag>
-            <app-tag type="warning" v-else>未下单</app-tag>
+          <el-table-column label="合同状态" width="100" align="center" v-slot="{row}">
+            <app-tag type="success" v-if="row.contracted">已签合同</app-tag>
+            <app-tag type="warning" v-else>未签合同</app-tag>
           </el-table-column>
-          <el-table-column label="采购单号" prop="purchaseOrderNo" width="140" v-slot="{row}">
-            <span v-if="row.purchaseOrderNo" class="text-blue-600 cursor-pointer">{{ row.purchaseOrderNo }}</span>
+          <el-table-column label="合同编号" prop="contractNo" width="140" v-slot="{row}">
+            <span v-if="row.contractNo" class="text-blue-600 cursor-pointer">{{ row.contractNo }}</span>
             <span v-else class="text-gray-400">-</span>
           </el-table-column>
         </el-table>

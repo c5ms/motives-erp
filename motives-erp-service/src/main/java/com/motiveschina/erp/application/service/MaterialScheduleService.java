@@ -33,8 +33,7 @@ public class MaterialScheduleService {
         var filter = MaterialScheduleFilter.builder()
             .supplierId(query.getSupplierId())
             .salesOrderId(query.getSalesOrderId())
-            .ordered(query.getOrdered())
-            .purchaseOrderId(query.getPurchaseOrderId())
+            .contracted(query.getContracted())
             .build();
         return materialScheduleRepository.query(filter, pageable);
     }
@@ -101,7 +100,7 @@ public class MaterialScheduleService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteSchedule(Long id) {
         var schedule = materialScheduleRepository.require(id);
-        AssertionUtils.must(!Boolean.TRUE.equals(schedule.getOrdered()), MaterialPlanV2.CANNOT_DELETE_SCHEDULE);
+        AssertionUtils.must(!Boolean.TRUE.equals(schedule.getContracted()), MaterialPlanV2.CANNOT_DELETE_SCHEDULE);
         materialPlanManagerV2.deleteSchedule(schedule);
     }
 
