@@ -32,7 +32,7 @@
       <template #data>
         <el-table height="100%" row-key="id" border :data="materialPlanGrid.rows" highlight-current-row show-overflow-tooltip>
           <el-table-column type="expand"  v-slot="{row}">
-            <div class="p-8 px-32 bg-sky-100">
+            <div class="p-8 px-16 bg-sky-100">
               <div class="bg-white shadow shadow-gray-300 rounded p-2">
                 <material-schedules :plan="row" @changed="handleRefreshSchedule(row)"/>
               </div>

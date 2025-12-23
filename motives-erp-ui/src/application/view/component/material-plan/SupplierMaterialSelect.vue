@@ -9,8 +9,7 @@
              @focus="load()"
              default-first-option
              :empty-values="[null, undefined]"
-             :value-on-clear="null"
-             style="width: 100%">
+             :value-on-clear="null">
     <template #header>
       <el-button type="primary" :icon="Refresh" @click="load(true)">刷新</el-button>
     </template>
