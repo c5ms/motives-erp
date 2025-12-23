@@ -14,6 +14,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Entity
@@ -28,7 +29,7 @@ public class Settlement extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "状态不正确");
     public static final ErrorCode OTHER_FEE_ALREADY_SETTLED = SimpleErrorCode.of("OTHER_FEE_ALREADY_SETTLED", "其他费用已结算，不允许操作");
     public static final ErrorCode SETTLEMENT_ORDER_UNSETTLED = SimpleErrorCode.of("SETTLEMENT_ORDER_UNSETTLED", "存在未结算的结算单，不允许完结");
-
+    public static final ErrorCode SETTLEMENT_ORDER_NOT_EXIST = SimpleErrorCode.of("SETTLEMENT_ORDER_NOT_EXIST", "结算单不存在");
     /**
      * 采购单ID
      */
@@ -160,22 +161,23 @@ public class Settlement extends AbstractDomainRoot {
         if (CollectionUtils.isEmpty(this.orders) || CollectionUtils.isEmpty(this.items)) {
             return;
         }
-
+        //通过全部订单下相同采购项ID进行分组统计已结算数量
         Map<Long, BigDecimal> quantityMap = this.orders.stream()
             .filter(order -> order != null && CollectionUtils.isNotEmpty(order.getItems()))
             .flatMap(order -> order.getItems().stream())
-            .filter(item -> item != null && item.getPurchaseOrderItemId() != null && item.getQuantity() != null)
             .collect(Collectors.groupingBy(
                 SettlementOrderItem::getPurchaseOrderItemId,
                 Collectors.reducing(BigDecimal.ZERO, SettlementOrderItem::getQuantity, BigDecimal::add)
             ));
 
         for (var settlementItem : this.items) {
-            if (settlementItem != null && settlementItem.getPurchaseOrderItemId() != null) {
                 BigDecimal totalQuantity = quantityMap.getOrDefault(settlementItem.getPurchaseOrderItemId(), BigDecimal.ZERO);
                 settlementItem.setSettledQuantity(totalQuantity);
-            }
         }
+    }
+
+    public Optional<SettlementOrder> findOrder(Long orderId) {
+        return this.orders.stream().filter(order -> Objects.equals(order.getId(), orderId)).findFirst();
     }
 
     public void removeOrder(Long orderId) {

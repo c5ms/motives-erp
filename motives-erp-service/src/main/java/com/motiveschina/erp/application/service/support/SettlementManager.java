@@ -5,6 +5,7 @@ import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseItem;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseOrder;
+import com.motiveschina.erp.domain.purchase.MaterialPurchaseOtherFee;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -13,7 +14,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -63,8 +66,10 @@ public class SettlementManager {
         settlement.setPurchaseContractNo(order.getMaterialPurchaseContract().getCustomContractNo());
         var fee =  settlement.getFee();
         fee.setContractAmount(order.getMaterialPurchaseOrderFee().getTotalAmountWithTax());
-        //todo 占位到时候改成order的getOtherAmount
-        fee.setOtherAmount(fee.getOtherAmount());
+        BigDecimal otherFee = order.getOtherFees().stream()
+            .map(MaterialPurchaseOtherFee::getOtherFee)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        fee.setOtherAmount(otherFee);
         fee.setTotalAmount(fee.getContractAmount().add(fee.getOtherAmount()));
         fee.setSettlementAmount(BigDecimal.ZERO);
         fee.setDeductionAmount(BigDecimal.ZERO);
@@ -72,7 +77,6 @@ public class SettlementManager {
         fee.setPaidAmount(BigDecimal.ZERO);
         settlement.setFee(fee);
         settlement.setHasOtherFee(Boolean.FALSE);
-        //todo 占位到时候改成order的getOtherAmount
         if(fee.getOtherAmount().compareTo(BigDecimal.ZERO)>0){
             settlement.setHasOtherFee(Boolean.TRUE);
         }
@@ -99,6 +103,7 @@ public class SettlementManager {
                 settlementItem.setSalesOrderId(detail.getSalesOrderId());
                 settlementItem.setSettlement(settlement);
                 settlementItem.setPurchaseOrderItemId(detail.getId());
+                settlementItem.setSettledQuantity(BigDecimal.ZERO);
                 return settlementItem;
             })
             .collect(Collectors.toList());

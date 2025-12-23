@@ -21,7 +21,8 @@ import java.util.List;
 @Setter
 @FieldNameConstants
 public class SettlementOrder extends AbstractDomainRoot {
-    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "状态不正确");
+    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "当前状态不可操作");
+    public static final ErrorCode INVALID_DATA = SimpleErrorCode.of("INVALID_DATA", "当前数据错误,不可操作");
     public static final ErrorCode SETTLEMENT_COMPLETED = SimpleErrorCode.of("SETTLEMENT_COMPLETED", "结算已完结，不允许操作");
 
     /**
@@ -107,18 +108,18 @@ public class SettlementOrder extends AbstractDomainRoot {
 
     public void calculateFee() {
         var amount = BigDecimal.ZERO;
+        //物料费用
         if (CollectionUtils.isNotEmpty(this.items)) {
             amount = this.items.stream()
-                .filter(item -> item != null && item.getTotalAmount() != null)
                 .map(SettlementOrderItem::getTotalAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         }
-
+        //其他费用
         var otherAmount = BigDecimal.ZERO;
         if (Boolean.TRUE.equals(this.hasOtherFee)) {
-            otherAmount = new BigDecimal("100");
+            otherAmount = this.settlement.getFee().getOtherAmount();
         }
-
+        //扣款费用
         var deductionAmount = BigDecimal.ZERO;
         if (CollectionUtils.isNotEmpty(this.feeDetails)) {
             deductionAmount = this.feeDetails.stream()
@@ -126,7 +127,7 @@ public class SettlementOrder extends AbstractDomainRoot {
                 .map(SettlementOrderFeeDetail::getFee)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         }
-
+        //补款费用
         var additionAmount = BigDecimal.ZERO;
         if (CollectionUtils.isNotEmpty(this.feeDetails)) {
             additionAmount = this.feeDetails.stream()
@@ -142,6 +143,7 @@ public class SettlementOrder extends AbstractDomainRoot {
         this.fee.setDeductionAmount(deductionAmount);
         this.fee.setAdditionAmount(additionAmount);
         this.fee.setTotalAmount(totalAmount);
+        this.settlement.calculateFee();
     }
 
     public List<SettlementOrderFeeDetail> removeFeeDetails(List<Long> detailIds) {

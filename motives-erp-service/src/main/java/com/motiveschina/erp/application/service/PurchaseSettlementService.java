@@ -19,6 +19,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -108,23 +109,24 @@ public class PurchaseSettlementService {
 
     @Transactional(rollbackFor = Exception.class)
     public void saveOrderItems(SettlementOrderItemsCommand command) {
-        var settlement = settlementRepository.require(command.getSettlementId());
-        AssertionUtils.must(settlement.getStatus() != SettlementStatus.COMPLETED, SettlementOrder.SETTLEMENT_COMPLETED);
-
         var order = settlementOrderRepository.require(command.getSettlementOrderId());
-        AssertionUtils.must(order.getSettlement().getId().equals(command.getSettlementId()), SettlementOrder.INVALID_STATUS);
         AssertionUtils.must(order.getStatus() == SettlementOrderStatus.UNSETTLED, SettlementOrder.INVALID_STATUS);
 
-        var existingItems = settlementOrderItemRepository.findByOrderIds(List.of(command.getSettlementOrderId()));
+        var settlement = order.getSettlement();
+        AssertionUtils.must(settlement.getStatus() != SettlementStatus.COMPLETED, SettlementOrder.SETTLEMENT_COMPLETED);
+
+        var existingItems = order.getItems();
+        //用结算单item存在数据进行匹配
         var existingItemMapById = existingItems.stream()
-            .collect(java.util.stream.Collectors.toMap(
+            .collect(Collectors.toMap(
                 item -> item.getId(),
                 item -> item,
                 (a, b) -> a
             ));
+        //确保同一采购订单明细ID在同一结算单下不重复创建
         var existingItemMapByKey = existingItems.stream()
-            .collect(java.util.stream.Collectors.toMap(
-                item -> item.getSettlementOrder().getId() + "_" + item.getPurchaseOrderItemId(),
+            .collect(Collectors.toMap(
+                item -> order.getId() + "_" + item.getPurchaseOrderItemId(),
                 item -> item,
                 (a, b) -> a
             ));
@@ -134,10 +136,8 @@ public class PurchaseSettlementService {
 
             if (itemCommand.getId() != null) {
                 var existingItem = existingItemMapById.get(itemCommand.getId());
-                AssertionUtils.must(existingItem != null, SettlementOrder.INVALID_STATUS);
-                var finalItem = Objects.requireNonNull(existingItem);
-                AssertionUtils.must(finalItem.getSettlementOrder().getId().equals(order.getId()), SettlementOrder.INVALID_STATUS);
-                item = finalItem;
+                AssertionUtils.must(existingItem != null, SettlementOrder.INVALID_DATA);
+                item = existingItem;
             } else {
                 var key = order.getId() + "_" + itemCommand.getPurchaseOrderItemId();
                 var existingItem = existingItemMapByKey.get(key);
@@ -148,7 +148,6 @@ public class PurchaseSettlementService {
                     item.setSettlementOrder(order);
                 }
             }
-
             item.setPurchaseOrderItemId(itemCommand.getPurchaseOrderItemId());
             item.setSalesOrderId(itemCommand.getSalesOrderId());
             item.setPrice(itemCommand.getPrice());
@@ -169,16 +168,12 @@ public class PurchaseSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public void updateOtherFeeSettled(OtherFeeSettledCommand command) {
         var settlement = settlementRepository.require(command.getSettlementId());
-        var order = settlementOrderRepository.require(command.getOrderId());
-        AssertionUtils.must(order.getSettlement().getId().equals(settlement.getId()), SettlementOrder.INVALID_STATUS);
-        if (command.getHasOtherFee() && settlement.getOtherFeeSettled() != null && settlement.getOtherFeeSettled()) {
-            AssertionUtils.must(false, Settlement.OTHER_FEE_ALREADY_SETTLED);
-        }
-        order.setHasOtherFee(command.getHasOtherFee());
+        var order = settlement.findOrder(command.getOrderId()).orElseThrow(Settlement.SETTLEMENT_ORDER_NOT_EXIST::toException);
+        //如果当前订单勾选其他费用,但已经被选择结算情况判断
+        AssertionUtils.must(!(command.getHasOtherFee() && settlement.getOtherFeeSettled()), Settlement.OTHER_FEE_ALREADY_SETTLED);
         settlement.setOtherFeeSettled(command.getHasOtherFee());
+        order.setHasOtherFee(command.getHasOtherFee());
         order.calculateFee();
-        settlementOrderRepository.save(order);
-        settlement.calculateFee();
         settlementRepository.save(settlement);
     }
 
