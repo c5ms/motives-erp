@@ -1,6 +1,8 @@
 package com.motiveschina.erp.application.controller;
 
+import com.motiveschina.erp.application.converter.MaterialScheduleConverter;
 import com.motiveschina.erp.application.converter.PurchaseContractConverter;
+import com.motiveschina.erp.application.model.dto.MaterialScheduleDto;
 import com.motiveschina.erp.application.model.dto.PurchaseContractDto;
 import com.motiveschina.erp.application.model.query.PurchaseContractQuery;
 import com.motiveschina.erp.application.service.PurchaseContractService;
@@ -16,7 +18,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @RestController
 @Tag(name = "采购合同管理", description = "采购合同的管理接口")
@@ -25,6 +29,7 @@ public class PurchaseContractController {
 
     private final PurchaseContractService purchaseContractService;
     private final PurchaseContractConverter purchaseContractConverter;
+    private final MaterialScheduleConverter materialScheduleConverter;
 
     @Operation(summary = "保存")
     @PostMapping("purchaseContract.save")
@@ -70,8 +75,33 @@ public class PurchaseContractController {
 
     @Operation(summary = "重新生成合同文件")
     @PostMapping("purchaseContract.regenerateContract")
-    public PurchaseContractDto regenerateContract(@Parameter(description = "合同ID") @RequestParam Long id) throws Exception {
-        var contract = purchaseContractService.regenerateContract(id);
+    public PurchaseContractDto regenerateContract(@Parameter(description = "合同ID") @RequestParam Long contractId) throws Exception {
+        var contract = purchaseContractService.regenerateContract(contractId);
+        return purchaseContractConverter.toDto(contract);
+    }
+
+    @Operation(summary = "查询可做合同的物料计划")
+    @GetMapping("purchaseContract.queryAvailableSchedules")
+    public List<MaterialScheduleDto> queryAvailableSchedules(@Parameter(description = "合同ID") @RequestParam Long contractId) {
+        var result = purchaseContractService.queryAvailableSchedules(contractId);
+        return result.stream()
+            .map(materialScheduleConverter::toDto)
+            .collect(Collectors.toList());
+    }
+
+    @Operation(summary = "从物料计划添加合同项")
+    @PostMapping("purchaseContract.addItemsFromSchedules")
+    public PurchaseContractDto addItemsFromSchedules(@Parameter(description = "合同ID") @RequestParam Long contractId,
+                                                    @RequestBody List<Long> scheduleIds) {
+        var contract = purchaseContractService.addItemsFromSchedules(contractId, scheduleIds);
+        return purchaseContractConverter.toDto(contract);
+    }
+
+    @Operation(summary = "删除合同项")
+    @PostMapping("purchaseContract.removeItem")
+    public PurchaseContractDto removeItem(@Parameter(description = "合同ID") @RequestParam Long contractId,
+                                         @Parameter(description = "合同项ID") @RequestParam Long itemId) {
+        var contract = purchaseContractService.removeItem(contractId, itemId);
         return purchaseContractConverter.toDto(contract);
     }
 }

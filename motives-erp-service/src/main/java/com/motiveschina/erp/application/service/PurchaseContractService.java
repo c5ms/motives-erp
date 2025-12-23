@@ -7,7 +7,12 @@ import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.clause.ClauseRepository;
 import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
 import com.motiveschina.erp.domain.common.partner.SupplierRepository;
-import com.motiveschina.erp.domain.purchasev2.*;
+import com.motiveschina.erp.domain.plan.materialv2.MaterialSchedule;
+import com.motiveschina.erp.domain.plan.materialv2.MaterialScheduleRepository;
+import com.motiveschina.erp.domain.purchasev2.PurchaseContract;
+import com.motiveschina.erp.domain.purchasev2.PurchaseContractFilter;
+import com.motiveschina.erp.domain.purchasev2.PurchaseContractGenerator;
+import com.motiveschina.erp.domain.purchasev2.PurchaseContractRepository;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -16,13 +21,16 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class PurchaseContractService {
 
     private final PurchaseContractRepository purchaseContractRepository;
+    private final MaterialScheduleRepository materialScheduleRepository;
     private final SupplierRepository supplierRepository;
     private final CompanyProfileRepository companyProfileRepository;
     private final ClauseRepository clauseRepository;
@@ -67,7 +75,20 @@ public class PurchaseContractService {
         contract.setSigningPlace(dto.getSigningPlace());
         contract.setCustomContractNo(dto.getCustomContractNo());
         contract.setPaymentMethod(dto.getPaymentMethod());
+        
+        if (dto.getTaxRate() != null) {
+            contract.setTaxRate(dto.getTaxRate());
+        } else if (contract.isNew()) {
+            contract.setTaxRate(java.math.BigDecimal.ZERO);
+        }
+        
+        if (dto.getCurrency() != null && !dto.getCurrency().isBlank()) {
+            contract.setCurrency(dto.getCurrency());
+        } else if (contract.isNew()) {
+            contract.setCurrency("CNY");
+        }
 
+        contract.tidy();
         return purchaseContractRepository.save(contract);
     }
 
@@ -99,6 +120,32 @@ public class PurchaseContractService {
     public PurchaseContract regenerateContract(Long id) throws Exception {
         var contract = purchaseContractRepository.require(id);
         generateContractFileIfPossible(contract);
+        return purchaseContractRepository.save(contract);
+    }
+
+    @Transactional(readOnly = true)
+    public List<MaterialSchedule> queryAvailableSchedules(Long contractId) {
+        var contract = purchaseContractRepository.require(contractId);
+        return materialScheduleRepository.findBySupplierIdAndOrdered(
+            contract.getSupplier().getId(),
+            false
+        );
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public PurchaseContract addItemsFromSchedules(Long contractId, List<Long> scheduleIds) {
+        var contract = purchaseContractRepository.require(contractId);
+        var schedules = scheduleIds.stream()
+            .map(materialScheduleRepository::require)
+            .collect(Collectors.toList());
+        contract.addItemsFromSchedules(schedules);
+        return purchaseContractRepository.save(contract);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public PurchaseContract removeItem(Long contractId, Long itemId) {
+        var contract = purchaseContractRepository.require(contractId);
+        contract.removeItem(itemId);
         return purchaseContractRepository.save(contract);
     }
 

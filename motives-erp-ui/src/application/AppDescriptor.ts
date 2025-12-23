@@ -31,6 +31,7 @@ import ProductionScheduleMgr from "@/application/view/mgr/ProductionScheduleMgr.
 import ProductionReportMgr from "@/application/view/mgr/ProductionReportMgr.vue";
 import MaterialPurchaseHistoryMgr from "@/application/view/mgr/MaterialPurchaseHistoryMgr.vue";
 import MaterialPlanMgrV2 from "@/application/view/mgr/MaterialPlanMgrV2.vue";
+import PurchaseContractMgr from "@/application/view/mgr/PurchaseContractMgr.vue";
 
 export default createApplication({
   useAuth: false,
@@ -94,6 +95,7 @@ export default createApplication({
         {label: "物料采购单", name: SystemPages.purchase_order_mgr, path: "/PurchaseOrderMgr", component: MaterialPurchaseOrderMgr},
         {label: "物料采购历史", name: SystemPages.material_purchase_history_mgr, path: "/MaterialPurchaseHistoryMgr", component: MaterialPurchaseHistoryMgr},
         {label: "成衣采购单", name: SystemPages.garment_purchase, path: "/GarmentPurchase", component: Todo, isDeveloping: true},
+        {label: "采购合同", name: SystemPages.purchase_contract_mgr, path: "/PurchaseContractMgr", component: PurchaseContractMgr},
         {label: "工厂收料单", name: SystemPages.factory_receipt, path: "/FactoryReceipt", component: Todo, isDeveloping: true},
       ]
     },

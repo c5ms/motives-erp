@@ -16,9 +16,13 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
+import com.motiveschina.erp.domain.plan.materialv2.MaterialSchedule;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "purchase_contract")
@@ -112,6 +116,80 @@ public class PurchaseContract extends AbstractDomainRoot {
 
     public boolean canGenerate() {
         return isCompleted();
+    }
+
+    public void tidy() {
+        if (this.items == null || this.items.isEmpty()) {
+            this.purchaseFee = PurchaseFee.empty();
+            return;
+        }
+        BigDecimal totalAmountWithTax = BigDecimal.ZERO;
+        for (PurchaseContractItem item : this.items) {
+            item.calculateFee(this.taxRate);
+            if (item.getPurchaseFee() != null && item.getPurchaseFee().getTotalAmountWithTax() != null) {
+                totalAmountWithTax = totalAmountWithTax.add(item.getPurchaseFee().getTotalAmountWithTax());
+            }
+        }
+        BigDecimal otherFeesTotal = this.otherFees != null ? this.otherFees.stream()
+            .filter(fee -> fee.getStatus() != null && fee.getStatus() == PurchaseOtherFeeStatus.EFFECTIVE)
+            .map(PurchaseOtherFee::getOtherFee)
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add) : BigDecimal.ZERO;
+        totalAmountWithTax = totalAmountWithTax.add(otherFeesTotal);
+        this.purchaseFee.calculateFromTotalAmountWithTax(totalAmountWithTax, this.taxRate);
+    }
+
+    public void addItemsFromSchedules(List<MaterialSchedule> schedules) {
+        AssertionUtils.must(this.status == PurchaseContractStatus.DRAFT || this.status == PurchaseContractStatus.REVOKED, INVALID_STATUS);
+        var existingScheduleIds = this.items.stream()
+            .map(PurchaseContractItem::getScheduleId)
+            .collect(Collectors.toSet());
+
+        var newItems = new ArrayList<PurchaseContractItem>();
+        for (MaterialSchedule schedule : schedules) {
+            if (existingScheduleIds.contains(schedule.getId())) {
+                continue;
+            }
+            AssertionUtils.must(Objects.equals(schedule.getSupplier().getId(), this.supplier.getId()), INVALID_STATUS);
+
+            var contractItem = new PurchaseContractItem();
+            contractItem.setPurchaseContract(this);
+            contractItem.setScheduleId(schedule.getId());
+            contractItem.setSalesOrderId(schedule.getSalesOrderId());
+            if (schedule.getItemLevel() && schedule.getItems() != null && !schedule.getItems().isEmpty()) {
+                BigDecimal totalQty = schedule.getItems().stream()
+                    .map(scheduleItem -> scheduleItem.getQuantity())
+                    .filter(Objects::nonNull)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+                contractItem.setQuantity(totalQty);
+                BigDecimal totalAmount = schedule.getItems().stream()
+                    .filter(scheduleItem -> scheduleItem.getUnitPrice() != null && scheduleItem.getQuantity() != null)
+                    .map(scheduleItem -> scheduleItem.getUnitPrice().multiply(scheduleItem.getQuantity()))
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+                if (totalQty.compareTo(BigDecimal.ZERO) > 0) {
+                    contractItem.setPrice(totalAmount.divide(totalQty, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP));
+                }
+            } else {
+                contractItem.setQuantity(schedule.getQuantity());
+                contractItem.setPrice(schedule.getUnitPrice());
+            }
+            contractItem.calculateFee(this.taxRate);
+            newItems.add(contractItem);
+        }
+
+        this.items.addAll(newItems);
+        this.tidy();
+    }
+
+    public void removeItem(Long itemId) {
+        AssertionUtils.must(this.status == PurchaseContractStatus.DRAFT || this.status == PurchaseContractStatus.REVOKED, INVALID_STATUS);
+        this.items.stream()
+            .filter(i -> Objects.equals(i.getId(), itemId))
+            .findFirst()
+            .ifPresent(i -> {
+                this.items.remove(i);
+                this.tidy();
+            });
     }
 }
 

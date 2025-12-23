@@ -13,6 +13,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
@@ -70,6 +71,12 @@ public class PurchaseContractDto {
     @Schema(description = "付款方式")
     private String paymentMethod;
 
+    @Schema(description = "税率")
+    private BigDecimal taxRate;
+
+    @Schema(description = "币种")
+    private String currency;
+
     @Schema(description = "含税总金额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal totalAmountWithTax;
 
@@ -90,5 +97,11 @@ public class PurchaseContractDto {
     @Valid
     @Schema(description = "其他费用列表")
     private List<PurchaseOtherFeeDto> otherFees;
+
+    @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime createAt;
+
+    @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime updateAt;
 }
 

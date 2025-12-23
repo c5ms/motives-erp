@@ -71,12 +71,16 @@ public class PurchaseContractConverter {
             .signingPlace(contract.getSigningPlace())
             .customContractNo(contract.getCustomContractNo())
             .paymentMethod(contract.getPaymentMethod())
+            .taxRate(contract.getTaxRate())
+            .currency(contract.getCurrency())
             .totalAmountWithTax(contract.getPurchaseFee() != null ? contract.getPurchaseFee().getTotalAmountWithTax() : null)
             .totalAmount(contract.getPurchaseFee() != null ? contract.getPurchaseFee().getTotalAmount() : null)
             .taxAmount(contract.getPurchaseFee() != null ? contract.getPurchaseFee().getTaxAmount() : null)
             .items(items)
             .contractSummaryList(contractSummaryList)
             .otherFees(otherFees)
+            .createAt(contract.getCreateAt())
+            .updateAt(contract.getUpdateAt())
             .build();
     }
 }
