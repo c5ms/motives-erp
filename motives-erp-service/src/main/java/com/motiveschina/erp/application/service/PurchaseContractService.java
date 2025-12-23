@@ -1,0 +1,115 @@
+package com.motiveschina.erp.application.service;
+
+import com.motiveschina.erp.application.model.dto.PurchaseContractDto;
+import com.motiveschina.erp.application.model.query.PurchaseContractQuery;
+import com.motiveschina.erp.application.service.support.FileManager;
+import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.domain.common.clause.ClauseRepository;
+import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
+import com.motiveschina.erp.domain.common.partner.SupplierRepository;
+import com.motiveschina.erp.domain.purchasev2.*;
+import com.motiveschina.erp.domain.shared.no.NoType;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+public class PurchaseContractService {
+
+    private final PurchaseContractRepository purchaseContractRepository;
+    private final SupplierRepository supplierRepository;
+    private final CompanyProfileRepository companyProfileRepository;
+    private final ClauseRepository clauseRepository;
+    private final PurchaseContractGenerator purchaseContractGenerator;
+    private final FileManager fileManager;
+
+    @Transactional(readOnly = true)
+    public Page<PurchaseContract> query(PurchaseContractQuery query, Pageable pageable) {
+        var filter = PurchaseContractFilter.builder()
+            .status(query.getStatus())
+            .build();
+        return purchaseContractRepository.query(filter, pageable);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public PurchaseContract save(PurchaseContractDto dto) {
+        var contract = Optional.ofNullable(dto.getId())
+            .map(purchaseContractRepository::require)
+            .orElseGet(PurchaseContract::new);
+
+        if (contract.isNew()) {
+            var supplier = supplierRepository.require(dto.getSupplierId());
+            contract.setSupplier(supplier);
+            contract.setNo(ServiceUtils.nextNo(NoType.PURCHASE_CONTRACT));
+        }
+
+        if (dto.getCompanyProfileId() != null) {
+            var companyProfile = companyProfileRepository.require(dto.getCompanyProfileId());
+            contract.setCompanyProfile(companyProfile);
+        }
+
+        if (dto.getClauseId() != null) {
+            var clause = clauseRepository.require(dto.getClauseId());
+            contract.setClause(clause);
+            contract.setClauseContent(clause.getContent());
+        }
+
+        if (dto.getClauseContent() != null) {
+            contract.setClauseContent(dto.getClauseContent());
+        }
+
+        contract.setSigningPlace(dto.getSigningPlace());
+        contract.setCustomContractNo(dto.getCustomContractNo());
+        contract.setPaymentMethod(dto.getPaymentMethod());
+
+        return purchaseContractRepository.save(contract);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void delete(Long id) {
+        var contract = purchaseContractRepository.require(id);
+        AssertionUtils.must(contract.canDelete(), PurchaseContract.INVALID_STATUS.message("只有草稿或撤销状态的合同可以删除"));
+        purchaseContractRepository.delete(contract);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public PurchaseContract submit(Long id) throws Exception {
+        var contract = purchaseContractRepository.require(id);
+        contract.submit();
+        generateContractFileIfPossible(contract);
+        purchaseContractRepository.save(contract);
+        return contract;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public PurchaseContract revoke(Long id) {
+        var contract = purchaseContractRepository.require(id);
+        contract.revoke();
+        purchaseContractRepository.save(contract);
+        return contract;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public PurchaseContract regenerateContract(Long id) throws Exception {
+        var contract = purchaseContractRepository.require(id);
+        generateContractFileIfPossible(contract);
+        return purchaseContractRepository.save(contract);
+    }
+
+    private void generateContractFileIfPossible(PurchaseContract contract) throws Exception {
+        if (contract.canGenerate()) {
+            if (contract.getContractFile() != null) {
+                fileManager.removeFile(contract.getContractFile());
+            }
+            var sysFile = purchaseContractGenerator.generateContract(contract);
+            contract.setContractFile(sysFile);
+        }
+    }
+}
+

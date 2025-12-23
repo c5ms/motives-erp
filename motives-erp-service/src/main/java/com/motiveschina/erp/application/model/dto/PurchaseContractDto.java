@@ -1,0 +1,90 @@
+package com.motiveschina.erp.application.model.dto;
+
+import com.motiveschina.erp.application.model.vo.ClauseVo;
+import com.motiveschina.erp.application.model.vo.CompanyProfileVo;
+import com.motiveschina.erp.application.model.vo.SupplierVo;
+import com.motiveschina.erp.domain.purchasev2.PurchaseContractStatus;
+import com.motiveschina.erp.domain.shared.no.No;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Schema(description = "采购合同")
+public class PurchaseContractDto {
+
+    @Schema(description = "ID")
+    private Long id;
+
+    @Schema(description = "版本号")
+    private Long version;
+
+    @Schema(description = "合同编号")
+    private No no;
+
+    @Schema(description = "供应商ID")
+    private Long supplierId;
+
+    @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private SupplierVo supplier;
+
+    @Schema(description = "合同文件ID")
+    private Long contractFileId;
+
+    @Schema(description = "合同文件信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private SysFileDto contractFile;
+
+    @Schema(description = "状态")
+    private PurchaseContractStatus status;
+
+    @Schema(description = "公司抬头ID")
+    private Long companyProfileId;
+
+    @Schema(description = "公司抬头信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CompanyProfileVo companyProfile;
+
+    @Schema(description = "合同条款ID")
+    private Long clauseId;
+
+    @Schema(description = "合同条款信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private ClauseVo clause;
+
+    @Schema(description = "合同条款内容")
+    private String clauseContent;
+
+    @Schema(description = "签约地点")
+    private String signingPlace;
+
+    @Schema(description = "自定义合同号")
+    private String customContractNo;
+
+    @Schema(description = "付款方式")
+    private String paymentMethod;
+
+    @Schema(description = "含税总金额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal totalAmountWithTax;
+
+    @Schema(description = "不含税总金额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal totalAmount;
+
+    @Schema(description = "税额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal taxAmount;
+
+    @Valid
+    @Schema(description = "合同项列表")
+    private List<PurchaseContractItemDto> items;
+
+    @Valid
+    @Schema(description = "其他费用列表")
+    private List<PurchaseOtherFeeDto> otherFees;
+}
+
