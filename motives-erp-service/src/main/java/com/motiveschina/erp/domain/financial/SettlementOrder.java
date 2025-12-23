@@ -210,6 +210,7 @@ public class SettlementOrder extends AbstractDomainRoot {
             item.setTotalAmount(itemCommand.getPrice().multiply(itemCommand.getQuantity()));
             item.setRemark(itemCommand.getRemark());
         }
+        this.settlement.updateSettledQuantity();
         this.calculateFee();
     }
 

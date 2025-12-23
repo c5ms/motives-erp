@@ -153,7 +153,6 @@ public class Settlement extends AbstractDomainRoot {
                 }
             }
         }
-
         this.fee.setSettlementAmount(settlementAmount);
         this.fee.setDeductionAmount(deductionAmount);
         this.fee.setAdditionAmount(additionAmount);
@@ -186,9 +185,14 @@ public class Settlement extends AbstractDomainRoot {
         if (orderId == null || CollectionUtils.isEmpty(this.orders)) {
             return;
         }
+        //如果删除的结算单存在其他费用,需要重置结算项的其他费用使用状态
+        var orderToRemove = this.orders.stream().filter(order -> Objects.equals(order.getId(), orderId)).findFirst().orElse(null);
+        if (orderToRemove != null && Boolean.TRUE.equals(orderToRemove.getHasOtherFee())) {
+            this.otherFeeSettled = Boolean.FALSE;
+        }
         this.orders.removeIf(order -> Objects.equals(order.getId(), orderId));
-        updateSettledQuantity();
-        calculateFee();
+        this.updateSettledQuantity();
+        this.calculateFee();
     }
 
 }
