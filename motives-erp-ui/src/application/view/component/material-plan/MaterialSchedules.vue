@@ -152,7 +152,7 @@ import materialPlanApiV2 from "@/application/api/materialPlanApiV2.ts";
 import utils from "@/framework/util/Utils.ts";
 import MaterialScheduleItems from "./MaterialScheduleItems.vue";
 import XEUtils from "xe-utils/ctor";
-import SupplierMaterialSelect from "./SupplierMaterialSelect.vue";
+import SupplierMaterialSelect from "../select/SupplierMaterialSelect.vue";
 import SalesOrderSummary from "@/application/view/component/order/SalesOrderSummary.vue";
 
 const props = defineProps<{

@@ -4,28 +4,28 @@
     <div class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm ">
       <div class="flex items-center">
         <span class="text-gray-500 w-20 flex-shrink-0">订单编号：</span>
-        <sales-order-detail-link v-if="salesOrder?.no" :no="salesOrder.no" class="font-semibold text-blue-600"/>
+        <sales-order-detail-link v-if="salesOrder?.no" :no="salesOrder.no"/>
         <span v-else class="text-gray-400">-</span>
       </div>
       <div class="flex items-center">
         <span class="text-gray-500 w-20 flex-shrink-0">客户单号：</span>
-        <span class="font-semibold">{{ salesOrder?.customerOrderNo || '-' }}{{ salesOrder?.customerOrderItemNo ? '-' + salesOrder.customerOrderItemNo : '' }}</span>
+        <span>{{ salesOrder?.customerOrderNo || '-' }}{{ salesOrder?.customerOrderItemNo ? '-' + salesOrder.customerOrderItemNo : '' }}</span>
       </div>
       <div class="flex items-center" v-if="customer?.shortName">
         <span class="text-gray-500 w-20 flex-shrink-0">客户：</span>
-        <span class="font-semibold">{{ customer?.shortName }}</span>
+        <span>{{ customer?.shortName }}</span>
       </div>
       <div class="flex items-center">
         <span class="text-gray-500 w-20 flex-shrink-0">款号：</span>
-        <span class="font-mono font-semibold text-blue-600">{{ salesOrder?.styleNo || '-' }}</span>
+        <span>{{ salesOrder?.styleNo || '-' }}</span>
       </div>
       <div class="flex items-center">
         <span class="text-gray-500 w-20 flex-shrink-0">交期：</span>
-        <span class="font-semibold">{{ salesOrder?.deliveryDate || '-' }}</span>
+        <span>{{ salesOrder?.deliveryDate || '-' }}</span>
       </div>
       <div class="flex items-center">
         <span class="text-gray-500 w-20 flex-shrink-0">件数：</span>
-        <span class="font-semibold text-blue-600">{{ salesOrder?.totalQuantity || 0 }}</span>
+        <span>{{ salesOrder?.totalQuantity || 0 }}</span>
       </div>
     </div>
   </div>

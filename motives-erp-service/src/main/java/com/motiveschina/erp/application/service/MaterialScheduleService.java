@@ -79,7 +79,7 @@ public class MaterialScheduleService {
             if (itemLevel) {
                 item.withUnitPrice(itemDto.getUnitPrice());
                 if (itemDto.getSupplierMaterialId() != null) {
-                    var supplierMaterial = supplierMaterialRepository.findById(itemDto.getSupplierMaterialId()).orElse(null);
+                    var supplierMaterial = supplierMaterialRepository.require(itemDto.getSupplierMaterialId());
                     item.withSupplierMaterial(supplierMaterial);
                 } else {
                     item.withSupplierMaterial(null);
