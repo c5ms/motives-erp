@@ -9,7 +9,13 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+import org.apache.commons.collections4.CollectionUtils;
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "settlement")
@@ -20,8 +26,12 @@ public class Settlement extends AbstractDomainRoot {
 
     public static final ErrorCode SETTLEMENT_ERROR = SimpleErrorCode.of("SETTLEMENT_ERROR", "结算项生成失败");
     public static final ErrorCode SETTLEMENT_TYPE_ERROR = SimpleErrorCode.of("SETTLEMENT_TYPE_ERROR", "结算项类型有误");
+    public static final ErrorCode SETTLEMENT_NOT_EXIST = SimpleErrorCode.of("SETTLEMENT_NOT_EXIST", "结算项不存在");
+    public static final ErrorCode SETTLEMENT_ORDER_NOT_EXIST = SimpleErrorCode.of("SETTLEMENT_ORDER_NOT_EXIST", "结算单不存在");
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "状态不正确");
     public static final ErrorCode OTHER_FEE_ALREADY_SETTLED = SimpleErrorCode.of("OTHER_FEE_ALREADY_SETTLED", "其他费用已结算，不允许操作");
+    public static final ErrorCode SETTLEMENT_ORDER_UNSETTLED = SimpleErrorCode.of("SETTLEMENT_ORDER_UNSETTLED", "存在未结算的结算单，不允许完结");
+    public static final ErrorCode SETTLEMENT_HAS_ORDER = SimpleErrorCode.of("SETTLEMENT_HAS_ORDER", "已生成结算单，不允许作废");
 
     /**
      * 采购单ID
@@ -64,7 +74,7 @@ public class Settlement extends AbstractDomainRoot {
      * 结算项费用组成
      */
     @Embedded
-    private SettlementFee settlementFee = SettlementFee.empty();
+    private SettlementFee fee = SettlementFee.empty();
 
     /**
      * 结算状态
@@ -97,9 +107,8 @@ public class Settlement extends AbstractDomainRoot {
     @Column(name = "other_fee_settled")
     private Boolean otherFeeSettled;
 
-
     /**
-     * 主要结算费用明细
+     * 已结算物料列表
      */
     @OneToMany(mappedBy = "settlement", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<SettlementItem> items = Lists.newArrayList();
@@ -122,6 +131,74 @@ public class Settlement extends AbstractDomainRoot {
     public void rollback() {
         AssertionUtils.must(this.status == SettlementStatus.COMPLETED, INVALID_STATUS);
         this.status = SettlementStatus.PENDING;
+    }
+
+    public void invalidate() {
+        AssertionUtils.must(CollectionUtils.isEmpty(this.orders), SETTLEMENT_HAS_ORDER);
+        this.status = SettlementStatus.CANCEL;
+    }
+
+    public void calculateFee() {
+        var settlementAmount = BigDecimal.ZERO;
+        var deductionAmount = BigDecimal.ZERO;
+        var additionAmount = BigDecimal.ZERO;
+
+        if (CollectionUtils.isNotEmpty(this.orders)) {
+            for (var order : this.orders) {
+                if (order != null && order.getFee() != null) {
+                    var orderFee = order.getFee();
+                    if (orderFee.getTotalAmount() != null) {
+                        settlementAmount = settlementAmount.add(orderFee.getTotalAmount());
+                    }
+                    if (orderFee.getDeductionAmount() != null) {
+                        deductionAmount = deductionAmount.add(orderFee.getDeductionAmount());
+                    }
+                    if (orderFee.getAdditionAmount() != null) {
+                        additionAmount = additionAmount.add(orderFee.getAdditionAmount());
+                    }
+                }
+            }
+        }
+        this.fee.setSettlementAmount(settlementAmount);
+        this.fee.setDeductionAmount(deductionAmount);
+        this.fee.setAdditionAmount(additionAmount);
+    }
+
+    public void updateSettledQuantity() {
+        if (CollectionUtils.isEmpty(this.orders) || CollectionUtils.isEmpty(this.items)) {
+            return;
+        }
+        //通过全部订单下相同采购项ID进行分组统计已结算数量
+        Map<Long, BigDecimal> quantityMap = this.orders.stream()
+            .filter(order -> order != null && CollectionUtils.isNotEmpty(order.getItems()))
+            .flatMap(order -> order.getItems().stream())
+            .collect(Collectors.groupingBy(
+                SettlementOrderItem::getPurchaseOrderItemId,
+                Collectors.reducing(BigDecimal.ZERO, SettlementOrderItem::getQuantity, BigDecimal::add)
+            ));
+
+        for (var settlementItem : this.items) {
+                BigDecimal totalQuantity = quantityMap.getOrDefault(settlementItem.getPurchaseOrderItemId(), BigDecimal.ZERO);
+                settlementItem.setSettledQuantity(totalQuantity);
+        }
+    }
+
+    public Optional<SettlementOrder> findOrder(Long orderId) {
+        return this.orders.stream().filter(order -> Objects.equals(order.getId(), orderId)).findFirst();
+    }
+
+    public void removeOrder(Long orderId) {
+        if (orderId == null || CollectionUtils.isEmpty(this.orders)) {
+            return;
+        }
+        //如果删除的结算单存在其他费用,需要重置结算项的其他费用使用状态
+        var orderToRemove = this.orders.stream().filter(order -> Objects.equals(order.getId(), orderId)).findFirst().orElse(null);
+        if (orderToRemove != null && Boolean.TRUE.equals(orderToRemove.getHasOtherFee())) {
+            this.otherFeeSettled = Boolean.FALSE;
+        }
+        this.orders.removeIf(order -> Objects.equals(order.getId(), orderId));
+        this.updateSettledQuantity();
+        this.calculateFee();
     }
 
 }

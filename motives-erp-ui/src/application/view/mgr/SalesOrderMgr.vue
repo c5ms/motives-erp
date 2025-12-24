@@ -3,8 +3,8 @@
     <app-grid-view :grid="salesOrderGrid" @query="querySalesOrder" query-form-label-width="5em" pagination show-query-form>
 
       <template #form>
-        <app-grid-params-field label="编号">
-          <el-input v-model="salesOrderGridParams.query.no" clearable placeholder="请输入编号"/>
+        <app-grid-params-field label="订单编号">
+          <el-input v-model="salesOrderGridParams.query.no" clearable placeholder="请输入订单编号"/>
         </app-grid-params-field>
         <app-grid-params-field label="客户">
           <customer-select v-model="salesOrderGridParams.query.customerId" clearable placeholder="全部"/>

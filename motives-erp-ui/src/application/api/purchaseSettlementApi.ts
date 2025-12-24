@@ -5,6 +5,10 @@ import type PurchaseSettlementDto from "@/application/model/dto/PurchaseSettleme
 import type PurchaseSettlementItemDto from "@/application/model/dto/PurchaseSettlementItemDto";
 import type SettlementOrderDto from "@/application/model/dto/SettlementOrderDto";
 import type SettlementOrderItemsCommand from "@/application/model/command/SettlementOrderItemsCommand";
+import type SettlementOrderFeeDetailDto from "@/application/model/dto/SettlementOrderFeeDetailDto";
+import type SettlementOrderFeeDetailsCommand from "@/application/model/command/SettlementOrderFeeDetailsCommand";
+import type SalesOrderVo from "@/application/model/vo/SalesOrderVo";
+import type PurchaseSettlementOtherFeeDto from "@/application/model/dto/PurchaseSettlementOtherFeeDto";
 
 const purchaseSettlementApi = {
   query(params: PurchaseSettlementQuery, page: PageQuery) {
@@ -23,14 +27,6 @@ const purchaseSettlementApi = {
     return http.get<PurchaseSettlementItemDto[]>("purchaseSettlement.items", params);
   },
 
-  adjustItems(settlementId: number, items: Array<{id: number; adjustedPrice: number | null; adjustedQuantity: number | null}>) {
-    return http.post<void>(`purchaseSettlement.adjustItems?settlementId=${settlementId}`, items);
-  },
-
-  listItems(settlementId: number) {
-    return http.get<PurchaseSettlementItemDto[]>("purchaseSettlement.items", {settlementId});
-  },
-
   createOrder(command: {settlementId: number; amount?: number | null; currency?: string; paymentMethod?: string; remark?: string | null}) {
     return http.post<SettlementOrderDto>("purchaseSettlement.createOrder", command);
   },
@@ -39,8 +35,8 @@ const purchaseSettlementApi = {
     return http.post<SettlementOrderDto>(`purchaseSettlement.submitOrder?orderId=${orderId}`);
   },
 
-  deleteOrder(orderId: number) {
-    return http.post<void>(`purchaseSettlement.deleteOrder?orderId=${orderId}`);
+  deleteOrder(orderId: number, settlementId: number) {
+    return http.post<void>(`purchaseSettlement.deleteOrder?orderId=${orderId}&settlementId=${settlementId}`);
   },
 
   complete(settlementId: number) {
@@ -57,6 +53,26 @@ const purchaseSettlementApi = {
 
   updateOtherFeeSettled(command: {settlementId: number; orderId: number; hasOtherFee: boolean}) {
     return http.post<void>("purchaseSettlement.updateOtherFeeSettled", command);
+  },
+
+  feeDetails(settlementOrderId: number) {
+    return http.get<SettlementOrderFeeDetailDto[]>("purchaseSettlement.feeDetails", {settlementOrderId});
+  },
+
+  saveOrderFeeDetails(command: SettlementOrderFeeDetailsCommand) {
+    return http.post<void>("purchaseSettlement.saveOrderFeeDetails", command);
+  },
+
+  deleteOrderFeeDetails(settlementId: number, settlementOrderId: number, detailIds: number[]) {
+    return http.post<void>(`purchaseSettlement.deleteOrderFeeDetails?settlementId=${settlementId}&settlementOrderId=${settlementOrderId}`, detailIds);
+  },
+
+  salesOrders(settlementId: number) {
+    return http.get<SalesOrderVo[]>("purchaseSettlement.salesOrders", {settlementId});
+  },
+
+  otherFees(settlementId: number) {
+    return http.get<PurchaseSettlementOtherFeeDto[]>("purchaseSettlement.otherFees", {settlementId});
   }
 };
 

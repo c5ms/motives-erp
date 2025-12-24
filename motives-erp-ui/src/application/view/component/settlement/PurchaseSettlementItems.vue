@@ -15,21 +15,21 @@
                 show-summary
                 :summary-method="summaryMethod"
                 native-scrollbar>
-        <el-table-column label="订单编号" prop="item.salesOrder.no" width="120"  v-slot="{row}">
+        <el-table-column label="订单编号" prop="item.salesOrder.no" width="120" fixed="left" v-slot="{row}">
           <span>{{ row.item.salesOrder?.no || '-' }}</span>
         </el-table-column>
-        <el-table-column label="款号" prop="item.salesOrder.styleNo" width="120"  v-slot="{row}">
+        <el-table-column label="款号" prop="item.salesOrder.styleNo" width="120" fixed="left" v-slot="{row}">
           <span>{{ row.item.salesOrder?.styleNo || '-' }}</span>
         </el-table-column>
-        <el-table-column label="客户订单号" prop="item.salesOrder.customerOrderNo" width="160"  v-slot="{row}">
+        <el-table-column label="客户订单号" prop="item.salesOrder.customerOrderNo" width="160" fixed="left" v-slot="{row}">
           <span>
             {{row.item.salesOrder.customerOrderNo + (row.item.salesOrder.customerOrderItemNo ? '-' + row.item.salesOrder.customerOrderItemNo : '') }}
           </span>
         </el-table-column>
-        <el-table-column label="物料" prop="item.supplierMaterial.name" width="130"  v-slot="{row}">
+        <el-table-column label="物料" prop="item.supplierMaterial.name" width="130" fixed="left" v-slot="{row}">
           <span>{{ row.item.supplierMaterial?.name || '-' }}</span>
         </el-table-column>
-        <el-table-column label="颜色" prop="item.supplierMaterial.name" width="130"  v-slot="{row}">
+        <el-table-column label="颜色" prop="item.supplierMaterial.name" width="130" fixed="left" v-slot="{row}">
           <span>{{ row.item.supplierMaterial?.name || '-' }}</span>
         </el-table-column>
         <el-table-column label="规格说明" prop="item.supplierMaterial.specification" width="160"  v-slot="{row}">
@@ -67,7 +67,7 @@
                          @change="() => onItemChanged(row)"/>
           <span v-else style="color: blue;"> {{row.item.adjustedPrice != null ? utils.formatter.money(row.item.adjustedPrice, {currency: settlement.currency}) : '输入单价'}} </span>
         </el-table-column>
-        <el-table-column label="结算总金额" prop="item.adjustedQuantity" width="100" align="right"  v-slot="{row}">
+        <el-table-column label="结算金额" prop="item.adjustedQuantity" width="100" align="right"  v-slot="{row}">
           <span v-if="row.item.adjustedPrice != null && row.item.adjustedQuantity != null">
             {{utils.formatter.money((row.item.adjustedPrice || 0) * (row.item.adjustedQuantity || 0), {currency: settlement.currency})}}
           </span>
@@ -80,7 +80,6 @@
           </el-button-group>
         </el-table-column>
       </el-table>
-      <purchase-settlement-stat-line :settlement="settlement"/>
     </div>
   </app-panel>
 </template>
@@ -99,8 +98,9 @@ import InlineEditor from "@/application/view/component/common/InlineEditor.vue";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import purchaseSettlementApi from "@/application/api/purchaseSettlementApi.ts";
 import utils from "@/framework/util/Utils.ts";
-import PurchaseSettlementStatLine from "@/application/view/component/settlement/PurchaseSettlementStatLine.vue";
 import type SettlementOrderItemsCommand from "@/application/model/command/SettlementOrderItemsCommand.ts";
+import SettlementOrderStatus from "@/application/model/enums/SettlementOrderStatus.ts";
+import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
 
 const props = defineProps<{
   settlement: PurchaseSettlementDto;
@@ -121,7 +121,7 @@ const currentOrder = computed(() => {
 });
 
 const canEdit = computed(() => {
-  return currentOrder.value?.status === 'DRAFT' && settlement.value?.status !== 'COMPLETED';
+  return currentOrder.value?.status === SettlementOrderStatus.UNSETTLED.name && settlement.value?.status !== SettlementStatus.COMPLETED.name && settlement.value?.status !== SettlementStatus.CANCEL.name;
 });
 
 const formatMoney = (amount?: number | null) => {
@@ -212,7 +212,7 @@ const summaryMethod = ({columns, data}: { columns: any[]; data: EditableItem<Pur
     } else if (columnLabel === '结算数量' && column.property === 'item.adjustedQuantity') {
       const total = data.reduce((sum, row) => sum + (row.item.adjustedQuantity ?? 0), 0)
       sums[index] = total
-    } else if (columnLabel === '结算总金额') {
+    } else if (columnLabel === '结算金额') {
       const totalAmount = data.reduce((sum, row) => {
         const price = row.item.adjustedPrice ?? 0
         const qty = row.item.adjustedQuantity ?? 0

@@ -12,6 +12,9 @@
         </template>
         <div>
           <el-form label-width="10em" class="pr-24">
+            <div class="mb-3">
+              <div class="text-sm font-semibold text-gray-700">结算项信息</div>
+            </div>
             <div class="grid grid-cols-4">
               <el-form-item label="采购单号">
                 <span>{{ purchaseSettlementDetail?.purchaseOrderNo || '-' }}</span>
@@ -36,37 +39,54 @@
               </el-form-item>
               <el-form-item label="结算类型">
                 <app-dict-render :dictionary="SysDictionary.PurchaseSettlementBizType" :value="purchaseSettlementDetail?.type"/>
-              </el-form-item>   
-              <el-form-item label="合同金额">
-                <span>{{ utils.formatter.money(purchaseSettlementDetail!.contractAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
               </el-form-item>
-              <el-form-item label="结算金额">
+              <el-form-item label="应付金额">
                 <span>{{ utils.formatter.money(purchaseSettlementDetail!.totalAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
               </el-form-item>
-              <el-form-item label="扣款金额">
-                <span>{{ utils.formatter.money(purchaseSettlementDetail!.deductionAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
+              <el-form-item label="结算金额">
+                <span>{{ utils.formatter.money(purchaseSettlementDetail!.settlementAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
               </el-form-item>
               <el-form-item label="补款金额">
                 <span>{{ utils.formatter.money(purchaseSettlementDetail!.additionAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
               </el-form-item>
-              <el-form-item label="应付金额">
-                <span>{{ utils.formatter.money(purchaseSettlementDetail!.payableAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
+              <el-form-item label="扣款金额">
+                <span>{{ utils.formatter.money(purchaseSettlementDetail!.deductionAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
               </el-form-item>
               <el-form-item label="已付金额">
                 <span>{{ utils.formatter.money(purchaseSettlementDetail!.paidAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
               </el-form-item>
-              <el-form-item label="未付金额">
-                <span>{{ utils.formatter.money(purchaseSettlementDetail!.unpaidAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
-              </el-form-item>
-              <el-form-item label="结算中金额">
-                <span>{{ utils.formatter.money(purchaseSettlementDetail!.pendingAmount!, {currency: purchaseSettlementDetail!.currency}) }}</span>
-              </el-form-item>
-              <el-form-item class="other-fee-form-item">
-                <div class="other-fee-checkbox-wrapper">
-                  <span class="checkbox-text">其他费用(勾选结算)</span>
-                  <el-checkbox :model-value="isOtherFeeSettled" @click="handleOtherFeeSettledClick" class="other-fee-checkbox" :disabled="!orderId || otherFeeSettledLoading.isLoading"/>
-                </div>
-              </el-form-item>
+            </div>
+            <div class="mt-4 border-t pt-4" v-if="currentOrder">
+              <div class="text-sm font-semibold mb-3 text-gray-700">结算单费用</div>
+              <div class="grid grid-cols-5">
+                <el-form-item label="结算金额">
+                  <span>{{ utils.formatter.money(currentOrder?.totalAmount || 0, {currency: purchaseSettlementDetail!.currency}) }}</span>
+                </el-form-item>
+                <el-form-item label="物料金额">
+                  <span>{{ utils.formatter.money(currentOrder?.amount || 0, {currency: purchaseSettlementDetail!.currency}) }}</span>
+                </el-form-item>
+                <el-form-item label="其他费用">
+                  <span>{{ utils.formatter.money(currentOrder?.otherAmount || 0, {currency: purchaseSettlementDetail!.currency}) }}</span>
+                </el-form-item>
+                <el-form-item label="补款金额">
+                  <span>{{ utils.formatter.money(currentOrder?.additionAmount || 0, {currency: purchaseSettlementDetail!.currency}) }}</span>
+                </el-form-item>
+                <el-form-item label="扣款金额">
+                  <span>{{ utils.formatter.money(currentOrder?.deductionAmount || 0, {currency: purchaseSettlementDetail!.currency}) }}</span>
+                </el-form-item>
+              </div>
+              <div class="mt-3" v-if="(purchaseSettlementDetail?.otherAmount || 0) > 0">
+                <el-form-item class="other-fee-form-item">
+                  <div class="other-fee-checkbox-wrapper">
+                    <span class="checkbox-text">其他费用:</span>
+                    <span class="checkbox-text">
+                      {{ utils.formatter.money(purchaseSettlementDetail!.otherAmount!, {currency: purchaseSettlementDetail!.currency}) }}
+                    </span>
+                    <span class="checkbox-text">(勾选结算)</span>
+                    <el-checkbox :model-value="isOtherFeeSettled" @click="handleOtherFeeSettledClick" class="other-fee-checkbox" :disabled="!orderId || otherFeeSettledLoading.isLoading"/>
+                  </div>
+                </el-form-item>
+              </div>
             </div>
           </el-form>
         </div>
@@ -81,6 +101,17 @@
             v-if="purchaseSettlementDetail"
             :settlement="purchaseSettlementDetail"
             :items="settlementItems"
+            :settlement-order-id="orderId"
+            @saved="loadPurchaseSettlement"
+          />
+        </el-tab-pane>
+        <el-tab-pane name="FEE_DETAIL">
+          <template #label>
+            <span>扣补款明细</span>
+          </template>
+          <purchase-settlement-fee-details
+            v-if="purchaseSettlementDetail"
+            :settlement="purchaseSettlementDetail"
             :settlement-order-id="orderId"
             @saved="loadPurchaseSettlement"
           />
@@ -119,8 +150,11 @@ import AppDictRender from "@/framework/component/AppDictRender.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import PurchaseSettlementItems from "@/application/view/component/settlement/PurchaseSettlementItems.vue";
+import PurchaseSettlementFeeDetails from "@/application/view/component/settlement/PurchaseSettlementFeeDetails.vue";
 import PurchaseSettlementOtherFeeItems from "@/application/view/component/settlement/PurchaseSettlementOtherFeeItems.vue";
 import {useLoading} from "@/framework/util/UseLoading.ts";
+import SettlementOrderStatus from "@/application/model/enums/SettlementOrderStatus.ts";
+import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
 
 const props = defineProps<{
   id: number;
@@ -146,7 +180,7 @@ const currentOrder = computed(() => {
 });
 
 const canSubmit = computed(() => {
-  return currentOrder.value?.status === 'DRAFT' && purchaseSettlementDetail.value?.status !== 'COMPLETED';
+  return currentOrder.value?.status === SettlementOrderStatus.UNSETTLED.name && purchaseSettlementDetail.value?.status !== SettlementStatus.COMPLETED.name && purchaseSettlementDetail.value?.status !== SettlementStatus.CANCEL.name;
 });
 
 const isOtherFeeSettled = computed({
@@ -165,7 +199,7 @@ const handleOtherFeeSettledClick = async (event: Event) => {
   if (!orderId.value || !purchaseSettlementDetail.value?.id) {
     return;
   }
-  if (currentOrder.value?.status !== 'DRAFT' || purchaseSettlementDetail.value?.status === 'COMPLETED') {
+  if (currentOrder.value?.status !== SettlementOrderStatus.UNSETTLED.name || purchaseSettlementDetail.value?.status === SettlementStatus.COMPLETED.name || purchaseSettlementDetail.value?.status === SettlementStatus.CANCEL.name) {
     return;
   }
   const currentValue = isOtherFeeSettled.value;
@@ -217,8 +251,10 @@ const loadPurchaseSettlement = async () => {
     purchaseSettlementDetail.value = purchaseSettlement || null;
     if (purchaseSettlement?.id) {
       settlementItems.value = await purchaseSettlementApi.items(purchaseSettlement.id, orderId.value);
+      otherFees.value = await purchaseSettlementApi.otherFees(purchaseSettlement.id);
     } else {
       settlementItems.value = [];
+      otherFees.value = [];
     }
 
     if (orderId.value) {
@@ -230,34 +266,6 @@ const loadPurchaseSettlement = async () => {
         router.replace({query: {id: props.id}});
       }
     }
-
-    // TODO 后续接入后端真实数据，目前为演示使用的假数据
-    otherFees.value = [
-      {
-        id: 1,
-        settlementId: purchaseSettlement?.id,
-        feeName: '报关费',
-        styleNo: purchaseSettlement?.purchaseContractNo || purchaseSettlement?.purchaseOrderNo || '',
-        amount: 100,
-        remark: '示例报关费用'
-      },
-      {
-        id: 2,
-        settlementId: purchaseSettlement?.id,
-        feeName: '检测费',
-        styleNo: purchaseSettlement?.purchaseContractNo || purchaseSettlement?.purchaseOrderNo || '',
-        amount: 50,
-        remark: '示例第三方检测费用'
-      },
-      {
-        id: 3,
-        settlementId: purchaseSettlement?.id,
-        feeName: '其他服务费',
-        styleNo: purchaseSettlement?.purchaseContractNo || purchaseSettlement?.purchaseOrderNo || '',
-        amount: 80,
-        remark: '示例其他费用'
-      }
-    ];
   } catch (error) {
     console.error('加载采购结算失败:', error);
     Notifier.messageError('加载采购结算失败');

@@ -6,15 +6,27 @@
    <div class="relative">
     <el-table :data="orders" border empty-text="暂无结算单" native-scrollbar row-key="id" show-overflow-tooltip :row-class-name="getRowClassName" style="width: 100%">
       <el-table-column label="结算编号" prop="no" width="160" :formatter="appGridFormatter.link(handleViewOrder)"/>
-      <el-table-column label="结算金额" prop="amount" width="140" align="right" v-slot="{row}">
+      <el-table-column label="结算金额" prop="totalAmount" width="140" align="right" v-slot="{row}">
+        <span>{{ utils.formatter.money(row.totalAmount || 0, {currency: row.currency || currency}) }}</span>
+      </el-table-column>
+      <el-table-column label="物料金额" prop="amount" width="120" align="right" v-slot="{row}">
         <span>{{ utils.formatter.money(row.amount || 0, {currency: row.currency || currency}) }}</span>
+      </el-table-column>
+      <el-table-column label="其他费用" prop="otherAmount" width="120" align="right" v-slot="{row}">
+        <span>{{ utils.formatter.money(row.otherAmount || 0, {currency: row.currency || currency}) }}</span>
+      </el-table-column>
+      <el-table-column label="补款金额" prop="additionAmount" width="120" align="right" v-slot="{row}">
+        <span>{{ utils.formatter.money(row.additionAmount || 0, {currency: row.currency || currency}) }}</span>
+      </el-table-column>
+      <el-table-column label="扣款金额" prop="deductionAmount" width="120" align="right" v-slot="{row}">
+        <span>{{ utils.formatter.money(row.deductionAmount || 0, {currency: row.currency || currency}) }}</span>
       </el-table-column>
       <el-table-column label="结算币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(bizDictionary.Currency)"/>
       <el-table-column label="结算状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SettlementOrderStatus)"/>
       <el-table-column label="结算时间" prop="createAt" width="160"  :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
       <el-table-column label="操作" width="150" fixed="right" align="center" v-slot="{row}">
-        <el-button type="success" :icon="Check" @click="handleSubmit(row)" :loading="loading.isLoading" :disabled="row.status !== 'DRAFT' || settlementStatus === 'COMPLETED'">提交</el-button>
-        <el-button type="danger" :icon="Delete" @click="handleDelete(row)" :loading="loading.isLoading" :disabled="settlementStatus === 'COMPLETED' && row.status !== 'DRAFT'">删除</el-button>
+        <el-button type="success" :icon="Check" @click="handleSubmit(row)" :loading="loading.isLoading" :disabled="row.status !== SettlementOrderStatus.UNSETTLED.name || settlementStatus === SettlementStatus.COMPLETED.name || settlementStatus === SettlementStatus.CANCEL.name">提交</el-button>
+        <el-button type="danger" :icon="Delete" @click="handleDelete(row)" :loading="loading.isLoading" :disabled="settlementStatus === SettlementStatus.COMPLETED.name || settlementStatus === SettlementStatus.CANCEL.name">删除</el-button>
       </el-table-column>
     </el-table>
    </div>
@@ -34,6 +46,8 @@ import {SystemFormats} from "@/application/common/const.ts";
 import purchaseSettlementApi from "@/application/api/purchaseSettlementApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
+import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
+import SettlementOrderStatus from "@/application/model/enums/SettlementOrderStatus.ts";
 
 const props = defineProps<{
   orders: SettlementOrderDto[];
@@ -73,13 +87,13 @@ const handleSubmit = async (row: SettlementOrderDto) => {
 }
 
 const handleDelete = async (row: SettlementOrderDto) => {
-  if (!row.id) {
+  if (!row.id || !props.settlementId) {
     return
   }
   await Notifier.messageConfirm('确认删除该结算单吗？')
   try {
     loading.startLoading()
-    await purchaseSettlementApi.deleteOrder(row.id)
+    await purchaseSettlementApi.deleteOrder(row.id, props.settlementId)
     Notifier.messageSuccess('删除成功')
     emits('saved')
   } catch (error) {
