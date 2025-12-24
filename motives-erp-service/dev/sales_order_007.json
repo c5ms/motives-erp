@@ -1,10 +1,10 @@
 {
   "orderDate": "2024-01-30",
-  "styleNo": "STYLE-2024-107",
+  "styleNo": "SL-107",
   "styleDescription": "牛仔裤 - 2024春夏款",
   "orderType": "DOMESTIC",
-  "customerOrderNo": "CUST-ORD-2024-107",
-  "customerOrderItemNo": "ITEM-002",
+  "customerOrderNo": "CST-107",
+  "customerOrderItemNo": "002",
   "budget": {
     "processingFee": 18.28,
     "materialFee": 25.21,

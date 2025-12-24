@@ -3,7 +3,9 @@ package com.motiveschina.erp.application.service;
 import cn.hutool.core.collection.CollectionUtil;
 import com.motiveschina.erp.application.model.dto.MaterialScheduleDto;
 import com.motiveschina.erp.application.model.query.MaterialScheduleQuery;
+import com.motiveschina.erp.application.service.support.ColorUtils;
 import com.motiveschina.erp.application.service.support.MaterialPlanManagerV2;
+import com.motiveschina.erp.application.service.support.SizeUtils;
 import com.motiveschina.erp.domain.common.material.SupplierMaterialRepository;
 import com.motiveschina.erp.domain.common.partner.SupplierRepository;
 import com.motiveschina.erp.domain.plan.materialv2.*;
@@ -57,8 +59,8 @@ public class MaterialScheduleService {
             .withTimeLimitation(dto.getDeliveryDate())
             .withUnitPrice(dto.getUnitPrice(), dto.getCurrency())
             .withSupplierMaterial(scheduleSupplierMaterial)
-            .withSupplierMaterialColor(dto.getSupplierMaterialColor())
-            .withSupplierMaterialSize(dto.getSupplierMaterialSize())
+            .withSupplierMaterialColor(ColorUtils.normalizeChineseColor(dto.getSupplierMaterialColor()))
+            .withSupplierMaterialSize(SizeUtils.normalizeSize(dto.getSupplierMaterialSize()))
             .withItemLevel(itemLevel);
 
         var items = new ArrayList<MaterialScheduleItem>();

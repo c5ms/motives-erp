@@ -1,10 +1,10 @@
 {
   "orderDate": "2024-05-21",
-  "styleNo": "STYLE-2024-102",
+  "styleNo": "SL-102",
   "styleDescription": "T恤 - 2024冬季款",
   "orderType": "DOMESTIC",
-  "customerOrderNo": "CUST-ORD-2024-102",
-  "customerOrderItemNo": "ITEM-001",
+  "customerOrderNo": "CST-102",
+  "customerOrderItemNo": "001",
   "budget": {
     "processingFee": 23.68,
     "materialFee": 31.5,

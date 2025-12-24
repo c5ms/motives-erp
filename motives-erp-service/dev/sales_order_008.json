@@ -1,10 +1,10 @@
 {
   "orderDate": "2024-03-06",
-  "styleNo": "STYLE-2024-108",
+  "styleNo": "SL-108",
   "styleDescription": "运动服 - 2024春夏款",
   "orderType": "FOREIGN",
-  "customerOrderNo": "CUST-ORD-2024-108",
-  "customerOrderItemNo": "ITEM-001",
+  "customerOrderNo": "CST-108",
+  "customerOrderItemNo": "001",
   "budget": {
     "processingFee": 14.46,
     "materialFee": 19.23,

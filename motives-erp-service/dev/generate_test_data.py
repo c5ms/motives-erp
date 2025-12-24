@@ -73,28 +73,28 @@ def generate_quotation(index):
     """生成报价单"""
     product_cn, product_en = random.choice(PRODUCTS)
     season = random.choice(SEASONS)
-    style_no = f"STYLE-2024-{index:03d}"
-    
+    style_no = f"SL-{index:03d}"
+
     num_items = random.randint(2, 5)
     items = []
     used_colors = set()
-    
+
     for i in range(num_items):
         # 确保颜色不重复
         color_cn = random.choice(COLORS_CN)
         while color_cn in used_colors:
             color_cn = random.choice(COLORS_CN)
         used_colors.add(color_cn)
-        
+
         color_en = COLORS_EN[COLORS_CN.index(color_cn)]
         currency = random.choice(CURRENCIES)
         incoterms = random.choice(INCOTERMS)
-        
+
         qty = random.randint(300, 2000)
         unit_cost = round(random.uniform(15.0, 100.0), 2)
         unit_price = round(unit_cost * random.uniform(1.2, 1.8), 2)
         is_return = random.choice([True, False]) if i > 0 else False
-        
+
         items.append({
             "color": color_cn,
             "qty": qty,
@@ -105,7 +105,7 @@ def generate_quotation(index):
             "incoterms": incoterms,
             "remark": f"{color_cn}款"
         })
-    
+
     return {
         "styleNo": style_no,
         "season": season,
@@ -120,9 +120,9 @@ def generate_sales_order(index):
     """生成订单"""
     product_cn, product_en = random.choice(PRODUCTS)
     season = random.choice(SEASONS)
-    style_no = f"STYLE-2024-{index:03d}"
+    style_no = f"SL-{index:03d}"
     order_type = random.choice(["DOMESTIC", "FOREIGN"])
-    
+
     # 根据订单类型选择币种和地址
     if order_type == "DOMESTIC":
         currency = "CNY"
@@ -132,23 +132,23 @@ def generate_sales_order(index):
         currency = random.choice(["USD", "EUR"])
         address = random.choice(ADDRESSES)  # 可以是任何地址
         payment_method = random.choice(["T/T", "L/C", "D/P"])
-    
+
     # 生成日期
     base_date = datetime(2024, 1, 1)
     order_date = base_date + timedelta(days=random.randint(0, 180))
     delivery_date = order_date + timedelta(days=random.randint(60, 120))
-    
+
     # 选择尺码
     if "裤" in product_cn or "牛仔裤" in product_cn:
         sizes = random.sample(SIZES_PANTS, k=random.randint(3, 5))
     else:
         sizes = random.sample(SIZES_CLOTHING, k=random.randint(3, 6))
-    
+
     # 生成颜色
     num_colors = random.randint(2, 4)
     selected_colors = random.sample(list(zip(COLORS_CN, COLORS_EN)), k=num_colors)
     colors_cn = [c[0] for c in selected_colors]
-    
+
     # 生成预算
     unit_price = round(random.uniform(30.0, 150.0), 2)
     processing_fee = round(unit_price * random.uniform(0.2, 0.4), 2)
@@ -157,21 +157,21 @@ def generate_sales_order(index):
     management_fee = round(unit_price * random.uniform(0.05, 0.1), 2)
     other_fee = round(unit_price * random.uniform(0.02, 0.05), 2)
     budget_unit_price = round(processing_fee + material_fee + shipping_fee + management_fee + other_fee, 2)
-    
+
     # 生成订单明细
     items = []
     color_index = 0
     for color_cn, color_en in selected_colors:
         color_code = generate_color_code(color_cn, color_index)
         color_index += 1
-        
+
         # 每个颜色选择部分尺码
         color_sizes = random.sample(sizes, k=random.randint(2, len(sizes)))
-        
+
         for size in color_sizes:
             original_quantity = random.randint(100, 800)
             cutting_quantity = random.randint(original_quantity // 20, original_quantity // 10)
-            
+
             items.append({
                 "color": color_cn,
                 "colorEn": color_en,
@@ -181,16 +181,16 @@ def generate_sales_order(index):
                 "cuttingQuantity": cutting_quantity,
                 "remark": f"{color_cn}{size}码"
             })
-    
+
     incoterms = random.choice(INCOTERMS)
-    
+
     return {
         "orderDate": order_date.strftime("%Y-%m-%d"),
         "styleNo": style_no,
         "styleDescription": f"{product_cn} - {season}款",
         "orderType": order_type,
-        "customerOrderNo": f"CUST-ORD-2024-{index:03d}",
-        "customerOrderItemNo": f"ITEM-{random.randint(1, 3):03d}",
+        "customerOrderNo": f"CST-{index:03d}",
+        "customerOrderItemNo": f"{random.randint(1, 3):03d}",
         "budget": {
             "processingFee": processing_fee,
             "materialFee": material_fee,
@@ -219,14 +219,14 @@ def main():
     """生成50条测试数据"""
     import os
     random.seed(42)  # 设置随机种子以便结果可重现
-    
+
     # 获取脚本所在目录
     script_dir = os.path.dirname(os.path.abspath(__file__))
-    
+
     # 生成30个报价单和20个订单
     quotation_count = 30
     order_count = 20
-    
+
     # 生成报价单
     for i in range(1, quotation_count + 1):
         data = generate_quotation(i)
@@ -234,7 +234,7 @@ def main():
         with open(filename, 'w', encoding='utf-8') as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
         print(f"生成: {os.path.basename(filename)}")
-    
+
     # 生成订单
     for i in range(1, order_count + 1):
         data = generate_sales_order(i + 100)  # 使用不同的编号避免冲突
@@ -242,7 +242,7 @@ def main():
         with open(filename, 'w', encoding='utf-8') as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
         print(f"生成: {os.path.basename(filename)}")
-    
+
     print(f"\n完成！共生成 {quotation_count} 个报价单和 {order_count} 个订单，总计 {quotation_count + order_count} 条数据。")
 
 if __name__ == "__main__":

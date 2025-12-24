@@ -1,10 +1,10 @@
 {
   "orderDate": "2024-03-02",
-  "styleNo": "STYLE-2024-116",
+  "styleNo": "SL-116",
   "styleDescription": "短裤 - 2024春季款",
   "orderType": "FOREIGN",
-  "customerOrderNo": "CUST-ORD-2024-116",
-  "customerOrderItemNo": "ITEM-001",
+  "customerOrderNo": "CST-116",
+  "customerOrderItemNo": "001",
   "budget": {
     "processingFee": 22.6,
     "materialFee": 32.83,

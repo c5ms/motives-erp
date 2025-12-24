@@ -22,7 +22,7 @@
         <span>+</span>
         <span class="text-orange-600 font-semibold">{{ plan.salesOrderMaterial?.lossRate }}%</span>
         <span>=</span>
-        <span class="text-orange-600 font-semibold">{{ (plan.salesOrderMaterial?.consumption || 0) + (plan.salesOrderMaterial?.lossRate ?? 0) / 100 }}</span>
+        <span class="text-orange-600 font-semibold">{{ utils.formatter.number((plan.salesOrderMaterial?.consumption || 0) + (plan.salesOrderMaterial?.lossRate ?? 0) / 100, {digits: 2}) }}</span>
       </div>
       <div class="flex items-center ">
         <span class="text-gray-500">成分：</span>
@@ -38,6 +38,7 @@ import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import utils from "@/framework/util/Utils.ts";
 
 defineProps<{
   plan: MaterialPlanDtoV2;

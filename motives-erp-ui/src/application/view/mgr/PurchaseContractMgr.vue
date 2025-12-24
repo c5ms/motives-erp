@@ -68,7 +68,7 @@
             <app-dict-select v-model="contractCreator.data.materialCategory" :dictionary="SysDictionary.MaterialCategory" :disabled="contractCreator.isEdit" placeholder="请选择物料类别"/>
           </el-form-item>
           <el-form-item label="合同条款" prop="clauseId">
-            <clause-select v-model="contractCreator.data.clauseId" :disabled="contractCreator.isEdit" placeholder="请选择合同条款" @change="handleClauseChange"/>
+            <clause-select v-model="contractCreator.data.clauseId" :disabled="contractCreator.isEdit" placeholder="请选择合同条款" :type="ClauseType.PURCHASE_CONTRACT.name" @change="handleClauseChange"/>
           </el-form-item>
         </div>
       </el-form>
@@ -113,6 +113,7 @@ import {SystemFormats} from "@/application/common/const.ts";
 import purchaseContractUtils from "@/application/service/PurchaseContractService.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
+import ClauseType from "@/application/model/enums/ClauseType.ts";
 
 const contractGrid = useDataGrid<PurchaseContractDto>();
 const contractGridParams = useDataGridParams<PurchaseContractQuery>({})

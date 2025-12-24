@@ -1,7 +1,7 @@
 <template>
   <app-panel title="合同汇总" :icon="List">
     <el-table :data="summaryList" empty-text="暂无汇总数据" native-scrollbar row-key="id" show-overflow-tooltip>
-      <el-table-column label="物料名称/分类" align="left" width="150" v-slot="{row}">
+      <el-table-column label="物料名称/分类" align="left" min-width="150" v-slot="{row}">
         <div v-if="row.material" class="space-y-1">
           <div class="font-semibold">{{ row.material.name || '' }}</div>
           <div class="flex items-center gap-1 text-sm">
@@ -12,7 +12,7 @@
           </div>
         </div>
       </el-table-column>
-      <el-table-column label="品名" width="400" align="left" v-slot="{row}">
+      <el-table-column label="品名" min-width="400" align="left" v-slot="{row}">
         <div v-if="row.supplierMaterial" class="text-sm space-y-0.5 grid grid-cols-2">
           <div><span class="text-gray-600 ">品名：</span> <span class="text-blue-700 font-semibold"> {{ row.supplierMaterial.name || '' }} </span></div>
           <div><span class="text-gray-600">品号：</span> <span class="text-blue-700 font-semibold"> {{ row.supplierMaterial.supplierProductNo || '' }} </span></div>
@@ -49,7 +49,7 @@
           </div>
         </div>
       </el-table-column>
-      <el-table-column label="数量 x 单价 = 金额" align="right" v-slot="{row}">
+      <el-table-column label="数量 x 单价 = 金额" min-width="200" align="right" v-slot="{row}">
         <span v-if="row.quantity != null && row.price != null && row.supplierMaterial?.unit" class="text-blue-700 font-semibold">
           {{ formatQuantityPrice(row.quantity, row.price, row.supplierMaterial.unit) }}
         </span>

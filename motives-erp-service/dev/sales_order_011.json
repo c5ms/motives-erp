@@ -1,10 +1,10 @@
 {
   "orderDate": "2024-04-27",
-  "styleNo": "STYLE-2024-111",
+  "styleNo": "SL-111",
   "styleDescription": "卫衣 - 2024冬季款",
   "orderType": "DOMESTIC",
-  "customerOrderNo": "CUST-ORD-2024-111",
-  "customerOrderItemNo": "ITEM-001",
+  "customerOrderNo": "CST-111",
+  "customerOrderItemNo": "001",
   "budget": {
     "processingFee": 30.91,
     "materialFee": 26.28,

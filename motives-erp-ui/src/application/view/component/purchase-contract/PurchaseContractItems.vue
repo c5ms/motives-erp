@@ -21,10 +21,7 @@
       <el-table-column label="订单交期" width="100" align="center" v-slot="{row}">
         <span>{{ row.salesOrder?.deliveryDate ? utils.formatter.date(row.salesOrder.deliveryDate, SystemFormats.date) : '-' }}</span>
       </el-table-column>
-      <el-table-column label="供应商" width="150" v-slot="{row}">
-        <span>{{ props.supplierName || '-' }}</span>
-      </el-table-column>
-      <el-table-column label="供应品名" prop="supplierMaterial.name" width="150"/>
+      <el-table-column label="供应品名" prop="supplierMaterial.name" />
       <el-table-column label="供应品号" prop="supplierMaterial.supplierProductNo" width="150"/>
       <el-table-column label="采购单位" prop="supplierMaterial.unit" width="100" align="center" :formatter="appGridFormatter.dict(BizDictionary.MaterialUnit, true)"/>
       <el-table-column label="采购数量" prop="quantity" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
@@ -59,7 +56,7 @@
         </el-table-column>
         <el-table-column label="订单款号" prop="salesOrder.styleNo" width="100"/>
         <el-table-column label="供应商名称" width="150" v-slot="{row}">
-          <span>{{ row.supplier?.name || '-' }}</span>
+          <span>{{ row.supplier?.shortName || '-' }}</span>
         </el-table-column>
         <el-table-column label="供应品名" prop="supplierMaterial.name" width="150" v-slot="{row}">
           <span v-if="row.supplierMaterial">{{ row.supplierMaterial.name }}</span>
