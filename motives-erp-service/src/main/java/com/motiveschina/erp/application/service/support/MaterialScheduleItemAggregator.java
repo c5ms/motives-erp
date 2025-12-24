@@ -106,6 +106,7 @@ public class MaterialScheduleItemAggregator {
         merged.setSupplierMaterialSize(existing.getSupplierMaterialSize());
         merged.setPrice(weightedAveragePrice);
         merged.setQuantity(totalQty);
+        merged.setUnitLabel(existing.getUnitLabel());
         return merged;
     }
 
@@ -130,6 +131,8 @@ public class MaterialScheduleItemAggregator {
         summary.setSupplierMaterialSize(context.item.getSupplierMaterialSize());
         summary.setPrice(context.item.getUnitPrice());
         summary.setQuantity(Optional.ofNullable(context.item.getQuantity()).orElse(BigDecimal.ZERO));
+        String unit = supplierMaterial != null ? supplierMaterial.getUnit() : null;
+        summary.setUnitLabel(getDictLabel(DICTIONARY_MATERIAL_UNIT, unit));
         return summary;
     }
 
@@ -150,11 +153,9 @@ public class MaterialScheduleItemAggregator {
     }
 
     private static class ScheduleItemContext {
-        final MaterialSchedule schedule;
         final MaterialScheduleItem item;
 
         ScheduleItemContext(MaterialSchedule schedule, MaterialScheduleItem item) {
-            this.schedule = schedule;
             this.item = item;
         }
     }

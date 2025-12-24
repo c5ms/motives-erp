@@ -26,6 +26,11 @@ export interface PurchaseContractDto {
   taxRate?: number;
   currency?: string;
   materialCategory?: string;
+  purchaseType?: string;
+  purpose?: string;
+  contractTerm?: string;
+  incoterms?: string;
+  lightSource?: string;
   totalAmountWithTax?: number;
   totalAmount?: number;
   taxAmount?: number;

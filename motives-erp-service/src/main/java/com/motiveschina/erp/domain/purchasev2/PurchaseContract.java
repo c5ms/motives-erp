@@ -5,7 +5,10 @@ import com.motiveschina.erp.domain.common.company.CompanyProfile;
 import com.motiveschina.erp.domain.common.file.SysFile;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.partner.Supplier;
+import com.motiveschina.erp.domain.plan.materialv2.MaterialSchedule;
 import com.motiveschina.erp.domain.plan.materialv2.MaterialScheduleItem;
+import com.motiveschina.erp.domain.purchase.PurchasePurpose;
+import com.motiveschina.erp.domain.purchase.PurchaseType;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
@@ -18,7 +21,6 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
-import com.motiveschina.erp.domain.plan.materialv2.MaterialSchedule;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -40,6 +42,9 @@ public class PurchaseContract extends AbstractDomainRoot {
     @Column(name = "no", unique = true, length = 50)
     private No no;
 
+    /**
+     * 供应商
+     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supplier_id", nullable = false)
     private Supplier supplier;
@@ -56,35 +61,95 @@ public class PurchaseContract extends AbstractDomainRoot {
     @Column(name = "currency", nullable = false, length = 50)
     private String currency;
 
+    /**
+     * 合同文件
+     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "contract_file_id")
     private SysFile contractFile;
 
+    /**
+     * 公司抬头
+     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "company_profile_id")
     private CompanyProfile companyProfile;
 
+    /**
+     * 合同条款
+     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "clause_id")
     private Clause clause;
 
+    /**
+     *合同条款内容
+     */
     @Lob
     @Column(name = "clause_content", columnDefinition = "text")
     private String clauseContent;
 
+    /**
+     * 签单地点
+     */
     @Column(name = "signing_place", length = 50)
     private String signingPlace;
 
+    /**
+     * 自定义合同编号
+     */
     @Column(name = "custom_contract_no", length = 50)
     private String customContractNo;
 
+    /**
+     * 付款方式
+     */
     @Column(name = "payment_method", length = 50)
     private String paymentMethod;
 
+    /**
+     * 采购类别
+     */
     @Enumerated(EnumType.STRING)
     @Column(name = "material_category", length = 20)
     private MaterialCategory materialCategory;
 
+    /**
+     * 采购方式
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "purchase_type", nullable = false, length = 20)
+    private PurchaseType purchaseType;
+
+    /**
+     * 采购目的
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "purpose", nullable = false, length = 20)
+    private PurchasePurpose purpose;
+
+    /**
+     * 合同账期
+     */
+    @Column(name = "contract_term", nullable = false, length = 50)
+    private String contractTerm;
+
+    /**
+     * 价格条款
+     */
+    @Column(name = "incoterms", nullable = false, length = 50)
+    private String incoterms;
+
+    /**
+     * 对色光源
+     */
+    @Column(name = "light_source", length = 50)
+    private String lightSource;
+
+
+    /**
+     * 采购费用
+     */
     @Embedded
     private PurchaseFee purchaseFee = PurchaseFee.empty();
 
