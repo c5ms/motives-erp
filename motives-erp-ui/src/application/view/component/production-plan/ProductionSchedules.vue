@@ -71,7 +71,7 @@
             <el-input-number v-model="scheduleEditor.data.unitPrice" align="left" :precision="2" :min="0" :controls="false" :disabled="scheduleEditor.isEdit || !canSchedule"/>
           </el-form-item>
           <el-form-item label="排产项目" v-if="scheduleEditor.data.items && scheduleEditor.data.items.length > 0">
-            <el-table :data="scheduleEditor.data.items" border stripe size="small">
+            <el-table :data="scheduleEditor.data.items" border stripe >
               <el-table-column label="颜色" prop="salesOrderItem.color" width="60" align="center" class-name="font-semibold"/>
               <el-table-column label="尺码" prop="salesOrderItem.size" width="60" align="center" class-name="font-semibold"/>
               <el-table-column label="订单数量" prop="salesOrderItem.totalQuantity" width="80" align="right" class-name="text-gray-600"/>
@@ -257,7 +257,7 @@ const handleMaxSchedule = () => {
   }
   scheduleEditor.data.items?.forEach((item: ProductionScheduleItemDto) => {
     const pendingQty = (item.planItem?.demand || 0) - (item.planItem?.scheduled || 0);
-    if (scheduleEditor.isEdit) {
+    if (!!item.id) {
       // 已保存的数据：当前排产数量 + 待排数量
       item.quantity = (item.quantity || 0) + Math.max(0, pendingQty);
     } else {

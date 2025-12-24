@@ -9,11 +9,11 @@
         :class="progressColorClass"
         :style="{ width: `${Math.min(percentage, 100)}%` }"
       />
-      <div class="absolute inset-0 flex items-center justify-between px-2 text-xs  z-10">
-        <span v-if="showOverflowWarning" class="font-semibold text-gray-600">
+      <div class="absolute inset-0 flex items-center justify-between px-2 text-xs z-10" :class="textColorClass">
+        <span v-if="showOverflowWarning" class="font-semibold">
           +{{ formatNumber(overflowRatio) }}%
         </span>
-        <span class="ml-auto  text-gray-600">{{ formatNumber(value) }}/{{ formatNumber(total) }}</span>
+        <span class="ml-auto">{{ formatNumber(value) }}/{{ formatNumber(total) }}</span>
       </div>
     </div>
   </div>
@@ -53,17 +53,35 @@ const showOverflowWarning = computed(() => {
 });
 
 const progressColorClass = computed(() => {
-  if (percentage.value < 100) {
-    return 'bg-sky-500';
-  }
-  if (!isOverflow.value) {
+  const pct = percentage.value;
+  if (pct >= 100 && !isOverflow.value) {
     return 'bg-green-500';
   }
-  const ratio = overflowRatio.value;
-  if (ratio <= 3) return ['bg-green-500', 'text-black'];
-  if (ratio <= 7) return ['bg-orange-500', 'text-white'];
-  if (ratio <= 10) return ['bg-red-500', 'text-white'];
-  return ['bg-red-600', 'text-white'];
+  if (isOverflow.value) {
+    const ratio = overflowRatio.value;
+    if (ratio <= 3) return 'bg-orange-500';
+    if (ratio <= 7) return 'bg-red-500';
+    if (ratio <= 10) return 'bg-red-600';
+    return 'bg-red-700';
+  }
+  if (pct >= 75) return 'bg-blue-600';
+  if (pct >= 50) return 'bg-blue-500';
+  if (pct >= 25) return 'bg-blue-400';
+  return 'bg-blue-300';
+});
+
+const textColorClass = computed(() => {
+  const pct = percentage.value;
+  if (isOverflow.value) {
+    return 'text-white';
+  }
+  if (pct >= 100) {
+    return 'text-gray-800';
+  }
+  if (pct >= 50) {
+    return 'text-white';
+  }
+  return 'text-gray-800';
 });
 
 const formatNumber = (num: number) => {

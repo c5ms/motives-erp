@@ -38,7 +38,7 @@
       <template #data>
         <el-table height="100%" row-key="id" border :data="productionPlanGrid.rows" highlight-current-row show-overflow-tooltip>
           <el-table-column type="expand"  v-slot="{row}">
-            <div class="p-8 px-16 bg-blue-100">
+            <div class="p-4 pl-30 bg-blue-100">
               <el-tabs type="border-card" >
                 <el-tab-pane label="排产" >
                   <production-schedules :plan="row"  @changed="handleRefreshSchedule(row)"/>
