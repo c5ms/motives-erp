@@ -37,14 +37,14 @@
         </div>
       </el-table-column>
       <el-table-column label="送货单号" prop="item.no" width="120"/>
-      <el-table-column label="状态" prop="item.status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialDeliveryNotesStatus)"/>
-      <el-table-column label="目的地类型" prop="item.destinationType" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialDeliveryDestinationType)"/>
+      <el-table-column label="状态" prop="item.status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchaseDeliveryNotesStatus)"/>
+      <el-table-column label="目的地类型" prop="item.destinationType" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchaseDeliveryDestinationType)"/>
       <el-table-column label="收货方" prop="item.consignee" min-width="120"/>
       <el-table-column label="到货日期" prop="item.deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
       <el-table-column label="地址" prop="item.address" min-width="150" show-overflow-tooltip/>
       <el-table-column label="电话" prop="item.tel" width="100"/>
       <el-table-column label="联系人" prop="item.contact" width="80"/>
-      <el-table-column label="送货进展" prop="item.deliveryProgress" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialDeliveryProgress)"/>
+      <el-table-column label="送货进展" prop="item.deliveryProgress" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchaseDeliveryProgress)"/>
       <el-table-column label="操作" width="280" align="center" fixed="right" v-slot="{row}">
         <el-button-group>
           <el-button type="primary" :icon="Edit" @click="handleEdit(row)" :disabled="row.isEditing || !purchaseDeliveryNotesService.canEdit(row.item)" size="small" v-if="purchaseDeliveryNotesService.canEdit(row.item)"/>
@@ -63,7 +63,7 @@
             <el-input v-model.trim="editingNote.no" maxlength="50" clearable :placeholder="editingNote?.id ? '请输入送货单号' : '系统生成送货单号'" :disabled="!editingNote?.id"/>
           </el-form-item>
           <el-form-item label="目的地类型" prop="destinationType">
-            <app-dict-select v-model="editingNote.destinationType" :dictionary="SysDictionary.MaterialDeliveryDestinationType" placeholder="请选择目的地类型" @change="handleDestinationTypeChange"/>
+            <app-dict-select v-model="editingNote.destinationType" :dictionary="SysDictionary.PurchaseDeliveryDestinationType" placeholder="请选择目的地类型" @change="handleDestinationTypeChange"/>
           </el-form-item>
           <el-form-item label="工厂" prop="factoryId" :rules="[{required:true,message:'工厂必填'}]">
             <el-select v-model="editingNote.factoryId" filterable placeholder="请选择工厂" style="width: 100%" @focus="loadFactories" @change="handleFactoryChange">
@@ -174,9 +174,9 @@ import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
-import MaterialDeliveryNotesStatus from "@/application/model/enums/MaterialDeliveryNotesStatus.ts";
-import MaterialDeliveryProgress from "@/application/model/enums/MaterialDeliveryProgress.ts";
-import MaterialDeliveryDestinationType from "@/application/model/enums/MaterialDeliveryDestinationType.ts";
+import PurchaseDeliveryNotesStatus from "@/application/model/enums/PurchaseDeliveryNotesStatus.ts";
+import PurchaseDeliveryProgress from "@/application/model/enums/PurchaseDeliveryProgress.ts";
+import PurchaseDeliveryDestinationType from "@/application/model/enums/PurchaseDeliveryDestinationType.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import type {FormInstance} from "element-plus";
@@ -370,9 +370,9 @@ const handleAdd = () => {
   }
   editingNote.value = {
     purchaseContractId: contract.value.id,
-    destinationType: MaterialDeliveryDestinationType.FACTORY.name,
-    deliveryProgress: MaterialDeliveryProgress.NOT_SENT.name,
-    status: MaterialDeliveryNotesStatus.DRAFT.name,
+    destinationType: PurchaseDeliveryDestinationType.FACTORY.name,
+    deliveryProgress: PurchaseDeliveryProgress.NOT_SENT.name,
+    status: PurchaseDeliveryNotesStatus.DRAFT.name,
     items: []
   }
   showEditDialog.value = true
@@ -434,7 +434,7 @@ const handleMarkReceived = async (row: EditableItem<PurchaseDeliveryNotesDto>) =
 
 const handleDelete = async (row: EditableItem<PurchaseDeliveryNotesDto>) => {
   if (!row.item.id) return
-  if (row.item.status === MaterialDeliveryNotesStatus.DRAFT.name) {
+  if (row.item.status === PurchaseDeliveryNotesStatus.DRAFT.name) {
     try {
       await Notifier.messageConfirm('当前状态为草稿，删除后将直接物理删除并无法恢复，是否确认？')
       loading.startLoading()
