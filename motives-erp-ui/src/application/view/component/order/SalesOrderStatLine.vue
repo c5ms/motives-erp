@@ -1,6 +1,6 @@
 <template>
-  <div class="mt-2 text-right bg-white p-2 ">
-    <div class="text-red-600 font-bold text-lg">
+  <div class=" text-right p-2 bg-gray-50 border border-gray-200 my-1 w-full">
+    <div class="text-red-600">
       <span>总件数：{{ totalQuantity }}</span>
       <template v-if="amountByCurrency.length === 1">
         <span class="ml-4">总金额：{{ formattedTotalAmount }}</span>

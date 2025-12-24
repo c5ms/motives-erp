@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-green-50  rounded p-2 shadow">
+  <div class="bg-green-50 rounded p-2  border border-gray-300">
     <div class="items-center grid grid-cols-3 gap-1">
       <div class="flex items-center">
 <!--        <span class="text-gray-500  flex-shrink-0">订单编号：</span>-->
