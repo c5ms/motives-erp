@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.vo;
 
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -38,4 +39,7 @@ public class MaterialPlanItemVo {
 
     @Schema(description = "物料损耗率")
     private BigDecimal materialLossRate;
+
+    @Schema(description = "物料分类")
+    private MaterialCategory materialCategory;
 }

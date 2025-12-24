@@ -37,10 +37,6 @@ public class MaterialPlanManagerV2 {
         var material = materialRepository.require(soMaterial.getMaterialId());
         var customer = soMaterial.getPlan().getCustomer();
 
-        var plan = materialPlanRepositoryV2
-            .findBySalesOrderIdAndSalesOrderMaterialId(order.getId(), soMaterial.getId())
-            .orElseGet(() -> MaterialPlanV2.create(material));
-
         var items = new ArrayList<MaterialPlanItem>();
         if (soMaterial.isReadyForMrp()) {
             order.getItems().stream()
@@ -50,8 +46,12 @@ public class MaterialPlanManagerV2 {
                 .forEach(items::add);
         }
 
-        plan.withSalesOrder(order.getId(), soMaterial.getId(), customer, soMaterial.getStyleNo());
-        plan.mergeItems(items);
+        var plan = materialPlanRepositoryV2
+            .findBySalesOrderIdAndSalesOrderMaterialId(order.getId(), soMaterial.getId())
+            .orElseGet(MaterialPlanV2::empty)
+            .withMaterial(material)
+            .withSalesOrder(order.getId(), soMaterial.getId(), customer, soMaterial.getStyleNo())
+            .mergeItems(items);
 
         if (plan.isEmpty()) {
             materialPlanRepositoryV2.delete(plan);
@@ -74,7 +74,10 @@ public class MaterialPlanManagerV2 {
         if (demandQty.compareTo(BigDecimal.ZERO) <= 0) {
             return null;
         }
-        return MaterialPlanItem.of(demandQty, materialConfig).forSalesOrder(salesOrderItem.getId());
+        var material = materialRepository.require(soMaterial.getMaterialId());
+        return MaterialPlanItem.of(demandQty, materialConfig)
+            .forSalesOrder(salesOrderItem.getId())
+            .withMaterialCategory(material.getCategory());
     }
 
     public void schedule(MaterialSchedule schedule) {

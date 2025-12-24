@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.plan.materialv2;
 
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -32,6 +33,10 @@ public class MaterialPlanItem {
     @Column(name = "sales_order_item_id", nullable = false)
     private Long salesOrderItemId;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "material_category", length = 20)
+    private MaterialCategory materialCategory;
+
     public static MaterialPlanItem of(BigDecimal demandQty, MaterialConfig config) {
         var item = new MaterialPlanItem();
         item.quantity = MaterialQuantity.ofDemand(demandQty);
@@ -45,6 +50,11 @@ public class MaterialPlanItem {
 
     public MaterialPlanItem forSalesOrder(Long orderItemId) {
         this.salesOrderItemId = orderItemId;
+        return this;
+    }
+
+    public MaterialPlanItem withMaterialCategory(MaterialCategory materialCategory) {
+        this.materialCategory = materialCategory;
         return this;
     }
 

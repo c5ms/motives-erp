@@ -7,4 +7,5 @@ export default interface MaterialPlanItemVo {
   materialSize?: string;
   materialConsumption?: number;
   materialLossRate?: number;
+  materialCategory?: string;
 }
