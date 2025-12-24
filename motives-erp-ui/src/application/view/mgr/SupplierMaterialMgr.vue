@@ -44,8 +44,10 @@
 
       <template #data>
         <el-table height="100%" row-key="id" border :data="supplierMaterialGrid.rows" highlight-current-row show-overflow-tooltip>
-
-          <el-table-column label="物料分类" prop="subcategory" min-width="100" v-slot="{row}">
+          <el-table-column label="供应商品名" min-width="200" prop="name" v-slot="{row}" :formatter="appGridFormatter.link(handleEditSupplierMaterial)"/>
+          <el-table-column label="供应商品号" prop="supplierProductNo" width="120"/>
+          <el-table-column label="内部品号" prop="internalProductNo" width="120"/>
+          <el-table-column label="物料" prop="subcategory" min-width="100" v-slot="{row}">
             <DIV CLASS="space-x-1">
               <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="row.category" plain/>
               <span>/</span>
@@ -56,11 +58,6 @@
             </DIV>
           </el-table-column>
           <el-table-column label="供应商" prop="supplier.shortName" width="150"/>
-          <el-table-column label="供应商品名" min-width="200" v-slot="{row}">
-            <span class="font-semibold cursor-pointer text-blue-600 hover:text-blue-800" @click="handleEditSupplierMaterial(row)">{{ row.name || '-' }}</span>
-          </el-table-column>
-          <el-table-column label="供应商品号" prop="supplierProductNo" width="120"/>
-          <el-table-column label="内部品号" prop="internalProductNo" width="120"/>
           <el-table-column label="采购单位" prop="unit" width="100" :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit)"/>
           <el-table-column label="物料颜色" prop="color" width="100"/>
           <el-table-column label="最新价格" width="180" v-slot="{row}">

@@ -25,6 +25,7 @@
       </template>
       <template #data>
         <el-table height="100%" row-key="id" border :data="supplierGrid.rows" highlight-current-row show-overflow-tooltip>
+          <el-table-column label="#" prop="id" width="60"/>
           <el-table-column label="供应商名称" prop="name" width="180" :formatter="appGridFormatter.link(handleEditSupplier)"/>
           <el-table-column label="供应商简称" prop="shortName" width="120"/>
           <el-table-column label="类型" width="100" align="center" v-slot="{row}">

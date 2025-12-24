@@ -9,7 +9,7 @@ import {useThrottleFn} from "@vueuse/core";
 const items = ref<ClauseDto[]>([]);
 const loading = ref(false);
 
-export default function useClauseList() {
+export default function useClauseList(type: string) {
 
   const load = async (force: boolean = false) => {
     if (!force && (loading.value || items.value.length > 0)) {
@@ -19,7 +19,7 @@ export default function useClauseList() {
       loading.value = true;
       const result = await clauseApi.query(
         {
-          type: ClauseType.PRODUCTION_CONTRACT.name,
+          type: type,
           status: ClauseStatus.ENABLED.name,
         } as any,
         {

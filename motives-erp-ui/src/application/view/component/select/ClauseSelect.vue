@@ -26,14 +26,16 @@ import {onMounted} from "vue";
 import {Refresh} from "@icon-park/vue-next";
 import type ClauseDto from "@/application/model/dto/ClauseDto.ts";
 import {get} from "@vueuse/core";
+import ClauseType from "@/application/model/enums/ClauseType.ts";
 
-defineProps<{
+const props = defineProps<{
   disabled?: boolean
+  type:string
 }>()
 
 const emits = defineEmits(['change'])
 const input = defineModel<number | null>()
-const {load, items, loading} = useClauseList()
+const {load, items, loading} = useClauseList(props.type)
 
 const onSelect = (value: any) => {
   input.value = value
