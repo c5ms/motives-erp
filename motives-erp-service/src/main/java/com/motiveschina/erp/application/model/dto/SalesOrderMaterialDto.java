@@ -95,12 +95,6 @@ public class SalesOrderMaterialDto {
     @Schema(description = "损耗(%)")
     private BigDecimal lossRate;
 
-    @Schema(description = "需求数量")
-    private BigDecimal demandQty;
-
-    @Schema(description = "已获取数量")
-    private BigDecimal acquiredQty;
-
     @Schema(description = "排序")
     private Integer sortNum;
 

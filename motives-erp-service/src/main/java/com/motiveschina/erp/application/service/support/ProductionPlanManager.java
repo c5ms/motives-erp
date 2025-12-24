@@ -2,17 +2,14 @@ package com.motiveschina.erp.application.service.support;
 
 import com.motiveschina.erp.domain.order.SalesOrder;
 import com.motiveschina.erp.domain.order.SalesOrderItem;
-import com.motiveschina.erp.domain.order.SalesOrderItemType;
 import com.motiveschina.erp.domain.order.SalesOrderRepository;
 import com.motiveschina.erp.domain.plan.production.*;
 import com.motiveschina.erp.domain.production.ProductionContract;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
-import java.util.List;
 
 /**
  * 生产计划管理器
@@ -40,7 +37,7 @@ public class ProductionPlanManager {
         }
         var items = new ArrayList<ProductionPlanItem>();
         for (SalesOrderItem orderItem : order.getItems()) {
-            var requirementType = switch (orderItem.getType()){
+            var requirementType = switch (orderItem.getType()) {
                 case PRODUCT -> ProductionPlanItemType.BULK_PRODUCT;
                 case SAMPLE -> ProductionPlanItemType.BULK_SAMPLE;
                 case DEMO -> ProductionPlanItemType.DEVELOP_SAMPLE;
@@ -55,16 +52,16 @@ public class ProductionPlanManager {
                 .forSalesOrder(orderItem.getId());
             items.add(requirement);
         }
-        var plan = productionPlanRepository.findBySalesOrderId(order.getId()).orElseGet(ProductionPlan::create);
-        plan.forSalesOrder(order.getCustomer(), order.getStyleNo(), order.getId());
-        plan.mergeItems(items);
-        plan.pendingSchedule();
+        var plan = productionPlanRepository.findBySalesOrderId(order.getId())
+            .orElseGet(ProductionPlan::create)
+            .forSalesOrder(order.getCustomer(), order.getStyleNo(), order.getId())
+            .mergeItems(items)
+            .pendingSchedule();
         productionPlanRepository.save(plan);
 
         order.pendingSchedule();
         salesOrderRepository.save(order);
     }
-
 
     /**
      * 签订合同
@@ -181,7 +178,7 @@ public class ProductionPlanManager {
      *
      * @param schedule 排产记录
      */
-    public void revokeSchedule(ProductionSchedule schedule) {
+    public void deleteSchedule(ProductionSchedule schedule) {
         var plan = schedule.getPlan();
         productionScheduleRepository.delete(schedule);
         var allSchedules = productionScheduleRepository.findByPlanId(plan.getId());
@@ -207,7 +204,7 @@ public class ProductionPlanManager {
      *
      * @param report 生产日报
      */
-    public void revokeReport(ProductionReport report) {
+    public void deleteReport(ProductionReport report) {
         var plan = report.getPlan();
         productionReportRepository.delete(report);
         var allReports = productionReportRepository.findByPlanId(plan.getId());

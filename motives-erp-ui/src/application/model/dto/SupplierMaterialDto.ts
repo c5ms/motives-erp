@@ -1,4 +1,4 @@
-import type {SupplierVo} from "../vo/SupplierVo";
+import type SupplierVo  from "../vo/SupplierVo";
 import type SupplierMaterialPrice from "./SupplierMaterialPrice";
 
 export default interface SupplierMaterialDto {

@@ -30,6 +30,9 @@ import ProductionContractMgr from "@/application/view/mgr/ProductionContractMgr.
 import ProductionScheduleMgr from "@/application/view/mgr/ProductionScheduleMgr.vue";
 import ProductionReportMgr from "@/application/view/mgr/ProductionReportMgr.vue";
 import MaterialPurchaseHistoryMgr from "@/application/view/mgr/MaterialPurchaseHistoryMgr.vue";
+import MaterialScheduleMgr from "@/application/view/mgr/MaterialScheduleMgr.vue";
+import MaterialPlanMgrV2 from "@/application/view/mgr/MaterialPlanMgrV2.vue";
+import PurchaseContractMgr from "@/application/view/mgr/PurchaseContractMgr.vue";
 
 export default createApplication({
   useAuth: false,
@@ -72,7 +75,6 @@ export default createApplication({
         {label: "报价单", name: SystemPages.bulk_quotation, path: "/QuotationMgr", component: QuotationMgr},
         {label: "大货订单", name: SystemPages.sales_order_mgr, path: "/SalesOrderMgr", component: SalesOrderMgr},
         {label: "大货计划", name: SystemPages.sales_order_plan_mgr, path: "/SalesOrderPlanMgr", component: SalesOrderPlanMgr},
-        {label: "物料计划", name: SystemPages.material_plan_mgr, path: "/MaterialPlanMgr", component: MaterialPlanMgr},
         {label: "出运计划", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", component: DeliveryPlanMgr},
       ]
     },
@@ -90,10 +92,9 @@ export default createApplication({
       label: "采购管理",
       icon: markRaw(ShoppingCart),
       children: [
-        {label: "物料采购单", name: SystemPages.purchase_order_mgr, path: "/PurchaseOrderMgr", component: MaterialPurchaseOrderMgr},
-        {label: "物料采购历史", name: SystemPages.material_purchase_history_mgr, path: "/MaterialPurchaseHistoryMgr", component: MaterialPurchaseHistoryMgr},
-        {label: "成衣采购单", name: SystemPages.garment_purchase, path: "/GarmentPurchase", component: Todo, isDeveloping: true},
-        {label: "工厂收料单", name: SystemPages.factory_receipt, path: "/FactoryReceipt", component: Todo, isDeveloping: true},
+        {label: "物料计划", name: SystemPages.material_plan_mgr, path: "/MaterialPlanMgr", component: MaterialPlanMgrV2},
+        {label: "物料跟踪", name: SystemPages.material_schedule_mgr, path: "/MaterialScheduleMgr", component: MaterialScheduleMgr},
+        {label: "采购合同", name: SystemPages.purchase_contract_mgr, path: "/PurchaseContractMgr", component: PurchaseContractMgr},
       ]
     },
 

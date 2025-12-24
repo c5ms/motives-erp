@@ -42,5 +42,11 @@ public class SalesOrderMaterialVo {
 
     @Schema(description = "单位")
     private String unit;
+
+    @Schema(description = "幅宽")
+    private String width;
+
+    @Schema(description = "克重")
+    private BigDecimal gramWeight;
 }
 

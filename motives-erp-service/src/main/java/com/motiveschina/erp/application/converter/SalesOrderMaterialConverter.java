@@ -62,8 +62,6 @@ public class SalesOrderMaterialConverter {
             .isSizeSeparated(material.isSizeSeparated())
             .isConsumptionSeparated(material.isConsumptionSeparated())
             .lossRate(material.getLossRate())
-            .demandQty(material.getDemandQty())
-            .acquiredQty(material.getAcquiredQty())
             .sortNum(material.getSortNum())
             .color(material.getColor())
             .size(material.getSize())

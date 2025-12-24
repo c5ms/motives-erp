@@ -89,7 +89,7 @@ public class ProductionPlan extends AbstractDomainRoot {
         return this;
     }
 
-    public void mergeItems(List<ProductionPlanItem> newItems) {
+    public ProductionPlan mergeItems(List<ProductionPlanItem> newItems) {
         var protectedItems = this.items.stream()
             .filter(item -> !item.isPendingAll())
             .collect(Collectors.toMap(ProductionPlanItem::key, item -> item));
@@ -123,6 +123,7 @@ public class ProductionPlan extends AbstractDomainRoot {
         this.items.addAll(mergedItems);
         this.items.forEach(item -> item.setPlan(this));
         this.tidyQty();
+        return this;
     }
 
     public Optional<ProductionPlanItem> findItem(Long itemId) {
@@ -135,8 +136,9 @@ public class ProductionPlan extends AbstractDomainRoot {
         this.scheduleCompleted = true;
     }
 
-    public void pendingSchedule() {
+    public ProductionPlan pendingSchedule() {
         this.scheduleCompleted = false;
+        return this;
     }
 
     public void completeProduction() {

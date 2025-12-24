@@ -106,6 +106,7 @@ public class SupplierMaterialService {
             .name(query.getName())
             .category(query.getCategory())
             .supplierId(query.getSupplierId())
+            .materialId(query.getMaterialId())
             .supplierProductNo(query.getSupplierProductNo())
             .status(query.getStatus())
             .build();

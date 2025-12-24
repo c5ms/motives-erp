@@ -1,4 +1,4 @@
-import type {ThirdCompanyContactDto} from "./ThirdCompanyContactDto";
+import type ThirdCompanyContactDto  from "./ThirdCompanyContactDto";
 
 export default interface ThirdCompanyDto {
   id?: number;

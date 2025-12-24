@@ -1,14 +1,8 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.application.model.vo.SalesOrderItemVo;
-import com.motiveschina.erp.application.model.vo.SalesOrderVo;
-import com.motiveschina.erp.domain.plan.material.MaterialConfig;
-import com.motiveschina.erp.domain.plan.material.MaterialQuantity;
 import com.motiveschina.erp.domain.plan.material.MaterialRequirementStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.persistence.Embedded;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;

@@ -63,7 +63,9 @@ export const SystemPages = {
   // 采购管理
   supplier_mgr: 'supplier.mgr',
   purchase_order_mgr: 'purchase.order.mgr',
+  purchase_contract_mgr: 'purchase.contract.mgr',
   material_purchase_history_mgr: 'material.purchase.history.mgr',
+  material_schedule_mgr: 'material.schedule.mgr',
   garment_purchase: 'garment.purchase',
   material_purchase: 'material.purchase',
   material_acceptance: 'material.acceptance',

@@ -179,13 +179,65 @@
                 <tr th:if="${#lists.isEmpty(aggregatedDetails)}">
                     <td colspan="11">暂无货物明细</td>
                 </tr>
+                <!-- 合计行 -->
+                <tr th:if="${!#lists.isEmpty(aggregatedDetails)}" style="font-weight: bold;">
+                    <td colspan="7" style="text-align: right;">合计：</td>
+                    <td class="amount" th:text="${totalQuantity != null ? #numbers.formatDecimal(totalQuantity, 2, 2) : '0.00'}">0.00</td>
+                    <td></td>
+                    <td class="amount" th:text="${totalAmount != null ? #numbers.formatDecimal(totalAmount, 2, 2) : '0.00'}">0.00</td>
+                    <td></td>
+                </tr>
             </th:block>
             </tbody>
         </table>
     </div>
 
     <div class="section">
-        <div class="section-title"><span>二、合同条款</span></div>
+        <div class="section-title"><span>二、合同其他费用</span></div>
+        <table class="detail-table">
+            <thead>
+            <tr>
+                <th style="width: 33%;">其他费用</th>
+                <th style="width: 33%;">金额</th>
+                <th style="width: 34%;">说明</th>
+            </tr>
+            </thead>
+            <tbody>
+            <th:block th:with="otherFees=${otherFees != null ? otherFees : #lists.emptyList()}">
+                <tr th:each="fee : ${otherFees}">
+                    <td th:text="${fee.feeTypeLabel != null ? fee.feeTypeLabel : '-'}">-</td>
+                    <td class="amount" th:text="${fee.otherFee != null ? #numbers.formatDecimal(fee.otherFee, 2, 2) : '0.00'}">0.00</td>
+                    <td th:text="${fee.otherFeeDesc != null ? fee.otherFeeDesc : '-'}">-</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(otherFees)}">
+                    <td colspan="3" style="text-align: center;">暂无其他费用</td>
+                </tr>
+            </th:block>
+            </tbody>
+        </table>
+        <table class="detail-table" style="margin-top: 10px;">
+            <tbody>
+            <tr>
+                <td style="width: 25%; font-weight: bold;">不含税总金额大写：</td>
+                <td class="amount" style="width: 50%;" th:text="${totalAmountWithoutTaxChinese != null ? totalAmountWithoutTaxChinese : '零元整'}">零元整</td>
+                <td class="amount" style="width: 25%;" th:text="${totalAmountWithoutTax != null ? #numbers.formatDecimal(totalAmountWithoutTax, 2, 2) : '0.00'}">0.00</td>
+            </tr>
+            <tr>
+                <td style="font-weight: bold;">税额大写：</td>
+                <td class="amount" th:text="${taxAmountChinese != null ? taxAmountChinese : '零元整'}">零元整</td>
+                <td class="amount" th:text="${taxAmount != null ? #numbers.formatDecimal(taxAmount, 2, 2) : '0.00'}">0.00</td>
+            </tr>
+            <tr>
+                <td style="font-weight: bold;">价税合计大写：</td>
+                <td class="amount" th:text="${totalAmountWithTaxChinese != null ? totalAmountWithTaxChinese : '零元整'}">零元整</td>
+                <td class="amount" th:text="${totalAmountWithTax != null ? #numbers.formatDecimal(totalAmountWithTax, 2, 2) : '0.00'}">0.00</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <div class="section-title"><span>三、合同条款</span></div>
         <div class="clause-box"
              th:if="${contract.clauseContent != null and !#strings.isEmpty(contract.clauseContent)}"
              th:utext="${contract.clauseContent}">
@@ -198,7 +250,7 @@
     </div>
 
     <div class="section">
-        <div class="section-title"><span>三、其他约定</span></div>
+        <div class="section-title"><span>四、其他约定</span></div>
         <p>1. 甲乙双方应严格按照本合同约定执行，如需变更，应经双方协商一致并以书面形式确认。</p>
         <p>2. 本合同未尽事宜，按国家及当地有关法律法规、行业惯例执行。</p>
     </div>

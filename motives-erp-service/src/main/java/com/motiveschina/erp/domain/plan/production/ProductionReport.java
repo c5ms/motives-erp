@@ -20,7 +20,7 @@ import java.util.List;
  * 日报和排产不直接发生关系，但日报会记录对应的排产信息以便统计查询。
  */
 @Entity
-@Table(name = "production_daily_report")
+@Table(name = "production_report")
 @Getter
 @Setter(AccessLevel.PROTECTED)
 @FieldNameConstants

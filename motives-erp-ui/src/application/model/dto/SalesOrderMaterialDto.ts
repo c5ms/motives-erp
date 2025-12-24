@@ -1,7 +1,7 @@
-import type {MaterialVo} from "../vo/MaterialVo";
-import type {SalesOrderMaterialColorDto} from "./SalesOrderMaterialColorDto";
-import type {SalesOrderMaterialSizeDto} from "./SalesOrderMaterialSizeDto";
-import type {SalesOrderMaterialConsumptionDto} from "./SalesOrderMaterialConsumptionDto";
+import type MaterialVo from "../vo/MaterialVo";
+import type SalesOrderMaterialColorDto from "./SalesOrderMaterialColorDto";
+import type SalesOrderMaterialSizeDto from "./SalesOrderMaterialSizeDto";
+import type SalesOrderMaterialConsumptionDto from "./SalesOrderMaterialConsumptionDto";
 
 export default interface SalesOrderMaterialDto {
   id?: number;
@@ -27,8 +27,6 @@ export default interface SalesOrderMaterialDto {
   isSizeSeparated?: boolean;
   isConsumptionSeparated?: boolean;
   lossRate?: number;
-  demandQty?: number;
-  acquiredQty?: number;
   sortNum?: number;
   color?: string;
   colors?: SalesOrderMaterialColorDto[];

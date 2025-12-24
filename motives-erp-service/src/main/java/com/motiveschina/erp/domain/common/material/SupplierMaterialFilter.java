@@ -17,6 +17,7 @@ public final class SupplierMaterialFilter implements DomainFilter<SupplierMateri
     private MaterialCategory category;
     private String subcategory;
     private Long supplierId;
+    private Long materialId;
     private String supplierProductNo;
     private SupplierMaterialStatus status;
 
@@ -26,6 +27,7 @@ public final class SupplierMaterialFilter implements DomainFilter<SupplierMateri
             .and(Objects.nonNull(this.category), (root, query, builder) -> builder.equal(root.get("category"), this.category))
             .and(StringUtils.isNotBlank(this.subcategory), (root, query, builder) -> builder.equal(root.get("subcategory"), this.subcategory))
             .and(Objects.nonNull(this.supplierId), (root, query, builder) -> builder.equal(root.get("supplierId"), this.supplierId))
+            .and(Objects.nonNull(this.materialId), (root, query, builder) -> builder.equal(root.get("materialId"), this.materialId))
             .and(StringUtils.isNotBlank(this.supplierProductNo), (root, query, builder) -> builder.like(root.get("supplierProductNo"), "%" + this.supplierProductNo + "%"))
             .and(Objects.nonNull(this.status), (root, query, builder) -> builder.equal(root.get("status"), this.status))
             .getSpec();

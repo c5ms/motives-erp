@@ -1,0 +1,37 @@
+import type CompanyProfileVo from "../vo/CompanyProfileVo";
+import type SysFileDto from "./SysFileDto";
+import type ClauseVo from "../vo/ClauseVo";
+import type SupplierVo from "../vo/SupplierVo";
+import type {PurchaseContractItemDto} from "./PurchaseContractItemDto";
+import type {PurchaseContractSummaryDto} from "./PurchaseContractSummaryDto";
+import type {PurchaseOtherFeeDto} from "./PurchaseOtherFeeDto";
+
+export interface PurchaseContractDto {
+  id?: number;
+  version?: number;
+  no?: string;
+  supplierId?: number;
+  supplier?: SupplierVo;
+  contractFileId?: number;
+  contractFile?: SysFileDto;
+  status?: string;
+  companyProfileId?: number;
+  companyProfile?: CompanyProfileVo;
+  clauseId?: number;
+  clause?: ClauseVo;
+  clauseContent?: string;
+  signingPlace?: string;
+  customContractNo?: string;
+  paymentMethod?: string;
+  taxRate?: number;
+  currency?: string;
+  totalAmountWithTax?: number;
+  totalAmount?: number;
+  taxAmount?: number;
+  items?: PurchaseContractItemDto[];
+  contractSummaryList?: PurchaseContractSummaryDto[];
+  otherFees?: PurchaseOtherFeeDto[];
+  createAt?: string;
+  updateAt?: string;
+}
+

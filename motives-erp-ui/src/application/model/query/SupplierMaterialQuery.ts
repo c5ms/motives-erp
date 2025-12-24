@@ -3,6 +3,7 @@ export default interface SupplierMaterialQuery {
   category?: string;
   subcategory?: string;
   supplierId?: number;
+  materialId?: number;
   supplierProductNo?: string;
   specification?: string;
   status?: string;

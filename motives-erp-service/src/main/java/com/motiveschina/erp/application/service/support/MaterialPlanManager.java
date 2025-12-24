@@ -6,6 +6,9 @@ import com.motiveschina.erp.domain.order.SalesOrderItem;
 import com.motiveschina.erp.domain.order.SalesOrderMaterial;
 import com.motiveschina.erp.domain.order.SalesOrderMaterialRepository;
 import com.motiveschina.erp.domain.plan.material.*;
+import com.motiveschina.erp.domain.plan.materialv2.MaterialConfig;
+import com.motiveschina.erp.domain.plan.materialv2.MaterialQuantity;
+import com.motiveschina.erp.domain.plan.material.MaterialSpecification;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseDetail;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseItem;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseOrder;
@@ -27,13 +30,6 @@ public class MaterialPlanManager {
     private final SalesOrderMaterialRepository salesOrderMaterialRepository;
     private final MaterialFulfillmentRepository materialFulfillmentRepository;
 
-    public void generateFor(SalesOrderMaterial soMaterial, List<SalesOrder> orders) {
-        var plans = orders.stream()
-            .filter(SalesOrder::isEffective)
-            .map(order -> generateFor(soMaterial, order))
-            .toList();
-        soMaterial.updateProgress(plans);
-    }
 
     public void syncFulfillment(MaterialPurchaseOrder purchaseOrder) {
         var allFulfillment = materialFulfillmentRepository.findAllByPurchaseOrderId(purchaseOrder.getId());
@@ -65,7 +61,6 @@ public class MaterialPlanManager {
             if (plan.getType() == MaterialPlanType.SALES_ORDER) {
                 var soMaterial = salesOrderMaterialRepository.require(plan.getSalesOrderMaterialId());
                 var plans = materialPlanRepository.findBySalesOrderMaterialId(plan.getSalesOrderMaterialId());
-                soMaterial.updateProgress(plans);
                 salesOrderMaterialRepository.save(soMaterial);
             }
 

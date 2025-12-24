@@ -98,7 +98,7 @@ public class ProductionReportService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var report = productionReportRepository.require(id);
-        productionPlanManager.revokeReport(report);
+        productionPlanManager.deleteReport(report);
     }
 
     @Transactional(readOnly = true)

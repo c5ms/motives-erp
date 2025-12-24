@@ -6,8 +6,11 @@ export default interface SalesOrderMaterialVo {
   part?: string;
   subcategory?: string;
   specification?: string;
+  composition?: string;
   consumption?: number;
   lossRate?: number;
   unit?: string;
+  width?: string;
+  gramWeight?: number;
 }
 

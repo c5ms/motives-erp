@@ -4,13 +4,13 @@
       {{ label }}
     </div>
     <div class="flex-1 relative h-6 bg-gray-200 rounded overflow-hidden">
-      <div 
+      <div
         class="absolute left-0 top-0 h-full transition-all duration-300"
-        :class="progressColorClass" 
+        :class="progressColorClass"
         :style="{ width: `${Math.min(percentage, 100)}%` }"
       />
-      <div class="absolute inset-0 flex items-center justify-between px-2 text-xs font-medium text-gray-700 z-10">
-        <span v-if="showOverflowWarning" class="text-orange-600 font-semibold">
+      <div class="absolute inset-0 flex items-center justify-between px-2 text-xs z-10" :class="textColorClass">
+        <span v-if="showOverflowWarning" class="font-semibold">
           +{{ formatNumber(overflowRatio) }}%
         </span>
         <span class="ml-auto">{{ formatNumber(value) }}/{{ formatNumber(total) }}</span>
@@ -49,21 +49,39 @@ const overflowRatio = computed(() => {
 });
 
 const showOverflowWarning = computed(() => {
-  return props.warningIfOverflow && isOverflow.value && overflowRatio.value > 0;
+  return props.warningIfOverflow && isOverflow.value && overflowRatio.value > -1;
 });
 
 const progressColorClass = computed(() => {
-  if (percentage.value < 100) {
-    return 'bg-sky-500';
-  }
-  if (!isOverflow.value) {
+  const pct = percentage.value;
+  if (pct >= 100 && !isOverflow.value) {
     return 'bg-green-500';
   }
-  const ratio = overflowRatio.value;
-  if (ratio <= 3) return 'bg-green-500';
-  if (ratio <= 7) return 'bg-orange-500';
-  if (ratio <= 10) return 'bg-red-500';
-  return 'bg-red-600';
+  if (isOverflow.value) {
+    const ratio = overflowRatio.value;
+    if (ratio <= 3) return 'bg-orange-500';
+    if (ratio <= 7) return 'bg-red-500';
+    if (ratio <= 10) return 'bg-red-600';
+    return 'bg-red-700';
+  }
+  if (pct >= 75) return 'bg-sky-600';
+  if (pct >= 50) return 'bg-sky-500';
+  if (pct >= 25) return 'bg-sky-400';
+  return 'bg-sky-300';
+});
+
+const textColorClass = computed(() => {
+  const pct = percentage.value;
+  if (isOverflow.value) {
+    return 'text-white';
+  }
+  if (pct >= 100) {
+    return 'text-gray-800';
+  }
+  if (pct >= 50) {
+    return 'text-white';
+  }
+  return 'text-gray-800';
 });
 
 const formatNumber = (num: number) => {

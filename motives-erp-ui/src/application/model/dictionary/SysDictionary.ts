@@ -36,6 +36,7 @@ import PurchaseSettlementBizType from "@/application/model/enums/PurchaseSettlem
 import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
 import ProductionMode from "@/application/model/enums/ProductionMode.ts";
 import ProductionContractStatus from "@/application/model/enums/ProductionContractStatus.ts";
+import PurchaseContractStatus from "@/application/model/enums/PurchaseContractStatus.ts";
 import MaterialPurchaseOrderStatus from "@/application/model/enums/MaterialPurchaseOrderStatus.ts";
 import MaterialPurchaseContractStatus from "@/application/model/enums/MaterialPurchaseContractStatus.ts";
 import PurchaseType from "@/application/model/enums/PurchaseType.ts";
@@ -95,6 +96,7 @@ export default {
   SettlementStatus: Dictionary.fromObject(SettlementStatus),
   ProductionMode: Dictionary.fromObject(ProductionMode),
   ProductionContractStatus: Dictionary.fromObject(ProductionContractStatus),
+  PurchaseContractStatus: Dictionary.fromObject(PurchaseContractStatus),
   SettlementOrderStatus: Dictionary.fromObject(SettlementOrderStatus),
   SettlementOrderFeeDetailType: Dictionary.fromObject(SettlementOrderFeeDetailType),
 };

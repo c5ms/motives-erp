@@ -1,8 +1,8 @@
 import type SupplierVo from "../vo/SupplierVo";
 import type CustomerVo from "../vo/CustomerVo";
-import type {MaterialPurchaseContractDto} from "./MaterialPurchaseContractDto";
+import type MaterialPurchaseContractDto  from "./MaterialPurchaseContractDto";
 
-export interface MaterialPurchaseOrderDto {
+export default interface MaterialPurchaseOrderDto {
   id?: number;
   version?: number;
   no?: string;
