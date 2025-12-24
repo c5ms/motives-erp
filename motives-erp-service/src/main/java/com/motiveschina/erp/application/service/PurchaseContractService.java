@@ -130,7 +130,20 @@ public class PurchaseContractService {
     @Transactional(readOnly = true)
     public List<MaterialSchedule> queryAvailableSchedules(Long contractId) {
         var contract = purchaseContractRepository.require(contractId);
-        return materialScheduleRepository.findBySupplierIdAndContracted(contract.getSupplier().getId(), false);
+        var allSchedules = materialScheduleRepository.findBySupplierIdAndContracted(contract.getSupplier().getId(), false);
+        
+        if (contract.getItems() == null || contract.getItems().isEmpty()) {
+            return allSchedules;
+        }
+        
+        var existingScheduleIds = contract.getItems().stream()
+            .map(item -> item.getScheduleId())
+            .filter(java.util.Objects::nonNull)
+            .collect(java.util.stream.Collectors.toSet());
+        
+        return allSchedules.stream()
+            .filter(schedule -> !existingScheduleIds.contains(schedule.getId()))
+            .collect(Collectors.toList());
     }
 
     @Transactional(rollbackFor = Exception.class)

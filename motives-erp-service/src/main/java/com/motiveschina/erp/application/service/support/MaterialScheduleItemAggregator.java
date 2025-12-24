@@ -16,6 +16,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -81,7 +82,7 @@ public class MaterialScheduleItemAggregator {
     }
 
     private String buildGroupKey(MaterialScheduleItem item) {
-        return item.getSupplierMaterial().getId() + "_" + item.getUnitPrice();
+        return String.valueOf(item.getSupplierMaterial().getId());
     }
 
     private PurchaseContractSummaryDto mergeItem(PurchaseContractSummaryDto existing, MaterialScheduleItem item) {
@@ -89,10 +90,19 @@ public class MaterialScheduleItemAggregator {
         BigDecimal newQty = Optional.ofNullable(item.getQuantity()).orElse(BigDecimal.ZERO);
         BigDecimal totalQty = existingQty.add(newQty);
 
+        BigDecimal existingPrice = Optional.ofNullable(existing.getPrice()).orElse(BigDecimal.ZERO);
+        BigDecimal newPrice = Optional.ofNullable(item.getUnitPrice()).orElse(BigDecimal.ZERO);
+        BigDecimal existingAmount = existingQty.multiply(existingPrice);
+        BigDecimal newAmount = newQty.multiply(newPrice);
+        BigDecimal totalAmount = existingAmount.add(newAmount);
+        BigDecimal weightedAveragePrice = totalQty.compareTo(BigDecimal.ZERO) > 0
+            ? totalAmount.divide(totalQty, RoundingMode.HALF_UP)
+            : BigDecimal.ZERO;
+
         var merged = new PurchaseContractSummaryDto();
         merged.setSupplierMaterialId(existing.getSupplierMaterialId());
         merged.setSupplierMaterial(existing.getSupplierMaterial());
-        merged.setPrice(existing.getPrice());
+        merged.setPrice(weightedAveragePrice);
         merged.setQuantity(totalQty);
         merged.setUnitLabel(existing.getUnitLabel());
         return merged;
