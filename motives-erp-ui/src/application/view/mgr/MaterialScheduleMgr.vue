@@ -31,6 +31,7 @@
             </div>
           </el-table-column>
           <el-table-column label="ID" prop="id" width="80" />
+          <el-table-column label="物料分类" prop="materialCategory" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
           <el-table-column label="供应商" prop="supplier.shortName" width="120"/>
           <el-table-column label="订单编号" prop="salesOrder.no" width="120" v-slot="{row}">
             <sales-order-detail-link v-if="row.salesOrder?.no" :no="row.salesOrder.no"/>
@@ -79,6 +80,7 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import SupplierSelect from "@/application/view/component/select/SupplierSelect.vue";
 import {SystemFormats} from "@/application/common/const.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";

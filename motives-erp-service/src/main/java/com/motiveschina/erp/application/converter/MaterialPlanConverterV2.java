@@ -72,6 +72,7 @@ public class MaterialPlanConverterV2 {
             .salesOrderId(plan.getSalesOrderId())
             .salesOrder(salesOrderConverter.toVo(plan.getSalesOrderId()).orElse(null))
             .purchaseCompleted(plan.getPurchaseCompleted())
+            .materialCategory(plan.getMaterialCategory())
             .items(toItemDtos(plan.getItems()))
             .build();
     }

@@ -23,5 +23,6 @@ export default interface MaterialScheduleDto {
   contractId?: number;
   contractNo?: string;
   contracted?: boolean;
+  materialCategory?: string;
   items?: MaterialScheduleItemDto[];
 }

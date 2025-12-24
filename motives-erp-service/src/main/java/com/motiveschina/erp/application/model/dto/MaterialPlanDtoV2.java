@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.application.model.vo.SalesOrderMaterialVo;
 import com.motiveschina.erp.application.model.vo.SalesOrderVo;
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -62,6 +63,9 @@ public class MaterialPlanDtoV2 {
 
     @Schema(description = "是否采购完成")
     private Boolean purchaseCompleted;
+
+    @Schema(description = "物料分类")
+    private MaterialCategory materialCategory;
 
     @Valid
     @Schema(description = "需求明细")

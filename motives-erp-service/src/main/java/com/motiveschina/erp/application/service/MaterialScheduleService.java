@@ -76,7 +76,8 @@ public class MaterialScheduleService {
             }
             planItemOpt.ifPresent(item::forPlanItem);
             item.withQuantity(itemDto.getQuantity())
-                .withSupplierMaterial(scheduleSupplierMaterial);;
+                .withSupplierMaterial(scheduleSupplierMaterial)
+                .withMaterialCategory(plan.getMaterialCategory());
 
             if (itemLevel) {
                 item.withUnitPrice(itemDto.getUnitPrice());

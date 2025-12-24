@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.model.dto;
 import com.motiveschina.erp.application.model.vo.SalesOrderVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.application.model.vo.SupplierMaterialVo;
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -77,6 +78,9 @@ public class MaterialScheduleDto {
 
     @Schema(description = "是否已签合同")
     private Boolean contracted;
+
+    @Schema(description = "物料分类")
+    private MaterialCategory materialCategory;
 
     @Valid
     @Schema(description = "满足计划明细列表")

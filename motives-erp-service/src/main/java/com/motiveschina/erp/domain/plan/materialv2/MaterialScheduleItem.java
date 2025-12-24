@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.plan.materialv2;
 
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.material.SupplierMaterial;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import jakarta.persistence.*;
@@ -48,6 +49,10 @@ public class MaterialScheduleItem {
     @Column(name = "supplier_material_size", length = 50)
     private String supplierMaterialSize;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "material_category", length = 20)
+    private MaterialCategory materialCategory;
+
 
     public String key() {
         return String.join("-", new String[]{
@@ -87,6 +92,11 @@ public class MaterialScheduleItem {
 
     public MaterialScheduleItem withSupplierMaterialSize(String supplierMaterialSize) {
         this.supplierMaterialSize = supplierMaterialSize;
+        return this;
+    }
+
+    public MaterialScheduleItem withMaterialCategory(MaterialCategory materialCategory) {
+        this.materialCategory = materialCategory;
         return this;
     }
 

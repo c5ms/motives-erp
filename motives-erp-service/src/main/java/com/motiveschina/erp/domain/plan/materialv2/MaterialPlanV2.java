@@ -1,6 +1,7 @@
 package com.motiveschina.erp.domain.plan.materialv2;
 
 import com.motiveschina.erp.domain.common.material.Material;
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
@@ -31,6 +32,10 @@ public class MaterialPlanV2 extends AbstractDomainRoot {
     @JoinColumn(name = "material_id", nullable = false)
     private Material material;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "material_category", length = 20)
+    private MaterialCategory materialCategory;
+
     @Embedded
     private MaterialQuantity quantity = MaterialQuantity.empty();
 
@@ -56,6 +61,7 @@ public class MaterialPlanV2 extends AbstractDomainRoot {
     public static MaterialPlanV2 create(Material material) {
         var plan = new MaterialPlanV2();
         plan.material = material;
+        plan.materialCategory = material != null ? material.getCategory() : null;
         plan.quantity = MaterialQuantity.empty();
         return plan;
     }
