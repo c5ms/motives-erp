@@ -36,8 +36,20 @@ public class SettlementOrderDto {
     @Schema(description = "结算业务类型")
     private SettlementBizType type;
 
-    @Schema(description = "金额")
+    @Schema(description = "总金额")
+    private BigDecimal totalAmount;
+
+    @Schema(description = "物料金额")
     private BigDecimal amount;
+
+    @Schema(description = "其他费用金额")
+    private BigDecimal otherAmount;
+
+    @Schema(description = "扣款金额")
+    private BigDecimal deductionAmount;
+
+    @Schema(description = "补款金额")
+    private BigDecimal additionAmount;
 
     @Schema(description = "结算币种")
     private String currency;

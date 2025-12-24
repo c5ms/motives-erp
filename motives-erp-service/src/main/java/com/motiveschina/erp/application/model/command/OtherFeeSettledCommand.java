@@ -6,7 +6,7 @@ import lombok.Data;
 
 @Data
 @Schema(description = "更新其他费用结算状态指令")
-public class UpdateOtherFeeSettledCommand {
+public class OtherFeeSettledCommand {
 
     @NotNull(message = "结算ID不能为空")
     @Schema(description = "结算ID", requiredMode = Schema.RequiredMode.REQUIRED)

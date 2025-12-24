@@ -26,6 +26,7 @@ public class SettlementFilter implements DomainFilter<Settlement> {
     @Override
     public Specification<Settlement> toSpec() {
         return Specifications.query(Settlement.class)
+            .and(Objects.nonNull(purchaseOrderId), (root, query, builder) -> builder.equal(root.get(Settlement.Fields.purchaseOrderId), purchaseOrderId))
             .and(StringUtils.isNotBlank(purchaseOrderNo), (root, query, builder) -> builder.like(root.get(Settlement.Fields.purchaseOrderNo), "%" + purchaseOrderNo + "%"))
             .and(StringUtils.isNotBlank(purchaseContractNo), (root, query, builder) -> builder.like(root.get(Settlement.Fields.purchaseContractNo), "%" + purchaseContractNo + "%"))
             .and(Objects.nonNull(type), (root, query, builder) -> builder.equal(root.get(Settlement.Fields.type), type))

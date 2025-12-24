@@ -63,7 +63,7 @@ public class SalesOrderService {
             salesOrder.setQuotationStatus(SalesOrderQuotationStatus.PENDING);
             salesOrder.setBudgetStatus(SalesOrderBudgetStatus.PENDING);
             salesOrder.setScheduleStatus(SalesOrderScheduleStatus.PENDING);
-            //复制订单时item同步
+            //复制订单时item同步(样品不同步)
             if (!dto.getItems().isEmpty()) {
                 for (SalesOrderItemDto dt : dto.getItems()) {
                     var item = salesOrder.createNewItem();

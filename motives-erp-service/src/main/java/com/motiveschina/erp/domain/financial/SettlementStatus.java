@@ -10,6 +10,9 @@ public enum SettlementStatus implements DomainEnum {
     /**
      * 已完成
      */
-    COMPLETED;
-
+    COMPLETED,
+    /**
+     * 已作废
+     */
+    CANCEL;
 }

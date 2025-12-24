@@ -13,12 +13,11 @@ export default interface PurchaseSettlementDto {
   type?: string;
   contractAmount?: number | null;
   totalAmount?: number | null;
+  settlementAmount?: number | null;
+  otherAmount?: number | null;
   deductionAmount?: number | null;
   additionAmount?: number | null;
-  payableAmount?: number | null;
   paidAmount?: number | null;
-  unpaidAmount?: number | null;
-  pendingAmount?: number | null;
   status?: string;
   currency?: string;
   paymentMethod?: string;

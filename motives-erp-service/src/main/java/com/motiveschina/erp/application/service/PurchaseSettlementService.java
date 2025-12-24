@@ -1,24 +1,17 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.command.SettlementOrderCommand;
-import com.motiveschina.erp.application.model.command.PurchaseSettlementItemAdjustCommand;
 import com.motiveschina.erp.application.model.command.SettlementOrderItemsCommand;
-import com.motiveschina.erp.application.model.command.UpdateOtherFeeSettledCommand;
+import com.motiveschina.erp.application.model.command.SettlementOrderFeeDetailsCommand;
+import com.motiveschina.erp.application.model.command.OtherFeeSettledCommand;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.financial.Settlement;
-import com.motiveschina.erp.domain.financial.SettlementFilter;
-import com.motiveschina.erp.domain.financial.SettlementOrder;
-import com.motiveschina.erp.domain.financial.SettlementOrderItem;
-import com.motiveschina.erp.domain.financial.SettlementOrderItemRepository;
-import com.motiveschina.erp.domain.financial.SettlementOrderRepository;
-import com.motiveschina.erp.domain.financial.SettlementOrderStatus;
-import com.motiveschina.erp.domain.financial.SettlementRepository;
-import com.motiveschina.erp.domain.financial.SettlementStatus;
+import com.motiveschina.erp.domain.financial.*;
+import com.motiveschina.erp.domain.purchase.MaterialPurchaseOtherFee;
+import com.motiveschina.erp.domain.purchase.MaterialPurchaseOtherFeeRepository;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -26,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -35,7 +27,8 @@ public class PurchaseSettlementService {
 
     private final SettlementRepository settlementRepository;
     private final SettlementOrderRepository settlementOrderRepository;
-    private final SettlementOrderItemRepository settlementOrderItemRepository;
+    private final SettlementOrderFeeDetailRepository settlementOrderFeeDetailRepository;
+    private final MaterialPurchaseOtherFeeRepository materialPurchaseOtherFeeRepository;
 
     @Transactional(readOnly = true)
     public Page<Settlement> query(PurchaseSettlementQuery query, Pageable pageable) {
@@ -53,13 +46,6 @@ public class PurchaseSettlementService {
         return Optional.of(settlementRepository.require(settlementId));
     }
 
-    @Transactional
-    public void adjustItems(Long settlementId, List<PurchaseSettlementItemAdjustCommand> commands) {
-        if (settlementId == null || commands == null || commands.isEmpty()) {
-            return;
-        }
-        // 目前仅接受前端传入的数据，不做具体业务处理
-    }
 
     @Transactional(rollbackFor = Exception.class)
     public SettlementOrder submitOrder(Long orderId) {
@@ -70,19 +56,24 @@ public class PurchaseSettlementService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void deleteOrder(Long orderId) {
-        var order = settlementOrderRepository.require(orderId);
-        if (order.getSettlement() != null && order.getSettlement().getStatus() == SettlementStatus.COMPLETED) {
-            AssertionUtils.must(order.getStatus() == SettlementOrderStatus.DRAFT, SettlementOrder.SETTLEMENT_COMPLETED);
-        }
-        //todo 后续限制，只要没有绑定支付单或支付理论都可以删除，删除时需要重新计算订单的费用和已结算数量，同时order的item也需要删除
-        settlementOrderRepository.delete(order);
+    public void deleteOrder(Long settlementId, Long orderId) {
+        //todo 后续限制，只要没有绑定支付单或支付理论都可以删除
+        var settlement = settlementRepository.require(settlementId);
+        AssertionUtils.must(settlement.getStatus() != SettlementStatus.COMPLETED, SettlementOrder.SETTLEMENT_COMPLETED);
+
+        settlement.removeOrder(orderId);
+        settlementRepository.save(settlement);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public Settlement complete(Long settlementId) {
-        //todo 如果有其他费用结算未结算，不让关闭
         var settlement = settlementRepository.require(settlementId);
+        var orders = settlement.getOrders();
+        if (orders != null && !orders.isEmpty()) {
+            var hasUnsettledOrder = orders.stream()
+                .anyMatch(order -> order.getStatus() != SettlementOrderStatus.SETTLED);
+            AssertionUtils.must(!hasUnsettledOrder, Settlement.SETTLEMENT_ORDER_UNSETTLED);
+        }
         settlement.complete();
         return settlementRepository.save(settlement);
     }
@@ -103,88 +94,93 @@ public class PurchaseSettlementService {
         order.setNo(ServiceUtils.nextNo(NoType.SETTLEMENT_ORDER));
         order.setSettlement(settlement);
         order.setType(settlement.getType());
-        order.setAmount(ObjectUtils.defaultIfNull(command.getAmount(), BigDecimal.ZERO));
-        order.setCurrency(ObjectUtils.defaultIfNull(command.getCurrency(), settlement.getCurrency()));
-        order.setPaymentMethod(ObjectUtils.defaultIfNull(command.getPaymentMethod(), settlement.getPaymentMethod()));
-        order.setRemark(command.getRemark());
-        order.setStatus(SettlementOrderStatus.DRAFT);
+        var fee = order.getFee();
+        fee.setTotalAmount(BigDecimal.ZERO);
+        fee.setAmount(BigDecimal.ZERO);
+        fee.setOtherAmount(BigDecimal.ZERO);
+        fee.setDeductionAmount(BigDecimal.ZERO);
+        fee.setAdditionAmount(BigDecimal.ZERO);
+        order.setCurrency(settlement.getCurrency());
+        order.setPaymentMethod(settlement.getPaymentMethod());
+        order.setStatus(SettlementOrderStatus.UNSETTLED);
 
         return settlementOrderRepository.save(order);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void saveOrderItems(SettlementOrderItemsCommand command) {
-        //todo ai写的 需要 review,需要更新已结算数量
         var settlement = settlementRepository.require(command.getSettlementId());
-        AssertionUtils.must(settlement.getStatus() != SettlementStatus.COMPLETED, SettlementOrder.SETTLEMENT_COMPLETED);
-
-        var order = settlementOrderRepository.require(command.getSettlementOrderId());
-        AssertionUtils.must(order.getSettlement().getId().equals(command.getSettlementId()), SettlementOrder.INVALID_STATUS);
-        AssertionUtils.must(order.getStatus() == SettlementOrderStatus.DRAFT, SettlementOrder.INVALID_STATUS);
-
-        var existingItems = settlementOrderItemRepository.findByOrderIds(List.of(command.getSettlementOrderId()));
-        var existingItemMapById = existingItems.stream()
-            .collect(java.util.stream.Collectors.toMap(
-                item -> item.getId(),
-                item -> item,
-                (a, b) -> a
-            ));
-        var existingItemMapByKey = existingItems.stream()
-            .collect(java.util.stream.Collectors.toMap(
-                item -> item.getSettlementOrder().getId() + "_" + item.getPurchaseOrderItemId(),
-                item -> item,
-                (a, b) -> a
-            ));
-
-        for (var itemCommand : command.getItems()) {
-            SettlementOrderItem item;
-
-            if (itemCommand.getId() != null) {
-                var existingItem = existingItemMapById.get(itemCommand.getId());
-                AssertionUtils.must(existingItem != null, SettlementOrder.INVALID_STATUS);
-                var finalItem = Objects.requireNonNull(existingItem);
-                AssertionUtils.must(finalItem.getSettlementOrder().getId().equals(order.getId()), SettlementOrder.INVALID_STATUS);
-                item = finalItem;
-            } else {
-                var key = order.getId() + "_" + itemCommand.getPurchaseOrderItemId();
-                var existingItem = existingItemMapByKey.get(key);
-                if (existingItem != null) {
-                    item = existingItem;
-                } else {
-                    item = new SettlementOrderItem();
-                    item.setSettlementOrder(order);
-                }
-            }
-
-            item.setPurchaseOrderItemId(itemCommand.getPurchaseOrderItemId());
-            item.setSalesOrderId(itemCommand.getSalesOrderId());
-            item.setPrice(itemCommand.getPrice());
-            item.setQuantity(itemCommand.getQuantity());
-            item.setTotalAmount(itemCommand.getPrice().multiply(itemCommand.getQuantity()));
-            item.setRemark(itemCommand.getRemark());
-
-            settlementOrderItemRepository.save(item);
-        }
+        var order = settlement.findOrder(command.getSettlementOrderId()).orElseThrow(Settlement.SETTLEMENT_ORDER_NOT_EXIST::toException);
+        order.updateItems(command.getItems());
+        settlementRepository.save(settlement);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void updateOtherFeeSettled(UpdateOtherFeeSettledCommand command) {
+    public void updateOtherFeeSettled(OtherFeeSettledCommand command) {
         var settlement = settlementRepository.require(command.getSettlementId());
-        var order = settlementOrderRepository.require(command.getOrderId());
-        AssertionUtils.must(order.getSettlement().getId().equals(settlement.getId()), SettlementOrder.INVALID_STATUS);
-        if (command.getHasOtherFee() && settlement.getOtherFeeSettled() != null && settlement.getOtherFeeSettled()) {
-            AssertionUtils.must(false, Settlement.OTHER_FEE_ALREADY_SETTLED);
-        }
-        
+        var order = settlement.findOrder(command.getOrderId()).orElseThrow(Settlement.SETTLEMENT_ORDER_NOT_EXIST::toException);
+        //如果当前订单勾选其他费用,但已经被选择结算情况判断
+        AssertionUtils.must(!(command.getHasOtherFee() && settlement.getOtherFeeSettled()), Settlement.OTHER_FEE_ALREADY_SETTLED);
+        settlement.setOtherFeeSettled(command.getHasOtherFee());
         order.setHasOtherFee(command.getHasOtherFee());
-        if (command.getHasOtherFee()) {
-            settlement.setOtherFeeSettled(true);
-        } else {
-            settlement.setOtherFeeSettled(false);
-        }
-        
-        settlementOrderRepository.save(order);
+        order.calculateFee();
         settlementRepository.save(settlement);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void saveOrderFeeDetails(SettlementOrderFeeDetailsCommand command) {
+        var settlement = settlementRepository.require(command.getSettlementId());
+        AssertionUtils.must(settlement.getStatus() != SettlementStatus.COMPLETED, SettlementOrder.SETTLEMENT_COMPLETED);
+
+        var order = settlement.findOrder(command.getSettlementOrderId()).orElseThrow(Settlement.SETTLEMENT_NOT_EXIST::toException);
+        AssertionUtils.must(order.getStatus() == SettlementOrderStatus.UNSETTLED, SettlementOrder.INVALID_STATUS);
+
+        for (var itemCommand : command.getItems()) {
+            SettlementOrderFeeDetail detail;
+            if (itemCommand.getId() != null) {
+                detail = order.findFeeDetail(itemCommand.getId()).orElseThrow(SettlementOrder.INVALID_DATA::toException);
+            } else {
+                detail = order.createNewFeeDetail();
+            }
+            detail.setSalesOrderId(itemCommand.getSalesOrderId());
+            detail.setName(itemCommand.getName());
+            detail.setType(itemCommand.getType());
+            detail.setFee(itemCommand.getFee());
+            detail.setRemark(itemCommand.getRemark());
+        }
+        order.calculateFee();
+        settlementRepository.save(settlement);
+    }
+
+    @Transactional(readOnly = true)
+    public List<SettlementOrderFeeDetail> feeDetails(Long settlementOrderId) {
+        return settlementOrderFeeDetailRepository.findByOrderId(settlementOrderId);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteOrderFeeDetails(Long settlementId, Long settlementOrderId, List<Long> detailIds) {
+        var settlement = settlementRepository.require(settlementId);
+        var order = settlement.findOrder(settlementOrderId).orElseThrow(Settlement.SETTLEMENT_ORDER_NOT_EXIST::toException);
+        AssertionUtils.must(order.getStatus() == SettlementOrderStatus.UNSETTLED, SettlementOrder.INVALID_STATUS);
+        AssertionUtils.must(settlement.getStatus() != SettlementStatus.COMPLETED, SettlementOrder.SETTLEMENT_COMPLETED);
+        order.removeFeeDetails(detailIds);
+        settlementRepository.save(settlement);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Long> getSettlementSalesOrderIds(Long settlementId) {
+        var settlement = settlementRepository.require(settlementId);
+        return settlement.getItems().stream()
+            .map(SettlementItem::getSalesOrderId)
+            .distinct()
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<MaterialPurchaseOtherFee> getOtherFees(Long settlementId) {
+        var settlement = settlementRepository.require(settlementId);
+        //todo 这块是有问题的，需要等平哥改完在调整
+        return materialPurchaseOtherFeeRepository.findByOrderId(settlement.getPurchaseOrderId());
     }
 }
 
