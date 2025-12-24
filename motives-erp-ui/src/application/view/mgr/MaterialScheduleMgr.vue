@@ -26,11 +26,11 @@
       <template #data>
         <el-table height="100%" row-key="id" border :data="scheduleGrid.rows" highlight-current-row show-overflow-tooltip>
           <el-table-column type="expand" width="50" v-slot="{row}">
-            <div class="p-4 pl-12 bg-blue-50">
+            <div class="p-4 pl-12 float-right ">
               <material-schedule-items :items="row.items" disabled :currency="row.currency"/>
             </div>
           </el-table-column>
-          <el-table-column label="ID" prop="id" width="80" />
+          <el-table-column label="ID" prop="id" width="60"/>
           <el-table-column label="物料分类" prop="materialCategory" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
           <el-table-column label="供应商" prop="supplier.shortName" width="120"/>
           <el-table-column label="订单编号" prop="salesOrder.no" width="120" v-slot="{row}">
@@ -51,7 +51,7 @@
           <el-table-column label="交期" prop="deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="单价" prop="unitPrice" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
           <el-table-column label="币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
-          <el-table-column label="总金额" prop="totalAmount" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
+          <el-table-column label="总金额" prop="totalAmount" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
           <el-table-column label="合同状态" width="100" align="center" v-slot="{row}">
             <app-tag type="success" v-if="row.contracted">已签合同</app-tag>
             <app-tag type="warning" v-else>未签合同</app-tag>
@@ -67,7 +67,7 @@
 </template>
 
 <script setup lang="ts">
-import {ShoppingCart, Search, Undo} from "@icon-park/vue-next";
+import {Search, ShoppingCart, Undo} from "@icon-park/vue-next";
 import materialScheduleApiV2 from '@/application/api/materialScheduleApiV2.ts';
 import type MaterialScheduleDto from '@/application/model/dto/MaterialScheduleDto.ts';
 import type {MaterialScheduleQuery} from '@/application/model/query/MaterialScheduleQuery';
@@ -85,7 +85,6 @@ import AppTag from "@/framework/component/AppTag.vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
 import PurchaseContractDetailLink from "@/application/view/component/purchase-contract/PurchaseContractDetailLink.vue";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
 import utils from "@/framework/util/Utils.ts";
 import MaterialScheduleItems from "@/application/view/component/material-plan/MaterialScheduleItems.vue";
 
