@@ -34,6 +34,7 @@ public class DefaultMaterialPurchaseContractGeneratorV2 implements PurchaseContr
     private static final String DICTIONARY_PAYMENT_METHOD = "PaymentMethod";
     private static final String DICTIONARY_FEE_TYPE = "FeeType";
     private static final String DICTIONARY_INCOTERMS = "Incoterms";
+    private static final String DICTIONARY_MATERIAL_UNIT = "MaterialUnit";
 
     private final FileManager fileManager;
 

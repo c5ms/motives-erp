@@ -48,7 +48,7 @@
           <el-input v-if="row.isEditing && !row.item.contracted && !row.item.itemLevel && !plan.purchaseCompleted" v-model.trim="row.item.supplierMaterialSize" placeholder="请输入尺码" @change="handleScheduleChange(row)"/>
           <span v-else-if="!row.item.itemLevel" class="text-gray-600">{{ row.item.supplierMaterialSize || '-' }}</span>
         </el-table-column>
-        <el-table-column label="交期" width="90" v-slot="{row}">
+        <el-table-column label="交期" width="140" v-slot="{row}">
           <el-date-picker v-if="row.isEditing && !row.item.contracted && !plan.purchaseCompleted" v-model="row.item.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择交期" @change="handleScheduleChange(row)"/>
           <span v-else>{{ row.item.deliveryDate || '-' }}</span>
         </el-table-column>

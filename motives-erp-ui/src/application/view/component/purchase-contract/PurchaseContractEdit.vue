@@ -1,5 +1,5 @@
 <template>
-  <app-page :is-loading="contractDetail.isLoading" use-scroll>
+  <app-page :is-loading="contractDetail.isLoading" >
     <div class="space-y-1" v-if="contractDetail.isReady">
       <app-panel title="采购合同信息" :icon="FileText" :is-loading="contractDetail.isLoading">
         <template #title>
@@ -39,7 +39,7 @@
               </el-form-item>
               <el-form-item label="税率" prop="taxRate">
                 <el-input-number v-if="contractDetail.isEditing" v-model="contractDetail.data.taxRate" :min="0" :max="100" :controls="false" align="left" :precision="2"/>
-                <span v-else>{{ contractDetail.data.taxRate != null ? utils.formatter.number(contractDetail.data.taxRate, 2) + '%' : '-' }}</span>
+                <span v-else>{{ contractDetail.data.taxRate != null ? utils.formatter.number(contractDetail.data.taxRate, {digits:2}) + '%' : '-' }}</span>
               </el-form-item>
               <el-form-item label="币种" prop="currency">
                 <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种" clearable/>
