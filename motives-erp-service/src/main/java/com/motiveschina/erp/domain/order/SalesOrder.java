@@ -128,7 +128,7 @@ public class SalesOrder extends AbstractDomainRoot {
     private Long quotationItemId;
 
     /**
-     * 执行规划ID
+     * 大货计划ID
      */
     @Column(name = "plan_id")
     private Long planId;
