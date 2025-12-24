@@ -45,6 +45,7 @@ public class PurchaseOtherFeeConverter {
             .otherFee(fee.getOtherFee())
             .otherFeeDesc(fee.getOtherFeeDesc())
             .salesOrderNo(salesOrderNo)
+            .salesOrder(salesOrderVo)
             .build();
     }
 }

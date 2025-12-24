@@ -8,12 +8,16 @@
 
     <el-table :data="editableItems" border empty-text="暂无其他费用" :row-class-name="getRowClass" native-scrollbar row-key="item.id" show-overflow-tooltip @row-dblclick="handleRowDblClick">
       <el-table-column label="订单编号" width="120" v-slot="{row}">
-        <el-select v-if="row.isEditing && canEdit" v-model="row.item.salesOrderId" filterable placeholder="请选择订单编号" style="width: 100%" @change="markChanged(row)">
+        <el-select v-if="row.isEditing && canEdit" v-model="row.item.salesOrderId" filterable placeholder="请选择订单编号" style="width: 100%" @change="(value) => handleSalesOrderChange(row, value)">
           <el-option v-for="option in availableSalesOrderOptions" :key="option.value" :label="option.label" :value="option.value"/>
         </el-select>
         <sales-order-detail-link v-else-if="row.item.salesOrderNo" :no="row.item.salesOrderNo"/>
         <span v-else class="text-gray-400">-</span>
       </el-table-column>
+      <el-table-column label="客户订单号" width="180" v-slot="{row}">
+        <span>{{ row.item.salesOrder?.customerOrderNo || '-' }}{{ row.item.salesOrder?.customerOrderItemNo ? '-' + row.item.salesOrder.customerOrderItemNo : '' }}</span>
+      </el-table-column>
+      <el-table-column label="订单款号" prop="item.salesOrder.styleNo" width="100"/>
       <el-table-column label="费用类型" width="120" align="center" v-slot="{row}">
         <app-dict-select v-if="row.isEditing && canEdit" v-model="row.item.feeType" :dictionary="bizDictionary.FeeType" placeholder="请选择费用类型" clearable @change="markChanged(row)"/>
         <app-dict-render v-else :dictionary="bizDictionary.FeeType" :value="row.item.feeType"/>
@@ -63,7 +67,8 @@ const loading = useLoading()
 const emits = defineEmits(['saved'])
 const {contract} = toRefs(props)
 const canEdit = computed(() => purchaseContractUtils.canEdit(contract.value))
-const availableSalesOrderOptions = ref<Array<{label: string, value: number}>>([])
+const availableSalesOrderOptions = ref<Array<{label: string, value: number, salesOrder?: any}>>([])
+const salesOrderCache = ref<Map<number, any>>(new Map())
 
 const {
   markChanged,
@@ -97,8 +102,21 @@ const loadAvailableSalesOrders = async () => {
     const options = await Promise.all(salesOrderIds.map(async (id) => {
       try {
         const salesOrder = await salesOrderApi.getById(id);
+        if (salesOrder) {
+          salesOrderCache.value.set(id, salesOrder)
+          const customerOrderNo = salesOrder.customerOrderNo || ''
+          const customerOrderItemNo = salesOrder.customerOrderItemNo || ''
+          const styleNo = salesOrder.styleNo || ''
+          const orderNo = salesOrder.no || `订单ID: ${id}`
+          const label = `${orderNo}${customerOrderNo ? ' | ' + customerOrderNo : ''}${customerOrderItemNo ? '-' + customerOrderItemNo : ''}${styleNo ? ' | ' + styleNo : ''}`
+          return {
+            label: label,
+            value: id,
+            salesOrder: salesOrder
+          };
+        }
         return {
-          label: salesOrder?.no || `订单ID: ${id}`,
+          label: `订单ID: ${id}`,
           value: id
         };
       } catch {
@@ -113,6 +131,31 @@ const loadAvailableSalesOrders = async () => {
     console.error('加载可用订单编号失败:', e);
   }
 };
+
+const handleSalesOrderChange = async (row: EditableItem<PurchaseOtherFeeDto>, salesOrderId: number | null) => {
+  if (!salesOrderId) {
+    row.item.salesOrder = undefined
+    markChanged(row)
+    return
+  }
+  
+  let salesOrder = salesOrderCache.value.get(salesOrderId)
+  if (!salesOrder) {
+    try {
+      salesOrder = await salesOrderApi.getById(salesOrderId)
+      if (salesOrder) {
+        salesOrderCache.value.set(salesOrderId, salesOrder)
+      }
+    } catch (e) {
+      console.error('加载订单信息失败:', e)
+    }
+  }
+  
+  if (salesOrder) {
+    row.item.salesOrder = salesOrder
+  }
+  markChanged(row)
+}
 
 watch(() => contract.value?.id, (newId) => {
   if (newId) {

@@ -68,11 +68,14 @@
       </app-panel>
 
       <el-tabs type="border-card">
-        <el-tab-pane label="物料计划">
-          <purchase-contract-items v-if="contractDetail.data" :items="contractDetail.data.items || []" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :currency="contractDetail.data.currency" @saved="loadContract"/>
+        <el-tab-pane label="采购项目">
+          <purchase-contract-items v-if="contractDetail.data" :items="contractDetail.data.items || []" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :currency="contractDetail.data.currency" :supplier-name="contractDetail.data.supplier?.name" @saved="loadContract"/>
         </el-tab-pane>
                <el-tab-pane label="其他费用">
                  <purchase-contract-other-fees v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
+               </el-tab-pane>
+               <el-tab-pane label="合同汇总">
+                 <purchase-contract-summary v-if="contractDetail.data" :summary-list="contractDetail.data.contractSummaryList || []" :currency="contractDetail.data.currency"/>
                </el-tab-pane>
                <el-tab-pane label="合同文件">
                  <purchase-contract-file v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
@@ -109,6 +112,7 @@ import PurchaseContractItems from "@/application/view/component/purchase-contrac
 import PurchaseContractOtherFees from "@/application/view/component/purchase-contract/PurchaseContractOtherFees.vue";
 import PurchaseContractDeliveryNotes from "@/application/view/component/purchase-contract/PurchaseContractDeliveryNotes.vue";
 import PurchaseContractFile from "@/application/view/component/purchase-contract/PurchaseContractFile.vue";
+import PurchaseContractSummary from "@/application/view/component/purchase-contract/PurchaseContractSummary.vue";
 
 const props = defineProps<{
   id: number;

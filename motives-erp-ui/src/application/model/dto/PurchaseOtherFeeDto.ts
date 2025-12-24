@@ -1,3 +1,5 @@
+import type SalesOrderVo from "../vo/SalesOrderVo";
+
 export interface PurchaseOtherFeeDto {
   id?: number;
   version?: number;
@@ -7,5 +9,6 @@ export interface PurchaseOtherFeeDto {
   otherFee?: number;
   otherFeeDesc?: string;
   salesOrderNo?: string;
+  salesOrder?: SalesOrderVo;
 }
 
