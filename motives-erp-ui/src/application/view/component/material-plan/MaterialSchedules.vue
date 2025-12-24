@@ -22,9 +22,9 @@
         <el-button type="primary" :icon="Plus" size="small" :loading="isLoading" @click="handleAddNew" :disabled="plan.purchaseCompleted">新增采购计划</el-button>
         <el-button type="primary" :icon="Refresh" size="small" :loading="isLoading" @click="querySchedules()">刷新</el-button>
       </template>
-      <el-table height="auto" row-key="id" border :data="editableSchedules" highlight-current-row show-overflow-tooltip native-scrollbar>
+      <el-table  row-key="id" border :data="editableSchedules" highlight-current-row show-overflow-tooltip native-scrollbar>
         <el-table-column type="expand" width="50" v-slot="{row}">
-          <div class="px-6">
+          <div class="float-right">
             <material-schedule-items :items="row.item.items" :disabled="row.item.contracted || !row.isEditing || plan.purchaseCompleted" :is-saving="savingScheduleId === row.item.id" :supplier-id="row.item.supplierId" :material-id="props.plan.materialId" :unit-price="row.item.unitPrice" :currency="row.item.currency" :item-level="row.item.itemLevel" :supplier-material="row.item.supplierMaterial" @change="handleItemsChange(row)"/>
           </div>
         </el-table-column>
@@ -40,24 +40,24 @@
           <supplier-material-select v-if="row.isEditing && !row.item.contracted  && !plan.purchaseCompleted" v-model="row.item.supplierMaterialId" :supplier-id="row.item.supplierId" :material-id="props.plan.materialId" @change="handleScheduleSupplierMaterialChange(row, $event)"/>
           <span v-else class="text-gray-600">{{ formatSupplierMaterialFromVo(row.item.supplierMaterial) || '-' }}</span>
         </el-table-column>
-        <el-table-column label="供应商料色" width="120" align="left" v-slot="{row}">
+        <el-table-column label="采购颜色" width="120" align="left" v-slot="{row}">
           <el-input v-if="row.isEditing && !row.item.contracted && !row.item.itemLevel && !plan.purchaseCompleted" v-model.trim="row.item.supplierMaterialColor" placeholder="请输入颜色" @change="handleScheduleChange(row)"/>
           <span v-else-if="!row.item.itemLevel" class="text-gray-600">{{ row.item.supplierMaterialColor || '-' }}</span>
         </el-table-column>
-        <el-table-column label="供应商尺码" width="120" align="left" v-slot="{row}">
+        <el-table-column label="采购尺码" width="80" align="left" v-slot="{row}">
           <el-input v-if="row.isEditing && !row.item.contracted && !row.item.itemLevel && !plan.purchaseCompleted" v-model.trim="row.item.supplierMaterialSize" placeholder="请输入尺码" @change="handleScheduleChange(row)"/>
           <span v-else-if="!row.item.itemLevel" class="text-gray-600">{{ row.item.supplierMaterialSize || '-' }}</span>
         </el-table-column>
-        <el-table-column label="交期" width="130" v-slot="{row}">
+        <el-table-column label="交期" width="90" v-slot="{row}">
           <el-date-picker v-if="row.isEditing && !row.item.contracted && !plan.purchaseCompleted" v-model="row.item.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择交期" @change="handleScheduleChange(row)"/>
           <span v-else>{{ row.item.deliveryDate || '-' }}</span>
         </el-table-column>
-        <el-table-column label="单价" width="90" align="right" v-slot="{row}">
+        <el-table-column label="单价" width="80" align="right" v-slot="{row}">
           <el-input-number v-if="row.isEditing && !row.item.contracted && !row.item.itemLevel && !plan.purchaseCompleted" v-model="row.item.unitPrice" :precision="2" :min="0" :controls="false" @change="handleScheduleChange(row)"/>
           <span v-else-if="!row.item.itemLevel">{{ row.item.unitPrice ? formatMoney(row.item.unitPrice, row.item.currency) : '-' }}</span>
           <span v-else class="text-gray-400">不可用</span>
         </el-table-column>
-        <el-table-column label="币种" width="100" align="center" v-slot="{row}">
+        <el-table-column label="币种" width="60" align="center" v-slot="{row}">
           <app-dict-select v-if="row.isEditing && !row.item.contracted && !plan.purchaseCompleted" v-model="row.item.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种" @change="handleScheduleChange(row)"/>
           <app-dict-render v-else :dictionary="bizDictionary.Currency" :value="row.item.currency"/>
         </el-table-column>

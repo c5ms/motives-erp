@@ -10,17 +10,17 @@
       <el-table-column label="需求尺码" width="80" align="left" v-slot="{row}">
         <span class="font-semibold">{{ row.planItem?.materialSize || '-' }}</span>
       </el-table-column>
-      <el-table-column label="用量" width="50" align="left" v-slot="{row}">
+      <el-table-column label="单用量" width="70" align="left" v-slot="{row}">
         <span class="font-semibold">{{ row.planItem?.materialConsumption || '-' }}</span>
       </el-table-column>
-      <el-table-column label="损耗" width="50" align="left" v-slot="{row}">
+      <el-table-column label="损耗率" width="70" align="left" v-slot="{row}">
         <span class="font-semibold">{{ row.planItem?.materialLossRate || '-' }}%</span>
       </el-table-column>
-      <el-table-column label="供应商料色" width="120" align="left" v-slot="{row}">
+      <el-table-column label="采购颜色" width="120" align="left" v-slot="{row}">
         <el-input v-if="!disabled && itemLevel" v-model.trim="row.supplierMaterialColor" placeholder="请输入颜色" @change="handleSupplierMaterialColorChange" />
         <span v-else class="text-gray-600">{{ row.supplierMaterialColor || '-' }}</span>
       </el-table-column>
-      <el-table-column label="供应商尺码" width="120" align="left" v-slot="{row}">
+      <el-table-column label="采购尺码" width="120" align="left" v-slot="{row}">
         <el-input v-if="!disabled && itemLevel" v-model.trim="row.supplierMaterialSize" placeholder="请输入尺码" @change="handleSupplierMaterialSizeChange" />
         <span v-else class="text-gray-600">{{ row.supplierMaterialSize || '-' }}</span>
       </el-table-column>
@@ -38,8 +38,8 @@
           </div>
         </template>
         <template #default="{row}">
-          <el-input-number v-if="!disabled" v-model="row.quantity" :precision="2" :min="0" :controls="false" align="left" :disabled="disabled" @change="handleQuantityChange"/>
-          <span v-else> {{ utils.formatter.number((row.demandQty || 0) - (row.acquiredQty || 0),{digits:2}) }}</span>
+          <el-input-number v-if="!disabled" v-model="row.quantity" :precision="2" :min="0" :controls="false" align="left"  @change="handleQuantityChange"/>
+          <span v-else> {{ utils.formatter.number(row.quantity,{digits:2}) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="采购单价" width="140" align="right" >

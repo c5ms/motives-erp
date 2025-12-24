@@ -6,9 +6,7 @@
           <el-input v-model="quotationGridQuery.query.no" clearable placeholder="请输入编号"/>
         </app-grid-params-field>
         <app-grid-params-field label="客户">
-          <el-select v-model="quotationGridQuery.query.customerId" clearable placeholder="全部" filterable>
-            <el-option v-for="c in customers" :key="c.id" :label="c.name" :value="c.id"/>
-          </el-select>
+           <customer-select v-model="quotationGridQuery.query.customerId"/>
         </app-grid-params-field>
         <app-grid-params-field label="款号">
           <el-input v-model="quotationGridQuery.query.styleNo" clearable placeholder="请输入款号"/>
@@ -117,19 +115,9 @@ import {SystemFormats} from "@/application/common/const.ts";
 const quotationGrid = useDataGrid<QuotationDto>();
 const quotationGridQuery = useDataGridParams<QuotationQuery>()
 const quotationCreator = useDataEditor<QuotationDto>();
-const customers = ref<CustomerDto[]>([])
 
 const quotationCreateForm = useTemplateRef<FormInstance>('quotationCreateForm')
 const {id, backToList, openById, onBackToList} = useOpenById()
-
-const loadCustomers = async () => {
-  try {
-    const result = await customerApi.query({}, {page: 0, size: 1000});
-    customers.value = result.items || [];
-  } catch (e) {
-    console.error('Failed to load customers:', e);
-  }
-}
 
 const queryQuotation = async (reset: boolean = false) => {
   try {
@@ -213,7 +201,6 @@ const handleOpenQuotation = (quotation: QuotationDto) => {
 };
 
 onMounted(() => {
-  loadCustomers();
   queryQuotation();
 })
 
