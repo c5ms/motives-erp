@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.purchase;
+package com.motiveschina.erp.domain.purchasev2;
 
 import com.motiveschina.erp.framework.core.DomainEnum;
 

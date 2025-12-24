@@ -7,8 +7,6 @@ import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.plan.materialv2.MaterialSchedule;
 import com.motiveschina.erp.domain.plan.materialv2.MaterialScheduleItem;
-import com.motiveschina.erp.domain.purchase.PurchasePurpose;
-import com.motiveschina.erp.domain.purchase.PurchaseType;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;

@@ -1,6 +1,8 @@
 package com.motiveschina.erp.domain.purchase;
 
 import com.motiveschina.erp.domain.order.SalesOrder;
+import com.motiveschina.erp.domain.purchasev2.PurchasePurpose;
+import com.motiveschina.erp.domain.purchasev2.PurchaseType;
 import com.motiveschina.erp.framework.core.DomainFilter;
 import com.motiveschina.erp.framework.core.Specifications;
 import jakarta.persistence.criteria.Subquery;
@@ -34,14 +36,14 @@ public final class MaterialPurchaseOrderFilter implements DomainFilter<MaterialP
                 Subquery<Long> subquery = query.subquery(Long.class);
                 var itemsSubRoot = subquery.from(MaterialPurchaseItem.class);
                 var salesOrderSubRoot = subquery.from(SalesOrder.class);
-                
+
                 subquery.select(itemsSubRoot.get("id"))
                     .where(
                         builder.equal(itemsSubRoot.get("materialPurchaseOrder").get("id"), root.get("id")),
                         builder.equal(itemsSubRoot.get("salesOrderId"), salesOrderSubRoot.get("id")),
                         builder.like(salesOrderSubRoot.get("styleNo"), "%" + styleNo + "%")
                     );
-                
+
                 return builder.exists(subquery);
             })
             .and(StringUtils.isNotBlank(customContractNo), (root, query, builder) -> {
