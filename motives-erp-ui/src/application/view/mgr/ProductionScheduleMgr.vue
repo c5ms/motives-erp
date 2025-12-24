@@ -49,7 +49,7 @@
           <el-table-column label="主面料到场日" prop="fabricArrivalDate" width="120" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="结算单价" prop="unitPrice" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
           <el-table-column label="结算币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
-          <el-table-column label="结算总金额" prop="totalAmount" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
+          <el-table-column label="结算金额" prop="totalAmount" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
         </el-table>
       </template>
     </app-grid-view>

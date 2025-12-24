@@ -2,12 +2,11 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.PurchaseSettlementConverter;
 import com.motiveschina.erp.application.model.command.SettlementOrderCommand;
-import com.motiveschina.erp.application.model.command.PurchaseSettlementItemAdjustCommand;
 import com.motiveschina.erp.application.model.command.SettlementOrderItemsCommand;
-import com.motiveschina.erp.application.model.command.UpdateOtherFeeSettledCommand;
-import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
-import com.motiveschina.erp.application.model.dto.PurchaseSettlementItemDto;
-import com.motiveschina.erp.application.model.dto.SettlementOrderDto;
+import com.motiveschina.erp.application.model.command.SettlementOrderFeeDetailsCommand;
+import com.motiveschina.erp.application.model.command.OtherFeeSettledCommand;
+import com.motiveschina.erp.application.model.dto.*;
+import com.motiveschina.erp.application.model.vo.SalesOrderVo;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
 import com.motiveschina.erp.application.service.PurchaseSettlementService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -55,18 +54,11 @@ public class PurchaseSettlementController {
 
     @Operation(summary = "查询结算项明细列表")
     @GetMapping("purchaseSettlement.items")
-    public List<PurchaseSettlementItemDto> items(@Parameter(description = "结算ID") @RequestParam Long settlementId,
+    public List<PurchaseSettlementItemDto> items(@Parameter(description = "结算项ID") @RequestParam Long settlementId,
                                                  @Parameter(description = "结算单ID") @RequestParam(required = false) Long settlementOrderId) {
         return purchaseSettlementService.items(settlementId)
             .map(settlement -> purchaseSettlementConverter.toItemDtos(settlement, settlementOrderId))
             .orElse(Collections.emptyList());
-    }
-
-    @Operation(summary = "调整结算项价格和数量")
-    @PostMapping("purchaseSettlement.adjustItems")
-    public void adjustItems(@Parameter(description = "结算ID") @RequestParam Long settlementId,
-                            @Valid @RequestBody List<PurchaseSettlementItemAdjustCommand> commands) {
-        purchaseSettlementService.adjustItems(settlementId, commands);
     }
 
     @Operation(summary = "创建结算单")
@@ -85,20 +77,21 @@ public class PurchaseSettlementController {
 
     @Operation(summary = "删除结算单")
     @PostMapping("purchaseSettlement.deleteOrder")
-    public void deleteOrder(@Parameter(description = "结算单ID") @RequestParam Long orderId) {
-        purchaseSettlementService.deleteOrder(orderId);
+    public void deleteOrder(@Parameter(description = "结算项ID") @RequestParam Long settlementId,
+                            @Parameter(description = "结算单ID") @RequestParam Long orderId) {
+        purchaseSettlementService.deleteOrder(settlementId, orderId);
     }
 
     @Operation(summary = "完结结算")
     @PostMapping("purchaseSettlement.complete")
-    public PurchaseSettlementDto complete(@Parameter(description = "结算ID") @RequestParam Long settlementId) {
+    public PurchaseSettlementDto complete(@Parameter(description = "结算项ID") @RequestParam Long settlementId) {
         var settlement = purchaseSettlementService.complete(settlementId);
         return purchaseSettlementConverter.toDto(settlement);
     }
 
     @Operation(summary = "回退结算")
     @PostMapping("purchaseSettlement.rollback")
-    public PurchaseSettlementDto rollback(@Parameter(description = "结算ID") @RequestParam Long settlementId) {
+    public PurchaseSettlementDto rollback(@Parameter(description = "结算项ID") @RequestParam Long settlementId) {
         var settlement = purchaseSettlementService.rollback(settlementId);
         return purchaseSettlementConverter.toDto(settlement);
     }
@@ -111,8 +104,45 @@ public class PurchaseSettlementController {
 
     @Operation(summary = "更新其他费用结算状态")
     @PostMapping("purchaseSettlement.updateOtherFeeSettled")
-    public void updateOtherFeeSettled(@Valid @RequestBody UpdateOtherFeeSettledCommand command) {
+    public void updateOtherFeeSettled(@Valid @RequestBody OtherFeeSettledCommand command) {
         purchaseSettlementService.updateOtherFeeSettled(command);
+    }
+
+    @Operation(summary = "查询扣补款明细列表")
+    @GetMapping("purchaseSettlement.feeDetails")
+    public List<SettlementOrderFeeDetailDto> feeDetails(@Parameter(description = "结算单ID") @RequestParam Long settlementOrderId) {
+        return purchaseSettlementService.feeDetails(settlementOrderId)
+            .stream()
+            .map(purchaseSettlementConverter::toFeeDetailDto)
+            .toList();
+    }
+
+    @Operation(summary = "保存结算单扣补款明细")
+    @PostMapping("purchaseSettlement.saveOrderFeeDetails")
+    public void saveOrderFeeDetails(@Valid @RequestBody SettlementOrderFeeDetailsCommand command) {
+        purchaseSettlementService.saveOrderFeeDetails(command);
+    }
+
+    @Operation(summary = "删除结算单扣补款明细")
+    @PostMapping("purchaseSettlement.deleteOrderFeeDetails")
+    public void deleteOrderFeeDetails(@Parameter(description = "结算项ID") @RequestParam Long settlementId,
+                                      @Parameter(description = "结算单ID") @RequestParam Long settlementOrderId,
+                                      @RequestBody List<Long> detailIds) {
+        purchaseSettlementService.deleteOrderFeeDetails(settlementId, settlementOrderId, detailIds);
+    }
+
+    @Operation(summary = "查询结算关联的销售订单列表")
+    @GetMapping("purchaseSettlement.salesOrders")
+    public List<SalesOrderVo> salesOrders(@Parameter(description = "结算项ID") @RequestParam Long settlementId) {
+        var salesOrderIds = purchaseSettlementService.getSettlementSalesOrderIds(settlementId);
+        return purchaseSettlementConverter.toSalesOrderVo(salesOrderIds);
+    }
+
+    @Operation(summary = "查询其他费用明细列表")
+    @GetMapping("purchaseSettlement.otherFees")
+    public List<PurchaseSettlementOtherFeeDto> otherFees(@Parameter(description = "结算项ID") @RequestParam Long settlementId) {
+        var otherFees = purchaseSettlementService.getOtherFees(settlementId);
+        return purchaseSettlementConverter.toOtherFeeDtos(otherFees, settlementId);
     }
 }
 

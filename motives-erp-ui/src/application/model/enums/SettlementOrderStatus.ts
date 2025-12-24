@@ -1,4 +1,4 @@
 export default {
-  DRAFT: {name: 'DRAFT', label: '草稿' , type: "info"},
-  EFFECTIVE: {name: 'EFFECTIVE', label: '已生效' , type: "success"}
+  UNSETTLED: {name: 'UNSETTLED', label: '未结算' , type: "info"},
+  SETTLED: {name: 'SETTLED', label: '已结算' , type: "success"}
 }

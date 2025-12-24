@@ -51,8 +51,14 @@ public class PurchaseSettlementDto {
     @Schema(description = "合同金额")
     private BigDecimal contractAmount;
 
-    @Schema(description = "结算金额")
+    @Schema(description = "应付总金额")
     private BigDecimal totalAmount;
+
+    @Schema(description = "结算总金额")
+    private BigDecimal settlementAmount;
+
+    @Schema(description = "其他费用金额")
+    private BigDecimal otherAmount;
 
     @Schema(description = "扣款金额")
     private BigDecimal deductionAmount;
@@ -60,17 +66,8 @@ public class PurchaseSettlementDto {
     @Schema(description = "补款金额")
     private BigDecimal additionAmount;
 
-    @Schema(description = "应付金额")
-    private BigDecimal payableAmount;
-
     @Schema(description = "已付金额")
     private BigDecimal paidAmount;
-
-    @Schema(description = "未付金额")
-    private BigDecimal unpaidAmount;
-
-    @Schema(description = "结算中金额")
-    private BigDecimal pendingAmount;
 
     @Schema(description = "结算状态")
     private SettlementStatus status;

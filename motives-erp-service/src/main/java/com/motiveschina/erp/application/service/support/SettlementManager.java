@@ -5,6 +5,7 @@ import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseItem;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseOrder;
+import com.motiveschina.erp.domain.purchase.MaterialPurchaseOtherFee;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -12,7 +13,6 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -45,11 +45,17 @@ public class SettlementManager {
 
     /**
      * 废除结算项
-     * @param materialPurchaseOrder
+     * @param order
      */
     @Transactional(rollbackFor = Exception.class)
-    public void invalidateSettlement(MaterialPurchaseOrder materialPurchaseOrder) {
-       //todo 后续实现，如果产生结算提交，不可作废
+    public void invalidateSettlement(MaterialPurchaseOrder order) {
+        AssertionUtils.must(order != null && order.getId() != null, Settlement.SETTLEMENT_ERROR);
+        var filter = SettlementFilter.builder()
+            .purchaseOrderId(order.getId())
+            .build();
+        var settlement = settlementRepository.queryOne(filter).orElseThrow(Settlement.SETTLEMENT_NOT_EXIST::toException);
+        settlement.invalidate();
+        settlementRepository.save(settlement);
     }
 
     private Settlement buildSettlement(MaterialPurchaseOrder order) {
@@ -61,14 +67,23 @@ public class SettlementManager {
         settlement.setPurchaseOrderId(order.getId());
         settlement.setPurchaseOrderNo(order.getNo().toString());
         settlement.setPurchaseContractNo(order.getMaterialPurchaseContract().getCustomContractNo());
-        settlement.getSettlementFee().setContractAmount(order.getMaterialPurchaseOrderFee().getTotalAmountWithTax());
-        settlement.getSettlementFee().setTotalAmount(BigDecimal.ZERO);
-        settlement.getSettlementFee().setDeductionAmount(BigDecimal.ZERO);
-        settlement.getSettlementFee().setAdditionAmount(BigDecimal.ZERO);
-        settlement.getSettlementFee().setPayableAmount(order.getMaterialPurchaseOrderFee().getTotalAmountWithTax());
-        settlement.getSettlementFee().setPaidAmount(BigDecimal.ZERO);
-        settlement.getSettlementFee().setUnpaidAmount(order.getMaterialPurchaseOrderFee().getTotalAmountWithTax());
-        settlement.getSettlementFee().setPendingAmount(BigDecimal.ZERO);
+        var fee =  settlement.getFee();
+        fee.setContractAmount(order.getMaterialPurchaseOrderFee().getTotalAmountWithTax());
+        BigDecimal otherFee = order.getOtherFees().stream()
+            .map(MaterialPurchaseOtherFee::getOtherFee)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        fee.setOtherAmount(otherFee);
+        fee.setTotalAmount(fee.getContractAmount().add(fee.getOtherAmount()));
+        fee.setSettlementAmount(BigDecimal.ZERO);
+        fee.setDeductionAmount(BigDecimal.ZERO);
+        fee.setAdditionAmount(BigDecimal.ZERO);
+        fee.setPaidAmount(BigDecimal.ZERO);
+        settlement.setFee(fee);
+        settlement.setHasOtherFee(Boolean.FALSE);
+        if(fee.getOtherAmount().compareTo(BigDecimal.ZERO)>0){
+            settlement.setHasOtherFee(Boolean.TRUE);
+        }
+        settlement.setOtherFeeSettled(Boolean.FALSE);
         settlement.setType(type);
         settlement.setCurrency(order.getCurrency());
         settlement.setPaymentMethod(order.getMaterialPurchaseContract().getPaymentMethod());
@@ -91,6 +106,7 @@ public class SettlementManager {
                 settlementItem.setSalesOrderId(detail.getSalesOrderId());
                 settlementItem.setSettlement(settlement);
                 settlementItem.setPurchaseOrderItemId(detail.getId());
+                settlementItem.setSettledQuantity(BigDecimal.ZERO);
                 return settlementItem;
             })
             .collect(Collectors.toList());

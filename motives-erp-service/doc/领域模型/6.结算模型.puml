@@ -32,10 +32,7 @@ class Settlement {
   + totalAmount:结算金额
   + deductionAmount:扣款金额
   + additionAmount:补款金额
-  + payableAmount:应付金额
   + paidAmount:已付金额
-  + unpaidAmount:未付金额
-  + pendingAmount:结算中金额
   + status:状态 待完成|已完成
   --
   + currency: 结算币种

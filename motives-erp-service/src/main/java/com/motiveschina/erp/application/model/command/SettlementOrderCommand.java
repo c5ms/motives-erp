@@ -14,16 +14,5 @@ public class SettlementOrderCommand {
     @Schema(description = "结算ID", requiredMode = Schema.RequiredMode.REQUIRED)
     private Long settlementId;
 
-    @Schema(description = "金额")
-    private BigDecimal amount;
-
-    @Schema(description = "币种")
-    private String currency;
-
-    @Schema(description = "结汇方式")
-    private String paymentMethod;
-
-    @Schema(description = "备注")
-    private String remark;
 }
 

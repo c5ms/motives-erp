@@ -9,10 +9,10 @@
         <app-grid-params-field label="采购合同号">
           <el-input v-model="purchaseSettlementGridParams.query.purchaseContractNo" clearable placeholder="请输入采购合同号"/>
         </app-grid-params-field>
-        <app-grid-params-field label="结算类型">
+        <app-grid-params-field label="类型">
           <app-dict-select v-model="purchaseSettlementGridParams.query.type" :dictionary="SysDictionary.PurchaseSettlementBizType" clearable placeholder="全部"/>
         </app-grid-params-field>
-        <app-grid-params-field label="结算状态">
+        <app-grid-params-field label="状态">
           <app-dict-select v-model="purchaseSettlementGridParams.query.status" :dictionary="SysDictionary.SettlementStatus" clearable placeholder="全部"/>
         </app-grid-params-field>
       </template>
@@ -49,13 +49,13 @@
               {{ row.customer?.shortName || row.customer?.shortName || '-' }}
             </template>
           </el-table-column>
-          <el-table-column label="结算类型" prop="type" width="120" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchaseSettlementBizType)"/>
-          <el-table-column label="结算状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SettlementStatus)"/>
-          <el-table-column label="合同金额" prop="contractAmount" width="120" align="right" v-slot="{row}">
-            <span>{{ utils.formatter.money(row.contractAmount!, {currency: row.currency}) }}</span>
-          </el-table-column>
-          <el-table-column label="结算金额" prop="totalAmount" width="120" align="right" v-slot="{row}">
+          <el-table-column label="类型" prop="type" width="120" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchaseSettlementBizType)"/>
+          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SettlementStatus)"/>
+          <el-table-column label="应付金额" prop="totalAmount" width="120" align="right" v-slot="{row}">
             <span>{{ utils.formatter.money(row.totalAmount!, {currency: row.currency}) }}</span>
+          </el-table-column>
+          <el-table-column label="结算金额" prop="settlementAmount" width="120" align="right" v-slot="{row}">
+            <span>{{ utils.formatter.money(row.settlementAmount!, {currency: row.currency}) }}</span>
           </el-table-column>
           <el-table-column label="补款金额" prop="additionAmount" width="120" align="right" v-slot="{row}">
             <span>{{ utils.formatter.money(row.additionAmount!, {currency: row.currency}) }}</span>
@@ -63,25 +63,16 @@
           <el-table-column label="扣款金额" prop="deductionAmount" width="120" align="right" v-slot="{row}">
             <span>{{ utils.formatter.money(row.deductionAmount!, {currency: row.currency}) }}</span>
           </el-table-column>
-          <el-table-column label="应付金额" prop="payableAmount" width="120" align="right" v-slot="{row}">
-            <span>{{ utils.formatter.money(row.payableAmount!, {currency: row.currency}) }}</span>
-          </el-table-column>
           <el-table-column label="已付金额" prop="paidAmount" width="120" align="right" v-slot="{row}">
             <span>{{ utils.formatter.money(row.paidAmount!, {currency: row.currency}) }}</span>
-          </el-table-column>
-          <el-table-column label="未付金额" prop="unpaidAmount" width="120" align="right" v-slot="{row}">
-            <span>{{ utils.formatter.money(row.unpaidAmount!, {currency: row.currency}) }}</span>
-          </el-table-column>
-          <el-table-column label="结算中金额" prop="pendingAmount" width="120" align="right" v-slot="{row}">
-            <span>{{ utils.formatter.money(row.pendingAmount!, {currency: row.currency}) }}</span>
           </el-table-column>
           <el-table-column label="币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(bizDictionary.Currency)"/>
           <el-table-column label="结汇方式" prop="paymentMethod" width="120" :formatter="appGridFormatter.dict(bizDictionary.PaymentMethod)"/>
           <el-table-column label="结算生成时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="操作" width="180" fixed="right" align="center" v-slot="{row}">
-            <el-button type="primary" :icon="CheckOne" @click="handleSettlement(row)">结算</el-button>
-            <el-button v-if="row.status === 'PENDING'" type="success" :icon="CheckOne" @click="handleComplete(row)">完结</el-button>
-            <el-button v-if="row.status === 'COMPLETED'" type="warning" :icon="Back" @click="handleRollback(row)">回退</el-button>
+            <el-button v-if="row.status === SettlementStatus.PENDING.name" type="primary" :icon="CheckOne" @click="handleSettlement(row)">结算</el-button>
+            <el-button v-if="row.status === SettlementStatus.PENDING.name" type="success" :icon="CheckOne" @click="handleComplete(row)">完结</el-button>
+            <el-button v-if="row.status === SettlementStatus.COMPLETED.name" type="warning" :icon="Back" @click="handleRollback(row)">回退</el-button>
           </el-table-column>
         </el-table>
       </template>
@@ -115,6 +106,7 @@ import {SystemFormats} from "@/application/common/const.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import Notifier from "@/framework/util/Notifier.ts";
+import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
 
 const purchaseSettlementGrid = useDataGrid<PurchaseSettlementDto>();
 const purchaseSettlementGridParams = useDataGridParams<PurchaseSettlementQuery>({});
@@ -144,10 +136,7 @@ const handleSettlement = async (row: PurchaseSettlementDto) => {
   try {
     await Notifier.messageConfirm('点击确认后会生成采购结算单，是否继续？');
     const order = await purchaseSettlementApi.createOrder({
-      settlementId: row.id,
-      amount: row.unpaidAmount,
-      currency: row.currency,
-      paymentMethod: row.paymentMethod
+      settlementId: row.id
     });
     Notifier.messageSuccess('结算单创建成功');
     await queryPurchaseSettlement();
@@ -174,7 +163,6 @@ const handleComplete = async (row: PurchaseSettlementDto) => {
     await queryPurchaseSettlement();
   } catch (error) {
     console.error('完结结算失败:', error);
-    Notifier.messageError('完结失败');
   }
 };
 

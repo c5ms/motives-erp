@@ -5,7 +5,11 @@ export default interface SettlementOrderDto {
   settlementId?: number;
   paymentOrderId?: number | null;
   type?: string;
+  totalAmount?: number | null;
   amount?: number | null;
+  otherAmount?: number | null;
+  deductionAmount?: number | null;
+  additionAmount?: number | null;
   currency?: string;
   paymentMethod?: string;
   status?: string;

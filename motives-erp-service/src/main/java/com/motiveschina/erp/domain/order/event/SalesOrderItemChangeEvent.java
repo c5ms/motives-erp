@@ -13,7 +13,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SalesOrderItemChangeEvent  implements DomainEvent {
 
-    private final SalesOrder salesOrder;
+    private final  SalesOrder salesOrder;
     private final  List<SalesOrderItem> changedItems;
     private final  List<SalesOrderItem> deletedItems;
 

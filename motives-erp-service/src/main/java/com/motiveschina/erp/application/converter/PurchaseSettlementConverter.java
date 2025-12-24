@@ -3,14 +3,20 @@ package com.motiveschina.erp.application.converter;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementItemDto;
 import com.motiveschina.erp.application.model.dto.SettlementOrderDto;
+import com.motiveschina.erp.application.model.dto.SettlementOrderFeeDetailDto;
+import com.motiveschina.erp.application.model.vo.SalesOrderVo;
 import com.motiveschina.erp.domain.financial.Settlement;
 import com.motiveschina.erp.domain.financial.SettlementOrder;
 import com.motiveschina.erp.domain.financial.SettlementOrderItem;
 import com.motiveschina.erp.domain.financial.SettlementOrderItemRepository;
 import com.motiveschina.erp.domain.financial.SettlementOrderRepository;
+import com.motiveschina.erp.domain.financial.SettlementOrderFeeDetail;
 import com.motiveschina.erp.domain.financial.SettlementRepository;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseDetailRepository;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseOrderRepository;
+import com.motiveschina.erp.domain.purchase.MaterialPurchaseOtherFee;
+import com.motiveschina.erp.domain.order.SalesOrderRepository;
+import com.motiveschina.erp.application.model.dto.PurchaseSettlementOtherFeeDto;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
@@ -36,6 +42,7 @@ public class PurchaseSettlementConverter {
     private final CustomerConverter customerConverter;
     private final SupplierMaterialConverter supplierMaterialConverter;
     private final SalesOrderConverter salesOrderConverter;
+    private final SalesOrderRepository salesOrderRepository;
 
     public Optional<PurchaseSettlementDto> toDto(Long id) {
         if (id == null) {
@@ -48,7 +55,7 @@ public class PurchaseSettlementConverter {
         if (settlement == null) {
             return null;
         }
-        var settlementFee = settlement.getSettlementFee();
+        var settlementFee = settlement.getFee();
         var builder = PurchaseSettlementDto.builder()
             .id(settlement.getId())
             .version(settlement.getVersion())
@@ -58,12 +65,11 @@ public class PurchaseSettlementConverter {
             .type(settlement.getType())
             .contractAmount(settlementFee.getContractAmount())
             .totalAmount(settlementFee.getTotalAmount())
+            .settlementAmount(settlementFee.getSettlementAmount())
+            .otherAmount(settlementFee.getOtherAmount())
             .deductionAmount(settlementFee.getDeductionAmount())
             .additionAmount(settlementFee.getAdditionAmount())
-            .payableAmount(settlementFee.getPayableAmount())
             .paidAmount(settlementFee.getPaidAmount())
-            .unpaidAmount(settlementFee.getUnpaidAmount())
-            .pendingAmount(settlementFee.getPendingAmount())
             .status(settlement.getStatus())
             .currency(settlement.getCurrency())
             .paymentMethod(settlement.getPaymentMethod())
@@ -147,6 +153,7 @@ public class PurchaseSettlementConverter {
         if (order == null) {
             return null;
         }
+        var fee = order.getFee();
         return SettlementOrderDto.builder()
             .id(order.getId())
             .version(order.getVersion())
@@ -154,7 +161,11 @@ public class PurchaseSettlementConverter {
             .settlementId(order.getSettlement() != null ? order.getSettlement().getId() : null)
             .paymentOrderId(order.getPaymentOrderId())
             .type(order.getType())
-            .amount(order.getAmount())
+            .totalAmount(fee != null ? fee.getTotalAmount() : null)
+            .amount(fee != null ? fee.getAmount() : null)
+            .otherAmount(fee != null ? fee.getOtherAmount() : null)
+            .deductionAmount(fee != null ? fee.getDeductionAmount() : null)
+            .additionAmount(fee != null ? fee.getAdditionAmount() : null)
             .currency(order.getCurrency())
             .paymentMethod(order.getPaymentMethod())
             .status(order.getStatus())
@@ -163,6 +174,47 @@ public class PurchaseSettlementConverter {
             .createAt(order.getCreateAt())
             .updateAt(order.getUpdateAt())
             .build();
+    }
+
+    public SettlementOrderFeeDetailDto toFeeDetailDto(SettlementOrderFeeDetail detail) {
+        if (detail == null) {
+            return null;
+        }
+        return SettlementOrderFeeDetailDto.builder()
+            .id(detail.getId())
+            .version(detail.getVersion())
+            .settlementOrderId(detail.getSettlementOrder() != null ? detail.getSettlementOrder().getId() : null)
+            .salesOrderId(detail.getSalesOrderId())
+            .name(detail.getName())
+            .type(detail.getType())
+            .fee(detail.getFee())
+            .remark(detail.getRemark())
+            .build();
+    }
+
+    public List<SalesOrderVo> toSalesOrderVo(List<Long> salesOrderIds) {
+        if (salesOrderIds == null || salesOrderIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+        var salesOrders = salesOrderRepository.findAllById(salesOrderIds);
+        return salesOrders.stream()
+            .map(salesOrderConverter::toVo)
+            .collect(Collectors.toList());
+    }
+
+    public List<PurchaseSettlementOtherFeeDto> toOtherFeeDtos(List<MaterialPurchaseOtherFee> otherFees, Long settlementId) {
+        if (otherFees == null || otherFees.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return otherFees.stream()
+            .map(fee -> PurchaseSettlementOtherFeeDto.builder()
+                .id(fee.getId())
+                .settlementId(settlementId)
+                .feeType(fee.getFeeType())
+                .amount(fee.getOtherFee())
+                .otherFeeDesc(fee.getOtherFeeDesc())
+                .build())
+            .collect(Collectors.toList());
     }
 }
 
