@@ -33,6 +33,7 @@ public class DefaultMaterialPurchaseContractGeneratorV2 implements PurchaseContr
     private static final String DICTIONARY_CURRENCY = "Currency";
     private static final String DICTIONARY_PAYMENT_METHOD = "PaymentMethod";
     private static final String DICTIONARY_FEE_TYPE = "FeeType";
+    private static final String DICTIONARY_INCOTERMS = "Incoterms";
 
     private final FileManager fileManager;
 
@@ -53,6 +54,7 @@ public class DefaultMaterialPurchaseContractGeneratorV2 implements PurchaseContr
 
         String currencyLabel = getDictLabel(DICTIONARY_CURRENCY, contract.getCurrency());
         String paymentMethodLabel = getDictLabel(DICTIONARY_PAYMENT_METHOD, contract.getPaymentMethod());
+        String incotermsLabel = getDictLabel(DICTIONARY_INCOTERMS, contract.getIncoterms());
 
         var purchaseContractSummaryConverter = SpringUtil.getBean(PurchaseContractSummaryConverter.class);
         var contractSummaries = contract.getSummaries() != null
@@ -96,6 +98,7 @@ public class DefaultMaterialPurchaseContractGeneratorV2 implements PurchaseContr
         model.put("today", LocalDate.now());
         model.put("currencyLabel", currencyLabel);
         model.put("paymentMethodLabel", paymentMethodLabel);
+        model.put("incotermsLabel", incotermsLabel);
         model.put("contractSummaries", contractSummaries);
         model.put("totalQuantity", totalQuantity);
         model.put("totalAmount", totalAmount);

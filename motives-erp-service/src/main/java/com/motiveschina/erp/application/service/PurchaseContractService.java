@@ -103,6 +103,34 @@ public class PurchaseContractService {
             contract.setMaterialCategory(dto.getMaterialCategory());
         }
 
+        if (dto.getPurchaseType() != null) {
+            contract.setPurchaseType(dto.getPurchaseType());
+        } else if (contract.isNew()) {
+            throw new IllegalArgumentException("采购方式必填");
+        }
+
+        if (dto.getPurpose() != null) {
+            contract.setPurpose(dto.getPurpose());
+        } else if (contract.isNew()) {
+            throw new IllegalArgumentException("采购目的必填");
+        }
+
+        if (dto.getContractTerm() != null && !dto.getContractTerm().isBlank()) {
+            contract.setContractTerm(dto.getContractTerm());
+        } else if (contract.isNew()) {
+            throw new IllegalArgumentException("合同账期必填");
+        }
+
+        if (dto.getIncoterms() != null && !dto.getIncoterms().isBlank()) {
+            contract.setIncoterms(dto.getIncoterms());
+        } else if (contract.isNew()) {
+            throw new IllegalArgumentException("价格条款必填");
+        }
+
+        if (dto.getLightSource() != null && !dto.getLightSource().isBlank()) {
+            contract.setLightSource(dto.getLightSource());
+        }
+
         contract.tidy();
         var savedContract = purchaseContractRepository.save(contract);
         generateSummaries(savedContract);

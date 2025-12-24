@@ -4,6 +4,8 @@ import com.motiveschina.erp.application.model.vo.ClauseVo;
 import com.motiveschina.erp.application.model.vo.CompanyProfileVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.domain.purchase.PurchasePurpose;
+import com.motiveschina.erp.domain.purchase.PurchaseType;
 import com.motiveschina.erp.domain.purchasev2.PurchaseContractStatus;
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -80,6 +82,21 @@ public class PurchaseContractDto {
 
     @Schema(description = "物料类别")
     private MaterialCategory materialCategory;
+
+    @Schema(description = "采购方式")
+    private PurchaseType purchaseType;
+
+    @Schema(description = "采购目的")
+    private PurchasePurpose purpose;
+
+    @Schema(description = "合同账期")
+    private String contractTerm;
+
+    @Schema(description = "价格条款")
+    private String incoterms;
+
+    @Schema(description = "对色光源")
+    private String lightSource;
 
     @Schema(description = "含税总金额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal totalAmountWithTax;

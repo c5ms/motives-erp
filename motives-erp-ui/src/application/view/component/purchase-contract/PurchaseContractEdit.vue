@@ -26,9 +26,6 @@
                 <supplier-select v-if="contractDetail.isEditing" v-model="contractDetail.data.supplierId" placeholder="请选择供应商" :disabled="true"/>
                 <span v-else>{{ contractDetail.data.supplier?.name || '-' }}</span>
               </el-form-item>
-              <el-form-item label="含税总金额" prop="totalAmountWithTax">
-                <span>{{ contractDetail.data.totalAmountWithTax ? utils.formatter.money(contractDetail.data.totalAmountWithTax, {currency: contractDetail.data.currency}) : '-' }}</span>
-              </el-form-item>
               <el-form-item label="状态" prop="status">
                 <app-dict-render :dictionary="SysDictionary.PurchaseContractStatus" :value="contractDetail.data.status"/>
               </el-form-item>
@@ -52,6 +49,26 @@
                 <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.materialCategory" :dictionary="SysDictionary.MaterialCategory" placeholder="请选择物料类别" clearable :disabled="!!contractDetail.data?.id"/>
                 <app-dict-render v-else :dictionary="SysDictionary.MaterialCategory" :value="contractDetail.data.materialCategory"/>
               </el-form-item>
+              <el-form-item label="采购方式" prop="purchaseType" :rules="[{required:true,message:'采购方式必填'}]">
+                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.purchaseType" :dictionary="SysDictionary.PurchaseType" placeholder="请选择采购方式" clearable :disabled="!!contractDetail.data?.id"/>
+                <app-dict-render v-else :dictionary="SysDictionary.PurchaseType" :value="contractDetail.data.purchaseType"/>
+              </el-form-item>
+              <el-form-item label="采购目的" prop="purpose" :rules="[{required:true,message:'采购目的必填'}]">
+                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.purpose" :dictionary="SysDictionary.PurchasePurpose" placeholder="请选择采购目的" clearable :disabled="!!contractDetail.data?.id"/>
+                <app-dict-render v-else :dictionary="SysDictionary.PurchasePurpose" :value="contractDetail.data.purpose"/>
+              </el-form-item>
+              <el-form-item label="合同账期" prop="contractTerm" :rules="[{required:true,message:'合同账期必填'}]">
+                <el-input v-if="contractDetail.isEditing" v-model.trim="contractDetail.data.contractTerm" maxlength="50" clearable :disabled="!!contractDetail.data?.id"/>
+                <span v-else>{{ contractDetail.data.contractTerm || '-' }}</span>
+              </el-form-item>
+              <el-form-item label="价格条款" prop="incoterms" :rules="[{required:true,message:'价格条款必填'}]">
+                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.incoterms" :dictionary="bizDictionary.Incoterms" placeholder="请选择价格条款" clearable :disabled="!!contractDetail.data?.id"/>
+                <app-dict-render v-else :dictionary="bizDictionary.Incoterms" :value="contractDetail.data.incoterms"/>
+              </el-form-item>
+              <el-form-item label="对色光源" prop="lightSource">
+                <el-input v-if="contractDetail.isEditing" v-model.trim="contractDetail.data.lightSource" maxlength="50" clearable/>
+                <span v-else>{{ contractDetail.data.lightSource || '-' }}</span>
+              </el-form-item>
               <el-form-item label="付款方式" prop="paymentMethod">
                 <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" placeholder="请选择付款方式" clearable/>
                 <app-dict-render v-else :dictionary="bizDictionary.PaymentMethod" :value="contractDetail.data.paymentMethod"/>
@@ -61,6 +78,9 @@
               </el-form-item>
               <el-form-item label="税额" prop="taxAmount">
                 <span>{{ contractDetail.data.taxAmount ? utils.formatter.money(contractDetail.data.taxAmount, {currency: contractDetail.data.currency}) : '-' }}</span>
+              </el-form-item>
+              <el-form-item label="含税总金额" prop="totalAmountWithTax">
+                <span>{{ contractDetail.data.totalAmountWithTax ? utils.formatter.money(contractDetail.data.totalAmountWithTax, {currency: contractDetail.data.currency}) : '-' }}</span>
               </el-form-item>
               <el-form-item label="自定义合同号" prop="customContractNo">
                 <el-input v-if="contractDetail.isEditing" v-model.trim="contractDetail.data.customContractNo" maxlength="50" clearable/>
