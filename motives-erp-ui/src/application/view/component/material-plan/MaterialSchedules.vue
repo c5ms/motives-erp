@@ -1,10 +1,5 @@
 <template>
   <div class="p-1 h-full flex flex-col space-y-2">
-    <div class="grid grid-cols-2 gap-2 ">
-<!--      <sales-order-summary :sales-order="props.plan.salesOrder" :customer="props.plan.customer"/>-->
-<!--      <material-plan-summary :plan="props.plan"/>-->
-    </div>
-
     <div class="hidden border p-1 border-gray-200 bg-blue-50 w-full">
       <div class="w-12">
         <app-tag v-if="plan.purchaseCompleted" type="success">已完成</app-tag>
@@ -44,7 +39,7 @@
           <el-input v-if="row.isEditing && !row.item.contracted && !row.item.itemLevel && !plan.purchaseCompleted" v-model.trim="row.item.supplierMaterialColor" placeholder="请输入颜色" @change="handleScheduleChange(row)"/>
           <span v-else-if="!row.item.itemLevel" class="text-gray-600">{{ row.item.supplierMaterialColor || '-' }}</span>
         </el-table-column>
-        <el-table-column label="采购尺码" width="80" align="left" v-slot="{row}">
+        <el-table-column label="采购尺码" width="90" align="left" v-slot="{row}">
           <el-input v-if="row.isEditing && !row.item.contracted && !row.item.itemLevel && !plan.purchaseCompleted" v-model.trim="row.item.supplierMaterialSize" placeholder="请输入尺码" @change="handleScheduleChange(row)"/>
           <span v-else-if="!row.item.itemLevel" class="text-gray-600">{{ row.item.supplierMaterialSize || '-' }}</span>
         </el-table-column>
@@ -57,7 +52,7 @@
           <span v-else-if="!row.item.itemLevel">{{ row.item.unitPrice ? formatMoney(row.item.unitPrice, row.item.currency) : '-' }}</span>
           <span v-else class="text-gray-400">不可用</span>
         </el-table-column>
-        <el-table-column label="币种" width="60" align="center" v-slot="{row}">
+        <el-table-column label="币种" width="90" align="center" v-slot="{row}">
           <app-dict-select v-if="row.isEditing && !row.item.contracted && !plan.purchaseCompleted" v-model="row.item.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种" @change="handleScheduleChange(row)"/>
           <app-dict-render v-else :dictionary="bizDictionary.Currency" :value="row.item.currency"/>
         </el-table-column>

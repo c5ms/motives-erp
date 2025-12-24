@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-green-50 border border-gray-300 rounded p-2 overflow-hidden">
+  <div class="bg-green-50 rounded p-2 overflow-hidden shadow">
     <div class=" items-center grid grid-cols-4 gap-1">
       <div class="flex items-center">
         <span class="text-gray-500  ">部位：</span>

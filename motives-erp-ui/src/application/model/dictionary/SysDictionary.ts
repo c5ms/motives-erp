@@ -19,8 +19,6 @@ import SalesOrderMaterialProgress from "@/application/model/enums/SalesOrderMate
 import SupplierMaterialStatus from "@/application/model/enums/SupplierMaterialStatus.ts";
 import SalesOrderPlanMaterialStatus from "@/application/model/enums/SalesOrderPlanMaterialStatus.ts";
 import SalesOrderScheduleStatus from "@/application/model/enums/SalesOrderScheduleStatus.ts";
-import MaterialPlanStatus from "@/application/model/enums/MaterialPlanStatus.ts";
-import MaterialPlanType from "@/application/model/enums/MaterialPlanType.ts";
 import MaterialRequirementStatus from "@/application/model/enums/MaterialRequirementStatus.ts";
 import MaterialFulfillmentType from "@/application/model/enums/MaterialFulfillmentType.ts";
 import ProductionPlanStatus from "@/application/model/enums/ProductionPlanStatus.ts";
@@ -74,8 +72,6 @@ export default {
   SalesOrderMaterialAcquireType: Dictionary.fromObject(SalesOrderMaterialAcquireType),
   SalesOrderMaterialProgress: Dictionary.fromObject(SalesOrderMaterialProgress),
   SupplierMaterialStatus: Dictionary.fromObject(SupplierMaterialStatus),
-  MaterialPlanStatus: Dictionary.fromObject(MaterialPlanStatus),
-  MaterialPlanType: Dictionary.fromObject(MaterialPlanType),
   MaterialRequirementStatus: Dictionary.fromObject(MaterialRequirementStatus),
   MaterialFulfillmentType: Dictionary.fromObject(MaterialFulfillmentType),
   ProductionPlanType: Dictionary.fromObject(ProductionPlanType),
