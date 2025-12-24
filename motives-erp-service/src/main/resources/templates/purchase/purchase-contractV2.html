@@ -168,18 +168,18 @@
                     <td th:text="${detail.supplierMaterial != null and detail.supplierMaterial.gramWeight != null ? #numbers.formatDecimal(detail.supplierMaterial.gramWeight, 2, 2) : '-'}">-</td>
                     <td th:text="${detail.supplierMaterial != null and detail.supplierMaterial.composition != null ? detail.supplierMaterial.composition : '-'}">-</td>
                     <td th:text="${detail.unitLabel != null ? detail.unitLabel : '-'}">-</td>
-                    <td class="amount" th:text="${detail.quantity != null ? #numbers.formatDecimal(detail.quantity, 2, 2) : '0.00'}">0.00</td>
-                    <td class="amount" th:text="${detail.price != null ? #numbers.formatDecimal(detail.price, 2, 2) : '0.00'}">0.00</td>
-                    <td class="amount" th:text="${detail.quantity != null and detail.price != null ? #numbers.formatDecimal(detail.quantity * detail.price, 2, 2) : '0.00'}">0.00</td>
+                    <td class="amount" th:text="${detail.quantity != null ? #numbers.formatDecimal(detail.quantity, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
+                    <td class="amount" th:text="${detail.price != null ? #numbers.formatDecimal(detail.price, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
+                    <td class="amount" th:text="${detail.quantity != null and detail.price != null ? #numbers.formatDecimal(detail.quantity * detail.price, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(aggregatedDetails)}">
                     <td colspan="10">暂无货物明细</td>
                 </tr>
                 <tr th:if="${!#lists.isEmpty(aggregatedDetails)}" style="font-weight: bold;">
                     <td colspan="7" style="text-align: right;">合计：</td>
-                    <td class="amount" th:text="${totalQuantity != null ? #numbers.formatDecimal(totalQuantity, 2, 2) : '0.00'}">0.00</td>
+                    <td class="amount" th:text="${totalQuantity != null ? #numbers.formatDecimal(totalQuantity, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
                     <td></td>
-                    <td class="amount" th:text="${totalAmount != null ? #numbers.formatDecimal(totalAmount, 2, 2) : '0.00'}">0.00</td>
+                    <td class="amount" th:text="${totalAmount != null ? #numbers.formatDecimal(totalAmount, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
                 </tr>
             </th:block>
             </tbody>
@@ -200,7 +200,7 @@
             <th:block th:with="otherFees=${otherFees != null ? otherFees : #lists.emptyList()}">
                 <tr th:each="fee : ${otherFees}">
                     <td th:text="${fee.feeTypeLabel != null ? fee.feeTypeLabel : '-'}">-</td>
-                    <td class="amount" th:text="${fee.otherFee != null ? #numbers.formatDecimal(fee.otherFee, 2, 2) : '0.00'}">0.00</td>
+                    <td class="amount" th:text="${fee.otherFee != null ? #numbers.formatDecimal(fee.otherFee, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
                     <td th:text="${fee.otherFeeDesc != null ? fee.otherFeeDesc : '-'}">-</td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(otherFees)}">
@@ -214,17 +214,17 @@
             <tr>
                 <td style="width: 25%; font-weight: bold;">不含税总金额大写：</td>
                 <td class="amount" style="width: 50%;" th:text="${totalAmountWithoutTaxChinese != null ? totalAmountWithoutTaxChinese : '零元整'}">零元整</td>
-                <td class="amount" style="width: 25%;" th:text="${totalAmountWithoutTax != null ? #numbers.formatDecimal(totalAmountWithoutTax, 2, 2) : '0.00'}">0.00</td>
+                <td class="amount" style="width: 25%;" th:text="${totalAmountWithoutTax != null ? #numbers.formatDecimal(totalAmountWithoutTax, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
             </tr>
             <tr>
                 <td style="font-weight: bold;">税额大写：</td>
                 <td class="amount" th:text="${taxAmountChinese != null ? taxAmountChinese : '零元整'}">零元整</td>
-                <td class="amount" th:text="${taxAmount != null ? #numbers.formatDecimal(taxAmount, 2, 2) : '0.00'}">0.00</td>
+                <td class="amount" th:text="${taxAmount != null ? #numbers.formatDecimal(taxAmount, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
             </tr>
             <tr>
                 <td style="font-weight: bold;">价税合计大写：</td>
                 <td class="amount" th:text="${totalAmountWithTaxChinese != null ? totalAmountWithTaxChinese : '零元整'}">零元整</td>
-                <td class="amount" th:text="${totalAmountWithTax != null ? #numbers.formatDecimal(totalAmountWithTax, 2, 2) : '0.00'}">0.00</td>
+                <td class="amount" th:text="${totalAmountWithTax != null ? #numbers.formatDecimal(totalAmountWithTax, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
             </tr>
             </tbody>
         </table>

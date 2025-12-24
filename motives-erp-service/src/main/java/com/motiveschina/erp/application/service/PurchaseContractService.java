@@ -10,10 +10,8 @@ import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
 import com.motiveschina.erp.domain.common.partner.SupplierRepository;
 import com.motiveschina.erp.domain.plan.materialv2.MaterialSchedule;
 import com.motiveschina.erp.domain.plan.materialv2.MaterialScheduleRepository;
-import com.motiveschina.erp.domain.purchasev2.PurchaseContract;
-import com.motiveschina.erp.domain.purchasev2.PurchaseContractFilter;
-import com.motiveschina.erp.domain.purchasev2.PurchaseContractGenerator;
-import com.motiveschina.erp.domain.purchasev2.PurchaseContractRepository;
+import com.motiveschina.erp.application.model.dto.PurchaseOtherFeeDto;
+import com.motiveschina.erp.domain.purchasev2.*;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -38,6 +37,7 @@ public class PurchaseContractService {
     private final PurchaseContractGenerator purchaseContractGenerator;
     private final FileManager fileManager;
     private final MaterialPlanManagerV2 materialPlanManagerV2;
+    private final PurchaseOtherFeeRepository purchaseOtherFeeRepository;
 
     @Transactional(readOnly = true)
     public Page<PurchaseContract> query(PurchaseContractQuery query, Pageable pageable) {
@@ -131,16 +131,16 @@ public class PurchaseContractService {
     public List<MaterialSchedule> queryAvailableSchedules(Long contractId) {
         var contract = purchaseContractRepository.require(contractId);
         var allSchedules = materialScheduleRepository.findBySupplierIdAndContracted(contract.getSupplier().getId(), false);
-        
+
         if (contract.getItems() == null || contract.getItems().isEmpty()) {
             return allSchedules;
         }
-        
+
         var existingScheduleIds = contract.getItems().stream()
-            .map(item -> item.getScheduleId())
+            .map(PurchaseContractItem::getScheduleId)
             .filter(java.util.Objects::nonNull)
             .collect(java.util.stream.Collectors.toSet());
-        
+
         return allSchedules.stream()
             .filter(schedule -> !existingScheduleIds.contains(schedule.getId()))
             .collect(Collectors.toList());
@@ -161,6 +161,94 @@ public class PurchaseContractService {
         var contract = purchaseContractRepository.require(contractId);
         contract.removeItem(itemId);
         return purchaseContractRepository.save(contract);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public PurchaseOtherFee saveOtherFee(Long contractId, PurchaseOtherFeeDto dto) {
+        var contract = purchaseContractRepository.require(contractId);
+        var fee = Optional.ofNullable(dto.getId())
+            .flatMap(purchaseOtherFeeRepository::findById)
+            .orElseGet(() -> {
+                var newFee = new PurchaseOtherFee();
+                newFee.setPurchaseContract(contract);
+                contract.getOtherFees().add(newFee);
+                return newFee;
+            });
+
+        if (fee.getId() == null) {
+            fee.setSalesOrderId(dto.getSalesOrderId());
+        }
+        fee.setFeeType(dto.getFeeType());
+        fee.setOtherFee(dto.getOtherFee());
+        fee.setOtherFeeDesc(dto.getOtherFeeDesc());
+
+        var savedFee = purchaseOtherFeeRepository.save(fee);
+        contract.tidy();
+        purchaseContractRepository.save(contract);
+        return savedFee;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteOtherFee(Long feeId) {
+        var fee = purchaseOtherFeeRepository.require(feeId);
+        AssertionUtils.must(fee.getStatus() == PurchaseOtherFeeStatus.DRAFT, PurchaseOtherFee.INVALID_STATUS);
+        var contractId = fee.getPurchaseContract() != null ? fee.getPurchaseContract().getId() : null;
+        var contract = fee.getPurchaseContract();
+
+        if (contract != null && contract.getOtherFees() != null) {
+            contract.getOtherFees().remove(fee);
+        }
+
+        purchaseOtherFeeRepository.delete(fee);
+        recalculateContractFee(contractId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PurchaseOtherFee> listOtherFees(Long contractId) {
+        return purchaseOtherFeeRepository.findByContractId(contractId);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public PurchaseOtherFee submitOtherFee(Long feeId) {
+        var fee = purchaseOtherFeeRepository.require(feeId);
+        var contractId = fee.getPurchaseContract() != null ? fee.getPurchaseContract().getId() : null;
+        fee.submit();
+        purchaseOtherFeeRepository.save(fee);
+        recalculateContractFee(contractId);
+        return fee;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public PurchaseOtherFee revokeOtherFee(Long feeId) {
+        var fee = purchaseOtherFeeRepository.require(feeId);
+        var contractId = fee.getPurchaseContract() != null ? fee.getPurchaseContract().getId() : null;
+        fee.revoke();
+        purchaseOtherFeeRepository.save(fee);
+        recalculateContractFee(contractId);
+        return fee;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Long> listAvailableSalesOrderIds(Long contractId) {
+        var contract = purchaseContractRepository.require(contractId);
+        return contract.getItems().stream()
+            .map(PurchaseContractItem::getSalesOrderId)
+            .filter(Objects::nonNull)
+            .distinct()
+            .sorted()
+            .collect(Collectors.toList());
+    }
+
+    private void recalculateContractFee(Long contractId) {
+        if (contractId == null) {
+            return;
+        }
+        var contract = purchaseContractRepository.require(contractId);
+        var otherFees = purchaseOtherFeeRepository.findByContractId(contractId);
+        contract.getOtherFees().clear();
+        contract.getOtherFees().addAll(otherFees);
+        contract.tidy();
+        purchaseContractRepository.save(contract);
     }
 
     private void generateContractFileIfPossible(PurchaseContract contract) throws Exception {
