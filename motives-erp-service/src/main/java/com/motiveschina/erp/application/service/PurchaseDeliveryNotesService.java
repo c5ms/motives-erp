@@ -3,8 +3,6 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.dto.PurchaseDeliveryNotesDto;
 import com.motiveschina.erp.domain.common.material.SupplierMaterialRepository;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
-import com.motiveschina.erp.domain.purchase.MaterialDeliveryNotesStatus;
-import com.motiveschina.erp.domain.purchase.MaterialDeliveryProgress;
 import com.motiveschina.erp.domain.purchasev2.*;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -38,7 +36,7 @@ public class PurchaseDeliveryNotesService {
         } else {
             notes.setNo(dto.getNo());
         }
-        notes.setDestinationType(Optional.ofNullable(dto.getDestinationType()).orElse(com.motiveschina.erp.domain.purchase.MaterialDeliveryDestinationType.FACTORY));
+        notes.setDestinationType(Optional.ofNullable(dto.getDestinationType()).orElse(PurchaseDeliveryDestinationType.FACTORY));
         notes.setFactory(factoryRepository.require(dto.getFactoryId()));
         notes.setConsignee(dto.getConsignee());
         notes.setDeliveryDate(dto.getDeliveryDate());
@@ -46,8 +44,8 @@ public class PurchaseDeliveryNotesService {
         notes.setTel(dto.getTel());
         notes.setContact(dto.getContact());
         notes.setRemark(dto.getRemark());
-        notes.setDeliveryProgress(Optional.ofNullable(dto.getDeliveryProgress()).orElse(MaterialDeliveryProgress.NOT_SENT));
-        notes.setStatus(Optional.ofNullable(dto.getStatus()).orElse(MaterialDeliveryNotesStatus.DRAFT));
+        notes.setDeliveryProgress(Optional.ofNullable(dto.getDeliveryProgress()).orElse(PurchaseDeliveryProgress.NOT_SENT));
+        notes.setStatus(Optional.ofNullable(dto.getStatus()).orElse(PurchaseDeliveryNotesStatus.DRAFT));
 
         final var savedNotes = purchaseDeliveryNotesRepository.save(notes);
 
@@ -88,42 +86,42 @@ public class PurchaseDeliveryNotesService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var notes = purchaseDeliveryNotesRepository.require(id);
-        AssertionUtils.must(notes.getStatus() == MaterialDeliveryNotesStatus.DRAFT, com.motiveschina.erp.framework.core.SimpleErrorCode.of("INVALID_STATUS", "只有草稿状态的送货通知单可以物理删除"));
+        AssertionUtils.must(notes.getStatus() == PurchaseDeliveryNotesStatus.DRAFT, com.motiveschina.erp.framework.core.SimpleErrorCode.of("INVALID_STATUS", "只有草稿状态的送货通知单可以物理删除"));
         purchaseDeliveryNotesRepository.delete(notes);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public PurchaseDeliveryNotes submit(Long id) {
         var notes = purchaseDeliveryNotesRepository.require(id);
-        AssertionUtils.must(notes.getStatus() == MaterialDeliveryNotesStatus.DRAFT, com.motiveschina.erp.framework.core.SimpleErrorCode.of("INVALID_STATUS", "只有草稿状态的送货通知单可以提交"));
-        notes.setStatus(MaterialDeliveryNotesStatus.EFFECTIVE);
+        AssertionUtils.must(notes.getStatus() == PurchaseDeliveryNotesStatus.DRAFT, com.motiveschina.erp.framework.core.SimpleErrorCode.of("INVALID_STATUS", "只有草稿状态的送货通知单可以提交"));
+        notes.setStatus(PurchaseDeliveryNotesStatus.EFFECTIVE);
         return purchaseDeliveryNotesRepository.save(notes);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public PurchaseDeliveryNotes markSent(Long id) {
         var notes = purchaseDeliveryNotesRepository.require(id);
-        AssertionUtils.must(notes.getStatus() == MaterialDeliveryNotesStatus.EFFECTIVE, com.motiveschina.erp.framework.core.SimpleErrorCode.of("INVALID_STATUS", "只有生效状态的送货通知单可以标记已发出"));
-        AssertionUtils.must(notes.getStatus() != MaterialDeliveryNotesStatus.CANCELLED, com.motiveschina.erp.framework.core.SimpleErrorCode.of("INVALID_STATUS", "作废状态的送货通知单不能进行操作"));
-        notes.setDeliveryProgress(MaterialDeliveryProgress.SENT);
+        AssertionUtils.must(notes.getStatus() == PurchaseDeliveryNotesStatus.EFFECTIVE, com.motiveschina.erp.framework.core.SimpleErrorCode.of("INVALID_STATUS", "只有生效状态的送货通知单可以标记已发出"));
+        AssertionUtils.must(notes.getStatus() != PurchaseDeliveryNotesStatus.CANCELLED, com.motiveschina.erp.framework.core.SimpleErrorCode.of("INVALID_STATUS", "作废状态的送货通知单不能进行操作"));
+        notes.setDeliveryProgress(PurchaseDeliveryProgress.SENT);
         return purchaseDeliveryNotesRepository.save(notes);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public PurchaseDeliveryNotes markReceived(Long id) {
         var notes = purchaseDeliveryNotesRepository.require(id);
-        AssertionUtils.must(notes.getStatus() != MaterialDeliveryNotesStatus.CANCELLED, com.motiveschina.erp.framework.core.SimpleErrorCode.of("INVALID_STATUS", "作废状态的送货通知单不能进行操作"));
-        AssertionUtils.must(notes.getDeliveryProgress() == MaterialDeliveryProgress.SENT, com.motiveschina.erp.framework.core.SimpleErrorCode.of("INVALID_STATUS", "只有已发出状态的送货通知单可以标记已收货"));
-        notes.setDeliveryProgress(MaterialDeliveryProgress.RECEIVED);
+        AssertionUtils.must(notes.getStatus() != PurchaseDeliveryNotesStatus.CANCELLED, com.motiveschina.erp.framework.core.SimpleErrorCode.of("INVALID_STATUS", "作废状态的送货通知单不能进行操作"));
+        AssertionUtils.must(notes.getDeliveryProgress() == PurchaseDeliveryProgress.SENT, com.motiveschina.erp.framework.core.SimpleErrorCode.of("INVALID_STATUS", "只有已发出状态的送货通知单可以标记已收货"));
+        notes.setDeliveryProgress(PurchaseDeliveryProgress.RECEIVED);
         return purchaseDeliveryNotesRepository.save(notes);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public PurchaseDeliveryNotes cancel(Long id) {
         var notes = purchaseDeliveryNotesRepository.require(id);
-        AssertionUtils.must(notes.getStatus() == MaterialDeliveryNotesStatus.EFFECTIVE, com.motiveschina.erp.framework.core.SimpleErrorCode.of("INVALID_STATUS", "只有生效状态的送货通知单可以作废"));
-        AssertionUtils.must(notes.getDeliveryProgress() != MaterialDeliveryProgress.RECEIVED, com.motiveschina.erp.framework.core.SimpleErrorCode.of("INVALID_STATUS", "已签收的送货通知单不能作废"));
-        notes.setStatus(MaterialDeliveryNotesStatus.CANCELLED);
+        AssertionUtils.must(notes.getStatus() == PurchaseDeliveryNotesStatus.EFFECTIVE, com.motiveschina.erp.framework.core.SimpleErrorCode.of("INVALID_STATUS", "只有生效状态的送货通知单可以作废"));
+        AssertionUtils.must(notes.getDeliveryProgress() != PurchaseDeliveryProgress.RECEIVED, com.motiveschina.erp.framework.core.SimpleErrorCode.of("INVALID_STATUS", "已签收的送货通知单不能作废"));
+        notes.setStatus(PurchaseDeliveryNotesStatus.CANCELLED);
         return purchaseDeliveryNotesRepository.save(notes);
     }
 

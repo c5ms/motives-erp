@@ -1,9 +1,9 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.domain.purchase.MaterialDeliveryDestinationType;
-import com.motiveschina.erp.domain.purchase.MaterialDeliveryNotesStatus;
-import com.motiveschina.erp.domain.purchase.MaterialDeliveryProgress;
+import com.motiveschina.erp.domain.purchasev2.PurchaseDeliveryDestinationType;
+import com.motiveschina.erp.domain.purchasev2.PurchaseDeliveryNotesStatus;
+import com.motiveschina.erp.domain.purchasev2.PurchaseDeliveryProgress;
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
@@ -36,7 +36,7 @@ public class PurchaseDeliveryNotesDto {
     private No no;
 
     @Schema(description = "送货目的地类型")
-    private MaterialDeliveryDestinationType destinationType;
+    private PurchaseDeliveryDestinationType destinationType;
 
     @Schema(description = "工厂ID")
     @NotNull
@@ -68,9 +68,9 @@ public class PurchaseDeliveryNotesDto {
     private String remark;
 
     @Schema(description = "送货进展")
-    private MaterialDeliveryProgress deliveryProgress;
+    private PurchaseDeliveryProgress deliveryProgress;
 
     @Schema(description = "状态")
-    private MaterialDeliveryNotesStatus status;
+    private PurchaseDeliveryNotesStatus status;
 }
 
