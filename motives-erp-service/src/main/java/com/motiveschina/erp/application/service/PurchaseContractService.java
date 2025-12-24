@@ -4,9 +4,11 @@ import com.motiveschina.erp.application.model.dto.PurchaseContractDto;
 import com.motiveschina.erp.application.model.query.PurchaseContractQuery;
 import com.motiveschina.erp.application.service.support.FileManager;
 import com.motiveschina.erp.application.service.support.MaterialPlanManagerV2;
+import com.motiveschina.erp.application.service.support.MaterialScheduleItemAggregator;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.clause.ClauseRepository;
 import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
+import com.motiveschina.erp.domain.common.material.SupplierMaterialRepository;
 import com.motiveschina.erp.domain.common.partner.SupplierRepository;
 import com.motiveschina.erp.domain.plan.materialv2.MaterialSchedule;
 import com.motiveschina.erp.domain.plan.materialv2.MaterialScheduleRepository;
@@ -15,6 +17,7 @@ import com.motiveschina.erp.domain.purchasev2.*;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -38,6 +41,9 @@ public class PurchaseContractService {
     private final FileManager fileManager;
     private final MaterialPlanManagerV2 materialPlanManagerV2;
     private final PurchaseOtherFeeRepository purchaseOtherFeeRepository;
+    private final MaterialScheduleItemAggregator materialScheduleItemAggregator;
+    private final PurchaseContractSummaryRepository purchaseContractSummaryRepository;
+    private final SupplierMaterialRepository supplierMaterialRepository;
 
     @Transactional(readOnly = true)
     public Page<PurchaseContract> query(PurchaseContractQuery query, Pageable pageable) {
@@ -91,7 +97,9 @@ public class PurchaseContractService {
         }
 
         contract.tidy();
-        return purchaseContractRepository.save(contract);
+        var savedContract = purchaseContractRepository.save(contract);
+        generateSummaries(savedContract);
+        return purchaseContractRepository.save(savedContract);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -153,14 +161,18 @@ public class PurchaseContractService {
             .map(materialScheduleRepository::require)
             .collect(Collectors.toList());
         contract.addItemsFromSchedules(schedules);
-        return purchaseContractRepository.save(contract);
+        var savedContract = purchaseContractRepository.save(contract);
+        generateSummaries(savedContract);
+        return purchaseContractRepository.save(savedContract);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public PurchaseContract removeItem(Long contractId, Long itemId) {
         var contract = purchaseContractRepository.require(contractId);
         contract.removeItem(itemId);
-        return purchaseContractRepository.save(contract);
+        var savedContract = purchaseContractRepository.save(contract);
+        generateSummaries(savedContract);
+        return purchaseContractRepository.save(savedContract);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -229,6 +241,35 @@ public class PurchaseContractService {
         contract.getOtherFees().addAll(otherFees);
         contract.tidy();
         purchaseContractRepository.save(contract);
+    }
+
+    private void generateSummaries(PurchaseContract contract) {
+        if (contract.getId() == null) {
+            return;
+        }
+        purchaseContractSummaryRepository.deleteByContractId(contract.getId());
+        contract.getSummaries().clear();
+
+        var summaryDtos = materialScheduleItemAggregator.aggregateItems(contract);
+        if (CollectionUtils.isEmpty(summaryDtos)) {
+            return;
+        }
+
+        var summaries = summaryDtos.stream()
+            .map(dto -> {
+                var summary = new PurchaseContractSummary();
+                summary.setPurchaseContract(contract);
+                if (dto.getSupplierMaterialId() != null) {
+                    supplierMaterialRepository.findById(dto.getSupplierMaterialId()).ifPresent(summary::setSupplierMaterial);
+                }
+                summary.setSupplierMaterialColor(dto.getSupplierMaterialColor());
+                summary.setPrice(dto.getPrice());
+                summary.setQuantity(dto.getQuantity());
+                summary.calculateFee(contract.getTaxRate());
+                return summary;
+            })
+            .toList();
+        contract.getSummaries().addAll(purchaseContractSummaryRepository.saveAll(summaries));
     }
 
     private void generateContractFileIfPossible(PurchaseContract contract) throws Exception {

@@ -37,34 +37,14 @@ public class PurchaseContractSummaryConverter {
             .purchaseContractId(summary.getPurchaseContract() != null ? summary.getPurchaseContract().getId() : null)
             .supplierMaterialId(summary.getSupplierMaterial() != null ? summary.getSupplierMaterial().getId() : null)
             .supplierMaterial(summary.getSupplierMaterial() != null ? supplierMaterialConverter.toVo(summary.getSupplierMaterial()) : null)
+            .supplierMaterialColor(summary.getSupplierMaterialColor())
             .quantity(summary.getQuantity())
             .price(summary.getPrice())
-            .unitLabel(summary.getUnitLabel())
-            .totalAmountWithTax(summary.getContractSummaryFee() != null ? summary.getContractSummaryFee().getTotalAmountWithTax() : null)
-            .totalAmount(summary.getContractSummaryFee() != null ? summary.getContractSummaryFee().getTotalAmount() : null)
-            .taxAmount(summary.getContractSummaryFee() != null ? summary.getContractSummaryFee().getTaxAmount() : null)
+            .totalAmountWithTax(summary.getFee() != null ? summary.getFee().getTotalAmountWithTax() : null)
+            .totalAmount(summary.getFee() != null ? summary.getFee().getTotalAmount() : null)
+            .taxAmount(summary.getFee() != null ? summary.getFee().getTaxAmount() : null)
             .build();
     }
 
-    public PurchaseContractSummary toEntity(PurchaseContractSummaryDto dto) {
-        if (dto == null) {
-            return null;
-        }
-
-        var summary = Optional.ofNullable(dto.getId())
-            .flatMap(repository::findById)
-            .orElseGet(PurchaseContractSummary::new);
-
-        summary.setId(dto.getId());
-        summary.setVersion(dto.getVersion());
-        if (dto.getSupplierMaterialId() != null) {
-            var supplierMaterialRepository = SpringUtil.getBean(com.motiveschina.erp.domain.common.material.SupplierMaterialRepository.class);
-            supplierMaterialRepository.findById(dto.getSupplierMaterialId()).ifPresent(summary::setSupplierMaterial);
-        }
-        summary.setQuantity(dto.getQuantity());
-        summary.setPrice(dto.getPrice());
-        summary.setUnitLabel(dto.getUnitLabel());
-        return summary;
-    }
 }
 

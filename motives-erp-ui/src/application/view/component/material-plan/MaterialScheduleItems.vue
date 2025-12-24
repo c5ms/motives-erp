@@ -16,7 +16,7 @@
       <el-table-column label="损耗" width="50" align="left" v-slot="{row}">
         <span class="font-semibold">{{ row.planItem?.materialLossRate || '-' }}%</span>
       </el-table-column>
-      <el-table-column label="供应商物料" min-width="160" align="left" v-slot="{row}">
+      <el-table-column label="供应品名" min-width="160" align="left" v-slot="{row}">
         <supplier-material-select v-if="!disabled && itemLevel" v-model="row.supplierMaterialId" :supplier-id="supplierId" :material-id="materialId" :disabled="disabled" @change="handleSupplierMaterialChange(row, $event)"/>
         <span v-else class="text-gray-600">{{ formatSupplierMaterialFromVo(row.supplierMaterial) || '-' }}</span>
       </el-table-column>

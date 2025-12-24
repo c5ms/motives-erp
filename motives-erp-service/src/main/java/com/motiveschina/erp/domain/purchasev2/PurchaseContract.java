@@ -87,7 +87,7 @@ public class PurchaseContract extends AbstractDomainRoot {
     private List<PurchaseContractItem> items = new ArrayList<>();
 
     @OneToMany(mappedBy = "purchaseContract", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<PurchaseContractSummary> contractSummaryList = new ArrayList<>();
+    private List<PurchaseContractSummary> summaries = new ArrayList<>();
 
     @OneToMany(mappedBy = "purchaseContract", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PurchaseOtherFee> otherFees = new ArrayList<>();

@@ -45,6 +45,16 @@ public class MaterialScheduleItem {
     @Column(name = "supplier_material_color", length = 50)
     private String supplierMaterialColor;
 
+
+    public String key() {
+        return String.join("-", new String[]{
+            String.valueOf(this.supplierMaterial.getId()),
+            this.supplierMaterialColor,
+            String.valueOf(this.unitPrice)
+        });
+    }
+
+
     public MaterialScheduleItem forPlanItem(MaterialPlanItem planItem) {
         this.planItem = planItem;
         this.salesOrderItemId = planItem.getSalesOrderItemId();

@@ -39,7 +39,7 @@
             {{ row.salesOrder?.customerOrderNo || '-' }}{{ row.salesOrder?.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '' }}
           </el-table-column>
           <el-table-column label="款号" prop="salesOrder.styleNo" width="100"/>
-          <el-table-column label="供应商物料" min-width="200" v-slot="{row}">
+          <el-table-column label="供应品名" min-width="200" v-slot="{row}">
             <span v-if="row.supplierMaterial">{{ row.supplierMaterial.name }}{{ row.supplierMaterial.supplierProductNo ? ` [${row.supplierMaterial.supplierProductNo}]` : '' }}</span>
             <span v-else class="text-gray-400">-</span>
           </el-table-column>

@@ -7,7 +7,7 @@
     </template>
 
     <el-table :data="editableItems" border empty-text="暂无其他费用" :row-class-name="getRowClass" native-scrollbar row-key="item.id" show-overflow-tooltip @row-dblclick="handleRowDblClick">
-      <el-table-column label="订单编号" width="120" v-slot="{row}">
+      <el-table-column label="订单编号" width="220" v-slot="{row}">
         <el-select v-if="row.isEditing && canEdit" v-model="row.item.salesOrderId" filterable placeholder="请选择订单编号" style="width: 100%" @change="(value) => handleSalesOrderChange(row, value)">
           <el-option v-for="option in availableSalesOrderOptions" :key="option.value" :label="option.label" :value="option.value"/>
         </el-select>

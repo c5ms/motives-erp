@@ -24,8 +24,8 @@
       <el-table-column label="供应商名称" width="150" v-slot="{row}">
         <span>{{ props.supplierName || '-' }}</span>
       </el-table-column>
-      <el-table-column label="供应商物料" prop="supplierMaterial.name" width="150"/>
-      <el-table-column label="供应商产品编号" prop="supplierMaterial.supplierProductNo" width="150"/>
+      <el-table-column label="供应品名" prop="supplierMaterial.name" width="150"/>
+      <el-table-column label="供应品号" prop="supplierMaterial.supplierProductNo" width="150"/>
       <el-table-column label="采购单位" prop="supplierMaterial.unit" width="100" align="center" :formatter="appGridFormatter.dict(BizDictionary.MaterialUnit, true)"/>
       <el-table-column label="采购数量" prop="quantity" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
       <el-table-column label="采购单价" prop="price" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
@@ -61,12 +61,12 @@
         <el-table-column label="供应商名称" width="150" v-slot="{row}">
           <span>{{ row.supplier?.name || '-' }}</span>
         </el-table-column>
-        <el-table-column label="供应商物料" prop="supplierMaterial.name" width="150" v-slot="{row}">
+        <el-table-column label="供应品名" prop="supplierMaterial.name" width="150" v-slot="{row}">
           <span v-if="row.supplierMaterial">{{ row.supplierMaterial.name }}</span>
           <span v-else-if="row.items && row.items.length > 0" class="text-gray-400">多物料</span>
           <span v-else class="text-gray-400">-</span>
         </el-table-column>
-        <el-table-column label="供应商产品编号" prop="supplierMaterial.supplierProductNo" width="150" v-slot="{row}">
+        <el-table-column label="供应品号" prop="supplierMaterial.supplierProductNo" width="150" v-slot="{row}">
           <span v-if="row.supplierMaterial">{{ row.supplierMaterial.supplierProductNo || '-' }}</span>
           <span v-else class="text-gray-400">-</span>
         </el-table-column>

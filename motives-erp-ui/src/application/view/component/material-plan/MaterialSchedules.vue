@@ -44,7 +44,7 @@
           <el-switch v-if="row.isEditing && !row.item.contracted && !plan.purchaseCompleted" v-model="row.item.itemLevel" @change="handleItemLevelChange(row)"/>
           <app-tag v-else :type="row.item.itemLevel ? 'success' : 'info'" size="small">{{ row.item.itemLevel ? '是' : '否' }}</app-tag>
         </el-table-column>
-        <el-table-column label="供应商物料" min-width="160" align="left" v-slot="{row}">
+        <el-table-column label="供应品名" min-width="160" align="left" v-slot="{row}">
           <supplier-material-select v-if="row.isEditing && !row.item.contracted && !row.item.itemLevel && !plan.purchaseCompleted" v-model="row.item.supplierMaterialId" :supplier-id="row.item.supplierId" :material-id="props.plan.materialId" @change="handleScheduleSupplierMaterialChange(row, $event)"/>
           <span v-else-if="!row.item.itemLevel" class="text-gray-600">{{ formatSupplierMaterialFromVo(row.item.supplierMaterial) || '-' }}</span>
           <span v-else class="text-gray-400">不可用</span>

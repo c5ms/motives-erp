@@ -6,9 +6,9 @@ export interface PurchaseContractSummaryDto {
   purchaseContractId?: number;
   supplierMaterialId?: number;
   supplierMaterial?: SupplierMaterialVo;
+  supplierMaterialColor?: string;
   quantity?: number;
   price?: number;
-  unitLabel?: string;
   totalAmountWithTax?: number;
   totalAmount?: number;
   taxAmount?: number;

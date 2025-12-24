@@ -46,8 +46,8 @@ public class PurchaseContractConverter {
             ? contract.getItems().stream().map(purchaseContractItemConverter::toDto).toList()
             : Collections.emptyList();
 
-        List<PurchaseContractSummaryDto> contractSummaryList = contract.getContractSummaryList() != null
-            ? contract.getContractSummaryList().stream().map(purchaseContractSummaryConverter::toDto).toList()
+        List<PurchaseContractSummaryDto> summaries = contract.getSummaries() != null
+            ? contract.getSummaries().stream().map(purchaseContractSummaryConverter::toDto).toList()
             : Collections.emptyList();
 
         List<PurchaseOtherFeeDto> otherFees = contract.getOtherFees() != null
@@ -77,7 +77,7 @@ public class PurchaseContractConverter {
             .totalAmount(contract.getPurchaseFee() != null ? contract.getPurchaseFee().getTotalAmount() : null)
             .taxAmount(contract.getPurchaseFee() != null ? contract.getPurchaseFee().getTaxAmount() : null)
             .items(items)
-            .contractSummaryList(contractSummaryList)
+            .summaries(summaries)
             .otherFees(otherFees)
             .createAt(contract.getCreateAt())
             .updateAt(contract.getUpdateAt())

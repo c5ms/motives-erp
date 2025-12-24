@@ -75,7 +75,7 @@
                  <purchase-contract-other-fees v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
                </el-tab-pane>
                <el-tab-pane label="合同汇总">
-                 <purchase-contract-summary v-if="contractDetail.data" :summary-list="contractDetail.data.contractSummaryList || []" :currency="contractDetail.data.currency"/>
+                 <purchase-contract-summary v-if="contractDetail.data" :summary-list="contractDetail.data.summaries || []" :currency="contractDetail.data.currency"/>
                </el-tab-pane>
                <el-tab-pane label="合同文件">
                  <purchase-contract-file v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>

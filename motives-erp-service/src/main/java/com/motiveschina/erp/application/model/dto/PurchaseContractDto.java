@@ -92,7 +92,7 @@ public class PurchaseContractDto {
 
     @Valid
     @Schema(description = "合同汇总列表", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<PurchaseContractSummaryDto> contractSummaryList;
+    private List<PurchaseContractSummaryDto> summaries;
 
     @Valid
     @Schema(description = "其他费用列表")

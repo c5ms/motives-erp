@@ -14,7 +14,7 @@
             <el-table-column label="采购项目" min-width="150" v-slot="{row: item}">
               <span>{{ getMaterialNameOnly(item) || '-' }}</span>
             </el-table-column>
-            <el-table-column label="供应商物料" prop="supplierMaterial.name" min-width="180" show-overflow-tooltip/>
+            <el-table-column label="供应品名" prop="supplierMaterial.name" min-width="180" show-overflow-tooltip/>
             <el-table-column label="品名" prop="supplierProductNo" width="100"/>
             <el-table-column label="颜色" prop="color" width="80"/>
             <el-table-column label="规格" prop="specification" width="100" show-overflow-tooltip/>
@@ -107,7 +107,7 @@
                 <el-option v-for="pi in purchaseItems" :key="pi.id" :value="pi.id" :label="getMaterialName(pi)"/>
               </el-select>
             </el-table-column>
-            <el-table-column label="供应商物料" min-width="180" v-slot="{row: item}">
+            <el-table-column label="供应品名" min-width="180" v-slot="{row: item}">
               <el-select v-model="item.supplierMaterialId" filterable clearable placeholder="请选择供应商物料" style="width: 100%" @focus="loadSupplierMaterials" disabled>
                 <el-option v-for="sm in supplierMaterials" :key="sm.id" :value="sm.id" :label="sm.name"/>
               </el-select>

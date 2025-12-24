@@ -29,7 +29,7 @@ export interface PurchaseContractDto {
   totalAmount?: number;
   taxAmount?: number;
   items?: PurchaseContractItemDto[];
-  contractSummaryList?: PurchaseContractSummaryDto[];
+  summaries?: PurchaseContractSummaryDto[];
   otherFees?: PurchaseOtherFeeDto[];
   createAt?: string;
   updateAt?: string;

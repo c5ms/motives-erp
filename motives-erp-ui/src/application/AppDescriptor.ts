@@ -75,7 +75,6 @@ export default createApplication({
         {label: "报价单", name: SystemPages.bulk_quotation, path: "/QuotationMgr", component: QuotationMgr},
         {label: "大货订单", name: SystemPages.sales_order_mgr, path: "/SalesOrderMgr", component: SalesOrderMgr},
         {label: "大货计划", name: SystemPages.sales_order_plan_mgr, path: "/SalesOrderPlanMgr", component: SalesOrderPlanMgr},
-        {label: "出运计划", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", component: DeliveryPlanMgr},
       ]
     },
     {
@@ -97,14 +96,11 @@ export default createApplication({
         {label: "采购合同", name: SystemPages.purchase_contract_mgr, path: "/PurchaseContractMgr", component: PurchaseContractMgr},
       ]
     },
-
-
     {
       label: "物流管理",
       icon: markRaw(Truck),
       children: [
-        {label: "订舱委托", name: SystemPages.booking_commission, path: "/BookingCommission", component: Todo, isDeveloping: true},
-        {label: "物料出口", name: SystemPages.material_export, path: "/MaterialExport", component: Todo, isDeveloping: true},
+        {label: "出运计划", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", component: DeliveryPlanMgr},
       ]
     },
 

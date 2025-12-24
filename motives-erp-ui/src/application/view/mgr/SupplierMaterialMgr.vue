@@ -3,13 +3,22 @@
     <app-grid-view :grid="supplierMaterialGrid" @query="querySupplierMaterial" query-form-label-width="5em" pagination show-query-form>
 
       <template #form>
-        <app-grid-params-field label="名称">
+        <app-grid-params-field label="供应商品名">
           <el-input v-model="supplierMaterialGridParams.query.name" clearable>
             <template #prepend>包含</template>
           </el-input>
         </app-grid-params-field>
         <app-grid-params-field label="物料类型">
           <app-dict-select v-model="supplierMaterialGridParams.query.category" :dictionary="SysDictionary.MaterialCategory" placeholder="全部"/>
+        </app-grid-params-field>
+        <app-grid-params-field label="物料分类" v-if="supplierMaterialGridParams.query.category">
+          <app-dict-select v-if="supplierMaterialGridParams.query.category === MaterialCategory.FABRIC.name" v-model="supplierMaterialGridParams.query.subcategory" :dictionary="bizDictionary.FabricType" placeholder="全部" clearable/>
+          <app-dict-select v-else-if="supplierMaterialGridParams.query.category === MaterialCategory.ACCESSORY.name" v-model="supplierMaterialGridParams.query.subcategory" :dictionary="bizDictionary.AccessoryType" placeholder="全部" clearable/>
+        </app-grid-params-field>
+        <app-grid-params-field label="物料名称">
+          <el-input v-model="supplierMaterialGridParams.query.materialName" clearable>
+            <template #prepend>包含</template>
+          </el-input>
         </app-grid-params-field>
         <app-grid-params-field label="供应商">
           <supplier-select v-model="supplierMaterialGridParams.query.supplierId" clearable/>
@@ -35,17 +44,22 @@
 
       <template #data>
         <el-table height="100%" row-key="id" border :data="supplierMaterialGrid.rows" highlight-current-row show-overflow-tooltip>
-          <el-table-column label="名称" prop="name" :formatter="appGridFormatter.link(handleEditSupplierMaterial)"/>
-          <el-table-column label="类型" prop="category" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
-          <el-table-column label="物料分类" prop="subcategory" width="80" v-slot="{row}">
+          <el-table-column label="供应商品名" min-width="200" v-slot="{row}">
+            <span class="font-semibold cursor-pointer text-blue-600 hover:text-blue-800" @click="handleEditSupplierMaterial(row)">{{ row.name || '-' }}</span>
+          </el-table-column>
+          <el-table-column label="物料名称" min-width="180" v-slot="{row}">
+            <span class="text-gray-700">{{ row.material?.name || '-' }}</span>
+          </el-table-column>
+          <el-table-column label="物料类型" prop="category" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
+          <el-table-column label="物料分类" prop="subcategory" width="100" v-slot="{row}">
             <app-dict-render v-if="row.category===MaterialCategory.FABRIC.name" :dictionary="bizDictionary.FabricType" :value="row.subcategory"/>
             <app-dict-render v-if="row.category===MaterialCategory.ACCESSORY.name" :dictionary="bizDictionary.AccessoryType" :value="row.subcategory"/>
           </el-table-column>
           <el-table-column label="供应商" prop="supplier.name" width="150"/>
-          <el-table-column label="供应商品号" prop="supplierProductNo" width="100"/>
-          <el-table-column label="公司内部品号" prop="internalProductNo" width="100"/>
-          <el-table-column label="采购单位" prop="unit" width="80" :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit)"/>
-          <el-table-column label="颜色" prop="color" width="100"/>
+          <el-table-column label="供应商品号" prop="supplierProductNo" width="120"/>
+          <el-table-column label="内部品号" prop="internalProductNo" width="120"/>
+          <el-table-column label="采购单位" prop="unit" width="100" :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit)"/>
+          <el-table-column label="物料颜色" prop="color" width="100"/>
           <el-table-column label="最新价格" width="180" v-slot="{row}">
             <div v-if="row.latestPrice" class="flex justify-between items-center">
               <span>{{ utils.formatter.money(row.latestPrice.unitPrice, row.latestPrice.currency) }} </span>

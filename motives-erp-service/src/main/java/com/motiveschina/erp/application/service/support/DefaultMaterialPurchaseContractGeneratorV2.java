@@ -39,38 +39,10 @@ public class DefaultMaterialPurchaseContractGeneratorV2 implements PurchaseContr
     @Override
     @Transactional(rollbackFor = Exception.class)
     public SysFile generateContract(PurchaseContract contract) throws IOException {
-        saveContractSummaries(contract);
         var fileName = String.format("采购合同-%s.html", contract.getNo() != null ? contract.getNo().toString() : contract.getId());
         var directory = "/contract/purchase";
         var content = buildContractContent(contract);
         return fileManager.createFile(directory, fileName, content.getBytes(StandardCharsets.UTF_8));
-    }
-
-    private void saveContractSummaries(PurchaseContract contract) {
-        if (contract.getId() != null) {
-            purchaseContractSummaryRepository.deleteByContractId(contract.getId());
-        }
-
-        var summaryDtos = materialScheduleItemAggregator.aggregateItems(contract);
-        if (CollectionUtils.isEmpty(summaryDtos)) {
-            return;
-        }
-
-        var summaries = summaryDtos.stream()
-            .map(dto -> {
-                var summary = new PurchaseContractSummary();
-                summary.setPurchaseContract(contract);
-                if (dto.getSupplierMaterialId() != null) {
-                    supplierMaterialRepository.findById(dto.getSupplierMaterialId()).ifPresent(summary::setSupplierMaterial);
-                }
-                summary.setPrice(dto.getPrice());
-                summary.setQuantity(dto.getQuantity());
-                summary.setUnitLabel(dto.getUnitLabel());
-                summary.calculateFee(contract.getTaxRate());
-                return summary;
-            })
-            .toList();
-        purchaseContractSummaryRepository.saveAll(summaries);
     }
 
     private String buildContractContent(PurchaseContract contract) {
@@ -83,8 +55,8 @@ public class DefaultMaterialPurchaseContractGeneratorV2 implements PurchaseContr
         String paymentMethodLabel = materialScheduleItemAggregator.getDictLabel(MaterialScheduleItemAggregator.DICTIONARY_PAYMENT_METHOD, contract.getPaymentMethod());
 
         var purchaseContractSummaryConverter = SpringUtil.getBean(PurchaseContractSummaryConverter.class);
-        var contractSummaries = contract.getContractSummaryList() != null
-            ? contract.getContractSummaryList().stream()
+        var contractSummaries = contract.getSummaries() != null
+            ? contract.getSummaries().stream()
                 .map(purchaseContractSummaryConverter::toDto)
                 .filter(Objects::nonNull)
                 .toList()

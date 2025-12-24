@@ -71,7 +71,7 @@ public class MaterialScheduleItemAggregator {
     }
 
     private void processItem(ScheduleItemContext context, Map<String, PurchaseContractSummaryDto> groupedMap) {
-        String key = buildGroupKey(context.item);
+        String key = context.item.key();
         groupedMap.compute(key, (k, existing) -> {
             if (existing != null) {
                 return mergeItem(existing, context.item);
@@ -81,9 +81,7 @@ public class MaterialScheduleItemAggregator {
         });
     }
 
-    private String buildGroupKey(MaterialScheduleItem item) {
-        return String.valueOf(item.getSupplierMaterial().getId());
-    }
+
 
     private PurchaseContractSummaryDto mergeItem(PurchaseContractSummaryDto existing, MaterialScheduleItem item) {
         BigDecimal existingQty = Optional.ofNullable(existing.getQuantity()).orElse(BigDecimal.ZERO);
@@ -102,9 +100,9 @@ public class MaterialScheduleItemAggregator {
         var merged = new PurchaseContractSummaryDto();
         merged.setSupplierMaterialId(existing.getSupplierMaterialId());
         merged.setSupplierMaterial(existing.getSupplierMaterial());
+        merged.setSupplierMaterialColor(existing.getSupplierMaterialColor());
         merged.setPrice(weightedAveragePrice);
         merged.setQuantity(totalQty);
-        merged.setUnitLabel(existing.getUnitLabel());
         return merged;
     }
 
@@ -115,10 +113,9 @@ public class MaterialScheduleItemAggregator {
         var summary = new PurchaseContractSummaryDto();
         summary.setSupplierMaterialId(supplierMaterial != null ? supplierMaterial.getId() : null);
         summary.setSupplierMaterial(supplierMaterial != null ? supplierMaterialConverter.toVo(supplierMaterial) : null);
+        summary.setSupplierMaterialColor(context.item.getSupplierMaterialColor());
         summary.setPrice(context.item.getUnitPrice());
         summary.setQuantity(Optional.ofNullable(context.item.getQuantity()).orElse(BigDecimal.ZERO));
-        String unit = supplierMaterial != null ? supplierMaterial.getUnit() : null;
-        summary.setUnitLabel(getDictLabel(DICTIONARY_MATERIAL_UNIT, unit));
         return summary;
     }
 

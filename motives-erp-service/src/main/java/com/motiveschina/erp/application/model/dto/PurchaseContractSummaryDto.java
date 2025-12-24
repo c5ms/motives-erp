@@ -31,14 +31,14 @@ public class PurchaseContractSummaryDto {
     @Schema(description = "供应商物料信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierMaterialVo supplierMaterial;
 
+    @Schema(description = "供应商物料颜色")
+    private String supplierMaterialColor;
+
     @Schema(description = "采购数量")
     private BigDecimal quantity;
 
     @Schema(description = "采购单价")
     private BigDecimal price;
-
-    @Schema(description = "单位标签", accessMode = Schema.AccessMode.READ_ONLY)
-    private String unitLabel;
 
     @Schema(description = "含税总金额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal totalAmountWithTax;

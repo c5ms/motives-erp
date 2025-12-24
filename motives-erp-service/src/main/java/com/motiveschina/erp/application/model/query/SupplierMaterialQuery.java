@@ -24,6 +24,9 @@ public class SupplierMaterialQuery {
     @Schema(description = "物料ID")
     private Long materialId;
 
+    @Schema(description = "物料名称")
+    private String materialName;
+
     @Schema(description = "供应商品号")
     private String supplierProductNo;
 
