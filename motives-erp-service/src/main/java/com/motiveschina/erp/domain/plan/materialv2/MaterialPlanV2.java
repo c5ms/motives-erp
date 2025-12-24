@@ -105,10 +105,7 @@ public class MaterialPlanV2 extends AbstractDomainRoot {
 
         this.items.clear();
         this.items.addAll(mergedItems);
-        this.items.forEach(item -> {
-            item.setPlan(this);
-            item.setMaterialCategory(this.materialCategory);
-        });
+        this.items.forEach(item -> item.withPlan(this));
         this.tidyQty();
         return this;
     }

@@ -34,6 +34,9 @@ public class MaterialScheduleItem {
     @JoinColumn(name = "supplier_material_id")
     private SupplierMaterial supplierMaterial;
 
+    @Column(name = "sales_order_id", nullable = false)
+    private Long salesOrderId;
+
     @Column(name = "sales_order_item_id", nullable = false)
     private Long salesOrderItemId;
 
@@ -56,6 +59,7 @@ public class MaterialScheduleItem {
 
     public String key() {
         return String.join("-", new String[]{
+            String.valueOf(this.getSalesOrderId()),
             String.valueOf(this.supplierMaterial.getId()),
             this.supplierMaterialColor != null ? this.supplierMaterialColor : "",
             this.supplierMaterialSize != null ? this.supplierMaterialSize : "",
@@ -67,6 +71,7 @@ public class MaterialScheduleItem {
     public MaterialScheduleItem forPlanItem(MaterialPlanItem planItem) {
         this.planItem = planItem;
         this.salesOrderItemId = planItem.getSalesOrderItemId();
+        this.salesOrderId = planItem.getSalesOrderId();
         return this;
     }
 

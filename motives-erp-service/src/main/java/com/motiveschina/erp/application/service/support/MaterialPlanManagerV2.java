@@ -76,7 +76,7 @@ public class MaterialPlanManagerV2 {
         }
         var material = materialRepository.require(soMaterial.getMaterialId());
         return MaterialPlanItem.of(demandQty, materialConfig)
-            .forSalesOrder(salesOrderItem.getId())
+            .forSalesOrderItem(salesOrderItem.getId())
             .withMaterialCategory(material.getCategory());
     }
 
