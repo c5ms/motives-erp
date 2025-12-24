@@ -107,7 +107,14 @@ const handleMaxSchedule = () => {
     return;
   }
   props.items?.forEach((item: MaterialScheduleItemDto) => {
-    item.quantity = (item.planItem?.pendingQty || 0) + (item.quantity || 0);
+    const pendingQty = item.planItem?.pendingQty || 0;
+    if (!!item.id) {
+      // 已保存的数据：当前排产数量 + 待排数量
+      item.quantity = (item.quantity || 0) + Math.max(0, pendingQty);
+    } else {
+      // 新建数据：直接填充待排数量
+      item.quantity = Math.max(0, pendingQty);
+    }
   });
   emits('change');
   Notifier.messageSuccess('已自动填充待采购数量');
