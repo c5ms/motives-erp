@@ -64,10 +64,10 @@ const progressColorClass = computed(() => {
     if (ratio <= 10) return 'bg-red-600';
     return 'bg-red-700';
   }
-  if (pct >= 75) return 'bg-blue-600';
-  if (pct >= 50) return 'bg-blue-500';
-  if (pct >= 25) return 'bg-blue-400';
-  return 'bg-blue-300';
+  if (pct >= 75) return 'bg-sky-600';
+  if (pct >= 50) return 'bg-sky-500';
+  if (pct >= 25) return 'bg-sky-400';
+  return 'bg-sky-300';
 });
 
 const textColorClass = computed(() => {
