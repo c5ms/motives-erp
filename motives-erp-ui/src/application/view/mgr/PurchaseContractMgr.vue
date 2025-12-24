@@ -27,6 +27,7 @@
         <el-table height="100%" row-key="id" border :data="contractGrid.rows" highlight-current-row show-overflow-tooltip>
           <el-table-column label="合同编号" prop="no" width="140" :formatter="appGridFormatter.link(handleOpenContract)"/>
           <el-table-column label="供应商" prop="supplier.name" width="120"/>
+          <el-table-column label="物料类别" prop="materialCategory" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
           <el-table-column label="公司抬头" prop="companyProfile.name" width="120"/>
           <el-table-column label="含税总金额" prop="totalAmountWithTax" width="120" align="right" v-slot="{row}">
             <span>{{ row.totalAmountWithTax != null ? utils.formatter.money(row.totalAmountWithTax, {currency: row.currency}) : '-' }}</span>
