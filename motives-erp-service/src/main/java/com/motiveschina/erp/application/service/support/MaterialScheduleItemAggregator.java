@@ -100,7 +100,10 @@ public class MaterialScheduleItemAggregator {
         var merged = new PurchaseContractSummaryDto();
         merged.setSupplierMaterialId(existing.getSupplierMaterialId());
         merged.setSupplierMaterial(existing.getSupplierMaterial());
+        merged.setMaterialId(existing.getMaterialId());
+        merged.setMaterial(existing.getMaterial());
         merged.setSupplierMaterialColor(existing.getSupplierMaterialColor());
+        merged.setSupplierMaterialSize(existing.getSupplierMaterialSize());
         merged.setPrice(weightedAveragePrice);
         merged.setQuantity(totalQty);
         return merged;
@@ -109,11 +112,22 @@ public class MaterialScheduleItemAggregator {
     private PurchaseContractSummaryDto createSummary(ScheduleItemContext context) {
         var supplierMaterial = context.item.getSupplierMaterial();
         var supplierMaterialConverter = SpringUtil.getBean(SupplierMaterialConverter.class);
+        var materialConverter = SpringUtil.getBean(com.motiveschina.erp.application.converter.MaterialConverter.class);
+        var materialRepository = SpringUtil.getBean(com.motiveschina.erp.domain.common.material.MaterialRepository.class);
 
         var summary = new PurchaseContractSummaryDto();
         summary.setSupplierMaterialId(supplierMaterial != null ? supplierMaterial.getId() : null);
         summary.setSupplierMaterial(supplierMaterial != null ? supplierMaterialConverter.toVo(supplierMaterial) : null);
+        
+        if (supplierMaterial != null && supplierMaterial.getMaterialId() != null) {
+            materialRepository.findById(supplierMaterial.getMaterialId()).ifPresent(material -> {
+                summary.setMaterialId(material.getId());
+                summary.setMaterial(materialConverter.toVo(material));
+            });
+        }
+        
         summary.setSupplierMaterialColor(context.item.getSupplierMaterialColor());
+        summary.setSupplierMaterialSize(context.item.getSupplierMaterialSize());
         summary.setPrice(context.item.getUnitPrice());
         summary.setQuantity(Optional.ofNullable(context.item.getQuantity()).orElse(BigDecimal.ZERO));
         return summary;

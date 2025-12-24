@@ -45,11 +45,15 @@ public class MaterialScheduleItem {
     @Column(name = "supplier_material_color", length = 50)
     private String supplierMaterialColor;
 
+    @Column(name = "supplier_material_size", length = 50)
+    private String supplierMaterialSize;
+
 
     public String key() {
         return String.join("-", new String[]{
             String.valueOf(this.supplierMaterial.getId()),
-            this.supplierMaterialColor,
+            this.supplierMaterialColor != null ? this.supplierMaterialColor : "",
+            this.supplierMaterialSize != null ? this.supplierMaterialSize : "",
             String.valueOf(this.unitPrice)
         });
     }
@@ -78,6 +82,11 @@ public class MaterialScheduleItem {
 
     public MaterialScheduleItem withSupplierMaterialColor(String supplierMaterialColor) {
         this.supplierMaterialColor = supplierMaterialColor;
+        return this;
+    }
+
+    public MaterialScheduleItem withSupplierMaterialSize(String supplierMaterialSize) {
+        this.supplierMaterialSize = supplierMaterialSize;
         return this;
     }
 

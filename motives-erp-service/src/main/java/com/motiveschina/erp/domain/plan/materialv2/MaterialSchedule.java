@@ -66,6 +66,9 @@ public class MaterialSchedule {
     @Column(name = "supplier_material_color", length = 50)
     private String supplierMaterialColor;
 
+    @Column(name = "supplier_material_size", length = 50)
+    private String supplierMaterialSize;
+
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount;
 
@@ -144,6 +147,11 @@ public class MaterialSchedule {
 
     public MaterialSchedule withSupplierMaterialColor(String supplierMaterialColor) {
         this.supplierMaterialColor = supplierMaterialColor;
+        return this;
+    }
+
+    public MaterialSchedule withSupplierMaterialSize(String supplierMaterialSize) {
+        this.supplierMaterialSize = supplierMaterialSize;
         return this;
     }
 

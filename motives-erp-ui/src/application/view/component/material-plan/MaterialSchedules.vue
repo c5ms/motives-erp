@@ -25,7 +25,7 @@
       <el-table height="auto" row-key="id" border :data="editableSchedules" highlight-current-row show-overflow-tooltip native-scrollbar>
         <el-table-column type="expand" width="50" v-slot="{row}">
           <div class="px-6">
-            <material-schedule-items :items="row.item.items" :disabled="row.item.contracted || !row.isEditing || plan.purchaseCompleted" :is-saving="savingScheduleId === row.item.id" :supplier-id="row.item.supplierId" :material-id="props.plan.materialId" :unit-price="row.item.unitPrice" :currency="row.item.currency" :item-level="row.item.itemLevel" @change="handleItemsChange(row)"/>
+            <material-schedule-items :items="row.item.items" :disabled="row.item.contracted || !row.isEditing || plan.purchaseCompleted" :is-saving="savingScheduleId === row.item.id" :supplier-id="row.item.supplierId" :material-id="props.plan.materialId" :unit-price="row.item.unitPrice" :currency="row.item.currency" :item-level="row.item.itemLevel" :supplier-material="row.item.supplierMaterial" @change="handleItemsChange(row)"/>
           </div>
         </el-table-column>
         <el-table-column label="#" prop="item.id" width="60" align="center" v-slot="{row}">
@@ -36,23 +36,21 @@
           <supplier-select v-if="row.isEditing && !row.item.contracted && !plan.purchaseCompleted" v-model="row.item.supplierId" placeholder="请选择供应商" @change="handleSupplierChange(row)"/>
           <span v-else class="font-semibold text-blue-500">{{ row.item.supplier?.shortName || '-' }}</span>
         </el-table-column>
-        <el-table-column label="交期" width="130" v-slot="{row}">
-          <el-date-picker v-if="row.isEditing && !row.item.contracted && !plan.purchaseCompleted" v-model="row.item.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择交期" @change="handleScheduleChange(row)"/>
-          <span v-else>{{ row.item.deliveryDate || '-' }}</span>
-        </el-table-column>
-        <el-table-column label="分采" width="60" align="center" v-slot="{row}">
-          <el-switch v-if="row.isEditing && !row.item.contracted && !plan.purchaseCompleted" v-model="row.item.itemLevel" @change="handleItemLevelChange(row)"/>
-          <app-tag v-else :type="row.item.itemLevel ? 'success' : 'info'" size="small">{{ row.item.itemLevel ? '是' : '否' }}</app-tag>
-        </el-table-column>
         <el-table-column label="供应品名" min-width="160" align="left" v-slot="{row}">
-          <supplier-material-select v-if="row.isEditing && !row.item.contracted && !row.item.itemLevel && !plan.purchaseCompleted" v-model="row.item.supplierMaterialId" :supplier-id="row.item.supplierId" :material-id="props.plan.materialId" @change="handleScheduleSupplierMaterialChange(row, $event)"/>
-          <span v-else-if="!row.item.itemLevel" class="text-gray-600">{{ formatSupplierMaterialFromVo(row.item.supplierMaterial) || '-' }}</span>
-          <span v-else class="text-gray-400">不可用</span>
+          <supplier-material-select v-if="row.isEditing && !row.item.contracted  && !plan.purchaseCompleted" v-model="row.item.supplierMaterialId" :supplier-id="row.item.supplierId" :material-id="props.plan.materialId" @change="handleScheduleSupplierMaterialChange(row, $event)"/>
+          <span v-else class="text-gray-600">{{ formatSupplierMaterialFromVo(row.item.supplierMaterial) || '-' }}</span>
         </el-table-column>
         <el-table-column label="供应商料色" width="120" align="left" v-slot="{row}">
           <el-input v-if="row.isEditing && !row.item.contracted && !row.item.itemLevel && !plan.purchaseCompleted" v-model.trim="row.item.supplierMaterialColor" placeholder="请输入颜色" @change="handleScheduleChange(row)"/>
           <span v-else-if="!row.item.itemLevel" class="text-gray-600">{{ row.item.supplierMaterialColor || '-' }}</span>
-          <span v-else class="text-gray-400">不可用</span>
+        </el-table-column>
+        <el-table-column label="供应商尺码" width="120" align="left" v-slot="{row}">
+          <el-input v-if="row.isEditing && !row.item.contracted && !row.item.itemLevel && !plan.purchaseCompleted" v-model.trim="row.item.supplierMaterialSize" placeholder="请输入尺码" @change="handleScheduleChange(row)"/>
+          <span v-else-if="!row.item.itemLevel" class="text-gray-600">{{ row.item.supplierMaterialSize || '-' }}</span>
+        </el-table-column>
+        <el-table-column label="交期" width="130" v-slot="{row}">
+          <el-date-picker v-if="row.isEditing && !row.item.contracted && !plan.purchaseCompleted" v-model="row.item.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择交期" @change="handleScheduleChange(row)"/>
+          <span v-else>{{ row.item.deliveryDate || '-' }}</span>
         </el-table-column>
         <el-table-column label="单价" width="90" align="right" v-slot="{row}">
           <el-input-number v-if="row.isEditing && !row.item.contracted && !row.item.itemLevel && !plan.purchaseCompleted" v-model="row.item.unitPrice" :precision="2" :min="0" :controls="false" @change="handleScheduleChange(row)"/>
@@ -76,6 +74,10 @@
         <el-table-column label="合同编号" prop="item.contractNo" width="140" v-slot="{row}">
           <purchase-contract-detail-link v-if="row.item.contractId" :contract-id="row.item.contractId" :contract-no="row.item.contractNo"/>
           <span v-else class="text-gray-400">-</span>
+        </el-table-column>
+        <el-table-column label="分采" width="60" align="center" v-slot="{row}">
+          <el-switch v-if="row.isEditing && !row.item.contracted && !plan.purchaseCompleted" v-model="row.item.itemLevel" @change="handleItemLevelChange(row)"/>
+          <app-tag v-else :type="row.item.itemLevel ? 'success' : 'info'" size="small">{{ row.item.itemLevel ? '是' : '否' }}</app-tag>
         </el-table-column>
         <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
           <el-button-group>
@@ -175,7 +177,11 @@ const handleAddNew = () => {
       materialLossRate: planItem.materialLossRate
     },
     quantity: Math.max(0, (Number(planItem.demandQty) || 0) - (Number(planItem.acquiredQty) || 0)),
-    unitPrice: undefined
+    unitPrice: undefined,
+    supplierMaterialId: undefined,
+    supplierMaterial: undefined,
+    supplierMaterialColor: undefined,
+    supplierMaterialSize: undefined
   } as MaterialScheduleItemDto));
 
   const newSchedule: MaterialScheduleDto = {
@@ -239,6 +245,8 @@ const handleScheduleChange = (row: EditableSchedule) => {
 const handleItemLevelChange = (row: EditableSchedule) => {
   if (!row.item.itemLevel) {
     syncScheduleToItems(row);
+  } else {
+    syncSupplierMaterialToItems(row);
   }
   handleScheduleChange(row);
 };
@@ -261,6 +269,8 @@ const handleScheduleSupplierMaterialChange = (row: EditableSchedule, supplierMat
   }
   if (!row.item.itemLevel) {
     syncScheduleToItems(row);
+  } else {
+    syncSupplierMaterialToItems(row);
   }
   handleScheduleChange(row);
 };
@@ -272,7 +282,19 @@ const syncScheduleToItems = (row: EditableSchedule) => {
   row.item.items.forEach((item: MaterialScheduleItemDto) => {
     item.unitPrice = row.item.unitPrice;
     item.supplierMaterialId = row.item.supplierMaterialId;
+    item.supplierMaterial = row.item.supplierMaterial;
     item.supplierMaterialColor = row.item.supplierMaterialColor;
+    item.supplierMaterialSize = row.item.supplierMaterialSize;
+  });
+};
+
+const syncSupplierMaterialToItems = (row: EditableSchedule) => {
+  if (!row.item.items || !row.item.itemLevel) {
+    return;
+  }
+  row.item.items.forEach((item: MaterialScheduleItemDto) => {
+    item.supplierMaterialId = row.item.supplierMaterialId;
+    item.supplierMaterial = row.item.supplierMaterial;
   });
 };
 

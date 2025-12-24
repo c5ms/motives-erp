@@ -21,7 +21,7 @@
       <el-table-column label="订单交期" width="100" align="center" v-slot="{row}">
         <span>{{ row.salesOrder?.deliveryDate ? utils.formatter.date(row.salesOrder.deliveryDate, SystemFormats.date) : '-' }}</span>
       </el-table-column>
-      <el-table-column label="供应商名称" width="150" v-slot="{row}">
+      <el-table-column label="供应商" width="150" v-slot="{row}">
         <span>{{ props.supplierName || '-' }}</span>
       </el-table-column>
       <el-table-column label="供应品名" prop="supplierMaterial.name" width="150"/>

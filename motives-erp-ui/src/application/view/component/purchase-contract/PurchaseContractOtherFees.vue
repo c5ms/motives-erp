@@ -9,7 +9,7 @@
     <el-table :data="editableItems" border empty-text="暂无其他费用" :row-class-name="getRowClass" native-scrollbar row-key="item.id" show-overflow-tooltip @row-dblclick="handleRowDblClick">
       <el-table-column label="订单编号" width="220" v-slot="{row}">
         <el-select v-if="row.isEditing && canEdit" v-model="row.item.salesOrderId" filterable placeholder="请选择订单编号" style="width: 100%" @change="(value) => handleSalesOrderChange(row, value)">
-          <el-option v-for="option in availableSalesOrderOptions" :key="option.value" :label="option.label" :value="option.value"/>
+          <el-option v-for="option in availableSalesOrderOptions" :key="option" :label="option.label" :value="option"/>
         </el-select>
         <sales-order-detail-link v-else-if="row.item.salesOrderNo" :no="row.item.salesOrderNo"/>
         <span v-else class="text-gray-400">-</span>
@@ -54,10 +54,11 @@ import InlineEditor from "@/application/view/component/common/InlineEditor.vue";
 import utils from "@/framework/util/Utils.ts";
 import purchaseContractUtils from "@/application/service/PurchaseContractService.ts";
 import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
-import salesOrderApi from "@/application/api/salesOrderApi.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import type SalesOrderDto from "@/application/model/dto/SalesOrderDto.ts";
+import type SalesOrderVo from "@/application/model/vo/SalesOrderVo.ts";
 
 const props = defineProps<{
   contract: PurchaseContractDto;
@@ -66,9 +67,8 @@ const props = defineProps<{
 const loading = useLoading()
 const emits = defineEmits(['saved'])
 const {contract} = toRefs(props)
-const canEdit = computed(() => purchaseContractUtils.canEdit(contract.value))
-const availableSalesOrderOptions = ref<Array<{label: string, value: number, salesOrder?: any}>>([])
-const salesOrderCache = ref<Map<number, any>>(new Map())
+const salesOrders = ref<SalesOrderDto[]>([])
+const canEdit = computed(() => purchaseContractUtils.canEdit(contract))
 
 const {
   markChanged,
@@ -85,10 +85,10 @@ const {
 } = useArrayEditor<PurchaseOtherFeeDto>([])
 
 const loadOtherFees = async () => {
-  if (!contract.value?.id) return
+  if (!contract?.id) return
   try {
     loading.startLoading();
-    const fees = await purchaseContractApi.listOtherFees(contract.value.id);
+    const fees = await purchaseContractApi.listOtherFees(contract.id);
     initial(fees);
   } finally {
     loading.finishLoading();
@@ -96,68 +96,26 @@ const loadOtherFees = async () => {
 };
 
 const loadAvailableSalesOrders = async () => {
-  if (!contract.value?.id) return
+  if (!contract?.id) return
   try {
-    const salesOrderIds = await purchaseContractApi.listAvailableSalesOrderIds(contract.value.id);
-    const options = await Promise.all(salesOrderIds.map(async (id) => {
-      try {
-        const salesOrder = await salesOrderApi.getById(id);
-        if (salesOrder) {
-          salesOrderCache.value.set(id, salesOrder)
-          const customerOrderNo = salesOrder.customerOrderNo || ''
-          const customerOrderItemNo = salesOrder.customerOrderItemNo || ''
-          const styleNo = salesOrder.styleNo || ''
-          const orderNo = salesOrder.no || `订单ID: ${id}`
-          const label = `${orderNo}${customerOrderNo ? ' | ' + customerOrderNo : ''}${customerOrderItemNo ? '-' + customerOrderItemNo : ''}${styleNo ? ' | ' + styleNo : ''}`
-          return {
-            label: label,
-            value: id,
-            salesOrder: salesOrder
-          };
-        }
-        return {
-          label: `订单ID: ${id}`,
-          value: id
-        };
-      } catch {
-        return {
-          label: `订单ID: ${id}`,
-          value: id
-        };
-      }
-    }));
-    availableSalesOrderOptions.value = options;
+    salesOrders = await purchaseContractApi.listRelatedSalesOrders(contract.id);
   } catch (e) {
     console.error('加载可用订单编号失败:', e);
   }
 };
 
-const handleSalesOrderChange = async (row: EditableItem<PurchaseOtherFeeDto>, salesOrderId: number | null) => {
-  if (!salesOrderId) {
+const handleSalesOrderChange = (row: EditableItem<PurchaseOtherFeeDto>, orderId: number | null) => {
+  const order = salesOrders.filter(x => x.id === orderId)[0];
+  if (!order) {
     row.item.salesOrder = undefined
     markChanged(row)
     return
   }
-  
-  let salesOrder = salesOrderCache.value.get(salesOrderId)
-  if (!salesOrder) {
-    try {
-      salesOrder = await salesOrderApi.getById(salesOrderId)
-      if (salesOrder) {
-        salesOrderCache.value.set(salesOrderId, salesOrder)
-      }
-    } catch (e) {
-      console.error('加载订单信息失败:', e)
-    }
-  }
-  
-  if (salesOrder) {
-    row.item.salesOrder = salesOrder
-  }
+  row.item.salesOrder = order as SalesOrderVo
   markChanged(row)
 }
 
-watch(() => contract.value?.id, (newId) => {
+watch(() => contract?.id, (newId) => {
   if (newId) {
     loadOtherFees();
     loadAvailableSalesOrders();
@@ -167,7 +125,7 @@ watch(() => contract.value?.id, (newId) => {
 }, {immediate: true})
 
 const cancelEdit = async () => {
-  if (isAnyChange.value) {
+  if (isAnyChange) {
     await Notifier.messageConfirm('您对其他费用有更改未保存，您确认要取消编辑吗？')
   }
   restore()
@@ -178,11 +136,11 @@ const saveAll = async () => {
     loading.startLoading();
     const {deleted, changed} = getChangedItems();
 
-    if (editableItems.value && editableItems.value.length > 0) {
-      for (let i = 0; i < editableItems.value.length; i++) {
-        const editableItem = editableItems.value[i];
+    if (editableItems && editableItems.length > 0) {
+      for (let i = 0; i < editableItems.length; i++) {
+        const editableItem = editableItems[i];
         if (editableItem.isDeleted) continue;
-        
+
         const item = editableItem.item;
         if (!item.salesOrderId) {
           Notifier.messageError(`第${i + 1}行：订单编号必填`)
@@ -204,9 +162,9 @@ const saveAll = async () => {
     }
 
     if (changed && changed.length > 0) {
-      if (contract.value?.id) {
+      if (contract?.id) {
         for (const item of changed) {
-          await purchaseContractApi.saveOtherFee(contract.value.id, item);
+          await purchaseContractApi.saveOtherFee(contract.id, item);
         }
       }
     }
@@ -233,7 +191,7 @@ const handleAdd = () => {
     otherFeeDesc: undefined
   }
   addItem(newFee)
-  const newRow = editableItems.value.find(item => !item.item.id && item.item === newFee)
+  const newRow = editableItems.find(item => !item.item.id && item.item === newFee)
   if (newRow) {
     startEdit(newRow)
   }
@@ -244,7 +202,7 @@ const handleStartEdit = (row: EditableItem<PurchaseOtherFeeDto>) => {
 }
 
 const handleRowDblClick = (row: EditableItem<PurchaseOtherFeeDto>) => {
-  if (!row.isEditing && canEdit.value) {
+  if (!row.isEditing && canEdit) {
     handleStartEdit(row)
   }
 }

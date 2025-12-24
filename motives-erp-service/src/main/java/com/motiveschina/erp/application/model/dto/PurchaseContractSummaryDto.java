@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.application.model.vo.SupplierMaterialVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -31,8 +32,17 @@ public class PurchaseContractSummaryDto {
     @Schema(description = "供应商物料信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierMaterialVo supplierMaterial;
 
+    @Schema(description = "物料ID")
+    private Long materialId;
+
+    @Schema(description = "物料信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private MaterialVo material;
+
     @Schema(description = "供应商物料颜色")
     private String supplierMaterialColor;
+
+    @Schema(description = "供应商物料尺码")
+    private String supplierMaterialSize;
 
     @Schema(description = "采购数量")
     private BigDecimal quantity;

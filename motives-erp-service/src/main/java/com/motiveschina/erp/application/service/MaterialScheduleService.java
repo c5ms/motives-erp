@@ -58,6 +58,7 @@ public class MaterialScheduleService {
             .withUnitPrice(dto.getUnitPrice(), dto.getCurrency())
             .withSupplierMaterial(scheduleSupplierMaterial)
             .withSupplierMaterialColor(dto.getSupplierMaterialColor())
+            .withSupplierMaterialSize(dto.getSupplierMaterialSize())
             .withItemLevel(itemLevel);
 
         var items = new ArrayList<MaterialScheduleItem>();
@@ -74,21 +75,17 @@ public class MaterialScheduleService {
                 continue;
             }
             planItemOpt.ifPresent(item::forPlanItem);
-            item.withQuantity(itemDto.getQuantity());
+            item.withQuantity(itemDto.getQuantity())
+                .withSupplierMaterial(scheduleSupplierMaterial);;
 
             if (itemLevel) {
                 item.withUnitPrice(itemDto.getUnitPrice());
-                if (itemDto.getSupplierMaterialId() != null) {
-                    var supplierMaterial = supplierMaterialRepository.require(itemDto.getSupplierMaterialId());
-                    item.withSupplierMaterial(supplierMaterial);
-                } else {
-                    item.withSupplierMaterial(null);
-                }
                 item.withSupplierMaterialColor(itemDto.getSupplierMaterialColor());
+                item.withSupplierMaterialSize(itemDto.getSupplierMaterialSize());
             } else {
                 item.withUnitPrice(dto.getUnitPrice());
-                item.withSupplierMaterial(scheduleSupplierMaterial);
                 item.withSupplierMaterialColor(dto.getSupplierMaterialColor());
+                item.withSupplierMaterialSize(dto.getSupplierMaterialSize());
             }
             items.add(item);
         }

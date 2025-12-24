@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.controller;
 import com.motiveschina.erp.application.converter.MaterialScheduleConverter;
 import com.motiveschina.erp.application.converter.PurchaseContractConverter;
 import com.motiveschina.erp.application.converter.PurchaseOtherFeeConverter;
+import com.motiveschina.erp.application.converter.SalesOrderConverter;
 import com.motiveschina.erp.application.model.dto.MaterialScheduleDto;
 import com.motiveschina.erp.application.model.dto.PurchaseContractDto;
 import com.motiveschina.erp.application.model.dto.PurchaseOtherFeeDto;
@@ -33,6 +34,7 @@ public class PurchaseContractController {
     private final PurchaseContractConverter purchaseContractConverter;
     private final MaterialScheduleConverter materialScheduleConverter;
     private final PurchaseOtherFeeConverter purchaseOtherFeeConverter;
+    private final SalesOrderConverter salesOrderConverter;
 
     @Operation(summary = "保存")
     @PostMapping("purchaseContract.save")
@@ -130,10 +132,13 @@ public class PurchaseContractController {
     }
 
 
-    @Operation(summary = "查询可用销售订单ID列表")
-    @GetMapping("purchaseContract.listAvailableSalesOrderIds")
-    public List<Long> listAvailableSalesOrderIds(@Parameter(description = "合同ID") @RequestParam Long contractId) {
-        return purchaseContractService.listAvailableSalesOrderIds(contractId);
+    @Operation(summary = "查询关联的销售订单")
+    @GetMapping("purchaseContract.listRelatedSalesOrders")
+    public List<com.motiveschina.erp.application.model.dto.SalesOrderDto> listRelatedSalesOrders(@Parameter(description = "合同ID") @RequestParam Long contractId) {
+        var salesOrders = purchaseContractService.listRelatedSalesOrders(contractId);
+        return salesOrders.stream()
+            .map(salesOrderConverter::toDto)
+            .collect(Collectors.toList());
     }
 }
 

@@ -63,6 +63,9 @@ public class MaterialScheduleDto {
     @Schema(description = "供应商物料颜色")
     private String supplierMaterialColor;
 
+    @Schema(description = "供应商物料尺码")
+    private String supplierMaterialSize;
+
     @Schema(description = "总金额")
     private BigDecimal totalAmount;
 

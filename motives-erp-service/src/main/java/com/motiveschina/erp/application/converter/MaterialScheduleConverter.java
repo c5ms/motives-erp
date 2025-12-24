@@ -52,6 +52,7 @@ public class MaterialScheduleConverter {
             .supplierMaterial(supplierMaterialConverter.toVo(schedule.getSupplierMaterial()))
             .itemLevel(schedule.getItemLevel())
             .supplierMaterialColor(schedule.getSupplierMaterialColor())
+            .supplierMaterialSize(schedule.getSupplierMaterialSize())
             .totalAmount(schedule.getTotalAmount())
             .contractId(schedule.getContractId())
             .contractNo(schedule.getContractNo())
@@ -87,6 +88,7 @@ public class MaterialScheduleConverter {
             .quantity(item.getQuantity())
             .unitPrice(item.getUnitPrice())
             .supplierMaterialColor(item.getSupplierMaterialColor())
+            .supplierMaterialSize(item.getSupplierMaterialSize())
             .build();
     }
 

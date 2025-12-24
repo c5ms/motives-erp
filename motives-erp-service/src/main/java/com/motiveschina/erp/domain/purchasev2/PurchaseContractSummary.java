@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.purchasev2;
 
+import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.material.SupplierMaterial;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -25,8 +26,15 @@ public class PurchaseContractSummary extends AbstractDomainRoot {
     @JoinColumn(name = "supplier_material_id")
     private SupplierMaterial supplierMaterial;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "material_id")
+    private Material material;
+
     @Column(name = "supplier_material_color", length = 50)
     private String supplierMaterialColor;
+
+    @Column(name = "supplier_material_size", length = 50)
+    private String supplierMaterialSize;
 
     @Column(name = "quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal quantity = BigDecimal.ZERO;
