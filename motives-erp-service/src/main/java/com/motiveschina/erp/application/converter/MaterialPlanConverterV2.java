@@ -90,6 +90,7 @@ public class MaterialPlanConverterV2 {
             .materialSize(item.getConfig() != null ? item.getConfig().getMaterialSize() : null)
             .materialConsumption(item.getConfig() != null ? item.getConfig().getMaterialConsumption() : null)
             .materialLossRate(item.getConfig() != null ? item.getConfig().getMaterialLossRate() : null)
+            .materialCategory(item.getMaterialCategory())
             .build();
     }
 
@@ -119,6 +120,7 @@ public class MaterialPlanConverterV2 {
             .materialSize(item.getConfig() != null ? item.getConfig().getMaterialSize() : null)
             .materialConsumption(item.getConfig() != null ? item.getConfig().getMaterialConsumption() : null)
             .materialLossRate(item.getConfig() != null ? item.getConfig().getMaterialLossRate() : null)
+            .materialCategory(item.getMaterialCategory())
             .build();
     }
 
