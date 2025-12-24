@@ -4,6 +4,7 @@ import com.motiveschina.erp.domain.common.clause.Clause;
 import com.motiveschina.erp.domain.common.company.CompanyProfile;
 import com.motiveschina.erp.domain.common.file.SysFile;
 import com.motiveschina.erp.domain.common.partner.Supplier;
+import com.motiveschina.erp.domain.plan.materialv2.MaterialScheduleItem;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
@@ -131,7 +132,6 @@ public class PurchaseContract extends AbstractDomainRoot {
             }
         }
         BigDecimal otherFeesTotal = this.otherFees != null ? this.otherFees.stream()
-            .filter(fee -> fee.getStatus() != null && fee.getStatus() == PurchaseOtherFeeStatus.EFFECTIVE)
             .map(PurchaseOtherFee::getOtherFee)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add) : BigDecimal.ZERO;
@@ -158,7 +158,7 @@ public class PurchaseContract extends AbstractDomainRoot {
             contractItem.setSalesOrderId(schedule.getSalesOrderId());
             if (schedule.getItemLevel() && schedule.getItems() != null && !schedule.getItems().isEmpty()) {
                 BigDecimal totalQty = schedule.getItems().stream()
-                    .map(scheduleItem -> scheduleItem.getQuantity())
+                    .map(MaterialScheduleItem::getQuantity)
                     .filter(Objects::nonNull)
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
                 contractItem.setQuantity(totalQty);

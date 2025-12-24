@@ -6,7 +6,6 @@ export interface PurchaseOtherFeeDto {
   feeType?: string;
   otherFee?: number;
   otherFeeDesc?: string;
-  status?: string;
   salesOrderNo?: string;
 }
 

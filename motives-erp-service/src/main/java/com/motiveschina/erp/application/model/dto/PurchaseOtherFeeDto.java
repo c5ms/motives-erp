@@ -39,9 +39,6 @@ public class PurchaseOtherFeeDto {
     @Schema(description = "费用说明")
     private String otherFeeDesc;
 
-    @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
-    private String status;
-
     @Schema(description = "订单编号", accessMode = Schema.AccessMode.READ_ONLY)
     private String salesOrderNo;
 }

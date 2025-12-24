@@ -14,7 +14,6 @@ import com.motiveschina.erp.domain.purchasev2.PurchaseContract;
 import com.motiveschina.erp.domain.purchasev2.PurchaseContractGenerator;
 import com.motiveschina.erp.domain.purchasev2.PurchaseContractSummary;
 import com.motiveschina.erp.domain.purchasev2.PurchaseContractSummaryRepository;
-import com.motiveschina.erp.domain.purchasev2.PurchaseOtherFeeStatus;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
@@ -103,7 +102,6 @@ public class DefaultMaterialPurchaseContractGeneratorV2 implements PurchaseContr
 
         var otherFees = contract.getOtherFees() != null
             ? contract.getOtherFees().stream()
-                .filter(fee -> fee.getStatus() == PurchaseOtherFeeStatus.EFFECTIVE)
                 .map(fee -> {
                     Map<String, Object> feeMap = new HashMap<>();
                     feeMap.put("feeType", fee.getFeeType());

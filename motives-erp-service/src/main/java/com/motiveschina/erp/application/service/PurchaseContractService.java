@@ -191,7 +191,6 @@ public class PurchaseContractService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteOtherFee(Long feeId) {
         var fee = purchaseOtherFeeRepository.require(feeId);
-        AssertionUtils.must(fee.getStatus() == PurchaseOtherFeeStatus.DRAFT, PurchaseOtherFee.INVALID_STATUS);
         var contractId = fee.getPurchaseContract() != null ? fee.getPurchaseContract().getId() : null;
         var contract = fee.getPurchaseContract();
 
@@ -208,25 +207,6 @@ public class PurchaseContractService {
         return purchaseOtherFeeRepository.findByContractId(contractId);
     }
 
-    @Transactional(rollbackFor = Exception.class)
-    public PurchaseOtherFee submitOtherFee(Long feeId) {
-        var fee = purchaseOtherFeeRepository.require(feeId);
-        var contractId = fee.getPurchaseContract() != null ? fee.getPurchaseContract().getId() : null;
-        fee.submit();
-        purchaseOtherFeeRepository.save(fee);
-        recalculateContractFee(contractId);
-        return fee;
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public PurchaseOtherFee revokeOtherFee(Long feeId) {
-        var fee = purchaseOtherFeeRepository.require(feeId);
-        var contractId = fee.getPurchaseContract() != null ? fee.getPurchaseContract().getId() : null;
-        fee.revoke();
-        purchaseOtherFeeRepository.save(fee);
-        recalculateContractFee(contractId);
-        return fee;
-    }
 
     @Transactional(readOnly = true)
     public List<Long> listAvailableSalesOrderIds(Long contractId) {

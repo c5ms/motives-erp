@@ -129,19 +129,6 @@ public class PurchaseContractController {
         return fees.stream().map(purchaseOtherFeeConverter::toDto).collect(Collectors.toList());
     }
 
-    @Operation(summary = "提交其他费用")
-    @PostMapping("purchaseContract.submitOtherFee")
-    public PurchaseOtherFeeDto submitOtherFee(@Parameter(description = "其他费用ID") @RequestParam Long feeId) {
-        var fee = purchaseContractService.submitOtherFee(feeId);
-        return purchaseOtherFeeConverter.toDto(fee);
-    }
-
-    @Operation(summary = "撤销其他费用")
-    @PostMapping("purchaseContract.revokeOtherFee")
-    public PurchaseOtherFeeDto revokeOtherFee(@Parameter(description = "其他费用ID") @RequestParam Long feeId) {
-        var fee = purchaseContractService.revokeOtherFee(feeId);
-        return purchaseOtherFeeConverter.toDto(fee);
-    }
 
     @Operation(summary = "查询可用销售订单ID列表")
     @GetMapping("purchaseContract.listAvailableSalesOrderIds")

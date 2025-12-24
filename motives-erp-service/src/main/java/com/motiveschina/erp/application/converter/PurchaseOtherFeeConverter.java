@@ -44,7 +44,6 @@ public class PurchaseOtherFeeConverter {
             .feeType(fee.getFeeType())
             .otherFee(fee.getOtherFee())
             .otherFeeDesc(fee.getOtherFeeDesc())
-            .status(fee.getStatus() != null ? fee.getStatus().name() : null)
             .salesOrderNo(salesOrderNo)
             .build();
     }
