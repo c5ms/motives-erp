@@ -7,8 +7,8 @@
         <span v-else class="text-gray-400">-</span>
       </div>
       <div class="flex items-center" >
-        <span class="text-gray-500  flex-shrink-0">客户：</span>
-        <span>{{ customer?.shortName }}</span>
+        <span v-if="customer" class="text-gray-500  flex-shrink-0">客户：</span>
+        <span v-if="customer">{{ customer?.shortName }}</span>
       </div>
       <div class="flex items-center overflow-hidden">
         <span class="text-gray-500  flex-shrink-0">客户单号：</span>

@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.PurchaseContractDto;
+import com.motiveschina.erp.application.model.dto.PurchaseOtherFeeDto;
 import com.motiveschina.erp.application.model.query.PurchaseContractQuery;
 import com.motiveschina.erp.application.service.support.FileManager;
 import com.motiveschina.erp.application.service.support.MaterialPlanManagerV2;
@@ -8,14 +9,12 @@ import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.clause.ClauseRepository;
 import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
-import com.motiveschina.erp.domain.common.material.SupplierMaterialRepository;
 import com.motiveschina.erp.domain.common.partner.SupplierRepository;
 import com.motiveschina.erp.domain.order.SalesOrder;
 import com.motiveschina.erp.domain.order.SalesOrderRepository;
 import com.motiveschina.erp.domain.plan.materialv2.MaterialSchedule;
 import com.motiveschina.erp.domain.plan.materialv2.MaterialScheduleItem;
 import com.motiveschina.erp.domain.plan.materialv2.MaterialScheduleRepository;
-import com.motiveschina.erp.application.model.dto.PurchaseOtherFeeDto;
 import com.motiveschina.erp.domain.purchasev2.*;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -44,7 +43,6 @@ public class PurchaseContractService {
     private final MaterialPlanManagerV2 materialPlanManagerV2;
     private final PurchaseOtherFeeRepository purchaseOtherFeeRepository;
     private final PurchaseContractSummaryRepository purchaseContractSummaryRepository;
-    private final SupplierMaterialRepository supplierMaterialRepository;
     private final MaterialRepository materialRepository;
     private final SalesOrderRepository salesOrderRepository;
 
@@ -328,13 +326,23 @@ public class PurchaseContractService {
     }
 
     private void processItem(ScheduleItemContext context, Map<String, PurchaseContractSummary> groupedMap, PurchaseContract contract) {
-        String key = context.item.key();
+        String key = getKey(context.item);
         groupedMap.compute(key, (k, existing) -> {
             if (existing != null) {
                 return mergeItem(existing, context.item);
             } else {
                 return createSummary(context, contract);
             }
+        });
+    }
+
+    private static String getKey(MaterialScheduleItem item) {
+        return String.join("-", new String[]{
+            String.valueOf(item.getSalesOrderId()),
+            String.valueOf(item.getSupplierMaterial().getId()),
+            item.getSupplierMaterialColor() != null ? item.getSupplierMaterialColor() : "",
+            item.getSupplierMaterialSize() != null ? item.getSupplierMaterialSize() : "",
+            String.valueOf(item.getUnitPrice())
         });
     }
 

@@ -57,17 +57,6 @@ public class MaterialScheduleItem {
     private MaterialCategory materialCategory;
 
 
-    public String key() {
-        return String.join("-", new String[]{
-            String.valueOf(this.getSalesOrderId()),
-            String.valueOf(this.supplierMaterial.getId()),
-            this.supplierMaterialColor != null ? this.supplierMaterialColor : "",
-            this.supplierMaterialSize != null ? this.supplierMaterialSize : "",
-            String.valueOf(this.unitPrice)
-        });
-    }
-
-
     public MaterialScheduleItem forPlanItem(MaterialPlanItem planItem) {
         this.planItem = planItem;
         this.salesOrderItemId = planItem.getSalesOrderItemId();

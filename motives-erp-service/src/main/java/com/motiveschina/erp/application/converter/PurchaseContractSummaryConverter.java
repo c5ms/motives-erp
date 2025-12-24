@@ -31,6 +31,7 @@ public class PurchaseContractSummaryConverter {
 
         var supplierMaterialConverter = SpringUtil.getBean(SupplierMaterialConverter.class);
         var materialConverter = SpringUtil.getBean(MaterialConverter.class);
+        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
 
         return PurchaseContractSummaryDto.builder()
             .id(summary.getId())
@@ -47,6 +48,8 @@ public class PurchaseContractSummaryConverter {
             .totalAmountWithTax(summary.getFee() != null ? summary.getFee().getTotalAmountWithTax() : null)
             .totalAmount(summary.getFee() != null ? summary.getFee().getTotalAmount() : null)
             .taxAmount(summary.getFee() != null ? summary.getFee().getTaxAmount() : null)
+            .salesOrderId(summary.getSalesOrderId())
+            .salesOrder(summary.getSalesOrderId() != null ? salesOrderConverter.toVo(summary.getSalesOrderId()).orElse(null) : null)
             .build();
     }
 

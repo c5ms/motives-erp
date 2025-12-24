@@ -1,18 +1,23 @@
 <template>
   <app-panel title="合同汇总" :icon="List">
-    <el-table :data="summaryList" empty-text="暂无汇总数据" native-scrollbar row-key="id" show-overflow-tooltip>
-      <el-table-column label="物料名称/分类" align="left" min-width="150" v-slot="{row}">
-        <div v-if="row.material" class="space-y-1">
-          <div class="font-semibold">{{ row.material.name || '' }}</div>
-          <div class="flex items-center gap-1 text-sm">
-            <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="row.material.category" plain/>
-            <span v-if="row.material.subcategory" class="text-gray-500">/</span>
-            <app-dict-render v-if="row.material.category === 'FABRIC'" :dictionary="bizDictionary.FabricType" :value="row.material.subcategory" plain/>
-            <app-dict-render v-else-if="row.material.category === 'ACCESSORY'" :dictionary="bizDictionary.AccessoryType" :value="row.material.subcategory" plain/>
-          </div>
-        </div>
+    <el-table :data="summaryList" empty-text="暂无汇总数据" native-scrollbar row-key="id" show-overflow-tooltip :showHeader="false">
+
+      <el-table-column label="订单" min-width="300"  v-slot="{row}">
+        <sales-order-summary    :sales-order="row.salesOrder" />
       </el-table-column>
-      <el-table-column label="品名" min-width="400" align="left" v-slot="{row}">
+
+<!--      <el-table-column label="物料名称/分类" align="left" min-width="150" v-slot="{row}">-->
+<!--        <div v-if="row.material" class="space-y-1">-->
+<!--          <div class="font-semibold">{{ row.material.name || '' }}</div>-->
+<!--          <div class="flex items-center gap-1 text-sm">-->
+<!--            <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="row.material.category" plain/>-->
+<!--            <span v-if="row.material.subcategory" class="text-gray-500">/</span>-->
+<!--            <app-dict-render v-if="row.material.category === 'FABRIC'" :dictionary="bizDictionary.FabricType" :value="row.material.subcategory" plain/>-->
+<!--            <app-dict-render v-else-if="row.material.category === 'ACCESSORY'" :dictionary="bizDictionary.AccessoryType" :value="row.material.subcategory" plain/>-->
+<!--          </div>-->
+<!--        </div>-->
+<!--      </el-table-column>-->
+      <el-table-column label="品名" min-width="220" align="left" v-slot="{row}">
         <div v-if="row.supplierMaterial" class="text-sm space-y-0.5 grid grid-cols-2">
           <div><span class="text-gray-600 ">品名：</span> <span class="text-blue-700 font-semibold"> {{ row.supplierMaterial.name || '' }} </span></div>
           <div><span class="text-gray-600">品号：</span> <span class="text-blue-700 font-semibold"> {{ row.supplierMaterial.supplierProductNo || '' }} </span></div>
@@ -60,9 +65,11 @@
 </template>
 
 <script setup lang="ts">
+import {computed} from "vue";
 import {List} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
+import SalesOrderSummary from "@/application/view/component/order/SalesOrderSummary.vue";
 import type {PurchaseContractSummaryDto} from "@/application/model/dto/PurchaseContractSummaryDto";
 import utils from "@/framework/util/Utils.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
