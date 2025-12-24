@@ -24,7 +24,7 @@
       </template>
       <el-table height="auto" row-key="id" border :data="editableSchedules" highlight-current-row show-overflow-tooltip native-scrollbar>
         <el-table-column type="expand" width="50" v-slot="{row}">
-          <div class="px-6">
+          <div class="float-right">
             <material-schedule-items :items="row.item.items" :disabled="row.item.contracted || !row.isEditing || plan.purchaseCompleted" :is-saving="savingScheduleId === row.item.id" :supplier-id="row.item.supplierId" :material-id="props.plan.materialId" :unit-price="row.item.unitPrice" :currency="row.item.currency" :item-level="row.item.itemLevel" :supplier-material="row.item.supplierMaterial" @change="handleItemsChange(row)"/>
           </div>
         </el-table-column>
