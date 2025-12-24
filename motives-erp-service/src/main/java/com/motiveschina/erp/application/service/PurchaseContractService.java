@@ -99,6 +99,10 @@ public class PurchaseContractService {
             contract.setCurrency("CNY");
         }
 
+        if (dto.getMaterialCategory() != null) {
+            contract.setMaterialCategory(dto.getMaterialCategory());
+        }
+
         contract.tidy();
         var savedContract = purchaseContractRepository.save(contract);
         generateSummaries(savedContract);
@@ -143,8 +147,15 @@ public class PurchaseContractService {
         var contract = purchaseContractRepository.require(contractId);
         var allSchedules = materialScheduleRepository.findBySupplierIdAndContracted(contract.getSupplier().getId(), false);
 
+        var filteredSchedules = allSchedules;
+        if (contract.getMaterialCategory() != null) {
+            filteredSchedules = allSchedules.stream()
+                .filter(schedule -> contract.getMaterialCategory().equals(schedule.getMaterialCategory()))
+                .collect(Collectors.toList());
+        }
+
         if (contract.getItems() == null || contract.getItems().isEmpty()) {
-            return allSchedules;
+            return filteredSchedules;
         }
 
         var existingScheduleIds = contract.getItems().stream()
@@ -152,7 +163,7 @@ public class PurchaseContractService {
             .filter(java.util.Objects::nonNull)
             .collect(java.util.stream.Collectors.toSet());
 
-        return allSchedules.stream()
+        return filteredSchedules.stream()
             .filter(schedule -> !existingScheduleIds.contains(schedule.getId()))
             .collect(Collectors.toList());
     }

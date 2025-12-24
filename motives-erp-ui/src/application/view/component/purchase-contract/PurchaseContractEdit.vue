@@ -48,6 +48,10 @@
                 <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种" clearable/>
                 <app-dict-render v-else :dictionary="bizDictionary.Currency" :value="contractDetail.data.currency"/>
               </el-form-item>
+              <el-form-item label="物料类别" prop="materialCategory" :rules="[{required:true,message:'物料类别必填'}]">
+                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.materialCategory" :dictionary="SysDictionary.MaterialCategory" placeholder="请选择物料类别" clearable :disabled="!!contractDetail.data?.id"/>
+                <app-dict-render v-else :dictionary="SysDictionary.MaterialCategory" :value="contractDetail.data.materialCategory"/>
+              </el-form-item>
               <el-form-item label="付款方式" prop="paymentMethod">
                 <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" placeholder="请选择付款方式" clearable/>
                 <app-dict-render v-else :dictionary="bizDictionary.PaymentMethod" :value="contractDetail.data.paymentMethod"/>

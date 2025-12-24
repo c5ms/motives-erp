@@ -25,6 +25,7 @@ export interface PurchaseContractDto {
   paymentMethod?: string;
   taxRate?: number;
   currency?: string;
+  materialCategory?: string;
   totalAmountWithTax?: number;
   totalAmount?: number;
   taxAmount?: number;

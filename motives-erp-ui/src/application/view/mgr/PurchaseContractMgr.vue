@@ -63,6 +63,9 @@
           <el-form-item label="合同币种" prop="currency" :rules="[{required:true,message:'合同币种必填'}]">
             <app-dict-select v-model="contractCreator.data.currency" :dictionary="BizDictionary.Currency" :disabled="contractCreator.isEdit" placeholder="请选择合同币种"/>
           </el-form-item>
+          <el-form-item label="物料类别" prop="materialCategory" :rules="[{required:true,message:'物料类别必填'}]">
+            <app-dict-select v-model="contractCreator.data.materialCategory" :dictionary="SysDictionary.MaterialCategory" :disabled="contractCreator.isEdit" placeholder="请选择物料类别"/>
+          </el-form-item>
           <el-form-item label="合同条款" prop="clauseId">
             <clause-select v-model="contractCreator.data.clauseId" :disabled="contractCreator.isEdit" placeholder="请选择合同条款" @change="handleClauseChange"/>
           </el-form-item>

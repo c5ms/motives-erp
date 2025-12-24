@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.model.dto;
 import com.motiveschina.erp.application.model.vo.ClauseVo;
 import com.motiveschina.erp.application.model.vo.CompanyProfileVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.purchasev2.PurchaseContractStatus;
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -76,6 +77,9 @@ public class PurchaseContractDto {
 
     @Schema(description = "币种")
     private String currency;
+
+    @Schema(description = "物料类别")
+    private MaterialCategory materialCategory;
 
     @Schema(description = "含税总金额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal totalAmountWithTax;

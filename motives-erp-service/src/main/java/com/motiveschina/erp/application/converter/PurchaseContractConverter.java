@@ -73,6 +73,7 @@ public class PurchaseContractConverter {
             .paymentMethod(contract.getPaymentMethod())
             .taxRate(contract.getTaxRate())
             .currency(contract.getCurrency())
+            .materialCategory(contract.getMaterialCategory())
             .totalAmountWithTax(contract.getPurchaseFee() != null ? contract.getPurchaseFee().getTotalAmountWithTax() : null)
             .totalAmount(contract.getPurchaseFee() != null ? contract.getPurchaseFee().getTotalAmount() : null)
             .taxAmount(contract.getPurchaseFee() != null ? contract.getPurchaseFee().getTaxAmount() : null)

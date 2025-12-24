@@ -3,6 +3,7 @@ package com.motiveschina.erp.domain.purchasev2;
 import com.motiveschina.erp.domain.common.clause.Clause;
 import com.motiveschina.erp.domain.common.company.CompanyProfile;
 import com.motiveschina.erp.domain.common.file.SysFile;
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.plan.materialv2.MaterialScheduleItem;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
@@ -79,6 +80,10 @@ public class PurchaseContract extends AbstractDomainRoot {
 
     @Column(name = "payment_method", length = 50)
     private String paymentMethod;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "material_category", length = 20)
+    private MaterialCategory materialCategory;
 
     @Embedded
     private PurchaseFee purchaseFee = PurchaseFee.empty();
