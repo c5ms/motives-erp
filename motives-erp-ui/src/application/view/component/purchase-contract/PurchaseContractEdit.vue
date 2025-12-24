@@ -71,12 +71,15 @@
         <el-tab-pane label="物料计划">
           <purchase-contract-items v-if="contractDetail.data" :items="contractDetail.data.items || []" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :currency="contractDetail.data.currency" @saved="loadContract"/>
         </el-tab-pane>
-        <el-tab-pane label="其他费用">
-          <purchase-contract-other-fees v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
-        </el-tab-pane>
-        <el-tab-pane label="合同文件">
-          <purchase-contract-file v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
-        </el-tab-pane>
+               <el-tab-pane label="其他费用">
+                 <purchase-contract-other-fees v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
+               </el-tab-pane>
+               <el-tab-pane label="合同文件">
+                 <purchase-contract-file v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
+               </el-tab-pane>
+               <el-tab-pane label="送货通知">
+                 <purchase-contract-delivery-notes v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
+               </el-tab-pane>
       </el-tabs>
     </div>
   </app-page>
@@ -104,6 +107,7 @@ import utils from "@/framework/util/Utils.ts";
 import type CompanyProfileDto from "@/application/model/dto/CompanyProfileDto.ts";
 import PurchaseContractItems from "@/application/view/component/purchase-contract/PurchaseContractItems.vue";
 import PurchaseContractOtherFees from "@/application/view/component/purchase-contract/PurchaseContractOtherFees.vue";
+import PurchaseContractDeliveryNotes from "@/application/view/component/purchase-contract/PurchaseContractDeliveryNotes.vue";
 import PurchaseContractFile from "@/application/view/component/purchase-contract/PurchaseContractFile.vue";
 
 const props = defineProps<{

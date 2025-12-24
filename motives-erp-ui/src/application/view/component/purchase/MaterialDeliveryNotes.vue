@@ -422,7 +422,7 @@ const handleAdd = () => {
   }
   editingNote.value = {
     materialPurchaseOrderId: order.value.id,
-    destinationType: MaterialDeliveryDestinationType.factory.shortName,
+    destinationType: MaterialDeliveryDestinationType.FACTORY.name,
     deliveryProgress: MaterialDeliveryProgress.NOT_SENT.name,
     status: MaterialDeliveryNotesStatus.DRAFT.name,
     items: []
