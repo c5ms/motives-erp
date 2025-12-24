@@ -167,7 +167,8 @@
                     <td th:text="${detail.supplierMaterial != null and detail.supplierMaterial.width != null ? detail.supplierMaterial.width : '-'}">-</td>
                     <td th:text="${detail.supplierMaterial != null and detail.supplierMaterial.gramWeight != null ? #numbers.formatDecimal(detail.supplierMaterial.gramWeight, 2, 2) : '-'}">-</td>
                     <td th:text="${detail.supplierMaterial != null and detail.supplierMaterial.composition != null ? detail.supplierMaterial.composition : '-'}">-</td>
-                    <td th:text="${detail.unitLabel != null ? detail.unitLabel : '-'}">-</td>
+<!--                    <td th:text="${detail.unitLabel != null ? detail.unitLabel : '-'}">-</td>-->
+                    <td><!-- todo  设置采购合同的物料单位 --></td>
                     <td class="amount" th:text="${detail.quantity != null ? #numbers.formatDecimal(detail.quantity, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
                     <td class="amount" th:text="${detail.price != null ? #numbers.formatDecimal(detail.price, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
                     <td class="amount" th:text="${detail.totalAmountWithTax != null ? #numbers.formatDecimal(detail.totalAmountWithTax, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>

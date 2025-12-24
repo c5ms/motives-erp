@@ -268,14 +268,11 @@ public class PurchaseContractService {
         var salesOrderIds = contract.getItems().stream()
             .map(PurchaseContractItem::getSalesOrderId)
             .filter(Objects::nonNull)
-            .distinct()
             .collect(Collectors.toSet());
         if (salesOrderIds.isEmpty()) {
             return java.util.Collections.emptyList();
         }
-        return salesOrderRepository.findAllById(salesOrderIds).stream()
-            .sorted(java.util.Comparator.comparing(SalesOrder::getId))
-            .collect(Collectors.toList());
+        return salesOrderRepository.findAllById(salesOrderIds);
     }
 
     private void recalculateContractFee(Long contractId) {
@@ -373,6 +370,7 @@ public class PurchaseContractService {
                 materialRepository.findById(supplierMaterial.getMaterialId()).ifPresent(summary::setMaterial);
             }
         }
+        summary.setSalesOrderId(item.getSalesOrderId());
         summary.setSupplierMaterialColor(item.getSupplierMaterialColor());
         summary.setSupplierMaterialSize(item.getSupplierMaterialSize());
         summary.setPrice(item.getUnitPrice());
@@ -381,14 +379,7 @@ public class PurchaseContractService {
         return summary;
     }
 
-    private static class ScheduleItemContext {
-        final MaterialSchedule schedule;
-        final MaterialScheduleItem item;
-
-        ScheduleItemContext(MaterialSchedule schedule, MaterialScheduleItem item) {
-            this.schedule = schedule;
-            this.item = item;
-        }
+    private record ScheduleItemContext(MaterialSchedule schedule, MaterialScheduleItem item) {
     }
 
     private void generateContractFileIfPossible(PurchaseContract contract) throws Exception {

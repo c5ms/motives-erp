@@ -42,6 +42,9 @@ public class PurchaseContractSummary extends AbstractDomainRoot {
     @Column(name = "price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal price = BigDecimal.ZERO;
 
+    @Column(name = "sales_order_id")
+    private Long salesOrderId;
+
     @Embedded
     private PurchaseFee fee = PurchaseFee.empty();
 

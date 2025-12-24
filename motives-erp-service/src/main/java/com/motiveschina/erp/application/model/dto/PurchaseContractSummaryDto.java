@@ -59,7 +59,5 @@ public class PurchaseContractSummaryDto {
     @Schema(description = "税额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal taxAmount;
 
-    @Schema(description = "单位标签", accessMode = Schema.AccessMode.READ_ONLY)
-    private String unitLabel;
 }
 

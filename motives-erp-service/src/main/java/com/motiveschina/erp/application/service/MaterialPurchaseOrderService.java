@@ -394,7 +394,6 @@ public class MaterialPurchaseOrderService {
         settlementManager.generateSettlement(order);
         materialPurchaseOrderRepository.save(order);
 
-        SpringUtil.publishEvent(PurchaseContractSubmittedEvent.of(order));
 
         return contract;
     }
@@ -407,7 +406,6 @@ public class MaterialPurchaseOrderService {
         contract.revoke();
         materialPurchaseOrderRepository.save(order);
 
-        SpringUtil.publishEvent(PurchaseContractRevokedEvent.of(order));
 
         return contract;
     }

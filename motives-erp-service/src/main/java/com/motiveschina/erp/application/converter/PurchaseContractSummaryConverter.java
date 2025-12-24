@@ -2,7 +2,6 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.PurchaseContractSummaryDto;
-import com.motiveschina.erp.application.service.support.MaterialScheduleItemAggregator;
 import com.motiveschina.erp.domain.purchasev2.PurchaseContractSummary;
 import com.motiveschina.erp.domain.purchasev2.PurchaseContractSummaryRepository;
 import lombok.RequiredArgsConstructor;
@@ -33,10 +32,6 @@ public class PurchaseContractSummaryConverter {
         var supplierMaterialConverter = SpringUtil.getBean(SupplierMaterialConverter.class);
         var materialConverter = SpringUtil.getBean(MaterialConverter.class);
 
-        var aggregator = SpringUtil.getBean(MaterialScheduleItemAggregator.class);
-        String unit = summary.getSupplierMaterial() != null ? summary.getSupplierMaterial().getUnit() : null;
-        String unitLabel = aggregator.getDictLabel(MaterialScheduleItemAggregator.DICTIONARY_MATERIAL_UNIT, unit);
-
         return PurchaseContractSummaryDto.builder()
             .id(summary.getId())
             .version(summary.getVersion())
@@ -52,7 +47,6 @@ public class PurchaseContractSummaryConverter {
             .totalAmountWithTax(summary.getFee() != null ? summary.getFee().getTotalAmountWithTax() : null)
             .totalAmount(summary.getFee() != null ? summary.getFee().getTotalAmount() : null)
             .taxAmount(summary.getFee() != null ? summary.getFee().getTaxAmount() : null)
-            .unitLabel(unitLabel)
             .build();
     }
 
