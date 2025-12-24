@@ -21,7 +21,7 @@
             <directoryMode>0755</directoryMode>
         </fileSet>
         <fileSet>
-            <directory>${project.basedir}/../mofuture-ui/dist</directory>
+            <directory>${project.basedir}/../motives-erp-ui/dist</directory>
             <outputDirectory>ui</outputDirectory>
             <fileMode>0755</fileMode>
             <directoryMode>0755</directoryMode>
