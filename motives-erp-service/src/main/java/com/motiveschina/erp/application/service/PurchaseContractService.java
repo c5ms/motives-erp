@@ -185,6 +185,7 @@ public class PurchaseContractService {
 
         var filteredSchedules = materialScheduleRepository.findBySupplierIdAndContracted(contract.getSupplier().getId(), false);
 
+        // todo: schedule中需要有客户对象
         if (contract.getCustomer() != null) {
             filteredSchedules = filteredSchedules.stream()
                 .filter(schedule -> schedule.getPlan() != null
