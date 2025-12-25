@@ -146,16 +146,17 @@
         <table class="detail-table">
             <thead>
             <tr>
-                <th style="width: 12%;">开票名称</th>
-                <th style="width: 10%;">品号</th>
-                <th style="width: 8%;">色号</th>
-                <th style="width: 8%;">有效幅宽</th>
-                <th style="width: 8%;">克重</th>
-                <th style="width: 10%;">成份</th>
-                <th style="width: 6%;">单位</th>
-                <th style="width: 8%;">数量</th>
-                <th style="width: 10%;">单价</th>
-                <th style="width: 10%;">金额</th>
+                <th style="width: 11%;">开票名称</th>
+                <th style="width: 9%;">品号</th>
+                <th style="width: 7%;">色号</th>
+                <th style="width: 7%;">有效幅宽</th>
+                <th style="width: 7%;">克重</th>
+                <th style="width: 9%;">成份</th>
+                <th style="width: 5%;">单位</th>
+                <th style="width: 7%;">数量</th>
+                <th style="width: 9%;">单价</th>
+                <th style="width: 9%;">金额</th>
+                <th style="width: 10%;">到料日期</th>
             </tr>
             </thead>
             <tbody>
@@ -172,15 +173,17 @@
                     <td class="amount" th:text="${detail.quantity != null ? #numbers.formatDecimal(detail.quantity, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
                     <td class="amount" th:text="${detail.price != null ? #numbers.formatDecimal(detail.price, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
                     <td class="amount" th:text="${detail.totalAmountWithTax != null ? #numbers.formatDecimal(detail.totalAmountWithTax, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
+                    <td th:text="${detail.deliveryDate != null ? #temporals.format(detail.deliveryDate, 'yyyy-MM-dd') : '-'}">-</td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(aggregatedDetails)}">
-                    <td colspan="10">暂无货物明细</td>
+                    <td colspan="11">暂无货物明细</td>
                 </tr>
                 <tr th:if="${!#lists.isEmpty(aggregatedDetails)}" style="font-weight: bold;">
                     <td colspan="7" style="text-align: right;">合计：</td>
                     <td class="amount" th:text="${totalQuantity != null ? #numbers.formatDecimal(totalQuantity, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
                     <td></td>
                     <td class="amount" th:text="${totalAmount != null ? #numbers.formatDecimal(totalAmount, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
+                    <td></td>
                 </tr>
             </th:block>
             </tbody>

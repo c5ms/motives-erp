@@ -10,6 +10,7 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "purchase_contract_summary")
@@ -44,6 +45,9 @@ public class PurchaseContractSummary extends AbstractDomainRoot {
 
     @Column(name = "sales_order_id")
     private Long salesOrderId;
+
+    @Column(name = "delivery_date")
+    private LocalDate deliveryDate;
 
     @Embedded
     private PurchaseFee fee = PurchaseFee.empty();

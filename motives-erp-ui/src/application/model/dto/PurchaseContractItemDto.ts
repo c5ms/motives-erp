@@ -15,5 +15,6 @@ export interface PurchaseContractItemDto {
   totalAmountWithTax?: number;
   totalAmount?: number;
   taxAmount?: number;
+  deliveryDate?: string;
 }
 

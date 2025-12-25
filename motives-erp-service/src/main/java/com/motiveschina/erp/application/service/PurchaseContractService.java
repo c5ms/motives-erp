@@ -16,6 +16,8 @@ import com.motiveschina.erp.domain.order.SalesOrderRepository;
 import com.motiveschina.erp.domain.plan.materialv2.MaterialSchedule;
 import com.motiveschina.erp.domain.plan.materialv2.MaterialScheduleItem;
 import com.motiveschina.erp.domain.plan.materialv2.MaterialScheduleRepository;
+import com.motiveschina.erp.domain.plan.production.ProductionSchedule;
+import com.motiveschina.erp.domain.plan.production.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.purchasev2.*;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -27,6 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -47,6 +50,7 @@ public class PurchaseContractService {
     private final PurchaseContractSummaryRepository purchaseContractSummaryRepository;
     private final MaterialRepository materialRepository;
     private final SalesOrderRepository salesOrderRepository;
+    private final ProductionScheduleRepository productionScheduleRepository;
 
     @Transactional(readOnly = true)
     public Page<PurchaseContract> query(PurchaseContractQuery query, Pageable pageable) {
@@ -220,8 +224,26 @@ public class PurchaseContractService {
         var schedules = scheduleIds.stream()
             .map(materialScheduleRepository::require)
             .collect(Collectors.toList());
+
+        var salesOrderIds = schedules.stream()
+            .map(MaterialSchedule::getSalesOrderId)
+            .filter(Objects::nonNull)
+            .collect(Collectors.toSet());
+
+        Map<Long, LocalDate> deliveryDateMap = getDeliveryDateMap(salesOrderIds);
+
         contract.addItemsFromSchedules(schedules);
         var savedContract = purchaseContractRepository.save(contract);
+
+        for (var item : savedContract.getItems()) {
+            if (item.getSalesOrderId() != null) {
+                var deliveryDate = deliveryDateMap.get(item.getSalesOrderId());
+                if (deliveryDate != null) {
+                    item.setDeliveryDate(deliveryDate);
+                }
+            }
+        }
+
         generateSummaries(savedContract);
         return purchaseContractRepository.save(savedContract);
     }
@@ -330,6 +352,14 @@ public class PurchaseContractService {
             return;
         }
 
+        var salesOrderIds = schedules.stream()
+            .flatMap(schedule -> schedule.getItems().stream())
+            .map(MaterialScheduleItem::getSalesOrderId)
+            .filter(Objects::nonNull)
+            .collect(Collectors.toSet());
+
+        Map<Long, LocalDate> deliveryDateMap = getDeliveryDateMap(salesOrderIds);
+
         Map<String, PurchaseContractSummary> groupedMap = new LinkedHashMap<>();
 
         schedules.stream()
@@ -338,20 +368,35 @@ public class PurchaseContractService {
                     && item.getSupplierMaterial().getId() != null
                     && item.getUnitPrice() != null)
                 .map(item -> new ScheduleItemContext(schedule, item)))
-            .forEach(context -> processItem(context, groupedMap, contract));
+            .forEach(context -> processItem(context, groupedMap, contract, deliveryDateMap));
 
         if (!groupedMap.isEmpty()) {
             contract.getSummaries().addAll(purchaseContractSummaryRepository.saveAll(groupedMap.values()));
         }
     }
 
-    private void processItem(ScheduleItemContext context, Map<String, PurchaseContractSummary> groupedMap, PurchaseContract contract) {
+    private Map<Long, LocalDate> getDeliveryDateMap(Set<Long> salesOrderIds) {
+        Map<Long, LocalDate> deliveryDateMap = new HashMap<>();
+        if (!salesOrderIds.isEmpty()) {
+            var productionSchedules = productionScheduleRepository.findBySalesOrderIdIn(salesOrderIds);
+            productionSchedules.stream()
+                .filter(ps -> ps.getDeliveryDate() != null)
+                .collect(Collectors.groupingBy(ProductionSchedule::getSalesOrderId))
+                .forEach((salesOrderId, psList) ->
+                    psList.stream()
+                        .findFirst()
+                        .ifPresent(ps -> deliveryDateMap.put(salesOrderId, ps.getDeliveryDate())));
+        }
+        return deliveryDateMap;
+    }
+
+    private void processItem(ScheduleItemContext context, Map<String, PurchaseContractSummary> groupedMap, PurchaseContract contract, Map<Long, LocalDate> deliveryDateMap) {
         String key = getKey(context.item);
         groupedMap.compute(key, (k, existing) -> {
             if (existing != null) {
                 return mergeItem(existing, context.item);
             } else {
-                return createSummary(context, contract);
+                return createSummary(context, contract, deliveryDateMap);
             }
         });
     }
@@ -386,7 +431,7 @@ public class PurchaseContractService {
         return existing;
     }
 
-    private PurchaseContractSummary createSummary(ScheduleItemContext context, PurchaseContract contract) {
+    private PurchaseContractSummary createSummary(ScheduleItemContext context, PurchaseContract contract, Map<Long, LocalDate> deliveryDateMap) {
         var item = context.item;
         var supplierMaterial = item.getSupplierMaterial();
 
@@ -399,6 +444,10 @@ public class PurchaseContractService {
             }
         }
         summary.setSalesOrderId(item.getSalesOrderId());
+        var deliveryDate = item.getSalesOrderId() != null
+            ? deliveryDateMap.getOrDefault(item.getSalesOrderId(), context.schedule.getDeliveryDate())
+            : context.schedule.getDeliveryDate();
+        summary.setDeliveryDate(deliveryDate);
         summary.setSupplierMaterialColor(item.getSupplierMaterialColor());
         summary.setSupplierMaterialSize(item.getSupplierMaterialSize());
         summary.setPrice(item.getUnitPrice());
