@@ -25,9 +25,6 @@
               <el-form-item label="供应商">
                 <span>{{ purchaseSettlementDetail?.supplier?.shortName || purchaseSettlementDetail?.supplier?.name || '-' }}</span>
               </el-form-item>
-              <el-form-item label="客户">
-                <span>{{ purchaseSettlementDetail?.customer?.shortName || purchaseSettlementDetail?.customer?.shortName || '-' }}</span>
-              </el-form-item>
               <el-form-item label="生成时间">
                 <span>{{ purchaseSettlementDetail?.createAt || '-' }}</span>
               </el-form-item>

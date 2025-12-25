@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.financial;
 
-import com.motiveschina.erp.domain.purchase.MaterialPurchaseFee;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;

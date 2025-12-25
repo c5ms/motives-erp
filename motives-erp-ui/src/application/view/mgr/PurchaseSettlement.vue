@@ -41,11 +41,6 @@
               {{ row.supplier?.shortName || row.supplier?.name || '-' }}
             </template>
           </el-table-column>
-          <el-table-column label="客户" width="140">
-            <template #default="{row}">
-              {{ row.customer?.shortName || row.customer?.shortName || '-' }}
-            </template>
-          </el-table-column>
           <el-table-column label="类型" prop="type" width="120" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchaseSettlementBizType)"/>
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SettlementStatus)"/>
           <el-table-column label="应付金额" prop="totalAmount" width="120" align="right" v-slot="{row}">

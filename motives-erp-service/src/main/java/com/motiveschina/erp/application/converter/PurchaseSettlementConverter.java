@@ -12,11 +12,10 @@ import com.motiveschina.erp.domain.financial.SettlementOrderItemRepository;
 import com.motiveschina.erp.domain.financial.SettlementOrderRepository;
 import com.motiveschina.erp.domain.financial.SettlementOrderFeeDetail;
 import com.motiveschina.erp.domain.financial.SettlementRepository;
-import com.motiveschina.erp.domain.purchase.MaterialPurchaseDetailRepository;
-import com.motiveschina.erp.domain.purchase.MaterialPurchaseOrderRepository;
-import com.motiveschina.erp.domain.purchase.MaterialPurchaseOtherFee;
 import com.motiveschina.erp.domain.order.SalesOrderRepository;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementOtherFeeDto;
+import com.motiveschina.erp.domain.purchasev2.PurchaseContractRepository;
+import com.motiveschina.erp.domain.purchasev2.PurchaseContractSummaryRepository;
 import com.motiveschina.erp.domain.purchasev2.PurchaseOtherFee;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
@@ -37,13 +36,12 @@ public class PurchaseSettlementConverter {
     private final SettlementRepository settlementRepository;
     private final SettlementOrderRepository settlementOrderRepository;
     private final SettlementOrderItemRepository settlementOrderItemRepository;
-    private final MaterialPurchaseOrderRepository materialPurchaseOrderRepository;
-    private final MaterialPurchaseDetailRepository materialPurchaseDetailRepository;
     private final SupplierConverter supplierConverter;
-    private final CustomerConverter customerConverter;
     private final SupplierMaterialConverter supplierMaterialConverter;
     private final SalesOrderConverter salesOrderConverter;
     private final SalesOrderRepository salesOrderRepository;
+    private final PurchaseContractRepository purchaseContractRepository;
+    private final PurchaseContractSummaryRepository purchaseContractSummaryRepository;
 
     public Optional<PurchaseSettlementDto> toDto(Long id) {
         if (id == null) {
@@ -79,10 +77,9 @@ public class PurchaseSettlementConverter {
             .updateAt(settlement.getUpdateAt());
 
         if (settlement.getPurchaserId() != null) {
-            materialPurchaseOrderRepository.findById(settlement.getPurchaserId())
+            purchaseContractRepository.findById(settlement.getPurchaserId())
                 .ifPresent(order -> builder
-                    .supplier(supplierConverter.toVo(order.getSupplier() != null ? order.getSupplier().getId() : null).orElse(null))
-                    .customer(customerConverter.toVo(order.getCustomer() != null ? order.getCustomer().getId() : null).orElse(null)));
+                    .supplier(supplierConverter.toVo(order.getSupplier() != null ? order.getSupplier().getId() : null).orElse(null)));
         }
 
         List<SettlementOrder> orders = settlementOrderRepository.findBySettlementId(settlement.getId());
@@ -95,10 +92,6 @@ public class PurchaseSettlementConverter {
         }
 
         return builder.build();
-    }
-
-    public List<PurchaseSettlementItemDto> toItemDtos(Settlement settlement) {
-        return toItemDtos(settlement, null);
     }
 
     public List<PurchaseSettlementItemDto> toItemDtos(Settlement settlement, Long settlementOrderId) {
@@ -118,8 +111,8 @@ public class PurchaseSettlementConverter {
 
         return settlement.getItems().stream()
             .map(item -> {
-                var detail = Optional.ofNullable(item.getPurchaseItemId())
-                    .flatMap(materialPurchaseDetailRepository::findById)
+                var summary = Optional.ofNullable(item.getPurchaseItemId())
+                    .flatMap(purchaseContractSummaryRepository::findById)
                     .orElse(null);
 
                 var builder = PurchaseSettlementItemDto.builder()
@@ -128,11 +121,9 @@ public class PurchaseSettlementConverter {
                     .salesOrderId(item.getSalesOrderId())
                     .purchaseItemId(item.getPurchaseItemId())
                     .settledQuantity(item.getSettledQuantity())
-                    .materialRequirementId(detail != null ? detail.getMaterialRequirementId() : null)
-                    .salesOrderItemId(detail != null ? detail.getSalesOrderItemId() : null)
-                    .quantity(detail != null ? detail.getQuantity() : null)
-                    .price(detail != null ? detail.getPrice() : null)
-                    .supplierMaterial(detail != null && detail.getSupplierMaterial() != null ? supplierMaterialConverter.toVo(detail.getSupplierMaterial()) : null)
+                    .quantity(summary != null ? summary.getQuantity() : null)
+                    .price(summary != null ? summary.getPrice() : null)
+                    .supplierMaterial(summary != null && summary.getSupplierMaterial() != null ? supplierMaterialConverter.toVo(summary.getSupplierMaterial()) : null)
                     .salesOrder(item.getSalesOrderId() != null ? salesOrderConverter.toVo(item.getSalesOrderId()).orElse(null) : null);
 
                 if (settlementOrderId != null && item.getPurchaseItemId() != null) {

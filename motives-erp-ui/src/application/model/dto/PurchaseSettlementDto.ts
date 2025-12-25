@@ -9,7 +9,6 @@ export default interface PurchaseSettlementDto {
   purchaseCustomContractNo?: string;
   purchaseContractNo?: string;
   supplier?: SupplierVo | null;
-  customer?: CustomerVo | null;
   type?: string;
   contractAmount?: number | null;
   totalAmount?: number | null;

@@ -3,9 +3,6 @@ package com.motiveschina.erp.application.service.support;
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.financial.*;
-import com.motiveschina.erp.domain.purchase.MaterialPurchaseItem;
-import com.motiveschina.erp.domain.purchase.MaterialPurchaseOrder;
-import com.motiveschina.erp.domain.purchase.MaterialPurchaseOtherFee;
 import com.motiveschina.erp.domain.purchasev2.PurchaseContract;
 import com.motiveschina.erp.domain.purchasev2.PurchaseContractSummary;
 import com.motiveschina.erp.domain.purchasev2.PurchaseOtherFee;
@@ -17,9 +14,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.stream.Collectors;
-
-import static com.motiveschina.erp.domain.common.material.MaterialCategory.FABRIC;
 
 @Slf4j
 @Component

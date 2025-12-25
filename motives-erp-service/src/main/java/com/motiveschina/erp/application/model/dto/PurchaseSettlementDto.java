@@ -42,9 +42,6 @@ public class PurchaseSettlementDto {
     @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo supplier;
 
-    @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private CustomerVo customer;
-
     @Schema(description = "结算业务类型")
     private SettlementBizType type;
 
