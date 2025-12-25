@@ -9,7 +9,7 @@
         <progress-line :value="plan.acquiredQty || 0" :total="plan.demandQty || 0" warning-if-overflow/>
       </div>
       <el-button type="primary" :icon="Check" @click="handleCompletePurchase" v-if="!plan.purchaseCompleted" :disabled="plan.purchaseCompleted">完成采购</el-button>
-      <el-button type="primary" :icon="Undo" @click="handlePendingPurchase" v-if="plan.purchaseCompleted" :disabled="!plan.purchaseCompleted">继续采购</el-button>
+      <el-button type="primary" :icon="Play" @click="handlePendingPurchase" v-if="plan.purchaseCompleted" :disabled="!plan.purchaseCompleted">继续采购</el-button>
     </div>
 
     <app-panel title="采购计划列表" :isLoading="isLoading" class="flex-1">
@@ -88,7 +88,7 @@
 </template>
 
 <script setup lang="ts">
-import {Check, Close, Delete, Edit, Plus, Refresh, Undo} from "@icon-park/vue-next";
+import {Check, Close, Delete, Edit, Play, Plus, Refresh, Undo} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import {SystemDefaults} from "@/application/common/const.ts";
 import materialScheduleApiV2 from "@/application/api/materialScheduleApiV2.ts";

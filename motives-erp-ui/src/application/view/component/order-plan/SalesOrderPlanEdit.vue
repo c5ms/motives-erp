@@ -13,14 +13,14 @@
             <el-button type="primary" :icon="Edit" @click="planDetail.startEdit()" v-if="!planDetail.isEditing && salesOrderPlanUtils.canEdit(planDetail.data!)" :loading="planDetail.isWriting">修改</el-button>
             <el-button type="primary" :icon="Back" @click="planDetail.cancelEdit()" v-if="planDetail.isEditing" :loading="planDetail.isWriting">取消</el-button>
             <el-button type="success" :icon="Check" @click="handleSubmit()" v-if="salesOrderPlanUtils.canSubmit(planDetail.data!)" :loading="planDetail.isWriting">提交</el-button>
-            <el-button type="warning" :icon="Close" @click="handleClose()" v-if="salesOrderPlanUtils.canClose(planDetail.data!)" :loading="planDetail.isWriting">结束</el-button>
-            <el-button type="primary" :icon="Refresh" @click="handleReopen()" v-if="salesOrderPlanUtils.canReopen(planDetail.data!)" :loading="planDetail.isWriting">开启</el-button>
+            <el-button type="warning" :icon="CheckOne" @click="handleClose()" v-if="salesOrderPlanUtils.canClose(planDetail.data!)" :loading="planDetail.isWriting">完成</el-button>
+            <el-button type="primary" :icon="Play" @click="handleReopen()" v-if="salesOrderPlanUtils.canReopen(planDetail.data!)" :loading="planDetail.isWriting">继续执行</el-button>
             <el-button type="danger" :icon="Delete" @click="handleDelete()" v-if="salesOrderPlanUtils.canDelete(planDetail.data!)" :loading="planDetail.isWriting">删除</el-button>
           </el-button-group>
         </template>
         <div v-if="planDetail.isReady">
           <el-form ref="planForm" :model="planDetail.data" label-width="6em" class="pr-8">
-            <div class="grid grid-cols-4 ">
+            <div class="grid grid-cols-4 gap-x-12">
               <el-form-item label="计划编号" prop="no">
                 <span>{{ planDetail.data.no || '-' }}</span>
               </el-form-item>
@@ -34,31 +34,30 @@
               <el-form-item label="款号" prop="styleNo" :rules="[{required: true, message: '订单款号必填'}]">
                 <span>{{ planDetail.data.styleNo || '-' }}</span>
               </el-form-item>
-              <div class="col-span-4 grid grid-cols-4">
-                <el-form-item label="成衣尺码">
-                  <div class="flex flex-wrap gap-1">
-                    <app-tag v-for="(size, index) in planDetail.data!.sizes" :key="index" plain>{{ size }}</app-tag>
-                    <span v-if="!planDetail.data!.sizes || planDetail.data!.sizes.length === 0" class="text-gray-400">-</span>
-                  </div>
-                </el-form-item>
-                <el-form-item label="成衣颜色">
-                  <div class="flex flex-wrap gap-1">
-                    <app-tag v-for="(color, index) in planDetail.data!.colors" :key="index" plain>{{ color }}</app-tag>
-                    <span v-if="!planDetail.data!.colors || planDetail.data!.colors.length === 0" class="text-gray-400">-</span>
-                  </div>
-                </el-form-item>
-                <el-form-item label="客户订单">
-                  <div class="flex flex-wrap gap-1">
-                    <app-tag v-for="(no, index) in planDetail.data!.customerOrderNos" :key="index" plain>{{ no }}</app-tag>
-                    <span v-if="!planDetail.data!.customerOrderNos || planDetail.data!.customerOrderNos.length === 0" class="text-gray-400">-</span>
-                  </div>
-                </el-form-item>
-              </div>
-              <el-form-item label="计划备注" prop="remark" class="col-span-4">
-                <el-input v-model.trim="planDetail.data.remark" type="textarea" :rows="3" maxlength="500" clearable v-if="planDetail.isEditing"/>
-                <span v-if="!planDetail.isEditing">{{ planDetail.data.remark || '-' }}</span>
+              <el-form-item label="客户订单" class="col-span-4">
+                <div class="flex flex-wrap gap-1">
+                  <app-tag v-for="(no, index) in planDetail.data!.customerOrderNos" :key="index" plain>{{ no }}</app-tag>
+                  <span v-if="!planDetail.data!.customerOrderNos || planDetail.data!.customerOrderNos.length === 0" class="text-gray-400">-</span>
+                </div>
               </el-form-item>
+              <el-form-item label="成衣尺码" class="col-span-4">
+                <div class="flex flex-wrap gap-1">
+                  <app-tag v-for="(size, index) in planDetail.data!.sizes" :key="index" plain>{{ size }}</app-tag>
+                  <span v-if="!planDetail.data!.sizes || planDetail.data!.sizes.length === 0" class="text-gray-400">-</span>
+                </div>
+              </el-form-item>
+              <el-form-item label="成衣颜色" class="col-span-4">
+                <div class="flex flex-wrap gap-1">
+                  <app-tag v-for="(color, index) in planDetail.data!.colors" :key="index" plain>{{ color }}</app-tag>
+                  <span v-if="!planDetail.data!.colors || planDetail.data!.colors.length === 0" class="text-gray-400">-</span>
+                </div>
+              </el-form-item>
+
             </div>
+            <el-form-item label="计划备注" prop="remark" class="col-span-4">
+              <el-input v-model.trim="planDetail.data.remark" type="textarea" :rows="3" maxlength="500" clearable v-if="planDetail.isEditing"/>
+              <span v-if="!planDetail.isEditing">{{ planDetail.data.remark || '-' }}</span>
+            </el-form-item>
           </el-form>
         </div>
       </app-panel>
@@ -98,7 +97,7 @@ import AppPage from "@/framework/component/AppPage.vue";
 import type SalesOrderPlanDto from "@/application/model/dto/SalesOrderPlanDto.ts";
 import salesOrderPlanApi from "@/application/api/salesOrderPlanApi.ts";
 import notifier from "@/framework/util/Notifier.ts";
-import {Back, Check, Close, Delete, Edit, Plan, Refresh} from "@icon-park/vue-next";
+import {Back, Check, CheckOne, Delete, Edit, Plan, Play} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SalesOrderPlanOrders from "@/application/view/component/order-plan/SalesOrderPlanOrders.vue";

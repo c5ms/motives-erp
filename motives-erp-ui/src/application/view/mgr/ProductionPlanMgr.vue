@@ -68,8 +68,8 @@
               <app-tag v-if="row.scheduleCompleted" type="success">已完成</app-tag>
               <app-tag v-if="!row.scheduleCompleted" type="primary">未完成</app-tag>
               <progress-line :value="row.scheduled || 0" :total="row.demand || 0"  warning-if-overflow/>
-              <el-button type="success" :icon="Check"  @click="handleCompleteSchedule(row)" v-if="!row.scheduleCompleted">完成</el-button>
-              <el-button type="primary" :icon="Undo"  @click="handlePendingSchedule(row)" v-if="row.scheduleCompleted">继续</el-button>
+              <el-button type="success" :icon="CheckOne"  @click="handleCompleteSchedule(row)" v-if="!row.scheduleCompleted">完成</el-button>
+              <el-button type="primary" :icon="Play"  @click="handlePendingSchedule(row)" v-if="row.scheduleCompleted">继续</el-button>
 <!--              <el-button type="primary" :icon="Schedule"  @click="handleOpenSchedules(row)">排产</el-button>-->
             </div>
           </el-table-column>
@@ -78,8 +78,8 @@
               <app-tag v-if="row.productionCompleted" type="success">已完成</app-tag>
               <app-tag v-if="!row.productionCompleted" type="primary">未完成</app-tag>
               <progress-line :value="row.produced || 0" :total="row.demand || 0"  warning-if-overflow/>
-              <el-button type="success" :icon="Check"  @click="handleCompleteProduction(row)" v-if="!row.productionCompleted">完成</el-button>
-              <el-button type="primary" :icon="Undo"  @click="handlePendingProduction(row)" v-if="row.productionCompleted">继续</el-button>
+              <el-button type="success" :icon="CheckOne"  @click="handleCompleteProduction(row)" v-if="!row.productionCompleted">完成</el-button>
+              <el-button type="primary" :icon="Play"  @click="handlePendingProduction(row)" v-if="row.productionCompleted">继续</el-button>
 <!--              <el-button type="primary" :icon="List"  @click="handleOpenReports(row)" >日报</el-button>-->
             </div>
           </el-table-column>
@@ -97,7 +97,7 @@
 </template>
 
 <script setup lang="ts">
-import {Calendar, Check, List, Schedule, Search, Undo} from "@icon-park/vue-next";
+import {Calendar, Check, CheckOne, List, Play, Schedule, Search, Undo} from "@icon-park/vue-next";
 import Notifier from "@/framework/util/Notifier.ts";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";

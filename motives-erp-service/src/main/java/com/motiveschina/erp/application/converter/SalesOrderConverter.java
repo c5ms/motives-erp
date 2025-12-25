@@ -79,7 +79,7 @@ public class SalesOrderConverter {
             .deliveryAddress(salesOrder.getDeliveryAddress())
             .image(salesOrder.getImage())
             .customerId(salesOrder.getCustomer() != null ? salesOrder.getCustomer().getId() : null)
-            .customerName(salesOrder.getCustomer() != null ? salesOrder.getCustomer().getName() : null)
+            .customerName(salesOrder.getCustomer() != null ? salesOrder.getCustomer().getShortName() : null)
             .quotationId(salesOrder.getQuotationId())
             .quotationItemId(salesOrder.getQuotationItemId())
             .quotation(toQuotationItemVo(salesOrder.getQuotationId(), salesOrder.getQuotationItemId()))

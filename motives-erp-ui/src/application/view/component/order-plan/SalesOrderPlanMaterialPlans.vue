@@ -1,10 +1,15 @@
 <template>
   <app-panel :icon="List">
     <template #title>
-      <span>物料计划</span>
+     <div class="flex items-center w-full justify-between">
+       <span>物料计划</span>
+       <span>
+      <app-dict-render :dictionary="SysDictionary.SalesOrderPlanMaterialStatus" :value="props.plan.materialPlanStatus" />
+      </span>
+     </div>
     </template>
     <template #buttons>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Calculator" @click="handleCalculate" :disabled="salesOrderPlanService.isClosed(props.plan)">重算物料需求</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Calculator" @click="handleCalculate" :disabled="salesOrderPlanService.isClosed(props.plan)">计算物料需求</el-button>
     </template>
     <el-table :data="mrpPlans" border empty-text="暂无物料计划" native-scrollbar row-key="id" show-overflow-tooltip>
       <el-table-column type="expand" width="50"  v-slot="{row}">

@@ -11,7 +11,7 @@
         <progress-line :value="plan.produced || 0" :total="plan.demand || 0"  warning-if-overflow/>
       </div>
       <el-button type="primary" :icon="Check" @click="handleCompleteProduction" v-if="!plan.productionCompleted" :disabled="plan.productionCompleted">完成生产</el-button>
-      <el-button type="primary" :icon="Undo" @click="handlePendingProduction" v-if="plan.productionCompleted" :disabled="!plan.productionCompleted">继续生产</el-button>
+      <el-button type="primary" :icon="Play" @click="handlePendingProduction" v-if="plan.productionCompleted" :disabled="!plan.productionCompleted">继续生产</el-button>
     </div>
 
     <div class="flex-1 flex gap-1 grow">
@@ -90,7 +90,7 @@
 </template>
 
 <script setup lang="ts">
-import {AddOne, Check, Delete, Refresh, Save, Undo} from "@icon-park/vue-next";
+import {AddOne, Check, Delete, Play, Refresh, Save, Undo} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import productionReportApi from "@/application/api/productionReportApi.ts";

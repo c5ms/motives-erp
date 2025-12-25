@@ -17,7 +17,7 @@
         </template>
         <div v-if="salesOrderDetail.isReady">
           <el-form ref="salesOrderForm" :model="salesOrderDetail.data" label-width="10em" class="pr-24">
-            <div class="grid grid-cols-4">
+            <div class="grid grid-cols-4 gap-x-12">
               <el-form-item label="客户" prop="customerId" :rules="[{required: true, message: '客户名称必填'}]">
                 {{ salesOrderDetail.data.customerName }}
               </el-form-item>
@@ -77,26 +77,28 @@
                 <app-dict-render v-if="!salesOrderDetail.isEditing" :dictionary="bizDictionary.Currency" :value="salesOrderDetail.data.currency"/>
               </el-form-item>
               <el-form-item label="支付方式" prop="paymentMethod">
-                <app-dict-select v-model="salesOrderDetail.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" placeholder="全部" clearable v-if="salesOrderDetail.isEditing"/>
-                <app-dict-render v-if="!salesOrderDetail.isEditing" :dictionary="bizDictionary.PaymentMethod" :value="salesOrderDetail.data.paymentMethod"/>
+                <app-dict-select v-model="salesOrderDetail.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" placeholder="全部" clearable v-if="salesOrderDetail.isEditing" show-detail/>
+                <app-dict-render v-if="!salesOrderDetail.isEditing" :dictionary="bizDictionary.PaymentMethod" :value="salesOrderDetail.data.paymentMethod" show-value/>
               </el-form-item>
               <el-form-item label="价格条款" prop="incoterms">
-                <app-dict-select v-model="salesOrderDetail.data.incoterms" :dictionary="bizDictionary.Incoterms" placeholder="请选择" clearable v-if="salesOrderDetail.isEditing"/>
+                <app-dict-select v-model="salesOrderDetail.data.incoterms" :dictionary="bizDictionary.Incoterms" placeholder="请选择" clearable v-if="salesOrderDetail.isEditing" />
                 <app-dict-render v-if="!salesOrderDetail.isEditing" :dictionary="bizDictionary.Incoterms" :value="salesOrderDetail.data.incoterms"/>
               </el-form-item>
-              <div class="col-span-4 grid grid-cols-4">
-                <el-form-item label="成衣尺码">
-                  <div class="flex flex-wrap gap-1">
-                    <app-tag v-for="(size, index) in salesOrderDetail.data!.sizes" :key="index">{{ size }}</app-tag>
-                  </div>
-                </el-form-item>
-                <el-form-item label="成衣颜色">
-                  <div class="flex flex-wrap gap-1">
-                    <app-tag v-for="(color, index) in salesOrderDetail.data!.colors" :key="index">{{ color }}</app-tag>
-                  </div>
-                </el-form-item>
-              </div>
-              <el-form-item label="款描述" prop="styleDescription" class="col-span-4">
+              <el-form-item label="交货地址" prop="deliveryAddress" class="col-span-2">
+                <el-input v-model.trim="salesOrderDetail.data.deliveryAddress" maxlength="500" clearable v-if="salesOrderDetail.isEditing"/>
+                <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.deliveryAddress || '-' }}</span>
+              </el-form-item>
+              <el-form-item label="成衣尺码" class="col-span-4">
+                <div class="flex flex-wrap gap-1">
+                  <app-tag v-for="(size, index) in salesOrderDetail.data!.sizes" :key="index">{{ size }}</app-tag>
+                </div>
+              </el-form-item>
+              <el-form-item label="成衣颜色" class="col-span-4">
+                <div class="flex flex-wrap gap-1">
+                  <app-tag v-for="(color, index) in salesOrderDetail.data!.colors" :key="index">{{ color }}</app-tag>
+                </div>
+              </el-form-item>
+              <el-form-item label="款式描述" prop="styleDescription" class="col-span-4">
                 <el-input v-model.trim="salesOrderDetail.data.styleDescription" maxlength="500" type="textarea" :rows="3" show-word-limit v-if="salesOrderDetail.isEditing"/>
                 <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.styleDescription || '-' }}</span>
               </el-form-item>
@@ -104,10 +106,7 @@
                 <el-input v-model.trim="salesOrderDetail.data.remark" maxlength="500" type="textarea" :rows="3" show-word-limit v-if="salesOrderDetail.isEditing"/>
                 <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.remark || '-' }}</span>
               </el-form-item>
-              <el-form-item label="交货地址" prop="deliveryAddress" class="col-span-4">
-                <el-input v-model.trim="salesOrderDetail.data.deliveryAddress" maxlength="500" clearable v-if="salesOrderDetail.isEditing"/>
-                <span v-if="!salesOrderDetail.isEditing">{{ salesOrderDetail.data.deliveryAddress || '-' }}</span>
-              </el-form-item>
+
 
               <el-form-item label="订单状态" class="col-span-4">
                 <div class="flex gap-3 items-center ">
@@ -127,7 +126,7 @@
                   </div>
                   <span class="text-gray-300">|</span>
                   <div class="flex items-center gap-1.5">
-                    <span class="text-gray-500 text-sm">排产</span>
+                    <span class="text-gray-500 text-sm">生产</span>
                     <app-dict-render :dictionary="SysDictionary.SalesOrderScheduleStatus" :value="salesOrderDetail.data!.scheduleStatus"/>
                   </div>
                 </div>

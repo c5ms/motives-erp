@@ -11,7 +11,7 @@
         <progress-line :value="plan.scheduled || 0" :total="plan.demand || 0" warning-if-overflow />
       </div>
       <el-button type="primary" :icon="Check" @click="handleCompleteSchedule" v-if="!plan.scheduleCompleted" :disabled="plan.scheduleCompleted">完成排产</el-button>
-      <el-button type="primary" :icon="Undo" @click="handlePendingSchedule" v-if="plan.scheduleCompleted" :disabled="!plan.scheduleCompleted">继续排产</el-button>
+      <el-button type="primary" :icon="Play" @click="handlePendingSchedule" v-if="plan.scheduleCompleted" :disabled="!plan.scheduleCompleted">继续排产</el-button>
     </div>
 
     <div class="flex-1 flex gap-1 grow">
@@ -101,7 +101,7 @@
 </template>
 
 <script setup lang="ts">
-import {AddOne, Check, Delete, Refresh, Save, Undo, UpSquare} from "@icon-park/vue-next";
+import {AddOne, Check, Delete, Play, Refresh, Save, Undo, UpSquare} from "@icon-park/vue-next";
 import {MagicStick} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";

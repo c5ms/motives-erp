@@ -46,7 +46,7 @@
           <el-table-column label="订单" width="550" v-slot="{row}">
             <sales-order-summary :sales-order="row.salesOrder" :customer="row.customer"/>
           </el-table-column>
-          <el-table-column label="物料" v-slot="{row}">
+          <el-table-column label="物料"width="550"  v-slot="{row}">
             <material-plan-summary :plan="row"/>
           </el-table-column>
           <el-table-column label="采购进度" width="320" v-slot="{row}">
@@ -65,8 +65,8 @@
                 <app-tag v-if="row.purchaseCompleted" type="success">已完成</app-tag>
                 <app-tag v-if="!row.purchaseCompleted" type="primary">未完成</app-tag>
                 <progress-line :value="row.acquiredQty || 0" :total="row.demandQty || 0" warning-if-overflow/>
-                <el-button type="success" :icon="Check" size="small" @click="handleCompletePurchase(row)" v-if="!row.purchaseCompleted">完成</el-button>
-                <el-button type="primary" :icon="Undo" size="small" @click="handlePendingPurchase(row)" v-if="row.purchaseCompleted">继续</el-button>
+                <el-button type="success" :icon="CheckOne" size="small" @click="handleCompletePurchase(row)" v-if="!row.purchaseCompleted">完成</el-button>
+                <el-button type="primary" :icon="Play" size="small" @click="handlePendingPurchase(row)" v-if="row.purchaseCompleted">继续</el-button>
               </div>
             </div>
           </el-table-column>
@@ -77,7 +77,7 @@
 </template>
 
 <script setup lang="ts">
-import {Check, Search, ShoppingCart, Undo} from "@icon-park/vue-next";
+import {Check, CheckOne, Play, Search, ShoppingCart, Undo} from "@icon-park/vue-next";
 import Notifier from "@/framework/util/Notifier.ts";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
