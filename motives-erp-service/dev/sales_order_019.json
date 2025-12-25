@@ -1,10 +1,10 @@
 {
   "orderDate": "2024-06-05",
-  "styleNo": "STYLE-2024-119",
+  "styleNo": "SL-119",
   "styleDescription": "半身裙 - 2024秋季款",
   "orderType": "FOREIGN",
-  "customerOrderNo": "CUST-ORD-2024-119",
-  "customerOrderItemNo": "ITEM-003",
+  "customerOrderNo": "CST-119",
+  "customerOrderItemNo": "003",
   "budget": {
     "processingFee": 27.66,
     "materialFee": 63.69,

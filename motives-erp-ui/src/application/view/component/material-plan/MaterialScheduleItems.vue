@@ -1,7 +1,7 @@
 <template>
   <div class="p-4">
     <el-table :data="items" border stripe size="small" empty-text="暂无采购项目">
-      <el-table-column label="订单项目" min-width="100" align="left" v-slot="{row}">
+      <el-table-column label="订单项目" width="200" align="left" v-slot="{row}">
         <span class="font-semibold">{{ formatOrderItem(row.salesOrderItem) }}</span>
       </el-table-column>
       <el-table-column label="需求颜色" width="100" align="left" v-slot="{row}">
@@ -10,19 +10,19 @@
       <el-table-column label="需求尺码" width="80" align="left" v-slot="{row}">
         <span class="font-semibold">{{ row.planItem?.materialSize || '-' }}</span>
       </el-table-column>
-      <el-table-column label="用量" width="50" align="left" v-slot="{row}">
+      <el-table-column label="单用量" width="70" align="left" v-slot="{row}">
         <span class="font-semibold">{{ row.planItem?.materialConsumption || '-' }}</span>
       </el-table-column>
-      <el-table-column label="损耗" width="50" align="left" v-slot="{row}">
+      <el-table-column label="损耗率" width="70" align="left" v-slot="{row}">
         <span class="font-semibold">{{ row.planItem?.materialLossRate || '-' }}%</span>
       </el-table-column>
-      <el-table-column label="供应商物料" min-width="160" align="left" v-slot="{row}">
-        <supplier-material-select v-if="!disabled && itemLevel" v-model="row.supplierMaterialId" :supplier-id="supplierId" :material-id="materialId" :disabled="disabled" @change="handleSupplierMaterialChange(row, $event)"/>
-        <span v-else class="text-gray-600">{{ formatSupplierMaterialFromVo(row.supplierMaterial) || '-' }}</span>
-      </el-table-column>
-      <el-table-column label="供应商料色" width="120" align="left" v-slot="{row}">
+      <el-table-column label="采购颜色" width="120" align="left" v-slot="{row}">
         <el-input v-if="!disabled && itemLevel" v-model.trim="row.supplierMaterialColor" placeholder="请输入颜色" @change="handleSupplierMaterialColorChange" />
         <span v-else class="text-gray-600">{{ row.supplierMaterialColor || '-' }}</span>
+      </el-table-column>
+      <el-table-column label="采购尺码" width="120" align="left" v-slot="{row}">
+        <el-input v-if="!disabled && itemLevel" v-model.trim="row.supplierMaterialSize" placeholder="请输入尺码" @change="handleSupplierMaterialSizeChange" />
+        <span v-else class="text-gray-600">{{ row.supplierMaterialSize || '-' }}</span>
       </el-table-column>
       <el-table-column label="需求数量" prop="planItem.demandQty" width="160" align="right"  v-slot="{row}">
         <progress-line :value="row.planItem.acquiredQty || 0" :total="row.planItem.demandQty || 0" warning-if-overflow/>
@@ -30,7 +30,7 @@
       <el-table-column label="待采数量" width="80" align="right" v-slot="{row}" >
         {{ utils.formatter.number((row.planItem?.demandQty || 0) - (row.planItem?.acquiredQty || 0),{digits:2}) }}
       </el-table-column>
-      <el-table-column label="采购数量" prop="quantity" width="140" align="left">
+      <el-table-column label="采购数量" prop="quantity" width="140" align="right">
         <template #header>
           <div class="flex justify-between items-center">
             <span>采购数量</span>
@@ -38,7 +38,8 @@
           </div>
         </template>
         <template #default="{row}">
-          <el-input-number v-model="row.quantity" :precision="2" :min="0" :controls="false" align="left" :disabled="disabled" @change="handleQuantityChange"/>
+          <el-input-number v-if="!disabled" v-model="row.quantity" :precision="2" :min="0" :controls="false" align="left"  @change="handleQuantityChange"/>
+          <span v-else> {{ utils.formatter.number(row.quantity,{digits:2}) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="采购单价" width="140" align="right" >
@@ -59,13 +60,13 @@
 </template>
 
 <script setup lang="ts">
+import {watch} from "vue";
 import {UpSquare} from "@icon-park/vue-next";
 import type MaterialScheduleItemDto from "@/application/model/dto/MaterialScheduleItemDto.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import utils from "@/framework/util/Utils.ts";
 import MaterialScheduleItemStatLine from "./MaterialScheduleItemStatLine.vue";
 import ProgressLine from "@/application/view/component/common/ProgressLine.vue";
-import SupplierMaterialSelect from "../select/SupplierMaterialSelect.vue";
 
 const props = withDefaults(defineProps<{
   items?: MaterialScheduleItemDto[];
@@ -76,6 +77,7 @@ const props = withDefaults(defineProps<{
   unitPrice?: number;
   currency?: string;
   itemLevel?: boolean;
+  supplierMaterial?: any;
 }>(), {
   disabled: false,
   isSaving: false,
@@ -124,30 +126,16 @@ const handleQuantityChange = () => {
   emits('change');
 };
 
-const handleSupplierMaterialChange = (row: MaterialScheduleItemDto, supplierMaterial?: any) => {
-  if (supplierMaterial) {
-    row.supplierMaterial = {
-      id: supplierMaterial.id,
-      name: supplierMaterial.name,
-      supplierProductNo: supplierMaterial.supplierProductNo,
-      unit: supplierMaterial.unit,
-      specification: supplierMaterial.specification,
-      composition: supplierMaterial.composition,
-      width: supplierMaterial.width,
-      gramWeight: supplierMaterial.gramWeight,
-      conversionRate: supplierMaterial.conversionRate
-    } as any;
-  } else {
-    row.supplierMaterial = undefined;
-  }
-  emits('change');
-};
 
 const handleUnitPriceChange = () => {
   emits('change');
 };
 
 const handleSupplierMaterialColorChange = () => {
+  emits('change');
+};
+
+const handleSupplierMaterialSizeChange = () => {
   emits('change');
 };
 
@@ -176,5 +164,14 @@ const formatUnitPrice = (row: MaterialScheduleItemDto) => {
   if (!price) return '-';
   return utils.formatter.money(price, {currency: props.currency || 'CNY'});
 };
+
+watch(() => props.supplierMaterial, (newSupplierMaterial) => {
+  if (props.itemLevel && props.items) {
+    props.items.forEach((item: MaterialScheduleItemDto) => {
+      item.supplierMaterialId = newSupplierMaterial?.id;
+      item.supplierMaterial = newSupplierMaterial;
+    });
+  }
+}, {immediate: true, deep: true});
 
 </script>

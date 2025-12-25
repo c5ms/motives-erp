@@ -1,10 +1,10 @@
 {
   "orderDate": "2024-01-13",
-  "styleNo": "STYLE-2024-117",
+  "styleNo": "SL-117",
   "styleDescription": "POLO衫 - 2024冬季款",
   "orderType": "DOMESTIC",
-  "customerOrderNo": "CUST-ORD-2024-117",
-  "customerOrderItemNo": "ITEM-001",
+  "customerOrderNo": "CST-117",
+  "customerOrderItemNo": "001",
   "budget": {
     "processingFee": 26.82,
     "materialFee": 43.41,

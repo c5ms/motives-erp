@@ -46,13 +46,11 @@
       <el-table-column label="单用量" prop="salesOrderMaterial.consumption" width="60" :formatter="appGridFormatter.number(2)"/>
       <el-table-column label="损耗率" prop="salesOrderMaterial.lossRate" width="60" :formatter="appGridFormatter.suffix('%')"/>
       <el-table-column label="物料类型" width="80" v-slot="{row}">
-        <app-dict-render v-if="row.material?.subcategory" :dictionary="SysDictionary.MaterialCategory" :value="getMaterialCategory(row.material.subcategory)" plain/>
-        <span v-else class="text-gray-400">-</span>
+        <app-dict-render  :dictionary="SysDictionary.MaterialCategory" :value="row.material.category" plain/>
       </el-table-column>
       <el-table-column label="物料分类" width="80" v-slot="{row}">
-        <app-dict-render v-if="getMaterialCategory(row.material?.subcategory) === MaterialCategory.FABRIC.name && row.material" :dictionary="bizDictionary.FabricType" :value="row.material.subcategory" plain/>
-        <app-dict-render v-if="getMaterialCategory(row.material?.subcategory) === MaterialCategory.ACCESSORY.name && row.material" :dictionary="bizDictionary.AccessoryType" :value="row.material.subcategory" plain/>
-        <span v-if="!row.material" class="text-gray-400">-</span>
+        <app-dict-render v-if="row.material?.category === MaterialCategory.FABRIC.name && row.material" :dictionary="bizDictionary.FabricType" :value="row.material.subcategory" plain/>
+        <app-dict-render v-if="row.material?.category === MaterialCategory.ACCESSORY.name && row.material" :dictionary="bizDictionary.AccessoryType" :value="row.material.subcategory" plain/>
       </el-table-column>
       <el-table-column label="物料名称" prop="material.name" min-width="150"/>
       <el-table-column label="采购进度" prop="acquiredQty" width="200" align="right" :formatter="appGridFormatter.number(2)" v-slot="{row}">
@@ -94,19 +92,6 @@ const props = defineProps<{
 const emits = defineEmits(['submitted'])
 
 const loading = useLoading()
-
-const getMaterialCategory = (subcategory?: string): string | undefined => {
-  if (!subcategory) return undefined
-  const fabricCodes = bizDictionary.FabricType.entries.map(entry => entry.code)
-  if (fabricCodes.includes(subcategory)) {
-    return MaterialCategory.FABRIC.name
-  }
-  const accessoryCodes = bizDictionary.AccessoryType.entries.map(entry => entry.code)
-  if (accessoryCodes.includes(subcategory)) {
-    return MaterialCategory.ACCESSORY.name
-  }
-  return undefined
-}
 
 const handleCalculate = async () => {
   try {

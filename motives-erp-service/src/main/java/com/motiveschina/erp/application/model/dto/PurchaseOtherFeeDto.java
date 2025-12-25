@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.application.model.vo.SalesOrderVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -39,10 +40,10 @@ public class PurchaseOtherFeeDto {
     @Schema(description = "费用说明")
     private String otherFeeDesc;
 
-    @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
-    private String status;
-
     @Schema(description = "订单编号", accessMode = Schema.AccessMode.READ_ONLY)
     private String salesOrderNo;
+
+    @Schema(description = "订单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private SalesOrderVo salesOrder;
 }
 

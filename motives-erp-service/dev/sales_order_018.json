@@ -1,10 +1,10 @@
 {
   "orderDate": "2024-04-08",
-  "styleNo": "STYLE-2024-118",
+  "styleNo": "SL-118",
   "styleDescription": "短裤 - 2024春夏款",
   "orderType": "DOMESTIC",
-  "customerOrderNo": "CUST-ORD-2024-118",
-  "customerOrderItemNo": "ITEM-002",
+  "customerOrderNo": "CST-118",
+  "customerOrderItemNo": "002",
   "budget": {
     "processingFee": 30.24,
     "materialFee": 37.53,

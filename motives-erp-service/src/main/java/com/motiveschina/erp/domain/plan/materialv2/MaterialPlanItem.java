@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.plan.materialv2;
 
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -29,8 +30,15 @@ public class MaterialPlanItem {
     @Embedded
     private MaterialConfig config = MaterialConfig.empty();
 
+    @Column(name = "sales_order_id", nullable = false)
+    private Long salesOrderId;
+
     @Column(name = "sales_order_item_id", nullable = false)
     private Long salesOrderItemId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "material_category", length = 20)
+    private MaterialCategory materialCategory;
 
     public static MaterialPlanItem of(BigDecimal demandQty, MaterialConfig config) {
         var item = new MaterialPlanItem();
@@ -43,8 +51,19 @@ public class MaterialPlanItem {
         return String.valueOf(getSalesOrderItemId());
     }
 
-    public MaterialPlanItem forSalesOrder(Long orderItemId) {
+    public MaterialPlanItem forSalesOrderItem(Long orderItemId) {
         this.salesOrderItemId = orderItemId;
+        return this;
+    }
+
+    public MaterialPlanItem withMaterialCategory(MaterialCategory materialCategory) {
+        this.materialCategory = materialCategory;
+        return this;
+    }
+
+    public MaterialPlanItem withPlan(MaterialPlanV2 plan) {
+        this.plan = plan;
+        this.salesOrderId = plan.getSalesOrderId();
         return this;
     }
 
@@ -67,13 +86,4 @@ public class MaterialPlanItem {
         var acquiredQty = acquired != null ? acquired : BigDecimal.ZERO;
         this.quantity = this.quantity.withAcquiredQty(acquiredQty);
     }
-
-    public boolean hasAcquiredAll() {
-        return this.quantity.hasAcquiredAll();
-    }
-
-    public boolean isPendingAny() {
-        return this.quantity.isPendingAny();
-    }
-
 }

@@ -3,6 +3,8 @@ package com.motiveschina.erp.domain.purchase;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Supplier;
+import com.motiveschina.erp.domain.purchasev2.PurchasePurpose;
+import com.motiveschina.erp.domain.purchasev2.PurchaseType;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;

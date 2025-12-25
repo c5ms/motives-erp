@@ -1,10 +1,10 @@
 {
   "orderDate": "2024-01-14",
-  "styleNo": "STYLE-2024-115",
+  "styleNo": "SL-115",
   "styleDescription": "衬衫 - 2024秋冬款",
   "orderType": "FOREIGN",
-  "customerOrderNo": "CUST-ORD-2024-115",
-  "customerOrderItemNo": "ITEM-003",
+  "customerOrderNo": "CST-115",
+  "customerOrderItemNo": "003",
   "budget": {
     "processingFee": 43.13,
     "materialFee": 59.9,

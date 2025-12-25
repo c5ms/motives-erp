@@ -8,15 +8,13 @@ import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.extra.template.engine.thymeleaf.ThymeleafEngine;
 import com.motiveschina.erp.application.converter.PurchaseContractSummaryConverter;
 import com.motiveschina.erp.application.model.dto.PurchaseContractSummaryDto;
+import com.motiveschina.erp.domain.common.dictionary.BizDictRepository;
+import com.motiveschina.erp.domain.common.dictionary.BizDictStatus;
 import com.motiveschina.erp.domain.common.file.SysFile;
-import com.motiveschina.erp.domain.common.material.SupplierMaterialRepository;
 import com.motiveschina.erp.domain.purchasev2.PurchaseContract;
 import com.motiveschina.erp.domain.purchasev2.PurchaseContractGenerator;
-import com.motiveschina.erp.domain.purchasev2.PurchaseContractSummary;
-import com.motiveschina.erp.domain.purchasev2.PurchaseContractSummaryRepository;
-import com.motiveschina.erp.domain.purchasev2.PurchaseOtherFeeStatus;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,46 +30,21 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class DefaultMaterialPurchaseContractGeneratorV2 implements PurchaseContractGenerator {
 
+    private static final String DICTIONARY_CURRENCY = "Currency";
+    private static final String DICTIONARY_PAYMENT_METHOD = "PaymentMethod";
+    private static final String DICTIONARY_FEE_TYPE = "FeeType";
+    private static final String DICTIONARY_INCOTERMS = "Incoterms";
+    private static final String DICTIONARY_MATERIAL_UNIT = "MaterialUnit";
+
     private final FileManager fileManager;
-    private final MaterialScheduleItemAggregator materialScheduleItemAggregator;
-    private final PurchaseContractSummaryRepository purchaseContractSummaryRepository;
-    private final SupplierMaterialRepository supplierMaterialRepository;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public SysFile generateContract(PurchaseContract contract) throws IOException {
-        saveContractSummaries(contract);
         var fileName = String.format("采购合同-%s.html", contract.getNo() != null ? contract.getNo().toString() : contract.getId());
         var directory = "/contract/purchase";
         var content = buildContractContent(contract);
         return fileManager.createFile(directory, fileName, content.getBytes(StandardCharsets.UTF_8));
-    }
-
-    private void saveContractSummaries(PurchaseContract contract) {
-        if (contract.getId() != null) {
-            purchaseContractSummaryRepository.deleteByContractId(contract.getId());
-        }
-
-        var summaryDtos = materialScheduleItemAggregator.aggregateItems(contract);
-        if (CollectionUtils.isEmpty(summaryDtos)) {
-            return;
-        }
-
-        var summaries = summaryDtos.stream()
-            .map(dto -> {
-                var summary = new PurchaseContractSummary();
-                summary.setPurchaseContract(contract);
-                if (dto.getSupplierMaterialId() != null) {
-                    supplierMaterialRepository.findById(dto.getSupplierMaterialId()).ifPresent(summary::setSupplierMaterial);
-                }
-                summary.setPrice(dto.getPrice());
-                summary.setQuantity(dto.getQuantity());
-                summary.setUnitLabel(dto.getUnitLabel());
-                summary.calculateFee(contract.getTaxRate());
-                return summary;
-            })
-            .toList();
-        purchaseContractSummaryRepository.saveAll(summaries);
     }
 
     private String buildContractContent(PurchaseContract contract) {
@@ -80,12 +53,13 @@ public class DefaultMaterialPurchaseContractGeneratorV2 implements PurchaseContr
         TemplateEngine engine = TemplateUtil.createEngine(config);
         Template template = engine.getTemplate("purchase/purchase-contractV2.html");
 
-        String currencyLabel = materialScheduleItemAggregator.getDictLabel(MaterialScheduleItemAggregator.DICTIONARY_CURRENCY, contract.getCurrency());
-        String paymentMethodLabel = materialScheduleItemAggregator.getDictLabel(MaterialScheduleItemAggregator.DICTIONARY_PAYMENT_METHOD, contract.getPaymentMethod());
+        String currencyLabel = getDictLabel(DICTIONARY_CURRENCY, contract.getCurrency());
+        String paymentMethodLabel = getDictLabel(DICTIONARY_PAYMENT_METHOD, contract.getPaymentMethod());
+        String incotermsLabel = getDictLabel(DICTIONARY_INCOTERMS, contract.getIncoterms());
 
         var purchaseContractSummaryConverter = SpringUtil.getBean(PurchaseContractSummaryConverter.class);
-        var contractSummaries = contract.getContractSummaryList() != null
-            ? contract.getContractSummaryList().stream()
+        var contractSummaries = contract.getSummaries() != null
+            ? contract.getSummaries().stream()
                 .map(purchaseContractSummaryConverter::toDto)
                 .filter(Objects::nonNull)
                 .toList()
@@ -103,11 +77,10 @@ public class DefaultMaterialPurchaseContractGeneratorV2 implements PurchaseContr
 
         var otherFees = contract.getOtherFees() != null
             ? contract.getOtherFees().stream()
-                .filter(fee -> fee.getStatus() == PurchaseOtherFeeStatus.EFFECTIVE)
                 .map(fee -> {
                     Map<String, Object> feeMap = new HashMap<>();
                     feeMap.put("feeType", fee.getFeeType());
-                    feeMap.put("feeTypeLabel", materialScheduleItemAggregator.getDictLabel(MaterialScheduleItemAggregator.DICTIONARY_FEE_TYPE, fee.getFeeType()));
+                    feeMap.put("feeTypeLabel", getDictLabel(DICTIONARY_FEE_TYPE, fee.getFeeType()));
                     feeMap.put("otherFee", fee.getOtherFee());
                     feeMap.put("otherFeeDesc", fee.getOtherFeeDesc());
                     return feeMap;
@@ -126,6 +99,8 @@ public class DefaultMaterialPurchaseContractGeneratorV2 implements PurchaseContr
         model.put("today", LocalDate.now());
         model.put("currencyLabel", currencyLabel);
         model.put("paymentMethodLabel", paymentMethodLabel);
+        model.put("incotermsLabel", incotermsLabel);
+        model.put("contractSummaries", contractSummaries);
         model.put("totalQuantity", totalQuantity);
         model.put("totalAmount", totalAmount);
         model.put("otherFees", otherFees);
@@ -136,6 +111,22 @@ public class DefaultMaterialPurchaseContractGeneratorV2 implements PurchaseContr
         model.put("taxAmountChinese", convertToChinese(taxAmount));
         model.put("totalAmountWithTaxChinese", convertToChinese(totalAmountWithTax));
         return template.render(model);
+    }
+
+    private String getDictLabel(String dictionary, String code) {
+        if (StringUtils.isBlank(code)) {
+            return "-";
+        }
+
+        try {
+            var bizDictRepository = SpringUtil.getBean(BizDictRepository.class);
+            return bizDictRepository.findByDictionaryAndCode(dictionary, code)
+                .filter(bizDict -> bizDict.getStatus() == BizDictStatus.ENABLED)
+                .map(bizDict -> StringUtils.isNotBlank(bizDict.getLabel()) ? bizDict.getLabel() : code)
+                .orElse(code);
+        } catch (Exception e) {
+            return code;
+        }
     }
 
     private String convertToChinese(BigDecimal amount) {

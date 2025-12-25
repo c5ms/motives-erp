@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.purchasev2;
 
+import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.material.SupplierMaterial;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -17,53 +18,48 @@ import java.math.BigDecimal;
 @FieldNameConstants
 public class PurchaseContractSummary extends AbstractDomainRoot {
 
-    /**
-     * 物料采购合同
-     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "purchase_contract_id", nullable = false)
     private PurchaseContract purchaseContract;
 
-    @OneToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supplier_material_id")
     private SupplierMaterial supplierMaterial;
 
-    /**
-     * 采购数量
-     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "material_id")
+    private Material material;
+
+    @Column(name = "supplier_material_color", length = 50)
+    private String supplierMaterialColor;
+
+    @Column(name = "supplier_material_size", length = 50)
+    private String supplierMaterialSize;
+
     @Column(name = "quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal quantity = BigDecimal.ZERO;
 
-    /**
-     * 采购单价
-     */
     @Column(name = "price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal price = BigDecimal.ZERO;
 
-    /**
-     * 单位标签（非持久化字段，用于展示）
-     */
-    @Transient
-    private String unitLabel;
+    @Column(name = "sales_order_id")
+    private Long salesOrderId;
 
-    /**
-     * 采购费用
-     */
     @Embedded
-    private PurchaseFee contractSummaryFee = PurchaseFee.empty();
+    private PurchaseFee fee = PurchaseFee.empty();
 
     public void calculateFee(BigDecimal taxRate) {
         if (this.quantity == null || this.price == null) {
-            this.contractSummaryFee = PurchaseFee.empty();
+            this.fee = PurchaseFee.empty();
             return;
         }
 
-        if (this.contractSummaryFee == null) {
-            this.contractSummaryFee = PurchaseFee.empty();
+        if (this.fee == null) {
+            this.fee = PurchaseFee.empty();
         }
 
         BigDecimal totalAmountWithTax = this.quantity.multiply(this.price);
-        this.contractSummaryFee.calculateFromTotalAmountWithTax(totalAmountWithTax, taxRate);
+        this.fee.calculateFromTotalAmountWithTax(totalAmountWithTax, taxRate);
     }
 
 }

@@ -2,9 +2,6 @@ package com.motiveschina.erp.domain.purchasev2;
 
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.partner.Factory;
-import com.motiveschina.erp.domain.purchase.MaterialDeliveryDestinationType;
-import com.motiveschina.erp.domain.purchase.MaterialDeliveryProgress;
-import com.motiveschina.erp.domain.purchase.MaterialDeliveryNotesStatus;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import com.motiveschina.erp.domain.shared.no.NoType;
@@ -35,7 +32,7 @@ public class PurchaseDeliveryNotes extends AbstractDomainRoot {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "destination_type", length = 20)
-    private MaterialDeliveryDestinationType destinationType = MaterialDeliveryDestinationType.FACTORY;
+    private PurchaseDeliveryDestinationType destinationType = PurchaseDeliveryDestinationType.FACTORY;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "factory_id", nullable = false)
@@ -64,11 +61,11 @@ public class PurchaseDeliveryNotes extends AbstractDomainRoot {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "delivery_progress", length = 20)
-    private MaterialDeliveryProgress deliveryProgress = MaterialDeliveryProgress.NOT_SENT;
+    private PurchaseDeliveryProgress deliveryProgress = PurchaseDeliveryProgress.NOT_SENT;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
-    private MaterialDeliveryNotesStatus status = MaterialDeliveryNotesStatus.DRAFT;
+    private PurchaseDeliveryNotesStatus status = PurchaseDeliveryNotesStatus.DRAFT;
 
     public void init() {
         this.no = ServiceUtils.nextNo(NoType.MATERIAL_DELIVERY_NOTES);

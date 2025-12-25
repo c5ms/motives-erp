@@ -6,7 +6,7 @@
         <app-grid-params-field label="供应商">
           <supplier-select v-model="historyGridParams.query.supplierId" clearable placeholder="请选择供应商"/>
         </app-grid-params-field>
-        <app-grid-params-field label="供应商物料">
+        <app-grid-params-field label="供应品名">
           <el-input v-model.trim="historyGridParams.query.supplierMaterialId" clearable placeholder="请输入供应商物料ID"/>
         </app-grid-params-field>
         <app-grid-params-field label="销售订单">
@@ -51,7 +51,7 @@
             </div>
             <span v-else class="text-gray-400">-</span>
           </el-table-column>
-          <el-table-column label="供应商物料" prop="supplierMaterial.name" width="200" v-slot="{row}">
+          <el-table-column label="供应品名" prop="supplierMaterial.name" width="200" v-slot="{row}">
             <div v-if="row.supplierMaterial">
               <div>{{ row.supplierMaterial.name }}</div>
               <div v-if="row.supplierMaterial.supplierProductNo" class="text-xs text-gray-500">供应商产品号: {{ row.supplierMaterial.supplierProductNo }}</div>

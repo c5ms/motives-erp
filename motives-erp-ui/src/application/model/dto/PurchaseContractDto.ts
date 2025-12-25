@@ -25,11 +25,17 @@ export interface PurchaseContractDto {
   paymentMethod?: string;
   taxRate?: number;
   currency?: string;
+  materialCategory?: string;
+  purchaseType?: string;
+  purpose?: string;
+  contractTerm?: string;
+  incoterms?: string;
+  lightSource?: string;
   totalAmountWithTax?: number;
   totalAmount?: number;
   taxAmount?: number;
   items?: PurchaseContractItemDto[];
-  contractSummaryList?: PurchaseContractSummaryDto[];
+  summaries?: PurchaseContractSummaryDto[];
   otherFees?: PurchaseOtherFeeDto[];
   createAt?: string;
   updateAt?: string;

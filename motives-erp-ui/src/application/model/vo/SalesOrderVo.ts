@@ -1,3 +1,5 @@
+import type CustomerVo from "./CustomerVo";
+
 export default interface SalesOrderVo {
   id?: number;
   no?: string;

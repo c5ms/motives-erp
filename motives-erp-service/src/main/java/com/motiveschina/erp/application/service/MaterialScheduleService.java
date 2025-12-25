@@ -3,7 +3,9 @@ package com.motiveschina.erp.application.service;
 import cn.hutool.core.collection.CollectionUtil;
 import com.motiveschina.erp.application.model.dto.MaterialScheduleDto;
 import com.motiveschina.erp.application.model.query.MaterialScheduleQuery;
+import com.motiveschina.erp.application.service.support.ColorUtils;
 import com.motiveschina.erp.application.service.support.MaterialPlanManagerV2;
+import com.motiveschina.erp.application.service.support.SizeUtils;
 import com.motiveschina.erp.domain.common.material.SupplierMaterialRepository;
 import com.motiveschina.erp.domain.common.partner.SupplierRepository;
 import com.motiveschina.erp.domain.plan.materialv2.*;
@@ -57,7 +59,8 @@ public class MaterialScheduleService {
             .withTimeLimitation(dto.getDeliveryDate())
             .withUnitPrice(dto.getUnitPrice(), dto.getCurrency())
             .withSupplierMaterial(scheduleSupplierMaterial)
-            .withSupplierMaterialColor(dto.getSupplierMaterialColor())
+            .withSupplierMaterialColor(ColorUtils.normalizeChineseColor(dto.getSupplierMaterialColor()))
+            .withSupplierMaterialSize(SizeUtils.normalizeSize(dto.getSupplierMaterialSize()))
             .withItemLevel(itemLevel);
 
         var items = new ArrayList<MaterialScheduleItem>();
@@ -74,21 +77,18 @@ public class MaterialScheduleService {
                 continue;
             }
             planItemOpt.ifPresent(item::forPlanItem);
-            item.withQuantity(itemDto.getQuantity());
+            item.withQuantity(itemDto.getQuantity())
+                .withSupplierMaterial(scheduleSupplierMaterial)
+                .withMaterialCategory(plan.getMaterialCategory());
 
             if (itemLevel) {
                 item.withUnitPrice(itemDto.getUnitPrice());
-                if (itemDto.getSupplierMaterialId() != null) {
-                    var supplierMaterial = supplierMaterialRepository.require(itemDto.getSupplierMaterialId());
-                    item.withSupplierMaterial(supplierMaterial);
-                } else {
-                    item.withSupplierMaterial(null);
-                }
                 item.withSupplierMaterialColor(itemDto.getSupplierMaterialColor());
+                item.withSupplierMaterialSize(itemDto.getSupplierMaterialSize());
             } else {
                 item.withUnitPrice(dto.getUnitPrice());
-                item.withSupplierMaterial(scheduleSupplierMaterial);
                 item.withSupplierMaterialColor(dto.getSupplierMaterialColor());
+                item.withSupplierMaterialSize(dto.getSupplierMaterialSize());
             }
             items.add(item);
         }

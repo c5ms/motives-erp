@@ -1,10 +1,10 @@
 {
   "orderDate": "2024-02-09",
-  "styleNo": "STYLE-2024-114",
+  "styleNo": "SL-114",
   "styleDescription": "外套 - 2025春夏款",
   "orderType": "DOMESTIC",
-  "customerOrderNo": "CUST-ORD-2024-114",
-  "customerOrderItemNo": "ITEM-002",
+  "customerOrderNo": "CST-114",
+  "customerOrderItemNo": "002",
   "budget": {
     "processingFee": 27.51,
     "materialFee": 43.22,

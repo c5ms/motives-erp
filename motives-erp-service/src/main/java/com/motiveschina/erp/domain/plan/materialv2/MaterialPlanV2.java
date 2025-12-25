@@ -1,6 +1,7 @@
 package com.motiveschina.erp.domain.plan.materialv2;
 
 import com.motiveschina.erp.domain.common.material.Material;
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
@@ -31,6 +32,10 @@ public class MaterialPlanV2 extends AbstractDomainRoot {
     @JoinColumn(name = "material_id", nullable = false)
     private Material material;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "material_category", length = 20)
+    private MaterialCategory materialCategory;
+
     @Embedded
     private MaterialQuantity quantity = MaterialQuantity.empty();
 
@@ -53,11 +58,14 @@ public class MaterialPlanV2 extends AbstractDomainRoot {
     @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialPlanItem> items = new ArrayList<>();
 
-    public static MaterialPlanV2 create(Material material) {
-        var plan = new MaterialPlanV2();
-        plan.material = material;
-        plan.quantity = MaterialQuantity.empty();
-        return plan;
+    public static MaterialPlanV2 empty() {
+        return new MaterialPlanV2();
+    }
+
+    public MaterialPlanV2 withMaterial(Material material){
+        this.material = material;
+        this.materialCategory = material != null ? material.getCategory() : null;
+        return this;
     }
 
     public MaterialPlanV2 withSalesOrder(Long salesOrderId, Long salesOrderMaterialId, Customer customer, String styleNo) {
@@ -68,7 +76,7 @@ public class MaterialPlanV2 extends AbstractDomainRoot {
         return this;
     }
 
-    public void mergeItems(List<MaterialPlanItem> newItems) {
+    public MaterialPlanV2 mergeItems(List<MaterialPlanItem> newItems) {
         var protectedItems = this.items.stream()
             .filter(item -> !item.isPendingAll())
             .collect(Collectors.toMap(MaterialPlanItem::key, item -> item));
@@ -97,8 +105,9 @@ public class MaterialPlanV2 extends AbstractDomainRoot {
 
         this.items.clear();
         this.items.addAll(mergedItems);
-        this.items.forEach(item -> item.setPlan(this));
+        this.items.forEach(item -> item.withPlan(this));
         this.tidyQty();
+        return this;
     }
 
     public Optional<MaterialPlanItem> findItem(Long itemId) {
@@ -153,7 +162,7 @@ public class MaterialPlanV2 extends AbstractDomainRoot {
     }
 
     public boolean isEmpty() {
-        return CollectionUtils.isEmpty(this.items) || null == this.getMaterial();
+        return CollectionUtils.isEmpty(this.items) ;
     }
 
     public boolean isPendingAll() {

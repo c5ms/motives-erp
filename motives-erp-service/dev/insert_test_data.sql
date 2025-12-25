@@ -97,16 +97,6 @@ INSERT INTO com_customer (
     10000000.00, 92.50, b'1', '四川国投集团有限公司', 'Sichuan Guotou Group Co., Ltd.',
     'BANK_TRANSFER', 'NET_60', '028-86669999', '国企客户，年采购额超亿', '四川国投',
     'ENABLED', 'CMBCCNBSCDU'
-),
--- 测试数据10：草稿状态的初创客户
-(
-    '2025-04-10 10:00:00.000000', 1003, NULL, NULL, 0,
-    NULL, 3, '西安市雁塔区高新区唐延路1号', 'No.1 Tangyan Road, Hi-Tech Zone, Yanta District, Xi\'an',
-    NULL, NULL, 'CUST-CN-010', '中国', '2024-07-01',
-    NULL, 'customer10@example.com', '2024-01-15', NULL,
-    NULL, NULL, b'0', '西安未来科技创业有限公司', 'Xi\'an Future Technology Startup Co., Ltd.',
-    NULL, NULL, '029-89998888', '初创公司，信息待补充', '未来科技',
-    'DRAFT', NULL
 );
 
 

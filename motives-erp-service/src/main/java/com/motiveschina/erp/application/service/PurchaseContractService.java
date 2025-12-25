@@ -1,28 +1,32 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.PurchaseContractDto;
+import com.motiveschina.erp.application.model.dto.PurchaseOtherFeeDto;
 import com.motiveschina.erp.application.model.query.PurchaseContractQuery;
 import com.motiveschina.erp.application.service.support.FileManager;
 import com.motiveschina.erp.application.service.support.MaterialPlanManagerV2;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.clause.ClauseRepository;
 import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
+import com.motiveschina.erp.domain.common.material.MaterialRepository;
 import com.motiveschina.erp.domain.common.partner.SupplierRepository;
+import com.motiveschina.erp.domain.order.SalesOrder;
+import com.motiveschina.erp.domain.order.SalesOrderRepository;
 import com.motiveschina.erp.domain.plan.materialv2.MaterialSchedule;
+import com.motiveschina.erp.domain.plan.materialv2.MaterialScheduleItem;
 import com.motiveschina.erp.domain.plan.materialv2.MaterialScheduleRepository;
-import com.motiveschina.erp.application.model.dto.PurchaseOtherFeeDto;
 import com.motiveschina.erp.domain.purchasev2.*;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.math.BigDecimal;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -38,6 +42,9 @@ public class PurchaseContractService {
     private final FileManager fileManager;
     private final MaterialPlanManagerV2 materialPlanManagerV2;
     private final PurchaseOtherFeeRepository purchaseOtherFeeRepository;
+    private final PurchaseContractSummaryRepository purchaseContractSummaryRepository;
+    private final MaterialRepository materialRepository;
+    private final SalesOrderRepository salesOrderRepository;
 
     @Transactional(readOnly = true)
     public Page<PurchaseContract> query(PurchaseContractQuery query, Pageable pageable) {
@@ -90,8 +97,42 @@ public class PurchaseContractService {
             contract.setCurrency("CNY");
         }
 
+        if (dto.getMaterialCategory() != null) {
+            contract.setMaterialCategory(dto.getMaterialCategory());
+        }
+
+        if (dto.getPurchaseType() != null) {
+            contract.setPurchaseType(dto.getPurchaseType());
+        } else if (contract.isNew()) {
+            throw new IllegalArgumentException("采购方式必填");
+        }
+
+        if (dto.getPurpose() != null) {
+            contract.setPurpose(dto.getPurpose());
+        } else if (contract.isNew()) {
+            throw new IllegalArgumentException("采购目的必填");
+        }
+
+        if (dto.getContractTerm() != null && !dto.getContractTerm().isBlank()) {
+            contract.setContractTerm(dto.getContractTerm());
+        } else if (contract.isNew()) {
+            throw new IllegalArgumentException("合同账期必填");
+        }
+
+        if (dto.getIncoterms() != null && !dto.getIncoterms().isBlank()) {
+            contract.setIncoterms(dto.getIncoterms());
+        } else if (contract.isNew()) {
+            throw new IllegalArgumentException("价格条款必填");
+        }
+
+        if (dto.getLightSource() != null && !dto.getLightSource().isBlank()) {
+            contract.setLightSource(dto.getLightSource());
+        }
+
         contract.tidy();
-        return purchaseContractRepository.save(contract);
+        var savedContract = purchaseContractRepository.save(contract);
+        generateSummaries(savedContract);
+        return purchaseContractRepository.save(savedContract);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -132,8 +173,15 @@ public class PurchaseContractService {
         var contract = purchaseContractRepository.require(contractId);
         var allSchedules = materialScheduleRepository.findBySupplierIdAndContracted(contract.getSupplier().getId(), false);
 
+        var filteredSchedules = allSchedules;
+        if (contract.getMaterialCategory() != null) {
+            filteredSchedules = allSchedules.stream()
+                .filter(schedule -> contract.getMaterialCategory().equals(schedule.getMaterialCategory()))
+                .collect(Collectors.toList());
+        }
+
         if (contract.getItems() == null || contract.getItems().isEmpty()) {
-            return allSchedules;
+            return filteredSchedules;
         }
 
         var existingScheduleIds = contract.getItems().stream()
@@ -141,7 +189,7 @@ public class PurchaseContractService {
             .filter(java.util.Objects::nonNull)
             .collect(java.util.stream.Collectors.toSet());
 
-        return allSchedules.stream()
+        return filteredSchedules.stream()
             .filter(schedule -> !existingScheduleIds.contains(schedule.getId()))
             .collect(Collectors.toList());
     }
@@ -153,14 +201,18 @@ public class PurchaseContractService {
             .map(materialScheduleRepository::require)
             .collect(Collectors.toList());
         contract.addItemsFromSchedules(schedules);
-        return purchaseContractRepository.save(contract);
+        var savedContract = purchaseContractRepository.save(contract);
+        generateSummaries(savedContract);
+        return purchaseContractRepository.save(savedContract);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public PurchaseContract removeItem(Long contractId, Long itemId) {
         var contract = purchaseContractRepository.require(contractId);
         contract.removeItem(itemId);
-        return purchaseContractRepository.save(contract);
+        var savedContract = purchaseContractRepository.save(contract);
+        generateSummaries(savedContract);
+        return purchaseContractRepository.save(savedContract);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -191,7 +243,6 @@ public class PurchaseContractService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteOtherFee(Long feeId) {
         var fee = purchaseOtherFeeRepository.require(feeId);
-        AssertionUtils.must(fee.getStatus() == PurchaseOtherFeeStatus.DRAFT, PurchaseOtherFee.INVALID_STATUS);
         var contractId = fee.getPurchaseContract() != null ? fee.getPurchaseContract().getId() : null;
         var contract = fee.getPurchaseContract();
 
@@ -208,35 +259,18 @@ public class PurchaseContractService {
         return purchaseOtherFeeRepository.findByContractId(contractId);
     }
 
-    @Transactional(rollbackFor = Exception.class)
-    public PurchaseOtherFee submitOtherFee(Long feeId) {
-        var fee = purchaseOtherFeeRepository.require(feeId);
-        var contractId = fee.getPurchaseContract() != null ? fee.getPurchaseContract().getId() : null;
-        fee.submit();
-        purchaseOtherFeeRepository.save(fee);
-        recalculateContractFee(contractId);
-        return fee;
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public PurchaseOtherFee revokeOtherFee(Long feeId) {
-        var fee = purchaseOtherFeeRepository.require(feeId);
-        var contractId = fee.getPurchaseContract() != null ? fee.getPurchaseContract().getId() : null;
-        fee.revoke();
-        purchaseOtherFeeRepository.save(fee);
-        recalculateContractFee(contractId);
-        return fee;
-    }
 
     @Transactional(readOnly = true)
-    public List<Long> listAvailableSalesOrderIds(Long contractId) {
+    public List<SalesOrder> listRelatedSalesOrders(Long contractId) {
         var contract = purchaseContractRepository.require(contractId);
-        return contract.getItems().stream()
+        var salesOrderIds = contract.getItems().stream()
             .map(PurchaseContractItem::getSalesOrderId)
             .filter(Objects::nonNull)
-            .distinct()
-            .sorted()
-            .collect(Collectors.toList());
+            .collect(Collectors.toSet());
+        if (salesOrderIds.isEmpty()) {
+            return java.util.Collections.emptyList();
+        }
+        return salesOrderRepository.findAllById(salesOrderIds);
     }
 
     private void recalculateContractFee(Long contractId) {
@@ -249,6 +283,111 @@ public class PurchaseContractService {
         contract.getOtherFees().addAll(otherFees);
         contract.tidy();
         purchaseContractRepository.save(contract);
+    }
+
+    private void generateSummaries(PurchaseContract contract) {
+        if (contract.getId() == null) {
+            return;
+        }
+        purchaseContractSummaryRepository.deleteByContractId(contract.getId());
+        contract.getSummaries().clear();
+
+        var scheduleIds = contract.getItems().stream()
+            .map(PurchaseContractItem::getScheduleId)
+            .filter(Objects::nonNull)
+            .distinct()
+            .collect(Collectors.toList());
+
+        if (CollectionUtils.isEmpty(scheduleIds)) {
+            return;
+        }
+
+        var schedules = materialScheduleRepository.findAllById(scheduleIds).stream()
+            .filter(schedule -> CollectionUtils.isNotEmpty(schedule.getItems()))
+            .toList();
+
+        if (CollectionUtils.isEmpty(schedules)) {
+            return;
+        }
+
+        Map<String, PurchaseContractSummary> groupedMap = new LinkedHashMap<>();
+
+        schedules.stream()
+            .flatMap(schedule -> schedule.getItems().stream()
+                .filter(item -> item.getSupplierMaterial() != null
+                    && item.getSupplierMaterial().getId() != null
+                    && item.getUnitPrice() != null)
+                .map(item -> new ScheduleItemContext(schedule, item)))
+            .forEach(context -> processItem(context, groupedMap, contract));
+
+        if (!groupedMap.isEmpty()) {
+            contract.getSummaries().addAll(purchaseContractSummaryRepository.saveAll(groupedMap.values()));
+        }
+    }
+
+    private void processItem(ScheduleItemContext context, Map<String, PurchaseContractSummary> groupedMap, PurchaseContract contract) {
+        String key = getKey(context.item);
+        groupedMap.compute(key, (k, existing) -> {
+            if (existing != null) {
+                return mergeItem(existing, context.item);
+            } else {
+                return createSummary(context, contract);
+            }
+        });
+    }
+
+    private static String getKey(MaterialScheduleItem item) {
+        return String.join("-", new String[]{
+            String.valueOf(item.getSalesOrderId()),
+            String.valueOf(item.getSupplierMaterial().getId()),
+            item.getSupplierMaterialColor() != null ? item.getSupplierMaterialColor() : "",
+            item.getSupplierMaterialSize() != null ? item.getSupplierMaterialSize() : "",
+            String.valueOf(item.getUnitPrice())
+        });
+    }
+
+    private PurchaseContractSummary mergeItem(PurchaseContractSummary existing, MaterialScheduleItem item) {
+        BigDecimal existingQty = Optional.ofNullable(existing.getQuantity()).orElse(BigDecimal.ZERO);
+        BigDecimal newQty = Optional.ofNullable(item.getQuantity()).orElse(BigDecimal.ZERO);
+        BigDecimal totalQty = existingQty.add(newQty);
+
+        BigDecimal existingPrice = Optional.ofNullable(existing.getPrice()).orElse(BigDecimal.ZERO);
+        BigDecimal newPrice = Optional.ofNullable(item.getUnitPrice()).orElse(BigDecimal.ZERO);
+        BigDecimal existingAmount = existingQty.multiply(existingPrice);
+        BigDecimal newAmount = newQty.multiply(newPrice);
+        BigDecimal totalAmount = existingAmount.add(newAmount);
+        BigDecimal weightedAveragePrice = totalQty.compareTo(BigDecimal.ZERO) > 0
+            ? totalAmount.divide(totalQty, java.math.RoundingMode.HALF_UP)
+            : BigDecimal.ZERO;
+
+        existing.setPrice(weightedAveragePrice);
+        existing.setQuantity(totalQty);
+        existing.calculateFee(existing.getPurchaseContract().getTaxRate());
+        return existing;
+    }
+
+    private PurchaseContractSummary createSummary(ScheduleItemContext context, PurchaseContract contract) {
+        var item = context.item;
+        var supplierMaterial = item.getSupplierMaterial();
+
+        var summary = new PurchaseContractSummary();
+        summary.setPurchaseContract(contract);
+        if (supplierMaterial != null) {
+            summary.setSupplierMaterial(supplierMaterial);
+            if (supplierMaterial.getMaterialId() != null) {
+                materialRepository.findById(supplierMaterial.getMaterialId()).ifPresent(summary::setMaterial);
+            }
+        }
+        summary.setSalesOrderId(item.getSalesOrderId());
+        summary.setSupplierMaterialColor(item.getSupplierMaterialColor());
+        summary.setSupplierMaterialSize(item.getSupplierMaterialSize());
+        summary.setPrice(item.getUnitPrice());
+        summary.setQuantity(Optional.ofNullable(item.getQuantity()).orElse(BigDecimal.ZERO));
+        summary.calculateFee(contract.getTaxRate());
+        return summary;
+    }
+
+    private record ScheduleItemContext(MaterialSchedule schedule, MaterialScheduleItem item) {
     }
 
     private void generateContractFileIfPossible(PurchaseContract contract) throws Exception {

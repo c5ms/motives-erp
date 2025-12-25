@@ -32,6 +32,7 @@ public class SupplierMaterialConverter {
             return null;
         }
         var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
+        var materialConverter = SpringUtil.getBean(MaterialConverter.class);
         return SupplierMaterialDto.builder()
             .id(supplierMaterial.getId())
             .name(supplierMaterial.getName())
@@ -53,6 +54,7 @@ public class SupplierMaterialConverter {
             .status(supplierMaterial.getStatus())
             .latestPrice(supplierMaterial.getLatestPrice())
             .supplier(supplierConverter.toVo(supplierMaterial.getSupplierId()).orElse(null))
+            .material(materialConverter.toVo(supplierMaterial.getMaterialId()).orElse(null))
             .build();
     }
 

@@ -135,7 +135,7 @@
         </tr>
         <tr>
             <td>供方：<span th:text="${contract.supplier != null ? contract.supplier.name : ''}">-</span></td>
-            <td>合同账期：<span th:text="${paymentMethodLabel != null ? paymentMethodLabel : '-'}">-</span></td>
+            <td>合同账期：<span th:text="${contract.contractTerm != null and !#strings.isEmpty(contract.contractTerm) ? contract.contractTerm : '-'}">-</span></td>
             <td>增值税率：<span th:text="${contract.taxRate != null ? #numbers.formatDecimal(contract.taxRate, 0, 2) : ''}">-</span>%</td>
             <td>签订日期：<span th:text="${today != null ? #temporals.format(today, 'yyyy-MM-dd') : ''}">-</span></td>
         </tr>
@@ -159,18 +159,19 @@
             </tr>
             </thead>
             <tbody>
-            <th:block th:with="aggregatedDetails=${contract.contractSummaryList != null ? contract.contractSummaryList : #lists.emptyList()}">
+            <th:block th:with="aggregatedDetails=${contractSummaries != null ? contractSummaries : #lists.emptyList()}">
                 <tr th:each="detail : ${aggregatedDetails}">
                     <td th:text="${detail.supplierMaterial != null ? (detail.supplierMaterial.invoiceName != null and !#strings.isEmpty(detail.supplierMaterial.invoiceName) ? detail.supplierMaterial.invoiceName : detail.supplierMaterial.name) : '-'}">-</td>
                     <td th:text="${detail.supplierMaterial != null and detail.supplierMaterial.supplierProductNo != null ? detail.supplierMaterial.supplierProductNo : '-'}">-</td>
-                    <td>-</td>
+                    <td th:text="${detail.supplierMaterialColor != null and !#strings.isEmpty(detail.supplierMaterialColor) ? detail.supplierMaterialColor : '-'}">-</td>
                     <td th:text="${detail.supplierMaterial != null and detail.supplierMaterial.width != null ? detail.supplierMaterial.width : '-'}">-</td>
                     <td th:text="${detail.supplierMaterial != null and detail.supplierMaterial.gramWeight != null ? #numbers.formatDecimal(detail.supplierMaterial.gramWeight, 2, 2) : '-'}">-</td>
                     <td th:text="${detail.supplierMaterial != null and detail.supplierMaterial.composition != null ? detail.supplierMaterial.composition : '-'}">-</td>
-                    <td th:text="${detail.unitLabel != null ? detail.unitLabel : '-'}">-</td>
+<!--                    <td th:text="${detail.unitLabel != null ? detail.unitLabel : '-'}">-</td>-->
+                    <td><!-- todo  设置采购合同的物料单位 --></td>
                     <td class="amount" th:text="${detail.quantity != null ? #numbers.formatDecimal(detail.quantity, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
                     <td class="amount" th:text="${detail.price != null ? #numbers.formatDecimal(detail.price, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
-                    <td class="amount" th:text="${detail.quantity != null and detail.price != null ? #numbers.formatDecimal(detail.quantity * detail.price, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
+                    <td class="amount" th:text="${detail.totalAmountWithTax != null ? #numbers.formatDecimal(detail.totalAmountWithTax, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(aggregatedDetails)}">
                     <td colspan="10">暂无货物明细</td>

@@ -1,10 +1,10 @@
 {
   "orderDate": "2024-06-02",
-  "styleNo": "STYLE-2024-113",
+  "styleNo": "SL-113",
   "styleDescription": "马甲 - 2024春季款",
   "orderType": "FOREIGN",
-  "customerOrderNo": "CUST-ORD-2024-113",
-  "customerOrderItemNo": "ITEM-003",
+  "customerOrderNo": "CST-113",
+  "customerOrderItemNo": "003",
   "budget": {
     "processingFee": 13.24,
     "materialFee": 19.23,

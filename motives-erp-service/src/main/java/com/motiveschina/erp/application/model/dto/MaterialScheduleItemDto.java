@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.model.dto;
 import com.motiveschina.erp.application.model.vo.MaterialPlanItemVo;
 import com.motiveschina.erp.application.model.vo.SalesOrderItemVo;
 import com.motiveschina.erp.application.model.vo.SupplierMaterialVo;
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -50,4 +51,10 @@ public class MaterialScheduleItemDto {
 
     @Schema(description = "供应商物料颜色")
     private String supplierMaterialColor;
+
+    @Schema(description = "供应商物料尺码")
+    private String supplierMaterialSize;
+
+    @Schema(description = "物料分类")
+    private MaterialCategory materialCategory;
 }

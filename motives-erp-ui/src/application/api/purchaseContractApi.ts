@@ -58,16 +58,8 @@ const purchaseContractApi = {
     return http.get<PurchaseOtherFeeDto[]>(`purchaseContract.listOtherFees?contractId=${contractId}`)
   },
 
-  submitOtherFee(feeId: number) {
-    return http.post<PurchaseOtherFeeDto>(`purchaseContract.submitOtherFee?feeId=${feeId}`)
-  },
-
-  revokeOtherFee(feeId: number) {
-    return http.post<PurchaseOtherFeeDto>(`purchaseContract.revokeOtherFee?feeId=${feeId}`)
-  },
-
-  listAvailableSalesOrderIds(contractId: number) {
-    return http.get<number[]>(`purchaseContract.listAvailableSalesOrderIds?contractId=${contractId}`)
+  listRelatedSalesOrders(contractId: number) {
+    return http.get<Array<import("@/application/model/dto/SalesOrderDto").default>>(`purchaseContract.listRelatedSalesOrders?contractId=${contractId}`)
   },
 };
 

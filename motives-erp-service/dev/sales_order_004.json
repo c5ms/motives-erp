@@ -1,10 +1,10 @@
 {
   "orderDate": "2024-05-26",
-  "styleNo": "STYLE-2024-104",
+  "styleNo": "SL-104",
   "styleDescription": "风衣 - 2025春夏款",
   "orderType": "FOREIGN",
-  "customerOrderNo": "CUST-ORD-2024-104",
-  "customerOrderItemNo": "ITEM-003",
+  "customerOrderNo": "CST-104",
+  "customerOrderItemNo": "003",
   "budget": {
     "processingFee": 48.61,
     "materialFee": 64.98,

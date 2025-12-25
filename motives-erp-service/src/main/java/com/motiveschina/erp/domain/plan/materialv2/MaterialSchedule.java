@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.plan.materialv2;
 
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.material.SupplierMaterial;
 import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
@@ -66,6 +67,13 @@ public class MaterialSchedule {
     @Column(name = "supplier_material_color", length = 50)
     private String supplierMaterialColor;
 
+    @Column(name = "supplier_material_size", length = 50)
+    private String supplierMaterialSize;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "material_category", length = 20)
+    private MaterialCategory materialCategory;
+
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount;
 
@@ -112,6 +120,7 @@ public class MaterialSchedule {
         this.plan = plan;
         this.salesOrderId = plan.getSalesOrderId();
         this.salesOrderMaterialId = plan.getSalesOrderMaterialId();
+        this.materialCategory = plan != null ? plan.getMaterialCategory() : null;
         return this;
     }
 
@@ -144,6 +153,16 @@ public class MaterialSchedule {
 
     public MaterialSchedule withSupplierMaterialColor(String supplierMaterialColor) {
         this.supplierMaterialColor = supplierMaterialColor;
+        return this;
+    }
+
+    public MaterialSchedule withSupplierMaterialSize(String supplierMaterialSize) {
+        this.supplierMaterialSize = supplierMaterialSize;
+        return this;
+    }
+
+    public MaterialSchedule withMaterialCategory(MaterialCategory materialCategory) {
+        this.materialCategory = materialCategory;
         return this;
     }
 

@@ -1,10 +1,10 @@
 {
   "orderDate": "2024-06-13",
-  "styleNo": "STYLE-2024-120",
+  "styleNo": "SL-120",
   "styleDescription": "T恤 - 2025春夏款",
   "orderType": "DOMESTIC",
-  "customerOrderNo": "CUST-ORD-2024-120",
-  "customerOrderItemNo": "ITEM-003",
+  "customerOrderNo": "CST-120",
+  "customerOrderItemNo": "003",
   "budget": {
     "processingFee": 31.74,
     "materialFee": 38.43,

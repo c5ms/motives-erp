@@ -25,7 +25,7 @@
               <span v-else class="text-gray-400">-</span>
             </el-table-column>
             <el-table-column label="物料" prop="material.name" width="150"/>
-            <el-table-column label="供应商物料" prop="supplierMaterial.name" min-width="280">
+            <el-table-column label="供应品名" prop="supplierMaterial.name" min-width="280">
               <template #default="{row: detail}">
                 <div v-if="parentRow.isEditing && canEdit" class="flex items-center gap-2">
                   <el-button size="small" type="primary" @click="openSupplierMaterialDialog(parentRow, detail)">选择</el-button>

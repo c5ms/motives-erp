@@ -1,10 +1,10 @@
 {
   "orderDate": "2024-01-04",
-  "styleNo": "STYLE-2024-105",
+  "styleNo": "SL-105",
   "styleDescription": "运动服 - 2024冬季款",
   "orderType": "FOREIGN",
-  "customerOrderNo": "CUST-ORD-2024-105",
-  "customerOrderItemNo": "ITEM-003",
+  "customerOrderNo": "CST-105",
+  "customerOrderItemNo": "003",
   "budget": {
     "processingFee": 28.04,
     "materialFee": 42.31,

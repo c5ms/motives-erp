@@ -4,6 +4,7 @@ import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.core.jpa.StringMapConverter;
+import com.motiveschina.erp.framework.dict.Dictionary;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -24,7 +25,7 @@ import java.util.Map;
 @Table(name = "com_biz_dict", uniqueConstraints = @UniqueConstraint(columnNames = {"dictionary", "code"}))
 @Getter
 @Setter
-public class BizDict extends AbstractDomainRoot {
+public class BizDict extends AbstractDomainRoot  {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
     public static final ErrorCode DUPLICATE_CODE = SimpleErrorCode.of("DUPLICATE_CODE", "同一字典下的编码不能重复");
 
