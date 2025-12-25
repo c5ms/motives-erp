@@ -29,9 +29,7 @@
       <div v-if="contractDetail.data.items && contractDetail.data.items.length > 0">
         <div class="text-lg font-semibold mb-2 border-b border-b-gray-300">合同项目</div>
         <el-table :data="contractDetail.data.items" border>
-          <el-table-column label="订单编号" prop="salesOrder.no" width="120" v-slot="{row}">
-            <sales-order-detail-link v-if="row.salesOrder?.no" :no="row.salesOrder.no"/>
-          </el-table-column>
+          <el-table-column label="订单编号" prop="salesOrder.no" width="120" />
           <el-table-column label="客户订单号" width="150" v-slot="{row}">
             {{ row.salesOrder?.customerOrderNo || '-' }}{{ row.salesOrder?.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '' }}
           </el-table-column>

@@ -95,7 +95,7 @@
         <el-tab-pane label="采购项目">
           <purchase-contract-items v-if="contractDetail.data" :items="contractDetail.data.items || []" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :currency="contractDetail.data.currency" :supplier-name="contractDetail.data.supplier?.shortName" @saved="loadContract"/>
         </el-tab-pane>
-        <el-tab-pane label="其他费用">
+        <el-tab-pane label="其他费用(开发中)">
           <purchase-contract-other-fees v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
         </el-tab-pane>
         <el-tab-pane label="合同汇总">
@@ -104,7 +104,7 @@
         <el-tab-pane label="合同文件">
           <purchase-contract-file v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
         </el-tab-pane>
-        <el-tab-pane label="送货通知">
+        <el-tab-pane label="送货通知(开发中)">
           <purchase-contract-delivery-notes v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
         </el-tab-pane>
       </el-tabs>

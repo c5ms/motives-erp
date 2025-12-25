@@ -26,7 +26,7 @@
       <template #data>
         <el-table height="100%" row-key="id" border :data="scheduleGrid.rows" highlight-current-row show-overflow-tooltip>
           <el-table-column type="expand" width="50" v-slot="{row}">
-            <div class="p-4 pl-12 float-right ">
+            <div class="p-4">
               <material-schedule-items :items="row.items" disabled :currency="row.currency"/>
             </div>
           </el-table-column>

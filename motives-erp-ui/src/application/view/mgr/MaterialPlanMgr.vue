@@ -38,12 +38,12 @@
       <template #data>
         <el-table height="100%" row-key="id" :data="materialPlanGrid.rows" highlight-current-row show-overflow-tooltip :show-header="false">
           <el-table-column type="expand" v-slot="{row}">
-            <div class="p-4 pl-30 bg-blue-100">
+            <div class="p-2 bg-blue-100">
               <material-schedules :plan="row" @changed="handleRefreshSchedule(row)"/>
             </div>
           </el-table-column>
           <el-table-column label="ID" prop="id" width="60" class-name="text-2xl" align="center"/>
-          <el-table-column label="订单" v-slot="{row}">
+          <el-table-column label="订单" width="550" v-slot="{row}">
             <sales-order-summary :sales-order="row.salesOrder" :customer="row.customer"/>
           </el-table-column>
           <el-table-column label="物料" v-slot="{row}">

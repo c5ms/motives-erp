@@ -22,7 +22,7 @@
         </template>
         <div class="space-y-2">
           <production-schedule-chart :schedules="schedules"/>
-          <el-table height="auto" row-key="id" border :data="schedules" highlight-current-row show-overflow-tooltip @row-click="handleSelectSchedule" :row-class-name="getRowClassName">
+          <el-table  row-key="id" border :data="schedules" highlight-current-row show-overflow-tooltip @row-click="handleSelectSchedule" :row-class-name="getRowClassName">
             <el-table-column label="#" prop="id" width="60" align="center"/>
             <el-table-column label="工厂" prop="factory.shortName" v-slot="{row}">
               <span class="font-semibold text-blue-500">{{ row.factory?.shortName || '-' }}</span>
@@ -56,7 +56,8 @@
         </template>
         <el-form ref="scheduleFormRef" :model="scheduleEditor.data" label-width="7em" @submit.prevent>
           <el-form-item label="生产工厂" prop="factoryId" :rules="[{required: true, message: '请选择工厂', trigger: 'change'}]">
-            <factory-select v-model="scheduleEditor.data.factoryId" placeholder="请选择工厂" :disabled="scheduleEditor.isEdit || !canSchedule"/>
+            <factory-select v-if="scheduleEditor.isCreate" v-model="scheduleEditor.data.factoryId" placeholder="请选择工厂" :disabled="scheduleEditor.isEdit || !canSchedule"/>
+            <span v-else>{{scheduleEditor.data.factory?.shortName || '-'}}</span>
           </el-form-item>
           <el-form-item label="工厂交期" prop="deliveryDate" :rules="[{required: true, message: '请选择工厂交期', trigger: 'change'}]">
             <el-date-picker v-model="scheduleEditor.data.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择交期" :disabled="scheduleEditor.isEdit || !canSchedule"/>
@@ -72,8 +73,8 @@
           </el-form-item>
           <el-form-item label="排产项目" v-if="scheduleEditor.data.items && scheduleEditor.data.items.length > 0">
             <el-table :data="scheduleEditor.data.items" border stripe >
-              <el-table-column label="颜色" prop="salesOrderItem.color" width="60" align="center" class-name="font-semibold"/>
-              <el-table-column label="尺码" prop="salesOrderItem.size" width="60" align="center" class-name="font-semibold"/>
+              <el-table-column label="颜色" prop="salesOrderItem.color" width="100" align="center" class-name="font-semibold"/>
+              <el-table-column label="尺码" prop="salesOrderItem.size" width="150" align="center" class-name="font-semibold"/>
               <el-table-column label="订单数量" prop="salesOrderItem.totalQuantity" width="80" align="right" class-name="text-gray-600"/>
               <el-table-column label="已排数量" prop="planItem.scheduled" width="80" align="right" class-name="text-blue-500"/>
               <el-table-column label="待排数量" width="80" align="right" v-slot="{row}" class-name="text-orange-600 font-semibold">

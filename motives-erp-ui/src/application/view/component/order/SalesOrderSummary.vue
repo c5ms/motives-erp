@@ -2,11 +2,9 @@
   <div class="bg-green-50 rounded p-2  border border-gray-300">
     <div class="items-center grid grid-cols-3 gap-1">
       <div class="flex items-center">
-<!--        <span class="text-gray-500  flex-shrink-0">订单编号：</span>-->
-        <sales-order-detail-link v-if="salesOrder?.no" :no="salesOrder.no"/>
-        <span v-else class="text-gray-400">-</span>
+        <sales-order-detail-link :no="salesOrder.no"/>
       </div>
-      <div class="flex items-center" >
+      <div class="flex items-center">
         <span v-if="customer" class="text-gray-500  flex-shrink-0">客户：</span>
         <span v-if="customer">{{ customer?.shortName }}</span>
       </div>
@@ -16,7 +14,7 @@
       </div>
       <div class="flex items-center">
         <span class="text-gray-500  flex-shrink-0">款号：</span>
-        <span class="font-bold">{{ salesOrder?.styleNo || '-' }}</span>
+        <span class="text-orange-600 font-semibold">{{ salesOrder?.styleNo || '-' }}</span>
       </div>
       <div class="flex items-center">
         <span class="text-gray-500  flex-shrink-0">交期：</span>
@@ -36,7 +34,7 @@ import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderD
 import type CustomerVo from "@/application/model/vo/CustomerVo.ts";
 
 defineProps<{
-  salesOrder?: SalesOrderVo;
+  salesOrder: SalesOrderVo;
   customer?: CustomerVo;
 }>();
 </script>

@@ -18,7 +18,7 @@
         <span>{{ row.item.customerOrderNo + '' + (row.item.customerOrderItemNo ? '-' + row.item.customerOrderItemNo : '') }} </span>
       </el-table-column>
       <el-table-column label="款号" prop="item.styleNo" width="100"/>
-      <el-table-column label="颜色" prop="item.colors" width="120" :formatter="appGridFormatter.array()"/>
+      <el-table-column label="颜色" prop="item.colors"  :formatter="appGridFormatter.array()"/>
       <el-table-column label="件数" prop="item.totalQuantity" width="60" align="right" :formatter="appGridFormatter.number()"/>
       <el-table-column label="单价" prop="item.unitPrice" width="100" v-slot="{row}" align="right">
         <span v-if="row.item.unitPrice">{{ Utils.formatter.money(row.item.unitPrice, {currency: row.item.currency}) }}</span>

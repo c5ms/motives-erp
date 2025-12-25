@@ -1,7 +1,7 @@
 <template>
   <div class="p-4">
     <el-table :data="items" border stripe size="small" empty-text="暂无采购项目">
-      <el-table-column label="订单项目" width="200" align="left" v-slot="{row}">
+      <el-table-column label="订单项目"  align="left" v-slot="{row}">
         <span class="font-semibold">{{ formatOrderItem(row.salesOrderItem) }}</span>
       </el-table-column>
       <el-table-column label="需求颜色" width="100" align="left" v-slot="{row}">

@@ -71,7 +71,7 @@ public class SalesOrderService {
                     item.setColor(ColorUtils.normalizeChineseColor(dt.getColor()));
                     item.setColorEn(ColorUtils.normalizeEnglishColor(dt.getColorEn()));
                     item.setColorCode(ColorUtils.normalizeColorCode(dt.getColorCode()));
-                    item.setSize(SizeUtils.normalizeAndUpperCase(dt.getSize()));
+                    item.setSize(dt.getSize());
                     item.setOriginalQuantity(dt.getOriginalQuantity());
                     item.setCuttingQuantity(dt.getCuttingQuantity());
                     item.setRemark(dt.getRemark());
@@ -136,7 +136,7 @@ public class SalesOrderService {
             item.setColor(ColorUtils.normalizeChineseColor(dto.getColor()));
             item.setColorEn(ColorUtils.normalizeEnglishColor(dto.getColorEn()));
             item.setColorCode(ColorUtils.normalizeColorCode(dto.getColorCode()));
-            item.setSize(SizeUtils.normalizeAndUpperCase(dto.getSize()));
+            item.setSize(dto.getSize());
             item.setOriginalQuantity(dto.getOriginalQuantity());
             item.setCuttingQuantity(dto.getCuttingQuantity());
             item.setRemark(dto.getRemark());

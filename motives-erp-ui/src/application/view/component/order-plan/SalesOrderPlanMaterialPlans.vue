@@ -10,7 +10,7 @@
       <el-table-column type="expand" width="50"  v-slot="{row}">
           <div class="p-4 pl-12 bg-sky-100">
             <el-table :data="row.items || []" border size="small" empty-text="该计划为空">
-              <el-table-column label="订单项" width="180" v-slot="{row: item}">
+              <el-table-column label="订单项" width="400" v-slot="{row: item}">
                 <div v-if="item.salesOrderItem" class="space-x-1 flex">
                   <span>{{ item.salesOrderItem.color || '-' }}</span>
                   <span>-</span>
@@ -31,7 +31,7 @@
               <el-table-column label="采购进度" prop="acquiredQty" width="200" align="right" :formatter="appGridFormatter.number(2)" v-slot="{row: item}">
                 <progress-line :value="item.acquiredQty || 0" :total="item.demandQty || 0" warning-if-overflow/>
               </el-table-column>
-              <el-table-column label="未采" prop="pendingQty" width="60" align="right" :formatter="appGridFormatter.number(2)"/>
+              <el-table-column label="未采" prop="pendingQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
             </el-table>
           </div>
       </el-table-column>

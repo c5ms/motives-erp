@@ -22,7 +22,7 @@
         </template>
         <div class="space-y-2">
           <production-report-chart :reports="reports"/>
-          <el-table height="auto" row-key="id" border :data="reports" highlight-current-row show-overflow-tooltip @row-click="handleSelectReport">
+          <el-table  row-key="id" border :data="reports" highlight-current-row show-overflow-tooltip @row-click="handleSelectReport">
             <el-table-column label="#" prop="id" width="60" align="center"/>
             <el-table-column label="日期" prop="reportDate" width="110" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
             <el-table-column label="工厂" prop="factory.shortName"/>
@@ -63,8 +63,8 @@
           </el-form-item>
           <el-form-item label="项目" v-if="reportEditor.data.items && reportEditor.data.items.length > 0">
             <el-table :data="reportEditor.data.items" border stripe size="small">
-              <el-table-column label="颜色" prop="salesOrderItem.color" width="90" align="center" class-name="font-semibold"/>
-              <el-table-column label="尺码" prop="salesOrderItem.size" width="80" align="center" class-name="font-semibold"/>
+              <el-table-column label="颜色" prop="salesOrderItem.color" width="100" align="center" class-name="font-semibold"/>
+              <el-table-column label="尺码" prop="salesOrderItem.size" width="150" align="center" class-name="font-semibold"/>
               <el-table-column label="生产数量" prop="quantity" min-width="80" align="left">
                 <template #default="{row}">
                   <el-input-number v-model="row.quantity" :step="1" :min="0"  :disabled="!canEdit"/>

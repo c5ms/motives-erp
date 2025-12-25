@@ -1,14 +1,13 @@
 <template>
-  <div class="bg-green-50 rounded p-2 overflow-hidden border border-green-200">
+  <div class="bg-green-50 rounded p-2 overflow-hidden border border-gray-300">
     <div class=" items-center grid grid-cols-4 gap-1">
       <div class="flex items-center">
-        <span class="text-gray-500  ">部位：</span>
+        <span class="text-gray-500">部位：</span>
         <span>{{ plan.salesOrderMaterial?.part || '-' }}</span>
       </div>
-      <div class="flex items-center col-span-3">
+      <div class="flex items-center col-span-2">
         <span class="text-gray-500">物料：</span>
-        <span class="font-bold">{{ plan.material?.name || '-' }}</span>
-
+        <span class="text-orange-600 font-semibold">{{ plan.material?.name || '-' }}</span>
         <span>(</span>
         <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="plan.salesOrderMaterial?.category" plain/>
         <span class="inline-block mx-1">-</span>
@@ -26,7 +25,7 @@
       </div>
       <div class="flex items-center ">
         <span class="text-gray-500">成分：</span>
-        <span class="font-bold">{{ plan.salesOrderMaterial?.composition }}</span>
+        <span class="text-sm">{{ plan.salesOrderMaterial?.composition }}</span>
       </div>
     </div>
   </div>
