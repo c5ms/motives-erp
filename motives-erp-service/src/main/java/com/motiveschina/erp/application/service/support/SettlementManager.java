@@ -6,6 +6,8 @@ import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseItem;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseOrder;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseOtherFee;
+import com.motiveschina.erp.domain.purchasev2.PurchaseContract;
+import com.motiveschina.erp.domain.purchasev2.PurchaseOtherFee;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,6 +18,8 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static com.motiveschina.erp.domain.common.material.MaterialCategory.FABRIC;
+
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -24,22 +28,19 @@ public class SettlementManager {
 
     private final SettlementRepository settlementRepository;
 
-    /**
-     * 创建结算项
-     * @param materialPurchaseOrder
-     */
+
     @Transactional(rollbackFor = Exception.class)
-    public void generateSettlement(MaterialPurchaseOrder materialPurchaseOrder) {
-        AssertionUtils.must(materialPurchaseOrder != null && materialPurchaseOrder.getId() != null, Settlement.SETTLEMENT_ERROR);
+    public void generateSettlement(PurchaseContract contract) {
+        AssertionUtils.must(contract != null && contract.getId() != null, Settlement.SETTLEMENT_ERROR);
         //判断是否已经生成过结算项
         var existed = settlementRepository.queryOne(SettlementFilter.builder()
-            .purchaseOrderId(materialPurchaseOrder.getId())
+            .purchaserId(contract.getId())
             .build());
         //如果已经生成,幂等跳出
         if (existed.isPresent()) {
             return;
         }
-        var settlement = buildSettlement(materialPurchaseOrder);
+        var settlement = buildSettlement(contract);
         settlementRepository.save(settlement);
     }
 
@@ -51,29 +52,29 @@ public class SettlementManager {
     public void invalidateSettlement(MaterialPurchaseOrder order) {
         AssertionUtils.must(order != null && order.getId() != null, Settlement.SETTLEMENT_ERROR);
         var filter = SettlementFilter.builder()
-            .purchaseOrderId(order.getId())
+            .purchaserId(order.getId())
             .build();
         var settlement = settlementRepository.queryOne(filter).orElseThrow(Settlement.SETTLEMENT_NOT_EXIST::toException);
         settlement.invalidate();
         settlementRepository.save(settlement);
     }
 
-    private Settlement buildSettlement(MaterialPurchaseOrder order) {
+    private Settlement buildSettlement(PurchaseContract contract) {
         //结算项类型匹配
-        var type = resolveType(order.getMaterialCategory());
+        var type = resolveType(contract.getMaterialCategory());
         AssertionUtils.must(type != null, Settlement.SETTLEMENT_TYPE_ERROR);
 
         var settlement = new Settlement();
-        settlement.setPurchaseOrderId(order.getId());
-        settlement.setPurchaseOrderNo(order.getNo().toString());
-        settlement.setPurchaseContractNo(order.getMaterialPurchaseContract().getCustomContractNo());
-        var fee =  settlement.getFee();
-        fee.setContractAmount(order.getMaterialPurchaseOrderFee().getTotalAmountWithTax());
-        BigDecimal otherFee = order.getOtherFees().stream()
-            .map(MaterialPurchaseOtherFee::getOtherFee)
+        settlement.setPurchaserId(contract.getId());
+        settlement.setPurchaseContractNo(contract.getNo().toString());
+        settlement.setPurchaseCustomContractNo(contract.getCustomContractNo());
+        var fee = settlement.getFee();
+        fee.setContractAmount(contract.getPurchaseFee().getTotalAmountWithTax());
+        BigDecimal otherFee = contract.getOtherFees().stream()
+            .map(PurchaseOtherFee::getOtherFee)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         fee.setOtherAmount(otherFee);
-        fee.setTotalAmount(fee.getContractAmount().add(fee.getOtherAmount()));
+        fee.setTotalAmount(fee.getContractAmount());
         fee.setSettlementAmount(BigDecimal.ZERO);
         fee.setDeductionAmount(BigDecimal.ZERO);
         fee.setAdditionAmount(BigDecimal.ZERO);
@@ -85,12 +86,12 @@ public class SettlementManager {
         }
         settlement.setOtherFeeSettled(Boolean.FALSE);
         settlement.setType(type);
-        settlement.setCurrency(order.getCurrency());
-        settlement.setPaymentMethod(order.getMaterialPurchaseContract().getPaymentMethod());
+        settlement.setCurrency(contract.getCurrency());
+        settlement.setPaymentMethod(contract.getPaymentMethod());
         settlement.setStatus(SettlementStatus.PENDING);
-        if (CollectionUtils.isNotEmpty(order.getItems())) {
+        if (CollectionUtils.isNotEmpty(contract.getItems())) {
             List<SettlementItem> allSettlementItems = Lists.newArrayList();
-            order.getItems().forEach(item -> {
+            contract.getItems().forEach(item -> {
                 if (CollectionUtils.isNotEmpty(item.getDetails())) {
                     allSettlementItems.addAll(buildItem(settlement, item));
                 }
@@ -105,7 +106,7 @@ public class SettlementManager {
                 SettlementItem settlementItem = new SettlementItem();
                 settlementItem.setSalesOrderId(detail.getSalesOrderId());
                 settlementItem.setSettlement(settlement);
-                settlementItem.setPurchaseOrderItemId(detail.getId());
+                settlementItem.setPurchaseItemId(detail.getId());
                 settlementItem.setSettledQuantity(BigDecimal.ZERO);
                 return settlementItem;
             })
