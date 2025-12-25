@@ -182,18 +182,17 @@ public class PurchaseContractService {
     @Transactional(readOnly = true)
     public List<MaterialSchedule> queryAvailableSchedules(Long contractId) {
         var contract = purchaseContractRepository.require(contractId);
-        var allSchedules = materialScheduleRepository.findBySupplierIdAndContracted(contract.getSupplier().getId(), false);
 
-        var filteredSchedules = allSchedules;
-        
+        var filteredSchedules = materialScheduleRepository.findBySupplierIdAndContracted(contract.getSupplier().getId(), false);
+
         if (contract.getCustomer() != null) {
             filteredSchedules = filteredSchedules.stream()
-                .filter(schedule -> schedule.getPlan() != null 
+                .filter(schedule -> schedule.getPlan() != null
                     && schedule.getPlan().getCustomer() != null
                     && Objects.equals(schedule.getPlan().getCustomer().getId(), contract.getCustomer().getId()))
                 .collect(Collectors.toList());
         }
-        
+
         if (contract.getMaterialCategory() != null) {
             filteredSchedules = filteredSchedules.stream()
                 .filter(schedule -> contract.getMaterialCategory().equals(schedule.getMaterialCategory()))
