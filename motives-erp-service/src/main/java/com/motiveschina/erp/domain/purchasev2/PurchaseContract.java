@@ -144,7 +144,6 @@ public class PurchaseContract extends AbstractDomainRoot {
     @Column(name = "light_source", length = 50)
     private String lightSource;
 
-
     /**
      * 采购费用
      */

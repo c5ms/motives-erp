@@ -52,7 +52,6 @@ public class MaterialPurchaseOrderService {
     private final MaterialPurchaseContractGenerator materialPurchaseContractGenerator;
     private final FileManager fileManager;
     private final SettlementManager settlementManager;
-    private final MaterialPurchaseHistoryRepository materialPurchaseHistoryRepository;
     private final MaterialPurchaseOtherFeeRepository materialPurchaseOtherFeeRepository;
 
     @Transactional(rollbackFor = Exception.class)
@@ -388,7 +387,7 @@ public class MaterialPurchaseOrderService {
         var contract = Optional.ofNullable(order.getMaterialPurchaseContract())
             .orElseThrow(() -> new IllegalArgumentException("加工合同不存在"));
         contract.submit();
-        settlementManager.generateSettlement(order);
+        //settlementManager.generateSettlement(order.getMaterialPurchaseContract());
         materialPurchaseOrderRepository.save(order);
 
 

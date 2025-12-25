@@ -7,6 +7,7 @@ import com.motiveschina.erp.domain.purchase.MaterialPurchaseItem;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseOrder;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseOtherFee;
 import com.motiveschina.erp.domain.purchasev2.PurchaseContract;
+import com.motiveschina.erp.domain.purchasev2.PurchaseContractSummary;
 import com.motiveschina.erp.domain.purchasev2.PurchaseOtherFee;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -44,15 +45,12 @@ public class SettlementManager {
         settlementRepository.save(settlement);
     }
 
-    /**
-     * 废除结算项
-     * @param order
-     */
+
     @Transactional(rollbackFor = Exception.class)
-    public void invalidateSettlement(MaterialPurchaseOrder order) {
-        AssertionUtils.must(order != null && order.getId() != null, Settlement.SETTLEMENT_ERROR);
+    public void invalidateSettlement(PurchaseContract contract) {
+        AssertionUtils.must(contract != null && contract.getId() != null, Settlement.SETTLEMENT_ERROR);
         var filter = SettlementFilter.builder()
-            .purchaserId(order.getId())
+            .purchaserId(contract.getId())
             .build();
         var settlement = settlementRepository.queryOne(filter).orElseThrow(Settlement.SETTLEMENT_NOT_EXIST::toException);
         settlement.invalidate();
@@ -89,28 +87,22 @@ public class SettlementManager {
         settlement.setCurrency(contract.getCurrency());
         settlement.setPaymentMethod(contract.getPaymentMethod());
         settlement.setStatus(SettlementStatus.PENDING);
-        if (CollectionUtils.isNotEmpty(contract.getItems())) {
+        if (CollectionUtils.isNotEmpty(contract.getSummaries())) {
             List<SettlementItem> allSettlementItems = Lists.newArrayList();
-            contract.getItems().forEach(item -> {
-                if (CollectionUtils.isNotEmpty(item.getDetails())) {
-                    allSettlementItems.addAll(buildItem(settlement, item));
-                }
+            contract.getSummaries().forEach(item -> {
+                    allSettlementItems.add(buildItem(settlement, item));
             });
             settlement.setItems(allSettlementItems);
         }
         return settlement;
     }
-    private List<SettlementItem> buildItem(Settlement settlement, MaterialPurchaseItem item) {
-        return item.getDetails().stream()
-            .map(detail -> {
+    private SettlementItem buildItem(Settlement settlement, PurchaseContractSummary item) {
                 SettlementItem settlementItem = new SettlementItem();
-                settlementItem.setSalesOrderId(detail.getSalesOrderId());
+                settlementItem.setSalesOrderId(item.getSalesOrderId());
                 settlementItem.setSettlement(settlement);
-                settlementItem.setPurchaseItemId(detail.getId());
+                settlementItem.setPurchaseItemId(item.getId());
                 settlementItem.setSettledQuantity(BigDecimal.ZERO);
                 return settlementItem;
-            })
-            .collect(Collectors.toList());
     }
 
     private SettlementBizType resolveType(MaterialCategory category) {
