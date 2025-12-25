@@ -4,6 +4,7 @@ import com.motiveschina.erp.domain.common.clause.Clause;
 import com.motiveschina.erp.domain.common.company.CompanyProfile;
 import com.motiveschina.erp.domain.common.file.SysFile;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.plan.materialv2.MaterialSchedule;
 import com.motiveschina.erp.domain.plan.materialv2.MaterialScheduleItem;
@@ -46,6 +47,13 @@ public class PurchaseContract extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supplier_id", nullable = false)
     private Supplier supplier;
+
+    /**
+     * 客户
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id", nullable = false)
+    private Customer customer;
 
     /**
      * 税率
@@ -218,6 +226,10 @@ public class PurchaseContract extends AbstractDomainRoot {
                 continue;
             }
             AssertionUtils.must(Objects.equals(schedule.getSupplier().getId(), this.supplier.getId()), INVALID_STATUS);
+            AssertionUtils.must(this.customer != null && schedule.getPlan() != null 
+                && schedule.getPlan().getCustomer() != null
+                && Objects.equals(schedule.getPlan().getCustomer().getId(), this.customer.getId()), 
+                INVALID_STATUS.message("物料计划的客户必须与采购合同的客户一致"));
 
             var contractItem = new PurchaseContractItem();
             contractItem.setPurchaseContract(this);

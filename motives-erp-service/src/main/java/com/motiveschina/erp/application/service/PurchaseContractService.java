@@ -9,6 +9,7 @@ import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.clause.ClauseRepository;
 import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
+import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.common.partner.SupplierRepository;
 import com.motiveschina.erp.domain.order.SalesOrder;
 import com.motiveschina.erp.domain.order.SalesOrderRepository;
@@ -36,6 +37,7 @@ public class PurchaseContractService {
     private final PurchaseContractRepository purchaseContractRepository;
     private final MaterialScheduleRepository materialScheduleRepository;
     private final SupplierRepository supplierRepository;
+    private final CustomerRepository customerRepository;
     private final CompanyProfileRepository companyProfileRepository;
     private final ClauseRepository clauseRepository;
     private final PurchaseContractGenerator purchaseContractGenerator;
@@ -63,7 +65,16 @@ public class PurchaseContractService {
         if (contract.isNew()) {
             var supplier = supplierRepository.require(dto.getSupplierId());
             contract.setSupplier(supplier);
+            if (dto.getCustomerId() != null) {
+                var customer = customerRepository.require(dto.getCustomerId());
+                contract.setCustomer(customer);
+            }
             contract.setNo(ServiceUtils.nextNo(NoType.PURCHASE_CONTRACT));
+        } else {
+            if (dto.getCustomerId() != null) {
+                var customer = customerRepository.require(dto.getCustomerId());
+                contract.setCustomer(customer);
+            }
         }
 
         if (dto.getCompanyProfileId() != null) {
@@ -171,11 +182,19 @@ public class PurchaseContractService {
     @Transactional(readOnly = true)
     public List<MaterialSchedule> queryAvailableSchedules(Long contractId) {
         var contract = purchaseContractRepository.require(contractId);
-        var allSchedules = materialScheduleRepository.findBySupplierIdAndContracted(contract.getSupplier().getId(), false);
 
-        var filteredSchedules = allSchedules;
+        var filteredSchedules = materialScheduleRepository.findBySupplierIdAndContracted(contract.getSupplier().getId(), false);
+
+        if (contract.getCustomer() != null) {
+            filteredSchedules = filteredSchedules.stream()
+                .filter(schedule -> schedule.getPlan() != null
+                    && schedule.getPlan().getCustomer() != null
+                    && Objects.equals(schedule.getPlan().getCustomer().getId(), contract.getCustomer().getId()))
+                .collect(Collectors.toList());
+        }
+
         if (contract.getMaterialCategory() != null) {
-            filteredSchedules = allSchedules.stream()
+            filteredSchedules = filteredSchedules.stream()
                 .filter(schedule -> contract.getMaterialCategory().equals(schedule.getMaterialCategory()))
                 .collect(Collectors.toList());
         }

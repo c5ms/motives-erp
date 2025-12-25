@@ -38,6 +38,7 @@ public class PurchaseContractConverter {
         }
 
         var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
+        var customerConverter = SpringUtil.getBean(CustomerConverter.class);
         var companyProfileConverter = SpringUtil.getBean(CompanyProfileConverter.class);
         var sysFileConverter = SpringUtil.getBean(SysFileConverter.class);
         var clauseConverter = SpringUtil.getBean(ClauseConverter.class);
@@ -60,6 +61,8 @@ public class PurchaseContractConverter {
             .no(contract.getNo())
             .supplierId(contract.getSupplier() != null ? contract.getSupplier().getId() : null)
             .supplier(supplierConverter.toVo(contract.getSupplier() != null ? contract.getSupplier().getId() : null).orElse(null))
+            .customerId(contract.getCustomer() != null ? contract.getCustomer().getId() : null)
+            .customer(customerConverter.toVo(contract.getCustomer() != null ? contract.getCustomer().getId() : null).orElse(null))
             .contractFileId(contract.getContractFile() != null ? contract.getContractFile().getId() : null)
             .contractFile(sysFileConverter.toDto(contract.getContractFile()))
             .status(contract.getStatus())

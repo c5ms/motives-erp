@@ -26,6 +26,10 @@
                 <supplier-select v-if="contractDetail.isEditing" v-model="contractDetail.data.supplierId" placeholder="请选择供应商" :disabled="true"/>
                 <span v-else>{{ contractDetail.data.supplier?.name || '-' }}</span>
               </el-form-item>
+              <el-form-item label="客户" prop="customerId" :rules="[{required:true,message:'客户必填'}]">
+                <customer-select v-if="contractDetail.isEditing" v-model="contractDetail.data.customerId" placeholder="请选择客户" :disabled="!!contractDetail.data?.id"/>
+                <span v-else>{{ contractDetail.data.customer?.name || '-' }}</span>
+              </el-form-item>
               <el-form-item label="状态" prop="status">
                 <app-dict-render :dictionary="SysDictionary.PurchaseContractStatus" :value="contractDetail.data.status"/>
               </el-form-item>
@@ -129,6 +133,7 @@ import {get} from "@vueuse/core";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import purchaseContractUtils from "@/application/service/PurchaseContractService.ts";
 import SupplierSelect from "@/application/view/component/select/SupplierSelect.vue";
+import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
 import CompanyProfileSelect from "@/application/view/component/select/CompanyProfileSelect.vue";
 import utils from "@/framework/util/Utils.ts";
 import type CompanyProfileDto from "@/application/model/dto/CompanyProfileDto.ts";

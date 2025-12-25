@@ -27,6 +27,7 @@
         <el-table height="100%" row-key="id" border :data="contractGrid.rows" highlight-current-row show-overflow-tooltip>
           <el-table-column label="合同编号" prop="no" width="140" :formatter="appGridFormatter.link(handleOpenContract)"/>
           <el-table-column label="供应商" prop="supplier.name" width="120"/>
+          <el-table-column label="客户" prop="customer.name" width="120"/>
           <el-table-column label="物料类别" prop="materialCategory" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
           <el-table-column label="采购方式" prop="purchaseType" width="120" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchaseType)"/>
           <el-table-column label="采购目的" prop="purpose" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchasePurpose)"/>
@@ -62,6 +63,9 @@
         <div class=" p-4 pr-8">
           <el-form-item label="供应商" prop="supplierId" :rules="[{required:true,message:'供应商必填'}]">
             <supplier-select v-model="contractCreator.data.supplierId" :disabled="contractCreator.isEdit" placeholder="请选择供应商"/>
+          </el-form-item>
+          <el-form-item label="客户" prop="customerId" :rules="[{required:true,message:'客户必填'}]">
+            <customer-select v-model="contractCreator.data.customerId" :disabled="contractCreator.isEdit" placeholder="请选择客户"/>
           </el-form-item>
           <el-form-item label="公司抬头" prop="companyProfileId" :rules="[{required:true,message:'公司抬头必填'}]">
             <company-profile-select v-model="contractCreator.data.companyProfileId" :disabled="contractCreator.isEdit" placeholder="请选择公司抬头"/>
@@ -122,6 +126,7 @@ import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import PurchaseContractEdit from "@/application/view/component/purchase-contract/PurchaseContractEdit.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import SupplierSelect from "@/application/view/component/select/SupplierSelect.vue";
+import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
 import CompanyProfileSelect from "@/application/view/component/select/CompanyProfileSelect.vue";
 import ClauseSelect from "@/application/view/component/select/ClauseSelect.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
