@@ -36,7 +36,6 @@ public class QuotationService {
             .orElseGet(Quotation::new);
 
         if (quotation.isNew()) {
-            quotation.setCustomer(customerRepository.require(dto.getCustomerId()));
             quotation.setNo(serialManager.nextSerialNumberString(NoType.QUOTATION));
             quotation.setStatus(QuotationStatus.DRAFT);
 
@@ -54,6 +53,7 @@ public class QuotationService {
             }
         }
 
+        quotation.setCustomer(customerRepository.require(dto.getCustomerId()));
         quotation.setSeason(dto.getSeason());
         quotation.setStyleNo(dto.getStyleNo());
         quotation.setProductName(dto.getProductName());
