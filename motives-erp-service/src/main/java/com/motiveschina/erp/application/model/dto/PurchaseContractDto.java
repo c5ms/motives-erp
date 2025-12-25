@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.ClauseVo;
 import com.motiveschina.erp.application.model.vo.CompanyProfileVo;
+import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.purchasev2.PurchaseContractStatus;
@@ -40,6 +41,12 @@ public class PurchaseContractDto {
 
     @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo supplier;
+
+    @Schema(description = "客户ID")
+    private Long customerId;
+
+    @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CustomerVo customer;
 
     @Schema(description = "合同文件ID")
     private Long contractFileId;
