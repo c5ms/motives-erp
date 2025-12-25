@@ -5,8 +5,8 @@ import type SettlementOrderDto from "./SettlementOrderDto";
 export default interface PurchaseSettlementDto {
   id?: number;
   version?: number;
-  purchaseOrderId?: number;
-  purchaseOrderNo?: string;
+  purchaserId?: number;
+  purchaseCustomContractNo?: string;
   purchaseContractNo?: string;
   supplier?: SupplierVo | null;
   customer?: CustomerVo | null;

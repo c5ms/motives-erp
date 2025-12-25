@@ -29,11 +29,11 @@ public class PurchaseSettlementDto {
     private Long version;
 
     @Schema(description = "采购单ID")
-    private Long purchaseOrderId;
+    private Long purchaserId;
 
-    @Schema(description = "采购单号")
-    @Size(max = 50, message = "采购单号长度不能超过50个字符")
-    private String purchaseOrderNo;
+    @Schema(description = "客户合同号")
+    @Size(max = 50, message = "客户合同号长度不能超过50个字符")
+    private String purchaseCustomContractNo;
 
     @Schema(description = "采购单合同号")
     @Size(max = 50, message = "采购单合同号长度不能超过50个字符")

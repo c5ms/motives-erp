@@ -33,21 +33,21 @@ public class SettlementOrderItem extends AbstractDomainRoot {
     /**
      * 采购明细ID
      */
-    @Column(name = "purchase_order_item_id")
-    private Long purchaseOrderItemId;
+    @Column(name = "purchase_item_id")
+    private Long purchaseItemId;
 
 
     /**
      * 生产明细ID
      */
-    @Column(name = "production_order_item_id")
-    private Long productionOrderItemId;
+    @Column(name = "production_item_id")
+    private Long productionItemId;
 
     /**
      * 出运明细ID
      */
-    @Column(name = "delivery_order_item_id")
-    private Long deliveryOrderItemId;
+    @Column(name = "delivery_item_id")
+    private Long deliveryItemId;
 
     /**
      * 结算单价

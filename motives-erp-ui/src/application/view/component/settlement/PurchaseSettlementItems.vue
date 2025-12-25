@@ -258,7 +258,7 @@ const saveAll = async () => {
       settlementOrderId: props.settlementOrderId,
       items: validItems.map((item: PurchaseSettlementItemDto) => ({
         id: item.settlementOrderItemId ?? undefined,
-        purchaseOrderItemId: item.purchaseOrderItemId!,
+        purchaseItemId: item.purchaseItemId!,
         salesOrderId: item.salesOrderId,
         price: item.adjustedPrice!,
         quantity: item.adjustedQuantity!,

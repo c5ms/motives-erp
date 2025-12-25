@@ -17,6 +17,7 @@ import com.motiveschina.erp.domain.purchase.MaterialPurchaseOrderRepository;
 import com.motiveschina.erp.domain.purchase.MaterialPurchaseOtherFee;
 import com.motiveschina.erp.domain.order.SalesOrderRepository;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementOtherFeeDto;
+import com.motiveschina.erp.domain.purchasev2.PurchaseOtherFee;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
@@ -59,8 +60,8 @@ public class PurchaseSettlementConverter {
         var builder = PurchaseSettlementDto.builder()
             .id(settlement.getId())
             .version(settlement.getVersion())
-            .purchaseOrderId(settlement.getPurchaseOrderId())
-            .purchaseOrderNo(settlement.getPurchaseOrderNo())
+            .purchaserId(settlement.getPurchaserId())
+            .purchaseCustomContractNo(settlement.getPurchaseCustomContractNo())
             .purchaseContractNo(settlement.getPurchaseContractNo())
             .type(settlement.getType())
             .contractAmount(settlementFee.getContractAmount())
@@ -77,8 +78,8 @@ public class PurchaseSettlementConverter {
             .createAt(settlement.getCreateAt())
             .updateAt(settlement.getUpdateAt());
 
-        if (settlement.getPurchaseOrderId() != null) {
-            materialPurchaseOrderRepository.findById(settlement.getPurchaseOrderId())
+        if (settlement.getPurchaserId() != null) {
+            materialPurchaseOrderRepository.findById(settlement.getPurchaserId())
                 .ifPresent(order -> builder
                     .supplier(supplierConverter.toVo(order.getSupplier() != null ? order.getSupplier().getId() : null).orElse(null))
                     .customer(customerConverter.toVo(order.getCustomer() != null ? order.getCustomer().getId() : null).orElse(null)));
@@ -109,15 +110,15 @@ public class PurchaseSettlementConverter {
         if (settlementOrderId != null) {
             var orderItems = settlementOrderItemRepository.findByOrderId(settlementOrderId);
             orderItems.forEach(orderItem -> {
-                if (orderItem.getPurchaseOrderItemId() != null) {
-                    orderItemMap.put(orderItem.getPurchaseOrderItemId(), orderItem);
+                if (orderItem.getPurchaseItemId() != null) {
+                    orderItemMap.put(orderItem.getPurchaseItemId(), orderItem);
                 }
             });
         }
 
         return settlement.getItems().stream()
             .map(item -> {
-                var detail = Optional.ofNullable(item.getPurchaseOrderItemId())
+                var detail = Optional.ofNullable(item.getPurchaseItemId())
                     .flatMap(materialPurchaseDetailRepository::findById)
                     .orElse(null);
 
@@ -125,7 +126,7 @@ public class PurchaseSettlementConverter {
                     .id(item.getId())
                     .settlementId(settlement.getId())
                     .salesOrderId(item.getSalesOrderId())
-                    .purchaseOrderItemId(item.getPurchaseOrderItemId())
+                    .purchaseItemId(item.getPurchaseItemId())
                     .settledQuantity(item.getSettledQuantity())
                     .materialRequirementId(detail != null ? detail.getMaterialRequirementId() : null)
                     .salesOrderItemId(detail != null ? detail.getSalesOrderItemId() : null)
@@ -134,8 +135,8 @@ public class PurchaseSettlementConverter {
                     .supplierMaterial(detail != null && detail.getSupplierMaterial() != null ? supplierMaterialConverter.toVo(detail.getSupplierMaterial()) : null)
                     .salesOrder(item.getSalesOrderId() != null ? salesOrderConverter.toVo(item.getSalesOrderId()).orElse(null) : null);
 
-                if (settlementOrderId != null && item.getPurchaseOrderItemId() != null) {
-                    var orderItem = orderItemMap.get(item.getPurchaseOrderItemId());
+                if (settlementOrderId != null && item.getPurchaseItemId() != null) {
+                    var orderItem = orderItemMap.get(item.getPurchaseItemId());
                     if (orderItem != null) {
                         builder.settlementOrderItemId(orderItem.getId())
                             .adjustedPrice(orderItem.getPrice())
@@ -202,7 +203,7 @@ public class PurchaseSettlementConverter {
             .collect(Collectors.toList());
     }
 
-    public List<PurchaseSettlementOtherFeeDto> toOtherFeeDtos(List<MaterialPurchaseOtherFee> otherFees, Long settlementId) {
+    public List<PurchaseSettlementOtherFeeDto> toOtherFeeDtos(List<PurchaseOtherFee> otherFees, Long settlementId) {
         if (otherFees == null || otherFees.isEmpty()) {
             return Collections.emptyList();
         }

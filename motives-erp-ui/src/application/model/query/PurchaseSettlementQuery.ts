@@ -1,5 +1,5 @@
 export default interface PurchaseSettlementQuery {
-  purchaseOrderNo?: string;
+  purchaserId?: number;
   purchaseContractNo?: string;
   type?: string;
   status?: string;

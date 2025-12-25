@@ -3,9 +3,6 @@
     <app-grid-view :grid="purchaseSettlementGrid" @query="queryPurchaseSettlement" query-form-label-width="5em" pagination show-query-form>
 
       <template #form>
-        <app-grid-params-field label="采购单号">
-          <el-input v-model="purchaseSettlementGridParams.query.purchaseOrderNo" clearable placeholder="请输入采购单号"/>
-        </app-grid-params-field>
         <app-grid-params-field label="采购合同号">
           <el-input v-model="purchaseSettlementGridParams.query.purchaseContractNo" clearable placeholder="请输入采购合同号"/>
         </app-grid-params-field>
@@ -37,8 +34,8 @@
               />
             </template>
           </el-table-column>
-          <el-table-column label="采购单号" prop="purchaseOrderNo" width="140"/>
           <el-table-column label="采购合同号" prop="purchaseContractNo" width="140"/>
+          <el-table-column label="客户合同号" prop="purchaseCustomContractNo" width="140"/>
           <el-table-column label="供应商" width="140">
             <template #default="{row}">
               {{ row.supplier?.shortName || row.supplier?.name || '-' }}

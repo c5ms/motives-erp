@@ -6,7 +6,7 @@ export default interface PurchaseSettlementItemDto {
   settlementId?: number;
   salesOrderId?: number;
   settlementOrderId?: number;
-  purchaseOrderItemId?: number;
+  purchaseItemId?: number;
   materialRequirementId?: number | null;
   salesOrderItemId?: number | null;
   quantity?: number | null;
