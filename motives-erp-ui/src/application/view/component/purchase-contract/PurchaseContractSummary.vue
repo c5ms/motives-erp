@@ -54,6 +54,9 @@
           </div>
         </div>
       </el-table-column>
+      <el-table-column label="到料日期" width="100" align="center" v-slot="{row}">
+        <span class="text-blue-700 font-semibold">{{ row.deliveryDate ? utils.formatter.date(row.deliveryDate, SystemFormats.date) : '-' }}</span>
+      </el-table-column>
       <el-table-column label="数量 x 单价 = 金额" min-width="200" align="right" v-slot="{row}">
         <span v-if="row.quantity != null && row.price != null && row.supplierMaterial?.unit" class="text-blue-700 font-semibold">
           {{ formatQuantityPrice(row.quantity, row.price, row.supplierMaterial.unit) }}
@@ -74,6 +77,7 @@ import type {PurchaseContractSummaryDto} from "@/application/model/dto/PurchaseC
 import utils from "@/framework/util/Utils.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import {SystemFormats} from "@/application/common/const.ts";
 
 const props = defineProps<{
   summaryList?: Array<PurchaseContractSummaryDto>;
