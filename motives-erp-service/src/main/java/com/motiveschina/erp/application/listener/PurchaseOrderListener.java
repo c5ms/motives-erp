@@ -1,10 +1,5 @@
 package com.motiveschina.erp.application.listener;
 
-import com.motiveschina.erp.domain.purchase.MaterialPurchaseHistory;
-import com.motiveschina.erp.domain.purchase.MaterialPurchaseHistoryRepository;
-import com.motiveschina.erp.domain.common.material.SupplierMaterial;
-import com.motiveschina.erp.domain.common.material.SupplierMaterialRepository;
-import com.motiveschina.erp.domain.purchase.MaterialPurchaseDetail;
 import com.motiveschina.erp.domain.purchasev2.event.PurchaseContractRevokedEvent;
 import com.motiveschina.erp.domain.purchasev2.event.PurchaseContractSubmittedEvent;
 import lombok.RequiredArgsConstructor;
@@ -12,14 +7,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.Comparator;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Component

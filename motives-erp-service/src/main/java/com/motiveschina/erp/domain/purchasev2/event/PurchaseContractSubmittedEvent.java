@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.purchasev2.event;
 
-import com.motiveschina.erp.domain.purchase.MaterialPurchaseOrder;
 import com.motiveschina.erp.domain.purchasev2.PurchaseContract;
 import com.motiveschina.erp.framework.core.DomainEvent;
 import lombok.Getter;
