@@ -11,6 +11,7 @@ import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "purchase_contract_item")
@@ -30,6 +31,9 @@ public class PurchaseContractItem extends AbstractDomainRoot {
 
     @Column(name = "sales_order_id", nullable = false)
     private Long salesOrderId;
+
+    @Column(name = "delivery_date")
+    private LocalDate deliveryDate;
 
     @Column(name = "quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal quantity = BigDecimal.ZERO;

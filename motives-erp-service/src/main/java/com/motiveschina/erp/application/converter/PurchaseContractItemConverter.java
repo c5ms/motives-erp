@@ -46,6 +46,7 @@ public class PurchaseContractItemConverter {
             .scheduleId(item.getScheduleId())
             .salesOrderId(item.getSalesOrderId())
             .salesOrder(salesOrderConverter.toVo(item.getSalesOrderId()).orElse(null))
+            .deliveryDate(item.getDeliveryDate())
             .supplierMaterialId(supplierMaterial != null ? supplierMaterial.getId() : null)
             .supplierMaterial(supplierMaterialConverter.toVo(supplierMaterial))
             .quantity(item.getQuantity())

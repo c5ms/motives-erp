@@ -235,6 +235,8 @@ public class PurchaseContract extends AbstractDomainRoot {
             contractItem.setPurchaseContract(this);
             contractItem.setScheduleId(schedule.getId());
             contractItem.setSalesOrderId(schedule.getSalesOrderId());
+            var deliveryDate = schedule.getDeliveryDate();
+            contractItem.setDeliveryDate(deliveryDate);
             if (schedule.getItemLevel() && schedule.getItems() != null && !schedule.getItems().isEmpty()) {
                 BigDecimal totalQty = schedule.getItems().stream()
                     .map(MaterialScheduleItem::getQuantity)

@@ -19,5 +19,6 @@ export interface PurchaseContractSummaryDto {
   taxAmount?: number;
   salesOrderId?: number;
   salesOrder?: SalesOrderVo;
+  deliveryDate?: string;
 }
 

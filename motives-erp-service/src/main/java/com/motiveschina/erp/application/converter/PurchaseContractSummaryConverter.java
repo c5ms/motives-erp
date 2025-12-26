@@ -50,6 +50,7 @@ public class PurchaseContractSummaryConverter {
             .taxAmount(summary.getFee() != null ? summary.getFee().getTaxAmount() : null)
             .salesOrderId(summary.getSalesOrderId())
             .salesOrder(summary.getSalesOrderId() != null ? salesOrderConverter.toVo(summary.getSalesOrderId()).orElse(null) : null)
+            .deliveryDate(summary.getDeliveryDate())
             .build();
     }
 
