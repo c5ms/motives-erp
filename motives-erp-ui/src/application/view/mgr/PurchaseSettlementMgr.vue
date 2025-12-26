@@ -21,21 +21,19 @@
 
       <template #data>
         <el-table height="100%" row-key="id" border :data="purchaseSettlementGrid.rows" highlight-current-row show-overflow-tooltip @current-change="handleRowChange" native-scrollbar cell-class-name="bg-blue-100" style="width: 100%">
-          <el-table-column type="expand" width="50">
-            <template #default="{row}">
-              <purchase-settlement-item-list
-                :key="row.id"
-                :orders="row.orders || []"
-                :settlement-status="row.status"
-                :currency="row.currency"
-                :settlement-id="row.id"
-                @saved="queryPurchaseSettlement"
-                @view-order="handleViewOrder"
-              />
-            </template>
+          <el-table-column type="expand" width="50" v-slot="{row}">
+            <div class="p-3 bg-blue-50">
+              <purchase-settlement-item-list :key="row.id"
+                                             :orders="row.orders || []"
+                                             :settlement-status="row.status"
+                                             :currency="row.currency"
+                                             :settlement-id="row.id"
+                                             @saved="queryPurchaseSettlement"
+                                             @view-order="handleViewOrder"/>
+            </div>
           </el-table-column>
           <el-table-column label="采购合同号" prop="purchaseContractNo" width="140"/>
-          <el-table-column label="客户合同号" prop="purchaseCustomContractNo" width="140"/>
+          <el-table-column label="自定义合同号" prop="purchaseCustomContractNo" width="140"/>
           <el-table-column label="供应商" width="140">
             <template #default="{row}">
               {{ row.supplier?.shortName || row.supplier?.name || '-' }}
@@ -67,19 +65,19 @@
             <el-button v-if="row.status === SettlementStatus.COMPLETED.name" type="warning" :icon="Back" @click="handleRollback(row)">回退</el-button>
           </el-table-column>
         </el-table>
-      </template>
-    </app-grid-view>
-  </app-page>
+</template>
+</app-grid-view>
+</app-page>
 
-  <app-page v-if="id" use-scroll animated>
-    <purchase-settlement-edit :id="id!"/>
-  </app-page>
+<app-page v-if="id" use-scroll animated>
+<purchase-settlement-edit :id="id!"/>
+</app-page>
 </template>
 
 <script setup lang="ts">
 import {onMounted, ref} from "vue";
 import {useRouter} from "vue-router";
-import {CheckOne, Search, Undo, Back} from "@icon-park/vue-next";
+import {Back, CheckOne, Search, Undo} from "@icon-park/vue-next";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
@@ -173,7 +171,7 @@ const handleRollback = async (row: PurchaseSettlementDto) => {
   }
 };
 
-const handleViewOrder = (data: {settlementId: number; orderId: number; orderNo?: string}) => {
+const handleViewOrder = (data: { settlementId: number; orderId: number; orderNo?: string }) => {
   router.push({query: {id: data.settlementId, orderId: data.orderId, orderNo: data.orderNo}});
 };
 

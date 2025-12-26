@@ -19,7 +19,7 @@
               <el-form-item label="采购合同号">
                 <span>{{ purchaseSettlementDetail?.purchaseContractNo || '-' }}</span>
               </el-form-item>
-              <el-form-item label="客户合同号">
+              <el-form-item label="自定义合同号">
                 <span>{{ purchaseSettlementDetail?.purchaseCustomContractNo || '-' }}</span>
               </el-form-item>
               <el-form-item label="供应商">

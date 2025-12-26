@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -28,7 +29,7 @@ public class SettlementManager {
         AssertionUtils.must(contract != null && contract.getId() != null, Settlement.SETTLEMENT_ERROR);
         //判断是否已经生成过结算项
         var existed = settlementRepository.queryOne(SettlementFilter.builder()
-            .purchaserId(contract.getId())
+            .purchaseId(contract.getId())
             .build());
         //如果已经生成,幂等跳出
         if (existed.isPresent()) {
@@ -41,13 +42,10 @@ public class SettlementManager {
 
     @Transactional(rollbackFor = Exception.class)
     public void invalidateSettlement(PurchaseContract contract) {
-        AssertionUtils.must(contract != null && contract.getId() != null, Settlement.SETTLEMENT_ERROR);
-        var filter = SettlementFilter.builder()
-            .purchaserId(contract.getId())
-            .build();
-        var settlement = settlementRepository.queryOne(filter).orElseThrow(Settlement.SETTLEMENT_NOT_EXIST::toException);
-        settlement.invalidate();
-        settlementRepository.save(settlement);
+        // todo 判断是否有对应的结算单，如果有的话不允许撤销结算
+        settlementRepository
+            .findByPurchaseId(contract.getId())
+            .ifPresent(settlementRepository::delete);
     }
 
     private Settlement buildSettlement(PurchaseContract contract) {
@@ -56,7 +54,7 @@ public class SettlementManager {
         AssertionUtils.must(type != null, Settlement.SETTLEMENT_TYPE_ERROR);
 
         var settlement = new Settlement();
-        settlement.setPurchaserId(contract.getId());
+        settlement.setPurchaseId(contract.getId());
         settlement.setPurchaseContractNo(contract.getNo().toString());
         settlement.setPurchaseCustomContractNo(contract.getCustomContractNo());
         var fee = settlement.getFee();
@@ -70,7 +68,7 @@ public class SettlementManager {
         fee.setPaidAmount(BigDecimal.ZERO);
         settlement.setFee(fee);
         settlement.setHasOtherFee(Boolean.FALSE);
-        if(fee.getOtherAmount().compareTo(BigDecimal.ZERO)>0){
+        if (fee.getOtherAmount().compareTo(BigDecimal.ZERO) > 0) {
             settlement.setHasOtherFee(Boolean.TRUE);
         }
         settlement.setOtherFeeSettled(Boolean.FALSE);
@@ -81,19 +79,20 @@ public class SettlementManager {
         if (CollectionUtils.isNotEmpty(contract.getSummaries())) {
             List<SettlementItem> allSettlementItems = Lists.newArrayList();
             contract.getSummaries().forEach(item -> {
-                    allSettlementItems.add(buildItem(settlement, item));
+                allSettlementItems.add(buildItem(settlement, item));
             });
             settlement.setItems(allSettlementItems);
         }
         return settlement;
     }
+
     private SettlementItem buildItem(Settlement settlement, PurchaseContractSummary item) {
-                SettlementItem settlementItem = new SettlementItem();
-                settlementItem.setSalesOrderId(item.getSalesOrderId());
-                settlementItem.setSettlement(settlement);
-                settlementItem.setPurchaseItemId(item.getId());
-                settlementItem.setSettledQuantity(BigDecimal.ZERO);
-                return settlementItem;
+        SettlementItem settlementItem = new SettlementItem();
+        settlementItem.setSalesOrderId(item.getSalesOrderId());
+        settlementItem.setSettlement(settlement);
+        settlementItem.setPurchaseItemId(item.getId());
+        settlementItem.setSettledQuantity(BigDecimal.ZERO);
+        return settlementItem;
     }
 
     private SettlementBizType resolveType(MaterialCategory category) {

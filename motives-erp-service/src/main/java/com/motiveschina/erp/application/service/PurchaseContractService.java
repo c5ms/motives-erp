@@ -6,6 +6,7 @@ import com.motiveschina.erp.application.model.query.PurchaseContractQuery;
 import com.motiveschina.erp.application.service.support.FileManager;
 import com.motiveschina.erp.application.service.support.MaterialPlanManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.application.service.support.SettlementManager;
 import com.motiveschina.erp.domain.common.clause.ClauseRepository;
 import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
@@ -50,6 +51,7 @@ public class PurchaseContractService {
     private final MaterialRepository materialRepository;
     private final SalesOrderRepository salesOrderRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
+    private final SettlementManager settlementManager;
 
     @Transactional(readOnly = true)
     public Page<PurchaseContract> query(PurchaseContractQuery query, Pageable pageable) {
@@ -163,6 +165,7 @@ public class PurchaseContractService {
         generateContractFileIfPossible(contract);
         purchaseContractRepository.save(contract);
         materialPlanManager.contract(contract);
+        settlementManager.generateSettlement(contract);
         return contract;
     }
 
@@ -172,6 +175,7 @@ public class PurchaseContractService {
         contract.revoke();
         purchaseContractRepository.save(contract);
         materialPlanManager.revokeContract(contract);
+        settlementManager.invalidateSettlement(contract);
         return contract;
     }
 

@@ -38,6 +38,7 @@ public class ProductionPlan extends AbstractDomainRoot {
     /**
      * 汇总数量
      */
+    @Embedded
     private ProductionQuantity quantity = ProductionQuantity.empty();
 
     /**
@@ -62,11 +63,13 @@ public class ProductionPlan extends AbstractDomainRoot {
     /**
      * 是否排产完成
      */
+    @Column(name = "schedule_completed")
     private Boolean scheduleCompleted = false;
 
     /**
      * 是否生产完成
      */
+    @Column(name = "production_completed")
     private Boolean productionCompleted = false;
 
     /**
