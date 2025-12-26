@@ -63,6 +63,11 @@ public class DefaultMaterialPurchaseContractGenerator implements PurchaseContrac
             ? contract.getSummaries().stream()
                 .map(purchaseContractSummaryConverter::toDto)
                 .filter(Objects::nonNull)
+                .peek(summary -> {
+                    if (summary.getSupplierMaterial() != null && summary.getSupplierMaterial().getUnit() != null) {
+                        summary.setUnitLabel(getDictLabel(DICTIONARY_MATERIAL_UNIT, summary.getSupplierMaterial().getUnit()));
+                    }
+                })
                 .toList()
             : java.util.Collections.<PurchaseContractSummaryDto>emptyList();
 

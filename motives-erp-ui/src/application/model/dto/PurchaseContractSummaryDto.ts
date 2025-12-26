@@ -20,5 +20,6 @@ export interface PurchaseContractSummaryDto {
   salesOrderId?: number;
   salesOrder?: SalesOrderVo;
   deliveryDate?: string;
+  unitLabel?: string;
 }
 

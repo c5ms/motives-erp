@@ -70,5 +70,8 @@ public class PurchaseContractSummaryDto {
     @Schema(description = "到料日期")
     private LocalDate deliveryDate;
 
+    @Schema(description = "单位标签")
+    private String unitLabel;
+
 }
 
