@@ -44,19 +44,6 @@ public class PurchaseContractItem extends AbstractDomainRoot {
     @Embedded
     private PurchaseFee purchaseFee = PurchaseFee.empty();
 
-    public void tidy() {
-        if (this.quantity == null || this.price == null) {
-            this.purchaseFee = PurchaseFee.empty();
-            return;
-        }
-        if (this.purchaseFee == null) {
-            this.purchaseFee = PurchaseFee.empty();
-        }
-        BigDecimal totalAmountWithTax = this.quantity.multiply(this.price)
-            .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-        this.purchaseFee.calculateFromTotalAmountWithTax(totalAmountWithTax, null);
-    }
-
     public void calculateFee(BigDecimal taxRate) {
         if (this.quantity == null || this.price == null) {
             this.purchaseFee = PurchaseFee.empty();
