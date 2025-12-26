@@ -6,6 +6,7 @@ import com.motiveschina.erp.domain.common.file.SysFile;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Supplier;
+import com.motiveschina.erp.domain.order.SalesOrderMaterialProgress;
 import com.motiveschina.erp.domain.plan.material.MaterialSchedule;
 import com.motiveschina.erp.domain.plan.material.MaterialScheduleItem;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
@@ -89,7 +90,7 @@ public class PurchaseContract extends AbstractDomainRoot {
     private Clause clause;
 
     /**
-     *合同条款内容
+     * 合同条款内容
      */
     @Lob
     @Column(name = "clause_content", columnDefinition = "text")
@@ -168,6 +169,10 @@ public class PurchaseContract extends AbstractDomainRoot {
     private List<PurchaseContractSummary> summaries = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "settlement_status", nullable = false, length = 20)
+    private PurchaseContractSettlementStatus settlementStatus = PurchaseContractSettlementStatus.PENDING;
+
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     private PurchaseContractStatus status = PurchaseContractStatus.DRAFT;
 
@@ -201,21 +206,19 @@ public class PurchaseContract extends AbstractDomainRoot {
             return;
         }
         BigDecimal totalAmountWithTax = BigDecimal.ZERO;
-        BigDecimal extraFeesTotal = BigDecimal.ZERO;
+        BigDecimal extraAmount = BigDecimal.ZERO;
         for (PurchaseContractItem item : this.items) {
             item.calculateFee(this.taxRate);
+
             if (item.getAmount() != null && item.getAmount().getTotalAmountWithTax() != null) {
                 totalAmountWithTax = totalAmountWithTax.add(item.getAmount().getTotalAmountWithTax());
             }
-            if (item.getFees() != null) {
-                BigDecimal itemExtraFees = item.getFees().stream()
-                    .map(PurchaseContractItemFee::getAmount)
-                    .filter(Objects::nonNull)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-                extraFeesTotal = extraFeesTotal.add(itemExtraFees);
+            if (item.getExtraFeeAmount() != null) {
+                extraAmount = extraAmount.add(item.getExtraFeeAmount());
             }
+
         }
-        this.extraFeeAmount = extraFeesTotal;
+        this.extraFeeAmount = extraAmount;
         this.amount.calculateFromTotalAmountWithTax(totalAmountWithTax, this.taxRate);
     }
 
@@ -232,8 +235,8 @@ public class PurchaseContract extends AbstractDomainRoot {
             }
             AssertionUtils.must(Objects.equals(schedule.getSupplier().getId(), this.supplier.getId()), INVALID_STATUS);
             AssertionUtils.must(this.customer != null && schedule.getPlan() != null
-                && schedule.getPlan().getCustomer() != null
-                && Objects.equals(schedule.getPlan().getCustomer().getId(), this.customer.getId()),
+                    && schedule.getPlan().getCustomer() != null
+                    && Objects.equals(schedule.getPlan().getCustomer().getId(), this.customer.getId()),
                 INVALID_STATUS.message("物料计划的客户必须与采购合同的客户一致"));
 
             var contractItem = new PurchaseContractItem();
@@ -277,5 +280,18 @@ public class PurchaseContract extends AbstractDomainRoot {
                 this.tidy();
             });
     }
+
+    public void completeSettlement() {
+        this.settlementStatus = PurchaseContractSettlementStatus.COMPLETED;
+    }
+
+    public void pendingSettlement(long settleCount) {
+        if (settleCount > 0) {
+            this.settlementStatus = PurchaseContractSettlementStatus.IN_PROGRESS;
+        } else {
+            this.settlementStatus = PurchaseContractSettlementStatus.PENDING;
+        }
+    }
+
 }
 
