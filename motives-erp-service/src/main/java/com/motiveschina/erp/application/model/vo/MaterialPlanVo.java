@@ -9,7 +9,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 @Data
 @Builder
@@ -63,7 +62,5 @@ public class MaterialPlanVo {
     @Schema(description = "销售订单信息")
     private SalesOrderVo salesOrder;
 
-    @Schema(description = "需求明细")
-    private List<com.motiveschina.erp.application.model.dto.MaterialRequirementDto> requirements;
 }
 
