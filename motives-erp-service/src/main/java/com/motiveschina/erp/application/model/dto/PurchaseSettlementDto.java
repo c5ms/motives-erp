@@ -29,7 +29,7 @@ public class PurchaseSettlementDto {
     private Long version;
 
     @Schema(description = "采购单ID")
-    private Long purchaserId;
+    private Long purchaseId;
 
     @Schema(description = "客户合同号")
     @Size(max = 50, message = "客户合同号长度不能超过50个字符")

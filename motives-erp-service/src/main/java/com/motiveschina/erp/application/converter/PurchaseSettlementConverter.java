@@ -58,7 +58,7 @@ public class PurchaseSettlementConverter {
         var builder = PurchaseSettlementDto.builder()
             .id(settlement.getId())
             .version(settlement.getVersion())
-            .purchaserId(settlement.getPurchaserId())
+            .purchaseId(settlement.getPurchaseId())
             .purchaseCustomContractNo(settlement.getPurchaseCustomContractNo())
             .purchaseContractNo(settlement.getPurchaseContractNo())
             .type(settlement.getType())
@@ -76,8 +76,8 @@ public class PurchaseSettlementConverter {
             .createAt(settlement.getCreateAt())
             .updateAt(settlement.getUpdateAt());
 
-        if (settlement.getPurchaserId() != null) {
-            purchaseContractRepository.findById(settlement.getPurchaserId())
+        if (settlement.getPurchaseId() != null) {
+            purchaseContractRepository.findById(settlement.getPurchaseId())
                 .ifPresent(order -> builder
                     .supplier(supplierConverter.toVo(order.getSupplier() != null ? order.getSupplier().getId() : null).orElse(null)));
         }
