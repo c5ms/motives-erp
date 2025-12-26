@@ -14,13 +14,14 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Optional;
 
 @RestController
-@Tag(name = "物料计划管理", description = "物料计划的管理接口")
+@Tag(name = "物料需求计划管理", description = "物料需求计划的管理接口")
 @RequiredArgsConstructor
 public class MaterialPlanController {
 
@@ -30,7 +31,7 @@ public class MaterialPlanController {
     @Operation(summary = "根据ID获取")
     @GetMapping("materialPlan.getById")
     public Optional<MaterialPlanDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return materialPlanConverter.toPlanDto(id);
+        return materialPlanConverter.toDto(id);
     }
 
     @Operation(summary = "分页查询")
@@ -39,8 +40,21 @@ public class MaterialPlanController {
                                              @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = materialPlanService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements())
-            .map(materialPlanConverter::toPlanDto);
+            .map(materialPlanConverter::toDto);
+    }
+
+    @Operation(summary = "完成采购")
+    @PostMapping("materialPlan.completePurchase")
+    public MaterialPlanDto completePurchase(@Parameter(description = "物料计划ID") @RequestParam Long planId) {
+        var plan = materialPlanService.completePurchase(planId);
+        return materialPlanConverter.toDto(plan);
+    }
+
+    @Operation(summary = "继续采购")
+    @PostMapping("materialPlan.pendingPurchase")
+    public MaterialPlanDto pendingPurchase(@Parameter(description = "物料计划ID") @RequestParam Long planId) {
+        var plan = materialPlanService.pendingPurchase(planId);
+        return materialPlanConverter.toDto(plan);
     }
 
 }
-

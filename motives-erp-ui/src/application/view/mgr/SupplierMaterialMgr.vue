@@ -3,13 +3,22 @@
     <app-grid-view :grid="supplierMaterialGrid" @query="querySupplierMaterial" query-form-label-width="5em" pagination show-query-form>
 
       <template #form>
-        <app-grid-params-field label="名称">
+        <app-grid-params-field label="供应商品名">
           <el-input v-model="supplierMaterialGridParams.query.name" clearable>
             <template #prepend>包含</template>
           </el-input>
         </app-grid-params-field>
         <app-grid-params-field label="物料类型">
           <app-dict-select v-model="supplierMaterialGridParams.query.category" :dictionary="SysDictionary.MaterialCategory" placeholder="全部"/>
+        </app-grid-params-field>
+        <app-grid-params-field label="物料分类" v-if="supplierMaterialGridParams.query.category">
+          <app-dict-select v-if="supplierMaterialGridParams.query.category === MaterialCategory.FABRIC.name" v-model="supplierMaterialGridParams.query.subcategory" :dictionary="bizDictionary.FabricType" placeholder="全部" clearable/>
+          <app-dict-select v-else-if="supplierMaterialGridParams.query.category === MaterialCategory.ACCESSORY.name" v-model="supplierMaterialGridParams.query.subcategory" :dictionary="bizDictionary.AccessoryType" placeholder="全部" clearable/>
+        </app-grid-params-field>
+        <app-grid-params-field label="物料名称">
+          <el-input v-model="supplierMaterialGridParams.query.materialName" clearable>
+            <template #prepend>包含</template>
+          </el-input>
         </app-grid-params-field>
         <app-grid-params-field label="供应商">
           <supplier-select v-model="supplierMaterialGridParams.query.supplierId" clearable/>
@@ -35,17 +44,22 @@
 
       <template #data>
         <el-table height="100%" row-key="id" border :data="supplierMaterialGrid.rows" highlight-current-row show-overflow-tooltip>
-          <el-table-column label="名称" prop="name" :formatter="appGridFormatter.link(handleEditSupplierMaterial)"/>
-          <el-table-column label="类型" prop="category" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
-          <el-table-column label="物料分类" prop="subcategory" width="80" v-slot="{row}">
-            <app-dict-render v-if="row.category===MaterialCategory.FABRIC.name" :dictionary="bizDictionary.FabricType" :value="row.subcategory"/>
-            <app-dict-render v-if="row.category===MaterialCategory.ACCESSORY.name" :dictionary="bizDictionary.AccessoryType" :value="row.subcategory"/>
+          <el-table-column label="供应商品名" min-width="200" prop="name" v-slot="{row}" :formatter="appGridFormatter.link(handleEditSupplierMaterial)"/>
+          <el-table-column label="供应商品号" prop="supplierProductNo" width="120"/>
+          <el-table-column label="内部品号" prop="internalProductNo" width="120"/>
+          <el-table-column label="物料" prop="subcategory" min-width="100" v-slot="{row}">
+            <DIV CLASS="space-x-1">
+              <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="row.category" plain/>
+              <span>/</span>
+              <app-dict-render v-if="row.category===MaterialCategory.FABRIC.name" :dictionary="bizDictionary.FabricType" :value="row.subcategory" plain/>
+              <app-dict-render v-if="row.category===MaterialCategory.ACCESSORY.name" :dictionary="bizDictionary.AccessoryType" :value="row.subcategory" plain/>
+              <span>/</span>
+              <span>{{ row.material?.name }}</span>
+            </DIV>
           </el-table-column>
-          <el-table-column label="供应商" prop="supplier.name" width="150"/>
-          <el-table-column label="供应商品号" prop="supplierProductNo" width="100"/>
-          <el-table-column label="公司内部品号" prop="internalProductNo" width="100"/>
-          <el-table-column label="采购单位" prop="unit" width="80" :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit)"/>
-          <el-table-column label="颜色" prop="color" width="100"/>
+          <el-table-column label="供应商" prop="supplier.shortName" width="150"/>
+          <el-table-column label="采购单位" prop="unit" width="100" :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit)"/>
+          <el-table-column label="物料颜色" prop="color" width="100"/>
           <el-table-column label="最新价格" width="180" v-slot="{row}">
             <div v-if="row.latestPrice" class="flex justify-between items-center">
               <span>{{ utils.formatter.money(row.latestPrice.unitPrice, row.latestPrice.currency) }} </span>
@@ -80,53 +94,53 @@
         <template #default>
           <div class="p-2 h-full flex gap-4">
             <div class="flex-1 overflow-auto">
-            <el-form ref="supplierMaterialForm" :model="supplierMaterialEditor.data" @submit.prevent label-width="10em" class="px-4">
-              <el-form-item label="名称" prop="name" :rules="[{required:true,message:'名称必填'}]">
-                <el-input v-model.trim="supplierMaterialEditor.data.name" maxlength="200" clearable/>
-              </el-form-item>
+              <el-form ref="supplierMaterialForm" :model="supplierMaterialEditor.data" @submit.prevent label-width="10em" class="px-4">
+                <el-form-item label="名称" prop="name" :rules="[{required:true,message:'名称必填'}]">
+                  <el-input v-model.trim="supplierMaterialEditor.data.name" maxlength="200" clearable/>
+                </el-form-item>
                 <el-form-item label="类型" prop="category" :rules="[{required:true,message:'物料类型必填'}]">
-                <app-dict-select v-model="supplierMaterialEditor.data.category" :dictionary="SysDictionary.MaterialCategory" placeholder="请选择物料类型" :disabled="!!supplierMaterialEditor.data.id"/>
-              </el-form-item>
+                  <app-dict-select v-model="supplierMaterialEditor.data.category" :dictionary="SysDictionary.MaterialCategory" placeholder="请选择物料类型" :disabled="!!supplierMaterialEditor.data.id"/>
+                </el-form-item>
                 <el-form-item label="物料" prop="materialId">
-                <material-select v-model="supplierMaterialEditor.data.materialId" :category="supplierMaterialEditor.data.category" :disabled="!!supplierMaterialEditor.data.id" @select="handleMaterialChange"/>
-              </el-form-item>
-              <el-form-item label="供应商" prop="supplierId" :rules="[{required:true,message:'供应商必填'}]">
-                <supplier-select v-model="supplierMaterialEditor.data.supplierId"/>
-              </el-form-item>
-              <el-form-item label="供应商品号" prop="supplierProductNo" :rules="[{required:true,message:'供应商品号必填'}]">
-                <el-input v-model.trim="supplierMaterialEditor.data.supplierProductNo" maxlength="100" clearable/>
-              </el-form-item>
-              <el-form-item label="公司内部品号" prop="internalProductNo">
-                <el-input v-model.trim="supplierMaterialEditor.data.internalProductNo" maxlength="100" clearable/>
-              </el-form-item>
-              <el-form-item label="采购单位" prop="unit">
-                <app-dict-select v-model="supplierMaterialEditor.data.unit" :dictionary="bizDictionary.MaterialUnit" placeholder="请选择采购单位"/>
-              </el-form-item>
-              <el-form-item label="开票品名" prop="invoiceName">
-                <el-input v-model.trim="supplierMaterialEditor.data.invoiceName" maxlength="200" clearable/>
-              </el-form-item>
-              <el-form-item label="报关品名" prop="customsName">
-                <el-input v-model.trim="supplierMaterialEditor.data.customsName" maxlength="200" clearable/>
-              </el-form-item>
-              <el-form-item label="规格说明" prop="specification">
-                <el-input v-model.trim="supplierMaterialEditor.data.specification" maxlength="200" clearable/>
-              </el-form-item>
-              <el-form-item label="成分" prop="composition">
-                <el-input v-model.trim="supplierMaterialEditor.data.composition" maxlength="100" clearable/>
-              </el-form-item>
+                  <material-select v-model="supplierMaterialEditor.data.materialId" :category="supplierMaterialEditor.data.category" :disabled="!!supplierMaterialEditor.data.id" @select="handleMaterialChange"/>
+                </el-form-item>
+                <el-form-item label="供应商" prop="supplierId" :rules="[{required:true,message:'供应商必填'}]">
+                  <supplier-select v-model="supplierMaterialEditor.data.supplierId"/>
+                </el-form-item>
+                <el-form-item label="供应商品号" prop="supplierProductNo" :rules="[{required:true,message:'供应商品号必填'}]">
+                  <el-input v-model.trim="supplierMaterialEditor.data.supplierProductNo" maxlength="100" clearable/>
+                </el-form-item>
+                <el-form-item label="公司内部品号" prop="internalProductNo">
+                  <el-input v-model.trim="supplierMaterialEditor.data.internalProductNo" maxlength="100" clearable/>
+                </el-form-item>
+                <el-form-item label="采购单位" prop="unit">
+                  <app-dict-select v-model="supplierMaterialEditor.data.unit" :dictionary="bizDictionary.MaterialUnit" placeholder="请选择采购单位"/>
+                </el-form-item>
+                <el-form-item label="开票品名" prop="invoiceName">
+                  <el-input v-model.trim="supplierMaterialEditor.data.invoiceName" maxlength="200" clearable/>
+                </el-form-item>
+                <el-form-item label="报关品名" prop="customsName">
+                  <el-input v-model.trim="supplierMaterialEditor.data.customsName" maxlength="200" clearable/>
+                </el-form-item>
+                <el-form-item label="规格说明" prop="specification">
+                  <el-input v-model.trim="supplierMaterialEditor.data.specification" maxlength="200" clearable/>
+                </el-form-item>
+                <el-form-item label="成分" prop="composition">
+                  <el-input v-model.trim="supplierMaterialEditor.data.composition" maxlength="100" clearable/>
+                </el-form-item>
                 <el-form-item label="颜色" prop="color">
                   <el-input v-model.trim="supplierMaterialEditor.data.color" maxlength="50" clearable/>
                 </el-form-item>
-              <el-form-item label="幅宽(m)" prop="width">
-                <el-input v-model.trim="supplierMaterialEditor.data.width" maxlength="50" clearable/>
-              </el-form-item>
-              <el-form-item label="克重g/m²" prop="gramWeight">
-                <el-input-number v-model="supplierMaterialEditor.data.gramWeight" :precision="2" :step="0.01" :controls="false" align="left" clearable/>
-              </el-form-item>
-              <el-form-item label="采购转换比率" prop="conversionRate">
-                <el-input-number v-model="supplierMaterialEditor.data.conversionRate" :precision="2" :step="0.01" :controls="false" align="left" clearable/>
-              </el-form-item>
-            </el-form>
+                <el-form-item label="幅宽(m)" prop="width">
+                  <el-input v-model.trim="supplierMaterialEditor.data.width" maxlength="50" clearable/>
+                </el-form-item>
+                <el-form-item label="克重g/m²" prop="gramWeight">
+                  <el-input-number v-model="supplierMaterialEditor.data.gramWeight" :precision="2" :step="0.01" :controls="false" align="left" clearable/>
+                </el-form-item>
+                <el-form-item label="采购转换比率" prop="conversionRate">
+                  <el-input-number v-model="supplierMaterialEditor.data.conversionRate" :precision="2" :step="0.01" :controls="false" align="left" clearable/>
+                </el-form-item>
+              </el-form>
             </div>
             <div class="flex-1 border-l border-gray-200 pl-4">
               <material-purchase-history :supplier-material-id="supplierMaterialEditor.data.id"/>

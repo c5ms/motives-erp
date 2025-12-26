@@ -45,7 +45,7 @@
             {{ row.salesOrder?.customerOrderNo || '-' }}{{ row.salesOrder?.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '' }}
           </el-table-column>
           <el-table-column label="款号" prop="salesOrder.styleNo" width="100"/>
-          <el-table-column label="供应商物料" min-width="200" v-slot="{row}">
+          <el-table-column label="供应品名" min-width="200" v-slot="{row}">
             <span v-if="row.supplierMaterial">{{ row.supplierMaterial.name }}{{ row.supplierMaterial.supplierProductNo ? ` [${row.supplierMaterial.supplierProductNo}]` : '' }}</span>
             <span v-else class="text-gray-400">-</span>
           </el-table-column>
@@ -57,7 +57,7 @@
       <div v-if="contractDetail.data.contractSummaryList && contractDetail.data.contractSummaryList.length > 0">
         <div class="text-lg font-semibold mb-2 border-b border-b-gray-300">合同汇总</div>
         <el-table :data="contractDetail.data.contractSummaryList" border>
-          <el-table-column label="供应商物料" min-width="200" v-slot="{row}">
+          <el-table-column label="供应品名" min-width="200" v-slot="{row}">
             <span v-if="row.supplierMaterial">{{ row.supplierMaterial.name }}{{ row.supplierMaterial.supplierProductNo ? ` [${row.supplierMaterial.supplierProductNo}]` : '' }}</span>
             <span v-else class="text-gray-400">-</span>
           </el-table-column>
@@ -67,11 +67,11 @@
           <el-table-column label="总金额" prop="totalAmount" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
         </el-table>
       </div>
-      <div v-if="contractDetail.data.otherFees && contractDetail.data.otherFees.length > 0">
-        <div class="text-lg font-semibold mb-2 border-b border-b-gray-300">其他费用</div>
-        <el-table :data="contractDetail.data.otherFees" border>
+      <div v-if="contractDetail.data.itemFees && contractDetail.data.itemFees.length > 0">
+        <div class="text-lg font-semibold mb-2 border-b border-b-gray-300">附加费用</div>
+        <el-table :data="contractDetail.data.itemFees" border>
           <el-table-column label="费用类型" prop="feeType" width="150" :formatter="appGridFormatter.dict(BizDictionary.FeeType)"/>
-          <el-table-column label="费用金额" prop="otherFee" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
+          <el-table-column label="费用金额" prop="amount" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
           <el-table-column label="费用说明" prop="otherFeeDesc" min-width="200"/>
         </el-table>
       </div>
@@ -103,7 +103,7 @@ import AppWindow from "@/framework/component/AppWindow.vue";
 import utils from "@/framework/util/Utils.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppHtmlRender from "@/framework/component/AppHtmlRender.vue";
-import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
+import SalesOrderDetailLink from "@/application/view/component/sales-order/SalesOrderDetailLink.vue";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 
 const props = defineProps<{

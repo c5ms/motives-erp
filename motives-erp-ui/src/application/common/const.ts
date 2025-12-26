@@ -28,7 +28,7 @@ export const SystemPages = {
 
   // 销售管理
   style_mgr: 'style.mgr',
-  customer_mgr: 'factory.mgr',
+  customer_mgr: 'customer.mgr',
   sample_order_mgr: 'sample.development',
   bulk_quotation: 'bulk.quotation',
   material_sales: 'material.sales',

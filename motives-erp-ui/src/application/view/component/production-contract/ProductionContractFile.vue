@@ -12,6 +12,7 @@
         <el-form-item label="合同条款" prop="clauseId">
           <clause-select v-if="contractDetail.isEditing"
                          v-model="contractDetail.data.clauseId"
+                         :type="ClauseType.PRODUCTION_CONTRACT.name"
                          @change="handleClauseChange"/>
           <span v-else>{{ contractDetail.data.clause?.name || '-' }}</span>
         </el-form-item>
@@ -61,6 +62,7 @@ import useDataDetail from "@/framework/util/useDataDetail.ts";
 import ProductionContractService from "@/application/service/ProductionContractService.ts";
 import type {FormInstance} from "element-plus";
 import type ClauseVo from "@/application/model/vo/ClauseVo.ts";
+import ClauseType from "@/application/model/enums/ClauseType.ts";
 
 const props = defineProps<{
   contract: ProductionContractDto;

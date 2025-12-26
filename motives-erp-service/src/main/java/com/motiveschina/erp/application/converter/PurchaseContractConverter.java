@@ -4,9 +4,9 @@ import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.PurchaseContractDto;
 import com.motiveschina.erp.application.model.dto.PurchaseContractItemDto;
 import com.motiveschina.erp.application.model.dto.PurchaseContractSummaryDto;
-import com.motiveschina.erp.application.model.dto.PurchaseOtherFeeDto;
-import com.motiveschina.erp.domain.purchasev2.PurchaseContract;
-import com.motiveschina.erp.domain.purchasev2.PurchaseContractRepository;
+import com.motiveschina.erp.application.model.dto.PurchaseContractItemFeeDto;
+import com.motiveschina.erp.domain.purchase.PurchaseContract;
+import com.motiveschina.erp.domain.purchase.PurchaseContractRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,7 +23,6 @@ public class PurchaseContractConverter {
     private final PurchaseContractRepository purchaseContractRepository;
     private final PurchaseContractItemConverter purchaseContractItemConverter;
     private final PurchaseContractSummaryConverter purchaseContractSummaryConverter;
-    private final PurchaseOtherFeeConverter purchaseOtherFeeConverter;
 
     public Optional<PurchaseContractDto> toDto(Long id) {
         if (id == null) {
@@ -38,6 +37,7 @@ public class PurchaseContractConverter {
         }
 
         var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
+        var customerConverter = SpringUtil.getBean(CustomerConverter.class);
         var companyProfileConverter = SpringUtil.getBean(CompanyProfileConverter.class);
         var sysFileConverter = SpringUtil.getBean(SysFileConverter.class);
         var clauseConverter = SpringUtil.getBean(ClauseConverter.class);
@@ -46,12 +46,15 @@ public class PurchaseContractConverter {
             ? contract.getItems().stream().map(purchaseContractItemConverter::toDto).toList()
             : Collections.emptyList();
 
-        List<PurchaseContractSummaryDto> contractSummaryList = contract.getContractSummaryList() != null
-            ? contract.getContractSummaryList().stream().map(purchaseContractSummaryConverter::toDto).toList()
+        List<PurchaseContractSummaryDto> summaries = contract.getSummaries() != null
+            ? contract.getSummaries().stream().map(purchaseContractSummaryConverter::toDto).toList()
             : Collections.emptyList();
 
-        List<PurchaseOtherFeeDto> otherFees = contract.getOtherFees() != null
-            ? contract.getOtherFees().stream().map(purchaseOtherFeeConverter::toDto).toList()
+        List<PurchaseContractItemFeeDto> itemFees = contract.getItems() != null
+            ? contract.getItems().stream()
+                .flatMap(item -> item.getFees() != null ? item.getFees().stream() : java.util.stream.Stream.empty())
+                .map(purchaseContractItemConverter::toDto)
+                .toList()
             : Collections.emptyList();
 
         return PurchaseContractDto.builder()
@@ -60,6 +63,8 @@ public class PurchaseContractConverter {
             .no(contract.getNo())
             .supplierId(contract.getSupplier() != null ? contract.getSupplier().getId() : null)
             .supplier(supplierConverter.toVo(contract.getSupplier() != null ? contract.getSupplier().getId() : null).orElse(null))
+            .customerId(contract.getCustomer() != null ? contract.getCustomer().getId() : null)
+            .customer(customerConverter.toVo(contract.getCustomer() != null ? contract.getCustomer().getId() : null).orElse(null))
             .contractFileId(contract.getContractFile() != null ? contract.getContractFile().getId() : null)
             .contractFile(sysFileConverter.toDto(contract.getContractFile()))
             .status(contract.getStatus())
@@ -73,12 +78,19 @@ public class PurchaseContractConverter {
             .paymentMethod(contract.getPaymentMethod())
             .taxRate(contract.getTaxRate())
             .currency(contract.getCurrency())
-            .totalAmountWithTax(contract.getPurchaseFee() != null ? contract.getPurchaseFee().getTotalAmountWithTax() : null)
-            .totalAmount(contract.getPurchaseFee() != null ? contract.getPurchaseFee().getTotalAmount() : null)
-            .taxAmount(contract.getPurchaseFee() != null ? contract.getPurchaseFee().getTaxAmount() : null)
+            .materialCategory(contract.getMaterialCategory())
+            .purchaseType(contract.getPurchaseType())
+            .purpose(contract.getPurpose())
+            .contractTerm(contract.getContractTerm())
+            .incoterms(contract.getIncoterms())
+            .lightSource(contract.getLightSource())
+            .totalAmountWithTax(contract.getAmount() != null ? contract.getAmount().getTotalAmountWithTax() : null)
+            .totalAmount(contract.getAmount() != null ? contract.getAmount().getTotalAmount() : null)
+            .taxAmount(contract.getAmount() != null ? contract.getAmount().getTaxAmount() : null)
+            .extraFeeAmount(contract.getExtraFeeAmount())
             .items(items)
-            .contractSummaryList(contractSummaryList)
-            .otherFees(otherFees)
+            .summaries(summaries)
+            .itemFees(itemFees)
             .createAt(contract.getCreateAt())
             .updateAt(contract.getUpdateAt())
             .build();

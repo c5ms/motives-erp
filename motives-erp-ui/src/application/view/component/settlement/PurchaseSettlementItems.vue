@@ -29,8 +29,8 @@
         <el-table-column label="物料" prop="item.supplierMaterial.name" width="130" fixed="left" v-slot="{row}">
           <span>{{ row.item.supplierMaterial?.name || '-' }}</span>
         </el-table-column>
-        <el-table-column label="颜色" prop="item.supplierMaterial.name" width="130" fixed="left" v-slot="{row}">
-          <span>{{ row.item.supplierMaterial?.name || '-' }}</span>
+        <el-table-column label="颜色" prop="item.supplierMaterial.color" width="130" fixed="left" v-slot="{row}">
+          <span>{{ row.item.supplierMaterial?.color || '-' }}</span>
         </el-table-column>
         <el-table-column label="规格说明" prop="item.supplierMaterial.specification" width="160"  v-slot="{row}">
           <span>{{ row.item.supplierMaterial?.specification || '-' }}</span>
@@ -258,7 +258,7 @@ const saveAll = async () => {
       settlementOrderId: props.settlementOrderId,
       items: validItems.map((item: PurchaseSettlementItemDto) => ({
         id: item.settlementOrderItemId ?? undefined,
-        purchaseOrderItemId: item.purchaseOrderItemId!,
+        purchaseItemId: item.purchaseItemId!,
         salesOrderId: item.salesOrderId,
         price: item.adjustedPrice!,
         quantity: item.adjustedQuantity!,

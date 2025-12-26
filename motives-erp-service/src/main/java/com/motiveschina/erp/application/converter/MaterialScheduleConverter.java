@@ -3,9 +3,9 @@ package com.motiveschina.erp.application.converter;
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.MaterialScheduleDto;
 import com.motiveschina.erp.application.model.dto.MaterialScheduleItemDto;
-import com.motiveschina.erp.domain.plan.materialv2.MaterialSchedule;
-import com.motiveschina.erp.domain.plan.materialv2.MaterialScheduleItem;
-import com.motiveschina.erp.domain.plan.materialv2.MaterialScheduleRepository;
+import com.motiveschina.erp.domain.plan.material.MaterialSchedule;
+import com.motiveschina.erp.domain.plan.material.MaterialScheduleItem;
+import com.motiveschina.erp.domain.plan.material.MaterialScheduleRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,7 +35,7 @@ public class MaterialScheduleConverter {
         }
         var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
         var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
-        var materialPlanConverterV2 = SpringUtil.getBean(MaterialPlanConverterV2.class);
+        var materialPlanConverterV2 = SpringUtil.getBean(MaterialPlanConverter.class);
         var supplierMaterialConverter = SpringUtil.getBean(SupplierMaterialConverter.class);
         return MaterialScheduleDto.builder()
             .id(schedule.getId())
@@ -52,24 +52,26 @@ public class MaterialScheduleConverter {
             .supplierMaterial(supplierMaterialConverter.toVo(schedule.getSupplierMaterial()))
             .itemLevel(schedule.getItemLevel())
             .supplierMaterialColor(schedule.getSupplierMaterialColor())
+            .supplierMaterialSize(schedule.getSupplierMaterialSize())
             .totalAmount(schedule.getTotalAmount())
             .contractId(schedule.getContractId())
             .contractNo(schedule.getContractNo())
             .contracted(schedule.getContracted())
+            .materialCategory(schedule.getMaterialCategory())
             .items(toItemDtos(schedule.getItems(), materialPlanConverterV2))
             .build();
     }
 
-    private List<MaterialScheduleItemDto> toItemDtos(List<MaterialScheduleItem> items, MaterialPlanConverterV2 materialPlanConverterV2) {
+    private List<MaterialScheduleItemDto> toItemDtos(List<MaterialScheduleItem> items, MaterialPlanConverter materialPlanConverter) {
         if (items == null || items.isEmpty()) {
             return Collections.emptyList();
         }
         return items.stream()
-            .map(item -> toItemDto(item, materialPlanConverterV2))
+            .map(item -> toItemDto(item, materialPlanConverter))
             .collect(Collectors.toList());
     }
 
-    private MaterialScheduleItemDto toItemDto(MaterialScheduleItem item, MaterialPlanConverterV2 materialPlanConverterV2) {
+    private MaterialScheduleItemDto toItemDto(MaterialScheduleItem item, MaterialPlanConverter materialPlanConverter) {
         if (item == null) {
             return null;
         }
@@ -79,7 +81,7 @@ public class MaterialScheduleConverter {
             .id(item.getId())
             .scheduleId(item.getSchedule() != null ? item.getSchedule().getId() : null)
             .planItemId(item.getPlanItem() != null ? item.getPlanItem().getId() : null)
-            .planItem(materialPlanConverterV2.toPlanItemVo(item.getPlanItem()))
+            .planItem(materialPlanConverter.toPlanItemVo(item.getPlanItem()))
             .salesOrderItemId(item.getSalesOrderItemId())
             .salesOrderItem(salesOrderConverter.toItemVo(item.getSalesOrderItemId()).orElse(null))
             .supplierMaterialId(item.getSupplierMaterial() != null ? item.getSupplierMaterial().getId() : null)
@@ -87,6 +89,8 @@ public class MaterialScheduleConverter {
             .quantity(item.getQuantity())
             .unitPrice(item.getUnitPrice())
             .supplierMaterialColor(item.getSupplierMaterialColor())
+            .supplierMaterialSize(item.getSupplierMaterialSize())
+            .materialCategory(item.getMaterialCategory())
             .build();
     }
 

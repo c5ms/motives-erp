@@ -38,7 +38,7 @@
       <template #data>
         <el-table height="100%" row-key="id" border :data="productionPlanGrid.rows" highlight-current-row show-overflow-tooltip>
           <el-table-column type="expand"  v-slot="{row}">
-            <div class="p-4 pl-30 bg-blue-100">
+            <div class="p-4  bg-blue-100">
               <el-tabs type="border-card" >
                 <el-tab-pane label="排产" >
                   <production-schedules :plan="row"  @changed="handleRefreshSchedule(row)"/>
@@ -68,8 +68,8 @@
               <app-tag v-if="row.scheduleCompleted" type="success">已完成</app-tag>
               <app-tag v-if="!row.scheduleCompleted" type="primary">未完成</app-tag>
               <progress-line :value="row.scheduled || 0" :total="row.demand || 0"  warning-if-overflow/>
-              <el-button type="success" :icon="Check"  @click="handleCompleteSchedule(row)" v-if="!row.scheduleCompleted">完成</el-button>
-              <el-button type="primary" :icon="Undo"  @click="handlePendingSchedule(row)" v-if="row.scheduleCompleted">继续</el-button>
+              <el-button type="success" :icon="CheckOne"  @click="handleCompleteSchedule(row)" v-if="!row.scheduleCompleted">完成</el-button>
+              <el-button type="primary" :icon="Play"  @click="handlePendingSchedule(row)" v-if="row.scheduleCompleted">继续</el-button>
 <!--              <el-button type="primary" :icon="Schedule"  @click="handleOpenSchedules(row)">排产</el-button>-->
             </div>
           </el-table-column>
@@ -78,8 +78,8 @@
               <app-tag v-if="row.productionCompleted" type="success">已完成</app-tag>
               <app-tag v-if="!row.productionCompleted" type="primary">未完成</app-tag>
               <progress-line :value="row.produced || 0" :total="row.demand || 0"  warning-if-overflow/>
-              <el-button type="success" :icon="Check"  @click="handleCompleteProduction(row)" v-if="!row.productionCompleted">完成</el-button>
-              <el-button type="primary" :icon="Undo"  @click="handlePendingProduction(row)" v-if="row.productionCompleted">继续</el-button>
+              <el-button type="success" :icon="CheckOne"  @click="handleCompleteProduction(row)" v-if="!row.productionCompleted">完成</el-button>
+              <el-button type="primary" :icon="Play"  @click="handlePendingProduction(row)" v-if="row.productionCompleted">继续</el-button>
 <!--              <el-button type="primary" :icon="List"  @click="handleOpenReports(row)" >日报</el-button>-->
             </div>
           </el-table-column>
@@ -97,7 +97,7 @@
 </template>
 
 <script setup lang="ts">
-import {Calendar, Check, List, Schedule, Search, Undo} from "@icon-park/vue-next";
+import {Calendar, Check, CheckOne, List, Play, Schedule, Search, Undo} from "@icon-park/vue-next";
 import Notifier from "@/framework/util/Notifier.ts";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -115,7 +115,7 @@ import ProductionReports from "@/application/view/component/production-plan/Prod
 import AppTag from "@/framework/component/AppTag.vue";
 import utils from "@/framework/util/Utils.ts";
 import AppIcon from "@/framework/component/AppIcon.vue";
-import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
+import SalesOrderDetailLink from "@/application/view/component/sales-order/SalesOrderDetailLink.vue";
 import AppWindow from "@/framework/component/AppWindow.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import MaterialSchedules from "@/application/view/component/material-plan/MaterialSchedules.vue";

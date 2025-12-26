@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.material.SupplierMaterialPrice;
@@ -93,4 +94,7 @@ public class SupplierMaterialDto {
 
     @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo supplier;
+
+    @Schema(description = "物料字典信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private MaterialVo material;
 }

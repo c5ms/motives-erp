@@ -1,15 +1,12 @@
 package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
-import com.motiveschina.erp.application.model.dto.MaterialFulfillmentDto;
 import com.motiveschina.erp.application.model.dto.MaterialPlanDto;
-import com.motiveschina.erp.application.model.dto.MaterialRequirementDto;
-import com.motiveschina.erp.application.model.vo.MaterialPlanVo;
-import com.motiveschina.erp.application.model.vo.SalesOrderMaterialVo;
-import com.motiveschina.erp.domain.plan.material.MaterialFulfillment;
+import com.motiveschina.erp.application.model.dto.MaterialPlanItemDto;
+import com.motiveschina.erp.application.model.vo.MaterialPlanItemVo;
 import com.motiveschina.erp.domain.plan.material.MaterialPlan;
+import com.motiveschina.erp.domain.plan.material.MaterialPlanItem;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanRepository;
-import com.motiveschina.erp.domain.plan.material.MaterialRequirement;
 import com.motiveschina.erp.domain.order.SalesOrderMaterialRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -27,72 +24,18 @@ public class MaterialPlanConverter {
 
     private final MaterialPlanRepository materialPlanRepository;
 
-    public Optional<MaterialPlanDto> toPlanDto(Long id) {
+    public Optional<MaterialPlanDto> toDto(Long id) {
         if (id == null) {
             return Optional.empty();
         }
-        return materialPlanRepository.findById(id).map(this::toPlanDto);
+        return materialPlanRepository.findById(id).map(this::toDto);
     }
 
-    /**
-     * 对外统一的 VO 转换方法，保持与其他 Converter 一致的命名
-     */
-    public Optional<MaterialPlanVo> toVo(Long id) {
-        if (id == null) {
-            return Optional.empty();
-        }
-        return materialPlanRepository.findById(id).map(this::toVo);
-    }
-
-    public MaterialPlanDto toPlanDto(MaterialPlan plan) {
+    public MaterialPlanDto toDto(MaterialPlan plan) {
         if (plan == null) {
             return null;
         }
-        var materialConverter = SpringUtil.getBean(com.motiveschina.erp.application.converter.MaterialConverter.class);
-        var customerConverter = SpringUtil.getBean(CustomerConverter.class);
-        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
-        var salesOrderMaterialRepository = SpringUtil.getBean(SalesOrderMaterialRepository.class);
-
-        var salesOrderMaterialVo = Optional.ofNullable(plan.getSalesOrderMaterialId())
-            .flatMap(salesOrderMaterialRepository::findById)
-            .map(salesOrderMaterial -> SalesOrderMaterialVo.builder()
-                .id(salesOrderMaterial.getId())
-                .category(salesOrderMaterial.getCategory())
-                .part(salesOrderMaterial.getPart())
-                .subcategory(salesOrderMaterial.getSubcategory())
-                .specification(salesOrderMaterial.getSpecification())
-                .composition(salesOrderMaterial.getComposition())
-                .consumption(salesOrderMaterial.getConsumption())
-                .lossRate(salesOrderMaterial.getLossRate())
-                .unit(salesOrderMaterial.getUnit())
-                .build())
-            .orElse(null);
-
-        return MaterialPlanDto.builder()
-            .id(plan.getId())
-            .materialId(plan.getMaterial() != null ? plan.getMaterial().getId() : null)
-            .material(materialConverter.toVo(plan.getMaterial() != null ? plan.getMaterial().getId() : null).orElse(null))
-            .demandQty(plan.getQuantity() != null ? plan.getQuantity().getDemandQty() : null)
-            .acquiredQty(plan.getQuantity() != null ? plan.getQuantity().getAcquiredQty() : null)
-            .pendingQty(plan.getQuantity() != null ? plan.getQuantity().getPendingQty() : null)
-            .status(plan.getStatus())
-            .salesOrderMaterialId(plan.getSalesOrderMaterialId())
-            .salesOrderMaterial(salesOrderMaterialVo)
-            .customerId(plan.getCustomer() != null ? plan.getCustomer().getId() : null)
-            .customer(customerConverter.toVo(plan.getCustomer() != null ? plan.getCustomer().getId() : null).orElse(null))
-            .styleNo(plan.getStyleNo())
-            .type(plan.getType())
-            .salesOrderId(plan.getSalesOrderId())
-            .salesOrder(salesOrderConverter.toVo(plan.getSalesOrderId()).orElse(null))
-            .requirements(toRequirementDtos(plan.getRequirements()))
-            .build();
-    }
-
-    public MaterialPlanVo toVo(MaterialPlan plan) {
-        if (plan == null) {
-            return null;
-        }
-        var materialConverter = SpringUtil.getBean(com.motiveschina.erp.application.converter.MaterialConverter.class);
+        var materialConverter = SpringUtil.getBean(MaterialConverter.class);
         var customerConverter = SpringUtil.getBean(CustomerConverter.class);
         var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
         var salesOrderMaterialRepository = SpringUtil.getBean(SalesOrderMaterialRepository.class);
@@ -109,93 +52,76 @@ public class MaterialPlanConverter {
                 .consumption(salesOrderMaterial.getConsumption())
                 .lossRate(salesOrderMaterial.getLossRate())
                 .unit(salesOrderMaterial.getUnit())
+                .width(salesOrderMaterial.getWidth())
+                .gramWeight(salesOrderMaterial.getGramWeight())
                 .build())
             .orElse(null);
 
-        return MaterialPlanVo.builder()
+        return MaterialPlanDto.builder()
             .id(plan.getId())
             .materialId(plan.getMaterial() != null ? plan.getMaterial().getId() : null)
             .material(materialConverter.toVo(plan.getMaterial() != null ? plan.getMaterial().getId() : null).orElse(null))
             .demandQty(plan.getQuantity() != null ? plan.getQuantity().getDemandQty() : null)
             .acquiredQty(plan.getQuantity() != null ? plan.getQuantity().getAcquiredQty() : null)
             .pendingQty(plan.getQuantity() != null ? plan.getQuantity().getPendingQty() : null)
-            .status(plan.getStatus())
             .salesOrderMaterialId(plan.getSalesOrderMaterialId())
             .salesOrderMaterial(salesOrderMaterialVo)
             .customerId(plan.getCustomer() != null ? plan.getCustomer().getId() : null)
             .customer(customerConverter.toVo(plan.getCustomer() != null ? plan.getCustomer().getId() : null).orElse(null))
             .styleNo(plan.getStyleNo())
-            .type(plan.getType())
             .salesOrderId(plan.getSalesOrderId())
             .salesOrder(salesOrderConverter.toVo(plan.getSalesOrderId()).orElse(null))
-            .requirements(toRequirementDtos(plan.getRequirements()))
+            .purchaseCompleted(plan.getPurchaseCompleted())
+            .materialCategory(plan.getMaterialCategory())
+            .items(toItemDtos(plan.getItems()))
             .build();
     }
 
-    public Optional<MaterialRequirementDto> toRequirementDto(Long id) {
-        if (id == null) {
-            return Optional.empty();
+    public MaterialPlanItemVo toPlanItemVo(MaterialPlanItem item) {
+        if (item == null) {
+            return null;
         }
-        return Optional.empty();
+        return MaterialPlanItemVo.builder()
+            .id(item.getId())
+            .demandQty(item.getQuantity() != null ? item.getQuantity().getDemandQty() : null)
+            .acquiredQty(item.getQuantity() != null ? item.getQuantity().getAcquiredQty() : null)
+            .pendingQty(item.getQuantity() != null ? item.getQuantity().getPendingQty() : null)
+            .materialColor(item.getConfig() != null ? item.getConfig().getMaterialColor() : null)
+            .materialSize(item.getConfig() != null ? item.getConfig().getMaterialSize() : null)
+            .materialConsumption(item.getConfig() != null ? item.getConfig().getMaterialConsumption() : null)
+            .materialLossRate(item.getConfig() != null ? item.getConfig().getMaterialLossRate() : null)
+            .materialCategory(item.getMaterialCategory())
+            .build();
     }
 
-    public MaterialRequirementDto toRequirementDto(MaterialRequirement requirement) {
-        if (requirement == null) {
+    private List<MaterialPlanItemDto> toItemDtos(List<MaterialPlanItem> items) {
+        if (items == null || items.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return items.stream()
+            .map(this::toItemDto)
+            .collect(Collectors.toList());
+    }
+
+    public MaterialPlanItemDto toItemDto(MaterialPlanItem item) {
+        if (item == null) {
             return null;
         }
         var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
-
-        return MaterialRequirementDto.builder()
-            .id(requirement.getId())
-            .planId(requirement.getPlan() != null ? requirement.getPlan().getId() : null)
-            .materialId(requirement.getMaterial() != null ? requirement.getMaterial().getId() : null)
-            .materialColor(requirement.getConfig().getMaterialColor())
-            .materialSize(requirement.getConfig().getMaterialSize())
-            .materialConsumption(requirement.getConfig().getMaterialConsumption())
-            .materialLossRate(requirement.getConfig().getMaterialLossRate())
-            .demandQty(requirement.getQuantity() != null ? requirement.getQuantity().getDemandQty() : null)
-            .acquiredQty(requirement.getQuantity() != null ? requirement.getQuantity().getAcquiredQty() : null)
-            .pendingQty(requirement.getQuantity() != null ? requirement.getQuantity().getPendingQty() : null)
-            .status(requirement.getStatus())
-            .customerId(requirement.getCustomer() != null ? requirement.getCustomer().getId() : null)
-            .styleNo(requirement.getStyleNo())
-            .salesOrderId(requirement.getSalesOrderId())
-            .salesOrderItemId(requirement.getSalesOrderItemId())
-            .salesOrderItem(salesOrderConverter.toItemVo( requirement.getSalesOrderItemId()).orElse(null))
+        return MaterialPlanItemDto.builder()
+            .id(item.getId())
+            .planId(item.getPlan() != null ? item.getPlan().getId() : null)
+            .salesOrderItemId(item.getSalesOrderItemId())
+            .salesOrderItem(salesOrderConverter.toItemVo(item.getSalesOrderItemId()).orElse(null))
+            .demandQty(item.getQuantity() != null ? item.getQuantity().getDemandQty() : null)
+            .acquiredQty(item.getQuantity() != null ? item.getQuantity().getAcquiredQty() : null)
+            .pendingQty(item.getQuantity() != null ? item.getQuantity().getPendingQty() : null)
+            .materialColor(item.getConfig() != null ? item.getConfig().getMaterialColor() : null)
+            .materialSize(item.getConfig() != null ? item.getConfig().getMaterialSize() : null)
+            .materialConsumption(item.getConfig() != null ? item.getConfig().getMaterialConsumption() : null)
+            .materialLossRate(item.getConfig() != null ? item.getConfig().getMaterialLossRate() : null)
+            .materialCategory(item.getMaterialCategory())
             .build();
     }
 
-    public MaterialFulfillmentDto toFulfillmentDto(MaterialFulfillment fulfillment) {
-        if (fulfillment == null) {
-            return null;
-        }
-        return MaterialFulfillmentDto.builder()
-            .id(fulfillment.getId())
-            .requirementId(fulfillment.getRequirement() != null ? fulfillment.getRequirement().getId() : null)
-            .type(fulfillment.getType())
-            .purchaseOrderId(fulfillment.getPurchaseOrderId())
-            .purchaseItemId(fulfillment.getPurchaseItemId())
-            .transferOrderId(fulfillment.getTransferOrderId())
-            .qty(fulfillment.getQty())
-            .build();
-    }
-
-    private List<MaterialRequirementDto> toRequirementDtos(List<MaterialRequirement> requirements) {
-        if (requirements == null || requirements.isEmpty()) {
-            return Collections.emptyList();
-        }
-        return requirements.stream()
-            .map(this::toRequirementDto)
-            .collect(Collectors.toList());
-    }
-
-    private List<MaterialFulfillmentDto> toFulfillmentDtos(List<MaterialFulfillment> fulfills) {
-        if (fulfills == null || fulfills.isEmpty()) {
-            return Collections.emptyList();
-        }
-        return fulfills.stream()
-            .map(this::toFulfillmentDto)
-            .collect(Collectors.toList());
-    }
 }
-

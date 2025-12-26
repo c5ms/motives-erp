@@ -8,6 +8,7 @@
       <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing" :disabled="salesOrderPlanService.isClosed(props.plan)">保存</el-button>
       <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消</el-button>
       <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addNew()" :disabled="salesOrderPlanService.isClosed(props.plan)">添加</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="ImportAndExport">同款导入（开发中）</el-button>
     </template>
     <el-table :data="editableItems" border empty-text="暂无面料项目" :row-class-name="getRowClass" @row-dblclick="(row:EditableItem<SalesOrderMaterialDto>)=>{if(!salesOrderPlanService.isClosed(props.plan)) handleStartEdit(row)}" native-scrollbar key="item.id">
       <el-table-column label="#" width="60" prop="item.id" :formatter="appGridFormatter.onEmpty('新')" fixed="left" v-slot="{row}">
@@ -141,7 +142,7 @@
 </template>
 
 <script setup lang="ts">
-import {Back, Check, Close, Delete, Edit, List, Plus} from "@icon-park/vue-next";
+import {Back, Check, Close, Delete, Edit, ImportAndExport, List, Plus} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import type SalesOrderPlanDto from "@/application/model/dto/SalesOrderPlanDto.ts";
 import type SalesOrderMaterialDto from "@/application/model/dto/SalesOrderMaterialDto.ts";

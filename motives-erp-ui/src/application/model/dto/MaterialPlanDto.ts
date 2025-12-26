@@ -1,10 +1,8 @@
-import type MaterialVo from "@/application/model/vo/MaterialVo.ts";
-import type CustomerVo from "@/application/model/vo/CustomerVo.ts";
-import type SalesOrderMaterialVo from "@/application/model/vo/SalesOrderMaterialVo.ts";
-import type SalesOrderVo from "@/application/model/vo/SalesOrderVo.ts";
-import type MaterialPlanStatus from "@/application/model/enums/MaterialPlanStatus.ts";
-import type MaterialPlanType from "@/application/model/enums/MaterialPlanType.ts";
-import type MaterialRequirementDto from "@/application/model/dto/MaterialRequirementDto.ts";
+import type MaterialVo from "../vo/MaterialVo";
+import type CustomerVo from "../vo/CustomerVo";
+import type SalesOrderMaterialVo from "../vo/SalesOrderMaterialVo";
+import type SalesOrderVo from "../vo/SalesOrderVo";
+import type MaterialPlanItemDto from "./MaterialPlanItemDto";
 
 export default interface MaterialPlanDto {
   id?: number;
@@ -13,15 +11,18 @@ export default interface MaterialPlanDto {
   demandQty?: number;
   acquiredQty?: number;
   pendingQty?: number;
-  status?: keyof typeof MaterialPlanStatus;
   salesOrderMaterialId?: number;
   salesOrderMaterial?: SalesOrderMaterialVo;
   customerId?: number;
   customer?: CustomerVo;
   styleNo?: string;
-  type?: keyof typeof MaterialPlanType;
   salesOrderId?: number;
   salesOrder?: SalesOrderVo;
-  requirements?: MaterialRequirementDto[];
+  purchaseCompleted?: boolean;
+  materialCategory?: string;
+  specification?: string;
+  composition?: string;
+  width?: string;
+  gramWeight?: number;
+  items?: MaterialPlanItemDto[];
 }
-

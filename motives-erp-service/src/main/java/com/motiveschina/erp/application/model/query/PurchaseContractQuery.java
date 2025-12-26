@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.query;
 
-import com.motiveschina.erp.domain.purchasev2.PurchaseContractStatus;
+import com.motiveschina.erp.domain.purchase.PurchaseContractStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

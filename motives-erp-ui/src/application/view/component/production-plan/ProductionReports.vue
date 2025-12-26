@@ -11,7 +11,7 @@
         <progress-line :value="plan.produced || 0" :total="plan.demand || 0"  warning-if-overflow/>
       </div>
       <el-button type="primary" :icon="Check" @click="handleCompleteProduction" v-if="!plan.productionCompleted" :disabled="plan.productionCompleted">完成生产</el-button>
-      <el-button type="primary" :icon="Undo" @click="handlePendingProduction" v-if="plan.productionCompleted" :disabled="!plan.productionCompleted">继续生产</el-button>
+      <el-button type="primary" :icon="Play" @click="handlePendingProduction" v-if="plan.productionCompleted" :disabled="!plan.productionCompleted">继续生产</el-button>
     </div>
 
     <div class="flex-1 flex gap-1 grow">
@@ -22,7 +22,7 @@
         </template>
         <div class="space-y-2">
           <production-report-chart :reports="reports"/>
-          <el-table height="auto" row-key="id" border :data="reports" highlight-current-row show-overflow-tooltip @row-click="handleSelectReport">
+          <el-table  row-key="id" border :data="reports" highlight-current-row show-overflow-tooltip @row-click="handleSelectReport">
             <el-table-column label="#" prop="id" width="60" align="center"/>
             <el-table-column label="日期" prop="reportDate" width="110" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
             <el-table-column label="工厂" prop="factory.shortName"/>
@@ -63,8 +63,8 @@
           </el-form-item>
           <el-form-item label="项目" v-if="reportEditor.data.items && reportEditor.data.items.length > 0">
             <el-table :data="reportEditor.data.items" border stripe size="small">
-              <el-table-column label="颜色" prop="salesOrderItem.color" width="90" align="center" class-name="font-semibold"/>
-              <el-table-column label="尺码" prop="salesOrderItem.size" width="80" align="center" class-name="font-semibold"/>
+              <el-table-column label="颜色" prop="salesOrderItem.color" width="100" align="center" class-name="font-semibold"/>
+              <el-table-column label="尺码" prop="salesOrderItem.size" width="150" align="center" class-name="font-semibold"/>
               <el-table-column label="生产数量" prop="quantity" min-width="80" align="left">
                 <template #default="{row}">
                   <el-input-number v-model="row.quantity" :step="1" :min="0"  :disabled="!canEdit"/>
@@ -90,7 +90,7 @@
 </template>
 
 <script setup lang="ts">
-import {AddOne, Check, Delete, Refresh, Save, Undo} from "@icon-park/vue-next";
+import {AddOne, Check, Delete, Play, Refresh, Save, Undo} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import productionReportApi from "@/application/api/productionReportApi.ts";
@@ -109,7 +109,7 @@ import AppTag from "@/framework/component/AppTag.vue";
 import productionPlanApi from "@/application/api/productionPlanApi.ts";
 import dayjs from "dayjs";
 import {MagicStick} from "@element-plus/icons-vue";
-import SalesOrderSummary from "@/application/view/component/order/SalesOrderSummary.vue";
+import SalesOrderSummary from "@/application/view/component/sales-order/SalesOrderSummary.vue";
 
 const props = defineProps<{
   plan: ProductionPlanDto;

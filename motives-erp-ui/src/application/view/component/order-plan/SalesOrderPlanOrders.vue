@@ -18,7 +18,7 @@
         <span>{{ row.item.customerOrderNo + '' + (row.item.customerOrderItemNo ? '-' + row.item.customerOrderItemNo : '') }} </span>
       </el-table-column>
       <el-table-column label="款号" prop="item.styleNo" width="100"/>
-      <el-table-column label="颜色" prop="item.colors" width="120" :formatter="appGridFormatter.array()"/>
+      <el-table-column label="颜色" prop="item.colors"  :formatter="appGridFormatter.array()"/>
       <el-table-column label="件数" prop="item.totalQuantity" width="60" align="right" :formatter="appGridFormatter.number()"/>
       <el-table-column label="单价" prop="item.unitPrice" width="100" v-slot="{row}" align="right">
         <span v-if="row.item.unitPrice">{{ Utils.formatter.money(row.item.unitPrice, {currency: row.item.currency}) }}</span>
@@ -123,7 +123,7 @@ import type SalesOrderPlanDto from "@/application/model/dto/SalesOrderPlanDto.ts
 import salesOrderPlanApi from "@/application/api/salesOrderPlanApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {SystemFormats} from "@/application/common/const.ts";
-import SalesOrderStatLine from "@/application/view/component/order/SalesOrderStatLine.vue";
+import SalesOrderStatLine from "@/application/view/component/sales-order/SalesOrderStatLine.vue";
 import Utils from "@/framework/util/Utils.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
@@ -135,7 +135,7 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import type {TableInstance} from 'element-plus';
 import {get} from "@vueuse/core";
 import salesOrderPlanService from "@/application/service/SalesOrderPlanService.ts";
-import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
+import SalesOrderDetailLink from "@/application/view/component/sales-order/SalesOrderDetailLink.vue";
 
 const props = defineProps<{
   plan: SalesOrderPlanDto

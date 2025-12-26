@@ -36,14 +36,14 @@ public class Settlement extends AbstractDomainRoot {
     /**
      * 采购单ID
      */
-    @Column(name = "purchase_order_id")
-    private Long purchaseOrderId;
+    @Column(name = "purchase_id")
+    private Long purchaserId;
 
     /**
-     * 采购单号
+     * 客户合同号
      */
-    @Column(name = "purchase_order_no")
-    private String purchaseOrderNo;
+    @Column(name = "purchase_custom_contract_no")
+    private String purchaseCustomContractNo;
 
     /**
      * 采购单合同号
@@ -54,14 +54,14 @@ public class Settlement extends AbstractDomainRoot {
     /**
      * 生产单ID
      */
-    @Column(name = "production_order_id")
-    private Long productionOrderId;
+    @Column(name = "production_id")
+    private Long productionId;
 
     /**
      * 出运单ID
      */
-    @Column(name = "delivery_order_id")
-    private Long deliveryOrderId;
+    @Column(name = "delivery_id")
+    private Long deliveryId;
 
     /**
      * 结算业务类型
@@ -173,12 +173,12 @@ public class Settlement extends AbstractDomainRoot {
             .filter(order -> order != null && CollectionUtils.isNotEmpty(order.getItems()))
             .flatMap(order -> order.getItems().stream())
             .collect(Collectors.groupingBy(
-                SettlementOrderItem::getPurchaseOrderItemId,
+                SettlementOrderItem::getPurchaseItemId,
                 Collectors.reducing(BigDecimal.ZERO, SettlementOrderItem::getQuantity, BigDecimal::add)
             ));
 
         for (var settlementItem : this.items) {
-                BigDecimal totalQuantity = quantityMap.getOrDefault(settlementItem.getPurchaseOrderItemId(), BigDecimal.ZERO);
+                BigDecimal totalQuantity = quantityMap.getOrDefault(settlementItem.getPurchaseItemId(), BigDecimal.ZERO);
                 settlementItem.setSettledQuantity(totalQuantity);
         }
     }

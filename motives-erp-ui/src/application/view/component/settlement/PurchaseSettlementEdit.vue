@@ -16,17 +16,14 @@
               <div class="text-sm font-semibold text-gray-700">结算项信息</div>
             </div>
             <div class="grid grid-cols-4">
-              <el-form-item label="采购单号">
-                <span>{{ purchaseSettlementDetail?.purchaseOrderNo || '-' }}</span>
-              </el-form-item>
               <el-form-item label="采购合同号">
                 <span>{{ purchaseSettlementDetail?.purchaseContractNo || '-' }}</span>
               </el-form-item>
+              <el-form-item label="客户合同号">
+                <span>{{ purchaseSettlementDetail?.purchaseCustomContractNo || '-' }}</span>
+              </el-form-item>
               <el-form-item label="供应商">
                 <span>{{ purchaseSettlementDetail?.supplier?.shortName || purchaseSettlementDetail?.supplier?.name || '-' }}</span>
-              </el-form-item>
-              <el-form-item label="客户">
-                <span>{{ purchaseSettlementDetail?.customer?.shortName || purchaseSettlementDetail?.customer?.shortName || '-' }}</span>
               </el-form-item>
               <el-form-item label="生成时间">
                 <span>{{ purchaseSettlementDetail?.createAt || '-' }}</span>

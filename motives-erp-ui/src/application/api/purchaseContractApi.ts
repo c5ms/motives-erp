@@ -3,7 +3,7 @@ import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 import type {PurchaseContractQuery} from "@/application/model/query/PurchaseContractQuery";
 import type {PurchaseContractDto} from "@/application/model/dto/PurchaseContractDto";
 import type MaterialScheduleDto from "@/application/model/dto/MaterialScheduleDto.ts";
-import type {PurchaseOtherFeeDto} from "@/application/model/dto/PurchaseOtherFeeDto.ts";
+import type {PurchaseContractItemFeeDto} from "@/application/model/dto/PurchaseContractItemFeeDto.ts";
 
 const purchaseContractApi = {
   query(params: PurchaseContractQuery, page: PageQuery) {
@@ -46,28 +46,12 @@ const purchaseContractApi = {
     return http.post<PurchaseContractDto>(`purchaseContract.regenerateContract?contractId=${contractId}`)
   },
 
-  saveOtherFee(contractId: number, fee: PurchaseOtherFeeDto) {
-    return http.post<PurchaseOtherFeeDto>(`purchaseContract.saveOtherFee?contractId=${contractId}`, fee)
+  saveItemFee(contractId: number, fee: PurchaseContractItemFeeDto) {
+    return http.post<PurchaseContractItemFeeDto>(`purchaseContract.saveItemFee?contractId=${contractId}`, fee)
   },
 
-  deleteOtherFee(feeId: number) {
-    return http.post(`purchaseContract.deleteOtherFee?feeId=${feeId}`)
-  },
-
-  listOtherFees(contractId: number) {
-    return http.get<PurchaseOtherFeeDto[]>(`purchaseContract.listOtherFees?contractId=${contractId}`)
-  },
-
-  submitOtherFee(feeId: number) {
-    return http.post<PurchaseOtherFeeDto>(`purchaseContract.submitOtherFee?feeId=${feeId}`)
-  },
-
-  revokeOtherFee(feeId: number) {
-    return http.post<PurchaseOtherFeeDto>(`purchaseContract.revokeOtherFee?feeId=${feeId}`)
-  },
-
-  listAvailableSalesOrderIds(contractId: number) {
-    return http.get<number[]>(`purchaseContract.listAvailableSalesOrderIds?contractId=${contractId}`)
+  deleteItemFee(contractId: number, itemId: number, feeId: number) {
+    return http.post(`purchaseContract.deleteItemFee?contractId=${contractId}&itemId=${itemId}&feeId=${feeId}`)
   },
 };
 

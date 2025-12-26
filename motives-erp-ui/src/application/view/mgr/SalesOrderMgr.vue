@@ -30,25 +30,26 @@
       </template>
 
       <template #data>
-        <el-table height="100%" row-key="id" border :data="salesOrderGrid.rows" highlight-current-row show-overflow-tooltip>
+        <el-table height="100%" row-key="id" border :data="salesOrderGrid.rows" highlight-current-row show-overflow-tooltip >
           <el-table-column label="订单编号" prop="no" width="120" :formatter="appGridFormatter.link(handleOpenSalesOrder)"/>
           <el-table-column label="类型" prop="orderType" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderType)"/>
           <el-table-column label="状态" prop="status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderStatus)"/>
           <el-table-column label="报价" prop="quotationStatus" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderQuotationStatus)"/>
           <el-table-column label="预算" prop="budgetStatus" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderBudgetStatus)"/>
-          <el-table-column label="排产" prop="scheduleStatus" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderScheduleStatus)"/>
+          <el-table-column label="生产" prop="scheduleStatus" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SalesOrderScheduleStatus)"/>
           <el-table-column label="客户" prop="customerName" width="120"/>
           <el-table-column label="客户单号" prop="customerOrderNo" width="140" v-slot="{row}">
             <span>{{ row.customerOrderNo + '' + (row.customerOrderItemNo ? '-' + row.customerOrderItemNo : '') }} </span>
           </el-table-column>
           <el-table-column label="来单日期" prop="orderDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="交货日期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="款号" prop="styleNo" width="100"/>
           <el-table-column label="品名" prop="productName" width="100"/>
-          <el-table-column label="件数" prop="totalQuantity" width="100" align="right"/>
-          <el-table-column label="颜色" prop="colors" width="150" :formatter="appGridFormatter.array()"/>
-          <el-table-column label="尺码" prop="sizes" width="150" :formatter="appGridFormatter.array()"/>
-          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="件数" prop="totalQuantity" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
+          <el-table-column label="颜色" prop="colors"  :formatter="appGridFormatter.array()"/>
+<!--          <el-table-column label="尺码" prop="sizes"  :formatter="appGridFormatter.array()"/>-->
+<!--          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>-->
+<!--          <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>-->
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
               <el-button :icon="Copy" @click="handleCopySalesOrder(row)"/>
@@ -138,7 +139,7 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import salesOrderUtils from "@/application/service/SalesOrderService.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
-import SalesOrderEdit from "@/application/view/component/order/SalesOrderEdit.vue";
+import SalesOrderEdit from "@/application/view/component/sales-order/SalesOrderEdit.vue";
 import {get} from "@vueuse/core";
 import SalesOrderType from "@/application/model/enums/SalesOrderType.ts";
 import SalesOrderStatus from "@/application/model/enums/SalesOrderStatus.ts";

@@ -14,4 +14,6 @@ export default interface MaterialScheduleItemDto {
   quantity?: number;
   unitPrice?: number;
   supplierMaterialColor?: string;
+  supplierMaterialSize?: string;
+  materialCategory?: string;
 }

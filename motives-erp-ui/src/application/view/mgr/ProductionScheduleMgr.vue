@@ -34,7 +34,6 @@
             {{ row.salesOrder?.customerOrderNo }}{{ row.salesOrder?.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '' }}
           </el-table-column>
           <el-table-column label="款号" prop="salesOrder.styleNo" width="100"/>
-          <el-table-column label="加工数量" prop="quantity" width="100" align="right"/>
           <el-table-column label="合同状态" width="100" align="center" v-slot="{row}">
             <app-tag type="success" v-if="row.contracted">已签合同</app-tag>
             <app-tag type="warning" v-else>未签合同</app-tag>
@@ -47,9 +46,10 @@
           </el-table-column>
           <el-table-column label="工厂交期" prop="deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="主面料到场日" prop="fabricArrivalDate" width="120" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-          <el-table-column label="结算单价" prop="unitPrice" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
-          <el-table-column label="结算币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
-          <el-table-column label="结算金额" prop="totalAmount" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
+          <el-table-column label="加工费单价" prop="unitPrice" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
+          <el-table-column label="加工数量" prop="quantity" width="100" align="right"/>
+          <el-table-column label="加工费合计" prop="totalAmount" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
+          <el-table-column label="结算币种" prop="currency" width="80" align="left" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
         </el-table>
       </template>
     </app-grid-view>
@@ -74,7 +74,7 @@ import {SystemFormats} from "@/application/common/const.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
-import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
+import SalesOrderDetailLink from "@/application/view/component/sales-order/SalesOrderDetailLink.vue";
 import ProductionContractDetailLink from "@/application/view/component/production-contract/ProductionContractDetailLink.vue";
 
 const scheduleGrid = useDataGrid<ProductionScheduleDto>();

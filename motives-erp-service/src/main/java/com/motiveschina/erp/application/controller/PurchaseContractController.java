@@ -2,10 +2,10 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.MaterialScheduleConverter;
 import com.motiveschina.erp.application.converter.PurchaseContractConverter;
-import com.motiveschina.erp.application.converter.PurchaseOtherFeeConverter;
+import com.motiveschina.erp.application.converter.PurchaseContractItemConverter;
 import com.motiveschina.erp.application.model.dto.MaterialScheduleDto;
 import com.motiveschina.erp.application.model.dto.PurchaseContractDto;
-import com.motiveschina.erp.application.model.dto.PurchaseOtherFeeDto;
+import com.motiveschina.erp.application.model.dto.PurchaseContractItemFeeDto;
 import com.motiveschina.erp.application.model.query.PurchaseContractQuery;
 import com.motiveschina.erp.application.service.PurchaseContractService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -32,7 +32,7 @@ public class PurchaseContractController {
     private final PurchaseContractService purchaseContractService;
     private final PurchaseContractConverter purchaseContractConverter;
     private final MaterialScheduleConverter materialScheduleConverter;
-    private final PurchaseOtherFeeConverter purchaseOtherFeeConverter;
+    private final PurchaseContractItemConverter purchaseContractItemConverter;
 
     @Operation(summary = "保存")
     @PostMapping("purchaseContract.save")
@@ -108,45 +108,29 @@ public class PurchaseContractController {
         return purchaseContractConverter.toDto(contract);
     }
 
-    @Operation(summary = "保存其他费用")
-    @PostMapping("purchaseContract.saveOtherFee")
-    public PurchaseOtherFeeDto saveOtherFee(@Parameter(description = "合同ID") @RequestParam Long contractId,
-                                           @Valid @RequestBody PurchaseOtherFeeDto dto) {
-        var fee = purchaseContractService.saveOtherFee(contractId, dto);
-        return purchaseOtherFeeConverter.toDto(fee);
+    @Operation(summary = "保存附加费用")
+    @PostMapping("purchaseContract.saveItemFee")
+    public PurchaseContractItemFeeDto saveItemFee(@Parameter(description = "合同ID") @RequestParam Long contractId,
+                                                  @Valid @RequestBody PurchaseContractItemFeeDto dto) {
+        var fee = purchaseContractService.saveItemFee(contractId, dto);
+        return purchaseContractItemConverter.toDto(fee);
     }
 
-    @Operation(summary = "删除其他费用")
-    @PostMapping("purchaseContract.deleteOtherFee")
-    public void deleteOtherFee(@Parameter(description = "其他费用ID") @RequestParam Long feeId) {
-        purchaseContractService.deleteOtherFee(feeId);
+    @Operation(summary = "删除附加费用")
+    @PostMapping("purchaseContract.deleteItemFee")
+    public void deleteItemFee(@Parameter(description = "合同ID") @RequestParam Long contractId,
+                              @Parameter(description = "合同项ID") @RequestParam Long itemId,
+                              @Parameter(description = "费用ID") @RequestParam Long feeId) {
+        purchaseContractService.deleteItemFee(contractId, itemId, feeId);
     }
 
-    @Operation(summary = "查询其他费用列表")
-    @GetMapping("purchaseContract.listOtherFees")
-    public List<PurchaseOtherFeeDto> listOtherFees(@Parameter(description = "合同ID") @RequestParam Long contractId) {
-        var fees = purchaseContractService.listOtherFees(contractId);
-        return fees.stream().map(purchaseOtherFeeConverter::toDto).collect(Collectors.toList());
+    @Operation(summary = "查询附加费用列表")
+    @GetMapping("purchaseContract.listItemFees")
+    public List<PurchaseContractItemFeeDto> listItemFees(@Parameter(description = "合同ID") @RequestParam Long contractId) {
+        var fees = purchaseContractService.listItemFees(contractId);
+        return fees.stream().map(purchaseContractItemConverter::toDto).collect(Collectors.toList());
     }
 
-    @Operation(summary = "提交其他费用")
-    @PostMapping("purchaseContract.submitOtherFee")
-    public PurchaseOtherFeeDto submitOtherFee(@Parameter(description = "其他费用ID") @RequestParam Long feeId) {
-        var fee = purchaseContractService.submitOtherFee(feeId);
-        return purchaseOtherFeeConverter.toDto(fee);
-    }
 
-    @Operation(summary = "撤销其他费用")
-    @PostMapping("purchaseContract.revokeOtherFee")
-    public PurchaseOtherFeeDto revokeOtherFee(@Parameter(description = "其他费用ID") @RequestParam Long feeId) {
-        var fee = purchaseContractService.revokeOtherFee(feeId);
-        return purchaseOtherFeeConverter.toDto(fee);
-    }
-
-    @Operation(summary = "查询可用销售订单ID列表")
-    @GetMapping("purchaseContract.listAvailableSalesOrderIds")
-    public List<Long> listAvailableSalesOrderIds(@Parameter(description = "合同ID") @RequestParam Long contractId) {
-        return purchaseContractService.listAvailableSalesOrderIds(contractId);
-    }
 }
 

@@ -9,8 +9,8 @@ import lombok.Data;
 @Schema(description = "采购结算查询条件")
 public class PurchaseSettlementQuery {
 
-    @Schema(description = "采购单号")
-    private String purchaseOrderNo;
+    @Schema(description = "采购单ID")
+    private Long purchaserId;
 
     @Schema(description = "采购单合同号")
     private String purchaseContractNo;

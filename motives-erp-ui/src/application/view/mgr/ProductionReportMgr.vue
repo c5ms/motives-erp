@@ -71,7 +71,7 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
 import {SystemFormats} from "@/application/common/const.ts";
 import AppIcon from "@/framework/component/AppIcon.vue";
-import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
+import SalesOrderDetailLink from "@/application/view/component/sales-order/SalesOrderDetailLink.vue";
 import FactoryDetailLink from "@/application/view/component/factory/FactoryDetailLink.vue";
 import AppDateRange from "@/framework/component/AppDateRange.vue";
 

@@ -1,9 +1,11 @@
 package com.motiveschina.erp.domain.plan.material;
 
 import com.motiveschina.erp.domain.common.material.Material;
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.plan.materialv2.MaterialQuantity;
-import com.motiveschina.erp.domain.shared.spi.MaterialPlanTracking;
+import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.core.ErrorCode;
+import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -17,236 +19,162 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-/**
- * 物料计划
- * <p>
- * 描述了一个订单中某个物料的整体需求情况，明确需的：
- *
- * <li>原因（如大货生产、备料、销售卖料等）</li>
- * <li>物料</li>
- * <li>规格</li>
- * <li>所属订单</li>
- *
- * <p>
- * 包含多个 {@link MaterialRequirement} 表达了这个物料需求的详细信息，每个需求对应订单中的一个订单项
- * </P>
- */
 @Entity
 @Table(name = "material_plan")
 @Getter
 @Setter(AccessLevel.PROTECTED)
 @FieldNameConstants
-public class MaterialPlan implements MaterialPlanTracking {
+public class MaterialPlan extends AbstractDomainRoot {
 
+    public static final ErrorCode CANNOT_DELETE_SCHEDULE = SimpleErrorCode.of("CANNOT_DELETE_SCHEDULE", "已签合同的满足计划不能删除");
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    // ============================= 物料信息 ==============================
-
-    /**
-     * 需求类型
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "type", length = 50)
-    private MaterialPlanType type = MaterialPlanType.OTHERS;
-
-    /**
-     * 物料
-     */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "material_id")
+    @JoinColumn(name = "material_id", nullable = false)
     private Material material;
 
-    /**
-     * 需求规格
-     */
-    @Embedded
-    private MaterialSpecification specification;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "material_category", length = 20)
+    private MaterialCategory materialCategory;
 
-    /**
-     * 需求数量
-     */
     @Embedded
     private MaterialQuantity quantity = MaterialQuantity.empty();
 
-    /**
-     * 状态
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "status", length = 50)
-    private MaterialPlanStatus status = MaterialPlanStatus.PENDING;
-
-
-    // ============================= 销售订单信息 ==============================
-
-    /**
-     * 销售订单ID
-     */
     @Column(name = "sales_order_id", nullable = false)
     private Long salesOrderId;
 
-    /**
-     * 用料（BOM物料）
-     */
     @Column(name = "sales_order_material_id", nullable = false)
     private Long salesOrderMaterialId;
 
-    /**
-     * 客户
-     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
-    /**
-     * 款号
-     */
     @Column(name = "style_no")
     private String styleNo;
 
-    @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<MaterialRequirement> requirements = new ArrayList<>();
+    @Column(name = "purchase_completed", nullable = false)
+    private Boolean purchaseCompleted = false;
 
-    public static MaterialPlan of(Material material, MaterialSpecification specification) {
-        var plan = new MaterialPlan();
-        plan.material = material;
-        plan.specification = specification;
-        plan.status = MaterialPlanStatus.PENDING;
-        return plan;
+    @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<MaterialPlanItem> items = new ArrayList<>();
+
+    public static MaterialPlan empty() {
+        return new MaterialPlan();
     }
 
-    /**
-     * 设置销售订单相关属性，设置后，这个采购任务会被标记为"为销售订单而采购"
-     *
-     * @param salesOrderId         销售订单ID
-     * @param salesOrderMaterialId 用料清单ID
-     * @param customer             客户
-     * @param styleNo              款号
-     * @return this
-     */
-    public MaterialPlan forSalesOrder(Long salesOrderId, Long salesOrderMaterialId, Customer customer, String styleNo) {
+    public MaterialPlan withMaterial(Material material){
+        this.material = material;
+        this.materialCategory = material != null ? material.getCategory() : null;
+        return this;
+    }
+
+    public MaterialPlan withSalesOrder(Long salesOrderId, Long salesOrderMaterialId, Customer customer, String styleNo) {
         this.salesOrderId = salesOrderId;
         this.salesOrderMaterialId = salesOrderMaterialId;
         this.customer = customer;
         this.styleNo = styleNo;
-        this.type = MaterialPlanType.SALES_ORDER;
         return this;
     }
 
-    public void updateRequirements(List<MaterialRequirement> newRequirements) {
-        var protectedRequirements = this.requirements.stream()
-            .filter(MaterialRequirement::hasAcquiredAny)
-            .collect(Collectors.toMap(MaterialRequirement::key, req -> req));
+    public MaterialPlan mergeItems(List<MaterialPlanItem> newItems) {
+        var protectedItems = this.items.stream()
+            .filter(item -> !item.isPendingAll())
+            .collect(Collectors.toMap(MaterialPlanItem::key, item -> item));
 
-        var newRequirementsMap = newRequirements.stream()
-            .collect(Collectors.toMap(MaterialRequirement::key, req -> req));
+        var newItemsMap = newItems.stream()
+            .collect(Collectors.toMap(MaterialPlanItem::key, item -> item));
 
-        var mergedRequirements = new ArrayList<MaterialRequirement>();
+        var mergedItems = new ArrayList<MaterialPlanItem>();
 
-        for (var entry : protectedRequirements.entrySet()) {
+        for (var entry : protectedItems.entrySet()) {
             var key = entry.getKey();
-            var existingReq = entry.getValue();
-            var newReq = newRequirementsMap.get(key);
+            var existingItem = entry.getValue();
+            var newItem = newItemsMap.get(key);
 
-            if (newReq != null) {
-                existingReq.updateFrom(newReq);
-            } else {
-                existingReq.cancel();
+            if (newItem != null) {
+                existingItem.updateFrom(newItem);
             }
-            mergedRequirements.add(existingReq);
+            mergedItems.add(existingItem);
         }
 
-        for (var entry : newRequirementsMap.entrySet()) {
-            if (!protectedRequirements.containsKey(entry.getKey())) {
-                mergedRequirements.add(entry.getValue());
+        for (var entry : newItemsMap.entrySet()) {
+            if (!protectedItems.containsKey(entry.getKey())) {
+                mergedItems.add(entry.getValue());
             }
         }
 
-        this.requirements.clear();
-        this.requirements.addAll(mergedRequirements);
-        this.requirements.forEach(r -> r.setPlan(this));
-        this.requirements.forEach(r -> r.setSalesOrderMaterialId(this.salesOrderMaterialId));
-        this.tidy();
+        this.items.clear();
+        this.items.addAll(mergedItems);
+        this.items.forEach(item -> item.withPlan(this));
+        this.tidyQty();
+        return this;
     }
 
-    public void addFulfillment(Long requirementId, MaterialFulfillment fulfillment) {
-        this.findRequirement(requirementId).ifPresent(req -> req.addFulfill(fulfillment));
-        this.tidy();
+    public Optional<MaterialPlanItem> findItem(Long itemId) {
+        return this.items.stream()
+            .filter(item -> item.getId() != null && item.getId().equals(itemId))
+            .findFirst();
     }
-    public void removeFulfillment(Long purchaseOrderId) {
-        for (MaterialRequirement requirement : this.requirements) {
-            requirement.removeFulfill(purchaseOrderId);
+
+    public void updateScheduleProgress(List<MaterialSchedule> schedules) {
+        if (schedules == null) {
+            schedules = List.of();
         }
-        this.tidy();
+
+        for (var item : this.items) {
+            var acquiredQty = schedules.stream()
+                .flatMap(schedule -> schedule.getItems().stream())
+                .filter(scheduleItem -> scheduleItem.getPlanItem() != null && scheduleItem.getPlanItem().getId().equals(item.getId()))
+                .map(MaterialScheduleItem::getQuantity)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+            item.updateAcquired(acquiredQty);
+        }
+
+        this.tidyQty();
     }
 
-    private void tidy() {
-        var activeRequirements = this.requirements.stream()
-            .filter(MaterialRequirement::isActive)
+    private void tidyQty() {
+        var activeItems = this.items.stream()
+            .filter(MaterialPlanItem::isActive)
             .toList();
 
-        if (CollectionUtils.isEmpty(activeRequirements)) {
+        if (CollectionUtils.isEmpty(activeItems)) {
             this.quantity = MaterialQuantity.empty();
-            this.status = MaterialPlanStatus.COMPLETED;
+            return;
         }
 
-        var demandQty = activeRequirements.stream().map(MaterialRequirement::getQuantity).map(MaterialQuantity::getDemandQty).reduce(BigDecimal.ZERO, BigDecimal::add);
-        var acquiredQty = this.requirements.stream().map(MaterialRequirement::getQuantity).map(MaterialQuantity::getAcquiredQty).reduce(BigDecimal.ZERO, BigDecimal::add);
-        var pendingQty = activeRequirements.stream().map(MaterialRequirement::getQuantity).map(MaterialQuantity::getPendingQty).reduce(BigDecimal.ZERO, BigDecimal::add);
+        var demandQty = activeItems.stream()
+            .map(MaterialPlanItem::getQuantity)
+            .map(MaterialQuantity::getDemandQty)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        var acquiredQty = activeItems.stream()
+            .map(MaterialPlanItem::getQuantity)
+            .map(MaterialQuantity::getAcquiredQty)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        var pendingQty = activeItems.stream()
+            .map(MaterialPlanItem::getQuantity)
+            .map(MaterialQuantity::getPendingQty)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
         this.quantity = MaterialQuantity.of(demandQty, acquiredQty, pendingQty);
-
-        if (this.hasAcquiredAll()) {
-            this.status = MaterialPlanStatus.COMPLETED;
-        } else {
-            this.status = MaterialPlanStatus.PENDING;
-        }
     }
 
-    @Override
-    public BigDecimal getDemandQty() {
-        return this.quantity.getDemandQty();
+    public boolean isEmpty() {
+        return CollectionUtils.isEmpty(this.items) ;
     }
 
-    @Override
-    public BigDecimal getAcquiredQty() {
-        return this.quantity.getAcquiredQty();
-    }
-
-    @Override
-    public boolean isPendingAny() {
-        return this.requirements.stream()
-            .filter(MaterialRequirement::isActive)
-            .anyMatch(MaterialRequirement::isPendingAny);
-    }
-
-    @Override
     public boolean isPendingAll() {
         return !this.quantity.hasAcquiredAny();
     }
 
-    @Override
-    public boolean hasAcquiredAll() {
-        var activeRequirements = this.requirements.stream()
-            .filter(MaterialRequirement::isActive)
-            .toList();
-        return activeRequirements.stream().allMatch(MaterialRequirement::hasAcquiredAll);
+    public void completePurchase() {
+        this.purchaseCompleted = true;
     }
 
-    @Override
-    public boolean hasAcquiredAny() {
-        return this.quantity.hasAcquiredAny();
+    public void pendingPurchase() {
+        this.purchaseCompleted = false;
     }
-
-    public boolean isEmpty() {
-        return CollectionUtils.isEmpty(this.requirements) || null == this.getMaterial();
-    }
-
-    private Optional<MaterialRequirement> findRequirement(Long requirementId) {
-        return this.requirements.stream().filter(req -> req.getId().equals(requirementId)).findFirst();
-    }
-
 
 }
-

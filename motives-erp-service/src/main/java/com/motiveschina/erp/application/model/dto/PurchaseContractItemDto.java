@@ -9,6 +9,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 
 @Data
 @Builder
@@ -35,6 +37,9 @@ public class PurchaseContractItemDto {
     @Schema(description = "订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SalesOrderVo salesOrder;
 
+    @Schema(description = "到料日期")
+    private LocalDate deliveryDate;
+
     @Schema(description = "供应商物料ID")
     private Long supplierMaterialId;
 
@@ -55,5 +60,11 @@ public class PurchaseContractItemDto {
 
     @Schema(description = "税额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal taxAmount;
+
+    @Schema(description = "附加费用金额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal extraFeeAmount;
+
+    @Schema(description = "附加费用", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<PurchaseContractItemFeeDto> fees;
 }
 

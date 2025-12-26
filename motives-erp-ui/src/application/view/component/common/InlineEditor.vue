@@ -121,7 +121,7 @@ const formattedDisplay = computed(() => {
 </template>
 
 <style>
-  @reference "tailwindcss";
+@reference "tailwindcss";
 
 .app-inline-editor {
   @apply w-full outline-none focus:bg-yellow-200 bg-yellow-50 resize-none  border border-gray-200  align-top;
@@ -133,12 +133,12 @@ const formattedDisplay = computed(() => {
   &::-webkit-outer-spin-button,
   &::-webkit-inner-spin-button {
     -webkit-appearance: none;
-    margin: 0; /* 移除默认边距，避免布局偏移 */
+    margin: 0;
   }
 }
 
 .app-inline-editor-display {
-  @apply font-bold text-blue-600 grow h-full ;
+  @apply font-semibold text-blue-600 grow h-full ;
 
   &.is-disabled {
     @apply line-through text-gray-300;

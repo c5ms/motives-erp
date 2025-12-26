@@ -1,4 +1,6 @@
 import type SupplierMaterialVo from "../vo/SupplierMaterialVo";
+import type MaterialVo from "../vo/MaterialVo";
+import type SalesOrderVo from "../vo/SalesOrderVo";
 
 export interface PurchaseContractSummaryDto {
   id?: number;
@@ -6,11 +8,17 @@ export interface PurchaseContractSummaryDto {
   purchaseContractId?: number;
   supplierMaterialId?: number;
   supplierMaterial?: SupplierMaterialVo;
+  materialId?: number;
+  material?: MaterialVo;
+  supplierMaterialColor?: string;
+  supplierMaterialSize?: string;
   quantity?: number;
   price?: number;
-  unitLabel?: string;
   totalAmountWithTax?: number;
   totalAmount?: number;
   taxAmount?: number;
+  salesOrderId?: number;
+  salesOrder?: SalesOrderVo;
+  deliveryDate?: string;
 }
 

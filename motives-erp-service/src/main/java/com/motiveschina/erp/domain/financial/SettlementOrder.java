@@ -192,7 +192,7 @@ public class SettlementOrder extends AbstractDomainRoot {
         //查询当前结算订单通过PurchaseOrderItemId进行整理的集合
         var existingItemMapByKey = existingItems.stream()
             .collect(Collectors.toMap(
-                item -> this.getId() + "_" + item.getPurchaseOrderItemId(),
+                item -> this.getId() + "_" + item.getPurchaseItemId(),
                 Function.identity(),
                 (a, b) -> a
             ));
@@ -202,7 +202,7 @@ public class SettlementOrder extends AbstractDomainRoot {
                 item = existingItemMapById.get(itemCommand.getId());
                 AssertionUtils.must(item != null, INVALID_DATA);
             } else {
-                var key = this.getId() + "_" + itemCommand.getPurchaseOrderItemId();
+                var key = this.getId() + "_" + itemCommand.getPurchaseItemId();
                 item = existingItemMapByKey.get(key);
                 if (item == null) {
                     item = new SettlementOrderItem();
@@ -210,7 +210,7 @@ public class SettlementOrder extends AbstractDomainRoot {
                     this.items.add(item);
                 }
             }
-            item.setPurchaseOrderItemId(itemCommand.getPurchaseOrderItemId());
+            item.setPurchaseItemId(itemCommand.getPurchaseItemId());
             item.setSalesOrderId(itemCommand.getSalesOrderId());
             item.setPrice(itemCommand.getPrice());
             item.setQuantity(itemCommand.getQuantity());

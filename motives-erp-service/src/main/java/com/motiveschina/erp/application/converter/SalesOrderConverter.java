@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.converter;
 import com.motiveschina.erp.application.model.dto.SalesOrderBudgetDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderItemDto;
+import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.vo.SalesOrderItemVo;
 import com.motiveschina.erp.application.model.vo.SalesOrderVo;
 import com.motiveschina.erp.application.model.vo.QuotationItemVo;
@@ -78,7 +79,7 @@ public class SalesOrderConverter {
             .deliveryAddress(salesOrder.getDeliveryAddress())
             .image(salesOrder.getImage())
             .customerId(salesOrder.getCustomer() != null ? salesOrder.getCustomer().getId() : null)
-            .customerName(salesOrder.getCustomer() != null ? salesOrder.getCustomer().getName() : null)
+            .customerName(salesOrder.getCustomer() != null ? salesOrder.getCustomer().getShortName() : null)
             .quotationId(salesOrder.getQuotationId())
             .quotationItemId(salesOrder.getQuotationItemId())
             .quotation(toQuotationItemVo(salesOrder.getQuotationId(), salesOrder.getQuotationItemId()))

@@ -2,8 +2,8 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.PurchaseDeliveryNotesDto;
-import com.motiveschina.erp.domain.purchasev2.PurchaseDeliveryNotes;
-import com.motiveschina.erp.domain.purchasev2.PurchaseDeliveryNotesRepository;
+import com.motiveschina.erp.domain.purchase.PurchaseDeliveryNotes;
+import com.motiveschina.erp.domain.purchase.PurchaseDeliveryNotesRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;

@@ -1,15 +1,13 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.MaterialPlanConverter;
-import com.motiveschina.erp.application.converter.MaterialPlanConverterV2;
 import com.motiveschina.erp.application.converter.SalesOrderConverter;
-import com.motiveschina.erp.application.converter.SalesOrderPlanConverter;
 import com.motiveschina.erp.application.converter.SalesOrderMaterialConverter;
+import com.motiveschina.erp.application.converter.SalesOrderPlanConverter;
 import com.motiveschina.erp.application.model.dto.MaterialPlanDto;
-import com.motiveschina.erp.application.model.dto.MaterialPlanDtoV2;
 import com.motiveschina.erp.application.model.dto.SalesOrderDto;
-import com.motiveschina.erp.application.model.dto.SalesOrderPlanDto;
 import com.motiveschina.erp.application.model.dto.SalesOrderMaterialDto;
+import com.motiveschina.erp.application.model.dto.SalesOrderPlanDto;
 import com.motiveschina.erp.application.model.query.SalesOrderPlanQuery;
 import com.motiveschina.erp.application.service.SalesOrderPlanService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -37,7 +35,6 @@ public class SalesOrderPlanController {
     private final SalesOrderPlanConverter salesOrderPlanConverter;
     private final SalesOrderMaterialConverter salesOrderMaterialConverter;
     private final MaterialPlanConverter materialPlanConverter;
-    private final MaterialPlanConverterV2 materialPlanConverterV2;
 
     @Operation(summary = "保存")
     @PostMapping("salesOrderPlan.save")
@@ -171,21 +168,12 @@ public class SalesOrderPlanController {
         salesOrderPlanService.submitMaterialPlan(planId);
     }
 
-    @Operation(summary = "列出物料计划")
-    @GetMapping("salesOrderPlan.listMaterialPlan")
-    public List<MaterialPlanDto> listMaterialPlan(@Parameter(description = "执行计划ID") @RequestParam Long planId) {
-        return salesOrderPlanService.listMaterialPlan(planId)
-            .stream()
-            .map(materialPlanConverter::toPlanDto)
-            .toList();
-    }
-
     @Operation(summary = "列出物料计划V2")
     @GetMapping("salesOrderPlan.listMaterialPlanV2")
-    public List<MaterialPlanDtoV2> listMaterialPlanV2(@Parameter(description = "执行计划ID") @RequestParam Long planId) {
-        return salesOrderPlanService.listMaterialPlanV2(planId)
+    public List<MaterialPlanDto> listMaterialPlanV2(@Parameter(description = "执行计划ID") @RequestParam Long planId) {
+        return salesOrderPlanService.listMaterialPlan(planId)
             .stream()
-            .map(materialPlanConverterV2::toDto)
+            .map(materialPlanConverter::toDto)
             .toList();
     }
 

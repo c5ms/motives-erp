@@ -70,7 +70,7 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import http from "@/application/common/http.ts";
 import ProgressLine from "@/application/view/component/common/ProgressLine.vue";
-import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
+import SalesOrderDetailLink from "@/application/view/component/sales-order/SalesOrderDetailLink.vue";
 
 const deliveryPlanGrid = useDataGrid<DeliveryPlanDto>();
 const deliveryPlanGridParams = useDataGridParams<DeliveryPlanQuery>({});

@@ -4,11 +4,9 @@ import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.application.model.vo.SalesOrderMaterialVo;
 import com.motiveschina.erp.application.model.vo.SalesOrderVo;
-import com.motiveschina.erp.domain.plan.material.MaterialPlanStatus;
-import com.motiveschina.erp.domain.plan.material.MaterialPlanType;
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -21,7 +19,7 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "物料计划")
+@Schema(description = "物料需求计划")
 public class MaterialPlanDto {
 
     @Schema(description = "ID")
@@ -42,9 +40,6 @@ public class MaterialPlanDto {
     @Schema(description = "待获取数量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal pendingQty;
 
-    @Schema(description = "状态")
-    private MaterialPlanStatus status;
-
     @Schema(description = "用料ID")
     private Long salesOrderMaterialId;
 
@@ -57,12 +52,8 @@ public class MaterialPlanDto {
     @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
     private CustomerVo customer;
 
-    @Size(max = 50, message = "款号长度不能超过50个字符")
     @Schema(description = "款号")
     private String styleNo;
-
-    @Schema(description = "计划类型")
-    private MaterialPlanType type;
 
     @Schema(description = "销售订单ID")
     private Long salesOrderId;
@@ -70,8 +61,13 @@ public class MaterialPlanDto {
     @Schema(description = "销售订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SalesOrderVo salesOrder;
 
+    @Schema(description = "是否采购完成")
+    private Boolean purchaseCompleted;
+
+    @Schema(description = "物料分类")
+    private MaterialCategory materialCategory;
+
     @Valid
     @Schema(description = "需求明细")
-    private List<MaterialRequirementDto> requirements;
+    private List<MaterialPlanItemDto> items;
 }
-

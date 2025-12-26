@@ -68,10 +68,10 @@ public class SalesOrderService {
                 for (SalesOrderItemDto dt : dto.getItems()) {
                     var item = salesOrder.createNewItem();
                     item.setType(SalesOrderItemType.PRODUCT);
-                    item.setColor(ColorUtils.normalizeChineseColor(dt.getColor()));
-                    item.setColorEn(ColorUtils.normalizeEnglishColor(dt.getColorEn()));
-                    item.setColorCode(ColorUtils.normalizeColorCode(dt.getColorCode()));
-                    item.setSize(SizeUtils.normalizeAndUpperCase(dt.getSize()));
+                    item.setColor(dt.getColor());
+                    item.setColorEn(dt.getColorEn());
+                    item.setColorCode(dt.getColorCode());
+                    item.setSize(dt.getSize());
                     item.setOriginalQuantity(dt.getOriginalQuantity());
                     item.setCuttingQuantity(dt.getCuttingQuantity());
                     item.setRemark(dt.getRemark());
@@ -133,10 +133,10 @@ public class SalesOrderService {
                 .orElseGet(salesOrder::createNewItem);
 
             item.setType(SalesOrderItemType.PRODUCT);
-            item.setColor(ColorUtils.normalizeChineseColor(dto.getColor()));
-            item.setColorEn(ColorUtils.normalizeEnglishColor(dto.getColorEn()));
-            item.setColorCode(ColorUtils.normalizeColorCode(dto.getColorCode()));
-            item.setSize(SizeUtils.normalizeAndUpperCase(dto.getSize()));
+            item.setColor(dto.getColor());
+            item.setColorEn(dto.getColorEn());
+            item.setColorCode(dto.getColorCode());
+            item.setSize(dto.getSize());
             item.setOriginalQuantity(dto.getOriginalQuantity());
             item.setCuttingQuantity(dto.getCuttingQuantity());
             item.setRemark(dto.getRemark());
@@ -181,7 +181,7 @@ public class SalesOrderService {
             item.setDeliveryTime(dto.getDeliveryTime());
             item.setRemark(dto.getRemark());
             item.setColor(dto.getColor());
-            item.setSize(SizeUtils.normalizeAndUpperCase(dto.getSize()));
+            item.setSize(dto.getSize());
             item.setOriginalQuantity(dto.getOriginalQuantity());
             item.setIsCharge(dto.getIsCharge() == null ? Boolean.FALSE : dto.getIsCharge());
             //样品没有裁剪数量 总数 = 数量

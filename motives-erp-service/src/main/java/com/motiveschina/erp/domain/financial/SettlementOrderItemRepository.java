@@ -13,8 +13,8 @@ public interface SettlementOrderItemRepository extends DomainRepository<Settleme
     @Query("SELECT soi FROM SettlementOrderItem soi WHERE soi.settlementOrder.id IN :orderIds")
     List<SettlementOrderItem> findByOrderIds(@Param("orderIds") List<Long> orderIds);
 
-    @Query("SELECT soi FROM SettlementOrderItem soi WHERE soi.settlementOrder.id = :orderId AND soi.purchaseOrderItemId = :purchaseOrderItemId")
-    List<SettlementOrderItem> findByOrderIdAndPurchaseOrderItemId(@Param("orderId") Long orderId, @Param("purchaseOrderItemId") Long purchaseOrderItemId);
+    @Query("SELECT soi FROM SettlementOrderItem soi WHERE soi.settlementOrder.id = :orderId AND soi.purchaseItemId = :purchaseItemId")
+    List<SettlementOrderItem> findByOrderIdAndPurchaseItemId(@Param("orderId") Long orderId, @Param("purchaseItemId") Long purchaseItemId);
 
     @Query("SELECT soi FROM SettlementOrderItem soi WHERE soi.settlementOrder.id = :orderId")
     List<SettlementOrderItem> findByOrderId(@Param("orderId") Long orderId);
