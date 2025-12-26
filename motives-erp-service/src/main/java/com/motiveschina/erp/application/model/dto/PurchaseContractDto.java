@@ -6,6 +6,7 @@ import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.purchase.PurchaseContractStatus;
+import com.motiveschina.erp.domain.purchase.PurchaseContractSettlementStatus;
 import com.motiveschina.erp.domain.purchase.PurchasePurpose;
 import com.motiveschina.erp.domain.purchase.PurchaseType;
 import com.motiveschina.erp.domain.shared.no.No;
@@ -56,6 +57,9 @@ public class PurchaseContractDto {
 
     @Schema(description = "状态")
     private PurchaseContractStatus status;
+
+    @Schema(description = "结算状态", accessMode = Schema.AccessMode.READ_ONLY)
+    private PurchaseContractSettlementStatus settlementStatus;
 
     @Schema(description = "公司抬头ID")
     private Long companyProfileId;
