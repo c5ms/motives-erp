@@ -75,20 +75,21 @@ public class DefaultMaterialPurchaseContractGenerator implements PurchaseContrac
             .map(summary -> summary.getQuantity().multiply(summary.getPrice()))
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        var otherFees = contract.getOtherFees() != null
-            ? contract.getOtherFees().stream()
+        var itemFees = contract.getItems() != null
+            ? contract.getItems().stream()
+                .flatMap(item -> item.getFees() != null ? item.getFees().stream() : java.util.stream.Stream.empty())
                 .map(fee -> {
                     Map<String, Object> feeMap = new HashMap<>();
                     feeMap.put("feeType", fee.getFeeType());
                     feeMap.put("feeTypeLabel", getDictLabel(DICTIONARY_FEE_TYPE, fee.getFeeType()));
-                    feeMap.put("otherFee", fee.getOtherFee());
+                    feeMap.put("amount", fee.getAmount());
                     feeMap.put("otherFeeDesc", fee.getOtherFeeDesc());
                     return feeMap;
                 })
                 .toList()
             : java.util.Collections.emptyList();
 
-        var contractFee = contract.getPurchaseFee();
+        var contractFee = contract.getAmount();
         BigDecimal totalAmountWithoutTax = contractFee != null && contractFee.getTotalAmount() != null ? contractFee.getTotalAmount() : BigDecimal.ZERO;
         BigDecimal taxAmount = contractFee != null && contractFee.getTaxAmount() != null ? contractFee.getTaxAmount() : BigDecimal.ZERO;
         BigDecimal totalAmountWithTax = contractFee != null && contractFee.getTotalAmountWithTax() != null ? contractFee.getTotalAmountWithTax() : BigDecimal.ZERO;
@@ -103,7 +104,7 @@ public class DefaultMaterialPurchaseContractGenerator implements PurchaseContrac
         model.put("contractSummaries", contractSummaries);
         model.put("totalQuantity", totalQuantity);
         model.put("totalAmount", totalAmount);
-        model.put("otherFees", otherFees);
+        model.put("itemFees", itemFees);
         model.put("totalAmountWithoutTax", totalAmountWithoutTax);
         model.put("taxAmount", taxAmount);
         model.put("totalAmountWithTax", totalAmountWithTax);

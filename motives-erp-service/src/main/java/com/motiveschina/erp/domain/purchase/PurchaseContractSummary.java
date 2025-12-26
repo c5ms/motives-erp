@@ -50,16 +50,16 @@ public class PurchaseContractSummary extends AbstractDomainRoot {
     private LocalDate deliveryDate;
 
     @Embedded
-    private PurchaseFee fee = PurchaseFee.empty();
+    private PurchaseContractFee fee = PurchaseContractFee.empty();
 
     public void calculateFee(BigDecimal taxRate) {
         if (this.quantity == null || this.price == null) {
-            this.fee = PurchaseFee.empty();
+            this.fee = PurchaseContractFee.empty();
             return;
         }
 
         if (this.fee == null) {
-            this.fee = PurchaseFee.empty();
+            this.fee = PurchaseContractFee.empty();
         }
 
         BigDecimal totalAmountWithTax = this.quantity.multiply(this.price);

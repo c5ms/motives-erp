@@ -2,12 +2,17 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.PurchaseContractItemDto;
+import com.motiveschina.erp.application.model.dto.PurchaseContractItemFeeDto;
 import com.motiveschina.erp.domain.plan.material.MaterialScheduleItem;
 import com.motiveschina.erp.domain.plan.material.MaterialScheduleRepository;
 import com.motiveschina.erp.domain.purchase.PurchaseContractItem;
+import com.motiveschina.erp.domain.purchase.PurchaseContractItemFee;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -51,9 +56,38 @@ public class PurchaseContractItemConverter {
             .supplierMaterial(supplierMaterialConverter.toVo(supplierMaterial))
             .quantity(item.getQuantity())
             .price(item.getPrice())
-            .totalAmountWithTax(item.getPurchaseFee() != null ? item.getPurchaseFee().getTotalAmountWithTax() : null)
-            .totalAmount(item.getPurchaseFee() != null ? item.getPurchaseFee().getTotalAmount() : null)
-            .taxAmount(item.getPurchaseFee() != null ? item.getPurchaseFee().getTaxAmount() : null)
+            .totalAmountWithTax(item.getAmount() != null ? item.getAmount().getTotalAmountWithTax() : null)
+            .totalAmount(item.getAmount() != null ? item.getAmount().getTotalAmount() : null)
+            .taxAmount(item.getAmount() != null ? item.getAmount().getTaxAmount() : null)
+            .extraFeeAmount(item.getExtraFeeAmount())
+            .fees(item.getFees() != null ? item.getFees().stream().map(this::toDto).collect(Collectors.toList()) : null)
+            .build();
+    }
+
+
+    public PurchaseContractItemFeeDto toDto(PurchaseContractItemFee fee) {
+        if (fee == null) {
+            return null;
+        }
+
+        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
+        var salesOrderVo = Optional.ofNullable(fee.getSalesOrderId())
+            .flatMap(salesOrderConverter::toVo)
+            .orElse(null);
+
+        String salesOrderNo = salesOrderVo != null && salesOrderVo.getNo() != null ? salesOrderVo.getNo().toString() : null;
+
+        return PurchaseContractItemFeeDto.builder()
+            .id(fee.getId())
+            .version(fee.getVersion())
+            .salesOrderId(fee.getSalesOrderId())
+            .purchaseContractId(fee.getPurchaseContractItem() != null && fee.getPurchaseContractItem().getPurchaseContract() != null ? fee.getPurchaseContractItem().getPurchaseContract().getId() : null)
+            .purchaseContractItemId(fee.getPurchaseContractItem() != null ? fee.getPurchaseContractItem().getId() : null)
+            .feeType(fee.getFeeType())
+            .amount(fee.getAmount())
+            .otherFeeDesc(fee.getOtherFeeDesc())
+            .salesOrderNo(salesOrderNo)
+            .salesOrder(salesOrderVo)
             .build();
     }
 }

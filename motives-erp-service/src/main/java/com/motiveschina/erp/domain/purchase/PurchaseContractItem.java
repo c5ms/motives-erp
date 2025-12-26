@@ -10,8 +10,9 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "purchase_contract_item")
@@ -41,19 +42,35 @@ public class PurchaseContractItem extends AbstractDomainRoot {
     @Column(name = "price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal price = BigDecimal.ZERO;
 
+    @OneToMany(mappedBy = "purchaseContractItem", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<PurchaseContractItemFee> fees = new ArrayList<>();
+
+    @Column(name = "extra_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal extraFeeAmount = BigDecimal.ZERO;
+
     @Embedded
-    private PurchaseFee purchaseFee = PurchaseFee.empty();
+    private PurchaseContractFee amount = PurchaseContractFee.empty();
 
     public void calculateFee(BigDecimal taxRate) {
         if (this.quantity == null || this.price == null) {
-            this.purchaseFee = PurchaseFee.empty();
+            this.amount = PurchaseContractFee.empty();
+            this.extraFeeAmount = BigDecimal.ZERO;
             return;
         }
-        if (this.purchaseFee == null) {
-            this.purchaseFee = PurchaseFee.empty();
+        if (this.amount == null) {
+            this.amount = PurchaseContractFee.empty();
         }
-        BigDecimal totalAmountWithTax = this.quantity.multiply(this.price);
-        this.purchaseFee.calculateFromTotalAmountWithTax(totalAmountWithTax, taxRate);
+        BigDecimal baseAmount = this.quantity.multiply(this.price);
+        BigDecimal feesAmount = BigDecimal.ZERO;
+        if (this.fees != null) {
+            feesAmount = this.fees.stream()
+                .map(PurchaseContractItemFee::getAmount)
+                .filter(java.util.Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        }
+        this.extraFeeAmount = feesAmount;
+        BigDecimal totalAmountWithTax = baseAmount.add(feesAmount);
+        this.amount.calculateFromTotalAmountWithTax(totalAmountWithTax, taxRate);
     }
 }
 

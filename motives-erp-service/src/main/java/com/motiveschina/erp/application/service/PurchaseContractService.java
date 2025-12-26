@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.PurchaseContractDto;
-import com.motiveschina.erp.application.model.dto.PurchaseOtherFeeDto;
+import com.motiveschina.erp.application.model.dto.PurchaseContractItemFeeDto;
 import com.motiveschina.erp.application.model.query.PurchaseContractQuery;
 import com.motiveschina.erp.application.service.support.FileManager;
 import com.motiveschina.erp.application.service.support.MaterialPlanManager;
@@ -11,7 +11,6 @@ import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.common.partner.SupplierRepository;
-import com.motiveschina.erp.domain.order.SalesOrder;
 import com.motiveschina.erp.domain.order.SalesOrderRepository;
 import com.motiveschina.erp.domain.plan.material.MaterialSchedule;
 import com.motiveschina.erp.domain.plan.material.MaterialScheduleItem;
@@ -38,6 +37,7 @@ import java.util.stream.Collectors;
 public class PurchaseContractService {
 
     private final PurchaseContractRepository purchaseContractRepository;
+    private final PurchaseContractItemRepository purchaseContractItemRepository;
     private final MaterialScheduleRepository materialScheduleRepository;
     private final SupplierRepository supplierRepository;
     private final CustomerRepository customerRepository;
@@ -46,7 +46,6 @@ public class PurchaseContractService {
     private final PurchaseContractGenerator purchaseContractGenerator;
     private final FileManager fileManager;
     private final MaterialPlanManager materialPlanManager;
-    private final PurchaseOtherFeeRepository purchaseOtherFeeRepository;
     private final PurchaseContractSummaryRepository purchaseContractSummaryRepository;
     private final MaterialRepository materialRepository;
     private final SalesOrderRepository salesOrderRepository;
@@ -258,73 +257,57 @@ public class PurchaseContractService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public PurchaseOtherFee saveOtherFee(Long contractId, PurchaseOtherFeeDto dto) {
+    public PurchaseContractItemFee saveItemFee(Long contractId, PurchaseContractItemFeeDto dto) {
         var contract = purchaseContractRepository.require(contractId);
+        var item = dto.getPurchaseContractItemId() != null
+            ? purchaseContractItemRepository.require(dto.getPurchaseContractItemId())
+            : null;
+        if (item == null) {
+            throw new IllegalArgumentException("采购合同项ID不能为空");
+        }
+        AssertionUtils.must(Objects.equals(item.getPurchaseContract().getId(), contractId),
+            PurchaseContract.INVALID_STATUS.message("合同项必须属于指定的合同"));
+
         var fee = Optional.ofNullable(dto.getId())
-            .flatMap(purchaseOtherFeeRepository::findById)
+            .flatMap(id -> item.getFees().stream().filter(f -> Objects.equals(f.getId(), id)).findFirst())
             .orElseGet(() -> {
-                var newFee = new PurchaseOtherFee();
-                newFee.setPurchaseContract(contract);
-                contract.getOtherFees().add(newFee);
+                var newFee = new PurchaseContractItemFee();
+                newFee.setPurchaseContractItem(item);
+                newFee.setSalesOrderId(item.getSalesOrderId());
+                item.getFees().add(newFee);
                 return newFee;
             });
 
-        if (fee.getId() == null) {
-            fee.setSalesOrderId(dto.getSalesOrderId());
-        }
         fee.setFeeType(dto.getFeeType());
-        fee.setOtherFee(dto.getOtherFee());
+        fee.setAmount(dto.getAmount());
         fee.setOtherFeeDesc(dto.getOtherFeeDesc());
 
-        var savedFee = purchaseOtherFeeRepository.save(fee);
         contract.tidy();
         purchaseContractRepository.save(contract);
-        return savedFee;
+        return fee;
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void deleteOtherFee(Long feeId) {
-        var fee = purchaseOtherFeeRepository.require(feeId);
-        var contractId = fee.getPurchaseContract() != null ? fee.getPurchaseContract().getId() : null;
-        var contract = fee.getPurchaseContract();
-
-        if (contract != null && contract.getOtherFees() != null) {
-            contract.getOtherFees().remove(fee);
-        }
-
-        purchaseOtherFeeRepository.delete(fee);
-        recalculateContractFee(contractId);
-    }
-
-    @Transactional(readOnly = true)
-    public List<PurchaseOtherFee> listOtherFees(Long contractId) {
-        return purchaseOtherFeeRepository.findByContractId(contractId);
-    }
-
-
-    @Transactional(readOnly = true)
-    public List<SalesOrder> listRelatedSalesOrders(Long contractId) {
+    public void deleteItemFee(Long contractId, Long itemId, Long feeId) {
         var contract = purchaseContractRepository.require(contractId);
-        var salesOrderIds = contract.getItems().stream()
-            .map(PurchaseContractItem::getSalesOrderId)
-            .filter(Objects::nonNull)
-            .collect(Collectors.toSet());
-        if (salesOrderIds.isEmpty()) {
-            return java.util.Collections.emptyList();
-        }
-        return salesOrderRepository.findAllById(salesOrderIds);
-    }
+        var item = purchaseContractItemRepository.require(itemId);
+        AssertionUtils.must(Objects.equals(item.getPurchaseContract().getId(), contractId),
+            PurchaseContract.INVALID_STATUS.message("合同项必须属于指定的合同"));
 
-    private void recalculateContractFee(Long contractId) {
-        if (contractId == null) {
-            return;
+        if (item.getFees() != null) {
+            item.getFees().removeIf(f -> Objects.equals(f.getId(), feeId));
         }
-        var contract = purchaseContractRepository.require(contractId);
-        var otherFees = purchaseOtherFeeRepository.findByContractId(contractId);
-        contract.getOtherFees().clear();
-        contract.getOtherFees().addAll(otherFees);
+
         contract.tidy();
         purchaseContractRepository.save(contract);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PurchaseContractItemFee> listItemFees(Long contractId) {
+        var contract = purchaseContractRepository.require(contractId);
+        return contract.getItems().stream()
+            .flatMap(item -> item.getFees() != null ? item.getFees().stream() : java.util.stream.Stream.empty())
+            .collect(Collectors.toList());
     }
 
     private void generateSummaries(PurchaseContract contract) {
@@ -391,7 +374,7 @@ public class PurchaseContractService {
     }
 
     private void processItem(ScheduleItemContext context, Map<String, PurchaseContractSummary> groupedMap, PurchaseContract contract, Map<Long, LocalDate> deliveryDateMap) {
-        String key = getKey(context.item);
+        String key = buildMaterialScheduleItemKey(context.item);
         groupedMap.compute(key, (k, existing) -> {
             if (existing != null) {
                 return mergeItem(existing, context.item);
@@ -401,7 +384,7 @@ public class PurchaseContractService {
         });
     }
 
-    private static String getKey(MaterialScheduleItem item) {
+    private static String buildMaterialScheduleItemKey(MaterialScheduleItem item) {
         return String.join("-", new String[]{
             String.valueOf(item.getSalesOrderId()),
             String.valueOf(item.getSupplierMaterial().getId()),

@@ -4,7 +4,7 @@ import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.PurchaseContractDto;
 import com.motiveschina.erp.application.model.dto.PurchaseContractItemDto;
 import com.motiveschina.erp.application.model.dto.PurchaseContractSummaryDto;
-import com.motiveschina.erp.application.model.dto.PurchaseOtherFeeDto;
+import com.motiveschina.erp.application.model.dto.PurchaseContractItemFeeDto;
 import com.motiveschina.erp.domain.purchase.PurchaseContract;
 import com.motiveschina.erp.domain.purchase.PurchaseContractRepository;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +23,6 @@ public class PurchaseContractConverter {
     private final PurchaseContractRepository purchaseContractRepository;
     private final PurchaseContractItemConverter purchaseContractItemConverter;
     private final PurchaseContractSummaryConverter purchaseContractSummaryConverter;
-    private final PurchaseOtherFeeConverter purchaseOtherFeeConverter;
 
     public Optional<PurchaseContractDto> toDto(Long id) {
         if (id == null) {
@@ -51,8 +50,11 @@ public class PurchaseContractConverter {
             ? contract.getSummaries().stream().map(purchaseContractSummaryConverter::toDto).toList()
             : Collections.emptyList();
 
-        List<PurchaseOtherFeeDto> otherFees = contract.getOtherFees() != null
-            ? contract.getOtherFees().stream().map(purchaseOtherFeeConverter::toDto).toList()
+        List<PurchaseContractItemFeeDto> itemFees = contract.getItems() != null
+            ? contract.getItems().stream()
+                .flatMap(item -> item.getFees() != null ? item.getFees().stream() : java.util.stream.Stream.empty())
+                .map(purchaseContractItemConverter::toDto)
+                .toList()
             : Collections.emptyList();
 
         return PurchaseContractDto.builder()
@@ -82,12 +84,13 @@ public class PurchaseContractConverter {
             .contractTerm(contract.getContractTerm())
             .incoterms(contract.getIncoterms())
             .lightSource(contract.getLightSource())
-            .totalAmountWithTax(contract.getPurchaseFee() != null ? contract.getPurchaseFee().getTotalAmountWithTax() : null)
-            .totalAmount(contract.getPurchaseFee() != null ? contract.getPurchaseFee().getTotalAmount() : null)
-            .taxAmount(contract.getPurchaseFee() != null ? contract.getPurchaseFee().getTaxAmount() : null)
+            .totalAmountWithTax(contract.getAmount() != null ? contract.getAmount().getTotalAmountWithTax() : null)
+            .totalAmount(contract.getAmount() != null ? contract.getAmount().getTotalAmount() : null)
+            .taxAmount(contract.getAmount() != null ? contract.getAmount().getTaxAmount() : null)
+            .extraFeeAmount(contract.getExtraFeeAmount())
             .items(items)
             .summaries(summaries)
-            .otherFees(otherFees)
+            .itemFees(itemFees)
             .createAt(contract.getCreateAt())
             .updateAt(contract.getUpdateAt())
             .build();

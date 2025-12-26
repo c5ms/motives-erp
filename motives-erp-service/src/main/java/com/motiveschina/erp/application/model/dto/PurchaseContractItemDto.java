@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 @Data
 @Builder
@@ -59,5 +60,11 @@ public class PurchaseContractItemDto {
 
     @Schema(description = "税额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal taxAmount;
+
+    @Schema(description = "附加费用金额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal extraFeeAmount;
+
+    @Schema(description = "附加费用", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<PurchaseContractItemFeeDto> fees;
 }
 

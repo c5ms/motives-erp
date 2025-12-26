@@ -1,12 +1,13 @@
 import type SalesOrderVo from "../vo/SalesOrderVo";
 
-export interface PurchaseOtherFeeDto {
+export interface PurchaseContractItemFeeDto {
   id?: number;
   version?: number;
   salesOrderId?: number;
   purchaseContractId?: number;
+  purchaseContractItemId?: number;
   feeType?: string;
-  otherFee?: number;
+  amount?: number;
   otherFeeDesc?: string;
   salesOrderNo?: string;
   salesOrder?: SalesOrderVo;

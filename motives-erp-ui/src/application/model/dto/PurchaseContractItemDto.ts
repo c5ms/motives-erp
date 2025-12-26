@@ -10,11 +10,13 @@ export interface PurchaseContractItemDto {
   salesOrder?: SalesOrderVo;
   supplierMaterialId?: number;
   supplierMaterial?: SupplierMaterialVo;
+  fees?: PurchaseContractItemFeeDto[];
   quantity?: number;
   price?: number;
   totalAmountWithTax?: number;
   totalAmount?: number;
   taxAmount?: number;
+  extraFeeAmount?: number;
   deliveryDate?: string;
 }
 

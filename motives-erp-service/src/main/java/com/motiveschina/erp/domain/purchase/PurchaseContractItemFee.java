@@ -11,21 +11,18 @@ import lombok.experimental.FieldNameConstants;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "purchase_other_fee")
+@Table(name = "purchase_contract_other_fee")
 @Getter
 @Setter
 @FieldNameConstants
-public class PurchaseOtherFee extends AbstractDomainRoot {
+public class PurchaseContractItemFee extends AbstractDomainRoot {
 
     @Column(name = "sales_order_id", nullable = false)
     private Long salesOrderId;
 
-    /**
-     * 采购合同
-     */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "purchase_contract_id", nullable = false)
-    private PurchaseContract purchaseContract;
+    @JoinColumn(name = "purchase_contract_item_id", nullable = false)
+    private PurchaseContractItem purchaseContractItem;
 
     /**
      * 费用类型
@@ -34,10 +31,10 @@ public class PurchaseOtherFee extends AbstractDomainRoot {
     private String feeType;
 
     /**
-     * 其他费用
+     * 费用金额
      */
-    @Column(name = "other_fee", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal otherFee = BigDecimal.ZERO;
+    @Column(name = "amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal amount = BigDecimal.ZERO;
 
     /**
      * 费用说明

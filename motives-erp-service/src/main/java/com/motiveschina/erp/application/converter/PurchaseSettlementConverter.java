@@ -16,7 +16,7 @@ import com.motiveschina.erp.domain.order.SalesOrderRepository;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementOtherFeeDto;
 import com.motiveschina.erp.domain.purchase.PurchaseContractRepository;
 import com.motiveschina.erp.domain.purchase.PurchaseContractSummaryRepository;
-import com.motiveschina.erp.domain.purchase.PurchaseOtherFee;
+import com.motiveschina.erp.domain.purchase.PurchaseContractItemFee;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
@@ -194,7 +194,7 @@ public class PurchaseSettlementConverter {
             .collect(Collectors.toList());
     }
 
-    public List<PurchaseSettlementOtherFeeDto> toOtherFeeDtos(List<PurchaseOtherFee> otherFees, Long settlementId) {
+    public List<PurchaseSettlementOtherFeeDto> toOtherFeeDtos(List<PurchaseContractItemFee> otherFees, Long settlementId) {
         if (otherFees == null || otherFees.isEmpty()) {
             return Collections.emptyList();
         }
@@ -203,7 +203,7 @@ public class PurchaseSettlementConverter {
                 .id(fee.getId())
                 .settlementId(settlementId)
                 .feeType(fee.getFeeType())
-                .amount(fee.getOtherFee())
+                .amount(fee.getAmount())
                 .otherFeeDesc(fee.getOtherFeeDesc())
                 .build())
             .collect(Collectors.toList());

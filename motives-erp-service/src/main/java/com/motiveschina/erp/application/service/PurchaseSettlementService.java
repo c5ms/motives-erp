@@ -8,7 +8,7 @@ import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.purchase.PurchaseContractRepository;
-import com.motiveschina.erp.domain.purchase.PurchaseOtherFee;
+import com.motiveschina.erp.domain.purchase.PurchaseContractItemFee;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -177,9 +177,13 @@ public class PurchaseSettlementService {
     }
 
     @Transactional(readOnly = true)
-    public List<PurchaseOtherFee> getOtherFees(Long settlementId) {
+    public List<PurchaseContractItemFee> getOtherFees(Long settlementId) {
         var settlement = settlementRepository.require(settlementId);
-        return purchaseContractRepository.findById(settlement.getPurchaserId()).get().getOtherFees();
+        return purchaseContractRepository.findById(settlement.getPurchaserId())
+            .stream()
+            .flatMap(c->c.getItems().stream())
+            .flatMap(i->i.getFees().stream())
+            .toList();
     }
 }
 

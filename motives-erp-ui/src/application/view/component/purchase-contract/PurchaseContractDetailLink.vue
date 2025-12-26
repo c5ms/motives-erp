@@ -67,11 +67,11 @@
           <el-table-column label="总金额" prop="totalAmount" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
         </el-table>
       </div>
-      <div v-if="contractDetail.data.otherFees && contractDetail.data.otherFees.length > 0">
-        <div class="text-lg font-semibold mb-2 border-b border-b-gray-300">其他费用</div>
-        <el-table :data="contractDetail.data.otherFees" border>
+      <div v-if="contractDetail.data.itemFees && contractDetail.data.itemFees.length > 0">
+        <div class="text-lg font-semibold mb-2 border-b border-b-gray-300">附加费用</div>
+        <el-table :data="contractDetail.data.itemFees" border>
           <el-table-column label="费用类型" prop="feeType" width="150" :formatter="appGridFormatter.dict(BizDictionary.FeeType)"/>
-          <el-table-column label="费用金额" prop="otherFee" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
+          <el-table-column label="费用金额" prop="amount" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
           <el-table-column label="费用说明" prop="otherFeeDesc" min-width="200"/>
         </el-table>
       </div>

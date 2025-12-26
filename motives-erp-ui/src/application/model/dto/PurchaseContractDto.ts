@@ -5,7 +5,7 @@ import type SupplierVo from "../vo/SupplierVo";
 import type CustomerVo from "../vo/CustomerVo";
 import type {PurchaseContractItemDto} from "./PurchaseContractItemDto";
 import type {PurchaseContractSummaryDto} from "./PurchaseContractSummaryDto";
-import type {PurchaseOtherFeeDto} from "./PurchaseOtherFeeDto";
+import type {PurchaseContractItemFeeDto} from "./PurchaseContractItemFeeDto.ts";
 
 export interface PurchaseContractDto {
   id?: number;
@@ -37,9 +37,10 @@ export interface PurchaseContractDto {
   totalAmountWithTax?: number;
   totalAmount?: number;
   taxAmount?: number;
+  extraFeeAmount?: number;
   items?: PurchaseContractItemDto[];
   summaries?: PurchaseContractSummaryDto[];
-  otherFees?: PurchaseOtherFeeDto[];
+  itemFees?: PurchaseContractItemFeeDto[];
   createAt?: string;
   updateAt?: string;
 }

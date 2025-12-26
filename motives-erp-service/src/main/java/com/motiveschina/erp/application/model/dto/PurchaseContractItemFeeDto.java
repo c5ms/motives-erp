@@ -14,8 +14,8 @@ import java.math.BigDecimal;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "采购其他费用")
-public class PurchaseOtherFeeDto {
+@Schema(description = "采购合同项附加费用")
+public class PurchaseContractItemFeeDto {
 
     @Schema(description = "ID")
     private Long id;
@@ -23,19 +23,21 @@ public class PurchaseOtherFeeDto {
     @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
 
-    @Schema(description = "销售订单ID")
-    @NotNull
+    @Schema(description = "销售订单ID", accessMode = Schema.AccessMode.READ_ONLY)
     private Long salesOrderId;
 
-    @Schema(description = "采购合同ID")
+    @Schema(description = "采购合同ID", accessMode = Schema.AccessMode.READ_ONLY)
     private Long purchaseContractId;
+
+    @Schema(description = "采购合同项ID")
+    private Long purchaseContractItemId;
 
     @Schema(description = "费用类型")
     private String feeType;
 
-    @Schema(description = "其他费用")
+    @Schema(description = "费用金额")
     @NotNull
-    private BigDecimal otherFee;
+    private BigDecimal amount;
 
     @Schema(description = "费用说明")
     private String otherFeeDesc;

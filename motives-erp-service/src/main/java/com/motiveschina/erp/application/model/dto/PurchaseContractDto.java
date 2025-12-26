@@ -114,6 +114,9 @@ public class PurchaseContractDto {
     @Schema(description = "税额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal taxAmount;
 
+    @Schema(description = "附加费用金额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal extraFeeAmount;
+
     @Valid
     @Schema(description = "合同项列表")
     private List<PurchaseContractItemDto> items;
@@ -123,8 +126,8 @@ public class PurchaseContractDto {
     private List<PurchaseContractSummaryDto> summaries;
 
     @Valid
-    @Schema(description = "其他费用列表")
-    private List<PurchaseOtherFeeDto> otherFees;
+    @Schema(description = "附加费用列表")
+    private List<PurchaseContractItemFeeDto> itemFees;
 
     @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime createAt;

@@ -7,6 +7,11 @@
       <el-button type="primary" :loading="loading.isLoading" :icon="Plan" @click="handleAddSchedule()" :disabled="!permissions.add()">添加物料计划</el-button>
     </template>
     <el-table :data="items" border empty-text="暂无合同项目" native-scrollbar row-key="id" show-overflow-tooltip>
+      <el-table-column type="expand" width="50" v-slot="{row}">
+        <div class="p-3 w-256 bg-blue-50">
+          <purchase-contract-item-fees :contract="contract" :contract-item-id="row.id" @saved="handleExtraFeesSaved"/>
+        </div>
+      </el-table-column>
       <el-table-column label="计划ID" prop="scheduleId" width="60" align="right"/>
       <el-table-column label="订单编号" prop="salesOrderId" width="120" v-slot="{row}">
         <sales-order-detail-link v-if="row.salesOrder?.no" :no="row.salesOrder.no"/>
@@ -29,14 +34,14 @@
       <el-table-column label="采购单位" prop="supplierMaterial.unit" width="100" align="center" :formatter="appGridFormatter.dict(BizDictionary.MaterialUnit, true)"/>
       <el-table-column label="采购数量" prop="quantity" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
       <el-table-column label="采购单价" prop="price" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
-      <el-table-column label="含税总金额" prop="totalAmountWithTax" width="120" align="right" v-slot="{row}">
+      <el-table-column label="含税总额" prop="totalAmountWithTax" width="120" align="right" v-slot="{row}">
         <span>{{ row.totalAmountWithTax != null ? utils.formatter.money(row.totalAmountWithTax, {currency: props.currency}) : '-' }}</span>
-      </el-table-column>
-      <el-table-column label="不含税总金额" prop="totalAmount" width="120" align="right" v-slot="{row}">
-        <span>{{ row.totalAmount != null ? utils.formatter.money(row.totalAmount, {currency: props.currency}) : '-' }}</span>
       </el-table-column>
       <el-table-column label="税额" prop="taxAmount" width="120" align="right" v-slot="{row}">
         <span>{{ row.taxAmount != null ? utils.formatter.money(row.taxAmount, {currency: props.currency}) : '-' }}</span>
+      </el-table-column>
+      <el-table-column label="附加费用" prop="extraFeeAmount" width="120" align="right" v-slot="{row}">
+        <span>{{ row.extraFeeAmount != null ? utils.formatter.money(row.extraFeeAmount, {currency: props.currency}) : '-' }}</span>
       </el-table-column>
       <el-table-column label="操作" width="100" fixed="right" align="center" v-slot="{row}">
         <el-button type="danger" :icon="Delete" @click="handleDeleteItem(row)" :loading="loading.isLoading" :disabled="!permissions.delete(row)">删除</el-button>
@@ -112,6 +117,8 @@ import utils from "@/framework/util/Utils.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import SalesOrderDetailLink from "@/application/view/component/sales-order/SalesOrderDetailLink.vue";
 import PurchaseContractItemStatLine from "./PurchaseContractItemStatLine.vue";
+import PurchaseContractItemFees from "./PurchaseContractItemFees.vue";
+import type {PurchaseContractDto} from "@/application/model/dto/PurchaseContractDto.ts";
 
 const props = defineProps<{
   items: PurchaseContractItemDto[];
@@ -119,6 +126,7 @@ const props = defineProps<{
   contractStatus?: string;
   currency?: string;
   supplierName?: string;
+  contract?: PurchaseContractDto;
 }>()
 
 const permissions = {
@@ -212,6 +220,10 @@ const handleDeleteItem = async (row: PurchaseContractItemDto) => {
   }  finally {
     loading.finishLoading()
   }
+}
+
+const handleExtraFeesSaved = () => {
+  emits('saved')
 }
 
 watch(() => showScheduleSelector.value, (show) => {

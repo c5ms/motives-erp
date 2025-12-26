@@ -77,12 +77,12 @@
                 <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" placeholder="请选择付款方式" clearable/>
                 <app-dict-render v-else :dictionary="bizDictionary.PaymentMethod" :value="contractDetail.data.paymentMethod"/>
               </el-form-item>
-              <el-form-item label="不含税总金额" prop="totalAmount">
-                <span>{{ contractDetail.data.totalAmount ? utils.formatter.money(contractDetail.data.totalAmount, {currency: contractDetail.data.currency}) : '-' }}</span>
-              </el-form-item>
-              <el-form-item label="税额" prop="taxAmount">
-                <span>{{ contractDetail.data.taxAmount ? utils.formatter.money(contractDetail.data.taxAmount, {currency: contractDetail.data.currency}) : '-' }}</span>
-              </el-form-item>
+<!--              <el-form-item label="不含税总金额" prop="totalAmount">-->
+<!--                <span>{{ contractDetail.data.totalAmount ? utils.formatter.money(contractDetail.data.totalAmount, {currency: contractDetail.data.currency}) : '-' }}</span>-->
+<!--              </el-form-item>-->
+<!--              <el-form-item label="税额" prop="taxAmount">-->
+<!--                <span>{{ contractDetail.data.taxAmount ? utils.formatter.money(contractDetail.data.taxAmount, {currency: contractDetail.data.currency}) : '-' }}</span>-->
+<!--              </el-form-item>-->
               <el-form-item label="含税总金额" prop="totalAmountWithTax">
                 <span>{{ contractDetail.data.totalAmountWithTax ? utils.formatter.money(contractDetail.data.totalAmountWithTax, {currency: contractDetail.data.currency}) : '-' }}</span>
               </el-form-item>
@@ -97,10 +97,7 @@
 
       <el-tabs type="border-card">
         <el-tab-pane label="采购项目">
-          <purchase-contract-items v-if="contractDetail.data" :items="contractDetail.data.items || []" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :currency="contractDetail.data.currency" :supplier-name="contractDetail.data.supplier?.shortName" @saved="loadContract"/>
-        </el-tab-pane>
-        <el-tab-pane label="其他费用(开发中)">
-          <purchase-contract-other-fees v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
+          <purchase-contract-items v-if="contractDetail.data" :items="contractDetail.data.items || []" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :currency="contractDetail.data.currency" :supplier-name="contractDetail.data.supplier?.shortName" :contract="contractDetail.data" @saved="loadContract"/>
         </el-tab-pane>
         <el-tab-pane label="合同汇总">
           <purchase-contract-summary v-if="contractDetail.data" :summary-list="contractDetail.data.summaries || []" :currency="contractDetail.data.currency"/>
@@ -138,7 +135,6 @@ import CompanyProfileSelect from "@/application/view/component/select/CompanyPro
 import utils from "@/framework/util/Utils.ts";
 import type CompanyProfileDto from "@/application/model/dto/CompanyProfileDto.ts";
 import PurchaseContractItems from "@/application/view/component/purchase-contract/PurchaseContractItems.vue";
-import PurchaseContractOtherFees from "@/application/view/component/purchase-contract/PurchaseContractOtherFees.vue";
 import PurchaseContractDeliveryNotes from "@/application/view/component/purchase-contract/PurchaseContractDeliveryNotes.vue";
 import PurchaseContractFile from "@/application/view/component/purchase-contract/PurchaseContractFile.vue";
 import PurchaseContractSummary from "@/application/view/component/purchase-contract/PurchaseContractSummary.vue";

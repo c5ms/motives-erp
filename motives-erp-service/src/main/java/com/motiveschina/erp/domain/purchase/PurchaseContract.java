@@ -153,19 +153,19 @@ public class PurchaseContract extends AbstractDomainRoot {
     private String lightSource;
 
     /**
-     * 采购费用
+     * 合同费用
      */
     @Embedded
-    private PurchaseFee purchaseFee = PurchaseFee.empty();
+    private PurchaseContractFee amount = PurchaseContractFee.empty();
+
+    @Column(name = "extra_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal extraFeeAmount = BigDecimal.ZERO;
 
     @OneToMany(mappedBy = "purchaseContract", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PurchaseContractItem> items = new ArrayList<>();
 
     @OneToMany(mappedBy = "purchaseContract", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PurchaseContractSummary> summaries = new ArrayList<>();
-
-    @OneToMany(mappedBy = "purchaseContract", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<PurchaseOtherFee> otherFees = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
@@ -196,22 +196,27 @@ public class PurchaseContract extends AbstractDomainRoot {
 
     public void tidy() {
         if (this.items == null || this.items.isEmpty()) {
-            this.purchaseFee = PurchaseFee.empty();
+            this.amount = PurchaseContractFee.empty();
+            this.extraFeeAmount = BigDecimal.ZERO;
             return;
         }
         BigDecimal totalAmountWithTax = BigDecimal.ZERO;
+        BigDecimal extraFeesTotal = BigDecimal.ZERO;
         for (PurchaseContractItem item : this.items) {
             item.calculateFee(this.taxRate);
-            if (item.getPurchaseFee() != null && item.getPurchaseFee().getTotalAmountWithTax() != null) {
-                totalAmountWithTax = totalAmountWithTax.add(item.getPurchaseFee().getTotalAmountWithTax());
+            if (item.getAmount() != null && item.getAmount().getTotalAmountWithTax() != null) {
+                totalAmountWithTax = totalAmountWithTax.add(item.getAmount().getTotalAmountWithTax());
+            }
+            if (item.getFees() != null) {
+                BigDecimal itemExtraFees = item.getFees().stream()
+                    .map(PurchaseContractItemFee::getAmount)
+                    .filter(Objects::nonNull)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+                extraFeesTotal = extraFeesTotal.add(itemExtraFees);
             }
         }
-        BigDecimal otherFeesTotal = this.otherFees != null ? this.otherFees.stream()
-            .map(PurchaseOtherFee::getOtherFee)
-            .filter(Objects::nonNull)
-            .reduce(BigDecimal.ZERO, BigDecimal::add) : BigDecimal.ZERO;
-        totalAmountWithTax = totalAmountWithTax.add(otherFeesTotal);
-        this.purchaseFee.calculateFromTotalAmountWithTax(totalAmountWithTax, this.taxRate);
+        this.extraFeeAmount = extraFeesTotal;
+        this.amount.calculateFromTotalAmountWithTax(totalAmountWithTax, this.taxRate);
     }
 
     public void addItemsFromSchedules(List<MaterialSchedule> schedules) {

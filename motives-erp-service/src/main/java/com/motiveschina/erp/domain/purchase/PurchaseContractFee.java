@@ -14,7 +14,7 @@ import java.math.RoundingMode;
 @Getter
 @Setter
 @EqualsAndHashCode
-public class PurchaseFee {
+public class PurchaseContractFee {
 
     /**
      * 含税总金额
@@ -36,8 +36,8 @@ public class PurchaseFee {
 
 
 
-    public static PurchaseFee empty() {
-        return new PurchaseFee();
+    public static PurchaseContractFee empty() {
+        return new PurchaseContractFee();
     }
 
     public void calculateTotalAmountWithTax(BigDecimal totalAmount, BigDecimal taxRate) {

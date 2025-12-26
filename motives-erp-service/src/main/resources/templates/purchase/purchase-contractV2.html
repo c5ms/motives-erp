@@ -201,13 +201,13 @@
             </tr>
             </thead>
             <tbody>
-            <th:block th:with="otherFees=${otherFees != null ? otherFees : #lists.emptyList()}">
-                <tr th:each="fee : ${otherFees}">
+            <th:block th:with="itemFees=${itemFees != null ? itemFees : #lists.emptyList()}">
+                <tr th:each="fee : ${itemFees}">
                     <td th:text="${fee.feeTypeLabel != null ? fee.feeTypeLabel : '-'}">-</td>
-                    <td class="amount" th:text="${fee.otherFee != null ? #numbers.formatDecimal(fee.otherFee, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
+                    <td class="amount" th:text="${fee.amount != null ? #numbers.formatDecimal(fee.amount, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
                     <td th:text="${fee.otherFeeDesc != null ? fee.otherFeeDesc : '-'}">-</td>
                 </tr>
-                <tr th:if="${#lists.isEmpty(otherFees)}">
+                <tr th:if="${#lists.isEmpty(itemFees)}">
                     <td colspan="3" style="text-align: center;">暂无其他费用</td>
                 </tr>
             </th:block>

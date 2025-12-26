@@ -5,7 +5,6 @@ import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.purchase.PurchaseContract;
 import com.motiveschina.erp.domain.purchase.PurchaseContractSummary;
-import com.motiveschina.erp.domain.purchase.PurchaseOtherFee;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -61,10 +60,8 @@ public class SettlementManager {
         settlement.setPurchaseContractNo(contract.getNo().toString());
         settlement.setPurchaseCustomContractNo(contract.getCustomContractNo());
         var fee = settlement.getFee();
-        fee.setContractAmount(contract.getPurchaseFee().getTotalAmountWithTax());
-        BigDecimal otherFee = contract.getOtherFees().stream()
-            .map(PurchaseOtherFee::getOtherFee)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        fee.setContractAmount(contract.getAmount().getTotalAmountWithTax());
+        BigDecimal otherFee = contract.getExtraFeeAmount();
         fee.setOtherAmount(otherFee);
         fee.setTotalAmount(fee.getContractAmount());
         fee.setSettlementAmount(BigDecimal.ZERO);
