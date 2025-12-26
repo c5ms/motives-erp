@@ -103,7 +103,7 @@ import AppWindow from "@/framework/component/AppWindow.vue";
 import utils from "@/framework/util/Utils.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppHtmlRender from "@/framework/component/AppHtmlRender.vue";
-import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
+import SalesOrderDetailLink from "@/application/view/component/sales-order/SalesOrderDetailLink.vue";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 
 const props = defineProps<{

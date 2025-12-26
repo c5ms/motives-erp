@@ -123,7 +123,7 @@ import type SalesOrderPlanDto from "@/application/model/dto/SalesOrderPlanDto.ts
 import salesOrderPlanApi from "@/application/api/salesOrderPlanApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {SystemFormats} from "@/application/common/const.ts";
-import SalesOrderStatLine from "@/application/view/component/order/SalesOrderStatLine.vue";
+import SalesOrderStatLine from "@/application/view/component/sales-order/SalesOrderStatLine.vue";
 import Utils from "@/framework/util/Utils.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
@@ -135,7 +135,7 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import type {TableInstance} from 'element-plus';
 import {get} from "@vueuse/core";
 import salesOrderPlanService from "@/application/service/SalesOrderPlanService.ts";
-import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
+import SalesOrderDetailLink from "@/application/view/component/sales-order/SalesOrderDetailLink.vue";
 
 const props = defineProps<{
   plan: SalesOrderPlanDto

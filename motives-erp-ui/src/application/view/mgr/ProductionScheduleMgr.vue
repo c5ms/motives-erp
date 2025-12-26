@@ -74,7 +74,7 @@ import {SystemFormats} from "@/application/common/const.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
-import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
+import SalesOrderDetailLink from "@/application/view/component/sales-order/SalesOrderDetailLink.vue";
 import ProductionContractDetailLink from "@/application/view/component/production-contract/ProductionContractDetailLink.vue";
 
 const scheduleGrid = useDataGrid<ProductionScheduleDto>();

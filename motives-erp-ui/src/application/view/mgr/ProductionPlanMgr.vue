@@ -115,7 +115,7 @@ import ProductionReports from "@/application/view/component/production-plan/Prod
 import AppTag from "@/framework/component/AppTag.vue";
 import utils from "@/framework/util/Utils.ts";
 import AppIcon from "@/framework/component/AppIcon.vue";
-import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
+import SalesOrderDetailLink from "@/application/view/component/sales-order/SalesOrderDetailLink.vue";
 import AppWindow from "@/framework/component/AppWindow.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import MaterialSchedules from "@/application/view/component/material-plan/MaterialSchedules.vue";

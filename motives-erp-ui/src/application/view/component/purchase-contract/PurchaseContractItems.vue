@@ -110,7 +110,7 @@ import {SystemFormats} from "@/application/common/const.ts";
 import PurchaseContractStatus from "@/application/model/enums/PurchaseContractStatus.ts";
 import utils from "@/framework/util/Utils.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
+import SalesOrderDetailLink from "@/application/view/component/sales-order/SalesOrderDetailLink.vue";
 import PurchaseContractItemStatLine from "./PurchaseContractItemStatLine.vue";
 
 const props = defineProps<{

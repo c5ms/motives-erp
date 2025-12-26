@@ -53,7 +53,7 @@ import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import InlineEditor from "@/application/view/component/common/InlineEditor.vue";
 import utils from "@/framework/util/Utils.ts";
 import purchaseContractUtils from "@/application/service/PurchaseContractService.ts";
-import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
+import SalesOrderDetailLink from "@/application/view/component/sales-order/SalesOrderDetailLink.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";

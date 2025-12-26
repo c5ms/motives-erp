@@ -1,9 +1,9 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.domain.purchasev2.PurchaseDeliveryDestinationType;
-import com.motiveschina.erp.domain.purchasev2.PurchaseDeliveryNotesStatus;
-import com.motiveschina.erp.domain.purchasev2.PurchaseDeliveryProgress;
+import com.motiveschina.erp.domain.purchase.PurchaseDeliveryDestinationType;
+import com.motiveschina.erp.domain.purchase.PurchaseDeliveryNotesStatus;
+import com.motiveschina.erp.domain.purchase.PurchaseDeliveryProgress;
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;

@@ -68,7 +68,7 @@
 
 <script setup lang="ts">
 import {Search, ShoppingCart, Undo} from "@icon-park/vue-next";
-import materialScheduleApiV2 from '@/application/api/materialScheduleApiV2.ts';
+import materialScheduleApi from '@/application/api/materialScheduleApi.ts';
 import type MaterialScheduleDto from '@/application/model/dto/MaterialScheduleDto.ts';
 import type {MaterialScheduleQuery} from '@/application/model/query/MaterialScheduleQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
@@ -83,7 +83,7 @@ import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
-import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
+import SalesOrderDetailLink from "@/application/view/component/sales-order/SalesOrderDetailLink.vue";
 import PurchaseContractDetailLink from "@/application/view/component/purchase-contract/PurchaseContractDetailLink.vue";
 import utils from "@/framework/util/Utils.ts";
 import MaterialScheduleItems from "@/application/view/component/material-plan/MaterialScheduleItems.vue";
@@ -101,7 +101,7 @@ const querySchedule = async (reset: boolean = false) => {
   try {
     reset && scheduleGridParams.reset();
     scheduleGrid.startLoading();
-    const result = await materialScheduleApiV2.query(scheduleGridParams.query, scheduleGrid.pagination);
+    const result = await materialScheduleApi.query(scheduleGridParams.query, scheduleGrid.pagination);
     scheduleGrid.updatePage(result)
   } finally {
     scheduleGrid.finishLoading();

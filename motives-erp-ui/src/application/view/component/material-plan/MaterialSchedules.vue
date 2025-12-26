@@ -91,10 +91,10 @@
 import {Check, Close, Delete, Edit, Play, Plus, Refresh, Undo} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import {SystemDefaults} from "@/application/common/const.ts";
-import materialScheduleApiV2 from "@/application/api/materialScheduleApiV2.ts";
+import materialScheduleApi from "@/application/api/materialScheduleApi.ts";
 import type MaterialScheduleDto from "@/application/model/dto/MaterialScheduleDto.ts";
 import type MaterialScheduleItemDto from "@/application/model/dto/MaterialScheduleItemDto.ts";
-import type MaterialPlanDtoV2 from "@/application/model/dto/MaterialPlanDtoV2.ts";
+import type MaterialPlanDto from "@/application/model/dto/MaterialPlanDto.ts";
 import type MaterialPlanItemDto from "@/application/model/dto/MaterialPlanItemDto.ts";
 import {onMounted, ref} from "vue";
 import Notifier from "@/framework/util/Notifier.ts";
@@ -103,18 +103,18 @@ import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 import ProgressLine from "@/application/view/component/common/ProgressLine.vue";
-import materialPlanApiV2 from "@/application/api/materialPlanApiV2.ts";
+import materialPlanApi from "@/application/api/materialPlanApi.ts";
 import utils from "@/framework/util/Utils.ts";
 import MaterialScheduleItems from "./MaterialScheduleItems.vue";
 import XEUtils from "xe-utils/ctor";
 import SupplierMaterialSelect from "../select/SupplierMaterialSelect.vue";
-import SalesOrderSummary from "@/application/view/component/order/SalesOrderSummary.vue";
+import SalesOrderSummary from "@/application/view/component/sales-order/SalesOrderSummary.vue";
 import MaterialPlanSummary from "./MaterialPlanSummary.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import PurchaseContractDetailLink from "@/application/view/component/purchase-contract/PurchaseContractDetailLink.vue";
 
 const props = defineProps<{
-  plan: MaterialPlanDtoV2;
+  plan: MaterialPlanDto;
 }>();
 
 const emits = defineEmits<{
@@ -141,7 +141,7 @@ const formatMoney = (amount: number, currency?: string) => {
 const querySchedules = async () => {
   try {
     isLoading.value = true;
-    schedules.value = await materialScheduleApiV2.listByPlanId(props.plan.id!);
+    schedules.value = await materialScheduleApi.listByPlanId(props.plan.id!);
     editableSchedules.value = schedules.value.map(schedule => ({
       id: schedule.id,
       item: {...schedule},
@@ -347,7 +347,7 @@ const handleSave = async (row: EditableSchedule) => {
 
   try {
     savingScheduleId.value = row.item.id;
-    const saved = await materialScheduleApiV2.saveSchedule(props.plan.id, row.item);
+    const saved = await materialScheduleApi.saveSchedule(props.plan.id, row.item);
     row.item = {...saved};
     row.isEditing = false;
     row.originalItem = undefined;
@@ -373,7 +373,7 @@ const handleDelete = async (schedule: MaterialScheduleDto) => {
   try {
     await Notifier.messageConfirm('确认删除该采购计划吗？');
     isLoading.value = true;
-    await materialScheduleApiV2.deleteSchedule(schedule.id);
+    await materialScheduleApi.deleteSchedule(schedule.id);
     Notifier.messageSuccess('删除成功');
     await querySchedules();
     await refreshPlan();
@@ -385,7 +385,7 @@ const handleDelete = async (schedule: MaterialScheduleDto) => {
 
 const refreshPlan = async () => {
   try {
-    const updated = await materialPlanApiV2.getById(props.plan.id!);
+    const updated = await materialPlanApi.getById(props.plan.id!);
     Object.assign(props.plan, updated);
   } catch (e) {
     console.error('刷新物料计划失败:', e);
@@ -394,14 +394,14 @@ const refreshPlan = async () => {
 
 const handleCompletePurchase = async () => {
   await Notifier.messageConfirm('确认完成采购吗？完成后将标记该物料计划的采购状态为已完成。');
-  const updated = await materialPlanApiV2.completePurchase(props.plan.id!);
+  const updated = await materialPlanApi.completePurchase(props.plan.id!);
   Object.assign(props.plan, updated);
   emits('changed');
 };
 
 const handlePendingPurchase = async () => {
   await Notifier.messageConfirm('确认继续采购吗？继续后将允许修改该物料计划的采购记录。');
-  const updated = await materialPlanApiV2.pendingPurchase(props.plan.id!);
+  const updated = await materialPlanApi.pendingPurchase(props.plan.id!);
   Object.assign(props.plan, updated);
   emits('changed');
 };

@@ -72,7 +72,7 @@ import {computed} from "vue";
 import {List} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import SalesOrderSummary from "@/application/view/component/order/SalesOrderSummary.vue";
+import SalesOrderSummary from "@/application/view/component/sales-order/SalesOrderSummary.vue";
 import type {PurchaseContractSummaryDto} from "@/application/model/dto/PurchaseContractSummaryDto";
 import utils from "@/framework/util/Utils.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";

@@ -139,7 +139,7 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import salesOrderUtils from "@/application/service/SalesOrderService.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
-import SalesOrderEdit from "@/application/view/component/order/SalesOrderEdit.vue";
+import SalesOrderEdit from "@/application/view/component/sales-order/SalesOrderEdit.vue";
 import {get} from "@vueuse/core";
 import SalesOrderType from "@/application/model/enums/SalesOrderType.ts";
 import SalesOrderStatus from "@/application/model/enums/SalesOrderStatus.ts";

@@ -4,11 +4,11 @@ import cn.hutool.core.collection.CollectionUtil;
 import com.motiveschina.erp.application.model.dto.MaterialScheduleDto;
 import com.motiveschina.erp.application.model.query.MaterialScheduleQuery;
 import com.motiveschina.erp.application.service.support.ColorUtils;
-import com.motiveschina.erp.application.service.support.MaterialPlanManagerV2;
+import com.motiveschina.erp.application.service.support.MaterialPlanManager;
 import com.motiveschina.erp.application.service.support.SizeUtils;
 import com.motiveschina.erp.domain.common.material.SupplierMaterialRepository;
 import com.motiveschina.erp.domain.common.partner.SupplierRepository;
-import com.motiveschina.erp.domain.plan.materialv2.*;
+import com.motiveschina.erp.domain.plan.material.*;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -26,9 +26,9 @@ public class MaterialScheduleService {
 
     private final SupplierRepository supplierRepository;
     private final SupplierMaterialRepository supplierMaterialRepository;
-    private final MaterialPlanRepositoryV2 materialPlanRepositoryV2;
+    private final MaterialPlanRepository materialPlanRepository;
     private final MaterialScheduleRepository materialScheduleRepository;
-    private final MaterialPlanManagerV2 materialPlanManagerV2;
+    private final MaterialPlanManager materialPlanManager;
 
     @Transactional(readOnly = true)
     public Page<MaterialSchedule> query(MaterialScheduleQuery query, Pageable pageable) {
@@ -42,7 +42,7 @@ public class MaterialScheduleService {
 
     @Transactional(rollbackFor = Exception.class)
     public MaterialSchedule saveSchedule(Long planId, MaterialScheduleDto dto) {
-        var plan = materialPlanRepositoryV2.require(planId);
+        var plan = materialPlanRepository.require(planId);
         var supplier = supplierRepository.require(dto.getSupplierId());
 
         var schedule = Optional.ofNullable(dto.getId())
@@ -93,15 +93,15 @@ public class MaterialScheduleService {
             items.add(item);
         }
         schedule.setItems(items);
-        materialPlanManagerV2.schedule(schedule);
+        materialPlanManager.schedule(schedule);
         return schedule;
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void deleteSchedule(Long id) {
         var schedule = materialScheduleRepository.require(id);
-        AssertionUtils.must(!Boolean.TRUE.equals(schedule.getContracted()), MaterialPlanV2.CANNOT_DELETE_SCHEDULE);
-        materialPlanManagerV2.deleteSchedule(schedule);
+        AssertionUtils.must(!Boolean.TRUE.equals(schedule.getContracted()), MaterialPlan.CANNOT_DELETE_SCHEDULE);
+        materialPlanManager.deleteSchedule(schedule);
     }
 
     @Transactional(readOnly = true)

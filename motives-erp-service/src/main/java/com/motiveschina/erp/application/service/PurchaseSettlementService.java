@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.service;
 
-import com.google.common.collect.Lists;
 import com.motiveschina.erp.application.model.command.SettlementOrderCommand;
 import com.motiveschina.erp.application.model.command.SettlementOrderItemsCommand;
 import com.motiveschina.erp.application.model.command.SettlementOrderFeeDetailsCommand;
@@ -8,8 +7,8 @@ import com.motiveschina.erp.application.model.command.OtherFeeSettledCommand;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.financial.*;
-import com.motiveschina.erp.domain.purchasev2.PurchaseContractRepository;
-import com.motiveschina.erp.domain.purchasev2.PurchaseOtherFee;
+import com.motiveschina.erp.domain.purchase.PurchaseContractRepository;
+import com.motiveschina.erp.domain.purchase.PurchaseOtherFee;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;

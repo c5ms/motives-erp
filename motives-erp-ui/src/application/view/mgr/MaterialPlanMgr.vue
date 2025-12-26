@@ -50,7 +50,7 @@
             <material-plan-summary :plan="row"/>
           </el-table-column>
           <el-table-column label="采购进度" width="320" v-slot="{row}">
-            <div class=" rounded p-2 bg-blue-50">
+            <div class=" rounded p-2 bg-blue-50 border border-gray-300">
               <div class="  grid grid-cols-2 gap-2 w-full">
                 <div class="flex items-center">
                   <span>未采数量：</span>
@@ -85,36 +85,36 @@ import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
 import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import materialPlanApiV2 from "@/application/api/materialPlanApiV2.ts";
-import type MaterialPlanDtoV2 from "@/application/model/dto/MaterialPlanDtoV2";
-import type MaterialPlanQueryV2 from "@/application/model/query/MaterialPlanQueryV2";
+import materialPlanApi from "@/application/api/materialPlanApi.ts";
+import type MaterialPlanDto from "@/application/model/dto/MaterialPlanDto.ts";
+import type MaterialPlanQuery from "@/application/model/query/MaterialPlanQuery.ts";
 import ProgressLine from "@/application/view/component/common/ProgressLine.vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import MaterialSchedules from "@/application/view/component/material-plan/MaterialSchedules.vue";
 import AppTag from "@/framework/component/AppTag.vue";
-import SalesOrderSummary from "@/application/view/component/order/SalesOrderSummary.vue";
+import SalesOrderSummary from "@/application/view/component/sales-order/SalesOrderSummary.vue";
 import MaterialPlanSummary from "@/application/view/component/material-plan/MaterialPlanSummary.vue";
 
-const materialPlanGrid = useDataGrid<MaterialPlanDtoV2>();
-const materialPlanGridParams = useDataGridParams<MaterialPlanQueryV2>({});
-const schedulesWindow = useDataEditor<MaterialPlanDtoV2>();
+const materialPlanGrid = useDataGrid<MaterialPlanDto>();
+const materialPlanGridParams = useDataGridParams<MaterialPlanQuery>({});
+const schedulesWindow = useDataEditor<MaterialPlanDto>();
 
 const queryMaterialPlan = async (reset: boolean = false) => {
   try {
     reset && materialPlanGridParams.reset();
     materialPlanGrid.startLoading();
-    const result = await materialPlanApiV2.query(materialPlanGridParams.query, materialPlanGrid.pagination);
+    const result = await materialPlanApi.query(materialPlanGridParams.query, materialPlanGrid.pagination);
     materialPlanGrid.updatePage(result);
   } finally {
     materialPlanGrid.finishLoading();
   }
 };
 
-const handleRefreshSchedule = async (row: MaterialPlanDtoV2) => {
+const handleRefreshSchedule = async (row: MaterialPlanDto) => {
   try {
     materialPlanGrid.startLoading();
-    const updated = await materialPlanApiV2.getById(row.id!);
+    const updated = await materialPlanApi.getById(row.id!);
     Object.assign(row, updated);
     schedulesWindow.merge(updated);
     await queryMaterialPlan();
@@ -123,11 +123,11 @@ const handleRefreshSchedule = async (row: MaterialPlanDtoV2) => {
   }
 };
 
-const handleCompletePurchase = async (row: MaterialPlanDtoV2) => {
+const handleCompletePurchase = async (row: MaterialPlanDto) => {
   try {
     await Notifier.messageConfirm('确认完成采购吗？完成后将标记该物料计划的采购状态为已完成。');
     materialPlanGrid.startLoading();
-    const updated = await materialPlanApiV2.completePurchase(row.id!);
+    const updated = await materialPlanApi.completePurchase(row.id!);
     Object.assign(row, updated);
     await queryMaterialPlan();
     Notifier.messageSuccess('采购已完成');
@@ -136,11 +136,11 @@ const handleCompletePurchase = async (row: MaterialPlanDtoV2) => {
   }
 };
 
-const handlePendingPurchase = async (row: MaterialPlanDtoV2) => {
+const handlePendingPurchase = async (row: MaterialPlanDto) => {
   try {
     await Notifier.messageConfirm('确认继续采购吗？继续后将允许修改该物料计划的采购记录。');
     materialPlanGrid.startLoading();
-    const updated = await materialPlanApiV2.pendingPurchase(row.id!);
+    const updated = await materialPlanApi.pendingPurchase(row.id!);
     Object.assign(row, updated);
     await queryMaterialPlan();
     Notifier.messageSuccess('已继续采购');

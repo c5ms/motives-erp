@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.listener;
 
-import com.motiveschina.erp.domain.purchasev2.event.PurchaseContractRevokedEvent;
-import com.motiveschina.erp.domain.purchasev2.event.PurchaseContractSubmittedEvent;
+import com.motiveschina.erp.domain.purchase.event.PurchaseContractRevokedEvent;
+import com.motiveschina.erp.domain.purchase.event.PurchaseContractSubmittedEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;

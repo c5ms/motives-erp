@@ -75,7 +75,7 @@
 import {Calculator, List} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import type MaterialPlanDtoV2 from "@/application/model/dto/MaterialPlanDtoV2";
+import type MaterialPlanDto from "@/application/model/dto/MaterialPlanDto.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
@@ -85,12 +85,12 @@ import salesOrderPlanApi from "@/application/api/salesOrderPlanApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import type SalesOrderPlanDto from "@/application/model/dto/SalesOrderPlanDto.ts";
-import SalesOrderDetailLink from "@/application/view/component/order/SalesOrderDetailLink.vue";
+import SalesOrderDetailLink from "@/application/view/component/sales-order/SalesOrderDetailLink.vue";
 import salesOrderPlanService from "@/application/service/SalesOrderPlanService.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 
 const props = defineProps<{
-  mrpPlans: MaterialPlanDtoV2[];
+  mrpPlans: MaterialPlanDto[];
   plan: SalesOrderPlanDto;
 }>()
 

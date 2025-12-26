@@ -126,7 +126,7 @@ import productionPlanApi from "@/application/api/productionPlanApi.ts";
 import utils from "@/framework/util/Utils.ts";
 import ProductionScheduleChart from "./ProductionScheduleChart.vue";
 import ProductionScheduleItemStatLine from "./ProductionScheduleItemStatLine.vue";
-import SalesOrderSummary from "@/application/view/component/order/SalesOrderSummary.vue";
+import SalesOrderSummary from "@/application/view/component/sales-order/SalesOrderSummary.vue";
 
 const props = defineProps<{
   plan: ProductionPlanDto;

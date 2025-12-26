@@ -109,7 +109,7 @@ import AppTag from "@/framework/component/AppTag.vue";
 import productionPlanApi from "@/application/api/productionPlanApi.ts";
 import dayjs from "dayjs";
 import {MagicStick} from "@element-plus/icons-vue";
-import SalesOrderSummary from "@/application/view/component/order/SalesOrderSummary.vue";
+import SalesOrderSummary from "@/application/view/component/sales-order/SalesOrderSummary.vue";
 
 const props = defineProps<{
   plan: ProductionPlanDto;

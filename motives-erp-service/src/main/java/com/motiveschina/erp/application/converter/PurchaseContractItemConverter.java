@@ -2,9 +2,9 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.PurchaseContractItemDto;
-import com.motiveschina.erp.domain.plan.materialv2.MaterialScheduleItem;
-import com.motiveschina.erp.domain.plan.materialv2.MaterialScheduleRepository;
-import com.motiveschina.erp.domain.purchasev2.PurchaseContractItem;
+import com.motiveschina.erp.domain.plan.material.MaterialScheduleItem;
+import com.motiveschina.erp.domain.plan.material.MaterialScheduleRepository;
+import com.motiveschina.erp.domain.purchase.PurchaseContractItem;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;

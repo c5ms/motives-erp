@@ -4,7 +4,7 @@ import com.motiveschina.erp.application.model.dto.PurchaseContractDto;
 import com.motiveschina.erp.application.model.dto.PurchaseOtherFeeDto;
 import com.motiveschina.erp.application.model.query.PurchaseContractQuery;
 import com.motiveschina.erp.application.service.support.FileManager;
-import com.motiveschina.erp.application.service.support.MaterialPlanManagerV2;
+import com.motiveschina.erp.application.service.support.MaterialPlanManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.clause.ClauseRepository;
 import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
@@ -13,12 +13,12 @@ import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.common.partner.SupplierRepository;
 import com.motiveschina.erp.domain.order.SalesOrder;
 import com.motiveschina.erp.domain.order.SalesOrderRepository;
-import com.motiveschina.erp.domain.plan.materialv2.MaterialSchedule;
-import com.motiveschina.erp.domain.plan.materialv2.MaterialScheduleItem;
-import com.motiveschina.erp.domain.plan.materialv2.MaterialScheduleRepository;
+import com.motiveschina.erp.domain.plan.material.MaterialSchedule;
+import com.motiveschina.erp.domain.plan.material.MaterialScheduleItem;
+import com.motiveschina.erp.domain.plan.material.MaterialScheduleRepository;
 import com.motiveschina.erp.domain.plan.production.ProductionSchedule;
 import com.motiveschina.erp.domain.plan.production.ProductionScheduleRepository;
-import com.motiveschina.erp.domain.purchasev2.*;
+import com.motiveschina.erp.domain.purchase.*;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -45,7 +45,7 @@ public class PurchaseContractService {
     private final ClauseRepository clauseRepository;
     private final PurchaseContractGenerator purchaseContractGenerator;
     private final FileManager fileManager;
-    private final MaterialPlanManagerV2 materialPlanManagerV2;
+    private final MaterialPlanManager materialPlanManager;
     private final PurchaseOtherFeeRepository purchaseOtherFeeRepository;
     private final PurchaseContractSummaryRepository purchaseContractSummaryRepository;
     private final MaterialRepository materialRepository;
@@ -163,7 +163,7 @@ public class PurchaseContractService {
         contract.submit();
         generateContractFileIfPossible(contract);
         purchaseContractRepository.save(contract);
-        materialPlanManagerV2.contract(contract);
+        materialPlanManager.contract(contract);
         return contract;
     }
 
@@ -172,7 +172,7 @@ public class PurchaseContractService {
         var contract = purchaseContractRepository.require(id);
         contract.revoke();
         purchaseContractRepository.save(contract);
-        materialPlanManagerV2.revokeContract(contract);
+        materialPlanManager.revokeContract(contract);
         return contract;
     }
 
