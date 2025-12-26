@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -134,10 +135,11 @@ public class DefaultMaterialPurchaseContractGenerator implements PurchaseContrac
         if (amount == null || amount.compareTo(BigDecimal.ZERO) == 0) {
             return "零元整";
         }
-        long yuan = amount.longValue();
-        BigDecimal decimalPart = amount.subtract(BigDecimal.valueOf(yuan));
-        int jiao = decimalPart.multiply(BigDecimal.TEN).setScale(0, java.math.RoundingMode.HALF_UP).intValue();
-        int fen = decimalPart.multiply(BigDecimal.valueOf(100)).setScale(0, java.math.RoundingMode.HALF_UP).remainder(BigDecimal.TEN).intValue();
+        BigDecimal roundedAmount = amount.setScale(2, RoundingMode.HALF_UP);
+        long yuan = roundedAmount.longValue();
+        BigDecimal decimalPart = roundedAmount.subtract(BigDecimal.valueOf(yuan));
+        int jiao = decimalPart.multiply(BigDecimal.TEN).setScale(0, RoundingMode.DOWN).intValue();
+        int fen = decimalPart.multiply(BigDecimal.valueOf(100)).setScale(0, RoundingMode.DOWN).remainder(BigDecimal.TEN).intValue();
 
         StringBuilder result = new StringBuilder();
         if (yuan > 0) {
