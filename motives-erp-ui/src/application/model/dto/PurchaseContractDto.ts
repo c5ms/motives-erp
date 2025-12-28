@@ -18,6 +18,7 @@ export interface PurchaseContractDto {
   contractFileId?: number;
   contractFile?: SysFileDto;
   status?: string;
+  settlementStatus?: string;
   companyProfileId?: number;
   companyProfile?: CompanyProfileVo;
   clauseId?: number;

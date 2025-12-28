@@ -107,6 +107,7 @@ public class MaterialPlanManager {
 
         var soMaterial = salesOrderMaterialRepository.require(plan.getSalesOrderMaterialId());
         soMaterial.completePurchase();
+        salesOrderMaterialRepository.save(soMaterial);
     }
 
     public void pendingPurchase(MaterialPlan plan) {

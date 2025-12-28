@@ -33,6 +33,9 @@
               <el-form-item label="状态" prop="status">
                 <app-dict-render :dictionary="SysDictionary.PurchaseContractStatus" :value="contractDetail.data.status"/>
               </el-form-item>
+              <el-form-item label="结算状态" prop="settlementStatus">
+                <app-dict-render :dictionary="SysDictionary.PurchaseContractSettlementStatus" :value="contractDetail.data.settlementStatus"/>
+              </el-form-item>
               <el-form-item label="公司抬头" prop="companyProfileId">
                 <company-profile-select v-if="contractDetail.isEditing" v-model="contractDetail.data.companyProfileId" clearable placeholder="请选择公司抬头" @change="handleCompanyProfileChange"/>
                 <span v-else>{{ contractDetail.data.companyProfile?.name || '-' }}</span>

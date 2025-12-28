@@ -47,6 +47,7 @@
           <el-table-column label="付款方式" prop="paymentMethod" width="100" align="center" :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)"/>
           <el-table-column label="币种" prop="currency" width="100" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchaseContractStatus)"/>
+          <el-table-column label="结算状态" prop="settlementStatus" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchaseContractSettlementStatus)"/>
           <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
