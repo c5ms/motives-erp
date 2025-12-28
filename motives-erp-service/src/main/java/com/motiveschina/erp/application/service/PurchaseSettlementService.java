@@ -140,7 +140,7 @@ public class PurchaseSettlementService {
             if (itemCommand.getId() != null) {
                 detail = order.findFeeDetail(itemCommand.getId()).orElseThrow(SettlementOrder.INVALID_DATA::toException);
             } else {
-                detail = order.createNewFeeDetail();
+                detail = order.createNewFeeDetail(itemCommand.getSalesOrderId());
             }
             detail.setSalesOrderId(itemCommand.getSalesOrderId());
             detail.setName(itemCommand.getName());
@@ -154,7 +154,7 @@ public class PurchaseSettlementService {
 
     @Transactional(readOnly = true)
     public List<SettlementOrderFeeDetail> feeDetails(Long settlementOrderId) {
-        return settlementOrderFeeDetailRepository.findByOrderId(settlementOrderId);
+        return settlementOrderFeeDetailRepository.findBySettlementOrderId(settlementOrderId);
     }
 
     @Transactional(rollbackFor = Exception.class)

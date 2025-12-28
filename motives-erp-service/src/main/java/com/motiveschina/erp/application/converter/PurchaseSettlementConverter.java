@@ -175,7 +175,7 @@ public class PurchaseSettlementConverter {
         return SettlementOrderFeeDetailDto.builder()
             .id(detail.getId())
             .version(detail.getVersion())
-            .settlementOrderId(detail.getSettlementOrder() != null ? detail.getSettlementOrder().getId() : null)
+            .settlementOrderId(detail.getSettlementOrderId())
             .salesOrderId(detail.getSalesOrderId())
             .name(detail.getName())
             .type(detail.getType())

@@ -79,7 +79,7 @@ public class SettlementOrderItem extends AbstractDomainRoot {
     /**
      * 扣补款费用明细
      */
-    @OneToMany(mappedBy = "SettlementOrderItem", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "settlementOrderItem", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<SettlementOrderFeeDetail> feeDetails = Lists.newArrayList();
 
 }

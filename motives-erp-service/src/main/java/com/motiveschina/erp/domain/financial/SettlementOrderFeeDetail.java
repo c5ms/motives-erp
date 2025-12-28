@@ -20,8 +20,9 @@ public class SettlementOrderFeeDetail extends AbstractDomainRoot {
     /**
      * 订单物料ID
      */
-    @Column(name = "settlement_order_item_id", nullable = false)
-    private Long settlementOrderItemId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "settlement_order_item_id", nullable = false)
+    private SettlementOrderItem settlementOrderItem;
 
     /**
      * 结算单ID
