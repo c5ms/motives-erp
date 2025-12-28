@@ -16,12 +16,18 @@ import java.math.BigDecimal;
 @FieldNameConstants
 public class SettlementOrderFeeDetail extends AbstractDomainRoot {
 
+
     /**
-     * 结算单
+     * 订单物料ID
      */
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "settlement_order_id", nullable = false)
-    private SettlementOrder settlementOrder ;
+    @Column(name = "settlement_order_item_id", nullable = false)
+    private Long settlementOrderItemId;
+
+    /**
+     * 结算单ID
+     */
+    @Column(name = "settlement_order_id", nullable = false)
+    private Long settlementOrderId;
 
     /**
      * 销售订单号
