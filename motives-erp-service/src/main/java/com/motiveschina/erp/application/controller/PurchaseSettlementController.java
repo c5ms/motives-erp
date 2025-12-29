@@ -132,8 +132,8 @@ public class PurchaseSettlementController {
     }
 
     @Operation(summary = "查询结算关联的大货订单列表")
-    @GetMapping("purchaseSettlement.salesOrders")
-    public List<BulkOrderVo> salesOrders(@Parameter(description = "结算项ID") @RequestParam Long settlementId) {
+    @GetMapping("purchaseSettlement.bulkOrders")
+    public List<BulkOrderVo> bulkOrders(@Parameter(description = "结算项ID") @RequestParam Long settlementId) {
         var bulkOrderIds = purchaseSettlementService.getSettlementBulkOrderIds(settlementId);
         return purchaseSettlementConverter.toBulkOrderVo(bulkOrderIds);
     }

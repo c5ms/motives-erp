@@ -1,12 +1,12 @@
 import type BulkPlanDto from "@/application/model/dto/BulkPlanDto.ts";
-import SalesOrderPlanStatus from "@/application/model/enums/BulkPlanStatus.ts";
+import BulkPlanStatus from "@/application/model/enums/BulkPlanStatus.ts";
 import SalesOrderBudgetStatus from "@/application/model/enums/BulkOrderBudgetStatus.ts";
 import type BulkOrderDto from "@/application/model/dto/BulkOrderDto.ts";
 
 export default {
 
   isClosed(plan: BulkPlanDto) {
-    return !!plan?.status && plan.status === SalesOrderPlanStatus.CLOSED.name;
+    return !!plan?.status && plan.status === BulkPlanStatus.CLOSED.name;
   },
 
   canEdit(plan: BulkPlanDto) {
@@ -14,15 +14,15 @@ export default {
   },
 
   canDelete(plan: BulkPlanDto) {
-    return !this.isClosed(plan) && !!plan.id && plan.status === SalesOrderPlanStatus.DRAFT.name;
+    return !this.isClosed(plan) && !!plan.id && plan.status === BulkPlanStatus.DRAFT.name;
   },
 
   canSubmit(plan: BulkPlanDto) {
-    return !this.isClosed(plan) && !!plan?.id && plan?.status === SalesOrderPlanStatus.DRAFT.name;
+    return !this.isClosed(plan) && !!plan?.id && plan?.status === BulkPlanStatus.DRAFT.name;
   },
 
   canClose(plan: BulkPlanDto) {
-    return !this.isClosed(plan) && !!plan?.id && plan?.status === SalesOrderPlanStatus.EFFECTIVE.name;
+    return !this.isClosed(plan) && !!plan?.id && plan?.status === BulkPlanStatus.EFFECTIVE.name;
   },
 
   canReopen(plan: BulkPlanDto) {

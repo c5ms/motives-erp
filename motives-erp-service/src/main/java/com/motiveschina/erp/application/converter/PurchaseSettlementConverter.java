@@ -124,7 +124,7 @@ public class PurchaseSettlementConverter {
                     .quantity(summary != null ? summary.getQuantity() : null)
                     .price(summary != null ? summary.getPrice() : null)
                     .supplierMaterial(summary != null && summary.getSupplierMaterial() != null ? supplierMaterialConverter.toVo(summary.getSupplierMaterial()) : null)
-                    .salesOrder(item.getBulkOrderId() != null ? bulkOrderConverter.toVo(item.getBulkOrderId()).orElse(null) : null);
+                    .bulkOrder(item.getBulkOrderId() != null ? bulkOrderConverter.toVo(item.getBulkOrderId()).orElse(null) : null);
 
                 if (settlementOrderId != null && item.getPurchaseItemId() != null) {
                     var orderItem = orderItemMap.get(item.getPurchaseItemId());

@@ -42,7 +42,7 @@ public class PurchaseSettlementItemDto {
     private SupplierMaterialVo supplierMaterial;
 
     @Schema(description = "大货订单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private BulkOrderVo salesOrder;
+    private BulkOrderVo bulkOrder;
 
     @Schema(description = "结算单明细ID")
     private Long settlementOrderItemId;
