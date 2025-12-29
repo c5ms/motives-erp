@@ -50,16 +50,16 @@
             </div>
           </el-table-column>
           <el-table-column label="ID" prop="id" width="60"/>
-          <el-table-column label="订单编号" prop="salesOrder.no" width="120" v-slot="{row}">
-            <sales-order-detail-link v-if="row.salesOrder?.no" :no="row.salesOrder.no"/>
+          <el-table-column label="订单编号" prop="bulkOrder.no" width="120" v-slot="{row}">
+            <bulk-order-detail-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
           </el-table-column>
-          <el-table-column label="客户订单号" prop="salesOrder.customerOrderNo" width="150" v-slot="{row}">
-            <span>{{ row.salesOrder?.customerOrderNo }}{{ row.salesOrder?.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '' }}</span>
+          <el-table-column label="客户订单号" prop="bulkOrder.customerOrderNo" width="150" v-slot="{row}">
+            <span>{{ row.bulkOrder?.customerOrderNo }}{{ row.bulkOrder?.customerOrderItemNo ? '-' + row.bulkOrder.customerOrderItemNo : '' }}</span>
           </el-table-column>
           <el-table-column label="客户" prop="customer.shortName" width="120"/>
           <el-table-column label="款号" prop="styleNo" width="100" v-slot="{row}"/>
-          <el-table-column label="订单交期" prop="salesOrder.deliveryDate" width="100"/>
-          <el-table-column label="订单件数" prop="salesOrder.totalQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)"/>
+          <el-table-column label="订单交期" prop="bulkOrder.deliveryDate" width="100"/>
+          <el-table-column label="订单件数" prop="bulkOrder.totalQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)"/>
           <el-table-column label="预计成本" prop="totalAmount" width="100" align="right" v-slot="{row}">
             <span>{{ formatMoney(row.totalAmount) }}</span>
           </el-table-column>
@@ -86,10 +86,10 @@
         </el-table>
       </template>
     </app-grid-view>
-<!--    <app-window v-model="reportsWindow.isVisible" width="1400px" height="90%" :title="`生产日报 - ${reportsWindow.data.salesOrder?.no }`" :icon="List" @close="reportsWindow.close()">-->
+<!--    <app-window v-model="reportsWindow.isVisible" width="1400px" height="90%" :title="`生产日报 - ${reportsWindow.data.bulkOrder?.no }`" :icon="List" @close="reportsWindow.close()">-->
 <!--      <production-reports :plan="reportsWindow.data!" @changed="handleRefreshRepoerts(reportsWindow.data)"/>-->
 <!--    </app-window>-->
-<!--    <app-window v-model="schedulesWindow.isVisible" width="1400px" height="90%" :title="`排产管理 - ${schedulesWindow.data.salesOrder?.no }`" :icon="Schedule" @close="schedulesWindow.close()">-->
+<!--    <app-window v-model="schedulesWindow.isVisible" width="1400px" height="90%" :title="`排产管理 - ${schedulesWindow.data.bulkOrder?.no }`" :icon="Schedule" @close="schedulesWindow.close()">-->
 <!--      <production-schedules :plan="schedulesWindow.data!" @changed="handleRefreshSchedule(schedulesWindow.data)"/>-->
 <!--    </app-window>-->
 
@@ -110,15 +110,15 @@ import productionPlanApi from "@/application/api/productionPlanApi.ts";
 import type ProductionPlanDto from "@/application/model/dto/ProductionPlanDto";
 import type ProductionPlanQuery from "@/application/model/query/ProductionPlanQuery";
 import ProgressLine from "@/application/view/component/common/ProgressLine.vue";
-import ProductionSchedules from "@/application/view/component/production-plan/ProductionSchedules.vue";
-import ProductionReports from "@/application/view/component/production-plan/ProductionReports.vue";
+import ProductionSchedules from "@/application/view/component/production/ProductionSchedules.vue";
+import ProductionReports from "@/application/view/component/production/ProductionReports.vue";
 import AppTag from "@/framework/component/AppTag.vue";
 import utils from "@/framework/util/Utils.ts";
 import AppIcon from "@/framework/component/AppIcon.vue";
-import SalesOrderDetailLink from "@/application/view/component/sales-order/SalesOrderDetailLink.vue";
+import BulkOrderDetailLink from "@/application/view/component/bulk/BulkOrderDetailLink.vue";
 import AppWindow from "@/framework/component/AppWindow.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
-import MaterialSchedules from "@/application/view/component/material-plan/MaterialSchedules.vue";
+import MaterialSchedules from "@/application/view/component/material/MaterialSchedules.vue";
 
 const productionPlanGrid = useDataGrid<ProductionPlanDto>();
 const productionPlanGridParams = useDataGridParams<ProductionPlanQuery>({});

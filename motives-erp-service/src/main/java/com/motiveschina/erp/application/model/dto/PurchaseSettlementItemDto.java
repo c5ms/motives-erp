@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.SupplierMaterialVo;
-import com.motiveschina.erp.application.model.vo.SalesOrderVo;
+import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -23,7 +23,7 @@ public class PurchaseSettlementItemDto {
     @Schema(description = "结算ID")
     private Long settlementId;
 
-    @Schema(description = "销售订单ID")
+    @Schema(description = "大货订单ID")
     private Long salesOrderId;
 
     @Schema(description = "采购明细ID")
@@ -41,8 +41,8 @@ public class PurchaseSettlementItemDto {
     @Schema(description = "供应商物料信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierMaterialVo supplierMaterial;
 
-    @Schema(description = "销售订单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private SalesOrderVo salesOrder;
+    @Schema(description = "大货订单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private BulkOrderVo salesOrder;
 
     @Schema(description = "结算单明细ID")
     private Long settlementOrderItemId;

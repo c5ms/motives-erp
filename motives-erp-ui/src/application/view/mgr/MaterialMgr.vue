@@ -29,8 +29,8 @@
 
           <template #data>
             <el-table height="100%" row-key="id" border :data="materialGrid.rows" highlight-current-row show-overflow-tooltip>
-              <el-table-column label="面料类型" prop="subcategory" v-if="selectedType?.category===MaterialCategory.FABRIC.name" width="120" :formatter="appGridFormatter.dict(bizDictionary.FabricType)"/>
-              <el-table-column label="辅料类型" prop="subcategory" v-if="selectedType?.category===MaterialCategory.ACCESSORY.name" width="120" :formatter="appGridFormatter.dict(bizDictionary.AccessoryType)"/>
+              <el-table-column label="面料类型" prop="type" v-if="selectedType?.category===MaterialCategory.FABRIC.name" width="120" :formatter="appGridFormatter.dict(bizDictionary.FabricType)"/>
+              <el-table-column label="辅料类型" prop="type" v-if="selectedType?.category===MaterialCategory.ACCESSORY.name" width="120" :formatter="appGridFormatter.dict(bizDictionary.AccessoryType)"/>
               <el-table-column label="物料名称" prop="name" :formatter="appGridFormatter.link(handleEditMaterial)"/>
               <el-table-column label="单位" prop="unit" width="100" align="center" :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit)"/>
               <el-table-column label="备注" prop="remark"  show-overflow-tooltip/>
@@ -66,12 +66,12 @@
           <div class="p-2 space-y-4">
             <el-form ref="materialForm" :model="materialEditor.data" @submit.prevent label-width="10em" class="px-4">
 
-              <el-form-item label="面料分类" prop="subcategory" :rules="[{required: true, message: '面料分类必须选择'}]" v-if="selectedType?.category===MaterialCategory.FABRIC.name">
-                <app-dict-select v-model.trim="materialEditor.data.subcategory" :dictionary="bizDictionary.FabricType"/>
+              <el-form-item label="面料分类" prop="type" :rules="[{required: true, message: '面料分类必须选择'}]" v-if="selectedType?.category===MaterialCategory.FABRIC.name">
+                <app-dict-select v-model.trim="materialEditor.data.type" :dictionary="bizDictionary.FabricType"/>
               </el-form-item>
 
-              <el-form-item label="辅料分类" prop="subcategory" :rules="[{required: true, message: '辅料分类必须选择'}]" v-if="selectedType?.category===MaterialCategory.ACCESSORY.name">
-                <app-dict-select v-model.trim="materialEditor.data.subcategory" :dictionary="bizDictionary.AccessoryType"/>
+              <el-form-item label="辅料分类" prop="type" :rules="[{required: true, message: '辅料分类必须选择'}]" v-if="selectedType?.category===MaterialCategory.ACCESSORY.name">
+                <app-dict-select v-model.trim="materialEditor.data.type" :dictionary="bizDictionary.AccessoryType"/>
               </el-form-item>
 
               <el-form-item label="物料名称" prop="name">
@@ -125,7 +125,7 @@ import MaterialStatus from "@/application/model/enums/MaterialStatus.ts";
 declare interface MaterialTypeNode {
   label: string;
   category: string;
-  subcategory: string | null;
+  type: string | null;
   children: MaterialTypeNode[]
 }
 
@@ -138,21 +138,21 @@ const materialTypes = [
   {
     label: bizDictionary.FabricType.schema?.label,
     category: MaterialCategory.FABRIC.name,
-    subcategory: null,
+    type: null,
     children: bizDictionary.FabricType.entries.map(dictionary => ({
       category: MaterialCategory.FABRIC.name,
       label: dictionary.label,
-      subcategory: dictionary.code,
+      type: dictionary.code,
     }))
   },
   {
     label: bizDictionary.AccessoryType.schema?.label,
     category: MaterialCategory.ACCESSORY.name,
-    subcategory: null,
+    type: null,
     children: bizDictionary.AccessoryType.entries.map(dictionary => ({
       label: dictionary.label,
       category: MaterialCategory.ACCESSORY.name,
-      subcategory: dictionary.code,
+      type: dictionary.code,
     }))
   }
 ] as MaterialTypeNode[]
@@ -171,7 +171,7 @@ const queryMaterial = async (reset: boolean = false) => {
     materialGrid.startLoading();
     const type = selectedType.value as MaterialTypeNode;
     materialGridParams.query.category = type.category;
-    materialGridParams.query.subcategory = type.subcategory!;
+    materialGridParams.query.type = type.type!;
     const result = await materialApi.query(materialGridParams.query, materialGrid.pagination);
     materialGrid.updatePage(result);
   } finally {
@@ -211,7 +211,7 @@ const handleCreateMaterial = () => {
   materialEditor.edit({
     status: MaterialStatus.DRAFT.name,
     category: selectedType.value!.category,
-    subcategory: selectedType.value!.subcategory!,
+    type: selectedType.value!.type!,
   });
 };
 

@@ -1,4 +1,4 @@
-import type SalesOrderVo from "./SalesOrderVo";
+import type BulkOrderVo from "./BulkOrderVo.ts";
 import type CustomerVo from "./CustomerVo";
 import type ProductionPlanStatus from "../enums/ProductionPlanStatus";
 import type ProductionPlanType from "../enums/ProductionPlanType";
@@ -6,7 +6,7 @@ import type ProductionPlanType from "../enums/ProductionPlanType";
 export default interface ProductionPlanVo {
   id?: number;
   orderId?: number;
-  salesOrder?: SalesOrderVo;
+  bulkOrder?: BulkOrderVo;
   customerId?: number;
   customer?: CustomerVo;
   styleNo?: string;

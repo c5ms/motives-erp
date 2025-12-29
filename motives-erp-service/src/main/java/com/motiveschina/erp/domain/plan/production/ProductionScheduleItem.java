@@ -7,8 +7,6 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
-import java.math.BigDecimal;
-
 /**
  * 排产记录
  * <p>
@@ -42,8 +40,8 @@ public class ProductionScheduleItem {
     /**
      * 订单明细ID
      */
-    @Column(name = "sales_order_item_id", nullable = false)
-    private Long salesOrderItemId;
+    @Column(name = "bulk_order_item_id", nullable = false)
+    private Long bulkOrderItemId;
 
     /**
      * 排产数量
@@ -53,7 +51,7 @@ public class ProductionScheduleItem {
 
     public ProductionScheduleItem forPlanItem(ProductionPlanItem planItem) {
         this.planItem = planItem;
-        this.salesOrderItemId = planItem.getSalesOrderItemId();
+        this.bulkOrderItemId = planItem.getBulkOrderItemId();
         return this;
     }
 

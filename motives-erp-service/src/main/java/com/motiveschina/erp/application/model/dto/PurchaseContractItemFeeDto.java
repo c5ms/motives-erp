@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.application.model.vo.SalesOrderVo;
+import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -23,8 +23,8 @@ public class PurchaseContractItemFeeDto {
     @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
 
-    @Schema(description = "销售订单ID", accessMode = Schema.AccessMode.READ_ONLY)
-    private Long salesOrderId;
+    @Schema(description = "大货订单ID", accessMode = Schema.AccessMode.READ_ONLY)
+    private Long bulkOrderId;
 
     @Schema(description = "采购合同ID", accessMode = Schema.AccessMode.READ_ONLY)
     private Long purchaseContractId;
@@ -43,9 +43,9 @@ public class PurchaseContractItemFeeDto {
     private String otherFeeDesc;
 
     @Schema(description = "订单编号", accessMode = Schema.AccessMode.READ_ONLY)
-    private String salesOrderNo;
+    private String bulkOrderNo;
 
     @Schema(description = "订单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private SalesOrderVo salesOrder;
+    private BulkOrderVo bulkOrder;
 }
 

@@ -16,8 +16,8 @@ public class ProductionPlanVo {
     @Schema(description = "ID")
     private Long id;
 
-    @Schema(description = "销售订单ID")
-    private Long salesOrderId;
+    @Schema(description = "大货订单ID")
+    private Long bulkOrderId;
 
     @Schema(description = "客户ID")
     private Long customerId;

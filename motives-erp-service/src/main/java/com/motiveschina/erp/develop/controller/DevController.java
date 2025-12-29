@@ -1,25 +1,25 @@
 package com.motiveschina.erp.develop.controller;
 
-import com.motiveschina.erp.application.converter.QuotationConverter;
-import com.motiveschina.erp.application.converter.SalesOrderConverter;
-import com.motiveschina.erp.application.model.dto.QuotationDto;
-import com.motiveschina.erp.application.model.dto.QuotationItemDto;
-import com.motiveschina.erp.application.model.dto.SalesOrderBudgetDto;
-import com.motiveschina.erp.application.model.dto.SalesOrderDto;
-import com.motiveschina.erp.application.model.dto.SalesOrderItemDto;
+import com.motiveschina.erp.application.converter.BulkQuotationConverter;
+import com.motiveschina.erp.application.converter.BulkOrderConverter;
+import com.motiveschina.erp.application.model.dto.BulkQuotationDto;
+import com.motiveschina.erp.application.model.dto.BulkQuotationItemDto;
+import com.motiveschina.erp.application.model.dto.BulkOrderBudgetDto;
+import com.motiveschina.erp.application.model.dto.BulkOrderDto;
+import com.motiveschina.erp.application.model.dto.BulkOrderItemDto;
 import com.motiveschina.erp.application.model.dto.ProductionReportDto;
 import com.motiveschina.erp.application.model.dto.ProductionReportItemDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleItemDto;
 import com.motiveschina.erp.application.service.ProductionReportService;
 import com.motiveschina.erp.application.service.ProductionScheduleService;
-import com.motiveschina.erp.application.service.QuotationService;
-import com.motiveschina.erp.application.service.SalesOrderService;
+import com.motiveschina.erp.application.service.BulkQuotationService;
+import com.motiveschina.erp.application.service.BulkOrderService;
 import com.motiveschina.erp.develop.dto.CreateTestQuotationDto;
 import com.motiveschina.erp.develop.dto.CreateTestQuotationItemDto;
-import com.motiveschina.erp.develop.dto.CreateTestSalesOrderBudgetDto;
-import com.motiveschina.erp.develop.dto.CreateTestSalesOrderDto;
-import com.motiveschina.erp.develop.dto.CreateTestSalesOrderItemDto;
+import com.motiveschina.erp.develop.dto.CreateTestBulkOrderBudgetDto;
+import com.motiveschina.erp.develop.dto.CreateTestBulkOrderDto;
+import com.motiveschina.erp.develop.dto.CreateTestBulkOrderItemDto;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.json.JSONUtil;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
@@ -49,10 +49,10 @@ import java.util.Random;
 @RequiredArgsConstructor
 public class DevController {
 
-    private final QuotationService quotationService;
-    private final QuotationConverter quotationConverter;
-    private final SalesOrderService salesOrderService;
-    private final SalesOrderConverter salesOrderConverter;
+    private final BulkQuotationService bulkQuotationService;
+    private final BulkQuotationConverter bulkQuotationConverter;
+    private final BulkOrderService bulkOrderService;
+    private final BulkOrderConverter bulkOrderConverter;
     private final ProductionPlanRepository productionPlanRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
     private final ProductionReportService productionReportService;
@@ -61,8 +61,8 @@ public class DevController {
 
     @Operation(summary = "创建测试报价单", description = "开发测试用，创建测试报价单")
     @PostMapping("dev.createTestQuotation")
-    public QuotationDto createTestQuotation(@Valid @RequestBody CreateTestQuotationDto dto) {
-        var quotationDto = QuotationDto.builder()
+    public BulkQuotationDto createTestQuotation(@Valid @RequestBody CreateTestQuotationDto dto) {
+        var quotationDto = BulkQuotationDto.builder()
             .customerId(dto.getCustomerId())
             .styleNo(dto.getStyleNo())
             .season(dto.getSeason())
@@ -73,14 +73,14 @@ public class DevController {
             .items(convertQuotationItems(dto.getItems()))
             .build();
 
-        var quotation = quotationService.save(quotationDto);
-        return quotationConverter.toDto(quotation);
+        var quotation = bulkQuotationService.save(quotationDto);
+        return bulkQuotationConverter.toDto(quotation);
     }
 
     @Operation(summary = "创建测试订单", description = "开发测试用，创建测试订单")
     @PostMapping("dev.createTestSalesOrder")
-    public SalesOrderDto createTestSalesOrder(@Valid @RequestBody CreateTestSalesOrderDto dto) {
-        var salesOrderDto = SalesOrderDto.builder()
+    public BulkOrderDto createTestSalesOrder(@Valid @RequestBody CreateTestBulkOrderDto dto) {
+        var salesOrderDto = BulkOrderDto.builder()
             .customerId(dto.getCustomerId())
             .orderDate(dto.getOrderDate())
             .styleNo(dto.getStyleNo())
@@ -107,17 +107,17 @@ public class DevController {
             .quotationItemId(dto.getQuotationItemId())
             .build();
 
-        var salesOrder = salesOrderService.save(salesOrderDto);
-        return salesOrderConverter.toDto(salesOrder);
+        var salesOrder = bulkOrderService.save(salesOrderDto);
+        return bulkOrderConverter.toDto(salesOrder);
     }
 
-    private List<QuotationItemDto> convertQuotationItems(List<CreateTestQuotationItemDto> items) {
+    private List<BulkQuotationItemDto> convertQuotationItems(List<CreateTestQuotationItemDto> items) {
         if (items == null || items.isEmpty()) {
             return new ArrayList<>();
         }
-        var result = new ArrayList<QuotationItemDto>();
+        var result = new ArrayList<BulkQuotationItemDto>();
         for (var item : items) {
-            var itemDto = QuotationItemDto.builder()
+            var itemDto = BulkQuotationItemDto.builder()
                 .color(item.getColor())
                 .qty(item.getQty())
                 .unitCost(item.getUnitCost())
@@ -132,11 +132,11 @@ public class DevController {
         return result;
     }
 
-    private SalesOrderBudgetDto convertBudget(CreateTestSalesOrderBudgetDto budget) {
+    private BulkOrderBudgetDto convertBudget(CreateTestBulkOrderBudgetDto budget) {
         if (budget == null) {
             return null;
         }
-        return SalesOrderBudgetDto.builder()
+        return BulkOrderBudgetDto.builder()
             .processingFee(budget.getProcessingFee())
             .materialFee(budget.getMaterialFee())
             .shippingFee(budget.getShippingFee())
@@ -146,13 +146,13 @@ public class DevController {
             .build();
     }
 
-    private List<SalesOrderItemDto> convertSalesOrderItems(List<CreateTestSalesOrderItemDto> items) {
+    private List<BulkOrderItemDto> convertSalesOrderItems(List<CreateTestBulkOrderItemDto> items) {
         if (items == null || items.isEmpty()) {
             return new ArrayList<>();
         }
-        var result = new ArrayList<SalesOrderItemDto>();
+        var result = new ArrayList<BulkOrderItemDto>();
         for (var item : items) {
-            var itemDto = SalesOrderItemDto.builder()
+            var itemDto = BulkOrderItemDto.builder()
                 .color(item.getColor())
                 .colorEn(item.getColorEn())
                 .colorCode(item.getColorCode())
@@ -277,16 +277,16 @@ public class DevController {
                 var jsonContent = FileUtil.readString(jsonFile, StandardCharsets.UTF_8);
                 var jsonObject = JSONUtil.parseObj(jsonContent);
                 if (jsonObject.containsKey("orderDate")) {
-                    var dto = JSONUtil.toBean(jsonContent, CreateTestSalesOrderDto.class);
+                    var dto = JSONUtil.toBean(jsonContent, CreateTestBulkOrderDto.class);
                     var customerId = availableCustomerIds.get(random.nextInt(availableCustomerIds.size()));
                     dto.setCustomerId(customerId);
-                    salesOrderService.save(convertToSalesOrderDto(dto));
+                    bulkOrderService.save(convertToSalesOrderDto(dto));
                     successCount++;
                 } else {
                     var dto = JSONUtil.toBean(jsonContent, CreateTestQuotationDto.class);
                     var customerId = availableCustomerIds.get(random.nextInt(availableCustomerIds.size()));
                     dto.setCustomerId(customerId);
-                    quotationService.save(convertToQuotationDto(dto));
+                    bulkQuotationService.save(convertToQuotationDto(dto));
                     successCount++;
                 }
             } catch (Exception e) {
@@ -301,8 +301,8 @@ public class DevController {
         return result;
     }
 
-    private QuotationDto convertToQuotationDto(CreateTestQuotationDto dto) {
-        return QuotationDto.builder()
+    private BulkQuotationDto convertToQuotationDto(CreateTestQuotationDto dto) {
+        return BulkQuotationDto.builder()
             .customerId(dto.getCustomerId())
             .styleNo(dto.getStyleNo())
             .season(dto.getSeason())
@@ -314,8 +314,8 @@ public class DevController {
             .build();
     }
 
-    private SalesOrderDto convertToSalesOrderDto(CreateTestSalesOrderDto dto) {
-        return SalesOrderDto.builder()
+    private BulkOrderDto convertToSalesOrderDto(CreateTestBulkOrderDto dto) {
+        return BulkOrderDto.builder()
             .customerId(dto.getCustomerId())
             .orderDate(dto.getOrderDate())
             .styleNo(dto.getStyleNo())

@@ -7,7 +7,7 @@ public class NotFoundException extends RuntimeException {
     }
 
     public static NotFoundException empty() {
-        return new NotFoundException("No required data can be found");
+        return new NotFoundException("没有找到必须的数据");
     }
 
     public static NotFoundException of(String message) {

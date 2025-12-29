@@ -6,12 +6,6 @@
         <app-grid-params-field label="加工厂">
           <factory-select v-model="scheduleGridParams.query.factoryId" clearable placeholder="全部"/>
         </app-grid-params-field>
-        <app-grid-params-field label="合同状态">
-          <el-select v-model="scheduleGridParams.query.contracted" clearable placeholder="全部" style="width: 100%">
-            <el-option label="已签合同" :value="true"/>
-            <el-option label="未签合同" :value="false"/>
-          </el-select>
-        </app-grid-params-field>
       </template>
 
       <template #title>
@@ -27,17 +21,14 @@
         <el-table height="100%" row-key="id" border :data="scheduleGrid.rows" highlight-current-row show-overflow-tooltip>
           <el-table-column label="ID" prop="id" width="80" />
           <el-table-column label="加工厂" prop="factory.shortName" width="120"/>
-          <el-table-column label="订单编号" prop="salesOrder.no" width="120" v-slot="{row}">
-            <sales-order-detail-link v-if="row.salesOrder?.no" :no="row.salesOrder.no"/>
+          <el-table-column label="订单编号" prop="bulkOrder.no" width="120" v-slot="{row}">
+            <bulk-order-detail-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
           </el-table-column>
           <el-table-column label="客户订单号" width="150" v-slot="{row}">
-            {{ row.salesOrder?.customerOrderNo }}{{ row.salesOrder?.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '' }}
+            {{ row.bulkOrder?.customerOrderNo }}{{ row.bulkOrder?.customerOrderItemNo ? '-' + row.bulkOrder.customerOrderItemNo : '' }}
           </el-table-column>
-          <el-table-column label="款号" prop="salesOrder.styleNo" width="100"/>
-          <el-table-column label="合同状态" width="100" align="center" v-slot="{row}">
-            <app-tag type="success" v-if="row.contracted">已签合同</app-tag>
-            <app-tag type="warning" v-else>未签合同</app-tag>
-          </el-table-column>
+          <el-table-column label="款号" prop="bulkOrder.styleNo" width="100"/>
+          <el-table-column label="合同状态" prop="contractStatus" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ProductionScheduleContractStatus)" />
           <el-table-column label="合同编号" prop="contractNo" width="140" v-slot="{row}">
             <production-contract-detail-link v-if="row.contractId" :contract-id="row.contractId" :contract-no="row.contractNo">
               {{ row.contractNo || '-' }}
@@ -74,8 +65,8 @@ import {SystemFormats} from "@/application/common/const.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
-import SalesOrderDetailLink from "@/application/view/component/sales-order/SalesOrderDetailLink.vue";
-import ProductionContractDetailLink from "@/application/view/component/production-contract/ProductionContractDetailLink.vue";
+import BulkOrderDetailLink from "@/application/view/component/bulk/BulkOrderDetailLink.vue";
+import ProductionContractDetailLink from "@/application/view/component/production/ProductionContractDetailLink.vue";
 
 const scheduleGrid = useDataGrid<ProductionScheduleDto>();
 const scheduleGridParams = useDataGridParams<ProductionScheduleQuery>({})

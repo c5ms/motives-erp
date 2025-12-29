@@ -1,6 +1,8 @@
 package com.motiveschina.erp.domain.plan.material;
 
+import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.domain.common.partner.Customer;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -21,49 +23,54 @@ public class MaterialPlanItem {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "plan_id", nullable = false)
-    private MaterialPlan plan;
-
-    @Embedded
-    private MaterialQuantity quantity = MaterialQuantity.empty();
-
-    @Embedded
-    private MaterialConfig config = MaterialConfig.empty();
-
-    @Column(name = "sales_order_id", nullable = false)
-    private Long salesOrderId;
-
-    @Column(name = "sales_order_item_id", nullable = false)
-    private Long salesOrderItemId;
+    @JoinColumn(name = "material_id", nullable = false)
+    private Material material;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "material_category", length = 20)
     private MaterialCategory materialCategory;
 
-    public static MaterialPlanItem of(BigDecimal demandQty, MaterialConfig config) {
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "plan_id", nullable = false)
+    private MaterialPlan plan;
+
+    @Embedded
+    private MaterialPlanQuantity quantity = MaterialPlanQuantity.empty();
+
+    @Embedded
+    private MaterialConfig config = MaterialConfig.empty();
+
+    @Column(name = "bulk_order_id", nullable = false)
+    private Long bulkOrderId;
+
+    @Column(name = "bulk_order_item_id", nullable = false)
+    private Long bulkOrderItemId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id")
+    private Customer customer;
+
+    @Column(name = "style_no")
+    private String styleNo;
+
+    public static MaterialPlanItem of(Material material, MaterialConfig config, BigDecimal demandQty) {
         var item = new MaterialPlanItem();
-        item.quantity = MaterialQuantity.ofDemand(demandQty);
+        item.material = material;
+        item.materialCategory = material.getCategory();
+        item.quantity = MaterialPlanQuantity.ofDemand(demandQty);
         item.config = config != null ? config : MaterialConfig.empty();
         return item;
     }
 
-    public String key() {
-        return String.valueOf(getSalesOrderItemId());
-    }
-
-    public MaterialPlanItem forSalesOrderItem(Long orderItemId) {
-        this.salesOrderItemId = orderItemId;
-        return this;
-    }
-
-    public MaterialPlanItem withMaterialCategory(MaterialCategory materialCategory) {
-        this.materialCategory = materialCategory;
-        return this;
-    }
-
-    public MaterialPlanItem withPlan(MaterialPlan plan) {
+    protected void setPlan(MaterialPlan plan) {
         this.plan = plan;
-        this.salesOrderId = plan.getSalesOrderId();
+        this.bulkOrderId = plan.getBulkOrderId();
+        this.customer = plan.getCustomer();
+        this.styleNo = plan.getStyleNo();
+    }
+
+    public MaterialPlanItem withBulkOrderItemId(Long orderItemId) {
+        this.bulkOrderItemId = orderItemId;
         return this;
     }
 
@@ -78,7 +85,7 @@ public class MaterialPlanItem {
     public void updateFrom(MaterialPlanItem newItem) {
         var newDemandQty = newItem.getQuantity().getDemandQty();
         var oldAcquired = this.quantity.getAcquiredQty();
-        this.quantity = MaterialQuantity.ofDemand(newDemandQty).withAcquiredQty(oldAcquired);
+        this.quantity = MaterialPlanQuantity.ofDemand(newDemandQty).withAcquiredQty(oldAcquired);
         this.config = newItem.getConfig();
     }
 

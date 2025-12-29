@@ -38,7 +38,7 @@ public class SupplierMaterialDto {
     private Long materialId;
 
     @Schema(description = "物料分类", accessMode = Schema.AccessMode.READ_ONLY)
-    private String subcategory;
+    private String type;
 
     @Schema(description = "供应商ID")
     private Long supplierId;
@@ -83,11 +83,22 @@ public class SupplierMaterialDto {
     @Schema(description = "克重g/m²")
     private BigDecimal gramWeight;
 
+    @Size(max = 50, message = "纱织长度不能超过50个字符")
+    @Schema(description = "纱织")
+    private String yarnCount;
+
+    @Size(max = 50, message = "密度长度不能超过50个字符")
+    @Schema(description = "密度")
+    private String density;
+
     @Schema(description = "采购转换比率")
     private BigDecimal conversionRate;
 
     @Schema(description = "状态")
     private SupplierMaterialStatus status;
+
+    @Schema(description = "默认价格")
+    private SupplierMaterialPrice defaultPrice;
 
     @Schema(description = "最新价格", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierMaterialPrice latestPrice;

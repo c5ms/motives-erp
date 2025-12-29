@@ -30,10 +30,10 @@ public class ProductionPlan extends AbstractDomainRoot {
     public static final ErrorCode CANNOT_DELETE_SCHEDULE = SimpleErrorCode.of("CANNOT_DELETE_SCHEDULE", "已签合同的排产记录不能删除");
 
     /**
-     * 销售订单
+     * 大货订单
      */
-    @Column(name = "sales_order_id", nullable = false)
-    private Long salesOrderId;
+    @Column(name = "bulk_order_id", nullable = false)
+    private Long bulkOrderId;
 
     /**
      * 汇总数量
@@ -85,8 +85,8 @@ public class ProductionPlan extends AbstractDomainRoot {
         return plan;
     }
 
-    public ProductionPlan forSalesOrder(Customer customer, String styleNo, Long salesOrderId) {
-        this.salesOrderId = salesOrderId;
+    public ProductionPlan forBulkOrder(Customer customer, String styleNo, Long bulkOrderId) {
+        this.bulkOrderId = bulkOrderId;
         this.customer = customer;
         this.styleNo = styleNo;
         return this;

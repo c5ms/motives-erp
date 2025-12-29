@@ -3,12 +3,13 @@ package com.motiveschina.erp.application.service;
 import cn.hutool.core.collection.CollectionUtil;
 import com.motiveschina.erp.application.model.dto.MaterialScheduleDto;
 import com.motiveschina.erp.application.model.query.MaterialScheduleQuery;
-import com.motiveschina.erp.application.service.support.MaterialPlanManager;
+import com.motiveschina.erp.application.service.manager.MaterialPlanManager;
 import com.motiveschina.erp.domain.common.material.SupplierMaterialRepository;
 import com.motiveschina.erp.domain.common.partner.SupplierRepository;
 import com.motiveschina.erp.domain.plan.material.*;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.BooleanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -32,8 +33,7 @@ public class MaterialScheduleService {
     public Page<MaterialSchedule> query(MaterialScheduleQuery query, Pageable pageable) {
         var filter = MaterialScheduleFilter.builder()
             .supplierId(query.getSupplierId())
-            .salesOrderId(query.getSalesOrderId())
-            .contracted(query.getContracted())
+            .bulkOrderId(query.getBulkOrderId())
             .build();
         return materialScheduleRepository.query(filter, pageable);
     }
@@ -42,21 +42,14 @@ public class MaterialScheduleService {
     public MaterialSchedule saveSchedule(Long planId, MaterialScheduleDto dto) {
         var plan = materialPlanRepository.require(planId);
         var supplier = supplierRepository.require(dto.getSupplierId());
+        var itemLevel = BooleanUtils.isTrue(dto.getItemLevel());
+        var supplierMaterial = supplierMaterialRepository.require(dto.getSupplierMaterialId());
 
         var schedule = Optional.ofNullable(dto.getId())
             .flatMap(materialScheduleRepository::findById)
-            .orElseGet(() -> MaterialSchedule.create(plan, supplier));
-
-        var itemLevel = dto.getItemLevel() != null ? dto.getItemLevel() : false;
-        var scheduleSupplierMaterial = dto.getSupplierMaterialId() != null
-            ? supplierMaterialRepository.findById(dto.getSupplierMaterialId()).orElse(null)
-            : null;
-
-        schedule.withPlan(plan)
-            .withSupplier(supplier)
-            .withTimeLimitation(dto.getDeliveryDate())
+            .orElseGet(() -> MaterialSchedule.create(plan, supplier, supplierMaterial))
+            .withDeliveryDate(dto.getDeliveryDate())
             .withUnitPrice(dto.getUnitPrice(), dto.getCurrency())
-            .withSupplierMaterial(scheduleSupplierMaterial)
             .withSupplierMaterialColor(dto.getSupplierMaterialColor())
             .withSupplierMaterialSize(dto.getSupplierMaterialSize())
             .withItemLevel(itemLevel);
@@ -74,20 +67,18 @@ public class MaterialScheduleService {
             if (planItemOpt.isEmpty()) {
                 continue;
             }
-            planItemOpt.ifPresent(item::forPlanItem);
-            item.withQuantity(itemDto.getQuantity())
-                .withSupplierMaterial(scheduleSupplierMaterial)
-                .withMaterialCategory(plan.getMaterialCategory());
+            planItemOpt.ifPresent(item::setPlanItem);
+            item.setQuantity(itemDto.getQuantity())
+                .setUnitPrice(schedule.getUnitPrice())
+                .setSupplierMaterialColor(schedule.getSupplierMaterialColor())
+                .setSupplierMaterialSize(schedule.getSupplierMaterialSize());
 
             if (itemLevel) {
-                item.withUnitPrice(itemDto.getUnitPrice());
-                item.withSupplierMaterialColor(itemDto.getSupplierMaterialColor());
-                item.withSupplierMaterialSize(itemDto.getSupplierMaterialSize());
-            } else {
-                item.withUnitPrice(dto.getUnitPrice());
-                item.withSupplierMaterialColor(dto.getSupplierMaterialColor());
-                item.withSupplierMaterialSize(dto.getSupplierMaterialSize());
+                item.setUnitPrice(itemDto.getUnitPrice())
+                    .setSupplierMaterialColor(itemDto.getSupplierMaterialColor())
+                    .setSupplierMaterialSize(itemDto.getSupplierMaterialSize());
             }
+
             items.add(item);
         }
         schedule.setItems(items);
@@ -98,7 +89,7 @@ public class MaterialScheduleService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteSchedule(Long id) {
         var schedule = materialScheduleRepository.require(id);
-        AssertionUtils.must(!Boolean.TRUE.equals(schedule.getContracted()), MaterialPlan.CANNOT_DELETE_SCHEDULE);
+        AssertionUtils.must(schedule.getContractStatus()==MaterialScheduleContractStatus.PENDING, MaterialPlan.CANNOT_DELETE_SCHEDULE);
         materialPlanManager.deleteSchedule(schedule);
     }
 

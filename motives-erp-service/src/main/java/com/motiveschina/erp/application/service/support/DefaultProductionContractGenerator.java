@@ -5,6 +5,7 @@ import cn.hutool.extra.template.TemplateConfig;
 import cn.hutool.extra.template.TemplateEngine;
 import cn.hutool.extra.template.TemplateUtil;
 import cn.hutool.extra.template.engine.thymeleaf.ThymeleafEngine;
+import com.motiveschina.erp.application.service.manager.FileManager;
 import com.motiveschina.erp.domain.common.file.SysFile;
 import com.motiveschina.erp.domain.plan.production.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.production.ProductionContractGenerator;

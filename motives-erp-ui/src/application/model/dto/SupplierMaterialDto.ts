@@ -7,7 +7,7 @@ export default interface SupplierMaterialDto {
   name?: string;
   category?: string;
   materialId?: number;
-  subcategory?: string;
+  type?: string;
   supplierId?: number;
   supplierProductNo?: string;
   internalProductNo?: string;
@@ -19,8 +19,11 @@ export default interface SupplierMaterialDto {
   color?: string;
   width?: string;
   gramWeight?: number;
+  yarnCount?: string;
+  density?: string;
   conversionRate?: number;
   status?: string;
+  defaultPrice?: SupplierMaterialPrice;
   latestPrice?: SupplierMaterialPrice;
   supplier?: SupplierVo;
   material?: MaterialVo;

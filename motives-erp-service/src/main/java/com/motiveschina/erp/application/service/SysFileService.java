@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.service;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.io.IoUtil;
 import com.motiveschina.erp.application.model.query.SysFileQuery;
-import com.motiveschina.erp.application.service.support.FileManager;
+import com.motiveschina.erp.application.service.manager.FileManager;
 import com.motiveschina.erp.domain.common.file.SysFile;
 import com.motiveschina.erp.domain.common.file.SysFileFilter;
 import com.motiveschina.erp.domain.common.file.SysFileRepository;

@@ -35,7 +35,7 @@ public class SupplierMaterialService {
             var material = materialRepository.require(dto.getMaterialId());
             supplierMaterial.setCategory(dto.getCategory());
             supplierMaterial.setMaterialId(material.getId());
-            supplierMaterial.setSubcategory(material.getSubcategory());
+            supplierMaterial.setType(material.getType());
             supplierMaterial.setStatus(SupplierMaterialStatus.DRAFT);
         }
         supplierMaterial.setName(dto.getName());
@@ -50,7 +50,10 @@ public class SupplierMaterialService {
         supplierMaterial.setColor(dto.getColor());
         supplierMaterial.setWidth(dto.getWidth());
         supplierMaterial.setGramWeight(dto.getGramWeight());
+        supplierMaterial.setYarnCount(dto.getYarnCount());
+        supplierMaterial.setDensity(dto.getDensity());
         supplierMaterial.setConversionRate(dto.getConversionRate());
+        supplierMaterial.setDefaultPrice(dto.getDefaultPrice());
 
         supplierMaterialRepository.save(supplierMaterial);
         return supplierMaterial;
@@ -92,7 +95,7 @@ public class SupplierMaterialService {
         var filter = SupplierMaterialFilter.builder()
             .name(query.getName())
             .category(query.getCategory())
-            .subcategory(query.getSubcategory())
+            .type(query.getType())
             .supplierId(query.getSupplierId())
             .materialId(query.getMaterialId())
             .materialName(query.getMaterialName())

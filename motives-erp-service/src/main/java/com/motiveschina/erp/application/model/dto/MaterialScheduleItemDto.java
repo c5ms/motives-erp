@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.MaterialPlanItemVo;
-import com.motiveschina.erp.application.model.vo.SalesOrderItemVo;
+import com.motiveschina.erp.application.model.vo.BulkOrderItemVo;
 import com.motiveschina.erp.application.model.vo.SupplierMaterialVo;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -31,11 +31,11 @@ public class MaterialScheduleItemDto {
     @Schema(description = "物料需求计划明细视图", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialPlanItemVo planItem;
 
-    @Schema(description = "销售订单明细ID")
-    private Long salesOrderItemId;
+    @Schema(description = "大货订单明细ID")
+    private Long bulkOrderItemId;
 
-    @Schema(description = "销售订单明细", accessMode = Schema.AccessMode.READ_ONLY)
-    private SalesOrderItemVo salesOrderItem;
+    @Schema(description = "大货订单明细", accessMode = Schema.AccessMode.READ_ONLY)
+    private BulkOrderItemVo bulkOrderItem;
 
     @Schema(description = "供应商物料ID")
     private Long supplierMaterialId;

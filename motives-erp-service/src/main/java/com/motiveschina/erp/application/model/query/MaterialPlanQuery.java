@@ -16,11 +16,11 @@ public class MaterialPlanQuery {
     @Schema(description = "物料名称")
     private String materialName;
 
-    @Schema(description = "销售订单ID")
-    private Long salesOrderId;
+    @Schema(description = "大货订单ID")
+    private Long bulkOrderId;
 
-    @Schema(description = "销售订单物料ID")
-    private Long salesOrderMaterialId;
+    @Schema(description = "大货订单物料ID")
+    private Long bulkMaterialId;
 
     @Schema(description = "是否采购完成")
     private Boolean purchaseCompleted;

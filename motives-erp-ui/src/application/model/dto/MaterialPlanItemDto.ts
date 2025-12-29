@@ -1,10 +1,10 @@
-import type SalesOrderItemVo from "../vo/SalesOrderItemVo";
+import type BulkOrderItemVo from "../vo/BulkOrderItemVo.ts";
 
 export default interface MaterialPlanItemDto {
   id?: number;
   planId?: number;
-  salesOrderItemId?: number;
-  salesOrderItem?: SalesOrderItemVo;
+  bulkOrderItemId?: number;
+  bulkOrderItem?: BulkOrderItemVo;
   demandQty?: number;
   acquiredQty?: number;
   pendingQty?: number;

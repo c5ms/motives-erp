@@ -13,16 +13,16 @@ import java.util.Objects;
 public final class ProductionScheduleFilter implements DomainFilter<ProductionSchedule> {
 
     private Long factoryId;
-    private Long salesOrderId;
-    private Boolean contracted;
+    private Long bulkOrderId;
+    private ProductionScheduleContractStatus contractStatus;
     private Long contractId;
 
     @Override
     public Specification<ProductionSchedule> toSpec() {
         return Specifications.query(ProductionSchedule.class)
             .and(Objects.nonNull(factoryId), (root, query, builder) -> builder.equal(root.get(ProductionSchedule.Fields.factory).get("id"), factoryId))
-            .and(Objects.nonNull(salesOrderId), (root, query, builder) -> builder.equal(root.get(ProductionSchedule.Fields.salesOrderId), salesOrderId))
-            .and(Objects.nonNull(contracted), (root, query, builder) -> builder.equal(root.get(ProductionSchedule.Fields.contracted), contracted))
+            .and(Objects.nonNull(bulkOrderId), (root, query, builder) -> builder.equal(root.get(ProductionSchedule.Fields.bulkOrderId), bulkOrderId))
+            .and(Objects.nonNull(contractStatus), (root, query, builder) -> builder.equal(root.get(ProductionSchedule.Fields.contractStatus), contractStatus))
             .and(Objects.nonNull(contractId), (root, query, builder) -> builder.equal(root.get(ProductionSchedule.Fields.contractId), contractId))
             .getSpec();
     }

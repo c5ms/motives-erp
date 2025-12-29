@@ -2,7 +2,6 @@ package com.motiveschina.erp.framework.core;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
-import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
@@ -77,15 +76,7 @@ public abstract class AbstractDomainRoot implements Persistable<Long>, DomainRoo
         return StringUtils.firstNonBlank(table.name(), clazz.getSimpleName());
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
-        AbstractDomainRoot that = (AbstractDomainRoot) o;
-        return Objects.equals(id, that.id);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hashCode(id);
+    public boolean hasTheSameId(AbstractDomainRoot root) {
+         return Objects.equals(root.getId(), this.getId());
     }
 }

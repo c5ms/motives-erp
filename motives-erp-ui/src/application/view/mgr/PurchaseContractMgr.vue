@@ -26,8 +26,8 @@
       <template #data>
         <el-table height="100%" row-key="id" border :data="contractGrid.rows" highlight-current-row show-overflow-tooltip>
           <el-table-column label="合同编号" prop="no" width="140" :formatter="appGridFormatter.link(handleOpenContract)"/>
-          <el-table-column label="供应商" prop="supplier.name" width="120"/>
-          <el-table-column label="客户" prop="customer.name" width="120"/>
+          <el-table-column label="供应商" prop="supplier.shortName" width="120"/>
+          <el-table-column label="客户" prop="customer.shortName" width="120"/>
           <el-table-column label="物料类别" prop="materialCategory" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
           <el-table-column label="采购方式" prop="purchaseType" width="120" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchaseType)"/>
           <el-table-column label="采购目的" prop="purpose" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchasePurpose)"/>
@@ -124,7 +124,7 @@ import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
-import PurchaseContractEdit from "@/application/view/component/purchase-contract/PurchaseContractEdit.vue";
+import PurchaseContractEdit from "@/application/view/component/purchase/PurchaseContractEdit.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import SupplierSelect from "@/application/view/component/select/SupplierSelect.vue";
 import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";

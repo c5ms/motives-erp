@@ -150,7 +150,7 @@ public class ProductionContract extends AbstractDomainRoot {
             var item = new ProductionContractItem();
             item.setContract(this);
             item.setScheduleId(schedule.getId());
-            item.setSalesOrderId(schedule.getSalesOrderId());
+            item.setBulkOrderId(schedule.getBulkOrderId());
             item.setQuantity(schedule.getQuantity());
             item.setUnitPrice(schedule.getUnitPrice());
             item.setCurrency(schedule.getCurrency());

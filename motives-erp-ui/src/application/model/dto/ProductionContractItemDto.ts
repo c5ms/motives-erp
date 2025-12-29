@@ -1,12 +1,12 @@
-import type SalesOrderVo from "@/application/model/vo/SalesOrderVo.ts";
+import type BulkOrderVo from "@/application/model/vo/BulkOrderVo.ts";
 import type ProductionScheduleVo from "@/application/model/vo/ProductionScheduleVo.ts";
 
 export default interface ProductionContractItemDto {
   id?: number;
   version?: number;
   scheduleId: number;
-  salesOrderId?: number;
-  salesOrder?: SalesOrderVo;
+  bulkOrderId?: number;
+  bulkOrder?: BulkOrderVo;
   unitPrice?: number;
   currency?: string;
   quantity?: number;

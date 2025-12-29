@@ -31,7 +31,7 @@ public class SupplierMaterialVo {
     private Long materialId;
 
     @Schema(description = "物料分类")
-    private String subcategory;
+    private String type;
 
     @Schema(description = "供应商ID")
     private Long supplierId;
@@ -66,11 +66,20 @@ public class SupplierMaterialVo {
     @Schema(description = "克重g/m²")
     private BigDecimal gramWeight;
 
+    @Schema(description = "纱织")
+    private String yarnCount;
+
+    @Schema(description = "密度")
+    private String density;
+
     @Schema(description = "采购转换比率")
     private BigDecimal conversionRate;
 
     @Schema(description = "状态")
     private SupplierMaterialStatus status;
+
+    @Schema(description = "默认价格")
+    private SupplierMaterialPrice defaultPrice;
 
     @Schema(description = "最新价格")
     private SupplierMaterialPrice latestPrice;

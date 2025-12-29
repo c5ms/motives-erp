@@ -14,12 +14,11 @@ import BizDictMgr from "@/application/view/mgr/BizDictMgr.vue";
 import FactoryMgr from "@/application/view/mgr/FactoryMgr.vue";
 import ThirdCompanyMgr from "./view/mgr/ThirdCompanyMgr.vue";
 import LogisticsCompanyMgr from "@/application/view/mgr/LogisticsCompanyMgr.vue";
-import SalesOrderMgr from "@/application/view/mgr/SalesOrderMgr.vue";
-import QuotationMgr from "@/application/view/mgr/QuotationMgr.vue";
-import SalesOrderPlanMgr from "@/application/view/mgr/SalesOrderPlanMgr.vue";
+import BulkOrderMgr from "@/application/view/mgr/BulkOrderMgr.vue";
+import BulkQuotationMgr from "@/application/view/mgr/BulkQuotationMgr.vue";
+import BulkPlanMgr from "@/application/view/mgr/BulkPlanMgr.vue";
 import SupplierMaterialMgr from "@/application/view/mgr/SupplierMaterialMgr.vue";
 import ProductionPlanMgr from "@/application/view/mgr/ProductionPlanMgr.vue";
-import DeliveryPlanMgr from "@/application/view/mgr/DeliveryPlanMgr.vue";
 import StyleMgr from "@/application/view/mgr/StyleMgr.vue";
 import SysFileMgr from "@/application/view/mgr/SysFileMgr.vue";
 import PurchaseSettlementMgr from "@/application/view/mgr/PurchaseSettlementMgr.vue";
@@ -69,9 +68,9 @@ export default createApplication({
       label: "订单管理",
       icon: markRaw(Order),
       children: [
-        {label: "报价单", name: SystemPages.bulk_quotation, path: "/QuotationMgr", component: QuotationMgr},
-        {label: "大货订单", name: SystemPages.sales_order_mgr, path: "/SalesOrderMgr", component: SalesOrderMgr},
-        {label: "大货计划", name: SystemPages.sales_order_plan_mgr, path: "/SalesOrderPlanMgr", component: SalesOrderPlanMgr},
+        {label: "大货报价", name: SystemPages.bulk_quotation_mgr, path: "/BulkQuotationMgr", component: BulkQuotationMgr},
+        {label: "大货订单", name: SystemPages.bulk_order_mgr, path: "/BulkOrderMgr", component: BulkOrderMgr},
+        {label: "大货计划", name: SystemPages.bulk_plan_mgr, path: "/BulkPlanMgr", component: BulkPlanMgr},
       ]
     },
     {
@@ -80,7 +79,7 @@ export default createApplication({
       children: [
         {label: "生产计划", name: SystemPages.production_plan_mgr, path: "/ProductionPlanMgr", component: ProductionPlanMgr},
         {label: "排产跟踪", name: SystemPages.production_schedule_mgr, path: "/ProductionScheduleMgr", component: ProductionScheduleMgr},
-        {label: "生产日报", name: SystemPages.production_report_mgr, path: "/ProductionReportMgr", component: ProductionReportMgr},
+        {label: "生产日报", name: SystemPages.production_report, path: "/ProductionReportMgr", component: ProductionReportMgr},
         {label: "加工合同", name: SystemPages.production_contract_mgr, path: "/ProductionContractMgr", component: ProductionContractMgr},
       ]
     },
@@ -97,7 +96,7 @@ export default createApplication({
       label: "物流管理",
       icon: markRaw(Truck),
       children: [
-        {label: "出运计划", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", component: DeliveryPlanMgr},
+        {label: "出运计划", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", component: Todo},
       ]
     },
 
@@ -123,13 +122,13 @@ export default createApplication({
       label: "财务管理",
       icon: markRaw(BankCard),
       children: [
-        {label: "采购结算", name: SystemPages.purchase_settlement, path: "/PurchaseSettlementMgr", component: PurchaseSettlementMgr},
-        {label: "生产结算", name: SystemPages.payment_production, path: "/paymentProduction", component: Todo, isDeveloping: true},
-        {label: "出运结算", name: SystemPages.payment_delivery, path: "/paymentDelivery", component: Todo, isDeveloping: true},
-        {label: "费用登记", name: SystemPages.payment_register, path: "/PaymentRegister", component: Todo, isDeveloping: true},
-        {label: "付款申请", name: SystemPages.payment_application, path: "/PaymentApplication", component: Todo, isDeveloping: true},
-        {label: "付款执行", name: SystemPages.payment_execution, path: "/PaymentExecution", component: Todo, isDeveloping: true},
-        {label: "财务决算", name: SystemPages.financial_settlement, path: "/FinancialSettlement", component: Todo, isDeveloping: true},
+        {label: "采购结算", name: SystemPages.purchase_settlement_mgr, path: "/PurchaseSettlementMgr", component: PurchaseSettlementMgr},
+        {label: "生产结算", name: SystemPages.payment_production_mgr, path: "/paymentProduction", component: Todo, isDeveloping: true},
+        {label: "出运结算", name: SystemPages.payment_delivery_mgr, path: "/paymentDelivery", component: Todo, isDeveloping: true},
+        {label: "费用登记", name: SystemPages.payment_register_mgr, path: "/PaymentRegister", component: Todo, isDeveloping: true},
+        {label: "付款申请", name: SystemPages.payment_application_mgr, path: "/PaymentApplication", component: Todo, isDeveloping: true},
+        {label: "付款执行", name: SystemPages.payment_execution_mgr, path: "/PaymentExecution", component: Todo, isDeveloping: true},
+        {label: "财务决算", name: SystemPages.financial_settlement_mgr, path: "/FinancialSettlement", component: Todo, isDeveloping: true},
       ]
     },
 
@@ -137,7 +136,7 @@ export default createApplication({
       label: "经营分析",
       icon: markRaw(ChartLine),
       children: [
-        {label: "出运险管理", name: SystemPages.shipping_insurance, path: "/ShippingInsurance", component: Todo, isDeveloping: true},
+        {label: "出运险管理", name: SystemPages.shipping_insurance_mgr, path: "/ShippingInsurance", component: Todo, isDeveloping: true},
         {label: "经营分析", name: SystemPages.business_analysis, path: "/BusinessAnalysis", component: Analysis},
         {label: "经营报表", name: SystemPages.business_report, path: "/BusinessReport", component: Todo, isDeveloping: true},
       ]

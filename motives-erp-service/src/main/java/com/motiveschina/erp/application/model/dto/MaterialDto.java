@@ -31,7 +31,7 @@ public class MaterialDto {
     @NotBlank(message = "物料类型不能为空")
     @Size(max = 100, message = "物料类型长度不能超过100个字符")
     @Schema(description = "物料类型")
-    private String subcategory;
+    private String type;
 
     @Size(max = 200, message = "物料名称长度不能超过200个字符")
     @Schema(description = "物料名称")

@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.service;
 import cn.hutool.core.collection.CollectionUtil;
 import com.motiveschina.erp.application.model.dto.ProductionReportDto;
 import com.motiveschina.erp.application.model.query.ProductionReportQuery;
-import com.motiveschina.erp.application.service.support.ProductionPlanManager;
+import com.motiveschina.erp.application.service.manager.ProductionPlanManager;
 import com.motiveschina.erp.domain.common.partner.Factory;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.plan.production.*;
@@ -32,7 +32,7 @@ public class ProductionReportService {
     public Page<ProductionReport> query(ProductionReportQuery query, Pageable pageable) {
         var filter = ProductionReportFilter.builder()
             .planId(query.getPlanId())
-            .salesOrderId(query.getSalesOrderId())
+            .bulkOrderId(query.getBulkOrderId())
             .contractId(query.getContractId())
             .customerId(query.getCustomerId())
             .styleNo(query.getStyleNo())
@@ -46,7 +46,7 @@ public class ProductionReportService {
     public List<ProductionReport> list(ProductionReportQuery query, Sort sort) {
         var filter = ProductionReportFilter.builder()
             .planId(query.getPlanId())
-            .salesOrderId(query.getSalesOrderId())
+            .bulkOrderId(query.getBulkOrderId())
             .contractId(query.getContractId())
             .customerId(query.getCustomerId())
             .styleNo(query.getStyleNo())

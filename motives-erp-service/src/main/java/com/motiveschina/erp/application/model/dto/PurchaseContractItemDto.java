@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.application.model.vo.SalesOrderVo;
+import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.SupplierMaterialVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -31,14 +31,11 @@ public class PurchaseContractItemDto {
     @Schema(description = "物料计划ID")
     private Long scheduleId;
 
-    @Schema(description = "销售订单ID")
-    private Long salesOrderId;
+    @Schema(description = "大货订单ID")
+    private Long bulkOrderId;
 
     @Schema(description = "订单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private SalesOrderVo salesOrder;
-
-    @Schema(description = "到料日期")
-    private LocalDate deliveryDate;
+    private BulkOrderVo bulkOrder;
 
     @Schema(description = "供应商物料ID")
     private Long supplierMaterialId;

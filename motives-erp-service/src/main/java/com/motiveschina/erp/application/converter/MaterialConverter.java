@@ -32,7 +32,7 @@ public class MaterialConverter {
             .id(material.getId())
             .version(material.getVersion())
             .category(material.getCategory())
-            .subcategory(material.getSubcategory())
+            .type(material.getType())
             .name(material.getName())
             .unit(material.getUnit())
             .remark(material.getRemark())
@@ -55,7 +55,7 @@ public class MaterialConverter {
             .id(material.getId())
             .name(material.getName())
             .category(material.getCategory())
-            .subcategory(material.getSubcategory())
+            .type(material.getType())
             .unit(material.getUnit())
             .build();
     }

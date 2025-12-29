@@ -9,9 +9,11 @@ import java.util.List;
 @Repository
 public interface MaterialScheduleRepository extends DomainRepository<MaterialSchedule, Long> {
 
-    List<MaterialSchedule> findBySupplierIdAndContracted(@Param("supplierId") Long supplierId, @Param("contracted") Boolean contracted);
+    List<MaterialSchedule> findBySupplierIdAndContractIdIsNull(@Param("supplierId") Long supplierId);
 
     List<MaterialSchedule> findByPlanId(@Param("planId") Long planId);
 
-    long countBySalesOrderMaterialId(Long salesOrderMaterialId);
+    long countByBulkMaterialId(Long bulkMaterialId);
+
+    List<MaterialSchedule> findByContractId(Long contractId);
 }

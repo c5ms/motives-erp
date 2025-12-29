@@ -1,5 +1,5 @@
 export default interface ProductionPlanQuery {
-  salesOrderId?: number;
+  bulkOrderId?: number;
   customerId?: number;
   styleNo?: string;
   scheduleCompleted?: boolean;

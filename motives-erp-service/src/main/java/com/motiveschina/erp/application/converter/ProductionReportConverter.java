@@ -36,7 +36,7 @@ public class ProductionReportConverter {
         if (report == null) {
             return null;
         }
-        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
+        var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
         var customerConverter = SpringUtil.getBean(CustomerConverter.class);
         var factoryConverter = SpringUtil.getBean(com.motiveschina.erp.application.converter.FactoryConverter.class);
         return ProductionReportDto.builder()
@@ -44,8 +44,8 @@ public class ProductionReportConverter {
             .reportDate(report.getReportDate())
             .planId(report.getPlan() != null ? report.getPlan().getId() : null)
             .plan(toPlanVo(report.getPlan()))
-            .salesOrderId(report.getSalesOrderId())
-            .salesOrder(salesOrderConverter.toVo(report.getSalesOrderId()).orElse(null))
+            .bulkOrderId(report.getBulkOrderId())
+            .bulkOrder(bulkOrderConverter.toVo(report.getBulkOrderId()).orElse(null))
             .contractId(report.getContractId())
             .customerId(report.getCustomer() != null ? report.getCustomer().getId() : null)
             .customer(customerConverter.toVo(report.getCustomer() != null ? report.getCustomer().getId() : null).orElse(null))
@@ -73,14 +73,14 @@ public class ProductionReportConverter {
             return null;
         }
         var productionPlanConverter = SpringUtil.getBean(ProductionPlanConverter.class);
-        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
+        var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
         return ProductionReportItemDto.builder()
             .id(item.getId())
             .reportId(item.getReport() != null ? item.getReport().getId() : null)
             .planItemId(item.getPlanItem() != null ? item.getPlanItem().getId() : null)
             .planItem(productionPlanConverter.toPlanItemVo(item.getPlanItem()))
-            .salesOrderItemId(item.getSalesOrderItemId())
-            .salesOrderItem(salesOrderConverter.toItemVo(item.getSalesOrderItemId()).orElse(null))
+            .bulkOrderItemId(item.getBulkOrderItemId())
+            .bulkOrderItem(bulkOrderConverter.toItemVo(item.getBulkOrderItemId()).orElse(null))
             .quantity(item.getQuantity())
             .defectiveQuantity(item.getDefectiveQuantity())
             .build();
@@ -92,7 +92,7 @@ public class ProductionReportConverter {
         }
         return ProductionPlanVo.builder()
             .id(plan.getId())
-            .salesOrderId(plan.getSalesOrderId())
+            .bulkOrderId(plan.getBulkOrderId())
             .customerId(plan.getCustomer() != null ? plan.getCustomer().getId() : null)
             .styleNo(plan.getStyleNo())
             .scheduleCompleted(plan.getScheduleCompleted())

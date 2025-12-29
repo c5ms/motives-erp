@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.service.support;
 
 import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.json.JSONUtil;
+import com.motiveschina.erp.application.service.manager.SerialManager;
 import com.motiveschina.erp.domain.common.log.BizData;
 import com.motiveschina.erp.domain.common.log.OperationHistory;
 import com.motiveschina.erp.domain.common.log.OperationHistoryRepository;
