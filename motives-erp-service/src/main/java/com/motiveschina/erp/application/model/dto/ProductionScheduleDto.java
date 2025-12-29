@@ -1,7 +1,8 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.application.model.vo.SalesOrderVo;
+import com.motiveschina.erp.application.model.vo.BulkOrderVo;
+import com.motiveschina.erp.domain.plan.production.ProductionScheduleContractStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -26,8 +27,8 @@ public class ProductionScheduleDto {
     @Schema(description = "生产计划ID")
     private Long planId;
 
-    @Schema(description = "销售订单ID")
-    private Long salesOrderId;
+    @Schema(description = "大货订单ID")
+    private Long bulkOrderId;
 
     @Schema(description = "工厂ID")
     private Long factoryId;
@@ -36,7 +37,7 @@ public class ProductionScheduleDto {
     private FactoryVo factory;
 
     @Schema(description = "订单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private SalesOrderVo salesOrder;
+    private BulkOrderVo bulkOrder;
 
     @Schema(description = "总排产数量")
     private Integer quantity;
@@ -62,8 +63,8 @@ public class ProductionScheduleDto {
     @Schema(description = "合同编号")
     private String contractNo;
 
-    @Schema(description = "是否已签合同")
-    private Boolean contracted;
+    @Schema(description = "合同状态")
+    private ProductionScheduleContractStatus contractStatus;
 
     @Valid
     @Schema(description = "排产明细列表")

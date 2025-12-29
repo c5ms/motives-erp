@@ -1,7 +1,7 @@
 export default interface ProductionReportQuery {
   scheduleId?: number;
   planId?: number;
-  salesOrderId?: number;
+  bulkOrderId?: number;
   contractId?: number;
   customerId?: number;
   styleNo?: string;

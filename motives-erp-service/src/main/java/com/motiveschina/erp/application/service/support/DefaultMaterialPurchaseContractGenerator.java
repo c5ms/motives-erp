@@ -8,6 +8,7 @@ import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.extra.template.engine.thymeleaf.ThymeleafEngine;
 import com.motiveschina.erp.application.converter.PurchaseContractSummaryConverter;
 import com.motiveschina.erp.application.model.dto.PurchaseContractSummaryDto;
+import com.motiveschina.erp.application.service.manager.FileManager;
 import com.motiveschina.erp.domain.common.dictionary.BizDictRepository;
 import com.motiveschina.erp.domain.common.dictionary.BizDictStatus;
 import com.motiveschina.erp.domain.common.file.SysFile;
@@ -130,6 +131,7 @@ public class DefaultMaterialPurchaseContractGenerator implements PurchaseContrac
         }
     }
 
+    // todo 提取convertToChinese到工具类
     private String convertToChinese(BigDecimal amount) {
         if (amount == null || amount.compareTo(BigDecimal.ZERO) == 0) {
             return "零元整";
@@ -156,6 +158,7 @@ public class DefaultMaterialPurchaseContractGenerator implements PurchaseContrac
         return result.toString();
     }
 
+    // todo 提取convertNumberToChinese到工具类
     private String convertNumberToChinese(long number) {
         if (number == 0) {
             return "零";

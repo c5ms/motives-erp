@@ -12,13 +12,16 @@ import java.util.Set;
 @Repository
 public interface ProductionScheduleRepository extends DomainRepository<ProductionSchedule, Long> {
 
-    List<ProductionSchedule> findByFactoryIdAndContracted(@Param("factoryId") Long factoryId, @Param("contracted") Boolean contracted);
+    @Query("SELECT s FROM ProductionSchedule s WHERE s.factory.id = :factoryId AND s.contractStatus = :contractStatus")
+    List<ProductionSchedule> findByFactoryIdAndContractStatus(@Param("factoryId") Long factoryId, @Param("contractStatus") ProductionScheduleContractStatus contractStatus);
 
     List<ProductionSchedule> findByPlanId(@Param("planId") Long planId);
+
+    List<ProductionSchedule> findByContractId(@Param("contractId") Long contractId);
 
     @Query("SELECT DISTINCT s.factory FROM ProductionSchedule s WHERE s.plan.id = :planId")
     List<Factory> findFactoryIdsByPlanId(@Param("planId") Long planId);
 
-    List<ProductionSchedule> findBySalesOrderIdIn(@Param("salesOrderIds") Set<Long> salesOrderIds);
+    List<ProductionSchedule> findByBulkOrderIdIn(@Param("bulkOrderIds") Set<Long> bulkOrderIds);
 
 }

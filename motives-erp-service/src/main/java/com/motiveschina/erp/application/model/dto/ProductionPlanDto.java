@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.SalesOrderVo;
+import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -31,11 +31,11 @@ public class ProductionPlanDto {
     @Schema(description = "更新时间")
     private LocalDateTime updateAt;
 
-    @Schema(description = "销售订单ID")
-    private Long salesOrderId;
+    @Schema(description = "大货订单ID")
+    private Long bulkOrderId;
 
-    @Schema(description = "销售订单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private SalesOrderVo salesOrder;
+    @Schema(description = "大货订单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private BulkOrderVo bulkOrder;
 
     @Schema(description = "客户ID")
     private Long customerId;

@@ -1,13 +1,13 @@
 import type SupplierVo  from "../vo/SupplierVo";
 import type MaterialVo from "../vo/MaterialVo";
-import type SupplierMaterialPrice from "./SupplierMaterialPrice";
+import type SupplierMaterialPriceDto from "./SupplierMaterialPriceDto";
 
 export default interface SupplierMaterialDto {
   id?: number;
   name?: string;
   category?: string;
   materialId?: number;
-  subcategory?: string;
+  type?: string;
   supplierId?: number;
   supplierProductNo?: string;
   internalProductNo?: string;
@@ -19,9 +19,11 @@ export default interface SupplierMaterialDto {
   color?: string;
   width?: string;
   gramWeight?: number;
+  yarnCount?: string;
+  density?: string;
   conversionRate?: number;
   status?: string;
-  latestPrice?: SupplierMaterialPrice;
   supplier?: SupplierVo;
   material?: MaterialVo;
+  prices?: SupplierMaterialPriceDto[];
 }

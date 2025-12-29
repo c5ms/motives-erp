@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.application.model.vo.SalesOrderItemVo;
+import com.motiveschina.erp.application.model.vo.BulkOrderItemVo;
 import com.motiveschina.erp.domain.plan.production.ProductionPlanItemType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -24,11 +24,11 @@ public class ProductionPlanItemDto {
     @Schema(description = "需求类型")
     private ProductionPlanItemType type;
 
-    @Schema(description = "销售订单明细ID")
-    private Long salesOrderItemId;
+    @Schema(description = "大货订单明细ID")
+    private Long bulkOrderItemId;
 
-    @Schema(description = "销售订单明细信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private SalesOrderItemVo salesOrderItem;
+    @Schema(description = "大货订单明细信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private BulkOrderItemVo bulkOrderItem;
 
     @Schema(description = "需求数量")
     private Integer demand;

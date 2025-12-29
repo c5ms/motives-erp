@@ -40,10 +40,10 @@ public class ProductionReport extends AbstractDomainRoot {
     private ProductionPlan plan;
 
     /**
-     * 销售订单ID
+     * 大货订单ID
      */
-    @Column(name = "sales_order_id", nullable = false)
-    private Long salesOrderId;
+    @Column(name = "bulk_order_id", nullable = false)
+    private Long bulkOrderId;
 
     /**
      * 合同ID
@@ -107,7 +107,7 @@ public class ProductionReport extends AbstractDomainRoot {
         var report = new ProductionReport();
         report.reportDate = reportDate;
         report.plan = plan;
-        report.salesOrderId = plan.getSalesOrderId();
+        report.bulkOrderId = plan.getBulkOrderId();
         report.customer = plan.getCustomer();
         report.factory = factory;
         report.styleNo = plan.getStyleNo();

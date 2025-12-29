@@ -1,5 +1,5 @@
 import type SupplierMaterialVo from "../vo/SupplierMaterialVo";
-import type SalesOrderVo from "../vo/SalesOrderVo";
+import type BulkOrderVo from "../vo/BulkOrderVo.ts";
 
 export default interface PurchaseSettlementItemDto {
   id?: number;
@@ -11,7 +11,7 @@ export default interface PurchaseSettlementItemDto {
   price?: number | null;
   settledQuantity?: number | null;
   supplierMaterial?: SupplierMaterialVo | null;
-  salesOrder?: SalesOrderVo | null;
+  salesOrder?: BulkOrderVo | null;
   adjustedPrice?: number | null;
   adjustedQuantity?: number | null;
   settlementOrderItemId?: number | null;

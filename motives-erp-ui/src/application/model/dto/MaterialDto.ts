@@ -1,7 +1,7 @@
 export default interface MaterialDto {
   id?: number;
   category?: string;
-  subcategory?: string;
+  type?: string;
   name?: string;
   unit?: string;
   remark?: string;

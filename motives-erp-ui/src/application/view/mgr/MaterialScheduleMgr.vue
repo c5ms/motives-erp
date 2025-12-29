@@ -6,12 +6,6 @@
         <app-grid-params-field label="供应商">
           <supplier-select v-model="scheduleGridParams.query.supplierId" clearable placeholder="全部"/>
         </app-grid-params-field>
-        <app-grid-params-field label="合同状态">
-          <el-select v-model="scheduleGridParams.query.contracted" clearable placeholder="全部" style="width: 100%">
-            <el-option label="已签合同" :value="true"/>
-            <el-option label="未签合同" :value="false"/>
-          </el-select>
-        </app-grid-params-field>
       </template>
 
       <template #title>
@@ -33,13 +27,13 @@
           <el-table-column label="ID" prop="id" width="60"/>
           <el-table-column label="物料分类" prop="materialCategory" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
           <el-table-column label="供应商" prop="supplier.shortName" width="120"/>
-          <el-table-column label="订单编号" prop="salesOrder.no" width="120" v-slot="{row}">
-            <sales-order-detail-link v-if="row.salesOrder?.no" :no="row.salesOrder.no"/>
+          <el-table-column label="订单编号" prop="bulkOrder.no" width="120" v-slot="{row}">
+            <bulk-order-detail-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
           </el-table-column>
           <el-table-column label="客户订单号" width="150" v-slot="{row}">
-            {{ row.salesOrder?.customerOrderNo || '-' }}{{ row.salesOrder?.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '' }}
+            {{ row.bulkOrder?.customerOrderNo || '-' }}{{ row.bulkOrder?.customerOrderItemNo ? '-' + row.bulkOrder.customerOrderItemNo : '' }}
           </el-table-column>
-          <el-table-column label="款号" prop="salesOrder.styleNo" width="100"/>
+          <el-table-column label="款号" prop="bulkOrder.styleNo" width="100"/>
           <el-table-column label="供应品名" min-width="200" v-slot="{row}">
             <span v-if="row.supplierMaterial">{{ row.supplierMaterial.name }}{{ row.supplierMaterial.supplierProductNo ? ` [${row.supplierMaterial.supplierProductNo}]` : '' }}</span>
             <span v-else class="text-gray-400">-</span>
@@ -52,10 +46,7 @@
           <el-table-column label="单价" prop="unitPrice" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
           <el-table-column label="币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
           <el-table-column label="总金额" prop="totalAmount" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
-          <el-table-column label="合同状态" width="100" align="center" v-slot="{row}">
-            <app-tag type="success" v-if="row.contracted">已签合同</app-tag>
-            <app-tag type="warning" v-else>未签合同</app-tag>
-          </el-table-column>
+          <el-table-column label="合同状态" prop="contractStatus" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialScheduleContractStatus)" />
           <el-table-column label="合同编号" prop="contractNo" width="140" v-slot="{row}">
             <purchase-contract-detail-link v-if="row.contractId" :contract-id="row.contractId" :contract-no="row.contractNo"/>
             <span v-else class="text-gray-400">-</span>
@@ -83,10 +74,10 @@ import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
-import SalesOrderDetailLink from "@/application/view/component/sales-order/SalesOrderDetailLink.vue";
-import PurchaseContractDetailLink from "@/application/view/component/purchase-contract/PurchaseContractDetailLink.vue";
+import BulkOrderDetailLink from "@/application/view/component/bulk/BulkOrderDetailLink.vue";
+import PurchaseContractDetailLink from "@/application/view/component/purchase/PurchaseContractDetailLink.vue";
 import utils from "@/framework/util/Utils.ts";
-import MaterialScheduleItems from "@/application/view/component/material-plan/MaterialScheduleItems.vue";
+import MaterialScheduleItems from "@/application/view/component/material/MaterialScheduleItems.vue";
 
 const scheduleGrid = useDataGrid<MaterialScheduleDto>();
 const scheduleGridParams = useDataGridParams<MaterialScheduleQuery>({})

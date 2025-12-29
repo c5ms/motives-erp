@@ -78,7 +78,7 @@ const entry = computed<DictionaryEntry>(() => {
   }
 
   &.is-plain {
-    @apply text-gray-600 border-gray-200 p-0 border-0 bg-transparent font-semibold;
+    @apply text-gray-600 border-gray-200 p-0 border-0 bg-transparent font-semibold text-sm;
   }
 
 }

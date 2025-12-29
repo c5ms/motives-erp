@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.common.material;
 
-import com.motiveschina.erp.domain.common.material.support.SupplierMaterialPriceConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
@@ -11,7 +10,8 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "com_supplier_material")
@@ -28,11 +28,11 @@ public class SupplierMaterial extends AbstractDomainRoot {
     @Column(name = "category", nullable = false, length = 20)
     private MaterialCategory category;
 
+    @Column(name = "type", nullable = false, length = 100)
+    private String type;
+
     @Column(name = "material_id")
     private Long materialId;
-
-    @Column(name = "subcategory", nullable = false, length = 100)
-    private String subcategory;
 
     @Column(name = "supplier_id")
     private Long supplierId;
@@ -52,7 +52,6 @@ public class SupplierMaterial extends AbstractDomainRoot {
     @Column(name = "customs_name", length = 200)
     private String customsName;
 
-
     // ------------------------------------------------------------------------
     @Column(name = "specification", length = 200)
     private String specification;
@@ -69,18 +68,23 @@ public class SupplierMaterial extends AbstractDomainRoot {
     @Column(name = "gram_weight", precision = 18, scale = 8)
     private BigDecimal gramWeight;
 
+    @Column(name = "yarn_count", length = 50)
+    private String yarnCount;
+
+    @Column(name = "density", length = 50)
+    private String density;
+
     // ------------------------------------------------------------------------
 
     @Column(name = "conversion_rate", precision = 18, scale = 8)
     private BigDecimal conversionRate;
 
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "supplierMaterial")
+    private List<SupplierMaterialPrice> prices = new ArrayList<>();
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     private SupplierMaterialStatus status = SupplierMaterialStatus.DRAFT;
-
-    @Convert(converter = SupplierMaterialPriceConverter.class)
-    @Column(name = "latest_price", columnDefinition = "JSON")
-    private SupplierMaterialPrice latestPrice;
 
     public void enable() {
         AssertionUtils.must(this.status == SupplierMaterialStatus.DISABLED, INVALID_STATUS);
@@ -97,11 +101,4 @@ public class SupplierMaterial extends AbstractDomainRoot {
         this.status = SupplierMaterialStatus.ENABLED;
     }
 
-    public void registerPrice(String currency, BigDecimal unitPrice, LocalDate date) {
-        this.latestPrice = SupplierMaterialPrice.builder()
-            .currency(currency)
-            .unitPrice(unitPrice)
-            .date(date)
-            .build();
-    }
 }

@@ -1,15 +1,15 @@
-import type SalesOrderVo from "../vo/SalesOrderVo";
+import type BulkOrderVo from "../vo/BulkOrderVo.ts";
 
 export interface PurchaseContractItemFeeDto {
   id?: number;
   version?: number;
-  salesOrderId?: number;
+  bulkOrderId?: number;
   purchaseContractId?: number;
   purchaseContractItemId?: number;
   feeType?: string;
   amount?: number;
   otherFeeDesc?: string;
-  salesOrderNo?: string;
-  salesOrder?: SalesOrderVo;
+  bulkOrderNo?: string;
+  bulkOrder?: BulkOrderVo;
 }
 

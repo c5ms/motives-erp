@@ -87,7 +87,7 @@ import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
-import ProductionContractEdit from "@/application/view/component/production-contract/ProductionContractEdit.vue";
+import ProductionContractEdit from "@/application/view/component/production/ProductionContractEdit.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import FactorySelect from "@/application/view/component/select/FactorySelect.vue";
 import CompanyProfileSelect from "@/application/view/component/select/CompanyProfileSelect.vue";

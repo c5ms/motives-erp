@@ -35,10 +35,10 @@ public class ProductionSchedule {
     private ProductionPlan plan;
 
     /**
-     * 销售订单ID
+     * 大货订单ID
      */
-    @Column(name = "sales_order_id", nullable = false)
-    private Long salesOrderId;
+    @Column(name = "bulk_order_id", nullable = false)
+    private Long bulkOrderId;
 
     /**
      * 排产工厂
@@ -102,10 +102,11 @@ public class ProductionSchedule {
     private String contractNo;
 
     /**
-     * 是否已签合同
+     * 合同状态
      */
-    @Column(name = "contracted", nullable = false)
-    private Boolean contracted = false;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "contract_status", nullable = false)
+    private ProductionScheduleContractStatus contractStatus = ProductionScheduleContractStatus.PENDING;
 
     /**
      * 创建排产记录
@@ -117,7 +118,7 @@ public class ProductionSchedule {
     public static ProductionSchedule create(ProductionPlan plan, Factory factory) {
         var schedule = new ProductionSchedule();
         schedule.plan = plan;
-        schedule.salesOrderId = plan.getSalesOrderId();
+        schedule.bulkOrderId = plan.getBulkOrderId();
         schedule.factory = factory;
         schedule.setItems(new ArrayList<>());
         return schedule;
@@ -146,7 +147,7 @@ public class ProductionSchedule {
 
     public ProductionSchedule withPlan(ProductionPlan plan) {
         this.plan = plan;
-        this.salesOrderId = plan.getSalesOrderId();
+        this.bulkOrderId = plan.getBulkOrderId();
         return this;
     }
 
@@ -168,16 +169,16 @@ public class ProductionSchedule {
         return this;
     }
 
-    public void signContract(Long contractId, String contractNo) {
+    public void signupContract(Long contractId, String contractNo, ProductionScheduleContractStatus status) {
         this.contractId = contractId;
         this.contractNo = contractNo;
-        this.contracted = true;
+        this.contractStatus = status;
     }
 
     public void releaseContract() {
         this.contractId = null;
         this.contractNo = null;
-        this.contracted = false;
+        this.contractStatus = ProductionScheduleContractStatus.PENDING;
     }
 
     private void tidy() {

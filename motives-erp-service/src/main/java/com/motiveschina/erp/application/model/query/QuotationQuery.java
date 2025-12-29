@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.query;
 
-import com.motiveschina.erp.domain.order.QuotationStatus;
+import com.motiveschina.erp.domain.order.BulkQuotationStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -24,6 +24,6 @@ public class QuotationQuery {
     private String productName;
 
     @Schema(description = "状态")
-    private QuotationStatus status;
+    private BulkQuotationStatus status;
 }
 

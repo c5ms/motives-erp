@@ -1,7 +1,9 @@
 package com.motiveschina.erp.domain.plan.material;
 
+import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.material.SupplierMaterial;
+import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import jakarta.persistence.*;
@@ -32,11 +34,18 @@ public class MaterialSchedule {
     @JoinColumn(name = "plan_id", nullable = false)
     private MaterialPlan plan;
 
-    @Column(name = "sales_order_id", nullable = false)
-    private Long salesOrderId;
+    @Column(name = "bulk_order_id", nullable = false)
+    private Long bulkOrderId;
 
-    @Column(name = "sales_order_material_id", nullable = false)
-    private Long salesOrderMaterialId;
+    @Column(name = "bulk_material_id", nullable = false)
+    private Long bulkMaterialId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id")
+    private Customer customer;
+
+    @Column(name = "style_no")
+    private String styleNo;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supplier_id", nullable = false)
@@ -58,17 +67,21 @@ public class MaterialSchedule {
     private String currency;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "material_id", nullable = false)
+    private Material material;
+
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supplier_material_id")
     private SupplierMaterial supplierMaterial;
-
-    @Column(name = "item_level", nullable = false)
-    private Boolean itemLevel = false;
 
     @Column(name = "supplier_material_color", length = 50)
     private String supplierMaterialColor;
 
     @Column(name = "supplier_material_size", length = 50)
     private String supplierMaterialSize;
+
+    @Column(name = "item_level", nullable = false)
+    private Boolean itemLevel = false;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "material_category", length = 20)
@@ -83,14 +96,22 @@ public class MaterialSchedule {
     @Column(name = "contract_no", length = 50)
     private String contractNo;
 
-    @Column(name = "contracted", nullable = false)
-    private Boolean contracted = false;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "contract_status", nullable = false)
+    private MaterialScheduleContractStatus contractStatus = MaterialScheduleContractStatus.PENDING;
 
-    public static MaterialSchedule create(MaterialPlan plan, Supplier supplier) {
+    public static MaterialSchedule create(MaterialPlan plan, Supplier supplier, SupplierMaterial supplierMaterial) {
         var schedule = new MaterialSchedule();
         schedule.plan = plan;
-        schedule.salesOrderId = plan.getSalesOrderId();
+        schedule.bulkOrderId = plan.getBulkOrderId();
+        schedule.bulkMaterialId = plan.getBulkMaterialId();
+        schedule.materialCategory = plan.getMaterialCategory();
+        schedule.customer = plan.getCustomer();
+        schedule.styleNo = plan.getStyleNo();
+        schedule.material = plan.getMaterial();
+        schedule.bulkOrderId = plan.getBulkOrderId();
         schedule.supplier = supplier;
+        schedule.supplierMaterial = supplierMaterial;
         schedule.setItems(new ArrayList<>());
         return schedule;
     }
@@ -112,24 +133,15 @@ public class MaterialSchedule {
     public MaterialScheduleItem createNewItem() {
         var item = new MaterialScheduleItem();
         item.setSchedule(this);
+        item.setSupplierMaterial(supplierMaterial);
+        item.setSupplier(supplier);
+        item.setMaterial(material);
+        item.setMaterialCategory(materialCategory);
         this.items.add(item);
         return item;
     }
 
-    public MaterialSchedule withPlan(MaterialPlan plan) {
-        this.plan = plan;
-        this.salesOrderId = plan.getSalesOrderId();
-        this.salesOrderMaterialId = plan.getSalesOrderMaterialId();
-        this.materialCategory = plan != null ? plan.getMaterialCategory() : null;
-        return this;
-    }
-
-    public MaterialSchedule withSupplier(Supplier supplier) {
-        this.supplier = supplier;
-        return this;
-    }
-
-    public MaterialSchedule withTimeLimitation(LocalDate deliveryDate) {
+    public MaterialSchedule withDeliveryDate(LocalDate deliveryDate) {
         this.deliveryDate = deliveryDate;
         return this;
     }
@@ -141,10 +153,6 @@ public class MaterialSchedule {
         return this;
     }
 
-    public MaterialSchedule withSupplierMaterial(SupplierMaterial supplierMaterial) {
-        this.supplierMaterial = supplierMaterial;
-        return this;
-    }
 
     public MaterialSchedule withItemLevel(Boolean itemLevel) {
         this.itemLevel = itemLevel != null ? itemLevel : false;
@@ -161,21 +169,16 @@ public class MaterialSchedule {
         return this;
     }
 
-    public MaterialSchedule withMaterialCategory(MaterialCategory materialCategory) {
-        this.materialCategory = materialCategory;
-        return this;
-    }
-
-    public void signContract(Long contractId, String contractNo) {
+    public void signupContract(Long contractId, String contractNo,MaterialScheduleContractStatus status) {
         this.contractId = contractId;
         this.contractNo = contractNo;
-        this.contracted = true;
+        this.contractStatus = status;
     }
 
     public void releaseContract() {
         this.contractId = null;
         this.contractNo = null;
-        this.contracted = false;
+        this.contractStatus = MaterialScheduleContractStatus.PENDING;
     }
 
     private void tidy() {

@@ -2,8 +2,8 @@ export default interface SupplierMaterialVo {
   id?: number;
   name?: string;
   category?: string;
+  type?: string;
   materialId?: number;
-  subcategory?: string;
   supplierId?: number;
   supplierProductNo?: string;
   internalProductNo?: string;

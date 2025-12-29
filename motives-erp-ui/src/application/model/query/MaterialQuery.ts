@@ -1,6 +1,6 @@
 export default interface MaterialQuery {
   category?: string;
-  subcategory?: string;
+  type?: string;
   name?: string;
   status?: string;
 }

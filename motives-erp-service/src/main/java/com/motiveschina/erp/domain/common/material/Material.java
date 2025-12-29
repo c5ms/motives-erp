@@ -25,8 +25,8 @@ public class Material extends AbstractDomainRoot {
     /**
      * 物料分类
      */
-    @Column(name = "subcategory", nullable = false)
-    private String subcategory;
+    @Column(name = "type", nullable = false)
+    private String type;
 
     /**
      * 物料名称

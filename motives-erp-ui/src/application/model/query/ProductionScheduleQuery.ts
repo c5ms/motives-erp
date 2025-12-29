@@ -1,7 +1,7 @@
 export interface ProductionScheduleQuery {
   factoryId?: number;
-  salesOrderId?: number;
+  bulkOrderId?: number;
   status?: string;
-  contracted?: boolean;
+  contractStatus?: string;
   contractId?: number;
 }

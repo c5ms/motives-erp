@@ -3,11 +3,12 @@ package com.motiveschina.erp.application.converter;
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.MaterialPlanDto;
 import com.motiveschina.erp.application.model.dto.MaterialPlanItemDto;
+import com.motiveschina.erp.application.model.vo.BulkMaterialVo;
 import com.motiveschina.erp.application.model.vo.MaterialPlanItemVo;
 import com.motiveschina.erp.domain.plan.material.MaterialPlan;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanItem;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanRepository;
-import com.motiveschina.erp.domain.order.SalesOrderMaterialRepository;
+import com.motiveschina.erp.domain.order.BulkMaterialRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,23 +38,23 @@ public class MaterialPlanConverter {
         }
         var materialConverter = SpringUtil.getBean(MaterialConverter.class);
         var customerConverter = SpringUtil.getBean(CustomerConverter.class);
-        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
-        var salesOrderMaterialRepository = SpringUtil.getBean(SalesOrderMaterialRepository.class);
+        var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
+        var bulkMaterialRepository = SpringUtil.getBean(BulkMaterialRepository.class);
 
-        var salesOrderMaterialVo = Optional.ofNullable(plan.getSalesOrderMaterialId())
-            .flatMap(salesOrderMaterialRepository::findById)
-            .map(salesOrderMaterial -> com.motiveschina.erp.application.model.vo.SalesOrderMaterialVo.builder()
-                .id(salesOrderMaterial.getId())
-                .category(salesOrderMaterial.getCategory())
-                .part(salesOrderMaterial.getPart())
-                .subcategory(salesOrderMaterial.getSubcategory())
-                .specification(salesOrderMaterial.getSpecification())
-                .composition(salesOrderMaterial.getComposition())
-                .consumption(salesOrderMaterial.getConsumption())
-                .lossRate(salesOrderMaterial.getLossRate())
-                .unit(salesOrderMaterial.getUnit())
-                .width(salesOrderMaterial.getWidth())
-                .gramWeight(salesOrderMaterial.getGramWeight())
+        var bulkMaterialVo = Optional.ofNullable(plan.getBulkMaterialId())
+            .flatMap(bulkMaterialRepository::findById)
+            .map(bulkMaterial -> BulkMaterialVo.builder()
+                .id(bulkMaterial.getId())
+                .category(bulkMaterial.getCategory())
+                .part(bulkMaterial.getPart())
+                .type(bulkMaterial.getType())
+                .specification(bulkMaterial.getSpecification())
+                .composition(bulkMaterial.getComposition())
+                .consumption(bulkMaterial.getConsumption())
+                .lossRate(bulkMaterial.getLossRate())
+                .unit(bulkMaterial.getUnit())
+                .width(bulkMaterial.getWidth())
+                .gramWeight(bulkMaterial.getGramWeight())
                 .build())
             .orElse(null);
 
@@ -64,13 +65,13 @@ public class MaterialPlanConverter {
             .demandQty(plan.getQuantity() != null ? plan.getQuantity().getDemandQty() : null)
             .acquiredQty(plan.getQuantity() != null ? plan.getQuantity().getAcquiredQty() : null)
             .pendingQty(plan.getQuantity() != null ? plan.getQuantity().getPendingQty() : null)
-            .salesOrderMaterialId(plan.getSalesOrderMaterialId())
-            .salesOrderMaterial(salesOrderMaterialVo)
+            .bulkMaterialId(plan.getBulkMaterialId())
+            .bulkMaterial(bulkMaterialVo)
             .customerId(plan.getCustomer() != null ? plan.getCustomer().getId() : null)
             .customer(customerConverter.toVo(plan.getCustomer() != null ? plan.getCustomer().getId() : null).orElse(null))
             .styleNo(plan.getStyleNo())
-            .salesOrderId(plan.getSalesOrderId())
-            .salesOrder(salesOrderConverter.toVo(plan.getSalesOrderId()).orElse(null))
+            .bulkOrderId(plan.getBulkOrderId())
+            .bulkOrder(bulkOrderConverter.toVo(plan.getBulkOrderId()).orElse(null))
             .purchaseCompleted(plan.getPurchaseCompleted())
             .materialCategory(plan.getMaterialCategory())
             .items(toItemDtos(plan.getItems()))
@@ -107,12 +108,12 @@ public class MaterialPlanConverter {
         if (item == null) {
             return null;
         }
-        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
+        var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
         return MaterialPlanItemDto.builder()
             .id(item.getId())
             .planId(item.getPlan() != null ? item.getPlan().getId() : null)
-            .salesOrderItemId(item.getSalesOrderItemId())
-            .salesOrderItem(salesOrderConverter.toItemVo(item.getSalesOrderItemId()).orElse(null))
+            .bulkOrderItemId(item.getBulkOrderItemId())
+            .bulkOrderItem(bulkOrderConverter.toItemVo(item.getBulkOrderItemId()).orElse(null))
             .demandQty(item.getQuantity() != null ? item.getQuantity().getDemandQty() : null)
             .acquiredQty(item.getQuantity() != null ? item.getQuantity().getAcquiredQty() : null)
             .pendingQty(item.getQuantity() != null ? item.getQuantity().getPendingQty() : null)

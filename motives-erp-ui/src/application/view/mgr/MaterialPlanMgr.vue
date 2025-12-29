@@ -13,7 +13,7 @@
           <el-input v-model.trim="materialPlanGridParams.query.materialName" clearable placeholder="请输入物料名称"/>
         </app-grid-params-field>
         <app-grid-params-field label="订单编号">
-          <el-input v-model.trim="materialPlanGridParams.query.salesOrderId" clearable placeholder="请输入订单ID"/>
+          <el-input v-model.trim="materialPlanGridParams.query.bulkOrderId" clearable placeholder="请输入订单ID"/>
         </app-grid-params-field>
         <app-grid-params-field label="采购完成">
           <el-select v-model="materialPlanGridParams.query.purchaseCompleted" clearable placeholder="全部">
@@ -36,20 +36,20 @@
       </template>
 
       <template #data>
-        <el-table height="100%" row-key="id" :data="materialPlanGrid.rows" highlight-current-row show-overflow-tooltip :show-header="false">
+        <el-table height="100%" row-key="id" border :data="materialPlanGrid.rows" highlight-current-row show-overflow-tooltip :show-header="false">
           <el-table-column type="expand" v-slot="{row}">
             <div class="p-2 bg-blue-100">
               <material-schedules :plan="row" @changed="handleRefreshSchedule(row)"/>
             </div>
           </el-table-column>
-          <el-table-column label="ID" prop="id" width="60" class-name="text-2xl" align="center"/>
+          <el-table-column label="ID" prop="id" width="60" class-name="text-xl" align="center"/>
           <el-table-column label="订单" width="550" v-slot="{row}">
-            <sales-order-summary :sales-order="row.salesOrder" :customer="row.customer"/>
+            <bulk-order-summary :bulk-order="row.bulkOrder" :customer="row.customer"/>
           </el-table-column>
-          <el-table-column label="物料"width="550"  v-slot="{row}">
+          <el-table-column label="物料" width="550"  v-slot="{row}">
             <material-plan-summary :plan="row"/>
           </el-table-column>
-          <el-table-column label="采购进度" width="320" v-slot="{row}">
+          <el-table-column label="采购进度" min-width="320" v-slot="{row}">
             <div class=" rounded p-2 bg-blue-50 border border-gray-300">
               <div class="  grid grid-cols-2 gap-2 w-full">
                 <div class="flex items-center">
@@ -77,7 +77,7 @@
 </template>
 
 <script setup lang="ts">
-import {Check, CheckOne, Play, Search, ShoppingCart, Undo} from "@icon-park/vue-next";
+import {CheckOne, Play, Search, ShoppingCart, Undo} from "@icon-park/vue-next";
 import Notifier from "@/framework/util/Notifier.ts";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -91,10 +91,10 @@ import type MaterialPlanQuery from "@/application/model/query/MaterialPlanQuery.
 import ProgressLine from "@/application/view/component/common/ProgressLine.vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
-import MaterialSchedules from "@/application/view/component/material-plan/MaterialSchedules.vue";
+import MaterialSchedules from "@/application/view/component/material/MaterialSchedules.vue";
 import AppTag from "@/framework/component/AppTag.vue";
-import SalesOrderSummary from "@/application/view/component/sales-order/SalesOrderSummary.vue";
-import MaterialPlanSummary from "@/application/view/component/material-plan/MaterialPlanSummary.vue";
+import BulkOrderSummary from "@/application/view/component/bulk/BulkOrderSummary.vue";
+import MaterialPlanSummary from "@/application/view/component/material/MaterialPlanSummary.vue";
 
 const materialPlanGrid = useDataGrid<MaterialPlanDto>();
 const materialPlanGridParams = useDataGridParams<MaterialPlanQuery>({});

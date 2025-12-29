@@ -34,6 +34,22 @@ const supplierMaterialApi = {
 
   list(params: SupplierMaterialQuery) {
     return http.get<SupplierMaterialDto[]>('supplierMaterial.list', params)
+  },
+
+  createPrice(price: any) {
+    return http.post<any>('supplierMaterial.createPrice', price)
+  },
+
+  deletePrice(priceId: number) {
+    return http.post(`supplierMaterial.deletePrice?priceId=${priceId}`)
+  },
+
+  enablePrice(priceId: number) {
+    return http.post<any>(`supplierMaterial.enablePrice?priceId=${priceId}`)
+  },
+
+  disablePrice(priceId: number) {
+    return http.post<any>(`supplierMaterial.disablePrice?priceId=${priceId}`)
   }
 };
 

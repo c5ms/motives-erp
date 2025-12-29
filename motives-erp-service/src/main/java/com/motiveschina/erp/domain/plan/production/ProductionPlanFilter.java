@@ -13,7 +13,7 @@ import java.util.Objects;
 @Builder
 public final class ProductionPlanFilter implements DomainFilter<ProductionPlan> {
 
-    private Long salesOrderId;
+    private Long bulkOrderId;
     private Long customerId;
     private String styleNo;
     private Boolean scheduleCompleted;
@@ -22,7 +22,7 @@ public final class ProductionPlanFilter implements DomainFilter<ProductionPlan> 
     @Override
     public Specification<ProductionPlan> toSpec() {
         return Specifications.query(ProductionPlan.class)
-            .and(Objects.nonNull(salesOrderId), (root, query, builder) -> builder.equal(root.get(ProductionPlan.Fields.salesOrderId), salesOrderId))
+            .and(Objects.nonNull(bulkOrderId), (root, query, builder) -> builder.equal(root.get(ProductionPlan.Fields.bulkOrderId), bulkOrderId))
             .and(Objects.nonNull(customerId), (root, query, builder) -> builder.equal(root.get(ProductionPlan.Fields.customer).get("id"), customerId))
             .and(StringUtils.isNotBlank(styleNo), (root, query, builder) -> builder.like(root.get(ProductionPlan.Fields.styleNo), "%" + styleNo + "%"))
             .and(Objects.nonNull(scheduleCompleted), (root, query, builder) -> builder.equal(root.get(ProductionPlan.Fields.scheduleCompleted), scheduleCompleted))

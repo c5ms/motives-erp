@@ -2,8 +2,10 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.SupplierMaterialDto;
+import com.motiveschina.erp.application.model.dto.SupplierMaterialPriceDto;
 import com.motiveschina.erp.application.model.vo.SupplierMaterialVo;
 import com.motiveschina.erp.domain.common.material.SupplierMaterial;
+import com.motiveschina.erp.domain.common.material.SupplierMaterialPrice;
 import com.motiveschina.erp.domain.common.material.SupplierMaterialRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -11,6 +13,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Component
@@ -38,7 +41,7 @@ public class SupplierMaterialConverter {
             .name(supplierMaterial.getName())
             .category(supplierMaterial.getCategory())
             .materialId(supplierMaterial.getMaterialId())
-            .subcategory(supplierMaterial.getSubcategory())
+            .type(supplierMaterial.getType())
             .supplierId(supplierMaterial.getSupplierId())
             .supplierProductNo(supplierMaterial.getSupplierProductNo())
             .internalProductNo(supplierMaterial.getInternalProductNo())
@@ -50,11 +53,28 @@ public class SupplierMaterialConverter {
             .color(supplierMaterial.getColor())
             .width(supplierMaterial.getWidth())
             .gramWeight(supplierMaterial.getGramWeight())
+            .yarnCount(supplierMaterial.getYarnCount())
+            .density(supplierMaterial.getDensity())
             .conversionRate(supplierMaterial.getConversionRate())
             .status(supplierMaterial.getStatus())
-            .latestPrice(supplierMaterial.getLatestPrice())
             .supplier(supplierConverter.toVo(supplierMaterial.getSupplierId()).orElse(null))
             .material(materialConverter.toVo(supplierMaterial.getMaterialId()).orElse(null))
+            .prices(supplierMaterial.getPrices() != null ? supplierMaterial.getPrices().stream().map(this::toPriceDto).collect(Collectors.toList()) : null)
+            .build();
+    }
+
+    public SupplierMaterialPriceDto toPriceDto(SupplierMaterialPrice price) {
+        if (price == null) {
+            return null;
+        }
+        return SupplierMaterialPriceDto.builder()
+            .id(price.getId())
+            .supplierMaterialId(price.getSupplierMaterial() != null ? price.getSupplierMaterial().getId() : null)
+            .price(price.getPrice())
+            .currency(price.getCurrency())
+            .enabled(price.getEnabled())
+            .enabledDate(price.getEnabledDate())
+            .registerDate(price.getRegisterDate())
             .build();
     }
 
@@ -74,7 +94,7 @@ public class SupplierMaterialConverter {
             .name(supplierMaterial.getName())
             .category(supplierMaterial.getCategory())
             .materialId(supplierMaterial.getMaterialId())
-            .subcategory(supplierMaterial.getSubcategory())
+            .type(supplierMaterial.getType())
             .supplierId(supplierMaterial.getSupplierId())
             .supplierProductNo(supplierMaterial.getSupplierProductNo())
             .internalProductNo(supplierMaterial.getInternalProductNo())
@@ -86,9 +106,10 @@ public class SupplierMaterialConverter {
             .color(supplierMaterial.getColor())
             .width(supplierMaterial.getWidth())
             .gramWeight(supplierMaterial.getGramWeight())
+            .yarnCount(supplierMaterial.getYarnCount())
+            .density(supplierMaterial.getDensity())
             .conversionRate(supplierMaterial.getConversionRate())
             .status(supplierMaterial.getStatus())
-            .latestPrice(supplierMaterial.getLatestPrice())
             .build();
     }
 }

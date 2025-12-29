@@ -16,7 +16,7 @@ public class SupplierMaterialQuery {
     private MaterialCategory category;
 
     @Schema(description = "物料分类")
-    private String subcategory;
+    private String type;
 
     @Schema(description = "供应商ID")
     private Long supplierId;

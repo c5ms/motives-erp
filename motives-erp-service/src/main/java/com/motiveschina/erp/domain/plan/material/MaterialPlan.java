@@ -37,13 +37,13 @@ public class MaterialPlan extends AbstractDomainRoot {
     private MaterialCategory materialCategory;
 
     @Embedded
-    private MaterialQuantity quantity = MaterialQuantity.empty();
+    private MaterialPlanQuantity quantity = MaterialPlanQuantity.empty();
 
-    @Column(name = "sales_order_id", nullable = false)
-    private Long salesOrderId;
+    @Column(name = "bulk_order_id", nullable = false)
+    private Long bulkOrderId;
 
-    @Column(name = "sales_order_material_id", nullable = false)
-    private Long salesOrderMaterialId;
+    @Column(name = "bulk_material_id", nullable = false)
+    private Long bulkMaterialId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
@@ -68,9 +68,9 @@ public class MaterialPlan extends AbstractDomainRoot {
         return this;
     }
 
-    public MaterialPlan withSalesOrder(Long salesOrderId, Long salesOrderMaterialId, Customer customer, String styleNo) {
-        this.salesOrderId = salesOrderId;
-        this.salesOrderMaterialId = salesOrderMaterialId;
+    public MaterialPlan withBulkOrder(Long bulkOrderId, Long bulkMaterialId, Customer customer, String styleNo) {
+        this.bulkOrderId = bulkOrderId;
+        this.bulkMaterialId = bulkMaterialId;
         this.customer = customer;
         this.styleNo = styleNo;
         return this;
@@ -79,10 +79,10 @@ public class MaterialPlan extends AbstractDomainRoot {
     public MaterialPlan mergeItems(List<MaterialPlanItem> newItems) {
         var protectedItems = this.items.stream()
             .filter(item -> !item.isPendingAll())
-            .collect(Collectors.toMap(MaterialPlanItem::key, item -> item));
+            .collect(Collectors.toMap(MaterialPlanItem::getBulkOrderItemId, item -> item));
 
         var newItemsMap = newItems.stream()
-            .collect(Collectors.toMap(MaterialPlanItem::key, item -> item));
+            .collect(Collectors.toMap(MaterialPlanItem::getBulkOrderItemId, item -> item));
 
         var mergedItems = new ArrayList<MaterialPlanItem>();
 
@@ -105,7 +105,7 @@ public class MaterialPlan extends AbstractDomainRoot {
 
         this.items.clear();
         this.items.addAll(mergedItems);
-        this.items.forEach(item -> item.withPlan(this));
+        this.items.forEach(item -> item.setPlan(this));
         this.tidyQty();
         return this;
     }
@@ -139,34 +139,30 @@ public class MaterialPlan extends AbstractDomainRoot {
             .toList();
 
         if (CollectionUtils.isEmpty(activeItems)) {
-            this.quantity = MaterialQuantity.empty();
+            this.quantity = MaterialPlanQuantity.empty();
             return;
         }
 
         var demandQty = activeItems.stream()
             .map(MaterialPlanItem::getQuantity)
-            .map(MaterialQuantity::getDemandQty)
+            .map(MaterialPlanQuantity::getDemandQty)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         var acquiredQty = activeItems.stream()
             .map(MaterialPlanItem::getQuantity)
-            .map(MaterialQuantity::getAcquiredQty)
+            .map(MaterialPlanQuantity::getAcquiredQty)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         var pendingQty = activeItems.stream()
             .map(MaterialPlanItem::getQuantity)
-            .map(MaterialQuantity::getPendingQty)
+            .map(MaterialPlanQuantity::getPendingQty)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        this.quantity = MaterialQuantity.of(demandQty, acquiredQty, pendingQty);
+        this.quantity = MaterialPlanQuantity.of(demandQty, acquiredQty, pendingQty);
     }
 
     public boolean isEmpty() {
         return CollectionUtils.isEmpty(this.items) ;
-    }
-
-    public boolean isPendingAll() {
-        return !this.quantity.hasAcquiredAny();
     }
 
     public void completePurchase() {

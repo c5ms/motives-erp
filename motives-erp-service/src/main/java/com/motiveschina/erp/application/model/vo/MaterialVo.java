@@ -24,7 +24,7 @@ public class MaterialVo {
     private MaterialCategory category;
 
     @Schema(description = "物料类型")
-    private String subcategory;
+    private String type;
 
     @Schema(description = "单位")
     private String unit;

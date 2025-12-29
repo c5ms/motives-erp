@@ -34,8 +34,8 @@ public class SettlementOrderFeeDetailsCommand {
         @Schema(description = "结算单物料项ID", requiredMode = Schema.RequiredMode.REQUIRED)
         private Long settlementOrderItemId;
 
-        @NotNull(message = "销售订单ID不能为空")
-        @Schema(description = "销售订单ID", requiredMode = Schema.RequiredMode.REQUIRED)
+        @NotNull(message = "大货订单ID不能为空")
+        @Schema(description = "大货订单ID", requiredMode = Schema.RequiredMode.REQUIRED)
         private Long salesOrderId;
 
         @NotNull(message = "名称不能为空")
