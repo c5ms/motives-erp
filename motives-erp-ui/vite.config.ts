@@ -19,8 +19,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:9000/',
-        xfwd: true,
+        target: 'http://127.0.0.1:9000',
         rewrite: (path: string) => path.replace(/^\/api/, '')
       },
     }

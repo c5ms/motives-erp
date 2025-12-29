@@ -29,9 +29,10 @@ import ProductionReportMgr from "@/application/view/mgr/ProductionReportMgr.vue"
 import MaterialScheduleMgr from "@/application/view/mgr/MaterialScheduleMgr.vue";
 import MaterialPlanMgr from "@/application/view/mgr/MaterialPlanMgr.vue";
 import PurchaseContractMgr from "@/application/view/mgr/PurchaseContractMgr.vue";
+import UserMgr from "@/application/view/mgr/UserMgr.vue";
 
 export default createApplication({
-  useAuth: false,
+  useAuth: true,
   noDevMenu: import.meta.env.PROD || false,
   home: Analysis,
   main: Main,
@@ -41,9 +42,7 @@ export default createApplication({
       label: "系统管理",
       icon: markRaw(Setting),
       children: [
-        {label: "审批任务", name: SystemPages.approval_task_mgr, path: "/ReviewTaskMgr", component: Todo, isDeveloping: true},
-        {label: "审批办理", name: SystemPages.approval_flow_mgr, path: "/ReviewFlowMgr", component: Todo, isDeveloping: true},
-        {label: "部门管理", name: SystemPages.system_dept_mgr, path: "/DepartmentMgr", component: Todo, isDeveloping: true},
+        {label: "用户管理", name: "user_mgr", path: "/UserMgr", component: UserMgr},
       ]
     },
     {

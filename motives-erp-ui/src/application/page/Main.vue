@@ -30,15 +30,24 @@
 
                 <app-icon :icon="Setting" class="app-tool-menu"/>
 
-                <div class="app-user" v-if="application.useAuth">
-                  <div class="text-sm font-medium">
-                    <span>{{ auth.displayName }}</span>
-                    <span>&nbsp;|&nbsp;</span>
-                    <span>{{ authentication.displayDeptName }}</span>
-                  </div>
-                  <app-icon :icon="Logout" class="app-tool-menu" @click="handleLogout"/>
-                </div>
+                <div class="app-user">
+                  <div class=" font-medium flex justify-center items-center space-x-4" v-if="!auth.isAnonymous">
+                    <div>
+                      <el-avatar :src="auth.displayAvatar" shape="square"/>
+                    </div>
+                    <div class="text-center">
+                      <p>{{ auth.displayName }}</p>
+                      <p>{{ auth.displayDeptName }}</p>
+                    </div>
 
+                  </div>
+                  <div v-if="!auth.isAnonymous">
+                    <el-button link type="primary" @click="handleLogout">登出</el-button>
+                  </div>
+                  <div v-else>
+                    <el-button link type="primary" @click="handleOpenLogin">登录</el-button>
+                  </div>
+                </div>
               </div>
             </div>
           </template>
@@ -47,7 +56,7 @@
             <div class="app-logo">
               <router-link :to="{path:'/'}" class="flex items-end p-2 pt-1">
                 <img :src="assets.logo" class="duration-150 h-8 pl-3 pr-2" alt="">
-                <div :class="{'w-0':state.collapseMenu,'w-28':!state.collapseMenu}" class="text-xl  duration-150  overflow-hidden text-nowrap  text-white">{{ htmlTitle.original }}</div>
+                <div :class="{'w-0':state.collapseMenu,'w-28':!state.collapseMenu}" class="text-xl  duration-150  overflow-hidden text-nowrap  text-white">{{ title.original }}</div>
               </router-link>
             </div>
           </template>
@@ -62,6 +71,8 @@
         </app-admin-layout>
       </el-config-provider>
     </div>
+
+    <login v-if="state.showLogin"/>
   </div>
 </template>
 
@@ -69,19 +80,22 @@
 import AppIcon from "@/framework/component/AppIcon.vue";
 import zhCn from 'element-plus/es/locale/lang/zh-cn.mjs'
 import {reactive, ref} from "vue";
-import {IndentLeft, Logout, Remind, Search, Setting} from '@icon-park/vue-next'
+import {IndentLeft, Remind, Search, Setting} from '@icon-park/vue-next'
 import assets from "@/application/assets";
 import AppAdminLayout from "@/framework/component/AppAdminLayout.vue";
 import application from '@/application/AppDescriptor.ts'
-import auth from "@/application/store/AuthStore.ts";
 import notifier from "@/framework/util/Notifier.ts";
 import useHtmlTitle from "@/framework/util/UseHtmlTitle.ts";
+import {useAuthentication} from "@/application/store/AuthStore.ts";
+import Login from "@/application/page/Login.vue";
 
-const htmlTitle = useHtmlTitle()
+const auth = useAuthentication()
+const title = useHtmlTitle()
 const size = ref<'small' | 'default'>('small');
 
 const state = reactive({
   search: '',
+  showLogin: false,
   collapseMenu: false
 })
 
@@ -93,8 +107,12 @@ const handleSearch = () => {
 const handleLogout = async () => {
   await notifier.messageConfirm('您确定要退出系统吗？')
   await auth.logout();
+  window.location.reload()
 }
 
+const handleOpenLogin = () => {
+  state.showLogin = true;
+}
 
 </script>
 
@@ -131,7 +149,7 @@ const handleLogout = async () => {
   }
 
   .app-tool-menu {
-    @apply text-xl cursor-pointer shadow;
+    @apply cursor-pointer shadow;
     @apply hover:text-stone-200;
   }
 

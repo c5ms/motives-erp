@@ -1,55 +1,65 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.converter.UserConverter;
-import com.motiveschina.erp.application.model.command.LoginCommand;
+import cn.hutool.core.util.IdUtil;
+import com.aliyun.tea.TeaException;
+import com.motiveschina.erp.application.config.SystemConstants;
+import com.motiveschina.erp.application.converter.DingUserConvertor;
 import com.motiveschina.erp.application.model.dto.AuthenticationDto;
+import com.motiveschina.erp.application.model.dto.DIngLoginSettingDto;
 import com.motiveschina.erp.application.model.dto.LoginResult;
-import com.motiveschina.erp.application.service.AuthService;
-import com.motiveschina.erp.domain.common.user.UserRepository;
-import com.motiveschina.erp.framework.security.Principal;
+import com.motiveschina.erp.application.service.DingUserService;
+import com.motiveschina.erp.application.service.support.DingClient;
+import com.motiveschina.erp.domain.common.user.DingUserRepository;
 import com.motiveschina.erp.framework.security.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.SecurityContextRepository;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
-@Tag(name = "认证管理", description = "用户认证接口")
 @RequiredArgsConstructor
 public class AuthController {
 
-    private final AuthService authService;
-    private final UserConverter userConverter;
-    private final UserRepository userRepository;
+    private final DingClient dingClient;
+    private final DingUserService dingUserService;
     private final SecurityContextRepository securityContextRepository;
+    private final DingUserRepository dingUserRepository;
+    private final DingUserConvertor dingUserConvertor;
 
-    @Operation(summary = "登录")
-    @PostMapping("auth.login")
-    public LoginResult login(@RequestBody LoginCommand command, HttpServletRequest request, HttpServletResponse response) {
-        // 认证用户命名/密码
-        var username = command.getUsername();
-        var password = command.getPassword();
-        var authentication = authService.authenticate(username, password).map(authService::authenticate);
-        if (authentication.isEmpty()) {
-            return LoginResult.ng();
-        }
-
-        // 存储认证信息
-        var context = SecurityContextHolder.createEmptyContext();
-        context.setAuthentication(authentication.get());
-        SecurityContextHolder.setContext(context);
-        securityContextRepository.saveContext(context, request, response);
-
-        return LoginResult.ok();
+    @GetMapping("auth.getDingLoginSetting")
+    public DIngLoginSettingDto getDingLoginSetting(@RequestHeader("referer") String referer) {
+        var dto = new DIngLoginSettingDto();
+        var id = IdUtil.fastUUID();
+        dto.setId(id);
+        dto.setUrl(dingClient.getDingSsoLoginUrl(referer, id));
+        return dto;
     }
+
+    @GetMapping("auth.loginByDingDing")
+    public LoginResult loginByDingDing(@RequestParam String authCode, HttpServletRequest request, HttpServletResponse response) throws Exception {
+        try {
+            //  认证用户
+            var dingUser = dingUserService.loginByAuthCode(authCode);
+
+            // 授权用户
+            var authentication = dingUserService.authorize(dingUser, authCode);
+
+            // 存储认证信息
+            var context = SecurityContextHolder.createEmptyContext();
+            context.setAuthentication(authentication);
+            SecurityContextHolder.setContext(context);
+            securityContextRepository.saveContext(context, request, response);
+
+            return LoginResult.ok();
+        } catch (TeaException e) {
+            throw SystemConstants.ERROR_DING_LOGIN_ERROR.message(e.getMessage()).toException();
+        }
+    }
+
 
     @Operation(summary = "登出")
     @PostMapping("auth.logout")
@@ -57,20 +67,18 @@ public class AuthController {
         session.invalidate();
     }
 
+
     @Operation(summary = "获取当前用户")
     @GetMapping("auth.current")
     public AuthenticationDto current() {
-        var userDto = SecurityUtils.getPrincipal()
-            .map(Principal::getName)
-            .flatMap(userRepository::findByUsername)
-            .map(userConverter::toDto)
-            .orElse(null);
-
         var subject = SecurityUtils.getCurrentSubject();
-
+        var userDto = dingUserRepository.findById(subject.getUserId())
+            .map(dingUserConvertor::toAuthedUserDto)
+            .orElse(null);
         return AuthenticationDto.builder()
             .subject(subject)
             .user(userDto)
             .build();
     }
+
 }

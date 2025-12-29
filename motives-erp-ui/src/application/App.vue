@@ -26,12 +26,14 @@
 
 <script setup lang="ts">
 import {computed, onMounted, reactive} from "vue";
-import auth from "@/application/store/AuthStore.ts";
 import application from "@/application/AppDescriptor.ts";
 import Login from "@/application/page/Login.vue";
 import bizDictionaryManager from "@/application/model/dictionary/BizDictionaryLoader.ts";
+import {useAuthentication} from "@/application/store/AuthStore.ts";
+import {useRoute, useRouter} from "vue-router";
 
 
+const auth = useAuthentication()
 const state = reactive({
   isLoading: true,
   err: null as any
@@ -44,9 +46,11 @@ const initialize = async () => {
     // 加载业务字典
     await bizDictionaryManager.load()
 
+    // 读取用户身份
     if (application.useAuth) {
       await auth.load()
     }
+
   } catch (e) {
     state.err = e
   } finally {
@@ -57,8 +61,8 @@ const initialize = async () => {
 const visibles = computed(() => {
   return {
     loading: state.isLoading,
-    login: !state.err && auth.isAnonymous && application.useAuth && !state.isLoading,
     main: !state.err && !state.isLoading,
+    login: !state.err && auth.isAnonymous && application.useAuth && !state.isLoading,
     error: state.err
   }
 })

@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 @Schema(description = "认证信息")
 public class AuthenticationDto {
     @Schema(description = "用户信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private UserDto user;
+    private AuthedUserDto user;
 
     @Schema(description = "主体信息", accessMode = Schema.AccessMode.READ_ONLY)
     private Subject subject;
