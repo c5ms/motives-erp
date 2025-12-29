@@ -200,13 +200,17 @@ public class PurchaseSettlementConverter {
             return Collections.emptyList();
         }
         return otherFees.stream()
-            .map(fee -> PurchaseSettlementOtherFeeDto.builder()
-                .id(fee.getId())
-                .settlementId(settlementId)
-                .feeType(fee.getFeeType())
-                .amount(fee.getAmount())
-                .otherFeeDesc(fee.getOtherFeeDesc())
-                .build())
+            .map(fee -> {
+                var bulkOrderVo = fee.getBulkOrderId() != null ? bulkOrderConverter.toVo(fee.getBulkOrderId()).orElse(null) : null;
+                return PurchaseSettlementOtherFeeDto.builder()
+                    .id(fee.getId())
+                    .settlementId(settlementId)
+                    .feeType(fee.getFeeType())
+                    .amount(fee.getAmount())
+                    .otherFeeDesc(fee.getOtherFeeDesc())
+                    .bulkOrderNo(bulkOrderVo != null && bulkOrderVo.getNo() != null ? bulkOrderVo.getNo().toString() : null)
+                    .build();
+            })
             .collect(Collectors.toList());
     }
 }

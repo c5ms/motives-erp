@@ -1,6 +1,6 @@
 import type BulkPlanDto from "@/application/model/dto/BulkPlanDto.ts";
 import BulkPlanStatus from "@/application/model/enums/BulkPlanStatus.ts";
-import SalesOrderBudgetStatus from "@/application/model/enums/BulkOrderBudgetStatus.ts";
+import BulkOrderBudgetStatus from "@/application/model/enums/BulkOrderBudgetStatus.ts";
 import type BulkOrderDto from "@/application/model/dto/BulkOrderDto.ts";
 
 export default {
@@ -33,6 +33,6 @@ export default {
     if (plan && this.isClosed(plan)) {
       return false;
     }
-    return order.budgetStatus !== SalesOrderBudgetStatus.COMPLETED.name;
+    return order.budgetStatus !== BulkOrderBudgetStatus.COMPLETED.name;
   },
 };

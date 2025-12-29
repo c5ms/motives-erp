@@ -89,7 +89,7 @@
         </div>
       </app-panel>
 
-      <el-tabs v-model="activeTab" type="border-card">
+      <el-tabs v-model="activeTab" type="border-card" @tab-change="handleTabChange">
         <el-tab-pane name="MATERIAL">
           <template #label>
             <span>物料项明细</span>
@@ -107,7 +107,8 @@
             <span>扣补款明细</span>
           </template>
           <purchase-settlement-fee-details
-            v-if="purchaseSettlementDetail"
+            v-if="purchaseSettlementDetail && activeTab === 'FEE_DETAIL'"
+            ref="feeDetailsRef"
             :settlement="purchaseSettlementDetail"
             :settlement-order-id="orderId"
             @saved="loadPurchaseSettlement"
@@ -166,6 +167,7 @@ const highlightOrderId = ref<number | undefined>();
 const router = useRouter();
 const submitLoading = useLoading();
 const otherFeeSettledLoading = useLoading();
+const feeDetailsRef = ref<{loadItems: () => Promise<void>} | null>(null);
 
 const currentOrder = computed(() => {
   if (!orderId.value || !purchaseSettlementDetail.value?.orders) {
@@ -218,6 +220,16 @@ const handleOtherFeeSettledClick = async (event: Event) => {
     console.error('更新其他费用结算状态失败:', error);
   } finally {
     otherFeeSettledLoading.finishLoading();
+  }
+};
+
+const handleTabChange = (tabName: string) => {
+  if (tabName === 'FEE_DETAIL' && purchaseSettlementDetail.value && orderId.value) {
+    nextTick(() => {
+      if (feeDetailsRef.value) {
+        feeDetailsRef.value.loadItems()
+      }
+    })
   }
 };
 

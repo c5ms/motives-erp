@@ -1,5 +1,5 @@
 <template>
-  <app-panel title="扣补款明细" :icon="FileText">
+  <app-panel title="扣补款列表" :icon="FileText">
     <template #buttons>
       <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="handleAdd()" :disabled="!canEdit">新增</el-button>
       <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing">保存</el-button>
@@ -139,9 +139,9 @@ const saveAll = async () => {
     loading.startLoading()
     const {deleted, changed} = getChangedItems()
 
-    if (editableItems.value && editableItems.value.length > 0) {
-      for (let i = 0; i < editableItems.value.length; i++) {
-        const editableItem = editableItems.value[i]
+    if (editableItems && editableItems.length > 0) {
+      for (let i = 0; i < editableItems.length; i++) {
+        const editableItem = editableItems[i]
         if (editableItem.isDeleted) continue
 
         const item = editableItem.item
@@ -182,7 +182,6 @@ const saveAll = async () => {
 
     merge()
     Notifier.messageSuccess("扣补款明细已保存")
-    emits('saved')
     await loadFeeDetails()
   } catch (e) {
     if (e !== 'cancel') {
@@ -190,7 +189,7 @@ const saveAll = async () => {
       Notifier.messageError("保存失败: " + (e as Error).message)
     }
   } finally {
-    loading.finishLoading()
+   loading.finishLoading()
   }
 }
 
@@ -204,7 +203,7 @@ const handleAdd = () => {
     remark: ''
   }
   addItem(newFee)
-  const newRow = editableItems.value.find(item => !item.item.id && item.item === newFee)
+  const newRow = editableItems.find((item: EditableItem<SettlementOrderFeeDetailDto>) => !item.item.id && item.isNew)
   if (newRow) {
     startEdit(newRow)
   }

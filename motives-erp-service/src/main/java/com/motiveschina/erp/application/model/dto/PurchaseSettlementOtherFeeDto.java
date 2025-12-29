@@ -29,5 +29,8 @@ public class PurchaseSettlementOtherFeeDto {
 
     @Schema(description = "费用说明")
     private String otherFeeDesc;
+
+    @Schema(description = "订单编号")
+    private String bulkOrderNo;
 }
 
