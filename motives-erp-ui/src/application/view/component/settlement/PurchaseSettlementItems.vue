@@ -15,6 +15,11 @@
                 show-summary
                 :summary-method="summaryMethod"
                 native-scrollbar>
+        <el-table-column type="expand" width="50" fixed="left" v-slot="{row}">
+          <div class="p-3 w-256 bg-blue-50" v-if="row.item.settlementOrderItemId">
+            <purchase-settlement-item-fee-details :settlement="settlement" :settlement-order-id="settlementOrderId!" :settlement-order-item-id="row.item.settlementOrderItemId!" :sales-order-id="row.item.salesOrderId" @saved="handleFeeDetailsSaved"/>
+          </div>
+        </el-table-column>
         <el-table-column label="订单编号" prop="item.salesOrder.no" width="120" fixed="left" v-slot="{row}">
           <span>{{ row.item.salesOrder?.no || '-' }}</span>
         </el-table-column>
@@ -101,6 +106,7 @@ import utils from "@/framework/util/Utils.ts";
 import type SettlementOrderItemsCommand from "@/application/model/command/SettlementOrderItemsCommand.ts";
 import SettlementOrderStatus from "@/application/model/enums/SettlementOrderStatus.ts";
 import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
+import PurchaseSettlementItemFeeDetails from "@/application/view/component/settlement/PurchaseSettlementItemFeeDetails.vue";
 
 const props = defineProps<{
   settlement: PurchaseSettlementDto;
@@ -224,6 +230,10 @@ const summaryMethod = ({columns, data}: { columns: any[]; data: EditableItem<Pur
     }
   })
   return sums
+}
+
+const handleFeeDetailsSaved = () => {
+  emits('saved')
 }
 
 const saveAll = async () => {

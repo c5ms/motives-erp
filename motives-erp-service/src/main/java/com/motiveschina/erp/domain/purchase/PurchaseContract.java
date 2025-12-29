@@ -36,6 +36,7 @@ import java.util.stream.Collectors;
 public class PurchaseContract extends AbstractDomainRoot {
 
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "采购合同状态无效");
+    public static final ErrorCode PURCHASE_CONTRACT_NOT_EXIST = SimpleErrorCode.of("PURCHASE_CONTRACT_NOT_EXIST", "采购合同不存在");
 
 
     @Convert(converter = NoJpaConverter.class)

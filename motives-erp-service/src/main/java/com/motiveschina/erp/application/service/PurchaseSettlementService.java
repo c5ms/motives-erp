@@ -1,15 +1,16 @@
 package com.motiveschina.erp.application.service;
 
+import com.google.common.collect.Lists;
 import com.motiveschina.erp.application.model.command.SettlementOrderCommand;
 import com.motiveschina.erp.application.model.command.SettlementOrderItemsCommand;
 import com.motiveschina.erp.application.model.command.SettlementOrderFeeDetailsCommand;
 import com.motiveschina.erp.application.model.command.OtherFeeSettledCommand;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
-import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.financial.*;
+import com.motiveschina.erp.domain.purchase.PurchaseContract;
 import com.motiveschina.erp.domain.purchase.PurchaseContractRepository;
 import com.motiveschina.erp.domain.purchase.PurchaseContractItemFee;
-import com.motiveschina.erp.domain.shared.no.NoType;
+import com.motiveschina.erp.domain.purchase.PurchaseContractSummary;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -17,9 +18,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -88,23 +91,13 @@ public class PurchaseSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public SettlementOrder createOrder(SettlementOrderCommand command) {
         var settlement = settlementRepository.require(command.getSettlementId());
-        AssertionUtils.must(settlement.getStatus() != SettlementStatus.COMPLETED, SettlementOrder.SETTLEMENT_COMPLETED);
 
-        var order = new SettlementOrder();
-        order.setNo(ServiceUtils.nextNo(NoType.SETTLEMENT_ORDER));
-        order.setSettlement(settlement);
-        order.setType(settlement.getType());
-        var fee = order.getFee();
-        fee.setTotalAmount(BigDecimal.ZERO);
-        fee.setAmount(BigDecimal.ZERO);
-        fee.setOtherAmount(BigDecimal.ZERO);
-        fee.setDeductionAmount(BigDecimal.ZERO);
-        fee.setAdditionAmount(BigDecimal.ZERO);
-        order.setCurrency(settlement.getCurrency());
-        order.setPaymentMethod(settlement.getPaymentMethod());
-        order.setStatus(SettlementOrderStatus.UNSETTLED);
+        var items = settlement.getItems() == null? new ArrayList<SettlementItem>() : settlement.getItems();
 
-        return settlementOrderRepository.save(order);
+        var order = settlement.createOrder(items);
+
+        settlementRepository.save(settlement);
+        return order;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -135,12 +128,25 @@ public class PurchaseSettlementService {
         var order = settlement.findOrder(command.getSettlementOrderId()).orElseThrow(Settlement.SETTLEMENT_NOT_EXIST::toException);
         AssertionUtils.must(order.getStatus() == SettlementOrderStatus.UNSETTLED, SettlementOrder.INVALID_STATUS);
 
+        var itemMapById = order.getItems().stream()
+            .collect(Collectors.toMap(
+                SettlementOrderItem::getId,
+                Function.identity(),
+                (a, b) -> a
+            ));
+
         for (var itemCommand : command.getItems()) {
+            var orderItem = itemMapById.get(itemCommand.getSettlementOrderItemId());
+            AssertionUtils.must(orderItem != null, SettlementOrder.INVALID_DATA);
+
             SettlementOrderFeeDetail detail;
             if (itemCommand.getId() != null) {
                 detail = order.findFeeDetail(itemCommand.getId()).orElseThrow(SettlementOrder.INVALID_DATA::toException);
             } else {
-                detail = order.createNewFeeDetail(itemCommand.getSalesOrderId());
+                detail = new SettlementOrderFeeDetail();
+                detail.setSettlementOrderItem(orderItem);
+                detail.setSettlementOrderId(order.getId());
+                orderItem.getFeeDetails().add(detail);
             }
             detail.setSalesOrderId(itemCommand.getSalesOrderId());
             detail.setName(itemCommand.getName());

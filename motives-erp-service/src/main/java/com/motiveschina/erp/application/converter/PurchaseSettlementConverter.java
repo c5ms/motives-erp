@@ -176,6 +176,7 @@ public class PurchaseSettlementConverter {
             .id(detail.getId())
             .version(detail.getVersion())
             .settlementOrderId(detail.getSettlementOrderId())
+            .settlementOrderItemId(detail.getSettlementOrderItem() != null ? detail.getSettlementOrderItem().getId() : null)
             .salesOrderId(detail.getSalesOrderId())
             .name(detail.getName())
             .type(detail.getType())

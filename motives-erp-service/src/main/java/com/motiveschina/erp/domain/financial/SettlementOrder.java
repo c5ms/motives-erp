@@ -180,50 +180,30 @@ public class SettlementOrder extends AbstractDomainRoot {
     }
 
 
-    public SettlementOrderFeeDetail createNewFeeDetail(Long salesOrderId) {
-        var item = this.items.stream()
-            .filter(i -> Objects.equals(i.getSalesOrderId(), salesOrderId))
-            .findFirst()
-            .orElseThrow(() -> SettlementOrder.INVALID_DATA.toException());
-        var detail = new SettlementOrderFeeDetail();
-//        detail.setSettlementOrderItemId(item);
-        detail.setSettlementOrderId(this.getId());
-        item.getFeeDetails().add(detail);
-        return detail;
+    public void createItem(Long salesOrderId,Long purchaseItemId) {
+        var item = new SettlementOrderItem();
+        item.setSettlementOrder(this);
+        item.setPurchaseItemId(purchaseItemId);
+        item.setSalesOrderId(salesOrderId);
+        item.setPrice(BigDecimal.ZERO);
+        item.setQuantity(BigDecimal.ZERO);
+        item.setTotalAmount(BigDecimal.ZERO);
+        this.items.add(item);
     }
 
     public void updateItems(List<SettlementOrderItemsCommand.SettlementOrderItemCommand> itemCommands) {
         AssertionUtils.must(this.status == SettlementOrderStatus.UNSETTLED, INVALID_STATUS);
         AssertionUtils.must(this.settlement != null && this.settlement.getStatus() != SettlementStatus.COMPLETED, SETTLEMENT_COMPLETED);
         //查询当前结算订单现有的item集合
-        var existingItems = this.items;
-        var existingItemMapById = existingItems.stream()
+        var existingItemMapById = this.items.stream()
             .collect(Collectors.toMap(
                 SettlementOrderItem::getId,
                 Function.identity(),
                 (a, b) -> a
             ));
-        //查询当前结算订单通过PurchaseOrderItemId进行整理的集合
-        var existingItemMapByKey = existingItems.stream()
-            .collect(Collectors.toMap(
-                item -> this.getId() + "_" + item.getPurchaseItemId(),
-                Function.identity(),
-                (a, b) -> a
-            ));
         for (var itemCommand : itemCommands) {
-            SettlementOrderItem item;
-            if (itemCommand.getId() != null) {
-                item = existingItemMapById.get(itemCommand.getId());
-                AssertionUtils.must(item != null, INVALID_DATA);
-            } else {
-                var key = this.getId() + "_" + itemCommand.getPurchaseItemId();
-                item = existingItemMapByKey.get(key);
-                if (item == null) {
-                    item = new SettlementOrderItem();
-                    item.setSettlementOrder(this);
-                    this.items.add(item);
-                }
-            }
+            var item = existingItemMapById.get(itemCommand.getId());
+            AssertionUtils.must(item != null, INVALID_DATA);
             item.setPurchaseItemId(itemCommand.getPurchaseItemId());
             item.setSalesOrderId(itemCommand.getSalesOrderId());
             item.setPrice(itemCommand.getPrice());
