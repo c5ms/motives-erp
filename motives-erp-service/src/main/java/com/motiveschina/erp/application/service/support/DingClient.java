@@ -33,10 +33,14 @@ public class DingClient {
     private final TokenStore tokenStore = new TokenStore();
 
     @SneakyThrows
-    public String getDingSsoLoginUrl(String redirectTo, String id) {
+    public String getDingSsoLoginUrl(String redirectTo) {
+        var redirectUrl=UriComponentsBuilder.fromUriString(redirectTo)
+            .queryParam("is_ding_login","yes")
+            .build(false)
+            .toUriString();
         return UriComponentsBuilder.fromUriString("https://login.dingtalk.com/oauth2/auth")
             .queryParam("client_id", dingProperties.getClientId())
-            .queryParam("redirect_uri", URLEncoder.encode(redirectTo + "?is_ding_login=yes&ding_login_id=" + id, StandardCharsets.UTF_8))
+            .queryParam("redirect_uri", URLEncoder.encode(redirectUrl, StandardCharsets.UTF_8))
             .queryParam("scope", URLEncoder.encode("openid corpid", StandardCharsets.UTF_8))
             .queryParam("response_type", "code")
             .queryParam("prompt", "consent")

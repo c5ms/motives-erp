@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.controller;
 
 import cn.hutool.core.util.IdUtil;
+import cn.hutool.extra.servlet.JakartaServletUtil;
 import com.aliyun.tea.TeaException;
 import com.motiveschina.erp.application.config.SystemConstants;
 import com.motiveschina.erp.application.converter.DingUserConvertor;
@@ -31,11 +32,11 @@ public class AuthController {
     private final DingUserConvertor dingUserConvertor;
 
     @GetMapping("auth.getDingLoginSetting")
-    public DIngLoginSettingDto getDingLoginSetting(@RequestHeader("referer") String referer) {
+    public DIngLoginSettingDto getDingLoginSetting( @RequestParam("redirect") String redirect) {
         var dto = new DIngLoginSettingDto();
         var id = IdUtil.fastUUID();
         dto.setId(id);
-        dto.setUrl(dingClient.getDingSsoLoginUrl(referer, id));
+        dto.setUrl(dingClient.getDingSsoLoginUrl(redirect));
         return dto;
     }
 

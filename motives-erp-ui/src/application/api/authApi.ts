@@ -9,7 +9,8 @@ export default {
   },
 
   getDingLoginSetting() {
-    return http.get<DIngLoginSettingDto>(`auth.getDingLoginSetting`)
+    const redirect= encodeURIComponent(window.location.toString())
+    return http.get<DIngLoginSettingDto>(`auth.getDingLoginSetting?redirect=${redirect}`)
   },
 
   logout() {
