@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.ProductionContractDto;
+import com.motiveschina.erp.application.model.dto.ProductionContractItemDto;
 import com.motiveschina.erp.application.model.query.ProductionContractQuery;
 import com.motiveschina.erp.application.service.manager.FileManager;
 import com.motiveschina.erp.application.service.manager.ProductionPlanManager;
@@ -23,7 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -133,9 +133,7 @@ public class ProductionContractService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionContract addItemsFromSchedules(Long contractId, List<Long> scheduleIds) {
         var contract = productionContractRepository.require(contractId);
-        var schedules = scheduleIds.stream()
-            .map(productionScheduleRepository::require)
-            .collect(Collectors.toList());
+        var schedules = productionScheduleRepository.findAllById(scheduleIds);
         contract.addItemsFromSchedules(schedules);
         productionContractRepository.save(contract);
         adjustContractForSchedules(contract);
@@ -148,6 +146,14 @@ public class ProductionContractService {
         contract.removeItem(itemId);
         productionContractRepository.save(contract);
         adjustContractForSchedules(contract);
+        return contract;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionContract updateItems(Long contractId, List<ProductionContractItemDto> itemDtos) {
+        var contract = productionContractRepository.require(contractId);
+        contract.updateItems(itemDtos);
+        productionContractRepository.save(contract);
         return contract;
     }
 

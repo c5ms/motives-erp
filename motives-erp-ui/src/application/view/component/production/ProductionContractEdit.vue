@@ -74,7 +74,7 @@
 
       <el-tabs type="border-card">
         <el-tab-pane label="排产项目">
-          <production-contract-items v-if="contractDetail.data" :items="contractDetail.data.items || []" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" @saved="loadContract"/>
+          <production-contract-items v-if="contractDetail.data" :items="contractDetail.data.items || []" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :payment-currency="contractDetail.data.paymentCurrency" @saved="loadContract"/>
         </el-tab-pane>
         <el-tab-pane label="合同文件">
           <production-contract-file v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
