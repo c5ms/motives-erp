@@ -136,13 +136,12 @@ public class PurchaseSettlementService {
             ));
 
         for (var itemCommand : command.getItems()) {
-            var orderItem = itemMapById.get(itemCommand.getSettlementOrderItemId());
-            AssertionUtils.must(orderItem != null, SettlementOrder.INVALID_DATA);
-
             SettlementOrderFeeDetail detail;
             if (itemCommand.getId() != null) {
                 detail = order.findFeeDetail(itemCommand.getId()).orElseThrow(SettlementOrder.INVALID_DATA::toException);
             } else {
+                var orderItem = itemMapById.get(itemCommand.getSettlementOrderItemId());
+                AssertionUtils.must(orderItem != null, SettlementOrder.INVALID_DATA);
                 detail = new SettlementOrderFeeDetail();
                 detail.setSettlementOrderItem(orderItem);
                 detail.setSettlementOrderId(order.getId());
