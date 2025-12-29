@@ -1,10 +1,13 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.SupplierMaterialDto;
+import com.motiveschina.erp.application.model.dto.SupplierMaterialPriceDto;
 import com.motiveschina.erp.application.model.query.SupplierMaterialQuery;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
 import com.motiveschina.erp.domain.common.material.SupplierMaterial;
 import com.motiveschina.erp.domain.common.material.SupplierMaterialFilter;
+import com.motiveschina.erp.domain.common.material.SupplierMaterialPrice;
+import com.motiveschina.erp.domain.common.material.SupplierMaterialPriceRepository;
 import com.motiveschina.erp.domain.common.material.SupplierMaterialRepository;
 import com.motiveschina.erp.domain.common.material.SupplierMaterialStatus;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -15,6 +18,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,6 +28,7 @@ public class SupplierMaterialService {
 
     private final SupplierMaterialRepository supplierMaterialRepository;
     private final MaterialRepository materialRepository;
+    private final SupplierMaterialPriceRepository supplierMaterialPriceRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public SupplierMaterial save(SupplierMaterialDto dto) {
@@ -53,7 +58,6 @@ public class SupplierMaterialService {
         supplierMaterial.setYarnCount(dto.getYarnCount());
         supplierMaterial.setDensity(dto.getDensity());
         supplierMaterial.setConversionRate(dto.getConversionRate());
-        supplierMaterial.setDefaultPrice(dto.getDefaultPrice());
 
         supplierMaterialRepository.save(supplierMaterial);
         return supplierMaterial;
@@ -116,5 +120,42 @@ public class SupplierMaterialService {
             .status(query.getStatus())
             .build();
         return supplierMaterialRepository.query(filter, sort);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public SupplierMaterialPrice createPrice(SupplierMaterialPriceDto dto) {
+        var supplierMaterial = supplierMaterialRepository.require(dto.getSupplierMaterialId());
+        var price = new SupplierMaterialPrice();
+        price.setSupplierMaterial(supplierMaterial);
+        price.setPrice(dto.getPrice());
+        price.setCurrency(dto.getCurrency());
+        price.setEnabled(true);
+        price.setEnabledDate(LocalDate.now());
+        price.setRegisterDate(LocalDate.now());
+        supplierMaterial.getPrices().add(price);
+        supplierMaterialRepository.save(supplierMaterial);
+        return price;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deletePrice(Long priceId) {
+        var price = supplierMaterialPriceRepository.require(priceId);
+        supplierMaterialPriceRepository.delete(price);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public SupplierMaterialPrice enablePrice(Long priceId) {
+        var price = supplierMaterialPriceRepository.require(priceId);
+        price.enable();
+        supplierMaterialPriceRepository.save(price);
+        return price;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public SupplierMaterialPrice disablePrice(Long priceId) {
+        var price = supplierMaterialPriceRepository.require(priceId);
+        price.disable();
+        supplierMaterialPriceRepository.save(price);
+        return price;
     }
 }

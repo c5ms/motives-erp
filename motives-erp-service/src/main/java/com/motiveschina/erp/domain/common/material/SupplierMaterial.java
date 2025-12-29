@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.common.material;
 
-import com.motiveschina.erp.domain.common.material.support.SupplierMaterialPriceConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
@@ -11,7 +10,8 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "com_supplier_material")
@@ -79,17 +79,12 @@ public class SupplierMaterial extends AbstractDomainRoot {
     @Column(name = "conversion_rate", precision = 18, scale = 8)
     private BigDecimal conversionRate;
 
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "supplierMaterial")
+    private List<SupplierMaterialPrice> prices = new ArrayList<>();
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     private SupplierMaterialStatus status = SupplierMaterialStatus.DRAFT;
-
-    @Convert(converter = SupplierMaterialPriceConverter.class)
-    @Column(name = "default_price", columnDefinition = "JSON")
-    private SupplierMaterialPrice defaultPrice;
-
-    @Convert(converter = SupplierMaterialPriceConverter.class)
-    @Column(name = "latest_price", columnDefinition = "JSON")
-    private SupplierMaterialPrice latestPrice;
 
     public void enable() {
         AssertionUtils.must(this.status == SupplierMaterialStatus.DISABLED, INVALID_STATUS);
@@ -106,23 +101,4 @@ public class SupplierMaterial extends AbstractDomainRoot {
         this.status = SupplierMaterialStatus.ENABLED;
     }
 
-    public void setLatestPrice(String currency, BigDecimal unitPrice, LocalDate date) {
-        this.latestPrice = SupplierMaterialPrice.builder()
-            .currency(currency)
-            .unitPrice(unitPrice)
-            .date(date)
-            .build();
-    }
-
-    public void setDefaultPrice(SupplierMaterialPrice defaultPrice) {
-        this.defaultPrice = defaultPrice;
-        // 如果最新价格为空，则将默认价格复制到最新价格
-        if (this.latestPrice == null && defaultPrice != null) {
-            this.latestPrice = SupplierMaterialPrice.builder()
-                .currency(defaultPrice.getCurrency())
-                .unitPrice(defaultPrice.getUnitPrice())
-                .date(defaultPrice.getDate())
-                .build();
-        }
-    }
 }
