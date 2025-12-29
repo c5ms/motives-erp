@@ -44,10 +44,7 @@
 
       <template #data>
         <el-table height="100%" row-key="id" border :data="supplierMaterialGrid.rows" highlight-current-row show-overflow-tooltip>
-          <el-table-column label="供应商品名" min-width="200" prop="name" v-slot="{row}" :formatter="appGridFormatter.link(handleEditSupplierMaterial)"/>
-          <el-table-column label="供应商品号" prop="supplierProductNo" width="120"/>
-          <el-table-column label="内部品号" prop="internalProductNo" width="120"/>
-          <el-table-column label="物料" prop="type" min-width="100" v-slot="{row}">
+          <el-table-column label="物料" prop="type" width="180" v-slot="{row}">
             <div class="space-x-1">
               <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="row.category" plain/>
               <span>/</span>
@@ -58,6 +55,9 @@
               <span>{{ row.material?.name }}</span>
             </div>
           </el-table-column>
+          <el-table-column label="供应商品名" min-width="200" prop="name" v-slot="{row}" :formatter="appGridFormatter.link(handleEditSupplierMaterial)"/>
+          <el-table-column label="供应商品号" prop="supplierProductNo" width="120"/>
+          <el-table-column label="内部品号" prop="internalProductNo" width="120"/>
           <el-table-column label="供应商" prop="supplier.shortName" width="120"/>
           <el-table-column label="采购单位" prop="unit" width="120" v-slot="{row}" >
             <div class="justify-center items-center space-x-1">
@@ -71,22 +71,6 @@
           <el-table-column label="物料颜色" prop="color" width="100"/>
           <el-table-column label="纱织" prop="yarnCount" width="90"/>
           <el-table-column label="密度" prop="density" width="90"/>
-          <el-table-column label="最新价格" width="150" v-slot="{row}">
-            <div v-if="row.latestPrice" class="flex flex-col">
-              <div class="flex justify-between items-center">
-                <span>{{ utils.formatter.money(row.latestPrice.unitPrice, row.latestPrice.currency) }} </span>
-                <app-dict-render :dictionary="bizDictionary.Currency" :value="row.latestPrice.currency" plain/>
-              </div>
-              <div class="text-xs text-gray-500 w-full flex justify-between">
-                <div>
-                  {{ row.latestPrice.date }}
-                </div>
-                <div>
-                  ({{ utils.formatter.timeAge(row.latestPrice.date) }})
-                </div>
-              </div>
-            </div>
-          </el-table-column>
           <el-table-column label="状态" prop="status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.SupplierMaterialStatus)"/>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
             <el-button-group>
@@ -111,7 +95,7 @@
         </template>
 
         <template #default>
-          <div class="p-2 h-full flex gap-4">
+          <div class="p-2 h-full flex gap-4 divide-x divide-gray-300">
             <div class="flex-1 overflow-auto">
               <el-form ref="supplierMaterialForm" :model="supplierMaterialEditor.data" @submit.prevent label-width="10em" class="px-4">
                 <el-form-item label="名称" prop="name" :rules="[{required:true,message:'名称必填'}]">
@@ -165,17 +149,10 @@
                 <el-form-item label="采购转换比率" prop="conversionRate">
                   <el-input-number v-model="supplierMaterialEditor.data.conversionRate" :precision="2" :step="0.01" :controls="false" align="left" clearable/>
                 </el-form-item>
-                <el-form-item label="默认价格" prop="defaultPrice">
-                  <div class="flex gap-2 items-center">
-                    <el-input-number v-model="supplierMaterialEditor.data.defaultPrice!.unitPrice" :precision="2" :step="0.01" :controls="false" align="left" clearable placeholder="单价" style="flex: 1"/>
-                    <app-dict-select v-model="supplierMaterialEditor.data.defaultPrice!.currency" :dictionary="bizDictionary.Currency" placeholder="币种" style="width: 120px"/>
-                    <el-date-picker v-model="supplierMaterialEditor.data.defaultPrice!.date" type="date" placeholder="日期" style="width: 150px" value-format="YYYY-MM-DD" clearable/>
-                  </div>
-                </el-form-item>
               </el-form>
             </div>
-            <div class="flex-1 border-l border-gray-200 pl-4">
-              <material-purchase-history :supplier-material-id="supplierMaterialEditor.data.id"/>
+            <div class="flex-1  border-gray-200 ">
+              <supplier-material-prices :supplier-material-id="supplierMaterialEditor.data.id" :prices="supplierMaterialEditor.data.prices" @refresh="handleRefreshPrices"/>
             </div>
           </div>
         </template>
@@ -211,8 +188,7 @@ import MaterialSelect from "@/application/view/component/select/MaterialSelect.v
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import MaterialPurchaseHistory from "@/application/view/component/material/MaterialPurchaseHistory.vue";
-import utils from "@/framework/util/Utils.ts";
+import SupplierMaterialPrices from "@/application/view/component/material/SupplierMaterialPrices.vue";
 
 const supplierMaterialForm = useTemplateRef<FormInstance>('supplierMaterialForm')
 const supplierMaterialEditor = useDataEditor<SupplierMaterialDto>();
@@ -248,13 +224,11 @@ const deleteSupplierMaterial = async (supplierMaterial: SupplierMaterialDto) => 
 const handleCreateSupplierMaterial = async () => {
   supplierMaterialEditor.edit({
     status: SupplierMaterialStatus.DRAFT.name,
-    defaultPrice: {}
   });
 };
 
 const handleEditSupplierMaterial = async (supplierMaterial: SupplierMaterialDto) => {
   try {
-    supplierMaterial.defaultPrice=supplierMaterial.defaultPrice||{}
     supplierMaterialEditor.edit(supplierMaterial)
   } catch (e) {
     supplierMaterialEditor.addError(e as Error);
@@ -323,6 +297,17 @@ const handleCopySupplierMaterial = async (supplierMaterial: SupplierMaterialDto)
 const handleMaterialChange = (material: any) => {
   if (material && material.type) {
     supplierMaterialEditor.data.type = material.type
+  }
+}
+
+const handleRefreshPrices = async () => {
+  if (supplierMaterialEditor.data.id) {
+    try {
+      const data = await supplierMaterialApi.getById(supplierMaterialEditor.data.id);
+      supplierMaterialEditor.data.prices = data.prices;
+    } catch (e) {
+      supplierMaterialEditor.addError(e as Error);
+    }
   }
 }
 

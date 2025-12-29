@@ -97,15 +97,12 @@ public class SupplierMaterialDto {
     @Schema(description = "状态")
     private SupplierMaterialStatus status;
 
-    @Schema(description = "默认价格")
-    private SupplierMaterialPrice defaultPrice;
-
-    @Schema(description = "最新价格", accessMode = Schema.AccessMode.READ_ONLY)
-    private SupplierMaterialPrice latestPrice;
-
     @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo supplier;
 
     @Schema(description = "物料字典信息", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialVo material;
+
+    @Schema(description = "价格列表", accessMode = Schema.AccessMode.READ_ONLY)
+    private java.util.List<SupplierMaterialPriceDto> prices;
 }

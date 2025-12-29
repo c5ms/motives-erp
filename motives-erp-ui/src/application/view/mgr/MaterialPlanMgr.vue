@@ -77,7 +77,7 @@
 </template>
 
 <script setup lang="ts">
-import {Check, CheckOne, Play, Search, ShoppingCart, Undo} from "@icon-park/vue-next";
+import {CheckOne, Play, Search, ShoppingCart, Undo} from "@icon-park/vue-next";
 import Notifier from "@/framework/util/Notifier.ts";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";

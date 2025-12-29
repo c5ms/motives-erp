@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.SupplierMaterialConverter;
 import com.motiveschina.erp.application.model.dto.SupplierMaterialDto;
+import com.motiveschina.erp.application.model.dto.SupplierMaterialPriceDto;
 import com.motiveschina.erp.application.model.query.SupplierMaterialQuery;
 import com.motiveschina.erp.application.service.SupplierMaterialService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -83,5 +84,32 @@ public class SupplierMaterialController {
                                           @ParameterObject @SortDefault(sort = "id", direction = Direction.DESC) Sort sort) {
         var supplierMaterials = supplierMaterialService.list(query, sort);
         return supplierMaterials.stream().map(supplierMaterialConverter::toDto).toList();
+    }
+
+    @Operation(summary = "新增价格")
+    @PostMapping("supplierMaterial.createPrice")
+    public SupplierMaterialPriceDto createPrice(@Valid @RequestBody SupplierMaterialPriceDto dto) {
+        var price = supplierMaterialService.createPrice(dto);
+        return supplierMaterialConverter.toPriceDto(price);
+    }
+
+    @Operation(summary = "删除价格")
+    @PostMapping("supplierMaterial.deletePrice")
+    public void deletePrice(@Parameter(description = "价格ID") @RequestParam Long priceId) {
+        supplierMaterialService.deletePrice(priceId);
+    }
+
+    @Operation(summary = "启用价格")
+    @PostMapping("supplierMaterial.enablePrice")
+    public SupplierMaterialPriceDto enablePrice(@Parameter(description = "价格ID") @RequestParam Long priceId) {
+        var price = supplierMaterialService.enablePrice(priceId);
+        return supplierMaterialConverter.toPriceDto(price);
+    }
+
+    @Operation(summary = "禁用价格")
+    @PostMapping("supplierMaterial.disablePrice")
+    public SupplierMaterialPriceDto disablePrice(@Parameter(description = "价格ID") @RequestParam Long priceId) {
+        var price = supplierMaterialService.disablePrice(priceId);
+        return supplierMaterialConverter.toPriceDto(price);
     }
 }

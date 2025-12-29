@@ -1,6 +1,6 @@
 import type SupplierVo  from "../vo/SupplierVo";
 import type MaterialVo from "../vo/MaterialVo";
-import type SupplierMaterialPrice from "./SupplierMaterialPrice";
+import type SupplierMaterialPriceDto from "./SupplierMaterialPriceDto";
 
 export default interface SupplierMaterialDto {
   id?: number;
@@ -23,8 +23,7 @@ export default interface SupplierMaterialDto {
   density?: string;
   conversionRate?: number;
   status?: string;
-  defaultPrice?: SupplierMaterialPrice;
-  latestPrice?: SupplierMaterialPrice;
   supplier?: SupplierVo;
   material?: MaterialVo;
+  prices?: SupplierMaterialPriceDto[];
 }

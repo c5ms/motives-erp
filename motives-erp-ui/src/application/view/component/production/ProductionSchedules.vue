@@ -1,6 +1,6 @@
 <template>
   <div class="p-1 h-full flex flex-col space-y-1">
-    <bulk-order-summary :bulk-order="props.plan.bulkOrder" :customer="props.plan.customer"/>
+    <bulk-order-summary :bulk-order="props.plan.bulkOrder!" :customer="props.plan.customer"/>
 
     <div class="flex justify-center items-center space-x-1 border p-1 border-gray-200 bg-blue-50 w-full">
       <div class="w-12">
@@ -21,7 +21,6 @@
           <el-button type="primary" :icon="Refresh" size="small" :loading="isLoading" @click="querySchedules()">刷新</el-button>
         </template>
         <div class="space-y-2">
-          <production-schedule-chart :schedules="schedules"/>
           <el-table  row-key="id" border :data="schedules" highlight-current-row show-overflow-tooltip @row-click="handleSelectSchedule" :row-class-name="getRowClassName">
             <el-table-column label="#" prop="id" width="60" align="center"/>
             <el-table-column label="工厂" prop="factory.shortName" v-slot="{row}">
@@ -122,7 +121,6 @@ import productionScheduleService from "@/application/service/ProductionScheduleS
 import productionPlanService from "@/application/service/ProductionPlanService.ts";
 import productionPlanApi from "@/application/api/productionPlanApi.ts";
 import utils from "@/framework/util/Utils.ts";
-import ProductionScheduleChart from "./ProductionScheduleChart.vue";
 import ProductionScheduleItemStatLine from "./ProductionScheduleItemStatLine.vue";
 import BulkOrderSummary from "@/application/view/component/bulk/BulkOrderSummary.vue";
 
