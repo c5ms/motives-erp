@@ -10,6 +10,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 import org.apache.commons.collections4.CollectionUtils;
+
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
@@ -37,10 +38,10 @@ public class Settlement extends AbstractDomainRoot {
      * 采购单ID
      */
     @Column(name = "purchase_id")
-    private Long purchaserId;
+    private Long purchaseId;
 
     /**
-     * 客户合同号
+     * 自定义合同号
      */
     @Column(name = "purchase_custom_contract_no")
     private String purchaseCustomContractNo;
@@ -119,7 +120,7 @@ public class Settlement extends AbstractDomainRoot {
     @OneToMany(mappedBy = "settlement", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<SettlementOrder> orders = Lists.newArrayList();
 
-  //todo 费用登记功能根据PO绑定，但是不走结算逻辑，单独结算 （漏费用候补可以走费用登记计算），考虑单独一个模块，因为可能有收和支，和结算两个领域
+    //todo 费用登记功能根据PO绑定，但是不走结算逻辑，单独结算 （漏费用候补可以走费用登记计算），考虑单独一个模块，因为可能有收和支，和结算两个领域
     //todo 考虑费用登记的数据如何存储
 
 
@@ -133,6 +134,7 @@ public class Settlement extends AbstractDomainRoot {
         this.status = SettlementStatus.PENDING;
     }
 
+    // todo  调查什么情况下结算项会进入作废状态？
     public void invalidate() {
         AssertionUtils.must(CollectionUtils.isEmpty(this.orders), SETTLEMENT_HAS_ORDER);
         this.status = SettlementStatus.CANCEL;
@@ -178,8 +180,8 @@ public class Settlement extends AbstractDomainRoot {
             ));
 
         for (var settlementItem : this.items) {
-                BigDecimal totalQuantity = quantityMap.getOrDefault(settlementItem.getPurchaseItemId(), BigDecimal.ZERO);
-                settlementItem.setSettledQuantity(totalQuantity);
+            BigDecimal totalQuantity = quantityMap.getOrDefault(settlementItem.getPurchaseItemId(), BigDecimal.ZERO);
+            settlementItem.setSettledQuantity(totalQuantity);
         }
     }
 

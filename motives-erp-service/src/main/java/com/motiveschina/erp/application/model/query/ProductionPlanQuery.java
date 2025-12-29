@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.model.query;
 
-import com.motiveschina.erp.domain.plan.production.ProductionPlanItemType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -8,8 +7,8 @@ import lombok.Data;
 @Schema(description = "生产计划查询条件")
 public class ProductionPlanQuery {
 
-    @Schema(description = "销售订单ID")
-    private Long salesOrderId;
+    @Schema(description = "大货订单ID")
+    private Long bulkOrderId;
 
     @Schema(description = "客户ID")
     private Long customerId;

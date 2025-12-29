@@ -1,71 +1,111 @@
 @startuml
 
-!theme plain
-top to bottom direction
-skinparam linetype ortho
+title 库存业务模型
+left to right direction
 
-class Inventory {
-   departmentId: String
-   id: Long
-   shared: boolean
-   stockOutTime: LocalDateTime
-   quantity: InventoryQty
-   locked: boolean
-   unit: InventoryUnit
-   locks: List<InventoryLock>
-   location: InventoryLocation
-   empty: boolean
-   stockInTime: LocalDateTime
-   status: InventoryStatus
-   totalValue: BigDecimal
-}
-class InventoryLocation {
-   supplierId: Long
-   warehouseId: Long
-   factoryId: Long
-   departmentId: Long
-   type: InventoryLocationType
-}
-class InventoryLock {
-   lockTime: LocalDateTime
-   bizOrderNo: OrderNo
-   id: Long
-   inventory: Inventory
-   qty: BigDecimal
-}
-class InventoryLog {
-   changeQty: BigDecimal
-   id: Long
-   inventory: Inventory
-   operation: InventoryOperation
-   bizOrderNo: OrderNo
-   logTime: LocalDateTime
-   finalQty: BigDecimal
-   fromQty: BigDecimal
-   operTime: LocalDateTime
-}
-class InventoryQty {
-   lockedQty: BigDecimal
-   totalQty: BigDecimal
-   pendingQty: BigDecimal
-   availableQty: BigDecimal
-   empty: boolean
-}
-class InventoryUnit {
-   garmentOrderId: Long
-   supplierId: Long
-   type: InventoryType
-   materialId: Long
-   styleId: Long
-   purchaseOrderId: Long
-   price: BigDecimal
-   productionId: Long
+package 基础域 #lightcyan{
+    class 物料 {
+        物料类型:面料/辅料
+    }
+    
+    class 款式 {
+        款号
+    }
+    
+    class 仓库 {
+        仓库名称
+    }
+    
+    class 工厂 {
+        工厂名称
+    }
+    
+    class 部门 {
+        部门名称
+    }
+    
+    class 供应商 {
+        供应商名称
+    }
 }
 
-Inventory         "1" *-[#595959,plain]-> "location\n1" InventoryLocation
-Inventory         "1" *-[#595959,plain]-> "locks\n*" InventoryLock
-Inventory         "1" *-[#595959,plain]-> "quantity\n1" InventoryQty
-Inventory         "1" *-[#595959,plain]-> "unit\n1" InventoryUnit
-InventoryLock     "1" *-[#595959,plain]-> "inventory\n1" Inventory
-InventoryLog      "1" *-[#595959,plain]-> "inventory\n1" Inventory
+package 库存域 #lightblue{
+
+    class 库存 {
+        库存类型:成衣/样衣/物料
+        款式ID
+        物料ID
+        大货订单ID
+        采购订单ID
+        供应商ID
+        单价
+        位置类型:仓库/工厂/供应商/部门
+        工厂ID
+        部门ID
+        仓库ID
+        供应商位置ID
+        总数量
+        可用数量
+        在途数量
+        锁定数量
+        总价值
+        责任部门ID
+        是否为空
+        是否共享
+        是否锁定
+        最后入库时间
+        最后出库时间
+        状态:正常在库/待入库/部分待入库/投产中
+    }
+
+    class 库存锁 {
+        库存
+        业务单据号
+        锁定数量
+        锁定时间
+    }
+
+    class 库存日志 {
+        库存
+        操作类型:入库/出库/调拨/调整
+        业务单据号
+        业务时间
+        操作时间
+        变更前数量
+        变更数量
+        变更后数量
+    }
+}
+
+' 关系定义
+库存 "1" --> "n" 库存锁
+库存 "1" --> "n" 库存日志
+
+库存 ..> 物料 : 引用
+库存 ..> 款式 : 引用
+库存 ..> 仓库 : 引用
+库存 ..> 工厂 : 引用
+库存 ..> 部门 : 引用
+库存 ..> 供应商 : 引用
+
+note right of 库存
+  库存是物料、成衣、样衣的实物存储记录。
+  通过库存类型区分不同类型的库存。
+  通过位置类型和位置ID确定库存所在位置。
+  通过数量值对象管理总数量、可用数量、在途数量、锁定数量。
+  库存可以被锁定，锁定后不能进行出库操作。
+end note
+
+note right of 库存锁
+  库存锁表示库存被占用的情况。
+  通常出库时会先申请库存锁，然后依据库存锁来出库。
+  一个库存可以有多个库存锁。
+end note
+
+note right of 库存日志
+  库存日志记录所有库存变动操作。
+  包括入库、出库、调拨、调整等操作。
+  记录变更前后的数量，用于追溯和审计。
+end note
+
 @enduml

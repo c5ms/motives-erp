@@ -37,10 +37,10 @@ public class ProductionReportItem {
     private ProductionPlanItem planItem;
 
     /**
-     * 销售订单明细ID
+     * 大货订单明细ID
      */
-    @Column(name = "sales_order_item_id", nullable = false)
-    private Long salesOrderItemId;
+    @Column(name = "bulk_order_item_id", nullable = false)
+    private Long bulkOrderItemId;
 
     /**
      * 生产数量
@@ -64,7 +64,7 @@ public class ProductionReportItem {
     public static ProductionReportItem create(ProductionPlanItem planItem, Integer quantity) {
         var item = new ProductionReportItem();
         item.planItem = planItem;
-        item.salesOrderItemId = planItem.getSalesOrderItemId();
+        item.bulkOrderItemId = planItem.getBulkOrderItemId();
         item.quantity = quantity != null ? quantity : 0;
         item.defectiveQuantity = 0;
         return item;

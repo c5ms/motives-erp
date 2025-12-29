@@ -4,6 +4,7 @@ package com.motiveschina.erp.domain.financial;
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.application.model.command.SettlementOrderItemsCommand;
 import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
@@ -33,6 +34,7 @@ public class SettlementOrder extends AbstractDomainRoot {
     /**
      * 结算单编号
      */
+    @Convert(converter = NoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
     private No no;
 

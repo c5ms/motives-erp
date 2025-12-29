@@ -14,7 +14,7 @@ import java.util.Objects;
 public final class MaterialFilter implements DomainFilter<Material> {
 
     private MaterialCategory category;
-    private String subcategory;
+    private String type;
     private String name;
     private MaterialStatus status;
 
@@ -22,7 +22,7 @@ public final class MaterialFilter implements DomainFilter<Material> {
     public Specification<Material> toSpec() {
         return Specifications.query(Material.class)
             .and(Objects.nonNull(category), (root, query, builder) -> builder.equal(root.get("category"), category))
-            .and(StringUtils.isNotBlank(subcategory), (root, query, builder) -> builder.like(root.get("subcategory"), "%" + subcategory + "%"))
+            .and(StringUtils.isNotBlank(type), (root, query, builder) -> builder.like(root.get("type"), "%" + type + "%"))
             .and(StringUtils.isNotBlank(name), (root, query, builder) -> builder.like(root.get("name"), "%" + name + "%"))
             .and(Objects.nonNull(status), (root, query, builder) -> builder.equal(root.get("status"), status))
             .getSpec();

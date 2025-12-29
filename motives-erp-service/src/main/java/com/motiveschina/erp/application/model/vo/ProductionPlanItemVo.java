@@ -20,8 +20,8 @@ public class ProductionPlanItemVo {
     @Schema(description = "需求类型")
     private ProductionPlanItemType type;
 
-    @Schema(description = "销售订单明细ID")
-    private Long salesOrderItemId;
+    @Schema(description = "大货订单明细ID")
+    private Long bulkOrderItemId;
 
     @Schema(description = "需求数量")
     private Integer demand;

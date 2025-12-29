@@ -3,9 +3,10 @@ package com.motiveschina.erp.application.service;
 import cn.hutool.core.collection.CollectionUtil;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionScheduleQuery;
-import com.motiveschina.erp.application.service.support.ProductionPlanManager;
+import com.motiveschina.erp.application.service.manager.ProductionPlanManager;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.plan.production.*;
+import com.motiveschina.erp.domain.plan.production.ProductionScheduleContractStatus;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -30,8 +31,8 @@ public class ProductionScheduleService {
     public Page<ProductionSchedule> query(ProductionScheduleQuery query, Pageable pageable) {
         var filter = ProductionScheduleFilter.builder()
             .factoryId(query.getFactoryId())
-            .salesOrderId(query.getSalesOrderId())
-            .contracted(query.getContracted())
+            .bulkOrderId(query.getBulkOrderId())
+            .contractStatus(query.getContractStatus())
             .contractId(query.getContractId())
             .build();
         return productionScheduleRepository.query(filter, pageable);
@@ -77,7 +78,7 @@ public class ProductionScheduleService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteSchedule(Long id) {
         var schedule = productionScheduleRepository.require(id);
-        AssertionUtils.must(!schedule.getContracted(), ProductionPlan.CANNOT_DELETE_SCHEDULE);
+        AssertionUtils.must(schedule.getContractStatus() == ProductionScheduleContractStatus.PENDING, ProductionPlan.CANNOT_DELETE_SCHEDULE);
         productionPlanManager.deleteSchedule(schedule);
     }
 

@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.ProductionPlanItemVo;
-import com.motiveschina.erp.application.model.vo.SalesOrderItemVo;
+import com.motiveschina.erp.application.model.vo.BulkOrderItemVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Min;
@@ -30,11 +30,11 @@ public class ProductionReportItemDto {
     @Schema(description = "生产计划项目视图", accessMode = Schema.AccessMode.READ_ONLY)
     private ProductionPlanItemVo planItem;
 
-    @Schema(description = "销售订单明细ID")
-    private Long salesOrderItemId;
+    @Schema(description = "大货订单明细ID")
+    private Long bulkOrderItemId;
 
-    @Schema(description = "销售订单明细", accessMode = Schema.AccessMode.READ_ONLY)
-    private SalesOrderItemVo salesOrderItem;
+    @Schema(description = "大货订单明细", accessMode = Schema.AccessMode.READ_ONLY)
+    private BulkOrderItemVo bulkOrderItem;
 
     @Schema(description = "生产数量")
     @NotNull(message = "生产数量不能为空")

@@ -4,146 +4,181 @@ title 订单业务模型
 left to right direction
 
 package 基础域 #lightcyan{
-    object Material{
+    class 客户 {
+        编码
+        名称
+    }
+    
+    class 物料 {
         物料类型:面料/辅料
-        ---
-        其他属性...
     }
 }
-
 
 package 订单域 #lightblue{
 
-    object   SalesOrderPlan {
-        * 客户ID
-        * 款式号
-        命名
-        --
-        状态:草稿|已生效|已取消
-        --
-        进度(值对象)
-        * 预算状态
-        * 物料计划状态
-        * 生产状态
-        --
+    class 大货计划 {
+        计划编号
+        客户
+        款号
+        计划名称
+        状态:草稿/已生效/已关闭
+        预算状态:待处理/进行中/已完成
+        物料计划状态:待处理/已完成
         备注
     }
 
-    object   SalesOrder {
-        * 内部订单号
-        * 客户订单号
-        * 客户订单项
-        单价
-        交期
+    class 大货订单 {
+        订单编号
+        订单日期
+        款号
+        款描述
+        订单类型:外贸/内贸
+        客户单号
+        客户子单号
+        成衣单价
+        大货交期
+        交货地址
+        币种
+        单位
+        尺码列表
+        颜色列表
+        总件数
+        订单状态:草稿/已生效
+        报价状态:待处理/已完成
+        预算状态:待处理/草稿/已完成
+        排产状态:待处理/进行中/已完成
+        预算信息
+    }
+
+    class 订单明细 {
+        类型:产品/样品
         颜色
-        目的地
-        报价
-        预算
+        外文颜色
+        色号
+        尺码
+        订单数量
+        加裁数量
+        总数量
+        加裁率
+        样品类型名称
+        是否收费
+        交付时间
         备注
-        ---
-        采购进展
-        加工进展
-        出运进展
     }
 
-   object  SalesOrderItem {
-            color ： 成衣颜色
-            size ： 成衣尺码
-            consumption ： 用料单耗
-        }
+    class 订单预算 {
+        加工费
+        物料费
+        运输费
+        管理费
+        其他费
+        总费用
+        毛利率
+        预算单价
+    }
 
-   object   SalesOrderBudget {
-           总费用:decimal
-           加工费:decimal
-           运输费:decimal
-           管理费:decimal
-           ...
-       }
+    class 报价单 {
+        报价单号
+        客户
+        季节
+        款号
+        品名
+        附件
+        备注
+        报价轮数
+        状态:草稿/已生效
+    }
 
-    object   SalesOrderMaterial {
-        部位
+    class 报价明细 {
+        报价编号
+        颜色
+        数量
+        单件成本
+        单件报价
+        毛利率
+        币种
+        是否返单
+        价格条款
+        备注
+    }
+
+    class 计划物料 {
         物料类型:面料/辅料
-        ---
-        是否分色:boolean
-        是否分码:boolean
-        单耗:decimal
-        规格，成分，幅宽，克重
-        损耗率:number
-        预算单价:decimal
-        是否超预算:boolean
-        --
-        确认状态:未确认|已确认
-        获取方式:自行自采|工厂采购|客户提供
-        采购进展:未采购、采购中、已采购、部分采购、无需采购
-        需求数量:decimal
-        已采数量:decimal
-        ---
-        配色:[订单物料配色]
-        配码:[订单物料配码]
-        配量:[订单物料配量]
-        ---
-        备注
-        --
-        + calculateMaterialRequirement(订单项目): 订单物料需求（domain value）
+        物料分类
+        款号
+        部位
+        物料ID
+        规格
+        成分
+        幅宽
+        克重
+        单位
+        关联订单ID
+        预算单价
+        是否超预算
+        单耗
+        是否分色
+        是否分码
+        是否分用量
+        损耗率
+        排序号
+        统配颜色
+        统配尺码
+        采购进展:待处理/进行中/已完成/豁免
+        获取方式:自行采购/工厂采购/客户提供
+        状态:草稿/已提交/已取消
     }
 
-
-    object  SalesOrderMaterialColor {
-        garmentColor ： 成衣颜色
-        materialColor : 用料颜色
+    class 物料配色 {
+        成衣颜色
+        物料颜色
     }
 
-    object  SalesOrderMaterialSize {
-         garmentSize ： 成衣尺码
-        materialSize : 用料尺码
+    class 物料配码 {
+        成衣尺码
+        物料尺码
     }
 
-    object   SalesOrderMaterialConsumption {
-         garmentSize ： 成衣尺码
-        garmentColor ： 成衣颜色
-            materialConsumption ： 用料单耗
+    class 物料配量 {
+        成衣尺码
+        物料用量
     }
 }
 
+' 关系定义
+客户 "1" --> "n" 大货计划
+客户 "1" --> "n" 大货订单
+客户 "1" --> "n" 报价单
 
-package MRP #lightgreen{
-    object MaterialRequirement {
-            * 内部订单号
-            * 客户订单号
-            * 客户订单项
-            * 客户ID
-            * 款式号
-            * 订单物料ID
-            ---
-            物料类型:面料/辅料
-            物料颜色，物料尺码
-            ---
-            下单状态:未下单、已下单、无需下单
-            采购状态:未采购、采购中、已采购、部分采购、无需采购
-            需求数量
-            已采数量
-    }
-    note bottom:  SalesOrder x  SalesOrderMaterial => MaterialRequirement
-}
+大货计划 "1" --> "n" 大货订单
+大货计划 "1" --> "n" 计划物料
 
-diamond dia
+大货订单 "1" --> "n" 订单明细
+大货订单 "1" *-- "1" 订单预算
+大货订单 ..> 报价单 : 引用
+大货订单 ..> 报价明细 : 引用
 
+报价单 "1" --> "n" 报价明细
 
-SalesOrderPlan  "1"--*"n"  SalesOrder
-SalesOrder  "1"--*"n"  SalesOrderItem
-SalesOrder  "1"--*"1"  SalesOrderBudget
-SalesOrderPlan  "1"--*"n"  SalesOrderMaterial
+计划物料 "1" --> "n" 物料配色
+计划物料 "1" --> "n" 物料配码
+计划物料 "1" --> "n" 物料配量
+计划物料 ..> 物料 : 引用
+计划物料 ..> 大货订单 : 关联订单
 
-Material "1"*--"n"  SalesOrderMaterial
+note right of 大货计划
+  用于管理一组大货订单的执行，
+  会为其创建物料清单，预算。
+end note
 
-SalesOrderMaterial "1"--*"n"  SalesOrderMaterialColor
-SalesOrderMaterial "1"--*"n"  SalesOrderMaterialSize
-SalesOrderMaterial "1"--*"n"  SalesOrderMaterialConsumption
+note right of 大货订单
+  订单需要绑定报价才能提交。
+  订单可以关联到计划中。
+end note
 
-SalesOrderMaterial --> dia
-SalesOrderItem --> dia
-dia --> MaterialRequirement : 生成物料需求
-
-
+note right of 计划物料
+  物料可以分色、分码、分用量配置。
+  根据获取方式决定是否需要采购。
+end note
 
 @enduml

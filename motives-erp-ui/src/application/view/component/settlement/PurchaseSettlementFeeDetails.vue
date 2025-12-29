@@ -16,12 +16,12 @@
                 show-summary
                 :summary-method="summaryMethod"
                 native-scrollbar>
-        <el-table-column label="订单编号" prop="item.salesOrderId" width="200"  v-slot="{row}">
-          <el-select v-if="row.isEditing" v-model="row.item.salesOrderId" filterable clearable placeholder="请选择订单编号" style="width: 100%" @change="() => onItemChanged(row)">
-            <el-option v-for="order in salesOrders" :key="order.id" :value="order.id" :label="getSalesOrderOptionLabel(order)"/>
+        <el-table-column label="订单编号" prop="item.bulkOrderId" width="200"  v-slot="{row}">
+          <el-select v-if="row.isEditing" v-model="row.item.bulkOrderId" filterable clearable placeholder="请选择订单编号" style="width: 100%" @change="() => onItemChanged(row)">
+            <el-option v-for="order in bulkOrders" :key="order.id" :value="order.id" :label="getSalesOrderOptionLabel(order)"/>
           </el-select>
           <span v-else>
-            {{getSalesOrderLabel(row.item.salesOrderId) || '-'}}
+            {{getSalesOrderLabel(row.item.bulkOrderId) || '-'}}
           </span>
         </el-table-column>
         <el-table-column label="费用类型" prop="item.name" width="200" align="center"  v-slot="{row}">
@@ -89,7 +89,7 @@ import type SettlementOrderFeeDetailsCommand from "@/application/model/command/S
 import SettlementOrderStatus from "@/application/model/enums/SettlementOrderStatus.ts";
 import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
 import SettlementOrderFeeDetailType from "@/application/model/enums/SettlementOrderFeeDetailType.ts";
-import type SalesOrderVo from "@/application/model/vo/SalesOrderVo.ts";
+import type BulkOrderVo from "@/application/model/vo/BulkOrderVo.ts";
 
 const props = defineProps<{
   settlement: PurchaseSettlementDto;
@@ -101,7 +101,7 @@ const {settlement} = toRefs(props)
 const loading = useLoading()
 const emits = defineEmits(['saved'])
 const items = ref<SettlementOrderFeeDetailDto[]>([])
-const salesOrders = ref<SalesOrderVo[]>([])
+const bulkOrders = ref<BulkOrderVo[]>([])
 
 const currentOrder = computed(() => {
   if (!props.settlementOrderId || !settlement.value?.orders) {
@@ -134,18 +134,18 @@ const loadItems = async () => {
 
 const loadSalesOrders = async () => {
   if (!settlement.value?.id) {
-    salesOrders.value = []
+    bulkOrders.value = []
     return
   }
   try {
-    salesOrders.value = await purchaseSettlementApi.salesOrders(settlement.value.id)
+    bulkOrders.value = await purchaseSettlementApi.bulkOrders(settlement.value.id)
   } catch (error) {
     console.error('加载销售订单列表失败:', error)
-    salesOrders.value = []
+    bulkOrders.value = []
   }
 }
 
-const getSalesOrderOptionLabel = (order: SalesOrderVo) => {
+const getSalesOrderOptionLabel = (order: BulkOrderVo) => {
   if (!order) {
     return ''
   }
@@ -161,11 +161,11 @@ const getSalesOrderOptionLabel = (order: SalesOrderVo) => {
   return ''
 }
 
-const getSalesOrderLabel = (salesOrderId?: number) => {
-  if (!salesOrderId) {
+const getSalesOrderLabel = (bulkOrderId?: number) => {
+  if (!bulkOrderId) {
     return null
   }
-  const order = salesOrders.value.find(o => o.id === salesOrderId)
+  const order = bulkOrders.value.find(o => o.id === bulkOrderId)
   if (!order) {
     return null
   }
@@ -217,7 +217,7 @@ const startEditAllItems = () => {
 
 const addItem = () => {
   const newItem: SettlementOrderFeeDetailDto = {
-    salesOrderId: undefined,
+    bulkOrderId: undefined,
     name: '',
     type: SettlementOrderFeeDetailType.DEDUCTION.name,
     fee: 0,
@@ -296,7 +296,7 @@ const saveAll = async () => {
     if (changed.length > 0) {
       for (let i = 0; i < editableItems.length; i++) {
         const item = editableItems[i].item;
-        if (item.salesOrderId == null) {
+        if (item.bulkOrderId == null) {
           Notifier.messageWarning(`第${i + 1}行：订单编号不能为空`)
           return
         }
@@ -315,7 +315,7 @@ const saveAll = async () => {
         settlementOrderId: props.settlementOrderId,
         items: changed.map((item: SettlementOrderFeeDetailDto) => ({
           id: item.id ?? undefined,
-          salesOrderId: item.salesOrderId!,
+          bulkOrderId: item.bulkOrderId!,
           name: item.name!,
           type: item.type!,
           fee: item.fee!,

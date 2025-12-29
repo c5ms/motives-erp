@@ -37,14 +37,14 @@ public class ProductionScheduleConverter {
             return null;
         }
         var factoryConverter = SpringUtil.getBean(FactoryConverter.class);
-        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
+        var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
         return ProductionScheduleDto.builder()
             .id(schedule.getId())
             .planId(schedule.getPlan() != null ? schedule.getPlan().getId() : null)
-            .salesOrderId(schedule.getSalesOrderId())
+            .bulkOrderId(schedule.getBulkOrderId())
             .factoryId(schedule.getFactory() != null ? schedule.getFactory().getId() : null)
             .factory(factoryConverter.toVo(schedule.getFactory() != null ? schedule.getFactory().getId() : null).orElse(null))
-            .salesOrder(salesOrderConverter.toVo(schedule.getSalesOrderId()).orElse(null))
+            .bulkOrder(bulkOrderConverter.toVo(schedule.getBulkOrderId()).orElse(null))
             .quantity(schedule.getQuantity())
             .deliveryDate(schedule.getDeliveryDate())
             .fabricArrivalDate(schedule.getFabricArrivalDate())
@@ -53,7 +53,7 @@ public class ProductionScheduleConverter {
             .totalAmount(schedule.getTotalAmount())
             .contractId(schedule.getContractId())
             .contractNo(schedule.getContractNo())
-            .contracted(schedule.getContracted())
+            .contractStatus(schedule.getContractStatus())
             .items(toItemDtos(schedule.getItems()))
             .build();
     }
@@ -72,14 +72,14 @@ public class ProductionScheduleConverter {
             return null;
         }
         var productionPlanConverter = SpringUtil.getBean(ProductionPlanConverter.class);
-        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
+        var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
         return ProductionScheduleItemDto.builder()
             .id(item.getId())
             .scheduleId(item.getSchedule() != null ? item.getSchedule().getId() : null)
             .planItemId(item.getPlanItem() != null ? item.getPlanItem().getId() : null)
             .planItem(productionPlanConverter.toPlanItemVo(item.getPlanItem()))
-            .salesOrderItemId(item.getSalesOrderItemId())
-            .salesOrderItem(salesOrderConverter.toItemVo(item.getSalesOrderItemId()).orElse(null))
+            .bulkOrderItemId(item.getBulkOrderItemId())
+            .bulkOrderItem(bulkOrderConverter.toItemVo(item.getBulkOrderItemId()).orElse(null))
             .quantity(item.getQuantity())
             .build();
     }

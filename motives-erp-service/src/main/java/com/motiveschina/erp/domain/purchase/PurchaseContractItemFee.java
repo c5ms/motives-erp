@@ -11,14 +11,14 @@ import lombok.experimental.FieldNameConstants;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "purchase_contract_other_fee")
+@Table(name = "purchase_contract_item_fee")
 @Getter
 @Setter
 @FieldNameConstants
 public class PurchaseContractItemFee extends AbstractDomainRoot {
 
-    @Column(name = "sales_order_id", nullable = false)
-    private Long salesOrderId;
+    @Column(name = "bulk_order_id", nullable = false)
+    private Long bulkOrderId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "purchase_contract_item_id", nullable = false)

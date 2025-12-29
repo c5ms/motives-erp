@@ -34,16 +34,16 @@ public class MaterialScheduleConverter {
             return null;
         }
         var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
-        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
-        var materialPlanConverterV2 = SpringUtil.getBean(MaterialPlanConverter.class);
+        var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
+        var materialPlanConverter = SpringUtil.getBean(MaterialPlanConverter.class);
         var supplierMaterialConverter = SpringUtil.getBean(SupplierMaterialConverter.class);
         return MaterialScheduleDto.builder()
             .id(schedule.getId())
             .planId(schedule.getPlan() != null ? schedule.getPlan().getId() : null)
-            .salesOrderId(schedule.getSalesOrderId())
+            .bulkOrderId(schedule.getBulkOrderId())
             .supplierId(schedule.getSupplier() != null ? schedule.getSupplier().getId() : null)
             .supplier(supplierConverter.toVo(schedule.getSupplier() != null ? schedule.getSupplier().getId() : null).orElse(null))
-            .salesOrder(salesOrderConverter.toVo(schedule.getSalesOrderId()).orElse(null))
+            .bulkOrder(bulkOrderConverter.toVo(schedule.getBulkOrderId()).orElse(null))
             .quantity(schedule.getQuantity())
             .deliveryDate(schedule.getDeliveryDate())
             .unitPrice(schedule.getUnitPrice())
@@ -56,9 +56,9 @@ public class MaterialScheduleConverter {
             .totalAmount(schedule.getTotalAmount())
             .contractId(schedule.getContractId())
             .contractNo(schedule.getContractNo())
-            .contracted(schedule.getContracted())
+            .contractStatus(schedule.getContractStatus())
             .materialCategory(schedule.getMaterialCategory())
-            .items(toItemDtos(schedule.getItems(), materialPlanConverterV2))
+            .items(toItemDtos(schedule.getItems(), materialPlanConverter))
             .build();
     }
 
@@ -75,15 +75,15 @@ public class MaterialScheduleConverter {
         if (item == null) {
             return null;
         }
-        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
+        var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
         var supplierMaterialConverter = SpringUtil.getBean(SupplierMaterialConverter.class);
         return MaterialScheduleItemDto.builder()
             .id(item.getId())
             .scheduleId(item.getSchedule() != null ? item.getSchedule().getId() : null)
             .planItemId(item.getPlanItem() != null ? item.getPlanItem().getId() : null)
             .planItem(materialPlanConverter.toPlanItemVo(item.getPlanItem()))
-            .salesOrderItemId(item.getSalesOrderItemId())
-            .salesOrderItem(salesOrderConverter.toItemVo(item.getSalesOrderItemId()).orElse(null))
+            .bulkOrderItemId(item.getBulkOrderItemId())
+            .bulkOrderItem(bulkOrderConverter.toItemVo(item.getBulkOrderItemId()).orElse(null))
             .supplierMaterialId(item.getSupplierMaterial() != null ? item.getSupplierMaterial().getId() : null)
             .supplierMaterial(supplierMaterialConverter.toVo(item.getSupplierMaterial()))
             .quantity(item.getQuantity())

@@ -68,6 +68,7 @@ public class PurchaseContractConverter {
             .contractFileId(contract.getContractFile() != null ? contract.getContractFile().getId() : null)
             .contractFile(sysFileConverter.toDto(contract.getContractFile()))
             .status(contract.getStatus())
+            .settlementStatus(contract.getSettlementStatus())
             .companyProfileId(contract.getCompanyProfile() != null ? contract.getCompanyProfile().getId() : null)
             .companyProfile(companyProfileConverter.toVo(contract.getCompanyProfile() != null ? contract.getCompanyProfile().getId() : null).orElse(null))
             .clauseId(contract.getClause() != null ? contract.getClause().getId() : null)

@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.purchase;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.domain.common.clause.Clause;
 import com.motiveschina.erp.domain.common.company.CompanyProfile;
 import com.motiveschina.erp.domain.common.file.SysFile;
@@ -25,6 +26,7 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Entity
@@ -89,7 +91,7 @@ public class PurchaseContract extends AbstractDomainRoot {
     private Clause clause;
 
     /**
-     *合同条款内容
+     * 合同条款内容
      */
     @Lob
     @Column(name = "clause_content", columnDefinition = "text")
@@ -168,6 +170,10 @@ public class PurchaseContract extends AbstractDomainRoot {
     private List<PurchaseContractSummary> summaries = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "settlement_status", nullable = false, length = 20)
+    private PurchaseContractSettlementStatus settlementStatus = PurchaseContractSettlementStatus.PENDING;
+
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     private PurchaseContractStatus status = PurchaseContractStatus.DRAFT;
 
@@ -201,21 +207,19 @@ public class PurchaseContract extends AbstractDomainRoot {
             return;
         }
         BigDecimal totalAmountWithTax = BigDecimal.ZERO;
-        BigDecimal extraFeesTotal = BigDecimal.ZERO;
+        BigDecimal extraAmount = BigDecimal.ZERO;
         for (PurchaseContractItem item : this.items) {
             item.calculateFee(this.taxRate);
+
             if (item.getAmount() != null && item.getAmount().getTotalAmountWithTax() != null) {
                 totalAmountWithTax = totalAmountWithTax.add(item.getAmount().getTotalAmountWithTax());
             }
-            if (item.getFees() != null) {
-                BigDecimal itemExtraFees = item.getFees().stream()
-                    .map(PurchaseContractItemFee::getAmount)
-                    .filter(Objects::nonNull)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-                extraFeesTotal = extraFeesTotal.add(itemExtraFees);
+            if (item.getExtraFeeAmount() != null) {
+                extraAmount = extraAmount.add(item.getExtraFeeAmount());
             }
+
         }
-        this.extraFeeAmount = extraFeesTotal;
+        this.extraFeeAmount = extraAmount;
         this.amount.calculateFromTotalAmountWithTax(totalAmountWithTax, this.taxRate);
     }
 
@@ -232,16 +236,18 @@ public class PurchaseContract extends AbstractDomainRoot {
             }
             AssertionUtils.must(Objects.equals(schedule.getSupplier().getId(), this.supplier.getId()), INVALID_STATUS);
             AssertionUtils.must(this.customer != null && schedule.getPlan() != null
-                && schedule.getPlan().getCustomer() != null
-                && Objects.equals(schedule.getPlan().getCustomer().getId(), this.customer.getId()),
+                                && schedule.getPlan().getCustomer() != null
+                                && Objects.equals(schedule.getPlan().getCustomer().getId(), this.customer.getId()),
                 INVALID_STATUS.message("物料计划的客户必须与采购合同的客户一致"));
 
             var contractItem = new PurchaseContractItem();
             contractItem.setPurchaseContract(this);
             contractItem.setScheduleId(schedule.getId());
-            contractItem.setSalesOrderId(schedule.getSalesOrderId());
-            var deliveryDate = schedule.getDeliveryDate();
-            contractItem.setDeliveryDate(deliveryDate);
+            contractItem.setBulkOrderId(schedule.getBulkOrderId());
+            contractItem.setSupplier(schedule.getSupplier());
+            contractItem.setSupplierMaterial(schedule.getSupplierMaterial());
+            contractItem.setBulkOrderId(schedule.getBulkOrderId());
+            contractItem.setBulkMaterialId(schedule.getBulkMaterialId());
             if (schedule.getItemLevel() && schedule.getItems() != null && !schedule.getItems().isEmpty()) {
                 BigDecimal totalQty = schedule.getItems().stream()
                     .map(MaterialScheduleItem::getQuantity)
@@ -253,12 +259,14 @@ public class PurchaseContract extends AbstractDomainRoot {
                     .map(scheduleItem -> scheduleItem.getUnitPrice().multiply(scheduleItem.getQuantity()))
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
                 if (totalQty.compareTo(BigDecimal.ZERO) > 0) {
+                    // todo 这里使用了平均单价 不对吧？
                     contractItem.setPrice(totalAmount.divide(totalQty, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP));
                 }
             } else {
                 contractItem.setQuantity(schedule.getQuantity());
                 contractItem.setPrice(schedule.getUnitPrice());
             }
+
             contractItem.calculateFee(this.taxRate);
             newItems.add(contractItem);
         }
@@ -267,15 +275,30 @@ public class PurchaseContract extends AbstractDomainRoot {
         this.tidy();
     }
 
-    public void removeItem(Long itemId) {
+    public Optional<PurchaseContractItem> removeItem(Long itemId) {
         AssertionUtils.must(this.status == PurchaseContractStatus.DRAFT || this.status == PurchaseContractStatus.REVOKED, INVALID_STATUS);
-        this.items.stream()
+        var removed = this.items.stream()
             .filter(i -> Objects.equals(i.getId(), itemId))
-            .findFirst()
-            .ifPresent(i -> {
-                this.items.remove(i);
-                this.tidy();
-            });
+            .findFirst();
+
+        removed.ifPresent(i -> {
+            this.items.remove(i);
+            this.tidy();
+        });
+        return removed;
     }
+
+    public void completeSettlement() {
+        this.settlementStatus = PurchaseContractSettlementStatus.COMPLETED;
+    }
+
+    public void pendingSettlement(long settleCount) {
+        if (settleCount > 0) {
+            this.settlementStatus = PurchaseContractSettlementStatus.IN_PROGRESS;
+        } else {
+            this.settlementStatus = PurchaseContractSettlementStatus.PENDING;
+        }
+    }
+
 }
 

@@ -34,7 +34,7 @@ public class MaterialService {
         }
 
         material.setCategory(dto.getCategory());
-        material.setSubcategory(dto.getSubcategory());
+        material.setType(dto.getType());
         material.setName(dto.getName());
         material.setUnit(dto.getUnit());
         material.setRemark(dto.getRemark());
@@ -78,7 +78,7 @@ public class MaterialService {
     public Page<Material> query(MaterialQuery query, Pageable pageable) {
         var filter = MaterialFilter.builder()
             .category(query.getCategory())
-            .subcategory(query.getSubcategory())
+            .type(query.getType())
             .name(query.getName())
             .status(query.getStatus())
             .build();
@@ -89,7 +89,7 @@ public class MaterialService {
     public List<Material> list(MaterialQuery query, Sort sort) {
         var filter = MaterialFilter.builder()
             .category(query.getCategory())
-            .subcategory(query.getSubcategory())
+            .type(query.getType())
             .name(query.getName())
             .status(query.getStatus())
             .build();

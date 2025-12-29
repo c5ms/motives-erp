@@ -23,8 +23,8 @@ public class ProductionContractItem extends AbstractDomainRoot {
     @Column(name = "schedule_id", nullable = false)
     private Long scheduleId;
 
-    @Column(name = "sales_order_id", nullable = false)
-    private Long salesOrderId;
+    @Column(name = "bulk_order_id", nullable = false)
+    private Long bulkOrderId;
 
     @Column(name = "unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal unitPrice;

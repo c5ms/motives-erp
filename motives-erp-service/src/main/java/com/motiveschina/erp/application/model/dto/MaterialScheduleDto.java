@@ -1,9 +1,10 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.application.model.vo.SalesOrderVo;
+import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.application.model.vo.SupplierMaterialVo;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.domain.plan.material.MaterialScheduleContractStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -28,8 +29,8 @@ public class MaterialScheduleDto {
     @Schema(description = "物料需求计划ID")
     private Long planId;
 
-    @Schema(description = "销售订单ID")
-    private Long salesOrderId;
+    @Schema(description = "大货订单ID")
+    private Long bulkOrderId;
 
     @Schema(description = "供应商ID")
     private Long supplierId;
@@ -37,8 +38,8 @@ public class MaterialScheduleDto {
     @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo supplier;
 
-    @Schema(description = "订单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private SalesOrderVo salesOrder;
+    @Schema(description = "大货订单", accessMode = Schema.AccessMode.READ_ONLY)
+    private BulkOrderVo bulkOrder;
 
     @Schema(description = "满足数量")
     private BigDecimal quantity;
@@ -77,12 +78,12 @@ public class MaterialScheduleDto {
     private String contractNo;
 
     @Schema(description = "是否已签合同")
-    private Boolean contracted;
+    private MaterialScheduleContractStatus contractStatus;
 
     @Schema(description = "物料分类")
     private MaterialCategory materialCategory;
 
     @Valid
-    @Schema(description = "满足计划明细列表")
+    @Schema(description = "详细项目")
     private List<MaterialScheduleItemDto> items;
 }

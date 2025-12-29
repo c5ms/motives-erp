@@ -4,7 +4,7 @@ import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementItemDto;
 import com.motiveschina.erp.application.model.dto.SettlementOrderDto;
 import com.motiveschina.erp.application.model.dto.SettlementOrderFeeDetailDto;
-import com.motiveschina.erp.application.model.vo.SalesOrderVo;
+import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.domain.financial.Settlement;
 import com.motiveschina.erp.domain.financial.SettlementOrder;
 import com.motiveschina.erp.domain.financial.SettlementOrderItem;
@@ -12,7 +12,7 @@ import com.motiveschina.erp.domain.financial.SettlementOrderItemRepository;
 import com.motiveschina.erp.domain.financial.SettlementOrderRepository;
 import com.motiveschina.erp.domain.financial.SettlementOrderFeeDetail;
 import com.motiveschina.erp.domain.financial.SettlementRepository;
-import com.motiveschina.erp.domain.order.SalesOrderRepository;
+import com.motiveschina.erp.domain.order.BulkOrderRepository;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementOtherFeeDto;
 import com.motiveschina.erp.domain.purchase.PurchaseContractRepository;
 import com.motiveschina.erp.domain.purchase.PurchaseContractSummaryRepository;
@@ -38,8 +38,8 @@ public class PurchaseSettlementConverter {
     private final SettlementOrderItemRepository settlementOrderItemRepository;
     private final SupplierConverter supplierConverter;
     private final SupplierMaterialConverter supplierMaterialConverter;
-    private final SalesOrderConverter salesOrderConverter;
-    private final SalesOrderRepository salesOrderRepository;
+    private final BulkOrderConverter bulkOrderConverter;
+    private final BulkOrderRepository bulkOrderRepository;
     private final PurchaseContractRepository purchaseContractRepository;
     private final PurchaseContractSummaryRepository purchaseContractSummaryRepository;
 
@@ -58,7 +58,7 @@ public class PurchaseSettlementConverter {
         var builder = PurchaseSettlementDto.builder()
             .id(settlement.getId())
             .version(settlement.getVersion())
-            .purchaserId(settlement.getPurchaserId())
+            .purchaseId(settlement.getPurchaseId())
             .purchaseCustomContractNo(settlement.getPurchaseCustomContractNo())
             .purchaseContractNo(settlement.getPurchaseContractNo())
             .type(settlement.getType())
@@ -76,8 +76,8 @@ public class PurchaseSettlementConverter {
             .createAt(settlement.getCreateAt())
             .updateAt(settlement.getUpdateAt());
 
-        if (settlement.getPurchaserId() != null) {
-            purchaseContractRepository.findById(settlement.getPurchaserId())
+        if (settlement.getPurchaseId() != null) {
+            purchaseContractRepository.findById(settlement.getPurchaseId())
                 .ifPresent(order -> builder
                     .supplier(supplierConverter.toVo(order.getSupplier() != null ? order.getSupplier().getId() : null).orElse(null)));
         }
@@ -124,7 +124,7 @@ public class PurchaseSettlementConverter {
                     .quantity(summary != null ? summary.getQuantity() : null)
                     .price(summary != null ? summary.getPrice() : null)
                     .supplierMaterial(summary != null && summary.getSupplierMaterial() != null ? supplierMaterialConverter.toVo(summary.getSupplierMaterial()) : null)
-                    .salesOrder(item.getSalesOrderId() != null ? salesOrderConverter.toVo(item.getSalesOrderId()).orElse(null) : null);
+                    .salesOrder(item.getSalesOrderId() != null ? bulkOrderConverter.toVo(item.getSalesOrderId()).orElse(null) : null);
 
                 if (settlementOrderId != null && item.getPurchaseItemId() != null) {
                     var orderItem = orderItemMap.get(item.getPurchaseItemId());
@@ -184,13 +184,13 @@ public class PurchaseSettlementConverter {
             .build();
     }
 
-    public List<SalesOrderVo> toSalesOrderVo(List<Long> salesOrderIds) {
+    public List<BulkOrderVo> toSalesOrderVo(List<Long> salesOrderIds) {
         if (salesOrderIds == null || salesOrderIds.isEmpty()) {
             return Collections.emptyList();
         }
-        var salesOrders = salesOrderRepository.findAllById(salesOrderIds);
+        var salesOrders = bulkOrderRepository.findAllById(salesOrderIds);
         return salesOrders.stream()
-            .map(salesOrderConverter::toVo)
+            .map(bulkOrderConverter::toVo)
             .collect(Collectors.toList());
     }
 

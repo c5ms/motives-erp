@@ -1,7 +1,7 @@
 <template>
   <app-panel :icon="List">
     <template #title>
-      <span>结算订单</span>
+      <span>结算单</span>
     </template>
    <div class="relative">
     <el-table :data="orders" border empty-text="暂无结算单" native-scrollbar row-key="id" show-overflow-tooltip :row-class-name="getRowClassName" style="width: 100%">

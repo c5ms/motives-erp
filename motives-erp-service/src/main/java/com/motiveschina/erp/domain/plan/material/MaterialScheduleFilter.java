@@ -13,15 +13,13 @@ import java.util.Objects;
 public final class MaterialScheduleFilter implements DomainFilter<MaterialSchedule> {
 
     private Long supplierId;
-    private Long salesOrderId;
-    private Boolean contracted;
+    private Long bulkOrderId;
 
     @Override
     public Specification<MaterialSchedule> toSpec() {
         return Specifications.query(MaterialSchedule.class)
             .and(Objects.nonNull(supplierId), (root, query, builder) -> builder.equal(root.get(MaterialSchedule.Fields.supplier).get("id"), supplierId))
-            .and(Objects.nonNull(salesOrderId), (root, query, builder) -> builder.equal(root.get(MaterialSchedule.Fields.salesOrderId), salesOrderId))
-            .and(Objects.nonNull(contracted), (root, query, builder) -> builder.equal(root.get(MaterialSchedule.Fields.contracted), contracted))
+            .and(Objects.nonNull(bulkOrderId), (root, query, builder) -> builder.equal(root.get(MaterialSchedule.Fields.bulkMaterialId), bulkOrderId))
             .getSpec();
     }
 }

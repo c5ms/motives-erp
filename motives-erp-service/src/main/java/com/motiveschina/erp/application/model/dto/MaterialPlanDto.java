@@ -2,8 +2,8 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
-import com.motiveschina.erp.application.model.vo.SalesOrderMaterialVo;
-import com.motiveschina.erp.application.model.vo.SalesOrderVo;
+import com.motiveschina.erp.application.model.vo.BulkMaterialVo;
+import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -41,10 +41,10 @@ public class MaterialPlanDto {
     private BigDecimal pendingQty;
 
     @Schema(description = "用料ID")
-    private Long salesOrderMaterialId;
+    private Long bulkMaterialId;
 
     @Schema(description = "用料信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private SalesOrderMaterialVo salesOrderMaterial;
+    private BulkMaterialVo bulkMaterial;
 
     @Schema(description = "客户ID")
     private Long customerId;
@@ -55,11 +55,11 @@ public class MaterialPlanDto {
     @Schema(description = "款号")
     private String styleNo;
 
-    @Schema(description = "销售订单ID")
-    private Long salesOrderId;
+    @Schema(description = "大货订单ID")
+    private Long bulkOrderId;
 
-    @Schema(description = "销售订单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private SalesOrderVo salesOrder;
+    @Schema(description = "大货订单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private BulkOrderVo bulkOrder;
 
     @Schema(description = "是否采购完成")
     private Boolean purchaseCompleted;

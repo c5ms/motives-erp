@@ -37,14 +37,14 @@ public class ProductionPlanConverter {
             return null;
         }
         var customerConverter = SpringUtil.getBean(CustomerConverter.class);
-        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
+        var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
         return ProductionPlanDto.builder()
             .id(plan.getId())
             .version(plan.getVersion())
             .createAt(plan.getCreateAt())
             .updateAt(plan.getUpdateAt())
-            .salesOrderId(plan.getSalesOrderId())
-            .salesOrder(salesOrderConverter.toVo(plan.getSalesOrderId()).orElse(null))
+            .bulkOrderId(plan.getBulkOrderId())
+            .bulkOrder(bulkOrderConverter.toVo(plan.getBulkOrderId()).orElse(null))
             .customerId(plan.getCustomer() != null ? plan.getCustomer().getId() : null)
             .customer(customerConverter.toVo(plan.getCustomer() != null ? plan.getCustomer().getId() : null).orElse(null))
             .styleNo(plan.getStyleNo())
@@ -71,13 +71,13 @@ public class ProductionPlanConverter {
         if (item == null) {
             return null;
         }
-        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
+        var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
         return ProductionPlanItemDto.builder()
             .id(item.getId())
             .planId(item.getPlan() != null ? item.getPlan().getId() : null)
             .type(item.getType())
-            .salesOrderItemId(item.getSalesOrderItemId())
-            .salesOrderItem(salesOrderConverter.toItemVo(item.getSalesOrderItemId()).orElse(null))
+            .bulkOrderItemId(item.getBulkOrderItemId())
+            .bulkOrderItem(bulkOrderConverter.toItemVo(item.getBulkOrderItemId()).orElse(null))
             .demand(item.getQuantity() != null ? item.getQuantity().getDemand() : null)
             .scheduled(item.getQuantity() != null ? item.getQuantity().getScheduled() : null)
             .produced(item.getQuantity() != null ? item.getQuantity().getProduced() : null)
@@ -91,7 +91,7 @@ public class ProductionPlanConverter {
         return ProductionPlanItemVo.builder()
             .id(item.getId())
             .type(item.getType())
-            .salesOrderItemId(item.getSalesOrderItemId())
+            .bulkOrderItemId(item.getBulkOrderItemId())
             .demand(item.getQuantity() != null ? item.getQuantity().getDemand() : null)
             .scheduled(item.getQuantity() != null ? item.getQuantity().getScheduled() : null)
             .produced(item.getQuantity() != null ? item.getQuantity().getProduced() : null)

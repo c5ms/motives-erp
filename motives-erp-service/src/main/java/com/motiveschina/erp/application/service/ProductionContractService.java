@@ -2,13 +2,14 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.ProductionContractDto;
 import com.motiveschina.erp.application.model.query.ProductionContractQuery;
-import com.motiveschina.erp.application.service.support.FileManager;
-import com.motiveschina.erp.application.service.support.ProductionPlanManager;
+import com.motiveschina.erp.application.service.manager.FileManager;
+import com.motiveschina.erp.application.service.manager.ProductionPlanManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.clause.ClauseRepository;
 import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.plan.production.ProductionSchedule;
+import com.motiveschina.erp.domain.plan.production.ProductionScheduleContractStatus;
 import com.motiveschina.erp.domain.plan.production.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.production.*;
 import com.motiveschina.erp.domain.shared.no.NoType;
@@ -94,8 +95,11 @@ public class ProductionContractService {
     public void delete(Long id) {
         var contract = productionContractRepository.require(id);
         AssertionUtils.must(contract.canDelete(), ProductionContract.CANNOT_DELETE);
-        productionPlanManager.revokeContract(contract);
         productionContractRepository.delete(contract);
+
+        var schedules = productionScheduleRepository.findByContractId(contract.getId());
+        schedules.forEach(ProductionSchedule::releaseContract);
+        productionScheduleRepository.saveAll(schedules);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -103,7 +107,7 @@ public class ProductionContractService {
         var contract = productionContractRepository.require(id);
         contract.submit();
         generateContractFileIfPossible(contract);
-        productionPlanManager.contract(contract);
+        adjustContractForSchedules(contract);
         productionContractRepository.save(contract);
         return contract;
     }
@@ -112,17 +116,17 @@ public class ProductionContractService {
     public ProductionContract revoke(Long id) {
         var contract = productionContractRepository.require(id);
         contract.revoke();
+        adjustContractForSchedules(contract);
         productionContractRepository.save(contract);
-        productionPlanManager.revokeContract(contract);
         return contract;
     }
 
     @Transactional(readOnly = true)
     public List<ProductionSchedule> queryAvailableSchedules(Long contractId) {
         var contract = productionContractRepository.require(contractId);
-        return productionScheduleRepository.findByFactoryIdAndContracted(
+        return productionScheduleRepository.findByFactoryIdAndContractStatus(
             contract.getFactory().getId(),
-            false
+            ProductionScheduleContractStatus.PENDING
         );
     }
 
@@ -133,14 +137,18 @@ public class ProductionContractService {
             .map(productionScheduleRepository::require)
             .collect(Collectors.toList());
         contract.addItemsFromSchedules(schedules);
-        return productionContractRepository.save(contract);
+        productionContractRepository.save(contract);
+        adjustContractForSchedules(contract);
+        return contract;
     }
 
     @Transactional(rollbackFor = Exception.class)
     public ProductionContract removeItem(Long contractId, Long itemId) {
         var contract = productionContractRepository.require(contractId);
         contract.removeItem(itemId);
-        return productionContractRepository.save(contract);
+        productionContractRepository.save(contract);
+        adjustContractForSchedules(contract);
+        return contract;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -157,6 +165,35 @@ public class ProductionContractService {
             }
             var sysFile = productionContractGenerator.generateContract(contract);
             contract.setContractFile(sysFile);
+        }
+    }
+
+    private void applySchedule(ProductionSchedule schedule, ProductionContract contract) {
+        if (contract.getStatus() == ProductionContractStatus.EFFECTIVE) {
+            schedule.signupContract(contract.getId(), contract.getNo().toString(), ProductionScheduleContractStatus.EFFECTIVE);
+        }
+        if (contract.getStatus() == ProductionContractStatus.DRAFT) {
+            schedule.signupContract(contract.getId(), contract.getNo().toString(), ProductionScheduleContractStatus.DRAFT);
+        }
+        if (contract.getStatus() == ProductionContractStatus.REVOKED) {
+            schedule.signupContract(contract.getId(), contract.getNo().toString(), ProductionScheduleContractStatus.DRAFT);
+        }
+        productionScheduleRepository.save(schedule);
+    }
+
+
+    private void adjustContractForSchedules(ProductionContract contract) {
+        // 撤销关联的所有计划，避免合同中已经删除掉某些排产计划
+        var schedules = productionScheduleRepository.findByContractId(contract.getId());
+        schedules.forEach(ProductionSchedule::releaseContract);
+
+        // 合同中所有剩下的计划签订到此合同中
+        if (contract.getItems() != null) {
+            for (var item : contract.getItems()) {
+                var scheduleId = item.getScheduleId();
+                var schedule = productionScheduleRepository.require(scheduleId);
+                applySchedule(schedule, contract);
+            }
         }
     }
 }

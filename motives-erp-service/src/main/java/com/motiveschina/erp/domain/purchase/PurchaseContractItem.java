@@ -1,5 +1,8 @@
 package com.motiveschina.erp.domain.purchase;
 
+import com.motiveschina.erp.domain.common.material.Material;
+import com.motiveschina.erp.domain.common.material.SupplierMaterial;
+import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
@@ -10,7 +13,6 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,11 +32,19 @@ public class PurchaseContractItem extends AbstractDomainRoot {
     @Column(name = "schedule_id", nullable = false)
     private Long scheduleId;
 
-    @Column(name = "sales_order_id", nullable = false)
-    private Long salesOrderId;
+    @Column(name = "bulk_material_id", nullable = false)
+    private Long bulkMaterialId;
 
-    @Column(name = "delivery_date")
-    private LocalDate deliveryDate;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "supplier_material_id", nullable = false)
+    private SupplierMaterial supplierMaterial;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "supplier_id", nullable = false)
+    private Supplier supplier;
+
+    @Column(name = "bulk_order_id", nullable = false)
+    private Long bulkOrderId;
 
     @Column(name = "quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal quantity = BigDecimal.ZERO;

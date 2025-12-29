@@ -1,19 +1,13 @@
 package com.motiveschina.erp.application.service;
 
-import cn.hutool.core.collection.CollectionUtil;
-import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionPlanQuery;
-import com.motiveschina.erp.application.service.support.ProductionPlanManager;
-import com.motiveschina.erp.domain.common.partner.FactoryRepository;
+import com.motiveschina.erp.application.service.manager.ProductionPlanManager;
 import com.motiveschina.erp.domain.plan.production.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.ArrayList;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -25,7 +19,7 @@ public class ProductionPlanService {
     @Transactional(readOnly = true)
     public Page<ProductionPlan> query(ProductionPlanQuery query, Pageable pageable) {
         var filter = ProductionPlanFilter.builder()
-            .salesOrderId(query.getSalesOrderId())
+            .bulkOrderId(query.getBulkOrderId())
             .customerId(query.getCustomerId())
             .styleNo(query.getStyleNo())
             .scheduleCompleted(query.getScheduleCompleted())

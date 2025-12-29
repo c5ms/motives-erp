@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.ProductionScheduleVo;
-import com.motiveschina.erp.application.model.vo.SalesOrderVo;
+import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -28,8 +28,8 @@ public class ProductionContractItemDto {
     @Schema(description = "排产计划ID")
     private Long scheduleId;
 
-    @Schema(description = "销售订单ID")
-    private Long salesOrderId;
+    @Schema(description = "大货订单ID")
+    private Long bulkOrderId;
 
     @Schema(description = "加工单价")
     private BigDecimal unitPrice;
@@ -44,7 +44,7 @@ public class ProductionContractItemDto {
     private BigDecimal totalAmount;
 
     @Schema(description = "订单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private SalesOrderVo salesOrder;
+    private BulkOrderVo bulkOrder;
 
     @Schema(description = "排产计划信息", accessMode = Schema.AccessMode.READ_ONLY)
     private ProductionScheduleVo schedule;

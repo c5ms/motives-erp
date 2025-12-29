@@ -33,7 +33,7 @@ public class PurchaseSettlementService {
     @Transactional(readOnly = true)
     public Page<Settlement> query(PurchaseSettlementQuery query, Pageable pageable) {
         var filter = SettlementFilter.builder()
-            .purchaserId(query.getPurchaserId())
+            .purchaseId(query.getPurchaseId())
             .purchaseContractNo(query.getPurchaseContractNo())
             .type(query.getType())
             .status(query.getStatus())
@@ -179,7 +179,7 @@ public class PurchaseSettlementService {
     @Transactional(readOnly = true)
     public List<PurchaseContractItemFee> getOtherFees(Long settlementId) {
         var settlement = settlementRepository.require(settlementId);
-        return purchaseContractRepository.findById(settlement.getPurchaserId())
+        return purchaseContractRepository.findById(settlement.getPurchaseId())
             .stream()
             .flatMap(c->c.getItems().stream())
             .flatMap(i->i.getFees().stream())

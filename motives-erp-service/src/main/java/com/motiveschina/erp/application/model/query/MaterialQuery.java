@@ -13,7 +13,7 @@ public class MaterialQuery {
     private MaterialCategory category;
 
     @Schema(description = "物料类型")
-    private String subcategory;
+    private String type;
 
     @Schema(description = "物料名称")
     private String name;

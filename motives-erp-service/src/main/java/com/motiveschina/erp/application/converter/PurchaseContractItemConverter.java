@@ -24,7 +24,7 @@ public class PurchaseContractItemConverter {
             return null;
         }
 
-        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
+        var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
         var supplierMaterialConverter = SpringUtil.getBean(SupplierMaterialConverter.class);
         var materialScheduleRepository = SpringUtil.getBean(MaterialScheduleRepository.class);
 
@@ -49,9 +49,8 @@ public class PurchaseContractItemConverter {
             .version(item.getVersion())
             .purchaseContractId(item.getPurchaseContract() != null ? item.getPurchaseContract().getId() : null)
             .scheduleId(item.getScheduleId())
-            .salesOrderId(item.getSalesOrderId())
-            .salesOrder(salesOrderConverter.toVo(item.getSalesOrderId()).orElse(null))
-            .deliveryDate(item.getDeliveryDate())
+            .bulkOrderId(item.getBulkOrderId())
+            .bulkOrder(bulkOrderConverter.toVo(item.getBulkOrderId()).orElse(null))
             .supplierMaterialId(supplierMaterial != null ? supplierMaterial.getId() : null)
             .supplierMaterial(supplierMaterialConverter.toVo(supplierMaterial))
             .quantity(item.getQuantity())
@@ -64,30 +63,65 @@ public class PurchaseContractItemConverter {
             .build();
     }
 
+    public com.motiveschina.erp.application.model.vo.PurchaseContractItemVo toVo(PurchaseContractItem item) {
+        if (item == null) {
+            return null;
+        }
+
+        var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
+        var supplierMaterialConverter = SpringUtil.getBean(SupplierMaterialConverter.class);
+        var materialScheduleRepository = SpringUtil.getBean(MaterialScheduleRepository.class);
+
+        var supplierMaterial = materialScheduleRepository.findById(item.getScheduleId())
+            .map(schedule -> {
+                if (schedule.getSupplierMaterial() != null) {
+                    return schedule.getSupplierMaterial();
+                }
+                if (schedule.getItemLevel() && schedule.getItems() != null && !schedule.getItems().isEmpty()) {
+                    return schedule.getItems().stream()
+                        .filter(scheduleItem -> scheduleItem.getSupplierMaterial() != null)
+                        .findFirst()
+                        .map(MaterialScheduleItem::getSupplierMaterial)
+                        .orElse(null);
+                }
+                return null;
+            })
+            .orElse(null);
+
+        return com.motiveschina.erp.application.model.vo.PurchaseContractItemVo.builder()
+            .id(item.getId())
+            .purchaseContractId(item.getPurchaseContract() != null ? item.getPurchaseContract().getId() : null)
+            .scheduleId(item.getScheduleId())
+            .bulkOrderId(item.getBulkOrderId())
+            .bulkOrder(bulkOrderConverter.toVo(item.getBulkOrderId()).orElse(null))
+            .supplierMaterialId(supplierMaterial != null ? supplierMaterial.getId() : null)
+            .supplierMaterial(supplierMaterialConverter.toVo(supplierMaterial))
+            .quantity(item.getQuantity())
+            .price(item.getPrice())
+            .build();
+    }
 
     public PurchaseContractItemFeeDto toDto(PurchaseContractItemFee fee) {
         if (fee == null) {
             return null;
         }
 
-        var salesOrderConverter = SpringUtil.getBean(SalesOrderConverter.class);
-        var salesOrderVo = Optional.ofNullable(fee.getSalesOrderId())
-            .flatMap(salesOrderConverter::toVo)
+        var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
+        var bulkOrderVo = Optional.ofNullable(fee.getBulkOrderId())
+            .flatMap(bulkOrderConverter::toVo)
             .orElse(null);
-
-        String salesOrderNo = salesOrderVo != null && salesOrderVo.getNo() != null ? salesOrderVo.getNo().toString() : null;
 
         return PurchaseContractItemFeeDto.builder()
             .id(fee.getId())
             .version(fee.getVersion())
-            .salesOrderId(fee.getSalesOrderId())
+            .bulkOrderId(fee.getBulkOrderId())
             .purchaseContractId(fee.getPurchaseContractItem() != null && fee.getPurchaseContractItem().getPurchaseContract() != null ? fee.getPurchaseContractItem().getPurchaseContract().getId() : null)
             .purchaseContractItemId(fee.getPurchaseContractItem() != null ? fee.getPurchaseContractItem().getId() : null)
             .feeType(fee.getFeeType())
             .amount(fee.getAmount())
             .otherFeeDesc(fee.getOtherFeeDesc())
-            .salesOrderNo(salesOrderNo)
-            .salesOrder(salesOrderVo)
+            .bulkOrderNo(bulkOrderVo != null && bulkOrderVo.getNo() != null ? bulkOrderVo.getNo().toString() : null)
+            .bulkOrder(bulkOrderVo)
             .build();
     }
 }

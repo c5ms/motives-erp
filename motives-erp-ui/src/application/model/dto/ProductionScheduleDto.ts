@@ -1,14 +1,14 @@
 import type ProductionScheduleItemDto from "@/application/model/dto/ProductionScheduleItemDto.ts";
 import type FactoryVo from "@/application/model/vo/FactoryVo.ts";
-import type SalesOrderVo from "@/application/model/vo/SalesOrderVo.ts";
+import type BulkOrderVo from "@/application/model/vo/BulkOrderVo.ts";
 
 export default interface ProductionScheduleDto {
   id?: number;
   planId?: number;
-  salesOrderId?: number;
+  bulkOrderId?: number;
   factoryId?: number;
   factory?: FactoryVo;
-  salesOrder?: SalesOrderVo;
+  bulkOrder?: BulkOrderVo;
   quantity?: number;
   deliveryDate?: string;
   fabricArrivalDate?: string;
@@ -17,6 +17,6 @@ export default interface ProductionScheduleDto {
   totalAmount?: number;
   contractId?: number;
   contractNo?: string;
-  contracted?: boolean;
+  contractStatus?: string;
   items?: ProductionScheduleItemDto[];
 }

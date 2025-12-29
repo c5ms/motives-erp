@@ -1,5 +1,5 @@
 import type ProductionPlanVo from "@/application/model/vo/ProductionPlanVo.ts";
-import type SalesOrderVo from "@/application/model/vo/SalesOrderVo.ts";
+import type BulkOrderVo from "@/application/model/vo/BulkOrderVo.ts";
 import type CustomerVo from "@/application/model/vo/CustomerVo.ts";
 import type FactoryVo from "@/application/model/vo/FactoryVo.ts";
 import type ProductionReportItemDto from "@/application/model/dto/ProductionReportItemDto.ts";
@@ -9,8 +9,8 @@ export default interface ProductionReportDto {
   reportDate?: string;
   planId?: number;
   plan?: ProductionPlanVo;
-  salesOrderId?: number;
-  salesOrder?: SalesOrderVo;
+  bulkOrderId?: number;
+  bulkOrder?: BulkOrderVo;
   contractId?: number;
   customerId?: number;
   customer?: CustomerVo;

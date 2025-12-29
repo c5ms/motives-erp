@@ -45,8 +45,8 @@ public class ProductionPlanItem {
     /**
      * 订单明细ID
      */
-    @Column(name = "sales_order_item_id", nullable = false)
-    private Long salesOrderItemId;
+    @Column(name = "bulk_order_item_id", nullable = false)
+    private Long bulkOrderItemId;
 
     public static ProductionPlanItem of(ProductionPlanItemType type, Integer quantity) {
         var item = new ProductionPlanItem();
@@ -56,11 +56,11 @@ public class ProductionPlanItem {
     }
 
     public String key() {
-        return String.format("%s", getSalesOrderItemId());
+        return String.format("%s", getBulkOrderItemId());
     }
 
-    public ProductionPlanItem forSalesOrder(Long orderItemId) {
-        this.salesOrderItemId = orderItemId;
+    public ProductionPlanItem forBulkOrder(Long orderItemId) {
+        this.bulkOrderItemId = orderItemId;
         return this;
     }
 

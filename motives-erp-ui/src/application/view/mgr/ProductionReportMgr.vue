@@ -28,18 +28,18 @@
           <el-table-column label="ID" prop="id" width="80"/>
           <el-table-column label="日期" prop="reportDate" width="110" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="工厂" prop="factory.shortName"/>
-          <el-table-column label="订单编号" prop="salesOrder.no" width="120" v-slot="{row}">
-            <sales-order-detail-link :no="row.salesOrder.no"/>
+          <el-table-column label="订单编号" prop="bulkOrder.no" width="120" v-slot="{row}">
+            <bulk-order-detail-link :no="row.bulkOrder.no"/>
           </el-table-column>
           <el-table-column label="客户订单号" width="150" v-slot="{row}">
-            {{ row.salesOrder?.customerOrderNo || '-' }}{{ row.salesOrder?.customerOrderItemNo ? '-' + row.salesOrder.customerOrderItemNo : '' }}
+            {{ row.bulkOrder?.customerOrderNo || '-' }}{{ row.bulkOrder?.customerOrderItemNo ? '-' + row.bulkOrder.customerOrderItemNo : '' }}
           </el-table-column>
           <el-table-column label="客户" prop="customer.shortName" />
           <el-table-column label="款号" prop="styleNo" width="100"/>
-          <el-table-column label="下单数量" prop="salesOrder.totalQuantity" width="100" align="right" v-slot="{row}">
-            <span class="font-semibold text-gray-700">{{ row.salesOrder?.totalQuantity || 0 }}</span>
+          <el-table-column label="下单数量" prop="bulkOrder.totalQuantity" width="100" align="right" v-slot="{row}">
+            <span class="font-semibold text-gray-700">{{ row.bulkOrder?.totalQuantity || 0 }}</span>
           </el-table-column>
-          <el-table-column label="订单交期" prop="salesOrder.deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="订单交期" prop="bulkOrder.deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="生产数量" prop="quantity" width="100" align="right" v-slot="{row}">
             <span class="font-semibold text-blue-600">{{ row.quantity || 0 }}</span>
           </el-table-column>
@@ -71,8 +71,7 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
 import {SystemFormats} from "@/application/common/const.ts";
 import AppIcon from "@/framework/component/AppIcon.vue";
-import SalesOrderDetailLink from "@/application/view/component/sales-order/SalesOrderDetailLink.vue";
-import FactoryDetailLink from "@/application/view/component/factory/FactoryDetailLink.vue";
+import BulkOrderDetailLink from "@/application/view/component/bulk/BulkOrderDetailLink.vue";
 import AppDateRange from "@/framework/component/AppDateRange.vue";
 
 const reportGrid = useDataGrid<ProductionReportDto>();

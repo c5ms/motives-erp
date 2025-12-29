@@ -13,7 +13,7 @@ import java.util.Objects;
 @Builder
 public class SettlementFilter implements DomainFilter<Settlement> {
 
-    private Long purchaserId;
+    private Long purchaseId;
 
     private String purchaseContractNo;
 
@@ -24,7 +24,7 @@ public class SettlementFilter implements DomainFilter<Settlement> {
     @Override
     public Specification<Settlement> toSpec() {
         return Specifications.query(Settlement.class)
-            .and(Objects.nonNull(purchaserId), (root, query, builder) -> builder.equal(root.get(Settlement.Fields.purchaserId), purchaserId))
+            .and(Objects.nonNull(purchaseId), (root, query, builder) -> builder.equal(root.get(Settlement.Fields.purchaseId), purchaseId))
             .and(StringUtils.isNotBlank(purchaseContractNo), (root, query, builder) -> builder.like(root.get(Settlement.Fields.purchaseContractNo), "%" + purchaseContractNo + "%"))
             .and(Objects.nonNull(type), (root, query, builder) -> builder.equal(root.get(Settlement.Fields.type), type))
             .and(Objects.nonNull(status), (root, query, builder) -> builder.equal(root.get(Settlement.Fields.status), status))

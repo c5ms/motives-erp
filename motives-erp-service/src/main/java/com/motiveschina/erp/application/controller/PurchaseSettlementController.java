@@ -6,7 +6,7 @@ import com.motiveschina.erp.application.model.command.SettlementOrderItemsComman
 import com.motiveschina.erp.application.model.command.SettlementOrderFeeDetailsCommand;
 import com.motiveschina.erp.application.model.command.OtherFeeSettledCommand;
 import com.motiveschina.erp.application.model.dto.*;
-import com.motiveschina.erp.application.model.vo.SalesOrderVo;
+import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
 import com.motiveschina.erp.application.service.PurchaseSettlementService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -131,9 +131,9 @@ public class PurchaseSettlementController {
         purchaseSettlementService.deleteOrderFeeDetails(settlementId, settlementOrderId, detailIds);
     }
 
-    @Operation(summary = "查询结算关联的销售订单列表")
+    @Operation(summary = "查询结算关联的大货订单列表")
     @GetMapping("purchaseSettlement.salesOrders")
-    public List<SalesOrderVo> salesOrders(@Parameter(description = "结算项ID") @RequestParam Long settlementId) {
+    public List<BulkOrderVo> salesOrders(@Parameter(description = "结算项ID") @RequestParam Long settlementId) {
         var salesOrderIds = purchaseSettlementService.getSettlementSalesOrderIds(settlementId);
         return purchaseSettlementConverter.toSalesOrderVo(salesOrderIds);
     }

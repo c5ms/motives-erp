@@ -14,7 +14,7 @@ import java.util.Objects;
 public final class ProductionReportFilter implements DomainFilter<ProductionReport> {
 
     private Long planId;
-    private Long salesOrderId;
+    private Long bulkOrderId;
     private Long contractId;
     private Long customerId;
     private String styleNo;
@@ -25,7 +25,7 @@ public final class ProductionReportFilter implements DomainFilter<ProductionRepo
     public Specification<ProductionReport> toSpec() {
         return Specifications.query(ProductionReport.class)
             .and(Objects.nonNull(planId), (root, query, builder) -> builder.equal(root.get(ProductionReport.Fields.plan).get("id"), planId))
-            .and(Objects.nonNull(salesOrderId), (root, query, builder) -> builder.equal(root.get(ProductionReport.Fields.salesOrderId), salesOrderId))
+            .and(Objects.nonNull(bulkOrderId), (root, query, builder) -> builder.equal(root.get(ProductionReport.Fields.bulkOrderId), bulkOrderId))
             .and(Objects.nonNull(contractId), (root, query, builder) -> builder.equal(root.get(ProductionReport.Fields.contractId), contractId))
             .and(Objects.nonNull(customerId), (root, query, builder) -> builder.equal(root.get(ProductionReport.Fields.customer).get("id"), customerId))
             .and(Objects.nonNull(styleNo), (root, query, builder) -> builder.equal(root.get(ProductionReport.Fields.styleNo), styleNo))

@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.query.MaterialPlanQuery;
-import com.motiveschina.erp.application.service.support.MaterialPlanManager;
+import com.motiveschina.erp.application.service.manager.MaterialPlanManager;
 import com.motiveschina.erp.domain.plan.material.MaterialPlan;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanFilter;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanRepository;
@@ -24,8 +24,8 @@ public class MaterialPlanService {
             .customerId(query.getCustomerId())
             .styleNo(query.getStyleNo())
             .materialName(query.getMaterialName())
-            .salesOrderId(query.getSalesOrderId())
-            .salesOrderMaterialId(query.getSalesOrderMaterialId())
+            .bulkOrderId(query.getBulkOrderId())
+            .bulkMaterialId(query.getBulkMaterialId())
             .purchaseCompleted(query.getPurchaseCompleted())
             .build();
         return materialPlanRepository.query(filter, pageable);
