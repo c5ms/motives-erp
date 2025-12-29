@@ -91,13 +91,13 @@ public class PurchaseSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public SettlementOrder createOrder(SettlementOrderCommand command) {
         var settlement = settlementRepository.require(command.getSettlementId());
-
         var items = settlement.getItems() == null? new ArrayList<SettlementItem>() : settlement.getItems();
-
         var order = settlement.createOrder(items);
-
         settlementRepository.save(settlement);
-        return order;
+        return settlement.getOrders()
+            .stream().filter(o -> o.getNo().equals(order.getNo()))
+            .findFirst()
+            .get();
     }
 
     @Transactional(rollbackFor = Exception.class)

@@ -136,11 +136,9 @@ import AppPage from "@/framework/component/AppPage.vue";
 import type PurchaseSettlementDto from "@/application/model/dto/PurchaseSettlementDto";
 import type PurchaseSettlementItemDto from "@/application/model/dto/PurchaseSettlementItemDto";
 import type PurchaseSettlementOtherFeeDto from "@/application/model/dto/PurchaseSettlementOtherFeeDto";
-import type SettlementOrderDto from "@/application/model/dto/SettlementOrderDto";
 import purchaseSettlementApi from "@/application/api/purchaseSettlementApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {Check, FileText} from "@icon-park/vue-next";
-import {ElIcon} from "element-plus";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
@@ -151,6 +149,7 @@ import PurchaseSettlementOtherFeeItems from "@/application/view/component/settle
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import SettlementOrderStatus from "@/application/model/enums/SettlementOrderStatus.ts";
 import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
+import PurchaseSettlementFeeDetails from "@/application/view/component/settlement/PurchaseSettlementFeeDetails.vue";
 
 const props = defineProps<{
   id: number;

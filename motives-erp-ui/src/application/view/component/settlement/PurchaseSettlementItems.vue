@@ -197,10 +197,10 @@ const summaryMethod = ({columns, data}: { columns: any[]; data: EditableItem<Pur
     const columnLabel = column.label
     if (column.property === 'item.settledQuantity') {
       const total = data.reduce((sum, row) => sum + (row.item.settledQuantity ?? 0), 0)
-      sums[index] = total
+      sums[index] = Number(total.toFixed(2))
     } else if (column.property === 'item.quantity') {
       const total = data.reduce((sum, row) => sum + (row.item.quantity ?? 0), 0)
-      sums[index] = total
+      sums[index] = Number(total.toFixed(2))
     } else if (column.property === 'purchaseTotalAmount') {
       const totalAmount = data.reduce((sum, row) => {
         const price = row.item.price || 0
@@ -210,7 +210,7 @@ const summaryMethod = ({columns, data}: { columns: any[]; data: EditableItem<Pur
       sums[index] = formatMoney(totalAmount)
     } else if (columnLabel === '结算数量' && column.property === 'item.adjustedQuantity') {
       const total = data.reduce((sum, row) => sum + (row.item.adjustedQuantity ?? 0), 0)
-      sums[index] = total
+      sums[index] = Number(total.toFixed(2))
     } else if (columnLabel === '结算金额') {
       const totalAmount = data.reduce((sum, row) => {
         const price = row.item.adjustedPrice ?? 0

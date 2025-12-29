@@ -37,8 +37,7 @@ import java.util.stream.Collectors;
 public class PurchaseContract extends AbstractDomainRoot {
 
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "采购合同状态无效");
-    public static final ErrorCode PURCHASE_CONTRACT_NOT_EXIST = SimpleErrorCode.of("PURCHASE_CONTRACT_NOT_EXIST", "采购合同不存在");
-
+    public static final ErrorCode INVALID_INFO = SimpleErrorCode.of("INVALID_INFO", "合同信息不完整");
 
     @Convert(converter = NoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
@@ -180,7 +179,7 @@ public class PurchaseContract extends AbstractDomainRoot {
 
     public void submit() {
         AssertionUtils.must(this.status == PurchaseContractStatus.DRAFT || this.status == PurchaseContractStatus.REVOKED, INVALID_STATUS);
-        AssertionUtils.must(isCompleted(), INVALID_STATUS.message("合同信息不完整"));
+        AssertionUtils.must(isCompleted(), INVALID_INFO);
         this.status = PurchaseContractStatus.EFFECTIVE;
     }
 
