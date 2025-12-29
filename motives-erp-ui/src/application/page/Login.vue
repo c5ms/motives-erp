@@ -31,20 +31,6 @@ const loginByDingDing = () => {
   DingDingService.redirectToLogin()
 }
 
-onMounted(async () => {
-  if (DingDingService.isDingLoginProcessing()) {
-    try {
-      isLoading.value = true
-      const code = DingDingService.getDingLoginCode();
-      await auth.loginByDingDing(code)
-      await auth.load()
-    } finally {
-      DingDingService.afterLogin()
-    }
-    return
-  }
-})
-
 </script>
 
 <style>

@@ -30,14 +30,14 @@ import application from "@/application/AppDescriptor.ts";
 import Login from "@/application/page/Login.vue";
 import bizDictionaryManager from "@/application/model/dictionary/BizDictionaryLoader.ts";
 import {useAuthentication} from "@/application/store/AuthStore.ts";
-import {useRoute, useRouter} from "vue-router";
-
+import DingDingService from "@/application/service/DingDingService.ts";
 
 const auth = useAuthentication()
 const state = reactive({
   isLoading: true,
   err: null as any
 })
+
 
 const initialize = async () => {
   state.isLoading = true
@@ -46,10 +46,21 @@ const initialize = async () => {
     // 加载业务字典
     await bizDictionaryManager.load()
 
-    // 读取用户身份
-    if (application.useAuth) {
-      await auth.load()
+    // 检查是否是在钉钉登录中
+    if (DingDingService.isDingLoginProcessing()) {
+      try {
+        state.isLoading = true
+        const code = DingDingService.getDingLoginCode();
+        await auth.loginByDingDing(code)
+        await auth.load()
+      } finally {
+        DingDingService.afterLogin()
+      }
+      return
     }
+
+    // 读取用户身份
+    await auth.load()
 
   } catch (e) {
     state.err = e

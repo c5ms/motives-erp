@@ -26,7 +26,6 @@ export function afterLogin() {
   history.replaceState(null, document.title, newUrl);
 }
 
-
 export default {
   redirectToLogin,
   getDingLoginCode,
