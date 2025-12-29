@@ -32,7 +32,7 @@ import PurchaseContractMgr from "@/application/view/mgr/PurchaseContractMgr.vue"
 import UserMgr from "@/application/view/mgr/UserMgr.vue";
 
 export default createApplication({
-  useAuth: true,
+  useAuth: false,
   noDevMenu: import.meta.env.PROD || false,
   home: Analysis,
   main: Main,
