@@ -148,7 +148,7 @@ public class PurchaseSettlementService {
                 detail.setSettlementOrderId(order.getId());
                 orderItem.getFeeDetails().add(detail);
             }
-            detail.setSalesOrderId(itemCommand.getSalesOrderId());
+            detail.setBulkOrderId(itemCommand.getBulkOrderId());
             detail.setName(itemCommand.getName());
             detail.setType(itemCommand.getType());
             detail.setFee(itemCommand.getFee());
@@ -174,10 +174,10 @@ public class PurchaseSettlementService {
     }
 
     @Transactional(readOnly = true)
-    public List<Long> getSettlementSalesOrderIds(Long settlementId) {
+    public List<Long> getSettlementBulkOrderIds(Long settlementId) {
         var settlement = settlementRepository.require(settlementId);
         return settlement.getItems().stream()
-            .map(SettlementItem::getSalesOrderId)
+            .map(SettlementItem::getBulkOrderId)
             .distinct()
             .toList();
     }

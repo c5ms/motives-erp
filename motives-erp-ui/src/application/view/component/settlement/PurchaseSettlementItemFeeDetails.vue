@@ -67,7 +67,7 @@ const props = defineProps<{
   settlement: PurchaseSettlementDto;
   settlementOrderId: number;
   settlementOrderItemId: number;
-  salesOrderId?: number;
+  bulkOrderId?: number;
 }>()
 
 const loading = useLoading()
@@ -170,7 +170,7 @@ const saveAll = async () => {
         items: changed.map((item: SettlementOrderFeeDetailDto) => ({
           id: item.id ?? undefined,
           settlementOrderItemId: props.settlementOrderItemId,
-          salesOrderId: item.salesOrderId ?? props.salesOrderId!,
+          bulkOrderId: item.bulkOrderId ?? props.bulkOrderId!,
           name: item.name!,
           type: item.type!,
           fee: item.fee!,
@@ -197,7 +197,7 @@ const saveAll = async () => {
 const handleAdd = () => {
   const newFee: SettlementOrderFeeDetailDto = {
     settlementOrderItemId: props.settlementOrderItemId,
-    salesOrderId: props.salesOrderId,
+    bulkOrderId: props.bulkOrderId,
     name: '',
     type: SettlementOrderFeeDetailType.DEDUCTION.name,
     fee: 0,

@@ -93,7 +93,7 @@ public class SettlementManager {
 
     private SettlementItem buildItem(Settlement settlement, PurchaseContractSummary item) {
         SettlementItem settlementItem = new SettlementItem();
-        settlementItem.setSalesOrderId(item.getBulkOrderId());
+        settlementItem.setBulkOrderId(item.getBulkOrderId());
         settlementItem.setSettlement(settlement);
         settlementItem.setPurchaseItemId(item.getId());
         settlementItem.setSettledQuantity(BigDecimal.ZERO);

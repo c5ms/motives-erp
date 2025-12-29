@@ -33,8 +33,8 @@ public class SettlementOrderFeeDetail extends AbstractDomainRoot {
     /**
      * 大货订单号
      */
-    @Column(name = "sales_order_id")
-    private Long salesOrderId;
+    @Column(name = "bulk_order_id")
+    private Long bulkOrderId;
 
     /**
      * 费用类型

@@ -4,7 +4,7 @@ import type BulkOrderVo from "../vo/BulkOrderVo.ts";
 export default interface PurchaseSettlementItemDto {
   id?: number;
   settlementId?: number;
-  salesOrderId?: number;
+  bulkOrderId?: number;
   settlementOrderId?: number;
   purchaseItemId?: number;
   quantity?: number | null;

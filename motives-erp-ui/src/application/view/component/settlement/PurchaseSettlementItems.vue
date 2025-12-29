@@ -17,10 +17,6 @@
                 native-scrollbar>
         <el-table-column label="订单编号" prop="item.bulkOrder.no" width="120" fixed="left" v-slot="{row}">
           <span>{{ row.item.bulkOrder?.no || '-' }}</span>
-        <el-table-column type="expand" width="50" fixed="left" v-slot="{row}">
-          <div class="p-3 w-256 bg-blue-50" v-if="row.item.settlementOrderItemId">
-            <purchase-settlement-item-fee-details :settlement="settlement" :settlement-order-id="settlementOrderId!" :settlement-order-item-id="row.item.settlementOrderItemId!" :sales-order-id="row.item.salesOrderId" @saved="handleFeeDetailsSaved"/>
-          </div>
         </el-table-column>
         <el-table-column label="款号" prop="item.bulkOrder.styleNo" width="120" fixed="left" v-slot="{row}">
           <span>{{ row.item.bulkOrder?.styleNo || '-' }}</span>
@@ -94,7 +90,6 @@ import {computed, toRefs, watch} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type PurchaseSettlementDto from "@/application/model/dto/PurchaseSettlementDto";
 import type PurchaseSettlementItemDto from "@/application/model/dto/PurchaseSettlementItemDto";
-import type SettlementOrderDto from "@/application/model/dto/SettlementOrderDto";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
@@ -263,7 +258,7 @@ const saveAll = async () => {
       items: validItems.map((item: PurchaseSettlementItemDto) => ({
         id: item.settlementOrderItemId ?? undefined,
         purchaseItemId: item.purchaseItemId!,
-        salesOrderId: item.salesOrderId,
+        bulkOrderId: item.bulkOrderId,
         price: item.adjustedPrice!,
         quantity: item.adjustedQuantity!,
         remark: item.adjustedRemark ?? undefined

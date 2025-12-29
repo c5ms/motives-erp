@@ -231,7 +231,7 @@ public class Settlement extends AbstractDomainRoot {
 
         Optional.ofNullable(items)
             .ifPresent(s -> s.forEach((var item) ->
-                order.createItem(item.getSalesOrderId(), item.getPurchaseItemId())
+                order.createItem(item.getBulkOrderId(), item.getPurchaseItemId())
             ));
             this.orders.add(order);
         return order;

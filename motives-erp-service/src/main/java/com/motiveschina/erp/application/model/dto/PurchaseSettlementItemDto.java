@@ -24,7 +24,7 @@ public class PurchaseSettlementItemDto {
     private Long settlementId;
 
     @Schema(description = "大货订单ID")
-    private Long salesOrderId;
+    private Long bulkOrderId;
 
     @Schema(description = "采购明细ID")
     private Long purchaseItemId;

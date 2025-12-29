@@ -118,13 +118,13 @@ public class PurchaseSettlementConverter {
                 var builder = PurchaseSettlementItemDto.builder()
                     .id(item.getId())
                     .settlementId(settlement.getId())
-                    .salesOrderId(item.getSalesOrderId())
+                    .bulkOrderId(item.getBulkOrderId())
                     .purchaseItemId(item.getPurchaseItemId())
                     .settledQuantity(item.getSettledQuantity())
                     .quantity(summary != null ? summary.getQuantity() : null)
                     .price(summary != null ? summary.getPrice() : null)
                     .supplierMaterial(summary != null && summary.getSupplierMaterial() != null ? supplierMaterialConverter.toVo(summary.getSupplierMaterial()) : null)
-                    .salesOrder(item.getSalesOrderId() != null ? bulkOrderConverter.toVo(item.getSalesOrderId()).orElse(null) : null);
+                    .salesOrder(item.getBulkOrderId() != null ? bulkOrderConverter.toVo(item.getBulkOrderId()).orElse(null) : null);
 
                 if (settlementOrderId != null && item.getPurchaseItemId() != null) {
                     var orderItem = orderItemMap.get(item.getPurchaseItemId());
@@ -177,7 +177,7 @@ public class PurchaseSettlementConverter {
             .version(detail.getVersion())
             .settlementOrderId(detail.getSettlementOrderId())
             .settlementOrderItemId(detail.getSettlementOrderItem() != null ? detail.getSettlementOrderItem().getId() : null)
-            .salesOrderId(detail.getSalesOrderId())
+            .bulkOrderId(detail.getBulkOrderId())
             .name(detail.getName())
             .type(detail.getType())
             .fee(detail.getFee())
@@ -185,12 +185,12 @@ public class PurchaseSettlementConverter {
             .build();
     }
 
-    public List<BulkOrderVo> toSalesOrderVo(List<Long> salesOrderIds) {
-        if (salesOrderIds == null || salesOrderIds.isEmpty()) {
+    public List<BulkOrderVo> toBulkOrderVo(List<Long> bulkOrderIds) {
+        if (bulkOrderIds == null || bulkOrderIds.isEmpty()) {
             return Collections.emptyList();
         }
-        var salesOrders = bulkOrderRepository.findAllById(salesOrderIds);
-        return salesOrders.stream()
+        var bulkOrders = bulkOrderRepository.findAllById(bulkOrderIds);
+        return bulkOrders.stream()
             .map(bulkOrderConverter::toVo)
             .collect(Collectors.toList());
     }

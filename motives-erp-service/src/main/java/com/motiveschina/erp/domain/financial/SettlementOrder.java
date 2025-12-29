@@ -180,11 +180,11 @@ public class SettlementOrder extends AbstractDomainRoot {
     }
 
 
-    public void createItem(Long salesOrderId,Long purchaseItemId) {
+    public void createItem(Long bulkOrderId,Long purchaseItemId) {
         var item = new SettlementOrderItem();
         item.setSettlementOrder(this);
         item.setPurchaseItemId(purchaseItemId);
-        item.setSalesOrderId(salesOrderId);
+        item.setBulkOrderId(bulkOrderId);
         item.setPrice(BigDecimal.ZERO);
         item.setQuantity(BigDecimal.ZERO);
         item.setTotalAmount(BigDecimal.ZERO);
@@ -205,7 +205,7 @@ public class SettlementOrder extends AbstractDomainRoot {
             var item = existingItemMapById.get(itemCommand.getId());
             AssertionUtils.must(item != null, INVALID_DATA);
             item.setPurchaseItemId(itemCommand.getPurchaseItemId());
-            item.setSalesOrderId(itemCommand.getSalesOrderId());
+            item.setBulkOrderId(itemCommand.getBulkOrderId());
             item.setPrice(itemCommand.getPrice());
             item.setQuantity(itemCommand.getQuantity());
             item.setTotalAmount(itemCommand.getPrice().multiply(itemCommand.getQuantity()));
