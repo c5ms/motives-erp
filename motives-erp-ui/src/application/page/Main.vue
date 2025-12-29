@@ -11,24 +11,16 @@
               </div>
               <div class="app-header-right">
                 <div class="app-search">
-                  <el-config-provider :size="size">
-                    <div class="w-64">
-                      <el-input :size="size" v-model="state.search" class="outline-0" placeholder="订单号，出运单号，采购单号 ..." @keydown.enter="handleSearch">
-                        <template #suffix>
-                          <app-icon :icon="Search"/>
-                        </template>
-                      </el-input>
-                    </div>
-                  </el-config-provider>
+                  <!--todo 这里放搜索框-->
                 </div>
 
                 <div class="app-tool-notify">
-                  <el-badge :value="12" type="warning">
-                    <app-icon :icon="Remind" class="app-tool-menu"/>
-                  </el-badge>
+                  <!--todo 这里放通知框-->
                 </div>
 
-                <app-icon :icon="Setting" class="app-tool-menu"/>
+                <div class="app-tool-notify">
+                  <!--todo 这里放通知框-->
+                </div>
 
                 <div class="app-user">
                   <div class=" font-medium flex justify-center items-center space-x-4" v-if="!auth.isAnonymous">
@@ -80,7 +72,7 @@
 import AppIcon from "@/framework/component/AppIcon.vue";
 import zhCn from 'element-plus/es/locale/lang/zh-cn.mjs'
 import {reactive, ref} from "vue";
-import {IndentLeft, Remind, Search, Setting} from '@icon-park/vue-next'
+import {IndentLeft, Setting} from '@icon-park/vue-next'
 import assets from "@/application/assets";
 import AppAdminLayout from "@/framework/component/AppAdminLayout.vue";
 import application from '@/application/AppDescriptor.ts'
