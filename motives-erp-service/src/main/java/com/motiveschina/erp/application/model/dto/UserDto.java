@@ -46,6 +46,7 @@ public class UserDto {
     @Schema(description = "部门ID")
     private Long departmentId;
 
+    @Builder.Default
     @Schema(description = "是否启用")
     private Boolean enabled = true;
 

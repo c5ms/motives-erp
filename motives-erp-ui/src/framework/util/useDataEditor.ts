@@ -6,9 +6,9 @@ interface EditorData {
   id?: any
 }
 
-export class UseDataEditor<D> {
-  original: D & EditorData = {} as D & EditorData
-  data: D & EditorData = {} as D & EditorData
+export class UseDataEditor<D extends EditorData> {
+  original: D = {} as D
+  data: D = {} as D
   isVisible: boolean = false
   isWriting: boolean = false
   isReading: boolean = false
@@ -81,13 +81,13 @@ export class UseDataEditor<D> {
     this.setLog(Message.success(message))
   }
 
-  private setLog(log: Message) {
+  setLog(log: Message) {
     this.log = log;
   }
 
 }
 
-export default function useDataEditor<D = any>(data: D | null = null): UseDataEditor<D> {
+export default function useDataEditor<D extends EditorData>(data: D | null = null): UseDataEditor<D> {
   const editor = reactive(new UseDataEditor<D>())
   if (data) {
     editor.edit(data)

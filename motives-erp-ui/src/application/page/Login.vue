@@ -2,92 +2,38 @@
 
   <div class="login-page-modal">
     <div class="login-background">
-      <div class="login-card">
+      <div class="login-card" v-loading="isLoading" element-loading-text="安全认证中">
         <div class="login-header">
           <img :src="assets.logo" class="login-logo" alt="Logo">
           <h1 class="login-title">欢迎登录</h1>
           <p class="login-subtitle">蒙蒂夫企业资源管理系统</p>
         </div>
-        <el-form ref="loginFormRef"
-                 :model="loginForm"
-                 :rules="loginRules"
-                 class="login-form"
-                 @keyup.enter="handleLogin">
-          <el-form-item prop="username">
-            <el-input v-model="loginForm.username"
-                      placeholder="请输入用户名"
-                      size="large"
-                      :prefix-icon="User"/>
-          </el-form-item>
-
-          <el-form-item prop="password">
-            <el-input v-model="loginForm.password"
-                      type="password"
-                      placeholder="请输入密码"
-                      size="large"
-                      :prefix-icon="Lock"
-                      show-password/>
-          </el-form-item>
-
-          <el-form-item>
-            <el-button type="primary"
-                       size="large"
-                       class="login-button"
-                       :loading="auth.isLoading"
-                       @click="handleLogin">登录
-            </el-button>
-          </el-form-item>
-        </el-form>
+        <div class="text-center justify-center items-center">
+          <el-button type="primary" class="w-24 h-24 " @click="loginByDingDing()">钉钉登入</el-button>
+        </div>
       </div>
+
     </div>
   </div>
 
 </template>
 
 <script lang="ts" setup>
-import {reactive, ref} from 'vue'
-import type {FormInstance, FormRules} from 'element-plus'
-import {Lock, User} from '@icon-park/vue-next'
+import {onMounted, ref} from 'vue'
 import assets from '@/application/assets'
-import Notifier from "@/framework/util/Notifier.ts";
-import auth from "@/application/store/AuthStore.ts";
-import type LoginCommand from "@/application/model/command/LoginCommand.ts";
+import DingDingService from "@/application/service/DingDingService.ts";
+import {useAuthentication} from "@/application/store/AuthStore.ts";
 
-const loginFormRef = ref<FormInstance>()
+const isLoading = ref(false);
+const auth = useAuthentication()
 
-const loginForm = reactive<LoginCommand>({
-  username: 'test1',
-  password: '111111'
-})
-
-const loginRules: FormRules = {
-  username: [
-    {required: true, message: '请输入用户名', trigger: 'blur'}
-  ],
-  password: [
-    {required: true, message: '请输入密码', trigger: 'blur'},
-    {min: 6, message: '密码长度不能少于6位', trigger: 'blur'}
-  ]
+const loginByDingDing = () => {
+  DingDingService.redirectToLogin()
 }
-
-const handleLogin = async () => {
-  if (!loginFormRef.value) return
-
-  await loginFormRef.value.validate()
-
-  const result = await auth.login(loginForm)
-  if (result.ok) {
-    await auth.load()
-    Notifier.messageSuccess("登录成功")
-  } else {
-    Notifier.messageWarning("用户名/密码错误，请重试")
-  }
-}
-
 
 </script>
 
-<style scoped>
+<style>
 @reference "tailwindcss";
 
 .login-page-modal {
@@ -123,10 +69,5 @@ const handleLogin = async () => {
   @apply space-y-6;
 }
 
-.login-button {
-  @apply w-full h-12 text-lg font-medium;
-  border: none;
-}
 
-
-</style> 
+</style>
