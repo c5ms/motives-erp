@@ -4,30 +4,40 @@
       <span>排产项目</span>
     </template>
     <template #buttons>
+      <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="handleSaveItems" v-if="isAnyEditing">保存</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Edit" @click="startEditAll()" v-if="!isAnyEditing && permissions.edit()">编辑</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="handleCancelEdit" v-if="isAnyEditing">取消</el-button>
       <el-button type="primary" :loading="loading.isLoading" :icon="Plan" @click="handleAddSchedule()" :disabled="!permissions.add()">添加排产</el-button>
     </template>
-    <el-table :data="items" border empty-text="暂无合同项目" native-scrollbar row-key="id" show-overflow-tooltip>
-      <el-table-column label="排产ID" prop="scheduleId" width="100" align="right"/>
-      <el-table-column label="订单编号" prop="bulkOrder.no" width="120" v-slot="{row}">
-        <bulk-order-detail-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
+    <el-table :data="editableItems" border empty-text="暂无合同项目" native-scrollbar row-key="item.id" show-overflow-tooltip @row-dblclick="handleRowDblClick">
+      <el-table-column label="排产ID" prop="item.scheduleId" width="100" align="right"/>
+      <el-table-column label="订单编号" prop="item.bulkOrder.no" width="120" v-slot="{row}">
+        <bulk-order-detail-link v-if="row.item.bulkOrder?.no" :no="row.item.bulkOrder.no"/>
       </el-table-column>
       <el-table-column label="客户订单号" width="150" v-slot="{row}">
-        {{ row.bulkOrder?.customerOrderNo }}{{ row.bulkOrder?.customerOrderItemNo ? '-' + row.bulkOrder.customerOrderItemNo : '' }}
+        {{ row.item.bulkOrder?.customerOrderNo }}{{ row.item.bulkOrder?.customerOrderItemNo ? '-' + row.item.bulkOrder.customerOrderItemNo : '' }}
       </el-table-column>
-      <el-table-column label="款号" prop="bulkOrder.styleNo" width="100"/>
-      <el-table-column label="订单交期" prop="bulkOrder.deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-      <el-table-column label="订单数量" prop="bulkOrder.totalQuantity" width="100" align="right"/>
-      <el-table-column label="工厂交期" prop="schedule.deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-      <el-table-column label="结算单价" width="120" v-slot="{row}" align="right">
-        {{ row.unitPrice ? utils.formatter.money(row.unitPrice) : '' }}
+      <el-table-column label="款号" prop="item.bulkOrder.styleNo" width="100"/>
+      <el-table-column label="订单交期" prop="item.bulkOrder.deliveryDate" width="100" align="center" :formatter="formatOrderDeliveryDate"/>
+      <el-table-column label="订单数量" prop="item.bulkOrder.totalQuantity" width="100" align="right"/>
+      <el-table-column label="工厂交期" prop="item.schedule.deliveryDate" width="100" align="center" :formatter="formatScheduleDeliveryDate"/>
+      <el-table-column label="结算单价" width="140" v-slot="{row}" align="right">
+        <inline-editor v-if="row.isEditing && permissions.edit()" v-model="row.item.unitPrice" type="number" :precision="2" :is-editing="row.isEditing && permissions.edit()" @change="handleUnitPriceChange(row)"/>
+        <span v-else-if="row.item.unitPrice && props.paymentCurrency">{{ utils.formatter.money(row.item.unitPrice, {currency: props.paymentCurrency}) }}</span>
+        <span v-else>-</span>
       </el-table-column>
-      <el-table-column label="结算币种" prop="currency" width="80" align="center"/>
-      <el-table-column label="生产数量" prop="quantity" width="100" align="right"/>
+      <el-table-column label="结算币种" width="80" align="center" v-slot="{row}">
+        <app-dict-render :dictionary="BizDictionary.Currency" :value="props.paymentCurrency"/>
+      </el-table-column>
+      <el-table-column label="生产数量" prop="item.quantity" width="100" align="right"/>
       <el-table-column label="总金额" width="120" v-slot="{row}" align="right">
-        {{ row.totalAmount ? utils.formatter.money(row.totalAmount,{currency: row.currency}) : '' }}
+        {{ row.item.totalAmount && props.paymentCurrency ? utils.formatter.money(row.item.totalAmount,{currency: props.paymentCurrency}) : '' }}
       </el-table-column>
-      <el-table-column label="操作" width="100" fixed="right" align="center" v-slot="{row}">
-        <el-button type="danger" :icon="Delete" @click="handleDeleteItem(row)" :loading="loading.isLoading" :disabled="!permissions.delete(row)">删除</el-button>
+      <el-table-column label="操作" width="160" fixed="right" align="center" v-slot="{row}">
+        <el-button-group>
+          <el-button type="primary" :icon="Edit" @click="startEdit(row)" :disabled="row.isEditing || !permissions.edit()"/>
+          <el-button type="danger" :icon="Delete" @click="handleDeleteItem(row.item)" :loading="loading.isLoading" :disabled="!permissions.delete(row.item)">删除</el-button>
+        </el-button-group>
       </el-table-column>
     </el-table>
     <div class="mt-2 text-right bg-white p-2">
@@ -80,10 +90,12 @@
 
 <script setup lang="ts">
 import {computed, ref, useTemplateRef, watch} from "vue";
-import {Delete, List, Plan, Refresh} from "@icon-park/vue-next";
+import {Back, Check, Delete, Edit, List, Plan, Refresh} from "@icon-park/vue-next";
+import {useArrayEditor, EditableItem} from "@/framework/util/useArrayEditor.ts";
+import XEUtils from "xe-utils";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import type {ProductionContractItemDto} from "@/application/model/dto/ProductionContractItemDto.ts";
+import type ProductionContractItemDto from "@/application/model/dto/ProductionContractItemDto.ts";
 import productionContractApi from "@/application/api/productionContractApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
@@ -96,15 +108,21 @@ import ProductionContractStatus from "@/application/model/enums/ProductionContra
 import utils from "@/framework/util/Utils.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import BulkOrderDetailLink from "@/application/view/component/bulk/BulkOrderDetailLink.vue";
+import InlineEditor from "@/application/view/component/common/InlineEditor.vue";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
 
 const props = defineProps<{
   items: ProductionContractItemDto[];
   contractId?: number;
   contractStatus?: string;
+  paymentCurrency?: string;
 }>()
 
 const permissions = {
   add() {
+    return props.contractStatus === ProductionContractStatus.DRAFT.name || props.contractStatus === ProductionContractStatus.REVOKED.name;
+  },
+  edit() {
     return props.contractStatus === ProductionContractStatus.DRAFT.name || props.contractStatus === ProductionContractStatus.REVOKED.name;
   },
   delete(item: ProductionContractItemDto) {
@@ -112,37 +130,123 @@ const permissions = {
   }
 }
 
+const {
+  markChanged,
+  restore,
+  getChangedItems,
+  merge,
+  initial,
+  editableItems,
+  isAnyChange,
+  startEditAll,
+  startEdit,
+  isAnyEditing
+} = useArrayEditor<ProductionContractItemDto>(props.items || [])
+
+watch(() => props.items, (newItems) => {
+  initial(newItems || [])
+}, {deep: true})
+
+const handleUnitPriceChange = (row: EditableItem<ProductionContractItemDto>) => {
+  const unitPrice = row.item.unitPrice || 0
+  const quantity = row.item.quantity || 0
+  row.item.totalAmount = Math.round(unitPrice * quantity * 100) / 100
+  markChanged(row)
+}
+
+const handleRowDblClick = (row: EditableItem<ProductionContractItemDto>) => {
+  if (permissions.edit() && !row.isEditing) {
+    startEdit(row)
+  }
+}
+
+const formatOrderDeliveryDate = (row: EditableItem<ProductionContractItemDto>, column: any, cellValue: any) => {
+  const date = row.item.bulkOrder?.deliveryDate
+  if (!date) {
+    return '-'
+  }
+  return utils.formatter.date(date, SystemFormats.date)
+}
+
+const formatScheduleDeliveryDate = (row: EditableItem<ProductionContractItemDto>, column: any, cellValue: any) => {
+  const date = row.item.schedule?.deliveryDate
+  if (!date) {
+    return '-'
+  }
+  return utils.formatter.date(date, SystemFormats.date)
+}
+
+const handleSaveItems = async () => {
+  if (!permissions.edit()) {
+    Notifier.messageWarning('合同已生效，不允许修改')
+    return
+  }
+  if (!props.contractId) {
+    Notifier.messageWarning('请先保存合同')
+    return
+  }
+  const {changed} = getChangedItems()
+  if (changed.length === 0) {
+    Notifier.messageWarning('没有需要保存的修改')
+    return
+  }
+  try {
+    loading.startLoading()
+    const saved = await productionContractApi.updateItems(props.contractId, changed)
+    merge()
+    Notifier.messageSuccess('保存成功')
+    emits('saved')
+  } catch (error) {
+    console.error('保存失败:', error)
+    Notifier.messageError('保存失败')
+  } finally {
+    loading.finishLoading()
+  }
+}
+
+const handleCancelEdit = async () => {
+  if (isAnyChange.value) {
+    await Notifier.messageConfirm('您有未保存的修改，确认要取消吗？')
+  }
+  restore()
+}
+
 const totalQuantity = computed(() => {
-  if (!props.items || !Array.isArray(props.items)) {
+  if (!editableItems || editableItems.length === 0) {
     return 0
   }
-  return props.items.reduce((sum, item) => sum + (item.quantity || 0), 0)
+  return editableItems
+    .filter((item: EditableItem<ProductionContractItemDto>) => !item.isDeleted)
+    .reduce((sum: number, editableItem: EditableItem<ProductionContractItemDto>) => sum + (editableItem.item.quantity || 0), 0)
 })
 
 const amountByCurrency = computed(() => {
-  const currencyMap = new Map<string, number>()
+  const paymentCurrency = props.paymentCurrency || 'CNY'
   
-  if (!props.items || !Array.isArray(props.items)) {
+  if (!editableItems || editableItems.length === 0) {
     return []
   }
   
-  for (const item of props.items) {
-    const amount = item.totalAmount || 0
-    const currency = item.currency || 'CNY'
-    const currentAmount = currencyMap.get(currency) || 0
-    currencyMap.set(currency, currentAmount + amount)
+  let totalAmount = 0
+  for (const editableItem of editableItems) {
+    if (editableItem.isDeleted) {
+      continue
+    }
+    const item = editableItem.item
+    totalAmount += (item.totalAmount || 0)
   }
   
-  return Array.from(currencyMap.entries()).map(([currency, amount]) => ({
-    currency,
-    amount,
-    formatted: utils.formatter.money(amount, {currency, digits: 2})
-  }))
+  return [{
+    currency: paymentCurrency,
+    amount: totalAmount,
+    formatted: utils.formatter.money(totalAmount, {currency: paymentCurrency, digits: 2})
+  }]
 })
 
 const formattedTotalAmount = computed(() => {
+  const paymentCurrency = props.paymentCurrency || 'CNY'
   if (amountByCurrency.value.length === 0) {
-    return utils.formatter.money(0, {currency: 'CNY', digits: 2})
+    return utils.formatter.money(0, {currency: paymentCurrency, digits: 2})
   }
   return amountByCurrency.value[0].formatted
 })

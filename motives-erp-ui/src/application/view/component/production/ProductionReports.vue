@@ -58,30 +58,19 @@
               <el-option v-for="factory in availableFactories" :key="factory.id" :label="factory.shortName" :value="factory.id"/>
             </el-select>
           </el-form-item>
+          <el-form-item label="颜色" prop="selectedColor">
+            <el-select v-model="reportEditor.data.selectedColor" placeholder="不选择颜色（默认）" clearable :disabled="!canEdit">
+              <el-option v-for="color in availableColors" :key="color" :label="color" :value="color"/>
+            </el-select>
+          </el-form-item>
+          <el-form-item label="生产数量" prop="quantity" :rules="[{required: true, message: '请输入生产数量', trigger: 'blur'}]">
+            <el-input-number v-model="reportEditor.data.quantity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入生产数量" style="width: 100%"/>
+          </el-form-item>
+          <el-form-item label="B品数量" prop="defectiveQuantity">
+            <el-input-number v-model="reportEditor.data.defectiveQuantity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入B品数量" style="width: 100%"/>
+          </el-form-item>
           <el-form-item label="备注" prop="remark">
             <el-input v-model="reportEditor.data.remark" type="textarea" :rows="3" :disabled="!canEdit" placeholder="请输入备注" maxlength="500" show-word-limit/>
-          </el-form-item>
-          <el-form-item label="项目" v-if="reportEditor.data.items && reportEditor.data.items.length > 0">
-            <el-table :data="reportEditor.data.items" border stripe size="small">
-              <el-table-column label="颜色" prop="bulkOrderItem.color" width="100" align="center" class-name="font-semibold"/>
-              <el-table-column label="尺码" prop="bulkOrderItem.size" width="150" align="center" class-name="font-semibold"/>
-              <el-table-column label="生产数量" prop="quantity" min-width="80" align="left">
-                <template #default="{row}">
-                  <el-input-number v-model="row.quantity" :step="1" :min="0"  :disabled="!canEdit"/>
-                </template>
-              </el-table-column>
-              <el-table-column label="B品数量" prop="defectiveQuantity" min-width="80" align="left">
-                <template #default="{row}">
-                  <el-input-number v-model="row.defectiveQuantity" :step="1" :min="0"  :disabled="!canEdit"/>
-                </template>
-              </el-table-column>
-            </el-table>
-            <div v-if="reportEditor.data.items && reportEditor.data.items.length > 0" class="bg-gray-50 px-3 py-2 border border-gray-200 mt-1">
-              <div class="flex items-center justify-between text-sm">
-                <span class="text-gray-600">生产数量合计：</span>
-                <span class="font-bold text-blue-600 text-lg">{{ getTotalReportQuantity() }} 件</span>
-              </div>
-            </div>
           </el-form-item>
         </el-form>
       </app-panel>
@@ -135,7 +124,18 @@ const canEdit = computed(() => {
 });
 
 const canSave = computed(() => {
-  return canEdit.value && reportEditor.data.reportDate && reportEditor.data.factoryId && reportEditor.data.items && reportEditor.data.items.length > 0;
+  return canEdit.value && reportEditor.data.reportDate && reportEditor.data.factoryId && reportEditor.data.quantity != null && reportEditor.data.quantity > 0;
+});
+
+const availableColors = computed(() => {
+  if (!props.plan.items) return [];
+  const colors = new Set<string>();
+  props.plan.items.forEach(item => {
+    if (item.bulkOrderItem?.color) {
+      colors.add(item.bulkOrderItem.color);
+    }
+  });
+  return Array.from(colors).sort();
 });
 
 const queryReports = async () => {
@@ -147,10 +147,6 @@ const queryReports = async () => {
   }
 };
 
-const getTotalReportQuantity = () => {
-  if (!reportEditor.data.items) return 0;
-  return reportEditor.data.items.reduce((sum, item) => sum + (item.quantity || 0), 0);
-};
 
 const loadAvailableFactories = async () => {
   try {
@@ -170,25 +166,25 @@ const handleNew = () => {
     reportDate: dayjs().format('YYYY-MM-DD'),
     planId: props.plan.id,
     factoryId: availableFactories.value[0]?.id,
+    selectedColor: undefined,
+    quantity: 0,
+    defectiveQuantity: 0,
     remark: '',
-    items: props.plan.items?.map((planItem) => ({
-      planItemId: planItem.id,
-      planItem: planItem,
-      bulkOrderItemId: planItem.bulkOrderItemId,
-      bulkOrderItem: planItem.bulkOrderItem,
-      quantity: 0,
-      defectiveQuantity: 0
-    } as ProductionReportItemDto))
+    items: []
   } as ProductionReportDto);
 };
 
 const handleSelectReport = (report: ProductionReportDto) => {
-  reportEditor.edit(report);
+  const reportData = {...report};
   if (report.items && report.items.length > 0) {
-    reportEditor.data.items = report.items.map(item => ({
-      ...item
-    }));
+    reportData.quantity = report.items.reduce((sum, item) => sum + (item.quantity || 0), 0);
+    reportData.defectiveQuantity = report.items.reduce((sum, item) => sum + (item.defectiveQuantity || 0), 0);
+    const firstItem = report.items[0];
+    if (firstItem.bulkOrderItem?.color) {
+      reportData.selectedColor = firstItem.bulkOrderItem.color;
+    }
   }
+  reportEditor.edit(reportData);
 };
 
 const handleSave = async () => {
@@ -199,17 +195,32 @@ const handleSave = async () => {
   }
   try {
     await reportFormRef.value.validate();
-    if (!reportEditor.data.items || reportEditor.data.items.length === 0) {
-      Notifier.messageWarning('没有可填报的项目');
+    if (!reportEditor.data.quantity || reportEditor.data.quantity <= 0) {
+      Notifier.messageWarning('请输入生产数量');
       return;
     }
-    const hasQuantity = reportEditor.data.items.some(item => (item.quantity || 0) > 0);
-    if (!hasQuantity) {
-      Notifier.messageWarning('请至少设置一条生产数量大于0的明细');
-      return;
+    const saveData = {...reportEditor.data} as ProductionReportDto & {selectedColor?: string};
+    const selectedColor = (saveData as any).selectedColor;
+    let targetPlanItem = props.plan.items?.[0];
+    if (selectedColor) {
+      const selectedPlanItem = props.plan.items?.find(item => item.bulkOrderItem?.color === selectedColor);
+      if (selectedPlanItem) {
+        targetPlanItem = selectedPlanItem;
+      }
     }
+    if (targetPlanItem) {
+      saveData.items = [{
+        planItemId: targetPlanItem.id,
+        planItem: targetPlanItem,
+        bulkOrderItemId: targetPlanItem.bulkOrderItemId,
+        bulkOrderItem: targetPlanItem.bulkOrderItem,
+        quantity: saveData.quantity || 0,
+        defectiveQuantity: saveData.defectiveQuantity || 0
+      } as ProductionReportItemDto];
+    }
+    delete (saveData as any).selectedColor;
     reportEditor.startWriting();
-    const saved = await productionReportApi.save(reportEditor.data);
+    const saved = await productionReportApi.save(saveData);
     reportEditor.merge(saved);
     Notifier.messageSuccess(reportEditor.isEdit ? '日报已更新' : '日报已创建')
     await queryReports();

@@ -20,5 +20,6 @@ export interface PurchaseContractSummaryDto {
   bulkOrderId?: number;
   bulkOrder?: BulkOrderVo;
   deliveryDate?: string;
+  unitLabel?: string;
 }
 
