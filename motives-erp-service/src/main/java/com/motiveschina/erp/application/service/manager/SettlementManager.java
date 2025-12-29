@@ -42,15 +42,12 @@ public class SettlementManager {
 
     @Transactional(rollbackFor = Exception.class)
     public void invalidateSettlement(PurchaseContract contract) {
-        settlementRepository
-            .findByPurchaseId(contract.getId())
-            .ifPresent(settle-> {
-               if(CollectionUtils.isEmpty(settle.getOrders())){
-                   settlementRepository.delete(settle);
-              }else{
-                   Settlement.SETTLEMENT_NOT_EXIST.toException();
-               }
-            });
+      var settlement = settlementRepository.findByPurchaseId(contract.getId());
+           if(settlement.isPresent()) {
+               var settle = settlement.get();
+               AssertionUtils.must(CollectionUtils.isEmpty(settle.getOrders()), Settlement.SETTLEMENT_HAS_ORDER);
+               settlementRepository.delete(settle);
+           }
     }
 
     private Settlement buildSettlement(PurchaseContract contract) {
