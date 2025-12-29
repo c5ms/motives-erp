@@ -67,5 +67,8 @@ public class PurchaseContractSummaryDto {
     @Schema(description = "大货订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;
 
+    @Schema(description = "单位标签")
+    private String unitLabel;
+
 }
 

@@ -45,6 +45,10 @@ const productionContractApi = {
   regenerateContract(contractId: number) {
     return http.post<ProductionContractDto>(`productionContract.regenerateContract?contractId=${contractId}`)
   },
+
+  updateItems(contractId: number, items: ProductionContractItemDto[]) {
+    return http.post<ProductionContractDto>(`productionContract.updateItems?contractId=${contractId}`, items)
+  },
 };
 
 export default productionContractApi;

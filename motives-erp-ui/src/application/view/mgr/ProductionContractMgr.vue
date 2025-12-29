@@ -37,8 +37,11 @@
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ProductionContractStatus)"/>
           <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
-            <el-button type="danger" :icon="Delete" @click="handleDeleteContract(row)" :disabled="!productionContractUtils.canDelete(row)"/>
+          <el-table-column label="操作" width="160" align="center" fixed="right" v-slot="{row}">
+            <el-button-group>
+              <el-button type="primary" :icon="Copy" @click="handleCopyContract(row)"/>
+              <el-button type="danger" :icon="Delete" @click="handleDeleteContract(row)" :disabled="!productionContractUtils.canDelete(row)"/>
+            </el-button-group>
           </el-table-column>
         </el-table>
       </template>
@@ -74,7 +77,7 @@
 <script setup lang="ts">
 import {useTemplateRef} from "vue";
 import type {FormInstance} from "element-plus";
-import {Add, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Add, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import productionContractApi from '@/application/api/productionContractApi.ts';
 import type {ProductionContractDto} from '@/application/model/dto/ProductionContractDto';
@@ -100,6 +103,7 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import productionContractUtils from "@/application/service/ProductionContractService.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import ProductionContractStatus from "@/application/model/enums/ProductionContractStatus.ts";
 
 const contractGrid = useDataGrid<ProductionContractDto>();
 const contractGridParams = useDataGridParams<ProductionContractQuery>({})
@@ -137,6 +141,30 @@ const handleDeleteContract = async (contract: ProductionContractDto) => {
 
 const handleCreateContract = async () => {
   contractCreator.edit({});
+};
+
+const handleCopyContract = async (contract: ProductionContractDto) => {
+  try {
+    const fullContract = await productionContractApi.getById(contract.id!);
+
+    contractCreator.edit({
+      factoryId: fullContract.factoryId,
+      companyProfileId: fullContract.companyProfileId,
+      clauseId: fullContract.clauseId,
+      clauseContent: fullContract.clauseContent,
+      signingPlace: fullContract.signingPlace,
+      signingDate: fullContract.signingDate,
+      taxRate: fullContract.taxRate,
+      paymentMethod: fullContract.paymentMethod,
+      receivingFactoryId: fullContract.receivingFactoryId,
+      paymentCurrency: fullContract.paymentCurrency,
+      paymentTerm: fullContract.paymentTerm,
+      status: ProductionContractStatus.DRAFT.name,
+    });
+  } catch (e) {
+    console.error('复制加工合同失败:', e);
+    Notifier.messageError('复制加工合同失败');
+  }
 };
 
 const handleClauseChange = (clause: ClauseDto) => {
