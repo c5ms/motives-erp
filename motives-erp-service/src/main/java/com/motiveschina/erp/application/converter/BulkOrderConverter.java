@@ -32,7 +32,6 @@ public class BulkOrderConverter {
     private final BulkQuotationRepository bulkQuotationRepository;
     private final BulkPlanRepository bulkPlanRepository;
     private final CustomerConverter customerConverter;
-    private final ModelMapper modelMapper;
 
     public Optional<BulkOrderDto> toDto(Long id) {
         if (id == null) {

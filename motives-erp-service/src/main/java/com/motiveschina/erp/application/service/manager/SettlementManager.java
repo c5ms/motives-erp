@@ -42,10 +42,15 @@ public class SettlementManager {
 
     @Transactional(rollbackFor = Exception.class)
     public void invalidateSettlement(PurchaseContract contract) {
-        // todo 判断是否有对应的结算单，如果有的话不允许撤销结算
         settlementRepository
             .findByPurchaseId(contract.getId())
-            .ifPresent(settlementRepository::delete);
+            .ifPresent(settle-> {
+               if(CollectionUtils.isEmpty(settle.getOrders())){
+                   settlementRepository.delete(settle);
+              }else{
+                   Settlement.SETTLEMENT_NOT_EXIST.toException();
+               }
+            });
     }
 
     private Settlement buildSettlement(PurchaseContract contract) {
@@ -88,7 +93,7 @@ public class SettlementManager {
 
     private SettlementItem buildItem(Settlement settlement, PurchaseContractSummary item) {
         SettlementItem settlementItem = new SettlementItem();
-        settlementItem.setSalesOrderId(item.getBulkOrderId());
+        settlementItem.setBulkOrderId(item.getBulkOrderId());
         settlementItem.setSettlement(settlement);
         settlementItem.setPurchaseItemId(item.getId());
         settlementItem.setSettledQuantity(BigDecimal.ZERO);

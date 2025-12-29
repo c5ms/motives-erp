@@ -7,7 +7,7 @@ export default interface SettlementOrderItemsCommand {
 export interface SettlementOrderItemCommand {
   id?: number;
   purchaseItemId: number;
-  salesOrderId?: number;
+  bulkOrderId?: number;
   price: number;
   quantity: number;
   remark?: string;

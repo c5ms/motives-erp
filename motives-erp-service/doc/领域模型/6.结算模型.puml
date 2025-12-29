@@ -53,7 +53,7 @@ class SettlementOrder {
 }
 class SettlementOrderItem {
     +  settlementId：待结算项ID
-    + salesOrderId：销售订单号
+    + bulkOrderId：大货订单号
     + purchaseOrderItemId：采购明细ID
     + productionOrderItemId：生产明细ID
     + deliveryOrderItemId：出运明细ID
@@ -66,7 +66,7 @@ class SettlementOrderItem {
 
 class SettlementItem {
    +  settlementId：待结算项ID
-   + salesOrderId：销售订单号
+   + bulkOrderId：大货订单号
    + purchaseOrderItemId：采购明细ID
    + productionOrderItemId：生产明细ID
    + deliveryOrderItemId：出运明细ID

@@ -118,13 +118,13 @@ public class PurchaseSettlementConverter {
                 var builder = PurchaseSettlementItemDto.builder()
                     .id(item.getId())
                     .settlementId(settlement.getId())
-                    .salesOrderId(item.getSalesOrderId())
+                    .bulkOrderId(item.getBulkOrderId())
                     .purchaseItemId(item.getPurchaseItemId())
                     .settledQuantity(item.getSettledQuantity())
                     .quantity(summary != null ? summary.getQuantity() : null)
                     .price(summary != null ? summary.getPrice() : null)
                     .supplierMaterial(summary != null && summary.getSupplierMaterial() != null ? supplierMaterialConverter.toVo(summary.getSupplierMaterial()) : null)
-                    .salesOrder(item.getSalesOrderId() != null ? bulkOrderConverter.toVo(item.getSalesOrderId()).orElse(null) : null);
+                    .bulkOrder(item.getBulkOrderId() != null ? bulkOrderConverter.toVo(item.getBulkOrderId()).orElse(null) : null);
 
                 if (settlementOrderId != null && item.getPurchaseItemId() != null) {
                     var orderItem = orderItemMap.get(item.getPurchaseItemId());
@@ -175,8 +175,9 @@ public class PurchaseSettlementConverter {
         return SettlementOrderFeeDetailDto.builder()
             .id(detail.getId())
             .version(detail.getVersion())
-            .settlementOrderId(detail.getSettlementOrder() != null ? detail.getSettlementOrder().getId() : null)
-            .salesOrderId(detail.getSalesOrderId())
+            .settlementOrderId(detail.getSettlementOrderId())
+            .settlementOrderItemId(detail.getSettlementOrderItem() != null ? detail.getSettlementOrderItem().getId() : null)
+            .bulkOrderId(detail.getBulkOrderId())
             .name(detail.getName())
             .type(detail.getType())
             .fee(detail.getFee())
@@ -184,12 +185,12 @@ public class PurchaseSettlementConverter {
             .build();
     }
 
-    public List<BulkOrderVo> toSalesOrderVo(List<Long> salesOrderIds) {
-        if (salesOrderIds == null || salesOrderIds.isEmpty()) {
+    public List<BulkOrderVo> toBulkOrderVo(List<Long> bulkOrderIds) {
+        if (bulkOrderIds == null || bulkOrderIds.isEmpty()) {
             return Collections.emptyList();
         }
-        var salesOrders = bulkOrderRepository.findAllById(salesOrderIds);
-        return salesOrders.stream()
+        var bulkOrders = bulkOrderRepository.findAllById(bulkOrderIds);
+        return bulkOrders.stream()
             .map(bulkOrderConverter::toVo)
             .collect(Collectors.toList());
     }
@@ -199,13 +200,17 @@ public class PurchaseSettlementConverter {
             return Collections.emptyList();
         }
         return otherFees.stream()
-            .map(fee -> PurchaseSettlementOtherFeeDto.builder()
-                .id(fee.getId())
-                .settlementId(settlementId)
-                .feeType(fee.getFeeType())
-                .amount(fee.getAmount())
-                .otherFeeDesc(fee.getOtherFeeDesc())
-                .build())
+            .map(fee -> {
+                var bulkOrderVo = fee.getBulkOrderId() != null ? bulkOrderConverter.toVo(fee.getBulkOrderId()).orElse(null) : null;
+                return PurchaseSettlementOtherFeeDto.builder()
+                    .id(fee.getId())
+                    .settlementId(settlementId)
+                    .feeType(fee.getFeeType())
+                    .amount(fee.getAmount())
+                    .otherFeeDesc(fee.getOtherFeeDesc())
+                    .bulkOrderNo(bulkOrderVo != null && bulkOrderVo.getNo() != null ? bulkOrderVo.getNo().toString() : null)
+                    .build();
+            })
             .collect(Collectors.toList());
     }
 }

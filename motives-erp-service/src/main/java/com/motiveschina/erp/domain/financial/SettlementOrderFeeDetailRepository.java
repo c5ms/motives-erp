@@ -10,7 +10,5 @@ import java.util.List;
 @Repository
 public interface SettlementOrderFeeDetailRepository extends DomainRepository<SettlementOrderFeeDetail, Long> {
 
-    @Query("SELECT sof FROM SettlementOrderFeeDetail sof WHERE sof.settlementOrder.id = :orderId")
-    List<SettlementOrderFeeDetail> findByOrderId(@Param("orderId") Long orderId);
-
+    List<SettlementOrderFeeDetail> findBySettlementOrderId(Long settlementOrderId);
 }

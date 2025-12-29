@@ -34,7 +34,7 @@ public class SettlementOrderItemsCommand {
         private Long purchaseItemId;
 
         @Schema(description = "大货订单ID")
-        private Long salesOrderId;
+        private Long bulkOrderId;
 
         @NotNull(message = "结算单价不能为空")
         @Schema(description = "结算单价", requiredMode = Schema.RequiredMode.REQUIRED)

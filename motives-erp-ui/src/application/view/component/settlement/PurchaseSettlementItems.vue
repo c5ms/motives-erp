@@ -15,6 +15,17 @@
                 show-summary
                 :summary-method="summaryMethod"
                 native-scrollbar>
+        <el-table-column type="expand" width="50" fixed="left" v-slot="{row}">
+          <div class="p-3 w-256 bg-blue-50">
+            <purchase-settlement-item-fee-details
+              v-if="settlementOrderId && row.item.settlementOrderItemId"
+              :settlement="settlement"
+              :settlement-order-id="settlementOrderId"
+              :settlement-order-item-id="row.item.settlementOrderItemId"
+              :bulk-order-id="row.item.bulkOrderId"
+              @saved="handleFeeDetailsSaved"/>
+          </div>
+        </el-table-column>
         <el-table-column label="订单编号" prop="item.bulkOrder.no" width="120" fixed="left" v-slot="{row}">
           <span>{{ row.item.bulkOrder?.no || '-' }}</span>
         </el-table-column>
@@ -90,7 +101,6 @@ import {computed, toRefs, watch} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type PurchaseSettlementDto from "@/application/model/dto/PurchaseSettlementDto";
 import type PurchaseSettlementItemDto from "@/application/model/dto/PurchaseSettlementItemDto";
-import type SettlementOrderDto from "@/application/model/dto/SettlementOrderDto";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
@@ -101,6 +111,7 @@ import utils from "@/framework/util/Utils.ts";
 import type SettlementOrderItemsCommand from "@/application/model/command/SettlementOrderItemsCommand.ts";
 import SettlementOrderStatus from "@/application/model/enums/SettlementOrderStatus.ts";
 import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
+import PurchaseSettlementItemFeeDetails from "@/application/view/component/settlement/PurchaseSettlementItemFeeDetails.vue";
 
 const props = defineProps<{
   settlement: PurchaseSettlementDto;
@@ -198,10 +209,10 @@ const summaryMethod = ({columns, data}: { columns: any[]; data: EditableItem<Pur
     const columnLabel = column.label
     if (column.property === 'item.settledQuantity') {
       const total = data.reduce((sum, row) => sum + (row.item.settledQuantity ?? 0), 0)
-      sums[index] = total
+      sums[index] = Number(total.toFixed(2))
     } else if (column.property === 'item.quantity') {
       const total = data.reduce((sum, row) => sum + (row.item.quantity ?? 0), 0)
-      sums[index] = total
+      sums[index] = Number(total.toFixed(2))
     } else if (column.property === 'purchaseTotalAmount') {
       const totalAmount = data.reduce((sum, row) => {
         const price = row.item.price || 0
@@ -211,7 +222,7 @@ const summaryMethod = ({columns, data}: { columns: any[]; data: EditableItem<Pur
       sums[index] = formatMoney(totalAmount)
     } else if (columnLabel === '结算数量' && column.property === 'item.adjustedQuantity') {
       const total = data.reduce((sum, row) => sum + (row.item.adjustedQuantity ?? 0), 0)
-      sums[index] = total
+      sums[index] = Number(total.toFixed(2))
     } else if (columnLabel === '结算金额') {
       const totalAmount = data.reduce((sum, row) => {
         const price = row.item.adjustedPrice ?? 0
@@ -224,6 +235,10 @@ const summaryMethod = ({columns, data}: { columns: any[]; data: EditableItem<Pur
     }
   })
   return sums
+}
+
+const handleFeeDetailsSaved = () => {
+  emits('saved')
 }
 
 const saveAll = async () => {
