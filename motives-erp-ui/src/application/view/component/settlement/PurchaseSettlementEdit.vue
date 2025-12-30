@@ -100,6 +100,7 @@
             :items="settlementItems"
             :settlement-order-id="orderId"
             @saved="loadPurchaseSettlement"
+            @fee-details-saved="updateSettlementSummary"
           />
         </el-tab-pane>
         <el-tab-pane name="FEE_DETAIL">
@@ -248,6 +249,20 @@ const handleSubmit = async () => {
     Notifier.messageError('提交失败');
   } finally {
     submitLoading.finishLoading();
+  }
+};
+
+const updateSettlementSummary = async () => {
+  if (!purchaseSettlementDetail.value?.id) {
+    return;
+  }
+  try {
+    const purchaseSettlement = await purchaseSettlementApi.getById(props.id);
+    if (purchaseSettlement) {
+      purchaseSettlementDetail.value = purchaseSettlement;
+    }
+  } catch (error) {
+    console.error('更新结算汇总失败:', error);
   }
 };
 
