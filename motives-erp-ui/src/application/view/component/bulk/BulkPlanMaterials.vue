@@ -18,6 +18,7 @@
       <el-table-column label="部位" width="120" v-slot="{row}" fixed="left">
         <inline-editor type="textarea" border :is-editing="row.isEditing && !BulkPlanService.isClosed(props.plan)" v-model="row.item.part" @change="markChanged(row)" CLASS="h-18 line-clamp-3"/>
       </el-table-column>
+
       <el-table-column label="物料" width="200" v-slot="{row}" fixed="left">
         <div>
           <inline-edit-property label="物料">
@@ -82,9 +83,9 @@
           </div>
         </div>
       </el-table-column>
-      <el-table-column label="配色" align="center" label-class-name="bg-blue-100">
+      <el-table-column label="配色" align="center" >
         <div v-if="props.plan.colors?.length==0">无订单可配置</div>
-        <el-table-column v-for="(color) in props.plan.colors" :label="color" width="80" v-slot="{row}">
+        <el-table-column v-for="(color) in props.plan.colors" :label="color" width="80" v-slot="{row}" class-name="bg-blue-100">
           <inline-editor :is-editing="row.isEditing && row.item.isColorSeparated && !BulkPlanService.isClosed(props.plan)"
                          type="textarea"
                          border
@@ -94,7 +95,7 @@
 
         </el-table-column>
       </el-table-column>
-      <el-table-column label="配码" align="center" label-class-name="bg-blue-100" v-if="isAccessory">
+      <el-table-column label="配码" align="center" class-name="bg-blue-100" v-if="isAccessory">
         <div v-if="props.plan.sizes?.length==0">无订单可配置</div>
         <el-table-column v-for="(size) in props.plan.sizes" :label="size" width="80" v-slot="{row}">
           <inline-editor :is-editing="row.isEditing && row.item.isSizeSeparated && !BulkPlanService.isClosed(props.plan)"
@@ -105,9 +106,9 @@
                          :display="readConfigSize(row, size)"/>
         </el-table-column>
       </el-table-column>
-      <el-table-column label="用量" align="center" label-class-name="bg-green-100">
+      <el-table-column label="用量" align="center" >
         <div v-if="props.plan.sizes?.length==0">无订单可配置</div>
-        <el-table-column v-for="(size) in props.plan.sizes" :label="size" width="80" v-slot="{row}">
+        <el-table-column v-for="(size) in props.plan.sizes" :label="size" width="80" v-slot="{row}" class-name="bg-green-100">
           <inline-editor :is-editing="row.isEditing && row.item.isConsumptionSeparated && !BulkPlanService.isClosed(props.plan)"
                          type="number"
                          border
@@ -117,7 +118,7 @@
                          :display="readConfigConsumption(row, size)"/>
         </el-table-column>
       </el-table-column>
-      <el-table-column label="采购" width="180" header-align="center" v-slot="{row}">
+      <el-table-column label="采购" width="180" fixed="right" v-slot="{row}">
         <inline-edit-property label="方式">
           <app-dict-select v-if="row.isEditing" :dictionary="SysDictionary.BulkMaterialAcquireType" v-model="row.item.acquireType" clearable placeholder="请选择获取方式" @change="markChanged(row)"/>
           <app-dict-render v-else :dictionary="SysDictionary.BulkMaterialAcquireType" :value="row.item.acquireType" plain/>

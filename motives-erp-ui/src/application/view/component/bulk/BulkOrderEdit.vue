@@ -17,9 +17,9 @@
         </template>
         <div v-if="bulkOrderDetail.isReady">
           <el-form ref="bulkOrderForm" :model="bulkOrderDetail.data" label-width="10em" class="pr-24">
-            <div class="grid grid-cols-4 gap-x-12">
+            <div class="grid grid-cols-4">
               <el-form-item label="客户" prop="customerId" :rules="[{required: true, message: '客户名称必填'}]">
-                {{ bulkOrderDetail.data.customer?.shortName || bulkOrderDetail.data.customer?.name }}
+                {{ bulkOrderDetail.data.customer?.shortName }}
               </el-form-item>
               <el-form-item label="报价" prop="quotationItemId">
                 <div class="flex gap-2 items-center">
