@@ -183,6 +183,7 @@ const saveAll = async () => {
     merge()
     Notifier.messageSuccess("扣补款明细已保存")
     await loadFeeDetails()
+    emits('saved')
   } catch (e) {
     if (e !== 'cancel') {
       console.error('保存扣补款明细失败:', e)

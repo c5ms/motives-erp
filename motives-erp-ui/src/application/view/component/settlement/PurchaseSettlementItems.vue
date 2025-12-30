@@ -122,7 +122,7 @@ const props = defineProps<{
 const {items, settlement} = toRefs(props)
 
 const loading = useLoading()
-const emits = defineEmits(['saved'])
+const emits = defineEmits(['saved', 'fee-details-saved'])
 
 const currentOrder = computed(() => {
   if (!props.settlementOrderId || !settlement.value?.orders) {
@@ -238,7 +238,7 @@ const summaryMethod = ({columns, data}: { columns: any[]; data: EditableItem<Pur
 }
 
 const handleFeeDetailsSaved = () => {
-  emits('saved')
+  emits('fee-details-saved')
 }
 
 const saveAll = async () => {

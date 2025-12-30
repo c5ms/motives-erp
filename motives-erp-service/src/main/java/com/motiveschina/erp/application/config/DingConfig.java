@@ -30,4 +30,13 @@ public class DingConfig {
         com.aliyun.dingtalkcontact_1_0.Client client = new com.aliyun.dingtalkcontact_1_0.Client(config);
         return client;
     }
+
+    @Bean
+    com.aliyun.dingtalkworkflow_1_0.Client dingWorkflowClient() throws Exception {
+        Config config = new Config();
+        config.protocol = "https";
+        config.regionId = "central";
+        com.aliyun.dingtalkworkflow_1_0.Client client = new com.aliyun.dingtalkworkflow_1_0.Client(config);
+        return client;
+    }
 }

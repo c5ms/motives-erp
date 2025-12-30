@@ -159,7 +159,7 @@ public class DingClient {
         return new DefaultDingTalkClient(url + "?access_token=" + token);
     }
 
-    private synchronized String getAccessToken() throws Exception {
+    public synchronized String getAccessToken() throws Exception {
         if (this.tokenStore.isExpired()) {
             var token = this.createNewAccessToken();
             this.tokenStore.put(token.getAccessToken());
