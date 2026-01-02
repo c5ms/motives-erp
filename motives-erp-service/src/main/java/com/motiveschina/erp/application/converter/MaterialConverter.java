@@ -1,14 +1,18 @@
 package com.motiveschina.erp.application.converter;
 
+import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.MaterialDto;
+import com.motiveschina.erp.application.model.dto.MaterialPriceDto;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.domain.common.material.Material;
+import com.motiveschina.erp.domain.common.material.MaterialPrice;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -18,7 +22,7 @@ public class MaterialConverter {
     private final MaterialRepository materialRepository;
 
     public Optional<MaterialDto> toDto(Long id) {
-        if (id == null) {
+        if (null == id) {
             return Optional.empty();
         }
         return materialRepository.findById(id).map(this::toDto);
@@ -28,15 +32,46 @@ public class MaterialConverter {
         if (material == null) {
             return null;
         }
+        var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
         return MaterialDto.builder()
             .id(material.getId())
-            .version(material.getVersion())
+            .name(material.getName())
             .category(material.getCategory())
             .type(material.getType())
-            .name(material.getName())
-            .unit(material.getUnit())
+            .supplierProductNo(material.getSupplierProductNo())
+            .internalProductNo(material.getInternalProductNo())
+            .purchaseUnit(material.getPurchaseUnit())
+            .baseUnit(material.getBaseUnit())
+            .invoiceName(material.getInvoiceName())
+            .customsName(material.getCustomsName())
+            .specification(material.getSpecification())
+            .composition(material.getComposition())
+            .color(material.getColor())
+            .width(material.getWidth())
+            .weight(material.getWeight())
+            .yarnCount(material.getYarnCount())
+            .density(material.getDensity())
+            .conversionRate(material.getConversionRate())
             .remark(material.getRemark())
             .status(material.getStatus())
+            .supplier(supplierConverter.toVo(material.getSupplier()))
+            .supplierId(material.getSupplier() != null ? material.getSupplier().getId() : null)
+            .prices(material.getPrices() != null ? material.getPrices().stream().map(this::toPriceDto).collect(Collectors.toList()) : null)
+            .build();
+    }
+
+    public MaterialPriceDto toPriceDto(MaterialPrice price) {
+        if (price == null) {
+            return null;
+        }
+        return MaterialPriceDto.builder()
+            .id(price.getId())
+            .materialId(price.getMaterial() != null ? price.getMaterial().getId() : null)
+            .price(price.getPrice())
+            .currency(price.getCurrency())
+            .enabled(price.getEnabled())
+            .enabledDate(price.getEnabledDate())
+            .registerDate(price.getRegisterDate())
             .build();
     }
 
@@ -56,7 +91,22 @@ public class MaterialConverter {
             .name(material.getName())
             .category(material.getCategory())
             .type(material.getType())
-            .unit(material.getUnit())
+            .supplierId(material.getSupplier() != null ? material.getSupplier().getId() : null)
+            .supplierProductNo(material.getSupplierProductNo())
+            .internalProductNo(material.getInternalProductNo())
+            .purchaseUnit(material.getPurchaseUnit())
+            .baseUnit(material.getBaseUnit())
+            .invoiceName(material.getInvoiceName())
+            .customsName(material.getCustomsName())
+            .specification(material.getSpecification())
+            .composition(material.getComposition())
+            .color(material.getColor())
+            .width(material.getWidth())
+            .weight(material.getWeight())
+            .yarnCount(material.getYarnCount())
+            .density(material.getDensity())
+            .conversionRate(material.getConversionRate())
+            .remark(material.getRemark())
             .build();
     }
 }

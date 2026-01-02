@@ -1,6 +1,6 @@
 <template>
   <app-page>
-    <app-grid-view :grid="styleGrid" @query="queryStyle" query-form-label-width="5em" pagination show-query-form>
+    <app-grid-view :grid="styleGrid" pagination query-form-label-width="5em" show-query-form @query="queryStyle">
 
       <template #form>
         <app-grid-params-field label="客户">
@@ -21,22 +21,22 @@
       </template>
 
       <template #buttons>
-        <el-button type="primary" :icon="Search" @click="queryStyle()">查询</el-button>
-        <el-button type="primary" :icon="Undo" @click="queryStyle(true)">重置</el-button>
+        <el-button :icon="Search" type="primary" @click="queryStyle()">查询</el-button>
+        <el-button :icon="Undo" type="primary" @click="queryStyle(true)">重置</el-button>
       </template>
 
       <template #data>
-        <el-table height="100%" row-key="id" border :data="styleGrid.rows" highlight-current-row show-overflow-tooltip>
+        <el-table :data="styleGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="客户" prop="customer.shortName" width="150"/>
           <el-table-column label="款号" prop="styleNo" width="120"/>
           <el-table-column label="款式名称" prop="styleName" width="200"/>
-          <el-table-column label="款式描述" prop="styleDescription" min-width="200" show-overflow-tooltip/>
-          <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
-          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.StyleStatus)"/>
-          <el-table-column label="操作" width="150" align="center" fixed="right" v-slot="{row}">
+          <el-table-column label="款式描述" min-width="200" prop="styleDescription" show-overflow-tooltip/>
+          <el-table-column label="备注" min-width="200" prop="remark" show-overflow-tooltip/>
+          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.StyleStatus)" align="center" label="状态" prop="status" width="100"/>
+          <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="150">
             <el-button-group>
-              <el-button :icon="CheckOne" @click="handleEnable(row)" :disabled="row.status === StyleStatus.ENABLED.name">启用</el-button>
-              <el-button :icon="Close" @click="handleDisable(row)" :disabled="row.status === StyleStatus.DISABLED.name">禁用</el-button>
+              <el-button :disabled="row.status === StyleStatus.ENABLED.name" :icon="CheckOne" @click="handleEnable(row)">启用</el-button>
+              <el-button :disabled="row.status === StyleStatus.DISABLED.name" :icon="CloseOne" @click="handleDisable(row)">禁用</el-button>
             </el-button-group>
           </el-table-column>
         </el-table>
@@ -47,8 +47,8 @@
   </app-page>
 </template>
 
-<script setup lang="ts">
-import {CheckOne, Close, Search, Undo} from "@icon-park/vue-next";
+<script lang="ts" setup>
+import {CheckOne, Search, Undo} from "@icon-park/vue-next";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";

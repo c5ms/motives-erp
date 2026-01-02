@@ -3,8 +3,7 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.dto.ProductionContractDto;
 import com.motiveschina.erp.application.model.dto.ProductionContractItemDto;
 import com.motiveschina.erp.application.model.query.ProductionContractQuery;
-import com.motiveschina.erp.application.service.manager.FileManager;
-import com.motiveschina.erp.application.service.manager.ProductionPlanManager;
+import com.motiveschina.erp.application.service.infrastructure.FileManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.clause.ClauseRepository;
 import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
@@ -36,7 +35,6 @@ public class ProductionContractService {
     private final ClauseRepository clauseRepository;
     private final ProductionContractGenerator productionContractGenerator;
     private final FileManager fileManager;
-    private final ProductionPlanManager productionPlanManager;
 
     @Transactional(readOnly = true)
     public Page<ProductionContract> query(ProductionContractQuery query, Pageable pageable) {

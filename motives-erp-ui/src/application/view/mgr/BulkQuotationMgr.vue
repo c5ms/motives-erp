@@ -1,46 +1,46 @@
 <template>
   <app-page v-show="!id">
-    <app-grid-view :grid="quotationGrid" @query="queryQuotation" query-form-label-width="4em" pagination show-query-form>
+    <app-grid-view :grid="quotationGrid" pagination query-form-label-width="4em" show-query-form @query="queryQuotation">
       <template #form>
         <app-grid-params-field label="编号">
           <el-input v-model="quotationGridQuery.query.no" clearable placeholder="请输入编号"/>
         </app-grid-params-field>
         <app-grid-params-field label="客户">
-           <customer-select v-model="quotationGridQuery.query.customerId"/>
+          <customer-select v-model="quotationGridQuery.query.customerId"/>
         </app-grid-params-field>
         <app-grid-params-field label="款号">
           <el-input v-model="quotationGridQuery.query.styleNo" clearable placeholder="请输入款号"/>
         </app-grid-params-field>
         <app-grid-params-field label="状态">
-          <app-dict-select :dictionary="SysDictionary.BulkQuotationStatus" v-model="quotationGridQuery.query.status" clearable placeholder="全部"/>
+          <app-dict-select v-model="quotationGridQuery.query.status" :dictionary="SysDictionary.BulkQuotationStatus" clearable placeholder="全部"/>
         </app-grid-params-field>
       </template>
 
       <template #title>
-        <el-button type="primary" :icon="Add" @click="handleCreateQuotation()">新建</el-button>
+        <el-button :icon="Add" type="primary" @click="handleCreateQuotation()">新建</el-button>
       </template>
 
       <template #buttons>
-        <el-button type="primary" :icon="Search" @click="queryQuotation()">查询</el-button>
-        <el-button type="primary" :icon="Undo" @click="queryQuotation(true)">重置</el-button>
+        <el-button :icon="Search" type="primary" @click="queryQuotation()">查询</el-button>
+        <el-button :icon="Undo" type="primary" @click="queryQuotation(true)">重置</el-button>
       </template>
 
       <template #data>
-        <el-table height="100%" row-key="id" border :data="quotationGrid.rows" highlight-current-row show-overflow-tooltip>
-          <el-table-column label="报价单编号" prop="no" :formatter="appGridFormatter.link(handleOpenQuotation)" width="120"/>
-          <el-table-column label="状态" prop="status" width="100" :formatter="appGridFormatter.dict(SysDictionary.BulkQuotationStatus)" align="center" header-align="center"/>
-          <el-table-column label="客户" prop="customerName" width="150" header-align="center"/>
-          <el-table-column label="款季" prop="season" width="100" header-align="center"/>
-          <el-table-column label="款号" prop="styleNo" width="120" header-align="center"/>
-          <el-table-column label="品名" prop="productName" width="150" header-align="center"/>
-          <el-table-column label="报价轮数" prop="quotationRound" width="100" align="right" header-align="center"/>
-          <el-table-column label="备注" prop="remark" min-width="200" header-align="center"/>
-          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)" header-align="center"/>
-          <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)" header-align="center"/>
-          <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}" header-align="center">
+        <el-table :data="quotationGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
+          <el-table-column :formatter="appGridFormatter.link(handleOpenQuotation)" label="报价单编号" prop="no" width="120"/>
+          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkQuotationStatus)" align="center" header-align="center" label="状态" prop="status" width="100"/>
+          <el-table-column header-align="center" label="客户" prop="customerName" width="150"/>
+          <el-table-column header-align="center" label="款季" prop="season" width="100"/>
+          <el-table-column header-align="center" label="款号" prop="styleNo" width="120"/>
+          <el-table-column header-align="center" label="品名" prop="productName" width="150"/>
+          <el-table-column align="right" header-align="center" label="报价轮数" prop="quotationRound" width="100"/>
+          <el-table-column header-align="center" label="备注" min-width="200" prop="remark"/>
+          <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" header-align="center" label="创建时间" prop="createAt" width="160"/>
+          <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" header-align="center" label="更新时间" prop="updateAt" width="160"/>
+          <el-table-column v-slot="{row}" align="center" fixed="right" header-align="center" label="操作" width="120">
             <el-button-group>
-              <el-button type="primary" :icon="Copy" @click="handleCopyQuotation(row)"/>
-              <el-button type="warning" :icon="Delete" @click="deleteQuotation(row)" :disabled="!quotationUtils.canDelete(row)"/>
+              <el-button :icon="Copy" type="primary" @click="handleCopyQuotation(row)"/>
+              <el-button :disabled="!quotationUtils.canDelete(row)" :icon="Delete" type="warning" @click="deleteQuotation(row)"/>
             </el-button-group>
           </el-table-column>
         </el-table>
@@ -49,49 +49,47 @@
   </app-page>
 
   <!-- 报价单创建窗口 -->
-  <app-editor-window width="800px" height="450px" :editor="quotationCreator" title="创建报价单">
-    <app-editor-view :editor="quotationCreator" @save="saveQuotation" show-logs>
-      <el-form ref="quotationCreateForm" :model="quotationCreator.data" @submit.prevent label-width="8em">
+  <app-editor-window :editor="quotationCreator" height="450px" title="创建报价单" width="800px">
+    <app-editor-view :editor="quotationCreator" show-logs @save="saveQuotation">
+      <el-form ref="quotationCreateForm" :model="quotationCreator.data" label-width="8em" @submit.prevent>
         <div class="grid grid-cols-2 p-4 pr-8">
-          <el-form-item label="客户" prop="customerId" :rules="[{required:true,message:'请选择客户'}]">
+          <el-form-item :rules="[{required:true,message:'请选择客户'}]" label="客户" prop="customerId">
             <customer-select v-model="quotationCreator.data.customerId" :disabled="quotationCreator.isEdit"/>
           </el-form-item>
           <el-form-item label="款季" prop="season">
-            <el-input v-model.trim="quotationCreator.data.season" maxlength="50" clearable placeholder="请输入款季"/>
+            <el-input v-model.trim="quotationCreator.data.season" clearable maxlength="50" placeholder="请输入款季"/>
           </el-form-item>
-          <el-form-item label="款号" prop="styleNo" :rules="[{required: true, message: '款号必填'}]">
-            <el-input v-model.trim="quotationCreator.data.styleNo" maxlength="50" clearable placeholder="请输入款号"/>
+          <el-form-item :rules="[{required: true, message: '款号必填'}]" label="款号" prop="styleNo">
+            <el-input v-model.trim="quotationCreator.data.styleNo" clearable maxlength="50" placeholder="请输入款号"/>
           </el-form-item>
           <el-form-item label="品名" prop="productName">
-            <el-input v-model.trim="quotationCreator.data.productName" maxlength="100" clearable placeholder="请输入品名"/>
+            <el-input v-model.trim="quotationCreator.data.productName" clearable maxlength="100" placeholder="请输入品名"/>
           </el-form-item>
-          <el-form-item label="备注" prop="remark" class="col-span-2">
-            <el-input v-model.trim="quotationCreator.data.remark" type="textarea" :rows="3" maxlength="500" clearable placeholder="请输入备注信息"/>
+          <el-form-item class="col-span-2" label="备注" prop="remark">
+            <el-input v-model.trim="quotationCreator.data.remark" :rows="3" clearable maxlength="500" placeholder="请输入备注信息" type="textarea"/>
           </el-form-item>
         </div>
       </el-form>
       <div class="text-center">
-        <el-button type="primary" size="default" :loading="quotationCreator.isLoading" @click="saveQuotation" :icon="Save">创建</el-button>
+        <el-button :icon="Save" :loading="quotationCreator.isLoading" size="default" type="primary" @click="saveQuotation">创建</el-button>
       </div>
     </app-editor-view>
   </app-editor-window>
 
   <!-- 报价单编辑页面 -->
-  <app-page v-if="!!id" use-scroll animated>
+  <app-page v-if="!!id" animated use-scroll>
     <bulk-quotation-edit :id="id" @deleted="backToList"/>
   </app-page>
 </template>
 
-<script setup lang="ts">
-import {onMounted, ref, useTemplateRef} from "vue";
+<script lang="ts" setup>
+import {onMounted, useTemplateRef} from "vue";
 import type {FormInstance} from "element-plus";
 import {Add, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import quotationApi from '@/application/api/quotationApi.ts';
-import customerApi from '@/application/api/customerApi.ts';
 import type BulkQuotationDto from '@/application/model/dto/BulkQuotationDto.ts';
 import type BulkQuotationQuery from '@/application/model/query/BulkQuotationQuery.ts';
-import type CustomerDto from '@/application/model/dto/CustomerDto';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";

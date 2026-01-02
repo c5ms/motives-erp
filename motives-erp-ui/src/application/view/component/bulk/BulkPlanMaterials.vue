@@ -1,153 +1,153 @@
 <template>
-  <app-panel :icon="List">
+  <app-panel :icon="List" s>
     <template #title>
-      <span v-if="isAccessory">辅料清单</span>
-      <span v-if="isFabric">面料清单</span>
+      <div class="space-x-2">
+        <span>物料清单</span>
+        <app-dict-render :dictionary="SysDictionary.BulkPlanMaterialStatus" :value="props.plan.materialPlanStatus"/>
+        todo ： 目前无法表现出：供应商，客户物料编码，品质描述
+      </div>
     </template>
     <template #buttons>
-      <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing" :disabled="BulkPlanService.isClosed(props.plan)">保存</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addNew()" :disabled="BulkPlanService.isClosed(props.plan)">添加</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing" :disabled="BulkPlanService.isClosed(props.plan)">保存全部</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消修改</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addFabric()" :disabled="BulkPlanService.isClosed(props.plan)">添加面料</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addAccessory()" :disabled="BulkPlanService.isClosed(props.plan)">添加辅料</el-button>
       <el-button type="primary" :loading="loading.isLoading" :icon="ImportAndExport">同款导入（开发中）</el-button>
+      <el-button type="success" :loading="loading.isLoading" :icon="CheckOne" @click="handleSubmitMrp" :disabled="BulkPlanService.isClosed(props.plan)">提交</el-button>
     </template>
-    <el-table :data="editableItems" border empty-text="暂无面料项目" :row-class-name="getRowClass" @row-dblclick="(row:EditableItem<BulkMaterialDto>)=>{if(!BulkPlanService.isClosed(props.plan)) handleStartEdit(row)}" native-scrollbar key="item.id">
+    <el-table :data="editableItems" border empty-text="暂无物料项目" :row-class-name="getRowClass" @row-dblclick="(row:EditableItem<BulkMaterialDto>)=>{ handleStartEdit(row)}" native-scrollbar key="item.id">
       <el-table-column label="#" width="60" prop="item.id" :formatter="appGridFormatter.onEmpty('新')" fixed="left" v-slot="{row}">
-        <app-array-editor-state :item="row"/>
         <span> {{ row.item.id }}</span>
       </el-table-column>
-      <el-table-column label="部位" width="120" v-slot="{row}" fixed="left">
-        <inline-editor type="textarea" border :is-editing="row.isEditing && !BulkPlanService.isClosed(props.plan)" v-model="row.item.part" @change="markChanged(row)" CLASS="h-18 line-clamp-3"/>
-      </el-table-column>
-
-      <el-table-column label="物料" width="200" v-slot="{row}" fixed="left">
-        <div>
-          <inline-edit-property label="物料">
-            <material-select v-if="row.isEditing && !BulkPlanService.isClosed(props.plan)" v-model="row.item.materialId" :category="props.category" @select="mat=>handleSelectMat( row,mat)"/>
-            <span v-else>{{ row.item.material?.name || '-' }}</span>
-          </inline-edit-property>
-          <inline-edit-property label="规格">
-            <inline-editor :is-editing="row.isEditing && !BulkPlanService.isClosed(props.plan)" v-model="row.item.specification" @change="markChanged(row)"/>
-          </inline-edit-property>
+      <el-table-column label="类型" width="50" align="center" v-slot="{row}" fixed="left">
+        <div class="h-18 line-clamp-3">
+          <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="row.item.category" plain/>
         </div>
       </el-table-column>
-      <el-table-column label="成分" width="200" v-slot="{row}">
-        <inline-editor type="textarea" border :is-editing="row.isEditing && !BulkPlanService.isClosed(props.plan)" v-model="row.item.composition" @change="markChanged(row)" CLASS="h-18 line-clamp-3"/>
+      <el-table-column label="部位描述" width="150" v-slot="{row}" fixed="left">
+        <inline-editor type="textarea" class="h-26 line-clamp-3" border :is-editing="row.isEditing " v-model="row.item.part" @change="markChanged(row)"/>
       </el-table-column>
-      <el-table-column label="参数" width="200" v-slot="{row}" v-if="false">
-        <inline-edit-property label="幅宽">
-          <inline-editor :is-editing="row.isEditing" v-model="row.item.width" @change="markChanged(row)"/>
-        </inline-edit-property>
-        <inline-edit-property label="克重">
-          <inline-editor :is-editing="row.isEditing" type="number" :precision="2" v-model="row.item.gramWeight" @change="markChanged(row)"/>
-        </inline-edit-property>
-      </el-table-column>
-      <el-table-column label="配置" width="360" v-slot="{row}">
-        <div class="flex space-x-1">
-          <div class="flex-1">
-            <inline-edit-property label="用量">
-              <div class="flex items-center space-x-1">
-                <inline-editor :is-editing="row.isEditing && !BulkPlanService.isClosed(props.plan)" type="number" :disabled="row.item.isConsumptionSeparated || BulkPlanService.isClosed(props.plan)" v-model="row.item.consumption" @change="markChanged(row)">
-                  <template #suffix>
-                    <app-dict-render :dictionary="BizDictionary.MaterialUnit" v-if="row.item.material" :value="row.item.material.unit" plain/>
-                  </template>
-                </inline-editor>
-                <el-checkbox v-model="row.item.isConsumptionSeparated" :disabled="!row.isEditing || BulkPlanService.isClosed(props.plan)" @change="markChanged(row)">分量</el-checkbox>
-              </div>
-            </inline-edit-property>
-            <inline-edit-property label="损耗">
-              <div class="flex items-center space-x-1">
-                <inline-editor :is-editing="row.isEditing && !BulkPlanService.isClosed(props.plan)" type="number" v-model="row.item.lossRate" @change="markChanged(row)"/>
-                <span>%</span>
-              </div>
-            </inline-edit-property>
+      <el-table-column label="物料要求" width="300" v-slot="{row}" fixed="left">
+        <inline-property label="物料描述">
+          <inline-editor :is-editing="row.isEditing" v-model="row.item.name" @change="markChanged(row)"/>
+        </inline-property>
+        <inline-property label="采购物料">
+          <material-select v-if="row.isEditing" v-model="row.item.materialId" :category="row.item.category" @change="(mat: MaterialDto)=>handleSelectMat( row,mat)"/>
+          <div v-else>{{ row.item.material?.name }}</div>
+        </inline-property>
+        <inline-property label="配置要求">
+          <div class="grid grid-cols-4">
+            <el-checkbox v-model="row.item.isColorSeparated" :disabled="!row.isEditing" @change="markChanged(row)">分色</el-checkbox>
+            <el-checkbox v-model="row.item.isSizeSeparated" :disabled="!row.isEditing" @change="markChanged(row)">分码</el-checkbox>
+            <el-checkbox v-model="row.item.isConsumptionSeparated" :disabled="!row.isEditing" @change="markChanged(row)">分量</el-checkbox>
           </div>
-          <div class="flex-1">
-            <inline-edit-property label="颜色">
-              <div class="flex  items-center space-x-1">
-                <inline-editor :is-editing="row.isEditing && !BulkPlanService.isClosed(props.plan)"
-                               :disabled="row.item.isColorSeparated || BulkPlanService.isClosed(props.plan)"
-                               v-model="row.item.color"
-                               @change="markChanged(row)"/>
-                <el-checkbox v-model="row.item.isColorSeparated" :disabled="!row.isEditing || BulkPlanService.isClosed(props.plan)" @change="markChanged(row)">分色</el-checkbox>
-              </div>
-            </inline-edit-property>
-            <inline-edit-property label="尺码" >
-              <div class="flex  items-center space-x-1" v-if="isAccessory">
-                <inline-editor :is-editing="row.isEditing && !BulkPlanService.isClosed(props.plan)" :disabled="row.item.isSizeSeparated || !isAccessory || BulkPlanService.isClosed(props.plan)" v-model="row.item.size" @change="markChanged(row)"/>
-                <el-checkbox v-model="row.item.isSizeSeparated" :disabled="!row.isEditing || !isAccessory || BulkPlanService.isClosed(props.plan)" @change="markChanged(row)">分码</el-checkbox>
-              </div>
-              <div v-else class="text-gray-300">
-                不支持
-              </div>
-            </inline-edit-property>
-          </div>
-        </div>
+        </inline-property>
       </el-table-column>
-      <el-table-column label="配色" align="center" >
+      <el-table-column label="技术配置" width="250" v-slot="{row}">
+        <inline-property label="单耗">
+          <div class="grid grid-cols-2 space-x-2">
+            <div class="flex">
+              <div class="w-18 pr-2">损耗</div>
+              <inline-editor :is-editing="row.isEditing" type="number" v-model="row.item.lossRate" @change="markChanged(row)" suffix="%"/>
+            </div>
+            <div class="flex" v-if="!row.item.isConsumptionSeparated">
+              <div class="w-18 text-right pr-2">用量</div>
+              <inline-editor :disabled="row.item.isConsumptionSeparated" :is-editing="row.isEditing " type="number" v-model="row.item.consumption" @change="markChanged(row)">
+                <template #suffix>
+                  <app-dict-render :dictionary="BizDictionary.MaterialUnit" v-if="row.item.material" :value="row.item.material.purchaseUnit" plain/>
+                </template>
+              </inline-editor>
+            </div>
+          </div>
+        </inline-property>
+        <inline-property label="颜色">
+          <inline-editor v-if="!row.item.isColorSeparated" :disabled="row.item.isColorSeparated" :is-editing="row.isEditing" v-model="row.item.color" @change="markChanged(row)"/>
+        </inline-property>
+        <inline-property label="规格">
+          <inline-editor v-if="!row.item.isSizeSeparated" :disabled="row.item.isSizeSeparated" :is-editing="row.isEditing " v-model="row.item.size" @change="markChanged(row)"/>
+        </inline-property>
+      </el-table-column>
+      <el-table-column label="分色" align="center">
         <div v-if="props.plan.colors?.length==0">无订单可配置</div>
-        <el-table-column v-for="(color) in props.plan.colors" :label="color" width="80" v-slot="{row}" class-name="bg-blue-100">
-          <inline-editor :is-editing="row.isEditing && row.item.isColorSeparated && !BulkPlanService.isClosed(props.plan)"
-                         type="textarea"
+        <el-table-column v-for="(color) in props.plan.colors" :label="color" width="120" v-slot="{row}">
+          <inline-editor :is-editing="row.isEditing && row.item.isColorSeparated "
                          border
-                         CLASS="h-18 line-clamp-3"
+                         type="textarea"
+                         class="h-26 line-clamp-4"
                          @input="(value)=>handleConfigColor(row,value as string,color)"
                          :display="readConfigColor(row, color)"/>
 
         </el-table-column>
       </el-table-column>
-      <el-table-column label="配码" align="center" class-name="bg-blue-100" v-if="isAccessory">
+      <el-table-column label="分码" align="center">
         <div v-if="props.plan.sizes?.length==0">无订单可配置</div>
-        <el-table-column v-for="(size) in props.plan.sizes" :label="size" width="80" v-slot="{row}">
-          <inline-editor :is-editing="row.isEditing && row.item.isSizeSeparated && !BulkPlanService.isClosed(props.plan)"
-                         type="textarea"
+        <el-table-column v-for="(size) in props.plan.sizes" :label="size" width="120" v-slot="{row}">
+          <inline-editor :is-editing="row.isEditing && row.item.isSizeSeparated "
                          border
-                         CLASS="h-18 line-clamp-3"
+                         type="textarea"
+                         class="h-26 line-clamp-4"
                          @input="(value)=>handleConfigSize(row,value as string,size)"
                          :display="readConfigSize(row, size)"/>
         </el-table-column>
       </el-table-column>
-      <el-table-column label="用量" align="center" >
+      <el-table-column label="分量" align="center" label-class-name="bg-green-100">
         <div v-if="props.plan.sizes?.length==0">无订单可配置</div>
-        <el-table-column v-for="(size) in props.plan.sizes" :label="size" width="80" v-slot="{row}" class-name="bg-green-100">
-          <inline-editor :is-editing="row.isEditing && row.item.isConsumptionSeparated && !BulkPlanService.isClosed(props.plan)"
+        <el-table-column v-for="(size) in props.plan.sizes" :label="size" width="80" v-slot="{row}">
+          <inline-editor :is-editing="row.isEditing && row.item.isConsumptionSeparated "
                          type="number"
                          border
+                         class="h-26 line-clamp-4"
                          :precision="2"
-                         CLASS="h-18 line-clamp-3"
                          @input="(value)=>handleConfigConsumption(row,value as number,size)"
                          :display="readConfigConsumption(row, size)"/>
         </el-table-column>
       </el-table-column>
-      <el-table-column label="采购" width="180" fixed="right" v-slot="{row}">
-        <inline-edit-property label="方式">
-          <app-dict-select v-if="row.isEditing" :dictionary="SysDictionary.BulkMaterialAcquireType" v-model="row.item.acquireType" clearable placeholder="请选择获取方式" @change="markChanged(row)"/>
-          <app-dict-render v-else :dictionary="SysDictionary.BulkMaterialAcquireType" :value="row.item.acquireType" plain/>
-        </inline-edit-property>
-        <inline-edit-property label="进展">
+      <el-table-column label="状态" width="150" header-align="center" v-slot="{row}">
+        <inline-property label="来源">
+          <inline-editor :is-editing="row.isEditing">
+            <template #input>
+              <select class=" border border-gray-200 outline-0 w-full p-0.5" v-model="row.item.acquireType" @change="markChanged(row)">
+                <option v-for="(item) in SysDictionary.BulkMaterialAcquireType.entries" :key="item.code" :value="item.code">
+                  {{ item.label }}
+                </option>
+              </select>
+            </template>
+            <template #display>
+              <app-dict-render :dictionary="SysDictionary.BulkMaterialAcquireType" :value="row.item.acquireType" plain/>
+            </template>
+          </inline-editor>
+        </inline-property>
+        <inline-property label="确认">
           <div class="space-x-1">
             <app-dict-render :dictionary="SysDictionary.BulkMaterialStatus" :value="row.item.status"/>
+          </div>
+        </inline-property>
+        <inline-property label="采购">
+          <div class="space-x-1">
             <app-dict-render :dictionary="SysDictionary.BulkMaterialProgress" :value="row.item.progress"/>
           </div>
-        </inline-edit-property>
+        </inline-property>
       </el-table-column>
       <el-table-column label="操作" width="120" align="center" v-slot="{row}" fixed="right">
-        <el-button-group>
-          <el-button type="success" :icon="Check" @click="handleSubmit(row)" :loading="loading.isLoading" v-if="!isAnyEditing && BulkMaterialService.canSubmit(row.item)" :disabled="BulkPlanService.isClosed(props.plan)"/>
-          <el-button type="danger" :icon="Close" @click="handleRevoke(row)" :loading="loading.isLoading" v-if="!isAnyEditing && BulkMaterialService.canRevoke(row.item)" :disabled="BulkPlanService.isClosed(props.plan)"/>
-          <el-button type="primary" :icon="Edit" @click="handleStartEdit(row)" :disabled="row.isEditing || !BulkMaterialService.canEdit(row.item) || BulkPlanService.isClosed(props.plan)"/>
-          <el-button type="warning" :icon="Delete" @click="handleDelete(row)" :disabled="!BulkMaterialService.canDelete(row.item) || BulkPlanService.isClosed(props.plan)"/>
-        </el-button-group>
+        <div>
+          <app-array-editor-state :item="row"/>
+          <el-button-group>
+            <el-button type="success" :icon="CheckOne" @click="handleConfirmMaterial(row)" :loading="loading.isLoading" v-if="!isAnyEditing && BulkMaterialService.canSubmit(row.item)" :disabled="BulkPlanService.isClosed(props.plan)"/>
+            <el-button type="warning" :icon="CloseOne" @click="handleRevokeMaterial(row)" :loading="loading.isLoading" v-if="!isAnyEditing && BulkMaterialService.canRevoke(row.item)" :disabled="BulkPlanService.isClosed(props.plan)"/>
+            <el-button type="danger" :icon="Delete" @click="handleDeleteMaterial(row)" :disabled="!BulkMaterialService.canDelete(row.item)"/>
+          </el-button-group>
+        </div>
       </el-table-column>
     </el-table>
   </app-panel>
 </template>
 
 <script setup lang="ts">
-import {Back, Check, Close, Delete, Edit, ImportAndExport, List, Plus} from "@icon-park/vue-next";
+import {Back, Check, CheckOne, CloseOne, Delete, ImportAndExport, List, Plus} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import type BulkPlanDto from "@/application/model/dto/BulkPlanDto.ts";
 import type BulkMaterialDto from "@/application/model/dto/BulkMaterialDto.ts";
-import bulkPlanApi from "@/application/api/bulkPlanApi.ts";
+import bulkMaterialApi from "@/application/api/bulkMaterialApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
@@ -163,29 +163,22 @@ import BulkMaterialService from "@/application/service/BulkMaterialService.ts";
 import BulkMaterialAcquireType from "@/application/model/enums/BulkMaterialAcquireType.ts";
 import BulkMaterialProgress from "@/application/model/enums/BulkMaterialProgress.ts";
 import BulkMaterialStatus from "@/application/model/enums/BulkMaterialStatus.ts";
-import InlineEditProperty from "@/application/view/component/common/InlineEditProperty.vue";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import BulkPlanService from "@/application/service/BulkPlanService.ts";
+import InlineProperty from "@/application/view/component/common/InlineProperty.vue";
+import bulkPlanApi from "@/application/api/bulkPlanApi.ts";
 
 const props = defineProps<{
   plan: BulkPlanDto;
-  category: string
 }>()
 
 const loading = useLoading()
-const emits = defineEmits(['saved'])
+const emits = defineEmits(['saved', 'submitted'])
 const materials = computed(() => {
-  return props.category === MaterialCategory.FABRIC.name
-    ? props.plan.fabrics || []
-    : props.plan.accessories || []
+  return props.plan.materials || []
 })
-
-const isAccessory = computed(() => props.category === MaterialCategory.ACCESSORY.name)
-const isFabric = computed(() => props.category === MaterialCategory.FABRIC.name)
-
 
 const {
   markChanged,
@@ -218,11 +211,11 @@ const saveAll = async () => {
 
     if (deleted.length > 0) {
       const ids = deleted.map(item => item!.id!).filter(id => id != null);
-      await bulkPlanApi.deleteMaterials(ids)
+      await bulkMaterialApi.deleteMaterials(ids)
     }
 
     if (changed.length > 0) {
-      const savedMaterials = await bulkPlanApi.saveMaterials(props.plan.id!, changed);
+      const savedMaterials = await bulkMaterialApi.saveMaterials(props.plan.id!, changed);
       XEUtils.merge(changed!, savedMaterials)
     }
 
@@ -235,12 +228,13 @@ const saveAll = async () => {
 }
 
 const handleSelectMat = (row: EditableItem<BulkMaterialDto>, mat: MaterialDto) => {
+  const oldMaterialId = row.item.materialId
   row.item.material = mat
+  row.item.materialId = mat.id
   markChanged(row)
 }
 
-
-const handleSubmit = async (row: EditableItem<BulkMaterialDto>) => {
+const handleConfirmMaterial = async (row: EditableItem<BulkMaterialDto>) => {
   if (!row.item.id) {
     Notifier.messageWarning('请先保存物料后再提交')
     return
@@ -248,8 +242,8 @@ const handleSubmit = async (row: EditableItem<BulkMaterialDto>) => {
   try {
     await Notifier.messageConfirm('确认提交该物料吗？')
     loading.startLoading()
-    const submittedMaterial = await bulkPlanApi.submitMaterial(row.item.id!)
-    XEUtils.merge(row.item, submittedMaterial)
+    const submittedMaterial = await bulkMaterialApi.confirmMaterial(row.item.id!)
+    row.merge(submittedMaterial)
     Notifier.messageSuccess('物料提交成功')
     emits('saved')
   } finally {
@@ -257,7 +251,7 @@ const handleSubmit = async (row: EditableItem<BulkMaterialDto>) => {
   }
 }
 
-const handleRevoke = async (row: EditableItem<BulkMaterialDto>) => {
+const handleRevokeMaterial = async (row: EditableItem<BulkMaterialDto>) => {
   if (!row.item.id) {
     Notifier.messageWarning('物料ID不存在')
     return
@@ -265,8 +259,8 @@ const handleRevoke = async (row: EditableItem<BulkMaterialDto>) => {
   try {
     await Notifier.messageConfirm('确认撤销该物料吗？')
     loading.startLoading()
-    const revokedMaterial = await bulkPlanApi.revokeMaterial(row.item.id!)
-    XEUtils.merge(row.item, revokedMaterial)
+    const revokedMaterial = await bulkMaterialApi.revokeMaterial(row.item.id!)
+    row.merge(revokedMaterial)
     Notifier.messageSuccess('物料撤销成功')
     emits('saved')
   } finally {
@@ -275,6 +269,9 @@ const handleRevoke = async (row: EditableItem<BulkMaterialDto>) => {
 }
 
 const handleStartEdit = (row: EditableItem<BulkMaterialDto>) => {
+  if (BulkPlanService.isClosed(props.plan)) {
+    return;
+  }
   if (!BulkMaterialService.canEdit(row.item)) {
     Notifier.messageWarning('只有草稿和撤销状态的物料可以编辑')
     return
@@ -282,7 +279,7 @@ const handleStartEdit = (row: EditableItem<BulkMaterialDto>) => {
   startEdit(row)
 }
 
-const handleDelete = (row: EditableItem<BulkMaterialDto>) => {
+const handleDeleteMaterial = (row: EditableItem<BulkMaterialDto>) => {
   if (!BulkMaterialService.canDelete(row.item)) {
     Notifier.messageWarning('只有草稿状态的物料可以删除')
     return
@@ -290,9 +287,33 @@ const handleDelete = (row: EditableItem<BulkMaterialDto>) => {
   markDeleted(row)
 }
 
-const addNew = () => {
+const addFabric = () => {
   addItem({
-    category: props.category,
+    category: MaterialCategory.FABRIC.name,
+    lossRate: 3,
+    colors: [],
+    sizes: [],
+    status: BulkMaterialStatus.DRAFT.name,
+    acquireType: BulkMaterialAcquireType.SELF_PURCHASE.name,
+    progress: BulkMaterialProgress.PENDING.name
+  } as BulkMaterialDto);
+}
+
+const handleSubmitMrp = async () => {
+  try {
+    await Notifier.messageConfirm('确认提交物料需求吗？')
+    loading.startLoading()
+    await bulkPlanApi.submitMaterials(props.plan.id!)
+    Notifier.messageSuccess('物料需求计算完成')
+    emits('submitted')
+  } finally {
+    loading.finishLoading()
+  }
+}
+
+const addAccessory = () => {
+  addItem({
+    category: MaterialCategory.ACCESSORY.name,
     lossRate: 3,
     colors: [],
     sizes: [],

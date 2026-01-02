@@ -2,27 +2,27 @@
   <app-panel title="报价明细" :icon="TableFile">
     <template #buttons>
       <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing">保存</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Edit" @click="startEditAll()" v-if="!isAnyEditing && quotationUtils.canEdit(quotation)">编辑</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Edit" @click="startEditAll()" v-if="!isAnyEditing && BulkQuotationService.canEdit(quotation)">编辑</el-button>
       <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addNew()" v-if="quotationUtils.canEdit(quotation)">添加</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addNew()" v-if="BulkQuotationService.canEdit(quotation)">添加</el-button>
     </template>
     <el-table :data="editableItems" border empty-text="暂无报价明细" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick" native-scrollbar>
       <el-table-column label="报价编号" prop="item.no" width="150"  v-slot="{row}" fixed="left">
         <span>{{ row.item.no || '-' }}</span>
       </el-table-column>
       <el-table-column label="颜色" prop="item.color" width="120"  v-slot="{row}" fixed="left">
-        <inline-editor v-model="row.item.color" :is-editing="row.isEditing && quotationUtils.canEdit(quotation)" @change="markChanged(row)"/>
+        <inline-editor v-model="row.item.color" :is-editing="row.isEditing && BulkQuotationService.canEdit(quotation)" @change="markChanged(row)"/>
       </el-table-column>
       <el-table-column label="数量" prop="item.qty" width="80" align="right"  v-slot="{row}" :formatter="appGridFormatter.number()">
-        <inline-editor v-model="row.item.qty" type="number" :precision="0" :is-editing="row.isEditing && quotationUtils.canEdit(quotation)" @change="markChanged(row)"/>
+        <inline-editor v-model="row.item.qty" type="number" :precision="0" :is-editing="row.isEditing && BulkQuotationService.canEdit(quotation)" @change="markChanged(row)"/>
       </el-table-column>
       <el-table-column label="单件成本" prop="item.unitCost" width="90" align="right"  v-slot="{row}">
-        <inline-editor v-if="row.isEditing && quotationUtils.canEdit(quotation)" v-model="row.item.unitCost" type="number" :precision="2" :is-editing="row.isEditing && quotationUtils.canEdit(quotation)" @change="handleUnitCostChange(row)"/>
+        <inline-editor v-if="row.isEditing && BulkQuotationService.canEdit(quotation)" v-model="row.item.unitCost" type="number" :precision="2" :is-editing="row.isEditing && BulkQuotationService.canEdit(quotation)" @change="handleUnitCostChange(row)"/>
         <span v-else-if="row.item.unitCost && row.item.currency">{{ utils.formatter.money(row.item.unitCost, {currency: row.item.currency}) }}</span>
         <span v-else>-</span>
       </el-table-column>
       <el-table-column label="单件报价" prop="item.unitPrice" width="90" align="right"  v-slot="{row}">
-        <inline-editor v-if="row.isEditing && quotationUtils.canEdit(quotation)" v-model="row.item.unitPrice" type="number" :precision="2" :is-editing="row.isEditing && quotationUtils.canEdit(quotation)" @change="handleUnitPriceChange(row)"/>
+        <inline-editor v-if="row.isEditing && BulkQuotationService.canEdit(quotation)" v-model="row.item.unitPrice" type="number" :precision="2" :is-editing="row.isEditing && BulkQuotationService.canEdit(quotation)" @change="handleUnitPriceChange(row)"/>
         <span v-else-if="row.item.unitPrice && row.item.currency">{{ utils.formatter.money(row.item.unitPrice, {currency: row.item.currency}) }}</span>
         <span v-else>-</span>
       </el-table-column>
@@ -31,25 +31,25 @@
         <span v-else>-</span>
       </el-table-column>
       <el-table-column label="币种" prop="item.currency" width="90" align="center"  v-slot="{row}">
-        <app-dict-select v-model="row.item.currency" :dictionary="bizDictionary.Currency" v-if="row.isEditing && quotationUtils.canEdit(quotation)" @change="markChanged(row)" placeholder="全部" clearable/>
+        <app-dict-select v-model="row.item.currency" :dictionary="bizDictionary.Currency" v-if="row.isEditing && BulkQuotationService.canEdit(quotation)" @change="markChanged(row)" placeholder="全部" clearable/>
         <app-dict-render v-else :dictionary="bizDictionary.Currency" :value="row.item.currency"/>
       </el-table-column>
       <el-table-column label="返单" prop="item.isReturn" width="90" align="center"  v-slot="{row}">
-        <input type="checkbox" v-model="row.item.isReturn" :disabled="!row.isEditing || !quotationUtils.canEdit(quotation)" @change="markChanged(row)"/>
+        <input type="checkbox" v-model="row.item.isReturn" :disabled="!row.isEditing || !BulkQuotationService.canEdit(quotation)" @change="markChanged(row)"/>
       </el-table-column>
       <el-table-column label="价格条款" prop="item.incoterms" width="150" align="center"  v-slot="{row}">
-        <app-dict-select v-model="row.item.incoterms" :dictionary="bizDictionary.Incoterms" v-if="row.isEditing && quotationUtils.canEdit(quotation)" @change="markChanged(row)" placeholder="全部" clearable/>
+        <app-dict-select v-model="row.item.incoterms" :dictionary="bizDictionary.Incoterms" v-if="row.isEditing && BulkQuotationService.canEdit(quotation)" @change="markChanged(row)" placeholder="全部" clearable/>
         <app-dict-render v-else :dictionary="bizDictionary.Incoterms" :value="row.item.incoterms"/>
       </el-table-column>
       <el-table-column label="备注" prop="item.remark" min-width="140" align="left"  v-slot="{row}">
-        <inline-editor v-model="row.item.remark" :is-editing="row.isEditing && quotationUtils.canEdit(quotation)" @change="markChanged(row)"/>
+        <inline-editor v-model="row.item.remark" :is-editing="row.isEditing && BulkQuotationService.canEdit(quotation)" @change="markChanged(row)"/>
       </el-table-column>
       <el-table-column label="操作" width="160" align="center"  v-slot="{row,$index}" fixed="right">
         <app-array-editor-state :item="row"/>
         <el-button-group>
-          <el-button type="primary" :icon="Edit" @click="startEdit(row)" :disabled="row.isEditing || !quotationUtils.canEdit(quotation)"/>
-          <el-button type="primary" :icon="Copy" @click="copyOne($index,row.item)" :disabled="!quotationUtils.canEdit(quotation)"/>
-          <el-button type="warning" :icon="Delete" @click="markDeleted(row)" :disabled="!quotationUtils.canEdit(quotation)"/>
+          <el-button type="primary" :icon="Edit" @click="startEdit(row)" :disabled="row.isEditing || !BulkQuotationService.canEdit(quotation)"/>
+          <el-button type="primary" :icon="Copy" @click="copyOne($index,row.item)" :disabled="!BulkQuotationService.canEdit(quotation)"/>
+          <el-button type="warning" :icon="Delete" @click="markDeleted(row)" :disabled="!BulkQuotationService.canEdit(quotation)"/>
         </el-button-group>
       </el-table-column>
     </el-table>
@@ -61,14 +61,14 @@ import {watch, toRefs} from "vue";
 import {Back, Check, Copy, Delete, Edit, Plus, TableFile} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import quotationApi from "@/application/api/quotationApi.ts";
-import type {BulkQuotationDto} from "@/application/model/dto/BulkQuotationDto.ts";
-import type {BulkQuotationItemDto} from "@/application/model/dto/BulkQuotationItemDto.ts";
+import BulkQuotationDto from "@/application/model/dto/BulkQuotationDto.ts";
+import BulkQuotationItemDto from "@/application/model/dto/BulkQuotationItemDto.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import XEUtils from "xe-utils/ctor";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
-import quotationUtils from "@/application/service/BulkQuotationService.ts";
+import BulkQuotationService from "@/application/service/BulkQuotationService.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
@@ -185,7 +185,7 @@ const handleUnitPriceChange = (row: EditableItem<BulkQuotationItemDto>) => {
 }
 
 const handleRowDblClick = (row: EditableItem<BulkQuotationItemDto>) => {
-  if (quotationUtils.canEdit(props.quotation) && !row.isEditing) {
+  if (BulkQuotationService.canEdit(props.quotation) && !row.isEditing) {
     startEdit(row)
   }
 }

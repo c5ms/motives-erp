@@ -24,7 +24,6 @@ export const SystemPages = {
   third_party_company_mgr:     'third.party.company.mgr',
   company_profile_mgr:         'company.profile.mgr',
   material_mgr:                'material.mgr',
-  supplier_material_mgr:       'supplier.material.mgr',
   clause_mgr:                  'clause.mgr',
   biz_dict_mgr:                'biz.dict.mgr',
   style_mgr:                   'style.mgr',

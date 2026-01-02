@@ -20,6 +20,7 @@ export class EditableItem<T> {
 
   merge(data: T) {
     XEUtils.merge(this.original, data)
+    XEUtils.merge(this.item, data)
     this.isEditing = false
     this.isChanged = false
     this.isDeleted = false
@@ -107,7 +108,7 @@ export function useArrayEditor<T>(items: MaybeRef<T[]>) {
     return {
       changed: editableItems
         .filter(item => !item.isDeleted)
-        .filter(item => item.isChanged)
+        .filter(item => item.isEditing)
       ,
 
       deleted: editableItems

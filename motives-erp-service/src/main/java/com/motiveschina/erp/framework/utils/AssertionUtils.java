@@ -30,4 +30,12 @@ public class AssertionUtils {
         mustNot(check, error::toException);
     }
 
+    public static void must(boolean check, String message) throws BusinessException {
+        must(check, () -> BusinessException.of(message));
+    }
+
+    public static void mustNot(boolean check, String message) throws BusinessException {
+        mustNot(check, () -> BusinessException.of(message));
+    }
+
 }

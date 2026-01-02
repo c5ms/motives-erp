@@ -8,8 +8,8 @@
           <el-button type="primary" :icon="Back" @click="contractDetail.cancelEdit()" v-if="contractDetail.isEditing" :loading="contractDetail.isWriting">取消</el-button>
         </el-button-group>
       </template>
-      <el-form ref="contractForm" :model="contractDetail.data" label-width="6em" class="pr-4">
-        <el-form-item label="合同条款" prop="clauseId">
+      <el-form ref="contractForm" :model="contractDetail.data"  class="pr-4">
+        <el-form-item  prop="clauseId">
           <clause-select v-if="contractDetail.isEditing"
                          :type="ClauseType.PURCHASE_CONTRACT.name"
                          v-model="contractDetail.data.clauseId"

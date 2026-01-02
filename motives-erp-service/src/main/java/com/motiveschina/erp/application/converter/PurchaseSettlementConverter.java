@@ -1,22 +1,12 @@
 package com.motiveschina.erp.application.converter;
 
-import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
-import com.motiveschina.erp.application.model.dto.PurchaseSettlementItemDto;
-import com.motiveschina.erp.application.model.dto.SettlementOrderDto;
-import com.motiveschina.erp.application.model.dto.SettlementOrderFeeDetailDto;
+import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
-import com.motiveschina.erp.domain.financial.Settlement;
-import com.motiveschina.erp.domain.financial.SettlementOrder;
-import com.motiveschina.erp.domain.financial.SettlementOrderItem;
-import com.motiveschina.erp.domain.financial.SettlementOrderItemRepository;
-import com.motiveschina.erp.domain.financial.SettlementOrderRepository;
-import com.motiveschina.erp.domain.financial.SettlementOrderFeeDetail;
-import com.motiveschina.erp.domain.financial.SettlementRepository;
+import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.order.BulkOrderRepository;
-import com.motiveschina.erp.application.model.dto.PurchaseSettlementOtherFeeDto;
-import com.motiveschina.erp.domain.purchase.PurchaseContractRepository;
-import com.motiveschina.erp.domain.purchase.PurchaseContractSummaryRepository;
+import com.motiveschina.erp.domain.purchase.PurchaseContractEntryRepository;
 import com.motiveschina.erp.domain.purchase.PurchaseContractItemFee;
+import com.motiveschina.erp.domain.purchase.PurchaseContractRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
@@ -37,11 +27,11 @@ public class PurchaseSettlementConverter {
     private final SettlementOrderRepository settlementOrderRepository;
     private final SettlementOrderItemRepository settlementOrderItemRepository;
     private final SupplierConverter supplierConverter;
-    private final SupplierMaterialConverter supplierMaterialConverter;
+    private final MaterialConverter materialConverter;
     private final BulkOrderConverter bulkOrderConverter;
     private final BulkOrderRepository bulkOrderRepository;
     private final PurchaseContractRepository purchaseContractRepository;
-    private final PurchaseContractSummaryRepository purchaseContractSummaryRepository;
+    private final PurchaseContractEntryRepository purchaseContractEntryRepository;
 
     public Optional<PurchaseSettlementDto> toDto(Long id) {
         if (id == null) {
@@ -111,8 +101,8 @@ public class PurchaseSettlementConverter {
 
         return settlement.getItems().stream()
             .map(item -> {
-                var summary = Optional.ofNullable(item.getPurchaseItemId())
-                    .flatMap(purchaseContractSummaryRepository::findById)
+                var entry = Optional.ofNullable(item.getPurchaseItemId())
+                    .flatMap(purchaseContractEntryRepository::findById)
                     .orElse(null);
 
                 var builder = PurchaseSettlementItemDto.builder()
@@ -121,9 +111,9 @@ public class PurchaseSettlementConverter {
                     .bulkOrderId(item.getBulkOrderId())
                     .purchaseItemId(item.getPurchaseItemId())
                     .settledQuantity(item.getSettledQuantity())
-                    .quantity(summary != null ? summary.getQuantity() : null)
-                    .price(summary != null ? summary.getPrice() : null)
-                    .supplierMaterial(summary != null && summary.getSupplierMaterial() != null ? supplierMaterialConverter.toVo(summary.getSupplierMaterial()) : null)
+                    .quantity(entry != null ? entry.getQuantity() : null)
+                    .price(entry != null ? entry.getUnitPrice() : null)
+                    .material(entry != null && entry.getMaterial() != null ? materialConverter.toVo(entry.getMaterial()) : null)
                     .bulkOrder(item.getBulkOrderId() != null ? bulkOrderConverter.toVo(item.getBulkOrderId()).orElse(null) : null);
 
                 if (settlementOrderId != null && item.getPurchaseItemId() != null) {
@@ -207,7 +197,7 @@ public class PurchaseSettlementConverter {
                     .settlementId(settlementId)
                     .feeType(fee.getFeeType())
                     .amount(fee.getAmount())
-                    .otherFeeDesc(fee.getOtherFeeDesc())
+                    .otherFeeDesc(fee.getRemark())
                     .bulkOrderNo(bulkOrderVo != null && bulkOrderVo.getNo() != null ? bulkOrderVo.getNo().toString() : null)
                     .build();
             })

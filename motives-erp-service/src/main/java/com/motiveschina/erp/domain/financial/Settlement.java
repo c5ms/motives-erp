@@ -2,7 +2,6 @@ package com.motiveschina.erp.domain.financial;
 
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.purchase.PurchaseContractSummary;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;

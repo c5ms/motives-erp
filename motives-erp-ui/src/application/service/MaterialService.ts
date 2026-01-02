@@ -1,27 +1,43 @@
 import type MaterialDto from "@/application/model/dto/MaterialDto.ts";
 import MaterialStatus from "@/application/model/enums/MaterialStatus.ts";
+import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
 
-export default {
-
-  canDelete(material: MaterialDto) {
-    return !!material.id && material.status === MaterialStatus.DRAFT.name;
-  },
-
-  canEdit(material: MaterialDto) {
-    return true;
-  },
-
-  canSubmit(material: MaterialDto) {
-    return !!material.id && material.status === MaterialStatus.DRAFT.name;
-  },
-
-  canEnable(material: MaterialDto) {
-    return !!material.id && material.status === MaterialStatus.DISABLED.name;
-  },
-
-  canDisable(material: MaterialDto) {
-    return !!material.id && material.status === MaterialStatus.ENABLED.name;
-  },
-
+function canDelete(material: MaterialDto) {
+  return allTrue([
+    isExisting(material.id),
+    isStatusEqual(material.status, MaterialStatus.DRAFT)
+  ]);
 }
 
+function canEdit(material: MaterialDto) {
+  return true;
+}
+
+function canSubmit(material: MaterialDto) {
+  return allTrue([
+    isExisting(material.id),
+    isStatusEqual(material.status, MaterialStatus.DRAFT)
+  ]);
+}
+
+function canEnable(material: MaterialDto) {
+  return allTrue([
+    isExisting(material.id),
+    isStatusEqual(material.status, MaterialStatus.DISABLED)
+  ]);
+}
+
+function canDisable(material: MaterialDto) {
+  return allTrue([
+    isExisting(material.id),
+    isStatusEqual(material.status, MaterialStatus.ENABLED)
+  ]);
+}
+
+export default {
+  canDelete,
+  canEdit,
+  canSubmit,
+  canEnable,
+  canDisable,
+};

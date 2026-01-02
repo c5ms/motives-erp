@@ -9,8 +9,8 @@ import com.dingtalk.api.response.OapiV2DepartmentListparentbyuserResponse;
 import com.dingtalk.api.response.OapiV2UserGetResponse;
 import com.dingtalk.api.response.OapiV2UserListResponse;
 import com.motiveschina.erp.application.config.SystemConstants;
+import com.motiveschina.erp.application.model.dto.DingUserImportDto;
 import com.motiveschina.erp.application.service.support.DingClient;
-import com.motiveschina.erp.application.service.support.DingUserXslRc;
 import com.motiveschina.erp.domain.common.user.DingDept;
 import com.motiveschina.erp.domain.common.user.DingDeptRepository;
 import com.motiveschina.erp.domain.common.user.DingUser;
@@ -92,10 +92,10 @@ public class DingUserService {
     public List<DingUser> syncUserByExcel(InputStream inputStream) throws Exception {
         var params = new ImportParams();
         params.setHeadRows(1);
-        List<DingUserXslRc> rcs = ExcelImportUtil.importExcel(inputStream, DingUserXslRc.class, params);
+        List<DingUserImportDto> rcs = ExcelImportUtil.importExcel(inputStream, DingUserImportDto.class, params);
 
         var users = new ArrayList<DingUser>();
-        for (DingUserXslRc rc : rcs) {
+        for (DingUserImportDto rc : rcs) {
             var dingUser = syncUser(rc);
             users.add(dingUser);
         }
@@ -110,7 +110,7 @@ public class DingUserService {
         return users;
     }
 
-    private DingUser syncUser(DingUserXslRc rc) {
+    private DingUser syncUser(DingUserImportDto rc) {
         // 根据用户ID查找现有用户，如果不存在则创建新用户
         var dingUser = dingUserRepository.findByUserId(rc.getUserId()).orElseGet(DingUser::new);
 

@@ -31,4 +31,4 @@ export default {
   getDingLoginCode,
   isDingLoginProcessing,
   afterLogin
-}
+};

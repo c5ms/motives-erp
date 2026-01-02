@@ -1,6 +1,6 @@
 <template>
   <app-page>
-    <app-grid-view :grid="reportGrid" @query="queryReport" query-form-label-width="5em" pagination show-query-form>
+    <app-grid-view :grid="reportGrid" pagination query-form-label-width="5em" show-query-form @query="queryReport">
 
       <template #form>
         <app-grid-params-field label="客户">
@@ -10,7 +10,7 @@
           <el-input v-model.trim="reportGridParams.query.styleNo" clearable placeholder="请输入款号"/>
         </app-grid-params-field>
         <app-grid-params-field label="日期">
-          <app-date-range picker-type="daterange" v-model:start="reportGridParams.query.reportDateFrom"  v-model:end="reportGridParams.query.reportDateTo"/>
+          <app-date-range v-model:end="reportGridParams.query.reportDateTo" v-model:start="reportGridParams.query.reportDateFrom" picker-type="daterange"/>
         </app-grid-params-field>
       </template>
 
@@ -19,34 +19,34 @@
       </template>
 
       <template #buttons>
-        <el-button type="primary" :icon="Search" @click="queryReport()">查询</el-button>
-        <el-button type="primary" :icon="Undo" @click="queryReport(true)">重置</el-button>
+        <el-button :icon="Search" type="primary" @click="queryReport()">查询</el-button>
+        <el-button :icon="Undo" type="primary" @click="queryReport(true)">重置</el-button>
       </template>
 
       <template #data>
-        <el-table height="100%" row-key="id" border :data="reportGrid.rows" highlight-current-row show-overflow-tooltip>
+        <el-table :data="reportGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="ID" prop="id" width="80"/>
-          <el-table-column label="日期" prop="reportDate" width="110" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="日期" prop="reportDate" width="110"/>
           <el-table-column label="工厂" prop="factory.shortName"/>
-          <el-table-column label="订单编号" prop="bulkOrder.no" width="120" v-slot="{row}">
+          <el-table-column v-slot="{row}" label="订单编号" prop="bulkOrder.no" width="120">
             <bulk-order-detail-link :no="row.bulkOrder.no"/>
           </el-table-column>
-          <el-table-column label="客户订单号" width="150" v-slot="{row}">
+          <el-table-column v-slot="{row}" label="客户订单号" width="150">
             {{ row.bulkOrder?.customerOrderNo || '-' }}{{ row.bulkOrder?.customerOrderItemNo ? '-' + row.bulkOrder.customerOrderItemNo : '' }}
           </el-table-column>
-          <el-table-column label="客户" prop="customer.shortName" />
+          <el-table-column label="客户" prop="customer.shortName"/>
           <el-table-column label="款号" prop="styleNo" width="100"/>
-          <el-table-column label="下单数量" prop="bulkOrder.totalQuantity" width="100" align="right" v-slot="{row}">
+          <el-table-column v-slot="{row}" align="right" label="下单数量" prop="bulkOrder.totalQuantity" width="100">
             <span class="font-semibold text-gray-700">{{ row.bulkOrder?.totalQuantity || 0 }}</span>
           </el-table-column>
-          <el-table-column label="订单交期" prop="bulkOrder.deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-          <el-table-column label="生产数量" prop="quantity" width="100" align="right" v-slot="{row}">
+          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="订单交期" prop="bulkOrder.deliveryDate" width="100"/>
+          <el-table-column v-slot="{row}" align="right" label="生产数量" prop="quantity" width="100">
             <span class="font-semibold text-blue-600">{{ row.quantity || 0 }}</span>
           </el-table-column>
-          <el-table-column label="B品数量" prop="defectiveQuantity" width="100" align="right" v-slot="{row}">
+          <el-table-column v-slot="{row}" align="right" label="B品数量" prop="defectiveQuantity" width="100">
             <span class="font-semibold text-red-600">{{ row.defectiveQuantity || 0 }}</span>
           </el-table-column>
-          <el-table-column label="备注" prop="remark" min-width="150" show-overflow-tooltip>
+          <el-table-column label="备注" min-width="150" prop="remark" show-overflow-tooltip>
             <template #default="{row}">
               <span class="text-gray-600">{{ row.remark || '-' }}</span>
             </template>
@@ -57,7 +57,7 @@
   </app-page>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {List, Search, Undo} from "@icon-park/vue-next";
 import productionReportApi from '@/application/api/productionReportApi.ts';
 import type ProductionReportDto from '@/application/model/dto/ProductionReportDto.ts';

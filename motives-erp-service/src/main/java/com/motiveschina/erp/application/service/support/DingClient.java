@@ -46,8 +46,8 @@ public class DingClient {
 
     @SneakyThrows
     public String getDingSsoLoginUrl(String redirectTo) {
-        var redirectUrl=UriComponentsBuilder.fromUriString(redirectTo)
-            .queryParam("is_ding_login","yes")
+        var redirectUrl = UriComponentsBuilder.fromUriString(redirectTo)
+            .queryParam("is_ding_login", "yes")
             .build(false)
             .toUriString();
         return UriComponentsBuilder.fromUriString("https://login.dingtalk.com/oauth2/auth")

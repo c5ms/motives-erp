@@ -1,8 +1,9 @@
 package com.motiveschina.erp.domain.plan.material;
 
 import com.motiveschina.erp.domain.common.material.Material;
-import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.partner.Customer;
+import com.motiveschina.erp.domain.common.partner.Supplier;
+import com.motiveschina.erp.domain.shared.utils.DomainUtils;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
@@ -12,12 +13,12 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
+import java.util.Objects;
 
 @Entity
 @Table(name = "material_plan")
@@ -32,9 +33,9 @@ public class MaterialPlan extends AbstractDomainRoot {
     @JoinColumn(name = "material_id", nullable = false)
     private Material material;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "material_category", length = 20)
-    private MaterialCategory materialCategory;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "supplier_id", nullable = false)
+    private Supplier supplier;
 
     @Embedded
     private MaterialPlanQuantity quantity = MaterialPlanQuantity.empty();
@@ -45,6 +46,12 @@ public class MaterialPlan extends AbstractDomainRoot {
     @Column(name = "bulk_material_id", nullable = false)
     private Long bulkMaterialId;
 
+    @Column(name = "material_color")
+    private String materialColor;
+
+    @Column(name = "material_size")
+    private String materialSize;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;
@@ -53,22 +60,26 @@ public class MaterialPlan extends AbstractDomainRoot {
     private String styleNo;
 
     @Column(name = "purchase_completed", nullable = false)
-    private Boolean purchaseCompleted = false;
+    private boolean purchaseCompleted = false;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false, length = 20)
+    private MaterialPlanStatus status = MaterialPlanStatus.EFFECTIVE;
 
     @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialPlanItem> items = new ArrayList<>();
 
-    public static MaterialPlan empty() {
-        return new MaterialPlan();
+    public static MaterialPlan create(Material material, String materialColor, String materialSize) {
+        var plan = new MaterialPlan();
+        plan.material = material;
+        plan.supplier = material.getSupplier();
+        plan.materialColor = DomainUtils.normalizeColor(materialColor);
+        plan.materialSize = DomainUtils.normalizeSize(materialSize);
+        plan.tidy();
+        return plan;
     }
 
-    public MaterialPlan withMaterial(Material material){
-        this.material = material;
-        this.materialCategory = material != null ? material.getCategory() : null;
-        return this;
-    }
-
-    public MaterialPlan withBulkOrder(Long bulkOrderId, Long bulkMaterialId, Customer customer, String styleNo) {
+    public MaterialPlan setBulkOrder(Long bulkOrderId, Long bulkMaterialId, Customer customer, String styleNo) {
         this.bulkOrderId = bulkOrderId;
         this.bulkMaterialId = bulkMaterialId;
         this.customer = customer;
@@ -76,93 +87,26 @@ public class MaterialPlan extends AbstractDomainRoot {
         return this;
     }
 
-    public MaterialPlan mergeItems(List<MaterialPlanItem> newItems) {
-        var protectedItems = this.items.stream()
-            .filter(item -> !item.isPendingAll())
-            .collect(Collectors.toMap(MaterialPlanItem::getBulkOrderItemId, item -> item));
-
-        var newItemsMap = newItems.stream()
-            .collect(Collectors.toMap(MaterialPlanItem::getBulkOrderItemId, item -> item));
-
-        var mergedItems = new ArrayList<MaterialPlanItem>();
-
-        for (var entry : protectedItems.entrySet()) {
-            var key = entry.getKey();
-            var existingItem = entry.getValue();
-            var newItem = newItemsMap.get(key);
-
-            if (newItem != null) {
-                existingItem.updateFrom(newItem);
-            }
-            mergedItems.add(existingItem);
-        }
-
-        for (var entry : newItemsMap.entrySet()) {
-            if (!protectedItems.containsKey(entry.getKey())) {
-                mergedItems.add(entry.getValue());
-            }
-        }
-
+    public MaterialPlan setItems(List<MaterialPlanItem> items) {
         this.items.clear();
-        this.items.addAll(mergedItems);
+        this.items.addAll(items);
         this.items.forEach(item -> item.setPlan(this));
-        this.tidyQty();
+        this.tidy();
         return this;
     }
 
-    public Optional<MaterialPlanItem> findItem(Long itemId) {
-        return this.items.stream()
-            .filter(item -> item.getId() != null && item.getId().equals(itemId))
-            .findFirst();
-    }
-
-    public void updateScheduleProgress(List<MaterialSchedule> schedules) {
+    public void updateQuantity(List<MaterialSchedule> schedules) {
         if (schedules == null) {
-            schedules = List.of();
-        }
-
-        for (var item : this.items) {
-            var acquiredQty = schedules.stream()
-                .flatMap(schedule -> schedule.getItems().stream())
-                .filter(scheduleItem -> scheduleItem.getPlanItem() != null && scheduleItem.getPlanItem().getId().equals(item.getId()))
-                .map(MaterialScheduleItem::getQuantity)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-            item.updateAcquired(acquiredQty);
-        }
-
-        this.tidyQty();
-    }
-
-    private void tidyQty() {
-        var activeItems = this.items.stream()
-            .filter(MaterialPlanItem::isActive)
-            .toList();
-
-        if (CollectionUtils.isEmpty(activeItems)) {
-            this.quantity = MaterialPlanQuantity.empty();
+            this.quantity = this.quantity.withAcquiredQty(BigDecimal.ZERO);
             return;
         }
 
-        var demandQty = activeItems.stream()
-            .map(MaterialPlanItem::getQuantity)
-            .map(MaterialPlanQuantity::getDemandQty)
+        var totalAcquiredQty = schedules.stream()
+            .map(MaterialSchedule::getQuantity)
+            .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        var acquiredQty = activeItems.stream()
-            .map(MaterialPlanItem::getQuantity)
-            .map(MaterialPlanQuantity::getAcquiredQty)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        var pendingQty = activeItems.stream()
-            .map(MaterialPlanItem::getQuantity)
-            .map(MaterialPlanQuantity::getPendingQty)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        this.quantity = MaterialPlanQuantity.of(demandQty, acquiredQty, pendingQty);
-    }
-
-    public boolean isEmpty() {
-        return CollectionUtils.isEmpty(this.items) ;
+        this.quantity = this.quantity.withAcquiredQty(totalAcquiredQty);
     }
 
     public void completePurchase() {
@@ -173,4 +117,44 @@ public class MaterialPlan extends AbstractDomainRoot {
         this.purchaseCompleted = false;
     }
 
+    public boolean isEffective() {
+        return this.status == MaterialPlanStatus.EFFECTIVE;
+    }
+
+    public boolean isEmpty() {
+        return this.quantity.isEmpty() || CollectionUtils.isEmpty(this.items);
+    }
+
+    public boolean hasAcquiredAny() {
+        return this.quantity.hasAcquiredAny();
+    }
+
+    public void clear() {
+        this.items.clear();
+        this.tidy();
+    }
+
+    private void tidy() {
+        var activeItems = this.items.stream()
+            .filter(MaterialPlanItem::isActive)
+            .toList();
+
+        var demandQty = activeItems.stream()
+            .map(MaterialPlanItem::getDemandQty)
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        this.quantity = this.quantity.withDemandQty(demandQty);
+
+        if (this.isEmpty()) {
+            this.status = MaterialPlanStatus.INVALID;
+        } else {
+            this.status = MaterialPlanStatus.EFFECTIVE;
+        }
+    }
+
+    public boolean isMatchColorAndSize(String materialColor, String materialSize) {
+        return Strings.CI.equals(this.materialColor, DomainUtils.normalizeColor(materialColor))
+               && Strings.CI.equals(this.materialSize, DomainUtils.normalizeSize(materialSize));
+    }
 }

@@ -15,9 +15,9 @@ public enum BulkMaterialStatus implements DomainEnum {
      */
     DRAFT,
     /**
-     * 已提交
+     * 已确认
      */
-    SUBMITTED,
+    CONFIRMED,
     /**
      * 已撤销
      */

@@ -1,11 +1,10 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.PurchaseShipmentDto;
-import com.motiveschina.erp.domain.common.material.SupplierMaterialRepository;
+import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.purchase.*;
 import com.motiveschina.erp.domain.shared.no.NoType;
-import com.motiveschina.erp.application.service.support.ServiceUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,7 +22,6 @@ public class PurchaseShipmentService {
     private final PurchaseContractRepository purchaseContractRepository;
     private final PurchaseContractItemRepository purchaseContractItemRepository;
     private final FactoryRepository factoryRepository;
-    private final SupplierMaterialRepository supplierMaterialRepository;
 
     @Transactional(readOnly = true)
     public List<PurchaseShipment> listByContractId(Long contractId) {
@@ -97,12 +95,6 @@ public class PurchaseShipmentService {
                 }
 
                 item.setPurchaseShipment(shipment);
-                
-                // 设置供应商物料
-                if (itemDto.getSupplierMaterialId() != null) {
-                    var supplierMaterial = supplierMaterialRepository.findById(itemDto.getSupplierMaterialId()).orElse(null);
-                    item.setSupplierMaterial(supplierMaterial);
-                }
 
                 // 设置数量
                 if (itemDto.getQty() != null) {

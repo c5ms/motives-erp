@@ -1,25 +1,48 @@
 import type {PurchaseContractDto} from "@/application/model/dto/PurchaseContractDto";
 import PurchaseContractStatus from "@/application/model/enums/PurchaseContractStatus.ts";
+import {allTrue, isExisting, isStatusEqual, isStatusIn} from "@/framework/util/Checks.ts";
+
+const DRAFT_OR_REVOKED = [PurchaseContractStatus.DRAFT, PurchaseContractStatus.REVOKED];
+
+function canEdit(contract: PurchaseContractDto) {
+  return allTrue([
+    isExisting(contract?.id),
+    isStatusIn(contract.status, DRAFT_OR_REVOKED)
+  ]);
+}
+
+function canDelete(contract: PurchaseContractDto) {
+  return allTrue([
+    isExisting(contract.id),
+    isStatusIn(contract.status, DRAFT_OR_REVOKED)
+  ]);
+}
+
+function canSubmit(contract: PurchaseContractDto) {
+  return allTrue([
+    isExisting(contract.id),
+    isStatusIn(contract.status, DRAFT_OR_REVOKED)
+  ]);
+}
+
+function canRevoke(contract: PurchaseContractDto) {
+  return allTrue([
+    isExisting(contract.id),
+    isStatusEqual(contract.status, PurchaseContractStatus.EFFECTIVE)
+  ]);
+}
+
+function canRegenerateContract(contract: PurchaseContractDto) {
+  return allTrue([
+    isExisting(contract.id),
+    isStatusIn(contract.status, DRAFT_OR_REVOKED)
+  ]);
+}
 
 export default {
-  canEdit(contract: PurchaseContractDto) {
-    return !!contract?.id && (contract.status === PurchaseContractStatus.DRAFT.name || contract.status === PurchaseContractStatus.REVOKED.name);
-  },
-
-  canDelete(contract: PurchaseContractDto) {
-    return !!contract?.id && (contract.status === PurchaseContractStatus.DRAFT.name || contract.status === PurchaseContractStatus.REVOKED.name);
-  },
-
-  canSubmit(contract: PurchaseContractDto) {
-    return !!contract?.id && (contract.status === PurchaseContractStatus.DRAFT.name || contract.status === PurchaseContractStatus.REVOKED.name);
-  },
-
-  canRevoke(contract: PurchaseContractDto) {
-    return !!contract?.id && contract.status === PurchaseContractStatus.EFFECTIVE.name;
-  },
-
-  canRegenerateContract(contract: PurchaseContractDto) {
-    return !!contract?.id && (contract.status === PurchaseContractStatus.DRAFT.name || contract.status === PurchaseContractStatus.REVOKED.name);
-  },
+  canEdit,
+  canDelete,
+  canSubmit,
+  canRevoke,
+  canRegenerateContract,
 };
-

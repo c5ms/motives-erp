@@ -58,7 +58,6 @@ public class BulkOrderConverter {
             .orderDate(bulkOrder.getOrderDate())
             .styleNo(bulkOrder.getStyleNo())
             .styleDescription(bulkOrder.getStyleDescription())
-            .orderType(bulkOrder.getOrderType())
             .customerOrderNo(bulkOrder.getCustomerOrderNo())
             .customerOrderItemNo(bulkOrder.getCustomerOrderItemNo())
             .budget(budget)

@@ -66,7 +66,6 @@
   "orderDate": "2024-01-15",
   "styleNo": "款号",
   "styleDescription": "款描述",
-  "orderType": "FOREIGN",
   "customerOrderNo": "客户单号",
   "customerOrderItemNo": "客户子单号",
   "budget": {
@@ -106,7 +105,6 @@
 
 **注意**：
 - `customerId` 字段不需要在 JSON 中提供，系统会自动随机分配（1-7）
-- `orderType` 可选值：`DOMESTIC`（内销）、`FOREIGN`（外贸）
 - `orderDate` 和 `deliveryDate` 格式：`YYYY-MM-DD`
 
 ## 字段说明
@@ -121,7 +119,6 @@
 ### 订单必填字段
 - `orderDate`：订单日期（必填）
 - `styleNo`：款号（必填，最大50字符）
-- `orderType`：订单类型（必填，`DOMESTIC` 或 `FOREIGN`）
 - `customerOrderNo`：客户单号（必填，最大50字符）
 - `unitPrice`：成衣单价（必填）
 - `deliveryDate`：大货交期日期（必填）
@@ -140,7 +137,6 @@
 - 15种不同的产品类型（T恤、衬衫、短裤、长裤、牛仔裤、外套、风衣、连衣裙、半身裙、毛衣、羊毛衫、运动服、POLO衫、卫衣、马甲）
 - 20种不同的颜色组合
 - 多种尺码规格（服装尺码：XS/S/M/L/XL/XXL，裤子尺码：28/30/32/34/36/38）
-- 不同的订单类型（内销DOMESTIC、外贸FOREIGN）
 - 多种币种（USD、CNY、EUR）
 - 不同的价格条款（FOB、CIF、EXW、DDP）
 - 不同的结汇方式（T/T、L/C、D/P、D/A、现金、银行转账）

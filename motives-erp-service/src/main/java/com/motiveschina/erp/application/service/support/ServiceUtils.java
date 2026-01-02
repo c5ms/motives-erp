@@ -2,18 +2,16 @@ package com.motiveschina.erp.application.service.support;
 
 import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.json.JSONUtil;
-import com.motiveschina.erp.application.service.manager.SerialManager;
+import com.motiveschina.erp.application.service.infrastructure.SerialGenerator;
 import com.motiveschina.erp.domain.common.log.BizData;
 import com.motiveschina.erp.domain.common.log.OperationHistory;
 import com.motiveschina.erp.domain.common.log.OperationHistoryRepository;
-import com.motiveschina.erp.domain.common.user.User;
-import com.motiveschina.erp.domain.common.user.UserRepository;
+import com.motiveschina.erp.domain.common.user.CurrentUser;
+import com.motiveschina.erp.domain.common.user.CurrentUserReader;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoType;
-import com.motiveschina.erp.framework.core.DomainEvent;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.log.RequestLogContext;
-import com.motiveschina.erp.framework.security.SecurityUtils;
 import lombok.experimental.UtilityClass;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.lang.NonNull;
@@ -30,29 +28,25 @@ import java.util.Map;
 @UtilityClass
 public class ServiceUtils {
 
-    public static User getCurrentUser() {
-        if (SecurityUtils.isAnonymous()) {
-            return User.system();
-        }
-        var userId = SecurityUtils.getCurrentSubject().getUserId();
-        return SpringUtil.getBean(UserRepository.class).require(userId);
+
+    public static CurrentUser getCurrentUser() {
+        return getCurrentUserReader().getCurrentUser();
     }
 
     public static No nextNo(NoType noType) {
-        return SpringUtil.getBean(SerialManager.class).nextSerialNumberString(noType);
+        return getSerialManager().nextSerialNumberString(noType);
     }
 
-    public void recordOperation(@Nullable User user,
+    public void recordOperation(@Nullable CurrentUser user,
                                 @NonNull DomainRoot entity,
                                 @NonNull String description) {
         recordOperation(user, entity, description, Map.<String, String>of());
     }
 
-    public void recordOperation(@Nullable User user,
+    public void recordOperation(@Nullable CurrentUser user,
                                 @NonNull DomainRoot entity,
                                 @NonNull String description,
                                 @NonNull Map<String, ? extends Serializable> data) {
-        var operationRecorder = SpringUtil.getBean(OperationHistoryRepository.class);
         var domainHistory = new OperationHistory();
         domainHistory.setBizData(BizData.of(entity));
         domainHistory.setAttrs(JSONUtil.parseObj(data));
@@ -63,11 +57,19 @@ public class ServiceUtils {
         if (null != user) {
             domainHistory.setOperatorId(user.getId());
         }
-        operationRecorder.save(domainHistory);
+        getOperationHistoryRepository().save(domainHistory);
     }
 
-    public void publishServiceEvent(DomainEvent event) {
-        SpringUtil.publishEvent(event);
+    private OperationHistoryRepository getOperationHistoryRepository() {
+        return SpringUtil.getBean(OperationHistoryRepository.class);
+    }
+
+    private SerialGenerator getSerialManager() {
+        return SpringUtil.getBean(SerialGenerator.class);
+    }
+
+    private CurrentUserReader getCurrentUserReader() {
+        return SpringUtil.getBean(CurrentUserReader.class);
     }
 
 }

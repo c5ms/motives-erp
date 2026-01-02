@@ -2,9 +2,8 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.PurchaseContractDto;
+import com.motiveschina.erp.application.model.dto.PurchaseContractEntryDto;
 import com.motiveschina.erp.application.model.dto.PurchaseContractItemDto;
-import com.motiveschina.erp.application.model.dto.PurchaseContractSummaryDto;
-import com.motiveschina.erp.application.model.dto.PurchaseContractItemFeeDto;
 import com.motiveschina.erp.domain.purchase.PurchaseContract;
 import com.motiveschina.erp.domain.purchase.PurchaseContractRepository;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +21,7 @@ public class PurchaseContractConverter {
 
     private final PurchaseContractRepository purchaseContractRepository;
     private final PurchaseContractItemConverter purchaseContractItemConverter;
-    private final PurchaseContractSummaryConverter purchaseContractSummaryConverter;
+    private final PurchaseContractEntryConverter purchaseContractEntryConverter;
 
     public Optional<PurchaseContractDto> toDto(Long id) {
         if (id == null) {
@@ -31,7 +30,15 @@ public class PurchaseContractConverter {
         return purchaseContractRepository.findById(id).map(this::toDto);
     }
 
+    public PurchaseContractDto toSimpleDto(PurchaseContract contract) {
+        return toDto(contract, false);
+    }
+
     public PurchaseContractDto toDto(PurchaseContract contract) {
+        return toDto(contract, true);
+    }
+
+    public PurchaseContractDto toDto(PurchaseContract contract, boolean withDetail) {
         if (contract == null) {
             return null;
         }
@@ -42,40 +49,24 @@ public class PurchaseContractConverter {
         var sysFileConverter = SpringUtil.getBean(SysFileConverter.class);
         var clauseConverter = SpringUtil.getBean(ClauseConverter.class);
 
-        List<PurchaseContractItemDto> items = contract.getItems() != null
-            ? contract.getItems().stream().map(purchaseContractItemConverter::toDto).toList()
-            : Collections.emptyList();
-
-        List<PurchaseContractSummaryDto> summaries = contract.getSummaries() != null
-            ? contract.getSummaries().stream().map(purchaseContractSummaryConverter::toDto).toList()
-            : Collections.emptyList();
-
-        List<PurchaseContractItemFeeDto> itemFees = contract.getItems() != null
-            ? contract.getItems().stream()
-                .flatMap(item -> item.getFees() != null ? item.getFees().stream() : java.util.stream.Stream.empty())
-                .map(purchaseContractItemConverter::toDto)
-                .toList()
-            : Collections.emptyList();
-
-        return PurchaseContractDto.builder()
+        var builder = PurchaseContractDto.builder()
             .id(contract.getId())
             .version(contract.getVersion())
             .no(contract.getNo())
             .supplierId(contract.getSupplier() != null ? contract.getSupplier().getId() : null)
-            .supplier(supplierConverter.toVo(contract.getSupplier() != null ? contract.getSupplier().getId() : null).orElse(null))
             .customerId(contract.getCustomer() != null ? contract.getCustomer().getId() : null)
-            .customer(customerConverter.toVo(contract.getCustomer() != null ? contract.getCustomer().getId() : null).orElse(null))
             .contractFileId(contract.getContractFile() != null ? contract.getContractFile().getId() : null)
+            .supplier(supplierConverter.toVo(contract.getSupplier() != null ? contract.getSupplier().getId() : null).orElse(null))
+            .customer(customerConverter.toVo(contract.getCustomer() != null ? contract.getCustomer().getId() : null).orElse(null))
             .contractFile(sysFileConverter.toDto(contract.getContractFile()))
+            .companyProfile(companyProfileConverter.toVo(contract.getCompanyProfile() != null ? contract.getCompanyProfile().getId() : null).orElse(null))
+            .clause(clauseConverter.toVo(contract.getClause()))
             .status(contract.getStatus())
             .settlementStatus(contract.getSettlementStatus())
             .companyProfileId(contract.getCompanyProfile() != null ? contract.getCompanyProfile().getId() : null)
-            .companyProfile(companyProfileConverter.toVo(contract.getCompanyProfile() != null ? contract.getCompanyProfile().getId() : null).orElse(null))
             .clauseId(contract.getClause() != null ? contract.getClause().getId() : null)
-            .clause(clauseConverter.toVo(contract.getClause()))
             .clauseContent(contract.getClauseContent())
             .signingPlace(contract.getSigningPlace())
-            .customContractNo(contract.getCustomContractNo())
             .paymentMethod(contract.getPaymentMethod())
             .taxRate(contract.getTaxRate())
             .currency(contract.getCurrency())
@@ -88,13 +79,24 @@ public class PurchaseContractConverter {
             .totalAmountWithTax(contract.getAmount() != null ? contract.getAmount().getTotalAmountWithTax() : null)
             .totalAmount(contract.getAmount() != null ? contract.getAmount().getTotalAmount() : null)
             .taxAmount(contract.getAmount() != null ? contract.getAmount().getTaxAmount() : null)
-            .extraFeeAmount(contract.getExtraFeeAmount())
-            .items(items)
-            .summaries(summaries)
-            .itemFees(itemFees)
+            .extraAmount(contract.getExtraAmount())
             .createAt(contract.getCreateAt())
-            .updateAt(contract.getUpdateAt())
-            .build();
+            .updateAt(contract.getUpdateAt());
+
+        if (withDetail) {
+            List<PurchaseContractItemDto> items = contract.getItems() != null
+                ? contract.getItems().stream().map(purchaseContractItemConverter::toDto).toList()
+                : Collections.emptyList();
+
+            List<PurchaseContractEntryDto> entries = contract.getEntries() != null
+                ? contract.getEntries().stream().map(purchaseContractEntryConverter::toDto).toList()
+                : Collections.emptyList();
+
+            builder.items(items)
+                .entries(entries);
+        }
+
+        return builder.build();
     }
 }
 

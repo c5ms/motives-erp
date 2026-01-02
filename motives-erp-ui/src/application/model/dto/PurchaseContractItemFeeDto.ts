@@ -8,7 +8,7 @@ export interface PurchaseContractItemFeeDto {
   purchaseContractItemId?: number;
   feeType?: string;
   amount?: number;
-  otherFeeDesc?: string;
+  remark?: string;
   bulkOrderNo?: string;
   bulkOrder?: BulkOrderVo;
 }

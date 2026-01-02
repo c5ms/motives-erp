@@ -117,8 +117,8 @@ import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 import ProgressLine from "@/application/view/component/common/ProgressLine.vue";
-import productionScheduleService from "@/application/service/ProductionScheduleService.ts";
-import productionPlanService from "@/application/service/ProductionPlanService.ts";
+import ProductionScheduleService from "@/application/service/ProductionScheduleService.ts";
+import ProductionPlanService from "@/application/service/ProductionPlanService.ts";
 import productionPlanApi from "@/application/api/productionPlanApi.ts";
 import utils from "@/framework/util/Utils.ts";
 import ProductionScheduleItemStatLine from "./ProductionScheduleItemStatLine.vue";
@@ -141,15 +141,15 @@ const scheduleFormRef = useTemplateRef<FormInstance>('scheduleFormRef');
 const isDev = !import.meta.env.PROD;
 
 const canSchedule = computed(() => {
-  return productionPlanService.canSchedule(props.plan);
+  return ProductionPlanService.canSchedule(props.plan);
 });
 
 const permissions = {
   edit(schedule: ProductionScheduleDto) {
-    return canSchedule.value && productionScheduleService.canEdit(schedule);
+    return canSchedule.value && ProductionScheduleService.canEdit(schedule);
   },
   delete(schedule: ProductionScheduleDto) {
-    return canSchedule.value && productionScheduleService.canDelete(schedule);
+    return canSchedule.value && ProductionScheduleService.canDelete(schedule);
   }
 };
 

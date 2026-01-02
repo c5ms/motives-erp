@@ -7,10 +7,7 @@
     <div v-else-if="bulkOrderDetail.isReady && bulkOrderDetail.data" class="space-y-4 p-4">
       <el-descriptions :column="2" border>
         <el-descriptions-item label="订单编号" :span="2">{{ bulkOrderDetail.data.no }}</el-descriptions-item>
-        <el-descriptions-item label="订单类型">
-          <app-dict-render :dictionary="SysDictionary.BulkOrderType" :value="bulkOrderDetail.data.orderType"/>
-        </el-descriptions-item>
-        <el-descriptions-item label="执行状态">
+        <el-descriptions-item label="执行状态" :span="2">
           <div class="flex gap-3 items-center">
             <div class="flex items-center gap-1.5">
               <span class="text-gray-500 text-sm">单据</span>

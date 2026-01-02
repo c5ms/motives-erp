@@ -1,6 +1,6 @@
 <template>
   <app-page v-show="!id">
-    <app-grid-view :grid="purchaseSettlementGrid" @query="queryPurchaseSettlement" query-form-label-width="5em" pagination show-query-form>
+    <app-grid-view :grid="purchaseSettlementGrid" pagination query-form-label-width="5em" show-query-form @query="queryPurchaseSettlement">
 
       <template #form>
         <app-grid-params-field label="采购合同号">
@@ -15,19 +15,19 @@
       </template>
 
       <template #buttons>
-        <el-button type="primary" :icon="Search" @click="queryPurchaseSettlement()">查询</el-button>
-        <el-button type="primary" :icon="Undo" @click="queryPurchaseSettlement(true)">重置</el-button>
+        <el-button :icon="Search" type="primary" @click="queryPurchaseSettlement()">查询</el-button>
+        <el-button :icon="Undo" type="primary" @click="queryPurchaseSettlement(true)">重置</el-button>
       </template>
 
       <template #data>
-        <el-table height="100%" row-key="id" border :data="purchaseSettlementGrid.rows" highlight-current-row show-overflow-tooltip @current-change="handleRowChange" native-scrollbar cell-class-name="bg-blue-100" style="width: 100%">
-          <el-table-column type="expand" width="50" v-slot="{row}">
+        <el-table :data="purchaseSettlementGrid.rows" border cell-class-name="bg-blue-100" height="100%" highlight-current-row native-scrollbar row-key="id" show-overflow-tooltip style="width: 100%" @current-change="handleRowChange">
+          <el-table-column v-slot="{row}" type="expand" width="50">
             <div class="p-3 bg-blue-50">
               <purchase-settlement-item-list :key="row.id"
-                                             :orders="row.orders || []"
-                                             :settlement-status="row.status"
                                              :currency="row.currency"
+                                             :orders="row.orders || []"
                                              :settlement-id="row.id"
+                                             :settlement-status="row.status"
                                              @saved="queryPurchaseSettlement"
                                              @view-order="handleViewOrder"/>
             </div>
@@ -39,42 +39,42 @@
               {{ row.supplier?.shortName || row.supplier?.name || '-' }}
             </template>
           </el-table-column>
-          <el-table-column label="类型" prop="type" width="120" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchaseSettlementBizType)"/>
-          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SettlementStatus)"/>
-          <el-table-column label="应付金额" prop="totalAmount" width="120" align="right" v-slot="{row}">
+          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.PurchaseSettlementBizType)" align="center" label="类型" prop="type" width="120"/>
+          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.SettlementStatus)" align="center" label="状态" prop="status" width="100"/>
+          <el-table-column v-slot="{row}" align="right" label="应付金额" prop="totalAmount" width="120">
             <span>{{ utils.formatter.money(row.totalAmount!, {currency: row.currency}) }}</span>
           </el-table-column>
-          <el-table-column label="结算金额" prop="settlementAmount" width="120" align="right" v-slot="{row}">
+          <el-table-column v-slot="{row}" align="right" label="结算金额" prop="settlementAmount" width="120">
             <span>{{ utils.formatter.money(row.settlementAmount!, {currency: row.currency}) }}</span>
           </el-table-column>
-          <el-table-column label="补款金额" prop="additionAmount" width="120" align="right" v-slot="{row}">
+          <el-table-column v-slot="{row}" align="right" label="补款金额" prop="additionAmount" width="120">
             <span>{{ utils.formatter.money(row.additionAmount!, {currency: row.currency}) }}</span>
           </el-table-column>
-          <el-table-column label="扣款金额" prop="deductionAmount" width="120" align="right" v-slot="{row}">
+          <el-table-column v-slot="{row}" align="right" label="扣款金额" prop="deductionAmount" width="120">
             <span>{{ utils.formatter.money(row.deductionAmount!, {currency: row.currency}) }}</span>
           </el-table-column>
-          <el-table-column label="已付金额" prop="paidAmount" width="120" align="right" v-slot="{row}">
+          <el-table-column v-slot="{row}" align="right" label="已付金额" prop="paidAmount" width="120">
             <span>{{ utils.formatter.money(row.paidAmount!, {currency: row.currency}) }}</span>
           </el-table-column>
-          <el-table-column label="币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(bizDictionary.Currency)"/>
-          <el-table-column label="结汇方式" prop="paymentMethod" width="120" :formatter="appGridFormatter.dict(bizDictionary.PaymentMethod)"/>
-          <el-table-column label="结算生成时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="操作" width="180" fixed="right" align="center" v-slot="{row}">
-            <el-button v-if="row.status === SettlementStatus.PENDING.name" type="primary" :icon="CheckOne" @click="handleSettlement(row)">结算</el-button>
-            <el-button v-if="row.status === SettlementStatus.PENDING.name" type="success" :icon="CheckOne" @click="handleComplete(row)">完结</el-button>
-            <el-button v-if="row.status === SettlementStatus.COMPLETED.name" type="warning" :icon="Back" @click="handleRollback(row)">回退</el-button>
+          <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Currency)" align="center" label="币种" prop="currency" width="80"/>
+          <el-table-column :formatter="appGridFormatter.dict(bizDictionary.PaymentMethod)" label="结汇方式" prop="paymentMethod" width="120"/>
+          <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="结算生成时间" prop="createAt" width="160"/>
+          <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="180">
+            <el-button v-if="row.status === SettlementStatus.PENDING.name" :icon="CheckOne" type="primary" @click="handleSettlement(row)">结算</el-button>
+            <el-button v-if="row.status === SettlementStatus.PENDING.name" :icon="CheckOne" type="success" @click="handleComplete(row)">完结</el-button>
+            <el-button v-if="row.status === SettlementStatus.COMPLETED.name" :icon="Back" type="warning" @click="handleRollback(row)">回退</el-button>
           </el-table-column>
         </el-table>
-</template>
-</app-grid-view>
-</app-page>
+      </template>
+    </app-grid-view>
+  </app-page>
 
-<app-page v-if="id" use-scroll animated>
-<purchase-settlement-edit :id="id!"/>
-</app-page>
+  <app-page v-if="id" animated use-scroll>
+    <purchase-settlement-edit :id="id!"/>
+  </app-page>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {onMounted, ref} from "vue";
 import {useRouter} from "vue-router";
 import {Back, CheckOne, Search, Undo} from "@icon-park/vue-next";

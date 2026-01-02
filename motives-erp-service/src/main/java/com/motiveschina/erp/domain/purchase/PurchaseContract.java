@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.purchase;
 
-import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.domain.common.clause.Clause;
 import com.motiveschina.erp.domain.common.company.CompanyProfile;
 import com.motiveschina.erp.domain.common.file.SysFile;
@@ -8,7 +7,6 @@ import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.plan.material.MaterialSchedule;
-import com.motiveschina.erp.domain.plan.material.MaterialScheduleItem;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
@@ -20,9 +18,9 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+import org.apache.commons.lang3.Strings;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -104,12 +102,6 @@ public class PurchaseContract extends AbstractDomainRoot {
     private String signingPlace;
 
     /**
-     * 自定义合同编号
-     */
-    @Column(name = "custom_contract_no", length = 50)
-    private String customContractNo;
-
-    /**
      * 付款方式
      */
     @Column(name = "payment_method", length = 50)
@@ -158,16 +150,19 @@ public class PurchaseContract extends AbstractDomainRoot {
      * 合同费用
      */
     @Embedded
-    private PurchaseContractFee amount = PurchaseContractFee.empty();
+    private PurchaseContractAmount amount = PurchaseContractAmount.empty();
 
-    @Column(name = "extra_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal extraFeeAmount = BigDecimal.ZERO;
+    @Column(name = "extra_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal extraAmount = BigDecimal.ZERO;
+
+    @Column(name = "purchase_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal purchaseAmount = BigDecimal.ZERO;
 
     @OneToMany(mappedBy = "purchaseContract", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PurchaseContractItem> items = new ArrayList<>();
 
     @OneToMany(mappedBy = "purchaseContract", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<PurchaseContractSummary> summaries = new ArrayList<>();
+    private List<PurchaseContractEntry> entries = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
     @Column(name = "settlement_status", nullable = false, length = 20)
@@ -201,30 +196,37 @@ public class PurchaseContract extends AbstractDomainRoot {
     }
 
     public void tidy() {
-        if (this.items == null || this.items.isEmpty()) {
-            this.amount = PurchaseContractFee.empty();
-            this.extraFeeAmount = BigDecimal.ZERO;
-            return;
-        }
-        BigDecimal totalAmountWithTax = BigDecimal.ZERO;
-        BigDecimal extraAmount = BigDecimal.ZERO;
         for (PurchaseContractItem item : this.items) {
-            item.calculateFee(this.taxRate);
-
-            if (item.getAmount() != null && item.getAmount().getTotalAmountWithTax() != null) {
-                totalAmountWithTax = totalAmountWithTax.add(item.getAmount().getTotalAmountWithTax());
-            }
-            if (item.getExtraFeeAmount() != null) {
-                extraAmount = extraAmount.add(item.getExtraFeeAmount());
-            }
-
+            item.tidy();
         }
-        this.extraFeeAmount = extraAmount;
-        this.amount.calculateFromTotalAmountWithTax(totalAmountWithTax, this.taxRate);
+
+        this.purchaseAmount=this.items
+            .stream()
+            .map(PurchaseContractItem::getPurchaseAmount)
+            .reduce(BigDecimal::add)
+            .orElse(BigDecimal.ZERO);
+
+        this.extraAmount=this.items
+            .stream()
+            .map(PurchaseContractItem::getExtraAmount)
+            .reduce(BigDecimal::add)
+            .orElse(BigDecimal.ZERO);
+
+        this.amount = PurchaseContractAmount.create(this.purchaseAmount.add(this.extraAmount), this.taxRate);
+
+    }
+
+    public boolean isMatch(MaterialSchedule schedule) {
+        return this.supplier.hasTheSameId(schedule.getSupplier())
+               && this.customer.hasTheSameId(schedule.getCustomer())
+               && Strings.CS.equals(schedule.getCurrency(), this.currency)
+               && this.materialCategory == schedule.getMaterial().getCategory();
     }
 
     public void addItemsFromSchedules(List<MaterialSchedule> schedules) {
         AssertionUtils.must(this.status == PurchaseContractStatus.DRAFT || this.status == PurchaseContractStatus.REVOKED, INVALID_STATUS);
+        AssertionUtils.must(schedules.stream().allMatch(this::isMatch), INVALID_STATUS.message("合同信息不匹配"));
+
         var existingScheduleIds = this.items.stream()
             .map(PurchaseContractItem::getScheduleId)
             .collect(Collectors.toSet());
@@ -234,40 +236,16 @@ public class PurchaseContract extends AbstractDomainRoot {
             if (existingScheduleIds.contains(schedule.getId())) {
                 continue;
             }
-            AssertionUtils.must(Objects.equals(schedule.getSupplier().getId(), this.supplier.getId()), INVALID_STATUS);
-            AssertionUtils.must(this.customer != null && schedule.getPlan() != null
-                                && schedule.getPlan().getCustomer() != null
-                                && Objects.equals(schedule.getPlan().getCustomer().getId(), this.customer.getId()),
-                INVALID_STATUS.message("物料计划的客户必须与采购合同的客户一致"));
-
             var contractItem = new PurchaseContractItem();
             contractItem.setPurchaseContract(this);
             contractItem.setScheduleId(schedule.getId());
             contractItem.setBulkOrderId(schedule.getBulkOrderId());
             contractItem.setSupplier(schedule.getSupplier());
-            contractItem.setSupplierMaterial(schedule.getSupplierMaterial());
+            contractItem.setMaterial(schedule.getMaterial());
             contractItem.setBulkOrderId(schedule.getBulkOrderId());
             contractItem.setBulkMaterialId(schedule.getBulkMaterialId());
-            if (schedule.getItemLevel() && schedule.getItems() != null && !schedule.getItems().isEmpty()) {
-                BigDecimal totalQty = schedule.getItems().stream()
-                    .map(MaterialScheduleItem::getQuantity)
-                    .filter(Objects::nonNull)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-                contractItem.setQuantity(totalQty);
-                BigDecimal totalAmount = schedule.getItems().stream()
-                    .filter(scheduleItem -> scheduleItem.getUnitPrice() != null && scheduleItem.getQuantity() != null)
-                    .map(scheduleItem -> scheduleItem.getUnitPrice().multiply(scheduleItem.getQuantity()))
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-                if (totalQty.compareTo(BigDecimal.ZERO) > 0) {
-                    // todo 这里使用了平均单价 不对吧？
-                    contractItem.setPrice(totalAmount.divide(totalQty, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP));
-                }
-            } else {
-                contractItem.setQuantity(schedule.getQuantity());
-                contractItem.setPrice(schedule.getUnitPrice());
-            }
-
-            contractItem.calculateFee(this.taxRate);
+            contractItem.setPurchaseAmount(schedule.getTotalAmount());
+            contractItem.tidy();
             newItems.add(contractItem);
         }
 
@@ -300,5 +278,16 @@ public class PurchaseContract extends AbstractDomainRoot {
         }
     }
 
+    public Optional<PurchaseContractItem> getItem(Long purchaseContractItemId) {
+        return this.items.stream()
+            .filter(i -> i.hasTheSameId(purchaseContractItemId))
+            .findFirst();
+    }
+
+    public PurchaseContract setEntries(List<PurchaseContractEntry> entries) {
+        this.entries.clear();
+        this.entries.addAll(entries);
+        return this;
+    }
 }
 

@@ -1,6 +1,5 @@
 package com.motiveschina.erp.develop.dto;
 
-import com.motiveschina.erp.domain.order.BulkOrderType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -38,10 +37,6 @@ public class CreateTestBulkOrderDto {
     @Size(max = 500, message = "款描述长度不能超过500个字符")
     @Schema(description = "款描述")
     private String styleDescription;
-
-    @NotNull(message = "订单类型不能为空")
-    @Schema(description = "订单类型", required = true)
-    private BulkOrderType orderType;
 
     @NotBlank(message = "客户单号不能为空")
     @Size(max = 50, message = "客户单号长度不能超过50个字符")

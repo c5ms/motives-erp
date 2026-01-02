@@ -18,7 +18,6 @@ public class PurchaseShipmentItemConverter {
         }
 
         var purchaseContractItemConverter = SpringUtil.getBean(PurchaseContractItemConverter.class);
-        var supplierMaterialConverter = SpringUtil.getBean(SupplierMaterialConverter.class);
 
         return PurchaseShipmentItemDto.builder()
             .id(item.getId())
@@ -26,8 +25,6 @@ public class PurchaseShipmentItemConverter {
             .purchaseShipmentId(item.getPurchaseShipment() != null ? item.getPurchaseShipment().getId() : null)
             .purchaseContractItemId(item.getPurchaseContractItem() != null ? item.getPurchaseContractItem().getId() : null)
             .purchaseContractItem(purchaseContractItemConverter.toVo(item.getPurchaseContractItem()))
-            .supplierMaterialId(item.getSupplierMaterial() != null ? item.getSupplierMaterial().getId() : null)
-            .supplierMaterial(supplierMaterialConverter.toVo(item.getSupplierMaterial()))
             .qty(item.getQty())
             .remark(item.getRemark())
             .build();

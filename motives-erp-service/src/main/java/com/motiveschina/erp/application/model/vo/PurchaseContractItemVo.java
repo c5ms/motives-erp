@@ -29,17 +29,5 @@ public class PurchaseContractItemVo {
 
     @Schema(description = "订单信息")
     private BulkOrderVo bulkOrder;
-
-    @Schema(description = "供应商物料ID")
-    private Long supplierMaterialId;
-
-    @Schema(description = "供应商物料信息")
-    private SupplierMaterialVo supplierMaterial;
-
-    @Schema(description = "采购数量")
-    private BigDecimal quantity;
-
-    @Schema(description = "采购单价")
-    private BigDecimal price;
 }
 

@@ -1,6 +1,6 @@
 <template>
   <app-page>
-    <app-grid-view :grid="companyProfileGrid" @query="queryCompanyProfile" query-form-label-width="5em" pagination show-query-form>
+    <app-grid-view :grid="companyProfileGrid" pagination query-form-label-width="5em" show-query-form @query="queryCompanyProfile">
 
       <template #form>
         <app-grid-params-field label="公司名称">
@@ -14,91 +14,94 @@
       </template>
 
       <template #title>
-        <el-button type="primary" :icon="Add" @click="handleCreateCompanyProfile()">新建</el-button>
+        <el-button :icon="Add" type="primary" @click="handleCreateCompanyProfile()">新建</el-button>
       </template>
 
       <template #buttons>
-        <el-button type="primary" :icon="Search" @click="queryCompanyProfile()">查询</el-button>
-        <el-button type="primary" :icon="Undo" @click="queryCompanyProfile(true)">重置</el-button>
+        <el-button :icon="Search" type="primary" @click="queryCompanyProfile()">查询</el-button>
+        <el-button :icon="Undo" type="primary" @click="queryCompanyProfile(true)">重置</el-button>
       </template>
 
       <template #data>
-        <el-table height="100%" row-key="id" border :data="companyProfileGrid.rows" highlight-current-row show-overflow-tooltip>
-          <el-table-column label="公司名称" prop="name" :formatter="appGridFormatter.link(handleEditCompanyProfile)"/>
+        <el-table :data="companyProfileGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
+          <el-table-column :formatter="appGridFormatter.link(handleEditCompanyProfile)" label="公司名称" prop="name"/>
           <el-table-column label="英文名称" prop="nameEn"/>
           <el-table-column label="统一代码" prop="unifiedCode"/>
           <el-table-column label="电话" prop="phone" width="120"/>
           <el-table-column label="签约地" prop="signingLocation"/>
           <el-table-column label="银行名称" prop="bankName"/>
           <el-table-column label="联系人" prop="contactPerson" width="100"/>
-          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.CompanyProfileStatus)"/>
-          <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
+          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.CompanyProfileStatus)" align="center" label="状态" prop="status" width="100"/>
+          <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="130">
             <el-button-group>
-              <el-button :icon="Copy" @click="handleCopyCompanyProfile(row)"/>
-              <el-button :icon="Delete" @click="deleteCompanyProfile(row)" :disabled="!companyProfileUtils.canDelete(row)"/>
+              <el-button v-if="CompanyProfileService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)"></el-button>
+              <el-button v-if="CompanyProfileService.canEnable(row)" :icon="CheckOne" @click="handleEnable(row)"></el-button>
+              <el-button v-if="CompanyProfileService.canDisable(row)" :icon="CloseOne" @click="handleDisable(row)"></el-button>
+              <el-button :icon="Copy" @click="handleCopyCompanyProfile(row)"></el-button>
+              <el-button :disabled="!CompanyProfileService.canDelete(row)" :icon="Delete" @click="deleteCompanyProfile(row)"></el-button>
             </el-button-group>
           </el-table-column>
         </el-table>
       </template>
     </app-grid-view>
 
-    <app-editor-window width="1000px" height="900px" :editor="companyProfileEditor" title="公司抬头">
-      <app-editor-view :editor="companyProfileEditor" @save="saveCompanyProfile" show-logs>
+    <app-editor-window :editor="companyProfileEditor" height="900px" title="公司抬头" width="1000px">
+      <app-editor-view :editor="companyProfileEditor" show-logs @save="saveCompanyProfile">
 
         <template #buttons>
           <el-button-group>
-            <el-button :loading="companyProfileEditor.isLoading" @click="saveCompanyProfile" :icon="Save" :disabled="!companyProfileUtils.canEdit(companyProfileEditor.data)">保存</el-button>
-            <el-button :loading="companyProfileEditor.isLoading" @click="handleSubmit(companyProfileEditor.data)" :icon="Check" :disabled="!companyProfileUtils.canSubmit(companyProfileEditor.data)">提交</el-button>
-            <el-button :loading="companyProfileEditor.isLoading" @click="handleEnable(companyProfileEditor.data)" :icon="CheckOne" :disabled="!companyProfileUtils.canEnable(companyProfileEditor.data)">启用</el-button>
-            <el-button :loading="companyProfileEditor.isLoading" @click="handleDisable(companyProfileEditor.data)" :icon="Close" :disabled="!companyProfileUtils.canDisable(companyProfileEditor.data)">禁用</el-button>
-            <el-button :loading="companyProfileEditor.isLoading" @click="deleteCompanyProfile(companyProfileEditor.data)" :icon="Delete" :disabled="!companyProfileUtils.canDelete(companyProfileEditor.data)">删除</el-button>
+            <el-button :disabled="!CompanyProfileService.canEdit(companyProfileEditor.data)" :icon="Save" :loading="companyProfileEditor.isLoading" @click="saveCompanyProfile(companyProfileEditor.data)">保存</el-button>
+            <el-button :disabled="!CompanyProfileService.canSubmit(companyProfileEditor.data)" :icon="CheckOne" :loading="companyProfileEditor.isLoading" @click="handleSubmit(companyProfileEditor.data)">提交</el-button>
+            <el-button :disabled="!CompanyProfileService.canEnable(companyProfileEditor.data)" :icon="CheckOne" :loading="companyProfileEditor.isLoading" @click="handleEnable(companyProfileEditor.data)">启用</el-button>
+            <el-button :disabled="!CompanyProfileService.canDisable(companyProfileEditor.data)" :icon="CloseOne" :loading="companyProfileEditor.isLoading" @click="handleDisable(companyProfileEditor.data)">禁用</el-button>
+            <el-button :disabled="!CompanyProfileService.canDelete(companyProfileEditor.data)" :icon="Delete" :loading="companyProfileEditor.isLoading" @click="deleteCompanyProfile(companyProfileEditor.data)">删除</el-button>
           </el-button-group>
         </template>
 
         <template #default>
           <div class="p-2 space-y-2">
-            <el-form ref="companyProfileForm" :model="companyProfileEditor.data" @submit.prevent label-width="10em" class="px-4">
-              <el-form-item label="公司名称" prop="name" :rules="[{required:true,message:'公司中文名称必填'}]">
-                <el-input v-model.trim="companyProfileEditor.data.name" maxlength="200" clearable/>
+            <el-form ref="companyProfileForm" :model="companyProfileEditor.data" class="px-4" label-width="10em" @submit.prevent>
+              <el-form-item :rules="[{required:true,message:'公司中文名称必填'}]" label="公司名称" prop="name">
+                <el-input v-model.trim="companyProfileEditor.data.name" clearable maxlength="200"/>
               </el-form-item>
               <el-form-item label="英文名称" prop="nameEn">
-                <el-input v-model.trim="companyProfileEditor.data.nameEn" maxlength="200" clearable/>
+                <el-input v-model.trim="companyProfileEditor.data.nameEn" clearable maxlength="200"/>
               </el-form-item>
-              <el-form-item label="统一代码" prop="unifiedCode" :rules="[{required:true,message:'统一代码必填'}]">
-                <el-input v-model.trim="companyProfileEditor.data.unifiedCode" maxlength="100" clearable/>
+              <el-form-item :rules="[{required:true,message:'统一代码必填'}]" label="统一代码" prop="unifiedCode">
+                <el-input v-model.trim="companyProfileEditor.data.unifiedCode" clearable maxlength="100"/>
               </el-form-item>
-              <el-form-item label="中文地址" prop="address" :rules="[{required:true,message:'中文地址必填'}]">
-                <el-input v-model.trim="companyProfileEditor.data.address" maxlength="500" clearable/>
+              <el-form-item :rules="[{required:true,message:'中文地址必填'}]" label="中文地址" prop="address">
+                <el-input v-model.trim="companyProfileEditor.data.address" clearable maxlength="500"/>
               </el-form-item>
               <el-form-item label="英文地址" prop="addressEn">
-                <el-input v-model.trim="companyProfileEditor.data.addressEn" maxlength="500" clearable/>
+                <el-input v-model.trim="companyProfileEditor.data.addressEn" clearable maxlength="500"/>
               </el-form-item>
               <el-form-item label="签约地" prop="signingLocation">
-                <el-input v-model.trim="companyProfileEditor.data.signingLocation" maxlength="200" clearable/>
+                <el-input v-model.trim="companyProfileEditor.data.signingLocation" clearable maxlength="200"/>
               </el-form-item>
-              <el-form-item label="联系人" prop="contactPerson" :rules="[{required:true,message:'联系人必填'}]">
-                <el-input v-model.trim="companyProfileEditor.data.contactPerson" maxlength="100" clearable/>
+              <el-form-item :rules="[{required:true,message:'联系人必填'}]" label="联系人" prop="contactPerson">
+                <el-input v-model.trim="companyProfileEditor.data.contactPerson" clearable maxlength="100"/>
               </el-form-item>
-              <el-form-item label="电话" prop="phone" :rules="[{required:true,message:'电话必填'}]">
-                <el-input v-model.trim="companyProfileEditor.data.phone" maxlength="50" clearable/>
+              <el-form-item :rules="[{required:true,message:'电话必填'}]" label="电话" prop="phone">
+                <el-input v-model.trim="companyProfileEditor.data.phone" clearable maxlength="50"/>
               </el-form-item>
               <el-form-item label="传真" prop="fax">
-                <el-input v-model.trim="companyProfileEditor.data.fax" maxlength="50" clearable/>
+                <el-input v-model.trim="companyProfileEditor.data.fax" clearable maxlength="50"/>
               </el-form-item>
               <el-form-item label="电子邮箱" prop="email">
-                <el-input v-model.trim="companyProfileEditor.data.email" maxlength="100" clearable/>
+                <el-input v-model.trim="companyProfileEditor.data.email" clearable maxlength="100"/>
               </el-form-item>
               <el-form-item label="银行名称" prop="bankName">
-                <el-input v-model.trim="companyProfileEditor.data.bankName" maxlength="200" clearable/>
+                <el-input v-model.trim="companyProfileEditor.data.bankName" clearable maxlength="200"/>
               </el-form-item>
               <el-form-item label="银行地址" prop="bankAddress">
-                <el-input v-model.trim="companyProfileEditor.data.bankAddress" maxlength="500" clearable/>
+                <el-input v-model.trim="companyProfileEditor.data.bankAddress" clearable maxlength="500"/>
               </el-form-item>
               <el-form-item label="Swift code" prop="swiftCode">
-                <el-input v-model.trim="companyProfileEditor.data.swiftCode" maxlength="50" clearable/>
+                <el-input v-model.trim="companyProfileEditor.data.swiftCode" clearable maxlength="50"/>
               </el-form-item>
               <el-form-item label="银行账号" prop="bankAccount">
-                <el-input v-model.trim="companyProfileEditor.data.bankAccount" maxlength="100" clearable/>
+                <el-input v-model.trim="companyProfileEditor.data.bankAccount" clearable maxlength="100"/>
               </el-form-item>
             </el-form>
           </div>
@@ -108,9 +111,9 @@
   </app-page>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {onMounted, useTemplateRef} from "vue";
-import {Add, Check, CheckOne, Close, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Add, CheckOne, CloseOne, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
@@ -126,7 +129,7 @@ import XEUtils from "xe-utils/ctor";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import companyProfileUtils from "@/application/service/CompanyProfileService.ts";
+import CompanyProfileService from "@/application/service/CompanyProfileService.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import CompanyProfileStatus from "@/application/model/enums/CompanyProfileStatus.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
@@ -175,12 +178,19 @@ const handleEditCompanyProfile = async (companyProfile: CompanyProfileDto) => {
 };
 
 const handleSubmit = async (companyProfile: CompanyProfileDto) => {
+  if (!companyProfile?.id) {
+    return;
+  }
   await Notifier.messageConfirm('您确定要提交该公司抬头吗？')
   try {
     companyProfileEditor.startWriting();
     const resp = await companyProfileApi.submit(companyProfile.id!);
-    companyProfileEditor.addSuccess("已提交");
-    companyProfileEditor.merge(resp);
+    if (companyProfileEditor.isVisible && companyProfileEditor.data.id === companyProfile.id) {
+      companyProfileEditor.addSuccess("已提交");
+      companyProfileEditor.merge(resp);
+    } else {
+      Notifier.messageSuccess("已提交");
+    }
     await queryCompanyProfile();
   } catch (e) {
     companyProfileEditor.addError(e as Error);
@@ -190,30 +200,40 @@ const handleSubmit = async (companyProfile: CompanyProfileDto) => {
 };
 
 const handleEnable = async (companyProfile: CompanyProfileDto) => {
+  if (!companyProfile?.id) {
+    return;
+  }
   await Notifier.messageConfirm('您确定要启用该公司抬头吗？')
   try {
     companyProfileEditor.startWriting();
     const resp = await companyProfileApi.enable(companyProfile.id!);
-    companyProfileEditor.addSuccess("已启用");
-    companyProfileEditor.merge(resp);
+    if (companyProfileEditor.isVisible && companyProfileEditor.data.id === companyProfile.id) {
+      companyProfileEditor.addSuccess("已启用");
+      companyProfileEditor.merge(resp);
+    } else {
+      Notifier.messageSuccess("已启用");
+    }
     await queryCompanyProfile();
-  } catch (e) {
-    companyProfileEditor.addError(e as Error);
   } finally {
     companyProfileEditor.finishWriting();
   }
 };
 
 const handleDisable = async (companyProfile: CompanyProfileDto) => {
+  if (!companyProfile?.id) {
+    return;
+  }
   await Notifier.messageConfirm('您确定要禁用该公司抬头吗？')
   try {
     companyProfileEditor.startWriting();
     const resp = await companyProfileApi.disable(companyProfile.id!);
-    companyProfileEditor.addSuccess("已禁用");
-    companyProfileEditor.merge(resp);
+    if (companyProfileEditor.isVisible && companyProfileEditor.data.id === companyProfile.id) {
+      companyProfileEditor.addSuccess("已禁用");
+      companyProfileEditor.merge(resp);
+    } else {
+      Notifier.messageSuccess("已禁用");
+    }
     await queryCompanyProfile();
-  } catch (e) {
-    companyProfileEditor.addError(e as Error);
   } finally {
     companyProfileEditor.finishWriting();
   }
@@ -242,11 +262,11 @@ const handleCopyCompanyProfile = async (companyProfile: CompanyProfileDto) => {
   }
 };
 
-const saveCompanyProfile = async () => {
+const saveCompanyProfile = async (companyProfile: CompanyProfileDto) => {
   await companyProfileForm.value?.validate();
   try {
     companyProfileEditor.startWriting();
-    const response = await companyProfileApi.save(companyProfileEditor.data);
+    const response = await companyProfileApi.save(companyProfile);
     companyProfileEditor.merge(response);
     companyProfileEditor.addSuccess("公司抬头已保存");
     await queryCompanyProfile();

@@ -92,8 +92,8 @@ public class BizDictService {
             bizDict.setDescription(dto.getDescription());
             bizDict.setExtension(Optional.ofNullable(dto.getExtension()).orElseGet(HashMap::new));
 
-            if(command.isAutoSubmit()){
-                if(bizDict.isNew()){
+            if (command.isAutoSubmit()) {
+                if (bizDict.isNew()) {
                     bizDict.submit();
                 }
             }

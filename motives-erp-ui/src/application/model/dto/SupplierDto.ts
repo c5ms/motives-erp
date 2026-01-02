@@ -1,4 +1,4 @@
-import type SupplierContactDto  from "./SupplierContactDto";
+import type SupplierContactDto from "./SupplierContactDto";
 
 export default interface SupplierDto {
   id?: number;

@@ -6,21 +6,20 @@
       <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消</el-button>
     </template>
     <el-table :data="editableItems" border empty-text="暂无附加费用" :row-class-name="getRowClass" native-scrollbar row-key="item.id" show-overflow-tooltip @row-dblclick="handleRowDblClick" size="small">
-      <el-table-column label="#" width="60" prop="item.id" :formatter="appGridFormatter.onEmpty('新')" v-slot="{row}">
+      <el-table-column label="操作" width="60" align="center" v-slot="{row}">
         <app-array-editor-state :item="row"/>
-        <span> {{ row.item.id }}</span>
       </el-table-column>
-      <el-table-column label="费用类型" width="200" align="center" v-slot="{row}">
+      <el-table-column label="费用类型"  align="center" v-slot="{row}">
         <app-dict-select v-if="row.isEditing && canEdit" v-model="row.item.feeType" :dictionary="bizDictionary.FeeType" placeholder="请选择费用类型" clearable @change="markChanged(row)"/>
         <app-dict-render v-else :dictionary="bizDictionary.FeeType" :value="row.item.feeType"/>
       </el-table-column>
-      <el-table-column label="费用金额" width="120" align="right" v-slot="{row}">
+      <el-table-column label="费用金额"  align="right" v-slot="{row}">
         <inline-editor v-if="row.isEditing && canEdit" v-model="row.item.amount" type="number" :precision="2" :is-editing="row.isEditing" @change="markChanged(row)"/>
         <span v-else>{{ row.item.amount != null ? utils.formatter.money(row.item.amount, {currency: currency}) : '-' }}</span>
       </el-table-column>
-      <el-table-column label="费用说明" min-width="300" v-slot="{row}">
-        <inline-editor v-if="row.isEditing && canEdit" v-model="row.item.otherFeeDesc" type="text" :is-editing="row.isEditing" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.otherFeeDesc || '-' }}</span>
+      <el-table-column label="备注" v-slot="{row}">
+        <inline-editor v-if="row.isEditing && canEdit" v-model="row.item.remark" type="text" :is-editing="row.isEditing" @change="markChanged(row)"/>
+        <span v-else>{{ row.item.remark || '-' }}</span>
       </el-table-column>
       <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
         <el-button-group>
@@ -44,11 +43,9 @@ import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import InlineEditor from "@/application/view/component/common/InlineEditor.vue";
 import utils from "@/framework/util/Utils.ts";
 import purchaseContractUtils from "@/application/service/PurchaseContractService.ts";
-import BulkOrderDetailLink from "@/application/view/component/bulk/BulkOrderDetailLink.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import type {PurchaseContractDto} from "@/application/model/dto/PurchaseContractDto.ts";
 
@@ -159,7 +156,7 @@ const handleAdd = () => {
     purchaseContractItemId: props.contractItemId,
     feeType: undefined,
     amount: undefined,
-    otherFeeDesc: undefined
+    remark: undefined
   }
   addItem(newFee)
   const newRow = editableItems.value.find(item => !item.item.id && item.item === newFee)

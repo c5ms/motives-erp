@@ -37,9 +37,9 @@ public class PurchaseContractItemFee extends AbstractDomainRoot {
     private BigDecimal amount = BigDecimal.ZERO;
 
     /**
-     * 费用说明
+     * 备注
      */
-    @Column(name = "other_fee_desc", length = 500)
-    private String otherFeeDesc;
+    @Column(name = "remark", length = 500)
+    private String remark;
 
 }

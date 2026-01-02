@@ -1,6 +1,6 @@
 <template>
   <app-page>
-    <app-grid-view :grid="supplierGrid" @query="querySupplier" query-form-label-width="5em" pagination show-query-form>
+    <app-grid-view :grid="supplierGrid" pagination query-form-label-width="5em" show-query-form @query="querySupplier">
       <template #form>
         <app-grid-params-field label="供应商名称">
           <el-input v-model="supplierGridParams.query.name" clearable>
@@ -17,119 +17,122 @@
         </app-grid-params-field>
       </template>
       <template #title>
-        <el-button type="primary" :icon="Add" @click="handleCreateSupplier()">新建</el-button>
+        <el-button :icon="Add" type="primary" @click="handleCreateSupplier()">新建</el-button>
       </template>
       <template #buttons>
-        <el-button type="primary" :icon="Search" @click="querySupplier()">查询</el-button>
-        <el-button type="primary" :icon="Undo" @click="querySupplier(true)">重置</el-button>
+        <el-button :icon="Search" type="primary" @click="querySupplier()">查询</el-button>
+        <el-button :icon="Undo" type="primary" @click="querySupplier(true)">重置</el-button>
       </template>
       <template #data>
-        <el-table height="100%" row-key="id" border :data="supplierGrid.rows" highlight-current-row show-overflow-tooltip>
+        <el-table :data="supplierGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="#" prop="id" width="60"/>
-          <el-table-column label="供应商名称" prop="name" width="180" :formatter="appGridFormatter.link(handleEditSupplier)"/>
+          <el-table-column :formatter="appGridFormatter.link(handleEditSupplier)" label="供应商名称" prop="name" width="180"/>
           <el-table-column label="供应商简称" prop="shortName" width="120"/>
-          <el-table-column label="类型" width="100" align="center" v-slot="{row}">
+          <el-table-column v-slot="{row}" align="center" label="类型" width="100">
             <div class="space-x-1">
               <app-tag v-if="row.isFabric">面料</app-tag>
               <app-tag v-if="row.isAccessory">辅料</app-tag>
             </div>
           </el-table-column>
-          <el-table-column label="所属国家" prop="country" width="90" :formatter="appGridFormatter.dict(bizDictionary.Country)"/>
+          <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Country)" label="所属国家" prop="country" width="90"/>
           <el-table-column label="所属地区" prop="region" width="100"/>
           <el-table-column label="类别" prop="category" width="100"/>
           <el-table-column label="来源" prop="source" width="100"/>
           <el-table-column label="性质" prop="nature" width="100"/>
           <el-table-column label="电话" prop="phone" width="120"/>
           <el-table-column label="邮箱" prop="email" width="160"/>
-          <el-table-column label="GRS认证" prop="isGrsCertification" width="90" align="center" :formatter="appGridFormatter.yesOrNo('有','无')"/>
-          <el-table-column label="是否海外" prop="isOversea" width="90" align="center" :formatter="appGridFormatter.yesOrNo('是','否')"/>
-          <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
-          <el-table-column label="状态" prop="status" width="90" fixed="right" align="center" :formatter="appGridFormatter.dict(SysDictionary.PartnerStatus)"></el-table-column>
-          <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
+          <el-table-column :formatter="appGridFormatter.yesOrNo('有','无')" align="center" label="GRS认证" prop="isGrsCertification" width="90"/>
+          <el-table-column :formatter="appGridFormatter.yesOrNo('是','否')" align="center" label="是否海外" prop="isOversea" width="90"/>
+          <el-table-column label="备注" min-width="200" prop="remark" show-overflow-tooltip/>
+          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.PartnerStatus)" align="center" fixed="right" label="状态" prop="status" width="90"></el-table-column>
+          <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="130">
             <el-button-group>
-              <el-button :icon="Copy" @click="handleCopySupplier(row)"/>
-              <el-button :icon="Delete" @click="deleteSupplier(row)" :disabled="!supplierUtils.canDelete(row)"/>
+              <el-button v-if="SupplierService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)"></el-button>
+              <el-button v-if="SupplierService.canEnable(row)" :icon="CheckOne" @click="handleEnable(row)"></el-button>
+              <el-button v-if="SupplierService.canDisable(row)" :icon="CloseOne" @click="handleDisable(row)"></el-button>
+              <el-button :icon="Copy" @click="handleCopySupplier(row)"></el-button>
+              <el-button :disabled="!SupplierService.canDelete(row)" :icon="Delete" @click="deleteSupplier(row)"></el-button>
             </el-button-group>
           </el-table-column>
         </el-table>
       </template>
     </app-grid-view>
 
-    <app-editor-window width="1200px" height="900px" :editor="supplierEditor" title="供应商">
-      <app-editor-view :editor="supplierEditor" @save="saveSupplier" show-logs>
+    <app-editor-window :editor="supplierEditor" height="900px" title="供应商" width="1200px">
+      <app-editor-view :editor="supplierEditor" show-logs @save="saveSupplier">
         <template #buttons>
           <el-button-group>
-            <el-button :loading="supplierEditor.isLoading" @click="saveSupplier" :icon="Save" :disabled="!supplierUtils.canEdit(supplierEditor.data)">保存</el-button>
-            <el-button :loading="supplierEditor.isLoading" @click="handleSubmit(supplierEditor.data)" :icon="Check" :disabled="!supplierUtils.canSubmit(supplierEditor.data)">提交</el-button>
-            <el-button :loading="supplierEditor.isLoading" @click="handleEnable(supplierEditor.data)" :icon="Check" :disabled="!supplierUtils.canEnable(supplierEditor.data)">启用</el-button>
-            <el-button :loading="supplierEditor.isLoading" @click="handleDisable(supplierEditor.data)" :icon="Close" :disabled="!supplierUtils.canDisable(supplierEditor.data)">停用</el-button>
-            <el-button :loading="supplierEditor.isLoading" @click="deleteSupplier(supplierEditor.data)" :icon="Delete" :disabled="!supplierUtils.canDelete(supplierEditor.data)">删除</el-button>
+            <el-button :disabled="!SupplierService.canEdit(supplierEditor.data)" :icon="Save" :loading="supplierEditor.isLoading" @click="saveSupplier(supplierEditor.data)">保存</el-button>
+            <el-button :disabled="!SupplierService.canSubmit(supplierEditor.data)" :icon="CheckOne" :loading="supplierEditor.isLoading" @click="handleSubmit(supplierEditor.data)">提交</el-button>
+            <el-button :disabled="!SupplierService.canEnable(supplierEditor.data)" :icon="CheckOne" :loading="supplierEditor.isLoading" @click="handleEnable(supplierEditor.data)">启用</el-button>
+            <el-button :disabled="!SupplierService.canDisable(supplierEditor.data)" :icon="CloseOne" :loading="supplierEditor.isLoading" @click="handleDisable(supplierEditor.data)">停用</el-button>
+            <el-button :disabled="!SupplierService.canDelete(supplierEditor.data)" :icon="Delete" :loading="supplierEditor.isLoading" @click="deleteSupplier(supplierEditor.data)">删除</el-button>
           </el-button-group>
         </template>
         <template #default>
           <div class="px-1">
-            <el-form ref="supplierForm" :model="supplierEditor.data" @submit.prevent label-width="11em">
+            <el-form ref="supplierForm" :model="supplierEditor.data" label-width="11em" @submit.prevent>
               <div class="space-y-1">
                 <app-panel title="基本信息">
                   <div class="grid grid-cols-2">
-                    <el-form-item label="供应商名称" prop="name" :rules="[{required:true,message:'名称必填'}]">
-                      <el-input v-model.trim="supplierEditor.data.name" maxlength="200" clearable/>
+                    <el-form-item :rules="[{required:true,message:'名称必填'}]" label="供应商名称" prop="name">
+                      <el-input v-model.trim="supplierEditor.data.name" clearable maxlength="200"/>
                     </el-form-item>
                     <el-form-item label="英文名称" prop="nameEn">
-                      <el-input v-model.trim="supplierEditor.data.nameEn" maxlength="200" clearable/>
+                      <el-input v-model.trim="supplierEditor.data.nameEn" clearable maxlength="200"/>
                     </el-form-item>
-                    <el-form-item label="供应商简称" prop="shortName" :rules="[{required:true,message:'简称必填'}]">
-                      <el-input v-model.trim="supplierEditor.data.shortName" maxlength="100" clearable/>
+                    <el-form-item :rules="[{required:true,message:'简称必填'}]" label="供应商简称" prop="shortName">
+                      <el-input v-model.trim="supplierEditor.data.shortName" clearable maxlength="100"/>
                     </el-form-item>
                     <el-form-item label="类型" prop="supplierType">
                       <el-checkbox v-model="supplierEditor.data.isFabric">面料</el-checkbox>
                       <el-checkbox v-model="supplierEditor.data.isAccessory">辅料</el-checkbox>
                     </el-form-item>
-                    <el-form-item label="所属国家" prop="country" :rules="[{required:true,message:'所属国家必填'}]">
-                      <app-dict-select v-model="supplierEditor.data.country" :dictionary="bizDictionary.Country" placeholder="请选择" clearable/>
+                    <el-form-item :rules="[{required:true,message:'所属国家必填'}]" label="所属国家" prop="country">
+                      <app-dict-select v-model="supplierEditor.data.country" :dictionary="bizDictionary.Country" clearable placeholder="请选择"/>
                     </el-form-item>
                     <el-form-item label="所属地区" prop="region">
-                      <el-input v-model.trim="supplierEditor.data.region" maxlength="200" clearable/>
+                      <el-input v-model.trim="supplierEditor.data.region" clearable maxlength="200"/>
                     </el-form-item>
                     <el-form-item label="类别" prop="category">
-                      <el-input v-model.trim="supplierEditor.data.category" maxlength="10" clearable/>
+                      <el-input v-model.trim="supplierEditor.data.category" clearable maxlength="10"/>
                     </el-form-item>
                     <el-form-item label="来源" prop="source">
-                      <el-input v-model.trim="supplierEditor.data.source" maxlength="10" clearable/>
+                      <el-input v-model.trim="supplierEditor.data.source" clearable maxlength="10"/>
                     </el-form-item>
                     <el-form-item label="性质" prop="nature">
-                      <el-input v-model.trim="supplierEditor.data.nature" maxlength="10" clearable/>
+                      <el-input v-model.trim="supplierEditor.data.nature" clearable maxlength="10"/>
                     </el-form-item>
                     <el-form-item label="统一信用代码" prop="unifiedCode">
-                      <el-input v-model.trim="supplierEditor.data.unifiedCode" maxlength="100" clearable/>
+                      <el-input v-model.trim="supplierEditor.data.unifiedCode" clearable maxlength="100"/>
                     </el-form-item>
                     <el-form-item label="注册日期" prop="registerDate">
-                      <el-date-picker v-model="supplierEditor.data.registerDate" type="date" value-format="YYYY-MM-DD" clearable class="w-full"/>
+                      <el-date-picker v-model="supplierEditor.data.registerDate" class="w-full" clearable type="date" value-format="YYYY-MM-DD"/>
                     </el-form-item>
                   </div>
                   <el-form-item label="地址" prop="address">
-                    <el-input v-model.trim="supplierEditor.data.address" maxlength="500" clearable/>
+                    <el-input v-model.trim="supplierEditor.data.address" clearable maxlength="500"/>
                   </el-form-item>
                   <el-form-item label="英文地址" prop="addressEn">
-                    <el-input v-model.trim="supplierEditor.data.addressEn" maxlength="500" clearable/>
+                    <el-input v-model.trim="supplierEditor.data.addressEn" clearable maxlength="500"/>
                   </el-form-item>
                   <el-form-item label="备注" prop="remark">
-                    <el-input v-model.trim="supplierEditor.data.remark" type="textarea" maxlength="500" :rows="4" clearable/>
+                    <el-input v-model.trim="supplierEditor.data.remark" :rows="4" clearable maxlength="500" type="textarea"/>
                   </el-form-item>
                 </app-panel>
                 <app-panel title="联系信息">
                   <div class="grid grid-cols-2 ">
                     <el-form-item label="法定代表人" prop="legalRepresentative">
-                      <el-input v-model.trim="supplierEditor.data.legalRepresentative" maxlength="100" clearable/>
+                      <el-input v-model.trim="supplierEditor.data.legalRepresentative" clearable maxlength="100"/>
                     </el-form-item>
                     <el-form-item label="电话" prop="phone">
-                      <el-input v-model.trim="supplierEditor.data.phone" maxlength="50" clearable/>
+                      <el-input v-model.trim="supplierEditor.data.phone" clearable maxlength="50"/>
                     </el-form-item>
                     <el-form-item label="传真" prop="fax">
-                      <el-input v-model.trim="supplierEditor.data.fax" maxlength="50" clearable/>
+                      <el-input v-model.trim="supplierEditor.data.fax" clearable maxlength="50"/>
                     </el-form-item>
                     <el-form-item label="邮箱" prop="email">
-                      <el-input v-model.trim="supplierEditor.data.email" maxlength="100" clearable/>
+                      <el-input v-model.trim="supplierEditor.data.email" clearable maxlength="100"/>
                     </el-form-item>
                   </div>
                 </app-panel>
@@ -141,7 +144,7 @@
                       </el-input-number>
                     </el-form-item>
                     <el-form-item label="年销售额" prop="annualSales">
-                      <el-input-number v-model="supplierEditor.data.annualSales" :controls="false" :precision="2" :min="0" align="left">
+                      <el-input-number v-model="supplierEditor.data.annualSales" :controls="false" :min="0" :precision="2" align="left">
                         <template #suffix>万元</template>
                       </el-input-number>
                     </el-form-item>
@@ -149,15 +152,15 @@
                       <el-input-number v-model="supplierEditor.data.employeeNumber" :controls="false" align="left"/>
                     </el-form-item>
                     <el-form-item label="公司面积" prop="companyArea">
-                      <el-input-number v-model="supplierEditor.data.companyArea" :controls="false" :precision="2" :min="0" align="left">
+                      <el-input-number v-model="supplierEditor.data.companyArea" :controls="false" :min="0" :precision="2" align="left">
                         <template #suffix>平方米</template>
                       </el-input-number>
                     </el-form-item>
                     <el-form-item label="付款方式" prop="paymentMethod">
-                      <el-input v-model.trim="supplierEditor.data.paymentMethod" maxlength="200" clearable/>
+                      <el-input v-model.trim="supplierEditor.data.paymentMethod" clearable maxlength="200"/>
                     </el-form-item>
                     <el-form-item label="Swift code" prop="swiftCode">
-                      <el-input v-model.trim="supplierEditor.data.swiftCode" maxlength="20" clearable/>
+                      <el-input v-model.trim="supplierEditor.data.swiftCode" clearable maxlength="20"/>
                     </el-form-item>
                     <el-form-item label="有无GRS认证" prop="isGrsCertification">
                       <el-checkbox v-model="supplierEditor.data.isGrsCertification"/>
@@ -170,26 +173,26 @@
 
                 <app-panel title="联系人管理">
                   <template #buttons>
-                    <el-button type="primary" size="small" :icon="Add" @click="addContact">添加联系人</el-button>
+                    <el-button :icon="Add" size="small" type="primary" @click="addContact">添加联系人</el-button>
                   </template>
-                  <el-table :data="supplierEditor.data.contacts" border stripe size="small">
-                    <el-table-column label="联系人姓名" prop="contactName" width="180" v-slot="{row}">
-                      <el-input v-model.trim="row.contactName" maxlength="100" clearable size="small"/>
+                  <el-table :data="supplierEditor.data.contacts" border size="small" stripe>
+                    <el-table-column v-slot="{row}" label="联系人姓名" prop="contactName" width="180">
+                      <el-input v-model.trim="row.contactName" clearable maxlength="100" size="small"/>
                     </el-table-column>
-                    <el-table-column label="联系电话" prop="contactPhone" width="180" v-slot="{row}">
-                      <el-input v-model.trim="row.contactPhone" maxlength="50" clearable size="small"/>
+                    <el-table-column v-slot="{row}" label="联系电话" prop="contactPhone" width="180">
+                      <el-input v-model.trim="row.contactPhone" clearable maxlength="50" size="small"/>
                     </el-table-column>
-                    <el-table-column label="传真" prop="contactFax" width="180" v-slot="{row}">
-                      <el-input v-model.trim="row.contactFax" maxlength="50" clearable size="small"/>
+                    <el-table-column v-slot="{row}" label="传真" prop="contactFax" width="180">
+                      <el-input v-model.trim="row.contactFax" clearable maxlength="50" size="small"/>
                     </el-table-column>
-                    <el-table-column label="邮箱" prop="contactEmail" width="180" v-slot="{row}">
-                      <el-input v-model.trim="row.contactEmail" maxlength="100" clearable size="small"/>
+                    <el-table-column v-slot="{row}" label="邮箱" prop="contactEmail" width="180">
+                      <el-input v-model.trim="row.contactEmail" clearable maxlength="100" size="small"/>
                     </el-table-column>
-                    <el-table-column label="备注" prop="contactRemark" v-slot="{row}">
-                      <el-input v-model.trim="row.contactRemark" maxlength="100" clearable size="small"/>
+                    <el-table-column v-slot="{row}" label="备注" prop="contactRemark">
+                      <el-input v-model.trim="row.contactRemark" clearable maxlength="100" size="small"/>
                     </el-table-column>
-                    <el-table-column label="操作" width="140" align="center" fixed="right" v-slot="{row, $index}">
-                      <el-button type="danger" size="small" :icon="Delete" @click="removeContact($index)">删除</el-button>
+                    <el-table-column v-slot="{row, $index}" align="center" fixed="right" label="操作" width="140">
+                      <el-button :icon="Delete" size="small" type="danger" @click="removeContact($index)">删除</el-button>
                     </el-table-column>
                   </el-table>
                 </app-panel>
@@ -202,9 +205,9 @@
   </app-page>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {onMounted, useTemplateRef} from "vue";
-import {Add, Check, Close, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Add, CheckOne, CloseOne, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
@@ -221,7 +224,7 @@ import XEUtils from "xe-utils/ctor";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import supplierUtils from "@/application/service/SupplierService.ts";
+import SupplierService from "@/application/service/SupplierService.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
@@ -278,30 +281,38 @@ const handleEditSupplier = async (supplier: SupplierDto) => {
 };
 
 const handleDisable = async (supplier: SupplierDto) => {
+  if (!supplier?.id) {
+    return;
+  }
   await Notifier.messageConfirm('您确定要停用该供应商吗？')
   try {
     supplierEditor.startWriting();
     const resp = await supplierApi.disable(supplier.id!);
-    supplierEditor.addSuccess("已停用");
     if (supplierEditor.isVisible && supplierEditor.data.id === supplier.id) {
+      supplierEditor.addSuccess("已停用");
       supplierEditor.merge(resp);
+    } else {
+      Notifier.messageSuccess("已停用");
     }
     await querySupplier();
-  } catch (e) {
-    supplierEditor.addError(e as Error);
   } finally {
     supplierEditor.finishWriting();
   }
 };
 
 const handleSubmit = async (supplier: SupplierDto) => {
+  if (!supplier?.id) {
+    return;
+  }
   await Notifier.messageConfirm('您确定要提交该供应商吗？')
   try {
     supplierEditor.startWriting();
     const resp = await supplierApi.submit(supplier.id!);
-    supplierEditor.addSuccess("已提交");
     if (supplierEditor.isVisible && supplierEditor.data.id === supplier.id) {
+      supplierEditor.addSuccess("已提交");
       supplierEditor.merge(resp);
+    } else {
+      Notifier.messageSuccess("已提交");
     }
     await querySupplier();
   } catch (e) {
@@ -312,17 +323,20 @@ const handleSubmit = async (supplier: SupplierDto) => {
 };
 
 const handleEnable = async (supplier: SupplierDto) => {
+  if (!supplier?.id) {
+    return;
+  }
   await Notifier.messageConfirm('您确定要启用该供应商吗？')
   try {
     supplierEditor.startWriting();
     const resp = await supplierApi.enable(supplier.id!);
-    supplierEditor.addSuccess("已启用");
     if (supplierEditor.isVisible && supplierEditor.data.id === supplier.id) {
+      supplierEditor.addSuccess("已启用");
       supplierEditor.merge(resp);
+    } else {
+      Notifier.messageSuccess("已启用");
     }
     await querySupplier();
-  } catch (e) {
-    supplierEditor.addError(e as Error);
   } finally {
     supplierEditor.finishWriting();
   }
@@ -359,19 +373,16 @@ const sanitizeContacts = () => {
   supplierEditor.data.contacts = (supplierEditor.data.contacts ?? []).filter(contact => contact.contactName || contact.contactPhone || contact.contactFax || contact.contactEmail || contact.contactRemark);
 };
 
-const saveSupplier = async () => {
+const saveSupplier = async (supplier: SupplierDto) => {
   await supplierForm.value?.validate();
   sanitizeContacts();
-  if (!supplierEditor.data.isFabric && !supplierEditor.data.isAccessory) {
+  if (!supplier.isFabric && !supplier.isAccessory) {
     Notifier.messageWarning('请选择供应商类型')
     return
   }
-  if (!supplierEditor.data.id && !supplierEditor.data.status) {
-    supplierEditor.data.status = PartnerStatus.DRAFT.name;
-  }
   try {
     supplierEditor.startWriting();
-    const response = await supplierApi.save(supplierEditor.data);
+    const response = await supplierApi.save(supplier);
     response.contacts = response.contacts ?? [];
     supplierEditor.merge(response);
     supplierEditor.addSuccess("供应商已保存");

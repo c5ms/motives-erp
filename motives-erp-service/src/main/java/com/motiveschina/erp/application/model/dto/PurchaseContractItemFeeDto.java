@@ -39,8 +39,8 @@ public class PurchaseContractItemFeeDto {
     @NotNull
     private BigDecimal amount;
 
-    @Schema(description = "费用说明")
-    private String otherFeeDesc;
+    @Schema(description = "备注")
+    private String remark;
 
     @Schema(description = "订单编号", accessMode = Schema.AccessMode.READ_ONLY)
     private String bulkOrderNo;
