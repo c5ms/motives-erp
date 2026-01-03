@@ -1,6 +1,6 @@
 <template>
   <app-page v-show="!id">
-    <app-grid-view :grid="planGrid" @query="queryPlan" query-form-label-width="4em" pagination show-query-form>
+    <app-grid-view :grid="planGrid" pagination query-form-label-width="4em" show-query-form @query="queryPlan">
 
       <template #form>
         <app-grid-params-field label="计划名称">
@@ -18,33 +18,33 @@
       </template>
 
       <template #title>
-        <el-button type="primary" :icon="Add" @click="handleCreatePlan()">新建</el-button>
+        <el-button :icon="Add" type="primary" @click="handleCreatePlan()">新建</el-button>
       </template>
 
       <template #buttons>
-        <el-button type="primary" :icon="Search" @click="queryPlan()">查询</el-button>
-        <el-button type="primary" :icon="Undo" @click="queryPlan(true)">重置</el-button>
+        <el-button :icon="Search" type="primary" @click="queryPlan()">查询</el-button>
+        <el-button :icon="Undo" type="primary" @click="queryPlan(true)">重置</el-button>
       </template>
 
       <template #data>
-        <el-table height="100%" row-key="id" border :data="planGrid.rows" highlight-current-row show-overflow-tooltip>
-          <el-table-column label="计划编号" prop="no" width="120" :formatter="appGridFormatter.link(handleOpenPlan)"/>
-          <el-table-column label="计划名称" prop="name" min-width="150"/>
-          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.BulkPlanStatus)"/>
-          <el-table-column label="预算" prop="budgetStatus" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.BulkPlanBudgetStatus)"/>
-          <el-table-column label="物料" prop="materialPlanStatus" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.BulkPlanMaterialStatus)"/>
+        <el-table :data="planGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
+          <el-table-column :formatter="appGridFormatter.link(handleOpenPlan)" label="计划编号" prop="no" width="120"/>
+          <el-table-column label="计划名称" min-width="150" prop="name"/>
+          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkPlanStatus)" align="center" label="状态" prop="status" width="100"/>
+          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkPlanBudgetStatus)" align="center" label="预算" prop="budgetStatus" width="80"/>
+          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkPlanMaterialStatus)" align="center" label="物料" prop="materialPlanStatus" width="80"/>
           <el-table-column label="客户" prop="customer.shortName" width="100"/>
           <el-table-column label="款号" prop="styleNo" width="100"/>
-          <el-table-column label="客户订单" prop="customerOrderNos" :formatter="appGridFormatter.array()"/>
-          <el-table-column label="颜色" prop="colors" :formatter="appGridFormatter.array()"/>
-          <el-table-column label="采购进度" width="100" v-slot="{row}">
-            <progress-line :value="row.materialCompletedCount || 0" :total="row.materialDemandCount || 0"/>
+          <el-table-column :formatter="appGridFormatter.array()" label="客户订单" prop="customerOrderNos"/>
+          <el-table-column :formatter="appGridFormatter.array()" label="颜色" prop="colors"/>
+          <el-table-column v-slot="{row}" label="采购进度" width="100">
+            <progress-line :total="row.materialDemandCount || 0" :value="row.materialCompletedCount || 0"/>
           </el-table-column>
           <el-table-column label="备注" prop="remark"/>
-          <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
+          <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="120">
             <el-button-group>
               <el-button :icon="Copy" @click="handleCopyPlan(row)"/>
-              <el-button :icon="Delete" @click="deletePlan(row)" :disabled="!BulkPlanService.canDelete(row)"/>
+              <el-button :disabled="!BulkPlanService.canDelete(row)" :icon="Delete" @click="deletePlan(row)"/>
             </el-button-group>
           </el-table-column>
         </el-table>
@@ -52,36 +52,34 @@
     </app-grid-view>
   </app-page>
 
-  <app-editor-window width="600px" height="500px" :editor="planCreator" title="创建订单计划">
-    <app-editor-view :editor="planCreator" @save="savePlan" show-logs>
-      <el-form ref="PlanCreateForm" :model="planCreator.data" @submit.prevent label-width="8em">
+  <app-editor-window :editor="planCreator" height="500px" title="创建订单计划" width="600px">
+    <app-editor-view :editor="planCreator" show-logs @save="savePlan">
+      <el-form ref="PlanCreateForm" :model="planCreator.data" label-width="8em" @submit.prevent>
         <div class="grid grid-cols-2 p-4 pr-8">
-          <el-form-item label="计划名称" prop="name" class="col-span-2" :rules="[{required:true,message:'计划名称不能为空'}]">
-            <el-input v-model.trim="planCreator.data.name" maxlength="50" clearable placeholder="请输入名称"/>
+          <el-form-item :rules="[{required:true,message:'计划名称不能为空'}]" class="col-span-2" label="计划名称" prop="name">
+            <el-input v-model.trim="planCreator.data.name" clearable maxlength="50" placeholder="请输入名称"/>
           </el-form-item>
-          <el-form-item label="客户" prop="customerId" :rules="[{required:true,message:'请选择客户'}]">
+          <el-form-item :rules="[{required:true,message:'请选择客户'}]" label="客户" prop="customerId">
             <customer-select v-model="planCreator.data.customerId" :disabled="planCreator.isEdit" placeholder="请选择客户"/>
           </el-form-item>
-          <el-form-item label="款号" prop="styleNo" :rules="[{required:true,message:'请输入款号'}]">
-            <el-input v-model.trim="planCreator.data.styleNo" :disabled="planCreator.isEdit" maxlength="50" clearable placeholder="请输入款号"/>
+          <el-form-item :rules="[{required:true,message:'请输入款号'}]" label="款号" prop="styleNo">
+            <el-input v-model.trim="planCreator.data.styleNo" :disabled="planCreator.isEdit" clearable maxlength="50" placeholder="请输入款号"/>
           </el-form-item>
-          <el-form-item label="备注" prop="remark" class="col-span-2">
-            <el-input v-model.trim="planCreator.data.remark" type="textarea" :rows="3" maxlength="500" clearable placeholder="请输入备注信息"/>
+          <el-form-item class="col-span-2" label="备注" prop="remark">
+            <el-input v-model.trim="planCreator.data.remark" :rows="3" clearable maxlength="500" placeholder="请输入备注信息" type="textarea"/>
           </el-form-item>
         </div>
       </el-form>
       <div class="text-center">
-        <el-button type="primary" size="default" :loading="planCreator.isLoading" @click="savePlan" :icon="Save">保存</el-button>
+        <el-button :icon="Save" :loading="planCreator.isLoading" size="default" type="primary" @click="savePlan">保存</el-button>
       </div>
     </app-editor-view>
   </app-editor-window>
 
-  <app-page v-if="!!id" use-scroll animated>
-    <bulk-plan-edit :id="id" @deleted="backToList"/>
-  </app-page>
+  <bulk-plan-edit v-if="id" :id="id" @deleted="backToList"/>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {useTemplateRef} from "vue";
 import type {FormInstance} from "element-plus";
 import {Add, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
@@ -175,13 +173,9 @@ const handleCopyPlan = (plan: BulkPlanDto) => {
     copy.status = BulkPlanStatus.DRAFT.name;
     copy.createAt = undefined;
     copy.updateAt = undefined;
-    copy.fabrics?.forEach((fabric: BulkMaterialDto) => {
-      delete fabric.id;
-      delete fabric.version;
-    });
-    copy.accessories?.forEach((accessory: BulkMaterialDto) => {
-      delete accessory.id;
-      delete accessory.version;
+    copy.materials?.forEach((material: BulkMaterialDto) => {
+      delete material.id;
+      delete material.version;
     });
     planCreator.edit(copy);
   } catch (e) {

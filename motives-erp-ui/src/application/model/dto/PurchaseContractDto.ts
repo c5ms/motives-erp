@@ -4,7 +4,7 @@ import type ClauseVo from "../vo/ClauseVo";
 import type SupplierVo from "../vo/SupplierVo";
 import type CustomerVo from "../vo/CustomerVo";
 import type {PurchaseContractItemDto} from "./PurchaseContractItemDto";
-import type {PurchaseContractSummaryDto} from "./PurchaseContractSummaryDto";
+import type {PurchaseContractEntryDto} from "./PurchaseContractEntryDto";
 import type {PurchaseContractItemFeeDto} from "./PurchaseContractItemFeeDto.ts";
 
 export interface PurchaseContractDto {
@@ -25,7 +25,6 @@ export interface PurchaseContractDto {
   clause?: ClauseVo;
   clauseContent?: string;
   signingPlace?: string;
-  customContractNo?: string;
   paymentMethod?: string;
   taxRate?: number;
   currency?: string;
@@ -38,10 +37,9 @@ export interface PurchaseContractDto {
   totalAmountWithTax?: number;
   totalAmount?: number;
   taxAmount?: number;
-  extraFeeAmount?: number;
+  extraAmount?: number;
   items?: PurchaseContractItemDto[];
-  summaries?: PurchaseContractSummaryDto[];
-  itemFees?: PurchaseContractItemFeeDto[];
+  entries?: PurchaseContractEntryDto[];
   createAt?: string;
   updateAt?: string;
 }

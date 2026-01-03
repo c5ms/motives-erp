@@ -1,5 +1,5 @@
 <template>
-  <app-page :is-loading="contractDetail.isLoading" use-scroll>
+  <app-page :is-loading="contractDetail.isLoading" >
     <div class="space-y-1" v-if="contractDetail.isReady">
       <app-panel title="加工合同信息" :icon="FileText" :is-loading="contractDetail.isLoading">
         <template #title>
@@ -87,7 +87,7 @@
 <script setup lang="ts">
 import {useTemplateRef} from "vue";
 import AppPage from "@/framework/component/AppPage.vue";
-import type {ProductionContractDto} from "@/application/model/dto/ProductionContractDto.ts";
+import type ProductionContractDto from "@/application/model/dto/ProductionContractDto.ts";
 import productionContractApi from '@/application/api/productionContractApi.ts';
 import notifier from "@/framework/util/Notifier.ts";
 import {Back, Check, Close, Delete, Edit, FileText} from "@icon-park/vue-next";

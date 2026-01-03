@@ -59,7 +59,7 @@ public class PurchaseContractController {
                                                 @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = purchaseContractService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements())
-            .map(purchaseContractConverter::toDto);
+            .map(purchaseContractConverter::toSimpleDto);
     }
 
     @Operation(summary = "提交")

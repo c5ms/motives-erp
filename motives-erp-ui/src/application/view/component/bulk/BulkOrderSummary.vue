@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-green-50 rounded p-2  border border-gray-300">
+  <div class="bg-blue-50 rounded p-2  border border-gray-300">
     <div class="items-center grid grid-cols-3 gap-1">
       <div class="flex items-center">
         <bulk-order-detail-link :no="bulkOrder.no"/>

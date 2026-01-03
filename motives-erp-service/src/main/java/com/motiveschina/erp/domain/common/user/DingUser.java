@@ -16,7 +16,7 @@ import java.util.List;
 @Getter
 @Setter
 @FieldNameConstants
-public class DingUser {
+public class DingUser implements CurrentUser {
 
     @Id
     @Column(name = "id", unique = true, nullable = false)
@@ -77,7 +77,7 @@ public class DingUser {
      * 主部门ID
      */
     @Column(name = "dept_id")
-    private Long deptId;
+    private long deptId;
 
     /**
      * 1级部门

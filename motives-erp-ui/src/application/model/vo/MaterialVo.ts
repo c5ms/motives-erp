@@ -3,6 +3,21 @@ export default interface MaterialVo {
   name?: string;
   category?: string;
   type?: string;
-  unit?: string;
+  supplierId?: number;
+  supplierProductNo?: string;
+  internalProductNo?: string;
+  purchaseUnit?: string;
+  baseUnit?: string;
+  invoiceName?: string;
+  customsName?: string;
+  specification?: string;
+  composition?: string;
+  color?: string;
+  width?: string;
+  weight?: number;
+  yarnCount?: string;
+  density?: string;
+  conversionRate?: number;
+  remark?: string;
 }
 

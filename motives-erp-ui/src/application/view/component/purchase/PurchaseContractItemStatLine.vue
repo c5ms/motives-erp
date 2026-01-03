@@ -1,8 +1,7 @@
 <template>
   <div class="text-right p-2 bg-gray-50 border border-gray-200 my-1 w-full">
     <div class="text-red-600 font-bold">
-      <span>数量合计：{{ totalQuantity }}</span>
-      <span class="ml-4">含税金额：{{ formattedTotalAmountWithTax }}</span>
+      <span>含税金额：{{ formattedTotalAmountWithTax }}</span>
 <!--      <span class="ml-4">不含税总金额：{{ formattedTotalAmount }}</span>-->
       <span class="ml-4">税额：{{ formattedTaxAmount }}</span>
     </div>
@@ -18,14 +17,6 @@ const props = defineProps<{
   items?: Array<PurchaseContractItemDto>;
   currency?: string;
 }>()
-
-const totalQuantity = computed(() => {
-  if (!props.items || !Array.isArray(props.items)) {
-    return utils.formatter.number(0, {digits: 2})
-  }
-  const sum = props.items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)
-  return utils.formatter.number(sum, {digits: 2})
-})
 
 const totalAmountWithTax = computed(() => {
   if (!props.items || !Array.isArray(props.items)) {

@@ -16,4 +16,5 @@ public final class SystemConstants {
     // 认证
     public final static ErrorCode ERROR_DING_LOGIN_ERROR = SimpleErrorCode.of("DING_LOGIN_ERROR", "钉钉登录失败");
 
+
 }

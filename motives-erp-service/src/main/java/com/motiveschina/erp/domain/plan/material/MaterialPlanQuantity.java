@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 
 @Embeddable
 @Getter
-@Setter(AccessLevel.PROTECTED)
+@Setter(AccessLevel.PRIVATE)
 @EqualsAndHashCode
 public class MaterialPlanQuantity {
 
@@ -27,13 +27,6 @@ public class MaterialPlanQuantity {
 
     public static MaterialPlanQuantity empty() {
         return new MaterialPlanQuantity();
-    }
-
-    public static MaterialPlanQuantity ofDemand(BigDecimal demandQty) {
-        if (demandQty == null || demandQty.compareTo(BigDecimal.ZERO) < 0) {
-            throw new IllegalArgumentException("需求数量不能为负数");
-        }
-        return of(demandQty, BigDecimal.ZERO, demandQty);
     }
 
     public static MaterialPlanQuantity of(BigDecimal demandQty, BigDecimal acquiredQty, BigDecimal pendingQty) {
@@ -61,14 +54,23 @@ public class MaterialPlanQuantity {
         return of(this.demandQty, newAcquiredQty, newPendingQty);
     }
 
+    public MaterialPlanQuantity withDemandQty(BigDecimal newDemandQty) {
+        if (newDemandQty == null || newDemandQty.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("需求量不能为负数");
+        }
+        var newPendingQty = newDemandQty.subtract(this.acquiredQty);
+        if (newPendingQty.compareTo(BigDecimal.ZERO) < 0) {
+            newPendingQty = BigDecimal.ZERO;
+        }
+        return of(newDemandQty, this.acquiredQty, newPendingQty);
+    }
+
     public boolean isEmpty() {
         return this.demandQty.compareTo(BigDecimal.ZERO) <= 0;
     }
 
-
-    public boolean isPendingAll() {
-        return this.acquiredQty.compareTo(BigDecimal.ZERO) <= 0
-               && this.demandQty.compareTo(BigDecimal.ZERO) > 0;
+    public boolean hasAcquiredAny() {
+        return this.acquiredQty.compareTo(BigDecimal.ZERO) > 0;
     }
 
 }

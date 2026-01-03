@@ -79,9 +79,6 @@ public class PurchaseContractDto {
     @Schema(description = "签约地点")
     private String signingPlace;
 
-    @Schema(description = "自定义合同号")
-    private String customContractNo;
-
     @Schema(description = "付款方式")
     private String paymentMethod;
 
@@ -119,19 +116,15 @@ public class PurchaseContractDto {
     private BigDecimal taxAmount;
 
     @Schema(description = "附加费用金额", accessMode = Schema.AccessMode.READ_ONLY)
-    private BigDecimal extraFeeAmount;
+    private BigDecimal extraAmount;
 
     @Valid
     @Schema(description = "合同项列表")
     private List<PurchaseContractItemDto> items;
 
     @Valid
-    @Schema(description = "合同汇总列表", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<PurchaseContractSummaryDto> summaries;
-
-    @Valid
-    @Schema(description = "附加费用列表")
-    private List<PurchaseContractItemFeeDto> itemFees;
+    @Schema(description = "合同条目列表", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<PurchaseContractEntryDto> entries;
 
     @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime createAt;

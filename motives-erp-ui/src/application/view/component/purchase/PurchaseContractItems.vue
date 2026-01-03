@@ -4,44 +4,36 @@
       <span>采购项目</span>
     </template>
     <template #buttons>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Plan" @click="handleAddSchedule()" :disabled="!permissions.add()">添加物料计划</el-button>
+      <el-button type="primary" :loading="loading.isLoading" :icon="Plan" @click="handleAddSchedule()" :disabled="!permissions.add()">添加采购计划</el-button>
     </template>
     <el-table :data="items" border empty-text="暂无合同项目" native-scrollbar row-key="id" show-overflow-tooltip>
-      <el-table-column type="expand" width="50" v-slot="{row}">
-        <div class="p-3 w-256 bg-blue-50">
-          <purchase-contract-item-fees :contract="contract" :contract-item-id="row.id" @saved="handleExtraFeesSaved"/>
-        </div>
-      </el-table-column>
-      <el-table-column label="计划ID" prop="scheduleId" width="60" align="right"/>
+      <el-table-column label="计划编号" prop="scheduleId" width="60" align="right"/>
       <el-table-column label="订单编号" prop="bulkOrderId" width="120" v-slot="{row}">
         <bulk-order-detail-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
       </el-table-column>
-      <el-table-column label="客户单号" width="140" v-slot="{row}">
+      <el-table-column label="客户单号" width="120" v-slot="{row}">
         <span>{{ row.bulkOrder?.customerOrderNo || '-' }}{{ row.bulkOrder?.customerOrderItemNo ? '-' + row.bulkOrder.customerOrderItemNo : '' }}</span>
       </el-table-column>
       <el-table-column label="订单款号" prop="bulkOrder.styleNo" width="100"/>
-      <el-table-column label="订单数量" width="100" align="right" v-slot="{row}">
-        <span>{{ row.bulkOrder?.totalQuantity != null ? utils.formatter.number(row.bulkOrder.totalQuantity, {digits: 0}) : '-' }}</span>
+      <el-table-column label="采购交期" width="100" align="center" v-slot="{row}">
+        <span>{{ row.materialSchedule?.deliveryDate ? utils.formatter.date(row.materialSchedule.deliveryDate, SystemFormats.date) : '-' }}</span>
       </el-table-column>
-      <el-table-column label="订单交期" width="100" align="center" v-slot="{row}">
-        <span>{{ row.bulkOrder?.deliveryDate ? utils.formatter.date(row.bulkOrder.deliveryDate, SystemFormats.date) : '-' }}</span>
+      <el-table-column label="采购物料" v-slot="{row}">
+        <span>{{ row.material?.name }}</span>
       </el-table-column>
-      <el-table-column label="到料日期" width="100" align="center" v-slot="{row}">
-        <span>{{ row.deliveryDate ? utils.formatter.date(row.deliveryDate, SystemFormats.date) : '-' }}</span>
+      <el-table-column label="采购颜色" prop="materialSchedule.materialColor" width="90"/>
+      <el-table-column label="采购尺码" prop="materialSchedule.materialSize" width="90"/>
+      <el-table-column label="采购数量" width="100" align="right" v-slot="{row}">
+        <span>{{ row.materialSchedule?.quantity }}</span>
       </el-table-column>
-      <el-table-column label="供应品名" prop="supplierMaterial.name" />
-      <el-table-column label="供应品号" prop="supplierMaterial.supplierProductNo" width="150"/>
-      <el-table-column label="采购单位" prop="supplierMaterial.unit" width="100" align="center" :formatter="appGridFormatter.dict(BizDictionary.MaterialUnit, true)"/>
-      <el-table-column label="采购数量" prop="quantity" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
-      <el-table-column label="采购单价" prop="price" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
-      <el-table-column label="含税总额" prop="totalAmountWithTax" width="120" align="right" v-slot="{row}">
+      <el-table-column label="含税总额" prop="totalAmountWithTax" width="100" align="right" v-slot="{row}">
         <span>{{ row.totalAmountWithTax != null ? utils.formatter.money(row.totalAmountWithTax, {currency: props.currency}) : '-' }}</span>
       </el-table-column>
-      <el-table-column label="税额" prop="taxAmount" width="120" align="right" v-slot="{row}">
-        <span>{{ row.taxAmount != null ? utils.formatter.money(row.taxAmount, {currency: props.currency}) : '-' }}</span>
-      </el-table-column>
-      <el-table-column label="附加费用" prop="extraFeeAmount" width="120" align="right" v-slot="{row}">
-        <span>{{ row.extraFeeAmount != null ? utils.formatter.money(row.extraFeeAmount, {currency: props.currency}) : '-' }}</span>
+      <el-table-column label="附加费用" prop="extraAmount" width="120" align="right" v-slot="{row}">
+        <div class="flex items-center justify-end gap-2">
+          <span>{{ row.extraAmount != null ? utils.formatter.money(row.extraAmount, {currency: props.currency}) : '-' }}</span>
+          <el-button type="primary" :icon="List" @click="handleShowFeesWindow(row)"/>
+        </div>
       </el-table-column>
       <el-table-column label="操作" width="100" fixed="right" align="center" v-slot="{row}">
         <el-button type="danger" :icon="Delete" @click="handleDeleteItem(row)" :loading="loading.isLoading" :disabled="!permissions.delete(row)">删除</el-button>
@@ -55,7 +47,7 @@
       </div>
       <el-table row-key="id" ref="scheduleTable" border native-scrollbar :data="scheduleGrid.rows" show-overflow-tooltip empty-text="暂无可选择的物料计划" @selection-change="(selection: MaterialScheduleDto[])=>scheduleGrid.select(selection)" @row-click="handleScheduleRowClick">
         <el-table-column type="selection" width="55" align="center"/>
-        <el-table-column label="ID" prop="id" width="80" />
+        <el-table-column prop="id" label="计划编号" width="80" align="center"/>
         <el-table-column label="订单编号" prop="bulkOrder.no" width="120" v-slot="{row}">
           <bulk-order-detail-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
         </el-table-column>
@@ -63,27 +55,23 @@
           <span>{{ row.bulkOrder?.customerOrderNo || '-' }}{{ row.bulkOrder?.customerOrderItemNo ? '-' + row.bulkOrder.customerOrderItemNo : '' }}</span>
         </el-table-column>
         <el-table-column label="订单款号" prop="bulkOrder.styleNo" width="100"/>
-        <el-table-column label="供应商名称" width="150" v-slot="{row}">
-          <span>{{ row.supplier?.shortName || '-' }}</span>
+        <el-table-column label="供应商" min-width="120" v-slot="{row}">
+          <span class="font-semibold text-blue-500">{{ row.supplier?.shortName || '-' }}</span>
         </el-table-column>
-        <el-table-column label="供应品名" prop="supplierMaterial.name" width="150" v-slot="{row}">
-          <span v-if="row.supplierMaterial">{{ row.supplierMaterial.name }}</span>
-          <span v-else-if="row.items && row.items.length > 0" class="text-gray-400">多物料</span>
-          <span v-else class="text-gray-400">-</span>
+        <el-table-column label="物料名称" min-width="150" v-slot="{row}">
+          <span>{{ row.material?.name || '-' }}</span>
         </el-table-column>
-        <el-table-column label="供应品号" prop="supplierMaterial.supplierProductNo" width="150" v-slot="{row}">
-          <span v-if="row.supplierMaterial">{{ row.supplierMaterial.supplierProductNo || '-' }}</span>
-          <span v-else class="text-gray-400">-</span>
+        <el-table-column label="供应商品号" width="100" v-slot="{row}">
+          <span>{{ row.material?.supplierProductNo || '-' }}</span>
         </el-table-column>
-        <el-table-column label="采购单位" prop="supplierMaterial.unit" width="100" align="center" :formatter="appGridFormatter.dict(BizDictionary.MaterialUnit, true)"/>
-        <el-table-column label="采购数量" prop="quantity" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
-        <el-table-column label="交期" prop="deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-        <el-table-column label="采购单价" prop="unitPrice" width="120" align="right" v-slot="{row}">
-          <span>{{ row.unitPrice != null ? utils.formatter.money(row.unitPrice, {currency: row.currency}) : '-' }}</span>
+        <el-table-column label="采购单位" width="80" align="center" v-slot="{row}">
+          <app-dict-render :dictionary="BizDictionary.MaterialUnit" :value="row.material?.purchaseUnit" plain/>
         </el-table-column>
-        <el-table-column label="币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
-        <el-table-column label="总金额" prop="totalAmount" width="120" align="right" v-slot="{row}">
-          <span>{{ row.totalAmount != null ? utils.formatter.money(row.totalAmount, {currency: row.currency}) : '-' }}</span>
+        <el-table-column label="采购数量" prop="quantity" width="80" align="right" :formatter="appGridFormatter.number(2)"/>
+        <el-table-column label="采购交期" prop="deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+        <el-table-column label="采购币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
+        <el-table-column label="总金额" prop="totalAmount" width="100" align="right" v-slot="{row}">
+          <span class="font-bold text-orange-600">{{ row.totalAmount != null ? utils.formatter.money(row.totalAmount, {currency: row.currency}) : '-' }}</span>
         </el-table-column>
       </el-table>
       <template #footer>
@@ -96,11 +84,22 @@
         </div>
       </template>
     </el-dialog>
+
+    <el-dialog v-model="showFeesWindow.visible"
+               :title="`附加费用管理 - ${showFeesWindow.item?.material?.name || ''}`">
+      <div class="">
+        <purchase-contract-item-fees
+          v-if="showFeesWindow.item?.id && contract"
+          :contract="contract"
+          :contract-item-id="showFeesWindow.item.id"
+          @saved="handleFeesWindowSaved"/>
+      </div>
+    </el-dialog>
   </app-panel>
 </template>
 
 <script setup lang="ts">
-import {computed, ref, useTemplateRef, watch} from "vue";
+import {ref, useTemplateRef, watch} from "vue";
 import {Delete, List, Plan, Refresh} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
@@ -119,6 +118,7 @@ import BulkOrderDetailLink from "@/application/view/component/bulk/BulkOrderDeta
 import PurchaseContractItemStatLine from "./PurchaseContractItemStatLine.vue";
 import PurchaseContractItemFees from "./PurchaseContractItemFees.vue";
 import type {PurchaseContractDto} from "@/application/model/dto/PurchaseContractDto.ts";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
 
 const props = defineProps<{
   items: PurchaseContractItemDto[];
@@ -144,7 +144,8 @@ const emits = defineEmits(['saved'])
 const loading = useLoading()
 const showScheduleSelector = ref(false)
 const scheduleGrid = useDataGrid<MaterialScheduleDto>()
-const scheduleTable = useTemplateRef<{toggleRowSelection: (row: MaterialScheduleDto) => void}>('scheduleTable')
+const scheduleTable = useTemplateRef<{ toggleRowSelection: (row: MaterialScheduleDto) => void }>('scheduleTable')
+const showFeesWindow = ref<{ visible: boolean, item: PurchaseContractItemDto | null }>({visible: false, item: null})
 
 const handleAddSchedule = () => {
   if (!permissions.add()) {
@@ -198,7 +199,7 @@ const handleConfirmScheduleSelect = async () => {
     Notifier.messageSuccess('添加成功')
     showScheduleSelector.value = false
     emits('saved')
-  }  finally {
+  } finally {
     loading.finishLoading()
   }
 }
@@ -217,7 +218,7 @@ const handleDeleteItem = async (row: PurchaseContractItemDto) => {
     await purchaseContractApi.removeItem(props.contractId, row.id)
     Notifier.messageSuccess('删除成功')
     emits('saved')
-  }  finally {
+  } finally {
     loading.finishLoading()
   }
 }
@@ -225,6 +226,15 @@ const handleDeleteItem = async (row: PurchaseContractItemDto) => {
 const handleExtraFeesSaved = () => {
   emits('saved')
 }
+
+const handleShowFeesWindow = (row: PurchaseContractItemDto) => {
+  showFeesWindow.value = {visible: true, item: row}
+}
+
+const handleFeesWindowSaved = () => {
+  emits('saved')
+}
+
 
 watch(() => showScheduleSelector.value, (show) => {
   if (show) {

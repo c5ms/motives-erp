@@ -1,20 +1,18 @@
 <template>
-  <div class="bg-green-50 rounded p-2 overflow-hidden border border-gray-300">
-    <div class="flex justify-between">
-      <div class="flex w-52 items-center ">
-        <span class="text-gray-500">部位：</span>
-        <span>{{ plan.bulkMaterial?.part || '-' }}</span>
-        <span>&nbsp;</span>
-        <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="plan.bulkMaterial?.category" plain/>
-        <span class="inline-block mx-1">-</span>
-        <app-dict-render v-if="plan.bulkMaterial?.category === MaterialCategory.FABRIC.name" :dictionary="bizDictionary.FabricType" :value="plan.bulkMaterial?.type" plain/>
-        <app-dict-render v-if="plan.bulkMaterial?.category === MaterialCategory.ACCESSORY.name" :dictionary="bizDictionary.AccessoryType" :value="plan.bulkMaterial?.type" plain/>
+  <div class="bg-blue-50 rounded p-2 overflow-hidden border border-gray-300">
+    <div class="flex items-center  space-x-2">
+      <span class="text-orange-600 font-semibold">{{ plan.supplier?.shortName }}</span>
+      <span class="text-orange-600 font-semibold">{{ plan.material?.name || '-' }}</span>
+      <span class="text-orange-600 font-semibold">({{ plan.material?.supplierProductNo || '-' }})</span>
+    </div>
+    <div class="flex items-center justify-between space-x-2">
+      <div class="flex items-center space-x-1">
+        <span class="text-gray-500">颜色/尺码：</span>
+        <span class="text-orange-600 font-semibold">{{ plan.materialColor || '-' }}</span>
+        <span class="text-gray-400">/</span>
+        <span class="text-orange-600 font-semibold">{{ plan.materialSize || '-' }}</span>
       </div>
-      <div class="flex grow">
-<!--        <span class="text-gray-500">物料：</span>-->
-        <span class="text-orange-600 font-semibold">{{ plan.material?.name || '-' }}</span>
-      </div>
-      <div class="flex ">
+      <div class="flex items-center space-x-1">
         <span class="text-gray-500">单耗：</span>
         <span class="text-orange-600 font-semibold">{{ plan.bulkMaterial?.consumption }}</span>
         <span>+</span>
@@ -23,21 +21,11 @@
         <span class="text-orange-600 font-semibold">{{ utils.formatter.number((plan.bulkMaterial?.consumption || 0) + (plan.bulkMaterial?.lossRate ?? 0) / 100, {digits: 2}) }}</span>
       </div>
     </div>
-    <div>
-      <div class="flex items-center ">
-        <span class="text-gray-500">成分：</span>
-        <span class="text-sm">{{ plan.bulkMaterial?.composition }}</span>
-      </div>
-    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import type MaterialPlanDto from "@/application/model/dto/MaterialPlanDto.ts";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 
 defineProps<{

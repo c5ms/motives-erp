@@ -44,10 +44,6 @@
                 <el-date-picker v-model="bulkOrderDetail.data.orderDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日期" clearable style="width: 100%" v-if="bulkOrderDetail.isEditing"/>
                 <span v-if="!bulkOrderDetail.isEditing">{{ bulkOrderDetail.data.orderDate || '-' }}</span>
               </el-form-item>
-              <el-form-item label="订单类型" prop="orderType" :rules="[{required: true, message: '订单类型必填'}]">
-                <app-dict-select v-model="bulkOrderDetail.data.orderType" :dictionary="SysDictionary.BulkOrderType" placeholder="请选择" clearable v-if="bulkOrderDetail.isEditing"/>
-                <app-dict-render v-if="!bulkOrderDetail.isEditing" :dictionary="SysDictionary.BulkOrderType" :value="bulkOrderDetail.data.orderType"/>
-              </el-form-item>
               <el-form-item label="客户单号" prop="customerOrderNo" :rules="[{required: true, message: '客户单号必填'}]">
                 <div v-if="bulkOrderDetail.isEditing" class="flex gap-2">
                   <el-input v-model.trim="bulkOrderDetail.data.customerOrderNo" maxlength="50" clearable style="flex: 1"/>
@@ -139,7 +135,6 @@
           </el-form>
         </div>
       </app-panel>
-
       <bulk-order-items :key="bulkOrderDetail.data!.id + '-' + bulkOrderDetail.data!.version" :bulk-order="bulkOrderDetail.data!" @saved="loadBulkOrder()"/>
       <bulk-order-samples :bulk-order="bulkOrderDetail.data!" @saved="loadBulkOrder()"/>
     </div>

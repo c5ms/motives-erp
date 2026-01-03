@@ -11,9 +11,9 @@
       />
       <div class="absolute inset-0 flex items-center justify-between px-2 text-xs z-10" :class="textColorClass">
         <span v-if="showOverflowWarning" class="font-semibold">
-          +{{ formatNumber(overflowRatio) }}%
+          +{{ formatOverflowRatio(overflowRatio) }}%
         </span>
-        <span class="ml-auto">{{ formatNumber(value) }}/{{ formatNumber(total) }}</span>
+        <span class="ml-auto">{{ displayText }}</span>
       </div>
     </div>
   </div>
@@ -28,8 +28,10 @@ const props = withDefaults(defineProps<{
   value: number;
   total: number;
   warningIfOverflow?: boolean;
+  percentageMode?: boolean;
 }>(), {
-  warningIfOverflow: false
+  warningIfOverflow: false,
+  percentageMode: false
 });
 
 const percentage = computed(() => {
@@ -40,10 +42,16 @@ const percentage = computed(() => {
 });
 
 const isOverflow = computed(() => {
+  if(props.total<=0 && props.value>=0){
+    return true;
+  }
   return props.total > 0 && props.value > props.total;
 });
 
 const overflowRatio = computed(() => {
+  if(props.total<=0 && props.value>=0){
+    return 100;
+  }
   if (!isOverflow.value || props.total <= 0) return 0;
   return ((props.value - props.total) / props.total) * 100;
 });
@@ -87,4 +95,18 @@ const textColorClass = computed(() => {
 const formatNumber = (num: number) => {
   return utils.formatter.number(num);
 };
+
+const formatOverflowRatio=(num: number) => {
+  if(num>=100){
+    return `10*`;
+  }
+  return utils.formatter.number(num);
+};
+
+const displayText = computed(() => {
+  if (props.percentageMode) {
+    return `${utils.formatter.number(percentage.value, {digits: 1})}%`;
+  }
+  return `${formatNumber(props.value)}/${formatNumber(props.total)}`;
+});
 </script>

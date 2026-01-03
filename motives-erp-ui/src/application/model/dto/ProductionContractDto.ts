@@ -2,7 +2,7 @@ import type CompanyProfileVo from "../vo/CompanyProfileVo";
 import type SysFileDto from "./SysFileDto";
 import type ClauseVo from "../vo/ClauseVo";
 import type FactoryVo from "../vo/FactoryVo";
-import type ProductionContractItemDto  from "./ProductionContractItemDto";
+import type ProductionContractItemDto from "./ProductionContractItemDto";
 
 export default interface ProductionContractDto {
   id?: number;

@@ -1,6 +1,6 @@
 <template>
   <app-page>
-    <app-grid-view :grid="clauseGrid" @query="queryClause" query-form-label-width="5em" pagination show-query-form>
+    <app-grid-view :grid="clauseGrid" pagination query-form-label-width="5em" show-query-form @query="queryClause">
 
       <template #form>
         <app-grid-params-field label="名称">
@@ -17,54 +17,57 @@
       </template>
 
       <template #title>
-        <el-button type="primary" :icon="Add" @click="handleCreateClause()">新建</el-button>
+        <el-button :icon="Add" type="primary" @click="handleCreateClause()">新建</el-button>
       </template>
 
       <template #buttons>
-        <el-button type="primary" :icon="Search" @click="queryClause()">查询</el-button>
-        <el-button type="primary" :icon="Undo" @click="queryClause(true)">重置</el-button>
+        <el-button :icon="Search" type="primary" @click="queryClause()">查询</el-button>
+        <el-button :icon="Undo" type="primary" @click="queryClause(true)">重置</el-button>
       </template>
 
       <template #data>
-        <el-table height="100%" row-key="id" border :data="clauseGrid.rows" highlight-current-row show-overflow-tooltip>
-          <el-table-column label="名称" prop="name" :formatter="appGridFormatter.link(handleEditClause)"/>
-          <el-table-column label="类型" prop="type" width="120" align="center" :formatter="appGridFormatter.dict(SysDictionary.ClauseType)"/>
-          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ClauseStatus)"/>
-          <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
+        <el-table :data="clauseGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
+          <el-table-column :formatter="appGridFormatter.link(handleEditClause)" label="名称" prop="name"/>
+          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.ClauseType)" align="center" label="类型" prop="type" width="120"/>
+          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.ClauseStatus)" align="center" label="状态" prop="status" width="100"/>
+          <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="130">
             <el-button-group>
-              <el-button :icon="Copy" @click="handleCopyClause(row)"/>
-              <el-button :icon="Delete" @click="deleteClause(row)" :disabled="!clauseUtils.canDelete(row)"/>
+              <el-button v-if="ClauseService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)"></el-button>
+              <el-button v-if="ClauseService.canEnable(row)" :icon="CheckOne" @click="handleEnable(row)"></el-button>
+              <el-button v-if="ClauseService.canDisable(row)" :icon="CloseOne" @click="handleDisable(row)"></el-button>
+              <el-button :icon="Copy" @click="handleCopyClause(row)"></el-button>
+              <el-button :disabled="!ClauseService.canDelete(row)" :icon="Delete" @click="deleteClause(row)"></el-button>
             </el-button-group>
           </el-table-column>
         </el-table>
       </template>
     </app-grid-view>
 
-    <app-editor-window width="1000px" height="800px" :editor="clauseEditor" title="条款">
-      <app-editor-view :editor="clauseEditor" @save="saveClause" show-logs>
+    <app-editor-window :editor="clauseEditor" height="800px" title="条款" width="1000px">
+      <app-editor-view :editor="clauseEditor" show-logs @save="saveClause">
 
         <template #buttons>
           <el-button-group>
-            <el-button :loading="clauseEditor.isLoading" @click="saveClause" :icon="Save" :disabled="!clauseUtils.canEdit(clauseEditor.data)">保存</el-button>
-            <el-button :loading="clauseEditor.isLoading" @click="handleSubmit(clauseEditor.data)" :icon="Check" :disabled="!clauseUtils.canSubmit(clauseEditor.data)">提交</el-button>
-            <el-button :loading="clauseEditor.isLoading" @click="handleEnable(clauseEditor.data)" :icon="CheckOne" :disabled="!clauseUtils.canEnable(clauseEditor.data)">启用</el-button>
-            <el-button :loading="clauseEditor.isLoading" @click="handleDisable(clauseEditor.data)" :icon="Close" :disabled="!clauseUtils.canDisable(clauseEditor.data)">禁用</el-button>
-            <el-button :loading="clauseEditor.isLoading" @click="deleteClause(clauseEditor.data)" :icon="Delete" :disabled="!clauseUtils.canDelete(clauseEditor.data)">删除</el-button>
+            <el-button :disabled="!ClauseService.canEdit(clauseEditor.data)" :icon="Save" :loading="clauseEditor.isLoading" @click="saveClause">保存</el-button>
+            <el-button :disabled="!ClauseService.canSubmit(clauseEditor.data)" :icon="Check" :loading="clauseEditor.isLoading" @click="handleSubmit(clauseEditor.data)">提交</el-button>
+            <el-button :disabled="!ClauseService.canEnable(clauseEditor.data)" :icon="CheckOne" :loading="clauseEditor.isLoading" @click="handleEnable(clauseEditor.data)">启用</el-button>
+            <el-button :disabled="!ClauseService.canDisable(clauseEditor.data)" :icon="CloseOne" :loading="clauseEditor.isLoading" @click="handleDisable(clauseEditor.data)">禁用</el-button>
+            <el-button :disabled="!ClauseService.canDelete(clauseEditor.data)" :icon="Delete" :loading="clauseEditor.isLoading" @click="deleteClause(clauseEditor.data)">删除</el-button>
           </el-button-group>
         </template>
 
         <template #default>
           <div class="p-2 space-y-2">
-            <el-form ref="clauseForm" :model="clauseEditor.data" @submit.prevent label-width="10em" class="px-4">
+            <el-form ref="clauseForm" :model="clauseEditor.data" class="pr-4" label-width="5em" @submit.prevent>
               <div class="flex flex-row">
-                <el-form-item class="flex-1" label="名称" prop="name" :rules="[{required:true,message:'名称必填'}]">
-                  <el-input v-model.trim="clauseEditor.data.name" maxlength="200" clearable/>
+                <el-form-item :rules="[{required:true,message:'名称必填'}]" class="flex-1" label="名称" prop="name">
+                  <el-input v-model.trim="clauseEditor.data.name" clearable maxlength="200"/>
                 </el-form-item>
-                <el-form-item class="flex-1" label="类型" prop="type" :rules="[{required:true,message:'类型必填'}]">
+                <el-form-item :rules="[{required:true,message:'类型必填'}]" class="flex-1" label="类型" prop="type">
                   <app-dict-select v-model="clauseEditor.data.type" :dictionary="SysDictionary.ClauseType" placeholder="请选择类型"/>
                 </el-form-item>
               </div>
-              <el-form-item label="内容" prop="content" :rules="[{required:true,message:'内容必填'}]">
+              <el-form-item :rules="[{required:true,message:'内容必填'}]" label="内容" prop="content">
                 <div class="h-170 w-full">
                   <rich-text-editor v-model="clauseEditor.data.content"/>
                 </div>
@@ -77,9 +80,9 @@
   </app-page>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {onMounted, useTemplateRef} from "vue";
-import {Add, Check, CheckOne, Close, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Add, Check, CheckOne, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
@@ -95,7 +98,7 @@ import XEUtils from "xe-utils/ctor";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import clauseUtils from "@/application/service/ClauseService.ts";
+import ClauseService from "@/application/service/ClauseService.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import ClauseStatus from "@/application/model/enums/ClauseStatus.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
@@ -145,12 +148,16 @@ const handleEditClause = async (clause: ClauseDto) => {
 };
 
 const handleSubmit = async (clause: ClauseDto) => {
+  if (!clause?.id) {
+    return;
+  }
   await Notifier.messageConfirm('您确定要提交该条款吗？')
   try {
     clauseEditor.startWriting();
     const resp = await clauseApi.submit(clause.id!);
-    clauseEditor.addSuccess("已提交");
-    clauseEditor.merge(resp);
+      clauseEditor.addSuccess("已提交");
+      clauseEditor.merge(resp);
+      Notifier.messageSuccess("已提交");
     await queryClause();
   } catch (e) {
     clauseEditor.addError(e as Error);
@@ -160,30 +167,34 @@ const handleSubmit = async (clause: ClauseDto) => {
 };
 
 const handleEnable = async (clause: ClauseDto) => {
+  if (!clause?.id) {
+    return;
+  }
   await Notifier.messageConfirm('您确定要启用该条款吗？')
   try {
     clauseEditor.startWriting();
     const resp = await clauseApi.enable(clause.id!);
-    clauseEditor.addSuccess("已启用");
-    clauseEditor.merge(resp);
+      clauseEditor.addSuccess("已启用");
+      clauseEditor.merge(resp);
+      Notifier.messageSuccess("已启用");
     await queryClause();
-  } catch (e) {
-    clauseEditor.addError(e as Error);
   } finally {
     clauseEditor.finishWriting();
   }
 };
 
 const handleDisable = async (clause: ClauseDto) => {
+  if (!clause?.id) {
+    return;
+  }
   await Notifier.messageConfirm('您确定要禁用该条款吗？')
   try {
     clauseEditor.startWriting();
     const resp = await clauseApi.disable(clause.id!);
-    clauseEditor.addSuccess("已禁用");
-    clauseEditor.merge(resp);
+      clauseEditor.addSuccess("已禁用");
+      clauseEditor.merge(resp);
+      Notifier.messageSuccess("已禁用");
     await queryClause();
-  } catch (e) {
-    clauseEditor.addError(e as Error);
   } finally {
     clauseEditor.finishWriting();
   }

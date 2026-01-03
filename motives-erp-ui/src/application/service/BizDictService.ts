@@ -1,27 +1,43 @@
 import type BizDictDto from "@/application/model/dto/BizDictDto.ts";
 import BizDictStatus from "@/application/model/enums/BizDictStatus.ts";
+import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
 
-export default {
-
-  canDelete(bizDict: BizDictDto) {
-    return !!bizDict.id && bizDict.status === BizDictStatus.DRAFT.name;
-  },
-
-  canEdit(bizDict: BizDictDto) {
-    return true;
-  },
-
-  canSubmit(bizDict: BizDictDto) {
-    return !!bizDict.id && bizDict.status === BizDictStatus.DRAFT.name;
-  },
-
-  canEnable(bizDict: BizDictDto) {
-    return !!bizDict.id && bizDict.status === BizDictStatus.DISABLED.name;
-  },
-
-  canDisable(bizDict: BizDictDto) {
-    return !!bizDict.id && bizDict.status === BizDictStatus.ENABLED.name;
-  },
-
+function canDelete(bizDict: BizDictDto) {
+  return allTrue([
+    isExisting(bizDict.id),
+    isStatusEqual(bizDict.status, BizDictStatus.DRAFT)
+  ]);
 }
 
+function canEdit(bizDict: BizDictDto) {
+  return true;
+}
+
+function canSubmit(bizDict: BizDictDto) {
+  return allTrue([
+    isExisting(bizDict.id),
+    isStatusEqual(bizDict.status, BizDictStatus.DRAFT)
+  ]);
+}
+
+function canEnable(bizDict: BizDictDto) {
+  return allTrue([
+    isExisting(bizDict.id),
+    isStatusEqual(bizDict.status, BizDictStatus.DISABLED)
+  ]);
+}
+
+function canDisable(bizDict: BizDictDto) {
+  return allTrue([
+    isExisting(bizDict.id),
+    isStatusEqual(bizDict.status, BizDictStatus.ENABLED)
+  ]);
+}
+
+export default {
+  canDelete,
+  canEdit,
+  canSubmit,
+  canEnable,
+  canDisable,
+};

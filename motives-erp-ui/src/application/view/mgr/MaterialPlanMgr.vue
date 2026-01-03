@@ -1,6 +1,6 @@
 <template>
   <app-page>
-    <app-grid-view :grid="materialPlanGrid" @query="queryMaterialPlan" query-form-label-width="4em" pagination show-query-form>
+    <app-grid-view :grid="materialPlanGrid" pagination query-form-label-width="4em" show-query-form @query="queryMaterialPlan">
 
       <template #form>
         <app-grid-params-field label="客户">
@@ -17,8 +17,8 @@
         </app-grid-params-field>
         <app-grid-params-field label="采购完成">
           <el-select v-model="materialPlanGridParams.query.purchaseCompleted" clearable placeholder="全部">
-            <el-option label="是" :value="true"/>
-            <el-option label="否" :value="false"/>
+            <el-option :value="true" label="是"/>
+            <el-option :value="false" label="否"/>
           </el-select>
         </app-grid-params-field>
       </template>
@@ -26,47 +26,52 @@
       <template #title>
         <div class="flex items-center space-x-2">
           <app-icon :icon="ShoppingCart"/>
-          <span>物料需求计划</span>
+          <span>物料采购计划</span>
         </div>
       </template>
 
       <template #buttons>
-        <el-button type="primary" :icon="Search" @click="queryMaterialPlan()">查询</el-button>
-        <el-button type="primary" :icon="Undo" @click="queryMaterialPlan(true)">重置</el-button>
+        <el-button :icon="Search" type="primary" @click="queryMaterialPlan()">查询</el-button>
+        <el-button :icon="Undo" type="primary" @click="queryMaterialPlan(true)">重置</el-button>
       </template>
 
       <template #data>
-        <el-table height="100%" row-key="id" border :data="materialPlanGrid.rows" highlight-current-row show-overflow-tooltip :show-header="false">
-          <el-table-column type="expand" v-slot="{row}">
+        <el-table :data="materialPlanGrid.rows" :show-header="false" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
+          <el-table-column v-slot="{row}" type="expand">
             <div class="p-2 bg-blue-100">
               <material-schedules :plan="row" @changed="handleRefreshSchedule(row)"/>
             </div>
           </el-table-column>
-          <el-table-column label="ID" prop="id" width="60" class-name="text-xl" align="center"/>
-          <el-table-column label="订单" width="550" v-slot="{row}">
+          <el-table-column align="center" label="ID" prop="id" width="60"/>
+          <el-table-column v-slot="{row}" label="订单">
             <bulk-order-summary :bulk-order="row.bulkOrder" :customer="row.customer"/>
           </el-table-column>
-          <el-table-column label="物料" width="550"  v-slot="{row}">
+          <el-table-column v-slot="{row}" label="物料">
             <material-plan-summary :plan="row"/>
           </el-table-column>
-          <el-table-column label="采购进度" min-width="320" v-slot="{row}">
+          <el-table-column v-slot="{row}" label="采购进度" width="300">
             <div class=" rounded p-2 bg-blue-50 border border-gray-300">
-              <div class="  grid grid-cols-2 gap-2 w-full">
+              <div class="flex justify-between">
                 <div class="flex items-center">
-                  <span>未采数量：</span>
-                  <span>{{ row.pendingQty }}</span>
+                  <span>未采：</span>
+                  <span class="font-semibold text-orange-500">{{ row.pendingQty }}</span>
+                </div>
+
+                <div class="flex items-center">
+                  <span>已采：</span>
+                  <span class="font-semibold text-orange-500">{{ row.acquiredQty }}</span>
                 </div>
                 <div class="flex items-center">
-                  <span>需求数量：</span>
+                  <span>需求：</span>
                   <span>{{ row.demandQty }}</span>
                 </div>
               </div>
               <div class="flex justify-center items-center space-x-1">
                 <app-tag v-if="row.purchaseCompleted" type="success">已完成</app-tag>
                 <app-tag v-if="!row.purchaseCompleted" type="primary">未完成</app-tag>
-                <progress-line :value="row.acquiredQty || 0" :total="row.demandQty || 0" warning-if-overflow/>
-                <el-button type="success" :icon="CheckOne" size="small" @click="handleCompletePurchase(row)" v-if="!row.purchaseCompleted">完成</el-button>
-                <el-button type="primary" :icon="Play" size="small" @click="handlePendingPurchase(row)" v-if="row.purchaseCompleted">继续</el-button>
+                <progress-line :total="row.demandQty || 0" :value="row.acquiredQty || 0" warning-if-overflow percentage-mode/>
+                <el-button v-if="!row.purchaseCompleted" :icon="CheckOne" type="primary" @click="handleCompletePurchase(row)">完成</el-button>
+                <el-button v-if="row.purchaseCompleted" :icon="Play" type="primary" @click="handlePendingPurchase(row)">继续</el-button>
               </div>
             </div>
           </el-table-column>
@@ -76,7 +81,7 @@
   </app-page>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {CheckOne, Play, Search, ShoppingCart, Undo} from "@icon-park/vue-next";
 import Notifier from "@/framework/util/Notifier.ts";
 import AppPage from "@/framework/component/AppPage.vue";

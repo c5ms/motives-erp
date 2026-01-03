@@ -17,7 +17,6 @@ public final class BulkOrderFilter implements DomainFilter<BulkOrder> {
     private String styleNo;
     private String customerOrderNo;
     private Long customerId;
-    private BulkOrderType orderType;
     private BulkOrderStatus status;
 
     @Override
@@ -31,8 +30,6 @@ public final class BulkOrderFilter implements DomainFilter<BulkOrder> {
                 (root, query, builder) -> builder.like(root.get("customerOrderNo"), "%" + customerOrderNo + "%"))
             .and(Objects.nonNull(customerId),
                 (root, query, builder) -> builder.equal(root.get("customer").get("id"), customerId))
-            .and(Objects.nonNull(orderType),
-                (root, query, builder) -> builder.equal(root.get("orderType"), orderType))
             .and(Objects.nonNull(status),
                 (root, query, builder) -> builder.equal(root.get("status"), status))
             .getSpec();

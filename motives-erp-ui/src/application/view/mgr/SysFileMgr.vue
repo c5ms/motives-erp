@@ -1,6 +1,6 @@
 <template>
   <app-page>
-    <app-grid-view :grid="fileGrid" @query="queryFile" query-form-label-width="6em" pagination show-query-form>
+    <app-grid-view :grid="fileGrid" pagination query-form-label-width="6em" show-query-form @query="queryFile">
       <template #form>
         <app-grid-params-field label="目录">
           <el-input v-model="fileGridParams.query.directory" clearable placeholder="请输入目录"/>
@@ -17,26 +17,26 @@
       </template>
 
       <template #title>
-        <el-button type="primary" :icon="Upload" @click="handleUploadFile">上传文件</el-button>
+        <el-button :icon="Upload" type="primary" @click="handleUploadFile">上传文件</el-button>
       </template>
 
       <template #buttons>
-        <el-button type="primary" :icon="Search" @click="queryFile()">查询</el-button>
-        <el-button type="primary" :icon="Undo" @click="queryFile(true)">重置</el-button>
+        <el-button :icon="Search" type="primary" @click="queryFile()">查询</el-button>
+        <el-button :icon="Undo" type="primary" @click="queryFile(true)">重置</el-button>
       </template>
 
       <template #data>
-        <el-table height="100%" row-key="id" border :data="fileGrid.rows" highlight-current-row show-overflow-tooltip>
-          <el-table-column type="selection" width="55" align="center"/>
-          <el-table-column label="文件名" prop="name" min-width="200" :formatter="appGridFormatter.link(handleViewFile)"/>
-          <el-table-column label="原始文件" prop="originalName" min-width="200" show-overflow-tooltip/>
-          <el-table-column label="目录" prop="directory" width="200" show-overflow-tooltip/>
-          <el-table-column label="扩展名" prop="extension" width="100" align="center"/>
-          <el-table-column label="文件大小" prop="size" width="120" align="right" v-slot="{row}">
+        <el-table :data="fileGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
+          <el-table-column align="center" type="selection" width="55"/>
+          <el-table-column :formatter="appGridFormatter.link(handleViewFile)" label="文件名" min-width="200" prop="name"/>
+          <el-table-column label="原始文件" min-width="200" prop="originalName" show-overflow-tooltip/>
+          <el-table-column label="目录" prop="directory" show-overflow-tooltip width="200"/>
+          <el-table-column align="center" label="扩展名" prop="extension" width="100"/>
+          <el-table-column v-slot="{row}" align="right" label="文件大小" prop="size" width="120">
             <span>{{ utils.formatter.fileSize(row.size) }}</span>
           </el-table-column>
-          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="操作" width="180" align="center" fixed="right" v-slot="{row}">
+          <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="创建时间" prop="createAt" width="160"/>
+          <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="180">
             <el-button-group>
               <el-button :icon="Download" @click="handleDownloadFile(row)">下载</el-button>
               <el-button :icon="Delete" @click="deleteFile(row)">删除</el-button>
@@ -50,13 +50,13 @@
       <el-progress :percentage="precentVal"/>
 
       <el-form ref="uploadForm" :model="uploadFormData" label-width="8em">
-        <el-form-item label="目录" prop="directory" :rules="[{required: true, message: '请设置文件存储目录'}]">
-          <el-input v-model.trim="uploadFormData.directory" placeholder="留空则使用根目录 /" clearable/>
+        <el-form-item :rules="[{required: true, message: '请设置文件存储目录'}]" label="目录" prop="directory">
+          <el-input v-model.trim="uploadFormData.directory" clearable placeholder="留空则使用根目录 /"/>
         </el-form-item>
         <el-form-item label="文件名" prop="name">
-          <el-input v-model.trim="uploadFormData.name" placeholder="文件在系统显示的名字" clearable/>
+          <el-input v-model.trim="uploadFormData.name" clearable placeholder="文件在系统显示的名字"/>
         </el-form-item>
-        <el-form-item label="文件" prop="file" :rules="[{required: true, message: '请选择要上传的文件'}]">
+        <el-form-item :rules="[{required: true, message: '请选择要上传的文件'}]" label="文件" prop="file">
           <el-upload ref="uploadRef" :auto-upload="false" :limit="1" :on-change="handleFileChange" :on-remove="handleFileRemove" drag>
             <el-icon class="el-icon--upload">
               <UploadWeb/>
@@ -70,29 +70,29 @@
       </el-form>
       <template #footer>
         <el-button @click="uploadDialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="uploading" @click="handleConfirmUpload">确定</el-button>
+        <el-button :loading="uploading" type="primary" @click="handleConfirmUpload">确定</el-button>
       </template>
     </el-dialog>
 
     <el-dialog v-model="previewDialogVisible" :title="previewFile?.name || '文件预览'" width="80%" @close="handlePreviewDialogClose">
       <div v-if="previewFile" style="height: 70vh; display: flex; align-items: center; justify-content: center; overflow: auto;">
-        <img v-if="isImageFile(previewFile)" :src="previewUrl" :alt="previewFile.name" style="max-width: 100%; max-height: 100%; object-fit: contain;"/>
+        <img v-if="isImageFile(previewFile)" :alt="previewFile.name" :src="previewUrl" style="max-width: 100%; max-height: 100%; object-fit: contain;"/>
         <iframe v-else-if="isPdfFile(previewFile)" :src="previewUrl" style="width: 100%; height: 100%; border: none;"></iframe>
         <iframe v-else-if="isTextFile(previewFile)" :src="previewUrl" style="width: 100%; height: 100%; border: none;"></iframe>
         <div v-else style="text-align: center; color: #909399;">
           <p>该文件类型不支持在线预览</p>
-          <el-button type="primary" :icon="Download" @click="handleDownloadFile(previewFile)">下载文件</el-button>
+          <el-button :icon="Download" type="primary" @click="handleDownloadFile(previewFile)">下载文件</el-button>
         </div>
       </div>
       <template #footer>
         <el-button @click="previewDialogVisible = false">关闭</el-button>
-        <el-button v-if="previewFile" type="primary" :icon="Download" @click="handleDownloadFile(previewFile)">下载</el-button>
+        <el-button v-if="previewFile" :icon="Download" type="primary" @click="handleDownloadFile(previewFile)">下载</el-button>
       </template>
     </el-dialog>
   </app-page>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {onMounted, ref, useTemplateRef} from "vue";
 import {Delete, Download, Search, Undo, Upload, UploadWeb} from "@icon-park/vue-next";
 import type {FormInstance, UploadFile, UploadInstance} from "element-plus";
@@ -143,7 +143,7 @@ const isImageFile = (file: SysFileDto): boolean => {
   const imageContentTypes = ["image/jpeg", "image/png", "image/gif", "image/bmp", "image/webp", "image/svg+xml", "image/x-icon"];
   const ext = file.extension?.toLowerCase();
   const contentType = file.contentType?.toLowerCase();
-  return (ext && imageExtensions.includes(ext)) || (contentType && imageContentTypes.some(type => contentType.startsWith(type)));
+  return !!(ext && imageExtensions.includes(ext)) || !!(contentType && imageContentTypes.some(type => contentType.startsWith(type)));
 };
 
 const isPdfFile = (file: SysFileDto): boolean => {
@@ -163,7 +163,7 @@ const isTextFile = (file: SysFileDto): boolean => {
   const textContentTypes = ["text/plain", "text/html", "text/css", "text/javascript", "application/json", "application/xml", "text/xml", "text/csv"];
   const ext = file.extension?.toLowerCase();
   const contentType = file.contentType?.toLowerCase();
-  return (ext && textExtensions.includes(ext)) || (contentType && textContentTypes.some(type => contentType.startsWith(type)));
+  return !!(ext && textExtensions.includes(ext)) || !!(contentType && textContentTypes.some(type => contentType.startsWith(type)));
 };
 
 const isPreviewable = (file: SysFileDto): boolean => {

@@ -1,12 +1,15 @@
 package com.motiveschina.erp.application.service.support;
+
 import cn.hutool.json.JSONUtil;
 import com.aliyun.dingtalkcontact_1_0.models.GetUserHeaders;
 import com.aliyun.dingtalkcontact_1_0.models.GetUserResponse;
 import com.aliyun.dingtalkcontact_1_0.models.GetUserResponseBody;
 import com.aliyun.dingtalkoauth2_1_0.models.*;
-import com.aliyun.dingtalkworkflow_1_0.Client;
-import com.aliyun.dingtalkworkflow_1_0.models.*;
+import com.aliyun.dingtalkstorage_2_0.Client;
+import com.aliyun.dingtalkstorage_2_0.models.*;
+import com.aliyun.tea.TeaException;
 import com.aliyun.teaopenapi.models.Config;
+import com.aliyun.teautil.Common;
 import com.aliyun.teautil.models.RuntimeOptions;
 import com.dingtalk.api.DefaultDingTalkClient;
 import com.dingtalk.api.request.*;
@@ -18,6 +21,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.web.util.UriComponentsBuilder;
 import javax.annotation.Nonnull;
+import java.io.FileInputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
@@ -28,17 +36,18 @@ import java.util.*;
 public class DingClient {
 
     private final DingProperties dingProperties;
+
     private final com.aliyun.dingtalkoauth2_1_0.Client dingOauth2Client;
     private final com.aliyun.dingtalkcontact_1_0.Client dingContactClient;
-    private final TokenStore tokenStore = new TokenStore();
 
-    //临时审批实例变量
-    private final String processInstanceId = "v5Am9DeBRmezqDjxzv-rhQ03491767406816";
+    private final TokenStore tokenStore = new TokenStore();
+    // 钉钉文件上传的父级目录
+    private final String parentDentryUuid = "gwva2dxOW4qg7KYotA61ZN0oVbkz3BRL";
 
     @SneakyThrows
     public String getDingSsoLoginUrl(String redirectTo) {
-        var redirectUrl=UriComponentsBuilder.fromUriString(redirectTo)
-            .queryParam("is_ding_login","yes")
+        var redirectUrl = UriComponentsBuilder.fromUriString(redirectTo)
+            .queryParam("is_ding_login", "yes")
             .build(false)
             .toUriString();
         return UriComponentsBuilder.fromUriString("https://login.dingtalk.com/oauth2/auth")
@@ -191,161 +200,188 @@ public class DingClient {
     }
 
     /**
-     * 撤销审批实例
-     * @param processInstanceId
-     * @param operatingUserId
-     * @param remark
+     * 上传文件(使用OSS的header加签方式上传文件)
+     * @param unionId
+     * @param filePath
+     * @return
      */
-    public void revokeProcessInstance(String processInstanceId, String operatingUserId, String remark )  {
-        try {
-        processInstanceId = this.processInstanceId;
-        operatingUserId = "17612670030328591";
-        remark = "撤销审批实例";
-        Client client = createClient();
-        TerminateProcessInstanceHeaders terminateProcessInstanceHeaders = new TerminateProcessInstanceHeaders();
-        terminateProcessInstanceHeaders.xAcsDingtalkAccessToken = getAccessToken();
-        TerminateProcessInstanceRequest terminateProcessInstanceRequest = new TerminateProcessInstanceRequest()
-            .setProcessInstanceId(processInstanceId)
-            .setIsSystem(true)
-            .setRemark(remark)
-            .setOperatingUserId(operatingUserId);
-            client.terminateProcessInstanceWithOptions(terminateProcessInstanceRequest, terminateProcessInstanceHeaders, new RuntimeOptions());
-        } catch (Exception err) {
-            log.error("发起钉钉审批实例失败", err);
-        }
-    }
-
-    /**
-     * 查询单个审批实例
-     * @param processInstanceId 审批实例ID
-     * @return 审批实例详情
-     */
-    public OapiProcessinstanceGetResponse.ProcessInstanceTopVo getProcessInstance(String processInstanceId) {
-        try {
-            processInstanceId = this.processInstanceId;
-            var token = getAccessToken();
-            var client = new DefaultDingTalkClient("https://oapi.dingtalk.com/topapi/processinstance/get?access_token=" + token);
-            var request = new OapiProcessinstanceGetRequest();
-            request.setProcessInstanceId(processInstanceId);
-            OapiProcessinstanceGetResponse response = client.execute(request, token);
-            System.out.printf("完成");
-            if (!response.isSuccess()) {
-                throw new DingClientException("查询钉钉审批实例失败: " + response.getErrmsg(), null);
+    public CommitFileResponseBody uploadFile(String unionId, String filePath) throws Exception {
+        //todo 后面改成数据流
+        filePath = "C:\\Users\\Lenovo\\Desktop\\123.png";
+        String fileName = "123.png";
+        unionId = "JXksPmtt8oI0vGPkYyphtAiEiE";
+        GetFileUploadInfoResponseBody response = getUploadInfo(unionId);
+        // 从接口返回信息中拿到url
+        String resourceUrl = response.getHeaderSignatureInfo().resourceUrls.get(0);
+        // 从接口返回信息中拿到headers
+        Map<String, String> headers = response.getHeaderSignatureInfo().getHeaders();
+        URL url = new URL(resourceUrl);
+        HttpURLConnection connection = (HttpURLConnection)url.openConnection();
+        if (headers != null) {
+            for (Map.Entry<String, String> entry : headers.entrySet()) {
+                connection.setRequestProperty(entry.getKey(), entry.getValue());
             }
-            return response.getProcessInstance();
-        } catch (Exception e) {
-            log.error("查询钉钉审批实例失败, processInstanceId={}", processInstanceId, e);
-            throw new DingClientException("查询钉钉审批实例失败", e);
         }
-    }
-
-    /**
-     * 评论审批实例
-     * 注意: 需要根据实际SDK中的类名调整实现
-     * @param processInstanceId 审批实例ID
-     * @param commentUserId 评论人用户ID
-     * @param text 评论内容
-     */
-    public AddProcessInstanceCommentResponse addComment(String processInstanceId, String taskId,  String commentUserId, String text) {
-        try {
-            processInstanceId = this.processInstanceId;
-            commentUserId = "17612670030328591";
-            text = "测试评论";
-            Client client = createClient();
-            com.aliyun.dingtalkworkflow_1_0.models.AddProcessInstanceCommentHeaders addProcessInstanceCommentHeaders = new com.aliyun.dingtalkworkflow_1_0.models.AddProcessInstanceCommentHeaders();
-            addProcessInstanceCommentHeaders.xAcsDingtalkAccessToken = getAccessToken();
-            com.aliyun.dingtalkworkflow_1_0.models.AddProcessInstanceCommentRequest addProcessInstanceCommentRequest = new com.aliyun.dingtalkworkflow_1_0.models.AddProcessInstanceCommentRequest()
-                .setProcessInstanceId(processInstanceId)
-                .setText(text)
-                .setCommentUserId(commentUserId);
-            return client.addProcessInstanceCommentWithOptions(addProcessInstanceCommentRequest, addProcessInstanceCommentHeaders, new com.aliyun.teautil.models.RuntimeOptions());
-            } catch (Exception err) {
-             log.error("添加审批实例评论失败, processInstanceId={}", processInstanceId, err);
-           }
+        connection.setDoOutput(true);
+        connection.setRequestMethod("PUT");
+        connection.setUseCaches(false);
+        connection.setReadTimeout(10000);
+        connection.setConnectTimeout(10000);
+        connection.connect();
+        OutputStream out = connection.getOutputStream();
+        InputStream is = new FileInputStream(filePath);
+        byte[] b =new byte[1024];
+        int temp;
+        while ((temp=is.read(b))!=-1){
+            out.write(b,0,temp);
+        }
+        out.flush();
+        out.close();
+        int responseCode = connection.getResponseCode();
+        connection.disconnect();
+        if (responseCode == 200) {
+             log.info("上传成功");
+            return uploadFileToDingTalk(unionId,response.getUploadKey(),fileName);
+        } else {
+            log.info("上传失败");
+        }
         return null;
     }
 
     /**
-     * 执行审批任务（同意/拒绝）
-     * @param processInstanceId
-     * @param taskId
-     * @param result
-     * @param actionerUserId
-     * @param action
-     * @param remark
+     * 获取钉钉文件上传信息
+     * @param unionId
+     * @return
      */
-    public void executeTask(String processInstanceId, Long taskId, String result, String actionerUserId, String action, String remark) {
+    public GetFileUploadInfoResponseBody getUploadInfo(String unionId)  {
         try {
-            //todo 需要改成当前执行节点的审批人userId和taskId
-            processInstanceId = this.processInstanceId;
-            actionerUserId = "17612670030328591";
-            remark = "同意";
-            taskId = 98560944151L;
-            result = DingApprovalResultType.agree.name();
             Client client = createClient();
-            ExecuteProcessInstanceHeaders executeProcessInstanceHeaders = new ExecuteProcessInstanceHeaders();
-            executeProcessInstanceHeaders.xAcsDingtalkAccessToken = getAccessToken();
-//            ExecuteProcessInstanceRequest.ExecuteProcessInstanceRequestFileAttachments fileAttachments0 = new ExecuteProcessInstanceRequest.ExecuteProcessInstanceRequestFileAttachments()
-//                .setSpaceId("123")
-//                .setFileSize("1024")
-//                .setFileId("B1oQixxxx")
-//                .setFileName("文件名称。")
-//                .setFileType("file");
-//            ExecuteProcessInstanceRequest.ExecuteProcessInstanceRequestFile file = new ExecuteProcessInstanceRequest.ExecuteProcessInstanceRequestFile()
-//                .setPhotos(java.util.Arrays.asList(
-//                    "https://url1"
-//                ))
-//                .setAttachments(java.util.Arrays.asList(
-//                    fileAttachments0
-//                ));
-            ExecuteProcessInstanceRequest executeProcessInstanceRequest = new ExecuteProcessInstanceRequest()
-                .setProcessInstanceId(processInstanceId)
-                .setRemark(remark)
-                .setResult(result)
-                .setActionerUserId(actionerUserId)
-                .setTaskId(taskId);
-//                .setFile(file);
-            ExecuteProcessInstanceResponse response = client.executeProcessInstanceWithOptions(executeProcessInstanceRequest, executeProcessInstanceHeaders, new com.aliyun.teautil.models.RuntimeOptions());
-            System.out.printf("完成");
-            } catch (Exception e) {
-            log.error("执行钉钉审批任务失败, processInstanceId={}, taskId={}, action={}", processInstanceId, taskId, action, e);
-            throw new DingClientException("执行钉钉审批任务失败", e);
+            GetFileUploadInfoHeaders getFileUploadInfoHeaders = new GetFileUploadInfoHeaders();
+            getFileUploadInfoHeaders.xAcsDingtalkAccessToken = getAccessToken();
+//        GetFileUploadInfoRequest.GetFileUploadInfoRequestOptionPreCheckParam optionPreCheckParam = new GetFileUploadInfoRequest.GetFileUploadInfoRequestOptionPreCheckParam()
+//            .setSize(512L)
+//            .setName("dentry_name");
+            GetFileUploadInfoRequest.GetFileUploadInfoRequestOption option = new GetFileUploadInfoRequest.GetFileUploadInfoRequestOption()
+                .setStorageDriver("DINGTALK")
+//            .setPreCheckParam(optionPreCheckParam)
+                .setPreferRegion("ZHANGJIAKOU")
+                .setPreferIntranet(true);
+            GetFileUploadInfoRequest getFileUploadInfoRequest = new GetFileUploadInfoRequest()
+                .setUnionId(unionId)
+                .setProtocol("HEADER_SIGNATURE")
+                .setOption(option);
+
+            GetFileUploadInfoResponse response = client.getFileUploadInfoWithOptions(parentDentryUuid, getFileUploadInfoRequest, getFileUploadInfoHeaders, new RuntimeOptions());
+            return response.getBody();
+        } catch (TeaException err) {
+            if (!Common.empty(err.code) && !Common.empty(err.message)) {
+                // err 中含有 code 和 message 属性，可帮助开发定位问题
+                log.error(err.code, err.message);
+            }
+
+        } catch (Exception _err) {
+            TeaException err = new TeaException(_err.getMessage(), _err);
+            if (!Common.empty(err.code) && !Common.empty(err.message)) {
+                // err 中含有 code 和 message 属性，可帮助开发定位问题
+                log.error(err.code, err.message);
+            }
         }
+        return null;
     }
 
-    public void forwardWorkflowTask(String processInstanceId, Long taskId, String toUserId ,String operateUserId, String remark)  {
+    /**
+     * 提交文件
+     * @param unionId
+     * @param uploadKey
+     * @param fileName
+     * @return
+     */
+    public CommitFileResponseBody uploadFileToDingTalk(String unionId, String uploadKey, String fileName) {
      try {
-         taskId = 98535669974L;
-         toUserId = "17448773609797742";
-         remark = "转交";
-         operateUserId = "17612670030328591";
-         Client client = createClient();
-         RedirectWorkflowTaskHeaders redirectWorkflowTaskHeaders = new RedirectWorkflowTaskHeaders();
-         redirectWorkflowTaskHeaders.xAcsDingtalkAccessToken = getAccessToken();
-//        RedirectWorkflowTaskRequest.RedirectWorkflowTaskRequestFileAttachments fileAttachments0 = new RedirectWorkflowTaskRequest.RedirectWorkflowTaskRequestFileAttachments()
-//            .setSpaceId("123")
-//            .setFileSize("1024")
-//            .setFileId("B1oQixxxx")
-//            .setFileName("文件名称")
-//            .setFileType("file");
-//        RedirectWorkflowTaskRequest.RedirectWorkflowTaskRequestFile file = new RedirectWorkflowTaskRequest.RedirectWorkflowTaskRequestFile()
-//            .setPhotos(java.util.Arrays.asList(
-//                "\"https://url1\""
+        Client client = createClient();
+        CommitFileHeaders commitFileHeaders = new CommitFileHeaders();
+        commitFileHeaders.xAcsDingtalkAccessToken = getAccessToken();
+//        CommitFileRequest.CommitFileRequestOptionAppProperties optionAppProperties0 = new CommitFileRequest.CommitFileRequestOptionAppProperties()
+//            .setName("test_name")
+//            .setValue("test_value")
+//            .setVisibility("PUBLIC");
+//        CommitFileRequest.CommitFileRequestOption option = new CommitFileRequest.CommitFileRequestOption()
+//            .setSize(512L)
+//            .setConflictStrategy("AUTO_RENAME")
+//            .setAppProperties(java.util.Arrays.asList(
+//                optionAppProperties0
 //            ))
-//            .setAttachments(java.util.Arrays.asList(
-//                fileAttachments0
-//            ));
-         RedirectWorkflowTaskRequest redirectWorkflowTaskRequest = new RedirectWorkflowTaskRequest()
-            .setTaskId(taskId)
-            .setToUserId(toUserId)
-            .setRemark(remark)
-            .setOperateUserId(operateUserId);
-//            .setActionName("test")
-//            .setFile(file);
-            client.redirectWorkflowTaskWithOptions(redirectWorkflowTaskRequest, redirectWorkflowTaskHeaders, new com.aliyun.teautil.models.RuntimeOptions());
-        } catch (Exception err) {
-            log.error("转交审批任务失败, processInstanceId={}, taskId={}, toUserId={}, operateUserId={}", processInstanceId, taskId, toUserId, operateUserId, err);
+//            .setConvertToOnlineDoc(false);
+          CommitFileRequest commitFileRequest = new CommitFileRequest()
+              .setUnionId(unionId)
+              .setUploadKey(uploadKey)
+              .setName(fileName);
+//            .setOption(option);
+           CommitFileResponse response = client.commitFileWithOptions(parentDentryUuid, commitFileRequest, commitFileHeaders, new RuntimeOptions());
+            return response.getBody();
+        } catch (TeaException err) {
+            if (!Common.empty(err.code) && !Common.empty(err.message)) {
+                // err 中含有 code 和 message 属性，可帮助开发定位问题
+                log.error(err.code, err.message);
+            }
+        } catch (Exception _err) {
+            TeaException err = new TeaException(_err.getMessage(), _err);
+            if (!Common.empty(err.code) && !Common.empty(err.message)) {
+                // err 中含有 code 和 message 属性，可帮助开发定位问题
+                log.error(err.code, err.message);
+            }
         }
+        return  null;
+    }
+
+    /**
+     * 搜索文件
+     * @param operatorId
+     * @param keyword
+     */
+    public SearchDentriesResponseBody searchFile(String operatorId , String keyword)  {
+    try {
+        operatorId = "JXksPmtt8oI0vGPkYyphtAiEiE";
+        keyword = "信息中心测试";
+        Client client = createClient();
+        SearchDentriesHeaders searchDentriesHeaders = new SearchDentriesHeaders();
+        searchDentriesHeaders.xAcsDingtalkAccessToken = getAccessToken();
+//        SearchDentriesRequest.SearchDentriesRequestOptionVisitTimeRange optionVisitTimeRange = new SearchDentriesRequest.SearchDentriesRequestOptionVisitTimeRange();
+//        SearchDentriesRequest.SearchDentriesRequestOptionCreateTimeRange optionCreateTimeRange = new SearchDentriesRequest.SearchDentriesRequestOptionCreateTimeRange();
+//        SearchDentriesRequest.SearchDentriesRequestOption option = new SearchDentriesRequest.SearchDentriesRequestOption()
+//           .setNextToken("next_token")
+//           .setMaxResults(20)
+//            .setDentryCategories(java.util.Arrays.asList(
+//                "category"
+//            ))
+//            .setCreatorIds(java.util.Arrays.asList(
+//                "creator_id"
+//            ))
+//            .setModifierIds(java.util.Arrays.asList(
+//                "modifier_id"
+//            ))
+//            .setCreateTimeRange(optionCreateTimeRange)
+//            .setVisitTimeRange(optionVisitTimeRange);
+          SearchDentriesRequest searchDentriesRequest = new SearchDentriesRequest()
+            .setOperatorId(operatorId)
+            .setKeyword(keyword);
+          //.setOption(option);
+
+       SearchDentriesResponse response = client.searchDentriesWithOptions(searchDentriesRequest, searchDentriesHeaders, new RuntimeOptions());
+        return response.getBody();
+        } catch (TeaException err) {
+            if (!Common.empty(err.code) && !Common.empty(err.message)) {
+                // err 中含有 code 和 message 属性，可帮助开发定位问题
+                log.error(err.code, err.message);
+            }
+        } catch (Exception _err) {
+            TeaException err = new TeaException(_err.getMessage(), _err);
+            if (!Common.empty(err.code) && !Common.empty(err.message)) {
+                // err 中含有 code 和 message 属性，可帮助开发定位问题
+                log.error(err.code, err.message);
+            }
+        }
+       return null;
     }
 
     /**
@@ -407,6 +443,7 @@ public class DingClient {
         request.setFormComponentValues(formComponentValues);
         return formComponentValues;
     }
+
 
     /**
      * 构造审批字段 (文本、多行文本、数字、金额、日期、单选框)

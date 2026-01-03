@@ -1,7 +1,7 @@
 import type BulkOrderVo from "../vo/BulkOrderVo.ts";
 import type SupplierVo from "../vo/SupplierVo";
-import type SupplierMaterialVo from "../vo/SupplierMaterialVo";
-import type MaterialScheduleItemDto from "./MaterialScheduleItemDto";
+import type MaterialVo from "../vo/MaterialVo";
+import type PurchaseContractVo from "../vo/PurchaseContractVo";
 
 export default interface MaterialScheduleDto {
   id?: number;
@@ -9,20 +9,17 @@ export default interface MaterialScheduleDto {
   bulkOrderId?: number;
   supplierId?: number;
   supplier?: SupplierVo;
+  material?: MaterialVo;
   bulkOrder?: BulkOrderVo;
   quantity?: number;
-  deliveryDate?: string;
   unitPrice?: number;
+  deliveryDate?: string;
   currency?: string;
-  supplierMaterialId?: number;
-  supplierMaterial?: SupplierMaterialVo;
-  itemLevel?: boolean;
-  supplierMaterialColor?: string;
-  supplierMaterialSize?: string;
   totalAmount?: number;
   contractId?: number;
-  contractNo?: string;
-  contracted?: boolean;
-  materialCategory?: string;
-  items?: MaterialScheduleItemDto[];
+  contract?: PurchaseContractVo;
+  status?: string;
+  remark?: string;
+  materialColor?: string;
+  materialSize?: string;
 }

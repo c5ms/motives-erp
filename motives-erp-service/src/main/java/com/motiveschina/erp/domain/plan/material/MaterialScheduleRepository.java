@@ -11,9 +11,17 @@ public interface MaterialScheduleRepository extends DomainRepository<MaterialSch
 
     List<MaterialSchedule> findBySupplierIdAndContractIdIsNull(@Param("supplierId") Long supplierId);
 
-    List<MaterialSchedule> findByPlanId(@Param("planId") Long planId);
+    List<MaterialSchedule> findByPlanId(Long planId);
 
     long countByBulkMaterialId(Long bulkMaterialId);
 
+    boolean existsByBulkOrderId(Long bulkOrderId);
+
+    boolean existsByBulkMaterialId(Long bulkMaterialId);
+
     List<MaterialSchedule> findByContractId(Long contractId);
+
+    List<MaterialSchedule> findByBulkOrderId(Long bulkOrderId);
+
+    List<MaterialSchedule> findByBulkMaterialId(Long id);
 }

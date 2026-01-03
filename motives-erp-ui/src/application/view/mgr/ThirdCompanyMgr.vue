@@ -1,6 +1,6 @@
 <template>
   <app-page>
-    <app-grid-view :grid="thirdCompanyGrid" @query="queryThirdCompany" query-form-label-width="5em" pagination show-query-form>
+    <app-grid-view :grid="thirdCompanyGrid" pagination query-form-label-width="5em" show-query-form @query="queryThirdCompany">
       <template #form>
         <app-grid-params-field label="公司名称">
           <el-input v-model="thirdCompanyGridParams.query.name" clearable>
@@ -17,133 +17,136 @@
         </app-grid-params-field>
       </template>
       <template #title>
-        <el-button type="primary" :icon="Add" @click="handleCreateThirdCompany()">新建</el-button>
+        <el-button :icon="Add" type="primary" @click="handleCreateThirdCompany()">新建</el-button>
       </template>
       <template #buttons>
-        <el-button type="primary" :icon="Search" @click="queryThirdCompany()">查询</el-button>
-        <el-button type="primary" :icon="Undo" @click="queryThirdCompany(true)">重置</el-button>
+        <el-button :icon="Search" type="primary" @click="queryThirdCompany()">查询</el-button>
+        <el-button :icon="Undo" type="primary" @click="queryThirdCompany(true)">重置</el-button>
       </template>
       <template #data>
-        <el-table height="100%" row-key="id" border :data="thirdCompanyGrid.rows" highlight-current-row show-overflow-tooltip>
-          <el-table-column label="公司名称" prop="name" width="200" :formatter="appGridFormatter.link(handleEditThirdCompany)"/>
+        <el-table :data="thirdCompanyGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
+          <el-table-column :formatter="appGridFormatter.link(handleEditThirdCompany)" label="公司名称" prop="name" width="200"/>
           <el-table-column label="简称" prop="shortName" width="150"/>
-          <el-table-column label="国家" prop="country" width="100" :formatter="appGridFormatter.dict(bizDictionary.Country)"/>
+          <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Country)" label="国家" prop="country" width="100"/>
           <el-table-column label="地区" prop="region" width="100"/>
           <el-table-column label="法人代表" prop="legalRepresentative" width="120"/>
           <el-table-column label="统一信用代码" prop="unifiedCode" width="150"/>
           <el-table-column label="地址" prop="address" width="auto"/>
           <el-table-column label="电话" prop="phone" width="120"/>
-          <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
-          <el-table-column label="状态" prop="status" width="90" fixed="right" align="center" :formatter="appGridFormatter.dict(SysDictionary.PartnerStatus)"></el-table-column>
-          <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
+          <el-table-column label="备注" min-width="200" prop="remark" show-overflow-tooltip/>
+          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.PartnerStatus)" align="center" fixed="right" label="状态" prop="status" width="90"></el-table-column>
+          <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="130">
             <el-button-group>
-              <el-button :icon="Copy" @click="handleCopyThirdCompany(row)"/>
-              <el-button :icon="Delete" @click="deleteThirdCompany(row)" :disabled="!thirdCompanyUtils.canDelete(row)"/>
+              <el-button v-if="ThirdCompanyService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)"></el-button>
+              <el-button v-if="ThirdCompanyService.canEnable(row)" :icon="CheckOne" @click="handleEnable(row)"></el-button>
+              <el-button v-if="ThirdCompanyService.canDisable(row)" :icon="CloseOne" @click="handleDisable(row)"></el-button>
+              <el-button :icon="Copy" @click="handleCopyThirdCompany(row)"></el-button>
+              <el-button :disabled="!ThirdCompanyService.canDelete(row)" :icon="Delete" @click="deleteThirdCompany(row)"></el-button>
             </el-button-group>
           </el-table-column>
         </el-table>
       </template>
     </app-grid-view>
-    <app-editor-window width="1200px" height="900px" :editor="thirdCompanyEditor" title="三方公司">
-      <app-editor-view :editor="thirdCompanyEditor" @save="saveThirdCompany" show-logs>
+    <app-editor-window :editor="thirdCompanyEditor" height="900px" title="三方公司" width="1200px">
+      <app-editor-view :editor="thirdCompanyEditor" show-logs @save="saveThirdCompany">
         <template #buttons>
           <el-button-group>
-            <el-button :loading="thirdCompanyEditor.isLoading" @click="saveThirdCompany" :icon="Save" :disabled="!thirdCompanyUtils.canEdit(thirdCompanyEditor.data)">保存</el-button>
-            <el-button :loading="thirdCompanyEditor.isLoading" @click="handleSubmit(thirdCompanyEditor.data)" :icon="Check" :disabled="!thirdCompanyUtils.canSubmit(thirdCompanyEditor.data)">提交</el-button>
-            <el-button :loading="thirdCompanyEditor.isLoading" @click="handleEnable(thirdCompanyEditor.data)" :icon="Check" :disabled="!thirdCompanyUtils.canEnable(thirdCompanyEditor.data)">启用</el-button>
-            <el-button :loading="thirdCompanyEditor.isLoading" @click="handleDisable(thirdCompanyEditor.data)" :icon="Close" :disabled="!thirdCompanyUtils.canDisable(thirdCompanyEditor.data)">禁用</el-button>
-            <el-button :loading="thirdCompanyEditor.isLoading" @click="deleteThirdCompany(thirdCompanyEditor.data)" :icon="Delete" :disabled="!thirdCompanyUtils.canDelete(thirdCompanyEditor.data)">删除</el-button>
+            <el-button :disabled="!ThirdCompanyService.canEdit(thirdCompanyEditor.data)" :icon="Save" :loading="thirdCompanyEditor.isLoading" @click="saveThirdCompany">保存</el-button>
+            <el-button :disabled="!ThirdCompanyService.canSubmit(thirdCompanyEditor.data)" :icon="CloseOne" :loading="thirdCompanyEditor.isLoading" @click="handleSubmit(thirdCompanyEditor.data)">提交</el-button>
+            <el-button :disabled="!ThirdCompanyService.canEnable(thirdCompanyEditor.data)" :icon="CloseOne" :loading="thirdCompanyEditor.isLoading" @click="handleEnable(thirdCompanyEditor.data)">启用</el-button>
+            <el-button :disabled="!ThirdCompanyService.canDisable(thirdCompanyEditor.data)" :icon="CloseOne" :loading="thirdCompanyEditor.isLoading" @click="handleDisable(thirdCompanyEditor.data)">禁用</el-button>
+            <el-button :disabled="!ThirdCompanyService.canDelete(thirdCompanyEditor.data)" :icon="Delete" :loading="thirdCompanyEditor.isLoading" @click="deleteThirdCompany(thirdCompanyEditor.data)">删除</el-button>
           </el-button-group>
         </template>
         <template #default>
           <div class="px-1">
-            <el-form ref="thirdCompanyForm" :model="thirdCompanyEditor.data" @submit.prevent label-width="11em">
+            <el-form ref="thirdCompanyForm" :model="thirdCompanyEditor.data" label-width="11em" @submit.prevent>
               <div class="space-y-1">
                 <app-panel title="基本信息">
                   <div class="grid grid-cols-2">
-                    <el-form-item label="三方公司名称" prop="name" :rules="[{required:true,message:'三方公司名称必填'}]">
-                      <el-input v-model.trim="thirdCompanyEditor.data.name" maxlength="200" clearable/>
+                    <el-form-item :rules="[{required:true,message:'三方公司名称必填'}]" label="三方公司名称" prop="name">
+                      <el-input v-model.trim="thirdCompanyEditor.data.name" clearable maxlength="200"/>
                     </el-form-item>
                     <el-form-item label="英文名" prop="nameEn">
-                      <el-input v-model.trim="thirdCompanyEditor.data.nameEn" maxlength="200" clearable/>
+                      <el-input v-model.trim="thirdCompanyEditor.data.nameEn" clearable maxlength="200"/>
                     </el-form-item>
-                    <el-form-item label="简称" prop="shortName" :rules="[{required:true,message:'三方公司简称必填'}]">
-                      <el-input v-model.trim="thirdCompanyEditor.data.shortName" maxlength="100" clearable/>
+                    <el-form-item :rules="[{required:true,message:'三方公司简称必填'}]" label="简称" prop="shortName">
+                      <el-input v-model.trim="thirdCompanyEditor.data.shortName" clearable maxlength="100"/>
                     </el-form-item>
                     <el-form-item label="国家" prop="country">
-                      <app-dict-select v-model="thirdCompanyEditor.data.country" :dictionary="bizDictionary.Country" placeholder="请选择" clearable/>
+                      <app-dict-select v-model="thirdCompanyEditor.data.country" :dictionary="bizDictionary.Country" clearable placeholder="请选择"/>
                     </el-form-item>
                     <el-form-item label="地区" prop="region">
-                      <el-input v-model.trim="thirdCompanyEditor.data.region" maxlength="100" clearable/>
+                      <el-input v-model.trim="thirdCompanyEditor.data.region" clearable maxlength="100"/>
                     </el-form-item>
                     <el-form-item label="法人代表" prop="legalRepresentative">
-                      <el-input v-model.trim="thirdCompanyEditor.data.legalRepresentative" maxlength="100" clearable/>
+                      <el-input v-model.trim="thirdCompanyEditor.data.legalRepresentative" clearable maxlength="100"/>
                     </el-form-item>
                     <el-form-item label="统一信用代码" prop="unifiedCode">
-                      <el-input v-model.trim="thirdCompanyEditor.data.unifiedCode" maxlength="100" clearable/>
+                      <el-input v-model.trim="thirdCompanyEditor.data.unifiedCode" clearable maxlength="100"/>
                     </el-form-item>
                   </div>
                   <el-form-item label="地址" prop="address">
-                    <el-input v-model.trim="thirdCompanyEditor.data.address" maxlength="500" clearable/>
+                    <el-input v-model.trim="thirdCompanyEditor.data.address" clearable maxlength="500"/>
                   </el-form-item>
                   <el-form-item label="英文地址" prop="addressEn">
-                    <el-input v-model.trim="thirdCompanyEditor.data.addressEn" maxlength="500" clearable/>
+                    <el-input v-model.trim="thirdCompanyEditor.data.addressEn" clearable maxlength="500"/>
                   </el-form-item>
                   <el-form-item label="备注" prop="remark">
-                    <el-input v-model.trim="thirdCompanyEditor.data.remark" type="textarea" :rows="4" maxlength="1000" clearable/>
+                    <el-input v-model.trim="thirdCompanyEditor.data.remark" :rows="4" clearable maxlength="1000" type="textarea"/>
                   </el-form-item>
                 </app-panel>
                 <app-panel title="联系信息">
                   <div class="grid grid-cols-2">
                     <el-form-item label="电话" prop="phone">
-                      <el-input v-model.trim="thirdCompanyEditor.data.phone" maxlength="50" clearable/>
+                      <el-input v-model.trim="thirdCompanyEditor.data.phone" clearable maxlength="50"/>
                     </el-form-item>
                     <el-form-item label="传真" prop="fax">
-                      <el-input v-model.trim="thirdCompanyEditor.data.fax" maxlength="50" clearable/>
+                      <el-input v-model.trim="thirdCompanyEditor.data.fax" clearable maxlength="50"/>
                     </el-form-item>
                     <el-form-item label="邮箱" prop="email">
-                      <el-input v-model.trim="thirdCompanyEditor.data.email" maxlength="100" clearable/>
+                      <el-input v-model.trim="thirdCompanyEditor.data.email" clearable maxlength="100"/>
                     </el-form-item>
                   </div>
                 </app-panel>
                 <app-panel title="银行信息">
                   <div class="grid grid-cols-2">
                     <el-form-item label="开户行" prop="bankName">
-                      <el-input v-model.trim="thirdCompanyEditor.data.bankName" maxlength="200" clearable/>
+                      <el-input v-model.trim="thirdCompanyEditor.data.bankName" clearable maxlength="200"/>
                     </el-form-item>
                     <el-form-item label="银行账户" prop="bankAccount">
-                      <el-input v-model.trim="thirdCompanyEditor.data.bankAccount" maxlength="100" clearable/>
+                      <el-input v-model.trim="thirdCompanyEditor.data.bankAccount" clearable maxlength="100"/>
                     </el-form-item>
                     <el-form-item label="Swift code" prop="swiftCode">
-                      <el-input v-model.trim="thirdCompanyEditor.data.swiftCode" maxlength="50" clearable/>
+                      <el-input v-model.trim="thirdCompanyEditor.data.swiftCode" clearable maxlength="50"/>
                     </el-form-item>
                   </div>
                   <el-form-item label="银行地址" prop="bankAddress">
-                    <el-input v-model.trim="thirdCompanyEditor.data.bankAddress" maxlength="500" clearable/>
+                    <el-input v-model.trim="thirdCompanyEditor.data.bankAddress" clearable maxlength="500"/>
                   </el-form-item>
                 </app-panel>
                 <app-panel title="联系人管理">
                   <template #buttons>
-                    <el-button type="primary" size="small" :icon="Add" @click="addContact">添加联系人</el-button>
+                    <el-button :icon="Add" size="small" type="primary" @click="addContact">添加联系人</el-button>
                   </template>
-                  <el-table :data="thirdCompanyEditor.data.contacts" border stripe size="small">
-                    <el-table-column label="联系人姓名" prop="contactName" width="180" v-slot="{row}">
-                      <el-input v-model.trim="row.contactName" maxlength="100" clearable size="small"/>
+                  <el-table :data="thirdCompanyEditor.data.contacts" border size="small" stripe>
+                    <el-table-column v-slot="{row}" label="联系人姓名" prop="contactName" width="180">
+                      <el-input v-model.trim="row.contactName" clearable maxlength="100" size="small"/>
                     </el-table-column>
-                    <el-table-column label="联系电话" prop="contactPhone" width="180" v-slot="{row}">
-                      <el-input v-model.trim="row.contactPhone" maxlength="50" clearable size="small"/>
+                    <el-table-column v-slot="{row}" label="联系电话" prop="contactPhone" width="180">
+                      <el-input v-model.trim="row.contactPhone" clearable maxlength="50" size="small"/>
                     </el-table-column>
-                    <el-table-column label="传真" prop="contactFax" width="180" v-slot="{row}">
-                      <el-input v-model.trim="row.contactFax" maxlength="50" clearable size="small"/>
+                    <el-table-column v-slot="{row}" label="传真" prop="contactFax" width="180">
+                      <el-input v-model.trim="row.contactFax" clearable maxlength="50" size="small"/>
                     </el-table-column>
-                    <el-table-column label="邮箱" prop="contactEmail" width="180" v-slot="{row}">
-                      <el-input v-model.trim="row.contactEmail" maxlength="100" clearable size="small"/>
+                    <el-table-column v-slot="{row}" label="邮箱" prop="contactEmail" width="180">
+                      <el-input v-model.trim="row.contactEmail" clearable maxlength="100" size="small"/>
                     </el-table-column>
-                    <el-table-column label="备注" prop="remark" v-slot="{row}">
-                      <el-input v-model.trim="row.remark" maxlength="100" clearable size="small"/>
+                    <el-table-column v-slot="{row}" label="备注" prop="remark">
+                      <el-input v-model.trim="row.remark" clearable maxlength="100" size="small"/>
                     </el-table-column>
-                    <el-table-column label="操作" width="140" align="center" fixed="right" v-slot="{row, $index}">
-                      <el-button type="danger" size="small" :icon="Delete" @click="removeContact($index)">删除</el-button>
+                    <el-table-column v-slot="{row, $index}" align="center" fixed="right" label="操作" width="140">
+                      <el-button :icon="Delete" size="small" type="danger" @click="removeContact($index)">删除</el-button>
                     </el-table-column>
                   </el-table>
                 </app-panel>
@@ -156,9 +159,9 @@
   </app-page>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {onMounted, useTemplateRef} from "vue";
-import {Add, Check, Close, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Add, CheckOne, CloseOne, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
@@ -179,9 +182,8 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import thirdCompanyUtils from "@/application/service/ThirdCompanyService.ts";
+import ThirdCompanyService from "@/application/service/ThirdCompanyService.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-
 
 const thirdCompanyForm = useTemplateRef<FormInstance>('thirdCompanyForm')
 const thirdCompanyEditor = useDataEditor<ThirdCompanyDto>();
@@ -231,51 +233,53 @@ const handleEditThirdCompany = async (thirdCompany: ThirdCompanyDto) => {
 };
 
 const handleDisable = async (thirdCompany: ThirdCompanyDto) => {
+  if (!thirdCompany?.id) {
+    return;
+  }
   await Notifier.messageConfirm('您确定要禁用该三方公司吗？')
   try {
     thirdCompanyEditor.startWriting();
     const resp = await thirdCompanyApi.disable(thirdCompany.id!);
-    thirdCompanyEditor.addSuccess("已禁用");
-    if (thirdCompanyEditor.isVisible && thirdCompanyEditor.data.id === thirdCompany.id) {
+      thirdCompanyEditor.addSuccess("已禁用");
       thirdCompanyEditor.merge(resp);
-    }
+      Notifier.messageSuccess("已禁用");
     await queryThirdCompany();
-  } catch (e) {
-    thirdCompanyEditor.addError(e as Error);
   } finally {
     thirdCompanyEditor.finishWriting();
   }
 };
 
 const handleEnable = async (thirdCompany: ThirdCompanyDto) => {
+  if (!thirdCompany?.id) {
+    return;
+  }
   await Notifier.messageConfirm('您确定要启用该三方公司吗？')
   try {
     thirdCompanyEditor.startWriting();
     const resp = await thirdCompanyApi.enable(thirdCompany.id!);
-    thirdCompanyEditor.addSuccess("已启用");
-    if (thirdCompanyEditor.isVisible && thirdCompanyEditor.data.id === thirdCompany.id) {
+      thirdCompanyEditor.addSuccess("已启用");
       thirdCompanyEditor.merge(resp);
-    }
+      Notifier.messageSuccess("已启用");
     await queryThirdCompany();
-  } catch (e) {
-    thirdCompanyEditor.addError(e as Error);
   } finally {
     thirdCompanyEditor.finishWriting();
   }
 };
 
 const handleSubmit = async (thirdCompany: ThirdCompanyDto) => {
+  if (!thirdCompany?.id) {
+    return;
+  }
   await Notifier.messageConfirm('您确定要提交该三方公司吗？')
   try {
     thirdCompanyEditor.startWriting();
     const resp = await thirdCompanyApi.submit(thirdCompany.id!);
-    thirdCompanyEditor.addSuccess("已提交");
-    if (thirdCompanyEditor.isVisible && thirdCompanyEditor.data.id === thirdCompany.id) {
+      thirdCompanyEditor.addSuccess("已提交");
       thirdCompanyEditor.merge(resp);
-    }
+      Notifier.messageSuccess("已提交");
     await queryThirdCompany();
   } catch (e) {
-    thirdCompanyEditor.addError(e as Error);
+      thirdCompanyEditor.addError(e as Error);
   } finally {
     thirdCompanyEditor.finishWriting();
   }

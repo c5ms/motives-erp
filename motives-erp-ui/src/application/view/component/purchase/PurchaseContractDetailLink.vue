@@ -14,7 +14,6 @@
         </el-descriptions-item>
         <el-descriptions-item label="公司抬头">{{ contractDetail.data.companyProfile?.name || '-' }}</el-descriptions-item>
         <el-descriptions-item label="签约地点">{{ contractDetail.data.signingPlace || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="自定义合同号">{{ contractDetail.data.customContractNo || '-' }}</el-descriptions-item>
         <el-descriptions-item label="付款方式">
           <app-dict-render :dictionary="bizDictionary.PaymentMethod" :value="contractDetail.data.paymentMethod"/>
         </el-descriptions-item>
@@ -72,7 +71,7 @@
         <el-table :data="contractDetail.data.itemFees" border>
           <el-table-column label="费用类型" prop="feeType" width="150" :formatter="appGridFormatter.dict(BizDictionary.FeeType)"/>
           <el-table-column label="费用金额" prop="amount" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
-          <el-table-column label="费用说明" prop="otherFeeDesc" min-width="200"/>
+          <el-table-column label="备注" prop="remark" min-width="200"/>
         </el-table>
       </div>
       <div v-if="hasContractFile">

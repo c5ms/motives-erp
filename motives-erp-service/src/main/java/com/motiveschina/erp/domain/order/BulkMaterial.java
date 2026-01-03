@@ -2,21 +2,22 @@ package com.motiveschina.erp.domain.order;
 
 import cn.hutool.core.util.NumberUtil;
 import com.google.common.collect.Lists;
+import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.order.support.BulkMaterialColorListConverter;
 import com.motiveschina.erp.domain.order.support.BulkMaterialConsumptionListConverter;
 import com.motiveschina.erp.domain.order.support.BulkMaterialSizeListConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.ErrorCode;
-import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Entity
@@ -25,7 +26,12 @@ import java.util.Optional;
 @Setter
 public class BulkMaterial extends AbstractDomainRoot {
 
-    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
+    /**
+     * 物料
+     */
+    @ManyToOne
+    @JoinColumn(name = "material_id")
+    private Material material;
 
     /**
      * 类型 面料、辅料
@@ -54,64 +60,16 @@ public class BulkMaterial extends AbstractDomainRoot {
     private String styleNo;
 
     /**
+     * 物料描述
+     */
+    @Column(name = "name", length = 200)
+    private String name;
+
+    /**
      * 部位
      */
     @Column(name = "part")
     private String part;
-
-    /**
-     * 物料ID
-     */
-    @Column(name = "material_id")
-    private Long materialId;
-
-    /**
-     * 规格
-     */
-    @Column(name = "specification", length = 200)
-    private String specification;
-
-    /**
-     * 成分
-     */
-    @Column(name = "composition", length = 100)
-    private String composition;
-
-    /**
-     * 幅宽(m)
-     */
-    @Column(name = "width")
-    private String width;
-
-    /**
-     * 克重g/m²
-     */
-    @Column(name = "gram_weight")
-    private BigDecimal gramWeight;
-
-    /**
-     * 单位
-     */
-    @Column(name = "unit", length = 20)
-    private String unit;
-
-    /**
-     * po订单号(指定某一个物料仅此订单使用)
-     */
-    @Column(name = "order_id")
-    private Long orderId;
-
-    /**
-     * 预算单价  -预留字段
-     */
-    @Column(name = "budget_price", precision = 5, scale = 2)
-    private BigDecimal budgetPrice;
-
-    /**
-     * 是否超预算 -预留字段
-     */
-    @Column(name = "is_over_budget")
-    private boolean isOverBudget;
 
     /**
      * 备注
@@ -208,14 +166,13 @@ public class BulkMaterial extends AbstractDomainRoot {
     @Column(name = "status", length = 50)
     private BulkMaterialStatus status = BulkMaterialStatus.DRAFT;
 
-
     public Optional<String> getMaterialColorBy(BulkOrderItem item) {
         if (!this.isColorSeparated) {
             return Optional.ofNullable(this.color).filter(color -> !color.isEmpty());
         }
         var garmentColor = item.getColor();
         return this.colors.stream()
-            .filter(c -> garmentColor.equals(c.getGarmentColor()))
+            .filter(c -> Strings.CI.equals(garmentColor, c.getGarmentColor()))
             .findFirst()
             .map(BulkMaterialColor::getMaterialColor)
             .filter(color -> !color.isEmpty());
@@ -228,7 +185,7 @@ public class BulkMaterial extends AbstractDomainRoot {
 
         var garmentSize = item.getSize();
         return this.sizes.stream()
-            .filter(s -> garmentSize.equals(s.getGarmentSize()))
+            .filter(c -> Strings.CI.equals(garmentSize, c.getGarmentSize()))
             .findFirst()
             .map(BulkMaterialSize::getMaterialSize)
             .filter(size -> !size.isEmpty());
@@ -243,7 +200,7 @@ public class BulkMaterial extends AbstractDomainRoot {
 
         var garmentSize = item.getSize();
         return this.consumptions.stream()
-            .filter(c -> garmentSize.equals(c.getGarmentSize()))
+            .filter(c -> Strings.CI.equals(garmentSize, c.getGarmentSize()))
             .findFirst()
             .map(BulkMaterialConsumption::getMaterialConsumption)
             .filter(consumption -> consumption.compareTo(BigDecimal.ZERO) > 0)
@@ -253,9 +210,9 @@ public class BulkMaterial extends AbstractDomainRoot {
     /**
      * 提交物料
      */
-    public void submit() {
-        AssertionUtils.must(this.hasConsumption(), INVALID_STATUS.message("物料用量未配置，不可提交"));
-        this.status = BulkMaterialStatus.SUBMITTED;
+    public void confirm() {
+        AssertionUtils.must(this.hasConsumption(), "物料用量未配置，不可确认");
+        this.status = BulkMaterialStatus.CONFIRMED;
     }
 
     /**
@@ -274,7 +231,9 @@ public class BulkMaterial extends AbstractDomainRoot {
             if (CollectionUtils.isEmpty(this.consumptions)) {
                 return false;
             }
-            return this.consumptions.stream().anyMatch(c -> NumberUtil.isGreater(c.getMaterialConsumption(), BigDecimal.ZERO));
+            return this.consumptions.stream()
+                .map(BulkMaterialConsumption::getMaterialConsumption)
+                .anyMatch(c -> Objects.nonNull(c) && NumberUtil.isGreater(c, BigDecimal.ZERO));
         }
         if (null == this.consumption) {
             return false;
@@ -282,19 +241,21 @@ public class BulkMaterial extends AbstractDomainRoot {
         return NumberUtil.isGreater(this.consumption, BigDecimal.ZERO);
     }
 
-
     public boolean isCompleted() {
         return this.progress == BulkMaterialProgress.COMPLETED;
     }
-
 
     /**
      * 是否可以计算MRP
      *
      * @return true 表示该物料已经可以计算MRP，false 表示该物料不能计算MRP
      */
-    public boolean isReadyForMrp() {
-        return this.acquireType == BulkMaterialAcquireType.SELF_PURCHASE && this.status == BulkMaterialStatus.SUBMITTED;
+    public boolean canGenerateMaterialPlan() {
+        return this.acquireType == BulkMaterialAcquireType.SELF_PURCHASE && this.status == BulkMaterialStatus.CONFIRMED;
+    }
+
+    public boolean isConformed() {
+        return this.status == BulkMaterialStatus.CONFIRMED;
     }
 
     @PrePersist
@@ -319,7 +280,7 @@ public class BulkMaterial extends AbstractDomainRoot {
 
     public void pendingPurchase(long scheduleCount) {
         if (scheduleCount > 0) {
-            this.progress = BulkMaterialProgress.IN_PROGRESS;
+            this.progress = BulkMaterialProgress.ONGOING;
         } else {
             this.progress = BulkMaterialProgress.PENDING;
         }

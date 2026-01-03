@@ -122,7 +122,6 @@
 <body>
 <!--/*@thymesVar id="contract" type="com.motiveschina.erp.domain.purchase.PurchaseContract"*/-->
 <!--/*@thymesVar id="today" type="java.time.LocalDate"*/-->
-<!--/*@thymesVar id="aggregatedDetails" type="java.util.List"*/-->
 <div class="contract-wrapper">
     <h1 class="contract-title">采购合同</h1>
 
@@ -149,7 +148,7 @@
                 <th style="width: 11%;">开票名称</th>
                 <th style="width: 9%;">品号</th>
                 <th style="width: 7%;">色号</th>
-                <th style="width: 7%;">有效幅宽</th>
+                <th style="width: 7%;">幅宽</th>
                 <th style="width: 7%;">克重</th>
                 <th style="width: 9%;">成份</th>
                 <th style="width: 5%;">单位</th>
@@ -159,17 +158,17 @@
             </tr>
             </thead>
             <tbody>
-            <th:block th:with="aggregatedDetails=${contractSummaries != null ? contractSummaries : #lists.emptyList()}">
+            <th:block th:with="aggregatedDetails=${contractEntries != null ? contractEntries : #lists.emptyList()}">
                 <tr th:each="detail : ${aggregatedDetails}">
-                    <td th:text="${detail.supplierMaterial != null ? (detail.supplierMaterial.invoiceName != null and !#strings.isEmpty(detail.supplierMaterial.invoiceName) ? detail.supplierMaterial.invoiceName : detail.supplierMaterial.name) : '-'}">-</td>
-                    <td th:text="${detail.supplierMaterial != null and detail.supplierMaterial.supplierProductNo != null ? detail.supplierMaterial.supplierProductNo : '-'}">-</td>
-                    <td th:text="${detail.supplierMaterialColor != null and !#strings.isEmpty(detail.supplierMaterialColor) ? detail.supplierMaterialColor : '-'}">-</td>
-                    <td th:text="${detail.supplierMaterial != null and detail.supplierMaterial.width != null ? detail.supplierMaterial.width : '-'}">-</td>
-                    <td th:text="${detail.supplierMaterial != null and detail.supplierMaterial.gramWeight != null ? #numbers.formatDecimal(detail.supplierMaterial.gramWeight, 2, 2) : '-'}">-</td>
-                    <td th:text="${detail.supplierMaterial != null and detail.supplierMaterial.composition != null ? detail.supplierMaterial.composition : '-'}">-</td>
-                    <td th:text="${detail.unitLabel != null ? detail.unitLabel : '-'}">-</td>
+                    <td th:text="${detail.material != null ? (detail.material.invoiceName != null and !#strings.isEmpty(detail.material.invoiceName) ? detail.material.invoiceName : detail.material.name) : '-'}">-</td>
+                    <td th:text="${detail.material != null and detail.material.supplierProductNo != null ? detail.material.supplierProductNo : '-'}">-</td>
+                    <td th:text="${detail.materialColor != null and !#strings.isEmpty(detail.materialColor) ? detail.materialColor : '-'}">-</td>
+                    <td th:text="${detail.material != null and detail.material.width != null ? detail.material.width : '-'}">-</td>
+                    <td th:text="${detail.material != null and detail.material.weight != null ? #numbers.formatDecimal(detail.material.weight, 2, 2) : '-'}">-</td>
+                    <td th:text="${detail.material != null and detail.material.composition != null ? detail.material.composition : '-'}">-</td>
+                    <td th:text="${detail.material != null and detail.material.purchaseUnit != null ? detail.material.purchaseUnit : '-'}">-</td>
                     <td class="amount" th:text="${detail.quantity != null ? #numbers.formatDecimal(detail.quantity, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
-                    <td class="amount" th:text="${detail.price != null ? #numbers.formatDecimal(detail.price, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
+                    <td class="amount" th:text="${detail.unitPrice != null ? #numbers.formatDecimal(detail.unitPrice, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
                     <td class="amount" th:text="${detail.totalAmountWithTax != null ? #numbers.formatDecimal(detail.totalAmountWithTax, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(aggregatedDetails)}">
@@ -180,7 +179,6 @@
                     <td class="amount" th:text="${totalQuantity != null ? #numbers.formatDecimal(totalQuantity, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
                     <td></td>
                     <td class="amount" th:text="${totalAmount != null ? #numbers.formatDecimal(totalAmount, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
-                    <td></td>
                 </tr>
             </th:block>
             </tbody>

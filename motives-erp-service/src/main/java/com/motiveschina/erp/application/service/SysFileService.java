@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.service;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.io.IoUtil;
 import com.motiveschina.erp.application.model.query.SysFileQuery;
-import com.motiveschina.erp.application.service.manager.FileManager;
+import com.motiveschina.erp.application.service.infrastructure.FileManager;
 import com.motiveschina.erp.domain.common.file.SysFile;
 import com.motiveschina.erp.domain.common.file.SysFileFilter;
 import com.motiveschina.erp.domain.common.file.SysFileRepository;
@@ -30,10 +30,6 @@ import java.util.Set;
 @Service
 @RequiredArgsConstructor
 public class SysFileService {
-    private final SysFileRepository sysFileRepository;
-    private final FileStore fileStore;
-    private final FileManager fileManager;
-
     private static final long MAX_FILE_SIZE = 100 * 1024 * 1024;
     private static final Set<String> ALLOWED_EXTENSIONS = Set.of(
         "jpg", "jpeg", "png", "gif", "bmp", "webp",
@@ -41,6 +37,9 @@ public class SysFileService {
         "txt", "csv", "zip", "rar", "7z",
         "mp4", "avi", "mov", "wmv", "sql"
     );
+    private final SysFileRepository sysFileRepository;
+    private final FileStore fileStore;
+    private final FileManager fileManager;
 
     @Transactional(rollbackFor = Exception.class)
     public SysFile createFile(String directory,

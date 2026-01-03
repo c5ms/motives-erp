@@ -1,16 +1,13 @@
 package com.motiveschina.erp.application.service;
 
-import com.google.common.collect.Lists;
-import com.motiveschina.erp.application.model.command.SettlementOrderCommand;
-import com.motiveschina.erp.application.model.command.SettlementOrderItemsCommand;
-import com.motiveschina.erp.application.model.command.SettlementOrderFeeDetailsCommand;
 import com.motiveschina.erp.application.model.command.OtherFeeSettledCommand;
+import com.motiveschina.erp.application.model.command.SettlementOrderCommand;
+import com.motiveschina.erp.application.model.command.SettlementOrderFeeDetailsCommand;
+import com.motiveschina.erp.application.model.command.SettlementOrderItemsCommand;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
 import com.motiveschina.erp.domain.financial.*;
-import com.motiveschina.erp.domain.purchase.PurchaseContract;
-import com.motiveschina.erp.domain.purchase.PurchaseContractRepository;
 import com.motiveschina.erp.domain.purchase.PurchaseContractItemFee;
-import com.motiveschina.erp.domain.purchase.PurchaseContractSummary;
+import com.motiveschina.erp.domain.purchase.PurchaseContractRepository;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -91,7 +88,7 @@ public class PurchaseSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public SettlementOrder createOrder(SettlementOrderCommand command) {
         var settlement = settlementRepository.require(command.getSettlementId());
-        var items = settlement.getItems() == null? new ArrayList<SettlementItem>() : settlement.getItems();
+        var items = settlement.getItems() == null ? new ArrayList<SettlementItem>() : settlement.getItems();
         var order = settlement.createOrder(items);
         settlementRepository.save(settlement);
         return settlement.getOrders()
@@ -186,8 +183,8 @@ public class PurchaseSettlementService {
         var settlement = settlementRepository.require(settlementId);
         return purchaseContractRepository.findById(settlement.getPurchaseId())
             .stream()
-            .flatMap(c->c.getItems().stream())
-            .flatMap(i->i.getFees().stream())
+            .flatMap(c -> c.getItems().stream())
+            .flatMap(i -> i.getFees().stream())
             .toList();
     }
 }

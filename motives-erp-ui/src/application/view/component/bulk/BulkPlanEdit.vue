@@ -1,7 +1,7 @@
 <template>
   <app-page :is-loading="planDetail.isLoading" use-scroll>
     <div class="space-y-1" v-if="planDetail.isReady">
-      <app-panel title="计划信息" :icon="Plan" :is-loading="planDetail.isLoading">
+      <app-panel title="计划信息" :icon="Odometer" :is-loading="planDetail.isLoading">
         <template #title>
           <span v-if="planDetail.data!.no" class="ml-2">{{ planDetail.data!.no }}</span>
           <span v-if="planDetail.data!.name" class="ml-2">{{ planDetail.data!.name }}</span>
@@ -9,12 +9,12 @@
         </template>
         <template #buttons>
           <el-button-group>
-            <el-button type="success" :icon="Check" @click="handleSavePlan()" v-if="planDetail.isEditing" :loading="planDetail.isWriting">保存</el-button>
+            <el-button type="success" :icon="Document" @click="handleSavePlan()" v-if="planDetail.isEditing" :loading="planDetail.isWriting">保存</el-button>
             <el-button type="primary" :icon="Edit" @click="planDetail.startEdit()" v-if="!planDetail.isEditing && BulkPlanService.canEdit(planDetail.data!)" :loading="planDetail.isWriting">修改</el-button>
-            <el-button type="primary" :icon="Back" @click="planDetail.cancelEdit()" v-if="planDetail.isEditing" :loading="planDetail.isWriting">取消</el-button>
+            <el-button type="primary" :icon="CircleClose" @click="planDetail.cancelEdit()" v-if="planDetail.isEditing" :loading="planDetail.isWriting">取消</el-button>
             <el-button type="success" :icon="Check" @click="handleSubmit()" v-if="BulkPlanService.canSubmit(planDetail.data!)" :loading="planDetail.isWriting">提交</el-button>
-            <el-button type="warning" :icon="CheckOne" @click="handleClose()" v-if="BulkPlanService.canClose(planDetail.data!)" :loading="planDetail.isWriting">完成</el-button>
-            <el-button type="primary" :icon="Play" @click="handleReopen()" v-if="BulkPlanService.canReopen(planDetail.data!)" :loading="planDetail.isWriting">继续执行</el-button>
+            <el-button type="warning" :icon="CircleCheck" @click="handleClose()" v-if="BulkPlanService.canClose(planDetail.data!)" :loading="planDetail.isWriting">完成</el-button>
+            <el-button type="primary" :icon="VideoPlay" @click="handleReopen()" v-if="BulkPlanService.canReopen(planDetail.data!)" :loading="planDetail.isWriting">继续执行</el-button>
             <el-button type="danger" :icon="Delete" @click="handleDelete()" v-if="BulkPlanService.canDelete(planDetail.data!)" :loading="planDetail.isWriting">删除</el-button>
           </el-button-group>
         </template>
@@ -62,42 +62,24 @@
         </div>
       </app-panel>
       <bulk-plan-orders :plan="planDetail.data!" v-model:orders="state.orders" @orders-changed="loadPlan"/>
-      <el-tabs v-model="activeTab" type="border-card">
-        <el-tab-pane :name="MaterialCategory.FABRIC.name">
-          <template #label>
-            <span>面料清单</span>
-            <el-badge :value="fabricCount" class="ml-2" type="success" :hidden="fabricCount === 0"/>
-          </template>
-          <bulk-plan-materials :plan="planDetail.data!"
-                                :category="MaterialCategory.FABRIC.name"
-                                @saved="loadPlan()"/>
-        </el-tab-pane>
-        <el-tab-pane :name="MaterialCategory.ACCESSORY.name">
-          <template #label>
-            <span>辅料清单</span>
-            <el-badge :value="accessoryCount" class="ml-2" type="success" :hidden="accessoryCount === 0"/>
-          </template>
-          <bulk-plan-materials :plan="planDetail.data!"
-                                :category="MaterialCategory.ACCESSORY.name"
-                                @saved="loadPlan()"/>
-        </el-tab-pane>
-      </el-tabs>
 
-      <bulk-plan-material-plans :mrp-plans="state.mrpPlans"
-                                       :plan="planDetail.data!"
-                                       @submitted="loadMaterialPlans();loadPlan();"
-                                       v-loading="materialPlansLoading.isLoading"/>
+      <bulk-plan-materials :plan="planDetail.data!"
+                           @saved="loadPlan()"
+                           @submitted="loadMaterialPlans();loadPlan();"/>
+      <bulk-plan-material-plans :material-plans="state.mrpPlans"
+                                :plan="planDetail.data!"
+                                v-loading="materialPlansLoading.isLoading"/>
     </div>
   </app-page>
 </template>
 
 <script setup lang="ts">
-import {computed, reactive, ref, useTemplateRef} from "vue";
+import {reactive, useTemplateRef} from "vue";
+import {Check, CircleCheck, CircleClose, Delete, Document, Edit, VideoPlay,Odometer} from "@element-plus/icons-vue"
 import AppPage from "@/framework/component/AppPage.vue";
 import type BulkPlanDto from "@/application/model/dto/BulkPlanDto.ts";
 import bulkPlanApi from "@/application/api/bulkPlanApi.ts";
 import notifier from "@/framework/util/Notifier.ts";
-import {Back, Check, CheckOne, Delete, Edit, Plan, Play} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import BulkPlanOrders from "@/application/view/component/bulk/BulkPlanOrders.vue";
@@ -105,7 +87,6 @@ import type BulkOrderDto from "@/application/model/dto/BulkOrderDto.ts";
 import BulkPlanMaterials from "@/application/view/component/bulk/BulkPlanMaterials.vue";
 import BulkPlanMaterialPlans from "@/application/view/component/bulk/BulkPlanMaterialPlans.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
@@ -148,10 +129,7 @@ const loadPlan = async () => {
     const plan = await bulkPlanApi.getById(props.id);
     planDetail.load(plan)
     await loadMaterialPlans()
-  } catch (error) {
-    console.error('加载计划失败:', error);
-    notifier.messageError('加载计划失败');
-  } finally {
+  }finally {
     planDetail.finishLoading();
   }
 };
@@ -234,10 +212,6 @@ const handleDelete = async () => {
     planDetail.finishWriting();
   }
 };
-
-const activeTab = ref(MaterialCategory.FABRIC.name)
-const fabricCount = computed(() => planDetail.data?.fabrics?.length || 0)
-const accessoryCount = computed(() => planDetail.data?.accessories?.length || 0)
 
 loadPlan()
 </script>

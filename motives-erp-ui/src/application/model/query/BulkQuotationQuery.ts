@@ -1,5 +1,3 @@
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-
 export default interface BulkQuotationQuery {
   no?: string;
   customerId?: number;

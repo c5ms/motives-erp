@@ -1,5 +1,5 @@
 <template>
-  <app-page :is-loading="contractDetail.isLoading" >
+  <app-page :is-loading="contractDetail.isLoading" use-scroll>
     <div class="space-y-1" v-if="contractDetail.isReady">
       <app-panel title="采购合同信息" :icon="FileText" :is-loading="contractDetail.isLoading">
         <template #title>
@@ -18,17 +18,17 @@
         </template>
         <div v-if="contractDetail.isReady">
           <el-form ref="contractForm" :model="contractDetail.data" label-width="7em" class="pr-8">
-            <div class="grid grid-cols-4">
+            <div class="grid grid-cols-4 space-x-12">
               <el-form-item label="合同编号" prop="no">
                 <span>{{ contractDetail.data.no || '-' }}</span>
               </el-form-item>
               <el-form-item label="供应商" prop="supplierId" :rules="[{required:true,message:'供应商必填'}]">
                 <supplier-select v-if="contractDetail.isEditing" v-model="contractDetail.data.supplierId" placeholder="请选择供应商" :disabled="true"/>
-                <span v-else>{{ contractDetail.data.supplier?.name || '-' }}</span>
+                <span v-else>{{ contractDetail.data.supplier?.shortName || '-' }}</span>
               </el-form-item>
               <el-form-item label="客户" prop="customerId" :rules="[{required:true,message:'客户必填'}]">
                 <customer-select v-if="contractDetail.isEditing" v-model="contractDetail.data.customerId" placeholder="请选择客户" :disabled="!!contractDetail.data?.id"/>
-                <span v-else>{{ contractDetail.data.customer?.name || '-' }}</span>
+                <span v-else>{{ contractDetail.data.customer?.shortName || '-' }}</span>
               </el-form-item>
               <el-form-item label="状态" prop="status">
                 <app-dict-render :dictionary="SysDictionary.PurchaseContractStatus" :value="contractDetail.data.status"/>
@@ -86,12 +86,8 @@
 <!--              <el-form-item label="税额" prop="taxAmount">-->
 <!--                <span>{{ contractDetail.data.taxAmount ? utils.formatter.money(contractDetail.data.taxAmount, {currency: contractDetail.data.currency}) : '-' }}</span>-->
 <!--              </el-form-item>-->
-              <el-form-item label="含税总金额" prop="totalAmountWithTax">
+              <el-form-item label="含税总额" prop="totalAmountWithTax">
                 <span>{{ contractDetail.data.totalAmountWithTax ? utils.formatter.money(contractDetail.data.totalAmountWithTax, {currency: contractDetail.data.currency}) : '-' }}</span>
-              </el-form-item>
-              <el-form-item label="自定义合同号" prop="customContractNo">
-                <el-input v-if="contractDetail.isEditing" v-model.trim="contractDetail.data.customContractNo" maxlength="50" clearable/>
-                <span v-else>{{ contractDetail.data.customContractNo || '-' }}</span>
               </el-form-item>
             </div>
           </el-form>
@@ -99,17 +95,19 @@
       </app-panel>
 
       <el-tabs type="border-card">
-        <el-tab-pane label="采购项目">
-          <purchase-contract-items v-if="contractDetail.data" :items="contractDetail.data.items || []" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :currency="contractDetail.data.currency" :supplier-name="contractDetail.data.supplier?.shortName" :contract="contractDetail.data" @saved="loadContract"/>
+        <el-tab-pane label="采购计划">
+          <div class="space-y-1">
+            <purchase-contract-items v-if="contractDetail.data" :items="contractDetail.data.items || []" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :currency="contractDetail.data.currency" :supplier-name="contractDetail.data.supplier?.shortName" :contract="contractDetail.data" @saved="loadContract"/>
+          </div>
         </el-tab-pane>
         <el-tab-pane label="合同汇总">
-          <purchase-contract-summary v-if="contractDetail.data" :summary-list="contractDetail.data.summaries || []" :currency="contractDetail.data.currency"/>
+          <purchase-contract-summary v-if="contractDetail.data" :entry-list="contractDetail.data.entries || []"  :currency="contractDetail.data.currency"/>
         </el-tab-pane>
         <el-tab-pane label="合同文件">
           <purchase-contract-file v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
         </el-tab-pane>
         <el-tab-pane label="送货单">
-          <purchase-shipments v-if="contractDetail.data" :contract-id="contractDetail.data.id" :contract-items="contractDetail.data.items || []" @changed="loadContract"/>
+<!--          <purchase-shipments v-if="contractDetail.data" :contract-id="contractDetail.data.id" :contract-items="contractDetail.data.items || []" @changed="loadContract"/>-->
         </el-tab-pane>
       </el-tabs>
     </div>
@@ -131,7 +129,7 @@ import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
-import purchaseContractUtils from "@/application/service/PurchaseContractService.ts";
+import PurchaseContractService from "@/application/service/PurchaseContractService.ts";
 import SupplierSelect from "@/application/view/component/select/SupplierSelect.vue";
 import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
 import CompanyProfileSelect from "@/application/view/component/select/CompanyProfileSelect.vue";
@@ -140,7 +138,6 @@ import type CompanyProfileDto from "@/application/model/dto/CompanyProfileDto.ts
 import PurchaseContractItems from "@/application/view/component/purchase/PurchaseContractItems.vue";
 import PurchaseContractFile from "@/application/view/component/purchase/PurchaseContractFile.vue";
 import PurchaseContractSummary from "@/application/view/component/purchase/PurchaseContractSummary.vue";
-import PurchaseShipments from "@/application/view/component/purchase/PurchaseShipments.vue";
 
 const props = defineProps<{
   id: number;
@@ -153,19 +150,19 @@ const contractForm = useTemplateRef<FormInstance>('contractForm')
 
 const permissions = {
   canStartEdit() {
-    return !contractDetail.isEditing && purchaseContractUtils.canEdit(contractDetail.data!);
+    return !contractDetail.isEditing && PurchaseContractService.canEdit(contractDetail.data!);
   },
   edit() {
-    return purchaseContractUtils.canEdit(contractDetail.data!);
+    return PurchaseContractService.canEdit(contractDetail.data!);
   },
   delete() {
-    return purchaseContractUtils.canDelete(contractDetail.data!);
+    return PurchaseContractService.canDelete(contractDetail.data!);
   },
   submit() {
-    return purchaseContractUtils.canSubmit(contractDetail.data!);
+    return PurchaseContractService.canSubmit(contractDetail.data!);
   },
   revoke() {
-    return purchaseContractUtils.canRevoke(contractDetail.data!);
+    return PurchaseContractService.canRevoke(contractDetail.data!);
   }
 }
 
