@@ -27,6 +27,11 @@ public class MaterialScheduleService {
         var filter = MaterialScheduleFilter.builder()
             .supplierId(query.getSupplierId())
             .bulkOrderId(query.getBulkOrderId())
+            .bulkOrderNo(query.getBulkOrderNo())
+            .status(query.getStatus())
+            .deliveryDateFrom(query.getDeliveryDateFrom())
+            .deliveryDateTo(query.getDeliveryDateTo())
+            .hasContract(query.getHasContract())
             .build();
         return materialScheduleRepository.query(filter, pageable);
     }

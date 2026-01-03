@@ -12,11 +12,10 @@
         <app-grid-params-field label="状态">
           <app-dict-select v-model="scheduleGridParams.query.status" :dictionary="SysDictionary.MaterialScheduleStatus" clearable placeholder="全部"/>
         </app-grid-params-field>
-        <app-grid-params-field label="交期起">
-          <el-date-picker v-model="scheduleGridParams.query.deliveryDateFrom" :format="SystemFormats.date" :value-format="SystemFormats.date" type="date" placeholder="选择日期" clearable style="width: 100%"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="交期止">
-          <el-date-picker v-model="scheduleGridParams.query.deliveryDateTo" :format="SystemFormats.date" :value-format="SystemFormats.date" type="date" placeholder="选择日期" clearable style="width: 100%"/>
+        <app-grid-params-field label="采购交期">
+          <app-date-range v-model:end="scheduleGridParams.query.deliveryDateTo"
+                          v-model:start="scheduleGridParams.query.deliveryDateFrom"
+                          picker-type="daterange"/>
         </app-grid-params-field>
         <app-grid-params-field label="合同状态">
           <el-select v-model="scheduleGridParams.query.hasContract" clearable placeholder="全部">
@@ -39,7 +38,7 @@
       </template>
 
       <template #data>
-        <el-table :data="scheduleGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
+        <el-table :data="scheduleGrid.rows" border height="100%" highlight-current-row row-key="id" >
           <el-table-column v-slot="{row}" label="合同" width="150">
             <div class="h-[4em]">
               <div class="font-semibold">
@@ -130,6 +129,7 @@ import PurchaseContractDetailLink from "@/application/view/component/purchase/Pu
 import utils from "@/framework/util/Utils.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
+import AppDateRange from "@/framework/component/AppDateRange.vue";
 
 const scheduleGrid = useDataGrid<MaterialScheduleDto>();
 const scheduleGridParams = useDataGridParams<MaterialScheduleQuery>({})
