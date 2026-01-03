@@ -135,7 +135,6 @@
           </el-form>
         </div>
       </app-panel>
-
       <bulk-order-items :key="bulkOrderDetail.data!.id + '-' + bulkOrderDetail.data!.version" :bulk-order="bulkOrderDetail.data!" @saved="loadBulkOrder()"/>
       <bulk-order-samples :bulk-order="bulkOrderDetail.data!" @saved="loadBulkOrder()"/>
     </div>

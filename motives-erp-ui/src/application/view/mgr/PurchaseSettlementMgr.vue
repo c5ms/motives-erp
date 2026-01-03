@@ -69,9 +69,7 @@
     </app-grid-view>
   </app-page>
 
-  <app-page v-if="id" animated use-scroll>
-    <purchase-settlement-edit :id="id!"/>
-  </app-page>
+  <purchase-settlement-edit v-if="id" :id="id!"/>
 </template>
 
 <script lang="ts" setup>

@@ -108,9 +108,7 @@
     </app-editor-view>
   </app-editor-window>
 
-  <app-page v-if="id" animated use-scroll>
-    <bulk-order-edit :id="id!" @deleted="backToList"/>
-  </app-page>
+  <bulk-order-edit v-if="id" :id="id!" @deleted="backToList"/>
 </template>
 
 <script lang="ts" setup>

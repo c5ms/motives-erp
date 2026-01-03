@@ -77,9 +77,7 @@
   </app-editor-window>
 
   <!-- 报价单编辑页面 -->
-  <app-page v-if="!!id" animated use-scroll>
-    <bulk-quotation-edit :id="id" @deleted="backToList"/>
-  </app-page>
+  <bulk-quotation-edit v-if="id" :id="id" @deleted="backToList"/>
 </template>
 
 <script lang="ts" setup>

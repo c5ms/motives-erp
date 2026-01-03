@@ -76,9 +76,7 @@
     </app-editor-view>
   </app-editor-window>
 
-  <app-page v-if="!!id" animated use-scroll>
-    <bulk-plan-edit :id="id" @deleted="backToList"/>
-  </app-page>
+  <bulk-plan-edit v-if="id" :id="id" @deleted="backToList"/>
 </template>
 
 <script lang="ts" setup>
