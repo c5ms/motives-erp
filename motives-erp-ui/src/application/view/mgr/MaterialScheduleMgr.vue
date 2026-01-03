@@ -119,7 +119,7 @@ import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import SupplierSelect from "@/application/view/component/select/SupplierSelect.vue";
+import SupplierSelect from "@/application/view/component/support/SupplierSelect.vue";
 import {SystemFormats} from "@/application/common/const.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";

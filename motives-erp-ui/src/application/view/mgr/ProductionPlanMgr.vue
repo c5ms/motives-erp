@@ -102,7 +102,7 @@ import Notifier from "@/framework/util/Notifier.ts";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
-import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
+import CustomerSelect from "@/application/view/component/support/CustomerSelect.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";

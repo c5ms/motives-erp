@@ -121,7 +121,7 @@ import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
+import CustomerSelect from "@/application/view/component/support/CustomerSelect.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";

@@ -98,7 +98,7 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import BulkPlanEdit from "@/application/view/component/bulk/BulkPlanEdit.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
-import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
+import CustomerSelect from "@/application/view/component/support/CustomerSelect.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import {get} from "@vueuse/core";

@@ -105,7 +105,7 @@ import quotationUtils from "@/application/service/BulkQuotationService.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import BulkQuotationEdit from "@/application/view/component/bulk/BulkQuotationEdit.vue";
 import XEUtils from "xe-utils/ctor";
-import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
+import CustomerSelect from "@/application/view/component/support/CustomerSelect.vue";
 import {SystemFormats} from "@/application/common/const.ts";
 
 const quotationGrid = useDataGrid<BulkQuotationDto>();

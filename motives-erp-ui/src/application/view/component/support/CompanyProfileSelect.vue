@@ -26,7 +26,7 @@
 </template>
 
 <script setup lang="ts">
-import useCompanyProfileList from "@/application/view/component/select/store/CompanyProfileList.ts";
+import useCompanyProfileList from "@/application/view/component/support/store/CompanyProfileList.ts";
 import {onMounted} from "vue";
 import {Refresh} from "@icon-park/vue-next";
 import {get} from "@vueuse/core";

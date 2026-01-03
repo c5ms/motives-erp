@@ -58,7 +58,7 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import FactorySelect from "@/application/view/component/select/FactorySelect.vue";
+import FactorySelect from "@/application/view/component/support/FactorySelect.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";

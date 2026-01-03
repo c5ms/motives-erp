@@ -26,7 +26,7 @@
 </template>
 
 <script setup lang="ts">
-import useFactoryList from "@/application/view/component/select/store/FactoryList.ts"
+import useFactoryList from "@/application/view/component/support/store/FactoryList.ts"
 import {onMounted} from "vue";
 import {Refresh} from "@icon-park/vue-next";
 import {get} from "@vueuse/core";

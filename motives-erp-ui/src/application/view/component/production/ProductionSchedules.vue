@@ -1,6 +1,6 @@
 <template>
   <div class="p-1 h-full flex flex-col space-y-1">
-    <bulk-order-summary :bulk-order="props.plan.bulkOrder!" :customer="props.plan.customer"/>
+    <bulk-order-cell :bulk-order="props.plan.bulkOrder!" :customer="props.plan.customer"/>
 
     <div class="flex justify-center items-center space-x-1 border p-1 border-gray-200 bg-blue-50 w-full">
       <div class="w-12">
@@ -111,7 +111,7 @@ import {computed, onMounted, ref, useTemplateRef} from "vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import type {FormInstance} from "element-plus";
-import FactorySelect from "@/application/view/component/select/FactorySelect.vue";
+import FactorySelect from "@/application/view/component/support/FactorySelect.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
@@ -122,7 +122,7 @@ import ProductionPlanService from "@/application/service/ProductionPlanService.t
 import productionPlanApi from "@/application/api/productionPlanApi.ts";
 import utils from "@/framework/util/Utils.ts";
 import ProductionScheduleItemStatLine from "./ProductionScheduleItemStatLine.vue";
-import BulkOrderSummary from "@/application/view/component/bulk/BulkOrderSummary.vue";
+import BulkOrderCell from "@/application/view/component/support/BulkOrderCell.vue";
 
 const props = defineProps<{
   plan: ProductionPlanDto;

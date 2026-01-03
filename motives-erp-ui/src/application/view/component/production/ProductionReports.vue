@@ -1,6 +1,6 @@
 <template>
   <div class="p-1 h-full flex flex-col space-y-1">
-    <bulk-order-summary :bulk-order="props.plan.bulkOrder!" :customer="props.plan.customer"/>
+    <bulk-order-cell :bulk-order="props.plan.bulkOrder!" :customer="props.plan.customer"/>
 
     <div class="flex justify-center items-center space-x-1 border p-1 border-gray-200 bg-blue-50 w-full">
       <div class="w-12">
@@ -98,7 +98,7 @@ import AppTag from "@/framework/component/AppTag.vue";
 import productionPlanApi from "@/application/api/productionPlanApi.ts";
 import dayjs from "dayjs";
 import {MagicStick} from "@element-plus/icons-vue";
-import BulkOrderSummary from "@/application/view/component/bulk/BulkOrderSummary.vue";
+import BulkOrderCell from "@/application/view/component/support/BulkOrderCell.vue";
 
 const props = defineProps<{
   plan: ProductionPlanDto;

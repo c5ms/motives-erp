@@ -209,7 +209,7 @@ import XEUtils from "xe-utils/ctor";
 import MaterialService from "@/application/service/MaterialService.ts";
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 import MaterialStatus from "@/application/model/enums/MaterialStatus.ts";
-import SupplierSelect from "@/application/view/component/select/SupplierSelect.vue";
+import SupplierSelect from "@/application/view/component/support/SupplierSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import MaterialPrices from "@/application/view/component/material/MaterialPrices.vue";
 

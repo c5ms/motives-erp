@@ -160,7 +160,7 @@ import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import XEUtils from "xe-utils/ctor";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import MaterialSelect from "@/application/view/component/select/MaterialSelect.vue";
+import MaterialSelect from "@/application/view/component/support/MaterialSelect.vue";
 import type MaterialDto from "@/application/model/dto/MaterialDto.ts";
 import {computed} from "vue";
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";

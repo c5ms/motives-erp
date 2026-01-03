@@ -55,7 +55,7 @@ import Notifier from "@/framework/util/Notifier.ts";
 import productionContractApi from "@/application/api/productionContractApi.ts";
 import sysFileApi from "@/application/api/sysFileApi.ts";
 import {printHtml} from "@/framework/util/UseHtmlPrint.ts";
-import ClauseSelect from "@/application/view/component/select/ClauseSelect.vue";
+import ClauseSelect from "@/application/view/component/support/ClauseSelect.vue";
 import RichTextEditor from "@/application/view/component/common/RichTextEditor.vue";
 import AppHtmlRender from "@/framework/component/AppHtmlRender.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";

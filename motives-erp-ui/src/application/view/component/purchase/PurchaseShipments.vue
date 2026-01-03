@@ -73,7 +73,7 @@ import purchaseShipmentApi from "@/application/api/purchaseShipmentApi.ts";
 import type {PurchaseShipmentDto} from "@/application/model/dto/PurchaseShipmentDto";
 import {onMounted, ref} from "vue";
 import Notifier from "@/framework/util/Notifier.ts";
-import FactorySelect from "@/application/view/component/select/FactorySelect.vue";
+import FactorySelect from "@/application/view/component/support/FactorySelect.vue";
 import AppTag from "@/framework/component/AppTag.vue";
 import utils from "@/framework/util/Utils.ts";
 import {SystemFormats} from "@/application/common/const.ts";

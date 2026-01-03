@@ -101,7 +101,7 @@
           </div>
         </el-tab-pane>
         <el-tab-pane label="合同汇总">
-          <purchase-contract-summary v-if="contractDetail.data" :entry-list="contractDetail.data.entries || []"  :currency="contractDetail.data.currency"/>
+          <purchase-contract-cell v-if="contractDetail.data" :entry-list="contractDetail.data.entries || []"  :currency="contractDetail.data.currency"/>
         </el-tab-pane>
         <el-tab-pane label="合同文件">
           <purchase-contract-file v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
@@ -130,14 +130,14 @@ import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import PurchaseContractService from "@/application/service/PurchaseContractService.ts";
-import SupplierSelect from "@/application/view/component/select/SupplierSelect.vue";
-import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
-import CompanyProfileSelect from "@/application/view/component/select/CompanyProfileSelect.vue";
+import SupplierSelect from "@/application/view/component/support/SupplierSelect.vue";
+import CustomerSelect from "@/application/view/component/support/CustomerSelect.vue";
+import CompanyProfileSelect from "@/application/view/component/support/CompanyProfileSelect.vue";
 import utils from "@/framework/util/Utils.ts";
 import type CompanyProfileDto from "@/application/model/dto/CompanyProfileDto.ts";
 import PurchaseContractItems from "@/application/view/component/purchase/PurchaseContractItems.vue";
 import PurchaseContractFile from "@/application/view/component/purchase/PurchaseContractFile.vue";
-import PurchaseContractSummary from "@/application/view/component/purchase/PurchaseContractSummary.vue";
+import PurchaseContractCell from "@/application/view/component/support/PurchaseContractCell.vue";
 
 const props = defineProps<{
   id: number;

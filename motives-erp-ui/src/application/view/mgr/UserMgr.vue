@@ -232,7 +232,7 @@ import type {DingUserQuery} from "@/application/model/query/DingUserQuery.ts";
 import type {DingUserDto} from "@/application/model/dto/DingUserDto.ts";
 import dingUserApi from "@/application/api/dingUserApi.ts";
 import UserImportDialog from "@/application/view/component/user/UserImportDialog.vue";
-import DeptSelect from "@/application/view/component/select/DeptSelect.vue";
+import DeptSelect from "@/application/view/component/support/DeptSelect.vue";
 
 const userEditor = useDataEditor<DingUserDto>();
 const userGridQuery = useDataGridParams<DingUserQuery>({})

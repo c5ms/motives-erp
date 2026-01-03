@@ -29,7 +29,7 @@
 </template>
 
 <script setup lang="ts">
-import useMaterialList from "@/application/view/component/select/store/MaterialList.ts"
+import useMaterialList from "@/application/view/component/support/store/MaterialList.ts"
 import {computed, onMounted, watch} from "vue";
 import {Refresh} from "@icon-park/vue-next";
 import {get} from "@vueuse/core";

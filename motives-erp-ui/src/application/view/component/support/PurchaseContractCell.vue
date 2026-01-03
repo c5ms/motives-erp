@@ -4,7 +4,7 @@
       <el-table :data="entryList" border empty-text="暂无条目数据" native-scrollbar row-key="id" show-overflow-tooltip :showHeader="false">
 
         <el-table-column label="订单" min-width="300" v-slot="{row}">
-          <bulk-order-summary :bulk-order="row.bulkOrder"/>
+          <bulk-order-cell :bulk-order="row.bulkOrder"/>
         </el-table-column>
         <el-table-column label="品名" min-width="220" align="left" v-slot="{row}">
           <div v-if="row.material" class="text-sm space-y-0.5 grid grid-cols-1">
@@ -54,16 +54,14 @@
 </template>
 
 <script setup lang="ts">
-import {FileText, List} from "@icon-park/vue-next";
+import {List} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import BulkOrderSummary from "@/application/view/component/bulk/BulkOrderSummary.vue";
-import type {PurchaseContractEntryDto} from "@/application/model/dto/PurchaseContractEntryDto";
-import type {PurchaseContractItemFeeDto} from "@/application/model/dto/PurchaseContractItemFeeDto.ts";
+import BulkOrderCell from "@/application/view/component/support/BulkOrderCell.vue";
+import type {PurchaseContractEntryDto} from "@/application/model/dto/PurchaseContractEntryDto.ts";
 import utils from "@/framework/util/Utils.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import {SystemDefaults} from "@/application/common/const.ts";
-import BulkOrderDetailLink from "@/application/view/component/bulk/BulkOrderDetailLink.vue";
 
 const props = defineProps<{
   entryList?: Array<PurchaseContractEntryDto>;

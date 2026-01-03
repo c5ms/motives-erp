@@ -28,16 +28,6 @@ public class BulkMaterialService {
 
     private final MaterialPlanManager materialPlanManager;
 
-    /**
-     * 保存物料列表
-     * <p>
-     * 注意：只有 DRAFT 或 CANCELED 状态的物料才能修改，CONFIRMED 状态的物料不允许修改。
-     * 因此修改物料不会影响已生成的物料计划，物料计划只在物料确认（confirmMaterial）时生成。
-     *
-     * @param planId       执行计划ID
-     * @param materialDtos 物料DTO列表
-     * @return 保存后的物料列表
-     */
     @Transactional(rollbackFor = Exception.class)
     public List<BulkMaterial> saveMaterials(Long planId, List<BulkMaterialDto> materialDtos) {
         var plan = bulkPlanRepository.require(planId);
@@ -119,7 +109,7 @@ public class BulkMaterialService {
 
         for (BulkMaterial material : materials) {
             var hasAnyMaterialSchedule = materialScheduleRepository.existsByBulkMaterialId(material.getId());
-            AssertionUtils.mustNot(hasAnyMaterialSchedule, "该物料下有未完成物料采购计划，请取消这些计划后再删除物料！");
+            AssertionUtils.mustNot(hasAnyMaterialSchedule, "该物料下有物料采购计划，请取消这些计划后再删除物料！");
             bulkMaterialRepository.delete(material);
             materialPlanManager.removeFor(material);
         }
@@ -144,8 +134,10 @@ public class BulkMaterialService {
 
     @Transactional(rollbackFor = Exception.class)
     public BulkMaterial revokeMaterial(Long materialId) {
-        var material = bulkMaterialRepository.require(materialId);
+        var hasAnyMaterialSchedule = materialScheduleRepository.existsByBulkMaterialId(materialId);
+        AssertionUtils.mustNot(hasAnyMaterialSchedule, "该物料下有物料采购计划，请取消这些计划后再取消物料！");
 
+        var material = bulkMaterialRepository.require(materialId);
         material.revoke();
         bulkMaterialRepository.save(material);
 

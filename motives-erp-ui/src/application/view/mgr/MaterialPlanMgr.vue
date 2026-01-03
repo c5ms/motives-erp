@@ -44,10 +44,10 @@
           </el-table-column>
           <el-table-column align="center" label="ID" prop="id" width="60"/>
           <el-table-column v-slot="{row}" label="订单">
-            <bulk-order-summary :bulk-order="row.bulkOrder" :customer="row.customer"/>
+            <bulk-order-cell :bulk-order="row.bulkOrder" :customer="row.customer"/>
           </el-table-column>
           <el-table-column v-slot="{row}" label="物料">
-            <material-plan-summary :plan="row"/>
+            <material-plan-cell :plan="row"/>
           </el-table-column>
           <el-table-column v-slot="{row}" label="采购进度" width="300">
             <div class=" rounded p-2 bg-blue-50 border border-gray-300">
@@ -87,7 +87,7 @@ import Notifier from "@/framework/util/Notifier.ts";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
-import CustomerSelect from "@/application/view/component/select/CustomerSelect.vue";
+import CustomerSelect from "@/application/view/component/support/CustomerSelect.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import materialPlanApi from "@/application/api/materialPlanApi.ts";
@@ -98,8 +98,8 @@ import AppIcon from "@/framework/component/AppIcon.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import MaterialSchedules from "@/application/view/component/material/MaterialSchedules.vue";
 import AppTag from "@/framework/component/AppTag.vue";
-import BulkOrderSummary from "@/application/view/component/bulk/BulkOrderSummary.vue";
-import MaterialPlanSummary from "@/application/view/component/material/MaterialPlanSummary.vue";
+import BulkOrderCell from "@/application/view/component/support/BulkOrderCell.vue";
+import MaterialPlanCell from "@/application/view/component/support/MaterialPlanCell.vue";
 
 const materialPlanGrid = useDataGrid<MaterialPlanDto>();
 const materialPlanGridParams = useDataGridParams<MaterialPlanQuery>({});

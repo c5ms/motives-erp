@@ -28,7 +28,7 @@
 </template>
 
 <script setup lang="ts">
-import useCustomerList from "@/application/view/component/select/store/CustomerList.ts"
+import useCustomerList from "@/application/view/component/support/store/CustomerList.ts"
 import {onMounted} from "vue";
 import {Refresh} from "@icon-park/vue-next";
 import {get} from "@vueuse/core";
