@@ -288,9 +288,9 @@ const handleDisable = async (supplier: SupplierDto) => {
   try {
     supplierEditor.startWriting();
     const resp = await supplierApi.disable(supplier.id!);
-    supplierEditor.addSuccess("已停用");
-    supplierEditor.merge(resp);
-    Notifier.messageSuccess("已停用");
+      supplierEditor.addSuccess("已停用");
+      supplierEditor.merge(resp);
+      Notifier.messageSuccess("已停用");
     await querySupplier();
   } finally {
     supplierEditor.finishWriting();
@@ -305,9 +305,9 @@ const handleSubmit = async (supplier: SupplierDto) => {
   try {
     supplierEditor.startWriting();
     const resp = await supplierApi.submit(supplier.id!);
-    supplierEditor.addSuccess("已提交");
-    supplierEditor.merge(resp);
-    Notifier.messageSuccess("已提交");
+      supplierEditor.addSuccess("已提交");
+      supplierEditor.merge(resp);
+      Notifier.messageSuccess("已提交");
     await querySupplier();
   } catch (e) {
     supplierEditor.addError(e as Error);
@@ -324,9 +324,9 @@ const handleEnable = async (supplier: SupplierDto) => {
   try {
     supplierEditor.startWriting();
     const resp = await supplierApi.enable(supplier.id!);
-    supplierEditor.addSuccess("已启用");
-    supplierEditor.merge(resp);
-    Notifier.messageSuccess("已启用");
+      supplierEditor.addSuccess("已启用");
+      supplierEditor.merge(resp);
+      Notifier.messageSuccess("已启用");
     await querySupplier();
   } finally {
     supplierEditor.finishWriting();

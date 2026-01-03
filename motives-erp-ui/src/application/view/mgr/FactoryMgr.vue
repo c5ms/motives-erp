@@ -268,9 +268,9 @@ const handleDisable = async (factory: FactoryDto) => {
   try {
     factoryEditor.startWriting();
     const resp = await factoryApi.disable(factory.id!);
-    factoryEditor.addSuccess("已停用");
-    factoryEditor.merge(resp);
-    Notifier.messageSuccess("已停用");
+      factoryEditor.addSuccess("已停用");
+      factoryEditor.merge(resp);
+      Notifier.messageSuccess("已停用");
     await queryFactory();
   } finally {
     factoryEditor.finishWriting();
@@ -285,12 +285,12 @@ const handleSubmit = async (factory: FactoryDto) => {
   try {
     factoryEditor.startWriting();
     const resp = await factoryApi.submit(factory.id!);
-    factoryEditor.addSuccess("已提交");
-    factoryEditor.merge(resp);
-    Notifier.messageSuccess("已提交");
+      factoryEditor.addSuccess("已提交");
+      factoryEditor.merge(resp);
+      Notifier.messageSuccess("已提交");
     await queryFactory();
   } catch (e) {
-    factoryEditor.addError(e as Error);
+      factoryEditor.addError(e as Error);
   } finally {
     factoryEditor.finishWriting();
   }
@@ -304,9 +304,9 @@ const handleEnable = async (factory: FactoryDto) => {
   try {
     factoryEditor.startWriting();
     const resp = await factoryApi.enable(factory.id!);
-    factoryEditor.addSuccess("已启用");
-    factoryEditor.merge(resp);
-    Notifier.messageSuccess("已启用");
+      factoryEditor.addSuccess("已启用");
+      factoryEditor.merge(resp);
+      Notifier.messageSuccess("已启用");
     await queryFactory();
   } finally {
     factoryEditor.finishWriting();

@@ -31,6 +31,9 @@ public class BulkOrderVo {
     @Schema(description = "款号")
     private String styleNo;
 
+    @Schema(description = "款号描述")
+    private String styleDescription;
+
     @Schema(description = "订单日期")
     private LocalDate orderDate;
 

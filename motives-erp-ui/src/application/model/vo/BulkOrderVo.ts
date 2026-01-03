@@ -4,6 +4,7 @@ export default interface BulkOrderVo {
   customerOrderNo?: string;
   customerOrderItemNo?: string;
   styleNo?: string;
+  styleDescription?: string;
   orderDate?: string;
   deliveryDate?: string;
   totalQuantity?: number;
