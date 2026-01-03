@@ -240,12 +240,9 @@ const handleDisable = async (thirdCompany: ThirdCompanyDto) => {
   try {
     thirdCompanyEditor.startWriting();
     const resp = await thirdCompanyApi.disable(thirdCompany.id!);
-    if (thirdCompanyEditor.isVisible && thirdCompanyEditor.data.id === thirdCompany.id) {
-      thirdCompanyEditor.addSuccess("已禁用");
-      thirdCompanyEditor.merge(resp);
-    } else {
-      Notifier.messageSuccess("已禁用");
-    }
+    thirdCompanyEditor.addSuccess("已禁用");
+    thirdCompanyEditor.merge(resp);
+    Notifier.messageSuccess("已禁用");
     await queryThirdCompany();
   } finally {
     thirdCompanyEditor.finishWriting();
@@ -260,12 +257,9 @@ const handleEnable = async (thirdCompany: ThirdCompanyDto) => {
   try {
     thirdCompanyEditor.startWriting();
     const resp = await thirdCompanyApi.enable(thirdCompany.id!);
-    if (thirdCompanyEditor.isVisible && thirdCompanyEditor.data.id === thirdCompany.id) {
-      thirdCompanyEditor.addSuccess("已启用");
-      thirdCompanyEditor.merge(resp);
-    } else {
-      Notifier.messageSuccess("已启用");
-    }
+    thirdCompanyEditor.addSuccess("已启用");
+    thirdCompanyEditor.merge(resp);
+    Notifier.messageSuccess("已启用");
     await queryThirdCompany();
   } finally {
     thirdCompanyEditor.finishWriting();
@@ -280,19 +274,12 @@ const handleSubmit = async (thirdCompany: ThirdCompanyDto) => {
   try {
     thirdCompanyEditor.startWriting();
     const resp = await thirdCompanyApi.submit(thirdCompany.id!);
-    if (thirdCompanyEditor.isVisible && thirdCompanyEditor.data.id === thirdCompany.id) {
-      thirdCompanyEditor.addSuccess("已提交");
-      thirdCompanyEditor.merge(resp);
-    } else {
-      Notifier.messageSuccess("已提交");
-    }
+    thirdCompanyEditor.addSuccess("已提交");
+    thirdCompanyEditor.merge(resp);
+    Notifier.messageSuccess("已提交");
     await queryThirdCompany();
   } catch (e) {
-    if (thirdCompanyEditor.isVisible && thirdCompanyEditor.data.id === thirdCompany.id) {
-      thirdCompanyEditor.addError(e as Error);
-    } else {
-      Notifier.messageError(e as Error);
-    }
+    thirdCompanyEditor.addError(e as Error);
   } finally {
     thirdCompanyEditor.finishWriting();
   }

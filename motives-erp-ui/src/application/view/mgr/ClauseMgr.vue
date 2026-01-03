@@ -155,12 +155,9 @@ const handleSubmit = async (clause: ClauseDto) => {
   try {
     clauseEditor.startWriting();
     const resp = await clauseApi.submit(clause.id!);
-    if (clauseEditor.isVisible && clauseEditor.data.id === clause.id) {
-      clauseEditor.addSuccess("已提交");
-      clauseEditor.merge(resp);
-    } else {
-      Notifier.messageSuccess("已提交");
-    }
+    clauseEditor.addSuccess("已提交");
+    clauseEditor.merge(resp);
+    Notifier.messageSuccess("已提交");
     await queryClause();
   } catch (e) {
     clauseEditor.addError(e as Error);
@@ -177,12 +174,9 @@ const handleEnable = async (clause: ClauseDto) => {
   try {
     clauseEditor.startWriting();
     const resp = await clauseApi.enable(clause.id!);
-    if (clauseEditor.isVisible && clauseEditor.data.id === clause.id) {
-      clauseEditor.addSuccess("已启用");
-      clauseEditor.merge(resp);
-    } else {
-      Notifier.messageSuccess("已启用");
-    }
+    clauseEditor.addSuccess("已启用");
+    clauseEditor.merge(resp);
+    Notifier.messageSuccess("已启用");
     await queryClause();
   } finally {
     clauseEditor.finishWriting();
@@ -197,12 +191,9 @@ const handleDisable = async (clause: ClauseDto) => {
   try {
     clauseEditor.startWriting();
     const resp = await clauseApi.disable(clause.id!);
-    if (clauseEditor.isVisible && clauseEditor.data.id === clause.id) {
-      clauseEditor.addSuccess("已禁用");
-      clauseEditor.merge(resp);
-    } else {
-      Notifier.messageSuccess("已禁用");
-    }
+    clauseEditor.addSuccess("已禁用");
+    clauseEditor.merge(resp);
+    Notifier.messageSuccess("已禁用");
     await queryClause();
   } finally {
     clauseEditor.finishWriting();

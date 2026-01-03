@@ -245,12 +245,9 @@ const handleDisable = async (logisticsCompany: LogisticsCompanyDto) => {
   try {
     logisticsCompanyEditor.startWriting();
     const resp = await logisticsCompanyApi.disable(logisticsCompany.id!);
-    if (logisticsCompanyEditor.isVisible && logisticsCompanyEditor.data.id === logisticsCompany.id) {
-      logisticsCompanyEditor.addSuccess("已禁用");
-      logisticsCompanyEditor.merge(resp);
-    } else {
-      Notifier.messageSuccess("已禁用");
-    }
+    logisticsCompanyEditor.addSuccess("已禁用");
+    logisticsCompanyEditor.merge(resp);
+    Notifier.messageSuccess("已禁用");
     await queryLogisticsCompany();
   } finally {
     logisticsCompanyEditor.finishWriting();
@@ -265,12 +262,9 @@ const handleEnable = async (logisticsCompany: LogisticsCompanyDto) => {
   try {
     logisticsCompanyEditor.startWriting();
     const resp = await logisticsCompanyApi.enable(logisticsCompany.id!);
-    if (logisticsCompanyEditor.isVisible && logisticsCompanyEditor.data.id === logisticsCompany.id) {
-      logisticsCompanyEditor.addSuccess("已启用");
-      logisticsCompanyEditor.merge(resp);
-    } else {
-      Notifier.messageSuccess("已启用");
-    }
+    logisticsCompanyEditor.addSuccess("已启用");
+    logisticsCompanyEditor.merge(resp);
+    Notifier.messageSuccess("已启用");
     await queryLogisticsCompany();
   } finally {
     logisticsCompanyEditor.finishWriting();
@@ -285,19 +279,12 @@ const handleSubmit = async (logisticsCompany: LogisticsCompanyDto) => {
   try {
     logisticsCompanyEditor.startWriting();
     const resp = await logisticsCompanyApi.submit(logisticsCompany.id!);
-    if (logisticsCompanyEditor.isVisible && logisticsCompanyEditor.data.id === logisticsCompany.id) {
-      logisticsCompanyEditor.addSuccess("已提交");
-      logisticsCompanyEditor.merge(resp);
-    } else {
-      Notifier.messageSuccess("已提交");
-    }
+    logisticsCompanyEditor.addSuccess("已提交");
+    logisticsCompanyEditor.merge(resp);
+    Notifier.messageSuccess("已提交");
     await queryLogisticsCompany();
   } catch (e) {
-    if (logisticsCompanyEditor.isVisible && logisticsCompanyEditor.data.id === logisticsCompany.id) {
-      logisticsCompanyEditor.addError(e as Error);
-    } else {
-      Notifier.messageError(e as Error);
-    }
+    logisticsCompanyEditor.addError(e as Error);
   } finally {
     logisticsCompanyEditor.finishWriting();
   }

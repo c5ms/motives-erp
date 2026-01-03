@@ -256,9 +256,7 @@ const deleteCustomer = async (customer: CustomerDto) => {
     await customerApi.delete(customer.id);
     await queryCustomer();
     customerEditor.addWarning("客户已删除");
-    if (customerEditor.isVisible && customerEditor.data.id === customer.id) {
-      customerEditor.close();
-    }
+    customerEditor.close();
   } finally {
     customerEditor.finishWriting();
   }
@@ -274,6 +272,7 @@ const handleSubmit = async (customer: CustomerDto) => {
     const resp = await customerApi.submit(customer.id);
     customerEditor.addSuccess("已提交");
     customerEditor.merge(resp);
+    Notifier.messageSuccess("已提交");
     await queryCustomer();
   } catch (e) {
     customerEditor.addError(e as Error);
@@ -290,12 +289,9 @@ const handleEnable = async (customer: CustomerDto) => {
   try {
     customerEditor.startWriting();
     const resp = await customerApi.enable(customer.id);
-    if (customerEditor.isVisible && customerEditor.data.id === customer.id) {
-      customerEditor.addSuccess("已启用");
-      customerEditor.merge(resp);
-    } else {
-      Notifier.messageSuccess("已启用");
-    }
+    customerEditor.addSuccess("已启用");
+    customerEditor.merge(resp);
+    Notifier.messageSuccess("已启用");
     await queryCustomer();
   } finally {
     customerEditor.finishWriting();
@@ -310,12 +306,9 @@ const handleDisable = async (customer: CustomerDto) => {
   try {
     customerEditor.startWriting();
     const resp = await customerApi.disable(customer.id);
-    if (customerEditor.isVisible && customerEditor.data.id === customer.id) {
-      customerEditor.addSuccess("已禁用");
-      customerEditor.merge(resp);
-    } else {
-      Notifier.messageSuccess("已禁用");
-    }
+    customerEditor.addSuccess("已禁用");
+    customerEditor.merge(resp);
+    Notifier.messageSuccess("已禁用");
     await queryCustomer();
   } finally {
     customerEditor.finishWriting();

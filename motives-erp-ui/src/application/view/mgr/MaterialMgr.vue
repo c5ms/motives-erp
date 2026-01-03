@@ -285,9 +285,7 @@ const deleteMaterial = async (material: MaterialDto) => {
     await materialApi.delete(material.id);
     await queryMaterial();
     materialEditor.addWarning("物料已删除");
-    if (materialEditor.isVisible && materialEditor.data.id === material.id) {
-      materialEditor.close();
-    }
+    materialEditor.close();
   } catch (e) {
     materialEditor.addError(e as Error);
   } finally {
@@ -333,12 +331,9 @@ const handleSubmit = async (material: MaterialDto) => {
   try {
     materialEditor.startWriting();
     const resp = await materialApi.submit(material.id!);
-    if (materialEditor.isVisible && materialEditor.data.id === material.id) {
-      materialEditor.addSuccess("已提交");
-      materialEditor.merge(resp);
-    } else {
-      Notifier.messageSuccess("已提交");
-    }
+    materialEditor.addSuccess("已提交");
+    materialEditor.merge(resp);
+    Notifier.messageSuccess("已提交");
     await queryMaterial();
   } catch (e) {
     materialEditor.addError(e as Error);
@@ -355,12 +350,9 @@ const handleEnable = async (material: MaterialDto) => {
   try {
     materialEditor.startWriting();
     const resp = await materialApi.enable(material.id!);
-    if (materialEditor.isVisible && materialEditor.data.id === material.id) {
-      materialEditor.addSuccess("已启用");
-      materialEditor.merge(resp);
-    } else {
-      Notifier.messageSuccess("已启用");
-    }
+    materialEditor.addSuccess("已启用");
+    materialEditor.merge(resp);
+    Notifier.messageSuccess("已启用");
     await queryMaterial();
   } finally {
     materialEditor.finishWriting();
@@ -375,12 +367,9 @@ const handleDisable = async (material: MaterialDto) => {
   try {
     materialEditor.startWriting();
     const resp = await materialApi.disable(material.id!);
-    if (materialEditor.isVisible && materialEditor.data.id === material.id) {
-      materialEditor.addSuccess("已禁用");
-      materialEditor.merge(resp);
-    } else {
-      Notifier.messageSuccess("已禁用");
-    }
+    materialEditor.addSuccess("已禁用");
+    materialEditor.merge(resp);
+    Notifier.messageSuccess("已禁用");
     await queryMaterial();
   } finally {
     materialEditor.finishWriting();

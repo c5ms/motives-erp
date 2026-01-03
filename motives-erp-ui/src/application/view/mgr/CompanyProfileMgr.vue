@@ -185,12 +185,9 @@ const handleSubmit = async (companyProfile: CompanyProfileDto) => {
   try {
     companyProfileEditor.startWriting();
     const resp = await companyProfileApi.submit(companyProfile.id!);
-    if (companyProfileEditor.isVisible && companyProfileEditor.data.id === companyProfile.id) {
-      companyProfileEditor.addSuccess("已提交");
-      companyProfileEditor.merge(resp);
-    } else {
-      Notifier.messageSuccess("已提交");
-    }
+    companyProfileEditor.addSuccess("已提交");
+    companyProfileEditor.merge(resp);
+    Notifier.messageSuccess("已提交");
     await queryCompanyProfile();
   } catch (e) {
     companyProfileEditor.addError(e as Error);
@@ -207,12 +204,9 @@ const handleEnable = async (companyProfile: CompanyProfileDto) => {
   try {
     companyProfileEditor.startWriting();
     const resp = await companyProfileApi.enable(companyProfile.id!);
-    if (companyProfileEditor.isVisible && companyProfileEditor.data.id === companyProfile.id) {
-      companyProfileEditor.addSuccess("已启用");
-      companyProfileEditor.merge(resp);
-    } else {
-      Notifier.messageSuccess("已启用");
-    }
+    companyProfileEditor.addSuccess("已启用");
+    companyProfileEditor.merge(resp);
+    Notifier.messageSuccess("已启用");
     await queryCompanyProfile();
   } finally {
     companyProfileEditor.finishWriting();
@@ -227,12 +221,9 @@ const handleDisable = async (companyProfile: CompanyProfileDto) => {
   try {
     companyProfileEditor.startWriting();
     const resp = await companyProfileApi.disable(companyProfile.id!);
-    if (companyProfileEditor.isVisible && companyProfileEditor.data.id === companyProfile.id) {
-      companyProfileEditor.addSuccess("已禁用");
-      companyProfileEditor.merge(resp);
-    } else {
-      Notifier.messageSuccess("已禁用");
-    }
+    companyProfileEditor.addSuccess("已禁用");
+    companyProfileEditor.merge(resp);
+    Notifier.messageSuccess("已禁用");
     await queryCompanyProfile();
   } finally {
     companyProfileEditor.finishWriting();
