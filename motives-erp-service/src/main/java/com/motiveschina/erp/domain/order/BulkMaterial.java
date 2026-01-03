@@ -17,6 +17,7 @@ import org.apache.commons.lang3.Strings;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Entity
@@ -230,7 +231,9 @@ public class BulkMaterial extends AbstractDomainRoot {
             if (CollectionUtils.isEmpty(this.consumptions)) {
                 return false;
             }
-            return this.consumptions.stream().anyMatch(c -> NumberUtil.isGreater(c.getMaterialConsumption(), BigDecimal.ZERO));
+            return this.consumptions.stream()
+                .map(BulkMaterialConsumption::getMaterialConsumption)
+                .anyMatch(c -> Objects.nonNull(c) && NumberUtil.isGreater(c, BigDecimal.ZERO));
         }
         if (null == this.consumption) {
             return false;

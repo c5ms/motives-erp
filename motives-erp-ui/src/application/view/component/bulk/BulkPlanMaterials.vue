@@ -8,12 +8,18 @@
       </div>
     </template>
     <template #buttons>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing" :disabled="BulkPlanService.isClosed(props.plan)">保存全部</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消修改</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addFabric()" :disabled="BulkPlanService.isClosed(props.plan)">添加面料</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addAccessory()" :disabled="BulkPlanService.isClosed(props.plan)">添加辅料</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="ImportAndExport">同款导入（开发中）</el-button>
-      <el-button type="success" :loading="loading.isLoading" :icon="CheckOne" @click="handleSubmitMrp" :disabled="BulkPlanService.isClosed(props.plan)">提交</el-button>
+      <div class="space-x-1 inline-block">
+        <el-button-group>
+          <el-button type="primary" :loading="loading.isLoading" :icon="Save" @click="saveAll()" v-if="isAnyEditing" :disabled="BulkPlanService.isClosed(props.plan)">保存全部</el-button>
+          <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消修改</el-button>
+        </el-button-group>
+        <el-button-group>
+          <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addFabric()" :disabled="BulkPlanService.isClosed(props.plan)">添加面料</el-button>
+          <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addAccessory()" :disabled="BulkPlanService.isClosed(props.plan)">添加辅料</el-button>
+          <el-button type="primary" :loading="loading.isLoading" :icon="ImportAndExport" disabled>同款导入</el-button>
+        </el-button-group>
+        <el-button type="success" :loading="loading.isLoading" :icon="CheckOne" @click="handleSubmitMaterials" :disabled="BulkPlanService.isClosed(props.plan)">提交</el-button>
+      </div>
     </template>
     <el-table :data="editableItems" border empty-text="暂无物料项目" :row-class-name="getRowClass" @row-dblclick="(row:EditableItem<BulkMaterialDto>)=>{ handleStartEdit(row)}" native-scrollbar key="item.id">
       <el-table-column label="#" width="60" prop="item.id" :formatter="appGridFormatter.onEmpty('新')" fixed="left" v-slot="{row}">
@@ -132,7 +138,7 @@
         <div>
           <app-array-editor-state :item="row"/>
           <el-button-group>
-            <el-button type="success" :icon="CheckOne" @click="handleConfirmMaterial(row)" :loading="loading.isLoading" v-if="!isAnyEditing && BulkMaterialService.canSubmit(row.item)" :disabled="BulkPlanService.isClosed(props.plan)"/>
+            <el-button type="success" :icon="CheckOne" @click="handleConfirmMaterial(row)" :loading="loading.isLoading" v-if="!isAnyEditing && BulkMaterialService.canSubmit(row.item)" :disabled=" BulkPlanService.isClosed(props.plan)"/>
             <el-button type="warning" :icon="CloseOne" @click="handleRevokeMaterial(row)" :loading="loading.isLoading" v-if="!isAnyEditing && BulkMaterialService.canRevoke(row.item)" :disabled="BulkPlanService.isClosed(props.plan)"/>
             <el-button type="danger" :icon="Delete" @click="handleDeleteMaterial(row)" :disabled="!BulkMaterialService.canDelete(row.item)"/>
           </el-button-group>
@@ -143,7 +149,7 @@
 </template>
 
 <script setup lang="ts">
-import {Back, Check, CheckOne, CloseOne, Delete, ImportAndExport, List, Plus} from "@icon-park/vue-next";
+import {Back, Check, CheckOne, CloseOne, Delete, ImportAndExport, List, Plus, Save} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import type BulkPlanDto from "@/application/model/dto/BulkPlanDto.ts";
 import type BulkMaterialDto from "@/application/model/dto/BulkMaterialDto.ts";
@@ -176,9 +182,6 @@ const props = defineProps<{
 
 const loading = useLoading()
 const emits = defineEmits(['saved', 'submitted'])
-const materials = computed(() => {
-  return props.plan.materials || []
-})
 
 const {
   markChanged,
@@ -187,13 +190,14 @@ const {
   endEdit,
   startEditAll,
   addItem,
+  deleteItem,
   getChangedItems,
   merge,
   restore,
   editableItems,
   isAnyEditing,
   isAnyChange
-} = useArrayEditor<BulkMaterialDto>(materials)
+} = useArrayEditor<BulkMaterialDto>(props.plan.materials)
 
 
 const cancelEdit = async () => {
@@ -228,7 +232,6 @@ const saveAll = async () => {
 }
 
 const handleSelectMat = (row: EditableItem<BulkMaterialDto>, mat: MaterialDto) => {
-  const oldMaterialId = row.item.materialId
   row.item.material = mat
   row.item.materialId = mat.id
   markChanged(row)
@@ -279,12 +282,21 @@ const handleStartEdit = (row: EditableItem<BulkMaterialDto>) => {
   startEdit(row)
 }
 
-const handleDeleteMaterial = (row: EditableItem<BulkMaterialDto>) => {
-  if (!BulkMaterialService.canDelete(row.item)) {
-    Notifier.messageWarning('只有草稿状态的物料可以删除')
+const handleDeleteMaterial = async (row: EditableItem<BulkMaterialDto>) => {
+  if (!row.item.id) {
+    deleteItem(row)
     return
   }
-  markDeleted(row)
+  try {
+    await Notifier.messageConfirm('确认删除该物料吗？')
+    loading.startLoading()
+    await bulkMaterialApi.deleteMaterials([row.item.id])
+    deleteItem(row)
+    Notifier.messageSuccess('物料删除成功')
+    emits('saved')
+  } finally {
+    loading.finishLoading()
+  }
 }
 
 const addFabric = () => {
@@ -299,18 +311,6 @@ const addFabric = () => {
   } as BulkMaterialDto);
 }
 
-const handleSubmitMrp = async () => {
-  try {
-    await Notifier.messageConfirm('确认提交物料需求吗？')
-    loading.startLoading()
-    await bulkPlanApi.submitMaterials(props.plan.id!)
-    Notifier.messageSuccess('物料需求计算完成')
-    emits('submitted')
-  } finally {
-    loading.finishLoading()
-  }
-}
-
 const addAccessory = () => {
   addItem({
     category: MaterialCategory.ACCESSORY.name,
@@ -321,6 +321,18 @@ const addAccessory = () => {
     acquireType: BulkMaterialAcquireType.SELF_PURCHASE.name,
     progress: BulkMaterialProgress.PENDING.name
   } as BulkMaterialDto);
+}
+
+const handleSubmitMaterials = async () => {
+  try {
+    await Notifier.messageConfirm('确认提交物料需求吗？')
+    loading.startLoading()
+    await bulkPlanApi.submitMaterials(props.plan.id!)
+    Notifier.messageSuccess('物料需求计算完成')
+    emits('submitted')
+  } finally {
+    loading.finishLoading()
+  }
 }
 
 const handleConfigColor = (row: EditableItem<BulkMaterialDto>, materialColor: string, garmentColor: string) => {

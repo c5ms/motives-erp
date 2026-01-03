@@ -108,6 +108,7 @@ public class BulkMaterialService {
             })
             .toList();
 
+        bulkMaterialRepository.saveAll(materials);
         bulkPlanRepository.save(plan);
         return materials;
     }
