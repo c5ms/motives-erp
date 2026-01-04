@@ -41,14 +41,21 @@
           <el-table-column label="加工数量" prop="quantity" width="100" align="right"/>
           <el-table-column label="加工费合计" prop="totalAmount" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
           <el-table-column label="结算币种" prop="currency" width="80" align="left" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
+          <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
+            <el-button type="primary" :icon="FileText" @click="handleTrack(row)">跟踪</el-button>
+          </el-table-column>
         </el-table>
       </template>
     </app-grid-view>
   </app-page>
+
+  <app-editor-window width="1400px" height="900px" :editor="trackingEditor" title="生产跟踪">
+    <production-schedule-tracking v-if="trackingEditor.data?.id" :schedule-id="trackingEditor.data.id"/>
+  </app-editor-window>
 </template>
 
 <script setup lang="ts">
-import {Calendar, Search, Undo} from "@icon-park/vue-next";
+import {Calendar, FileText, Search, Undo} from "@icon-park/vue-next";
 import productionScheduleApi from '@/application/api/productionScheduleApi.ts';
 import type ProductionScheduleDto from '@/application/model/dto/ProductionScheduleDto.ts';
 import type {ProductionScheduleQuery} from '@/application/model/query/ProductionScheduleQuery';
@@ -59,16 +66,18 @@ import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import FactorySelect from "@/application/view/component/select/FactorySelect.vue";
-import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import AppTag from "@/framework/component/AppTag.vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import BulkOrderDetailLink from "@/application/view/component/bulk/BulkOrderDetailLink.vue";
 import ProductionContractDetailLink from "@/application/view/component/production/ProductionContractDetailLink.vue";
+import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
+import useDataEditor from "@/framework/util/useDataEditor.ts";
+import ProductionScheduleTracking from "@/application/view/component/production/ProductionScheduleTracking.vue";
 
 const scheduleGrid = useDataGrid<ProductionScheduleDto>();
+const trackingEditor = useDataEditor<ProductionScheduleDto>();
 const scheduleGridParams = useDataGridParams<ProductionScheduleQuery>({})
 
 const querySchedule = async (reset: boolean = false) => {
@@ -80,6 +89,10 @@ const querySchedule = async (reset: boolean = false) => {
   } finally {
     scheduleGrid.finishLoading();
   }
+};
+
+const handleTrack = (row: ProductionScheduleDto) => {
+  trackingEditor.edit(row);
 };
 
 querySchedule()

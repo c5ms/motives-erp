@@ -18,6 +18,13 @@ const productionScheduleApi = {
   },
   randomFill(planId: number) {
     return http.post(`dev.randomFillProductionSchedules?planId=${planId}`);
+  },
+  getById(id: number) {
+    return http.get<ProductionScheduleDto>(`productionSchedule.getById?id=${id}`);
+  },
+  updateActualCuttingDate(id: number, actualCuttingDate?: string) {
+    const params = actualCuttingDate ? `?id=${id}&actualCuttingDate=${actualCuttingDate}` : `?id=${id}`;
+    return http.post<ProductionScheduleDto>(`productionSchedule.updateActualCuttingDate${params}`);
   }
 };
 

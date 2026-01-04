@@ -14,6 +14,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -85,6 +86,18 @@ public class ProductionScheduleService {
     @Transactional(readOnly = true)
     public List<ProductionSchedule> listByPlanId(Long planId) {
         return productionScheduleRepository.findByPlanId(planId);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<ProductionSchedule> getById(Long id) {
+        return productionScheduleRepository.findById(id);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionSchedule updateActualCuttingDate(Long id, LocalDate actualCuttingDate) {
+        var schedule = productionScheduleRepository.require(id);
+        schedule.withActualCuttingDate(actualCuttingDate);
+        return productionScheduleRepository.save(schedule);
     }
 
 }

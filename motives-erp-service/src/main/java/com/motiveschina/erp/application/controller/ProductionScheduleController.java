@@ -17,7 +17,9 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @Tag(name = "排产计划管理", description = "排产计划的管理接口")
@@ -58,6 +60,21 @@ public class ProductionScheduleController {
     public List<ProductionScheduleDto> listByPlanId(@Parameter(description = "生产计划ID") @RequestParam Long planId) {
         var schedules = productionScheduleService.listByPlanId(planId);
         return schedules.stream().map(productionScheduleConverter::toDto).toList();
+    }
+
+    @Operation(summary = "根据ID获取排产记录")
+    @GetMapping("productionSchedule.getById")
+    public Optional<ProductionScheduleDto> getById(@Parameter(description = "排产记录ID") @RequestParam Long id) {
+        return productionScheduleConverter.toDto(id);
+    }
+
+    @Operation(summary = "更新实际裁剪日")
+    @PostMapping("productionSchedule.updateActualCuttingDate")
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionScheduleDto updateActualCuttingDate(@Parameter(description = "排产记录ID") @RequestParam Long id,
+                                                         @Parameter(description = "实际裁剪日") @RequestParam(required = false) LocalDate actualCuttingDate) {
+        var schedule = productionScheduleService.updateActualCuttingDate(id, actualCuttingDate);
+        return productionScheduleConverter.toDto(schedule);
     }
 
 }

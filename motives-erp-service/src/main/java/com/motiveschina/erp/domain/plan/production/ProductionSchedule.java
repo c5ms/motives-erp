@@ -72,6 +72,12 @@ public class ProductionSchedule {
     private LocalDate fabricArrivalDate;
 
     /**
+     * 实际裁剪日
+     */
+    @Column(name = "actual_cutting_date")
+    private LocalDate actualCuttingDate;
+
+    /**
      * 加工单价
      */
     @Column(name = "unit_price", precision = 18, scale = 8)
@@ -166,6 +172,11 @@ public class ProductionSchedule {
         this.unitPrice = unitPrice;
         this.currency = currency;
         this.tidy();
+        return this;
+    }
+
+    public ProductionSchedule withActualCuttingDate(LocalDate actualCuttingDate) {
+        this.actualCuttingDate = actualCuttingDate;
         return this;
     }
 
