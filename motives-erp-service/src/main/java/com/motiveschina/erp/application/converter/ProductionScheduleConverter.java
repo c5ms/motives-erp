@@ -49,6 +49,8 @@ public class ProductionScheduleConverter {
             .deliveryDate(schedule.getDeliveryDate())
             .fabricArrivalDate(schedule.getFabricArrivalDate())
             .actualCuttingDate(schedule.getActualCuttingDate())
+            .firstWeekCapacity(schedule.getFirstWeekCapacity())
+            .secondWeekCapacity(schedule.getSecondWeekCapacity())
             .unitPrice(schedule.getUnitPrice())
             .currency(schedule.getCurrency())
             .totalAmount(schedule.getTotalAmount())

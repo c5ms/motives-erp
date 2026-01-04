@@ -72,8 +72,10 @@ public class ProductionScheduleController {
     @PostMapping("productionSchedule.updateActualCuttingDate")
     @Transactional(rollbackFor = Exception.class)
     public ProductionScheduleDto updateActualCuttingDate(@Parameter(description = "排产记录ID") @RequestParam Long id,
-                                                         @Parameter(description = "实际裁剪日") @RequestParam(required = false) LocalDate actualCuttingDate) {
-        var schedule = productionScheduleService.updateActualCuttingDate(id, actualCuttingDate);
+                                                         @Parameter(description = "实际裁剪日") @RequestParam(required = false) LocalDate actualCuttingDate,
+                                                         @Parameter(description = "首周日产能") @RequestParam(required = false) Integer firstWeekCapacity,
+                                                         @Parameter(description = "次周日产能") @RequestParam(required = false) Integer secondWeekCapacity) {
+        var schedule = productionScheduleService.updateActualCuttingDate(id, actualCuttingDate, firstWeekCapacity, secondWeekCapacity);
         return productionScheduleConverter.toDto(schedule);
     }
 

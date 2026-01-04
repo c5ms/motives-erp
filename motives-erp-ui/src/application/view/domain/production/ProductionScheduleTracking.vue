@@ -8,7 +8,7 @@
           <el-button type="primary" :icon="Back" @click="handleCancelEditSchedule" v-if="isScheduleEditing" :loading="scheduleEditor.isWriting">取消</el-button>
         </el-button-group>
       </template>
-      <el-descriptions :column="3" border v-if="schedule">
+      <el-descriptions :column="3" border v-if="schedule" class="schedule-descriptions">
         <el-descriptions-item label="排产ID">{{ schedule.id }}</el-descriptions-item>
         <el-descriptions-item label="加工厂">{{ schedule.factory?.shortName || '-' }}</el-descriptions-item>
         <el-descriptions-item label="订单编号">
@@ -25,9 +25,6 @@
         <el-descriptions-item label="主面料到场日">
           {{ schedule.fabricArrivalDate ? utils.formatter.date(schedule.fabricArrivalDate, SystemFormats.date) : '-' }}
         </el-descriptions-item>
-        <el-descriptions-item label="实际裁剪日">
-          <el-date-picker v-model="scheduleEditor.data.actualCuttingDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择实际裁剪日" :disabled="!isScheduleEditing" style="width: 100%"/>
-        </el-descriptions-item>
         <el-descriptions-item label="加工数量">{{ schedule.quantity || 0 }}</el-descriptions-item>
         <el-descriptions-item label="加工费单价">
           {{ schedule.unitPrice && schedule.currency ? utils.formatter.money(schedule.unitPrice, {currency: schedule.currency}) : '-' }}
@@ -43,6 +40,21 @@
             {{ schedule.contractNo }}
           </production-contract-detail-link>
           <span v-else>{{ schedule.contractNo }}</span>
+        </el-descriptions-item>
+        <el-descriptions-item label="开裁日" class-name="schedule-item-fixed">
+          <div class="schedule-date-picker-wrapper">
+            <el-date-picker v-model="scheduleEditor.data.actualCuttingDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择实际裁剪日" :disabled="!isScheduleEditing" class="schedule-date-picker"/>
+          </div>
+        </el-descriptions-item>
+        <el-descriptions-item label="日产量（第一周）" class-name="schedule-item-fixed">
+          <div class="schedule-input-wrapper">
+            <el-input-number v-model="scheduleEditor.data.firstWeekCapacity" :step="1" :min="0" :disabled="!isScheduleEditing" placeholder="请输入日产量" class="schedule-input-number"/>
+          </div>
+        </el-descriptions-item>
+        <el-descriptions-item label="日产量（第二周）" class-name="schedule-item-fixed">
+          <div class="schedule-input-wrapper">
+            <el-input-number v-model="scheduleEditor.data.secondWeekCapacity" :step="1" :min="0" :disabled="!isScheduleEditing" placeholder="请输入日产量" class="schedule-input-number"/>
+          </div>
         </el-descriptions-item>
       </el-descriptions>
     </app-panel>
@@ -143,7 +155,7 @@ const props = defineProps<{
 const schedule = ref<ProductionScheduleDto | null>(null);
 const plan = ref<ProductionPlanDto | null>(null);
 const scheduleLoading = useLoading();
-const scheduleEditor = useDataEditor<ProductionScheduleDto & {actualCuttingDate?: string}>();
+const scheduleEditor = useDataEditor<ProductionScheduleDto & {actualCuttingDate?: string; firstWeekCapacity?: number; secondWeekCapacity?: number}>();
 const isScheduleEditing = ref(false);
 const reportLoading = useLoading();
 const reports = ref<ProductionReportDto[]>([]);
@@ -181,7 +193,9 @@ const loadSchedule = async () => {
       schedule.value = scheduleData;
       scheduleEditor.edit({
         ...scheduleData,
-        actualCuttingDate: scheduleData.actualCuttingDate
+        actualCuttingDate: scheduleData.actualCuttingDate,
+        firstWeekCapacity: scheduleData.firstWeekCapacity,
+        secondWeekCapacity: scheduleData.secondWeekCapacity
       });
       isScheduleEditing.value = false;
       if (scheduleData.planId) {
@@ -207,7 +221,9 @@ const handleCancelEditSchedule = () => {
   if (schedule.value) {
     scheduleEditor.edit({
       ...schedule.value,
-      actualCuttingDate: schedule.value.actualCuttingDate
+      actualCuttingDate: schedule.value.actualCuttingDate,
+      firstWeekCapacity: schedule.value.firstWeekCapacity,
+      secondWeekCapacity: schedule.value.secondWeekCapacity
     });
   }
   isScheduleEditing.value = false;
@@ -217,16 +233,21 @@ const handleSaveSchedule = async () => {
   if (!schedule.value) return;
   try {
     scheduleEditor.startWriting();
-    const updated = await productionScheduleApi.updateActualCuttingDate(props.scheduleId, scheduleEditor.data.actualCuttingDate || undefined);
+    const updated = await productionScheduleApi.updateActualCuttingDate(
+      props.scheduleId,
+      scheduleEditor.data.actualCuttingDate || undefined,
+      scheduleEditor.data.firstWeekCapacity,
+      scheduleEditor.data.secondWeekCapacity
+    );
     if (updated) {
       schedule.value = updated;
       scheduleEditor.merge(updated);
       isScheduleEditing.value = false;
-      Notifier.messageSuccess('实际裁剪日已保存');
+      Notifier.messageSuccess('保存成功');
     }
   } catch (e) {
-    console.error('保存实际裁剪日失败:', e);
-    Notifier.messageError('保存实际裁剪日失败');
+    console.error('保存失败:', e);
+    Notifier.messageError('保存失败');
   } finally {
     scheduleEditor.finishWriting();
   }
@@ -378,3 +399,55 @@ onMounted(async () => {
   }
 });
 </script>
+
+<style scoped>
+.schedule-descriptions :deep(.el-descriptions__table) {
+  table-layout: fixed;
+}
+
+.schedule-descriptions :deep(.schedule-item-fixed) {
+  width: 33.33%;
+}
+
+.schedule-descriptions :deep(.schedule-item-fixed .el-descriptions__content) {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.schedule-date-picker-wrapper,
+.schedule-input-wrapper {
+  width: 100%;
+  max-width: 200px;
+  display: block;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.schedule-date-picker,
+.schedule-input-number {
+  width: 100%;
+  min-width: 0;
+  max-width: 200px;
+  box-sizing: border-box;
+}
+
+.schedule-date-picker :deep(.el-input__wrapper),
+.schedule-input-number :deep(.el-input__wrapper) {
+  transition: box-shadow 0.2s cubic-bezier(0.645, 0.045, 0.355, 1);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.schedule-date-picker :deep(.el-input__wrapper:hover),
+.schedule-input-number :deep(.el-input__wrapper:hover) {
+  box-shadow: 0 0 0 1px var(--el-input-hover-border-color, var(--el-border-color-hover)) inset !important;
+}
+
+.schedule-date-picker :deep(.el-input),
+.schedule-input-number :deep(.el-input) {
+  width: 100%;
+  box-sizing: border-box;
+}
+</style>
