@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.production;
 
-import com.motiveschina.erp.application.model.dto.ProductionContractItemDto;
 import com.motiveschina.erp.domain.common.clause.Clause;
 import com.motiveschina.erp.domain.common.company.CompanyProfile;
 import com.motiveschina.erp.domain.common.file.SysFile;
@@ -17,7 +16,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
-import org.apache.commons.collections4.CollectionUtils;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -176,24 +174,4 @@ public class ProductionContract extends AbstractDomainRoot {
 
     }
 
-    public void updateItems(List<ProductionContractItemDto> itemDtos) {
-        AssertionUtils.must(this.status == ProductionContractStatus.DRAFT || this.status == ProductionContractStatus.REVOKED, ProductionContract.INVALID_STATUS);
-        if (CollectionUtils.isEmpty(itemDtos)) {
-            return;
-        }
-        for (var itemDto : itemDtos) {
-            if (itemDto.getId() == null) {
-                continue;
-            }
-            this.items.stream()
-                .filter(item -> Objects.equals(item.getId(), itemDto.getId()))
-                .findFirst()
-                .ifPresent(item -> {
-                    if (itemDto.getUnitPrice() != null) {
-                        item.setUnitPrice(itemDto.getUnitPrice());
-                    }
-                    item.tidy();
-                });
-        }
-    }
 }

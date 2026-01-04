@@ -16,6 +16,7 @@ import com.motiveschina.erp.domain.production.*;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -23,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -152,9 +154,30 @@ public class ProductionContractService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionContract updateItems(Long contractId, List<ProductionContractItemDto> itemDtos) {
         var contract = productionContractRepository.require(contractId);
-        contract.updateItems(itemDtos);
+        updateItems(contract, itemDtos);
         productionContractRepository.save(contract);
         return contract;
+    }
+
+    public void updateItems(ProductionContract contract, List<ProductionContractItemDto> itemDtos) {
+        AssertionUtils.must(contract.getStatus() == ProductionContractStatus.DRAFT || contract.getStatus() == ProductionContractStatus.REVOKED, ProductionContract.INVALID_STATUS);
+        if (CollectionUtils.isEmpty(itemDtos)) {
+            return;
+        }
+        for (var itemDto : itemDtos) {
+            if (itemDto.getId() == null) {
+                continue;
+            }
+            contract.getItems().stream()
+                .filter(item -> Objects.equals(item.getId(), itemDto.getId()))
+                .findFirst()
+                .ifPresent(item -> {
+                    if (itemDto.getUnitPrice() != null) {
+                        item.setUnitPrice(itemDto.getUnitPrice());
+                    }
+                    item.tidy();
+                });
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
