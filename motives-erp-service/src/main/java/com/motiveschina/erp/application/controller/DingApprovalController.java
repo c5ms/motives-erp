@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.controller;
 import com.motiveschina.erp.application.service.support.DingClient;
+import com.motiveschina.erp.application.service.support.DingUploadClient;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +13,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class DingApprovalController {
 
     private final DingClient dingClient;
+    private final DingUploadClient uploadClient;
+
 
     @Operation(summary = "发起审批实例")
     @GetMapping("dingApproval.startProcessInstance")
@@ -24,9 +27,9 @@ public class DingApprovalController {
     @GetMapping("dingApproval.test")
     public void test() throws Exception {
         //查询目录文件
-        dingClient.searchFile(null,null);
+        uploadClient.searchFile(null,null);
         //上传附件
-        dingClient.uploadFile(null, null);
+        uploadClient.uploadFile(null, null);
     }
 }
 
