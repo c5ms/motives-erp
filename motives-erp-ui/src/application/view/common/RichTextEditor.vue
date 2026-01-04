@@ -59,7 +59,7 @@ const handleCreated = (editor: any) => {
 </template>
 
 <style>
-@import '../../../../node_modules/.pnpm/@wangeditor-next+editor@5.6.49/node_modules/@wangeditor-next/editor/dist/css/style.css';
+@import '@wangeditor-next/editor/dist/css/style.css';
 
 .custom-editor {
   h1, h2, h3, h4, h5, h6 {

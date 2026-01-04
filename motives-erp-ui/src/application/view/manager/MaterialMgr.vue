@@ -65,7 +65,6 @@
                   <app-dict-render :dictionary="bizDictionary.MaterialUnit" :value="row.baseUnit" plain/>
                 </div>
               </el-table-column>
-              <el-table-column label="物料颜色" prop="color"/>
               <el-table-column label="纱织" prop="yarnCount"/>
               <el-table-column label="密度" prop="density"/>
               <el-table-column align="center" fixed="right" label="状态" prop="status" :formatter="appGridFormatter.dict(SysDictionary.MaterialStatus)"/>
@@ -139,10 +138,13 @@
                   <el-form-item label="采购单位" prop="purchaseUnit">
                     <app-dict-select v-model="materialEditor.data.purchaseUnit" :dictionary="bizDictionary.MaterialUnit" placeholder="请选择采购单位"/>
                   </el-form-item>
-                  <el-form-item label="使用单位" prop="baseUnit">
-                    <app-dict-select v-model="materialEditor.data.baseUnit" :dictionary="bizDictionary.MaterialUnit" placeholder="请选择使用单位"/>
+                  <el-form-item label="采购币种" prop="purchaseCurrency">
+                    <app-dict-select v-model="materialEditor.data.purchaseCurrency" :dictionary="bizDictionary.Currency" placeholder="请选择采购币种" clearable/>
                   </el-form-item>
                 </div>
+                <el-form-item label="使用单位" prop="baseUnit">
+                  <app-dict-select v-model="materialEditor.data.baseUnit" :dictionary="bizDictionary.MaterialUnit" placeholder="请选择使用单位"/>
+                </el-form-item>
                 <el-form-item label="转换比率" prop="conversionRate">
                   <el-input-number v-model="materialEditor.data.conversionRate" :controls="false" :precision="2" :step="0.01" align="left" clearable/>
                 </el-form-item>
@@ -151,9 +153,6 @@
                 </el-form-item>
                 <el-form-item label="成分" prop="composition">
                   <el-input v-model.trim="materialEditor.data.composition" clearable maxlength="100"/>
-                </el-form-item>
-                <el-form-item label="颜色" prop="color">
-                  <el-input v-model.trim="materialEditor.data.color" clearable maxlength="50"/>
                 </el-form-item>
                 <el-form-item label="幅宽(m)" prop="width">
                   <el-input v-model.trim="materialEditor.data.width" clearable maxlength="50"/>

@@ -108,7 +108,7 @@ public class BulkPlanService {
 
         for (BulkOrder order : orders) {
             boolean hasAnyMaterialSchedule = materialScheduleRepository.existsByBulkOrderId(order.getId());
-            AssertionUtils.mustNot(hasAnyMaterialSchedule, "该订单下有未完成物料采购计划，请先完成或删除！");
+            AssertionUtils.mustNot(hasAnyMaterialSchedule, "该订单已有物料正在采购，不可移除！");
             materialPlanManager.removeFor(order);
             plan.unboundOrder(order.getId());
         }

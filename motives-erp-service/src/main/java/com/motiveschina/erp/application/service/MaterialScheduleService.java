@@ -31,7 +31,6 @@ public class MaterialScheduleService {
             .status(query.getStatus())
             .deliveryDateFrom(query.getDeliveryDateFrom())
             .deliveryDateTo(query.getDeliveryDateTo())
-            .hasContract(query.getHasContract())
             .build();
         return materialScheduleRepository.query(filter, pageable);
     }
@@ -41,12 +40,15 @@ public class MaterialScheduleService {
         var plan = materialPlanRepository.require(planId);
         AssertionUtils.must(plan.isEffective(), "物料计划已作废，不允许创建或修改采购计划");
 
+        var material=plan.getMaterial();
+
         var schedule = Optional.ofNullable(dto.getId())
             .flatMap(materialScheduleRepository::findById)
-            .orElseGet(() -> MaterialSchedule.create(plan, dto.getCurrency(), dto.getDeliveryDate()))
-            .withRemark(dto.getRemark())
-            .setQuantity(dto.getQuantity())
-            .setUnitPrice(dto.getUnitPrice());
+            .orElseGet(() -> MaterialSchedule.create(plan, dto.getDeliveryDate()))
+            .setRemark(dto.getRemark())
+            .setCurrency(material.getPurchaseCurrency())
+            .setUnitPrice(material.getPurchasePrice())
+            .setQuantity(dto.getQuantity());
 
         materialPlanManager.createSchedule(schedule);
         return schedule;
@@ -62,6 +64,19 @@ public class MaterialScheduleService {
     @Transactional(readOnly = true)
     public List<MaterialSchedule> listByPlanId(Long planId) {
         return materialScheduleRepository.findByPlanId(planId);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public List<MaterialSchedule> batchSaveSchedules(List<MaterialScheduleDto> dtos) {
+        var schedules = new java.util.ArrayList<MaterialSchedule>();
+        for (var dto : dtos) {
+            if (dto.getPlanId() == null) {
+                continue;
+            }
+            var schedule = saveSchedule(dto.getPlanId(), dto);
+            schedules.add(schedule);
+        }
+        return schedules;
     }
 
 }

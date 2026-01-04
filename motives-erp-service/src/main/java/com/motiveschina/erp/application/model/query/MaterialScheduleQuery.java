@@ -28,6 +28,4 @@ public class MaterialScheduleQuery {
     @Schema(description = "交期止")
     private LocalDate deliveryDateTo;
 
-    @Schema(description = "是否有合同")
-    private Boolean hasContract;
 }

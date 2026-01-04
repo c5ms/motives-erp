@@ -7,6 +7,8 @@ export default interface MaterialVo {
   supplierProductNo?: string;
   internalProductNo?: string;
   purchaseUnit?: string;
+  purchasePrice?: string;
+  purchaseCurrency?: string;
   baseUnit?: string;
   invoiceName?: string;
   customsName?: string;

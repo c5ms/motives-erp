@@ -20,7 +20,6 @@ public final class MaterialScheduleFilter implements DomainFilter<MaterialSchedu
     private MaterialScheduleStatus status;
     private LocalDate deliveryDateFrom;
     private LocalDate deliveryDateTo;
-    private Boolean hasContract;
 
     @Override
     public Specification<MaterialSchedule> toSpec() {
@@ -37,13 +36,6 @@ public final class MaterialScheduleFilter implements DomainFilter<MaterialSchedu
             .and(Objects.nonNull(status), (root, query, builder) -> builder.equal(root.get(MaterialSchedule.Fields.status), status))
             .and(Objects.nonNull(deliveryDateFrom), (root, query, builder) -> builder.greaterThanOrEqualTo(root.get(MaterialSchedule.Fields.deliveryDate), deliveryDateFrom))
             .and(Objects.nonNull(deliveryDateTo), (root, query, builder) -> builder.lessThanOrEqualTo(root.get(MaterialSchedule.Fields.deliveryDate), deliveryDateTo))
-            .and(Objects.nonNull(hasContract), (root, query, builder) -> {
-                if (hasContract) {
-                    return builder.isNotNull(root.get(MaterialSchedule.Fields.contractId));
-                } else {
-                    return builder.isNull(root.get(MaterialSchedule.Fields.contractId));
-                }
-            })
             .getSpec();
     }
 }

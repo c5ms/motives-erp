@@ -2,6 +2,7 @@ import type BulkOrderVo from "../vo/BulkOrderVo.ts";
 import type SupplierVo from "../vo/SupplierVo";
 import type MaterialVo from "../vo/MaterialVo";
 import type PurchaseContractVo from "../vo/PurchaseContractVo";
+import type CustomerVo from "../vo/CustomerVo";
 
 export default interface MaterialScheduleDto {
   id?: number;
@@ -11,6 +12,7 @@ export default interface MaterialScheduleDto {
   supplier?: SupplierVo;
   material?: MaterialVo;
   bulkOrder?: BulkOrderVo;
+  customer?: CustomerVo;
   quantity?: number;
   unitPrice?: number;
   deliveryDate?: string;

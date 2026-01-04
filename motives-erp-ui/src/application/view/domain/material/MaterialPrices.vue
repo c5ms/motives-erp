@@ -4,11 +4,8 @@
       <el-button type="primary" :icon="Plus" @click="handleCreate" :disabled="!materialId">新增价格</el-button>
     </template>
     <el-table :data="prices" border stripe height="100%" row-key="id" highlight-current-row show-overflow-tooltip>
-      <el-table-column label="价格" prop="price" width="80" align="right" v-slot="{row}">
-        <span class="font-semibold">{{ utils.formatter.money(row.price, row.currency) }}</span>
-      </el-table-column>
-      <el-table-column label="币种" prop="currency" width="100" align="center" v-slot="{row}">
-        <app-dict-render :dictionary="bizDictionary.Currency" :value="row.currency"/>
+      <el-table-column label="价格" prop="price" width="120" align="right" v-slot="{row}">
+        <span class="font-semibold">{{ utils.formatter.money(row.price) }}</span>
       </el-table-column>
       <el-table-column label="可用" prop="enabled" width="100" align="center" v-slot="{row}" :formatter="appGridFormatter.yesOrNo('启用','禁用')"/>
       <el-table-column label="启用日期" prop="enabledDate" width="120" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
@@ -28,9 +25,6 @@
       <el-form-item label="价格" prop="price">
         <el-input-number v-model="priceEditor.data.price" :precision="2" :min="0" :controls="false" style="width: 100%"/>
       </el-form-item>
-      <el-form-item label="币种" prop="currency">
-        <app-dict-select v-model="priceEditor.data.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种" style="width: 100%"/>
-      </el-form-item>
     </el-form>
     <template #footer>
       <el-button @click="handleCloseDialog">取消</el-button>
@@ -47,11 +41,8 @@ import type {FormInstance, FormRules} from "element-plus";
 import type MaterialPriceDto from "@/application/model/dto/MaterialPriceDto.ts";
 import materialApi from "@/application/api/materialApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
-import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import {SystemFormats} from "@/application/common/const.ts";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import {Money} from "@element-plus/icons-vue";
@@ -73,14 +64,12 @@ const priceEditor = ref({
   visible: false,
   loading: false,
   data: {
-    price: undefined as number | undefined,
-    currency: undefined as string | undefined
+    price: undefined as number | undefined
   } as Partial<MaterialPriceDto>
 });
 
 const priceRules: FormRules = {
-  price: [{required: true, message: '价格不能为空', trigger: 'blur'}],
-  currency: [{required: true, message: '币种不能为空', trigger: 'change'}]
+  price: [{required: true, message: '价格不能为空', trigger: 'blur'}]
 };
 
 const prices = ref<MaterialPriceDto[]>([]);
@@ -91,8 +80,7 @@ watch(() => props.prices, (newPrices) => {
 
 const handleCreate = () => {
   priceEditor.value.data = {
-    price: undefined,
-    currency: undefined
+    price: undefined
   };
   priceEditor.value.visible = true;
 };
@@ -108,8 +96,7 @@ const handleSave = async () => {
     priceEditor.value.loading = true;
     await materialApi.createPrice({
       materialId: props.materialId,
-      price: priceEditor.value.data.price,
-      currency: priceEditor.value.data.currency
+      price: priceEditor.value.data.price
     });
     Notifier.messageSuccess('价格已新增');
     handleCloseDialog();

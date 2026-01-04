@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
+import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.application.model.vo.PurchaseContractVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
@@ -42,17 +43,22 @@ public class MaterialScheduleDto {
     @Schema(description = "大货订单", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;
 
-    @Schema(description = "满足数量")
+    @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CustomerVo customer;
+
+    @Schema(description = "采购数量")
     private BigDecimal quantity;
 
-    @Schema(description = "单价")
+    @Schema(description = "采购单价")
     private BigDecimal unitPrice;
+
+    @Schema(description = "采购币种",accessMode = Schema.AccessMode.READ_ONLY)
+    private String currency;
 
     @Schema(description = "交期")
     private LocalDate deliveryDate;
 
-    @Schema(description = "单价币种")
-    private String currency;
+
 
     @Schema(description = "总金额")
     private BigDecimal totalAmount;

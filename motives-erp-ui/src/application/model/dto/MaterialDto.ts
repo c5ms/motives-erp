@@ -10,12 +10,13 @@ export default interface MaterialDto {
   supplierProductNo?: string;
   internalProductNo?: string;
   purchaseUnit?: string;
+  purchasePrice?: string;
+  purchaseCurrency?: string;
   baseUnit?: string;
   invoiceName?: string;
   customsName?: string;
   specification?: string;
   composition?: string;
-  color?: string;
   width?: string;
   weight?: number;
   yarnCount?: string;

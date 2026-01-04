@@ -17,12 +17,6 @@
                           v-model:start="scheduleGridParams.query.deliveryDateFrom"
                           picker-type="daterange"/>
         </app-grid-params-field>
-        <app-grid-params-field label="合同状态">
-          <el-select v-model="scheduleGridParams.query.hasContract" clearable placeholder="全部">
-            <el-option :value="true" label="已签合同"/>
-            <el-option :value="false" label="未签合同"/>
-          </el-select>
-        </app-grid-params-field>
       </template>
 
       <template #title>
@@ -39,19 +33,14 @@
 
       <template #data>
         <el-table :data="scheduleGrid.rows" border height="100%" highlight-current-row row-key="id">
-          <el-table-column v-slot="{row}" label="合同" width="150">
-            <div class="h-[5em]">
-              <div>
-                <purchase-contract-link v-if="row.contractId" :contract-id="row.contractId" :contract-no="row.contract?.no"/>
-                <span v-else class="text-xs text-gray-600">{{ row.contract?.no || '无合同编号' }}</span>
-              </div>
-              <div>
-                <app-dict-render :dictionary="SysDictionary.MaterialScheduleStatus" :value="row.status"/>
-              </div>
-            </div>
+          <el-table-column v-slot="{row}" label="合同" width="200">
+            <purchase-contract-cell :contract="row.contract"/>
           </el-table-column>
           <el-table-column v-slot="{row}" label="订单" min-width="160">
             <bulk-order-cell :bulk-order="row.bulkOrder"/>
+          </el-table-column>
+          <el-table-column v-slot="{row}" label="客户" min-width="200">
+            <customer-cell :customer="row.customer"/>
           </el-table-column>
           <el-table-column v-slot="{row}" label="款式" min-width="140">
             <bulk-style-cell :bulk-order="row.bulkOrder"/>
@@ -83,6 +72,9 @@
             </div>
           </el-table-column>
           <el-table-column label="备注" prop="remark" show-overflow-tooltip/>
+          <el-table-column label="操作" width="100" align="center" fixed="right" v-slot="{row}">
+            <el-button type="danger" :icon="Delete" @click="handleDelete(row)" :loading="deletingScheduleId === row.id" :disabled="!MaterialScheduleService.canDelete(row)"/>
+          </el-table-column>
         </el-table>
       </template>
     </app-grid-view>
@@ -90,7 +82,7 @@
 </template>
 
 <script lang="ts" setup>
-import {Search, ShoppingCart, Undo} from "@icon-park/vue-next";
+import {Delete, Search, ShoppingCart, Undo} from "@icon-park/vue-next";
 import materialScheduleApi from '@/application/api/materialScheduleApi.ts';
 import type MaterialScheduleDto from '@/application/model/dto/MaterialScheduleDto.ts';
 import type {MaterialScheduleQuery} from '@/application/model/query/MaterialScheduleQuery';
@@ -103,7 +95,7 @@ import SupplierSelect from "@/application/view/support/select/SupplierSelect.vue
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppIcon from "@/framework/component/AppIcon.vue";
-import PurchaseContractLink from "@/application/view/support/link/PurchaseContractLink.vue";
+import PurchaseContractCell from "@/application/view/support/cell/PurchaseContractCell.vue";
 import utils from "@/framework/util/Utils.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
@@ -112,9 +104,14 @@ import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
 import BulkStyleCell from "@/application/view/support/cell/BulkStyleCell.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
+import CustomerCell from "@/application/view/support/cell/CustomerCell.vue";
+import Notifier from "@/framework/util/Notifier.ts";
+import {ref} from "vue";
+import MaterialScheduleService from "@/application/service/MaterialScheduleService.ts";
 
 const scheduleGrid = useDataGrid<MaterialScheduleDto>();
-const scheduleGridParams = useDataGridParams<MaterialScheduleQuery>({})
+const scheduleGridParams = useDataGridParams<MaterialScheduleQuery>({});
+const deletingScheduleId = ref<number | null>(null);
 
 
 const formatMoney = (amount?: number, currency?: string) => {
@@ -130,6 +127,23 @@ const querySchedule = async (reset: boolean = false) => {
     scheduleGrid.updatePage(result)
   } finally {
     scheduleGrid.finishLoading();
+  }
+};
+
+const handleDelete = async (row: MaterialScheduleDto) => {
+  if (!row.id) {
+    return;
+  }
+  try {
+    await Notifier.messageConfirm('确认删除该采购计划吗？');
+    deletingScheduleId.value = row.id;
+    await materialScheduleApi.deleteSchedule(row.id);
+    Notifier.messageSuccess('删除成功');
+    await querySchedule();
+  } catch (error) {
+    Notifier.messageError((error as Error).message || '删除失败');
+  } finally {
+    deletingScheduleId.value = null;
   }
 };
 

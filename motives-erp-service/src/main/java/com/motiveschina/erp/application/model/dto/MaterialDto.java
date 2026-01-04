@@ -54,6 +54,13 @@ public class MaterialDto {
     @Schema(description = "采购单位")
     private String purchaseUnit;
 
+    @Size(max = 20, message = "采购币种长度不能超过20个字符")
+    @Schema(description = "采购币种")
+    private String purchaseCurrency;
+
+    @Schema(description = "采购价格",accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal purchasePrice;
+
     @Size(max = 50, message = "基本单位长度不能超过50个字符")
     @Schema(description = "基本单位")
     private String baseUnit;
@@ -73,10 +80,6 @@ public class MaterialDto {
     @Size(max = 100, message = "成分长度不能超过100个字符")
     @Schema(description = "成分")
     private String composition;
-
-    @Size(max = 50, message = "颜色长度不能超过50个字符")
-    @Schema(description = "颜色")
-    private String color;
 
     @Size(max = 50, message = "幅宽长度不能超过50个字符")
     @Schema(description = "幅宽(m)")

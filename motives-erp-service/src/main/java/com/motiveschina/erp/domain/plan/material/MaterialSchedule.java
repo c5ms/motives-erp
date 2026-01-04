@@ -49,14 +49,14 @@ public class MaterialSchedule extends AbstractDomainRoot {
     @Column(name = "schedule_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal quantity = BigDecimal.ZERO;
 
+    @Column(name = "currency", length = 20)
+    private String currency;
+
     @Column(name = "unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal unitPrice;
 
     @Column(name = "delivery_date")
     private LocalDate deliveryDate;
-
-    @Column(name = "currency", length = 20)
-    private String currency;
 
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount = BigDecimal.ZERO;
@@ -77,7 +77,7 @@ public class MaterialSchedule extends AbstractDomainRoot {
     @Column(name = "remark", length = 500)
     private String remark;
 
-    public static MaterialSchedule create(MaterialPlan plan, String currency, LocalDate deliveryDate) {
+    public static MaterialSchedule create(MaterialPlan plan, LocalDate deliveryDate) {
         var schedule = new MaterialSchedule();
         schedule.plan = plan;
         schedule.bulkOrderId = plan.getBulkOrderId();
@@ -86,7 +86,6 @@ public class MaterialSchedule extends AbstractDomainRoot {
         schedule.styleNo = plan.getStyleNo();
         schedule.material = plan.getMaterial();
         schedule.supplier = plan.getSupplier();
-        schedule.currency = currency;
         schedule.deliveryDate = deliveryDate;
         schedule.materialColor = plan.getMaterialColor();
         schedule.materialSize = plan.getMaterialSize();
@@ -99,13 +98,19 @@ public class MaterialSchedule extends AbstractDomainRoot {
         return this;
     }
 
+    public MaterialSchedule setCurrency(String currency) {
+        this.currency = currency;
+        this.tidy();
+        return this;
+    }
+
     public MaterialSchedule setUnitPrice(BigDecimal unitPrice) {
         this.unitPrice = unitPrice;
         this.tidy();
         return this;
     }
 
-    public MaterialSchedule withRemark(String remark) {
+    public MaterialSchedule setRemark(String remark) {
         this.remark = remark;
         return this;
     }
@@ -126,8 +131,7 @@ public class MaterialSchedule extends AbstractDomainRoot {
 
     private void tidy() {
         if (this.unitPrice != null && this.quantity != null) {
-            this.totalAmount = this.unitPrice.multiply(this.quantity)
-                .setScale(DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP);
+            this.totalAmount = this.unitPrice.multiply(this.quantity).setScale(DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP);
         } else {
             this.totalAmount = BigDecimal.ZERO;
         }

@@ -44,8 +44,8 @@
         <inline-property label="配置要求">
           <div class="grid grid-cols-4">
             <el-checkbox v-model="row.item.isColorSeparated" :disabled="!row.isEditing" @change="markChanged(row)">分色</el-checkbox>
-            <el-checkbox v-model="row.item.isSizeSeparated" :disabled="!row.isEditing" @change="markChanged(row)">分码</el-checkbox>
-            <el-checkbox v-model="row.item.isConsumptionSeparated" :disabled="!row.isEditing" @change="markChanged(row)">分量</el-checkbox>
+            <el-checkbox v-model="row.item.isSizeSeparated" :disabled="!row.isEditing" @change="markChanged(row)" v-if="row.item.category === MaterialCategory.ACCESSORY.name">分码</el-checkbox>
+            <el-checkbox v-model="row.item.isConsumptionSeparated" :disabled="!row.isEditing" @change="markChanged(row)" >分量</el-checkbox>
           </div>
         </inline-property>
       </el-table-column>
@@ -60,7 +60,7 @@
               <div class="w-18 text-right pr-2">用量</div>
               <inline-editor :disabled="row.item.isConsumptionSeparated" :is-editing="row.isEditing " type="number" v-model="row.item.consumption" @change="markChanged(row)">
                 <template #suffix>
-                  <app-dict-render :dictionary="BizDictionary.MaterialUnit" v-if="row.item.material" :value="row.item.material.purchaseUnit" plain/>
+                  <app-dict-render :dictionary="BizDictionary.MaterialUnit" v-if="row.item.material" :value="row.item.material.baseUnit" plain/>
                 </template>
               </inline-editor>
             </div>
@@ -69,8 +69,8 @@
         <inline-property label="颜色">
           <inline-editor v-if="!row.item.isColorSeparated" :disabled="row.item.isColorSeparated" :is-editing="row.isEditing" v-model="row.item.color" @change="markChanged(row)"/>
         </inline-property>
-        <inline-property label="规格">
-          <inline-editor v-if="!row.item.isSizeSeparated" :disabled="row.item.isSizeSeparated" :is-editing="row.isEditing " v-model="row.item.size" @change="markChanged(row)"/>
+        <inline-property label="尺码">
+          <inline-editor v-if="!row.item.isSizeSeparated && row.item.category === MaterialCategory.ACCESSORY.name" :disabled="row.item.isSizeSeparated" :is-editing="row.isEditing " v-model="row.item.size" @change="markChanged(row)"/>
         </inline-property>
       </el-table-column>
       <el-table-column label="配色" align="center">
@@ -89,6 +89,7 @@
         <div v-if="props.plan.sizes?.length==0">无订单可配置</div>
         <el-table-column v-for="(size) in props.plan.sizes" :label="size" width="120" v-slot="{row}">
           <inline-editor :is-editing="row.isEditing && row.item.isSizeSeparated "
+                         v-if="row.item.category === MaterialCategory.ACCESSORY.name"
                          border
                          type="textarea"
                          class="h-26 line-clamp-4"

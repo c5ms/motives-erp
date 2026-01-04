@@ -1,7 +1,9 @@
 package com.motiveschina.erp.application.model.vo;
 
 import com.motiveschina.erp.domain.plan.material.MaterialScheduleStatus;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.persistence.Column;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -29,13 +31,20 @@ public class MaterialScheduleVo {
     @Schema(description = "供应商ID")
     private Long supplierId;
 
-    @Schema(description = "满足数量")
-    private BigDecimal quantity;
+    @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CustomerVo customer;
+
 
     @Schema(description = "交期")
     private LocalDate deliveryDate;
 
-    @Schema(description = "单价币种")
+    @Schema(description = "采购数量")
+    private BigDecimal quantity;
+
+    @Schema(description = "采购单价")
+    private BigDecimal unitPrice;
+
+    @Schema(description = "采购币种",accessMode = Schema.AccessMode.READ_ONLY)
     private String currency;
 
     @Schema(description = "总金额")

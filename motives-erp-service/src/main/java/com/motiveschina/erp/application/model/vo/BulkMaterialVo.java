@@ -63,14 +63,14 @@ public class BulkMaterialVo {
     @Schema(description = "是否分用量")
     private Boolean isConsumptionSeparated;
 
-    @Schema(description = "物料分色明细")
-    private List<BomMaterialColorDto> colors;
-
-    @Schema(description = "物料分码明细")
-    private List<BulkMaterialSizeDto> sizes;
-
-    @Schema(description = "物料分用量明细")
-    private List<BulkMaterialConsumptionDto> consumptions;
+//    @Schema(description = "物料分色明细")
+//    private List<BomMaterialColorDto> colors;
+//
+//    @Schema(description = "物料分码明细")
+//    private List<BulkMaterialSizeDto> sizes;
+//
+//    @Schema(description = "物料分用量明细")
+//    private List<BulkMaterialConsumptionDto> consumptions;
 
 }
 

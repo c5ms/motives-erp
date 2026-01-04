@@ -24,9 +24,6 @@ public class MaterialPrice extends AbstractDomainRoot {
     @Column(name = "price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal price;
 
-    @Column(name = "currency", length = 20)
-    private String currency;
-
     @Column(name = "enabled")
     private Boolean enabled = true;
 

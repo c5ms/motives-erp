@@ -44,12 +44,12 @@ public class MaterialService {
         material.setSupplierProductNo(dto.getSupplierProductNo());
         material.setInternalProductNo(dto.getInternalProductNo());
         material.setPurchaseUnit(dto.getPurchaseUnit());
+        material.setPurchaseCurrency(dto.getPurchaseCurrency());
         material.setBaseUnit(dto.getBaseUnit());
         material.setInvoiceName(dto.getInvoiceName());
         material.setCustomsName(dto.getCustomsName());
         material.setSpecification(dto.getSpecification());
         material.setComposition(dto.getComposition());
-        material.setColor(dto.getColor());
         material.setWidth(dto.getWidth());
         material.setWeight(dto.getWeight());
         material.setYarnCount(dto.getYarnCount());
@@ -126,8 +126,7 @@ public class MaterialService {
         var price = new MaterialPrice();
         price.setMaterial(material);
         price.setPrice(dto.getPrice());
-        price.setCurrency(dto.getCurrency());
-        price.setEnabled(true);
+        price.setEnabled(false);
         price.setEnabledDate(LocalDate.now());
         price.setRegisterDate(LocalDate.now());
         material.getPrices().add(price);
@@ -144,7 +143,7 @@ public class MaterialService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialPrice enablePrice(Long priceId) {
         var price = materialPriceRepository.require(priceId);
-        price.enable();
+        price.getMaterial().enablePrice(priceId);
         materialPriceRepository.save(price);
         return price;
     }

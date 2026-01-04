@@ -28,10 +28,6 @@ public class MaterialPriceDto {
     @Schema(description = "价格")
     private BigDecimal price;
 
-    @Size(max = 20, message = "币种长度不能超过20个字符")
-    @Schema(description = "币种")
-    private String currency;
-
     @Schema(description = "是否启用", accessMode = Schema.AccessMode.READ_ONLY)
     private Boolean enabled;
 

@@ -107,6 +107,6 @@ const displayText = computed(() => {
   if (props.percentageMode) {
     return `${utils.formatter.number(percentage.value, {digits: 1})}%`;
   }
-  return `${formatNumber(props.value)}/${formatNumber(props.total)}`;
+  return `${formatNumber(props.value)} / ${formatNumber(props.total)}`;
 });
 </script>

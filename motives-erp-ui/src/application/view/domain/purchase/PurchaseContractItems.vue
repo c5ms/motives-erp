@@ -23,9 +23,8 @@
       </el-table-column>
       <el-table-column label="采购颜色" prop="materialSchedule.materialColor" width="90"/>
       <el-table-column label="采购尺码" prop="materialSchedule.materialSize" width="90"/>
-      <el-table-column label="采购数量" width="100" align="right" v-slot="{row}">
-        <span>{{ row.materialSchedule?.quantity }}</span>
-      </el-table-column>
+      <el-table-column label="采购数量" prop="materialSchedule.quantity" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
+      <el-table-column label="采购单价" prop="materialSchedule.unitPrice" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
       <el-table-column label="含税总额" prop="totalAmountWithTax" width="100" align="right" v-slot="{row}">
         <span>{{ row.totalAmountWithTax != null ? utils.formatter.money(row.totalAmountWithTax, {currency: props.currency}) : '-' }}</span>
       </el-table-column>
@@ -41,7 +40,7 @@
     </el-table>
     <purchase-contract-item-stat-line :items="items" :currency="currency"/>
 
-    <el-dialog v-model="showScheduleSelector" title="选择物料计划" width="1200px" :close-on-click-modal="false" :close-on-press-escape="false">
+    <el-dialog v-model="showScheduleSelector" title="选择物料计划" width="1320px" :close-on-click-modal="false" :close-on-press-escape="false">
       <div class="mb-4">
         <el-button type="primary" :icon="Refresh" @click="loadSchedulesForSelector" :loading="scheduleGrid.isLoading">刷新</el-button>
       </div>
@@ -55,10 +54,10 @@
           <span>{{ row.bulkOrder?.customerOrderNo || '-' }}{{ row.bulkOrder?.customerOrderItemNo ? '-' + row.bulkOrder.customerOrderItemNo : '' }}</span>
         </el-table-column>
         <el-table-column label="订单款号" prop="bulkOrder.styleNo" width="100"/>
-        <el-table-column label="供应商" min-width="120" v-slot="{row}">
+        <el-table-column label="供应商" min-width="100" v-slot="{row}">
           <span class="font-semibold text-blue-500">{{ row.supplier?.shortName || '-' }}</span>
         </el-table-column>
-        <el-table-column label="物料名称" min-width="150" v-slot="{row}">
+        <el-table-column label="物料名称" min-width="130" v-slot="{row}">
           <span>{{ row.material?.name || '-' }}</span>
         </el-table-column>
         <el-table-column label="供应商品号" width="100" v-slot="{row}">
