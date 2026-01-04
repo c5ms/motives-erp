@@ -1,7 +1,6 @@
 package com.motiveschina.erp.application.model.query;
 
 import com.motiveschina.erp.domain.order.BulkOrderStatus;
-import com.motiveschina.erp.domain.order.BulkOrderType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -20,9 +19,6 @@ public class BulkOrderQuery {
 
     @Schema(description = "客户ID")
     private Long customerId;
-
-    @Schema(description = "订单类型")
-    private BulkOrderType orderType;
 
     @Schema(description = "订单状态")
     private BulkOrderStatus status;

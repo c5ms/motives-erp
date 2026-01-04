@@ -2,7 +2,6 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.BulkPlanDto;
-import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.order.BulkPlan;
 import com.motiveschina.erp.domain.order.BulkPlanRepository;
 import com.motiveschina.erp.domain.order.BulkMaterial;
@@ -33,7 +32,6 @@ public class BulkPlanConverter {
 
         var customerConverter = SpringUtil.getBean(CustomerConverter.class);
         var bulkMaterialConverter = SpringUtil.getBean(BulkMaterialConverter.class);
-        var progress = plan.getProgress();
 
         return BulkPlanDto.builder()
             .id(plan.getId())
@@ -44,23 +42,16 @@ public class BulkPlanConverter {
             .styleNo(plan.getStyleNo())
             .name(plan.getName())
             .status(plan.getStatus())
-            .budgetStatus(progress.getBudgetStatus())
-            .materialPlanStatus(progress.getMaterialPlanStatus())
+            .budgetStatus(plan.getBudgetStatus())
+            .materialPlanStatus(plan.getMaterialPlanStatus())
             .remark(plan.getRemark())
             .sizes(plan.getSizes())
             .colors(plan.getColors())
             .customerOrderNos(plan.getCustomerOrderNos())
             .materialDemandCount(plan.getMaterials().size())
             .materialCompletedCount((int) plan.getMaterials().stream().filter(BulkMaterial::isCompleted).count())
-            .fabrics(
+            .materials(
                 plan.getMaterials().stream()
-                    .filter(material -> material.getCategory() == MaterialCategory.FABRIC)
-                    .map(bulkMaterialConverter::toDto)
-                    .toList()
-            )
-            .accessories(
-                plan.getMaterials().stream()
-                    .filter(material -> material.getCategory() == MaterialCategory.ACCESSORY)
                     .map(bulkMaterialConverter::toDto)
                     .toList()
             )

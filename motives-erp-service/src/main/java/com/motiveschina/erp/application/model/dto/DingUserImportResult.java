@@ -24,9 +24,6 @@ public class DingUserImportResult implements Serializable {
     @Schema(description = "失败数量")
     private int failCount;
 
-    public DingUserImportResult() {
-    }
-
     public DingUserImportResult(boolean success, String message, int successCount, int failCount) {
         this.success = success;
         this.message = message;

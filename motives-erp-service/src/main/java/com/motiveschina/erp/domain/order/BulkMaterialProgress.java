@@ -13,7 +13,7 @@ public enum BulkMaterialProgress implements DomainEnum {
     /** 待采购 */
     PENDING(false),
     /** 采购中 */
-    IN_PROGRESS(true),
+    ONGOING(true),
     /** 已完成 */
     COMPLETED(true),
     /** 不采购 */

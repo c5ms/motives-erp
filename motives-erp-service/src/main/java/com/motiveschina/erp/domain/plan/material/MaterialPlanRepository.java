@@ -10,7 +10,9 @@ import java.util.Optional;
 @Repository
 public interface MaterialPlanRepository extends DomainRepository<MaterialPlan, Long> {
 
-    Optional<MaterialPlan> findByBulkOrderIdAndBulkMaterialId(@Param("bulkOrderId") Long bulkOrderId, @Param("bulkMaterialId") Long bulkMaterialId);
+    List<MaterialPlan> findByBulkOrderIdAndBulkMaterialId(@Param("bulkOrderId") Long bulkOrderId, @Param("bulkMaterialId") Long bulkMaterialId);
 
+    List<MaterialPlan>  findByBulkOrderId(Long id);
 
+    List<MaterialPlan>  findByBulkMaterialId(Long id);
 }

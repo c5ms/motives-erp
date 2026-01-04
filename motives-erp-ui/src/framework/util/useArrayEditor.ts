@@ -20,6 +20,7 @@ export class EditableItem<T> {
 
   merge(data: T) {
     XEUtils.merge(this.original, data)
+    XEUtils.merge(this.item, data)
     this.isEditing = false
     this.isChanged = false
     this.isDeleted = false
@@ -34,6 +35,7 @@ interface useArrayEditorReturn<T> {
   endEdit: (item: MaybeRef<EditableItem<T>>) => void;
   startEditAll: () => void;
   addItem: (newItem: T) => void;
+  deleteItem: (newItem:  MaybeRef<EditableItem<T>>) => void;
   insertItem: (idx: number, newItem: T) => void;
   initial: (initialItems: MaybeRef<T[]>) => void,
   getChangedItems: () => { changed: T[]; deleted: T[] };
@@ -103,11 +105,17 @@ export function useArrayEditor<T>(items: MaybeRef<T[]>) {
     editableItems.splice(idx, 0, newEditableItem);
   }
 
+  const deleteItem = (existingItem:MaybeRef<EditableItem<T>>) => {
+    // 直接从表格中删除这个项目
+    XEUtils.remove(editableItems, item => item === existingItem)
+
+  }
+
   const getChang = () => {
     return {
       changed: editableItems
         .filter(item => !item.isDeleted)
-        .filter(item => item.isChanged)
+        .filter(item => item.isEditing)
       ,
 
       deleted: editableItems
@@ -191,6 +199,7 @@ export function useArrayEditor<T>(items: MaybeRef<T[]>) {
     endEdit,
     startEditAll,
     addItem,
+    deleteItem,
     insertItem,
     getChangedItems,
     merge,

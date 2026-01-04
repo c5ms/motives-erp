@@ -9,14 +9,26 @@ import lombok.Data;
 @Schema(description = "物料查询条件")
 public class MaterialQuery {
 
-    @Schema(description = "类型")
-    private MaterialCategory category;
+    @Schema(description = "名称")
+    private String name;
 
     @Schema(description = "物料类型")
+    private MaterialCategory category;
+
+    @Schema(description = "物料分类")
     private String type;
 
+    @Schema(description = "供应商ID")
+    private Long supplierId;
+
+    @Schema(description = "物料ID")
+    private Long materialId;
+
     @Schema(description = "物料名称")
-    private String name;
+    private String materialName;
+
+    @Schema(description = "供应商品号")
+    private String supplierProductNo;
 
     @Schema(description = "状态")
     private MaterialStatus status;

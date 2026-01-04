@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.converter.BulkMaterialConverter;
 import com.motiveschina.erp.application.converter.BulkPlanConverter;
 import com.motiveschina.erp.application.converter.MaterialPlanConverter;
 import com.motiveschina.erp.application.converter.BulkOrderConverter;
@@ -8,7 +7,6 @@ import com.motiveschina.erp.application.model.command.BudgetSaveCommand;
 import com.motiveschina.erp.application.model.dto.BulkPlanDto;
 import com.motiveschina.erp.application.model.dto.MaterialPlanDto;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
-import com.motiveschina.erp.application.model.dto.BulkMaterialDto;
 import com.motiveschina.erp.application.model.query.BulkPlanQuery;
 import com.motiveschina.erp.application.service.BulkPlanService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -34,7 +32,6 @@ public class BulkPlanController {
     private final BulkPlanService bulkPlanService;
     private final BulkOrderConverter bulkOrderConverter;
     private final BulkPlanConverter bulkPlanConverter;
-    private final BulkMaterialConverter bulkMaterialConverter;
     private final MaterialPlanConverter materialPlanConverter;
 
     @Operation(summary = "保存")
@@ -120,36 +117,6 @@ public class BulkPlanController {
         return bulkPlanConverter.toDto(plan);
     }
 
-    @Operation(summary = "保存物料")
-    @PostMapping("bulkPlan.saveMaterials")
-    public List<BulkMaterialDto> saveMaterials(@Parameter(description = "执行计划ID") @RequestParam Long planId,
-                                               @Valid @RequestBody List<BulkMaterialDto> materialDtos) {
-        var materials = bulkPlanService.saveMaterials(planId, materialDtos);
-        return materials.stream()
-            .map(bulkMaterialConverter::toDto)
-            .toList();
-    }
-
-    @Operation(summary = "删除物料")
-    @PostMapping("bulkPlan.deleteMaterials")
-    public void deleteMaterials(@RequestBody List<Long> materialIds) {
-        bulkPlanService.deleteMaterials(materialIds);
-    }
-
-    @Operation(summary = "提交物料")
-    @PostMapping("bulkPlan.submitMaterial")
-    public BulkMaterialDto submitMaterial(@Parameter(description = "物料ID") @RequestParam Long materialId) {
-        var material = bulkPlanService.submitMaterial(materialId);
-        return bulkMaterialConverter.toDto(material);
-    }
-
-    @Operation(summary = "撤销物料")
-    @PostMapping("bulkPlan.revokeMaterial")
-    public BulkMaterialDto revokeMaterial(@Parameter(description = "物料ID") @RequestParam Long materialId) {
-        var material = bulkPlanService.revokeMaterial(materialId);
-        return bulkMaterialConverter.toDto(material);
-    }
-
     @Operation(summary = "保存订单预算")
     @PostMapping("bulkPlan.saveBudgets")
     public void saveBudgets(@Parameter(description = "执行计划ID") @RequestParam Long planId,
@@ -164,9 +131,9 @@ public class BulkPlanController {
     }
 
     @Operation(summary = "提交物料需求")
-    @PostMapping("bulkPlan.submitMaterialPlan")
+    @PostMapping("bulkPlan.submitMaterials")
     public void submitMaterialPlan(@Parameter(description = "执行计划ID") @RequestParam Long planId) {
-        bulkPlanService.submitMaterialPlan(planId);
+        bulkPlanService.submitMaterials(planId);
     }
 
     @Operation(summary = "列出物料计划V2")

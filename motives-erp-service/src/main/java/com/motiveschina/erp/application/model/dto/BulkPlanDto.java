@@ -73,11 +73,8 @@ public class BulkPlanDto {
     @Builder.Default
     private Integer materialCompletedCount = 0;
 
-    @Schema(description = "面料清单")
-    private List<BulkMaterialDto> fabrics;
-
-    @Schema(description = "辅料清单")
-    private List<BulkMaterialDto> accessories;
+    @Schema(description = "物料清单")
+    private List<BulkMaterialDto> materials;
 
     @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime createAt;

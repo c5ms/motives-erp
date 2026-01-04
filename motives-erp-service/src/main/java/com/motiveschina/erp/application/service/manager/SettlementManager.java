@@ -4,7 +4,7 @@ import com.google.common.collect.Lists;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.purchase.PurchaseContract;
-import com.motiveschina.erp.domain.purchase.PurchaseContractSummary;
+import com.motiveschina.erp.domain.purchase.PurchaseContractEntry;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -42,10 +42,12 @@ public class SettlementManager {
 
     @Transactional(rollbackFor = Exception.class)
     public void invalidateSettlement(PurchaseContract contract) {
-        // todo 判断是否有对应的结算单，如果有的话不允许撤销结算
-        settlementRepository
-            .findByPurchaseId(contract.getId())
-            .ifPresent(settlementRepository::delete);
+      var settlement = settlementRepository.findByPurchaseId(contract.getId());
+           if(settlement.isPresent()) {
+               var settle = settlement.get();
+               AssertionUtils.must(CollectionUtils.isEmpty(settle.getOrders()), Settlement.SETTLEMENT_HAS_ORDER);
+               settlementRepository.delete(settle);
+           }
     }
 
     private Settlement buildSettlement(PurchaseContract contract) {
@@ -56,10 +58,9 @@ public class SettlementManager {
         var settlement = new Settlement();
         settlement.setPurchaseId(contract.getId());
         settlement.setPurchaseContractNo(contract.getNo().toString());
-        settlement.setPurchaseCustomContractNo(contract.getCustomContractNo());
         var fee = settlement.getFee();
         fee.setContractAmount(contract.getAmount().getTotalAmountWithTax());
-        BigDecimal otherFee = contract.getExtraFeeAmount();
+        BigDecimal otherFee = contract.getExtraAmount();
         fee.setOtherAmount(otherFee);
         fee.setTotalAmount(fee.getContractAmount());
         fee.setSettlementAmount(BigDecimal.ZERO);
@@ -76,9 +77,9 @@ public class SettlementManager {
         settlement.setCurrency(contract.getCurrency());
         settlement.setPaymentMethod(contract.getPaymentMethod());
         settlement.setStatus(SettlementStatus.PENDING);
-        if (CollectionUtils.isNotEmpty(contract.getSummaries())) {
+        if (CollectionUtils.isNotEmpty(contract.getEntries())) {
             List<SettlementItem> allSettlementItems = Lists.newArrayList();
-            contract.getSummaries().forEach(item -> {
+            contract.getEntries().forEach(item -> {
                 allSettlementItems.add(buildItem(settlement, item));
             });
             settlement.setItems(allSettlementItems);
@@ -86,9 +87,9 @@ public class SettlementManager {
         return settlement;
     }
 
-    private SettlementItem buildItem(Settlement settlement, PurchaseContractSummary item) {
+    private SettlementItem buildItem(Settlement settlement, PurchaseContractEntry item) {
         SettlementItem settlementItem = new SettlementItem();
-        settlementItem.setSalesOrderId(item.getBulkOrderId());
+        settlementItem.setBulkOrderId(item.getBulkOrderId());
         settlementItem.setSettlement(settlement);
         settlementItem.setPurchaseItemId(item.getId());
         settlementItem.setSettledQuantity(BigDecimal.ZERO);

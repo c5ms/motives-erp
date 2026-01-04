@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.order;
 
+import com.motiveschina.erp.domain.shared.utils.DomainUtils;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
@@ -20,4 +21,8 @@ public class BulkMaterialConsumption {
      * 物料用量
      */
     private BigDecimal materialConsumption;
+
+    public void setGarmentSize(String garmentSize) {
+        this.garmentSize = DomainUtils.normalizeSize(garmentSize);
+    }
 }

@@ -3,16 +3,15 @@ package com.motiveschina.erp.application.converter;
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.MaterialPlanDto;
 import com.motiveschina.erp.application.model.dto.MaterialPlanItemDto;
-import com.motiveschina.erp.application.model.vo.BulkMaterialVo;
 import com.motiveschina.erp.application.model.vo.MaterialPlanItemVo;
 import com.motiveschina.erp.domain.plan.material.MaterialPlan;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanItem;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanRepository;
-import com.motiveschina.erp.domain.order.BulkMaterialRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -38,42 +37,30 @@ public class MaterialPlanConverter {
         }
         var materialConverter = SpringUtil.getBean(MaterialConverter.class);
         var customerConverter = SpringUtil.getBean(CustomerConverter.class);
+        var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
         var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
-        var bulkMaterialRepository = SpringUtil.getBean(BulkMaterialRepository.class);
+        var bulkMaterialConverter = SpringUtil.getBean(BulkMaterialConverter.class);
 
-        var bulkMaterialVo = Optional.ofNullable(plan.getBulkMaterialId())
-            .flatMap(bulkMaterialRepository::findById)
-            .map(bulkMaterial -> BulkMaterialVo.builder()
-                .id(bulkMaterial.getId())
-                .category(bulkMaterial.getCategory())
-                .part(bulkMaterial.getPart())
-                .type(bulkMaterial.getType())
-                .specification(bulkMaterial.getSpecification())
-                .composition(bulkMaterial.getComposition())
-                .consumption(bulkMaterial.getConsumption())
-                .lossRate(bulkMaterial.getLossRate())
-                .unit(bulkMaterial.getUnit())
-                .width(bulkMaterial.getWidth())
-                .gramWeight(bulkMaterial.getGramWeight())
-                .build())
-            .orElse(null);
 
         return MaterialPlanDto.builder()
             .id(plan.getId())
-            .materialId(plan.getMaterial() != null ? plan.getMaterial().getId() : null)
+//            .materialId(plan.getMaterial() != null ? plan.getMaterial().getId() : null)
             .material(materialConverter.toVo(plan.getMaterial() != null ? plan.getMaterial().getId() : null).orElse(null))
+//            .supplierId(plan.getSupplier() != null ? plan.getSupplier().getId() : null)
+            .supplier(supplierConverter.toVo(plan.getSupplier() != null ? plan.getSupplier().getId() : null).orElse(null))
             .demandQty(plan.getQuantity() != null ? plan.getQuantity().getDemandQty() : null)
             .acquiredQty(plan.getQuantity() != null ? plan.getQuantity().getAcquiredQty() : null)
             .pendingQty(plan.getQuantity() != null ? plan.getQuantity().getPendingQty() : null)
-            .bulkMaterialId(plan.getBulkMaterialId())
-            .bulkMaterial(bulkMaterialVo)
-            .customerId(plan.getCustomer() != null ? plan.getCustomer().getId() : null)
+//            .bulkMaterialId(plan.getBulkMaterialId())
+            .bulkMaterial(bulkMaterialConverter.toVo(plan.getBulkMaterialId()).orElse( null))
+//            .customerId(plan.getCustomer() != null ? plan.getCustomer().getId() : null)
             .customer(customerConverter.toVo(plan.getCustomer() != null ? plan.getCustomer().getId() : null).orElse(null))
             .styleNo(plan.getStyleNo())
-            .bulkOrderId(plan.getBulkOrderId())
+//            .bulkOrderId(plan.getBulkOrderId())
             .bulkOrder(bulkOrderConverter.toVo(plan.getBulkOrderId()).orElse(null))
-            .purchaseCompleted(plan.getPurchaseCompleted())
-            .materialCategory(plan.getMaterialCategory())
+            .purchaseCompleted(plan.isPurchaseCompleted())
+            .materialColor(plan.getMaterialColor())
+            .materialSize(plan.getMaterialSize())
             .items(toItemDtos(plan.getItems()))
             .build();
     }
@@ -82,16 +69,18 @@ public class MaterialPlanConverter {
         if (item == null) {
             return null;
         }
+        var plan = item.getPlan();
+        var planAcquiredQty = plan != null && plan.getQuantity() != null ? plan.getQuantity().getAcquiredQty() : BigDecimal.ZERO;
+        var planPendingQty = plan != null && plan.getQuantity() != null ? plan.getQuantity().getPendingQty() : BigDecimal.ZERO;
         return MaterialPlanItemVo.builder()
             .id(item.getId())
-            .demandQty(item.getQuantity() != null ? item.getQuantity().getDemandQty() : null)
-            .acquiredQty(item.getQuantity() != null ? item.getQuantity().getAcquiredQty() : null)
-            .pendingQty(item.getQuantity() != null ? item.getQuantity().getPendingQty() : null)
-            .materialColor(item.getConfig() != null ? item.getConfig().getMaterialColor() : null)
-            .materialSize(item.getConfig() != null ? item.getConfig().getMaterialSize() : null)
-            .materialConsumption(item.getConfig() != null ? item.getConfig().getMaterialConsumption() : null)
-            .materialLossRate(item.getConfig() != null ? item.getConfig().getMaterialLossRate() : null)
-            .materialCategory(item.getMaterialCategory())
+            .demandQty(item.getDemandQty())
+            .acquiredQty(planAcquiredQty)
+            .pendingQty(planPendingQty)
+            .materialColor(item.getMaterialColor())
+            .materialSize(item.getMaterialSize())
+            .materialConsumption(item.getMaterialConsumption())
+            .materialLossRate(item.getMaterialLossRate())
             .build();
     }
 
@@ -108,20 +97,25 @@ public class MaterialPlanConverter {
         if (item == null) {
             return null;
         }
+        var plan = item.getPlan();
+        var planAcquiredQty = plan != null && plan.getQuantity() != null ? plan.getQuantity().getAcquiredQty() : BigDecimal.ZERO;
+        var planPendingQty = plan != null && plan.getQuantity() != null ? plan.getQuantity().getPendingQty() : BigDecimal.ZERO;
         var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
         return MaterialPlanItemDto.builder()
             .id(item.getId())
             .planId(item.getPlan() != null ? item.getPlan().getId() : null)
+            .demandQty(item.getDemandQty())
+            .acquiredQty(planAcquiredQty)
+            .pendingQty(planPendingQty)
+            .materialColor(item.getMaterialColor())
+            .materialSize(item.getMaterialSize())
+            .materialConsumption(item.getMaterialConsumption())
+            .materialLossRate(item.getMaterialLossRate())
+            .bulkOrderId(item.getBulkOrderId())
+            .bulkMaterialId(item.getBulkMaterialId())
             .bulkOrderItemId(item.getBulkOrderItemId())
             .bulkOrderItem(bulkOrderConverter.toItemVo(item.getBulkOrderItemId()).orElse(null))
-            .demandQty(item.getQuantity() != null ? item.getQuantity().getDemandQty() : null)
-            .acquiredQty(item.getQuantity() != null ? item.getQuantity().getAcquiredQty() : null)
-            .pendingQty(item.getQuantity() != null ? item.getQuantity().getPendingQty() : null)
-            .materialColor(item.getConfig() != null ? item.getConfig().getMaterialColor() : null)
-            .materialSize(item.getConfig() != null ? item.getConfig().getMaterialSize() : null)
-            .materialConsumption(item.getConfig() != null ? item.getConfig().getMaterialConsumption() : null)
-            .materialLossRate(item.getConfig() != null ? item.getConfig().getMaterialLossRate() : null)
-            .materialCategory(item.getMaterialCategory())
+            .customerId(item.getCustomer() != null ? item.getCustomer().getId() : null)
             .build();
     }
 

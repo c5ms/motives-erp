@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.controller;
 import com.motiveschina.erp.application.converter.ProductionContractConverter;
 import com.motiveschina.erp.application.converter.ProductionScheduleConverter;
 import com.motiveschina.erp.application.model.dto.ProductionContractDto;
+import com.motiveschina.erp.application.model.dto.ProductionContractItemDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionContractQuery;
 import com.motiveschina.erp.application.service.ProductionContractService;
@@ -102,6 +103,14 @@ public class ProductionContractController {
     @PostMapping("productionContract.regenerateContract")
     public ProductionContractDto regenerateContract(@Parameter(description = "合同ID") @RequestParam Long contractId) throws Exception {
         var contract = productionContractService.regenerateContract(contractId);
+        return productionContractConverter.toDto(contract);
+    }
+
+    @Operation(summary = "批量更新合同项")
+    @PostMapping("productionContract.updateItems")
+    public ProductionContractDto updateItems(@Parameter(description = "合同ID") @RequestParam Long contractId,
+                                             @Valid @RequestBody List<ProductionContractItemDto> itemDtos) {
+        var contract = productionContractService.updateItems(contractId, itemDtos);
         return productionContractConverter.toDto(contract);
     }
 }

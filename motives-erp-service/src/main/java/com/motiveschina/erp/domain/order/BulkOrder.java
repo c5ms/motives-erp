@@ -58,13 +58,6 @@ public class BulkOrder extends AbstractDomainRoot {
     private String styleDescription;
 
     /**
-     * 订单类型 内外贸
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "order_type", nullable = false, length = 20)
-    private BulkOrderType orderType;
-
-    /**
      * 客户单号
      */
     @Column(name = "customer_order_no", nullable = false, length = 50)

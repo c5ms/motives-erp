@@ -5,6 +5,7 @@ import com.motiveschina.erp.application.model.dto.BomMaterialColorDto;
 import com.motiveschina.erp.application.model.dto.BulkMaterialConsumptionDto;
 import com.motiveschina.erp.application.model.dto.BulkMaterialDto;
 import com.motiveschina.erp.application.model.dto.BulkMaterialSizeDto;
+import com.motiveschina.erp.application.model.vo.BulkMaterialVo;
 import com.motiveschina.erp.domain.order.BulkMaterial;
 import com.motiveschina.erp.domain.order.BulkMaterialColor;
 import com.motiveschina.erp.domain.order.BulkMaterialConsumption;
@@ -41,20 +42,12 @@ public class BulkMaterialConverter {
             .id(material.getId())
             .version(material.getVersion())
             .category(material.getCategory())
+            .name(material.getName())
             .part(material.getPart())
             .type(material.getType())
-            .materialId(material.getMaterialId())
-            .material(SpringUtil.getBean(MaterialConverter.class).toVo(material.getMaterialId()).orElse(null))
-            .specification(material.getSpecification())
-            .composition(material.getComposition())
-            .width(material.getWidth())
-            .gramWeight(material.getGramWeight())
-            .unit(material.getUnit())
+            .materialId(material.getMaterial().getId())
+            .material(SpringUtil.getBean(MaterialConverter.class).toVo(material.getMaterial()))
             .acquireType(material.getAcquireType())
-            .orderId(material.getOrderId())
-            .budgetPrice(material.getBudgetPrice())
-            .isOverBudget(material.isOverBudget())
-            .remark(material.getRemark())
             .progress(material.getProgress())
             .status(material.getStatus())
             .consumption(material.getConsumption())
@@ -62,13 +55,38 @@ public class BulkMaterialConverter {
             .isSizeSeparated(material.isSizeSeparated())
             .isConsumptionSeparated(material.isConsumptionSeparated())
             .lossRate(material.getLossRate())
-            .sortNum(material.getSortNum())
             .color(material.getColor())
             .size(material.getSize())
             .colors(toColorDtos(material.getColors()))
             .sizes(toSizeDtos(material.getSizes()))
             .consumptions(toConsumptionDtos(material.getConsumptions()))
             .build();
+    }
+
+    public BulkMaterialVo toVo(BulkMaterial material){
+        if (material == null) {
+            return null;
+        }
+        return BulkMaterialVo.builder()
+            .id(material.getId())
+            .category(material.getCategory())
+            .name(material.getName())
+            .part(material.getPart())
+            .type(material.getType())
+            .materialId(material.getMaterial().getId())
+            .status(material.getStatus())
+            .consumption(material.getConsumption())
+            .isColorSeparated(material.isColorSeparated())
+            .isSizeSeparated(material.isSizeSeparated())
+            .isConsumptionSeparated(material.isConsumptionSeparated())
+            .lossRate(material.getLossRate())
+            .color(material.getColor())
+            .size(material.getSize())
+            .colors(toColorDtos(material.getColors()))
+            .sizes(toSizeDtos(material.getSizes()))
+            .consumptions(toConsumptionDtos(material.getConsumptions()))
+            .build();
+
     }
 
     private List<BomMaterialColorDto> toColorDtos(List<BulkMaterialColor> colors) {
@@ -105,6 +123,10 @@ public class BulkMaterialConverter {
                 .materialConsumption(consumption.getMaterialConsumption())
                 .build())
             .collect(Collectors.toList());
+    }
+
+    public Optional<BulkMaterialVo> toVo(Long bulkMaterialId) {
+        return bulkMaterialRepository.findById(bulkMaterialId).map(this::toVo);
     }
 }
 

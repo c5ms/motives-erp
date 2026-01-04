@@ -38,17 +38,14 @@ public class Clause extends AbstractDomainRoot {
     private ClauseStatus status = ClauseStatus.DRAFT;
 
     public void enable() {
-        AssertionUtils.must(this.status == ClauseStatus.DRAFT, INVALID_STATUS);
         this.status = ClauseStatus.ENABLED;
     }
 
     public void disable() {
-        AssertionUtils.must(this.status == ClauseStatus.ENABLED, INVALID_STATUS);
         this.status = ClauseStatus.DISABLED;
     }
 
     public void submit() {
-        AssertionUtils.must(this.status == ClauseStatus.DRAFT, INVALID_STATUS);
         this.status = ClauseStatus.ENABLED;
     }
 

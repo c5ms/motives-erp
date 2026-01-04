@@ -20,6 +20,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Entity
 @Table(name = "settlement_order")
@@ -101,11 +102,7 @@ public class SettlementOrder extends AbstractDomainRoot {
     @OneToMany(mappedBy = "settlementOrder", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<SettlementOrderItem> items = Lists.newArrayList();
 
-    /**
-     * 扣补款费用明细
-     */
-    @OneToMany(mappedBy = "settlementOrder", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<SettlementOrderFeeDetail> feeDetails = Lists.newArrayList();
+
 
     public void submit() {
         AssertionUtils.must(this.status == SettlementOrderStatus.UNSETTLED, INVALID_STATUS);
@@ -128,17 +125,19 @@ public class SettlementOrder extends AbstractDomainRoot {
         }
         //扣款费用
         var deductionAmount = BigDecimal.ZERO;
-        if (CollectionUtils.isNotEmpty(this.feeDetails)) {
-            deductionAmount = this.feeDetails.stream()
-                .filter(detail -> detail != null && detail.getType() == SettlementOrderFeeDetailType.DEDUCTION && detail.getFee() != null)
+        if (CollectionUtils.isNotEmpty(this.items)) {
+            deductionAmount = this.items.stream()
+                .flatMap(item -> item.getFeeDetails() != null ? item.getFeeDetails().stream() : Stream.empty())
+                .filter(fee -> fee != null && fee.getType() == SettlementOrderFeeDetailType.DEDUCTION && fee.getFee() != null)
                 .map(SettlementOrderFeeDetail::getFee)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         }
         //补款费用
         var additionAmount = BigDecimal.ZERO;
-        if (CollectionUtils.isNotEmpty(this.feeDetails)) {
-            additionAmount = this.feeDetails.stream()
-                .filter(detail -> detail != null && detail.getType() == SettlementOrderFeeDetailType.ADDITION && detail.getFee() != null)
+        if (CollectionUtils.isNotEmpty(this.items)) {
+            additionAmount = this.items.stream()
+                .flatMap(item -> item.getFeeDetails() != null ? item.getFeeDetails().stream() : Stream.empty())
+                .filter(fee -> fee != null && fee.getType() == SettlementOrderFeeDetailType.ADDITION && fee.getFee() != null)
                 .map(SettlementOrderFeeDetail::getFee)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         }
@@ -154,66 +153,59 @@ public class SettlementOrder extends AbstractDomainRoot {
     }
 
     public List<SettlementOrderFeeDetail> removeFeeDetails(List<Long> detailIds) {
-        var removed = detailIds.stream()
-            .map(this::findFeeDetail)
-            .filter(Optional::isPresent)
-            .map(Optional::get)
-            .toList();
-        this.feeDetails.removeAll(removed);
+        var removed = Lists.<SettlementOrderFeeDetail>newArrayList();
+        if (CollectionUtils.isNotEmpty(this.items)) {
+            for (var item : this.items) {
+                if (CollectionUtils.isNotEmpty(item.getFeeDetails())) {
+                    var itemRemoved = item.getFeeDetails().stream()
+                        .filter(detail -> detail != null && detailIds.contains(detail.getId()))
+                        .toList();
+                    item.getFeeDetails().removeAll(itemRemoved);
+                    removed.addAll(itemRemoved);
+                }
+            }
+        }
         this.calculateFee();
         return removed;
     }
 
     public Optional<SettlementOrderFeeDetail> findFeeDetail(Long detailId) {
-        if (detailId == null) {
+        if (detailId == null || CollectionUtils.isEmpty(this.items)) {
             return Optional.empty();
         }
-        return this.feeDetails.stream()
+        return this.items.stream()
+            .flatMap(item -> item.getFeeDetails() != null ? item.getFeeDetails().stream() : Stream.empty())
             .filter(detail -> Objects.equals(detail.getId(), detailId))
             .findFirst();
     }
 
-    public SettlementOrderFeeDetail createNewFeeDetail() {
-        var detail = new SettlementOrderFeeDetail();
-        detail.setSettlementOrder(this);
-        this.feeDetails.add(detail);
-        return detail;
+
+    public void createItem(Long bulkOrderId,Long purchaseItemId) {
+        var item = new SettlementOrderItem();
+        item.setSettlementOrder(this);
+        item.setPurchaseItemId(purchaseItemId);
+        item.setBulkOrderId(bulkOrderId);
+        item.setPrice(BigDecimal.ZERO);
+        item.setQuantity(BigDecimal.ZERO);
+        item.setTotalAmount(BigDecimal.ZERO);
+        this.items.add(item);
     }
 
     public void updateItems(List<SettlementOrderItemsCommand.SettlementOrderItemCommand> itemCommands) {
         AssertionUtils.must(this.status == SettlementOrderStatus.UNSETTLED, INVALID_STATUS);
         AssertionUtils.must(this.settlement != null && this.settlement.getStatus() != SettlementStatus.COMPLETED, SETTLEMENT_COMPLETED);
         //查询当前结算订单现有的item集合
-        var existingItems = this.items;
-        var existingItemMapById = existingItems.stream()
+        var existingItemMapById = this.items.stream()
             .collect(Collectors.toMap(
                 SettlementOrderItem::getId,
                 Function.identity(),
                 (a, b) -> a
             ));
-        //查询当前结算订单通过PurchaseOrderItemId进行整理的集合
-        var existingItemMapByKey = existingItems.stream()
-            .collect(Collectors.toMap(
-                item -> this.getId() + "_" + item.getPurchaseItemId(),
-                Function.identity(),
-                (a, b) -> a
-            ));
         for (var itemCommand : itemCommands) {
-            SettlementOrderItem item;
-            if (itemCommand.getId() != null) {
-                item = existingItemMapById.get(itemCommand.getId());
-                AssertionUtils.must(item != null, INVALID_DATA);
-            } else {
-                var key = this.getId() + "_" + itemCommand.getPurchaseItemId();
-                item = existingItemMapByKey.get(key);
-                if (item == null) {
-                    item = new SettlementOrderItem();
-                    item.setSettlementOrder(this);
-                    this.items.add(item);
-                }
-            }
+            var item = existingItemMapById.get(itemCommand.getId());
+            AssertionUtils.must(item != null, INVALID_DATA);
             item.setPurchaseItemId(itemCommand.getPurchaseItemId());
-            item.setSalesOrderId(itemCommand.getSalesOrderId());
+            item.setBulkOrderId(itemCommand.getBulkOrderId());
             item.setPrice(itemCommand.getPrice());
             item.setQuantity(itemCommand.getQuantity());
             item.setTotalAmount(itemCommand.getPrice().multiply(itemCommand.getQuantity()));

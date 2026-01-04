@@ -3,20 +3,20 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.dto.PurchaseContractDto;
 import com.motiveschina.erp.application.model.dto.PurchaseContractItemFeeDto;
 import com.motiveschina.erp.application.model.query.PurchaseContractQuery;
-import com.motiveschina.erp.application.service.manager.FileManager;
+import com.motiveschina.erp.application.service.infrastructure.FileManager;
 import com.motiveschina.erp.application.service.manager.SettlementManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.clause.ClauseRepository;
 import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
-import com.motiveschina.erp.domain.common.material.MaterialRepository;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.common.partner.SupplierRepository;
 import com.motiveschina.erp.domain.plan.material.MaterialSchedule;
-import com.motiveschina.erp.domain.plan.material.MaterialScheduleContractStatus;
-import com.motiveschina.erp.domain.plan.material.MaterialScheduleItem;
 import com.motiveschina.erp.domain.plan.material.MaterialScheduleRepository;
+import com.motiveschina.erp.domain.plan.material.MaterialScheduleStatus;
 import com.motiveschina.erp.domain.purchase.*;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.NoType;
+import com.motiveschina.erp.domain.shared.utils.DomainUtils;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
@@ -26,6 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -42,8 +43,6 @@ public class PurchaseContractService {
     private final ClauseRepository clauseRepository;
     private final PurchaseContractGenerator purchaseContractGenerator;
     private final FileManager fileManager;
-    private final PurchaseContractSummaryRepository purchaseContractSummaryRepository;
-    private final MaterialRepository materialRepository;
     private final SettlementManager settlementManager;
 
     @Transactional(readOnly = true)
@@ -91,7 +90,6 @@ public class PurchaseContractService {
         }
 
         contract.setSigningPlace(dto.getSigningPlace());
-        contract.setCustomContractNo(dto.getCustomContractNo());
         contract.setPaymentMethod(dto.getPaymentMethod());
 
         if (dto.getTaxRate() != null) {
@@ -139,9 +137,9 @@ public class PurchaseContractService {
         }
 
         contract.tidy();
-        var savedContract = purchaseContractRepository.save(contract);
-        generateSummaries(savedContract);
-        return purchaseContractRepository.save(savedContract);
+        generateEntries(contract);
+        purchaseContractRepository.save(contract);
+        return contract;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -191,58 +189,37 @@ public class PurchaseContractService {
     @Transactional(readOnly = true)
     public List<MaterialSchedule> queryAvailableSchedules(Long contractId) {
         var contract = purchaseContractRepository.require(contractId);
-
         var filteredSchedules = materialScheduleRepository.findBySupplierIdAndContractIdIsNull(contract.getSupplier().getId());
-
-        if (contract.getCustomer() != null) {
-            filteredSchedules = filteredSchedules.stream()
-                .filter(schedule -> schedule.getCustomer().hasTheSameId(contract.getCustomer()))
-                .collect(Collectors.toList());
-        }
-
-        if (contract.getMaterialCategory() != null) {
-            filteredSchedules = filteredSchedules.stream()
-                .filter(schedule -> contract.getMaterialCategory().equals(schedule.getMaterialCategory()))
-                .collect(Collectors.toList());
-        }
-
-        if (contract.getItems() == null || contract.getItems().isEmpty()) {
-            return filteredSchedules;
-        }
-
-        var existingScheduleIds = contract.getItems().stream()
-            .map(PurchaseContractItem::getScheduleId)
-            .filter(java.util.Objects::nonNull)
-            .collect(java.util.stream.Collectors.toSet());
-
         return filteredSchedules.stream()
-            .filter(schedule -> !existingScheduleIds.contains(schedule.getId()))
+            .filter(contract::isMatch)
             .collect(Collectors.toList());
     }
 
     @Transactional(rollbackFor = Exception.class)
     public PurchaseContract addItemsFromSchedules(Long contractId, List<Long> scheduleIds) {
         var contract = purchaseContractRepository.require(contractId);
-        var schedules = scheduleIds.stream()
-            .map(materialScheduleRepository::require)
-            .collect(Collectors.toList());
+        var schedules = materialScheduleRepository.findAllById(scheduleIds)
+            .stream()
+            .filter(contract::isMatch)
+            .toList();
 
         contract.addItemsFromSchedules(schedules);
-        var savedContract = purchaseContractRepository.save(contract);
-
-        generateSummaries(savedContract);
 
         for (MaterialSchedule schedule : schedules) {
-            applySchedule(schedule, savedContract);
+            applySchedule(schedule, contract);
         }
-        return purchaseContractRepository.save(savedContract);
+
+        contract.tidy();
+        generateEntries(contract);
+        purchaseContractRepository.save(contract);
+
+        return contract;
     }
 
     @Transactional(rollbackFor = Exception.class)
     public PurchaseContract removeItem(Long contractId, Long itemId) {
         var contract = purchaseContractRepository.require(contractId);
         var removed = contract.removeItem(itemId);
-        generateSummaries(contract);
 
         removed.ifPresent(item -> {
             var schedule = materialScheduleRepository.require(item.getScheduleId());
@@ -250,20 +227,16 @@ public class PurchaseContractService {
             materialScheduleRepository.save(schedule);
         });
 
+        contract.tidy();
+        generateEntries(contract);
+        purchaseContractRepository.save(contract);
         return contract;
     }
 
     @Transactional(rollbackFor = Exception.class)
     public PurchaseContractItemFee saveItemFee(Long contractId, PurchaseContractItemFeeDto dto) {
         var contract = purchaseContractRepository.require(contractId);
-        var item = dto.getPurchaseContractItemId() != null
-            ? purchaseContractItemRepository.require(dto.getPurchaseContractItemId())
-            : null;
-        if (item == null) {
-            throw new IllegalArgumentException("采购合同项ID不能为空");
-        }
-        AssertionUtils.must(Objects.equals(item.getPurchaseContract().getId(), contractId),
-            PurchaseContract.INVALID_STATUS.message("合同项必须属于指定的合同"));
+        var item = contract.getItem(dto.getPurchaseContractItemId()).orElseThrow(PurchaseContract.INVALID_STATUS.message("合同项必须属于指定的合同")::toException);
 
         var fee = Optional.ofNullable(dto.getId())
             .flatMap(id -> item.getFees().stream().filter(f -> Objects.equals(f.getId(), id)).findFirst())
@@ -277,7 +250,7 @@ public class PurchaseContractService {
 
         fee.setFeeType(dto.getFeeType());
         fee.setAmount(dto.getAmount());
-        fee.setOtherFeeDesc(dto.getOtherFeeDesc());
+        fee.setRemark(dto.getRemark());
 
         contract.tidy();
         purchaseContractRepository.save(contract);
@@ -288,8 +261,7 @@ public class PurchaseContractService {
     public void deleteItemFee(Long contractId, Long itemId, Long feeId) {
         var contract = purchaseContractRepository.require(contractId);
         var item = purchaseContractItemRepository.require(itemId);
-        AssertionUtils.must(Objects.equals(item.getPurchaseContract().getId(), contractId),
-            PurchaseContract.INVALID_STATUS.message("合同项必须属于指定的合同"));
+        AssertionUtils.must(Objects.equals(item.getPurchaseContract().getId(), contractId), PurchaseContract.INVALID_STATUS.message("合同项必须属于指定的合同"));
 
         if (item.getFees() != null) {
             item.getFees().removeIf(f -> Objects.equals(f.getId(), feeId));
@@ -307,111 +279,6 @@ public class PurchaseContractService {
             .collect(Collectors.toList());
     }
 
-    private void generateSummaries(PurchaseContract contract) {
-        if (contract.getId() == null) {
-            return;
-        }
-        purchaseContractSummaryRepository.deleteByContractId(contract.getId());
-        contract.getSummaries().clear();
-
-        var scheduleIds = contract.getItems().stream()
-            .map(PurchaseContractItem::getScheduleId)
-            .filter(Objects::nonNull)
-            .distinct()
-            .collect(Collectors.toList());
-
-        if (CollectionUtils.isEmpty(scheduleIds)) {
-            return;
-        }
-
-        var schedules = materialScheduleRepository.findAllById(scheduleIds).stream()
-            .filter(schedule -> CollectionUtils.isNotEmpty(schedule.getItems()))
-            .toList();
-
-        if (CollectionUtils.isEmpty(schedules)) {
-            return;
-        }
-
-        Map<String, PurchaseContractSummary> groupedMap = new LinkedHashMap<>();
-
-        schedules.stream()
-            .flatMap(schedule -> schedule.getItems().stream()
-                .filter(item -> item.getSupplierMaterial() != null
-                                && item.getSupplierMaterial().getId() != null
-                                && item.getUnitPrice() != null)
-                .map(item -> new ScheduleItemContext(schedule, item)))
-            .forEach(context -> processItem(context, groupedMap, contract));
-
-        if (!groupedMap.isEmpty()) {
-            contract.getSummaries().addAll(purchaseContractSummaryRepository.saveAll(groupedMap.values()));
-        }
-    }
-
-    private void processItem(ScheduleItemContext context, Map<String, PurchaseContractSummary> groupedMap, PurchaseContract contract) {
-        String key = buildMaterialScheduleItemKey(context.item);
-        groupedMap.compute(key, (k, existing) -> {
-            if (existing != null) {
-                return mergeItem(existing, context.item);
-            } else {
-                return createSummary(context, contract);
-            }
-        });
-    }
-
-    private static String buildMaterialScheduleItemKey(MaterialScheduleItem item) {
-        return String.join("-", new String[]{
-            String.valueOf(item.getBulkOrderId()),
-            String.valueOf(item.getSupplierMaterial().getId()),
-            item.getSupplierMaterialColor() != null ? item.getSupplierMaterialColor() : "",
-            item.getSupplierMaterialSize() != null ? item.getSupplierMaterialSize() : "",
-            String.valueOf(item.getUnitPrice())
-        });
-    }
-
-    private PurchaseContractSummary mergeItem(PurchaseContractSummary existing, MaterialScheduleItem item) {
-        BigDecimal existingQty = Optional.ofNullable(existing.getQuantity()).orElse(BigDecimal.ZERO);
-        BigDecimal newQty = Optional.ofNullable(item.getQuantity()).orElse(BigDecimal.ZERO);
-        BigDecimal totalQty = existingQty.add(newQty);
-
-        BigDecimal existingPrice = Optional.ofNullable(existing.getPrice()).orElse(BigDecimal.ZERO);
-        BigDecimal newPrice = Optional.ofNullable(item.getUnitPrice()).orElse(BigDecimal.ZERO);
-        BigDecimal existingAmount = existingQty.multiply(existingPrice);
-        BigDecimal newAmount = newQty.multiply(newPrice);
-        BigDecimal totalAmount = existingAmount.add(newAmount);
-        BigDecimal weightedAveragePrice = totalQty.compareTo(BigDecimal.ZERO) > 0
-            ? totalAmount.divide(totalQty, java.math.RoundingMode.HALF_UP)
-            : BigDecimal.ZERO;
-
-        existing.setPrice(weightedAveragePrice);
-        existing.setQuantity(totalQty);
-        existing.calculateFee(existing.getPurchaseContract().getTaxRate());
-        return existing;
-    }
-
-    private PurchaseContractSummary createSummary(ScheduleItemContext context, PurchaseContract contract) {
-        var item = context.item;
-        var supplierMaterial = item.getSupplierMaterial();
-
-        var summary = new PurchaseContractSummary();
-        summary.setPurchaseContract(contract);
-        if (supplierMaterial != null) {
-            summary.setSupplierMaterial(supplierMaterial);
-            if (supplierMaterial.getMaterialId() != null) {
-                materialRepository.findById(supplierMaterial.getMaterialId()).ifPresent(summary::setMaterial);
-            }
-        }
-        summary.setBulkOrderId(item.getBulkOrderId());
-        summary.setSupplierMaterialColor(item.getSupplierMaterialColor());
-        summary.setSupplierMaterialSize(item.getSupplierMaterialSize());
-        summary.setPrice(item.getUnitPrice());
-        summary.setQuantity(Optional.ofNullable(item.getQuantity()).orElse(BigDecimal.ZERO));
-        summary.calculateFee(contract.getTaxRate());
-        return summary;
-    }
-
-    private record ScheduleItemContext(MaterialSchedule schedule, MaterialScheduleItem item) {
-    }
-
     private void generateContractFileIfPossible(PurchaseContract contract) throws Exception {
         if (contract.canGenerate()) {
             if (contract.getContractFile() != null) {
@@ -423,15 +290,12 @@ public class PurchaseContractService {
     }
 
     private void applySchedule(MaterialSchedule schedule, PurchaseContract contract) {
-        if (contract.getStatus() == PurchaseContractStatus.EFFECTIVE) {
-            schedule.signupContract(contract.getId(), contract.getNo().toString(), MaterialScheduleContractStatus.EFFECTIVE);
-        }
-        if (contract.getStatus() == PurchaseContractStatus.DRAFT) {
-            schedule.signupContract(contract.getId(), contract.getNo().toString(), MaterialScheduleContractStatus.DRAFT);
-        }
-        if (contract.getStatus() == PurchaseContractStatus.REVOKED) {
-            schedule.signupContract(contract.getId(), contract.getNo().toString(), MaterialScheduleContractStatus.DRAFT);
-        }
+        schedule.signupContract(contract.getId());
+        var scheduleStatus = switch (contract.getStatus()) {
+            case DRAFT, REVOKED -> MaterialScheduleStatus.CONTRACT_DRAFT;
+            case EFFECTIVE -> MaterialScheduleStatus.CONTRACT_EFFECTIVE;
+        };
+        schedule.setStatus(scheduleStatus);
         materialScheduleRepository.save(schedule);
     }
 
@@ -447,6 +311,82 @@ public class PurchaseContractService {
             applySchedule(schedule, contract);
         }
     }
+
+    public void generateEntries(PurchaseContract contract) {
+        var scheduleIds = contract.getItems().stream()
+            .map(PurchaseContractItem::getScheduleId)
+            .filter(Objects::nonNull)
+            .distinct()
+            .collect(Collectors.toList());
+
+        if (scheduleIds.isEmpty()) {
+            contract.setEntries(new ArrayList<>());
+            return;
+        }
+
+        var schedules = materialScheduleRepository.findAllById(scheduleIds);
+        if (schedules.isEmpty()) {
+            return;
+        }
+
+        var groupedMap = new LinkedHashMap<String, List<MaterialSchedule>>();
+        for (MaterialSchedule schedule : schedules) {
+            String key = buildEntryKey(schedule);
+            groupedMap.computeIfAbsent(key, k -> new ArrayList<>()).add(schedule);
+        }
+
+        var entries = new ArrayList<PurchaseContractEntry>();
+        for (Map.Entry<String, List<MaterialSchedule>> entry : groupedMap.entrySet()) {
+            var scheduleList = entry.getValue();
+            var firstSchedule = scheduleList.get(0);
+            var entryEntity = new PurchaseContractEntry();
+            entryEntity.setPurchaseContract(contract);
+            entryEntity.setMaterial(firstSchedule.getMaterial());
+            entryEntity.setSupplier(firstSchedule.getSupplier());
+            entryEntity.setMaterialColor(firstSchedule.getMaterialColor());
+            entryEntity.setMaterialSize(firstSchedule.getMaterialSize());
+            entryEntity.setUnitPrice(firstSchedule.getUnitPrice());
+            entryEntity.setBulkOrderId(firstSchedule.getBulkOrderId());
+
+            var totalQuantity = scheduleList.stream()
+                .map(MaterialSchedule::getQuantity)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+            entryEntity.setQuantity(totalQuantity);
+
+            var totalAmountWithoutTax = scheduleList.stream()
+                .filter(schedule -> schedule.getUnitPrice() != null && schedule.getQuantity() != null)
+                .map(schedule -> schedule.getUnitPrice().multiply(schedule.getQuantity()))
+                .reduce(BigDecimal.ZERO, BigDecimal::add)
+                .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+
+            var taxRate = contract.getTaxRate();
+            BigDecimal totalAmountWithTax;
+            if (taxRate != null && taxRate.compareTo(BigDecimal.ZERO) > 0) {
+                var multiplier = BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP));
+                totalAmountWithTax = totalAmountWithoutTax.multiply(multiplier).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+            } else {
+                totalAmountWithTax = totalAmountWithoutTax;
+            }
+            entryEntity.setAmount(PurchaseContractAmount.create(totalAmountWithTax, taxRate));
+
+            entries.add(entryEntity);
+        }
+
+        contract.setEntries(entries);
+    }
+
+    private String buildEntryKey(MaterialSchedule schedule) {
+        return String.join("-", Arrays.asList(
+            String.valueOf(schedule.getBulkOrderId()),
+            String.valueOf(schedule.getMaterial().getId()),
+            String.valueOf(schedule.getSupplier().getId()),
+            schedule.getMaterialColor() != null ? DomainUtils.normalizeColor(schedule.getMaterialColor()) : "",
+            schedule.getMaterialSize() != null ? DomainUtils.normalizeSize(schedule.getMaterialSize()) : "",
+            schedule.getUnitPrice() != null ? schedule.getUnitPrice().toString() : ""
+        ));
+    }
+
 
 }
 

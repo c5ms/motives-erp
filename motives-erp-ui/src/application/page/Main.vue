@@ -23,7 +23,7 @@
                 </div>
 
                 <div class="app-user">
-                  <div class=" font-medium flex justify-center items-center space-x-4" v-if="!auth.isAnonymous">
+                  <div class=" font-medium flex justify-center items-center space-x-4 text-sm" v-if="!auth.isAnonymous">
                     <div>
                       <el-avatar :src="auth.displayAvatar" shape="square"/>
                     </div>

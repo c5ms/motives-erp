@@ -65,11 +65,14 @@ public class BulkPlan extends AbstractDomainRoot {
     @Column(name = "status", nullable = false, length = 20)
     private BulkPlanStatus status = BulkPlanStatus.DRAFT;
 
-    /**
-     * 执行进度
-     */
-    @Embedded
-    private BulkPlanProgress progress = BulkPlanProgress.empty();
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "budget_status", nullable = false, length = 20)
+    private BulkPlanBudgetStatus budgetStatus = BulkPlanBudgetStatus.PENDING;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "material_plan_status", nullable = false, length = 20)
+    private BulkPlanMaterialStatus materialPlanStatus = BulkPlanMaterialStatus.PENDING;
 
     /**
      * 备注
@@ -106,18 +109,32 @@ public class BulkPlan extends AbstractDomainRoot {
         this.status = BulkPlanStatus.EFFECTIVE;
     }
 
-    public void submitMaterialPlan() {
-        this.mustBeEffective();
-        this.progress.submitMaterialPlan();
+    public void submitMaterials() {
+        this.materialPlanStatus = BulkPlanMaterialStatus.SUBMITTED;
     }
 
-    public void pendingMaterialPlan(){
-        this.progress.pendingMaterialPlan();
+    public void pendingMaterialsSubmission() {
+        this.materialPlanStatus = BulkPlanMaterialStatus.PENDING;
+    }
+
+    public void tidyBudgetStatus() {
+        var allBudgetCompleted = this.getOrders().stream().allMatch(BulkOrder::isBudgetCompleted);
+        var hasBudgetDraft = this.getOrders().stream().anyMatch(order ->
+            order.getBudgetStatus() != null &&
+            order.getBudgetStatus() == BulkOrderBudgetStatus.DRAFT
+        );
+        if (allBudgetCompleted) {
+            this.budgetStatus = BulkPlanBudgetStatus.COMPLETED;
+        } else if (hasBudgetDraft) {
+            this.budgetStatus = BulkPlanBudgetStatus.ONGOING;
+        } else {
+            this.budgetStatus = BulkPlanBudgetStatus.PENDING;
+        }
     }
 
     public Optional<BulkMaterial> findMaterial(Long materialId) {
         return materials.stream()
-            .filter(m -> Objects.equals(m.getId(), materialId))
+            .filter(m -> m.hasTheSameId(materialId))
             .findFirst();
     }
 
@@ -128,30 +145,19 @@ public class BulkPlan extends AbstractDomainRoot {
         return material;
     }
 
-    @PreUpdate
-    @PrePersist
-    public void tidyState() {
-        var allBudgetCompleted = this.getOrders().stream().allMatch(BulkOrder::isBudgetCompleted);
-        var hasBudgetDraft = this.getOrders().stream().anyMatch(order ->
-            order.getBudgetStatus() != null &&
-            order.getBudgetStatus() == BulkOrderBudgetStatus.DRAFT
-        );
-        this.progress.updateBudgetStatus(allBudgetCompleted, hasBudgetDraft);
-    }
-
-    public void addOrders(List<BulkOrder> addedOrders) {
-        for (BulkOrder addedOrder : addedOrders) {
+    public void boundOrders(List<BulkOrder> orders) {
+        for (BulkOrder addedOrder : orders) {
             if (Objects.isNull(addedOrder.getBulkPlanId())) {
-                orders.add(addedOrder);
+                this.orders.add(addedOrder);
             }
         }
     }
 
-    public void removeOrders(List<Long> orderIds) {
-        orders.removeIf(order -> orderIds.contains(order.getId()));
+    public void unboundOrder(Long orderId) {
+        orders.removeIf(order -> Objects.equals(order.getId(), orderId));
     }
 
-    public Optional<BulkOrder> findOrder(Long bulkOrderId) {
+    public Optional<BulkOrder> findBoundOrder(Long bulkOrderId) {
         return orders.stream()
             .filter(order -> Objects.equals(order.getId(), bulkOrderId))
             .findFirst();
@@ -167,6 +173,7 @@ public class BulkPlan extends AbstractDomainRoot {
                 order.submitBudget();
             }
         }
+        this.tidyBudgetStatus();
     }
 
     public List<String> getSizes() {
@@ -190,7 +197,4 @@ public class BulkPlan extends AbstractDomainRoot {
             .toList();
     }
 
-    private void mustBeEffective() {
-        AssertionUtils.must(this.isEffective(), INVALID_STATUS.message("计划未生效，不可执行此操作"));
-    }
 }

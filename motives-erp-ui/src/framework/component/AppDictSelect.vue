@@ -4,7 +4,7 @@
                :fit-input-width="false"
                :multiple="multiple"
                :tag-type="'success'"
-               clearable
+               :clearable="clearable"
                filterable
                :placeholder="placeholder"
                :disabled="disabled"
@@ -38,6 +38,7 @@ const props = defineProps<{
   showDetail?: boolean,
   dictionary: Dictionary,
   disabled?: boolean,
+  clearable?: boolean,
   placeholder?: string
 }>()
 

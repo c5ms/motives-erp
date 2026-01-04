@@ -1,6 +1,7 @@
 <template>
   <div v-if="props.value" class="app-dictionary" :class="{
     'is-plain': props.plain,
+    'is-not-plain': !props.plain,
     'is-info': entry.type == 'info'|| !entry.type && !props.plain,
     'is-primary': props.type=='primary'||entry.type == 'primary'  && !props.plain,
     'is-warning': props.type=='warning'||entry.type == 'warning'  && !props.plain,
@@ -47,7 +48,11 @@ const entry = computed<DictionaryEntry>(() => {
 @reference "tailwindcss";
 
 .app-dictionary {
-  @apply inline-block text-xs border  duration-150 cursor-default rounded p-1;
+  @apply inline-block;
+
+  &.is-not-plain{
+    @apply  text-xs border  duration-150 cursor-default rounded p-1;
+  }
 
   &.is-info {
     @apply bg-sky-100  text-gray-500 border-gray-200
@@ -78,7 +83,7 @@ const entry = computed<DictionaryEntry>(() => {
   }
 
   &.is-plain {
-    @apply text-gray-600 border-gray-200 p-0 border-0 bg-transparent font-semibold text-sm;
+
   }
 
 }

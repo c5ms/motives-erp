@@ -42,7 +42,7 @@ public class BulkQuotationConverter {
             .version(bulkQuotation.getVersion())
             .no(bulkQuotation.getNo() != null ? bulkQuotation.getNo().toString() : null)
             .customerId(bulkQuotation.getCustomer() != null ? bulkQuotation.getCustomer().getId() : null)
-            .customerName(bulkQuotation.getCustomer() != null ? bulkQuotation.getCustomer().getName() : null)
+            .customerName(bulkQuotation.getCustomer() != null ? bulkQuotation.getCustomer().getShortName() : null)
             .season(bulkQuotation.getSeason())
             .styleNo(bulkQuotation.getStyleNo())
             .productName(bulkQuotation.getProductName())

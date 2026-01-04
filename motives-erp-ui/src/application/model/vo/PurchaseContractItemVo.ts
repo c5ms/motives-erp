@@ -1,5 +1,4 @@
 import type BulkOrderVo from "./BulkOrderVo";
-import type SupplierMaterialVo from "./SupplierMaterialVo";
 
 export default interface PurchaseContractItemVo {
   id?: number;
@@ -7,9 +6,5 @@ export default interface PurchaseContractItemVo {
   scheduleId?: number;
   bulkOrderId?: number;
   bulkOrder?: BulkOrderVo;
-  supplierMaterialId?: number;
-  supplierMaterial?: SupplierMaterialVo;
-  quantity?: number;
-  price?: number;
 }
 

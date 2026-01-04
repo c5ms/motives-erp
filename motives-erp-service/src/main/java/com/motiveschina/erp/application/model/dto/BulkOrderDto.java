@@ -7,7 +7,6 @@ import com.motiveschina.erp.domain.order.BulkOrderBudgetStatus;
 import com.motiveschina.erp.domain.order.BulkOrderScheduleStatus;
 import com.motiveschina.erp.domain.order.BulkOrderQuotationStatus;
 import com.motiveschina.erp.domain.order.BulkOrderStatus;
-import com.motiveschina.erp.domain.order.BulkOrderType;
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -52,10 +51,6 @@ public class BulkOrderDto {
     @Size(max = 500, message = "款描述长度不能超过500个字符")
     @Schema(description = "款描述")
     private String styleDescription;
-
-    @NotNull(message = "订单类型不能为空")
-    @Schema(description = "订单类型")
-    private BulkOrderType orderType;
 
     @NotBlank(message = "客户单号不能为空")
     @Size(max = 50, message = "客户单号长度不能超过50个字符")

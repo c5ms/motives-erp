@@ -3,7 +3,6 @@ import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 import type BulkOrderDto from "@/application/model/dto/BulkOrderDto.ts";
 import type BulkPlanQuery from "@/application/model/query/BulkPlanQuery.ts";
 import type BulkPlanDto from "@/application/model/dto/BulkPlanDto.ts";
-import type BulkMaterialDto from "@/application/model/dto/BulkMaterialDto.ts";
 import type BudgetSaveCommand from "@/application/model/command/BudgetSaveCommand";
 import type MaterialPlanDto from "@/application/model/dto/MaterialPlanDto.ts";
 
@@ -52,22 +51,6 @@ const bulkPlanApi = {
     return http.post<BulkPlanDto>(`bulkPlan.reopen?planId=${id}`)
   },
 
-  saveMaterials(planId: number, materials: BulkMaterialDto[]) {
-    return http.post<BulkMaterialDto[]>(`bulkPlan.saveMaterials?planId=${planId}`, materials)
-  },
-
-  deleteMaterials(materialIds: number[]) {
-    return http.post(`bulkPlan.deleteMaterials`, materialIds)
-  },
-
-  submitMaterial(materialId: number) {
-    return http.post<BulkMaterialDto>(`bulkPlan.submitMaterial?materialId=${materialId}`)
-  },
-
-  revokeMaterial(materialId: number) {
-    return http.post<BulkMaterialDto>(`bulkPlan.revokeMaterial?materialId=${materialId}`)
-  },
-
   saveBudgets(planId: number, commands: BudgetSaveCommand[]) {
     return http.post(`bulkPlan.saveBudgets?planId=${planId}`, commands);
   },
@@ -76,8 +59,8 @@ const bulkPlanApi = {
     return http.post(`bulkPlan.submitBudgets?planId=${planId}`);
   },
 
-  submitMaterialPlan(planId: number) {
-    return http.post(`bulkPlan.submitMaterialPlan?planId=${planId}`);
+  submitMaterials(planId: number) {
+    return http.post(`bulkPlan.submitMaterials?planId=${planId}`);
   },
 
   listMaterialPlan(planId: number) {

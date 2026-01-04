@@ -1,4 +1,3 @@
-import type SupplierMaterialVo from "../vo/SupplierMaterialVo";
 import type PurchaseContractItemVo from "../vo/PurchaseContractItemVo";
 
 export interface PurchaseShipmentItemDto {
@@ -7,8 +6,6 @@ export interface PurchaseShipmentItemDto {
   purchaseShipmentId?: number;
   purchaseContractItemId?: number;
   purchaseContractItem?: PurchaseContractItemVo;
-  supplierMaterialId?: number;
-  supplierMaterial?: SupplierMaterialVo;
   qty?: number;
   remark?: string;
 }

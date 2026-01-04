@@ -9,7 +9,6 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @Embeddable
-@Builder
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class InventoryQty {
@@ -32,12 +31,14 @@ public class InventoryQty {
     private BigDecimal lockedQty = BigDecimal.ZERO;
 
     public static InventoryQty pending(BigDecimal pendingQty) {
-        return InventoryQty.builder()
-            .pendingQty(pendingQty)
-            .availableQty(BigDecimal.ZERO)
-            .totalQty(pendingQty)
-            .lockedQty(BigDecimal.ZERO)
-            .build();
+        var inventoryQty = new InventoryQty();
+        inventoryQty.setPendingQty(pendingQty);
+        inventoryQty.setAvailableQty(BigDecimal.ZERO);
+        inventoryQty.setTotalQty(pendingQty);
+        inventoryQty.setLockedQty(BigDecimal.ZERO);
+        inventoryQty.setLockedQty(BigDecimal.ZERO);
+        inventoryQty.setLockedQty(BigDecimal.ZERO);
+        return inventoryQty;
     }
 
 
