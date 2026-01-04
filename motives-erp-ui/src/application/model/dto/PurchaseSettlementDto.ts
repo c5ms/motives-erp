@@ -1,4 +1,3 @@
-import type CustomerVo from "../vo/CustomerVo";
 import type SupplierVo from "../vo/SupplierVo";
 import type SettlementOrderDto from "./SettlementOrderDto";
 

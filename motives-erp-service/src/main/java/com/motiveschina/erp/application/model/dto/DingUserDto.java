@@ -1,0 +1,39 @@
+package com.motiveschina.erp.application.model.dto;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
+import java.io.Serializable;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Data
+@Schema(description = "部门")
+public class DingUserDto implements Serializable {
+
+    private long id;
+    private String userId;
+    private String unionId;
+    private String jobNumber;
+    private LocalDate hiredDate;
+    private String name;
+    private String avatar;
+    private String email;
+    private String mobile;
+    private String level1Dept;
+    private String level2Dept;
+    private String level3Dept;
+    private String deptManager;
+    private String directSupervisor;
+    private String directSupervisorId;
+    private String position;
+    private String officeLocation;
+    private String remark;
+    private Integer companyAge;
+    private String alias;
+    private Boolean active;
+    private LocalDateTime lastLoginTime;
+    private List<String> roles;
+
+}

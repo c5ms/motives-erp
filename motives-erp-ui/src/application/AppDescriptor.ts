@@ -5,33 +5,33 @@ import Todo from "@/application/page/Todo.vue";
 import {createApplication} from "@/framework/util/Application.ts";
 import Main from "@/application/page/Main.vue";
 import {SystemPages} from "@/application/common/const.ts";
-import CompanyProfileMgr from "@/application/view/mgr/CompanyProfileMgr.vue";
-import SupplierMgr from "@/application/view/mgr/SupplierMgr.vue";
-import CustomerMgr from "@/application/view/mgr/CustomerMgr.vue";
-import MaterialMgr from "@/application/view/mgr/MaterialMgr.vue";
-import ClauseMgr from "@/application/view/mgr/ClauseMgr.vue";
-import BizDictMgr from "@/application/view/mgr/BizDictMgr.vue";
-import FactoryMgr from "@/application/view/mgr/FactoryMgr.vue";
-import ThirdCompanyMgr from "./view/mgr/ThirdCompanyMgr.vue";
-import LogisticsCompanyMgr from "@/application/view/mgr/LogisticsCompanyMgr.vue";
-import BulkOrderMgr from "@/application/view/mgr/BulkOrderMgr.vue";
-import BulkQuotationMgr from "@/application/view/mgr/BulkQuotationMgr.vue";
-import BulkPlanMgr from "@/application/view/mgr/BulkPlanMgr.vue";
-import SupplierMaterialMgr from "@/application/view/mgr/SupplierMaterialMgr.vue";
-import ProductionPlanMgr from "@/application/view/mgr/ProductionPlanMgr.vue";
-import StyleMgr from "@/application/view/mgr/StyleMgr.vue";
-import SysFileMgr from "@/application/view/mgr/SysFileMgr.vue";
-import PurchaseSettlementMgr from "@/application/view/mgr/PurchaseSettlementMgr.vue";
+import CompanyProfileMgr from "@/application/view/manager/CompanyProfileMgr.vue";
+import SupplierMgr from "@/application/view/manager/SupplierMgr.vue";
+import CustomerMgr from "@/application/view/manager/CustomerMgr.vue";
+import MaterialMgr from "@/application/view/manager/MaterialMgr.vue";
+import ClauseMgr from "@/application/view/manager/ClauseMgr.vue";
+import BizDictMgr from "@/application/view/manager/BizDictMgr.vue";
+import FactoryMgr from "@/application/view/manager/FactoryMgr.vue";
+import ThirdCompanyMgr from "@/application/view/manager/ThirdCompanyMgr.vue";
+import LogisticsCompanyMgr from "@/application/view/manager/LogisticsCompanyMgr.vue";
+import BulkOrderMgr from "@/application/view/manager/BulkOrderMgr.vue";
+import BulkQuotationMgr from "@/application/view/manager/BulkQuotationMgr.vue";
+import BulkPlanMgr from "@/application/view/manager/BulkPlanMgr.vue";
+import ProductionPlanMgr from "@/application/view/manager/ProductionPlanMgr.vue";
+import StyleMgr from "@/application/view/manager/StyleMgr.vue";
+import SysFileMgr from "@/application/view/manager/SysFileMgr.vue";
+import PurchaseSettlementMgr from "@/application/view/manager/PurchaseSettlementMgr.vue";
 import NotFound from "@/application/page/NotFound.vue";
-import ProductionContractMgr from "@/application/view/mgr/ProductionContractMgr.vue";
-import ProductionScheduleMgr from "@/application/view/mgr/ProductionScheduleMgr.vue";
-import ProductionReportMgr from "@/application/view/mgr/ProductionReportMgr.vue";
-import MaterialScheduleMgr from "@/application/view/mgr/MaterialScheduleMgr.vue";
-import MaterialPlanMgr from "@/application/view/mgr/MaterialPlanMgr.vue";
-import PurchaseContractMgr from "@/application/view/mgr/PurchaseContractMgr.vue";
+import ProductionContractMgr from "@/application/view/manager/ProductionContractMgr.vue";
+import ProductionScheduleMgr from "@/application/view/manager/ProductionScheduleMgr.vue";
+import ProductionReportMgr from "@/application/view/manager/ProductionReportMgr.vue";
+import MaterialScheduleMgr from "@/application/view/manager/MaterialScheduleMgr.vue";
+import MaterialPlanMgr from "@/application/view/manager/MaterialPlanMgr.vue";
+import PurchaseContractMgr from "@/application/view/manager/PurchaseContractMgr.vue";
+import UserMgr from "@/application/view/manager/UserMgr.vue";
 
 export default createApplication({
-  useAuth: false,
+  useAuth: import.meta.env.PROD,
   noDevMenu: import.meta.env.PROD || false,
   home: Analysis,
   main: Main,
@@ -41,9 +41,7 @@ export default createApplication({
       label: "系统管理",
       icon: markRaw(Setting),
       children: [
-        {label: "审批任务", name: SystemPages.approval_task_mgr, path: "/ReviewTaskMgr", component: Todo, isDeveloping: true},
-        {label: "审批办理", name: SystemPages.approval_flow_mgr, path: "/ReviewFlowMgr", component: Todo, isDeveloping: true},
-        {label: "部门管理", name: SystemPages.system_dept_mgr, path: "/DepartmentMgr", component: Todo, isDeveloping: true},
+        {label: "用户管理", name: "user_mgr", path: "/UserMgr", component: UserMgr},
       ]
     },
     {
@@ -57,7 +55,6 @@ export default createApplication({
         {label: "三方公司", name: SystemPages.third_party_company_mgr, path: "/ThirdCompanyMgr", component: ThirdCompanyMgr},
         {label: "公司抬头", name: SystemPages.company_profile_mgr, path: "/CompanyProfileMgr", component: CompanyProfileMgr},
         {label: "物料字典", name: SystemPages.material_mgr, path: "/MaterialMgr", component: MaterialMgr},
-        {label: "供应商物料", name: SystemPages.supplier_material_mgr, path: "/SupplierMaterialMgr", component: SupplierMaterialMgr},
         {label: "条款", name: SystemPages.clause_mgr, path: "/ClauseMgr", component: ClauseMgr},
         {label: "业务字典", name: SystemPages.biz_dict_mgr, path: "/BizDictMgr", component: BizDictMgr},
         {label: "款式", name: SystemPages.style_mgr, path: "/StyleMgr", component: StyleMgr},
@@ -87,7 +84,7 @@ export default createApplication({
       label: "采购管理",
       icon: markRaw(ShoppingCart),
       children: [
-        {label: "物料需求", name: SystemPages.material_plan_mgr, path: "/MaterialPlanMgr", component: MaterialPlanMgr},
+        {label: "采购计划", name: SystemPages.material_plan_mgr, path: "/MaterialPlanMgr", component: MaterialPlanMgr},
         {label: "采购跟踪", name: SystemPages.material_schedule_mgr, path: "/MaterialScheduleMgr", component: MaterialScheduleMgr},
         {label: "采购合同", name: SystemPages.purchase_contract_mgr, path: "/PurchaseContractMgr", component: PurchaseContractMgr},
       ]

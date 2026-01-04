@@ -1,15 +1,13 @@
 package com.motiveschina.erp.application.service;
 
-import com.motiveschina.erp.application.model.command.SettlementOrderCommand;
-import com.motiveschina.erp.application.model.command.SettlementOrderItemsCommand;
-import com.motiveschina.erp.application.model.command.SettlementOrderFeeDetailsCommand;
 import com.motiveschina.erp.application.model.command.OtherFeeSettledCommand;
+import com.motiveschina.erp.application.model.command.SettlementOrderCommand;
+import com.motiveschina.erp.application.model.command.SettlementOrderFeeDetailsCommand;
+import com.motiveschina.erp.application.model.command.SettlementOrderItemsCommand;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
-import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.financial.*;
-import com.motiveschina.erp.domain.purchase.PurchaseContractRepository;
 import com.motiveschina.erp.domain.purchase.PurchaseContractItemFee;
-import com.motiveschina.erp.domain.shared.no.NoType;
+import com.motiveschina.erp.domain.purchase.PurchaseContractRepository;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -17,9 +15,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -88,23 +88,13 @@ public class PurchaseSettlementService {
     @Transactional(rollbackFor = Exception.class)
     public SettlementOrder createOrder(SettlementOrderCommand command) {
         var settlement = settlementRepository.require(command.getSettlementId());
-        AssertionUtils.must(settlement.getStatus() != SettlementStatus.COMPLETED, SettlementOrder.SETTLEMENT_COMPLETED);
-
-        var order = new SettlementOrder();
-        order.setNo(ServiceUtils.nextNo(NoType.SETTLEMENT_ORDER));
-        order.setSettlement(settlement);
-        order.setType(settlement.getType());
-        var fee = order.getFee();
-        fee.setTotalAmount(BigDecimal.ZERO);
-        fee.setAmount(BigDecimal.ZERO);
-        fee.setOtherAmount(BigDecimal.ZERO);
-        fee.setDeductionAmount(BigDecimal.ZERO);
-        fee.setAdditionAmount(BigDecimal.ZERO);
-        order.setCurrency(settlement.getCurrency());
-        order.setPaymentMethod(settlement.getPaymentMethod());
-        order.setStatus(SettlementOrderStatus.UNSETTLED);
-
-        return settlementOrderRepository.save(order);
+        var items = settlement.getItems() == null ? new ArrayList<SettlementItem>() : settlement.getItems();
+        var order = settlement.createOrder(items);
+        settlementRepository.save(settlement);
+        return settlement.getOrders()
+            .stream().filter(o -> o.getNo().equals(order.getNo()))
+            .findFirst()
+            .get();
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -135,14 +125,26 @@ public class PurchaseSettlementService {
         var order = settlement.findOrder(command.getSettlementOrderId()).orElseThrow(Settlement.SETTLEMENT_NOT_EXIST::toException);
         AssertionUtils.must(order.getStatus() == SettlementOrderStatus.UNSETTLED, SettlementOrder.INVALID_STATUS);
 
+        var itemMapById = order.getItems().stream()
+            .collect(Collectors.toMap(
+                SettlementOrderItem::getId,
+                Function.identity(),
+                (a, b) -> a
+            ));
+
         for (var itemCommand : command.getItems()) {
             SettlementOrderFeeDetail detail;
             if (itemCommand.getId() != null) {
                 detail = order.findFeeDetail(itemCommand.getId()).orElseThrow(SettlementOrder.INVALID_DATA::toException);
             } else {
-                detail = order.createNewFeeDetail();
+                var orderItem = itemMapById.get(itemCommand.getSettlementOrderItemId());
+                AssertionUtils.must(orderItem != null, SettlementOrder.INVALID_DATA);
+                detail = new SettlementOrderFeeDetail();
+                detail.setSettlementOrderItem(orderItem);
+                detail.setSettlementOrderId(order.getId());
+                orderItem.getFeeDetails().add(detail);
             }
-            detail.setSalesOrderId(itemCommand.getSalesOrderId());
+            detail.setBulkOrderId(itemCommand.getBulkOrderId());
             detail.setName(itemCommand.getName());
             detail.setType(itemCommand.getType());
             detail.setFee(itemCommand.getFee());
@@ -154,7 +156,7 @@ public class PurchaseSettlementService {
 
     @Transactional(readOnly = true)
     public List<SettlementOrderFeeDetail> feeDetails(Long settlementOrderId) {
-        return settlementOrderFeeDetailRepository.findByOrderId(settlementOrderId);
+        return settlementOrderFeeDetailRepository.findBySettlementOrderId(settlementOrderId);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -168,10 +170,10 @@ public class PurchaseSettlementService {
     }
 
     @Transactional(readOnly = true)
-    public List<Long> getSettlementSalesOrderIds(Long settlementId) {
+    public List<Long> getSettlementBulkOrderIds(Long settlementId) {
         var settlement = settlementRepository.require(settlementId);
         return settlement.getItems().stream()
-            .map(SettlementItem::getSalesOrderId)
+            .map(SettlementItem::getBulkOrderId)
             .distinct()
             .toList();
     }
@@ -181,8 +183,8 @@ public class PurchaseSettlementService {
         var settlement = settlementRepository.require(settlementId);
         return purchaseContractRepository.findById(settlement.getPurchaseId())
             .stream()
-            .flatMap(c->c.getItems().stream())
-            .flatMap(i->i.getFees().stream())
+            .flatMap(c -> c.getItems().stream())
+            .flatMap(i -> i.getFees().stream())
             .toList();
     }
 }

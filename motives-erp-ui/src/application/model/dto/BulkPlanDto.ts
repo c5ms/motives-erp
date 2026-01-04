@@ -19,8 +19,7 @@ export default interface BulkPlanDto {
   customerOrderNos?: string[];
   materialDemandCount?: number;
   materialCompletedCount?: number;
-  fabrics?: BulkMaterialDto[];
-  accessories?: BulkMaterialDto[];
+  materials?: BulkMaterialDto[];
   createAt?: string;
   updateAt?: string;
 }

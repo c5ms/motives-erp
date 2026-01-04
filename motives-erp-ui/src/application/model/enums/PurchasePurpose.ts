@@ -1,6 +1,6 @@
-const PurchasePurpose= {
-  PRODUCTION: {name: 'PRODUCTION', label: '生产'},
-  SELL_MATERIAL: {name: 'SELL_MATERIAL', label: '卖料'}
+const PurchasePurpose = {
+  BULK_ORDER: {name: 'BULK_ORDER', label: '大货订单'},
+  MATERIAL_SALES: {name: 'SELL_MATERIAL', label: '物料销售'}
 }
 
 export default PurchasePurpose

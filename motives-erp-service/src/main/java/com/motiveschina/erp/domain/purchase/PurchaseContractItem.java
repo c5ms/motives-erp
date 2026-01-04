@@ -1,7 +1,6 @@
 package com.motiveschina.erp.domain.purchase;
 
 import com.motiveschina.erp.domain.common.material.Material;
-import com.motiveschina.erp.domain.common.material.SupplierMaterial;
 import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -36,8 +35,8 @@ public class PurchaseContractItem extends AbstractDomainRoot {
     private Long bulkMaterialId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "supplier_material_id", nullable = false)
-    private SupplierMaterial supplierMaterial;
+    @JoinColumn(name = "material_id", nullable = false)
+    private Material material;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supplier_id", nullable = false)
@@ -46,41 +45,27 @@ public class PurchaseContractItem extends AbstractDomainRoot {
     @Column(name = "bulk_order_id", nullable = false)
     private Long bulkOrderId;
 
-    @Column(name = "quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal quantity = BigDecimal.ZERO;
-
-    @Column(name = "price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal price = BigDecimal.ZERO;
-
     @OneToMany(mappedBy = "purchaseContractItem", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PurchaseContractItemFee> fees = new ArrayList<>();
 
-    @Column(name = "extra_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal extraFeeAmount = BigDecimal.ZERO;
+    @Column(name = "extra_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal extraAmount = BigDecimal.ZERO;
+
+    @Column(name = "purchase_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal purchaseAmount = BigDecimal.ZERO;
 
     @Embedded
-    private PurchaseContractFee amount = PurchaseContractFee.empty();
+    private PurchaseContractAmount amount = PurchaseContractAmount.empty();
 
-    public void calculateFee(BigDecimal taxRate) {
-        if (this.quantity == null || this.price == null) {
-            this.amount = PurchaseContractFee.empty();
-            this.extraFeeAmount = BigDecimal.ZERO;
-            return;
-        }
-        if (this.amount == null) {
-            this.amount = PurchaseContractFee.empty();
-        }
-        BigDecimal baseAmount = this.quantity.multiply(this.price);
-        BigDecimal feesAmount = BigDecimal.ZERO;
-        if (this.fees != null) {
-            feesAmount = this.fees.stream()
-                .map(PurchaseContractItemFee::getAmount)
-                .filter(java.util.Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-        }
-        this.extraFeeAmount = feesAmount;
-        BigDecimal totalAmountWithTax = baseAmount.add(feesAmount);
-        this.amount.calculateFromTotalAmountWithTax(totalAmountWithTax, taxRate);
+    public void tidy() {
+        this.extraAmount = this.fees
+            .stream()
+            .map(PurchaseContractItemFee::getAmount)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        var totalAmountWithTax = this.purchaseAmount.add(this.extraAmount);
+        this.amount = PurchaseContractAmount.create(totalAmountWithTax, this.getPurchaseContract().getTaxRate());
     }
+
 }
 

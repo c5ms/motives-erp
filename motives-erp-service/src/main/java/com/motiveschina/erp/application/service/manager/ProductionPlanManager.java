@@ -4,7 +4,6 @@ import com.motiveschina.erp.domain.order.BulkOrder;
 import com.motiveschina.erp.domain.order.BulkOrderItem;
 import com.motiveschina.erp.domain.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.plan.production.*;
-import com.motiveschina.erp.domain.production.ProductionContract;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

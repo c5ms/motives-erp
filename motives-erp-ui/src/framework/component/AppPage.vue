@@ -2,7 +2,7 @@
   <div class="app-pager"
        v-loading="props.isLoading"
        :element-loading-text="props.loadingMessage"
-       :class="{'scroll-y':props.scrollY,'animate__animated animate__fadeIn animate__faster':props.animated}">
+       :class="{'animate__animated animate__fadeIn animate__faster':props.animated}">
     <template v-if="props.isError">
       <el-result title="系统错误" sub-title="系统错误，请稍后再试。" icon="error"/>
     </template>
@@ -24,7 +24,6 @@
 const props = defineProps({
   isError: {type: Boolean, default: false},
   isLoading: {type: Boolean, default: false},
-  scrollY: {type: Boolean, default: false},
   loadingMessage: {type: String, default: '服务器连接中...'},
   useScroll: {type: Boolean, default: false},
   animated: {type: Boolean, default: false},
@@ -36,11 +35,7 @@ const props = defineProps({
 @reference "tailwindcss";
 
 .app-pager {
-  @apply size-full relative overflow-auto;
-
-  &.scroll-y {
-    @apply overflow-y-scroll;
-  }
+  @apply size-full relative overflow-auto ;
 
   /* 设置滚动条的宽度 */
 

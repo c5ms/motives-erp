@@ -1,8 +1,8 @@
 import {reactive} from "vue";
 import authApi from "@/application/api/authApi.ts";
-import type LoginCommand from "@/application/model/command/LoginCommand";
 import type Subject from "@/application/model/dto/Subject";
 import {AbstractStore} from "@/application/store/AbstractStore.ts";
+import type {AuthedUserDto} from "@/application/model/dto/AuthedUserDto.ts";
 
 const anonymous: Subject = {
   principal: null,
@@ -15,7 +15,7 @@ const anonymous: Subject = {
 
 export class AuthStore extends AbstractStore {
   private subject: Subject = anonymous;
-  private user?: any;
+  private user?: AuthedUserDto;
 
   public hasPermission(permission: string) {
     return this.subject.authorities?.includes(permission);
@@ -26,11 +26,15 @@ export class AuthStore extends AbstractStore {
   }
 
   get displayName() {
-    return this.subject?.nickName;
+    return this.user?.nick;
+  }
+  get displayAvatar() {
+    return this.user?.avatar;
   }
 
+
   get displayDeptName() {
-    return this.user?.departmentId || '未知部门';
+    return this.user?.departmentName || '未知部门';
   }
 
   get userId(): number | null {
@@ -52,10 +56,10 @@ export class AuthStore extends AbstractStore {
     }
   }
 
-  async login(command: LoginCommand) {
+  async loginByDingDing(code: string) {
     try {
       this.startLoading()
-      return await authApi.login(command)
+      return await authApi.loginByDingDing(code)
     } finally {
       this.finishLoading()
     }
@@ -71,6 +75,11 @@ export class AuthStore extends AbstractStore {
       this.finishLoading()
     }
   }
+
 }
 
-export default reactive(new AuthStore()) as AuthStore
+let authentication = reactive(new AuthStore()) as AuthStore
+
+export function useAuthentication() {
+  return authentication
+}

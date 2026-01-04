@@ -7,19 +7,12 @@ export default interface BulkMaterialDto {
   id?: number;
   version?: number;
   category?: string;
+  name?: string;
   part?: string;
   type?: string;
   materialId?: number;
   material?: MaterialVo;
-  specification?: string;
-  composition?: string;
-  width?: string;
-  gramWeight?: number;
-  unit?: string;
   acquireType?: string;
-  orderId?: number;
-  budgetPrice?: number;
-  isOverBudget?: boolean;
   remark?: string;
   progress?: string;
   status?: string;
@@ -27,7 +20,6 @@ export default interface BulkMaterialDto {
   isSizeSeparated?: boolean;
   isConsumptionSeparated?: boolean;
   lossRate?: number;
-  sortNum?: number;
   color?: string;
   colors?: BulkMaterialColorDto[];
   size?: string;

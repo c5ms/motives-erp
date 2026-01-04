@@ -6,7 +6,7 @@ public enum BulkPlanBudgetStatus implements DomainEnum {
     /** 待完成 */
     PENDING,
     /** 进行中 */
-    IN_PROGRESS,
+    ONGOING,
     /** 已完成 */
     COMPLETED;
 }

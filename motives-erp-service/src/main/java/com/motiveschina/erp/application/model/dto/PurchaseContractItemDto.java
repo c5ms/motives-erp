@@ -1,7 +1,8 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
-import com.motiveschina.erp.application.model.vo.SupplierMaterialVo;
+import com.motiveschina.erp.application.model.vo.MaterialScheduleVo;
+import com.motiveschina.erp.application.model.vo.MaterialVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -9,7 +10,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.List;
 
 @Data
@@ -31,23 +31,17 @@ public class PurchaseContractItemDto {
     @Schema(description = "物料计划ID")
     private Long scheduleId;
 
+    @Schema(description = "物料计划信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private MaterialScheduleVo materialSchedule;
+
+    @Schema(description = "物料信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private MaterialVo material;
+
     @Schema(description = "大货订单ID")
     private Long bulkOrderId;
 
     @Schema(description = "订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;
-
-    @Schema(description = "供应商物料ID")
-    private Long supplierMaterialId;
-
-    @Schema(description = "供应商物料信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private SupplierMaterialVo supplierMaterial;
-
-    @Schema(description = "采购数量")
-    private BigDecimal quantity;
-
-    @Schema(description = "采购单价")
-    private BigDecimal price;
 
     @Schema(description = "含税总金额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal totalAmountWithTax;
@@ -59,7 +53,7 @@ public class PurchaseContractItemDto {
     private BigDecimal taxAmount;
 
     @Schema(description = "附加费用金额", accessMode = Schema.AccessMode.READ_ONLY)
-    private BigDecimal extraFeeAmount;
+    private BigDecimal extraAmount;
 
     @Schema(description = "附加费用", accessMode = Schema.AccessMode.READ_ONLY)
     private List<PurchaseContractItemFeeDto> fees;

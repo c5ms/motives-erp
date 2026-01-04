@@ -3,7 +3,8 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.dto.BulkQuotationDto;
 import com.motiveschina.erp.application.model.dto.BulkQuotationItemDto;
 import com.motiveschina.erp.application.model.query.QuotationQuery;
-import com.motiveschina.erp.application.service.manager.SerialManager;
+import com.motiveschina.erp.application.service.infrastructure.SerialGenerator;
+import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.order.*;
 import com.motiveschina.erp.domain.shared.no.NoType;
@@ -27,7 +28,7 @@ public class BulkQuotationService {
     private final BulkQuotationRepository bulkQuotationRepository;
     private final BulkQuotationItemRepository bulkQuotationItemRepository;
     private final CustomerRepository customerRepository;
-    private final SerialManager serialManager;
+    private final SerialGenerator serialGenerator;
 
     @Transactional(rollbackFor = Exception.class)
     public BulkQuotation save(BulkQuotationDto dto) {
@@ -36,7 +37,7 @@ public class BulkQuotationService {
             .orElseGet(BulkQuotation::new);
 
         if (quotation.isNew()) {
-            quotation.setNo(serialManager.nextSerialNumberString(NoType.QUOTATION));
+            quotation.setNo(ServiceUtils.nextNo(NoType.QUOTATION));
             quotation.setStatus(BulkQuotationStatus.DRAFT);
 
             for (var itemDto : CollectionUtils.emptyIfNull(dto.getItems())) {

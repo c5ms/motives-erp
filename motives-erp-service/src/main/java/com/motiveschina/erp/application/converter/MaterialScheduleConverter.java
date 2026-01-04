@@ -2,18 +2,16 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.MaterialScheduleDto;
-import com.motiveschina.erp.application.model.dto.MaterialScheduleItemDto;
+import com.motiveschina.erp.application.model.vo.MaterialScheduleVo;
+import com.motiveschina.erp.application.model.vo.PurchaseContractVo;
 import com.motiveschina.erp.domain.plan.material.MaterialSchedule;
-import com.motiveschina.erp.domain.plan.material.MaterialScheduleItem;
 import com.motiveschina.erp.domain.plan.material.MaterialScheduleRepository;
+import com.motiveschina.erp.domain.purchase.PurchaseContractRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collections;
-import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -21,6 +19,7 @@ import java.util.stream.Collectors;
 public class MaterialScheduleConverter {
 
     private final MaterialScheduleRepository materialScheduleRepository;
+    private final PurchaseContractRepository purchaseContractRepository;
 
     public Optional<MaterialScheduleDto> toDto(Long id) {
         if (id == null) {
@@ -35,62 +34,73 @@ public class MaterialScheduleConverter {
         }
         var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
         var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
-        var materialPlanConverter = SpringUtil.getBean(MaterialPlanConverter.class);
-        var supplierMaterialConverter = SpringUtil.getBean(SupplierMaterialConverter.class);
+        var materialConverter = SpringUtil.getBean(MaterialConverter.class);
+        var contract = schedule.getContractId() != null
+            ? purchaseContractRepository.findById(schedule.getContractId())
+                .map(c -> PurchaseContractVo.builder()
+                    .id(c.getId())
+                    .no(c.getNo())
+                    .status(c.getStatus())
+                    .build())
+                .orElse(null)
+            : null;
         return MaterialScheduleDto.builder()
             .id(schedule.getId())
             .planId(schedule.getPlan() != null ? schedule.getPlan().getId() : null)
             .bulkOrderId(schedule.getBulkOrderId())
             .supplierId(schedule.getSupplier() != null ? schedule.getSupplier().getId() : null)
             .supplier(supplierConverter.toVo(schedule.getSupplier() != null ? schedule.getSupplier().getId() : null).orElse(null))
+            .material(materialConverter.toVo(schedule.getMaterial() != null ? schedule.getMaterial().getId() : null).orElse(null))
             .bulkOrder(bulkOrderConverter.toVo(schedule.getBulkOrderId()).orElse(null))
             .quantity(schedule.getQuantity())
-            .deliveryDate(schedule.getDeliveryDate())
             .unitPrice(schedule.getUnitPrice())
+            .deliveryDate(schedule.getDeliveryDate())
             .currency(schedule.getCurrency())
-            .supplierMaterialId(schedule.getSupplierMaterial() != null ? schedule.getSupplierMaterial().getId() : null)
-            .supplierMaterial(supplierMaterialConverter.toVo(schedule.getSupplierMaterial()))
-            .itemLevel(schedule.getItemLevel())
-            .supplierMaterialColor(schedule.getSupplierMaterialColor())
-            .supplierMaterialSize(schedule.getSupplierMaterialSize())
             .totalAmount(schedule.getTotalAmount())
             .contractId(schedule.getContractId())
-            .contractNo(schedule.getContractNo())
-            .contractStatus(schedule.getContractStatus())
-            .materialCategory(schedule.getMaterialCategory())
-            .items(toItemDtos(schedule.getItems(), materialPlanConverter))
+            .contract(contract)
+            .status(schedule.getStatus())
+            .remark(schedule.getRemark())
+            .materialColor(schedule.getMaterialColor())
+            .materialSize(schedule.getMaterialSize())
             .build();
     }
 
-    private List<MaterialScheduleItemDto> toItemDtos(List<MaterialScheduleItem> items, MaterialPlanConverter materialPlanConverter) {
-        if (items == null || items.isEmpty()) {
-            return Collections.emptyList();
+    public Optional<MaterialScheduleVo> toVo(Long id) {
+        if (id == null) {
+            return Optional.empty();
         }
-        return items.stream()
-            .map(item -> toItemDto(item, materialPlanConverter))
-            .collect(Collectors.toList());
+        return materialScheduleRepository.findById(id).map(this::toVo);
     }
 
-    private MaterialScheduleItemDto toItemDto(MaterialScheduleItem item, MaterialPlanConverter materialPlanConverter) {
-        if (item == null) {
+    public MaterialScheduleVo toVo(MaterialSchedule schedule) {
+        if (schedule == null) {
             return null;
         }
-        var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
-        var supplierMaterialConverter = SpringUtil.getBean(SupplierMaterialConverter.class);
-        return MaterialScheduleItemDto.builder()
-            .id(item.getId())
-            .scheduleId(item.getSchedule() != null ? item.getSchedule().getId() : null)
-            .planItemId(item.getPlanItem() != null ? item.getPlanItem().getId() : null)
-            .planItem(materialPlanConverter.toPlanItemVo(item.getPlanItem()))
-            .bulkOrderItemId(item.getBulkOrderItemId())
-            .bulkOrderItem(bulkOrderConverter.toItemVo(item.getBulkOrderItemId()).orElse(null))
-            .supplierMaterialId(item.getSupplierMaterial() != null ? item.getSupplierMaterial().getId() : null)
-            .supplierMaterial(supplierMaterialConverter.toVo(item.getSupplierMaterial()))
-            .quantity(item.getQuantity())
-            .unitPrice(item.getUnitPrice())
-            .supplierMaterialColor(item.getSupplierMaterialColor())
-            .supplierMaterialSize(item.getSupplierMaterialSize())
-            .materialCategory(item.getMaterialCategory())
+        var contract = schedule.getContractId() != null
+            ? purchaseContractRepository.findById(schedule.getContractId())
+                .map(c -> PurchaseContractVo.builder()
+                    .id(c.getId())
+                    .no(c.getNo())
+                    .status(c.getStatus())
+                    .build())
+                .orElse(null)
+            : null;
+        return MaterialScheduleVo.builder()
+            .id(schedule.getId())
+            .planId(schedule.getPlan() != null ? schedule.getPlan().getId() : null)
+            .bulkOrderId(schedule.getBulkOrderId())
+            .supplierId(schedule.getSupplier() != null ? schedule.getSupplier().getId() : null)
+            .quantity(schedule.getQuantity())
+            .deliveryDate(schedule.getDeliveryDate())
+            .currency(schedule.getCurrency())
+            .totalAmount(schedule.getTotalAmount())
+            .contractId(schedule.getContractId())
+            .contract(contract)
+            .status(schedule.getStatus())
+            .materialColor(schedule.getMaterialColor())
+            .materialSize(schedule.getMaterialSize())
+            .remark(schedule.getRemark())
             .build();
     }
 

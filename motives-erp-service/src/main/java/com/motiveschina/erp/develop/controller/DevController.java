@@ -78,14 +78,13 @@ public class DevController {
     }
 
     @Operation(summary = "创建测试订单", description = "开发测试用，创建测试订单")
-    @PostMapping("dev.createTestSalesOrder")
-    public BulkOrderDto createTestSalesOrder(@Valid @RequestBody CreateTestBulkOrderDto dto) {
-        var salesOrderDto = BulkOrderDto.builder()
+    @PostMapping("dev.createTestBulkOrder")
+    public BulkOrderDto createTestBulkOrder(@Valid @RequestBody CreateTestBulkOrderDto dto) {
+        var bulkOrderDto = BulkOrderDto.builder()
             .customerId(dto.getCustomerId())
             .orderDate(dto.getOrderDate())
             .styleNo(dto.getStyleNo())
             .styleDescription(dto.getStyleDescription())
-            .orderType(dto.getOrderType())
             .customerOrderNo(dto.getCustomerOrderNo())
             .customerOrderItemNo(dto.getCustomerOrderItemNo())
             .budget(convertBudget(dto.getBudget()))
@@ -102,13 +101,13 @@ public class DevController {
             .incoterms(dto.getIncoterms())
             .paymentMethod(dto.getPaymentMethod())
             .remark(dto.getRemark())
-            .items(convertSalesOrderItems(dto.getItems()))
+            .items(convertBulkOrderItems(dto.getItems()))
             .quotationId(dto.getQuotationId())
             .quotationItemId(dto.getQuotationItemId())
             .build();
 
-        var salesOrder = bulkOrderService.save(salesOrderDto);
-        return bulkOrderConverter.toDto(salesOrder);
+        var bulkOrder = bulkOrderService.save(bulkOrderDto);
+        return bulkOrderConverter.toDto(bulkOrder);
     }
 
     private List<BulkQuotationItemDto> convertQuotationItems(List<CreateTestQuotationItemDto> items) {
@@ -146,7 +145,7 @@ public class DevController {
             .build();
     }
 
-    private List<BulkOrderItemDto> convertSalesOrderItems(List<CreateTestBulkOrderItemDto> items) {
+    private List<BulkOrderItemDto> convertBulkOrderItems(List<CreateTestBulkOrderItemDto> items) {
         if (items == null || items.isEmpty()) {
             return new ArrayList<>();
         }
@@ -280,7 +279,7 @@ public class DevController {
                     var dto = JSONUtil.toBean(jsonContent, CreateTestBulkOrderDto.class);
                     var customerId = availableCustomerIds.get(random.nextInt(availableCustomerIds.size()));
                     dto.setCustomerId(customerId);
-                    bulkOrderService.save(convertToSalesOrderDto(dto));
+                    bulkOrderService.save(convertToBulkOrderDto(dto));
                     successCount++;
                 } else {
                     var dto = JSONUtil.toBean(jsonContent, CreateTestQuotationDto.class);
@@ -314,13 +313,12 @@ public class DevController {
             .build();
     }
 
-    private BulkOrderDto convertToSalesOrderDto(CreateTestBulkOrderDto dto) {
+    private BulkOrderDto convertToBulkOrderDto(CreateTestBulkOrderDto dto) {
         return BulkOrderDto.builder()
             .customerId(dto.getCustomerId())
             .orderDate(dto.getOrderDate())
             .styleNo(dto.getStyleNo())
             .styleDescription(dto.getStyleDescription())
-            .orderType(dto.getOrderType())
             .customerOrderNo(dto.getCustomerOrderNo())
             .customerOrderItemNo(dto.getCustomerOrderItemNo())
             .budget(convertBudget(dto.getBudget()))
@@ -337,7 +335,7 @@ public class DevController {
             .incoterms(dto.getIncoterms())
             .paymentMethod(dto.getPaymentMethod())
             .remark(dto.getRemark())
-            .items(convertSalesOrderItems(dto.getItems()))
+            .items(convertBulkOrderItems(dto.getItems()))
             .quotationId(dto.getQuotationId())
             .quotationItemId(dto.getQuotationItemId())
             .build();

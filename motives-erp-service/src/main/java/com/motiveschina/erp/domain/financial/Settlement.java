@@ -1,6 +1,8 @@
 package com.motiveschina.erp.domain.financial;
 
 import com.google.common.collect.Lists;
+import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
@@ -12,10 +14,7 @@ import lombok.experimental.FieldNameConstants;
 import org.apache.commons.collections4.CollectionUtils;
 
 import java.math.BigDecimal;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Entity
@@ -201,6 +200,40 @@ public class Settlement extends AbstractDomainRoot {
         this.orders.removeIf(order -> Objects.equals(order.getId(), orderId));
         this.updateSettledQuantity();
         this.calculateFee();
+    }
+
+    public SettlementOrder createOrder() {
+        var order = new SettlementOrder();
+        order.setNo(ServiceUtils.nextNo(NoType.SETTLEMENT_ORDER));
+        order.setSettlement(this);
+        order.setType(this.type);
+        order.setCurrency(this.currency);
+        order.setPaymentMethod(this.paymentMethod);
+        order.setStatus(SettlementOrderStatus.UNSETTLED);
+        var fee = order.getFee();
+        fee.setTotalAmount(BigDecimal.ZERO);
+        fee.setAmount(BigDecimal.ZERO);
+        fee.setOtherAmount(BigDecimal.ZERO);
+        fee.setDeductionAmount(BigDecimal.ZERO);
+        fee.setAdditionAmount(BigDecimal.ZERO);
+        order.setFee(fee);
+        order.setHasOtherFee(Boolean.FALSE);
+
+        this.orders.add(order);
+        return order;
+    }
+
+    public SettlementOrder createOrder(List<SettlementItem> items) {
+        AssertionUtils.must(this.status != SettlementStatus.COMPLETED, SettlementOrder.SETTLEMENT_COMPLETED);
+
+        var order = this.createOrder();
+
+        Optional.ofNullable(items)
+            .ifPresent(s -> s.forEach((var item) ->
+                order.createItem(item.getBulkOrderId(), item.getPurchaseItemId())
+            ));
+            this.orders.add(order);
+        return order;
     }
 
 }

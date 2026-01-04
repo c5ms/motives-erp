@@ -15,10 +15,10 @@ public interface CustomerRepository extends DomainRepository<Customer, Long> {
     Optional<Customer> findByIdNotEqualAndCode(@Param("id") Long id, @Param("code") String code);
 
     @Query("SELECT f FROM Customer f WHERE f.name = :name AND (:id IS NULL OR f.id != :id)")
-    Optional<Factory> findByIdNotEqualAndName(@Param("id") Long id, @Param("name") String name);
+    Optional<Customer> findByIdNotEqualAndName(@Param("id") Long id, @Param("name") String name);
 
     @Query("SELECT f FROM Customer f WHERE f.shortName = :shortName AND (:id IS NULL OR f.id != :id)")
-    Optional<Factory> findByIdNotEqualAndShortName(@Param("id") Long id, @Param("shortName") String shortName);
+    Optional<Customer> findByIdNotEqualAndShortName(@Param("id") Long id, @Param("shortName") String shortName);
 }
 
 

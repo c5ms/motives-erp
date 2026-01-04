@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.production;
 
+import com.motiveschina.erp.application.model.dto.ProductionContractItemDto;
 import com.motiveschina.erp.domain.common.clause.Clause;
 import com.motiveschina.erp.domain.common.company.CompanyProfile;
 import com.motiveschina.erp.domain.common.file.SysFile;
@@ -16,6 +17,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+import org.apache.commons.collections4.CollectionUtils;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -32,6 +34,7 @@ import java.util.stream.Collectors;
 @FieldNameConstants
 public class ProductionContract extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "加工合同状态无效");
+    public static final ErrorCode INVALID_INFO = SimpleErrorCode.of("INVALID_INFO", "合同信息不完整");
     public static final ErrorCode CANNOT_DELETE = SimpleErrorCode.of("CANNOT_DELETE", "只有草稿或撤销状态的合同可以删除");
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -95,7 +98,7 @@ public class ProductionContract extends AbstractDomainRoot {
 
     public void submit() {
         AssertionUtils.must(this.status == ProductionContractStatus.DRAFT || this.status == ProductionContractStatus.REVOKED, INVALID_STATUS);
-        AssertionUtils.must(isCompleted(), INVALID_STATUS.message("合同信息不完整"));
+        AssertionUtils.must(isCompleted(), INVALID_INFO);
         this.status = ProductionContractStatus.EFFECTIVE;
     }
 

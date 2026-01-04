@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.order;
 
+import com.motiveschina.erp.domain.shared.utils.DomainUtils;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
@@ -18,4 +19,13 @@ public class BulkMaterialSize {
      * 物料尺码
      */
     private String materialSize;
+
+
+    public void setGarmentSize(String garmentSize) {
+        this.garmentSize = DomainUtils.normalizeSize(garmentSize);
+    }
+
+    public void setMaterialSize(String materialSize) {
+        this.materialSize = DomainUtils.normalizeSize(materialSize);
+    }
 }

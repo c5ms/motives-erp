@@ -32,7 +32,6 @@ public class BulkOrderConverter {
     private final BulkQuotationRepository bulkQuotationRepository;
     private final BulkPlanRepository bulkPlanRepository;
     private final CustomerConverter customerConverter;
-    private final ModelMapper modelMapper;
 
     public Optional<BulkOrderDto> toDto(Long id) {
         if (id == null) {
@@ -59,7 +58,6 @@ public class BulkOrderConverter {
             .orderDate(bulkOrder.getOrderDate())
             .styleNo(bulkOrder.getStyleNo())
             .styleDescription(bulkOrder.getStyleDescription())
-            .orderType(bulkOrder.getOrderType())
             .customerOrderNo(bulkOrder.getCustomerOrderNo())
             .customerOrderItemNo(bulkOrder.getCustomerOrderItemNo())
             .budget(budget)
@@ -181,6 +179,7 @@ public class BulkOrderConverter {
             .customerOrderNo(bulkOrder.getCustomerOrderNo())
             .customerOrderItemNo(bulkOrder.getCustomerOrderItemNo())
             .styleNo(bulkOrder.getStyleNo())
+            .styleDescription(bulkOrder.getStyleDescription())
             .orderDate(bulkOrder.getOrderDate())
             .deliveryDate(bulkOrder.getDeliveryDate())
             .totalQuantity(bulkOrder.getTotalQuantity())

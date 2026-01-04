@@ -39,7 +39,4 @@ public class MaterialPlanItemVo {
 
     @Schema(description = "物料损耗率")
     private BigDecimal materialLossRate;
-
-    @Schema(description = "物料分类")
-    private MaterialCategory materialCategory;
 }

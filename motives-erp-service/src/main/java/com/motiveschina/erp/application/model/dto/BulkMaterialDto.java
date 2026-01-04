@@ -31,6 +31,9 @@ public class BulkMaterialDto {
     @Schema(description = "类型")
     private MaterialCategory category;
 
+    @Schema(description = "物料描述")
+    private String name;
+
     @Schema(description = "部位")
     private String part;
 
@@ -44,32 +47,8 @@ public class BulkMaterialDto {
     @Schema(description = "物料信息")
     private MaterialVo material;
 
-    @Schema(description = "规格说明")
-    private String specification;
-
-    @Schema(description = "成分")
-    private String composition;
-
-    @Schema(description = "幅宽(m)")
-    private String width;
-
-    @Schema(description = "克重g/m²")
-    private BigDecimal gramWeight;
-
-    @Schema(description = "单位")
-    private String unit;
-
     @Schema(description = "采购类型")
     private BulkMaterialAcquireType acquireType;
-
-    @Schema(description = "订单ID")
-    private Long orderId;
-
-    @Schema(description = "预算单价")
-    private BigDecimal budgetPrice;
-
-    @Schema(description = "是否超预算")
-    private Boolean isOverBudget;
 
     @Schema(description = "备注")
     private String remark;
@@ -94,9 +73,6 @@ public class BulkMaterialDto {
 
     @Schema(description = "损耗(%)")
     private BigDecimal lossRate;
-
-    @Schema(description = "排序")
-    private Integer sortNum;
 
     @Schema(description = "统配颜色")
     private String color;
