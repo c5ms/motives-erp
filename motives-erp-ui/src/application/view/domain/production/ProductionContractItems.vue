@@ -114,8 +114,6 @@ import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import InlineEditor from "@/application/view/common/InlineEditor.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import InlineEditor from "@/application/view/component/common/InlineEditor.vue";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
 
 const props = defineProps<{
   items: ProductionContractItemDto[];

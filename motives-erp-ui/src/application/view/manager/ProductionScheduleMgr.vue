@@ -74,7 +74,7 @@ import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import ProductionContractLink from "@/application/view/support/link/ProductionContractLink.vue";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
-import ProductionScheduleTracking from "@/application/view/component/production/ProductionScheduleTracking.vue";
+import ProductionScheduleTracking from "@/application/view/domain/production/ProductionScheduleTracking.vue";
 
 const scheduleGrid = useDataGrid<ProductionScheduleDto>();
 const trackingEditor = useDataEditor<ProductionScheduleDto>();

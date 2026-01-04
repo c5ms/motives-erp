@@ -152,14 +152,6 @@ public class ProductionContractService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionContract updateItems(Long contractId, List<ProductionContractItemDto> itemDtos) {
         var contract = productionContractRepository.require(contractId);
-        contract.updateItems(itemDtos);
-        productionContractRepository.save(contract);
-        return contract;
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public ProductionContract updateItems(Long contractId, List<ProductionContractItemDto> itemDtos) {
-        var contract = productionContractRepository.require(contractId);
         updateItems(contract, itemDtos);
         productionContractRepository.save(contract);
         return contract;

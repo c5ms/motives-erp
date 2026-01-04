@@ -39,14 +39,7 @@
         <el-table :data="productionPlanGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column v-slot="{row}" type="expand">
             <div class="p-4  bg-blue-100">
-              <el-tabs type="border-card">
-                <el-tab-pane label="排产">
-                  <production-schedules :plan="row" @changed="handleRefreshSchedule(row)"/>
-                </el-tab-pane>
-                <el-tab-pane label="日报">
-                  <production-reports :plan="row" @changed="handleRefreshSchedule(row)"/>
-                </el-tab-pane>
-              </el-tabs>
+              <production-schedules :plan="row" @changed="handleRefreshSchedule(row)"/>
             </div>
           </el-table-column>
           <el-table-column label="ID" prop="id" width="60"/>

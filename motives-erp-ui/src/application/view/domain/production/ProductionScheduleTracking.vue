@@ -122,8 +122,6 @@ import productionPlanApi from "@/application/api/productionPlanApi.ts";
 import type ProductionPlanDto from "@/application/model/dto/ProductionPlanDto.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
-import BulkOrderDetailLink from "@/application/view/component/bulk/BulkOrderDetailLink.vue";
-import ProductionContractDetailLink from "@/application/view/component/production/ProductionContractDetailLink.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import Notifier from "@/framework/util/Notifier.ts";
