@@ -5,5 +5,4 @@ export interface MaterialScheduleQuery {
   status?: string;
   deliveryDateFrom?: string;
   deliveryDateTo?: string;
-  hasContract?: boolean;
 }

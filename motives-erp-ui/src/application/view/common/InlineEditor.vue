@@ -86,7 +86,7 @@ const formattedDisplay = computed(() => {
 </script>
 
 <template>
-  <div @dblclick="handleDblCLick" class=" w-full space-x-1">
+  <div @dblclick="handleDblCLick" class="w-full space-x-1">
 
     <template v-if="showInput">
       <input class="app-inline-editor min-h-full  px-1"

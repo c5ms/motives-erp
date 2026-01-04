@@ -1,32 +1,6 @@
 <template>
-  <div class="flex space-x-2" v-if="contractDetail.isReady">
-    <app-panel title="合同条款" class="flex-2">
-      <template #buttons>
-        <el-button-group>
-          <el-button type="primary" :icon="Save" @click="handleSaveContract()" v-if="contractDetail.isEditing" :loading="contractDetail.isWriting">保存</el-button>
-          <el-button type="primary" :icon="Edit" @click="contractDetail.startEdit()" v-if="permissions.canStartEdit()" :loading="contractDetail.isWriting">修改</el-button>
-          <el-button type="primary" :icon="Back" @click="contractDetail.cancelEdit()" v-if="contractDetail.isEditing" :loading="contractDetail.isWriting">取消</el-button>
-        </el-button-group>
-      </template>
-      <el-form ref="contractForm" :model="contractDetail.data"  class="pr-4">
-        <el-form-item  prop="clauseId">
-          <clause-select v-if="contractDetail.isEditing"
-                         :type="ClauseType.PURCHASE_CONTRACT.name"
-                         v-model="contractDetail.data.clauseId"
-                         @change="handleClauseChange"/>
-          <span v-else>{{ contractDetail.data.clause?.name || '-' }}</span>
-        </el-form-item>
-        <el-form-item label="" prop="clauseContent">
-          <div class="h-156 w-full" v-if="contractDetail.isEditing">
-            <rich-text-editor v-model="contractDetail.data.clauseContent"/>
-          </div>
-          <div v-else class="h-auto border border-gray-200 w-full rounded bg-gray-50 overflow-auto p-2">
-            <app-html-render :content="contractDetail.data.clauseContent" container-class="overflow-auto"/>
-          </div>
-        </el-form-item>
-      </el-form>
-    </app-panel>
-    <app-panel title="合同文件" class="flex-3">
+  <div v-if="contractDetail.isReady">
+    <app-panel title="合同文件">
       <template #buttons>
         <el-button-group>
           <el-button type="primary" :loading="regenerating" @click="handleRegenerateContract" :disabled="!contract.id || !permissions.regenerate()">生成</el-button>
@@ -46,23 +20,16 @@
 </template>
 
 <script setup lang="ts">
-import {computed, ref, useTemplateRef, watch} from "vue";
+import {computed, ref, watch} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import {Back, Edit, Save} from "@icon-park/vue-next";
 import type {PurchaseContractDto} from "@/application/model/dto/PurchaseContractDto.ts";
-import type ClauseDto from "@/application/model/dto/ClauseDto.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import purchaseContractApi from "@/application/api/purchaseContractApi.ts";
 import sysFileApi from "@/application/api/sysFileApi.ts";
 import {printHtml} from "@/framework/util/UseHtmlPrint.ts";
-import ClauseSelect from "@/application/view/support/select/ClauseSelect.vue";
-import RichTextEditor from "@/application/view/common/RichTextEditor.vue";
 import AppHtmlRender from "@/framework/component/AppHtmlRender.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import PurchaseContractService from "@/application/service/PurchaseContractService.ts";
-import type {FormInstance} from "element-plus";
-import type ClauseVo from "@/application/model/vo/ClauseVo.ts";
-import ClauseType from "@/application/model/enums/ClauseType.ts";
 
 const props = defineProps<{
   contract: PurchaseContractDto;
@@ -71,18 +38,11 @@ const props = defineProps<{
 const emits = defineEmits(['saved']);
 
 const contractDetail = useDataDetail<PurchaseContractDto>(props.contract);
-const contractForm = useTemplateRef<FormInstance>('contractForm');
 const regenerating = ref(false);
 const contractContent = ref<string>('');
 const hasContract = computed<boolean>(() => !!props.contract.contractFile?.id);
 
 const permissions = {
-  canStartEdit() {
-    return !contractDetail.isEditing && PurchaseContractService.canEdit(contractDetail.data!);
-  },
-  edit() {
-    return PurchaseContractService.canEdit(contractDetail.data!);
-  },
   regenerate() {
     return PurchaseContractService.canRegenerateContract(contractDetail.data!);
   }
@@ -100,29 +60,6 @@ const loadContractContent = async () => {
     console.error('加载合同内容失败:', error);
     Notifier.messageError('加载合同内容失败');
     contractContent.value = '';
-  }
-};
-
-const handleClauseChange = (clause?: ClauseDto) => {
-  contractDetail.data.clauseId = clause?.id;
-  contractDetail.data.clause = clause as ClauseVo;
-  contractDetail.data.clauseContent = clause?.content;
-};
-
-const handleSaveContract = async () => {
-  if (!props.contract.id) {
-    Notifier.messageWarning('合同ID不存在');
-    return;
-  }
-  try {
-    contractDetail.startWriting();
-    const savedContract = await purchaseContractApi.save(contractDetail.data);
-    contractDetail.merge(savedContract);
-    contractDetail.endEdit();
-    Notifier.messageSuccess('采购合同已保存');
-    emits('saved', savedContract);
-  } finally {
-    contractDetail.finishWriting();
   }
 };
 

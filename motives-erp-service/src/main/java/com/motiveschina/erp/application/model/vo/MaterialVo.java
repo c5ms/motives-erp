@@ -40,6 +40,12 @@ public class MaterialVo {
     @Schema(description = "采购单位")
     private String purchaseUnit;
 
+    @Schema(description = "采购币种")
+    private String purchaseCurrency;
+
+    @Schema(description = "采购价格",accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal purchasePrice;
+
     @Schema(description = "基本单位")
     private String baseUnit;
 
@@ -54,9 +60,6 @@ public class MaterialVo {
 
     @Schema(description = "成分")
     private String composition;
-
-    @Schema(description = "颜色")
-    private String color;
 
     @Schema(description = "幅宽(m)")
     private String width;

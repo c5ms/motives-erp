@@ -12,7 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
+import java.math.RoundingMode;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -159,6 +159,7 @@ public class MaterialPlanManager {
             return null;
         }
         var material = bulkMaterial.getMaterial();
+        demandQty = demandQty.divide(material.getConversionRate(), 2, RoundingMode.HALF_UP);
         return MaterialPlanItem
             .create(material, materialColor, materialSize, demandQty)
             .setBulkOrderItemId(bulkOrderItem.getId())

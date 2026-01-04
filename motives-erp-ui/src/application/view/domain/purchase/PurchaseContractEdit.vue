@@ -97,6 +97,9 @@
         <el-tab-pane label="合同汇总">
           <purchase-contract-entries v-if="contractDetail.data" :entry-list="contractDetail.data.entries || []"  :currency="contractDetail.data.currency"/>
         </el-tab-pane>
+        <el-tab-pane label="合同条款">
+          <purchase-contract-clause v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
+        </el-tab-pane>
         <el-tab-pane label="合同文件">
           <purchase-contract-file v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
         </el-tab-pane>
@@ -132,6 +135,7 @@ import type CompanyProfileDto from "@/application/model/dto/CompanyProfileDto.ts
 import PurchaseContractItems from "@/application/view/domain/purchase/PurchaseContractItems.vue";
 import PurchaseContractFile from "@/application/view/domain/purchase/PurchaseContractFile.vue";
 import PurchaseContractEntries from "@/application/view/domain/purchase/PurchaseContractEntries.vue";
+import PurchaseContractClause from "@/application/view/domain/purchase/PurchaseContractClause.vue";
 
 const props = defineProps<{
   id: number;

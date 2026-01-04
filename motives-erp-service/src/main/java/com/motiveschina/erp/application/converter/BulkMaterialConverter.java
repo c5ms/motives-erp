@@ -82,9 +82,9 @@ public class BulkMaterialConverter {
             .lossRate(material.getLossRate())
             .color(material.getColor())
             .size(material.getSize())
-            .colors(toColorDtos(material.getColors()))
-            .sizes(toSizeDtos(material.getSizes()))
-            .consumptions(toConsumptionDtos(material.getConsumptions()))
+//            .colors(toColorDtos(material.getColors()))
+//            .sizes(toSizeDtos(material.getSizes()))
+//            .consumptions(toConsumptionDtos(material.getConsumptions()))
             .build();
 
     }
