@@ -61,7 +61,7 @@ export const SystemPages = {
 
   // 财务管理
   purchase_settlement_mgr:      'purchase.settlement.mgr',
-  payment_production_mgr:       'payment.production.mgr',
+  production_settlement_mgr:    'production.settlement.mgr',
   payment_delivery_mgr:         'payment.delivery.mgr',
   payment_register_mgr:         'payment.register.mgr',
   payment_application_mgr:      'payment.application.mgr',

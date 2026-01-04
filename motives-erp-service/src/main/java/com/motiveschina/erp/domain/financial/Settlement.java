@@ -15,6 +15,7 @@ import org.apache.commons.collections4.CollectionUtils;
 
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Entity
@@ -56,6 +57,18 @@ public class Settlement extends AbstractDomainRoot {
      */
     @Column(name = "production_id")
     private Long productionId;
+
+    /**
+     * 加工单合同号
+     */
+    @Column(name = "production_contract_no")
+    private String productionContractNo;
+
+    /**
+     * 加工自定义合同号
+     */
+    @Column(name = "production_custom_contract_no")
+    private String productionCustomContractNo;
 
     /**
      * 出运单ID
@@ -166,21 +179,47 @@ public class Settlement extends AbstractDomainRoot {
     }
 
     public void updateSettledQuantity() {
-        if (CollectionUtils.isEmpty(this.orders) || CollectionUtils.isEmpty(this.items)) {
+        if (CollectionUtils.isEmpty(this.orders) || CollectionUtils.isEmpty(this.items) || this.type == null) {
             return;
         }
-        //通过全部订单下相同采购项ID进行分组统计已结算数量
+        if (this.type == SettlementBizType.FABRIC_SETTLEMENT || this.type == SettlementBizType.ACCESSORY_SETTLEMENT) {
+            updateSettledQuantityByItemId(
+                SettlementOrderItem::getPurchaseItemId,
+                SettlementItem::getPurchaseItemId
+            );
+        } else if (this.type == SettlementBizType.PRODUCTION_SETTLEMENT) {
+            updateSettledQuantityByItemId(
+                SettlementOrderItem::getProductionItemId,
+                SettlementItem::getProductionItemId
+            );
+        } else if (this.type == SettlementBizType.SHIPPING_SETTLEMENT) {
+            updateSettledQuantityByItemId(
+                SettlementOrderItem::getDeliveryItemId,
+                SettlementItem::getDeliveryItemId
+            );
+        }
+    }
+
+    private void updateSettledQuantityByItemId(
+        Function<SettlementOrderItem, Long> orderItemIdExtractor,
+        Function<SettlementItem, Long> settlementItemIdExtractor
+    ) {
         Map<Long, BigDecimal> quantityMap = this.orders.stream()
             .filter(order -> order != null && CollectionUtils.isNotEmpty(order.getItems()))
             .flatMap(order -> order.getItems().stream())
+            .filter(item -> orderItemIdExtractor.apply(item) != null)
             .collect(Collectors.groupingBy(
-                SettlementOrderItem::getPurchaseItemId,
+                orderItemIdExtractor,
                 Collectors.reducing(BigDecimal.ZERO, SettlementOrderItem::getQuantity, BigDecimal::add)
             ));
 
         for (var settlementItem : this.items) {
-            BigDecimal totalQuantity = quantityMap.getOrDefault(settlementItem.getPurchaseItemId(), BigDecimal.ZERO);
-            settlementItem.setSettledQuantity(totalQuantity);
+            //取对应的字段
+            Long itemId = settlementItemIdExtractor.apply(settlementItem);
+            if (itemId != null) {
+                BigDecimal totalQuantity = quantityMap.getOrDefault(itemId, BigDecimal.ZERO);
+                settlementItem.setSettledQuantity(totalQuantity);
+            }
         }
     }
 
@@ -229,10 +268,16 @@ public class Settlement extends AbstractDomainRoot {
         var order = this.createOrder();
 
         Optional.ofNullable(items)
-            .ifPresent(s -> s.forEach((var item) ->
-                order.createItem(item.getBulkOrderId(), item.getPurchaseItemId())
-            ));
-            this.orders.add(order);
+            .ifPresent(s -> s.forEach((var item) -> {
+                if (this.type == SettlementBizType.FABRIC_SETTLEMENT || this.type == SettlementBizType.ACCESSORY_SETTLEMENT) {
+                    order.createItem(item.getBulkOrderId(), item.getPurchaseItemId());
+                } else if (this.type == SettlementBizType.PRODUCTION_SETTLEMENT) {
+                    order.createItem(item.getBulkOrderId(), item.getProductionItemId());
+                } else if (this.type == SettlementBizType.SHIPPING_SETTLEMENT) {
+                    order.createItem(item.getBulkOrderId(), item.getDeliveryItemId());
+                }
+            }));
+        this.orders.add(order);
         return order;
     }
 

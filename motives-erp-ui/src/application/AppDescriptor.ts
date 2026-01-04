@@ -29,6 +29,7 @@ import MaterialScheduleMgr from "@/application/view/mgr/MaterialScheduleMgr.vue"
 import MaterialPlanMgr from "@/application/view/mgr/MaterialPlanMgr.vue";
 import PurchaseContractMgr from "@/application/view/mgr/PurchaseContractMgr.vue";
 import UserMgr from "@/application/view/mgr/UserMgr.vue";
+import ProductionSettlementMgr from "@/application/view/mgr/ProductionSettlementMgr.vue";
 
 export default createApplication({
   useAuth: import.meta.env.PROD,
@@ -120,7 +121,7 @@ export default createApplication({
       icon: markRaw(BankCard),
       children: [
         {label: "采购结算", name: SystemPages.purchase_settlement_mgr, path: "/PurchaseSettlementMgr", component: PurchaseSettlementMgr},
-        {label: "生产结算", name: SystemPages.payment_production_mgr, path: "/paymentProduction", component: Todo, isDeveloping: true},
+        {label: "生产结算", name: SystemPages.production_settlement_mgr, path: "/ProductionSettlementMgr", component: ProductionSettlementMgr},
         {label: "出运结算", name: SystemPages.payment_delivery_mgr, path: "/paymentDelivery", component: Todo, isDeveloping: true},
         {label: "费用登记", name: SystemPages.payment_register_mgr, path: "/PaymentRegister", component: Todo, isDeveloping: true},
         {label: "付款申请", name: SystemPages.payment_application_mgr, path: "/PaymentApplication", component: Todo, isDeveloping: true},
