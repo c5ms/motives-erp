@@ -320,6 +320,7 @@ public class PurchaseContractService {
             .collect(Collectors.toList());
 
         if (scheduleIds.isEmpty()) {
+            contract.setEntries(new ArrayList<>());
             return;
         }
 
