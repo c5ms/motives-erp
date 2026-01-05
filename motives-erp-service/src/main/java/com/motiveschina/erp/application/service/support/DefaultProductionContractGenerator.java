@@ -158,7 +158,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
                 itemView.put("orderNo", bulkOrder != null && bulkOrder.getNo() != null ? bulkOrder.getNo().toString() : null);
                 itemView.put("customerOrderNo", bulkOrder != null ? bulkOrder.getCustomerOrderNo() : null);
                 itemView.put("season", bulkOrder != null ? bulkOrder.getSeason() : null);
-                itemView.put("productName", bulkOrder != null ? bulkOrder.getProductName() : null);
+                itemView.put("productName", bulkOrder != null && StringUtils.isNotBlank(bulkOrder.getProductName()) ? bulkOrder.getProductName() : null);
                 itemView.put("fabricNo", fabricMaterial != null && fabricMaterial.getMaterial() != null ? fabricMaterial.getMaterial().getSupplierProductNo() : null);
                 itemView.put("fabricComposition", fabricMaterial != null && fabricMaterial.getMaterial() != null ? fabricMaterial.getMaterial().getComposition() : null);
                 itemViews.add(itemView);
