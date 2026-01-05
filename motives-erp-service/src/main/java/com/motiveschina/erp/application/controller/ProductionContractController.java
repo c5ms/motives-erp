@@ -1,9 +1,11 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.ProductionContractConverter;
+import com.motiveschina.erp.application.converter.ProductionContractItemConverter;
 import com.motiveschina.erp.application.converter.ProductionScheduleConverter;
 import com.motiveschina.erp.application.model.dto.ProductionContractDto;
 import com.motiveschina.erp.application.model.dto.ProductionContractItemDto;
+import com.motiveschina.erp.application.model.dto.ProductionContractItemFeeDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionContractQuery;
 import com.motiveschina.erp.application.service.ProductionContractService;
@@ -30,6 +32,7 @@ public class ProductionContractController {
 
     private final ProductionContractService productionContractService;
     private final ProductionContractConverter productionContractConverter;
+    private final ProductionContractItemConverter productionContractItemConverter;
     private final ProductionScheduleConverter productionScheduleConverter;
 
     @Operation(summary = "保存")
@@ -112,5 +115,28 @@ public class ProductionContractController {
                                              @Valid @RequestBody List<ProductionContractItemDto> itemDtos) {
         var contract = productionContractService.updateItems(contractId, itemDtos);
         return productionContractConverter.toDto(contract);
+    }
+
+    @Operation(summary = "保存附加费用")
+    @PostMapping("productionContract.saveItemFee")
+    public ProductionContractItemFeeDto saveItemFee(@Parameter(description = "合同ID") @RequestParam Long contractId,
+                                                     @Valid @RequestBody ProductionContractItemFeeDto dto) {
+        var fee = productionContractService.saveItemFee(contractId, dto);
+        return productionContractItemConverter.toDto(fee);
+    }
+
+    @Operation(summary = "删除附加费用")
+    @PostMapping("productionContract.deleteItemFee")
+    public void deleteItemFee(@Parameter(description = "合同ID") @RequestParam Long contractId,
+                              @Parameter(description = "合同项ID") @RequestParam Long itemId,
+                              @Parameter(description = "费用ID") @RequestParam Long feeId) {
+        productionContractService.deleteItemFee(contractId, itemId, feeId);
+    }
+
+    @Operation(summary = "查询附加费用列表")
+    @GetMapping("productionContract.listItemFees")
+    public List<ProductionContractItemFeeDto> listItemFees(@Parameter(description = "合同ID") @RequestParam Long contractId) {
+        var fees = productionContractService.listItemFees(contractId);
+        return fees.stream().map(productionContractItemConverter::toDto).collect(Collectors.toList());
     }
 }

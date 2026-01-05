@@ -9,6 +9,8 @@ import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "production_contract_item")
@@ -37,6 +39,9 @@ public class ProductionContractItem extends AbstractDomainRoot {
 
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount;
+
+    @OneToMany(mappedBy = "productionContractItem", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ProductionContractItemFee> fees = new ArrayList<>();
 
     public void tidy() {
         if (this.unitPrice == null || this.quantity == null || this.quantity == 0) {

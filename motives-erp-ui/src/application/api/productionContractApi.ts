@@ -4,6 +4,7 @@ import type {ProductionContractQuery} from "@/application/model/query/Production
 import type {ProductionContractDto} from "@/application/model/dto/ProductionContractDto";
 import type ProductionScheduleDto from "@/application/model/dto/ProductionScheduleDto.ts";
 import type {ProductionContractItemDto} from "@/application/model/dto/ProductionContractItemDto.ts";
+import type ProductionContractItemFeeDto from "@/application/model/dto/ProductionContractItemFeeDto.ts";
 
 const productionContractApi = {
   query(params: ProductionContractQuery, page: PageQuery) {
@@ -48,6 +49,14 @@ const productionContractApi = {
 
   updateItems(contractId: number, items: ProductionContractItemDto[]) {
     return http.post<ProductionContractDto>(`productionContract.updateItems?contractId=${contractId}`, items)
+  },
+
+  saveItemFee(contractId: number, fee: ProductionContractItemFeeDto) {
+    return http.post<ProductionContractItemFeeDto>(`productionContract.saveItemFee?contractId=${contractId}`, fee)
+  },
+
+  deleteItemFee(contractId: number, itemId: number, feeId: number) {
+    return http.post(`productionContract.deleteItemFee?contractId=${contractId}&itemId=${itemId}&feeId=${feeId}`)
   },
 };
 

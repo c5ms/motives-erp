@@ -223,4 +223,55 @@ public class ProductionContractService {
             }
         }
     }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionContractItemFee saveItemFee(Long contractId, com.motiveschina.erp.application.model.dto.ProductionContractItemFeeDto dto) {
+        var contract = productionContractRepository.require(contractId);
+        var item = contract.getItems().stream()
+            .filter(i -> Objects.equals(i.getId(), dto.getProductionContractItemId()))
+            .findFirst()
+            .orElseThrow(() -> ProductionContract.INVALID_STATUS.message("合同项必须属于指定的合同").toException());
+
+        var fee = Optional.ofNullable(dto.getId())
+            .flatMap(id -> item.getFees().stream().filter(f -> Objects.equals(f.getId(), id)).findFirst())
+            .orElseGet(() -> {
+                var newFee = new ProductionContractItemFee();
+                newFee.setProductionContractItem(item);
+                newFee.setBulkOrderId(item.getBulkOrderId());
+                item.getFees().add(newFee);
+                return newFee;
+            });
+
+        fee.setFeeType(dto.getFeeType());
+        fee.setAmount(dto.getAmount());
+        fee.setRemark(dto.getRemark());
+
+        contract.tidy();
+        productionContractRepository.save(contract);
+        return fee;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteItemFee(Long contractId, Long itemId, Long feeId) {
+        var contract = productionContractRepository.require(contractId);
+        var item = contract.getItems().stream()
+            .filter(i -> Objects.equals(i.getId(), itemId))
+            .findFirst()
+            .orElseThrow(() -> ProductionContract.INVALID_STATUS.message("合同项必须属于指定的合同").toException());
+
+        if (item.getFees() != null) {
+            item.getFees().removeIf(f -> Objects.equals(f.getId(), feeId));
+        }
+
+        contract.tidy();
+        productionContractRepository.save(contract);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductionContractItemFee> listItemFees(Long contractId) {
+        var contract = productionContractRepository.require(contractId);
+        return contract.getItems().stream()
+            .flatMap(item -> item.getFees() != null ? item.getFees().stream() : java.util.stream.Stream.empty())
+            .collect(java.util.stream.Collectors.toList());
+    }
 }

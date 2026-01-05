@@ -37,6 +37,12 @@
       <el-table-column label="加工费总金额" width="120" v-slot="{row}" align="right">
         {{ row.item.totalAmount && props.paymentCurrency ? utils.formatter.money(row.item.totalAmount,{currency: props.paymentCurrency}) : '' }}
       </el-table-column>
+      <el-table-column label="附加费用" width="120" align="right" v-slot="{row}">
+        <div class="flex items-center justify-end gap-2">
+          <span>{{ getExtraAmount(row.item) != null ? utils.formatter.money(getExtraAmount(row.item)!, {currency: props.paymentCurrency}) : '-' }}</span>
+          <el-button type="primary" :icon="List" @click="handleShowFeesWindow(row)"/>
+        </div>
+      </el-table-column>
       <el-table-column label="操作" width="160" fixed="right" align="center" v-slot="{row}">
         <el-button-group>
           <el-button type="primary" :icon="Edit" @click="startEdit(row)" :disabled="row.isEditing || !permissions.edit()"/>
@@ -58,6 +64,16 @@
         </template>
       </div>
     </div>
+
+    <el-dialog v-model="showFeesWindow.visible"
+               :title="`附加费用管理 - ${showFeesWindow.item?.bulkOrder?.no || ''}`"
+               width="800px">
+        <production-contract-item-fees
+          v-if="showFeesWindow.item?.id && contract"
+          :contract="contract"
+          :contract-item-id="showFeesWindow.item.id"
+          @saved="handleFeesWindowSaved"/>
+    </el-dialog>
 
     <el-dialog v-model="showScheduleSelector" title="选择排产" width="1200px" :close-on-click-modal="false" :close-on-press-escape="false">
       <div class="mb-4">
@@ -95,6 +111,7 @@
 <script setup lang="ts">
 import {computed, ref, useTemplateRef, watch} from "vue";
 import {Back, Check, Delete, Edit, List, Plan, Refresh} from "@icon-park/vue-next";
+import type ProductionContractDto from "@/application/model/dto/ProductionContractDto.ts";
 import {useArrayEditor, EditableItem} from "@/framework/util/useArrayEditor.ts";
 import XEUtils from "xe-utils";
 import AppPanel from "@/framework/component/AppPanel.vue";
@@ -114,12 +131,14 @@ import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import InlineEditor from "@/application/view/common/InlineEditor.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
+import ProductionContractItemFees from "@/application/view/domain/production/ProductionContractItemFees.vue";
 
 const props = defineProps<{
   items: ProductionContractItemDto[];
   contractId?: number;
   contractStatus?: string;
   paymentCurrency?: string;
+  contract?: ProductionContractDto;
 }>()
 
 const permissions = {
@@ -261,6 +280,7 @@ const loading = useLoading()
 const showScheduleSelector = ref(false)
 const scheduleGrid = useDataGrid<ProductionScheduleDto>()
 const scheduleTable = useTemplateRef<{toggleRowSelection: (row: ProductionScheduleDto) => void}>('scheduleTable')
+const showFeesWindow = ref<{visible: boolean; item?: ProductionContractItemDto}>({visible: false})
 
 const handleAddSchedule = () => {
   if (!permissions.add()) {
@@ -345,4 +365,22 @@ watch(() => showScheduleSelector.value, (show) => {
     scheduleGrid.clear()
   }
 })
+
+const getExtraAmount = (item: ProductionContractItemDto): number | null => {
+  if (!item.fees || item.fees.length === 0) {
+    return null
+  }
+  return item.fees.reduce((sum, fee) => sum + (fee.amount || 0), 0)
+}
+
+const handleShowFeesWindow = (row: EditableItem<ProductionContractItemDto>) => {
+  showFeesWindow.value = {
+    visible: true,
+    item: row.item
+  }
+}
+
+const handleFeesWindowSaved = () => {
+  emits('saved')
+}
 </script>

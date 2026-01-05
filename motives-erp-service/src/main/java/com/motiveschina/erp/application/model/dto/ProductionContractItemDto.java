@@ -10,6 +10,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Data
 @Builder
@@ -48,4 +49,7 @@ public class ProductionContractItemDto {
 
     @Schema(description = "排产计划信息", accessMode = Schema.AccessMode.READ_ONLY)
     private ProductionScheduleVo schedule;
+
+    @Schema(description = "附加费用", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<ProductionContractItemFeeDto> fees;
 }
