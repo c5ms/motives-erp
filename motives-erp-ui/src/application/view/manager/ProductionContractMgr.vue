@@ -26,14 +26,16 @@
       <template #data>
         <el-table :data="contractGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column :formatter="appGridFormatter.link(handleOpenContract)" label="合同编号" prop="no" width="140"/>
-          <el-table-column label="加工厂" prop="factory.shortName" width="120"/>
-          <el-table-column label="公司抬头" prop="companyProfile.name" width="120"/>
+          <el-table-column label="加工厂" prop="factory.shortName" width="150"/>
+          <el-table-column label="公司抬头" prop="companyProfile.name" width="150"/>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="签订日期" prop="signingDate" width="100"/>
           <el-table-column :formatter="appGridFormatter.number()" align="right" label="总加工数量" prop="totalQuantity" width="100"/>
-          <el-table-column :formatter="appGridFormatter.number()" align="right" label="总金额" prop="totalAmount" width="120"/>
+          <el-table-column align="right" label="总金额" prop="totalAmount" width="120" v-slot="{row}">
+            <span>{{ row.totalAmount != null ? formatMoney(row.totalAmount, row.paymentCurrency) : '-' }}</span>
+          </el-table-column>
           <el-table-column :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)" align="center" label="付款方式" prop="paymentMethod" width="100"/>
           <el-table-column :formatter="appGridFormatter.dict(BizDictionary.Currency)" align="center" label="付款币种" prop="paymentCurrency" width="100"/>
-          <el-table-column label="收款工厂" prop="receivingfactory.shortName" width="120"/>
+          <el-table-column label="收款工厂" prop="receivingFactory.name" width="120"/>
           <el-table-column :formatter="appGridFormatter.dict(SysDictionary.ProductionContractStatus)" align="center" label="状态" prop="status" width="100"/>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="创建时间" prop="createAt" width="160"/>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="更新时间" prop="updateAt" width="160"/>
@@ -103,6 +105,7 @@ import ProductionContractService from "@/application/service/ProductionContractS
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import ProductionContractStatus from "@/application/model/enums/ProductionContractStatus.ts";
 import ClauseType from "@/application/model/enums/ClauseType.ts";
+import utils from "@/framework/util/Utils.ts";
 
 const contractGrid = useDataGrid<ProductionContractDto>();
 const contractGridParams = useDataGridParams<ProductionContractQuery>({})
@@ -199,4 +202,11 @@ const handleOpenContract = (contract: ProductionContractDto) => {
 };
 
 onBackToList(() => queryContract())
+
+const formatMoney = (amount: number | null | undefined, currency?: string | null) => {
+  if (amount == null) {
+    return '-';
+  }
+  return utils.formatter.money(amount, {currency: currency || 'CNY', digits: 2});
+};
 </script>

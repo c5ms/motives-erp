@@ -9,9 +9,9 @@ export default interface ProductionContractItemDto {
   bulkOrderId?: number;
   bulkOrder?: BulkOrderVo;
   unitPrice?: number;
-  currency?: string;
   quantity?: number;
   totalAmount?: number;
+  extraAmount?: number;
   schedule?: ProductionScheduleVo;
   fees?: ProductionContractItemFeeDto[];
 }

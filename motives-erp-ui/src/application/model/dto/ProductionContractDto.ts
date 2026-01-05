@@ -29,4 +29,6 @@ export default interface ProductionContractDto {
   paymentTerm?: string;
   totalQuantity?: number;
   items?: ProductionContractItemDto[];
+  createAt?: string;
+  updateAt?: string;
 }

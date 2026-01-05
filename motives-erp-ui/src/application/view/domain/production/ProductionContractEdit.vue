@@ -54,7 +54,7 @@
               </el-form-item>
               <el-form-item label="收款工厂" prop="receivingFactoryId">
                 <factory-select v-if="contractDetail.isEditing" v-model="contractDetail.data.receivingFactoryId" clearable placeholder="请选择收款工厂" @change="handleReceivingFactoryChange"/>
-                <span v-else>{{ contractDetail.data.receivingfactory?.shortName || '-' }}</span>
+                <span v-else>{{ contractDetail.data.receivingFactory?.name || '-' }}</span>
               </el-form-item>
               <el-form-item label="付款币种" prop="paymentCurrency">
                 <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.paymentCurrency" :dictionary="bizDictionary.Currency" placeholder="请选择付款币种" clearable/>

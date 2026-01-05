@@ -35,14 +35,14 @@ public class ProductionContractItemDto {
     @Schema(description = "加工单价")
     private BigDecimal unitPrice;
 
-    @Schema(description = "币种")
-    private String currency;
-
     @Schema(description = "数量")
     private Integer quantity;
 
     @Schema(description = "总金额")
     private BigDecimal totalAmount;
+
+    @Schema(description = "附加费用金额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal extraAmount;
 
     @Schema(description = "订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;

@@ -21,21 +21,16 @@
       <el-table-column label="订单交期" prop="item.bulkOrder.deliveryDate" width="100" align="center" :formatter="formatOrderDeliveryDate"/>
       <el-table-column label="订单数量" prop="item.bulkOrder.totalQuantity" width="100" align="right"/>
       <el-table-column label="工厂交期" prop="item.schedule.deliveryDate" width="100" align="center" :formatter="formatScheduleDeliveryDate"/>
-      <el-table-column label="结算单价" width="140" v-slot="{row}" align="right">
+      <el-table-column label="加工单价" width="140" v-slot="{row}" align="right">
         <inline-editor v-if="row.isEditing && permissions.edit()" v-model="row.item.unitPrice" type="number" :precision="2" :is-editing="row.isEditing && permissions.edit()" @change="handleUnitPriceChange(row)"/>
-        <span v-else-if="row.item.unitPrice && props.paymentCurrency">{{ utils.formatter.money(row.item.unitPrice, {currency: props.paymentCurrency}) }}</span>
+        <span v-else-if="row.item.unitPrice != null && props.paymentCurrency">{{ utils.formatter.money(row.item.unitPrice, {currency: props.paymentCurrency}) }}</span>
+        <span v-else-if="row.item.unitPrice != null">{{ utils.formatter.number(row.item.unitPrice, {digits: 2}) }}</span>
         <span v-else>-</span>
-      </el-table-column>
-      <el-table-column label="结算币种" width="80" align="center" v-slot="{row}">
-        <app-dict-render :dictionary="BizDictionary.Currency" :value="props.paymentCurrency"/>
-      </el-table-column>
-      <el-table-column label="生产数量" prop="item.quantity" width="100" align="right"/>
-      <el-table-column label="总金额" width="120" v-slot="{row}" align="right">
-        {{ row.item.totalAmount && props.paymentCurrency ? utils.formatter.money(row.item.totalAmount,{currency: props.paymentCurrency}) : '' }}
       </el-table-column>
       <el-table-column label="加工数量" prop="item.quantity" width="100" align="right"/>
       <el-table-column label="加工费总金额" width="120" v-slot="{row}" align="right">
-        {{ row.item.totalAmount && props.paymentCurrency ? utils.formatter.money(row.item.totalAmount,{currency: props.paymentCurrency}) : '' }}
+        <span v-if="row.item.totalAmount != null && props.paymentCurrency">{{ utils.formatter.money(row.item.totalAmount, {currency: props.paymentCurrency}) }}</span>
+        <span v-else>-</span>
       </el-table-column>
       <el-table-column label="附加费用" width="120" align="right" v-slot="{row}">
         <div class="flex items-center justify-end gap-2">
@@ -256,7 +251,9 @@ const amountByCurrency = computed(() => {
       continue
     }
     const item = editableItem.item
-    totalAmount += (item.totalAmount || 0)
+    const itemAmount = item.totalAmount || 0
+    const extraAmount = getExtraAmount(item) || 0
+    totalAmount += (itemAmount + extraAmount)
   }
   
   return [{
@@ -367,6 +364,9 @@ watch(() => showScheduleSelector.value, (show) => {
 })
 
 const getExtraAmount = (item: ProductionContractItemDto): number | null => {
+  if (item.extraAmount != null) {
+    return item.extraAmount
+  }
   if (!item.fees || item.fees.length === 0) {
     return null
   }
