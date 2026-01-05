@@ -4,6 +4,7 @@ import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.ProductionReportDto;
 import com.motiveschina.erp.application.model.dto.ProductionReportItemDto;
 import com.motiveschina.erp.application.model.vo.ProductionPlanVo;
+import com.motiveschina.erp.domain.plan.production.ProductionPlan;
 import com.motiveschina.erp.domain.plan.production.ProductionReport;
 import com.motiveschina.erp.domain.plan.production.ProductionReportItem;
 import com.motiveschina.erp.domain.plan.production.ProductionReportRepository;
@@ -86,7 +87,7 @@ public class ProductionReportConverter {
             .build();
     }
 
-    private ProductionPlanVo toPlanVo(com.motiveschina.erp.domain.plan.production.ProductionPlan plan) {
+    private ProductionPlanVo toPlanVo(ProductionPlan plan) {
         if (plan == null) {
             return null;
         }

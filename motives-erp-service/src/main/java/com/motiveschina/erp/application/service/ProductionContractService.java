@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.ProductionContractDto;
 import com.motiveschina.erp.application.model.dto.ProductionContractItemDto;
+import com.motiveschina.erp.application.model.dto.ProductionContractItemFeeDto;
 import com.motiveschina.erp.application.model.query.ProductionContractQuery;
 import com.motiveschina.erp.application.service.infrastructure.FileManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
@@ -25,6 +26,8 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -225,7 +228,7 @@ public class ProductionContractService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionContractItemFee saveItemFee(Long contractId, com.motiveschina.erp.application.model.dto.ProductionContractItemFeeDto dto) {
+    public ProductionContractItemFee saveItemFee(Long contractId, ProductionContractItemFeeDto dto) {
         var contract = productionContractRepository.require(contractId);
         var item = contract.getItems().stream()
             .filter(i -> Objects.equals(i.getId(), dto.getProductionContractItemId()))
@@ -271,7 +274,7 @@ public class ProductionContractService {
     public List<ProductionContractItemFee> listItemFees(Long contractId) {
         var contract = productionContractRepository.require(contractId);
         return contract.getItems().stream()
-            .flatMap(item -> item.getFees() != null ? item.getFees().stream() : java.util.stream.Stream.empty())
-            .collect(java.util.stream.Collectors.toList());
+            .flatMap(item -> item.getFees() != null ? item.getFees().stream() : Stream.empty())
+            .collect(Collectors.toList());
     }
 }
