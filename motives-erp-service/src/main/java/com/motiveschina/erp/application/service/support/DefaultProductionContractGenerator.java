@@ -11,14 +11,17 @@ import com.motiveschina.erp.domain.common.dictionary.BizDictRepository;
 import com.motiveschina.erp.domain.common.dictionary.BizDictStatus;
 import com.motiveschina.erp.domain.common.file.SysFile;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.domain.order.BulkOrder;
 import com.motiveschina.erp.domain.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.order.BulkPlan;
 import com.motiveschina.erp.domain.order.BulkPlanRepository;
+import com.motiveschina.erp.domain.plan.production.ProductionSchedule;
 import com.motiveschina.erp.domain.plan.production.ProductionScheduleRepository;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.production.ProductionContract;
 import com.motiveschina.erp.domain.production.ProductionContractGenerator;
 import com.motiveschina.erp.domain.production.ProductionContractItem;
+import com.motiveschina.erp.domain.production.ProductionContractItemFee;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
@@ -31,6 +34,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Component
@@ -63,38 +67,78 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
 
         var itemViews = new ArrayList<Map<String, Object>>();
         BigDecimal totalAmountWithExtra = BigDecimal.ZERO;
-        Integer totalQuantity = 0;
+        int totalQuantity = 0;
+        
+        Map<Long, ProductionSchedule> scheduleMap = new HashMap<>();
+        Map<Long, BulkOrder> bulkOrderMap = new HashMap<>();
+        Map<Long, BulkPlan> bulkPlanMap = new HashMap<>();
+        
+        if (contract.getItems() != null && !contract.getItems().isEmpty()) {
+            var scheduleIds = contract.getItems().stream()
+                .map(ProductionContractItem::getScheduleId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+            if (!scheduleIds.isEmpty()) {
+                var schedules = productionScheduleRepository.findAllById(scheduleIds);
+                scheduleMap = schedules.stream().collect(Collectors.toMap(ProductionSchedule::getId, s -> s));
+            }
+            
+            var bulkOrderIds = contract.getItems().stream()
+                .map(ProductionContractItem::getBulkOrderId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+            if (!bulkOrderIds.isEmpty()) {
+                var bulkOrders = bulkOrderRepository.findAllById(bulkOrderIds);
+                bulkOrderMap = bulkOrders.stream().collect(Collectors.toMap(BulkOrder::getId, o -> o));
+                
+                var bulkPlanIds = bulkOrders.stream()
+                    .map(BulkOrder::getBulkPlanId)
+                    .filter(Objects::nonNull)
+                    .distinct()
+                    .toList();
+                if (!bulkPlanIds.isEmpty()) {
+                    var bulkPlans = bulkPlanRepository.findAllById(bulkPlanIds);
+                    bulkPlanMap = bulkPlans.stream().collect(Collectors.toMap(BulkPlan::getId, p -> p));
+                }
+            }
+        }
+        
         if (contract.getItems() != null) {
             int rowIndex = 1;
             for (ProductionContractItem item : contract.getItems()) {
-                var schedule = productionScheduleRepository.require(item.getScheduleId());
+                var schedule = scheduleMap.get(item.getScheduleId());
+                if (schedule == null) {
+                    continue;
+                }
                 var plan = schedule.getPlan();
-                var bulkOrder = bulkOrderRepository.findById(item.getBulkOrderId()).orElse(null);
-                
+                var bulkOrder = bulkOrderMap.get(item.getBulkOrderId());
+
                 BulkPlan bulkPlan = null;
                 if (bulkOrder != null && bulkOrder.getBulkPlanId() != null) {
-                    bulkPlan = bulkPlanRepository.findById(bulkOrder.getBulkPlanId()).orElse(null);
+                    bulkPlan = bulkPlanMap.get(bulkOrder.getBulkPlanId());
                 }
-                
-                var fabricMaterial = bulkPlan != null && bulkPlan.getMaterials() != null 
+
+                var fabricMaterial = bulkPlan != null && bulkPlan.getMaterials() != null
                     ? bulkPlan.getMaterials().stream()
                         .filter(m -> m.getCategory() == MaterialCategory.FABRIC && m.getMaterial() != null)
                         .findFirst()
-                        .orElse(null) 
+                        .orElse(null)
                     : null;
-                
+
                 var unitPrice = item.getUnitPrice() != null ? item.getUnitPrice() : BigDecimal.ZERO;
                 var taxRate = contract.getTaxRate() != null ? contract.getTaxRate() : BigDecimal.ZERO;
-                var unitPriceWithoutTax = taxRate.compareTo(BigDecimal.ZERO) > 0 
+                var unitPriceWithoutTax = taxRate.compareTo(BigDecimal.ZERO) > 0
                     ? unitPrice.divide(BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), 8, RoundingMode.HALF_UP)), 8, RoundingMode.HALF_UP)
                     : unitPrice;
-                
+
                 var totalAmount = item.getTotalAmount() != null ? item.getTotalAmount() : BigDecimal.ZERO;
                 var extraAmount = item.getExtraAmount() != null ? item.getExtraAmount() : BigDecimal.ZERO;
                 var totalAmountWithFee = totalAmount.add(extraAmount);
                 totalAmountWithExtra = totalAmountWithExtra.add(totalAmountWithFee);
                 totalQuantity += item.getQuantity() != null ? item.getQuantity() : 0;
-                
+
                 var itemView = new HashMap<String, Object>();
                 itemView.put("rowNo", rowIndex++);
                 itemView.put("item", item);
@@ -137,7 +181,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
                             .reduce(BigDecimal.ZERO, BigDecimal::add)
                             .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
                         String remark = fees.stream()
-                            .map(fee -> fee.getRemark())
+                            .map(ProductionContractItemFee::getRemark)
                             .filter(StringUtils::isNotBlank)
                             .findFirst()
                             .orElse(null);
