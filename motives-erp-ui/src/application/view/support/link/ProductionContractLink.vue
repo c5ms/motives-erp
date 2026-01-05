@@ -24,7 +24,7 @@
           <app-dict-render :dictionary="bizDictionary.Currency" :value="contractDetail.data.paymentCurrency"/>
         </el-descriptions-item>
         <el-descriptions-item label="付款账期">{{ contractDetail.data.paymentTerm || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="税率">{{ contractDetail.data.taxRate ? (contractDetail.data.taxRate * 100).toFixed(2) + '%' : '-' }}</el-descriptions-item>
+        <el-descriptions-item label="税率">{{ contractDetail.data.taxRate ? (contractDetail.data.taxRate).toFixed(2) + '%' : '-' }}</el-descriptions-item>
       </el-descriptions>
       <div v-if="contractDetail.data.items && contractDetail.data.items.length > 0">
         <div class="text-lg font-semibold mb-2 border-b border-b-gray-300">合同项目</div>
@@ -36,7 +36,6 @@
           <el-table-column label="款号" prop="bulkOrder.styleNo" width="100"/>
           <el-table-column label="生产数量" prop="quantity" width="100" align="right"/>
           <el-table-column label="结算单价" prop="unitPrice" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
-          <el-table-column label="结算币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
           <el-table-column label="总金额" prop="totalAmount" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
         </el-table>
       </div>
@@ -57,7 +56,7 @@
 
 <script setup lang="ts">
 import {ref, watch, computed} from "vue";
-import type {ProductionContractDto} from "@/application/model/dto/ProductionContractDto.ts";
+import type ProductionContractDto from "@/application/model/dto/ProductionContractDto.ts";
 import productionContractApi from "@/application/api/productionContractApi.ts";
 import sysFileApi from "@/application/api/sysFileApi.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
@@ -68,8 +67,6 @@ import AppWindow from "@/framework/component/AppWindow.vue";
 import utils from "@/framework/util/Utils.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppHtmlRender from "@/framework/component/AppHtmlRender.vue";
-import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
-import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 
 const props = defineProps<{
   contractId?: number | null;
