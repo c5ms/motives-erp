@@ -108,7 +108,6 @@ import {computed, ref, useTemplateRef, watch} from "vue";
 import {Back, Check, Delete, Edit, List, Plan, Refresh} from "@icon-park/vue-next";
 import type ProductionContractDto from "@/application/model/dto/ProductionContractDto.ts";
 import {useArrayEditor, EditableItem} from "@/framework/util/useArrayEditor.ts";
-import XEUtils from "xe-utils";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import type ProductionContractItemDto from "@/application/model/dto/ProductionContractItemDto.ts";
@@ -118,14 +117,12 @@ import {useLoading} from "@/framework/util/UseLoading.ts";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import type ProductionScheduleDto from "@/application/model/dto/ProductionScheduleDto.ts";
 import {get} from "@vueuse/core";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import ProductionContractStatus from "@/application/model/enums/ProductionContractStatus.ts";
 import utils from "@/framework/util/Utils.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import InlineEditor from "@/application/view/common/InlineEditor.vue";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
 import ProductionContractItemFees from "@/application/view/domain/production/ProductionContractItemFees.vue";
 
 const props = defineProps<{

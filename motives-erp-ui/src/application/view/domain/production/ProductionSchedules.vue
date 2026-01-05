@@ -96,7 +96,7 @@
 </template>
 
 <script setup lang="ts">
-import {AddOne, Check, Delete, Play, Refresh, Save, Undo, UpSquare} from "@icon-park/vue-next";
+import {AddOne, Check, Delete, Play, Refresh, Save, UpSquare} from "@icon-park/vue-next";
 import {MagicStick} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";

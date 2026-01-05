@@ -49,7 +49,7 @@
 import {computed, ref, useTemplateRef, watch} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import {Back, Edit, Save} from "@icon-park/vue-next";
-import type {ProductionContractDto} from "@/application/model/dto/ProductionContractDto.ts";
+import type ProductionContractDto from "@/application/model/dto/ProductionContractDto.ts";
 import type ClauseDto from "@/application/model/dto/ClauseDto.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import productionContractApi from "@/application/api/productionContractApi.ts";

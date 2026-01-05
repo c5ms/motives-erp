@@ -22,7 +22,7 @@ const productionScheduleApi = {
   getById(id: number) {
     return http.get<ProductionScheduleDto>(`productionSchedule.getById?id=${id}`);
   },
-  updateActualCuttingDate(id: number, actualCuttingDate?: string, firstWeekCapacity?: number, secondWeekCapacity?: number) {
+  updateScheduleCapacityAndCuttingDate(id: number, actualCuttingDate?: string, firstWeekCapacity?: number, secondWeekCapacity?: number) {
     const params = new URLSearchParams();
     params.append('id', id.toString());
     if (actualCuttingDate) {
@@ -34,7 +34,7 @@ const productionScheduleApi = {
     if (secondWeekCapacity != null) {
       params.append('secondWeekCapacity', secondWeekCapacity.toString());
     }
-    return http.post<ProductionScheduleDto>(`productionSchedule.updateActualCuttingDate?${params.toString()}`);
+    return http.post<ProductionScheduleDto>(`productionSchedule.updateScheduleCapacityAndCuttingDate?${params.toString()}`);
   }
 };
 

@@ -47,7 +47,7 @@ import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
-import type {ProductionContractDto} from "@/application/model/dto/ProductionContractDto.ts";
+import type ProductionContractDto from "@/application/model/dto/ProductionContractDto.ts";
 
 const props = defineProps<{
   contract: ProductionContractDto;

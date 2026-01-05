@@ -233,7 +233,7 @@ const handleSaveSchedule = async () => {
   if (!schedule.value) return;
   try {
     scheduleEditor.startWriting();
-    const updated = await productionScheduleApi.updateActualCuttingDate(
+    const updated = await productionScheduleApi.updateScheduleCapacityAndCuttingDate(
       props.scheduleId,
       scheduleEditor.data.actualCuttingDate || undefined,
       scheduleEditor.data.firstWeekCapacity,
@@ -401,20 +401,6 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.schedule-descriptions :deep(.el-descriptions__table) {
-  table-layout: fixed;
-}
-
-.schedule-descriptions :deep(.schedule-item-fixed) {
-  width: 33.33%;
-}
-
-.schedule-descriptions :deep(.schedule-item-fixed .el-descriptions__content) {
-  min-width: 0;
-  width: 100%;
-  box-sizing: border-box;
-  overflow: hidden;
-}
 
 .schedule-date-picker-wrapper,
 .schedule-input-wrapper {
@@ -433,21 +419,4 @@ onMounted(async () => {
   box-sizing: border-box;
 }
 
-.schedule-date-picker :deep(.el-input__wrapper),
-.schedule-input-number :deep(.el-input__wrapper) {
-  transition: box-shadow 0.2s cubic-bezier(0.645, 0.045, 0.355, 1);
-  box-sizing: border-box;
-  width: 100%;
-}
-
-.schedule-date-picker :deep(.el-input__wrapper:hover),
-.schedule-input-number :deep(.el-input__wrapper:hover) {
-  box-shadow: 0 0 0 1px var(--el-input-hover-border-color, var(--el-border-color-hover)) inset !important;
-}
-
-.schedule-date-picker :deep(.el-input),
-.schedule-input-number :deep(.el-input) {
-  width: 100%;
-  box-sizing: border-box;
-}
 </style>

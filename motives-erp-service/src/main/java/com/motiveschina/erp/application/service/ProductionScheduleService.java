@@ -96,7 +96,7 @@ public class ProductionScheduleService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionSchedule updateActualCuttingDate(Long id, LocalDate actualCuttingDate, Integer firstWeekCapacity, Integer secondWeekCapacity) {
+    public ProductionSchedule updateScheduleCapacityAndCuttingDate(Long id, LocalDate actualCuttingDate, Integer firstWeekCapacity, Integer secondWeekCapacity) {
         var schedule = productionScheduleRepository.require(id);
         schedule.withActualCuttingDate(actualCuttingDate);
         if (firstWeekCapacity != null) {
