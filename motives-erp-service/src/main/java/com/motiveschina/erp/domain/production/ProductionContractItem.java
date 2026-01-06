@@ -9,6 +9,8 @@ import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "production_contract_item")
@@ -29,21 +31,28 @@ public class ProductionContractItem extends AbstractDomainRoot {
     @Column(name = "unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal unitPrice;
 
-    @Column(name = "currency", length = 20)
-    private String currency;
-
     @Column(name = "quantity", nullable = false)
     private Integer quantity = 0;
 
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount;
 
+    @OneToMany(mappedBy = "productionContractItem", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ProductionContractItemFee> fees = new ArrayList<>();
+
+    @Column(name = "extra_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal extraAmount = BigDecimal.ZERO;
+
     public void tidy() {
         if (this.unitPrice == null || this.quantity == null || this.quantity == 0) {
             this.totalAmount = BigDecimal.ZERO;
-            return;
+        } else {
+            this.totalAmount = this.unitPrice.multiply(BigDecimal.valueOf(this.quantity))
+                .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         }
-        this.totalAmount = this.unitPrice.multiply(BigDecimal.valueOf(this.quantity))
-            .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+
+        this.extraAmount = this.fees.stream()
+            .map(ProductionContractItemFee::getAmount)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 }

@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.production;
 
-import com.motiveschina.erp.application.model.dto.ProductionContractItemDto;
 import com.motiveschina.erp.domain.common.clause.Clause;
 import com.motiveschina.erp.domain.common.company.CompanyProfile;
 import com.motiveschina.erp.domain.common.file.SysFile;
@@ -17,7 +16,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
-import org.apache.commons.collections4.CollectionUtils;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -124,9 +122,15 @@ public class ProductionContract extends AbstractDomainRoot {
             this.totalQuantity = 0;
             return;
         }
+        for (ProductionContractItem item : this.items) {
+            item.tidy();
+        }
         var totalAmount = this.items.stream()
-            .map(ProductionContractItem::getTotalAmount)
-            .filter(Objects::nonNull)
+            .map(item -> {
+                var itemAmount = item.getTotalAmount() != null ? item.getTotalAmount() : BigDecimal.ZERO;
+                var extraAmount = item.getExtraAmount() != null ? item.getExtraAmount() : BigDecimal.ZERO;
+                return itemAmount.add(extraAmount);
+            })
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         this.totalAmount = totalAmount.setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
 
@@ -156,7 +160,6 @@ public class ProductionContract extends AbstractDomainRoot {
             item.setBulkOrderId(schedule.getBulkOrderId());
             item.setQuantity(schedule.getQuantity());
             item.setUnitPrice(schedule.getUnitPrice());
-            item.setCurrency(schedule.getCurrency());
             item.tidy();
             newItems.add(item);
         }
@@ -177,24 +180,4 @@ public class ProductionContract extends AbstractDomainRoot {
 
     }
 
-    public void updateItems(List<ProductionContractItemDto> itemDtos) {
-        AssertionUtils.must(this.status == ProductionContractStatus.DRAFT || this.status == ProductionContractStatus.REVOKED, ProductionContract.INVALID_STATUS);
-        if (CollectionUtils.isEmpty(itemDtos)) {
-            return;
-        }
-        for (var itemDto : itemDtos) {
-            if (itemDto.getId() == null) {
-                continue;
-            }
-            this.items.stream()
-                .filter(item -> Objects.equals(item.getId(), itemDto.getId()))
-                .findFirst()
-                .ifPresent(item -> {
-                    if (itemDto.getUnitPrice() != null) {
-                        item.setUnitPrice(itemDto.getUnitPrice());
-                    }
-                    item.tidy();
-                });
-        }
-    }
 }

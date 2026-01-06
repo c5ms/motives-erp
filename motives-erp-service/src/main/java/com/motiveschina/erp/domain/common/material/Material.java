@@ -1,10 +1,10 @@
 package com.motiveschina.erp.domain.common.material;
 
 import com.motiveschina.erp.domain.common.partner.Supplier;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
-import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -45,6 +45,12 @@ public class Material extends AbstractDomainRoot {
     @Column(name = "purchase_unit", length = 50)
     private String purchaseUnit;
 
+    @Column(name = "purchase_currency", length = 20)
+    private String purchaseCurrency;
+
+    @Column(name = "purchase_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal purchasePrice;
+
     @Column(name = "base_unit", length = 50)
     private String baseUnit;
 
@@ -59,9 +65,6 @@ public class Material extends AbstractDomainRoot {
 
     @Column(name = "composition", length = 100)
     private String composition;
-
-    @Column(name = "color", length = 50)
-    private String color;
 
     @Column(name = "width", length = 50)
     private String width;
@@ -100,4 +103,15 @@ public class Material extends AbstractDomainRoot {
         this.status = MaterialStatus.ENABLED;
     }
 
+    public void enablePrice(Long priceId) {
+        for (MaterialPrice materialPrice : this.prices) {
+            materialPrice.disable();
+        }
+        for (MaterialPrice materialPrice : this.prices) {
+            if (materialPrice.hasTheSameId(priceId)) {
+                materialPrice.enable();
+                this.purchasePrice = materialPrice.getPrice();
+            }
+        }
+    }
 }

@@ -59,4 +59,12 @@ public class MaterialScheduleController {
         return schedules.stream().map(materialScheduleConverter::toDto).toList();
     }
 
+    @Operation(summary = "批量保存满足计划")
+    @PostMapping("materialScheduleV2.batchSaveSchedules")
+    @Transactional(rollbackFor = Exception.class)
+    public List<MaterialScheduleDto> batchSaveSchedules(@Valid @RequestBody List<MaterialScheduleDto> dtos) {
+        var schedules = materialScheduleService.batchSaveSchedules(dtos);
+        return schedules.stream().map(materialScheduleConverter::toDto).toList();
+    }
+
 }

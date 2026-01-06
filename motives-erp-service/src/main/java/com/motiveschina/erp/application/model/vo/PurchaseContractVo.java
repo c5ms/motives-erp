@@ -8,6 +8,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -23,5 +25,8 @@ public class PurchaseContractVo {
 
     @Schema(description = "合同状态")
     private PurchaseContractStatus status;
+
+    @Schema(description = "含税总金额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal totalAmountWithTax;
 }
 

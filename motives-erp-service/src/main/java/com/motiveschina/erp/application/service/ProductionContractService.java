@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.ProductionContractDto;
 import com.motiveschina.erp.application.model.dto.ProductionContractItemDto;
+import com.motiveschina.erp.application.model.dto.ProductionContractItemFeeDto;
 import com.motiveschina.erp.application.model.query.ProductionContractQuery;
 import com.motiveschina.erp.application.service.infrastructure.FileManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
@@ -15,6 +16,7 @@ import com.motiveschina.erp.domain.production.*;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -22,7 +24,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -150,9 +155,30 @@ public class ProductionContractService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionContract updateItems(Long contractId, List<ProductionContractItemDto> itemDtos) {
         var contract = productionContractRepository.require(contractId);
-        contract.updateItems(itemDtos);
+        updateItems(contract, itemDtos);
         productionContractRepository.save(contract);
         return contract;
+    }
+
+    public void updateItems(ProductionContract contract, List<ProductionContractItemDto> itemDtos) {
+        AssertionUtils.must(contract.getStatus() == ProductionContractStatus.DRAFT || contract.getStatus() == ProductionContractStatus.REVOKED, ProductionContract.INVALID_STATUS);
+        if (CollectionUtils.isEmpty(itemDtos)) {
+            return;
+        }
+        for (var itemDto : itemDtos) {
+            if (itemDto.getId() == null) {
+                continue;
+            }
+            contract.getItems().stream()
+                .filter(item -> Objects.equals(item.getId(), itemDto.getId()))
+                .findFirst()
+                .ifPresent(item -> {
+                    if (itemDto.getUnitPrice() != null) {
+                        item.setUnitPrice(itemDto.getUnitPrice());
+                    }
+                    item.tidy();
+                });
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -199,5 +225,56 @@ public class ProductionContractService {
                 applySchedule(schedule, contract);
             }
         }
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionContractItemFee saveItemFee(Long contractId, ProductionContractItemFeeDto dto) {
+        var contract = productionContractRepository.require(contractId);
+        var item = contract.getItems().stream()
+            .filter(i -> Objects.equals(i.getId(), dto.getProductionContractItemId()))
+            .findFirst()
+            .orElseThrow(() -> ProductionContract.INVALID_STATUS.message("合同项必须属于指定的合同").toException());
+
+        var fee = Optional.ofNullable(dto.getId())
+            .flatMap(id -> item.getFees().stream().filter(f -> Objects.equals(f.getId(), id)).findFirst())
+            .orElseGet(() -> {
+                var newFee = new ProductionContractItemFee();
+                newFee.setProductionContractItem(item);
+                newFee.setBulkOrderId(item.getBulkOrderId());
+                item.getFees().add(newFee);
+                return newFee;
+            });
+
+        fee.setFeeType(dto.getFeeType());
+        fee.setAmount(dto.getAmount());
+        fee.setRemark(dto.getRemark());
+
+        contract.tidy();
+        productionContractRepository.save(contract);
+        return fee;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteItemFee(Long contractId, Long itemId, Long feeId) {
+        var contract = productionContractRepository.require(contractId);
+        var item = contract.getItems().stream()
+            .filter(i -> Objects.equals(i.getId(), itemId))
+            .findFirst()
+            .orElseThrow(() -> ProductionContract.INVALID_STATUS.message("合同项必须属于指定的合同").toException());
+
+        if (item.getFees() != null) {
+            item.getFees().removeIf(f -> Objects.equals(f.getId(), feeId));
+        }
+
+        contract.tidy();
+        productionContractRepository.save(contract);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductionContractItemFee> listItemFees(Long contractId) {
+        var contract = productionContractRepository.require(contractId);
+        return contract.getItems().stream()
+            .flatMap(item -> item.getFees() != null ? item.getFees().stream() : Stream.empty())
+            .collect(Collectors.toList());
     }
 }

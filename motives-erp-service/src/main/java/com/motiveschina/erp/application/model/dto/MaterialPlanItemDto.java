@@ -1,6 +1,9 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.application.model.vo.BulkMaterialVo;
+import com.motiveschina.erp.application.model.vo.BulkOrderItemVo;
+import com.motiveschina.erp.application.model.vo.BulkOrderVo;
+import com.motiveschina.erp.application.model.vo.CustomerVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -42,4 +45,20 @@ public class MaterialPlanItemDto {
 
     @Schema(description = "物料损耗率", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal materialLossRate;
+
+    @Schema(description = "大货订单ID")
+    private Long bulkOrderId;
+
+    @Schema(description = "大货物料ID")
+    private Long bulkMaterialId;
+
+    @Schema(description = "大货订单明细ID")
+    private Long bulkOrderItemId;
+
+    @Schema(description = "大货订单明细信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private BulkOrderItemVo bulkOrderItem;
+
+    @Schema(description = "客户ID")
+    private Long customerId;
+
 }

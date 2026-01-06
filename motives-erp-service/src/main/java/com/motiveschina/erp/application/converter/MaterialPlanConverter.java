@@ -100,6 +100,7 @@ public class MaterialPlanConverter {
         var plan = item.getPlan();
         var planAcquiredQty = plan != null && plan.getQuantity() != null ? plan.getQuantity().getAcquiredQty() : BigDecimal.ZERO;
         var planPendingQty = plan != null && plan.getQuantity() != null ? plan.getQuantity().getPendingQty() : BigDecimal.ZERO;
+        var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
         return MaterialPlanItemDto.builder()
             .id(item.getId())
             .planId(item.getPlan() != null ? item.getPlan().getId() : null)
@@ -110,6 +111,11 @@ public class MaterialPlanConverter {
             .materialSize(item.getMaterialSize())
             .materialConsumption(item.getMaterialConsumption())
             .materialLossRate(item.getMaterialLossRate())
+            .bulkOrderId(item.getBulkOrderId())
+            .bulkMaterialId(item.getBulkMaterialId())
+            .bulkOrderItemId(item.getBulkOrderItemId())
+            .bulkOrderItem(bulkOrderConverter.toItemVo(item.getBulkOrderItemId()).orElse(null))
+            .customerId(item.getCustomer() != null ? item.getCustomer().getId() : null)
             .build();
     }
 

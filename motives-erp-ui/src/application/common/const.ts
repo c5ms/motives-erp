@@ -9,46 +9,46 @@ export const SystemDefaults={
 
 export const SystemPages = {
   // 系统管理
-  system_dept_mgr:             'system.dept.mgr',
-  system_file_mgr:             'system.file.mgr',
+  system_dept_mgr:             'system.dept.manager',
+  system_file_mgr:             'system.file.manager',
 
   // 审批管理
-  approval_task_mgr:           'approval.task.mgr',
-  approval_flow_mgr:           'approval.flow.mgr',
+  approval_task_mgr:           'approval.task.manager',
+  approval_flow_mgr:           'approval.flow.manager',
 
   // 基础维护
-  customer_mgr:                'customer.mgr',
-  supplier_mgr:                'supplier.mgr',
-  factory_mgr:                 'factory.mgr',
-  logistics_company_mgr:       'logistics.company.mgr',
-  third_party_company_mgr:     'third.party.company.mgr',
-  company_profile_mgr:         'company.profile.mgr',
-  material_mgr:                'material.mgr',
-  clause_mgr:                  'clause.mgr',
-  biz_dict_mgr:                'biz.dict.mgr',
-  style_mgr:                   'style.mgr',
+  customer_mgr:                'customer.manager',
+  supplier_mgr:                'supplier.manager',
+  factory_mgr:                 'factory.manager',
+  logistics_company_mgr:       'logistics.company.manager',
+  third_party_company_mgr:     'third.party.company.manager',
+  company_profile_mgr:         'company.profile.manager',
+  material_mgr:                'material.manager',
+  clause_mgr:                  'clause.manager',
+  biz_dict_mgr:                'biz.dict.manager',
+  style_mgr:                   'style.manager',
 
   // 订单管理
-  bulk_quotation_mgr:         'bulk.bulk-quotation.mgr',
-  bulk_order_mgr:             'bulk.order.mgr',
-  bulk_plan_mgr:              'bulk.plan.mgr',
+  bulk_quotation_mgr:         'bulk.bulk-quotation.manager',
+  bulk_order_mgr:             'bulk.order.manager',
+  bulk_plan_mgr:              'bulk.plan.manager',
 
   // 生产管理
-  production_plan_mgr:         'production.plan.mgr',
-  production_schedule_mgr:      'production.schedule.mgr',
+  production_plan_mgr:         'production.plan.manager',
+  production_schedule_mgr:      'production.schedule.manager',
   production_report:            'production.report',
-  production_contract_mgr:      'production.contract.mgr',
+  production_contract_mgr:      'production.contract.manager',
 
   // 采购管理
-  material_plan_mgr:           'material.plan.mgr',
-  material_schedule_mgr:        'material.schedule.mgr',
-  purchase_contract_mgr:       'purchase.contract.mgr',
+  material_plan_mgr:           'material.plan.manager',
+  material_schedule_mgr:        'material.schedule.manager',
+  purchase_contract_mgr:       'purchase.contract.manager',
 
   // 物流管理
-  delivery_plan_mgr:           'delivery.plan.mgr',
+  delivery_plan_mgr:           'delivery.plan.manager',
 
   // 库存管理
-  inventory_mgr:               'inventory.mgr',
+  inventory_mgr:               'inventory.manager',
   material_inbound:             'material.inbound',
   material_outbound:            'material.outbound',
   garment_inbound:              'garment.inbound',
@@ -60,16 +60,17 @@ export const SystemPages = {
   warehouse_sorting:            'warehouse.sorting',
 
   // 财务管理
-  purchase_settlement_mgr:      'purchase.settlement.mgr',
+  purchase_settlement_mgr:      'purchase.settlement.manager',
   production_settlement_mgr:    'production.settlement.mgr',
-  payment_delivery_mgr:         'payment.delivery.mgr',
-  payment_register_mgr:         'payment.register.mgr',
-  payment_application_mgr:      'payment.application.mgr',
-  payment_execution_mgr:        'payment.execution.mgr',
-  financial_settlement_mgr:     'financial.settlement.mgr',
+  payment_production_mgr:       'payment.production.manager',
+  payment_delivery_mgr:         'payment.delivery.manager',
+  payment_register_mgr:         'payment.register.manager',
+  payment_application_mgr:      'payment.application.manager',
+  payment_execution_mgr:        'payment.execution.manager',
+  financial_settlement_mgr:     'financial.settlement.manager',
 
   // 经营分析
-  shipping_insurance_mgr:       'shipping.insurance.mgr',
+  shipping_insurance_mgr:       'shipping.insurance.manager',
   business_analysis:            'business.analysis.query',
   business_report:              'business.report',
 

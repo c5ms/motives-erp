@@ -60,6 +60,7 @@ public class PurchaseContractService {
             .orElseGet(PurchaseContract::new);
 
         if (contract.isNew()) {
+            AssertionUtils.must(dto.getSupplierId() != null, "供应商ID不能为空");
             var supplier = supplierRepository.require(dto.getSupplierId());
             contract.setSupplier(supplier);
             if (dto.getCustomerId() != null) {
@@ -110,27 +111,23 @@ public class PurchaseContractService {
 
         if (dto.getPurchaseType() != null) {
             contract.setPurchaseType(dto.getPurchaseType());
-        } else if (contract.isNew()) {
-            throw new IllegalArgumentException("采购方式必填");
         }
+        AssertionUtils.must(!contract.isNew() || dto.getPurchaseType() != null, "采购方式必填");
 
         if (dto.getPurpose() != null) {
             contract.setPurpose(dto.getPurpose());
-        } else if (contract.isNew()) {
-            throw new IllegalArgumentException("采购目的必填");
         }
+        AssertionUtils.must(!contract.isNew() || dto.getPurpose() != null, "采购目的必填");
 
         if (dto.getContractTerm() != null && !dto.getContractTerm().isBlank()) {
             contract.setContractTerm(dto.getContractTerm());
-        } else if (contract.isNew()) {
-            throw new IllegalArgumentException("合同账期必填");
         }
+        AssertionUtils.must(!contract.isNew() || (dto.getContractTerm() != null && !dto.getContractTerm().isBlank()), "合同账期必填");
 
         if (dto.getIncoterms() != null && !dto.getIncoterms().isBlank()) {
             contract.setIncoterms(dto.getIncoterms());
-        } else if (contract.isNew()) {
-            throw new IllegalArgumentException("价格条款必填");
         }
+        AssertionUtils.must(!contract.isNew() || (dto.getIncoterms() != null && !dto.getIncoterms().isBlank()), "价格条款必填");
 
         if (dto.getLightSource() != null && !dto.getLightSource().isBlank()) {
             contract.setLightSource(dto.getLightSource());
@@ -320,6 +317,7 @@ public class PurchaseContractService {
             .collect(Collectors.toList());
 
         if (scheduleIds.isEmpty()) {
+            contract.setEntries(new ArrayList<>());
             return;
         }
 
@@ -353,20 +351,13 @@ public class PurchaseContractService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
             entryEntity.setQuantity(totalQuantity);
 
-            var totalAmountWithoutTax = scheduleList.stream()
+            var totalAmountWithTax = scheduleList.stream()
                 .filter(schedule -> schedule.getUnitPrice() != null && schedule.getQuantity() != null)
                 .map(schedule -> schedule.getUnitPrice().multiply(schedule.getQuantity()))
                 .reduce(BigDecimal.ZERO, BigDecimal::add)
                 .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
 
             var taxRate = contract.getTaxRate();
-            BigDecimal totalAmountWithTax;
-            if (taxRate != null && taxRate.compareTo(BigDecimal.ZERO) > 0) {
-                var multiplier = BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP));
-                totalAmountWithTax = totalAmountWithoutTax.multiply(multiplier).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-            } else {
-                totalAmountWithTax = totalAmountWithoutTax;
-            }
             entryEntity.setAmount(PurchaseContractAmount.create(totalAmountWithTax, taxRate));
 
             entries.add(entryEntity);

@@ -35,12 +35,14 @@ public class MaterialScheduleConverter {
         var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
         var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
         var materialConverter = SpringUtil.getBean(MaterialConverter.class);
+        var customerConverter = SpringUtil.getBean(CustomerConverter.class);
         var contract = schedule.getContractId() != null
             ? purchaseContractRepository.findById(schedule.getContractId())
                 .map(c -> PurchaseContractVo.builder()
                     .id(c.getId())
                     .no(c.getNo())
                     .status(c.getStatus())
+                    .totalAmountWithTax(c.getAmount() != null ? c.getAmount().getTotalAmountWithTax() : null)
                     .build())
                 .orElse(null)
             : null;
@@ -52,6 +54,7 @@ public class MaterialScheduleConverter {
             .supplier(supplierConverter.toVo(schedule.getSupplier() != null ? schedule.getSupplier().getId() : null).orElse(null))
             .material(materialConverter.toVo(schedule.getMaterial() != null ? schedule.getMaterial().getId() : null).orElse(null))
             .bulkOrder(bulkOrderConverter.toVo(schedule.getBulkOrderId()).orElse(null))
+            .customer(customerConverter.toVo(schedule.getCustomer() != null ? schedule.getCustomer().getId() : null).orElse(null))
             .quantity(schedule.getQuantity())
             .unitPrice(schedule.getUnitPrice())
             .deliveryDate(schedule.getDeliveryDate())
@@ -83,17 +86,21 @@ public class MaterialScheduleConverter {
                     .id(c.getId())
                     .no(c.getNo())
                     .status(c.getStatus())
+                    .totalAmountWithTax(c.getAmount() != null ? c.getAmount().getTotalAmountWithTax() : null)
                     .build())
                 .orElse(null)
             : null;
+        var customerConverter = SpringUtil.getBean(CustomerConverter.class);
         return MaterialScheduleVo.builder()
             .id(schedule.getId())
             .planId(schedule.getPlan() != null ? schedule.getPlan().getId() : null)
             .bulkOrderId(schedule.getBulkOrderId())
             .supplierId(schedule.getSupplier() != null ? schedule.getSupplier().getId() : null)
+            .customer(customerConverter.toVo(schedule.getCustomer() != null ? schedule.getCustomer().getId() : null).orElse(null))
             .quantity(schedule.getQuantity())
             .deliveryDate(schedule.getDeliveryDate())
             .currency(schedule.getCurrency())
+            .unitPrice(schedule.getUnitPrice())
             .totalAmount(schedule.getTotalAmount())
             .contractId(schedule.getContractId())
             .contract(contract)

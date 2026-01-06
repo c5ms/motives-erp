@@ -48,6 +48,15 @@ public class ProductionScheduleDto {
     @Schema(description = "主面料到场日")
     private LocalDate fabricArrivalDate;
 
+    @Schema(description = "实际裁剪日")
+    private LocalDate actualCuttingDate;
+
+    @Schema(description = "首周日产能")
+    private Integer firstWeekCapacity;
+
+    @Schema(description = "次周日产能")
+    private Integer secondWeekCapacity;
+
     @Schema(description = "加工单价")
     private BigDecimal unitPrice;
 

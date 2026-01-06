@@ -62,6 +62,8 @@ public class ProductionContractConverter {
             .paymentTerm(contract.getPaymentTerm())
             .totalQuantity(contract.getTotalQuantity())
             .items(toItemDtos(contract.getItems()))
+            .createAt(contract.getCreateAt())
+            .updateAt(contract.getUpdateAt())
             .build();
     }
 
@@ -80,6 +82,7 @@ public class ProductionContractConverter {
         }
         var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
         var productionScheduleConverter = SpringUtil.getBean(ProductionScheduleConverter.class);
+        var productionContractItemConverter = SpringUtil.getBean(ProductionContractItemConverter.class);
         return ProductionContractItemDto.builder()
             .id(item.getId())
             .version(item.getVersion())
@@ -87,10 +90,11 @@ public class ProductionContractConverter {
             .bulkOrderId(item.getBulkOrderId())
             .bulkOrder(bulkOrderConverter.toVo(item.getBulkOrderId()).orElse(null))
             .unitPrice(item.getUnitPrice())
-            .currency(item.getCurrency())
             .quantity(item.getQuantity())
             .totalAmount(item.getTotalAmount())
+            .extraAmount(item.getExtraAmount())
             .schedule(productionScheduleConverter.toVo(item.getScheduleId()).orElse(null))
+            .fees(item.getFees() != null ? item.getFees().stream().map(productionContractItemConverter::toDto).collect(Collectors.toList()) : null)
             .build();
     }
 }

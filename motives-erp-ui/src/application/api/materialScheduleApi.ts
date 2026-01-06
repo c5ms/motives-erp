@@ -15,6 +15,9 @@ const materialScheduleApi = {
   },
   deleteSchedule(id: number) {
     return http.post(`materialScheduleV2.deleteSchedule?id=${id}`);
+  },
+  batchSaveSchedules(schedules: MaterialScheduleDto[]) {
+    return http.post<MaterialScheduleDto[]>("materialScheduleV2.batchSaveSchedules", schedules);
   }
 };
 

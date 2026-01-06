@@ -13,6 +13,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -50,6 +51,9 @@ public class ProductionScheduleService {
         schedule.withPlan(plan)
             .withFactory(factory)
             .withTimeLimitation(dto.getDeliveryDate(), dto.getFabricArrivalDate())
+            .withActualCuttingDate(dto.getActualCuttingDate())
+            .withFirstWeekCapacity(dto.getFirstWeekCapacity())
+            .withSecondWeekCapacity(dto.getSecondWeekCapacity())
             .withUnitPrice(dto.getUnitPrice(), dto.getCurrency());
 
         var items = new ArrayList<ProductionScheduleItem>();
@@ -84,6 +88,24 @@ public class ProductionScheduleService {
     @Transactional(readOnly = true)
     public List<ProductionSchedule> listByPlanId(Long planId) {
         return productionScheduleRepository.findByPlanId(planId);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<ProductionSchedule> getById(Long id) {
+        return productionScheduleRepository.findById(id);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionSchedule updateScheduleCapacityAndCuttingDate(Long id, LocalDate actualCuttingDate, Integer firstWeekCapacity, Integer secondWeekCapacity) {
+        var schedule = productionScheduleRepository.require(id);
+        schedule.withActualCuttingDate(actualCuttingDate);
+        if (firstWeekCapacity != null) {
+            schedule.withFirstWeekCapacity(firstWeekCapacity);
+        }
+        if (secondWeekCapacity != null) {
+            schedule.withSecondWeekCapacity(secondWeekCapacity);
+        }
+        return productionScheduleRepository.save(schedule);
     }
 
 }

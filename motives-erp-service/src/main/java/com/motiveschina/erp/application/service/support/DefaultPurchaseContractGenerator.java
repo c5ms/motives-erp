@@ -64,7 +64,7 @@ public class DefaultPurchaseContractGenerator implements PurchaseContractGenerat
             ? contract.getEntries().stream()
             .map(purchaseContractEntryConverter::toDto)
             .filter(Objects::nonNull)
-            .toList()
+                .toList()
             : java.util.Collections.<PurchaseContractEntryDto>emptyList();
 
         BigDecimal totalQuantity = contractEntries.stream()

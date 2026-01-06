@@ -72,6 +72,25 @@ public class ProductionSchedule {
     private LocalDate fabricArrivalDate;
 
     /**
+     * 首周日产能
+     */
+    @Column(name = "first_week_capacity")
+    private Integer firstWeekCapacity;
+
+
+    /**
+     * 次周日产能
+     */
+    @Column(name = "second_week_capacity")
+    private Integer secondWeekCapacity;
+
+    /**
+     * 实际裁剪日
+     */
+    @Column(name = "actual_cutting_date")
+    private LocalDate actualCuttingDate;
+
+    /**
      * 加工单价
      */
     @Column(name = "unit_price", precision = 18, scale = 8)
@@ -166,6 +185,21 @@ public class ProductionSchedule {
         this.unitPrice = unitPrice;
         this.currency = currency;
         this.tidy();
+        return this;
+    }
+
+    public ProductionSchedule withActualCuttingDate(LocalDate actualCuttingDate) {
+        this.actualCuttingDate = actualCuttingDate;
+        return this;
+    }
+
+    public ProductionSchedule withFirstWeekCapacity(Integer firstWeekCapacity) {
+        this.firstWeekCapacity = firstWeekCapacity;
+        return this;
+    }
+
+    public ProductionSchedule withSecondWeekCapacity(Integer secondWeekCapacity) {
+        this.secondWeekCapacity = secondWeekCapacity;
         return this;
     }
 

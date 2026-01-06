@@ -206,7 +206,7 @@ class MaterialPlanManagerTest {
         var existingPlan = MaterialPlan.create(material, "红色", "M")
             .setBulkOrder(1L, 1L, customer, "STYLE001");
         existingPlan.setId(1L);
-        var schedule = MaterialSchedule.create(existingPlan, "CNY", null);
+        var schedule = MaterialSchedule.create(existingPlan,  null);
         schedule.setQuantity(new BigDecimal("50"));
         existingPlan.updateQuantity(List.of(schedule));
 
