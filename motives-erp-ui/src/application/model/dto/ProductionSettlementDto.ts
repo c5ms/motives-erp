@@ -1,0 +1,27 @@
+import type FactoryVo from "../vo/FactoryVo";
+import type SettlementOrderDto from "./SettlementOrderDto";
+
+export default interface ProductionSettlementDto {
+  id?: number;
+  version?: number;
+  productionId?: number;
+  productionContractNo?: string;
+  productionCustomContractNo?: string;
+  factory?: FactoryVo | null;
+  type?: string;
+  contractAmount?: number | null;
+  totalAmount?: number | null;
+  settlementAmount?: number | null;
+  otherAmount?: number | null;
+  deductionAmount?: number | null;
+  additionAmount?: number | null;
+  paidAmount?: number | null;
+  status?: string;
+  currency?: string;
+  paymentMethod?: string;
+  otherFeeSettled?: boolean | null;
+  createAt?: string;
+  updateAt?: string;
+  orders?: SettlementOrderDto[];
+}
+
