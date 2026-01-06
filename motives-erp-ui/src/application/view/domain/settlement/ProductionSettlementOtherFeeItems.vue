@@ -26,13 +26,13 @@ import {toRefs} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import utils from "@/framework/util/Utils.ts";
 import type ProductionSettlementDto from "@/application/model/dto/ProductionSettlementDto";
-import type PurchaseSettlementOtherFeeDto from "@/application/model/dto/PurchaseSettlementOtherFeeDto";
+import type ProductionSettlementOtherFeeDto from "@/application/model/dto/ProductionSettlementOtherFeeDto";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 
 const props = defineProps<{
   settlement: ProductionSettlementDto;
-  fees: PurchaseSettlementOtherFeeDto[];
+  fees: ProductionSettlementOtherFeeDto[];
 }>()
 
 const {settlement} = toRefs(props)
@@ -42,7 +42,7 @@ const formatMoney = (amount?: number | null) => {
   return utils.formatter.money(amount || 0, {currency})
 }
 
-const summaryMethod = ({columns, data}: { columns: any[]; data: PurchaseSettlementOtherFeeDto[] }) => {
+const summaryMethod = ({columns, data}: { columns: any[]; data: ProductionSettlementOtherFeeDto[] }) => {
   const sums: (string | number)[] = []
   columns.forEach((column, index) => {
     if (index === 0) {

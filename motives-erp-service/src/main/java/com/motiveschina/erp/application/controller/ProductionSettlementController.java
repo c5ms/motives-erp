@@ -137,5 +137,12 @@ public class ProductionSettlementController {
         var bulkOrderIds = productionSettlementService.getSettlementBulkOrderIds(settlementId);
         return productionSettlementConverter.toBulkOrderVo(bulkOrderIds);
     }
+
+    @Operation(summary = "查询其他费用明细列表")
+    @GetMapping("productionSettlement.otherFees")
+    public List<ProductionSettlementOtherFeeDto> otherFees(@Parameter(description = "结算项ID") @RequestParam Long settlementId) {
+        var otherFees = productionSettlementService.getOtherFees(settlementId);
+        return productionSettlementConverter.toOtherFeeDtos(otherFees, settlementId);
+    }
 }
 
