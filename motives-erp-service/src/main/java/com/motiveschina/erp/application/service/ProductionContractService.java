@@ -5,6 +5,7 @@ import com.motiveschina.erp.application.model.dto.ProductionContractItemDto;
 import com.motiveschina.erp.application.model.dto.ProductionContractItemFeeDto;
 import com.motiveschina.erp.application.model.query.ProductionContractQuery;
 import com.motiveschina.erp.application.service.infrastructure.FileManager;
+import com.motiveschina.erp.application.service.manager.SettlementManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.clause.ClauseRepository;
 import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
@@ -40,6 +41,7 @@ public class ProductionContractService {
     private final ClauseRepository clauseRepository;
     private final ProductionContractGenerator productionContractGenerator;
     private final FileManager fileManager;
+    private final SettlementManager settlementManager;
 
     @Transactional(readOnly = true)
     public Page<ProductionContract> query(ProductionContractQuery query, Pageable pageable) {
@@ -111,6 +113,8 @@ public class ProductionContractService {
         contract.submit();
         generateContractFileIfPossible(contract);
         adjustContractForSchedules(contract);
+
+        settlementManager.generateProductionSettlement(contract);
         productionContractRepository.save(contract);
         return contract;
     }
@@ -120,6 +124,8 @@ public class ProductionContractService {
         var contract = productionContractRepository.require(id);
         contract.revoke();
         adjustContractForSchedules(contract);
+
+        settlementManager.invalidateProductionSettlement(contract);
         productionContractRepository.save(contract);
         return contract;
     }
