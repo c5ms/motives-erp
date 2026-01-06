@@ -30,6 +30,7 @@ import MaterialPlanMgr from "@/application/view/mgr/MaterialPlanMgr.vue";
 import PurchaseContractMgr from "@/application/view/mgr/PurchaseContractMgr.vue";
 import UserMgr from "@/application/view/mgr/UserMgr.vue";
 import ProductionSettlementMgr from "@/application/view/mgr/ProductionSettlementMgr.vue";
+import ApprovalMgr from "@/application/view/mgr/ApprovalMgr.vue";
 
 export default createApplication({
   useAuth: import.meta.env.PROD,
@@ -143,7 +144,9 @@ export default createApplication({
     {
       label: "单据审批",
       icon: markRaw(Audit),
-      children: []
+      children: [
+        {label: "钉钉审批", name: SystemPages.approval, path: "/ApprovalMgr", component: ApprovalMgr},
+      ]
     },
 
 

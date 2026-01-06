@@ -72,4 +72,7 @@ export const SystemPages = {
   shipping_insurance_mgr:       'shipping.insurance.mgr',
   business_analysis:            'business.analysis.query',
   business_report:              'business.report',
+
+  //单据审批
+  approval:              'approval',
 }
