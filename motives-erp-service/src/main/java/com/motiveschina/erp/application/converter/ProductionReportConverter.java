@@ -56,6 +56,17 @@ public class ProductionReportConverter {
             .remark(report.getRemark())
             .quantity(report.getQuantity())
             .defectiveQuantity(report.getDefectiveQuantity())
+            .materialReleaseDate(report.getMaterialReleaseDate())
+            .productionStartDate(report.getProductionStartDate())
+            .productionTeam(report.getProductionTeam())
+            .registeredCount(report.getRegisteredCount())
+            .attendanceCount(report.getAttendanceCount())
+            .cuttingQuantity(report.getCuttingQuantity())
+            .onlineQuantity(report.getOnlineQuantity())
+            .offlineQuantity(report.getOfflineQuantity())
+            .finishedQuantity(report.getFinishedQuantity())
+            .ironingQuantity(report.getIroningQuantity())
+            .packagingQuantity(report.getPackagingQuantity())
             .items(toItemDtos(report.getItems()))
             .build();
     }

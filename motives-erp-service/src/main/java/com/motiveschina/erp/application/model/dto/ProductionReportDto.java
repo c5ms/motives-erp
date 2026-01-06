@@ -70,6 +70,39 @@ public class ProductionReportDto {
     @Schema(description = "总B品（残次品）数量")
     private Integer defectiveQuantity;
 
+    @Schema(description = "放料日期")
+    private LocalDate materialReleaseDate;
+
+    @Schema(description = "投产日期")
+    private LocalDate productionStartDate;
+
+    @Schema(description = "生产班组")
+    private String productionTeam;
+
+    @Schema(description = "在册人数")
+    private Integer registeredCount;
+
+    @Schema(description = "出勤人数")
+    private Integer attendanceCount;
+
+    @Schema(description = "裁剪数量")
+    private Integer cuttingQuantity;
+
+    @Schema(description = "上线数量")
+    private Integer onlineQuantity;
+
+    @Schema(description = "下线数量")
+    private Integer offlineQuantity;
+
+    @Schema(description = "成品数量")
+    private Integer finishedQuantity;
+
+    @Schema(description = "整熨数量")
+    private Integer ironingQuantity;
+
+    @Schema(description = "包装数量")
+    private Integer packagingQuantity;
+
     @Valid
     @Schema(description = "日报项目列表")
     private List<ProductionReportItemDto> items;

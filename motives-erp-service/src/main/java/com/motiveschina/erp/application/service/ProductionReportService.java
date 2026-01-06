@@ -74,7 +74,18 @@ public class ProductionReportService {
             ).orElseGet(() -> ProductionReport.create(dto.getReportDate(), plan, factory)));
 
         report.withReportDate(dto.getReportDate())
-            .withRemark(dto.getRemark());
+            .withRemark(dto.getRemark())
+            .withMaterialReleaseDate(dto.getMaterialReleaseDate())
+            .withProductionStartDate(dto.getProductionStartDate())
+            .withProductionTeam(dto.getProductionTeam())
+            .withRegisteredCount(dto.getRegisteredCount())
+            .withAttendanceCount(dto.getAttendanceCount())
+            .withCuttingQuantity(dto.getCuttingQuantity())
+            .withOnlineQuantity(dto.getOnlineQuantity())
+            .withOfflineQuantity(dto.getOfflineQuantity())
+            .withFinishedQuantity(dto.getFinishedQuantity())
+            .withIroningQuantity(dto.getIroningQuantity())
+            .withPackagingQuantity(dto.getPackagingQuantity());
 
         var items = new ArrayList<ProductionReportItem>();
         for (var itemDto : CollectionUtil.emptyIfNull(dto.getItems())) {

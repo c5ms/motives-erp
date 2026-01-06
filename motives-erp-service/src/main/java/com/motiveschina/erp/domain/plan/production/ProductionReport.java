@@ -90,6 +90,72 @@ public class ProductionReport extends AbstractDomainRoot {
     private Integer defectiveQuantity = 0;
 
     /**
+     * 放料日期
+     */
+    @Column(name = "material_release_date")
+    private LocalDate materialReleaseDate;
+
+    /**
+     * 投产日期
+     */
+    @Column(name = "production_start_date")
+    private LocalDate productionStartDate;
+
+    /**
+     * 生产班组
+     */
+    @Column(name = "production_team", length = 50)
+    private String productionTeam;
+
+    /**
+     * 在册人数
+     */
+    @Column(name = "registered_count")
+    private Integer registeredCount = 0;
+
+    /**
+     * 出勤人数
+     */
+    @Column(name = "attendance_count")
+    private Integer attendanceCount = 0;
+
+    /**
+     * 裁剪数量
+     */
+    @Column(name = "cutting_quantity")
+    private Integer cuttingQuantity = 0;
+
+    /**
+     * 上线数量
+     */
+    @Column(name = "online_quantity")
+    private Integer onlineQuantity = 0;
+
+    /**
+     * 下线数量
+     */
+    @Column(name = "offline_quantity")
+    private Integer offlineQuantity = 0;
+
+    /**
+     * 成品数量
+     */
+    @Column(name = "finished_quantity")
+    private Integer finishedQuantity = 0;
+
+    /**
+     * 整熨数量
+     */
+    @Column(name = "ironing_quantity")
+    private Integer ironingQuantity = 0;
+
+    /**
+     * 包装数量
+     */
+    @Column(name = "packaging_quantity")
+    private Integer packagingQuantity = 0;
+
+    /**
      * 日报项目列表
      */
     @OneToMany(mappedBy = "report", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -134,6 +200,127 @@ public class ProductionReport extends AbstractDomainRoot {
      */
     public ProductionReport withRemark(String remark) {
         this.remark = remark;
+        return this;
+    }
+
+    /**
+     * 设置放料日期
+     *
+     * @param materialReleaseDate 放料日期
+     * @return 生产日报
+     */
+    public ProductionReport withMaterialReleaseDate(LocalDate materialReleaseDate) {
+        this.materialReleaseDate = materialReleaseDate;
+        return this;
+    }
+
+    /**
+     * 设置投产日期
+     *
+     * @param productionStartDate 投产日期
+     * @return 生产日报
+     */
+    public ProductionReport withProductionStartDate(LocalDate productionStartDate) {
+        this.productionStartDate = productionStartDate;
+        return this;
+    }
+
+    /**
+     * 设置生产班组
+     *
+     * @param productionTeam 生产班组
+     * @return 生产日报
+     */
+    public ProductionReport withProductionTeam(String productionTeam) {
+        this.productionTeam = productionTeam;
+        return this;
+    }
+
+    /**
+     * 设置在册人数
+     *
+     * @param registeredCount 在册人数
+     * @return 生产日报
+     */
+    public ProductionReport withRegisteredCount(Integer registeredCount) {
+        this.registeredCount = registeredCount;
+        return this;
+    }
+
+    /**
+     * 设置出勤人数
+     *
+     * @param attendanceCount 出勤人数
+     * @return 生产日报
+     */
+    public ProductionReport withAttendanceCount(Integer attendanceCount) {
+        this.attendanceCount = attendanceCount;
+        return this;
+    }
+
+    /**
+     * 设置裁剪数量
+     *
+     * @param cuttingQuantity 裁剪数量
+     * @return 生产日报
+     */
+    public ProductionReport withCuttingQuantity(Integer cuttingQuantity) {
+        this.cuttingQuantity = cuttingQuantity;
+        return this;
+    }
+
+    /**
+     * 设置上线数量
+     *
+     * @param onlineQuantity 上线数量
+     * @return 生产日报
+     */
+    public ProductionReport withOnlineQuantity(Integer onlineQuantity) {
+        this.onlineQuantity = onlineQuantity;
+        return this;
+    }
+
+    /**
+     * 设置下线数量
+     *
+     * @param offlineQuantity 下线数量
+     * @return 生产日报
+     */
+    public ProductionReport withOfflineQuantity(Integer offlineQuantity) {
+        this.offlineQuantity = offlineQuantity;
+        return this;
+    }
+
+    /**
+     * 设置成品数量
+     *
+     * @param finishedQuantity 成品数量
+     * @return 生产日报
+     */
+    public ProductionReport withFinishedQuantity(Integer finishedQuantity) {
+        this.finishedQuantity = finishedQuantity;
+        return this;
+    }
+
+    /**
+     * 设置整熨数量
+     *
+     * @param ironingQuantity 整熨数量
+     * @return 生产日报
+     */
+    public ProductionReport withIroningQuantity(Integer ironingQuantity) {
+        this.ironingQuantity = ironingQuantity;
+        return this;
+    }
+
+    /**
+     * 设置包装数量
+     *
+     * @param packagingQuantity 包装数量
+     * @return 生产日报
+     */
+    public ProductionReport withPackagingQuantity(Integer packagingQuantity) {
+        this.packagingQuantity = packagingQuantity;
         return this;
     }
 

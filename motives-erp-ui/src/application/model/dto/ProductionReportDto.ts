@@ -20,5 +20,16 @@ export default interface ProductionReportDto {
   remark?: string;
   quantity?: number;
   defectiveQuantity?: number;
+  materialReleaseDate?: string;
+  productionStartDate?: string;
+  productionTeam?: string;
+  registeredCount?: number;
+  attendanceCount?: number;
+  cuttingQuantity?: number;
+  onlineQuantity?: number;
+  offlineQuantity?: number;
+  finishedQuantity?: number;
+  ironingQuantity?: number;
+  packagingQuantity?: number;
   items?: ProductionReportItemDto[];
 }

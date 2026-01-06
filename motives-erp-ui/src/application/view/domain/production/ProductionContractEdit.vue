@@ -27,7 +27,7 @@
                 <span v-else>{{ contractDetail.data.factory?.shortName || '-' }}</span>
               </el-form-item>
               <el-form-item label="总金额" prop="totalAmount">
-                <span>{{ contractDetail.data.totalAmount ? utils.formatter.money(contractDetail.data.totalAmount) : '-' }}</span>
+                <span>{{ contractDetail.data.totalAmountWithTax != null ? utils.formatter.money(contractDetail.data.totalAmountWithTax, {currency: contractDetail.data.paymentCurrency}) : (contractDetail.data.totalAmount != null ? utils.formatter.money(contractDetail.data.totalAmount, {currency: contractDetail.data.paymentCurrency}) : '-') }}</span>
               </el-form-item>
               <el-form-item label="状态" prop="status">
                 <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="contractDetail.data.status"/>

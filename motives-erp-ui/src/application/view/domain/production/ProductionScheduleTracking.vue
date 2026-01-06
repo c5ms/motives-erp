@@ -1,66 +1,73 @@
 <template>
-  <div class="p-1 h-full flex flex-col space-y-1">
-    <app-panel title="生产详情" :isLoading="scheduleLoading.isLoading">
+  <div class="p-1 h-full flex flex-col space-y-1 overflow-hidden">
+    <app-panel title="生产详情" :isLoading="scheduleLoading.isLoading" class="flex-shrink-0">
       <template #buttons>
-        <el-button-group>
-          <el-button type="success" :icon="Check" @click="handleSaveSchedule" v-if="isScheduleEditing" :loading="scheduleEditor.isWriting">保存</el-button>
-          <el-button type="primary" :icon="Edit" @click="handleStartEditSchedule" v-if="!isScheduleEditing" :loading="scheduleEditor.isWriting">编辑</el-button>
-          <el-button type="primary" :icon="Back" @click="handleCancelEditSchedule" v-if="isScheduleEditing" :loading="scheduleEditor.isWriting">取消</el-button>
-        </el-button-group>
+        <el-button type="success" :icon="Check" @click="handleSaveSchedule" v-if="canEdit" :loading="scheduleEditor.isWriting">保存</el-button>
       </template>
-      <el-descriptions :column="3" border v-if="schedule" class="schedule-descriptions">
-        <el-descriptions-item label="排产ID">{{ schedule.id }}</el-descriptions-item>
-        <el-descriptions-item label="加工厂">{{ schedule.factory?.shortName || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="订单编号">
-          <bulk-order-detail-link v-if="schedule.bulkOrder?.no" :no="schedule.bulkOrder.no"/>
-          <span v-else>-</span>
-        </el-descriptions-item>
-        <el-descriptions-item label="客户订单号">
-          {{ schedule.bulkOrder?.customerOrderNo }}{{ schedule.bulkOrder?.customerOrderItemNo ? '-' + schedule.bulkOrder.customerOrderItemNo : '' }}
-        </el-descriptions-item>
-        <el-descriptions-item label="款号">{{ schedule.bulkOrder?.styleNo || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="工厂交期">
-          {{ schedule.deliveryDate ? utils.formatter.date(schedule.deliveryDate, SystemFormats.date) : '-' }}
-        </el-descriptions-item>
-        <el-descriptions-item label="主面料到场日">
-          {{ schedule.fabricArrivalDate ? utils.formatter.date(schedule.fabricArrivalDate, SystemFormats.date) : '-' }}
-        </el-descriptions-item>
-        <el-descriptions-item label="加工数量">{{ schedule.quantity || 0 }}</el-descriptions-item>
-        <el-descriptions-item label="加工费单价">
-          {{ schedule.unitPrice && schedule.currency ? utils.formatter.money(schedule.unitPrice, {currency: schedule.currency}) : '-' }}
-        </el-descriptions-item>
-        <el-descriptions-item label="加工费合计">
-          {{ schedule.totalAmount && schedule.currency ? utils.formatter.money(schedule.totalAmount, {currency: schedule.currency}) : '-' }}
-        </el-descriptions-item>
-        <el-descriptions-item label="合同状态">
-          <app-dict-render :dictionary="SysDictionary.ProductionScheduleContractStatus" :value="schedule.contractStatus"/>
-        </el-descriptions-item>
-        <el-descriptions-item label="合同编号" v-if="schedule.contractNo">
-          <production-contract-detail-link v-if="schedule.contractId" :contract-id="schedule.contractId" :contract-no="schedule.contractNo">
-            {{ schedule.contractNo }}
-          </production-contract-detail-link>
-          <span v-else>{{ schedule.contractNo }}</span>
-        </el-descriptions-item>
-        <el-descriptions-item label="开裁日" class-name="schedule-item-fixed">
-          <div class="schedule-date-picker-wrapper">
-            <el-date-picker v-model="scheduleEditor.data.actualCuttingDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择实际裁剪日" :disabled="!isScheduleEditing" class="schedule-date-picker"/>
-          </div>
-        </el-descriptions-item>
-        <el-descriptions-item label="日产量（第一周）" class-name="schedule-item-fixed">
-          <div class="schedule-input-wrapper">
-            <el-input-number v-model="scheduleEditor.data.firstWeekCapacity" :step="1" :min="0" :disabled="!isScheduleEditing" placeholder="请输入日产量" class="schedule-input-number"/>
-          </div>
-        </el-descriptions-item>
-        <el-descriptions-item label="日产量（第二周）" class-name="schedule-item-fixed">
-          <div class="schedule-input-wrapper">
-            <el-input-number v-model="scheduleEditor.data.secondWeekCapacity" :step="1" :min="0" :disabled="!isScheduleEditing" placeholder="请输入日产量" class="schedule-input-number"/>
-          </div>
-        </el-descriptions-item>
-      </el-descriptions>
+      <div v-if="schedule" class="space-y-4">
+        <div>
+          <div class="text-sm font-medium text-gray-700 mb-2">基本信息</div>
+          <el-descriptions :column="3" border class="schedule-descriptions">
+            <el-descriptions-item label="排产ID">{{ schedule.id }}</el-descriptions-item>
+            <el-descriptions-item label="加工厂">{{ schedule.factory?.shortName || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="订单编号">
+              <bulk-order-detail-link v-if="schedule.bulkOrder?.no" :no="schedule.bulkOrder.no"/>
+              <span v-else>-</span>
+            </el-descriptions-item>
+            <el-descriptions-item label="客户订单号">
+              {{ schedule.bulkOrder?.customerOrderNo }}{{ schedule.bulkOrder?.customerOrderItemNo ? '-' + schedule.bulkOrder.customerOrderItemNo : '' }}
+            </el-descriptions-item>
+            <el-descriptions-item label="款号">{{ schedule.bulkOrder?.styleNo || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="工厂交期">
+              {{ schedule.deliveryDate ? utils.formatter.date(schedule.deliveryDate, SystemFormats.date) : '-' }}
+            </el-descriptions-item>
+            <el-descriptions-item label="主面料到场日">
+              {{ schedule.fabricArrivalDate ? utils.formatter.date(schedule.fabricArrivalDate, SystemFormats.date) : '-' }}
+            </el-descriptions-item>
+            <el-descriptions-item label="加工数量">{{ schedule.quantity || 0 }}</el-descriptions-item>
+            <el-descriptions-item label="加工费单价">
+              {{ schedule.unitPrice && schedule.currency ? utils.formatter.money(schedule.unitPrice, {currency: schedule.currency}) : '-' }}
+            </el-descriptions-item>
+            <el-descriptions-item label="加工费合计">
+              {{ schedule.totalAmount && schedule.currency ? utils.formatter.money(schedule.totalAmount, {currency: schedule.currency}) : '-' }}
+            </el-descriptions-item>
+            <el-descriptions-item label="合同状态">
+              <app-dict-render :dictionary="SysDictionary.ProductionScheduleContractStatus" :value="schedule.contractStatus"/>
+            </el-descriptions-item>
+            <el-descriptions-item label="合同编号" v-if="schedule.contractNo">
+              <production-contract-detail-link v-if="schedule.contractId" :contract-id="schedule.contractId" :contract-no="schedule.contractNo">
+                {{ schedule.contractNo }}
+              </production-contract-detail-link>
+              <span v-else>{{ schedule.contractNo }}</span>
+            </el-descriptions-item>
+            <el-descriptions-item v-if="!schedule.contractNo"></el-descriptions-item>
+          </el-descriptions>
+        </div>
+        <div>
+          <div class="text-sm font-medium text-gray-700 mb-2">生产信息</div>
+          <el-descriptions :column="3" border class="schedule-descriptions">
+            <el-descriptions-item label="开裁日">
+              <div class="schedule-date-picker-wrapper">
+                <el-date-picker v-model="scheduleEditor.data.actualCuttingDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择实际裁剪日" :disabled="!canEdit" class="schedule-date-picker" style="width: 200px;"/>
+              </div>
+            </el-descriptions-item>
+            <el-descriptions-item label="日产量（第一周）">
+              <div class="schedule-input-wrapper">
+                <el-input-number v-model="scheduleEditor.data.firstWeekCapacity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入日产量" class="schedule-input-number"/>
+              </div>
+            </el-descriptions-item>
+            <el-descriptions-item label="日产量（第二周）">
+              <div class="schedule-input-wrapper">
+                <el-input-number v-model="scheduleEditor.data.secondWeekCapacity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入日产量" class="schedule-input-number"/>
+              </div>
+            </el-descriptions-item>
+          </el-descriptions>
+        </div>
+      </div>
     </app-panel>
 
     <div class="flex-1 flex gap-1 grow">
-      <app-panel title="日报列表" :isLoading="reportLoading.isLoading" class="flex-3">
+      <app-panel title="日报列表" :isLoading="reportLoading.isLoading" class="flex-2">
         <template #buttons>
           <el-button v-if="isDev" type="warning" :icon="MagicStick" size="small" :loading="isRandomFilling" @click="handleRandomFill">随机填写</el-button>
           <el-button type="primary" :icon="Refresh" size="small" :loading="reportLoading.isLoading" @click="queryReports()">刷新</el-button>
@@ -68,15 +75,24 @@
         <div class="space-y-2">
           <production-report-chart :reports="reports"/>
           <el-table row-key="id" border :data="reports" highlight-current-row show-overflow-tooltip @row-click="handleSelectReport">
-            <el-table-column label="#" prop="id" width="60" align="center"/>
-            <el-table-column label="日期" prop="reportDate" width="110" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-            <el-table-column label="工厂" prop="factory.shortName"/>
-            <el-table-column label="生产数量" width="100" align="right" v-slot="{row}">
+            <el-table-column label="#" prop="id" width="60" align="center" fixed="left"/>
+            <el-table-column label="日期" prop="reportDate" width="110" align="center" :formatter="appGridFormatter.date(SystemFormats.date)" fixed="left"/>
+            <el-table-column label="工厂" prop="factory.shortName" width="100" fixed="left"/>
+            <el-table-column label="生产数量" width="60" align="right" fixed="left" v-slot="{row}">
               <span class="font-semibold text-blue-600">{{ row.quantity || 0 }}</span>
             </el-table-column>
-            <el-table-column label="B品数量" width="100" align="right" v-slot="{row}">
+            <el-table-column label="B品数量" width="60" align="right" fixed="left" v-slot="{row}">
               <span class="font-semibold text-red-600">{{ row.defectiveQuantity || 0 }}</span>
             </el-table-column>
+            <el-table-column label="生产班组" prop="productionTeam" width="100" show-overflow-tooltip/>
+            <el-table-column label="在册人数" prop="registeredCount" width="90" align="right"/>
+            <el-table-column label="出勤人数" prop="attendanceCount" width="90" align="right"/>
+            <el-table-column label="裁剪数量" prop="cuttingQuantity" width="100" align="right"/>
+            <el-table-column label="上线数量" prop="onlineQuantity" width="100" align="right"/>
+            <el-table-column label="下线数量" prop="offlineQuantity" width="100" align="right"/>
+            <el-table-column label="成品数量" prop="finishedQuantity" width="100" align="right"/>
+            <el-table-column label="整熨数量" prop="ironingQuantity" width="100" align="right"/>
+            <el-table-column label="包装数量" prop="packagingQuantity" width="100" align="right"/>
             <el-table-column label="备注" prop="remark" min-width="150" show-overflow-tooltip>
               <template #default="{row}">
                 <span class="text-gray-600">{{ row.remark || '-' }}</span>
@@ -85,7 +101,7 @@
           </el-table>
         </div>
       </app-panel>
-      <app-panel class="flex-2">
+      <app-panel class="flex-3">
         <template #title>
           {{reportEditor.isEdit ? `编辑日报 #${reportEditor.data.id}` : '新建日报'}}
         </template>
@@ -94,29 +110,64 @@
           <el-button type="danger" :icon="Delete" size="small" @click="handleDelete(reportEditor.data)" v-if="reportEditor.isEdit && canEdit">删除</el-button>
           <el-button type="primary" :icon="Save" size="small" :loading="reportEditor.isWriting" @click="handleSaveReport" :disabled="!canSave">{{ reportEditor.isEdit ? '更新' : '保存' }}</el-button>
         </template>
-        <el-form ref="reportFormRef" :model="reportEditor.data" label-width="4em" @submit.prevent>
-          <el-form-item label="日期" prop="reportDate" :rules="[{required: true, message: '请选择日报日期', trigger: 'change'}]">
-            <el-date-picker v-model="reportEditor.data.reportDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日报日期" :disabled="reportEditor.isEdit || !canEdit"/>
-          </el-form-item>
-          <el-form-item label="工厂" prop="factoryId" :rules="[{required: true, message: '请选择工厂', trigger: 'change'}]">
-            <el-select v-model="reportEditor.data.factoryId" placeholder="请选择工厂" :disabled="reportEditor.isEdit || !canEdit">
-              <el-option v-for="factory in availableFactories" :key="factory.id" :label="factory.shortName" :value="factory.id"/>
-            </el-select>
-          </el-form-item>
-          <el-form-item label="颜色" prop="selectedColor">
-            <el-select v-model="reportEditor.data.selectedColor" placeholder="不选择颜色（默认）" clearable :disabled="!canEdit">
-              <el-option v-for="color in availableColors" :key="color" :label="color" :value="color"/>
-            </el-select>
-          </el-form-item>
-          <el-form-item label="生产数量" prop="quantity" :rules="[{required: true, message: '请输入生产数量', trigger: 'blur'}]">
-            <el-input-number v-model="reportEditor.data.quantity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入生产数量" style="width: 100%"/>
-          </el-form-item>
-          <el-form-item label="B品数量" prop="defectiveQuantity">
-            <el-input-number v-model="reportEditor.data.defectiveQuantity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入B品数量" style="width: 100%"/>
-          </el-form-item>
-          <el-form-item label="备注" prop="remark">
-            <el-input v-model="reportEditor.data.remark" type="textarea" :rows="3" :disabled="!canEdit" placeholder="请输入备注" maxlength="500" show-word-limit/>
-          </el-form-item>
+        <el-form ref="reportFormRef" :model="reportEditor.data" label-width="7em" @submit.prevent>
+          <div class="grid grid-cols-2 gap-x-4 gap-y-2">
+            <el-form-item label="日期" prop="reportDate" :rules="[{required: true, message: '请选择日报日期', trigger: 'change'}]">
+              <el-date-picker v-model="reportEditor.data.reportDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日报日期" :disabled="reportEditor.isEdit || !canEdit" class="report-form-input" style="width: 200px;"/>
+            </el-form-item>
+            <el-form-item label="工厂" prop="factoryId" :rules="[{required: true, message: '请选择工厂', trigger: 'change'}]">
+              <el-select v-model="reportEditor.data.factoryId" placeholder="请选择工厂" :disabled="reportEditor.isEdit || !canEdit" class="report-form-input">
+                <el-option v-for="factory in availableFactories" :key="factory.id" :label="factory.shortName" :value="factory.id"/>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="颜色" prop="selectedColor">
+              <el-select v-model="reportEditor.data.selectedColor" placeholder="不选择颜色（默认）" clearable :disabled="!canEdit" class="report-form-input">
+                <el-option v-for="color in availableColors" :key="color" :label="color" :value="color"/>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="生产数量" prop="quantity" :rules="[{required: true, message: '请输入生产数量', trigger: 'blur'}]">
+              <el-input-number v-model="reportEditor.data.quantity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入生产数量" class="report-form-input"/>
+            </el-form-item>
+            <el-form-item label="B品数量" prop="defectiveQuantity">
+              <el-input-number v-model="reportEditor.data.defectiveQuantity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入B品数量" class="report-form-input"/>
+            </el-form-item>
+            <el-form-item label="放料日期" prop="materialReleaseDate">
+              <el-date-picker v-model="reportEditor.data.materialReleaseDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择放料日期" :disabled="!canEdit" class="report-form-input" style="width: 200px;"/>
+            </el-form-item>
+            <el-form-item label="投产日期" prop="productionStartDate">
+              <el-date-picker v-model="reportEditor.data.productionStartDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择投产日期" :disabled="!canEdit" class="report-form-input" style="width: 200px;"/>
+            </el-form-item>
+            <el-form-item label="生产班组" prop="productionTeam">
+              <el-input v-model="reportEditor.data.productionTeam" :disabled="!canEdit" placeholder="请输入生产班组" maxlength="50" class="report-form-input"/>
+            </el-form-item>
+            <el-form-item label="在册人数" prop="registeredCount">
+              <el-input-number v-model="reportEditor.data.registeredCount" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入在册人数" class="report-form-input"/>
+            </el-form-item>
+            <el-form-item label="出勤人数" prop="attendanceCount">
+              <el-input-number v-model="reportEditor.data.attendanceCount" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入出勤人数" class="report-form-input"/>
+            </el-form-item>
+            <el-form-item label="裁剪数量" prop="cuttingQuantity">
+              <el-input-number v-model="reportEditor.data.cuttingQuantity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入裁剪数量" class="report-form-input"/>
+            </el-form-item>
+            <el-form-item label="上线数量" prop="onlineQuantity">
+              <el-input-number v-model="reportEditor.data.onlineQuantity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入上线数量" class="report-form-input"/>
+            </el-form-item>
+            <el-form-item label="下线数量" prop="offlineQuantity">
+              <el-input-number v-model="reportEditor.data.offlineQuantity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入下线数量" class="report-form-input"/>
+            </el-form-item>
+            <el-form-item label="成品数量" prop="finishedQuantity">
+              <el-input-number v-model="reportEditor.data.finishedQuantity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入成品数量" class="report-form-input"/>
+            </el-form-item>
+            <el-form-item label="整熨数量" prop="ironingQuantity">
+              <el-input-number v-model="reportEditor.data.ironingQuantity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入整熨数量" class="report-form-input"/>
+            </el-form-item>
+            <el-form-item label="包装数量" prop="packagingQuantity">
+              <el-input-number v-model="reportEditor.data.packagingQuantity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入包装数量" class="report-form-input"/>
+            </el-form-item>
+            <el-form-item label="备注" prop="remark" class="col-span-2">
+              <el-input v-model="reportEditor.data.remark" type="textarea" :rows="3" :disabled="!canEdit" placeholder="请输入备注" maxlength="500" show-word-limit class="report-form-textarea"/>
+            </el-form-item>
+          </div>
         </el-form>
       </app-panel>
     </div>
@@ -125,7 +176,7 @@
 
 <script setup lang="ts">
 import {ref, onMounted, watch, computed, useTemplateRef} from "vue";
-import {Back, Check, Delete, Edit, Save, Refresh, AddOne} from "@icon-park/vue-next";
+import {Check, Delete, Save, Refresh, AddOne} from "@icon-park/vue-next";
 import {MagicStick} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import productionScheduleApi from "@/application/api/productionScheduleApi.ts";
@@ -156,7 +207,6 @@ const schedule = ref<ProductionScheduleDto | null>(null);
 const plan = ref<ProductionPlanDto | null>(null);
 const scheduleLoading = useLoading();
 const scheduleEditor = useDataEditor<ProductionScheduleDto & {actualCuttingDate?: string; firstWeekCapacity?: number; secondWeekCapacity?: number}>();
-const isScheduleEditing = ref(false);
 const reportLoading = useLoading();
 const reports = ref<ProductionReportDto[]>([]);
 const isRandomFilling = ref(false);
@@ -197,7 +247,6 @@ const loadSchedule = async () => {
         firstWeekCapacity: scheduleData.firstWeekCapacity,
         secondWeekCapacity: scheduleData.secondWeekCapacity
       });
-      isScheduleEditing.value = false;
       if (scheduleData.planId) {
         const planData = await productionPlanApi.getById(scheduleData.planId);
         if (planData) {
@@ -213,22 +262,6 @@ const loadSchedule = async () => {
   }
 };
 
-const handleStartEditSchedule = () => {
-  isScheduleEditing.value = true;
-};
-
-const handleCancelEditSchedule = () => {
-  if (schedule.value) {
-    scheduleEditor.edit({
-      ...schedule.value,
-      actualCuttingDate: schedule.value.actualCuttingDate,
-      firstWeekCapacity: schedule.value.firstWeekCapacity,
-      secondWeekCapacity: schedule.value.secondWeekCapacity
-    });
-  }
-  isScheduleEditing.value = false;
-};
-
 const handleSaveSchedule = async () => {
   if (!schedule.value) return;
   try {
@@ -242,7 +275,6 @@ const handleSaveSchedule = async () => {
     if (updated) {
       schedule.value = updated;
       scheduleEditor.merge(updated);
-      isScheduleEditing.value = false;
       Notifier.messageSuccess('保存成功');
     }
   } catch (e) {
@@ -285,6 +317,17 @@ const handleNew = () => {
     selectedColor: undefined,
     quantity: 0,
     defectiveQuantity: 0,
+    materialReleaseDate: undefined,
+    productionStartDate: undefined,
+    productionTeam: undefined,
+    registeredCount: 0,
+    attendanceCount: 0,
+    cuttingQuantity: 0,
+    onlineQuantity: 0,
+    offlineQuantity: 0,
+    finishedQuantity: 0,
+    ironingQuantity: 0,
+    packagingQuantity: 0,
     remark: '',
     items: []
   } as ProductionReportDto & {selectedColor?: string});
@@ -404,19 +447,103 @@ onMounted(async () => {
 
 .schedule-date-picker-wrapper,
 .schedule-input-wrapper {
-  width: 100%;
-  max-width: 200px;
-  display: block;
-  min-width: 0;
+  width: 200px;
+  display: inline-block;
   box-sizing: border-box;
+  vertical-align: top;
+  position: relative;
+  flex-shrink: 0;
 }
 
 .schedule-date-picker,
 .schedule-input-number {
-  width: 100%;
-  min-width: 0;
-  max-width: 200px;
+  width: 200px;
   box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.report-form-input {
+  width: 200px !important;
+  max-width: 200px !important;
+  min-width: 200px !important;
+  box-sizing: border-box;
+  display: inline-block;
+}
+
+.report-form-input :deep(.el-input__wrapper),
+.report-form-input :deep(.el-input),
+.report-form-input :deep(.el-select),
+.report-form-input :deep(.el-input-number) {
+  width: 200px !important;
+  max-width: 200px !important;
+  min-width: 200px !important;
+  box-sizing: border-box;
+}
+
+.report-form-input :deep(.el-select .el-input__wrapper) {
+  width: 200px !important;
+  max-width: 200px !important;
+  min-width: 200px !important;
+  box-sizing: border-box;
+}
+
+.report-form-input :deep(.el-input-number .el-input__wrapper) {
+  width: 200px !important;
+  max-width: 200px !important;
+  min-width: 200px !important;
+  box-sizing: border-box;
+}
+
+.report-form-input :deep(.el-date-editor) {
+  width: 200px !important;
+  min-width: 200px !important;
+  max-width: 200px !important;
+  box-sizing: border-box;
+}
+
+.report-form-input :deep(.el-date-editor.el-input) {
+  width: 200px !important;
+  min-width: 200px !important;
+  max-width: 200px !important;
+  box-sizing: border-box;
+}
+
+.report-form-input :deep(.el-date-editor .el-input__wrapper) {
+  width: 200px !important;
+  min-width: 200px !important;
+  max-width: 200px !important;
+  box-sizing: border-box;
+}
+
+.report-form-input :deep(.el-date-editor .el-input__inner) {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+}
+
+.report-form-input :deep(.el-date-editor.el-input__wrapper) {
+  width: 200px !important;
+  min-width: 200px !important;
+  max-width: 200px !important;
+  box-sizing: border-box;
+}
+
+.report-form-input[style*="width: 200px"] {
+  width: 200px !important;
+  max-width: 200px !important;
+  min-width: 200px !important;
+}
+
+.report-form-input[style*="width: 200px"] :deep(*) {
+  box-sizing: border-box;
+}
+
+.report-form-textarea {
+  width: 100%;
+}
+
+.report-form-textarea :deep(.el-textarea__inner) {
+  width: 100%;
 }
 
 </style>
