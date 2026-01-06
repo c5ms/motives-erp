@@ -38,8 +38,6 @@ import ProductionScheduleContractStatus from "@/application/model/enums/Producti
 import MaterialScheduleStatus from "@/application/model/enums/MaterialScheduleStatus.ts";
 import PurchaseShipmentProgress from "@/application/model/enums/PurchaseShipmentProgress.ts";
 import PurchaseShipmentDestination from "@/application/model/enums/PurchaseShipmentDestination.ts";
-import DingApprovalForm from "@/application/model/enums/DingApprovalForm.ts";
-import ApprovalSelectOption from "@/application/model/enums/ApprovalSelectOption.ts";
 
 export default {
   BizDictStatus: Dictionary.fromObject(BizDictStatus),
@@ -81,7 +79,5 @@ export default {
   SettlementOrderFeeDetailType: Dictionary.fromObject(SettlementOrderFeeDetailType),
   PurchaseShipmentProgress: Dictionary.fromObject(PurchaseShipmentProgress),
   PurchaseShipmentDestination: Dictionary.fromObject(PurchaseShipmentDestination),
-  DingApprovalForm: Dictionary.fromObject(DingApprovalForm),
-  ApprovalSelectOption: Dictionary.fromObject(ApprovalSelectOption),
 };
 

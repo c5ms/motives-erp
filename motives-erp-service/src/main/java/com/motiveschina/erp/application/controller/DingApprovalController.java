@@ -51,6 +51,7 @@ public class DingApprovalController {
     @Operation(summary = "发起审批")
     @PostMapping("dingApproval.save")
     public DingApprovalDto save(@Valid @RequestBody DingApprovalSaveCommand command) {
+        command.setFormType("PROC-9FCCD355-6CB1-4C0A-B1FA-EC38FCA444EF");
         var dingApproval = dingApprovalService.save(command);
         return dingApprovalConverter.toDto(dingApproval);
     }

@@ -11,8 +11,7 @@ import java.util.List;
 @Schema(description = "发起审批表单")
 public class DingApprovalSaveCommand {
 
-    @NotNull(message = "审批表单类别不能为空")
-    @Schema(description = "审批表单类别code", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "审批表单类别code")
     private String formType;
 
     @Schema(description = "审批表单类别名称")
