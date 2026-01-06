@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.controller;
 
+import com.motiveschina.erp.application.config.DingProperties;
 import com.motiveschina.erp.application.converter.DingApprovalConverter;
 import com.motiveschina.erp.application.model.command.DingApprovalCommentCommand;
 import com.motiveschina.erp.application.model.command.DingApprovalExecuteCommand;
@@ -28,6 +29,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @RestController
@@ -86,7 +88,6 @@ public class DingApprovalController {
     public void revoke(@Valid @RequestBody DingApprovalRevokeCommand command) {
         dingApprovalService.revoke(command);
     }
-
     @GetMapping("refreshApproval")
     public void refreshApproval() {
         try {
