@@ -75,9 +75,15 @@
         <div class="space-y-2">
           <production-report-chart :reports="reports"/>
           <el-table row-key="id" border :data="reports" highlight-current-row show-overflow-tooltip @row-click="handleSelectReport">
-            <el-table-column label="#" prop="id" width="60" align="center"/>
-            <el-table-column label="日期" prop="reportDate" width="110" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-            <el-table-column label="工厂" prop="factory.shortName" width="100"/>
+            <el-table-column label="#" prop="id" width="60" align="center" fixed="left"/>
+            <el-table-column label="日期" prop="reportDate" width="110" align="center" :formatter="appGridFormatter.date(SystemFormats.date)" fixed="left"/>
+            <el-table-column label="工厂" prop="factory.shortName" width="100" fixed="left"/>
+            <el-table-column label="生产数量" width="60" align="right" fixed="left" v-slot="{row}">
+              <span class="font-semibold text-blue-600">{{ row.quantity || 0 }}</span>
+            </el-table-column>
+            <el-table-column label="B品数量" width="60" align="right" fixed="left" v-slot="{row}">
+              <span class="font-semibold text-red-600">{{ row.defectiveQuantity || 0 }}</span>
+            </el-table-column>
             <el-table-column label="生产班组" prop="productionTeam" width="100" show-overflow-tooltip/>
             <el-table-column label="在册人数" prop="registeredCount" width="90" align="right"/>
             <el-table-column label="出勤人数" prop="attendanceCount" width="90" align="right"/>
@@ -87,12 +93,6 @@
             <el-table-column label="成品数量" prop="finishedQuantity" width="100" align="right"/>
             <el-table-column label="整熨数量" prop="ironingQuantity" width="100" align="right"/>
             <el-table-column label="包装数量" prop="packagingQuantity" width="100" align="right"/>
-            <el-table-column label="生产数量" width="100" align="right" v-slot="{row}">
-              <span class="font-semibold text-blue-600">{{ row.quantity || 0 }}</span>
-            </el-table-column>
-            <el-table-column label="B品数量" width="100" align="right" v-slot="{row}">
-              <span class="font-semibold text-red-600">{{ row.defectiveQuantity || 0 }}</span>
-            </el-table-column>
             <el-table-column label="备注" prop="remark" min-width="150" show-overflow-tooltip>
               <template #default="{row}">
                 <span class="text-gray-600">{{ row.remark || '-' }}</span>
@@ -113,7 +113,7 @@
         <el-form ref="reportFormRef" :model="reportEditor.data" label-width="7em" @submit.prevent>
           <div class="grid grid-cols-2 gap-x-4 gap-y-2">
             <el-form-item label="日期" prop="reportDate" :rules="[{required: true, message: '请选择日报日期', trigger: 'change'}]">
-              <el-date-picker v-model="reportEditor.data.reportDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日报日期" :disabled="reportEditor.isEdit || !canEdit" class="report-form-input"/>
+              <el-date-picker v-model="reportEditor.data.reportDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日报日期" :disabled="reportEditor.isEdit || !canEdit" class="report-form-input" style="width: 200px;"/>
             </el-form-item>
             <el-form-item label="工厂" prop="factoryId" :rules="[{required: true, message: '请选择工厂', trigger: 'change'}]">
               <el-select v-model="reportEditor.data.factoryId" placeholder="请选择工厂" :disabled="reportEditor.isEdit || !canEdit" class="report-form-input">
@@ -132,10 +132,10 @@
               <el-input-number v-model="reportEditor.data.defectiveQuantity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入B品数量" class="report-form-input"/>
             </el-form-item>
             <el-form-item label="放料日期" prop="materialReleaseDate">
-              <el-date-picker v-model="reportEditor.data.materialReleaseDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择放料日期" :disabled="!canEdit" class="report-form-input"/>
+              <el-date-picker v-model="reportEditor.data.materialReleaseDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择放料日期" :disabled="!canEdit" class="report-form-input" style="width: 200px;"/>
             </el-form-item>
             <el-form-item label="投产日期" prop="productionStartDate">
-              <el-date-picker v-model="reportEditor.data.productionStartDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择投产日期" :disabled="!canEdit" class="report-form-input"/>
+              <el-date-picker v-model="reportEditor.data.productionStartDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择投产日期" :disabled="!canEdit" class="report-form-input" style="width: 200px;"/>
             </el-form-item>
             <el-form-item label="生产班组" prop="productionTeam">
               <el-input v-model="reportEditor.data.productionTeam" :disabled="!canEdit" placeholder="请输入生产班组" maxlength="50" class="report-form-input"/>
@@ -528,8 +528,14 @@ onMounted(async () => {
   box-sizing: border-box;
 }
 
-.report-form-input :deep(.el-date-editor .el-input__suffix) {
-  right: 5px;
+.report-form-input[style*="width: 200px"] {
+  width: 200px !important;
+  max-width: 200px !important;
+  min-width: 200px !important;
+}
+
+.report-form-input[style*="width: 200px"] :deep(*) {
+  box-sizing: border-box;
 }
 
 .report-form-textarea {
