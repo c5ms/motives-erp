@@ -2,61 +2,68 @@
   <div class="p-1 h-full flex flex-col space-y-1">
     <app-panel title="生产详情" :isLoading="scheduleLoading.isLoading">
       <template #buttons>
-        <el-button-group>
-          <el-button type="success" :icon="Check" @click="handleSaveSchedule" v-if="isScheduleEditing" :loading="scheduleEditor.isWriting">保存</el-button>
-          <el-button type="primary" :icon="Edit" @click="handleStartEditSchedule" v-if="!isScheduleEditing" :loading="scheduleEditor.isWriting">编辑</el-button>
-          <el-button type="primary" :icon="Back" @click="handleCancelEditSchedule" v-if="isScheduleEditing" :loading="scheduleEditor.isWriting">取消</el-button>
-        </el-button-group>
+        <el-button type="success" :icon="Check" @click="handleSaveSchedule" v-if="canEdit" :loading="scheduleEditor.isWriting">保存</el-button>
       </template>
-      <el-descriptions :column="3" border v-if="schedule" class="schedule-descriptions">
-        <el-descriptions-item label="排产ID">{{ schedule.id }}</el-descriptions-item>
-        <el-descriptions-item label="加工厂">{{ schedule.factory?.shortName || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="订单编号">
-          <bulk-order-detail-link v-if="schedule.bulkOrder?.no" :no="schedule.bulkOrder.no"/>
-          <span v-else>-</span>
-        </el-descriptions-item>
-        <el-descriptions-item label="客户订单号">
-          {{ schedule.bulkOrder?.customerOrderNo }}{{ schedule.bulkOrder?.customerOrderItemNo ? '-' + schedule.bulkOrder.customerOrderItemNo : '' }}
-        </el-descriptions-item>
-        <el-descriptions-item label="款号">{{ schedule.bulkOrder?.styleNo || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="工厂交期">
-          {{ schedule.deliveryDate ? utils.formatter.date(schedule.deliveryDate, SystemFormats.date) : '-' }}
-        </el-descriptions-item>
-        <el-descriptions-item label="主面料到场日">
-          {{ schedule.fabricArrivalDate ? utils.formatter.date(schedule.fabricArrivalDate, SystemFormats.date) : '-' }}
-        </el-descriptions-item>
-        <el-descriptions-item label="加工数量">{{ schedule.quantity || 0 }}</el-descriptions-item>
-        <el-descriptions-item label="加工费单价">
-          {{ schedule.unitPrice && schedule.currency ? utils.formatter.money(schedule.unitPrice, {currency: schedule.currency}) : '-' }}
-        </el-descriptions-item>
-        <el-descriptions-item label="加工费合计">
-          {{ schedule.totalAmount && schedule.currency ? utils.formatter.money(schedule.totalAmount, {currency: schedule.currency}) : '-' }}
-        </el-descriptions-item>
-        <el-descriptions-item label="合同状态">
-          <app-dict-render :dictionary="SysDictionary.ProductionScheduleContractStatus" :value="schedule.contractStatus"/>
-        </el-descriptions-item>
-        <el-descriptions-item label="合同编号" v-if="schedule.contractNo">
-          <production-contract-detail-link v-if="schedule.contractId" :contract-id="schedule.contractId" :contract-no="schedule.contractNo">
-            {{ schedule.contractNo }}
-          </production-contract-detail-link>
-          <span v-else>{{ schedule.contractNo }}</span>
-        </el-descriptions-item>
-        <el-descriptions-item label="开裁日" class-name="schedule-item-fixed">
-          <div class="schedule-date-picker-wrapper">
-            <el-date-picker v-model="scheduleEditor.data.actualCuttingDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择实际裁剪日" :disabled="!isScheduleEditing" class="schedule-date-picker"/>
-          </div>
-        </el-descriptions-item>
-        <el-descriptions-item label="日产量（第一周）" class-name="schedule-item-fixed">
-          <div class="schedule-input-wrapper">
-            <el-input-number v-model="scheduleEditor.data.firstWeekCapacity" :step="1" :min="0" :disabled="!isScheduleEditing" placeholder="请输入日产量" class="schedule-input-number"/>
-          </div>
-        </el-descriptions-item>
-        <el-descriptions-item label="日产量（第二周）" class-name="schedule-item-fixed">
-          <div class="schedule-input-wrapper">
-            <el-input-number v-model="scheduleEditor.data.secondWeekCapacity" :step="1" :min="0" :disabled="!isScheduleEditing" placeholder="请输入日产量" class="schedule-input-number"/>
-          </div>
-        </el-descriptions-item>
-      </el-descriptions>
+      <div v-if="schedule" class="space-y-4">
+        <div>
+          <div class="text-sm font-medium text-gray-700 mb-2">基本信息</div>
+          <el-descriptions :column="3" border class="schedule-descriptions">
+            <el-descriptions-item label="排产ID">{{ schedule.id }}</el-descriptions-item>
+            <el-descriptions-item label="加工厂">{{ schedule.factory?.shortName || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="订单编号">
+              <bulk-order-detail-link v-if="schedule.bulkOrder?.no" :no="schedule.bulkOrder.no"/>
+              <span v-else>-</span>
+            </el-descriptions-item>
+            <el-descriptions-item label="客户订单号">
+              {{ schedule.bulkOrder?.customerOrderNo }}{{ schedule.bulkOrder?.customerOrderItemNo ? '-' + schedule.bulkOrder.customerOrderItemNo : '' }}
+            </el-descriptions-item>
+            <el-descriptions-item label="款号">{{ schedule.bulkOrder?.styleNo || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="工厂交期">
+              {{ schedule.deliveryDate ? utils.formatter.date(schedule.deliveryDate, SystemFormats.date) : '-' }}
+            </el-descriptions-item>
+            <el-descriptions-item label="主面料到场日">
+              {{ schedule.fabricArrivalDate ? utils.formatter.date(schedule.fabricArrivalDate, SystemFormats.date) : '-' }}
+            </el-descriptions-item>
+            <el-descriptions-item label="加工数量">{{ schedule.quantity || 0 }}</el-descriptions-item>
+            <el-descriptions-item label="加工费单价">
+              {{ schedule.unitPrice && schedule.currency ? utils.formatter.money(schedule.unitPrice, {currency: schedule.currency}) : '-' }}
+            </el-descriptions-item>
+            <el-descriptions-item label="加工费合计">
+              {{ schedule.totalAmount && schedule.currency ? utils.formatter.money(schedule.totalAmount, {currency: schedule.currency}) : '-' }}
+            </el-descriptions-item>
+            <el-descriptions-item label="合同状态">
+              <app-dict-render :dictionary="SysDictionary.ProductionScheduleContractStatus" :value="schedule.contractStatus"/>
+            </el-descriptions-item>
+            <el-descriptions-item label="合同编号" v-if="schedule.contractNo">
+              <production-contract-detail-link v-if="schedule.contractId" :contract-id="schedule.contractId" :contract-no="schedule.contractNo">
+                {{ schedule.contractNo }}
+              </production-contract-detail-link>
+              <span v-else>{{ schedule.contractNo }}</span>
+            </el-descriptions-item>
+            <el-descriptions-item v-if="!schedule.contractNo"></el-descriptions-item>
+          </el-descriptions>
+        </div>
+        <div>
+          <div class="text-sm font-medium text-gray-700 mb-2">生产信息</div>
+          <el-descriptions :column="3" border class="schedule-descriptions">
+            <el-descriptions-item label="开裁日">
+              <div class="schedule-date-picker-wrapper">
+                <el-date-picker v-model="scheduleEditor.data.actualCuttingDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择实际裁剪日" :disabled="!canEdit" class="schedule-date-picker" style="width: 200px;"/>
+              </div>
+            </el-descriptions-item>
+            <el-descriptions-item label="日产量（第一周）">
+              <div class="schedule-input-wrapper">
+                <el-input-number v-model="scheduleEditor.data.firstWeekCapacity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入日产量" class="schedule-input-number"/>
+              </div>
+            </el-descriptions-item>
+            <el-descriptions-item label="日产量（第二周）">
+              <div class="schedule-input-wrapper">
+                <el-input-number v-model="scheduleEditor.data.secondWeekCapacity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入日产量" class="schedule-input-number"/>
+              </div>
+            </el-descriptions-item>
+          </el-descriptions>
+        </div>
+      </div>
     </app-panel>
 
     <div class="flex-1 flex gap-1 grow">
@@ -125,7 +132,7 @@
 
 <script setup lang="ts">
 import {ref, onMounted, watch, computed, useTemplateRef} from "vue";
-import {Back, Check, Delete, Edit, Save, Refresh, AddOne} from "@icon-park/vue-next";
+import {Check, Delete, Save, Refresh, AddOne} from "@icon-park/vue-next";
 import {MagicStick} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import productionScheduleApi from "@/application/api/productionScheduleApi.ts";
@@ -156,7 +163,6 @@ const schedule = ref<ProductionScheduleDto | null>(null);
 const plan = ref<ProductionPlanDto | null>(null);
 const scheduleLoading = useLoading();
 const scheduleEditor = useDataEditor<ProductionScheduleDto & {actualCuttingDate?: string; firstWeekCapacity?: number; secondWeekCapacity?: number}>();
-const isScheduleEditing = ref(false);
 const reportLoading = useLoading();
 const reports = ref<ProductionReportDto[]>([]);
 const isRandomFilling = ref(false);
@@ -197,7 +203,6 @@ const loadSchedule = async () => {
         firstWeekCapacity: scheduleData.firstWeekCapacity,
         secondWeekCapacity: scheduleData.secondWeekCapacity
       });
-      isScheduleEditing.value = false;
       if (scheduleData.planId) {
         const planData = await productionPlanApi.getById(scheduleData.planId);
         if (planData) {
@@ -213,22 +218,6 @@ const loadSchedule = async () => {
   }
 };
 
-const handleStartEditSchedule = () => {
-  isScheduleEditing.value = true;
-};
-
-const handleCancelEditSchedule = () => {
-  if (schedule.value) {
-    scheduleEditor.edit({
-      ...schedule.value,
-      actualCuttingDate: schedule.value.actualCuttingDate,
-      firstWeekCapacity: schedule.value.firstWeekCapacity,
-      secondWeekCapacity: schedule.value.secondWeekCapacity
-    });
-  }
-  isScheduleEditing.value = false;
-};
-
 const handleSaveSchedule = async () => {
   if (!schedule.value) return;
   try {
@@ -242,7 +231,6 @@ const handleSaveSchedule = async () => {
     if (updated) {
       schedule.value = updated;
       scheduleEditor.merge(updated);
-      isScheduleEditing.value = false;
       Notifier.messageSuccess('保存成功');
     }
   } catch (e) {
@@ -404,19 +392,19 @@ onMounted(async () => {
 
 .schedule-date-picker-wrapper,
 .schedule-input-wrapper {
-  width: 100%;
-  max-width: 200px;
-  display: block;
-  min-width: 0;
+  width: 200px;
+  display: inline-block;
   box-sizing: border-box;
+  vertical-align: top;
+  position: relative;
+  flex-shrink: 0;
 }
 
 .schedule-date-picker,
 .schedule-input-number {
-  width: 100%;
-  min-width: 0;
-  max-width: 200px;
+  width: 200px;
   box-sizing: border-box;
+  flex-shrink: 0;
 }
 
 </style>
