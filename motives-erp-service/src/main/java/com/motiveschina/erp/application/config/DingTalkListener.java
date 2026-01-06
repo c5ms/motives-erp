@@ -65,7 +65,6 @@ public class DingTalkListener {
                             JSONObject bizData = event.getData();
                             //处理事件
                             //process(bizData);
-                            System.out.println(bizData.toJSONString());
                             //消费成功
                             return EventAckStatus.SUCCESS;
                         } catch (Exception e) {
