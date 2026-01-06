@@ -1,5 +1,5 @@
 <template>
-  <div class="p-1 h-full flex flex-col space-y-1 overflow-hidden">
+  <div class="p-1 h-full flex flex-col space-y-1">
     <app-panel title="生产详情" :isLoading="scheduleLoading.isLoading" class="flex-shrink-0">
       <template #buttons>
         <el-button type="success" :icon="Check" @click="handleSaveSchedule" v-if="canEdit" :loading="scheduleEditor.isWriting">保存</el-button>
