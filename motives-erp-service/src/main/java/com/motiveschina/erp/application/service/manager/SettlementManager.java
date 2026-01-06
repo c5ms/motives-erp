@@ -111,9 +111,9 @@ public class SettlementManager {
         settlement.setPurchaseId(contract.getId());
         settlement.setPurchaseContractNo(contract.getNo().toString());
         var fee = settlement.getFee();
-//        fee.setContractAmount(contract.getAmount().getTotalAmountWithTax());
-//        BigDecimal otherFee = contract.getExtraAmount();
-//        fee.setOtherAmount(otherFee);
+        fee.setContractAmount(contract.getAmount().getTotalAmountWithTax());
+        BigDecimal otherFee = contract.getExtraAmount();
+        fee.setOtherAmount(otherFee);
         fee.setTotalAmount(fee.getContractAmount());
         fee.setSettlementAmount(BigDecimal.ZERO);
         fee.setDeductionAmount(BigDecimal.ZERO);
