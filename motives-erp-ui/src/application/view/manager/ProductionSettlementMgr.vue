@@ -84,13 +84,13 @@ import type ProductionSettlementDto from "@/application/model/dto/ProductionSett
 import type ProductionSettlementQuery from "@/application/model/query/ProductionSettlementQuery";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
-import ProductionSettlementEdit from "@/application/view/component/settlement/ProductionSettlementEdit.vue";
-import ProductionSettlementItemList from "@/application/view/component/settlement/ProductionSettlementItemList.vue";
 import {SystemFormats} from "@/application/common/const.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
+import ProductionSettlementEdit from "@/application/view/domain/settlement/ProductionSettlementEdit.vue";
+import ProductionSettlementItemList from "@/application/view/domain/settlement/ProductionSettlementItemList.vue";
 
 const productionSettlementGrid = useDataGrid<ProductionSettlementDto>();
 const productionSettlementGridParams = useDataGridParams<ProductionSettlementQuery>({});

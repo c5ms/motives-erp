@@ -29,8 +29,9 @@ import MaterialScheduleMgr from "@/application/view/manager/MaterialScheduleMgr.
 import MaterialPlanMgr from "@/application/view/manager/MaterialPlanMgr.vue";
 import PurchaseContractMgr from "@/application/view/manager/PurchaseContractMgr.vue";
 import UserMgr from "@/application/view/manager/UserMgr.vue";
-import ProductionSettlementMgr from "@/application/view/mgr/ProductionSettlementMgr.vue";
-import ApprovalMgr from "@/application/view/mgr/ApprovalMgr.vue";
+import ProductionSettlementMgr from "@/application/view/manager/ProductionSettlementMgr.vue";
+import ApprovalMgr from "@/application/view/manager/ApprovalMgr.vue";
+
 
 export default createApplication({
   useAuth: import.meta.env.PROD,

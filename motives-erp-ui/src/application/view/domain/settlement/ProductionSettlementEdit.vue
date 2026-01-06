@@ -146,14 +146,14 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
-import ProductionSettlementItems from "@/application/view/component/settlement/ProductionSettlementItems.vue";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import SettlementOrderStatus from "@/application/model/enums/SettlementOrderStatus.ts";
 import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
-import ProductionSettlementFeeDetails from "@/application/view/component/settlement/ProductionSettlementFeeDetails.vue";
-import ProductionSettlementOtherFeeItems from "@/application/view/component/settlement/ProductionSettlementOtherFeeItems.vue";
 import purchaseSettlementApi from "@/application/api/purchaseSettlementApi.ts";
 import type PurchaseSettlementOtherFeeDto from "@/application/model/dto/PurchaseSettlementOtherFeeDto";
+import ProductionSettlementItems from "@/application/view/domain/settlement/ProductionSettlementItems.vue";
+import ProductionSettlementFeeDetails from "@/application/view/domain/settlement/ProductionSettlementFeeDetails.vue";
+import ProductionSettlementOtherFeeItems from "@/application/view/domain/settlement/ProductionSettlementOtherFeeItems.vue";
 
 const props = defineProps<{
   id: number;

@@ -49,7 +49,6 @@ import productionSettlementApi from "@/application/api/productionSettlementApi.t
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
-import InlineEditor from "@/application/view/component/common/InlineEditor.vue";
 import utils from "@/framework/util/Utils.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
@@ -62,6 +61,7 @@ import SettlementOrderFeeDetailType from "@/application/model/enums/SettlementOr
 import SettlementOrderStatus from "@/application/model/enums/SettlementOrderStatus.ts";
 import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
 import type SettlementOrderFeeDetailsCommand from "@/application/model/command/SettlementOrderFeeDetailsCommand.ts";
+import InlineEditor from "@/application/view/common/InlineEditor.vue";
 
 const props = defineProps<{
   settlement: ProductionSettlementDto;
