@@ -183,8 +183,10 @@ public class PurchaseSettlementService {
         var settlement = settlementRepository.require(settlementId);
         return purchaseContractRepository.findById(settlement.getPurchaseId())
             .stream()
-            .flatMap(c -> c.getItems().stream())
-            .flatMap(i -> i.getFees().stream())
+            .flatMap(contract ->
+                Optional.ofNullable(contract.getItems()).stream().flatMap(List::stream))
+            .flatMap(item ->
+                Optional.ofNullable(item.getFees()).stream().flatMap(List::stream))
             .toList();
     }
 }

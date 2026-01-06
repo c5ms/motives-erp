@@ -157,7 +157,7 @@ public class SysFileService {
             try {
                 fileStore.remove(Path.of(sysFile.getStorePath()));
             } catch (IOException e) {
-                log.warn("文件删除失败，可能是因为文件存储的问题，{}", sysFile.getPath(), e);
+                log.error("文件删除失败，可能是因为文件存储的问题，{}", sysFile.getPath(), e);
             }
             sysFileRepository.delete(sysFile);
         }

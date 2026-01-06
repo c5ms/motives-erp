@@ -29,9 +29,14 @@ public class SettlementOrderItemsCommand {
         @Schema(description = "明细ID，更新时使用")
         private Long id;
 
-        @NotNull(message = "采购明细ID不能为空")
-        @Schema(description = "采购明细ID", requiredMode = Schema.RequiredMode.REQUIRED)
+        @Schema(description = "采购明细ID")
         private Long purchaseItemId;
+
+        @Schema(description = "生产明细ID")
+        private Long productionItemId;
+
+        @Schema(description = "出运明细ID")
+        private Long deliveryItemId;
 
         @Schema(description = "大货订单ID")
         private Long bulkOrderId;

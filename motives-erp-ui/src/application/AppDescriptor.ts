@@ -29,6 +29,9 @@ import MaterialScheduleMgr from "@/application/view/manager/MaterialScheduleMgr.
 import MaterialPlanMgr from "@/application/view/manager/MaterialPlanMgr.vue";
 import PurchaseContractMgr from "@/application/view/manager/PurchaseContractMgr.vue";
 import UserMgr from "@/application/view/manager/UserMgr.vue";
+import ProductionSettlementMgr from "@/application/view/manager/ProductionSettlementMgr.vue";
+import ApprovalMgr from "@/application/view/manager/ApprovalMgr.vue";
+
 
 export default createApplication({
   useAuth: import.meta.env.PROD,
@@ -75,7 +78,7 @@ export default createApplication({
       icon: markRaw(FactoryBuilding),
       children: [
         {label: "生产计划", name: SystemPages.production_plan_mgr, path: "/ProductionPlanMgr", component: ProductionPlanMgr},
-        {label: "生产跟踪", name: SystemPages.production_schedule_mgr, path: "/ProductionScheduleMgr", component: ProductionScheduleMgr},
+        {label: "排产跟踪", name: SystemPages.production_schedule_mgr, path: "/ProductionScheduleMgr", component: ProductionScheduleMgr},
         {label: "生产日报", name: SystemPages.production_report, path: "/ProductionReportMgr", component: ProductionReportMgr},
         {label: "加工合同", name: SystemPages.production_contract_mgr, path: "/ProductionContractMgr", component: ProductionContractMgr},
       ]
@@ -120,7 +123,7 @@ export default createApplication({
       icon: markRaw(BankCard),
       children: [
         {label: "采购结算", name: SystemPages.purchase_settlement_mgr, path: "/PurchaseSettlementMgr", component: PurchaseSettlementMgr},
-        {label: "生产结算", name: SystemPages.payment_production_mgr, path: "/paymentProduction", component: Todo, isDeveloping: true},
+        {label: "生产结算", name: SystemPages.production_settlement_mgr, path: "/ProductionSettlementMgr", component: ProductionSettlementMgr},
         {label: "出运结算", name: SystemPages.payment_delivery_mgr, path: "/paymentDelivery", component: Todo, isDeveloping: true},
         {label: "费用登记", name: SystemPages.payment_register_mgr, path: "/PaymentRegister", component: Todo, isDeveloping: true},
         {label: "付款申请", name: SystemPages.payment_application_mgr, path: "/PaymentApplication", component: Todo, isDeveloping: true},
@@ -142,7 +145,9 @@ export default createApplication({
     {
       label: "单据审批",
       icon: markRaw(Audit),
-      children: []
+      children: [
+        {label: "钉钉审批", name: SystemPages.approval, path: "/ApprovalMgr", component: ApprovalMgr},
+      ]
     },
 
 

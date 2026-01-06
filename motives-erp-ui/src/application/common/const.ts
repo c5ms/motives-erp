@@ -61,6 +61,7 @@ export const SystemPages = {
 
   // 财务管理
   purchase_settlement_mgr:      'purchase.settlement.manager',
+  production_settlement_mgr:    'production.settlement.mgr',
   payment_production_mgr:       'payment.production.manager',
   payment_delivery_mgr:         'payment.delivery.manager',
   payment_register_mgr:         'payment.register.manager',
@@ -72,4 +73,7 @@ export const SystemPages = {
   shipping_insurance_mgr:       'shipping.insurance.manager',
   business_analysis:            'business.analysis.query',
   business_report:              'business.report',
+
+  //单据审批
+  approval:              'approval',
 }

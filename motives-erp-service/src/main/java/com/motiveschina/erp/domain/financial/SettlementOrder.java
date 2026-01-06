@@ -180,10 +180,17 @@ public class SettlementOrder extends AbstractDomainRoot {
     }
 
 
-    public void createItem(Long bulkOrderId,Long purchaseItemId) {
+    public void createItem(Long bulkOrderId,Long itemId) {
         var item = new SettlementOrderItem();
         item.setSettlementOrder(this);
-        item.setPurchaseItemId(purchaseItemId);
+        if(this.settlement.getType() == SettlementBizType.FABRIC_SETTLEMENT
+            || this.settlement.getType() == SettlementBizType.ACCESSORY_SETTLEMENT){
+            item.setPurchaseItemId(itemId);
+        }  else if (this.settlement.getType() == SettlementBizType.PRODUCTION_SETTLEMENT) {
+            item.setProductionItemId(itemId);
+        } else if (this.settlement.getType() == SettlementBizType.SHIPPING_SETTLEMENT) {
+            item.setDeliveryItemId(itemId);
+        }
         item.setBulkOrderId(bulkOrderId);
         item.setPrice(BigDecimal.ZERO);
         item.setQuantity(BigDecimal.ZERO);
@@ -205,6 +212,8 @@ public class SettlementOrder extends AbstractDomainRoot {
             var item = existingItemMapById.get(itemCommand.getId());
             AssertionUtils.must(item != null, INVALID_DATA);
             item.setPurchaseItemId(itemCommand.getPurchaseItemId());
+            item.setProductionItemId(itemCommand.getProductionItemId());
+            item.setDeliveryItemId(itemCommand.getDeliveryItemId());
             item.setBulkOrderId(itemCommand.getBulkOrderId());
             item.setPrice(itemCommand.getPrice());
             item.setQuantity(itemCommand.getQuantity());
