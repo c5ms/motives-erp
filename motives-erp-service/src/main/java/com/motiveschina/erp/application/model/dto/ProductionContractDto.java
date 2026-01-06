@@ -48,8 +48,20 @@ public class ProductionContractDto {
     @Schema(description = "状态")
     private ProductionContractStatus status;
 
-    @Schema(description = "总金额")
+    @Schema(description = "含税总金额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal totalAmountWithTax;
+
+    @Schema(description = "不含税总金额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal totalAmount;
+
+    @Schema(description = "税额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal taxAmount;
+
+    @Schema(description = "附加费用金额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal extraAmount;
+
+    @Schema(description = "加工费金额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal productAmount;
 
     @Schema(description = "公司抬头ID")
     private Long companyProfileId;

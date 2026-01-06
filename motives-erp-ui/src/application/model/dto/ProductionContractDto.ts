@@ -13,7 +13,11 @@ export default interface ProductionContractDto {
   contractFileId?: number;
   contractFile?: SysFileDto;
   status?: string;
+  totalAmountWithTax?: number;
   totalAmount?: number;
+  taxAmount?: number;
+  extraAmount?: number;
+  productAmount?: number;
   companyProfileId?: number;
   companyProfile?: CompanyProfileVo;
   clauseId?: number;

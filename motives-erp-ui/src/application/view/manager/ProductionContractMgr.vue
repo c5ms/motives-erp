@@ -31,7 +31,7 @@
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="签订日期" prop="signingDate" width="100"/>
           <el-table-column :formatter="appGridFormatter.number()" align="right" label="总加工数量" prop="totalQuantity" width="100"/>
           <el-table-column align="right" label="总金额" prop="totalAmount" width="120" v-slot="{row}">
-            <span>{{ row.totalAmount != null ? formatMoney(row.totalAmount, row.paymentCurrency) : '-' }}</span>
+            <span>{{ row.totalAmountWithTax != null ? formatMoney(row.totalAmountWithTax, row.paymentCurrency) : (row.totalAmount != null ? formatMoney(row.totalAmount, row.paymentCurrency) : '-') }}</span>
           </el-table-column>
           <el-table-column :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)" align="center" label="付款方式" prop="paymentMethod" width="100"/>
           <el-table-column :formatter="appGridFormatter.dict(BizDictionary.Currency)" align="center" label="付款币种" prop="paymentCurrency" width="100"/>

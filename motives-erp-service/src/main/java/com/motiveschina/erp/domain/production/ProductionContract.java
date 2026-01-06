@@ -51,8 +51,14 @@ public class ProductionContract extends AbstractDomainRoot {
     @Column(name = "status", nullable = false, length = 20)
     private ProductionContractStatus status = ProductionContractStatus.DRAFT;
 
-    @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal totalAmount;
+    @Embedded
+    private ProductionContractAmount amount = ProductionContractAmount.empty();
+
+    @Column(name = "extra_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal extraAmount = BigDecimal.ZERO;
+
+    @Column(name = "product_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal productAmount = BigDecimal.ZERO;
 
     @OneToMany(mappedBy = "contract", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductionContractItem> items = new ArrayList<>();
@@ -118,21 +124,29 @@ public class ProductionContract extends AbstractDomainRoot {
 
     public void tidy() {
         if (this.items == null || this.items.isEmpty()) {
-            this.totalAmount = BigDecimal.ZERO;
+            this.productAmount = BigDecimal.ZERO;
+            this.extraAmount = BigDecimal.ZERO;
+            this.amount = ProductionContractAmount.empty();
             this.totalQuantity = 0;
             return;
         }
         for (ProductionContractItem item : this.items) {
             item.tidy();
         }
-        var totalAmount = this.items.stream()
-            .map(item -> {
-                var itemAmount = item.getTotalAmount() != null ? item.getTotalAmount() : BigDecimal.ZERO;
-                var extraAmount = item.getExtraAmount() != null ? item.getExtraAmount() : BigDecimal.ZERO;
-                return itemAmount.add(extraAmount);
-            })
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-        this.totalAmount = totalAmount.setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+
+        this.productAmount = this.items.stream()
+            .map(ProductionContractItem::getTotalAmount)
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add)
+            .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+
+        this.extraAmount = this.items.stream()
+            .map(ProductionContractItem::getExtraAmount)
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add)
+            .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+
+        this.amount = ProductionContractAmount.create(this.productAmount.add(this.extraAmount), this.taxRate);
 
         this.totalQuantity = this.items.stream()
             .map(ProductionContractItem::getQuantity)
