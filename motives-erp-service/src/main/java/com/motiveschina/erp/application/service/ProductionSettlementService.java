@@ -6,6 +6,8 @@ import com.motiveschina.erp.application.model.command.SettlementOrderFeeDetailsC
 import com.motiveschina.erp.application.model.command.SettlementOrderItemsCommand;
 import com.motiveschina.erp.application.model.query.ProductionSettlementQuery;
 import com.motiveschina.erp.domain.financial.*;
+import com.motiveschina.erp.domain.production.ProductionContractItemFee;
+import com.motiveschina.erp.domain.production.ProductionContractRepository;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -26,6 +28,7 @@ public class ProductionSettlementService {
     private final SettlementRepository settlementRepository;
     private final SettlementOrderRepository settlementOrderRepository;
     private final SettlementOrderFeeDetailRepository settlementOrderFeeDetailRepository;
+    private final ProductionContractRepository productionContractRepository;
 
     @Transactional(readOnly = true)
     public Page<Settlement> query(ProductionSettlementQuery query, Pageable pageable) {
@@ -165,6 +168,18 @@ public class ProductionSettlementService {
         return settlement.getItems().stream()
             .map(SettlementItem::getBulkOrderId)
             .distinct()
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductionContractItemFee> getOtherFees(Long settlementId) {
+        var settlement = settlementRepository.require(settlementId);
+        return productionContractRepository.findById(settlement.getProductionId())
+            .stream()
+            .flatMap(contract ->
+                Optional.ofNullable(contract.getItems()).stream().flatMap(List::stream))
+            .flatMap(item ->
+                Optional.ofNullable(item.getFees()).stream().flatMap(List::stream))
             .toList();
     }
 }

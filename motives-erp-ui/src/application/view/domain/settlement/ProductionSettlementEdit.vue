@@ -149,8 +149,7 @@ import utils from "@/framework/util/Utils.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import SettlementOrderStatus from "@/application/model/enums/SettlementOrderStatus.ts";
 import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
-import purchaseSettlementApi from "@/application/api/purchaseSettlementApi.ts";
-import type PurchaseSettlementOtherFeeDto from "@/application/model/dto/PurchaseSettlementOtherFeeDto";
+import type ProductionSettlementOtherFeeDto from "@/application/model/dto/ProductionSettlementOtherFeeDto";
 import ProductionSettlementItems from "@/application/view/domain/settlement/ProductionSettlementItems.vue";
 import ProductionSettlementFeeDetails from "@/application/view/domain/settlement/ProductionSettlementFeeDetails.vue";
 import ProductionSettlementOtherFeeItems from "@/application/view/domain/settlement/ProductionSettlementOtherFeeItems.vue";
@@ -171,7 +170,7 @@ const submitLoading = useLoading();
 const feeDetailsRef = ref<{loadItems: () => Promise<void>} | null>(null);
 const otherFeeSettledLoading = useLoading();
 const otherFeeItemsRef = ref<{loadItems: () => Promise<void>} | null>(null);
-const otherFees = ref<PurchaseSettlementOtherFeeDto[]>([]);
+const otherFees = ref<ProductionSettlementOtherFeeDto[]>([]);
 
 const currentOrder = computed(() => {
   if (!orderId.value || !productionSettlementDetail.value?.orders) {
@@ -283,7 +282,7 @@ const loadProductionSettlement = async () => {
     if (productionSettlement?.id) {
       settlementItems.value = await productionSettlementApi.items(productionSettlement.id, orderId.value);
       try {
-        otherFees.value = await purchaseSettlementApi.otherFees(productionSettlement.id);
+        otherFees.value = await productionSettlementApi.otherFees(productionSettlement.id);
       } catch (error) {
         console.error('加载其他费用明细失败:', error);
         otherFees.value = [];

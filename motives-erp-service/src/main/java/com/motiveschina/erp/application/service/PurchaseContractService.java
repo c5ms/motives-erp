@@ -160,7 +160,7 @@ public class PurchaseContractService {
         adjustContractForSchedules(contract);
 
 
-        settlementManager.generateSettlement(contract);
+        settlementManager.generatePurchaseSettlement(contract);
         return contract;
     }
 
@@ -172,7 +172,7 @@ public class PurchaseContractService {
 
         adjustContractForSchedules(contract);
 
-        settlementManager.invalidateSettlement(contract);
+        settlementManager.invalidatePurchaseSettlement(contract);
         return contract;
     }
 

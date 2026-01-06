@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.production.ProductionContractItemFee;
 import com.motiveschina.erp.domain.production.ProductionContractRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
@@ -184,6 +185,25 @@ public class ProductionSettlementConverter {
         var bulkOrders = bulkOrderRepository.findAllById(bulkOrderIds);
         return bulkOrders.stream()
             .map(bulkOrderConverter::toVo)
+            .collect(Collectors.toList());
+    }
+
+    public List<ProductionSettlementOtherFeeDto> toOtherFeeDtos(List<ProductionContractItemFee> otherFees, Long settlementId) {
+        if (otherFees == null || otherFees.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return otherFees.stream()
+            .map(fee -> {
+                var bulkOrderVo = fee.getBulkOrderId() != null ? bulkOrderConverter.toVo(fee.getBulkOrderId()).orElse(null) : null;
+                return ProductionSettlementOtherFeeDto.builder()
+                    .id(fee.getId())
+                    .settlementId(settlementId)
+                    .feeType(fee.getFeeType())
+                    .amount(fee.getAmount())
+                    .otherFeeDesc(fee.getRemark())
+                    .bulkOrderNo(bulkOrderVo != null && bulkOrderVo.getNo() != null ? bulkOrderVo.getNo().toString() : null)
+                    .build();
+            })
             .collect(Collectors.toList());
     }
 }
