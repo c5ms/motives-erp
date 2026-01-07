@@ -248,50 +248,6 @@ watch(visible, (newVal) => {
   width: 200px;
 }
 
-.report-form-input :deep(.el-input),
-.report-form-input :deep(.el-select),
-.report-form-input :deep(.el-input-number) {
-  width: 200px !important;
-  max-width: 200px !important;
-  min-width: 200px !important;
-  box-sizing: border-box;
-}
-
-.report-form-input :deep(.el-select .el-input__wrapper) {
-  width: 200px !important;
-  max-width: 200px !important;
-  min-width: 200px !important;
-  box-sizing: border-box;
-}
-
-.report-form-input :deep(.el-input-number .el-input__wrapper) {
-  width: 200px !important;
-  max-width: 200px !important;
-  min-width: 200px !important;
-  box-sizing: border-box;
-}
-
-.report-form-input :deep(.el-date-editor) {
-  width: 200px !important;
-  min-width: 200px !important;
-  max-width: 200px !important;
-  box-sizing: border-box;
-}
-
-.report-form-input :deep(.el-date-editor.el-input) {
-  width: 200px !important;
-  min-width: 200px !important;
-  max-width: 200px !important;
-  box-sizing: border-box;
-}
-
-.report-form-input :deep(.el-date-editor .el-input__wrapper) {
-  width: 200px !important;
-  min-width: 200px !important;
-  max-width: 200px !important;
-  box-sizing: border-box;
-}
-
 .report-form-input[style*="width: 200px"] {
   width: 200px !important;
   max-width: 200px !important;
@@ -306,7 +262,4 @@ watch(visible, (newVal) => {
   width: 100%;
 }
 
-.report-form-textarea :deep(.el-textarea__inner) {
-  width: 100%;
-}
 </style>
