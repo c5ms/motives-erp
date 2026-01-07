@@ -16,7 +16,7 @@
         <el-descriptions-item label="签约地点">{{ contractDetail.data.signingPlace || '-' }}</el-descriptions-item>
         <el-descriptions-item label="签约日期">{{ contractDetail.data.signingDate || '-' }}</el-descriptions-item>
         <el-descriptions-item label="总数量">{{ contractDetail.data.totalQuantity || 0 }}</el-descriptions-item>
-        <el-descriptions-item label="总金额">{{ contractDetail.data.totalAmount ? utils.formatter.money(contractDetail.data.totalAmount, {currency: contractDetail.data.paymentCurrency}) : '-' }}</el-descriptions-item>
+        <el-descriptions-item label="总金额">{{ contractDetail.data.totalAmountWithTax ? utils.formatter.money(contractDetail.data.totalAmountWithTax, {currency: contractDetail.data.paymentCurrency}) : '-' }}</el-descriptions-item>
         <el-descriptions-item label="付款方式">
           <app-dict-render :dictionary="bizDictionary.PaymentMethod" :value="contractDetail.data.paymentMethod"/>
         </el-descriptions-item>
