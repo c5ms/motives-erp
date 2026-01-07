@@ -51,7 +51,7 @@
 </template>
 
 <script setup lang="ts">
-import {computed, ref, useTemplateRef, watch} from "vue";
+import {computed, useTemplateRef, watch} from "vue";
 import {Delete, Save, UpSquare} from "@icon-park/vue-next";
 import AppWindow from "@/framework/component/AppWindow.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";

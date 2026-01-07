@@ -79,7 +79,7 @@
 </template>
 
 <script setup lang="ts">
-import {AddOne, Check, Delete, Play, Refresh, Save, Undo} from "@icon-park/vue-next";
+import {AddOne, Check, Delete, Play, Refresh, Save} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import productionReportApi from "@/application/api/productionReportApi.ts";
@@ -114,7 +114,7 @@ const reports = ref<ProductionReportDto[]>([]);
 const isLoading = ref(false);
 const isRandomFilling = ref(false);
 const availableFactories = ref<FactoryDto[]>([]);
-const reportEditor = useDataEditor<ProductionReportDto>();
+const reportEditor = useDataEditor<ProductionReportDto & {selectedColor?: string}>();
 const reportFormRef = useTemplateRef<FormInstance>('reportFormRef');
 
 const isDev = !import.meta.env.PROD;
@@ -222,7 +222,7 @@ const handleSave = async () => {
     reportEditor.startWriting();
     const saved = await productionReportApi.save(saveData);
     reportEditor.merge(saved);
-    Notifier.messageSuccess(reportEditor.isEdit ? '日报已更新' : '日报已创建')
+    Notifier.messageSuccess(reportEditor.isEdit ? '日报已更新' : '日报已创建');
     await queryReports();
     emits('changed');
   } finally {
