@@ -10,7 +10,7 @@ spring:
         name: @artifactId@
         version: @version@
     profiles:
-        active: @facility@
+        active: local
 
     datasource:
         url: ${db.erp.url}

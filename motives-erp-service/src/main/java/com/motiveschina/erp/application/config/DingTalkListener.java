@@ -15,10 +15,7 @@ import org.springframework.stereotype.Component;
 public class DingTalkListener {
 
     private final DingProperties dingProperties;
-    /**
-     * 监听所有钉钉事件（默认处理器）
-     * @return 处理结果
-     */
+
     public void dingTalkEvents() throws Exception {
         OpenDingTalkStreamClientBuilder
             .custom()
@@ -68,7 +65,6 @@ public class DingTalkListener {
                             JSONObject bizData = event.getData();
                             //处理事件
                             //process(bizData);
-                            System.out.printf(bizData.toJSONString());
                             //消费成功
                             return EventAckStatus.SUCCESS;
                         } catch (Exception e) {

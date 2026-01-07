@@ -75,6 +75,7 @@ public class SettlementManager {
         var settlement = new Settlement();
         settlement.setPurchaseId(contract.getId());
         settlement.setPurchaseContractNo(contract.getNo().toString());
+        settlement.setPurchaseCustomContractNo("1");
         var fee = settlement.getFee();
         fee.setContractAmount(contract.getAmount().getTotalAmountWithTax());
         BigDecimal otherFee = contract.getExtraAmount();
@@ -108,8 +109,8 @@ public class SettlementManager {
         //结算项类型匹配
         var type = SettlementBizType.PRODUCTION_SETTLEMENT;
         var settlement = new Settlement();
-        settlement.setPurchaseId(contract.getId());
-        settlement.setPurchaseContractNo(contract.getNo().toString());
+        settlement.setProductionId(contract.getId());
+        settlement.setProductionContractNo(contract.getNo().toString());
         var fee = settlement.getFee();
         fee.setContractAmount(contract.getAmount().getTotalAmountWithTax());
         BigDecimal otherFee = contract.getExtraAmount();
