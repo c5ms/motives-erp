@@ -75,13 +75,13 @@
         <div class="space-y-2">
           <production-report-chart :reports="reports"/>
           <el-table row-key="id" border :data="reports" highlight-current-row show-overflow-tooltip @row-click="handleSelectReport">
-            <el-table-column label="#" prop="id" width="60" align="center" fixed="left"/>
-            <el-table-column label="日期" prop="reportDate" width="110" align="center" :formatter="appGridFormatter.date(SystemFormats.date)" fixed="left"/>
-            <el-table-column label="工厂" prop="factory.shortName" width="100" fixed="left"/>
-            <el-table-column label="生产数量" width="60" align="right" fixed="left" v-slot="{row}">
+            <el-table-column label="#" prop="id" width="60" align="center"/>
+            <el-table-column label="日期" prop="reportDate" width="110" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+            <el-table-column label="工厂" prop="factory.shortName" width="100"/>
+            <el-table-column label="生产数量" width="60" align="right" fixed="right" v-slot="{row}">
               <span class="font-semibold text-blue-600">{{ row.quantity || 0 }}</span>
             </el-table-column>
-            <el-table-column label="B品数量" width="60" align="right" fixed="left" v-slot="{row}">
+            <el-table-column label="B品数量" width="60" align="right" fixed="right" v-slot="{row}">
               <span class="font-semibold text-red-600">{{ row.defectiveQuantity || 0 }}</span>
             </el-table-column>
             <el-table-column label="生产班组" prop="productionTeam" width="100" show-overflow-tooltip/>
