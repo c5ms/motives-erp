@@ -37,9 +37,17 @@
           </el-table-column>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="工厂交期" prop="deliveryDate" width="100"/>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="主面料到场日" prop="fabricArrivalDate" width="120"/>
-          <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="加工费单价" prop="unitPrice" width="120"/>
-          <el-table-column align="right" label="加工数量" prop="quantity" width="100"/>
-          <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="加工费合计" prop="totalAmount" width="120"/>
+          <el-table-column align="right" label="加工费单价" prop="unitPrice" width="120" v-slot="{row}">
+            <span v-if="row.unitPrice != null && row.currency">{{ utils.formatter.money(row.unitPrice, {currency: row.currency}) }}</span>
+            <span v-else-if="row.unitPrice != null">{{ utils.formatter.number(row.unitPrice, {digits: 2}) }}</span>
+            <span v-else>-</span>
+          </el-table-column>
+          <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="加工数量" prop="quantity" width="100"/>
+          <el-table-column align="right" label="加工费合计" prop="totalAmount" width="120" v-slot="{row}">
+            <span v-if="row.totalAmount != null && row.currency">{{ utils.formatter.money(row.totalAmount, {currency: row.currency}) }}</span>
+            <span v-else-if="row.totalAmount != null">{{ utils.formatter.number(row.totalAmount, {digits: 2}) }}</span>
+            <span v-else>-</span>
+          </el-table-column>
           <el-table-column :formatter="appGridFormatter.dict(BizDictionary.Currency)" align="left" label="结算币种" prop="currency" width="80"/>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
             <el-button type="primary" :icon="FileText" @click="handleTrack(row)">跟踪</el-button>
@@ -75,6 +83,7 @@ import ProductionContractLink from "@/application/view/support/link/ProductionCo
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import ProductionScheduleTracking from "@/application/view/domain/production/ProductionScheduleTracking.vue";
+import utils from "@/framework/util/Utils.ts";
 
 const scheduleGrid = useDataGrid<ProductionScheduleDto>();
 const trackingEditor = useDataEditor<ProductionScheduleDto>();
