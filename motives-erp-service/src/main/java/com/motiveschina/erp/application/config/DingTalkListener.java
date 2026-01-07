@@ -6,39 +6,65 @@ import com.dingtalk.open.app.api.OpenDingTalkStreamClientBuilder;
 import com.dingtalk.open.app.api.security.AuthClientCredential;
 import com.dingtalk.open.app.stream.protocol.event.EventAckStatus;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.CommandLineRunner;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
-@Component
+@Slf4j
+//@Component
 @RequiredArgsConstructor
-public class DingTalkListener {
+public class DingTalkListener implements CommandLineRunner {
 
     private final DingProperties dingProperties;
 
-    public void dingTalkEvents() throws Exception {
-        OpenDingTalkStreamClientBuilder
-            .custom()
-            .credential(new AuthClientCredential(dingProperties.getClientId(), dingProperties.getClientSecret()))
-            //注册事件监听
-            .registerAllEventListener(event -> {
-                try {
-                    //事件唯一Id
-                    String eventId = event.getEventId();
-                    //事件类型
-                    String eventType = event.getEventType();
-                    //事件产生时间
-                    Long bornTime = event.getEventBornTime();
-                    //获取事件体
-                    JSONObject bizData = event.getData();
-                    //处理事件
-                    //process(bizData);
-                    System.out.printf(bizData.toJSONString());
-                    //消费成功
-                    return EventAckStatus.SUCCESS;
-                } catch (Exception e) {
-                    //消费失败
-                    return EventAckStatus.LATER;
-                }
-            })
-            .build().start();
+    // 心跳时间：记录核心逻辑最后一次活跃的时间
+    private LocalDateTime lastActiveTime = LocalDateTime.now();
+
+    @Override
+    public void run(String... args) {
+        dingTalkEvents();
+    }
+
+    public void dingTalkEvents() {
+        try {
+            lastActiveTime =  LocalDateTime.now();
+            OpenDingTalkStreamClientBuilder
+                .custom()
+                .credential(new AuthClientCredential(dingProperties.getClientId(), dingProperties.getClientSecret()))
+                //注册事件监听
+                .registerAllEventListener(event -> {
+                    try {
+                        lastActiveTime =  LocalDateTime.now();
+                        //事件唯一Id
+                        String eventId = event.getEventId();
+                        //事件类型
+                        String eventType = event.getEventType();
+                        //事件产生时间
+                        Long bornTime = event.getEventBornTime();
+                        //获取事件体
+                        JSONObject bizData = event.getData();
+                        //处理事件
+                        //process(bizData);
+                        System.out.printf(bizData.toJSONString());
+                        //消费成功
+                        return EventAckStatus.SUCCESS;
+                    } catch (Exception e) {
+                        log.error("钉钉事件执行失败", e);
+                        return EventAckStatus.LATER;
+                    }
+                })
+                .build().start();
+        } catch (Exception e) {
+            log.error("启动钉钉事件监听失败", e);
+        }
+    }
+
+    /**
+     * 获取监控
+     */
+    public String getMonitorInfo() {
+        //可以考虑钉钉表的数据最后更新时间与lastActiveTime做比较,相差太大,就可以客户端断开有问题。
+        return lastActiveTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
     }
 }
