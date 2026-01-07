@@ -33,7 +33,6 @@
             </div>
           </el-table-column>
           <el-table-column label="采购合同号" prop="purchaseContractNo" width="140"/>
-          <el-table-column label="自定义合同号" prop="purchaseCustomContractNo" width="140"/>
           <el-table-column label="供应商" width="140">
             <template #default="{row}">
               {{ row.supplier?.shortName || row.supplier?.name || '-' }}
