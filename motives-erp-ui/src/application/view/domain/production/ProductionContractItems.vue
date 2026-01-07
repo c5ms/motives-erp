@@ -19,7 +19,7 @@
       </el-table-column>
       <el-table-column label="款号" prop="item.bulkOrder.styleNo" width="100"/>
       <el-table-column label="订单交期" prop="item.bulkOrder.deliveryDate" width="100" align="center" :formatter="formatOrderDeliveryDate"/>
-      <el-table-column label="订单数量" prop="item.bulkOrder.totalQuantity" width="100" align="right"/>
+      <el-table-column label="订单数量" prop="item.bulkOrder.totalQuantity" width="100" align="right" :formatter="appGridFormatter.number(0)"/>
       <el-table-column label="工厂交期" prop="item.schedule.deliveryDate" width="100" align="center" :formatter="formatScheduleDeliveryDate"/>
       <el-table-column label="加工单价" width="140" v-slot="{row}" align="right">
         <inline-editor v-if="row.isEditing && permissions.edit()" v-model="row.item.unitPrice" type="number" :precision="2" :is-editing="row.isEditing && permissions.edit()" @change="handleUnitPriceChange(row)"/>
@@ -27,7 +27,7 @@
         <span v-else-if="row.item.unitPrice != null">{{ utils.formatter.number(row.item.unitPrice, {digits: 2}) }}</span>
         <span v-else>-</span>
       </el-table-column>
-      <el-table-column label="加工数量" prop="item.quantity" width="100" align="right"/>
+      <el-table-column label="加工数量" prop="item.quantity" width="100" align="right" :formatter="appGridFormatter.number(0)"/>
       <el-table-column label="加工费总金额" width="120" v-slot="{row}" align="right">
         <span v-if="row.item.totalAmount != null && props.paymentCurrency">{{ utils.formatter.money(row.item.totalAmount, {currency: props.paymentCurrency}) }}</span>
         <span v-else>-</span>
@@ -47,7 +47,7 @@
     </el-table>
     <div class="mt-2 text-right bg-white p-2">
       <div class="text-red-600 font-bold text-lg">
-        <span>总数量：{{ totalQuantity }}</span>
+        <span>总数量：{{ utils.formatter.number(totalQuantity) }}</span>
         <template v-if="amountByCurrency.length === 1">
           <span class="ml-4">总金额：{{ formattedTotalAmount }}</span>
         </template>
