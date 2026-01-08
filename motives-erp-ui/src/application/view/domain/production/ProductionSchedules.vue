@@ -1,19 +1,5 @@
 <template>
   <div class="p-1 h-full flex flex-col space-y-1">
-    <bulk-order-cell :bulk-order="props.plan.bulkOrder!" :customer="props.plan.customer"/>
-
-    <div class="flex justify-center items-center space-x-1 border p-1 border-gray-200 bg-blue-50 w-full">
-      <div class="w-12">
-        <app-tag v-if="plan.scheduleCompleted" type="success">已完成</app-tag>
-        <app-tag v-if="!plan.scheduleCompleted" type="primary">未完成</app-tag>
-      </div>
-      <div class="grow">
-        <progress-line :value="plan.scheduled || 0" :total="plan.demand || 0" warning-if-overflow />
-      </div>
-      <el-button type="primary" :icon="Check" @click="handleCompleteSchedule" v-if="!plan.scheduleCompleted" :disabled="plan.scheduleCompleted">完成排产</el-button>
-      <el-button type="primary" :icon="Play" @click="handlePendingSchedule" v-if="plan.scheduleCompleted" :disabled="!plan.scheduleCompleted">继续排产</el-button>
-    </div>
-
     <app-panel title="排产列表" :isLoading="isLoading" class="flex-1">
       <template #buttons>
         <el-button type="primary" :icon="AddOne" @click="handleNew" :disabled="!canSchedule">新建排产</el-button>
@@ -23,21 +9,31 @@
       <div class="space-y-2">
         <el-table  row-key="id" border :data="schedules" highlight-current-row show-overflow-tooltip @row-click="handleSelectSchedule" :row-class-name="getRowClassName">
           <el-table-column label="#" prop="id" width="60" align="center"/>
-          <el-table-column label="工厂" prop="factory.shortName" width="150"  v-slot="{row}">
+          <el-table-column label="工厂" prop="factory.shortName" width="120"  v-slot="{row}">
             <span class="font-semibold text-blue-500">{{ row.factory?.shortName || '-' }}</span>
           </el-table-column>
           <el-table-column label="工厂交期" prop="deliveryDate" width="120" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-          <el-table-column label="面料到场" prop="fabricArrivalDate" width="120" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-          <el-table-column label="排产数量" prop="quantity" width="120" align="right" v-slot="{row}">
-            <span class="font-semibold text-orange-600">{{ row.quantity || 0 }}</span>
+          <el-table-column label="面料到场" prop="fabricArrivalDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="排产数量" prop="quantity" width="80" align="right" v-slot="{row}">
+            <span class="font-semibold text-orange-600">{{ utils.formatter.number(row.quantity || 0) }}</span>
           </el-table-column>
-          <el-table-column label="加工单价" width="120" align="right" v-slot="{row}">
+          <el-table-column label="加工单价" width="100" align="right" v-slot="{row}">
             <span class="text-orange-600">{{ row.unitPrice ? formatMoney(row.unitPrice, row.currency) : '-' }}</span>
           </el-table-column>
           <el-table-column label="总金额" width="120" align="right" v-slot="{row}">
             <span class="font-bold text-orange-600">{{ row.totalAmount ? formatMoney(row.totalAmount, row.currency) : '-' }}</span>
           </el-table-column>
-          <el-table-column label="合同状态" prop="contractStatus" width="120" align="center" :formatter="appGridFormatter.dict(SysDictionary.ProductionScheduleContractStatus)" />
+          <el-table-column label="齐料日" prop="materialReadyDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="放料日" prop="materialReleaseDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="开裁日" prop="actualCuttingDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="投产日" prop="productionStartDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="日产量（第一周）" prop="firstWeekCapacity" width="130" align="right" v-slot="{row}">
+            <span>{{ row.firstWeekCapacity ? utils.formatter.number(row.firstWeekCapacity) : '-' }}</span>
+          </el-table-column>
+          <el-table-column label="日产量（第二周）" prop="secondWeekCapacity" width="130" align="right" v-slot="{row}">
+            <span>{{ row.secondWeekCapacity ? utils.formatter.number(row.secondWeekCapacity) : '-' }}</span>
+          </el-table-column>
+          <el-table-column label="合同状态" prop="contractStatus" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.ProductionScheduleContractStatus)" />
           <el-table-column label="操作" width="180" align="center" fixed="right">
             <template #default="{row}">
               <el-button type="primary" :icon="Edit" size="small" @click.stop="handleEdit(row)" :disabled="!canSchedule || !permissions.edit(row)">编辑</el-button>
