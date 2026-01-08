@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.model.dto;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.ProductionPlanVo;
+import com.motiveschina.erp.application.model.vo.ProductionScheduleVo;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -35,6 +36,12 @@ public class ProductionReportDto {
 
     @Schema(description = "生产计划信息", accessMode = Schema.AccessMode.READ_ONLY)
     private ProductionPlanVo plan;
+
+    @Schema(description = "排产ID")
+    private Long scheduleId;
+
+    @Schema(description = "排产信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private ProductionScheduleVo schedule;
 
     @Schema(description = "大货订单ID")
     private Long bulkOrderId;

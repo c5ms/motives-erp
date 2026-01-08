@@ -25,6 +25,7 @@ public class ProductionScheduleService {
     private final FactoryRepository factoryRepository;
     private final ProductionPlanRepository productionPlanRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
+    private final ProductionReportRepository productionReportRepository;
     private final ProductionPlanManager productionPlanManager;
 
     @Transactional(readOnly = true)
@@ -81,7 +82,8 @@ public class ProductionScheduleService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteSchedule(Long id) {
         var schedule = productionScheduleRepository.require(id);
-        AssertionUtils.must(schedule.getContractStatus() == ProductionScheduleContractStatus.PENDING, ProductionPlan.CANNOT_DELETE_SCHEDULE);
+        List<ProductionReport> reports = productionReportRepository.findByScheduleId(id);
+        AssertionUtils.must(schedule.getContractStatus() == ProductionScheduleContractStatus.PENDING && reports.isEmpty(), "已签合同或存在日报的排产记录不能删除");
         productionPlanManager.deleteSchedule(schedule);
     }
 

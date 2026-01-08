@@ -73,6 +73,11 @@ public class ProductionReportService {
                 dto.getFactoryId()
             ).orElseGet(() -> ProductionReport.create(dto.getReportDate(), plan, factory)));
 
+        if (dto.getScheduleId() != null) {
+            var schedule = productionScheduleRepository.require(dto.getScheduleId());
+            report.withSchedule(schedule);
+        }
+
         report.withReportDate(dto.getReportDate())
             .withRemark(dto.getRemark())
             .withMaterialReleaseDate(dto.getMaterialReleaseDate())

@@ -17,4 +17,7 @@ public interface ProductionReportRepository extends DomainRepository<ProductionR
 
     Optional<ProductionReport> findByPlanIdAndReportDateAndFactoryId(@Param("planId") Long planId, @Param("reportDate") LocalDate reportDate, @Param("factoryId") Long factoryId);
 
+    List<ProductionReport> findByScheduleId(Long scheduleId);
+
+
 }

@@ -4,8 +4,6 @@ import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.ErrorCode;
-import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -27,7 +25,6 @@ import java.util.stream.Collectors;
 @Setter(AccessLevel.PROTECTED)
 @FieldNameConstants
 public class ProductionPlan extends AbstractDomainRoot {
-    public static final ErrorCode CANNOT_DELETE_SCHEDULE = SimpleErrorCode.of("CANNOT_DELETE_SCHEDULE", "已签合同的排产记录不能删除");
 
     /**
      * 大货订单

@@ -40,6 +40,13 @@ public class ProductionReport extends AbstractDomainRoot {
     private ProductionPlan plan;
 
     /**
+     * 排产
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "schedule_id", nullable = false)
+    private ProductionSchedule schedule;
+
+    /**
      * 大货订单ID
      */
     @Column(name = "bulk_order_id", nullable = false)
@@ -321,6 +328,17 @@ public class ProductionReport extends AbstractDomainRoot {
      */
     public ProductionReport withPackagingQuantity(Integer packagingQuantity) {
         this.packagingQuantity = packagingQuantity;
+        return this;
+    }
+
+    /**
+     * 设置排产
+     *
+     * @param schedule 排产
+     * @return 生产日报
+     */
+    public ProductionReport withSchedule(ProductionSchedule schedule) {
+        this.schedule = schedule;
         return this;
     }
 

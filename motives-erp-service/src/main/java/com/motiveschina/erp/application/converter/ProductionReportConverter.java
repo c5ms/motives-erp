@@ -40,11 +40,14 @@ public class ProductionReportConverter {
         var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
         var customerConverter = SpringUtil.getBean(CustomerConverter.class);
         var factoryConverter = SpringUtil.getBean(com.motiveschina.erp.application.converter.FactoryConverter.class);
+        var productionScheduleConverter = SpringUtil.getBean(ProductionScheduleConverter.class);
         return ProductionReportDto.builder()
             .id(report.getId())
             .reportDate(report.getReportDate())
             .planId(report.getPlan() != null ? report.getPlan().getId() : null)
             .plan(toPlanVo(report.getPlan()))
+            .scheduleId(report.getSchedule() != null ? report.getSchedule().getId() : null)
+            .schedule(productionScheduleConverter.toVo(report.getSchedule() != null ? report.getSchedule().getId() : null).orElse(null))
             .bulkOrderId(report.getBulkOrderId())
             .bulkOrder(bulkOrderConverter.toVo(report.getBulkOrderId()).orElse(null))
             .contractId(report.getContractId())
