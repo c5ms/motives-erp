@@ -66,12 +66,6 @@ public class ProductionSchedule {
     private LocalDate deliveryDate;
 
     /**
-     * 主面料到场日
-     */
-    @Column(name = "fabric_arrival_date")
-    private LocalDate fabricArrivalDate;
-
-    /**
      * 首周日产能
      */
     @Column(name = "first_week_capacity")
@@ -193,9 +187,8 @@ public class ProductionSchedule {
         return this;
     }
 
-    public ProductionSchedule withTimeLimitation(LocalDate deliveryDate, LocalDate fabricArrivalDate) {
+    public ProductionSchedule withDeliveryDate(LocalDate deliveryDate) {
         this.deliveryDate = deliveryDate;
-        this.fabricArrivalDate = fabricArrivalDate;
         return this;
     }
 

@@ -51,7 +51,7 @@ public class ProductionScheduleService {
 
         schedule.withPlan(plan)
             .withFactory(factory)
-            .withTimeLimitation(dto.getDeliveryDate(), dto.getFabricArrivalDate())
+            .withDeliveryDate(dto.getDeliveryDate())
             .withActualCuttingDate(dto.getActualCuttingDate())
             .withMaterialReadyDate(dto.getMaterialReadyDate())
             .withMaterialReleaseDate(dto.getMaterialReleaseDate())

@@ -36,7 +36,6 @@
             <span v-else class="text-gray-400">-</span>
           </el-table-column>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="工厂交期" prop="deliveryDate" width="100"/>
-          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="主面料到场日" prop="fabricArrivalDate" width="120"/>
           <el-table-column align="right" label="加工费单价" prop="unitPrice" width="120" v-slot="{row}">
             <span v-if="row.unitPrice != null && row.currency">{{ utils.formatter.money(row.unitPrice, {currency: row.currency}) }}</span>
             <span v-else-if="row.unitPrice != null">{{ utils.formatter.number(row.unitPrice, {digits: 2}) }}</span>

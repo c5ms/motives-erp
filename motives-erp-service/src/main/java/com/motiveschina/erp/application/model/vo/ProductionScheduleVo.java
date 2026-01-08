@@ -25,9 +25,6 @@ public class ProductionScheduleVo {
     @Schema(description = "交期")
     private LocalDate deliveryDate;
 
-    @Schema(description = "主面料到场日")
-    private LocalDate fabricArrivalDate;
-
     @Schema(description = "实际裁剪日")
     private LocalDate actualCuttingDate;
 

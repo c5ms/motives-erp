@@ -226,14 +226,12 @@ public class DevController {
             }
             var factory = factories.get(factoryIndex);
             var deliveryDate = today.plusDays(30 + random.nextInt(60));
-            var fabricArrivalDate = deliveryDate.minusDays(7 + random.nextInt(14));
             var currency = currencies.get(random.nextInt(currencies.size()));
             var unitPrice = BigDecimal.valueOf(10 + random.nextDouble() * 50).setScale(2, java.math.RoundingMode.HALF_UP);
             var scheduleDto = ProductionScheduleDto.builder()
                 .planId(planId)
                 .factoryId(factory.getId())
                 .deliveryDate(deliveryDate)
-                .fabricArrivalDate(fabricArrivalDate)
                 .currency(currency)
                 .unitPrice(unitPrice)
                 .items(plan.getItems().stream().map(planItem -> {

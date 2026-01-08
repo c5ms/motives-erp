@@ -21,9 +21,6 @@
             <el-descriptions-item label="工厂交期">
               {{ schedule.deliveryDate ? utils.formatter.date(schedule.deliveryDate, SystemFormats.date) : '-' }}
             </el-descriptions-item>
-            <el-descriptions-item label="主面料到场日">
-              {{ schedule.fabricArrivalDate ? utils.formatter.date(schedule.fabricArrivalDate, SystemFormats.date) : '-' }}
-            </el-descriptions-item>
             <el-descriptions-item label="加工数量">{{ utils.formatter.number(schedule.quantity || 0) }}</el-descriptions-item>
             <el-descriptions-item label="加工费单价">
               {{ schedule.unitPrice && schedule.currency ? utils.formatter.money(schedule.unitPrice, {currency: schedule.currency}) : '-' }}

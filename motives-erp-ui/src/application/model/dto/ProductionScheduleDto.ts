@@ -11,7 +11,6 @@ export default interface ProductionScheduleDto {
   bulkOrder?: BulkOrderVo;
   quantity?: number;
   deliveryDate?: string;
-  fabricArrivalDate?: string;
   actualCuttingDate?: string;
   materialReadyDate?: string;
   materialReleaseDate?: string;
