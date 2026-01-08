@@ -19,9 +19,6 @@
               <el-form-item label="加工合同号">
                 <span>{{ productionSettlementDetail?.productionContractNo || '-' }}</span>
               </el-form-item>
-              <el-form-item label="自定义合同号">
-                <span>{{ productionSettlementDetail?.productionCustomContractNo || '-' }}</span>
-              </el-form-item>
               <el-form-item label="工厂">
                 <span>{{ productionSettlementDetail?.factory?.shortName || productionSettlementDetail?.factory?.name || '-' }}</span>
               </el-form-item>

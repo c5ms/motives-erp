@@ -30,7 +30,6 @@
             </div>
           </el-table-column>
           <el-table-column label="加工合同号" prop="productionContractNo" width="140"/>
-          <el-table-column label="自定义合同号" prop="productionCustomContractNo" width="140"/>
           <el-table-column label="工厂" width="140">
             <template #default="{row}">
               {{ row.factory?.shortName || row.factory?.name || '-' }}
