@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.ProductionScheduleConverter;
+import com.motiveschina.erp.application.model.command.UpdateScheduleProductionInfoCommand;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionScheduleQuery;
 import com.motiveschina.erp.application.service.ProductionScheduleService;
@@ -17,7 +18,6 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -68,14 +68,12 @@ public class ProductionScheduleController {
         return productionScheduleConverter.toDto(id);
     }
 
-    @Operation(summary = "更新产能和开剪日")
-    @PostMapping("productionSchedule.updateScheduleCapacityAndCuttingDate")
+    @Operation(summary = "更新排产生产信息")
+    @PostMapping("productionSchedule.updateScheduleProductionInfo")
     @Transactional(rollbackFor = Exception.class)
-    public ProductionScheduleDto updateScheduleCapacityAndCuttingDate(@Parameter(description = "排产记录ID") @RequestParam Long id,
-                                                         @Parameter(description = "实际裁剪日") @RequestParam(required = false) LocalDate actualCuttingDate,
-                                                         @Parameter(description = "首周日产能") @RequestParam(required = false) Integer firstWeekCapacity,
-                                                         @Parameter(description = "次周日产能") @RequestParam(required = false) Integer secondWeekCapacity) {
-        var schedule = productionScheduleService.updateScheduleCapacityAndCuttingDate(id, actualCuttingDate, firstWeekCapacity, secondWeekCapacity);
+    public ProductionScheduleDto updateScheduleProductionInfo(@Parameter(description = "排产记录ID") @RequestParam Long id,
+                                                               @Valid @RequestBody UpdateScheduleProductionInfoCommand command) {
+        var schedule = productionScheduleService.updateScheduleProductionInfo(id, command);
         return productionScheduleConverter.toDto(schedule);
     }
 

@@ -13,6 +13,9 @@ export default interface ProductionScheduleDto {
   deliveryDate?: string;
   fabricArrivalDate?: string;
   actualCuttingDate?: string;
+  materialReadyDate?: string;
+  materialReleaseDate?: string;
+  productionStartDate?: string;
   firstWeekCapacity?: number;
   secondWeekCapacity?: number;
   unitPrice?: number;

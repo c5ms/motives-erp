@@ -22,20 +22,18 @@ const productionScheduleApi = {
   getById(id: number) {
     return http.get<ProductionScheduleDto>(`productionSchedule.getById?id=${id}`);
   },
-  updateScheduleCapacityAndCuttingDate(id: number, actualCuttingDate?: string, firstWeekCapacity?: number, secondWeekCapacity?: number) {
-    const params = new URLSearchParams();
-    params.append('id', id.toString());
-    if (actualCuttingDate) {
-      params.append('actualCuttingDate', actualCuttingDate);
-    }
-    if (firstWeekCapacity != null) {
-      params.append('firstWeekCapacity', firstWeekCapacity.toString());
-    }
-    if (secondWeekCapacity != null) {
-      params.append('secondWeekCapacity', secondWeekCapacity.toString());
-    }
-    return http.post<ProductionScheduleDto>(`productionSchedule.updateScheduleCapacityAndCuttingDate?${params.toString()}`);
+  updateScheduleProductionInfo(id: number, command: UpdateScheduleProductionInfoCommand) {
+    return http.post<ProductionScheduleDto>(`productionSchedule.updateScheduleProductionInfo?id=${id}`, command);
   }
 };
+
+export interface UpdateScheduleProductionInfoCommand {
+  actualCuttingDate?: string;
+  materialReadyDate?: string;
+  materialReleaseDate?: string;
+  productionStartDate?: string;
+  firstWeekCapacity?: number;
+  secondWeekCapacity?: number;
+}
 
 export default productionScheduleApi;

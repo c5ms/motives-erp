@@ -91,6 +91,24 @@ public class ProductionSchedule {
     private LocalDate actualCuttingDate;
 
     /**
+     * 齐料日
+     */
+    @Column(name = "material_ready_date")
+    private LocalDate materialReadyDate;
+
+    /**
+     * 放料日
+     */
+    @Column(name = "material_release_date")
+    private LocalDate materialReleaseDate;
+
+    /**
+     * 投产日
+     */
+    @Column(name = "production_start_date")
+    private LocalDate productionStartDate;
+
+    /**
      * 加工单价
      */
     @Column(name = "unit_price", precision = 18, scale = 8)
@@ -200,6 +218,21 @@ public class ProductionSchedule {
 
     public ProductionSchedule withSecondWeekCapacity(Integer secondWeekCapacity) {
         this.secondWeekCapacity = secondWeekCapacity;
+        return this;
+    }
+
+    public ProductionSchedule withMaterialReadyDate(LocalDate materialReadyDate) {
+        this.materialReadyDate = materialReadyDate;
+        return this;
+    }
+
+    public ProductionSchedule withMaterialReleaseDate(LocalDate materialReleaseDate) {
+        this.materialReleaseDate = materialReleaseDate;
+        return this;
+    }
+
+    public ProductionSchedule withProductionStartDate(LocalDate productionStartDate) {
+        this.productionStartDate = productionStartDate;
         return this;
     }
 

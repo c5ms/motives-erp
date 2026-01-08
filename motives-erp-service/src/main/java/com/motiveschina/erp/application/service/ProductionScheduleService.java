@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.service;
 
 import cn.hutool.core.collection.CollectionUtil;
+import com.motiveschina.erp.application.model.command.UpdateScheduleProductionInfoCommand;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionScheduleQuery;
 import com.motiveschina.erp.application.service.manager.ProductionPlanManager;
@@ -13,7 +14,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -53,6 +53,9 @@ public class ProductionScheduleService {
             .withFactory(factory)
             .withTimeLimitation(dto.getDeliveryDate(), dto.getFabricArrivalDate())
             .withActualCuttingDate(dto.getActualCuttingDate())
+            .withMaterialReadyDate(dto.getMaterialReadyDate())
+            .withMaterialReleaseDate(dto.getMaterialReleaseDate())
+            .withProductionStartDate(dto.getProductionStartDate())
             .withFirstWeekCapacity(dto.getFirstWeekCapacity())
             .withSecondWeekCapacity(dto.getSecondWeekCapacity())
             .withUnitPrice(dto.getUnitPrice(), dto.getCurrency());
@@ -98,14 +101,17 @@ public class ProductionScheduleService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionSchedule updateScheduleCapacityAndCuttingDate(Long id, LocalDate actualCuttingDate, Integer firstWeekCapacity, Integer secondWeekCapacity) {
+    public ProductionSchedule updateScheduleProductionInfo(Long id, UpdateScheduleProductionInfoCommand command) {
         var schedule = productionScheduleRepository.require(id);
-        schedule.withActualCuttingDate(actualCuttingDate);
-        if (firstWeekCapacity != null) {
-            schedule.withFirstWeekCapacity(firstWeekCapacity);
+        schedule.withActualCuttingDate(command.getActualCuttingDate());
+        schedule.withMaterialReadyDate(command.getMaterialReadyDate());
+        schedule.withMaterialReleaseDate(command.getMaterialReleaseDate());
+        schedule.withProductionStartDate(command.getProductionStartDate());
+        if (command.getFirstWeekCapacity() != null) {
+            schedule.withFirstWeekCapacity(command.getFirstWeekCapacity());
         }
-        if (secondWeekCapacity != null) {
-            schedule.withSecondWeekCapacity(secondWeekCapacity);
+        if (command.getSecondWeekCapacity() != null) {
+            schedule.withSecondWeekCapacity(command.getSecondWeekCapacity());
         }
         return productionScheduleRepository.save(schedule);
     }

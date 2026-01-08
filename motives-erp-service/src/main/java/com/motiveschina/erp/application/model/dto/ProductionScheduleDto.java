@@ -51,6 +51,15 @@ public class ProductionScheduleDto {
     @Schema(description = "实际裁剪日")
     private LocalDate actualCuttingDate;
 
+    @Schema(description = "齐料日")
+    private LocalDate materialReadyDate;
+
+    @Schema(description = "放料日")
+    private LocalDate materialReleaseDate;
+
+    @Schema(description = "投产日")
+    private LocalDate productionStartDate;
+
     @Schema(description = "首周日产能")
     private Integer firstWeekCapacity;
 

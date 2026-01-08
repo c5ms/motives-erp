@@ -7,7 +7,7 @@
       <div v-if="schedule" class="space-y-4">
         <div>
           <div class="text-sm font-medium text-gray-700 mb-2">基本信息</div>
-          <el-descriptions :column="3" border class="schedule-descriptions">
+          <el-descriptions :column="3" border>
             <el-descriptions-item label="排产ID">{{ schedule.id }}</el-descriptions-item>
             <el-descriptions-item label="加工厂">{{ schedule.factory?.shortName || '-' }}</el-descriptions-item>
             <el-descriptions-item label="订单编号">
@@ -45,10 +45,25 @@
         </div>
         <div>
           <div class="text-sm font-medium text-gray-700 mb-2">生产信息</div>
-          <el-descriptions :column="3" border class="schedule-descriptions">
+          <el-descriptions :column="3" border>
+            <el-descriptions-item label="齐料日">
+              <div class="schedule-date-picker-wrapper">
+                <el-date-picker v-model="scheduleEditor.data.materialReadyDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择齐料日" :disabled="!canEdit" class="schedule-date-picker" style="width: 200px;"/>
+              </div>
+            </el-descriptions-item>
+            <el-descriptions-item label="放料日">
+              <div class="schedule-date-picker-wrapper">
+                <el-date-picker v-model="scheduleEditor.data.materialReleaseDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择放料日" :disabled="!canEdit" class="schedule-date-picker" style="width: 200px;"/>
+              </div>
+            </el-descriptions-item>
             <el-descriptions-item label="开裁日">
               <div class="schedule-date-picker-wrapper">
                 <el-date-picker v-model="scheduleEditor.data.actualCuttingDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择实际裁剪日" :disabled="!canEdit" class="schedule-date-picker" style="width: 200px;"/>
+              </div>
+            </el-descriptions-item>
+            <el-descriptions-item label="投产日">
+              <div class="schedule-date-picker-wrapper">
+                <el-date-picker v-model="scheduleEditor.data.productionStartDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择投产日" :disabled="!canEdit" class="schedule-date-picker" style="width: 200px;"/>
               </div>
             </el-descriptions-item>
             <el-descriptions-item label="日产量（第一周）">
@@ -166,7 +181,7 @@ const props = defineProps<{
 const schedule = ref<ProductionScheduleDto | null>(null);
 const plan = ref<ProductionPlanDto | null>(null);
 const scheduleLoading = useLoading();
-const scheduleEditor = useDataEditor<ProductionScheduleDto & {actualCuttingDate?: string; firstWeekCapacity?: number; secondWeekCapacity?: number}>();
+const scheduleEditor = useDataEditor<ProductionScheduleDto & {actualCuttingDate?: string; materialReadyDate?: string; materialReleaseDate?: string; productionStartDate?: string; firstWeekCapacity?: number; secondWeekCapacity?: number}>();
 const reportLoading = useLoading();
 const reports = ref<ProductionReportDto[]>([]);
 const isRandomFilling = ref(false);
@@ -189,6 +204,9 @@ const loadSchedule = async () => {
       scheduleEditor.edit({
         ...scheduleData,
         actualCuttingDate: scheduleData.actualCuttingDate,
+        materialReadyDate: scheduleData.materialReadyDate,
+        materialReleaseDate: scheduleData.materialReleaseDate,
+        productionStartDate: scheduleData.productionStartDate,
         firstWeekCapacity: scheduleData.firstWeekCapacity,
         secondWeekCapacity: scheduleData.secondWeekCapacity
       });
@@ -211,11 +229,16 @@ const handleSaveSchedule = async () => {
   if (!schedule.value) return;
   try {
     scheduleEditor.startWriting();
-    const updated = await productionScheduleApi.updateScheduleCapacityAndCuttingDate(
+    const updated = await productionScheduleApi.updateScheduleProductionInfo(
       props.scheduleId,
-      scheduleEditor.data.actualCuttingDate || undefined,
-      scheduleEditor.data.firstWeekCapacity,
-      scheduleEditor.data.secondWeekCapacity
+      {
+        actualCuttingDate: scheduleEditor.data.actualCuttingDate || undefined,
+        materialReadyDate: scheduleEditor.data.materialReadyDate || undefined,
+        materialReleaseDate: scheduleEditor.data.materialReleaseDate || undefined,
+        productionStartDate: scheduleEditor.data.productionStartDate || undefined,
+        firstWeekCapacity: scheduleEditor.data.firstWeekCapacity,
+        secondWeekCapacity: scheduleEditor.data.secondWeekCapacity
+      }
     );
     if (updated) {
       schedule.value = updated;

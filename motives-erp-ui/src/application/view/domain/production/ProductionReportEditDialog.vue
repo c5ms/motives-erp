@@ -7,7 +7,7 @@
             <el-date-picker v-model="reportEditor.data.reportDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日报日期" :disabled="reportEditor.isEdit || !canEdit" class="report-form-input" style="width: 200px;"/>
           </el-form-item>
           <el-form-item label="工厂" prop="factoryId" :rules="[{required: true, message: '请选择工厂', trigger: 'change'}]">
-            <el-select v-model="reportEditor.data.factoryId" placeholder="请选择工厂" :disabled="reportEditor.isEdit || !canEdit" class="report-form-input">
+            <el-select v-model="reportEditor.data.factoryId" placeholder="请选择工厂" :disabled="true" class="report-form-input">
               <el-option v-for="factory in availableFactories" :key="factory.id" :label="factory.shortName" :value="factory.id"/>
             </el-select>
           </el-form-item>
@@ -21,12 +21,6 @@
           </el-form-item>
           <el-form-item label="B品数量" prop="defectiveQuantity">
             <el-input-number v-model="reportEditor.data.defectiveQuantity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入B品数量" class="report-form-input"/>
-          </el-form-item>
-          <el-form-item label="放料日期" prop="materialReleaseDate">
-            <el-date-picker v-model="reportEditor.data.materialReleaseDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择放料日期" :disabled="!canEdit" class="report-form-input" style="width: 200px;"/>
-          </el-form-item>
-          <el-form-item label="投产日期" prop="productionStartDate">
-            <el-date-picker v-model="reportEditor.data.productionStartDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择投产日期" :disabled="!canEdit" class="report-form-input" style="width: 200px;"/>
           </el-form-item>
           <el-form-item label="生产班组" prop="productionTeam">
             <el-input v-model="reportEditor.data.productionTeam" :disabled="!canEdit" placeholder="请输入生产班组" maxlength="50" class="report-form-input"/>
@@ -193,16 +187,14 @@ const handleDelete = async () => {
 };
 
 const openNew = () => {
-  reportEditor.edit({
-    reportDate: dayjs().format('YYYY-MM-DD'),
-    planId: props.plan.id,
-    factoryId: props.availableFactories[0]?.id,
-    selectedColor: undefined,
-    quantity: 0,
-    defectiveQuantity: 0,
-    materialReleaseDate: undefined,
-    productionStartDate: undefined,
-    productionTeam: undefined,
+    reportEditor.edit({
+      reportDate: dayjs().format('YYYY-MM-DD'),
+      planId: props.plan.id,
+      factoryId: props.availableFactories[0]?.id,
+      selectedColor: undefined,
+      quantity: 0,
+      defectiveQuantity: 0,
+      productionTeam: undefined,
     registeredCount: 0,
     attendanceCount: 0,
     cuttingQuantity: 0,
