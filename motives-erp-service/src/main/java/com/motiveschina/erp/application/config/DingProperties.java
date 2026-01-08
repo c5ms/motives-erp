@@ -11,5 +11,5 @@ public class DingProperties {
 
     private String clientId;
     private String clientSecret;
-    private Map<String, String> processMap;
+    private DingApprovalProcess process;
 }

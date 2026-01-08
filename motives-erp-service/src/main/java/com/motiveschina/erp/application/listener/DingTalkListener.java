@@ -1,10 +1,11 @@
-package com.motiveschina.erp.application.config;
+package com.motiveschina.erp.application.listener;
 
 
 import com.alibaba.fastjson.JSONObject;
 import com.dingtalk.open.app.api.OpenDingTalkStreamClientBuilder;
 import com.dingtalk.open.app.api.security.AuthClientCredential;
 import com.dingtalk.open.app.stream.protocol.event.EventAckStatus;
+import com.motiveschina.erp.application.config.DingProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;

@@ -26,7 +26,6 @@ public class SettlementManager {
     private final SettlementRepository settlementRepository;
 
 
-    @Transactional(rollbackFor = Exception.class)
     public void generatePurchaseSettlement(PurchaseContract contract) {
         AssertionUtils.must(contract != null && contract.getId() != null, Settlement.SETTLEMENT_ERROR);
         //判断是否已经生成过结算项
@@ -41,7 +40,6 @@ public class SettlementManager {
         settlementRepository.save(settlement);
     }
 
-    @Transactional(rollbackFor = Exception.class)
     public void generateProductionSettlement(ProductionContract contract) {
         AssertionUtils.must(contract != null && contract.getId() != null, Settlement.SETTLEMENT_ERROR);
         //判断是否已经生成过结算项
@@ -57,7 +55,6 @@ public class SettlementManager {
     }
 
 
-    @Transactional(rollbackFor = Exception.class)
     public void invalidatePurchaseSettlement(PurchaseContract contract) {
       var settlement = settlementRepository.findByPurchaseId(contract.getId());
            if(settlement.isPresent()) {
@@ -140,7 +137,6 @@ public class SettlementManager {
         return settlement;
     }
 
-    @Transactional(rollbackFor = Exception.class)
     public void invalidateProductionSettlement(ProductionContract contract) {
         var settlement = settlementRepository.findByPurchaseId(contract.getId());
         if(settlement.isPresent()) {

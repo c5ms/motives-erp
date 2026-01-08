@@ -3,6 +3,7 @@
     <div class="border-b border-b-gray-200 p-2 min-h-11 bg-gray-100 flex justify-between items-center">
       <div class="text-sm font-semibold  truncate">{{ contract.no  }}</div>
       <div class="flex items-center gap-1">
+        <el-button :disabled="!canReview" :icon="Check" circle  type="warning" @click.stop="handleReview"/>
         <el-button :icon="Copy" circle  type="primary" @click.stop="handleCopy"/>
         <el-button :disabled="!canDelete" :icon="Delete" circle  type="danger" @click.stop="handleDelete"/>
       </div>
@@ -61,7 +62,7 @@
 
 <script lang="ts" setup>
 import {computed} from "vue";
-import {Copy, Delete} from "@icon-park/vue-next";
+import {Check, Copy, Delete} from "@icon-park/vue-next";
 import type {PurchaseContractDto} from '@/application/model/dto/PurchaseContractDto.ts';
 import PurchaseContractService from "@/application/service/PurchaseContractService.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
@@ -78,9 +79,11 @@ const emits = defineEmits<{
   click: [contract: PurchaseContractDto];
   delete: [contract: PurchaseContractDto];
   copy: [contract: PurchaseContractDto];
+  review: [contract: PurchaseContractDto];
 }>();
 
 const canDelete = computed(() => PurchaseContractService.canDelete(props.contract));
+const canReview = computed(() => PurchaseContractService.canReview(props.contract));
 
 const handleClick = () => {
   emits('click', props.contract);
@@ -92,6 +95,10 @@ const handleDelete = () => {
 
 const handleCopy = () => {
   emits('copy', props.contract);
+};
+
+const handleReview = () => {
+  emits('review', props.contract);
 };
 </script>
 

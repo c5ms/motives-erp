@@ -22,7 +22,6 @@ public class DingJob {
 
 
    // @Scheduled(fixedRate = 1000*60*5)
-    @Transactional(rollbackFor = Exception.class)
     public void refreshApproval() {
         log.info("开始刷新钉钉审批");
         try {

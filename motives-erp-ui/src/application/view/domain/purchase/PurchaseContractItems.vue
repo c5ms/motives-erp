@@ -128,10 +128,14 @@ const props = defineProps<{
 
 const permissions = {
   add() {
-    return props.contractStatus === PurchaseContractStatus.DRAFT.name || props.contractStatus === PurchaseContractStatus.REVOKED.name;
+    return props.contractStatus === PurchaseContractStatus.DRAFT.name 
+      || props.contractStatus === PurchaseContractStatus.REVOKED.name 
+      || props.contractStatus === PurchaseContractStatus.REFUSE.name;
   },
   delete(item: PurchaseContractItemDto) {
-    return (props.contractStatus === PurchaseContractStatus.DRAFT.name || props.contractStatus === PurchaseContractStatus.REVOKED.name) && !!item.id;
+    return (props.contractStatus === PurchaseContractStatus.DRAFT.name 
+      || props.contractStatus === PurchaseContractStatus.REVOKED.name 
+      || props.contractStatus === PurchaseContractStatus.REFUSE.name) && !!item.id;
   }
 }
 

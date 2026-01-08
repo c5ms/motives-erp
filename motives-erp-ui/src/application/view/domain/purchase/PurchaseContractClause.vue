@@ -10,13 +10,13 @@
       </template>
       <el-form ref="contractForm" :model="contractDetail.data" class="pr-4">
         <el-form-item prop="clauseId">
-          <clause-select :disabled="!contractDetail.isEditing"
+          <clause-select :disabled="!contractDetail.isEditing || permissions.isReviewStatus()"
                          :type="ClauseType.PURCHASE_CONTRACT.name"
                          v-model="contractDetail.data.clauseId"
                          @change="handleClauseChange"/>
         </el-form-item>
         <el-form-item label="" prop="clauseContent">
-          <div class="h-156 w-full" v-if="contractDetail.isEditing">
+          <div class="h-156 w-full" v-if="contractDetail.isEditing && !permissions.isReviewStatus()">
             <rich-text-editor v-model="contractDetail.data.clauseContent"/>
           </div>
           <div v-else class="h-auto border border-gray-200 w-full rounded bg-gray-50 overflow-auto p-2">
@@ -41,6 +41,7 @@ import RichTextEditor from "@/application/view/common/RichTextEditor.vue";
 import AppHtmlRender from "@/framework/component/AppHtmlRender.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import PurchaseContractService from "@/application/service/PurchaseContractService.ts";
+import PurchaseContractStatus from "@/application/model/enums/PurchaseContractStatus.ts";
 import type {FormInstance} from "element-plus";
 import type ClauseVo from "@/application/model/vo/ClauseVo.ts";
 import ClauseType from "@/application/model/enums/ClauseType.ts";
@@ -60,6 +61,9 @@ const permissions = {
   },
   edit() {
     return PurchaseContractService.canEdit(contractDetail.data!);
+  },
+  isReviewStatus() {
+    return contractDetail.data?.status === PurchaseContractStatus.REVIEW.name;
   }
 }
 

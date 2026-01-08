@@ -4,7 +4,9 @@ import com.motiveschina.erp.application.model.dto.PurchaseContractDto;
 import com.motiveschina.erp.application.model.dto.PurchaseContractItemFeeDto;
 import com.motiveschina.erp.application.model.query.PurchaseContractQuery;
 import com.motiveschina.erp.application.service.infrastructure.FileManager;
+import com.motiveschina.erp.application.service.manager.ApprovalFormComponentManager;
 import com.motiveschina.erp.application.service.manager.SettlementManager;
+import com.motiveschina.erp.application.service.support.DingClient;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.clause.ClauseRepository;
 import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
@@ -44,6 +46,8 @@ public class PurchaseContractService {
     private final PurchaseContractGenerator purchaseContractGenerator;
     private final FileManager fileManager;
     private final SettlementManager settlementManager;
+    private final ApprovalFormComponentManager approvalFormComponentManager;
+    private final DingClient dingClient;
 
     @Transactional(readOnly = true)
     public Page<PurchaseContract> query(PurchaseContractQuery query, Pageable pageable) {
@@ -151,6 +155,15 @@ public class PurchaseContractService {
     }
 
     @Transactional(rollbackFor = Exception.class)
+    public PurchaseContract review(Long id)  {
+        var contract = purchaseContractRepository.require(id);
+        contract.review();
+        approvalFormComponentManager.startPurchaseProcessInstance(contract);
+        purchaseContractRepository.save(contract);
+        return contract;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
     public PurchaseContract submit(Long id) throws Exception {
         var contract = purchaseContractRepository.require(id);
         contract.submit();
@@ -158,7 +171,6 @@ public class PurchaseContractService {
         purchaseContractRepository.save(contract);
 
         adjustContractForSchedules(contract);
-
 
         settlementManager.generatePurchaseSettlement(contract);
         return contract;
@@ -289,7 +301,7 @@ public class PurchaseContractService {
     private void applySchedule(MaterialSchedule schedule, PurchaseContract contract) {
         schedule.signupContract(contract.getId());
         var scheduleStatus = switch (contract.getStatus()) {
-            case DRAFT, REVOKED -> MaterialScheduleStatus.CONTRACT_DRAFT;
+            case DRAFT, REVOKED, REVIEW, REFUSE -> MaterialScheduleStatus.CONTRACT_DRAFT;
             case EFFECTIVE -> MaterialScheduleStatus.CONTRACT_EFFECTIVE;
         };
         schedule.setStatus(scheduleStatus);
@@ -376,7 +388,5 @@ public class PurchaseContractService {
             schedule.getUnitPrice() != null ? schedule.getUnitPrice().toString() : ""
         ));
     }
-
-
 }
 

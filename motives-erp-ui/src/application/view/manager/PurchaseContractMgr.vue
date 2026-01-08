@@ -30,7 +30,8 @@
                                   :contract="contract"
                                   @click="handleOpenContract"
                                   @delete="handleDeleteContract"
-                                  @copy="handleCopyContract"/>
+                                  @copy="handleCopyContract"
+                                  @review="handleReviewContract"/>
         </div>
         <div v-if="contractGrid.rows.length === 0" class="text-center py-12 text-gray-400">
           <el-empty description="暂无采购合同数据"/>
@@ -209,6 +210,22 @@ const handleCopyContract = (contract: PurchaseContractDto) => {
     taxRate: contract.taxRate,
   };
   contractCreator.edit(copyData);
+};
+
+const handleReviewContract = async (contract: PurchaseContractDto) => {
+  if (!PurchaseContractService.canReview(contract)) {
+    Notifier.messageWarning('只有草稿或撤销状态的采购合同可以审批');
+    return;
+  }
+  await Notifier.messageConfirm('确认提交该采购合同进行审批吗？');
+  try {
+    contractGrid.startLoading();
+    await purchaseContractApi.review(contract.id!);
+    Notifier.messageSuccess('采购合同已提交审批');
+    await queryContract();
+  } finally {
+    contractGrid.finishLoading();
+  }
 };
 
 onBackToList(() => queryContract())

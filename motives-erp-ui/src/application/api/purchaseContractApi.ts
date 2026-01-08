@@ -22,6 +22,10 @@ const purchaseContractApi = {
     return http.post(`purchaseContract.delete?id=${id}`)
   },
 
+  review(id: number) {
+    return http.post<PurchaseContractDto>(`purchaseContract.review?id=${id}`)
+  },
+
   submit(id: number) {
     return http.post<PurchaseContractDto>(`purchaseContract.submit?id=${id}`)
   },

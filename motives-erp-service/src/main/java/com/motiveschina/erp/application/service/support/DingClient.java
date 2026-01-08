@@ -13,6 +13,9 @@ import com.dingtalk.api.request.*;
 import com.dingtalk.api.response.*;
 import com.motiveschina.erp.application.config.DingProperties;
 import com.motiveschina.erp.domain.approval.DingApprovalStatus;
+import com.motiveschina.erp.domain.financial.Settlement;
+import com.motiveschina.erp.framework.core.BusinessException;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -160,32 +163,34 @@ public class DingClient {
      * 发起审批实例
      * @param processCode
      * @param originatorUserId
-     * @param deptId
+     * @param deptId 如传其他部门ID,则钉钉显示其他部门信息,如传入的部门ID不存在,则钉钉显示空，但如果审批逻辑为下级主管审批,可能造成数据的错乱指定错误。
      * @param formComponentValues
      * @return
      */
-    public String startProcessInstance(String processCode , String originatorUserId , String deptId ,
+    public String startProcessInstance(String processCode , String originatorUserId , Long deptId ,
                                        List<OapiProcessinstanceCreateRequest.FormComponentValueVo> formComponentValues) {
+        String uuid = UUID.randomUUID().toString();
         try {
-            originatorUserId = "17612670030328591";
-            //todo 后续用户可能更换部门，要考虑什么调用接口时刷新
-            deptId = "933267181";
             var token = getAccessToken();
             OapiProcessinstanceCreateRequest request = new OapiProcessinstanceCreateRequest();
             request.setProcessCode(processCode);
             request.setOriginatorUserId(originatorUserId);
-            request.setDeptId(Long.parseLong(deptId));
+            request.setDeptId(deptId);
             //暂时模拟测试表单参数,后续根据实际参数进行封装
             request.setFormComponentValues(formComponentValues);
             var client = new DefaultDingTalkClient("https://oapi.dingtalk.com/topapi/processinstance/create?access_token=" + token);
+            log.info("{}startProcessInstance request:{}", uuid, JSONUtil.toJsonStr(request));
             OapiProcessinstanceCreateResponse response = client.execute(request, token);
+            log.info("{}startProcessInstance response:{}", uuid, JSONUtil.toJsonStr(response));
             if (!response.isSuccess()) {
-                throw new DingClientException("发起钉钉审批实例失败: " + response.getErrmsg(), null);
+                //todo 接入钉钉通知异常情况
+               throw BusinessException.of("钉钉审批发起失败,请联系信息中心排查");
             }
             return response.getProcessInstanceId();
         } catch (Exception e) {
-            log.error("发起钉钉审批实例失败", e);
-            throw new DingClientException("发起钉钉审批实例失败", e);
+            //todo 接入钉钉通知异常情况
+            log.info("startProcessInstance发起钉钉审批实例失败", e);
+            throw BusinessException.of("钉钉审批发起失败,请联系信息中心排查");
         }
     }
 
@@ -454,7 +459,7 @@ public class DingClient {
      * @param name
      * @return
      */
-    private static OapiProcessinstanceCreateRequest.FormComponentValueVo buildTextComponent(
+    public static OapiProcessinstanceCreateRequest.FormComponentValueVo buildTextComponent(
         String value, String name) {
         OapiProcessinstanceCreateRequest.FormComponentValueVo component = new OapiProcessinstanceCreateRequest.FormComponentValueVo();
         component.setName(name);
@@ -468,7 +473,7 @@ public class DingClient {
      * @param name
      * @return
      */
-    private static OapiProcessinstanceCreateRequest.FormComponentValueVo buildMultiSelectComponent(
+    public static OapiProcessinstanceCreateRequest.FormComponentValueVo buildMultiSelectComponent(
         List<String> selectValues, String name) {
         OapiProcessinstanceCreateRequest.FormComponentValueVo component = new OapiProcessinstanceCreateRequest.FormComponentValueVo();
         component.setName(name);
@@ -482,7 +487,7 @@ public class DingClient {
      * @param name 组件名称
      * @return 附件组件
      */
-    private static OapiProcessinstanceCreateRequest.FormComponentValueVo buildAttachmentComponent(
+    public static OapiProcessinstanceCreateRequest.FormComponentValueVo buildAttachmentComponent(
         List<Map<String, String>> attachmentList, String name) {
         OapiProcessinstanceCreateRequest.FormComponentValueVo component = new OapiProcessinstanceCreateRequest.FormComponentValueVo();
         component.setName(name);

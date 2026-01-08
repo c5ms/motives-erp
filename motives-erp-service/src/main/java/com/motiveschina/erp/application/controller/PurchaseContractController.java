@@ -62,6 +62,13 @@ public class PurchaseContractController {
             .map(purchaseContractConverter::toSimpleDto);
     }
 
+    @Operation(summary = "审核")
+    @PostMapping("purchaseContract.review")
+    public PurchaseContractDto review(@Parameter(description = "ID") @RequestParam Long id) {
+        var contract = purchaseContractService.review(id);
+        return purchaseContractConverter.toDto(contract);
+    }
+
     @Operation(summary = "提交")
     @PostMapping("purchaseContract.submit")
     public PurchaseContractDto submit(@Parameter(description = "ID") @RequestParam Long id) throws Exception {

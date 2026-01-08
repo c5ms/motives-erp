@@ -62,7 +62,7 @@ public class DingApprovalService {
     public DingApproval save(DingApprovalSaveCommand command) {
 
         var dingApproval = new DingApproval();
-        dingApproval.setProcessCode(command.getFormType());
+        dingApproval.setProcessCode("PROC-C9173A9D-1C21-4EE3-9049-EA21DC62E8DC");
         dingApproval.setProcessName(StringUtils.isNotBlank(command.getFormTypeName()) ? command.getFormTypeName() : command.getFormType());
         dingApproval.setTitle(command.getFormTypeName());
         dingApproval.setStatus(DingApprovalStatus.RUNNING);
@@ -70,7 +70,7 @@ public class DingApprovalService {
         if (StringUtils.isNotBlank(command.getTitle())) {
             DingApprovalField field = new DingApprovalField();
             field.setDingApproval(dingApproval);
-            field.setFieldName("标题");
+            field.setFieldName("合同编号");
             field.setFieldValue(command.getTitle());
             field.setComponentType("TextField");
             fields.add(field);
@@ -133,9 +133,9 @@ public class DingApprovalService {
         }
         List<OapiProcessinstanceCreateRequest.FormComponentValueVo> formComponentValues = convertToFormComponentValues(fieldMap);
         String processInstanceId = dingClient.startProcessInstance(
-            command.getFormType(),
-            null,
-            null,
+            "PROC-C9173A9D-1C21-4EE3-9049-EA21DC62E8DC",
+            "17612670030328591",
+            933267181L,
             formComponentValues);
 
         dingApproval.setProcessInstanceId(processInstanceId);
