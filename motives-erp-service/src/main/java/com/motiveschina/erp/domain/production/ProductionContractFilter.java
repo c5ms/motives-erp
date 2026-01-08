@@ -13,6 +13,7 @@ import java.util.Objects;
 public final class ProductionContractFilter implements DomainFilter<ProductionContract> {
 
     private Long factoryId;
+    private Long customerId;
     private Long planId;
     private ProductionContractStatus status;
 
@@ -20,6 +21,7 @@ public final class ProductionContractFilter implements DomainFilter<ProductionCo
     public Specification<ProductionContract> toSpec() {
         return Specifications.query(ProductionContract.class)
             .and(Objects.nonNull(factoryId), (root, query, builder) -> builder.equal(root.get(ProductionContract.Fields.factory).get("id"), factoryId))
+            .and(Objects.nonNull(customerId), (root, query, builder) -> builder.equal(root.get(ProductionContract.Fields.customer).get("id"), customerId))
             .and(Objects.nonNull(status), (root, query, builder) -> builder.equal(root.get(ProductionContract.Fields.status), status))
             .getSpec();
     }

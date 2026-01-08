@@ -11,6 +11,9 @@ public class ProductionContractQuery {
     @Schema(description = "工厂ID")
     private Long factoryId;
 
+    @Schema(description = "客户ID")
+    private Long customerId;
+
     @Schema(description = "状态")
     private ProductionContractStatus status;
 

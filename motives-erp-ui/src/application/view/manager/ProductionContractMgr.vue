@@ -50,7 +50,7 @@
     </app-grid-view>
   </app-page>
 
-  <app-editor-window :editor="contractCreator" height="500px" title="创建加工合同" width="600px">
+  <app-editor-window :editor="contractCreator" height="700px" title="创建加工合同" width="600px">
     <app-editor-view :editor="contractCreator" show-logs @save="saveContract">
       <el-form ref="ContractCreateForm" :model="contractCreator.data" label-width="8em" @submit.prevent>
         <div class=" p-4 pr-8">
@@ -60,8 +60,32 @@
           <el-form-item :rules="[{required:true,message:'加工厂必填'}]" label="加工厂" prop="factoryId">
             <factory-select v-model="contractCreator.data.factoryId" :disabled="contractCreator.isEdit" placeholder="请选择加工厂"/>
           </el-form-item>
+          <el-form-item :rules="[{required:true,message:'客户必填'}]" label="客户" prop="customerId">
+            <customer-select v-model="contractCreator.data.customerId" :disabled="contractCreator.isEdit" placeholder="请选择客户"/>
+          </el-form-item>
+          <el-form-item label="签约地点" prop="signingPlace">
+            <el-input v-model.trim="contractCreator.data.signingPlace" :disabled="contractCreator.isEdit" maxlength="50" clearable placeholder="请输入签约地点"/>
+          </el-form-item>
+          <el-form-item label="签订日期" prop="signingDate">
+            <el-date-picker v-model="contractCreator.data.signingDate" :disabled="contractCreator.isEdit" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" style="width: 100%" placeholder="请选择签订日期"/>
+          </el-form-item>
+          <el-form-item label="税率" prop="taxRate">
+            <el-input-number v-model="contractCreator.data.taxRate" :disabled="contractCreator.isEdit" :min="0" :max="100" :controls="false" align="left" placeholder="请输入税率"/>
+          </el-form-item>
+          <el-form-item label="付款方式" prop="paymentMethod">
+            <app-dict-select v-model="contractCreator.data.paymentMethod" :dictionary="BizDictionary.PaymentMethod" :disabled="contractCreator.isEdit" placeholder="请选择付款方式" clearable/>
+          </el-form-item>
+          <el-form-item label="收款工厂" prop="receivingFactoryId">
+            <factory-select v-model="contractCreator.data.receivingFactoryId" :disabled="contractCreator.isEdit" clearable placeholder="请选择收款工厂"/>
+          </el-form-item>
+          <el-form-item label="付款币种" prop="paymentCurrency">
+            <app-dict-select v-model="contractCreator.data.paymentCurrency" :dictionary="BizDictionary.Currency" :disabled="contractCreator.isEdit" placeholder="请选择付款币种" clearable/>
+          </el-form-item>
+          <el-form-item label="付款期限" prop="paymentTerm">
+            <el-input v-model.trim="contractCreator.data.paymentTerm" :disabled="contractCreator.isEdit" maxlength="100" clearable placeholder="请输入付款期限"/>
+          </el-form-item>
           <el-form-item label="合同条款" prop="clauseId">
-            <clause-select :type="ClauseType.PURCHASE_CONTRACT.name" v-model="contractCreator.data.clauseId" :disabled="contractCreator.isEdit" placeholder="请选择合同条款" @change="handleClauseChange"/>
+            <clause-select :type="ClauseType.PRODUCTION_CONTRACT.name" v-model="contractCreator.data.clauseId" :disabled="contractCreator.isEdit" placeholder="请选择合同条款" @change="handleClauseChange"/>
           </el-form-item>
         </div>
       </el-form>
@@ -94,6 +118,7 @@ import ProductionContractEdit from "@/application/view/domain/production/Product
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import FactorySelect from "@/application/view/support/select/FactorySelect.vue";
 import CompanyProfileSelect from "@/application/view/support/select/CompanyProfileSelect.vue";
+import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue";
 import ClauseSelect from "@/application/view/support/select/ClauseSelect.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import type ClauseDto from "@/application/model/dto/ClauseDto.ts";
@@ -151,6 +176,7 @@ const handleCopyContract = async (contract: ProductionContractDto) => {
 
     contractCreator.edit({
       factoryId: fullContract.factoryId,
+      customerId: fullContract.customerId,
       companyProfileId: fullContract.companyProfileId,
       clauseId: fullContract.clauseId,
       clauseContent: fullContract.clauseContent,

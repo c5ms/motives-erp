@@ -35,6 +35,7 @@ public class ProductionContractConverter {
         }
         var factoryConverter = SpringUtil.getBean(FactoryConverter.class);
         var companyProfileConverter = SpringUtil.getBean(CompanyProfileConverter.class);
+        var customerConverter = SpringUtil.getBean(CustomerConverter.class);
         var sysFileConverter = SpringUtil.getBean(SysFileConverter.class);
         var clauseConverter = SpringUtil.getBean(ClauseConverter.class);
         return ProductionContractDto.builder()
@@ -43,6 +44,8 @@ public class ProductionContractConverter {
             .no(contract.getNo())
             .factoryId(contract.getFactory() != null ? contract.getFactory().getId() : null)
             .factory(factoryConverter.toVo(contract.getFactory() != null ? contract.getFactory().getId() : null).orElse(null))
+            .customerId(contract.getCustomer() != null ? contract.getCustomer().getId() : null)
+            .customer(customerConverter.toVo(contract.getCustomer() != null ? contract.getCustomer().getId() : null).orElse(null))
             .contractFileId(contract.getContractFile() != null ? contract.getContractFile().getId() : null)
             .contractFile(sysFileConverter.toDto(contract.getContractFile()))
             .status(contract.getStatus())

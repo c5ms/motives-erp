@@ -9,6 +9,7 @@ import com.motiveschina.erp.application.service.manager.SettlementManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.clause.ClauseRepository;
 import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
+import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.plan.production.ProductionSchedule;
 import com.motiveschina.erp.domain.plan.production.ProductionScheduleContractStatus;
@@ -37,6 +38,7 @@ public class ProductionContractService {
     private final ProductionContractRepository productionContractRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
     private final FactoryRepository factoryRepository;
+    private final CustomerRepository customerRepository;
     private final CompanyProfileRepository companyProfileRepository;
     private final ClauseRepository clauseRepository;
     private final ProductionContractGenerator productionContractGenerator;
@@ -47,6 +49,7 @@ public class ProductionContractService {
     public Page<ProductionContract> query(ProductionContractQuery query, Pageable pageable) {
         var filter = ProductionContractFilter.builder()
             .factoryId(query.getFactoryId())
+            .customerId(query.getCustomerId())
             .status(query.getStatus())
             .build();
         return productionContractRepository.query(filter, pageable);
@@ -63,6 +66,11 @@ public class ProductionContractService {
             contract.setFactory(factory);
             contract.setNo(ServiceUtils.nextNo(NoType.PRODUCTION_CONTRACT));
             contract.setTaxRate(BigDecimal.valueOf(13));
+        }
+
+        if (dto.getCustomerId() != null) {
+            var customer = customerRepository.require(dto.getCustomerId());
+            contract.setCustomer(customer);
         }
 
         if (dto.getCompanyProfileId() != null) {
@@ -133,9 +141,10 @@ public class ProductionContractService {
     @Transactional(readOnly = true)
     public List<ProductionSchedule> queryAvailableSchedules(Long contractId) {
         var contract = productionContractRepository.require(contractId);
-        return productionScheduleRepository.findByFactoryIdAndContractStatus(
+        return productionScheduleRepository.findByFactoryIdAndContractStatusAndCustomerId(
             contract.getFactory().getId(),
-            ProductionScheduleContractStatus.PENDING
+            ProductionScheduleContractStatus.PENDING,
+            contract.getCustomer().getId()
         );
     }
 

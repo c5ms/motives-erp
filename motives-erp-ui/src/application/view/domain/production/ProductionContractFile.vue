@@ -116,7 +116,12 @@ const handleSaveContract = async () => {
   }
   try {
     contractDetail.startWriting();
-    const savedContract = await productionContractApi.save(contractDetail.data);
+    const dataToSave = {
+      ...props.contract,
+      clauseId: contractDetail.data.clauseId,
+      clauseContent: contractDetail.data.clauseContent
+    };
+    const savedContract = await productionContractApi.save(dataToSave);
     contractDetail.merge(savedContract);
     contractDetail.endEdit();
     Notifier.messageSuccess('加工合同已保存');
@@ -167,6 +172,12 @@ const handlePrint = async () => {
 };
 
 watch(() => props.contract.contractFile?.id, (id) => loadContractContent(), {immediate: true});
+
+watch(() => props.contract, (newContract) => {
+  if (newContract && !contractDetail.isEditing) {
+    contractDetail.load(newContract);
+  }
+}, {deep: true});
 
 </script>
 
