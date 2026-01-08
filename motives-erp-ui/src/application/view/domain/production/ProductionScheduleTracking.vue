@@ -1,5 +1,5 @@
 <template>
-  <div class="p-1 h-full flex flex-col space-y-1">
+  <div class="p-1 flex flex-col space-y-1">
     <app-panel title="生产详情" :isLoading="scheduleLoading.isLoading" class="flex-shrink-0">
       <template #buttons>
         <el-button type="success" :icon="Check" @click="handleSaveSchedule" v-if="canEdit" :loading="scheduleEditor.isWriting">保存</el-button>
@@ -167,6 +167,10 @@ const props = defineProps<{
   scheduleId: number;
 }>();
 
+const emits = defineEmits<{
+  changed: [];
+}>();
+
 const schedule = ref<ProductionScheduleDto | null>(null);
 const plan = ref<ProductionPlanDto | null>(null);
 const scheduleLoading = useLoading();
@@ -233,6 +237,7 @@ const handleSaveSchedule = async () => {
       schedule.value = updated;
       scheduleEditor.merge(updated);
       Notifier.messageSuccess('保存成功');
+      emits('changed');
     }
   } catch (e) {
     console.error('保存失败:', e);
@@ -318,6 +323,7 @@ const handleDialogSaved = async () => {
   }
   try {
     await queryReports();
+    emits('changed');
   } catch (error) {
     console.error('刷新日报列表失败:', error);
     Notifier.messageError('刷新日报列表失败');
@@ -331,6 +337,7 @@ const handleDialogDeleted = async () => {
   }
   try {
     await queryReports();
+    emits('changed');
   } catch (error) {
     console.error('刷新日报列表失败:', error);
     Notifier.messageError('刷新日报列表失败');

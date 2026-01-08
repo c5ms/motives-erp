@@ -172,6 +172,7 @@ public class ProductionPlan extends AbstractDomainRoot {
         this.tidyQty();
     }
 
+    // todo 性能可优化
     public void updateProductionProgress(List<ProductionReport> reports) {
         if (reports == null || reports.isEmpty()) {
             for (var item : this.items) {
@@ -183,12 +184,8 @@ public class ProductionPlan extends AbstractDomainRoot {
         var totalOfflineQuantity = reports.stream()
             .collect(java.util.stream.Collectors.groupingBy(
                 report -> report.getSchedule().getId(),
-                java.util.stream.Collectors.mapping(
-                    report -> report.getOfflineQuantity() != null ? report.getOfflineQuantity() : 0,
-                    java.util.stream.Collectors.collectingAndThen(
-                        java.util.stream.Collectors.maxBy(Integer::compare),
-                        opt -> opt.orElse(0)
-                    )
+                Collectors.summingInt(
+                    report -> report.getOfflineQuantity() != null ? report.getOfflineQuantity() : 0
                 )
             ))
             .values()
