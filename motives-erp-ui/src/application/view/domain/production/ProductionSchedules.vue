@@ -9,17 +9,17 @@
       <div class="space-y-2">
         <el-table  row-key="id" border :data="schedules" highlight-current-row show-overflow-tooltip @row-click="handleSelectSchedule" :row-class-name="getRowClassName">
           <el-table-column label="#" prop="id" width="60" align="center"/>
-          <el-table-column label="工厂" prop="factory.shortName" width="120"  v-slot="{row}">
+          <el-table-column label="工厂" prop="factory.shortName" width="130"  v-slot="{row}">
             <span class="font-semibold text-blue-500">{{ row.factory?.shortName || '-' }}</span>
           </el-table-column>
           <el-table-column label="工厂交期" prop="deliveryDate" width="120" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-          <el-table-column label="排产数量" prop="quantity" width="80" align="right" v-slot="{row}">
+          <el-table-column label="排产数量" prop="quantity" width="110" align="right" v-slot="{row}">
             <span class="font-semibold text-orange-600">{{ utils.formatter.number(row.quantity || 0) }}</span>
           </el-table-column>
-          <el-table-column label="加工单价" width="100" align="right" v-slot="{row}">
+          <el-table-column label="加工单价" width="150" align="right" v-slot="{row}">
             <span class="text-orange-600">{{ row.unitPrice ? formatMoney(row.unitPrice, row.currency) : '-' }}</span>
           </el-table-column>
-          <el-table-column label="总金额" width="120" align="right" v-slot="{row}">
+          <el-table-column label="总金额" width="150" align="right" v-slot="{row}">
             <span class="font-bold text-orange-600">{{ row.totalAmount ? formatMoney(row.totalAmount, row.currency) : '-' }}</span>
           </el-table-column>
           <el-table-column label="齐料日" prop="materialReadyDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
@@ -58,13 +58,10 @@ import type ProductionPlanDto from "@/application/model/dto/ProductionPlanDto.ts
 import {computed, onMounted, ref, useTemplateRef} from "vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import AppTag from "@/framework/component/AppTag.vue";
-import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import ProductionScheduleService from "@/application/service/ProductionScheduleService.ts";
 import ProductionPlanService from "@/application/service/ProductionPlanService.ts";
 import productionPlanApi from "@/application/api/productionPlanApi.ts";
 import utils from "@/framework/util/Utils.ts";
-import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
 import ProductionScheduleEditDialog from "./ProductionScheduleEditDialog.vue";
 
 const props = defineProps<{
@@ -173,21 +170,6 @@ const handleDialogDeleted = async () => {
   selectedSchedule.value = null;
   emits('changed');
 };
-
-const handleCompleteSchedule = async () => {
-  await Notifier.messageConfirm('确认完成排产吗？完成后将标记该生产计划的排产状态为已完成。');
-  const updated = await productionPlanApi.completeSchedule(props.plan.id!);
-  Object.assign(props.plan, updated);
-  emits('changed');
-};
-
-const handlePendingSchedule = async () => {
-  await Notifier.messageConfirm('确认重排吗？重排后将允许修改该生产计划的排产记录。');
-  const updated = await productionPlanApi.pendingSchedule(props.plan.id!);
-  Object.assign(props.plan, updated);
-  emits('changed');
-};
-
 
 const handleRandomFill = async () => {
   try {

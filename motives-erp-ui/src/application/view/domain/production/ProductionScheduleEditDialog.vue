@@ -13,7 +13,7 @@
           <app-dict-select  v-model="scheduleEditor.data.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种" :disabled="scheduleEditor.isEdit || !canSchedule"/>
         </el-form-item>
         <el-form-item label="加工费单价" prop="unitPrice" :rules="[{required: true, message: '请输入单价', trigger: 'blur'}]">
-          <el-input-number v-model="scheduleEditor.data.unitPrice" align="left" :precision="2" :min="0" :controls="false" :disabled="scheduleEditor.isEdit || !canSchedule"/>
+          <el-input v-model.number="scheduleEditor.data.unitPrice" type="number" :disabled="scheduleEditor.isEdit || !canSchedule" placeholder="请输入单价"/>
         </el-form-item>
         <el-form-item label="排产项目" v-if="scheduleEditor.data.items && scheduleEditor.data.items.length > 0">
           <el-table :data="scheduleEditor.data.items" border stripe >
@@ -31,7 +31,7 @@
                 </div>
               </template>
               <template #default="{row}">
-                <el-input-number v-model="row.quantity" :step="1" :min="0"  :disabled="!canSchedule"/>
+                <el-input v-model.number="row.quantity" type="number" :disabled="!canSchedule" placeholder="请输入排产数量"/>
               </template>
             </el-table-column>
           </el-table>

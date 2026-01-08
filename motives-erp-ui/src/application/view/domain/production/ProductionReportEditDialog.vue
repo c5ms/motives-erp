@@ -17,37 +17,37 @@
             </el-select>
           </el-form-item>
           <el-form-item label="生产数量" prop="quantity" :rules="[{required: true, message: '请输入生产数量', trigger: 'blur'}]">
-            <el-input-number v-model="reportEditor.data.quantity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入生产数量" class="report-form-input"/>
+            <el-input v-model.number="reportEditor.data.quantity" type="number" :disabled="!canEdit" placeholder="请输入生产数量" class="report-form-input"/>
           </el-form-item>
           <el-form-item label="B品数量" prop="defectiveQuantity">
-            <el-input-number v-model="reportEditor.data.defectiveQuantity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入B品数量" class="report-form-input"/>
+            <el-input v-model.number="reportEditor.data.defectiveQuantity" type="number" :disabled="!canEdit" placeholder="请输入B品数量" class="report-form-input"/>
           </el-form-item>
           <el-form-item label="生产班组" prop="productionTeam">
             <el-input v-model="reportEditor.data.productionTeam" :disabled="!canEdit" placeholder="请输入生产班组" maxlength="50" class="report-form-input"/>
           </el-form-item>
           <el-form-item label="在册人数" prop="registeredCount">
-            <el-input-number v-model="reportEditor.data.registeredCount" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入在册人数" class="report-form-input"/>
+            <el-input v-model.number="reportEditor.data.registeredCount" type="number" :disabled="!canEdit" placeholder="请输入在册人数" class="report-form-input"/>
           </el-form-item>
           <el-form-item label="出勤人数" prop="attendanceCount">
-            <el-input-number v-model="reportEditor.data.attendanceCount" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入出勤人数" class="report-form-input"/>
+            <el-input v-model.number="reportEditor.data.attendanceCount" type="number" :disabled="!canEdit" placeholder="请输入出勤人数" class="report-form-input"/>
           </el-form-item>
           <el-form-item label="裁剪数量" prop="cuttingQuantity">
-            <el-input-number v-model="reportEditor.data.cuttingQuantity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入裁剪数量" class="report-form-input"/>
+            <el-input v-model.number="reportEditor.data.cuttingQuantity" type="number" :disabled="!canEdit" placeholder="请输入裁剪数量" class="report-form-input"/>
           </el-form-item>
           <el-form-item label="上线数量" prop="onlineQuantity">
-            <el-input-number v-model="reportEditor.data.onlineQuantity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入上线数量" class="report-form-input"/>
+            <el-input v-model.number="reportEditor.data.onlineQuantity" type="number" :disabled="!canEdit" placeholder="请输入上线数量" class="report-form-input"/>
           </el-form-item>
           <el-form-item label="下线数量" prop="offlineQuantity">
-            <el-input-number v-model="reportEditor.data.offlineQuantity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入下线数量" class="report-form-input"/>
+            <el-input v-model.number="reportEditor.data.offlineQuantity" type="number" :disabled="!canEdit" placeholder="请输入下线数量" class="report-form-input"/>
           </el-form-item>
           <el-form-item label="成品数量" prop="finishedQuantity">
-            <el-input-number v-model="reportEditor.data.finishedQuantity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入成品数量" class="report-form-input"/>
+            <el-input v-model.number="reportEditor.data.finishedQuantity" type="number" :disabled="!canEdit" placeholder="请输入成品数量" class="report-form-input"/>
           </el-form-item>
           <el-form-item label="整熨数量" prop="ironingQuantity">
-            <el-input-number v-model="reportEditor.data.ironingQuantity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入整熨数量" class="report-form-input"/>
+            <el-input v-model.number="reportEditor.data.ironingQuantity" type="number" :disabled="!canEdit" placeholder="请输入整熨数量" class="report-form-input"/>
           </el-form-item>
           <el-form-item label="包装数量" prop="packagingQuantity">
-            <el-input-number v-model="reportEditor.data.packagingQuantity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入包装数量" class="report-form-input"/>
+            <el-input v-model.number="reportEditor.data.packagingQuantity" type="number" :disabled="!canEdit" placeholder="请输入包装数量" class="report-form-input"/>
           </el-form-item>
           <el-form-item label="备注" prop="remark" class="col-span-2">
             <el-input v-model="reportEditor.data.remark" type="textarea" :rows="3" :disabled="!canEdit" placeholder="请输入备注" maxlength="500" show-word-limit class="report-form-textarea"/>

@@ -53,9 +53,6 @@
           <el-table-column v-slot="{row}" label="款号" prop="styleNo" width="100"/>
           <el-table-column label="订单交期" prop="bulkOrder.deliveryDate" width="100"/>
           <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="订单件数" prop="bulkOrder.totalQuantity" width="90"/>
-          <el-table-column v-slot="{row}" align="right" label="预计成本" prop="totalAmount" width="100">
-            <span>{{ formatMoney(row.totalAmount) }}</span>
-          </el-table-column>
           <el-table-column v-slot="{row}" label="排产进度" min-width="280">
             <div class="flex justify-center items-center space-x-1">
               <app-tag v-if="row.scheduleCompleted" type="success">已完成</app-tag>
@@ -104,9 +101,7 @@ import type ProductionPlanDto from "@/application/model/dto/ProductionPlanDto";
 import type ProductionPlanQuery from "@/application/model/query/ProductionPlanQuery";
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import ProductionSchedules from "@/application/view/domain/production/ProductionSchedules.vue";
-import ProductionReports from "@/application/view/domain/production/ProductionReports.vue";
 import AppTag from "@/framework/component/AppTag.vue";
-import utils from "@/framework/util/Utils.ts";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
@@ -116,27 +111,12 @@ const productionPlanGridParams = useDataGridParams<ProductionPlanQuery>({});
 const reportsWindow = useDataEditor<ProductionPlanDto>();
 const schedulesWindow = useDataEditor<ProductionPlanDto>();
 
-const formatMoney = (amount: number, currency?: string) => {
-  return utils.formatter.money(amount, {currency: currency || 'CNY'});
-};
-
 const queryProductionPlan = async (reset: boolean = false) => {
   try {
     reset && productionPlanGridParams.reset();
     productionPlanGrid.startLoading();
     const result = await productionPlanApi.query(productionPlanGridParams.query, productionPlanGrid.pagination);
     productionPlanGrid.updatePage(result);
-  } finally {
-    productionPlanGrid.finishLoading();
-  }
-};
-
-const handleRefreshRepoerts = async (row: ProductionPlanDto) => {
-  try {
-    productionPlanGrid.startLoading();
-    const updated = await productionPlanApi.getById(row.id!);
-    Object.assign(row, updated);
-    reportsWindow.merge(updated);
   } finally {
     productionPlanGrid.finishLoading();
   }

@@ -65,12 +65,12 @@
             </el-descriptions-item>
             <el-descriptions-item label="日产量（第一周）">
               <div class="schedule-input-wrapper">
-                <el-input-number v-model="scheduleEditor.data.firstWeekCapacity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入日产量" class="schedule-input-number" :formatter="(value: number | string) => utils.formatter.number(Number(value) || 0)" :parser="(value: string) => value.replace(/,/g, '')"/>
+                <el-input v-model.number="scheduleEditor.data.firstWeekCapacity" type="number" :disabled="!canEdit" placeholder="请输入日产量" class="schedule-input-number"/>
               </div>
             </el-descriptions-item>
             <el-descriptions-item label="日产量（第二周）">
               <div class="schedule-input-wrapper">
-                <el-input-number v-model="scheduleEditor.data.secondWeekCapacity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入日产量" class="schedule-input-number" :formatter="(value: number | string) => utils.formatter.number(Number(value) || 0)" :parser="(value: string) => value.replace(/,/g, '')"/>
+                <el-input v-model.number="scheduleEditor.data.secondWeekCapacity" type="number" :disabled="!canEdit" placeholder="请输入日产量" class="schedule-input-number"/>
               </div>
             </el-descriptions-item>
           </el-descriptions>
