@@ -201,6 +201,7 @@ public class DingClient {
      * @param remark
      */
     public void revokeProcessInstance(String processInstanceId, String operatingUserId, String remark )  {
+        String uuid = UUID.randomUUID().toString();
         try {
             operatingUserId = "17612670030328591";
             Client client = createClient();
@@ -211,10 +212,12 @@ public class DingClient {
                 .setIsSystem(false)
                 .setRemark(remark)
                 .setOperatingUserId(operatingUserId);
+            log.info("{}revokeProcessInstance request:{}", uuid, JSONUtil.toJsonStr(terminateProcessInstanceRequest));
             TerminateProcessInstanceResponse response = client.terminateProcessInstanceWithOptions(terminateProcessInstanceRequest, terminateProcessInstanceHeaders, new RuntimeOptions());
-            System.out.printf("成功");
-        } catch (Exception err) {
-            log.error("发起钉钉审批实例失败", err);
+            log.info("{}revokeProcessInstance response:{}", uuid, JSONUtil.toJsonStr(response));
+        } catch (Exception e) {
+            log.info("revokeProcessInstance发起钉钉撤销失败", e);
+            throw BusinessException.of("钉钉审批发起失败,请联系信息中心排查");
         }
     }
 
@@ -224,20 +227,24 @@ public class DingClient {
      * @return 审批实例详情
      */
     public OapiProcessinstanceGetResponse.ProcessInstanceTopVo getProcessInstance(String processInstanceId) {
+        String uuid = UUID.randomUUID().toString();
         try {
             var token = getAccessToken();
             var client = new DefaultDingTalkClient("https://oapi.dingtalk.com/topapi/processinstance/get?access_token=" + token);
             var request = new OapiProcessinstanceGetRequest();
             request.setProcessInstanceId(processInstanceId);
+            log.info("{}getProcessInstance request:{}", uuid, JSONUtil.toJsonStr(request));
             OapiProcessinstanceGetResponse response = client.execute(request, token);
-            System.out.printf("完成");
+            log.info("{}getProcessInstance response:{}", uuid, JSONUtil.toJsonStr(response));
             if (!response.isSuccess()) {
-                throw new DingClientException("查询钉钉审批实例失败: " + response.getErrmsg(), null);
+                //todo 接入钉钉通知异常情况
+                throw BusinessException.of("钉钉审批发起失败,请联系信息中心排查");
             }
             return response.getProcessInstance();
         } catch (Exception e) {
-            log.error("查询钉钉审批实例失败, processInstanceId={}", processInstanceId, e);
-            throw new DingClientException("查询钉钉审批实例失败", e);
+            //todo 接入钉钉通知异常情况
+            log.info("getProcessInstance 查询单个审批实例失败", e);
+            throw BusinessException.of("钉钉审批发起失败,请联系信息中心排查");
         }
     }
 
@@ -349,33 +356,6 @@ public class DingClient {
         }
     }
 
-    public  void getInstanceList(String processCode , Long nextToken)  {
-        try {
-        Client client = createClient();
-        ListProcessInstanceIdsHeaders listProcessInstanceIdsHeaders = new ListProcessInstanceIdsHeaders();
-        listProcessInstanceIdsHeaders.xAcsDingtalkAccessToken = getAccessToken();
-        ListProcessInstanceIdsRequest listProcessInstanceIdsRequest = new ListProcessInstanceIdsRequest()
-            .setProcessCode("PROC-FF6Y2xxxx")
-            .setStartTime(1L)
-            .setEndTime(1496678400000L)
-            .setNextToken(nextToken)
-            .setMaxResults(20L)
-            .setUserIds(List.of(
-                "发起userid"
-            ))
-            .setStatuses(List.of(
-                DingApprovalStatus.COMPLETED.name()
-            ));
-
-            ListProcessInstanceIdsResponse response = client.listProcessInstanceIdsWithOptions(listProcessInstanceIdsRequest, listProcessInstanceIdsHeaders, new com.aliyun.teautil.models.RuntimeOptions());
-        } catch (Exception err) {
-            log.error("获取审批实例列表失败", err);
-        }
-    }
-
-    public static void main(String[] args) {
-        System.out.printf(LocalDate.now().with(TemporalAdjusters.firstDayOfMonth()).toString());
-    }
     /**
      * 获取审批Schema
      */
