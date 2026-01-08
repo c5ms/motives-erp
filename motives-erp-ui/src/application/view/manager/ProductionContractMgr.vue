@@ -6,6 +6,9 @@
         <app-grid-params-field label="加工厂">
           <factory-select v-model="contractGridParams.query.factoryId" clearable placeholder="全部"/>
         </app-grid-params-field>
+        <app-grid-params-field label="客户">
+          <customer-select v-model="contractGridParams.query.customerId" clearable placeholder="全部"/>
+        </app-grid-params-field>
         <app-grid-params-field label="状态">
           <app-dict-select v-model="contractGridParams.query.status" :dictionary="SysDictionary.ProductionContractStatus" clearable placeholder="全部"/>
         </app-grid-params-field>
@@ -27,6 +30,7 @@
         <el-table :data="contractGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column :formatter="appGridFormatter.link(handleOpenContract)" label="合同编号" prop="no" width="140"/>
           <el-table-column label="加工厂" prop="factory.shortName" width="150"/>
+          <el-table-column label="客户" prop="customer.shortName" width="150"/>
           <el-table-column label="公司抬头" prop="companyProfile.name" width="150"/>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="签订日期" prop="signingDate" width="100"/>
           <el-table-column :formatter="appGridFormatter.number()" align="right" label="总加工数量" prop="totalQuantity" width="100"/>
