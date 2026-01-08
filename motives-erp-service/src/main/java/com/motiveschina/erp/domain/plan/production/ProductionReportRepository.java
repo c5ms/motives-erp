@@ -15,7 +15,7 @@ public interface ProductionReportRepository extends DomainRepository<ProductionR
     @Query("select r from ProductionReport r where r.plan.id = :planId order by r.reportDate desc,r.factory.id asc")
     List<ProductionReport> findByPlanId(@Param("planId") Long planId);
 
-    Optional<ProductionReport> findByPlanIdAndReportDateAndFactoryId(@Param("planId") Long planId, @Param("reportDate") LocalDate reportDate, @Param("factoryId") Long factoryId);
+    Optional<ProductionReport> findByPlanIdAndReportDateAndFactoryIdAndScheduleId(@Param("planId") Long planId, @Param("reportDate") LocalDate reportDate, @Param("factoryId") Long factoryId, @Param("scheduleId") Long scheduleId);
 
     List<ProductionReport> findByScheduleId(Long scheduleId);
 

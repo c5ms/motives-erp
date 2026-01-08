@@ -40,12 +40,6 @@
             <span class="font-semibold text-gray-700">{{ utils.formatter.number(row.bulkOrder?.totalQuantity || 0) }}</span>
           </el-table-column>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="订单交期" prop="bulkOrder.deliveryDate" width="100"/>
-          <el-table-column v-slot="{row}" align="right" label="生产数量" prop="quantity" width="100">
-            <span class="font-semibold text-blue-600">{{ utils.formatter.number(row.quantity || 0) }}</span>
-          </el-table-column>
-          <el-table-column v-slot="{row}" align="right" label="B品数量" prop="defectiveQuantity" width="100">
-            <span class="font-semibold text-red-600">{{ utils.formatter.number(row.defectiveQuantity || 0) }}</span>
-          </el-table-column>
           <el-table-column label="备注" min-width="150" prop="remark" show-overflow-tooltip>
             <template #default="{row}">
               <span class="text-gray-600">{{ row.remark || '-' }}</span>

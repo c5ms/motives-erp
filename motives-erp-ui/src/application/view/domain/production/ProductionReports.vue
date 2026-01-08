@@ -26,12 +26,6 @@
             <el-table-column label="#" prop="id" width="60" align="center"/>
             <el-table-column label="日期" prop="reportDate" width="110" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
             <el-table-column label="工厂" prop="factory.shortName"/>
-            <el-table-column label="生产数量" width="100" align="right" v-slot="{row}">
-              <span class="font-semibold text-blue-600">{{ row.quantity || 0 }}</span>
-            </el-table-column>
-            <el-table-column label="B品数量" width="100" align="right" v-slot="{row}">
-              <span class="font-semibold text-red-600">{{ row.defectiveQuantity || 0 }}</span>
-            </el-table-column>
             <el-table-column label="备注" prop="remark" min-width="150" show-overflow-tooltip>
               <template #default="{row}">
                 <span class="text-gray-600">{{ row.remark || '-' }}</span>
@@ -58,16 +52,10 @@
               <el-option v-for="factory in availableFactories" :key="factory.id" :label="factory.shortName" :value="factory.id"/>
             </el-select>
           </el-form-item>
-          <el-form-item label="颜色" prop="selectedColor">
-            <el-select v-model="reportEditor.data.selectedColor" placeholder="不选择颜色（默认）" clearable :disabled="!canEdit">
+          <el-form-item label="颜色" prop="color">
+            <el-select v-model="reportEditor.data.color" placeholder="不选择颜色（默认）" clearable :disabled="!canEdit">
               <el-option v-for="color in availableColors" :key="color" :label="color" :value="color"/>
             </el-select>
-          </el-form-item>
-          <el-form-item label="生产数量" prop="quantity" :rules="[{required: true, message: '请输入生产数量', trigger: 'blur'}]">
-            <el-input-number v-model="reportEditor.data.quantity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入生产数量" style="width: 100%"/>
-          </el-form-item>
-          <el-form-item label="B品数量" prop="defectiveQuantity">
-            <el-input-number v-model="reportEditor.data.defectiveQuantity" :step="1" :min="0" :disabled="!canEdit" placeholder="请输入B品数量" style="width: 100%"/>
           </el-form-item>
           <el-form-item label="备注" prop="remark">
             <el-input v-model="reportEditor.data.remark" type="textarea" :rows="3" :disabled="!canEdit" placeholder="请输入备注" maxlength="500" show-word-limit/>
@@ -84,7 +72,6 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import productionReportApi from "@/application/api/productionReportApi.ts";
 import type ProductionReportDto from "@/application/model/dto/ProductionReportDto.ts";
-import type ProductionReportItemDto from "@/application/model/dto/ProductionReportItemDto.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import type ProductionPlanDto from "@/application/model/dto/ProductionPlanDto.ts";
 import type FactoryDto from "@/application/model/dto/FactoryDto.ts";
@@ -114,7 +101,7 @@ const reports = ref<ProductionReportDto[]>([]);
 const isLoading = ref(false);
 const isRandomFilling = ref(false);
 const availableFactories = ref<FactoryDto[]>([]);
-const reportEditor = useDataEditor<ProductionReportDto & {selectedColor?: string}>();
+const reportEditor = useDataEditor<ProductionReportDto>();
 const reportFormRef = useTemplateRef<FormInstance>('reportFormRef');
 
 const isDev = !import.meta.env.PROD;
@@ -124,7 +111,7 @@ const canEdit = computed(() => {
 });
 
 const canSave = computed(() => {
-  return canEdit.value && reportEditor.data.reportDate && reportEditor.data.factoryId && reportEditor.data.quantity != null && reportEditor.data.quantity > 0;
+  return canEdit.value && reportEditor.data.reportDate && reportEditor.data.factoryId;
 });
 
 const availableColors = computed(() => {
@@ -166,25 +153,13 @@ const handleNew = () => {
     reportDate: dayjs().format('YYYY-MM-DD'),
     planId: props.plan.id,
     factoryId: availableFactories.value[0]?.id,
-    selectedColor: undefined,
-    quantity: 0,
-    defectiveQuantity: 0,
-    remark: '',
-    items: []
+    color: undefined,
+    remark: ''
   } as ProductionReportDto);
 };
 
 const handleSelectReport = (report: ProductionReportDto) => {
-  const reportData = {...report};
-  if (report.items && report.items.length > 0) {
-    reportData.quantity = report.items.reduce((sum, item) => sum + (item.quantity || 0), 0);
-    reportData.defectiveQuantity = report.items.reduce((sum, item) => sum + (item.defectiveQuantity || 0), 0);
-    const firstItem = report.items[0];
-    if (firstItem.bulkOrderItem?.color) {
-      reportData.selectedColor = firstItem.bulkOrderItem.color;
-    }
-  }
-  reportEditor.edit(reportData);
+  reportEditor.edit({...report});
 };
 
 const handleSave = async () => {
@@ -195,30 +170,7 @@ const handleSave = async () => {
   }
   try {
     await reportFormRef.value.validate();
-    if (!reportEditor.data.quantity || reportEditor.data.quantity <= 0) {
-      Notifier.messageWarning('请输入生产数量');
-      return;
-    }
-    const saveData = {...reportEditor.data} as ProductionReportDto & {selectedColor?: string};
-    const selectedColor = (saveData as any).selectedColor;
-    let targetPlanItem = props.plan.items?.[0];
-    if (selectedColor) {
-      const selectedPlanItem = props.plan.items?.find(item => item.bulkOrderItem?.color === selectedColor);
-      if (selectedPlanItem) {
-        targetPlanItem = selectedPlanItem;
-      }
-    }
-    if (targetPlanItem) {
-      saveData.items = [{
-        planItemId: targetPlanItem.id,
-        planItem: targetPlanItem,
-        bulkOrderItemId: targetPlanItem.bulkOrderItemId,
-        bulkOrderItem: targetPlanItem.bulkOrderItem,
-        quantity: saveData.quantity || 0,
-        defectiveQuantity: saveData.defectiveQuantity || 0
-      } as ProductionReportItemDto];
-    }
-    delete (saveData as any).selectedColor;
+    const saveData = {...reportEditor.data} as ProductionReportDto;
     reportEditor.startWriting();
     const saved = await productionReportApi.save(saveData);
     reportEditor.merge(saved);

@@ -173,15 +173,56 @@ public class ProductionPlan extends AbstractDomainRoot {
     }
 
     public void updateProductionProgress(List<ProductionReport> reports) {
-        for (var item : this.items) {
-            var producedQty = reports.stream()
-                .flatMap(report -> report.getItems().stream())
-                .filter(reportItem -> Objects.equals(item.getId(), reportItem.getPlanItem().getId()))
-                .mapToInt(ProductionReportItem::getQuantity)
-                .sum();
-            item.updateProduced(producedQty);
+        if (reports == null || reports.isEmpty()) {
+            for (var item : this.items) {
+                item.updateProduced(0);
+            }
+            this.tidyQty();
+            return;
         }
-
+        var totalOfflineQuantity = reports.stream()
+            .collect(java.util.stream.Collectors.groupingBy(
+                report -> report.getSchedule().getId(),
+                java.util.stream.Collectors.mapping(
+                    report -> report.getOfflineQuantity() != null ? report.getOfflineQuantity() : 0,
+                    java.util.stream.Collectors.collectingAndThen(
+                        java.util.stream.Collectors.maxBy(Integer::compare),
+                        opt -> opt.orElse(0)
+                    )
+                )
+            ))
+            .values()
+            .stream()
+            .mapToInt(Integer::intValue)
+            .sum();
+        if (this.items.isEmpty()) {
+            this.tidyQty();
+            return;
+        }
+        var totalDemand = this.items.stream()
+            .mapToInt(item -> item.getQuantity().getDemand())
+            .sum();
+        if (totalDemand == 0) {
+            for (var item : this.items) {
+                item.updateProduced(0);
+            }
+            this.tidyQty();
+            return;
+        }
+        var totalProduced = 0;
+        var itemList = new ArrayList<>(this.items);
+        for (int i = 0; i < itemList.size(); i++) {
+            var planItem = itemList.get(i);
+            var itemDemand = planItem.getQuantity().getDemand();
+            int itemProduced;
+            if (i == itemList.size() - 1) {
+                itemProduced = totalOfflineQuantity - totalProduced;
+            } else {
+                itemProduced = totalDemand > 0 ? (int) Math.round((double) totalOfflineQuantity * itemDemand / totalDemand) : 0;
+                totalProduced += itemProduced;
+            }
+            planItem.updateProduced(itemProduced);
+        }
         this.tidyQty();
     }
 

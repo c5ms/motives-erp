@@ -6,7 +6,6 @@ import com.motiveschina.erp.application.model.vo.ProductionPlanVo;
 import com.motiveschina.erp.application.model.vo.ProductionScheduleVo;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -14,7 +13,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
-import java.util.List;
 
 @Data
 @Builder
@@ -68,14 +66,11 @@ public class ProductionReportDto {
     @Schema(description = "款号")
     private String styleNo;
 
+    @Schema(description = "颜色")
+    private String color;
+
     @Schema(description = "备注")
     private String remark;
-
-    @Schema(description = "总生产数量")
-    private Integer quantity;
-
-    @Schema(description = "总B品（残次品）数量")
-    private Integer defectiveQuantity;
 
     @Schema(description = "放料日期")
     private LocalDate materialReleaseDate;
@@ -101,16 +96,9 @@ public class ProductionReportDto {
     @Schema(description = "下线数量")
     private Integer offlineQuantity;
 
-    @Schema(description = "成品数量")
-    private Integer finishedQuantity;
-
     @Schema(description = "整熨数量")
     private Integer ironingQuantity;
 
     @Schema(description = "包装数量")
     private Integer packagingQuantity;
-
-    @Valid
-    @Schema(description = "日报项目列表")
-    private List<ProductionReportItemDto> items;
 }

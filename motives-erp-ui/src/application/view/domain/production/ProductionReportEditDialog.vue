@@ -11,16 +11,8 @@
               <el-option v-for="factory in availableFactories" :key="factory.id" :label="factory.shortName" :value="factory.id"/>
             </el-select>
           </el-form-item>
-          <el-form-item label="颜色" prop="selectedColor">
-            <el-select v-model="reportEditor.data.selectedColor" placeholder="不选择颜色（默认）" clearable :disabled="!canEdit" class="report-form-input">
-              <el-option v-for="color in availableColors" :key="color" :label="color" :value="color"/>
-            </el-select>
-          </el-form-item>
-          <el-form-item label="生产数量" prop="quantity" :rules="[{required: true, message: '请输入生产数量', trigger: 'blur'}]">
-            <el-input v-model.number="reportEditor.data.quantity" type="number" :disabled="!canEdit" placeholder="请输入生产数量" class="report-form-input"/>
-          </el-form-item>
-          <el-form-item label="B品数量" prop="defectiveQuantity">
-            <el-input v-model.number="reportEditor.data.defectiveQuantity" type="number" :disabled="!canEdit" placeholder="请输入B品数量" class="report-form-input"/>
+          <el-form-item label="颜色" prop="color">
+            <el-input v-model="reportEditor.data.color" placeholder="请输入颜色" :disabled="!canEdit" class="report-form-input" maxlength="50"/>
           </el-form-item>
           <el-form-item label="生产班组" prop="productionTeam">
             <el-input v-model="reportEditor.data.productionTeam" :disabled="!canEdit" placeholder="请输入生产班组" maxlength="50" class="report-form-input"/>
@@ -39,9 +31,6 @@
           </el-form-item>
           <el-form-item label="下线数量" prop="offlineQuantity">
             <el-input v-model.number="reportEditor.data.offlineQuantity" type="number" :disabled="!canEdit" placeholder="请输入下线数量" class="report-form-input"/>
-          </el-form-item>
-          <el-form-item label="成品数量" prop="finishedQuantity">
-            <el-input v-model.number="reportEditor.data.finishedQuantity" type="number" :disabled="!canEdit" placeholder="请输入成品数量" class="report-form-input"/>
           </el-form-item>
           <el-form-item label="整熨数量" prop="ironingQuantity">
             <el-input v-model.number="reportEditor.data.ironingQuantity" type="number" :disabled="!canEdit" placeholder="请输入整熨数量" class="report-form-input"/>
@@ -70,7 +59,6 @@ import AppWindow from "@/framework/component/AppWindow.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import type {FormInstance} from "element-plus";
 import type ProductionReportDto from "@/application/model/dto/ProductionReportDto.ts";
-import type ProductionReportItemDto from "@/application/model/dto/ProductionReportItemDto.ts";
 import type ProductionPlanDto from "@/application/model/dto/ProductionPlanDto.ts";
 import type FactoryDto from "@/application/model/dto/FactoryDto.ts";
 import productionReportApi from "@/application/api/productionReportApi.ts";
@@ -80,6 +68,7 @@ import dayjs from "dayjs";
 const props = defineProps<{
   plan: ProductionPlanDto;
   availableFactories: FactoryDto[];
+  scheduleId?: number;
   modelValue: boolean;
 }>();
 
@@ -94,7 +83,7 @@ const visible = computed({
   set: (value) => emits('update:modelValue', value)
 });
 
-const reportEditor = useDataEditor<ProductionReportDto & {selectedColor?: string}>();
+const reportEditor = useDataEditor<ProductionReportDto>();
 const reportFormRef = useTemplateRef<FormInstance>('reportFormRef');
 
 const canEdit = computed(() => {
@@ -102,18 +91,7 @@ const canEdit = computed(() => {
 });
 
 const canSave = computed(() => {
-  return canEdit.value && reportEditor.data.reportDate && reportEditor.data.factoryId && reportEditor.data.quantity != null && reportEditor.data.quantity > 0;
-});
-
-const availableColors = computed(() => {
-  if (!props.plan.items) return [];
-  const colors = new Set<string>();
-  props.plan.items.forEach(item => {
-    if (item.bulkOrderItem?.color) {
-      colors.add(item.bulkOrderItem.color);
-    }
-  });
-  return Array.from(colors).sort();
+  return canEdit.value && reportEditor.data.reportDate && reportEditor.data.factoryId;
 });
 
 const handleClose = () => {
@@ -129,39 +107,22 @@ const handleSave = async () => {
   }
   try {
     await reportFormRef.value.validate();
-    if (!reportEditor.data.quantity || reportEditor.data.quantity <= 0) {
-      Notifier.messageWarning('请输入生产数量');
-      return;
-    }
-    const saveData = {...reportEditor.data} as ProductionReportDto & {selectedColor?: string};
-    const selectedColor = (saveData as any).selectedColor;
-    let targetPlanItem = props.plan.items?.[0];
-    if (selectedColor) {
-      const selectedPlanItem = props.plan.items?.find(item => item.bulkOrderItem?.color === selectedColor);
-      if (selectedPlanItem) {
-        targetPlanItem = selectedPlanItem;
-      }
-    }
-    if (targetPlanItem) {
-      saveData.items = [{
-        planItemId: targetPlanItem.id,
-        planItem: targetPlanItem,
-        bulkOrderItemId: targetPlanItem.bulkOrderItemId,
-        bulkOrderItem: targetPlanItem.bulkOrderItem,
-        quantity: saveData.quantity || 0,
-        defectiveQuantity: saveData.defectiveQuantity || 0
-      } as ProductionReportItemDto];
-    }
-    delete (saveData as any).selectedColor;
+    const saveData = {...reportEditor.data} as ProductionReportDto;
     reportEditor.startWriting();
     const saved = await productionReportApi.save(saveData);
     reportEditor.merge(saved);
     Notifier.messageSuccess(reportEditor.isEdit ? '日报已更新' : '日报已创建');
     emits('saved');
     handleClose();
-  } catch (error) {
+  } catch (error: any) {
     console.error('保存日报失败:', error);
-    Notifier.messageError('保存日报失败');
+    if (error?.isClientError && error?.httpResponse?.message) {
+      return;
+    }
+    const errorMessage = error?.httpResponse?.message || error?.response?.data?.message || error?.message || '保存日报失败';
+    if (errorMessage !== '保存日报失败') {
+      Notifier.messageError(errorMessage);
+    }
   } finally {
     reportEditor.finishWriting();
   }
@@ -190,36 +151,27 @@ const openNew = () => {
     reportEditor.edit({
       reportDate: dayjs().format('YYYY-MM-DD'),
       planId: props.plan.id,
+      scheduleId: props.scheduleId,
       factoryId: props.availableFactories[0]?.id,
-      selectedColor: undefined,
-      quantity: 0,
-      defectiveQuantity: 0,
+      color: undefined,
       productionTeam: undefined,
     registeredCount: 0,
     attendanceCount: 0,
     cuttingQuantity: 0,
     onlineQuantity: 0,
     offlineQuantity: 0,
-    finishedQuantity: 0,
     ironingQuantity: 0,
     packagingQuantity: 0,
-    remark: '',
-    items: []
-  } as ProductionReportDto & {selectedColor?: string});
+    remark: ''
+  } as ProductionReportDto);
   visible.value = true;
 };
 
 const openEdit = (report: ProductionReportDto) => {
-  const reportData = {...report} as ProductionReportDto & {selectedColor?: string};
-  if (report.items && report.items.length > 0) {
-    reportData.quantity = report.items.reduce((sum, item) => sum + (item.quantity || 0), 0);
-    reportData.defectiveQuantity = report.items.reduce((sum, item) => sum + (item.defectiveQuantity || 0), 0);
-    const firstItem = report.items[0];
-    if (firstItem.bulkOrderItem?.color) {
-      reportData.selectedColor = firstItem.bulkOrderItem.color;
-    }
-  }
-  reportEditor.edit(reportData);
+  reportEditor.edit({
+    ...report,
+    scheduleId: report.scheduleId || props.scheduleId
+  });
   visible.value = true;
 };
 

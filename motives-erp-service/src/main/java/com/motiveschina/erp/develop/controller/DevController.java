@@ -8,7 +8,6 @@ import com.motiveschina.erp.application.model.dto.BulkOrderBudgetDto;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.dto.BulkOrderItemDto;
 import com.motiveschina.erp.application.model.dto.ProductionReportDto;
-import com.motiveschina.erp.application.model.dto.ProductionReportItemDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleItemDto;
 import com.motiveschina.erp.application.service.ProductionReportService;
@@ -23,6 +22,7 @@ import com.motiveschina.erp.develop.dto.CreateTestBulkOrderItemDto;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.json.JSONUtil;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
+import com.motiveschina.erp.domain.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.plan.production.ProductionPlanRepository;
 import com.motiveschina.erp.domain.plan.production.ProductionScheduleRepository;
 import io.swagger.v3.oas.annotations.Operation;
@@ -58,6 +58,7 @@ public class DevController {
     private final ProductionReportService productionReportService;
     private final ProductionScheduleService productionScheduleService;
     private final FactoryRepository factoryRepository;
+    private final BulkOrderRepository bulkOrderRepository;
 
     @Operation(summary = "创建测试报价单", description = "开发测试用，创建测试报价单")
     @PostMapping("dev.createTestQuotation")
@@ -179,21 +180,40 @@ public class DevController {
             var reportDate = today.minusDays(i);
             var schedule = schedules.get(random.nextInt(schedules.size()));
             var factory = schedule.getFactory();
+            var bulkOrder = bulkOrderRepository.findById(plan.getBulkOrderId()).orElse(null);
+            if (bulkOrder == null) {
+                continue;
+            }
+            java.util.Map<Long, com.motiveschina.erp.domain.order.BulkOrderItem> bulkOrderItemMap = bulkOrder.getItems().stream()
+                .collect(java.util.stream.Collectors.toMap(
+                    com.motiveschina.erp.domain.order.BulkOrderItem::getId,
+                    item -> item
+                ));
+            var planItem = plan.getItems().stream()
+                .filter(item -> {
+                    var pendingQty = (item.getQuantity().getDemand() - item.getQuantity().getProduced());
+                    return pendingQty > 0;
+                })
+                .findFirst()
+                .orElse(null);
+            if (planItem == null) {
+                continue;
+            }
+            var bulkOrderItem = bulkOrderItemMap.get(planItem.getBulkOrderItemId());
+            if (bulkOrderItem == null) {
+                continue;
+            }
+            var pendingQty = (planItem.getQuantity().getDemand() - planItem.getQuantity().getProduced());
+            var offlineQuantity = pendingQty > 0 ? random.nextInt(Math.min(pendingQty, 50)) + 1 : 0;
+            var onlineQuantity = offlineQuantity > 0 ? offlineQuantity + random.nextInt(10) : 0;
             var reportDto = ProductionReportDto.builder()
                 .planId(planId)
                 .reportDate(reportDate)
                 .factoryId(factory.getId())
+                .color(bulkOrderItem.getColor())
+                .onlineQuantity(onlineQuantity)
+                .offlineQuantity(offlineQuantity)
                 .remark("随机生成的测试数据")
-                .items(plan.getItems().stream().map(planItem -> {
-                    var pendingQty = (planItem.getQuantity().getDemand() - planItem.getQuantity().getProduced());
-                    var quantity = pendingQty > 0 ? random.nextInt(Math.min(pendingQty, 50)) + 1 : 0;
-                    var defectiveQuantity = quantity > 0 ? random.nextInt(Math.min(quantity / 10 + 1, 5)) : 0;
-                    return ProductionReportItemDto.builder()
-                        .planItemId(planItem.getId())
-                        .quantity(quantity)
-                        .defectiveQuantity(defectiveQuantity)
-                        .build();
-                }).filter(item -> item.getQuantity() > 0).toList())
                 .build();
             productionReportService.save(reportDto);
         }

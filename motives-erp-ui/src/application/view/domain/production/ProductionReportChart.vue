@@ -27,22 +27,22 @@ const updateChart = () => {
       return;
     }
   }
-  const dateMap = new Map<string, {quantity: number, defective: number}>();
+  const dateMap = new Map<string, {online: number, offline: number}>();
   props.reports.forEach(report => {
     if (report.reportDate) {
       const date = report.reportDate;
-      const total = report.quantity || 0;
-      const defective = report.defectiveQuantity || 0;
-      const existing = dateMap.get(date) || {quantity: 0, defective: 0};
+      const online = report.onlineQuantity || 0;
+      const offline = report.offlineQuantity || 0;
+      const existing = dateMap.get(date) || {online: 0, offline: 0};
       dateMap.set(date, {
-        quantity: existing.quantity + total,
-        defective: existing.defective + defective
+        online: existing.online + online,
+        offline: existing.offline + offline
       });
     }
   });
   const dates = Array.from(dateMap.keys()).sort();
-  const quantities = dates.map(date => dateMap.get(date)?.quantity || 0);
-  const defectives = dates.map(date => dateMap.get(date)?.defective || 0);
+  const onlineQuantities = dates.map(date => dateMap.get(date)?.online || 0);
+  const offlineQuantities = dates.map(date => dateMap.get(date)?.offline || 0);
   const option = {
     backgroundColor: 'transparent',
     tooltip: {
@@ -74,17 +74,17 @@ const updateChart = () => {
     },
     yAxis: {
       type: 'value',
-      name: '生产数量(件)',
+      name: '数量(件)',
       axisLabel: {
         formatter: '{value}'
       }
     },
     series: [
       {
-        name: '生产数量',
+        name: '上线数量',
         type: 'line',
         smooth: true,
-        data: quantities,
+        data: onlineQuantities,
         itemStyle: {
           color: '#409EFF'
         },
@@ -103,12 +103,12 @@ const updateChart = () => {
         }
       },
       {
-        name: 'B品数量',
+        name: '下线数量',
         type: 'line',
         smooth: true,
-        data: defectives,
+        data: offlineQuantities,
         itemStyle: {
-          color: '#F56C6C'
+          color: '#67C23A'
         },
         areaStyle: {
           color: {
@@ -118,8 +118,8 @@ const updateChart = () => {
             x2: 0,
             y2: 1,
             colorStops: [
-              {offset: 0, color: 'rgba(245, 108, 108, 0.3)'},
-              {offset: 1, color: 'rgba(245, 108, 108, 0.1)'}
+              {offset: 0, color: 'rgba(103, 194, 58, 0.3)'},
+              {offset: 1, color: 'rgba(103, 194, 58, 0.1)'}
             ]
           }
         }

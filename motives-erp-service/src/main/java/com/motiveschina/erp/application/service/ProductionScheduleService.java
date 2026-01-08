@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.service;
 
-import cn.hutool.core.collection.CollectionUtil;
 import com.motiveschina.erp.application.model.command.UpdateScheduleProductionInfoCommand;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionScheduleQuery;
@@ -60,24 +59,26 @@ public class ProductionScheduleService {
             .withSecondWeekCapacity(dto.getSecondWeekCapacity())
             .withUnitPrice(dto.getUnitPrice(), dto.getCurrency());
 
-        var items = new ArrayList<ProductionScheduleItem>();
-        for (var itemDto : CollectionUtil.emptyIfNull(dto.getItems())) {
-            var item = Optional.ofNullable(itemDto.getId())
-                .flatMap(schedule::findItem)
-                .orElseGet(schedule::createNewItem);
-            var planItemId = itemDto.getPlanItemId();
-            if (planItemId == null) {
-                continue;
+        if (dto.getItems() != null && !dto.getItems().isEmpty()) {
+            var items = new ArrayList<ProductionScheduleItem>();
+            for (var itemDto : dto.getItems()) {
+                var item = Optional.ofNullable(itemDto.getId())
+                    .flatMap(schedule::findItem)
+                    .orElseGet(schedule::createNewItem);
+                var planItemId = itemDto.getPlanItemId();
+                if (planItemId == null) {
+                    continue;
+                }
+                var planItemOpt = plan.findItem(planItemId);
+                if (planItemOpt.isEmpty()) {
+                    continue;
+                }
+                planItemOpt.ifPresent(item::forPlanItem);
+                item.withQuantity(itemDto.getQuantity());
+                items.add(item);
             }
-            var planItemOpt = plan.findItem(planItemId);
-            if (planItemOpt.isEmpty()) {
-                continue;
-            }
-            planItemOpt.ifPresent(item::forPlanItem);
-            item.withQuantity(itemDto.getQuantity());
-            items.add(item);
+            schedule.setItems(items);
         }
-        schedule.setItems(items);
         productionPlanManager.schedule(schedule);
         return schedule;
     }

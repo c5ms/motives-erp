@@ -10,8 +10,6 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * 生产日报
@@ -79,22 +77,16 @@ public class ProductionReport extends AbstractDomainRoot {
     private String styleNo;
 
     /**
+     * 颜色
+     */
+    @Column(name = "color", length = 50)
+    private String color;
+
+    /**
      * 备注
      */
     @Column(name = "remark", length = 500)
     private String remark;
-
-    /**
-     * 总生产数量
-     */
-    @Column(name = "quantity", nullable = false)
-    private Integer quantity = 0;
-
-    /**
-     * 总B品（残次品）数量
-     */
-    @Column(name = "defective_quantity")
-    private Integer defectiveQuantity = 0;
 
     /**
      * 放料日期
@@ -145,12 +137,6 @@ public class ProductionReport extends AbstractDomainRoot {
     private Integer offlineQuantity = 0;
 
     /**
-     * 成品数量
-     */
-    @Column(name = "finished_quantity")
-    private Integer finishedQuantity = 0;
-
-    /**
      * 整熨数量
      */
     @Column(name = "ironing_quantity")
@@ -163,28 +149,23 @@ public class ProductionReport extends AbstractDomainRoot {
     private Integer packagingQuantity = 0;
 
     /**
-     * 日报项目列表
-     */
-    @OneToMany(mappedBy = "report", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<ProductionReportItem> items = new ArrayList<>();
-
-    /**
      * 创建生产日报
      *
      * @param reportDate 日报日期
      * @param plan       生产计划
      * @param factory    工厂
+     * @param schedule
      * @return 生产日报
      */
-    public static ProductionReport create(LocalDate reportDate, ProductionPlan plan, Factory factory) {
+    public static ProductionReport create(LocalDate reportDate, ProductionPlan plan, Factory factory, ProductionSchedule schedule) {
         var report = new ProductionReport();
         report.reportDate = reportDate;
         report.plan = plan;
         report.bulkOrderId = plan.getBulkOrderId();
         report.customer = plan.getCustomer();
         report.factory = factory;
+        report.schedule = schedule;
         report.styleNo = plan.getStyleNo();
-        report.items = new ArrayList<>();
         return report;
     }
 
@@ -299,17 +280,6 @@ public class ProductionReport extends AbstractDomainRoot {
     }
 
     /**
-     * 设置成品数量
-     *
-     * @param finishedQuantity 成品数量
-     * @return 生产日报
-     */
-    public ProductionReport withFinishedQuantity(Integer finishedQuantity) {
-        this.finishedQuantity = finishedQuantity;
-        return this;
-    }
-
-    /**
      * 设置整熨数量
      *
      * @param ironingQuantity 整熨数量
@@ -317,6 +287,17 @@ public class ProductionReport extends AbstractDomainRoot {
      */
     public ProductionReport withIroningQuantity(Integer ironingQuantity) {
         this.ironingQuantity = ironingQuantity;
+        return this;
+    }
+
+    /**
+     * 设置颜色
+     *
+     * @param color 颜色
+     * @return 生产日报
+     */
+    public ProductionReport withColor(String color) {
+        this.color = color;
         return this;
     }
 
@@ -342,30 +323,5 @@ public class ProductionReport extends AbstractDomainRoot {
         return this;
     }
 
-    /**
-     * 设置日报项目列表
-     *
-     * @param items 日报项目列表
-     */
-    public void setItems(List<ProductionReportItem> items) {
-        this.items.clear();
-        if (items != null) {
-            this.items.addAll(items);
-            this.items.forEach(item -> item.setReport(this));
-        }
-        this.tidyQuantity();
-    }
-
-    /**
-     * 计算总数量
-     */
-    private void tidyQuantity() {
-        this.quantity = this.items.stream()
-            .mapToInt(item -> item.getQuantity() != null ? item.getQuantity() : 0)
-            .sum();
-        this.defectiveQuantity = this.items.stream()
-            .mapToInt(item -> item.getDefectiveQuantity() != null ? item.getDefectiveQuantity() : 0)
-            .sum();
-    }
 
 }

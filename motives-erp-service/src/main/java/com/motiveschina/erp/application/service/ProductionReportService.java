@@ -1,12 +1,12 @@
 package com.motiveschina.erp.application.service;
 
-import cn.hutool.core.collection.CollectionUtil;
 import com.motiveschina.erp.application.model.dto.ProductionReportDto;
 import com.motiveschina.erp.application.model.query.ProductionReportQuery;
 import com.motiveschina.erp.application.service.manager.ProductionPlanManager;
 import com.motiveschina.erp.domain.common.partner.Factory;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.plan.production.*;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -14,7 +14,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -65,20 +64,23 @@ public class ProductionReportService {
     public ProductionReport save(ProductionReportDto dto) {
         var plan = productionPlanRepository.require(dto.getPlanId());
         var factory = factoryRepository.require(dto.getFactoryId());
-        var report = Optional.ofNullable(dto.getId())
-            .flatMap(productionReportRepository::findById)
-            .orElseGet(() -> productionReportRepository.findByPlanIdAndReportDateAndFactoryId(
+        var schedule = productionScheduleRepository.require(dto.getScheduleId());
+        ProductionReport report;
+        if (dto.getId() != null) {
+            report = productionReportRepository.require(dto.getId());
+        } else {
+            var existingReport = productionReportRepository.findByPlanIdAndReportDateAndFactoryIdAndScheduleId(
                 dto.getPlanId(),
                 dto.getReportDate(),
-                dto.getFactoryId()
-            ).orElseGet(() -> ProductionReport.create(dto.getReportDate(), plan, factory)));
-
-        if (dto.getScheduleId() != null) {
-            var schedule = productionScheduleRepository.require(dto.getScheduleId());
-            report.withSchedule(schedule);
+                dto.getFactoryId(),
+                dto.getScheduleId()
+            );
+            AssertionUtils.mustNot(existingReport.isPresent(), "当前日期日报数据已存在，请调整日报日期");
+            report = ProductionReport.create(dto.getReportDate(), plan, factory, schedule);
         }
 
         report.withReportDate(dto.getReportDate())
+            .withColor(dto.getColor())
             .withRemark(dto.getRemark())
             .withMaterialReleaseDate(dto.getMaterialReleaseDate())
             .withProductionStartDate(dto.getProductionStartDate())
@@ -88,23 +90,8 @@ public class ProductionReportService {
             .withCuttingQuantity(dto.getCuttingQuantity())
             .withOnlineQuantity(dto.getOnlineQuantity())
             .withOfflineQuantity(dto.getOfflineQuantity())
-            .withFinishedQuantity(dto.getFinishedQuantity())
             .withIroningQuantity(dto.getIroningQuantity())
             .withPackagingQuantity(dto.getPackagingQuantity());
-
-        var items = new ArrayList<ProductionReportItem>();
-        for (var itemDto : CollectionUtil.emptyIfNull(dto.getItems())) {
-            plan.findItem(itemDto.getPlanItemId()).
-                map(planItem ->
-                    Optional.ofNullable(itemDto.getId())
-                        .flatMap(id -> report.getItems().stream().filter(i -> i.getId() != null && i.getId().equals(id)).findFirst())
-                        .orElseGet(() -> ProductionReportItem.create(planItem, itemDto.getQuantity()))
-                        .withQuantity(itemDto.getQuantity())
-                        .withDefectiveQuantity(itemDto.getDefectiveQuantity())
-                )
-                .ifPresent(items::add);
-        }
-        report.setItems(items);
 
         productionPlanManager.report(report);
 

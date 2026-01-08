@@ -90,12 +90,6 @@
           <el-table-column label="#" prop="id" width="60" align="center"/>
           <el-table-column label="日期" prop="reportDate" width="110" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="工厂" prop="factory.shortName" width="100"/>
-          <el-table-column label="生产数量" width="60" align="right" fixed="right" v-slot="{row}">
-            <span class="font-semibold text-blue-600">{{ utils.formatter.number(row.quantity || 0) }}</span>
-          </el-table-column>
-          <el-table-column label="B品数量" width="60" align="right" fixed="right" v-slot="{row}">
-            <span class="font-semibold text-red-600">{{ utils.formatter.number(row.defectiveQuantity || 0) }}</span>
-          </el-table-column>
           <el-table-column label="生产班组" prop="productionTeam" width="100" show-overflow-tooltip/>
           <el-table-column label="在册人数" prop="registeredCount" width="90" align="right" v-slot="{row}">
             {{ utils.formatter.number(row.registeredCount || 0) }}
@@ -111,9 +105,6 @@
           </el-table-column>
           <el-table-column label="下线数量" prop="offlineQuantity" width="100" align="right" v-slot="{row}">
             {{ utils.formatter.number(row.offlineQuantity || 0) }}
-          </el-table-column>
-          <el-table-column label="成品数量" prop="finishedQuantity" width="100" align="right" v-slot="{row}">
-            {{ utils.formatter.number(row.finishedQuantity || 0) }}
           </el-table-column>
           <el-table-column label="整熨数量" prop="ironingQuantity" width="100" align="right" v-slot="{row}">
             {{ utils.formatter.number(row.ironingQuantity || 0) }}
@@ -139,6 +130,7 @@
       v-if="plan"
       v-model="reportDialogVisible"
       :plan="plan"
+      :schedule-id="schedule?.id"
       :available-factories="availableFactories"
       @saved="handleDialogSaved"
       @deleted="handleDialogDeleted"
@@ -255,10 +247,14 @@ const queryReports = async () => {
     console.warn('生产计划不存在，无法查询日报列表');
     return;
   }
+  if (!props.scheduleId) {
+    console.warn('排产ID不存在，无法查询日报列表');
+    return;
+  }
   try {
     reportLoading.startLoading();
     const result = await productionReportApi.listByPlanId(plan.value.id);
-    reports.value = result || [];
+    reports.value = (result || []).filter(report => report.scheduleId === props.scheduleId);
   } catch (error) {
     console.error('查询日报列表失败:', error);
     Notifier.messageError('查询日报列表失败');
