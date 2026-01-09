@@ -23,7 +23,7 @@
 <!--        <el-descriptions-item label="采购方式">-->
 <!--          <app-dict-render :dictionary="SysDictionary.PurchaseType" :value="contractDetail.data.purchaseType"/>-->
 <!--        </el-descriptions-item>-->
-<!--        <el-descriptions-item label="采购目的">-->
+<!--        <el-descriptions-item label="采购原因">-->
 <!--          <app-dict-render :dictionary="SysDictionary.PurchasePurpose" :value="contractDetail.data.purpose"/>-->
 <!--        </el-descriptions-item>-->
 <!--        <el-descriptions-item label="签约地点">{{ contractDetail.data.signingPlace || '-' }}</el-descriptions-item>-->

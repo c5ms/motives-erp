@@ -32,6 +32,7 @@ export const SystemPages = {
   bulk_quotation_mgr:         'bulk.bulk-quotation.manager',
   bulk_order_mgr:             'bulk.order.manager',
   bulk_plan_mgr:              'bulk.plan.manager',
+  material_preparation_mgr:   'material.preparation.manager',
 
   // 生产管理
   production_plan_mgr:         'production.plan.manager',

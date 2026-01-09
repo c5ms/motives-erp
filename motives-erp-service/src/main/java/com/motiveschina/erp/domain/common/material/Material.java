@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.common.material;
 
+import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -20,7 +21,6 @@ import java.util.List;
 @Setter
 @FieldNameConstants
 public class Material extends AbstractDomainRoot {
-    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
 
     @Column(name = "name", nullable = false, length = 200)
     private String name;
@@ -36,11 +36,22 @@ public class Material extends AbstractDomainRoot {
     @JoinColumn(name = "supplier_id")
     private Supplier supplier;
 
-    @Column(name = "supplier_product_no", nullable = false, length = 100)
-    private String supplierProductNo;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id")
+    private Customer customer;
 
-    @Column(name = "internal_product_no", length = 100)
-    private String internalProductNo;
+    @Column(name = "supplier_material_no", nullable = false, length = 100)
+    private String supplierMaterialNo;
+
+    @Column(name = "internal_material_no", length = 100)
+    private String internalMaterialNo;
+
+    @Column(name = "customer_material_no", length = 100)
+    private String customerMaterialNo;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "source", length = 20)
+    private MaterialSource source;
 
     @Column(name = "purchase_unit", length = 50)
     private String purchaseUnit;
@@ -71,12 +82,6 @@ public class Material extends AbstractDomainRoot {
 
     @Column(name = "weight", precision = 18, scale = 8)
     private BigDecimal weight;
-
-    @Column(name = "yarn_count", length = 50)
-    private String yarnCount;
-
-    @Column(name = "density", length = 50)
-    private String density;
 
     @Column(name = "conversion_rate", precision = 18, scale = 8)
     private BigDecimal conversionRate;

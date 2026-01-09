@@ -40,6 +40,7 @@ public class MaterialPlanConverter {
         var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
         var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
         var bulkMaterialConverter = SpringUtil.getBean(BulkMaterialConverter.class);
+        var materialPreparationConverter = SpringUtil.getBean(MaterialPreparationConverter.class);
 
 
         return MaterialPlanDto.builder()
@@ -49,7 +50,8 @@ public class MaterialPlanConverter {
 //            .supplierId(plan.getSupplier() != null ? plan.getSupplier().getId() : null)
             .supplier(supplierConverter.toVo(plan.getSupplier() != null ? plan.getSupplier().getId() : null).orElse(null))
             .demandQty(plan.getQuantity() != null ? plan.getQuantity().getDemandQty() : null)
-            .acquiredQty(plan.getQuantity() != null ? plan.getQuantity().getAcquiredQty() : null)
+            .purchaseQty(plan.getQuantity() != null ? plan.getQuantity().getPurchaseQty() : null)
+            .transferQty(plan.getQuantity() != null ? plan.getQuantity().getTransferQty() : null)
             .pendingQty(plan.getQuantity() != null ? plan.getQuantity().getPendingQty() : null)
 //            .bulkMaterialId(plan.getBulkMaterialId())
             .bulkMaterial(bulkMaterialConverter.toVo(plan.getBulkMaterialId()).orElse( null))
@@ -58,9 +60,11 @@ public class MaterialPlanConverter {
             .styleNo(plan.getStyleNo())
 //            .bulkOrderId(plan.getBulkOrderId())
             .bulkOrder(bulkOrderConverter.toVo(plan.getBulkOrderId()).orElse(null))
+            .preparation(materialPreparationConverter.toVo(plan.getPreparationId()).orElse(null))
             .purchaseCompleted(plan.isPurchaseCompleted())
             .materialColor(plan.getMaterialColor())
             .materialSize(plan.getMaterialSize())
+            .purpose(plan.getPurpose())
             .items(toItemDtos(plan.getItems()))
             .build();
     }
@@ -70,12 +74,14 @@ public class MaterialPlanConverter {
             return null;
         }
         var plan = item.getPlan();
-        var planAcquiredQty = plan != null && plan.getQuantity() != null ? plan.getQuantity().getAcquiredQty() : BigDecimal.ZERO;
+        var planPurchaseQty = plan != null && plan.getQuantity() != null ? plan.getQuantity().getPurchaseQty() : BigDecimal.ZERO;
+        var planTransferQty = plan != null && plan.getQuantity() != null ? plan.getQuantity().getTransferQty() : BigDecimal.ZERO;
         var planPendingQty = plan != null && plan.getQuantity() != null ? plan.getQuantity().getPendingQty() : BigDecimal.ZERO;
         return MaterialPlanItemVo.builder()
             .id(item.getId())
             .demandQty(item.getDemandQty())
-            .acquiredQty(planAcquiredQty)
+            .purchaseQty(planPurchaseQty)
+            .transferQty(planTransferQty)
             .pendingQty(planPendingQty)
             .materialColor(item.getMaterialColor())
             .materialSize(item.getMaterialSize())
@@ -98,14 +104,16 @@ public class MaterialPlanConverter {
             return null;
         }
         var plan = item.getPlan();
-        var planAcquiredQty = plan != null && plan.getQuantity() != null ? plan.getQuantity().getAcquiredQty() : BigDecimal.ZERO;
+        var planPurchaseQty = plan != null && plan.getQuantity() != null ? plan.getQuantity().getPurchaseQty() : BigDecimal.ZERO;
+        var planTransferQty = plan != null && plan.getQuantity() != null ? plan.getQuantity().getTransferQty() : BigDecimal.ZERO;
         var planPendingQty = plan != null && plan.getQuantity() != null ? plan.getQuantity().getPendingQty() : BigDecimal.ZERO;
         var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
         return MaterialPlanItemDto.builder()
             .id(item.getId())
             .planId(item.getPlan() != null ? item.getPlan().getId() : null)
             .demandQty(item.getDemandQty())
-            .acquiredQty(planAcquiredQty)
+            .purchaseQty(planPurchaseQty)
+            .transferQty(planTransferQty)
             .pendingQty(planPendingQty)
             .materialColor(item.getMaterialColor())
             .materialSize(item.getMaterialSize())

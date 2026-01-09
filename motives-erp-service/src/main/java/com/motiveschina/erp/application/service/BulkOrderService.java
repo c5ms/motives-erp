@@ -4,11 +4,11 @@ import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.dto.BulkOrderItemDto;
 import com.motiveschina.erp.application.model.dto.BulkOrderSampleDto;
 import com.motiveschina.erp.application.model.query.BulkOrderQuery;
-import com.motiveschina.erp.application.service.manager.MaterialPlanManager;
 import com.motiveschina.erp.application.service.manager.ProductionPlanManager;
 import com.motiveschina.erp.application.service.manager.StyleManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
+import com.motiveschina.erp.domain.common.style.Style;
 import com.motiveschina.erp.domain.order.*;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -36,7 +36,6 @@ public class BulkOrderService {
 
     private final StyleManager styleManager;
     private final ProductionPlanManager productionPlanManager;
-    private final MaterialPlanManager materialPlanManager;
 
     @Transactional(rollbackFor = Exception.class)
     public BulkOrder save(BulkOrderDto dto) {
@@ -93,7 +92,9 @@ public class BulkOrderService {
             }
         }
 
-        styleManager.registerStyle(bulkOrder.getCustomer(), bulkOrder.getStyleNo());
+        Style style = styleManager.registerStyle(bulkOrder.getCustomer(), bulkOrder.getStyleNo());
+
+        bulkOrder.setStyle(style);
         bulkOrder.tidyState();
         return bulkOrderRepository.save(bulkOrder);
     }

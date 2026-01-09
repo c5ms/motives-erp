@@ -1,6 +1,6 @@
 <template>
   <div class="p-1 h-full flex flex-col space-y-1">
-    <app-panel title="排产列表" :isLoading="isLoading" class="flex-1">
+    <app-panel class="flex-2" title="排产列表" :isLoading="isLoading" >
       <template #buttons>
         <el-button type="primary" :icon="AddOne" @click="handleNew" :disabled="!canSchedule">新建排产</el-button>
         <el-button v-if="isDev" type="warning" :icon="MagicStick"  :loading="isRandomFilling" @click="handleRandomFill">随机排产</el-button>

@@ -6,6 +6,7 @@ import type CustomerVo from "../vo/CustomerVo";
 import type {PurchaseContractItemDto} from "./PurchaseContractItemDto";
 import type {PurchaseContractEntryDto} from "./PurchaseContractEntryDto";
 import type {PurchaseContractItemFeeDto} from "./PurchaseContractItemFeeDto.ts";
+import type {PurchaseContractReceiveFactoryDto} from "./PurchaseContractReceiveFactoryDto.ts";
 
 export interface PurchaseContractDto {
   id?: number;
@@ -29,7 +30,7 @@ export interface PurchaseContractDto {
   taxRate?: number;
   currency?: string;
   materialCategory?: string;
-  purchaseType?: string;
+  materialSource?: string;
   purpose?: string;
   contractTerm?: string;
   incoterms?: string;
@@ -40,6 +41,7 @@ export interface PurchaseContractDto {
   extraAmount?: number;
   items?: PurchaseContractItemDto[];
   entries?: PurchaseContractEntryDto[];
+  receiveFactories?: PurchaseContractReceiveFactoryDto[];
   createAt?: string;
   updateAt?: string;
 }

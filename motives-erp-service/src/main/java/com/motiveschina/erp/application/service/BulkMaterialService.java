@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.model.dto.BulkMaterialDto;
 import com.motiveschina.erp.application.service.manager.MaterialPlanManager;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
 import com.motiveschina.erp.domain.order.*;
+import com.motiveschina.erp.domain.order.BulkOrder;
 import com.motiveschina.erp.domain.plan.material.MaterialScheduleRepository;
 import com.motiveschina.erp.domain.shared.utils.DomainUtils;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -42,10 +43,19 @@ public class BulkMaterialService {
 
                 AssertionUtils.mustNot(bulkMaterial.isConformed(), "id=" + bulkMaterial.getId() + "的该物料已确认，不允许修改！");
 
-                var material = materialRepository.require(dto.getMaterialId());
-                bulkMaterial.setMaterial(material);
-                bulkMaterial.setCategory(material.getCategory());
-                bulkMaterial.setType(material.getType());
+                if(bulkMaterial.isNew()){
+                    bulkMaterial.setCategory(dto.getCategory());
+                }
+
+                if(null!=dto.getMaterialId()){
+                    var material = materialRepository.require(dto.getMaterialId());
+                    bulkMaterial.setMaterial(material);
+                    bulkMaterial.setType(material.getType());
+                }else{
+                    bulkMaterial.setMaterial(null);
+                    bulkMaterial.setType(null);
+                }
+
                 bulkMaterial.setName(dto.getName());
                 bulkMaterial.setPart(dto.getPart());
                 bulkMaterial.setStyleNo(plan.getStyleNo());

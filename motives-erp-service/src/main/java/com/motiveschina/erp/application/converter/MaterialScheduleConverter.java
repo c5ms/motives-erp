@@ -36,6 +36,8 @@ public class MaterialScheduleConverter {
         var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
         var materialConverter = SpringUtil.getBean(MaterialConverter.class);
         var customerConverter = SpringUtil.getBean(CustomerConverter.class);
+        var materialPreparationConverter = SpringUtil.getBean(MaterialPreparationConverter.class);
+        var factoryConverter = SpringUtil.getBean(FactoryConverter.class);
         var contract = schedule.getContractId() != null
             ? purchaseContractRepository.findById(schedule.getContractId())
                 .map(c -> PurchaseContractVo.builder()
@@ -54,6 +56,9 @@ public class MaterialScheduleConverter {
             .supplier(supplierConverter.toVo(schedule.getSupplier() != null ? schedule.getSupplier().getId() : null).orElse(null))
             .material(materialConverter.toVo(schedule.getMaterial() != null ? schedule.getMaterial().getId() : null).orElse(null))
             .bulkOrder(bulkOrderConverter.toVo(schedule.getBulkOrderId()).orElse(null))
+            .preparation(schedule.getPlan() != null && schedule.getPlan().getPreparationId() != null
+                ? materialPreparationConverter.toVo(schedule.getPlan().getPreparationId()).orElse(null)
+                : null)
             .customer(customerConverter.toVo(schedule.getCustomer() != null ? schedule.getCustomer().getId() : null).orElse(null))
             .quantity(schedule.getQuantity())
             .unitPrice(schedule.getUnitPrice())
@@ -64,8 +69,11 @@ public class MaterialScheduleConverter {
             .contract(contract)
             .status(schedule.getStatus())
             .remark(schedule.getRemark())
+            .purpose(schedule.getPurpose())
             .materialColor(schedule.getMaterialColor())
             .materialSize(schedule.getMaterialSize())
+            .receiveFactoryId(schedule.getReceiveFactory() != null ? schedule.getReceiveFactory().getId() : null)
+            .receiveFactory(schedule.getReceiveFactory() != null ? factoryConverter.toVo(schedule.getReceiveFactory().getId()).orElse(null) : null)
             .build();
     }
 
@@ -105,6 +113,7 @@ public class MaterialScheduleConverter {
             .contractId(schedule.getContractId())
             .contract(contract)
             .status(schedule.getStatus())
+            .purpose(schedule.getPurpose())
             .materialColor(schedule.getMaterialColor())
             .materialSize(schedule.getMaterialSize())
             .remark(schedule.getRemark())

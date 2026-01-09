@@ -6,8 +6,26 @@
         <app-grid-params-field label="供应商">
           <supplier-select v-model="contractGridParams.query.supplierId" clearable placeholder="全部"/>
         </app-grid-params-field>
-        <app-grid-params-field label="状态">
+        <app-grid-params-field label="客户">
+          <customer-select v-model="contractGridParams.query.customerId" clearable placeholder="全部"/>
+        </app-grid-params-field>
+        <app-grid-params-field label="物料大类">
+          <app-dict-select v-model="contractGridParams.query.materialCategory" :dictionary="SysDictionary.MaterialCategory" clearable placeholder="全部"/>
+        </app-grid-params-field>
+        <app-grid-params-field label="物料类型">
+          <app-dict-select v-model="contractGridParams.query.materialSource" :dictionary="SysDictionary.MaterialSource" clearable placeholder="全部"/>
+        </app-grid-params-field>
+        <app-grid-params-field label="采购原因">
+          <app-dict-select v-model="contractGridParams.query.purpose" :dictionary="SysDictionary.MaterialPlanPurpose" clearable placeholder="全部"/>
+        </app-grid-params-field>
+        <app-grid-params-field label="往来账户">
+          <company-profile-select v-model="contractGridParams.query.companyProfileId" clearable placeholder="全部"/>
+        </app-grid-params-field>
+        <app-grid-params-field label="合同状态">
           <app-dict-select v-model="contractGridParams.query.status" :dictionary="SysDictionary.PurchaseContractStatus" clearable placeholder="全部"/>
+        </app-grid-params-field>
+        <app-grid-params-field label="结算状态">
+          <app-dict-select v-model="contractGridParams.query.settlementStatus" :dictionary="SysDictionary.PurchaseContractSettlementStatus" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="合同编号">
           <el-input v-model.trim="contractGridParams.query.no" clearable placeholder="请输入合同编号"/>
@@ -55,14 +73,14 @@
           <el-form-item :rules="[{required:true,message:'合同币种必填'}]" label="合同币种" prop="currency">
             <app-dict-select v-model="contractCreator.data.currency" :dictionary="BizDictionary.Currency" :disabled="contractCreator.isEdit" placeholder="请选择合同币种"/>
           </el-form-item>
-          <el-form-item :rules="[{required:true,message:'物料类别必填'}]" label="物料类别" prop="materialCategory">
-            <app-dict-select v-model="contractCreator.data.materialCategory" :dictionary="SysDictionary.MaterialCategory" :disabled="contractCreator.isEdit" placeholder="请选择物料类别"/>
+          <el-form-item :rules="[{required:true,message:'物料大类必填'}]" label="物料大类" prop="materialCategory">
+            <app-dict-select v-model="contractCreator.data.materialCategory" :dictionary="SysDictionary.MaterialCategory" :disabled="contractCreator.isEdit" placeholder="请选择物料大类"/>
           </el-form-item>
-          <el-form-item :rules="[{required:true,message:'采购方式必填'}]" label="采购方式" prop="purchaseType">
-            <app-dict-select v-model="contractCreator.data.purchaseType" :dictionary="SysDictionary.PurchaseType" :disabled="contractCreator.isEdit" placeholder="请选择采购方式"/>
+          <el-form-item :rules="[{required:true,message:'物料类型必填'}]" label="物料类型" prop="materialSource">
+            <app-dict-select v-model="contractCreator.data.materialSource" :dictionary="SysDictionary.MaterialSource" :disabled="contractCreator.isEdit" placeholder="请选择采购方式"/>
           </el-form-item>
-          <el-form-item :rules="[{required:true,message:'采购目的必填'}]" label="采购目的" prop="purpose">
-            <app-dict-select v-model="contractCreator.data.purpose" :dictionary="SysDictionary.PurchasePurpose" :disabled="contractCreator.isEdit" placeholder="请选择采购目的"/>
+          <el-form-item :rules="[{required:true,message:'采购原因必填'}]" label="采购原因" prop="purpose">
+            <app-dict-select v-model="contractCreator.data.purpose" :dictionary="SysDictionary.MaterialPlanPurpose" :disabled="contractCreator.isEdit" placeholder="请选择采购原因"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'合同账期必填'}]" label="合同账期" prop="contractTerm">
             <el-input v-model.trim="contractCreator.data.contractTerm" :disabled="contractCreator.isEdit" maxlength="50" placeholder="请输入合同账期"/>
@@ -197,7 +215,7 @@ const handleCopyContract = (contract: PurchaseContractDto) => {
     companyProfileId: contract.companyProfileId,
     currency: contract.currency,
     materialCategory: contract.materialCategory,
-    purchaseType: contract.purchaseType,
+    materialSource: contract.materialSource,
     purpose: contract.purpose,
     contractTerm: contract.contractTerm,
     incoterms: contract.incoterms,

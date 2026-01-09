@@ -3,6 +3,7 @@ export default interface MaterialVo {
   name?: string;
   category?: string;
   type?: string;
+  source?: string;
   supplierId?: number;
   supplierProductNo?: string;
   internalProductNo?: string;
@@ -17,8 +18,6 @@ export default interface MaterialVo {
   color?: string;
   width?: string;
   weight?: number;
-  yarnCount?: string;
-  density?: string;
   conversionRate?: number;
   remark?: string;
 }

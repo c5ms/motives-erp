@@ -19,8 +19,7 @@ public class StyleManager {
     }
 
     public Style registerStyle(Customer customer, String styleNo, String styleName, String styleDescription) {
-        var style = styleRepository.findByCustomerAndStyleNo(customer, styleNo)
-            .orElseGet(Style::new);
+        var style = styleRepository.findByCustomerAndStyleNo(customer, styleNo).orElseGet(Style::new);
 
         style.setCustomer(customer);
         style.setStyleNo(styleNo);

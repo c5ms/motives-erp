@@ -1,5 +1,10 @@
 package com.motiveschina.erp.domain.inventory;
 
+import com.motiveschina.erp.domain.common.material.Material;
+import com.motiveschina.erp.domain.common.partner.Factory;
+import com.motiveschina.erp.domain.common.partner.Supplier;
+import com.motiveschina.erp.domain.common.style.Style;
+import com.motiveschina.erp.domain.common.user.DingDept;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -43,10 +48,6 @@ public class Inventory  {
     @Column(name = "total_value", nullable = false)
     private BigDecimal totalValue;
 
-    // 责任部门
-    @Column(name = "department_id")
-    private Long departmentId;
-
     // 是否为空
     @Column(name = "is_empty", nullable = false)
     private boolean empty = false;
@@ -71,38 +72,23 @@ public class Inventory  {
     @OneToMany(mappedBy = "inventory")
     private List<InventoryLock> locks = new ArrayList<>();
 
-    @Builder
-    public Inventory(InventoryUnit unit,
-                     InventoryLocation location,
-                     InventoryQty quantity,
-                     Long departmentId,
-                     InventoryStatus status) {
-        this.unit = unit;
-        this.location = location;
-        this.quantity = quantity;
-        this.totalValue = unit.totalPriceOf(quantity);
-        this.departmentId = departmentId;
-        this.empty = quantity.isEmpty();
-        this.shared = false;
-        this.locked = false;
-        this.stockInTime = null;
-        this.stockOutTime = null;
-        this.status = status;
-        this.locks = new ArrayList<>();
-    }
 
 
     public static Inventory pending(InventoryUnit unit,
                                     InventoryLocation location,
-                                    InventoryQty quantity,
-                                    Long departmentId) {
-        return Inventory.builder()
-            .unit(unit)
-            .location(location)
-            .quantity(quantity)
-            .departmentId(departmentId)
-            .status(InventoryStatus.PENDING)
-            .build();
+                                    InventoryQty quantity) {
+      var inventory = new Inventory();
+      inventory.status = InventoryStatus.PENDING;
+      inventory.unit = unit;
+      inventory.location = location;
+      inventory.quantity = quantity;
+      inventory.totalValue = unit.totalPriceOf(quantity);
+      inventory.empty = quantity.isEmpty();
+      inventory.shared = false;
+      inventory.locked = false;
+      inventory.stockInTime = null;
+      inventory.stockOutTime = null;
+      return inventory;
     }
 
 }

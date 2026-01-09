@@ -8,6 +8,7 @@ import com.motiveschina.erp.domain.common.log.OperationHistory;
 import com.motiveschina.erp.domain.common.log.OperationHistoryRepository;
 import com.motiveschina.erp.domain.common.user.CurrentUser;
 import com.motiveschina.erp.domain.common.user.CurrentUserReader;
+import com.motiveschina.erp.domain.common.user.DingUser;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.core.DomainRoot;
@@ -28,7 +29,6 @@ import java.util.Map;
 @UtilityClass
 public class ServiceUtils {
 
-
     public static CurrentUser getCurrentUser() {
         return getCurrentUserReader().getCurrentUser();
     }
@@ -41,6 +41,10 @@ public class ServiceUtils {
                                 @NonNull DomainRoot entity,
                                 @NonNull String description) {
         recordOperation(user, entity, description, Map.<String, String>of());
+
+
+        DingUser dingUser= (DingUser)getCurrentUser();
+
     }
 
     public void recordOperation(@Nullable CurrentUser user,

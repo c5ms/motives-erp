@@ -7,13 +7,12 @@
       <div
         class="absolute left-0 top-0 h-full transition-all duration-300"
         :class="progressColorClass"
-        :style="{ width: `${Math.min(percentage, 100)}%` }"
-      />
-      <div class="absolute inset-0 flex items-center justify-between px-2 text-xs z-10" :class="textColorClass">
+        :style="{ width: `${Math.min(percentage, 100)}%` }"/>
+      <div class="absolute inset-0 flex items-center justify-between px-2 text-xs z-10 " :class="textColorClass">
         <span v-if="showOverflowWarning" class="font-semibold">
-          +{{ formatOverflowRatio(overflowRatio) }}%
+          +{{ formatOverflowRatio(overflowRatio) }}
         </span>
-        <span class="ml-auto">{{ displayText }}</span>
+        <span class="ml-auto font-semibold">{{ displayText }}</span>
       </div>
     </div>
   </div>
@@ -42,14 +41,14 @@ const percentage = computed(() => {
 });
 
 const isOverflow = computed(() => {
-  if(props.total<=0 && props.value>=0){
+  if(props.total<=0 && props.value>0){
     return true;
   }
   return props.total > 0 && props.value > props.total;
 });
 
 const overflowRatio = computed(() => {
-  if(props.total<=0 && props.value>=0){
+  if(props.total<=0 && props.value>0){
     return 100;
   }
   if (!isOverflow.value || props.total <= 0) return 0;
@@ -97,10 +96,7 @@ const formatNumber = (num: number) => {
 };
 
 const formatOverflowRatio=(num: number) => {
-  if(num>=100){
-    return `10*`;
-  }
-  return utils.formatter.number(num);
+  return `${utils.formatter.number(num)}%`;
 };
 
 const displayText = computed(() => {

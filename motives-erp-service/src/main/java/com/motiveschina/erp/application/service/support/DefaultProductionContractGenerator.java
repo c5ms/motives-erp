@@ -68,11 +68,11 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
         var itemViews = new ArrayList<Map<String, Object>>();
         BigDecimal totalAmountWithExtra = BigDecimal.ZERO;
         int totalQuantity = 0;
-        
+
         Map<Long, ProductionSchedule> scheduleMap = new HashMap<>();
         Map<Long, BulkOrder> bulkOrderMap = new HashMap<>();
         Map<Long, BulkPlan> bulkPlanMap = new HashMap<>();
-        
+
         if (contract.getItems() != null && !contract.getItems().isEmpty()) {
             var scheduleIds = contract.getItems().stream()
                 .map(ProductionContractItem::getScheduleId)
@@ -83,7 +83,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
                 var schedules = productionScheduleRepository.findAllById(scheduleIds);
                 scheduleMap = schedules.stream().collect(Collectors.toMap(ProductionSchedule::getId, s -> s));
             }
-            
+
             var bulkOrderIds = contract.getItems().stream()
                 .map(ProductionContractItem::getBulkOrderId)
                 .filter(Objects::nonNull)
@@ -92,7 +92,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
             if (!bulkOrderIds.isEmpty()) {
                 var bulkOrders = bulkOrderRepository.findAllById(bulkOrderIds);
                 bulkOrderMap = bulkOrders.stream().collect(Collectors.toMap(BulkOrder::getId, o -> o));
-                
+
                 var bulkPlanIds = bulkOrders.stream()
                     .map(BulkOrder::getBulkPlanId)
                     .filter(Objects::nonNull)
@@ -104,7 +104,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
                 }
             }
         }
-        
+
         if (contract.getItems() != null) {
             int rowIndex = 1;
             for (ProductionContractItem item : contract.getItems()) {
@@ -159,7 +159,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
                 itemView.put("customerOrderNo", bulkOrder != null ? bulkOrder.getCustomerOrderNo() : null);
                 itemView.put("season", bulkOrder != null ? bulkOrder.getSeason() : null);
                 itemView.put("productName", bulkOrder != null && StringUtils.isNotBlank(bulkOrder.getProductName()) ? bulkOrder.getProductName() : null);
-                itemView.put("fabricNo", fabricMaterial != null && fabricMaterial.getMaterial() != null ? fabricMaterial.getMaterial().getSupplierProductNo() : null);
+                itemView.put("fabricNo", fabricMaterial != null && fabricMaterial.getMaterial() != null ? fabricMaterial.getMaterial().getSupplierMaterialNo() : null);
                 itemView.put("fabricComposition", fabricMaterial != null && fabricMaterial.getMaterial() != null ? fabricMaterial.getMaterial().getComposition() : null);
                 itemViews.add(itemView);
             }

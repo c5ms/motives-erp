@@ -2,9 +2,12 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
+import com.motiveschina.erp.application.model.vo.MaterialPreparationVo;
 import com.motiveschina.erp.application.model.vo.PurchaseContractVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
+import com.motiveschina.erp.domain.plan.material.MaterialPlanPurpose;
 import com.motiveschina.erp.domain.plan.material.MaterialScheduleStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -34,6 +37,9 @@ public class MaterialScheduleDto {
     @Schema(description = "供应商ID")
     private Long supplierId;
 
+    @Schema(description = "物料ID")
+    private Long materialId;
+
     @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo supplier;
 
@@ -42,6 +48,9 @@ public class MaterialScheduleDto {
 
     @Schema(description = "大货订单", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;
+
+    @Schema(description = "备料单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private MaterialPreparationVo preparation;
 
     @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
     private CustomerVo customer;
@@ -58,7 +67,8 @@ public class MaterialScheduleDto {
     @Schema(description = "交期")
     private LocalDate deliveryDate;
 
-
+    @Schema(description = "采购目的")
+    private MaterialPlanPurpose purpose;
 
     @Schema(description = "总金额")
     private BigDecimal totalAmount;
@@ -80,4 +90,10 @@ public class MaterialScheduleDto {
 
     @Schema(description = "物料尺码", accessMode = Schema.AccessMode.READ_ONLY)
     private String materialSize;
+
+    @Schema(description = "收料工厂ID")
+    private Long receiveFactoryId;
+
+    @Schema(description = "收料工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private FactoryVo receiveFactory;
 }

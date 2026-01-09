@@ -4,8 +4,10 @@ import com.motiveschina.erp.domain.common.clause.Clause;
 import com.motiveschina.erp.domain.common.company.CompanyProfile;
 import com.motiveschina.erp.domain.common.file.SysFile;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.domain.common.material.MaterialSource;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Supplier;
+import com.motiveschina.erp.domain.plan.material.MaterialPlanPurpose;
 import com.motiveschina.erp.domain.plan.material.MaterialSchedule;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.No;
@@ -115,18 +117,18 @@ public class PurchaseContract extends AbstractDomainRoot {
     private MaterialCategory materialCategory;
 
     /**
-     * 采购方式
+     * 物料类型
      */
     @Enumerated(EnumType.STRING)
-    @Column(name = "purchase_type", nullable = false, length = 20)
-    private PurchaseType purchaseType;
+    @Column(name = "material_source", nullable = false, length = 20)
+    private MaterialSource materialSource;
 
     /**
      * 采购目的
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "purpose", nullable = false, length = 20)
-    private PurchasePurpose purpose;
+    private MaterialPlanPurpose purpose;
 
     /**
      * 合同账期
@@ -164,6 +166,9 @@ public class PurchaseContract extends AbstractDomainRoot {
     @OneToMany(mappedBy = "purchaseContract", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PurchaseContractEntry> entries = new ArrayList<>();
 
+    @OneToMany(mappedBy = "purchaseContract", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<PurchaseContractReceiveFactory> receiveFactories = new ArrayList<>();
+
     @Enumerated(EnumType.STRING)
     @Column(name = "settlement_status", nullable = false, length = 20)
     private PurchaseContractSettlementStatus settlementStatus = PurchaseContractSettlementStatus.PENDING;
@@ -200,13 +205,13 @@ public class PurchaseContract extends AbstractDomainRoot {
             item.tidy();
         }
 
-        this.purchaseAmount=this.items
+        this.purchaseAmount = this.items
             .stream()
             .map(PurchaseContractItem::getPurchaseAmount)
             .reduce(BigDecimal::add)
             .orElse(BigDecimal.ZERO);
 
-        this.extraAmount=this.items
+        this.extraAmount = this.items
             .stream()
             .map(PurchaseContractItem::getExtraAmount)
             .reduce(BigDecimal::add)
@@ -218,9 +223,11 @@ public class PurchaseContract extends AbstractDomainRoot {
 
     public boolean isMatch(MaterialSchedule schedule) {
         return this.supplier.hasTheSameId(schedule.getSupplier())
-               && this.customer.hasTheSameId(schedule.getCustomer())
-               && Strings.CS.equals(schedule.getCurrency(), this.currency)
-               && this.materialCategory == schedule.getMaterial().getCategory();
+            && this.customer.hasTheSameId(schedule.getCustomer())
+            && this.purpose == schedule.getPurpose()
+            && Strings.CS.equals(this.currency, schedule.getCurrency())
+            && this.materialCategory == schedule.getMaterial().getCategory()
+            && this.materialSource == schedule.getMaterial().getSource();
     }
 
     public void addItemsFromSchedules(List<MaterialSchedule> schedules) {
@@ -287,6 +294,12 @@ public class PurchaseContract extends AbstractDomainRoot {
     public PurchaseContract setEntries(List<PurchaseContractEntry> entries) {
         this.entries.clear();
         this.entries.addAll(entries);
+        return this;
+    }
+
+    public PurchaseContract setReceiveFactories(List<PurchaseContractReceiveFactory> receiveFactories) {
+        this.receiveFactories.clear();
+        this.receiveFactories.addAll(receiveFactories);
         return this;
     }
 }

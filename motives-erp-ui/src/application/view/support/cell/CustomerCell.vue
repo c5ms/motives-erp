@@ -1,10 +1,9 @@
 <template>
-  <div class="h-[5em]">
+  <div class="space-y-0.5">
     <div class="font-semibold">
       <span>{{ props.customer?.shortName }}</span>
     </div>
     <div class="text-xs text-gray-500">
-      <span>全称：</span>
       <span>{{ props.customer?.name }}</span>
     </div>
     <div class="text-xs text-gray-500">
@@ -14,7 +13,7 @@
   </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type CustomerVo from "@/application/model/vo/CustomerVo.ts";
 
 const props = defineProps<{

@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.*;
+import com.motiveschina.erp.domain.plan.material.MaterialPlanPurpose;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -30,8 +31,11 @@ public class MaterialPlanDto {
     @Schema(description = "需求数量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal demandQty;
 
-    @Schema(description = "已获取数量", accessMode = Schema.AccessMode.READ_ONLY)
-    private BigDecimal acquiredQty;
+    @Schema(description = "采购数量", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal purchaseQty;
+
+    @Schema(description = "调拨数量", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal transferQty;
 
     @Schema(description = "待获取数量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal pendingQty;
@@ -48,6 +52,9 @@ public class MaterialPlanDto {
     @Schema(description = "大货订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;
 
+    @Schema(description = "备料单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private MaterialPreparationVo preparation;
+
     @Schema(description = "是否采购完成")
     private Boolean purchaseCompleted;
 
@@ -56,6 +63,9 @@ public class MaterialPlanDto {
 
     @Schema(description = "物料尺码", accessMode = Schema.AccessMode.READ_ONLY)
     private String materialSize;
+
+    @Schema(description = "需求目的")
+    private MaterialPlanPurpose purpose;
 
     @Valid
     @Schema(description = "需求明细")

@@ -38,7 +38,7 @@
           <inline-editor :is-editing="row.isEditing" v-model="row.item.name" @change="markChanged(row)"/>
         </inline-property>
         <inline-property label="采购物料">
-          <material-select v-if="row.isEditing" v-model="row.item.materialId" :category="row.item.category" @change="(mat: MaterialDto)=>handleSelectMat( row,mat)"/>
+          <material-select-v2 v-if="row.isEditing" v-model="row.item.materialId" :category="row.item.category" @change="(mat: MaterialDto)=>handleSelectMat( row,mat)"/>
           <div v-else>{{ row.item.material?.name }}</div>
         </inline-property>
         <inline-property label="配置要求">
@@ -135,22 +135,21 @@
           </div>
         </inline-property>
       </el-table-column>
-      <el-table-column label="操作" width="120" align="center" v-slot="{row}" fixed="right">
-        <div>
-          <app-array-editor-state :item="row"/>
-          <el-button-group>
-            <el-button type="success" :icon="CheckOne" @click="handleConfirmMaterial(row)" :loading="loading.isLoading" v-if="!isAnyEditing && BulkMaterialService.canSubmit(row.item)" :disabled=" BulkPlanService.isClosed(props.plan)"/>
-            <el-button type="warning" :icon="CloseOne" @click="handleRevokeMaterial(row)" :loading="loading.isLoading" v-if="!isAnyEditing && BulkMaterialService.canRevoke(row.item)" :disabled="BulkPlanService.isClosed(props.plan)"/>
-            <el-button type="danger" :icon="Delete" @click="handleDeleteMaterial(row)" :disabled="!BulkMaterialService.canDelete(row.item)"/>
-          </el-button-group>
-        </div>
+      <el-table-column label="操作" width="120" align="center" v-slot="{row}" fixed="right" v-if="!BulkPlanService.isClosed(props.plan)">
+        <app-array-editor-state :item="row"/>
+        <DIV>&nbsp;</DIV>
+        <el-button-group v-if="!isAnyEditing">
+          <el-button type="success" :icon="CheckOne" @click="handleConfirmMaterial(row)" :loading="loading.isLoading" :disabled="!BulkMaterialService.canSubmit(row.item)"/>
+          <el-button type="warning" :icon="CloseOne" @click="handleRevokeMaterial(row)" :loading="loading.isLoading" :disabled="!BulkMaterialService.canRevoke(row.item)"/>
+          <el-button type="danger" :icon="Delete" @click="handleDeleteMaterial(row)" :disabled="!BulkMaterialService.canDelete(row.item)"/>
+        </el-button-group>
       </el-table-column>
     </el-table>
   </app-panel>
 </template>
 
 <script setup lang="ts">
-import {Back, Check, CheckOne, CloseOne, Delete, ImportAndExport, List, Plus, Save} from "@icon-park/vue-next";
+import {Back, CheckOne, CloseOne, Delete, ImportAndExport, List, Plus, Save} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import type BulkPlanDto from "@/application/model/dto/BulkPlanDto.ts";
 import type BulkMaterialDto from "@/application/model/dto/BulkMaterialDto.ts";
@@ -163,7 +162,6 @@ import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import MaterialSelect from "@/application/view/support/select/MaterialSelect.vue";
 import type MaterialDto from "@/application/model/dto/MaterialDto.ts";
-import {computed} from "vue";
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 import InlineEditor from "@/application/view/common/InlineEditor.vue";
 import BulkMaterialService from "@/application/service/BulkMaterialService.ts";
@@ -176,6 +174,7 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import BulkPlanService from "@/application/service/BulkPlanService.ts";
 import InlineProperty from "@/application/view/common/InlineProperty.vue";
 import bulkPlanApi from "@/application/api/bulkPlanApi.ts";
+import MaterialSelectV2 from "@/application/view/support/select/MaterialSelectV2.vue";
 
 const props = defineProps<{
   plan: BulkPlanDto;
@@ -198,7 +197,7 @@ const {
   editableItems,
   isAnyEditing,
   isAnyChange
-} = useArrayEditor<BulkMaterialDto>(props.plan.materials)
+} = useArrayEditor<BulkMaterialDto>(props.plan.materials!)
 
 
 const cancelEdit = async () => {

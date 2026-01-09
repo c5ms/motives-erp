@@ -36,7 +36,6 @@ import {get} from "@vueuse/core";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
-import type MaterialDto from "@/application/model/dto/MaterialDto.ts";
 
 const props = defineProps<{
   disabled?: boolean
@@ -47,7 +46,12 @@ const emits = defineEmits(['change'])
 const input = defineModel<any>()
 const {load, items, loading} = useMaterialList(props.category)
 
-const filteredItems = computed(() => items.value.filter(item => item.category === props.category))
+const filteredItems = computed(() => {
+  if (!props.category) {
+    return items.value;
+  }
+  return items.value.filter(item => item.category === props.category)
+})
 
 const onSelect = (value: any) => {
   input.value = value

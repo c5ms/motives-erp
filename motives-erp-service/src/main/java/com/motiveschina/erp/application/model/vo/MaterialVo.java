@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.model.vo;
 
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.domain.common.material.MaterialSource;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -27,6 +28,9 @@ public class MaterialVo {
 
     @Schema(description = "物料分类")
     private String type;
+
+    @Schema(description = "物料来源")
+    private MaterialSource source;
 
     @Schema(description = "供应商ID")
     private Long supplierId;
@@ -66,12 +70,6 @@ public class MaterialVo {
 
     @Schema(description = "克重g/m²")
     private BigDecimal weight;
-
-    @Schema(description = "纱织")
-    private String yarnCount;
-
-    @Schema(description = "密度")
-    private String density;
 
     @Schema(description = "采购转换比率")
     private BigDecimal conversionRate;
