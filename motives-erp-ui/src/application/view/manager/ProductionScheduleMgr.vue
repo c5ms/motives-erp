@@ -36,18 +36,7 @@
             <span v-else class="text-gray-400">-</span>
           </el-table-column>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="工厂交期" prop="deliveryDate" width="100"/>
-          <el-table-column align="right" label="加工费单价" prop="unitPrice" width="120" v-slot="{row}">
-            <span v-if="row.unitPrice != null && row.currency">{{ utils.formatter.money(row.unitPrice, {currency: row.currency}) }}</span>
-            <span v-else-if="row.unitPrice != null">{{ utils.formatter.number(row.unitPrice, {digits: 2}) }}</span>
-            <span v-else>-</span>
-          </el-table-column>
           <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="加工数量" prop="quantity" width="100"/>
-          <el-table-column align="right" label="加工费合计" prop="totalAmount" width="120" v-slot="{row}">
-            <span v-if="row.totalAmount != null && row.currency">{{ utils.formatter.money(row.totalAmount, {currency: row.currency}) }}</span>
-            <span v-else-if="row.totalAmount != null">{{ utils.formatter.number(row.totalAmount, {digits: 2}) }}</span>
-            <span v-else>-</span>
-          </el-table-column>
-          <el-table-column :formatter="appGridFormatter.dict(BizDictionary.Currency)" align="left" label="结算币种" prop="currency" width="80"/>
           <el-table-column v-slot="{row}" label="生产进度" min-width="280">
             <div class="flex justify-center items-center">
               <progress-line :total="row.quantity || 0" :value="row.produced || 0" warning-if-overflow/>
