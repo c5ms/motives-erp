@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -141,7 +142,11 @@ public class DefaultPurchaseContractGenerator implements PurchaseContractGenerat
         }
 
         private String convertToChinese(BigDecimal amount) {
-            return NumberChineseFormatter.format(amount.stripTrailingZeros(), true, true);
+            if (amount == null || amount.compareTo(BigDecimal.ZERO) == 0) {
+                return "零元整";
+            }
+            var scaledAmount = amount.setScale(2, RoundingMode.HALF_UP);
+            return NumberChineseFormatter.format(scaledAmount.stripTrailingZeros(), true, true);
         }
     }
 
