@@ -61,14 +61,14 @@
                 </div>
               </el-table-column>
               <el-table-column :formatter="appGridFormatter.link(handleEditMaterial)" label="供应商品名" min-width="200" prop="name"/>
-              <el-table-column label="供应商品号" prop="supplierMaterialNo" min-width="150"/>
-              <el-table-column label="我司品号" prop="internalMaterialNo" min-width="150"/>
-              <el-table-column label="客户品号" prop="customerMaterialNo" min-width="150"/>
+              <el-table-column label="供应商品号" prop="supplierMaterialNo" width="120"/>
+              <el-table-column label="我司品号" prop="internalMaterialNo" width="120"/>
+              <el-table-column label="客户品号" prop="customerMaterialNo" width="120"/>
               <el-table-column label="开发类型" width="100" v-slot="{row}">
                 <app-dict-render :dictionary="SysDictionary.MaterialSource" :value="row.source"/>
               </el-table-column>
-              <el-table-column label="供应商" prop="supplier.shortName" width="150"/>
-              <el-table-column v-slot="{row}" label="采购单位" prop="purchaseUnit" width="150">
+              <el-table-column label="供应商" prop="supplier.shortName" width="120"/>
+              <el-table-column v-slot="{row}" label="采购单位" prop="purchaseUnit" width="120">
                 <div class="justify-center items-center space-x-1">
                   <span>1</span>
                   <app-dict-render :dictionary="bizDictionary.MaterialUnit" :value="row.purchaseUnit" plain/>
@@ -79,6 +79,19 @@
               </el-table-column>
               <el-table-column label="规格" prop="specification"/>
               <el-table-column label="成分" prop="composition"/>
+              <el-table-column label="颜色" prop="color" width="100"/>
+              <el-table-column v-slot="{row}" label="采购价格" width="80" align="right">
+                <span v-if="row.purchasePrice">{{ utils.formatter.number(row.purchasePrice, {digits: 2}) }}</span>
+                <span v-else>-</span>
+              </el-table-column>
+              <el-table-column label="采购币种" prop="purchaseCurrency" width="100" align="center">
+                <template #default="{row}">
+                  <app-dict-render :dictionary="bizDictionary.Currency" :value="row.purchaseCurrency"/>
+                </template>
+              </el-table-column>
+              <el-table-column v-slot="{row}" label="特价" width="80" align="center">
+                <app-tag v-if="row.specialPrice" type="warning">特价</app-tag>
+              </el-table-column>
               <el-table-column align="center" fixed="right" label="状态" prop="status" :formatter="appGridFormatter.dict(SysDictionary.MaterialStatus)"/>
               <el-table-column align="center" fixed="right" label="操作" width="100" v-slot="{row}">
                 <el-button-group>
@@ -97,7 +110,7 @@
     </div>
 
 
-    <app-editor-window :editor="materialEditor" height="860px" title="物料信息" width="1080px">
+    <app-editor-window :editor="materialEditor" height="890px" title="物料信息" width="1080px">
       <app-editor-view :editor="materialEditor" show-logs @save="saveMaterial">
 
         <template #buttons>
@@ -112,11 +125,18 @@
 
         <template #default>
           <div class="p-2 h-full flex gap-4 divide-x divide-gray-300">
-            <div class="flex-1 overflow-auto">
+            <div class="flex-3 overflow-auto">
               <el-form ref="materialForm" :model="materialEditor.data" class="px-4" label-width="7em" @submit.prevent>
-                <el-form-item :rules="[{required:true,message:'供应商必填'}]" label="供应商" prop="supplierId">
-                  <supplier-select v-model="materialEditor.data.supplierId"/>
-                </el-form-item>
+                <div class="flex">
+                  <el-form-item :rules="[{required:true,message:'供应商必填'}]" label="供应商" prop="supplierId" class="grow">
+                    <supplier-select v-model="materialEditor.data.supplierId"/>
+                  </el-form-item>
+
+                  <el-form-item label="特价" prop="specialPrice" label-width="4em">
+                    <el-checkbox v-model="materialEditor.data.specialPrice"/>
+                  </el-form-item>
+                </div>
+
                 <el-form-item :rules="[{required:true,message:'名称必填'}]" label="供应商品名" prop="name">
                   <el-input v-model.trim="materialEditor.data.name" clearable maxlength="200"/>
                 </el-form-item>
@@ -141,12 +161,17 @@
                 <el-form-item label="开发类型" prop="source">
                   <app-dict-select v-model="materialEditor.data.source" :dictionary="SysDictionary.MaterialSource" placeholder="请选择物料来源"/>
                 </el-form-item>
-                <el-form-item  :rules="[{required:true,message:'客户指定物料必须选择客户'}]" label="客户" prop="customerId">
-                  <customer-select v-model="materialEditor.data.customerId" :disabled="materialEditor.data.source !== MaterialSource.CUSTOMER.name"/>
-                </el-form-item>
-                <el-form-item  label="客户品号" prop="customerMaterialNo" :rules="materialEditor.data.source === MaterialSource.CUSTOMER.name ? [{required:true,message:'客户指定物料必须填写客户品号'}] : []">
-                  <el-input v-model.trim="materialEditor.data.customerMaterialNo" clearable maxlength="100" :disabled="materialEditor.data.source !== MaterialSource.CUSTOMER.name"/>
-                </el-form-item>
+
+                <div class="grid grid-cols-2">
+                  <el-form-item :rules="[{required:materialEditor.data.source === MaterialSource.CUSTOMER.name,message:'客户指定物料必须选择客户'}]" label="客户" prop="customerId">
+                    <customer-select v-model="materialEditor.data.customerId" :disabled="materialEditor.data.source !== MaterialSource.CUSTOMER.name"/>
+                  </el-form-item>
+                  <el-form-item label="客户品号" prop="customerMaterialNo" :rules= "[{required:materialEditor.data.source === MaterialSource.CUSTOMER.name,message:'客户指定物料必须填写客户品号'}]">
+                    <el-input v-model.trim="materialEditor.data.customerMaterialNo" clearable maxlength="100" :disabled="materialEditor.data.source !== MaterialSource.CUSTOMER.name"/>
+                  </el-form-item>
+                </div>
+
+
                 <el-form-item :rules="[{required:true,message:'供应商品号必填'}]" label="供应商品号" prop="supplierMaterialNo">
                   <el-input v-model.trim="materialEditor.data.supplierMaterialNo" clearable maxlength="100"/>
                 </el-form-item>
@@ -171,16 +196,22 @@
                     <el-input v-maska="{ eager: true, number: { fraction: 2 }}" v-model="materialEditor.data.conversionRate" clearable/>
                   </el-form-item>
                 </div>
+
+                <el-form-item label="颜色" prop="color">
+                  <el-input v-model.trim="materialEditor.data.color" clearable maxlength="100"/>
+                </el-form-item>
+
+
                 <el-form-item label="规格" prop="specification">
                   <el-input v-model.trim="materialEditor.data.specification" clearable maxlength="200"/>
                 </el-form-item>
                 <el-form-item label="成分" prop="composition">
                   <el-input v-model.trim="materialEditor.data.composition" clearable maxlength="100"/>
                 </el-form-item>
-                <el-form-item label="幅宽(m)" prop="width">
+                <el-form-item label="幅宽" prop="width">
                   <el-input v-maska="{ eager: true, number: { fraction: 2 }}" v-model.trim="materialEditor.data.width" clearable maxlength="50"/>
                 </el-form-item>
-                <el-form-item label="克重g/m²" prop="weight">
+                <el-form-item label="克重" prop="weight">
                   <el-input v-maska="{ eager: true, number: { fraction: 2 }}" v-model="materialEditor.data.weight" clearable/>
                 </el-form-item>
                 <el-form-item label="备注" prop="remark">
@@ -188,7 +219,7 @@
                 </el-form-item>
               </el-form>
             </div>
-            <div class="flex-1  border-gray-200 ">
+            <div class="flex-2  border-gray-200 ">
               <material-prices :prices="materialEditor.data.prices" :material-id="materialEditor.data.id" @refresh="handleRefreshPrices"/>
             </div>
           </div>
@@ -231,6 +262,8 @@ import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import MaterialPrices from "@/application/view/domain/material/MaterialPrices.vue";
 import {vMaska} from "maska/vue"
+import utils from "@/framework/util/Utils.ts";
+import AppTag from "@/framework/component/AppTag.vue";
 
 declare interface MaterialTypeNode {
   label: string;
@@ -333,10 +366,7 @@ const handleCopyMaterial = (material: MaterialDto) => {
     const copy = XEUtils.clone(material, true) as MaterialDto;
     delete copy.id;
     delete copy.status;
-    delete copy.name;
-    delete copy.supplierMaterialNo;
     delete copy.prices
-    copy.status = MaterialStatus.DRAFT.name;
     materialEditor.edit(copy);
   } catch (e) {
     materialEditor.addError(e as Error);

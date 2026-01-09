@@ -36,7 +36,7 @@
       </template>
 
       <template #data>
-        <el-table height="100%" highlight-current-row :data="materialPlanGrid.rows" border row-key="id" cell-class-name="app-rich-cell">
+        <el-table height="100%" highlight-current-row :data="materialPlanGrid.rows" border row-key="id" cell-class-name="app-rich-cell" native-scrollbar>
           <el-table-column v-slot="{row}" type="expand">
             <div class="p-4 pb-12 ">
               <material-schedules :plan="row" @changed="handleRefreshSchedule(row)"/>

@@ -106,6 +106,13 @@ public class MaterialDto {
     @Schema(description = "备注")
     private String remark;
 
+    @Size(max = 100, message = "颜色长度不能超过100个字符")
+    @Schema(description = "颜色")
+    private String color;
+
+    @Schema(description = "特价")
+    private Boolean specialPrice;
+
     @Schema(description = "状态")
     private MaterialStatus status;
 

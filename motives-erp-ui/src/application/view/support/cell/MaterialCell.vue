@@ -1,9 +1,9 @@
 <template>
   <div class="space-y-0.5">
-    <div class="flex font-semibold items-center space-x-2">
+    <div class="font-semibold space-x-1 flex flex-wrap">
       <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="props.material?.category" plain/>
-      <div class="font-semibold">{{ props.material?.name }}</div>
-      <div class="font-semibold">#{{ props.material?.id }}</div>
+      <div class="font-semibold ">{{ props.material?.name }}</div>
+      <div class="font-semibold text-blue-600">#{{ props.material?.id }}</div>
     </div>
     <div class="text-xs text-orange-500">
       价格：
@@ -21,7 +21,7 @@
         <span class="text-gray-500">颜色：</span>
         <span>{{ props.materialColor }}</span>
       </template>
-      <template v-if="props.materialColor">
+      <template v-if="props.materialColor && isAccessory">
         <span class="text-gray-500">尺码：</span>
         <span>{{ props.materialSize }}</span>
       </template>
@@ -34,6 +34,8 @@ import type MaterialVo from "@/application/model/vo/MaterialVo.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
+import {computed} from "vue";
 
 const props = defineProps<{
   material?: MaterialVo;
@@ -41,5 +43,14 @@ const props = defineProps<{
   materialColor?: string;
   materialSize?: string;
 }>();
+
+
+const isAccessory = computed(() => {
+  return props.material?.category === MaterialCategory.ACCESSORY.name;
+})
+
+const isFabric = computed(() => {
+  return props.material?.category === MaterialCategory.FABRIC.name;
+})
 </script>
 

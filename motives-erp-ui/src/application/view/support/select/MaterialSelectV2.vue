@@ -112,7 +112,10 @@ const materialGridParams = useDataGridParams<MaterialQuery>({
 })
 
 const displayText = computed(() => {
-  return `${selectedMaterial.value?.name} # ${selectedMaterial.value?.id}`
+  if(!selectedMaterial.value){
+    return '请选择...'
+  }
+  return `${selectedMaterial.value?.name || ''} # ${selectedMaterial.value?.id || ''}`
 })
 
 const queryMaterial = async (reset: boolean = false) => {

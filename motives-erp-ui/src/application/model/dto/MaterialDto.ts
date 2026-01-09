@@ -24,6 +24,8 @@ export default interface MaterialDto {
   weight?: number;
   conversionRate?: number;
   remark?: string;
+  color?: string;
+  specialPrice?: boolean;
   status?: string;
   supplier?: SupplierVo;
   prices?: MaterialPriceDto[];

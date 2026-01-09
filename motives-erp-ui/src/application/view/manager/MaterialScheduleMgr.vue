@@ -59,7 +59,7 @@
           </el-table-column>
           <el-table-column v-slot="{row}" label="收料工厂" min-width="200">
             <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory"/>
-            <span v-else class="text-gray-400 text-sm">未设置</span>
+            <span class="text-xs text-gray-500">{{ row.deliveryDate }}</span>
           </el-table-column>
           <el-table-column v-slot="{row}" label="采购" width="180">
             <div>

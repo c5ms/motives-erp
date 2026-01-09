@@ -55,6 +55,8 @@ public class MaterialConverter {
             .weight(material.getWeight())
             .conversionRate(material.getConversionRate())
             .remark(material.getRemark())
+            .color(material.getColor())
+            .specialPrice(material.getSpecialPrice())
             .status(material.getStatus())
             .supplier(supplierConverter.toVo(material.getSupplier()))
             .supplierId(material.getSupplier() != null ? material.getSupplier().getId() : null)
