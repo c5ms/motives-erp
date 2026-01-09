@@ -1,6 +1,7 @@
 import type MaterialVo from "../vo/MaterialVo";
 import type SupplierVo from "../vo/SupplierVo";
 import type BulkOrderVo from "../vo/BulkOrderVo.ts";
+import type FactoryVo from "../vo/FactoryVo.ts";
 
 export interface PurchaseContractEntryDto {
   id?: number;
@@ -21,5 +22,6 @@ export interface PurchaseContractEntryDto {
   bulkOrder?: BulkOrderVo;
   deliveryDate?: string;
   unitLabel?: string;
+  receiveFactory?: FactoryVo;
 }
 

@@ -33,13 +33,16 @@ public class MaterialConverter {
             return null;
         }
         var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
+        var customerConverter = SpringUtil.getBean(CustomerConverter.class);
         return MaterialDto.builder()
             .id(material.getId())
             .name(material.getName())
             .category(material.getCategory())
             .type(material.getType())
-            .supplierProductNo(material.getSupplierProductNo())
-            .internalProductNo(material.getInternalProductNo())
+            .supplierMaterialNo(material.getSupplierMaterialNo())
+            .internalMaterialNo(material.getInternalMaterialNo())
+            .customerMaterialNo(material.getCustomerMaterialNo())
+            .source(material.getSource())
             .purchaseUnit(material.getPurchaseUnit())
             .purchaseCurrency(material.getPurchaseCurrency())
             .purchasePrice(material.getPurchasePrice())
@@ -50,13 +53,13 @@ public class MaterialConverter {
             .composition(material.getComposition())
             .width(material.getWidth())
             .weight(material.getWeight())
-            .yarnCount(material.getYarnCount())
-            .density(material.getDensity())
             .conversionRate(material.getConversionRate())
             .remark(material.getRemark())
             .status(material.getStatus())
             .supplier(supplierConverter.toVo(material.getSupplier()))
             .supplierId(material.getSupplier() != null ? material.getSupplier().getId() : null)
+            .customer(customerConverter.toVo(material.getCustomer()))
+            .customerId(material.getCustomer() != null ? material.getCustomer().getId() : null)
             .prices(material.getPrices() != null ? material.getPrices().stream().map(this::toPriceDto).collect(Collectors.toList()) : null)
             .build();
     }
@@ -91,9 +94,10 @@ public class MaterialConverter {
             .name(material.getName())
             .category(material.getCategory())
             .type(material.getType())
+            .source(material.getSource())
             .supplierId(material.getSupplier() != null ? material.getSupplier().getId() : null)
-            .supplierProductNo(material.getSupplierProductNo())
-            .internalProductNo(material.getInternalProductNo())
+            .supplierProductNo(material.getSupplierMaterialNo())
+            .internalProductNo(material.getInternalMaterialNo())
             .purchaseUnit(material.getPurchaseUnit())
             .purchaseCurrency(material.getPurchaseCurrency())
             .purchasePrice(material.getPurchasePrice())
@@ -104,8 +108,6 @@ public class MaterialConverter {
             .composition(material.getComposition())
             .width(material.getWidth())
             .weight(material.getWeight())
-            .yarnCount(material.getYarnCount())
-            .density(material.getDensity())
             .conversionRate(material.getConversionRate())
             .remark(material.getRemark())
             .build();

@@ -1,8 +1,5 @@
 package com.motiveschina.erp.application.model.vo;
 
-import com.motiveschina.erp.application.model.dto.BomMaterialColorDto;
-import com.motiveschina.erp.application.model.dto.BulkMaterialConsumptionDto;
-import com.motiveschina.erp.application.model.dto.BulkMaterialSizeDto;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.order.BulkMaterialStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -12,7 +9,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 @Data
 @Builder

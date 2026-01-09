@@ -99,7 +99,7 @@ public class ProductionSettlementConverter {
         }
 
         var productionContract = settlement.getProductionId() != null ? productionContractRepository.findById(settlement.getProductionId()).orElse(null) : null;
-        var itemsMap = productionContract != null && CollectionUtils.isNotEmpty(productionContract.getItems()) 
+        var itemsMap = productionContract != null && CollectionUtils.isNotEmpty(productionContract.getItems())
             ? productionContract.getItems().stream().collect(Collectors.toMap(com.motiveschina.erp.domain.production.ProductionContractItem::getId, item -> item))
             : Collections.<Long, com.motiveschina.erp.domain.production.ProductionContractItem>emptyMap();
 

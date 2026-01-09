@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.vo;
 
+import com.motiveschina.erp.domain.plan.material.MaterialPlanPurpose;
 import com.motiveschina.erp.domain.plan.material.MaterialScheduleStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -58,6 +59,9 @@ public class MaterialScheduleVo {
 
     @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialScheduleStatus status;
+
+    @Schema(description = "目的")
+    private MaterialPlanPurpose purpose;
 
     @Schema(description = "物料颜色", accessMode = Schema.AccessMode.READ_ONLY)
     private String materialColor;

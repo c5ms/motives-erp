@@ -40,11 +40,14 @@ public class MaterialPlan extends AbstractDomainRoot {
     @Embedded
     private MaterialPlanQuantity quantity = MaterialPlanQuantity.empty();
 
-    @Column(name = "bulk_order_id", nullable = false)
+    @Column(name = "bulk_order_id")
     private Long bulkOrderId;
 
-    @Column(name = "bulk_material_id", nullable = false)
+    @Column(name = "bulk_material_id")
     private Long bulkMaterialId;
+
+    @Column(name = "preparation_id")
+    private Long preparationId;
 
     @Column(name = "material_color")
     private String materialColor;
@@ -66,6 +69,10 @@ public class MaterialPlan extends AbstractDomainRoot {
     @Column(name = "status", nullable = false, length = 20)
     private MaterialPlanStatus status = MaterialPlanStatus.EFFECTIVE;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "purpose", nullable = false, length = 20)
+    private MaterialPlanPurpose purpose;
+
     @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialPlanItem> items = new ArrayList<>();
 
@@ -79,10 +86,26 @@ public class MaterialPlan extends AbstractDomainRoot {
         return plan;
     }
 
-    public MaterialPlan setBulkOrder(Long bulkOrderId, Long bulkMaterialId, Customer customer, String styleNo) {
+    public MaterialPlan forBulkOrder(Long bulkOrderId, Long bulkMaterialId) {
         this.bulkOrderId = bulkOrderId;
         this.bulkMaterialId = bulkMaterialId;
+        this.purpose = MaterialPlanPurpose.PURCHASE_FOR_BULK;
+        return this;
+    }
+
+    public MaterialPlan forMaterialPreparation(Long preparationId, MaterialPlanPurpose purpose) {
+        this.preparationId = preparationId;
+        this.purpose = purpose;
+        return this;
+    }
+
+
+    public MaterialPlan setCustomer(Customer customer) {
         this.customer = customer;
+        return this;
+    }
+
+    public MaterialPlan setStyle(String styleNo) {
         this.styleNo = styleNo;
         return this;
     }
@@ -95,19 +118,6 @@ public class MaterialPlan extends AbstractDomainRoot {
         return this;
     }
 
-    public void updateQuantity(List<MaterialSchedule> schedules) {
-        if (schedules == null) {
-            this.quantity = this.quantity.withAcquiredQty(BigDecimal.ZERO);
-            return;
-        }
-
-        var totalAcquiredQty = schedules.stream()
-            .map(MaterialSchedule::getQuantity)
-            .filter(Objects::nonNull)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        this.quantity = this.quantity.withAcquiredQty(totalAcquiredQty);
-    }
 
     public void completePurchase() {
         this.purchaseCompleted = true;
@@ -125,8 +135,8 @@ public class MaterialPlan extends AbstractDomainRoot {
         return this.quantity.isEmpty() || CollectionUtils.isEmpty(this.items);
     }
 
-    public boolean hasAcquiredAny() {
-        return this.quantity.hasAcquiredAny();
+    public boolean hasPurchaseAny() {
+        return this.quantity.hasPurchaseAny();
     }
 
     public void clear() {
@@ -153,8 +163,27 @@ public class MaterialPlan extends AbstractDomainRoot {
         }
     }
 
+    /**
+     * 当前 MaterialSchedule 只对 withPurchaseQty 负责
+     *
+     * @param schedules 已经安排的所有物料编排
+     */
+    public void updateQuantity(List<MaterialSchedule> schedules) {
+        if (schedules == null) {
+            this.quantity = this.quantity.withPurchaseQty(BigDecimal.ZERO);
+            return;
+        }
+
+        var totalPurchaseQty = schedules.stream()
+            .map(MaterialSchedule::getQuantity)
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        this.quantity = this.quantity.withPurchaseQty(totalPurchaseQty);
+    }
+
     public boolean isMatchColorAndSize(String materialColor, String materialSize) {
         return Strings.CI.equals(this.materialColor, DomainUtils.normalizeColor(materialColor))
-               && Strings.CI.equals(this.materialSize, DomainUtils.normalizeSize(materialSize));
+            && Strings.CI.equals(this.materialSize, DomainUtils.normalizeSize(materialSize));
     }
 }

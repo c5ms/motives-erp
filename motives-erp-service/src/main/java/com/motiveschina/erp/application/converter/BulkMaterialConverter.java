@@ -6,11 +6,7 @@ import com.motiveschina.erp.application.model.dto.BulkMaterialConsumptionDto;
 import com.motiveschina.erp.application.model.dto.BulkMaterialDto;
 import com.motiveschina.erp.application.model.dto.BulkMaterialSizeDto;
 import com.motiveschina.erp.application.model.vo.BulkMaterialVo;
-import com.motiveschina.erp.domain.order.BulkMaterial;
-import com.motiveschina.erp.domain.order.BulkMaterialColor;
-import com.motiveschina.erp.domain.order.BulkMaterialConsumption;
-import com.motiveschina.erp.domain.order.BulkMaterialRepository;
-import com.motiveschina.erp.domain.order.BulkMaterialSize;
+import com.motiveschina.erp.domain.order.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,7 +41,7 @@ public class BulkMaterialConverter {
             .name(material.getName())
             .part(material.getPart())
             .type(material.getType())
-            .materialId(material.getMaterial().getId())
+            .materialId(material.getMaterial() != null ? material.getMaterial().getId() : null)
             .material(SpringUtil.getBean(MaterialConverter.class).toVo(material.getMaterial()))
             .acquireType(material.getAcquireType())
             .progress(material.getProgress())
@@ -63,7 +59,7 @@ public class BulkMaterialConverter {
             .build();
     }
 
-    public BulkMaterialVo toVo(BulkMaterial material){
+    public BulkMaterialVo toVo(BulkMaterial material) {
         if (material == null) {
             return null;
         }
@@ -126,6 +122,9 @@ public class BulkMaterialConverter {
     }
 
     public Optional<BulkMaterialVo> toVo(Long bulkMaterialId) {
+        if(null==bulkMaterialId){
+            return Optional.empty();
+        }
         return bulkMaterialRepository.findById(bulkMaterialId).map(this::toVo);
     }
 }

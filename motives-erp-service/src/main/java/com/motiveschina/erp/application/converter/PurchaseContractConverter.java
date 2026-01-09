@@ -4,6 +4,7 @@ import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.PurchaseContractDto;
 import com.motiveschina.erp.application.model.dto.PurchaseContractEntryDto;
 import com.motiveschina.erp.application.model.dto.PurchaseContractItemDto;
+import com.motiveschina.erp.application.model.dto.PurchaseContractReceiveFactoryDto;
 import com.motiveschina.erp.domain.purchase.PurchaseContract;
 import com.motiveschina.erp.domain.purchase.PurchaseContractRepository;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,7 @@ public class PurchaseContractConverter {
     private final PurchaseContractRepository purchaseContractRepository;
     private final PurchaseContractItemConverter purchaseContractItemConverter;
     private final PurchaseContractEntryConverter purchaseContractEntryConverter;
+    private final PurchaseContractReceiveFactoryConverter purchaseContractReceiveFactoryConverter;
 
     public Optional<PurchaseContractDto> toDto(Long id) {
         if (id == null) {
@@ -71,7 +73,7 @@ public class PurchaseContractConverter {
             .taxRate(contract.getTaxRate())
             .currency(contract.getCurrency())
             .materialCategory(contract.getMaterialCategory())
-            .purchaseType(contract.getPurchaseType())
+            .materialSource(contract.getMaterialSource())
             .purpose(contract.getPurpose())
             .contractTerm(contract.getContractTerm())
             .incoterms(contract.getIncoterms())
@@ -92,8 +94,13 @@ public class PurchaseContractConverter {
                 ? contract.getEntries().stream().map(purchaseContractEntryConverter::toDto).toList()
                 : Collections.emptyList();
 
+            List<PurchaseContractReceiveFactoryDto> receiveFactories = contract.getReceiveFactories() != null
+                ? contract.getReceiveFactories().stream().map(purchaseContractReceiveFactoryConverter::toDto).toList()
+                : Collections.emptyList();
+
             builder.items(items)
-                .entries(entries);
+                .entries(entries)
+                .receiveFactories(receiveFactories);
         }
 
         return builder.build();

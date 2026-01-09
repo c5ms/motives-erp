@@ -22,8 +22,11 @@ public class MaterialPlanItemVo {
     @Schema(description = "需求数量")
     private BigDecimal demandQty;
 
-    @Schema(description = "已获取数量")
-    private BigDecimal acquiredQty;
+    @Schema(description = "采购数量")
+    private BigDecimal purchaseQty;
+
+    @Schema(description = "调拨数量")
+    private BigDecimal transferQty;
 
     @Schema(description = "待获取数量")
     private BigDecimal pendingQty;

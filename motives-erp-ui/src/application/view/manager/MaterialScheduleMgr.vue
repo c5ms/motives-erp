@@ -32,27 +32,37 @@
       </template>
 
       <template #data>
-        <el-table :data="scheduleGrid.rows" border height="100%" highlight-current-row row-key="id">
-          <el-table-column v-slot="{row}" label="合同" width="200">
-            <purchase-contract-cell :contract="row.contract"/>
+        <el-table :data="scheduleGrid.rows" border height="100%" highlight-current-row row-key="id" cellClassName="app-rich-cell" native-scrollbar>
+          <el-table-column align="center" label="ID" prop="id" width="60"/>
+          <el-table-column v-slot="{row}" label="业务" width="80" align="center">
+            <div class="flex flex-col space-y-1">
+              <app-dict-render :dictionary="sysDictionary.MaterialPlanPurpose" :value="row.purpose"/>
+              <app-dict-render :dictionary="sysDictionary.MaterialSource" :value="row.material.source"/>
+            </div>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="订单" min-width="160">
-            <bulk-order-cell :bulk-order="row.bulkOrder"/>
+          <el-table-column v-slot="{row}" label="合同" min-width="150">
+            <purchase-contract-cell :contract="row.contract" v-if="row.contract"/>
+            <div v-else CLASS="text-gray-500">未做合同</div>
+          </el-table-column>
+          <el-table-column v-slot="{row}" label="单据" min-width="260">
+            <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder"/>
+            <material-preparation-cell v-if="row.preparation" :preparation="row.preparation"/>
           </el-table-column>
           <el-table-column v-slot="{row}" label="客户" min-width="200">
             <customer-cell :customer="row.customer"/>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="款式" min-width="140">
-            <bulk-style-cell :bulk-order="row.bulkOrder"/>
-          </el-table-column>
           <el-table-column v-slot="{row}" label="物料" min-width="200">
-            <material-cell :material="row.material" :material-color="row.materialColor" :material-size="row.materialSize" show-color-and-size/>
+            <material-cell :material="row.material" :material-color="row.materialColor" :material-size="row.materialSize"/>
           </el-table-column>
           <el-table-column v-slot="{row}" label="供应商" min-width="200">
             <supplier-cell :supplier="row.supplier"/>
           </el-table-column>
+          <el-table-column v-slot="{row}" label="收料工厂" min-width="200">
+            <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory"/>
+            <span v-else class="text-gray-400 text-sm">未设置</span>
+          </el-table-column>
           <el-table-column v-slot="{row}" label="采购" width="180">
-            <div class="h-[5em]">
+            <div>
               <div class="font-semibold">
                 {{ utils.formatter.number(row.quantity, {digits: 2}) || '' }}
                 {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
@@ -94,20 +104,22 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import SupplierSelect from "@/application/view/support/select/SupplierSelect.vue";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import sysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import PurchaseContractCell from "@/application/view/support/cell/PurchaseContractCell.vue";
 import utils from "@/framework/util/Utils.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
 import AppDateRange from "@/framework/component/AppDateRange.vue";
 import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
-import BulkStyleCell from "@/application/view/support/cell/BulkStyleCell.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import CustomerCell from "@/application/view/support/cell/CustomerCell.vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import {ref} from "vue";
 import MaterialScheduleService from "@/application/service/MaterialScheduleService.ts";
+import MaterialPreparationCell from "@/application/view/support/cell/MaterialPreparationCell.vue";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
+import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 
 const scheduleGrid = useDataGrid<MaterialScheduleDto>();
 const scheduleGridParams = useDataGridParams<MaterialScheduleQuery>({});

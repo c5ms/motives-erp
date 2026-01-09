@@ -1,5 +1,6 @@
 package com.motiveschina.erp.develop.controller;
 
+import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.converter.BulkQuotationConverter;
 import com.motiveschina.erp.application.converter.BulkOrderConverter;
 import com.motiveschina.erp.application.model.dto.BulkQuotationDto;
@@ -23,6 +24,8 @@ import cn.hutool.core.io.FileUtil;
 import cn.hutool.json.JSONUtil;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.plan.material.MaterialScheduleRepository;
+import com.motiveschina.erp.domain.plan.material.support.ContractPending;
 import com.motiveschina.erp.domain.plan.production.ProductionPlanRepository;
 import com.motiveschina.erp.domain.plan.production.ProductionScheduleRepository;
 import io.swagger.v3.oas.annotations.Operation;
@@ -30,10 +33,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.io.File;
 import java.math.BigDecimal;
@@ -59,6 +59,13 @@ public class DevController {
     private final ProductionScheduleService productionScheduleService;
     private final FactoryRepository factoryRepository;
     private final BulkOrderRepository bulkOrderRepository;
+
+    @Operation(summary = "测试接口", description = "测试接口")
+    @GetMapping("dev.test")
+    public List<ContractPending> test(){
+       var pendings= SpringUtil.getBean(MaterialScheduleRepository.class).listContractPending();
+      return pendings;
+    }
 
     @Operation(summary = "创建测试报价单", description = "开发测试用，创建测试报价单")
     @PostMapping("dev.createTestQuotation")

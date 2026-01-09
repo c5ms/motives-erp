@@ -45,7 +45,6 @@ public class SecurityConfig {
             .formLogin(AbstractHttpConfigurer::disable)
             .httpBasic(AbstractHttpConfigurer::disable)
             .rememberMe(AbstractHttpConfigurer::disable)
-            .oauth2Login(AbstractHttpConfigurer::disable)
             .headers(c -> c.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable))
             .anonymous(c -> c.principal(Subject.ANONYMOUS_INSTANCE))
             .authorizeHttpRequests(c -> c

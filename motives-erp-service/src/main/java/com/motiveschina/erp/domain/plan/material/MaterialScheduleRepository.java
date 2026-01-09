@@ -1,6 +1,8 @@
 package com.motiveschina.erp.domain.plan.material;
 
+import com.motiveschina.erp.domain.plan.material.support.ContractPending;
 import com.motiveschina.erp.framework.core.DomainRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
@@ -21,7 +23,24 @@ public interface MaterialScheduleRepository extends DomainRepository<MaterialSch
 
     List<MaterialSchedule> findByContractId(Long contractId);
 
-    List<MaterialSchedule> findByBulkOrderId(Long bulkOrderId);
-
-    List<MaterialSchedule> findByBulkMaterialId(Long id);
+    @Query("""
+                SELECT
+                	schedule.supplier AS supplier,
+                	schedule.currency as currency,
+                	schedule.purpose as purpose,
+                	mat.category as category,
+                	mat.source as source
+                FROM
+                	MaterialSchedule schedule
+                	LEFT JOIN Material mat ON mat.id=schedule.material.id
+                WHERE
+                	schedule.contractId IS NULL
+                GROUP BY
+                	schedule.supplier.id,
+                	schedule.currency,
+                	schedule.purpose,
+                	mat.category,
+                	mat.source
+        """)
+    List<ContractPending> listContractPending();
 }

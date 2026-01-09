@@ -4,8 +4,12 @@ import com.motiveschina.erp.application.model.dto.MaterialDto;
 import com.motiveschina.erp.application.model.dto.MaterialPriceDto;
 import com.motiveschina.erp.application.model.query.MaterialQuery;
 import com.motiveschina.erp.domain.common.material.*;
+import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.common.partner.SupplierRepository;
+import com.motiveschina.erp.framework.core.ErrorCode;
+import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import org.apache.commons.lang3.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -21,9 +25,13 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class MaterialService {
 
+    private static final ErrorCode CUSTOMER_MATERIAL_NO_REQUIRED = SimpleErrorCode.of("CUSTOMER_MATERIAL_NO_REQUIRED", "客户指定物料必须填写客户品号");
+    private static final ErrorCode CUSTOMER_REQUIRED = SimpleErrorCode.of("CUSTOMER_REQUIRED", "客户指定物料必须选择客户");
+
     private final MaterialRepository materialRepository;
     private final MaterialPriceRepository materialPriceRepository;
     private final SupplierRepository supplierRepository;
+    private final CustomerRepository customerRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public Material save(MaterialDto dto) {
@@ -41,8 +49,18 @@ public class MaterialService {
         material.setName(dto.getName());
         material.setType(dto.getType());
         material.setSupplier(supplier);
-        material.setSupplierProductNo(dto.getSupplierProductNo());
-        material.setInternalProductNo(dto.getInternalProductNo());
+        material.setSupplierMaterialNo(dto.getSupplierMaterialNo());
+        material.setInternalMaterialNo(dto.getInternalMaterialNo());
+        material.setCustomerMaterialNo(dto.getCustomerMaterialNo());
+        material.setSource(dto.getSource());
+        if (material.getSource() == MaterialSource.CUSTOMER) {
+            AssertionUtils.must(dto.getCustomerId() != null, CUSTOMER_REQUIRED);
+            AssertionUtils.must(StringUtils.isNotBlank(material.getCustomerMaterialNo()), CUSTOMER_MATERIAL_NO_REQUIRED);
+            var customer = customerRepository.require(dto.getCustomerId());
+            material.setCustomer(customer);
+        } else {
+            material.setCustomer(null);
+        }
         material.setPurchaseUnit(dto.getPurchaseUnit());
         material.setPurchaseCurrency(dto.getPurchaseCurrency());
         material.setBaseUnit(dto.getBaseUnit());
@@ -52,8 +70,6 @@ public class MaterialService {
         material.setComposition(dto.getComposition());
         material.setWidth(dto.getWidth());
         material.setWeight(dto.getWeight());
-        material.setYarnCount(dto.getYarnCount());
-        material.setDensity(dto.getDensity());
         material.setConversionRate(dto.getConversionRate());
         material.setRemark(dto.getRemark());
 
@@ -88,7 +104,7 @@ public class MaterialService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var material = materialRepository.require(id);
-        AssertionUtils.must(material.getStatus() == MaterialStatus.DRAFT, Material.INVALID_STATUS);
+        AssertionUtils.must(material.getStatus() == MaterialStatus.DRAFT, "物料已提交，不可删除");
         materialRepository.delete(material);
     }
 
@@ -99,9 +115,10 @@ public class MaterialService {
             .category(query.getCategory())
             .type(query.getType())
             .supplierId(query.getSupplierId())
-            .materialId(query.getMaterialId())
-            .materialName(query.getMaterialName())
+            .customerId(query.getCustomerId())
             .supplierProductNo(query.getSupplierProductNo())
+            .internalMaterialNo(query.getInternalMaterialNo())
+            .customerMaterialNo(query.getCustomerMaterialNo())
             .status(query.getStatus())
             .build();
         return materialRepository.query(filter, pageable);
@@ -113,8 +130,10 @@ public class MaterialService {
             .name(query.getName())
             .category(query.getCategory())
             .supplierId(query.getSupplierId())
-            .materialId(query.getMaterialId())
+            .customerId(query.getCustomerId())
             .supplierProductNo(query.getSupplierProductNo())
+            .internalMaterialNo(query.getInternalMaterialNo())
+            .customerMaterialNo(query.getCustomerMaterialNo())
             .status(query.getStatus())
             .build();
         return materialRepository.query(filter, sort);

@@ -1,10 +1,8 @@
 package com.motiveschina.erp.application.service.manager;
 
-import com.motiveschina.erp.domain.order.BulkMaterial;
-import com.motiveschina.erp.domain.order.BulkMaterialRepository;
-import com.motiveschina.erp.domain.order.BulkOrder;
-import com.motiveschina.erp.domain.order.BulkOrderItem;
+import com.motiveschina.erp.domain.order.*;
 import com.motiveschina.erp.domain.plan.material.*;
+import com.motiveschina.erp.domain.purchase.PurchaseContract;
 import com.motiveschina.erp.domain.shared.utils.DomainUtils;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +24,58 @@ public class MaterialPlanManager {
     private final MaterialPlanRepository materialPlanRepository;
     private final MaterialScheduleRepository materialScheduleRepository;
 
+    public void createFor(MaterialPreparation preparation) {
+        var customer = preparation.getCustomer();
+        var styleNo = preparation.getStyleNo();
+        var items = preparation.getItems();
+
+        if (items == null || items.isEmpty()) {
+            return;
+        }
+
+        var allPlanItems = items.stream()
+            .map(this::createPlanItem)
+            .filter(Objects::nonNull)
+            .filter(MaterialPlanItem::isActive)
+            .toList();
+
+        if (allPlanItems.isEmpty()) {
+            return;
+        }
+
+        var itemGroup = allPlanItems.stream().collect(Collectors.groupingBy(MaterialPlanItem::buildGroupKey));
+        var existingPlans = materialPlanRepository.findByPreparationId(preparation.getId());
+        var invalidPlans = new HashSet<>(existingPlans);
+
+        for (var entry : itemGroup.entrySet()) {
+            var planItems = entry.getValue();
+            var materialColor = entry.getKey().getMaterialColor();
+            var materialSize = entry.getKey().getMaterialSize();
+            var material = planItems.get(0).getMaterial();
+
+            var purpose = switch (preparation.getPurpose()) {
+                case CUSTOMER_REQUIRED -> MaterialPlanPurpose.PREPARE_FOR_CUSTOMER;
+                case INTERNAL_REQUIRED -> MaterialPlanPurpose.PREPARE_FOR_INTERNAL;
+            };
+
+            var plan = existingPlans.stream()
+                .filter(ep -> ep.getMaterial().hasTheSameId(material))
+                .filter(ep -> ep.isMatchColorAndSize(materialColor, materialSize))
+                .findFirst()
+                .orElseGet(() -> MaterialPlan.create(material, materialColor, materialSize))
+                .forMaterialPreparation(preparation.getId(), purpose)
+                .setStyle(styleNo)
+                .setCustomer(customer)
+                .setItems(planItems);
+
+            materialPlanRepository.save(plan);
+            invalidPlans.remove(plan);
+        }
+
+        for (MaterialPlan plan : invalidPlans) {
+            removeInvalidMaterialPlan(plan);
+        }
+    }
 
     public void createFor(BulkMaterial bulkMaterial, BulkOrder order) {
         var material = bulkMaterial.getMaterial();
@@ -60,7 +110,9 @@ public class MaterialPlanManager {
                 .filter(ep -> ep.isMatchColorAndSize(materialColor, materialSize))
                 .findFirst()
                 .orElseGet(() -> MaterialPlan.create(material, materialColor, materialSize))
-                .setBulkOrder(order.getId(), bulkMaterial.getId(), customer, styleNo)
+                .forBulkOrder(order.getId(), bulkMaterial.getId())
+                .setStyle(styleNo)
+                .setCustomer(customer)
                 .setItems(items);
 
             materialPlanRepository.save(plan);
@@ -71,6 +123,13 @@ public class MaterialPlanManager {
             removeInvalidMaterialPlan(plan);
         }
 
+    }
+
+    public void removeFor(MaterialPreparation preparation) {
+        var plans = materialPlanRepository.findByPreparationId(preparation.getId());
+        for (MaterialPlan plan : plans) {
+            removeInvalidMaterialPlan(plan);
+        }
     }
 
     public void removeFor(BulkOrder order) {
@@ -117,29 +176,43 @@ public class MaterialPlanManager {
         this.pendingPurchase(plan);
     }
 
+    public void signupContractForSchedule(MaterialSchedule schedule, PurchaseContract contract) {
+        var scheduleStatus = switch (contract.getStatus()) {
+            case DRAFT, REVOKED -> MaterialScheduleStatus.CONTRACT_DRAFT;
+            case EFFECTIVE -> MaterialScheduleStatus.CONTRACT_EFFECTIVE;
+        };
+        schedule.signupContract(contract.getId());
+        schedule.setStatus(scheduleStatus);
+        materialScheduleRepository.save(schedule);
+    }
+
     public void completePurchase(MaterialPlan plan) {
         plan.completePurchase();
         materialPlanRepository.save(plan);
 
-        var plans = materialPlanRepository.findByBulkMaterialId(plan.getBulkMaterialId());
-        var allCompleted = plans.stream().allMatch(MaterialPlan::isPurchaseCompleted);
+        if (null != plan.getBulkMaterialId()) {
+            var plans = materialPlanRepository.findByBulkMaterialId(plan.getBulkMaterialId());
+            var allCompleted = plans.stream().allMatch(MaterialPlan::isPurchaseCompleted);
 
-        if (allCompleted) {
-            var bomMaterial = bulkMaterialRepository.require(plan.getBulkMaterialId());
-            bomMaterial.completePurchase();
-            bulkMaterialRepository.save(bomMaterial);
+            if (allCompleted) {
+                var bomMaterial = bulkMaterialRepository.require(plan.getBulkMaterialId());
+                bomMaterial.completePurchase();
+                bulkMaterialRepository.save(bomMaterial);
+            }
         }
-
     }
 
     public void pendingPurchase(MaterialPlan plan) {
         plan.pendingPurchase();
         materialPlanRepository.save(plan);
 
-        var bomMaterial = bulkMaterialRepository.require(plan.getBulkMaterialId());
-        var scheduleCount = materialScheduleRepository.countByBulkMaterialId(plan.getBulkMaterialId());
-        bomMaterial.pendingPurchase(scheduleCount);
-        bulkMaterialRepository.save(bomMaterial);
+        if (null != plan.getBulkMaterialId()) {
+            var bomMaterial = bulkMaterialRepository.require(plan.getBulkMaterialId());
+            var scheduleCount = materialScheduleRepository.countByBulkMaterialId(plan.getBulkMaterialId());
+            bomMaterial.pendingPurchase(scheduleCount);
+            bulkMaterialRepository.save(bomMaterial);
+        }
+
     }
 
     private MaterialPlanItem createPlanItem(BulkMaterial bulkMaterial, BulkOrderItem bulkOrderItem) {
@@ -166,11 +239,25 @@ public class MaterialPlanManager {
             .setConsumptionAndLoss(materialConsumption, materialLossRate);
     }
 
+    private MaterialPlanItem createPlanItem(MaterialPreparationItem item) {
+        if (item.getMaterial() == null) {
+            return null;
+        }
+        var quantity = item.getQuantity();
+        if (quantity == null || quantity.compareTo(BigDecimal.ZERO) <= 0) {
+            return null;
+        }
+        var material = item.getMaterial();
+        var demandQty = quantity.divide(material.getConversionRate(), 2, RoundingMode.HALF_UP);
+        return MaterialPlanItem
+            .create(material, item.getColor(), item.getSize(), demandQty);
+    }
+
     private void removeInvalidMaterialPlan(MaterialPlan plan) {
         if (plan.isNew()) {
             return;
         }
-        if (plan.hasAcquiredAny()) {
+        if (plan.hasPurchaseAny()) {
             plan.clear();
             materialPlanRepository.save(plan);
         } else {

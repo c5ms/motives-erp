@@ -13,6 +13,7 @@ public enum NoType {
     PURCHASE_ORDER("CG", "采购单"),
     PURCHASE_DELIVERY("PDL", "送货通知单"),
     PURCHASE_CONTRACT("CGHT", "采购合同"),
+    MATERIAL_PREPARATION("BL", "备料单"),
     PRODUCTION_CONTRACT("MQI", "加工合同"),
     SETTLEMENT_ORDER("JS", "结算单");
 

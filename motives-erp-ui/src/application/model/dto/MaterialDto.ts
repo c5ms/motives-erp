@@ -7,8 +7,11 @@ export default interface MaterialDto {
   category?: string;
   type?: string;
   supplierId?: number;
-  supplierProductNo?: string;
-  internalProductNo?: string;
+  supplierMaterialNo?: string;
+  internalMaterialNo?: string;
+  customerMaterialNo?: string;
+  source?: string;
+  customerId?: number;
   purchaseUnit?: string;
   purchasePrice?: string;
   purchaseCurrency?: string;
@@ -19,8 +22,6 @@ export default interface MaterialDto {
   composition?: string;
   width?: string;
   weight?: number;
-  yarnCount?: string;
-  density?: string;
   conversionRate?: number;
   remark?: string;
   status?: string;
