@@ -32,7 +32,7 @@
       </template>
 
       <template #data>
-        <el-table :data="scheduleGrid.rows" border height="100%" highlight-current-row row-key="id" cellClassName="app-rich-cell">
+        <el-table :data="scheduleGrid.rows" border height="100%" highlight-current-row row-key="id" cellClassName="app-rich-cell" native-scrollbar>
           <el-table-column align="center" label="ID" prop="id" width="60"/>
           <el-table-column v-slot="{row}" label="业务" width="80" align="center">
             <div class="flex flex-col space-y-1">
