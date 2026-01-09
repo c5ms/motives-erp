@@ -12,10 +12,7 @@ import com.dingtalk.api.DefaultDingTalkClient;
 import com.dingtalk.api.request.*;
 import com.dingtalk.api.response.*;
 import com.motiveschina.erp.application.config.DingProperties;
-import com.motiveschina.erp.domain.approval.DingApprovalStatus;
-import com.motiveschina.erp.domain.financial.Settlement;
 import com.motiveschina.erp.framework.core.BusinessException;
-import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -24,8 +21,6 @@ import org.springframework.web.util.UriComponentsBuilder;
 import javax.annotation.Nonnull;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.time.LocalDate;
-import java.time.temporal.TemporalAdjusters;
 import java.util.*;
 
 @Slf4j
@@ -287,26 +282,12 @@ public class DingClient {
             Client client = createClient();
             ExecuteProcessInstanceHeaders executeProcessInstanceHeaders = new ExecuteProcessInstanceHeaders();
             executeProcessInstanceHeaders.xAcsDingtalkAccessToken = getAccessToken();
-//            ExecuteProcessInstanceRequest.ExecuteProcessInstanceRequestFileAttachments fileAttachments0 = new ExecuteProcessInstanceRequest.ExecuteProcessInstanceRequestFileAttachments()
-//                .setSpaceId("123")
-//                .setFileSize("1024")
-//                .setFileId("B1oQixxxx")
-//                .setFileName("文件名称。")
-//                .setFileType("file");
-//            ExecuteProcessInstanceRequest.ExecuteProcessInstanceRequestFile file = new ExecuteProcessInstanceRequest.ExecuteProcessInstanceRequestFile()
-//                .setPhotos(java.util.Arrays.asList(
-//                    "https://url1"
-//                ))
-//                .setAttachments(java.util.Arrays.asList(
-//                    fileAttachments0
-//                ));
             ExecuteProcessInstanceRequest executeProcessInstanceRequest = new ExecuteProcessInstanceRequest()
                 .setProcessInstanceId(processInstanceId)
                 .setRemark(remark)
                 .setResult(result)
                 .setActionerUserId(actionerUserId)
                 .setTaskId(taskId);
-//                .setFile(file);
             ExecuteProcessInstanceResponse response = client.executeProcessInstanceWithOptions(executeProcessInstanceRequest, executeProcessInstanceHeaders, new com.aliyun.teautil.models.RuntimeOptions());
             System.out.printf("完成");
         } catch (Exception e) {
@@ -330,26 +311,11 @@ public class DingClient {
             Client client = createClient();
             RedirectWorkflowTaskHeaders redirectWorkflowTaskHeaders = new RedirectWorkflowTaskHeaders();
             redirectWorkflowTaskHeaders.xAcsDingtalkAccessToken = getAccessToken();
-//        RedirectWorkflowTaskRequest.RedirectWorkflowTaskRequestFileAttachments fileAttachments0 = new RedirectWorkflowTaskRequest.RedirectWorkflowTaskRequestFileAttachments()
-//            .setSpaceId("123")
-//            .setFileSize("1024")
-//            .setFileId("B1oQixxxx")
-//            .setFileName("文件名称")
-//            .setFileType("file");
-//        RedirectWorkflowTaskRequest.RedirectWorkflowTaskRequestFile file = new RedirectWorkflowTaskRequest.RedirectWorkflowTaskRequestFile()
-//            .setPhotos(java.util.Arrays.asList(
-//                "\"https://url1\""
-//            ))
-//            .setAttachments(java.util.Arrays.asList(
-//                fileAttachments0
-//            ));
             RedirectWorkflowTaskRequest redirectWorkflowTaskRequest = new RedirectWorkflowTaskRequest()
                 .setTaskId(taskId)
                 .setToUserId(toUserId)
                 .setRemark(remark)
                 .setOperateUserId(operateUserId);
-//            .setActionName("test")
-//            .setFile(file);
             client.redirectWorkflowTaskWithOptions(redirectWorkflowTaskRequest, redirectWorkflowTaskHeaders, new com.aliyun.teautil.models.RuntimeOptions());
         } catch (Exception err) {
             log.error("转交审批任务失败, processInstanceId={}, taskId={}, toUserId={}, operateUserId={}", processInstanceId, taskId, toUserId, operateUserId, err);

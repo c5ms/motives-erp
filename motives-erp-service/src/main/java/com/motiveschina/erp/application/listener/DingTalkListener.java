@@ -6,6 +6,8 @@ import com.dingtalk.open.app.api.OpenDingTalkStreamClientBuilder;
 import com.dingtalk.open.app.api.security.AuthClientCredential;
 import com.dingtalk.open.app.stream.protocol.event.EventAckStatus;
 import com.motiveschina.erp.application.config.DingProperties;
+import com.motiveschina.erp.application.service.manager.ApprovalManager;
+import com.motiveschina.erp.domain.approval.DingApproval;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
@@ -18,6 +20,8 @@ import java.time.format.DateTimeFormatter;
 public class DingTalkListener implements CommandLineRunner {
 
     private final DingProperties dingProperties;
+
+    private final ApprovalManager approvalManager;;
 
     // 心跳时间：记录核心逻辑最后一次活跃的时间
     private LocalDateTime lastActiveTime = LocalDateTime.now();
@@ -37,17 +41,13 @@ public class DingTalkListener implements CommandLineRunner {
                 .registerAllEventListener(event -> {
                     try {
                         lastActiveTime =  LocalDateTime.now();
-                        //事件唯一Id
-                        String eventId = event.getEventId();
-                        //事件类型
-                        String eventType = event.getEventType();
-                        //事件产生时间
-                        Long bornTime = event.getEventBornTime();
                         //获取事件体
                         JSONObject bizData = event.getData();
+                        log.info("钉钉stream事件执行{}", bizData.toJSONString());
                         //处理事件
-                        //process(bizData);
-                        System.out.printf(bizData.toJSONString());
+                        DingApproval dingApproval = new DingApproval();
+                        dingApproval.setProcessInstanceId(bizData.getString("processInstanceId"));
+                        approvalManager.refreshFromProcessInstance(dingApproval);
                         //消费成功
                         return EventAckStatus.SUCCESS;
                     } catch (Exception e) {

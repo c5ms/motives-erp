@@ -1,6 +1,9 @@
 package com.motiveschina.erp.domain.approval;
 
 import com.google.common.collect.Lists;
+import com.motiveschina.erp.domain.order.BulkMaterialColor;
+import com.motiveschina.erp.domain.order.support.BulkMaterialColorListConverter;
+import com.motiveschina.erp.domain.order.support.DingApprovalBasicInfoConverter;
 import com.motiveschina.erp.domain.purchase.PurchaseContract;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.jpa.StringListConverter;
@@ -25,6 +28,13 @@ public class DingApproval extends AbstractDomainRoot {
      */
     @Column(name = "process_instance_id")
     private String processInstanceId;
+
+    /**
+     * 业务领域基本信息
+     */
+    @Convert(converter = DingApprovalBasicInfoConverter.class)
+    @Column(name = "basic_info", columnDefinition = "JSON")
+    private DingApprovalBasicInfo basicInfo = new DingApprovalBasicInfo();
 
     /**
      * 钉钉审批号

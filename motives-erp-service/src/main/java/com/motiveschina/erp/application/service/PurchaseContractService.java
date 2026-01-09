@@ -4,7 +4,7 @@ import com.motiveschina.erp.application.model.dto.PurchaseContractDto;
 import com.motiveschina.erp.application.model.dto.PurchaseContractItemFeeDto;
 import com.motiveschina.erp.application.model.query.PurchaseContractQuery;
 import com.motiveschina.erp.application.service.infrastructure.FileManager;
-import com.motiveschina.erp.application.service.manager.ApprovalFormComponentManager;
+import com.motiveschina.erp.application.service.manager.ApprovalManager;
 import com.motiveschina.erp.application.service.manager.SettlementManager;
 import com.motiveschina.erp.application.service.support.DingClient;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
@@ -46,8 +46,7 @@ public class PurchaseContractService {
     private final PurchaseContractGenerator purchaseContractGenerator;
     private final FileManager fileManager;
     private final SettlementManager settlementManager;
-    private final ApprovalFormComponentManager approvalFormComponentManager;
-    private final DingClient dingClient;
+    private final ApprovalManager approvalManager;
 
     @Transactional(readOnly = true)
     public Page<PurchaseContract> query(PurchaseContractQuery query, Pageable pageable) {
@@ -158,7 +157,7 @@ public class PurchaseContractService {
     public PurchaseContract review(Long id)  {
         var contract = purchaseContractRepository.require(id);
         contract.review();
-        approvalFormComponentManager.startPurchaseProcessInstance(contract);
+        approvalManager.startPurchaseProcessInstance(contract);
         purchaseContractRepository.save(contract);
         return contract;
     }
