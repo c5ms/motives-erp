@@ -5,8 +5,8 @@ import com.motiveschina.erp.application.model.dto.PurchaseContractItemFeeDto;
 import com.motiveschina.erp.application.model.query.PurchaseContractQuery;
 import com.motiveschina.erp.application.service.infrastructure.FileManager;
 import com.motiveschina.erp.application.service.manager.ApprovalManager;
+import com.motiveschina.erp.application.service.manager.PurchaseContractManager;
 import com.motiveschina.erp.application.service.manager.SettlementManager;
-import com.motiveschina.erp.application.service.support.DingClient;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.clause.ClauseRepository;
 import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
@@ -47,6 +47,7 @@ public class PurchaseContractService {
     private final FileManager fileManager;
     private final SettlementManager settlementManager;
     private final ApprovalManager approvalManager;
+    private final PurchaseContractManager purchaseContractManager;
 
     @Transactional(readOnly = true)
     public Page<PurchaseContract> query(PurchaseContractQuery query, Pageable pageable) {
@@ -163,25 +164,12 @@ public class PurchaseContractService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public PurchaseContract submit(Long id) throws Exception {
-        var contract = purchaseContractRepository.require(id);
-        contract.submit();
-        generateContractFileIfPossible(contract);
-        purchaseContractRepository.save(contract);
-
-        adjustContractForSchedules(contract);
-
-        settlementManager.generatePurchaseSettlement(contract);
-        return contract;
-    }
-
-    @Transactional(rollbackFor = Exception.class)
     public PurchaseContract revoke(Long id) {
         var contract = purchaseContractRepository.require(id);
         contract.revoke();
         purchaseContractRepository.save(contract);
 
-        adjustContractForSchedules(contract);
+        purchaseContractManager.adjustContractForSchedules(contract);
 
         settlementManager.invalidatePurchaseSettlement(contract);
         return contract;
@@ -190,7 +178,7 @@ public class PurchaseContractService {
     @Transactional(rollbackFor = Exception.class)
     public PurchaseContract regenerateContract(Long id) throws Exception {
         var contract = purchaseContractRepository.require(id);
-        generateContractFileIfPossible(contract);
+        purchaseContractManager.generateContractFileIfPossible(contract);
         return purchaseContractRepository.save(contract);
     }
 
@@ -214,7 +202,7 @@ public class PurchaseContractService {
         contract.addItemsFromSchedules(schedules);
 
         for (MaterialSchedule schedule : schedules) {
-            applySchedule(schedule, contract);
+            purchaseContractManager.applySchedule(schedule, contract);
         }
 
         contract.tidy();
@@ -285,39 +273,6 @@ public class PurchaseContractService {
         return contract.getItems().stream()
             .flatMap(item -> item.getFees() != null ? item.getFees().stream() : java.util.stream.Stream.empty())
             .collect(Collectors.toList());
-    }
-
-    private void generateContractFileIfPossible(PurchaseContract contract) throws Exception {
-        if (contract.canGenerate()) {
-            if (contract.getContractFile() != null) {
-                fileManager.removeFile(contract.getContractFile());
-            }
-            var sysFile = purchaseContractGenerator.generateContract(contract);
-            contract.setContractFile(sysFile);
-        }
-    }
-
-    private void applySchedule(MaterialSchedule schedule, PurchaseContract contract) {
-        schedule.signupContract(contract.getId());
-        var scheduleStatus = switch (contract.getStatus()) {
-            case DRAFT, REVOKED, REVIEW, REFUSE -> MaterialScheduleStatus.CONTRACT_DRAFT;
-            case EFFECTIVE -> MaterialScheduleStatus.CONTRACT_EFFECTIVE;
-        };
-        schedule.setStatus(scheduleStatus);
-        materialScheduleRepository.save(schedule);
-    }
-
-    private void adjustContractForSchedules(PurchaseContract contract) {
-        // 撤销关联的所有计划，避免合同中已经删除掉某些采购计划
-        var schedules = materialScheduleRepository.findByContractId(contract.getId());
-        schedules.forEach(MaterialSchedule::releaseContract);
-
-        // 合同中所有剩下的计划签订到此合同中
-        for (var item : CollectionUtils.emptyIfNull(contract.getItems())) {
-            var scheduleId = item.getScheduleId();
-            var schedule = materialScheduleRepository.require(scheduleId);
-            applySchedule(schedule, contract);
-        }
     }
 
     public void generateEntries(PurchaseContract contract) {

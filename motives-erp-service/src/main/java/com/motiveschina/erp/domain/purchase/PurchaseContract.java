@@ -178,6 +178,10 @@ public class PurchaseContract extends AbstractDomainRoot {
         AssertionUtils.must(isCompleted(), INVALID_INFO);
         this.status = PurchaseContractStatus.REVIEW;
     }
+    public void refuse() {
+        AssertionUtils.must(this.status == PurchaseContractStatus.REVIEW, INVALID_STATUS);
+        this.status = PurchaseContractStatus.REFUSE;
+    }
 
     public void submit() {
         AssertionUtils.must(this.status == PurchaseContractStatus.DRAFT || this.status == PurchaseContractStatus.REVOKED, INVALID_STATUS);

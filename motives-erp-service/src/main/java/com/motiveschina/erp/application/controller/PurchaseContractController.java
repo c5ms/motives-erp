@@ -69,13 +69,6 @@ public class PurchaseContractController {
         return purchaseContractConverter.toDto(contract);
     }
 
-    @Operation(summary = "提交")
-    @PostMapping("purchaseContract.submit")
-    public PurchaseContractDto submit(@Parameter(description = "ID") @RequestParam Long id) throws Exception {
-        var contract = purchaseContractService.submit(id);
-        return purchaseContractConverter.toDto(contract);
-    }
-
     @Operation(summary = "撤销")
     @PostMapping("purchaseContract.revoke")
     public PurchaseContractDto revoke(@Parameter(description = "ID") @RequestParam Long id) {

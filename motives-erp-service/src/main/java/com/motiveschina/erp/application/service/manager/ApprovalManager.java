@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.service.manager;
 import com.dingtalk.api.request.OapiProcessinstanceCreateRequest;
 import com.dingtalk.api.response.OapiProcessinstanceGetResponse;
 import com.motiveschina.erp.application.config.DingProperties;
+import com.motiveschina.erp.application.service.handler.ApprovalHandlerDispatcher;
 import com.motiveschina.erp.application.service.support.DingClient;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.approval.*;
@@ -12,7 +13,6 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 import java.math.RoundingMode;
 import java.sql.Timestamp;
@@ -28,6 +28,7 @@ public class ApprovalManager {
     private final DingClient dingClient;
     private final DingProperties dingProperties;
     private final DingApprovalRepository dingApprovalRepository;
+    private final ApprovalHandlerDispatcher approvalHandlerDispatcher;
 
     @Transactional
     public void startPurchaseProcessInstance(PurchaseContract contract) {
@@ -158,29 +159,17 @@ public class ApprovalManager {
                 }
                 operationRecord.setRemark(record.getRemark());
                 if (record.getDate() != null) {
-                    operationRecord.setOperationDate(new java.sql.Timestamp(record.getDate().getTime()).toLocalDateTime());
+                    operationRecord.setOperationDate(new Timestamp(record.getDate().getTime()).toLocalDateTime());
                 }
                 operationRecords.add(operationRecord);
             }
         }
         approval.setOperations(operationRecords);
         approval.setCreateAt(new Timestamp(processInstance.getCreateTime().getTime()).toLocalDateTime());
-        //处理回调业务结果
-        handleApprovalResult(approval);
         dingApprovalRepository.save(approval);
-    }
-
-    private void handleApprovalResult(DingApproval approval) {
-        if (DingApprovalStatus.COMPLETED == approval.getStatus() || DingApprovalStatus.TERMINATED == approval.getStatus()) {
-
-
-            String approvalName = approval.getBasicInfo().getName();
-                if (DingApprovalConstant.PURCHASE_CONTRACT.equals(approvalName)) {
-
-                } else if (DingApprovalConstant.PRODUCTION_CONTRACT.equals(approvalName)) {
-
-                }
-        }
+        //审批回调结果
+        approvalHandlerDispatcher.dispatcher(approval.getBasicInfo().getName())
+            .approvalResult(approval);
     }
 
 
