@@ -12,6 +12,8 @@ public interface MaterialPlanRepository extends DomainRepository<MaterialPlan, L
 
     List<MaterialPlan> findByBulkOrderIdAndBulkMaterialId(@Param("bulkOrderId") Long bulkOrderId, @Param("bulkMaterialId") Long bulkMaterialId);
 
+    List<MaterialPlan> findByPreparationId(@Param("preparationId") Long preparationId);
+
     List<MaterialPlan>  findByBulkOrderId(Long id);
 
     List<MaterialPlan>  findByBulkMaterialId(Long id);

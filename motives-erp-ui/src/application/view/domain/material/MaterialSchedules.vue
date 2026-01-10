@@ -1,67 +1,86 @@
 <template>
-  <app-panel title="采购计划" :icon="List" :isLoading="isLoading" >
+  <app-panel title="采购计划" :icon="List" :isLoading="isLoading">
     <template #buttons>
-      <el-button  :icon="Refresh"  :loading="isLoading" @click="querySchedules()" link/>
+      <!--      <el-button :icon="Plus" @click="handleCreate" :disabled="plan.purchaseCompleted" type="primary" v-if="!plan.purchaseCompleted">新增</el-button>-->
+      <el-button :icon="Refresh" :loading="isLoading" @click="querySchedules()" type="primary"/>
     </template>
-    <el-table  row-key="id" border :data="editableSchedules" highlight-current-row show-overflow-tooltip native-scrollbar @row-dblclick="handleEdit">
-      <el-table-column label="#" prop="item.id" width="60" align="center" v-slot="{row}">
-        <span>{{ row.item.id }}</span>
+    <el-table row-key="id" border :data="schedules" highlight-current-row show-overflow-tooltip native-scrollbar cell-class-name="app-rich-cell">
+      <el-table-column label="#" prop="id" width="60" align="center"/>
+      <el-table-column label="供应商" min-width="200" prop="supplier" v-slot="{row}">
+        <supplier-cell v-if="row.supplier" :supplier="row.supplier"/>
       </el-table-column>
-      <el-table-column label="采购交期" width="140" v-slot="{row}">
-        <el-date-picker v-if="row.isEditing && !isContracted(row.item.status) && !plan.purchaseCompleted" v-model="row.item.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择交期"/>
-        <span v-else>{{ row.item.deliveryDate || '-' }}</span>
+      <el-table-column label="物料" min-width="200" prop="material" v-slot="{row}">
+        <material-cell v-if="row.material" :material="row.material"/>
       </el-table-column>
-      <el-table-column label="采购币种" width="80" align="center" v-slot="{row}">
-        <app-dict-render :dictionary="bizDictionary.Currency" :value="row.item.currency"/>
+      <el-table-column label="收料厂" min-width="200" prop="receiveFactory" v-slot="{row}">
+        <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory"/>
+        <span class="text-xs text-gray-500">{{ row.deliveryDate }}</span>
       </el-table-column>
-      <el-table-column label="采购数量" width="130" align="right" v-slot="{row}">
-        <span class="font-semibold text-orange-600">{{ utils.formatter.number(row.item.quantity) || 0 }}</span>
+<!--      <el-table-column label="交期" width="100" prop="deliveryDate"/>-->
+      <el-table-column label="数量/价格" width="180" v-slot="{row}">
+        <div>
+          <div class="font-semibold">
+            {{ utils.formatter.number(row.quantity, {digits: 2}) || '' }}
+            {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
+          </div>
+          <div class="text-xs text-orange-500">
+            <span>单价：</span>
+            {{ row.unitPrice ? formatMoney(row.unitPrice, row.currency) : '' }}
+            {{ BizDictionary.Currency.findLabel(row.currency) || row.currency || '' }}
+            /
+            {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
+          </div>
+          <div class="text-xs text-orange-500 ">
+            <span>共计：</span>
+            {{ row.totalAmount ? formatMoney(row.totalAmount, row.currency) : '' }}
+            {{ BizDictionary.Currency.findLabel(row.currency) || row.currency || '' }}
+          </div>
+        </div>
       </el-table-column>
-      <el-table-column label="采购单价" width="100" align="right" v-slot="{row}">
-        <span class="font-semibold text-orange-600">{{ row.item.unitPrice ? formatMoney(row.item.unitPrice, row.item.currency) : '-' }}</span>
+      <el-table-column label="状态" width="100" align="center" prop="status" v-slot="{row}">
+        <app-dict-render :dictionary="SysDictionary.MaterialScheduleStatus" :value="row.status"/>
       </el-table-column>
-      <el-table-column label="采购金额" width="100" align="right" v-slot="{row}">
-        <span class="font-bold text-orange-600">{{ row.item.totalAmount ? formatMoney(row.item.totalAmount, row.item.currency) : '-' }}</span>
+      <el-table-column label="合同编号" prop="contract.no" width="140" v-slot="{row}">
+        <purchase-contract-link v-if="row.contractId" :contract-id="row.contractId" :contract-no="row.contract?.no"/>
       </el-table-column>
-      <el-table-column label="状态" width="100" align="center" v-slot="{row}">
-        <app-dict-render :dictionary="SysDictionary.MaterialScheduleStatus" :value="row.item.status"/>
+      <el-table-column label="备注" min-width="150" align="left" prop="remark" v-slot="{row}">
+        <span class="text-gray-600">{{ row.remark || '-' }}</span>
       </el-table-column>
-      <el-table-column label="合同编号" prop="item.contract.no" width="140" v-slot="{row}">
-        <purchase-contract-link v-if="row.item.contractId" :contract-id="row.item.contractId" :contract-no="row.item.contract?.no"/>
-        <span v-else class="text-gray-400">-</span>
-      </el-table-column>
-      <el-table-column label="备注" min-width="150" align="left" v-slot="{row}">
-        <el-input v-if="row.isEditing && !isContracted(row.item.status) && !plan.purchaseCompleted" v-model.trim="row.item.remark" placeholder="请输入备注" maxlength="500" show-word-limit/>
-        <span v-else class="text-gray-600">{{ row.item.remark || '-' }}</span>
-      </el-table-column>
-      <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
-        <el-button-group>
-          <el-button type="primary" :icon="Edit" @click="handleEdit(row)" :disabled="row.isEditing || isContracted(row.item.status) || plan.purchaseCompleted"  v-if="!row.isEditing && !isContracted(row.item.status) && !plan.purchaseCompleted"></el-button>
-          <el-button type="success" :icon="Check" @click="handleSave(row)"  :disabled="!row.isEditing || isContracted(row.item.status) || plan.purchaseCompleted"  v-if="row.isEditing" :loading="savingScheduleId === row.id"/>
-          <el-button type="warning" :icon="Close" @click="handleCancel(row)" :disabled="savingScheduleId === row.item.id"  v-if="row.isEditing"></el-button>
-          <el-button type="danger" :icon="Delete" @click="handleDelete(row.item)" :disabled="isContracted(row.item.status) || row.isEditing || plan.purchaseCompleted"  v-if="!row.isEditing && !isContracted(row.item.status) && !plan.purchaseCompleted"></el-button>
-        </el-button-group>
+      <el-table-column label="操作" width="160" align="center" fixed="right">
+        <template #default="{row}">
+          <el-button-group>
+            <el-button type="primary" :icon="Edit" @click="handleEdit(row)" :disabled="isContracted(row.status) || plan.purchaseCompleted" v-if="!isContracted(row.status) && !plan.purchaseCompleted"/>
+            <el-button type="success" :icon="Copy" @click="handleCopy(row)" :disabled="plan.purchaseCompleted" v-if="!plan.purchaseCompleted"/>
+            <el-button type="danger" :icon="Delete" @click="handleDelete(row)" :disabled="isContracted(row.status) || plan.purchaseCompleted" v-if="!isContracted(row.status) && !plan.purchaseCompleted"/>
+          </el-button-group>
+        </template>
       </el-table-column>
     </el-table>
   </app-panel>
+
+  <material-schedule-editor :plan="plan" :editor="scheduleEditor" @saved="handleSaved"/>
 </template>
 
 <script setup lang="ts">
-import {Check, Close, Delete, Edit, List, Refresh} from "@icon-park/vue-next";
+import {Copy, Delete, Edit, List, Refresh} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import materialScheduleApi from "@/application/api/materialScheduleApi.ts";
 import type MaterialScheduleDto from "@/application/model/dto/MaterialScheduleDto.ts";
 import type MaterialPlanDto from "@/application/model/dto/MaterialPlanDto.ts";
 import {onMounted, ref, watch} from "vue";
 import Notifier from "@/framework/util/Notifier.ts";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import materialPlanApi from "@/application/api/materialPlanApi.ts";
 import utils from "@/framework/util/Utils.ts";
-import XEUtils from "xe-utils/ctor";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import PurchaseContractLink from "@/application/view/support/link/PurchaseContractLink.vue";
 import MaterialScheduleStatus from "@/application/model/enums/MaterialScheduleStatus.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import useDataEditor from "@/framework/util/useDataEditor.ts";
+import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
+import MaterialScheduleEditor from "@/application/view/domain/material/MaterialScheduleEditor.vue";
+import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
+import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 
 const props = defineProps<{
   plan: MaterialPlanDto;
@@ -78,17 +97,9 @@ const isContracted = (contractStatus?: string) => {
   return contractStatus === MaterialScheduleStatus.CONTRACT_DRAFT.name || contractStatus === MaterialScheduleStatus.CONTRACT_EFFECTIVE.name;
 };
 
-interface EditableSchedule {
-  id?: number;
-  item: MaterialScheduleDto;
-  isEditing: boolean;
-  originalItem?: MaterialScheduleDto;
-}
-
 const schedules = ref<MaterialScheduleDto[]>([]);
-const editableSchedules = ref<EditableSchedule[]>([]);
 const isLoading = ref(false);
-const savingScheduleId = ref<number | undefined>();
+const scheduleEditor = useDataEditor<MaterialScheduleDto>();
 
 const formatMoney = (amount: number, currency?: string) => {
   return utils.formatter.money(amount, {currency: currency || 'CNY'});
@@ -98,77 +109,74 @@ const querySchedules = async () => {
   try {
     isLoading.value = true;
     schedules.value = await materialScheduleApi.listByPlanId(props.plan.id!);
-    editableSchedules.value = schedules.value.map(schedule => ({
-      id: schedule.id,
-      item: {...schedule},
-      isEditing: false
-    }));
   } finally {
     isLoading.value = false;
   }
 };
 
-const handleEdit = (row: EditableSchedule) => {
+const handleCreate = () => {
+  if (props.plan.purchaseCompleted) {
+    Notifier.messageWarning('该物料计划已完成，不允许新增采购计划');
+    return;
+  }
+  scheduleEditor.edit({
+    planId: props.plan.id,
+    materialId: props.plan.material?.id,
+    material: props.plan.material,
+    quantity: props.plan.pendingQty || 0,
+    deliveryDate: undefined,
+    remark: undefined,
+    receiveFactoryId: undefined
+  });
+};
+
+const handleEdit = (schedule: MaterialScheduleDto) => {
   if (props.plan.purchaseCompleted) {
     Notifier.messageWarning('该物料计划已完成，不允许编辑采购计划');
     return;
   }
-  row.originalItem = {...row.item};
-  row.isEditing = true;
-  row.item = XEUtils.clone(row.item, true)
-};
-
-const handleCancel = (row: EditableSchedule) => {
-  if (row.originalItem) {
-    row.item = {...row.originalItem};
+  if (isContracted(schedule.status)) {
+    Notifier.messageWarning('该采购计划已签订合同，不允许编辑');
+    return;
   }
-  row.isEditing = false;
-  row.originalItem = undefined;
+  scheduleEditor.edit({
+    ...schedule,
+    material: schedule.material,
+    materialId: schedule.materialId || schedule.material?.id
+  });
 };
 
-const handleSave = async (row: EditableSchedule) => {
+const handleCopy = (schedule: MaterialScheduleDto) => {
   if (props.plan.purchaseCompleted) {
-    Notifier.messageWarning('该物料计划已完成，不允许保存采购计划');
+    Notifier.messageWarning('该物料计划已完成，不允许复制采购计划');
     return;
   }
-  if (!row.item.id) {
-    Notifier.messageWarning('只能编辑已存在的采购计划');
-    return;
-  }
-  if (!row.item.deliveryDate) {
-    Notifier.messageWarning('请选择交期');
-    return;
-  }
-  if (!props.plan?.id) {
-    Notifier.messageError('物料需求计划ID不存在');
-    return;
-  }
+  scheduleEditor.edit({
+    planId: props.plan.id,
+    materialId: schedule.materialId || schedule.material?.id,
+    material: schedule.material,
+    quantity: props.plan.pendingQty || 0,
+    deliveryDate: schedule.deliveryDate,
+    remark: schedule.remark,
+    currency: schedule.currency,
+    receiveFactoryId: schedule.receiveFactoryId,
+    receiveFactory: schedule.receiveFactory
+  });
+};
 
-  try {
-    savingScheduleId.value = row.item.id;
-    const updateDto: MaterialScheduleDto = {
-      id: row.item.id,
-      deliveryDate: row.item.deliveryDate,
-      remark: row.item.remark
-    };
-    const saved = await materialScheduleApi.saveSchedule(props.plan.id, updateDto);
-    row.item = {...saved};
-    row.isEditing = false;
-    row.originalItem = undefined;
-    Notifier.messageSuccess('采购计划已更新');
-    await querySchedules();
-    await refreshPlan();
-    emits('changed');
-  } catch (e) {
-    console.error('保存采购计划失败:', e);
-  } finally {
-    savingScheduleId.value = undefined;
-  }
+const handleSaved = async () => {
+  await querySchedules();
+  await refreshPlan();
+  emits('changed');
 };
 
 const handleDelete = async (schedule: MaterialScheduleDto) => {
   if (props.plan.purchaseCompleted) {
     Notifier.messageWarning('该物料计划已完成，不允许删除采购计划');
+    return;
+  }
+  if (isContracted(schedule.status)) {
+    Notifier.messageWarning('该采购计划已签订合同，不允许删除');
     return;
   }
   if (!schedule.id) {
@@ -200,8 +208,8 @@ onMounted(async () => {
   await querySchedules();
 });
 
-watch(()=>props.plan.acquiredQty, async (newValue, oldValue) => {
-  await  querySchedules()
-})
+watch(() => props.plan.purchaseQty, async () => {
+  await querySchedules();
+});
 
 </script>

@@ -31,7 +31,10 @@ public class PurchaseContractItem extends AbstractDomainRoot {
     @Column(name = "schedule_id", nullable = false)
     private Long scheduleId;
 
-    @Column(name = "bulk_material_id", nullable = false)
+    @Column(name = "bulk_order_id")
+    private Long bulkOrderId;
+
+    @Column(name = "bulk_material_id")
     private Long bulkMaterialId;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -41,9 +44,6 @@ public class PurchaseContractItem extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supplier_id", nullable = false)
     private Supplier supplier;
-
-    @Column(name = "bulk_order_id", nullable = false)
-    private Long bulkOrderId;
 
     @OneToMany(mappedBy = "purchaseContractItem", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PurchaseContractItemFee> fees = new ArrayList<>();

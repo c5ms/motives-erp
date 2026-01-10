@@ -1,8 +1,9 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.application.model.vo.MaterialVo;
+import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.domain.common.material.MaterialSource;
 import com.motiveschina.erp.domain.common.material.MaterialStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -44,11 +45,21 @@ public class MaterialDto {
     @NotBlank(message = "供应商品号不能为空")
     @Size(max = 100, message = "供应商品号长度不能超过100个字符")
     @Schema(description = "供应商品号")
-    private String supplierProductNo;
+    private String supplierMaterialNo;
 
     @Size(max = 100, message = "公司内部品号长度不能超过100个字符")
     @Schema(description = "公司内部品号")
-    private String internalProductNo;
+    private String internalMaterialNo;
+
+    @Size(max = 100, message = "客户品号长度不能超过100个字符")
+    @Schema(description = "客户品号")
+    private String customerMaterialNo;
+
+    @Schema(description = "物料来源")
+    private MaterialSource source;
+
+    @Schema(description = "客户ID")
+    private Long customerId;
 
     @Size(max = 50, message = "采购单位长度不能超过50个字符")
     @Schema(description = "采购单位")
@@ -88,14 +99,6 @@ public class MaterialDto {
     @Schema(description = "克重g/m²")
     private BigDecimal weight;
 
-    @Size(max = 50, message = "纱织长度不能超过50个字符")
-    @Schema(description = "纱织")
-    private String yarnCount;
-
-    @Size(max = 50, message = "密度长度不能超过50个字符")
-    @Schema(description = "密度")
-    private String density;
-
     @Schema(description = "采购转换比率")
     private BigDecimal conversionRate;
 
@@ -103,11 +106,21 @@ public class MaterialDto {
     @Schema(description = "备注")
     private String remark;
 
+    @Size(max = 100, message = "颜色长度不能超过100个字符")
+    @Schema(description = "颜色")
+    private String color;
+
+    @Schema(description = "特价")
+    private Boolean specialPrice;
+
     @Schema(description = "状态")
     private MaterialStatus status;
 
     @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo supplier;
+
+    @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CustomerVo customer;
 
     @Schema(description = "价格列表", accessMode = Schema.AccessMode.READ_ONLY)
     private java.util.List<MaterialPriceDto> prices;

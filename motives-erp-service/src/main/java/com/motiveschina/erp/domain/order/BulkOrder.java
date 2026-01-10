@@ -1,6 +1,7 @@
 package com.motiveschina.erp.domain.order;
 
 import com.motiveschina.erp.domain.common.partner.Customer;
+import com.motiveschina.erp.domain.common.style.Style;
 import com.motiveschina.erp.domain.order.support.BulkOrderBudgetConverter;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
@@ -106,6 +107,13 @@ public class BulkOrder extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
+
+    /**
+     * 款式信息
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "style_id")
+    private Style style;
 
     /**
      * 报价单ID

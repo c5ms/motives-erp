@@ -36,80 +36,78 @@
       </template>
 
       <template #data>
-        <el-table height="100%" :data="materialPlanGrid.rows" border row-key="id">
+        <el-table height="100%" highlight-current-row :data="materialPlanGrid.rows" border row-key="id" cell-class-name="app-rich-cell" native-scrollbar>
           <el-table-column v-slot="{row}" type="expand">
-            <div class="p-4 pb-12 bg-sky-100">
+            <div class="p-4 pb-12 ">
               <material-schedules :plan="row" @changed="handleRefreshSchedule(row)"/>
             </div>
           </el-table-column>
           <el-table-column align="center" label="ID" prop="id" width="60"/>
-          <el-table-column v-slot="{row}" label="订单" min-width="200">
-            <bulk-order-cell :bulk-order="row.bulkOrder"/>
+          <el-table-column v-slot="{row}" label="业务" width="70">
+            <div class="flex flex-col space-y-1">
+              <app-dict-render :dictionary="sysDictionary.MaterialPlanPurpose" :value="row.purpose"/>
+              <app-dict-render :dictionary="sysDictionary.MaterialSource" :value="row.material.source"/>
+            </div>
+          </el-table-column>
+          <el-table-column v-slot="{row}" label="单据" min-width="260">
+            <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder"/>
+            <material-preparation-cell v-if="row.preparation" :preparation="row.preparation"/>
           </el-table-column>
           <el-table-column v-slot="{row}" label="客户" min-width="200">
             <customer-cell :customer="row.customer"/>
-          </el-table-column>
-          <el-table-column v-slot="{row}" label="款式" min-width="200">
-            <bulk-style-cell :bulk-order="row.bulkOrder"/>
           </el-table-column>
           <el-table-column v-slot="{row}" label="供应商" min-width="200">
             <supplier-cell :supplier="row.supplier"/>
           </el-table-column>
           <el-table-column v-slot="{row}" label="物料" min-width="300">
-            <material-cell :material="row.material" :material-color="row.materialColor" :material-size="row.materialSize" show-color-and-size/>
+            <material-cell :material="row.material" :material-color="row.materialColor" :material-size="row.materialSize"/>
           </el-table-column>
-          <el-table-column label="数量" width="100" v-slot="{row}">
-            <div class="h-[5em] text-xs space-y-1">
-              <div>
-                需求 {{ row.demandQty }}
-              </div>
-              <div>
-                已采 {{ row.acquiredQty }}
-              </div>
-              <div>
-                未采 {{ row.pendingQty }}
-              </div>
-            </div>
-          </el-table-column>
-          <el-table-column label="采购" width="340" v-slot="{row}">
-            <div class="h-[5em] space-y-2">
-              <div class="flex items-center space-x-2 justify-between">
+          <el-table-column label="完成情况" width="300" v-slot="{row}">
+            <div class="space-y-2">
+              <div class="flex items-center space-x-1 justify-between">
                 <div>
                   <app-tag v-if="row.purchaseCompleted" type="success">已完成</app-tag>
                   <app-tag v-if="!row.purchaseCompleted" type="primary">未完成</app-tag>
                 </div>
                 <div class="grow">
-                  <progress-line :total="row.demandQty || 0" :value="row.acquiredQty || 0" warning-if-overflow percentage-mode/>
+                  <progress-line :total="row.demandQty || 0" :value="(row.purchaseQty || 0) + (row.transferQty || 0)" warning-if-overflow percentage-mode/>
                 </div>
                 <div>
                   <el-button v-if="!row.purchaseCompleted" :icon="CheckOne" type="primary" @click="handleCompletePurchase(row)">完成</el-button>
                   <el-button v-if="row.purchaseCompleted" :icon="Play" type="primary" @click="handlePendingPurchase(row)">继续</el-button>
                 </div>
               </div>
-              <div class="flex space-x-1" v-if="!row.purchaseCompleted">
-                <el-date-picker v-model="row.schedule.deliveryDate" class="flex-5" type="date" value-format="YYYY-MM-DD" placeholder="交期" :automatic-dropdown="false"/>
-                <div>
-                  <inline-editor type="number" :precision="2" isEditing v-model="row.schedule.quantity"/>
+              <div class="space-y-1 text-xs grid grid-cols-3">
+                <div class="flex items-center space-x-1">
+                  <span class="">{{ row.pendingQty || 0 }}/{{ row.demandQty || 0 }}</span>
                 </div>
-                <div>
-                  <el-button :icon="UpSquare" title="设置为最大数量" @click="handleSetMaxQuantity(row)"/>
-                  <el-button :icon="ShoppingCart" @click="handleSaveSchedule(row)" :loading="savingScheduleId === row.id"/>
+                <div class="flex items-center space-x-1">
+                  <span class="text-gray-500">采购:</span>
+                  <span class=" text-orange-600">{{ row.purchaseQty || 0 }}</span>
+                </div>
+                <div class="flex items-center space-x-1">
+                  <span class="text-gray-500">调拨:</span>
+                  <span class=" text-blue-600">{{ row.transferQty || 0 }}</span>
                 </div>
               </div>
             </div>
           </el-table-column>
-          <el-table-column label="调拨" width="90" v-slot="{row}">
-            <div class="px-3">
-            </div>
+          <el-table-column label="操作" width="140" align="center" v-slot="{row}">
+            <el-button-group>
+              <el-button :icon="ShoppingCart" type="primary" @click="handlePurchase(row)" :disabled="row.purchaseCompleted">采购</el-button>
+              <el-button :icon="Switch" type="info" disabled>调拨</el-button>
+            </el-button-group>
           </el-table-column>
         </el-table>
       </template>
     </app-grid-view>
+
+    <material-schedule-editor v-if="currentPlan" :plan="currentPlan" :editor="scheduleEditor" @saved="() => handleScheduleSaved()"/>
   </app-page>
 </template>
 
 <script lang="ts" setup>
-import {CheckOne, Play, Search, ShoppingCart, Undo, UpSquare} from "@icon-park/vue-next";
+import {CheckOne, Play, Search, ShoppingCart, Switch, Undo} from "@icon-park/vue-next";
 import Notifier from "@/framework/util/Notifier.ts";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -122,31 +120,24 @@ import type MaterialPlanDto from "@/application/model/dto/MaterialPlanDto.ts";
 import type MaterialPlanQuery from "@/application/model/query/MaterialPlanQuery.ts";
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
-import useDataEditor from "@/framework/util/useDataEditor.ts";
 import MaterialSchedules from "@/application/view/domain/material/MaterialSchedules.vue";
 import AppTag from "@/framework/component/AppTag.vue";
 import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
 import CustomerCell from "@/application/view/support/cell/CustomerCell.vue";
-import BulkStyleCell from "@/application/view/support/cell/BulkStyleCell.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
-import type {PageResult} from "@/framework/util/useApiClient.ts";
-import materialScheduleApi from "@/application/api/materialScheduleApi.ts";
+import MaterialPreparationCell from "@/application/view/support/cell/MaterialPreparationCell.vue";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
+import sysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import MaterialScheduleEditor from "@/application/view/domain/material/MaterialScheduleEditor.vue";
+import useDataEditor from "@/framework/util/useDataEditor.ts";
 import type MaterialScheduleDto from "@/application/model/dto/MaterialScheduleDto.ts";
 import {ref} from "vue";
-import InlineEditor from "@/application/view/common/InlineEditor.vue";
 
-type MaterialPlanRow = MaterialPlanDto & {
-  schedule: {
-    quantity: number,
-    deliveryDate?: string | null
-  }
-}
-
-const materialPlanGrid = useDataGrid<MaterialPlanRow>();
+const materialPlanGrid = useDataGrid<MaterialPlanDto>();
 const materialPlanGridParams = useDataGridParams<MaterialPlanQuery>({});
-const schedulesWindow = useDataEditor<MaterialPlanDto>();
-const savingScheduleId = ref<number | null>(null);
+const scheduleEditor = useDataEditor<MaterialScheduleDto>();
+const currentPlan = ref<MaterialPlanDto | null>(null);
 
 
 const queryMaterialPlan = async (reset: boolean = false) => {
@@ -154,21 +145,7 @@ const queryMaterialPlan = async (reset: boolean = false) => {
     reset && materialPlanGridParams.reset();
     materialPlanGrid.startLoading();
     const result = await materialPlanApi.query(materialPlanGridParams.query, materialPlanGrid.pagination);
-
-    const newResult = {
-      items: result.items.map(item => {
-        return {
-          ...item,
-          schedule: {
-            quantity: item.pendingQty,
-            deliveryDate: null
-          }
-        } as MaterialPlanRow
-      }) as MaterialPlanRow[],
-      total: result.total
-    } as PageResult<MaterialPlanRow>;
-
-    materialPlanGrid.updatePage(newResult);
+    materialPlanGrid.updatePage(result);
   } finally {
     materialPlanGrid.finishLoading();
   }
@@ -176,11 +153,10 @@ const queryMaterialPlan = async (reset: boolean = false) => {
 
 const handleRefreshSchedule = async (row: MaterialPlanDto) => {
   try {
-    materialPlanGrid.startLoading();
+    // materialPlanGrid.startLoading();
     const updated = await materialPlanApi.getById(row.id!);
     Object.assign(row, updated);
-    schedulesWindow.merge(updated);
-    await queryMaterialPlan();
+    // await queryMaterialPlan();
   } finally {
     materialPlanGrid.finishLoading();
   }
@@ -189,10 +165,10 @@ const handleRefreshSchedule = async (row: MaterialPlanDto) => {
 const handleCompletePurchase = async (row: MaterialPlanDto) => {
   try {
     // await Notifier.messageConfirm('确认完成采购吗？完成后将标记该物料计划的采购状态为已完成。');
-    materialPlanGrid.startLoading();
+    // materialPlanGrid.startLoading();
     const updated = await materialPlanApi.completePurchase(row.id!);
     Object.assign(row, updated);
-    await queryMaterialPlan();
+    // await queryMaterialPlan();
     Notifier.messageSuccess('采购已完成');
   } finally {
     materialPlanGrid.finishLoading();
@@ -202,52 +178,41 @@ const handleCompletePurchase = async (row: MaterialPlanDto) => {
 const handlePendingPurchase = async (row: MaterialPlanDto) => {
   try {
     // await Notifier.messageConfirm('确认继续采购吗？继续后将允许修改该物料计划的采购记录。');
-    materialPlanGrid.startLoading();
+    // materialPlanGrid.startLoading();
     const updated = await materialPlanApi.pendingPurchase(row.id!);
     Object.assign(row, updated);
-    await queryMaterialPlan();
+    // await queryMaterialPlan();
     Notifier.messageSuccess('已继续采购');
   } finally {
     materialPlanGrid.finishLoading();
   }
 };
 
-const handleSetMaxQuantity = (row: MaterialPlanRow) => {
-  if (row.pendingQty && row.pendingQty > 0) {
-    row.schedule.quantity = row.pendingQty;
-  } else {
-    Notifier.messageWarning('未采数量为0，无法设置');
+const handlePurchase = (row: MaterialPlanDto) => {
+  if (row.purchaseCompleted) {
+    Notifier.messageWarning('该物料计划已完成，不允许新增采购计划');
+    return;
   }
+  currentPlan.value = row;
+  scheduleEditor.edit({
+    planId: row.id,
+    materialId: row.material?.id,
+    material: row.material,
+    quantity: row.pendingQty || 0,
+    deliveryDate: undefined,
+    remark: undefined,
+    currency: row.material?.purchaseCurrency,
+    receiveFactoryId: undefined
+  });
 };
 
-const handleSaveSchedule = async (row: MaterialPlanRow) => {
-  if (!row.schedule.quantity || row.schedule.quantity <= 0) {
-    Notifier.messageWarning('请填写采购数量');
+const handleScheduleSaved = async () => {
+  if (!currentPlan.value) {
     return;
   }
-  if (!row.schedule.deliveryDate) {
-    Notifier.messageWarning('请选择交期');
-    return;
-  }
-  try {
-    savingScheduleId.value = row.id!;
-    const scheduleDto: MaterialScheduleDto = {
-      planId: row.id,
-      quantity: row.schedule.quantity,
-      deliveryDate: row.schedule.deliveryDate,
-      currency: row.material?.purchaseCurrency
-    };
-    await materialScheduleApi.saveSchedule(row.id!, scheduleDto);
-    Notifier.messageSuccess('采购计划已保存');
-    const updated = await materialPlanApi.getById(row.id!);
-    Object.assign(row, updated);
-    row.schedule.quantity = updated.pendingQty!;
-    row.schedule.deliveryDate = null;
-  } catch (error) {
-    Notifier.messageError((error as Error).message || '保存失败');
-  } finally {
-    savingScheduleId.value = null;
-  }
+  const updated = await materialPlanApi.getById(currentPlan.value.id!);
+  Object.assign(currentPlan.value, updated);
+  await queryMaterialPlan();
 };
 
 queryMaterialPlan();

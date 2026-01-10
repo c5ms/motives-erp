@@ -26,6 +26,10 @@
                 <factory-select v-if="contractDetail.isEditing" v-model="contractDetail.data.factoryId" placeholder="请选择加工厂" :disabled="true"/>
                 <span v-else>{{ contractDetail.data.factory?.shortName || '-' }}</span>
               </el-form-item>
+              <el-form-item label="客户" prop="customerId" :rules="[{required:true,message:'客户必填'}]">
+                <customer-select v-if="contractDetail.isEditing" v-model="contractDetail.data.customerId" placeholder="请选择客户" :disabled="true"/>
+                <span v-else>{{ contractDetail.data.customer?.shortName || '-' }}</span>
+              </el-form-item>
               <el-form-item label="总金额" prop="totalAmount">
                 <span>{{ contractDetail.data.totalAmountWithTax != null ? utils.formatter.money(contractDetail.data.totalAmountWithTax, {currency: contractDetail.data.paymentCurrency}) : (contractDetail.data.totalAmount != null ? utils.formatter.money(contractDetail.data.totalAmount, {currency: contractDetail.data.paymentCurrency}) : '-') }}</span>
               </el-form-item>
@@ -101,6 +105,7 @@ import {get} from "@vueuse/core";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import productionContractUtils from "@/application/service/ProductionContractService.ts";
 import FactorySelect from "@/application/view/support/select/FactorySelect.vue";
+import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue";
 import CompanyProfileSelect from "@/application/view/support/select/CompanyProfileSelect.vue";
 import utils from "@/framework/util/Utils.ts";
 import type CompanyProfileDto from "@/application/model/dto/CompanyProfileDto.ts";

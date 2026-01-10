@@ -14,6 +14,12 @@ public interface DictionaryReader {
 
     List<Dictionary> listAllDictionaries();
 
+    default String getLabelIfExist(String dictionaryCode, String entryCode) {
+        return getEntry(dictionaryCode, entryCode)
+            .map(DictionaryEntry::getLabel)
+            .orElse("");
+    }
+
     default Dictionary requireDictionary(String code) {
         return getDictionary(code).orElseThrow(DICTIONARY_NOT_FOUND::toException);
     }

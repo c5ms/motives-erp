@@ -16,5 +16,11 @@ public final class SystemConstants {
     // 认证
     public final static ErrorCode ERROR_DING_LOGIN_ERROR = SimpleErrorCode.of("DING_LOGIN_ERROR", "钉钉登录失败");
 
+    // 业务字典
+    public final static String DICTIONARY_CURRENCY = "Currency";
+    public final static String DICTIONARY_PAYMENT_METHOD = "PaymentMethod";
+    public final static String DICTIONARY_FEE_TYPE = "FeeType";
+    public final static String DICTIONARY_INCOTERMS = "Incoterms";
+    public final static String DICTIONARY_MATERIAL_UNIT = "MaterialUnit";
 
 }

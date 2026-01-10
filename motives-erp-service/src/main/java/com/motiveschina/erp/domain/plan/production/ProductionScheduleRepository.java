@@ -12,8 +12,8 @@ import java.util.Set;
 @Repository
 public interface ProductionScheduleRepository extends DomainRepository<ProductionSchedule, Long> {
 
-    @Query("SELECT s FROM ProductionSchedule s WHERE s.factory.id = :factoryId AND s.contractStatus = :contractStatus")
-    List<ProductionSchedule> findByFactoryIdAndContractStatus(@Param("factoryId") Long factoryId, @Param("contractStatus") ProductionScheduleContractStatus contractStatus);
+    @Query("SELECT s FROM ProductionSchedule s WHERE s.factory.id = :factoryId AND s.contractStatus = :contractStatus AND EXISTS (SELECT 1 FROM BulkOrder o WHERE o.id = s.bulkOrderId AND o.customer.id = :customerId)")
+    List<ProductionSchedule> findByFactoryIdAndContractStatusAndCustomerId(@Param("factoryId") Long factoryId, @Param("contractStatus") ProductionScheduleContractStatus contractStatus, @Param("customerId") Long customerId);
 
     List<ProductionSchedule> findByPlanId(@Param("planId") Long planId);
 

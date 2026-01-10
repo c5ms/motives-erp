@@ -10,27 +10,27 @@
     </div>
     <div class="p-2 grow space-y-1 text-xs">
       <div class="flex items-center gap-1">
-        <span class="text-gray-500 w-14 flex-shrink-0">供应商：</span>
+        <span class="text-gray-500 w-18 flex-shrink-0">供应商：</span>
         <span class="font-medium text-gray-800 truncate">{{ contract.supplier?.shortName || contract.supplier?.name || '-' }}</span>
       </div>
       <div class="flex items-center gap-1">
-        <span class="text-gray-500 w-14 flex-shrink-0">客户：</span>
+        <span class="text-gray-500 w-18 flex-shrink-0">客户：</span>
         <span class="font-medium text-gray-800 truncate">{{ contract.customer?.shortName || contract.customer?.name || '-' }}</span>
       </div>
       <div class="flex items-center gap-1">
-        <span class="text-gray-500 w-14 flex-shrink-0">物料：</span>
+        <span class="text-gray-500 w-18 flex-shrink-0">物料大类：</span>
         <span>{{SysDictionary.MaterialCategory.findLabel(contract.materialCategory!)}}</span>
       </div>
       <div class="flex items-center gap-1">
-        <span class="text-gray-500 w-14 flex-shrink-0">方式：</span>
-        <span>{{ SysDictionary.PurchaseType.findLabel(contract.purchaseType!) }}</span>
+        <span class="text-gray-500 w-18 flex-shrink-0">物料类型：</span>
+        <span>{{ SysDictionary.MaterialSource.findLabel(contract.materialSource!) }}</span>
       </div>
       <div class="flex items-center gap-1">
-        <span class="text-gray-500 w-14 flex-shrink-0">目的：</span>
-        <span>{{ SysDictionary.PurchasePurpose.findLabel(contract.purpose!) }}</span>
+        <span class="text-gray-500 w-18 flex-shrink-0">采购原因：</span>
+        <span>{{ SysDictionary.MaterialPlanPurpose.findLabel(contract.purpose!) }}</span>
       </div>
       <div class="flex items-center gap-1">
-        <span class="text-gray-500 w-14 flex-shrink-0">抬头：</span>
+        <span class="text-gray-500 w-18 flex-shrink-0">往来账户：</span>
         <span class="text-gray-800 truncate">{{ contract.companyProfile?.name || '-' }}</span>
       </div>
     </div>
@@ -39,6 +39,9 @@
         <app-dict-render :dictionary="SysDictionary.PurchaseContractStatus" :value="contract.status" />
         <app-dict-render :dictionary="SysDictionary.PurchaseContractSettlementStatus" :value="contract.settlementStatus"  />
         <app-dict-render :dictionary="BizDictionary.Currency" :value="contract.currency"  />
+        <app-dict-render :dictionary="SysDictionary.MaterialPlanPurpose" :value="contract.purpose"  />
+        <app-dict-render :dictionary="SysDictionary.MaterialSource" :value="contract.materialSource"  />
+        <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="contract.materialCategory"  />
       </div>
       <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded p-1.5 mb-1 border border-gray-100">
         <div class="flex justify-between items-center mb-0.5">
@@ -70,6 +73,7 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
+import sysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 
 const props = defineProps<{
   contract: PurchaseContractDto;

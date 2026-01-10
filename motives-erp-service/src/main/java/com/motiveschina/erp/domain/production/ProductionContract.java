@@ -3,6 +3,7 @@ package com.motiveschina.erp.domain.production;
 import com.motiveschina.erp.domain.common.clause.Clause;
 import com.motiveschina.erp.domain.common.company.CompanyProfile;
 import com.motiveschina.erp.domain.common.file.SysFile;
+import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Factory;
 import com.motiveschina.erp.domain.plan.production.ProductionSchedule;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
@@ -70,6 +71,10 @@ public class ProductionContract extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "clause_id")
     private Clause clause;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id", nullable = false)
+    private Customer customer;
 
     @Lob
     @Column(name = "clause_content", columnDefinition = "text")

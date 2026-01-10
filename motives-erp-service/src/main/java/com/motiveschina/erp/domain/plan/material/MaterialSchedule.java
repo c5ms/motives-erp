@@ -1,7 +1,10 @@
 package com.motiveschina.erp.domain.plan.material;
 
 import com.motiveschina.erp.domain.common.material.Material;
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.domain.common.material.MaterialSource;
 import com.motiveschina.erp.domain.common.partner.Customer;
+import com.motiveschina.erp.domain.common.partner.Factory;
 import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -25,10 +28,16 @@ public class MaterialSchedule extends AbstractDomainRoot {
     @JoinColumn(name = "plan_id", nullable = false)
     private MaterialPlan plan;
 
+    /**
+     * 实采物料供应商，可能跟plan不一致。
+     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supplier_id", nullable = false)
     private Supplier supplier;
 
+    /**
+     * 实采物料，可能跟plan不一致。
+     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_id", nullable = false)
     private Material material;
@@ -46,17 +55,14 @@ public class MaterialSchedule extends AbstractDomainRoot {
     @Column(name = "style_no")
     private String styleNo;
 
-    @Column(name = "schedule_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal quantity = BigDecimal.ZERO;
-
     @Column(name = "currency", length = 20)
     private String currency;
 
     @Column(name = "unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal unitPrice;
 
-    @Column(name = "delivery_date")
-    private LocalDate deliveryDate;
+    @Column(name = "schedule_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal quantity = BigDecimal.ZERO;
 
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount = BigDecimal.ZERO;
@@ -66,6 +72,12 @@ public class MaterialSchedule extends AbstractDomainRoot {
 
     @Column(name = "material_size")
     private String materialSize;
+
+    @Column(name = "material_category")
+    private MaterialCategory materialCategory;
+
+    @Column(name = "material_source")
+    private MaterialSource materialSource;
 
     @Column(name = "contract_id")
     private Long contractId;
@@ -77,6 +89,17 @@ public class MaterialSchedule extends AbstractDomainRoot {
     @Column(name = "remark", length = 500)
     private String remark;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "purpose", nullable = false, length = 20)
+    private MaterialPlanPurpose purpose;
+
+    @Column(name = "delivery_date")
+    private LocalDate deliveryDate;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "receive_factory_id")
+    private Factory receiveFactory;
+
     public static MaterialSchedule create(MaterialPlan plan, LocalDate deliveryDate) {
         var schedule = new MaterialSchedule();
         schedule.plan = plan;
@@ -84,12 +107,22 @@ public class MaterialSchedule extends AbstractDomainRoot {
         schedule.bulkMaterialId = plan.getBulkMaterialId();
         schedule.customer = plan.getCustomer();
         schedule.styleNo = plan.getStyleNo();
-        schedule.material = plan.getMaterial();
-        schedule.supplier = plan.getSupplier();
         schedule.deliveryDate = deliveryDate;
         schedule.materialColor = plan.getMaterialColor();
         schedule.materialSize = plan.getMaterialSize();
+        schedule.purpose = plan.getPurpose();
         return schedule;
+    }
+
+    public MaterialSchedule setMaterial(Material material) {
+        this.material = material;
+        this.supplier = material.getSupplier();
+        this.materialCategory = material.getCategory();
+        this.materialSource = material.getSource();
+        this.currency = material.getPurchaseCurrency();
+        this.unitPrice = material.getPurchasePrice();
+        this.tidy();
+        return this;
     }
 
     public MaterialSchedule setQuantity(BigDecimal quantity) {
@@ -112,6 +145,11 @@ public class MaterialSchedule extends AbstractDomainRoot {
 
     public MaterialSchedule setRemark(String remark) {
         this.remark = remark;
+        return this;
+    }
+
+    public MaterialSchedule setReceiveFactory(Factory receiveFactory) {
+        this.receiveFactory = receiveFactory;
         return this;
     }
 

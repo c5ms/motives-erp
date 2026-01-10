@@ -43,7 +43,7 @@ public class BulkMaterial extends AbstractDomainRoot {
     /**
      * 物料分类
      */
-    @Column(name = "type", nullable = false)
+    @Column(name = "type")
     private String type;
 
     /**

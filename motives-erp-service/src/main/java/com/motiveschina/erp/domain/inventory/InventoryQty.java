@@ -7,9 +7,8 @@ import lombok.*;
 import java.math.BigDecimal;
 
 @Getter
-@Setter
+@Setter(AccessLevel.PROTECTED)
 @Embeddable
-@AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class InventoryQty {
 
@@ -40,7 +39,6 @@ public class InventoryQty {
         inventoryQty.setLockedQty(BigDecimal.ZERO);
         return inventoryQty;
     }
-
 
     public boolean isEmpty() {
         return BigDecimal.ZERO.equals(this.totalQty);

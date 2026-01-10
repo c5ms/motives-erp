@@ -12,6 +12,7 @@ export interface MaterialScheduleVo {
   currency?: string;
   unitPrice?: string;
   totalAmount?: number;
+  purpose?: string;
   contractId?: number;
   contract?: PurchaseContractVo;
   status?: string;
@@ -19,4 +20,3 @@ export interface MaterialScheduleVo {
   materialSize?: string;
   remark?: string;
 }
-

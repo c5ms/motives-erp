@@ -66,12 +66,6 @@ public class ProductionSchedule {
     private LocalDate deliveryDate;
 
     /**
-     * 主面料到场日
-     */
-    @Column(name = "fabric_arrival_date")
-    private LocalDate fabricArrivalDate;
-
-    /**
      * 首周日产能
      */
     @Column(name = "first_week_capacity")
@@ -89,6 +83,24 @@ public class ProductionSchedule {
      */
     @Column(name = "actual_cutting_date")
     private LocalDate actualCuttingDate;
+
+    /**
+     * 齐料日
+     */
+    @Column(name = "material_ready_date")
+    private LocalDate materialReadyDate;
+
+    /**
+     * 放料日
+     */
+    @Column(name = "material_release_date")
+    private LocalDate materialReleaseDate;
+
+    /**
+     * 投产日
+     */
+    @Column(name = "production_start_date")
+    private LocalDate productionStartDate;
 
     /**
      * 加工单价
@@ -175,9 +187,8 @@ public class ProductionSchedule {
         return this;
     }
 
-    public ProductionSchedule withTimeLimitation(LocalDate deliveryDate, LocalDate fabricArrivalDate) {
+    public ProductionSchedule withDeliveryDate(LocalDate deliveryDate) {
         this.deliveryDate = deliveryDate;
-        this.fabricArrivalDate = fabricArrivalDate;
         return this;
     }
 
@@ -200,6 +211,21 @@ public class ProductionSchedule {
 
     public ProductionSchedule withSecondWeekCapacity(Integer secondWeekCapacity) {
         this.secondWeekCapacity = secondWeekCapacity;
+        return this;
+    }
+
+    public ProductionSchedule withMaterialReadyDate(LocalDate materialReadyDate) {
+        this.materialReadyDate = materialReadyDate;
+        return this;
+    }
+
+    public ProductionSchedule withMaterialReleaseDate(LocalDate materialReleaseDate) {
+        this.materialReleaseDate = materialReleaseDate;
+        return this;
+    }
+
+    public ProductionSchedule withProductionStartDate(LocalDate productionStartDate) {
+        this.productionStartDate = productionStartDate;
         return this;
     }
 

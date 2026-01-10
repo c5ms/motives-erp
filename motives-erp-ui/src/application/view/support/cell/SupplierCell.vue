@@ -1,16 +1,15 @@
 <template>
-  <div class="h-[5em]">
+  <div class="space-y-0.5">
     <div class="font-semibold">
-      <span>{{ props.supplier?.name }}</span>
+      <span>{{ props.supplier?.shortName }}</span>
     </div>
     <div class="text-xs text-gray-500">
-      <span>简称：</span>
-      <span>{{ props.supplier?.shortName }}</span>
+      <span>{{ props.supplier?.name }}</span>
     </div>
   </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import type SupplierVo from "@/application/model/vo/SupplierVo.ts";
 
 const props = defineProps<{

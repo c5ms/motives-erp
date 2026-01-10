@@ -6,7 +6,6 @@ import com.motiveschina.erp.domain.order.BulkMaterialProgress;
 import com.motiveschina.erp.domain.order.BulkMaterialStatus;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -40,7 +39,6 @@ public class BulkMaterialDto {
     @Schema(description = "物料类型")
     private String type;
 
-    @NotNull(message = "物料ID不能为空")
     @Schema(description = "物料ID")
     private Long materialId;
 

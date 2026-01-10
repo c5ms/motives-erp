@@ -5,10 +5,10 @@ import com.motiveschina.erp.application.model.vo.CompanyProfileVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
-import com.motiveschina.erp.domain.purchase.PurchaseContractStatus;
+import com.motiveschina.erp.domain.common.material.MaterialSource;
+import com.motiveschina.erp.domain.plan.material.MaterialPlanPurpose;
 import com.motiveschina.erp.domain.purchase.PurchaseContractSettlementStatus;
-import com.motiveschina.erp.domain.purchase.PurchasePurpose;
-import com.motiveschina.erp.domain.purchase.PurchaseType;
+import com.motiveschina.erp.domain.purchase.PurchaseContractStatus;
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -91,11 +91,11 @@ public class PurchaseContractDto {
     @Schema(description = "物料类别")
     private MaterialCategory materialCategory;
 
-    @Schema(description = "采购方式")
-    private PurchaseType purchaseType;
+    @Schema(description = "物料类型")
+    private MaterialSource materialSource;
 
     @Schema(description = "采购目的")
-    private PurchasePurpose purpose;
+    private MaterialPlanPurpose purpose;
 
     @Schema(description = "合同账期")
     private String contractTerm;
@@ -125,6 +125,10 @@ public class PurchaseContractDto {
     @Valid
     @Schema(description = "合同条目列表", accessMode = Schema.AccessMode.READ_ONLY)
     private List<PurchaseContractEntryDto> entries;
+
+    @Valid
+    @Schema(description = "收料工厂列表", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<PurchaseContractReceiveFactoryDto> receiveFactories;
 
     @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime createAt;

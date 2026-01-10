@@ -49,20 +49,20 @@
                 <span v-else>{{ contractDetail.data.taxRate != null ? utils.formatter.number(contractDetail.data.taxRate, {digits:2}) + '%' : '-' }}</span>
               </el-form-item>
               <el-form-item label="币种" prop="currency">
-                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种" clearable :disabled="permissions.isReviewStatus()"/>
+                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种" clearable :disabled="!!contractDetail.data?.id || permissions.isReviewStatus()"/>
                 <app-dict-render v-else :dictionary="bizDictionary.Currency" :value="contractDetail.data.currency"/>
               </el-form-item>
-              <el-form-item label="物料类别" prop="materialCategory" :rules="[{required:true,message:'物料类别必填'}]">
-                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.materialCategory" :dictionary="SysDictionary.MaterialCategory" placeholder="请选择物料类别" clearable :disabled="!!contractDetail.data?.id || permissions.isReviewStatus()"/>
+              <el-form-item label="物料类别" prop="materialCategory" :rules="[{required:true,message:'物料大类必填'}]">
+                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.materialCategory" :dictionary="SysDictionary.MaterialCategory" placeholder="请选择物料大类" clearable :disabled="!!contractDetail.data?.id || permissions.isReviewStatus()"/>
                 <app-dict-render v-else :dictionary="SysDictionary.MaterialCategory" :value="contractDetail.data.materialCategory"/>
               </el-form-item>
-              <el-form-item label="采购方式" prop="purchaseType" :rules="[{required:true,message:'采购方式必填'}]">
-                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.purchaseType" :dictionary="SysDictionary.PurchaseType" placeholder="请选择采购方式" clearable :disabled="!!contractDetail.data?.id || permissions.isReviewStatus()"/>
-                <app-dict-render v-else :dictionary="SysDictionary.PurchaseType" :value="contractDetail.data.purchaseType"/>
+              <el-form-item label="物料类型" prop="materialSource" :rules="[{required:true,message:'物料类型必填'}]">
+                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.materialSource" :dictionary="SysDictionary.PurchaseType" placeholder="请选择物料类型" clearable :disabled="!!contractDetail.data?.id || permissions.isReviewStatus()"/>
+                <app-dict-render v-else :dictionary="SysDictionary.MaterialSource" :value="contractDetail.data.materialSource"/>
               </el-form-item>
-              <el-form-item label="采购目的" prop="purpose" :rules="[{required:true,message:'采购目的必填'}]">
-                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.purpose" :dictionary="SysDictionary.PurchasePurpose" placeholder="请选择采购目的" clearable :disabled="!!contractDetail.data?.id || permissions.isReviewStatus()"/>
-                <app-dict-render v-else :dictionary="SysDictionary.PurchasePurpose" :value="contractDetail.data.purpose"/>
+              <el-form-item label="采购原因" prop="purpose" :rules="[{required:true,message:'采购原因必填'}]">
+                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.purpose" :dictionary="SysDictionary.PurchasePurpose" placeholder="请选择采购原因" clearable :disabled="!!contractDetail.data?.id || permissions.isReviewStatus()"/>
+                <app-dict-render v-else :dictionary="SysDictionary.MaterialPlanPurpose" :value="contractDetail.data.purpose"/>
               </el-form-item>
               <el-form-item label="合同账期" prop="contractTerm" :rules="[{required:true,message:'合同账期必填'}]">
                 <el-input v-if="contractDetail.isEditing" v-model.trim="contractDetail.data.contractTerm" maxlength="50" clearable :disabled="!!contractDetail.data?.id || permissions.isReviewStatus()"/>
@@ -95,16 +95,13 @@
           </div>
         </el-tab-pane>
         <el-tab-pane label="合同汇总">
-          <purchase-contract-entries v-if="contractDetail.data" :entry-list="contractDetail.data.entries || []"  :currency="contractDetail.data.currency"/>
+          <purchase-contract-entries v-if="contractDetail.data" :entry-list="contractDetail.data.entries || []" :currency="contractDetail.data.currency" :receive-factory-list="contractDetail.data.receiveFactories || []" :contract-id="contractDetail.data.id" :can-edit="permissions.edit()" @saved="loadContract"/>
         </el-tab-pane>
         <el-tab-pane label="合同条款">
           <purchase-contract-clause v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
         </el-tab-pane>
         <el-tab-pane label="合同文件">
           <purchase-contract-file v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
-        </el-tab-pane>
-        <el-tab-pane label="送货单">
-<!--          <purchase-shipments v-if="contractDetail.data" :contract-id="contractDetail.data.id" :contract-items="contractDetail.data.items || []" @changed="loadContract"/>-->
         </el-tab-pane>
       </el-tabs>
     </div>

@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.plan.material;
 
+import com.motiveschina.erp.domain.order.BulkOrder;
 import com.motiveschina.erp.framework.core.DomainFilter;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.Builder;
@@ -28,7 +29,7 @@ public final class MaterialScheduleFilter implements DomainFilter<MaterialSchedu
             .and(Objects.nonNull(bulkOrderId), (root, query, builder) -> builder.equal(root.get(MaterialSchedule.Fields.bulkOrderId), bulkOrderId))
             .and(StringUtils.isNotBlank(bulkOrderNo), (root, query, builder) -> {
                 var bulkOrderSubquery = query.subquery(String.class);
-                var bulkOrderRoot = bulkOrderSubquery.from(com.motiveschina.erp.domain.order.BulkOrder.class);
+                var bulkOrderRoot = bulkOrderSubquery.from(BulkOrder.class);
                 bulkOrderSubquery.select(bulkOrderRoot.get("no").as(String.class))
                     .where(builder.equal(bulkOrderRoot.get("id"), root.get(MaterialSchedule.Fields.bulkOrderId)));
                 return builder.like(bulkOrderSubquery, "%" + bulkOrderNo + "%");

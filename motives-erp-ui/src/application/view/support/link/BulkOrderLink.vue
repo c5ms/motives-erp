@@ -72,7 +72,7 @@
           <app-dict-render :dictionary="bizDictionary.Incoterms" :value="bulkOrderDetail.data.incoterms"/>
         </el-descriptions-item>
         <el-descriptions-item label="交货地址">{{ bulkOrderDetail.data.deliveryAddress }}</el-descriptions-item>
-        <el-descriptions-item label="款描述" :span="2">{{ bulkOrderDetail.data.styleDescription }}</el-descriptions-item>
+        <el-descriptions-item label="款式描述" :span="2">{{ bulkOrderDetail.data.styleDescription }}</el-descriptions-item>
         <el-descriptions-item label="订单备注" :span="2">{{ bulkOrderDetail.data.remark }}</el-descriptions-item>
       </el-descriptions>
       <div v-if="bulkOrderDetail.data.budget">

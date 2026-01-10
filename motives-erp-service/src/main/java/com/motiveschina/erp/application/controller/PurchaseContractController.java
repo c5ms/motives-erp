@@ -3,9 +3,11 @@ package com.motiveschina.erp.application.controller;
 import com.motiveschina.erp.application.converter.MaterialScheduleConverter;
 import com.motiveschina.erp.application.converter.PurchaseContractConverter;
 import com.motiveschina.erp.application.converter.PurchaseContractItemConverter;
+import com.motiveschina.erp.application.converter.PurchaseContractReceiveFactoryConverter;
 import com.motiveschina.erp.application.model.dto.MaterialScheduleDto;
 import com.motiveschina.erp.application.model.dto.PurchaseContractDto;
 import com.motiveschina.erp.application.model.dto.PurchaseContractItemFeeDto;
+import com.motiveschina.erp.application.model.dto.PurchaseContractReceiveFactoryDto;
 import com.motiveschina.erp.application.model.query.PurchaseContractQuery;
 import com.motiveschina.erp.application.service.PurchaseContractService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -33,6 +35,7 @@ public class PurchaseContractController {
     private final PurchaseContractConverter purchaseContractConverter;
     private final MaterialScheduleConverter materialScheduleConverter;
     private final PurchaseContractItemConverter purchaseContractItemConverter;
+    private final PurchaseContractReceiveFactoryConverter purchaseContractReceiveFactoryConverter;
 
     @Operation(summary = "保存")
     @PostMapping("purchaseContract.save")
@@ -131,6 +134,13 @@ public class PurchaseContractController {
         return fees.stream().map(purchaseContractItemConverter::toDto).collect(Collectors.toList());
     }
 
+    @Operation(summary = "保存收料工厂信息")
+    @PostMapping("purchaseContract.saveReceiveFactories")
+    public PurchaseContractDto saveReceiveFactories(@Parameter(description = "合同ID") @RequestParam Long contractId,
+                                                    @Valid @RequestBody List<PurchaseContractReceiveFactoryDto> dtos) {
+        var contract = purchaseContractService.saveReceiveFactories(contractId, dtos);
+        return purchaseContractConverter.toDto(contract);
+    }
 
 }
 

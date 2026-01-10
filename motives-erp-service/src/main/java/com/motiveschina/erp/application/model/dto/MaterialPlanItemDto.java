@@ -28,8 +28,11 @@ public class MaterialPlanItemDto {
     @Schema(description = "需求数量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal demandQty;
 
-    @Schema(description = "已获取数量", accessMode = Schema.AccessMode.READ_ONLY)
-    private BigDecimal acquiredQty;
+    @Schema(description = "采购数量", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal purchaseQty;
+
+    @Schema(description = "调拨数量", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal transferQty;
 
     @Schema(description = "待获取数量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal pendingQty;

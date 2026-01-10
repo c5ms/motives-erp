@@ -37,18 +37,22 @@
           <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkOrderBudgetStatus)" align="center" label="预算" prop="budgetStatus" width="80"/>
           <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkOrderScheduleStatus)" align="center" label="生产" prop="scheduleStatus" width="100"/>
           <el-table-column label="客户" prop="customer.shortName" width="120"/>
-          <el-table-column v-slot="{row}" label="计划" prop="bulkPlan.no" width="120">
-            <bulk-plan-link v-if="row.bulkPlan?.id && row.bulkPlan?.no" :id="row.bulkPlan.id" :no="row.bulkPlan.no"/>
-          </el-table-column>
           <el-table-column v-slot="{row}" label="客户单号" prop="customerOrderNo" width="140">
             <span>{{ row.customerOrderNo + '' + (row.customerOrderItemNo ? '-' + row.customerOrderItemNo : '') }} </span>
           </el-table-column>
-          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="来单日期" prop="orderDate" width="100"/>
-          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="交货日期" prop="deliveryDate" width="100"/>
           <el-table-column label="款号" prop="styleNo" width="100"/>
           <el-table-column label="品名" prop="productName" width="100"/>
-          <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="件数" prop="totalQuantity" width="100"/>
+          <el-table-column label="件数" prop="totalQuantity" width="60" align="right" :formatter="appGridFormatter.number()"/>
+          <el-table-column label="单价" prop="unitPrice" width="80" v-slot="{row}" align="right">
+            <span>{{ Utils.formatter.money(row.unitPrice, {currency: row.currency}) }}</span>
+          </el-table-column>
+          <el-table-column label="款描" prop="styleDescription" />
           <el-table-column :formatter="appGridFormatter.array()" label="颜色" prop="colors"/>
+          <el-table-column v-slot="{row}" label="计划" prop="bulkPlan.no" width="120">
+            <bulk-plan-link v-if="row.bulkPlan?.id && row.bulkPlan?.no" :id="row.bulkPlan.id" :no="row.bulkPlan.no"/>
+          </el-table-column>
+          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="来单日期" prop="orderDate" width="100"/>
+          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="交货日期" prop="deliveryDate" width="100"/>
           <!--          <el-table-column label="尺码" prop="sizes"  :formatter="appGridFormatter.array()"/>-->
           <!--          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>-->
           <!--          <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>-->
@@ -142,6 +146,7 @@ import {get} from "@vueuse/core";
 import BulkOrderStatus from "@/application/model/enums/BulkOrderStatus.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
+import Utils from "@/framework/util/Utils.ts";
 
 const bulkOrderCreateForm = useTemplateRef<FormInstance>("bulkOrderCreateForm");
 const bulkOrderCreator = useDataEditor<BulkOrderDto>();

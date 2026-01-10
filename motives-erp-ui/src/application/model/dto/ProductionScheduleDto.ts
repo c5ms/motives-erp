@@ -10,9 +10,12 @@ export default interface ProductionScheduleDto {
   factory?: FactoryVo;
   bulkOrder?: BulkOrderVo;
   quantity?: number;
+  produced?: number;
   deliveryDate?: string;
-  fabricArrivalDate?: string;
   actualCuttingDate?: string;
+  materialReadyDate?: string;
+  materialReleaseDate?: string;
+  productionStartDate?: string;
   firstWeekCapacity?: number;
   secondWeekCapacity?: number;
   unitPrice?: number;

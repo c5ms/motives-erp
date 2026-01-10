@@ -66,9 +66,9 @@
       <bulk-plan-materials :plan="planDetail.data!"
                            @saved="loadPlan()"
                            @submitted="loadMaterialPlans();loadPlan();"/>
-      <bulk-plan-material-plans :material-plans="state.mrpPlans"
+<!--      <bulk-plan-material-plans :material-plans="state.mrpPlans"
                                 :plan="planDetail.data!"
-                                v-loading="materialPlansLoading.isLoading"/>
+                                v-loading="materialPlansLoading.isLoading"/>-->
     </div>
   </app-page>
 </template>

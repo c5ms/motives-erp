@@ -4,6 +4,7 @@ import type {PurchaseContractQuery} from "@/application/model/query/PurchaseCont
 import type {PurchaseContractDto} from "@/application/model/dto/PurchaseContractDto";
 import type MaterialScheduleDto from "@/application/model/dto/MaterialScheduleDto.ts";
 import type {PurchaseContractItemFeeDto} from "@/application/model/dto/PurchaseContractItemFeeDto.ts";
+import type {PurchaseContractReceiveFactoryDto} from "@/application/model/dto/PurchaseContractReceiveFactoryDto.ts";
 
 const purchaseContractApi = {
   query(params: PurchaseContractQuery, page: PageQuery) {
@@ -56,6 +57,10 @@ const purchaseContractApi = {
 
   deleteItemFee(contractId: number, itemId: number, feeId: number) {
     return http.post(`purchaseContract.deleteItemFee?contractId=${contractId}&itemId=${itemId}&feeId=${feeId}`)
+  },
+
+  saveReceiveFactories(contractId: number, dtos: PurchaseContractReceiveFactoryDto[]) {
+    return http.post<PurchaseContractDto>(`purchaseContract.saveReceiveFactories?contractId=${contractId}`, dtos)
   },
 };
 

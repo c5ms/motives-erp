@@ -8,7 +8,6 @@
         <span class="font-semibold">{{ utils.formatter.money(row.price) }}</span>
       </el-table-column>
       <el-table-column label="可用" prop="enabled" width="100" align="center" v-slot="{row}" :formatter="appGridFormatter.yesOrNo('启用','禁用')"/>
-      <el-table-column label="启用日期" prop="enabledDate" width="120" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
       <el-table-column label="登记日期" prop="registerDate" width="120" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
       <el-table-column label="操作" width="100" align="center" fixed="right" v-slot="{row}">
         <el-button-group>

@@ -3,7 +3,6 @@ export default interface ProductionScheduleVo {
   quantity?: number;
   status?: string;
   deliveryDate?: string;
-  fabricArrivalDate?: string;
   unitPrice?: number;
   currency?: string;
   totalAmount?: number;

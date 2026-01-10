@@ -19,7 +19,7 @@
 
       <template #data>
         <el-table :data="scheduleGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column label="ID" prop="id" width="80"/>
+          <el-table-column label="ID" prop="id" width="50"/>
           <el-table-column label="加工厂" prop="factory.shortName" width="120"/>
           <el-table-column v-slot="{row}" label="订单编号" prop="bulkOrder.no" width="120">
             <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
@@ -36,11 +36,12 @@
             <span v-else class="text-gray-400">-</span>
           </el-table-column>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="工厂交期" prop="deliveryDate" width="100"/>
-          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="主面料到场日" prop="fabricArrivalDate" width="120"/>
-          <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="加工费单价" prop="unitPrice" width="120"/>
-          <el-table-column align="right" label="加工数量" prop="quantity" width="100"/>
-          <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="加工费合计" prop="totalAmount" width="120"/>
-          <el-table-column :formatter="appGridFormatter.dict(BizDictionary.Currency)" align="left" label="结算币种" prop="currency" width="80"/>
+          <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="加工数量" prop="quantity" width="100"/>
+          <el-table-column v-slot="{row}" label="生产进度" min-width="280">
+            <div class="flex justify-center items-center">
+              <progress-line :total="row.quantity || 0" :value="row.produced || 0" warning-if-overflow/>
+            </div>
+          </el-table-column>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
             <el-button type="primary" :icon="FileText" @click="handleTrack(row)">跟踪</el-button>
           </el-table-column>
@@ -50,7 +51,7 @@
   </app-page>
 
   <app-editor-window width="1400px" height="900px" :editor="trackingEditor" title="生产跟踪">
-    <production-schedule-tracking v-if="trackingEditor.data?.id" :schedule-id="trackingEditor.data.id"/>
+    <production-schedule-tracking v-if="trackingEditor.data?.id" :schedule-id="trackingEditor.data.id" @changed="handleTrackingChanged"/>
   </app-editor-window>
 </template>
 
@@ -75,6 +76,8 @@ import ProductionContractLink from "@/application/view/support/link/ProductionCo
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import ProductionScheduleTracking from "@/application/view/domain/production/ProductionScheduleTracking.vue";
+import ProgressLine from "@/application/view/common/ProgressLine.vue";
+import utils from "@/framework/util/Utils.ts";
 
 const scheduleGrid = useDataGrid<ProductionScheduleDto>();
 const trackingEditor = useDataEditor<ProductionScheduleDto>();
@@ -93,6 +96,10 @@ const querySchedule = async (reset: boolean = false) => {
 
 const handleTrack = (row: ProductionScheduleDto) => {
   trackingEditor.edit(row);
+};
+
+const handleTrackingChanged = () => {
+  querySchedule();
 };
 
 querySchedule()

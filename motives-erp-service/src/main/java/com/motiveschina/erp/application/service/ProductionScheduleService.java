@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.service;
 
-import cn.hutool.core.collection.CollectionUtil;
+import com.motiveschina.erp.application.model.command.UpdateScheduleProductionInfoCommand;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionScheduleQuery;
 import com.motiveschina.erp.application.service.manager.ProductionPlanManager;
@@ -13,7 +13,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -25,6 +24,7 @@ public class ProductionScheduleService {
     private final FactoryRepository factoryRepository;
     private final ProductionPlanRepository productionPlanRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
+    private final ProductionReportRepository productionReportRepository;
     private final ProductionPlanManager productionPlanManager;
 
     @Transactional(readOnly = true)
@@ -50,30 +50,35 @@ public class ProductionScheduleService {
 
         schedule.withPlan(plan)
             .withFactory(factory)
-            .withTimeLimitation(dto.getDeliveryDate(), dto.getFabricArrivalDate())
+            .withDeliveryDate(dto.getDeliveryDate())
             .withActualCuttingDate(dto.getActualCuttingDate())
+            .withMaterialReadyDate(dto.getMaterialReadyDate())
+            .withMaterialReleaseDate(dto.getMaterialReleaseDate())
+            .withProductionStartDate(dto.getProductionStartDate())
             .withFirstWeekCapacity(dto.getFirstWeekCapacity())
             .withSecondWeekCapacity(dto.getSecondWeekCapacity())
             .withUnitPrice(dto.getUnitPrice(), dto.getCurrency());
 
-        var items = new ArrayList<ProductionScheduleItem>();
-        for (var itemDto : CollectionUtil.emptyIfNull(dto.getItems())) {
-            var item = Optional.ofNullable(itemDto.getId())
-                .flatMap(schedule::findItem)
-                .orElseGet(schedule::createNewItem);
-            var planItemId = itemDto.getPlanItemId();
-            if (planItemId == null) {
-                continue;
+        if (dto.getItems() != null && !dto.getItems().isEmpty()) {
+            var items = new ArrayList<ProductionScheduleItem>();
+            for (var itemDto : dto.getItems()) {
+                var item = Optional.ofNullable(itemDto.getId())
+                    .flatMap(schedule::findItem)
+                    .orElseGet(schedule::createNewItem);
+                var planItemId = itemDto.getPlanItemId();
+                if (planItemId == null) {
+                    continue;
+                }
+                var planItemOpt = plan.findItem(planItemId);
+                if (planItemOpt.isEmpty()) {
+                    continue;
+                }
+                planItemOpt.ifPresent(item::forPlanItem);
+                item.withQuantity(itemDto.getQuantity());
+                items.add(item);
             }
-            var planItemOpt = plan.findItem(planItemId);
-            if (planItemOpt.isEmpty()) {
-                continue;
-            }
-            planItemOpt.ifPresent(item::forPlanItem);
-            item.withQuantity(itemDto.getQuantity());
-            items.add(item);
+            schedule.setItems(items);
         }
-        schedule.setItems(items);
         productionPlanManager.schedule(schedule);
         return schedule;
     }
@@ -81,7 +86,8 @@ public class ProductionScheduleService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteSchedule(Long id) {
         var schedule = productionScheduleRepository.require(id);
-        AssertionUtils.must(schedule.getContractStatus() == ProductionScheduleContractStatus.PENDING, ProductionPlan.CANNOT_DELETE_SCHEDULE);
+        List<ProductionReport> reports = productionReportRepository.findByScheduleId(id);
+        AssertionUtils.must(schedule.getContractStatus() == ProductionScheduleContractStatus.PENDING && reports.isEmpty(), "已签合同或存在日报的排产记录不能删除");
         productionPlanManager.deleteSchedule(schedule);
     }
 
@@ -96,14 +102,17 @@ public class ProductionScheduleService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionSchedule updateScheduleCapacityAndCuttingDate(Long id, LocalDate actualCuttingDate, Integer firstWeekCapacity, Integer secondWeekCapacity) {
+    public ProductionSchedule updateScheduleProductionInfo(Long id, UpdateScheduleProductionInfoCommand command) {
         var schedule = productionScheduleRepository.require(id);
-        schedule.withActualCuttingDate(actualCuttingDate);
-        if (firstWeekCapacity != null) {
-            schedule.withFirstWeekCapacity(firstWeekCapacity);
+        schedule.withActualCuttingDate(command.getActualCuttingDate());
+        schedule.withMaterialReadyDate(command.getMaterialReadyDate());
+        schedule.withMaterialReleaseDate(command.getMaterialReleaseDate());
+        schedule.withProductionStartDate(command.getProductionStartDate());
+        if (command.getFirstWeekCapacity() != null) {
+            schedule.withFirstWeekCapacity(command.getFirstWeekCapacity());
         }
-        if (secondWeekCapacity != null) {
-            schedule.withSecondWeekCapacity(secondWeekCapacity);
+        if (command.getSecondWeekCapacity() != null) {
+            schedule.withSecondWeekCapacity(command.getSecondWeekCapacity());
         }
         return productionScheduleRepository.save(schedule);
     }
