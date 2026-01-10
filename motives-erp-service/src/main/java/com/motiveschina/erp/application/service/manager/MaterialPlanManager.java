@@ -178,7 +178,7 @@ public class MaterialPlanManager {
 
     public void signupContractForSchedule(MaterialSchedule schedule, PurchaseContract contract) {
         var scheduleStatus = switch (contract.getStatus()) {
-            case DRAFT, REVOKED -> MaterialScheduleStatus.CONTRACT_DRAFT;
+            case DRAFT, REVOKED ,REVIEW , REFUSE-> MaterialScheduleStatus.CONTRACT_DRAFT;
             case EFFECTIVE -> MaterialScheduleStatus.CONTRACT_EFFECTIVE;
         };
         schedule.signupContract(contract.getId());
