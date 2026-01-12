@@ -25,9 +25,9 @@ import java.util.stream.Collectors;
 @FieldNameConstants
 public class Settlement extends AbstractDomainRoot {
 
-    public static final ErrorCode SETTLEMENT_ERROR = SimpleErrorCode.of("SETTLEMENT_ERROR", "结算项生成失败");
-    public static final ErrorCode SETTLEMENT_TYPE_ERROR = SimpleErrorCode.of("SETTLEMENT_TYPE_ERROR", "结算项类型有误");
-    public static final ErrorCode SETTLEMENT_NOT_EXIST = SimpleErrorCode.of("SETTLEMENT_NOT_EXIST", "结算项不存在");
+    public static final ErrorCode SETTLEMENT_ERROR = SimpleErrorCode.of("SETTLEMENT_ERROR", "结算需求生成失败");
+    public static final ErrorCode SETTLEMENT_TYPE_ERROR = SimpleErrorCode.of("SETTLEMENT_TYPE_ERROR", "结算需求类型有误");
+    public static final ErrorCode SETTLEMENT_NOT_EXIST = SimpleErrorCode.of("SETTLEMENT_NOT_EXIST", "结算需求不存在");
     public static final ErrorCode SETTLEMENT_ORDER_NOT_EXIST = SimpleErrorCode.of("SETTLEMENT_ORDER_NOT_EXIST", "结算单不存在");
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "状态不正确");
     public static final ErrorCode OTHER_FEE_ALREADY_SETTLED = SimpleErrorCode.of("OTHER_FEE_ALREADY_SETTLED", "其他费用已结算，不允许操作");
@@ -84,7 +84,7 @@ public class Settlement extends AbstractDomainRoot {
     private SettlementBizType type;
 
     /**
-     * 结算项费用组成
+     * 结算需求费用组成
      */
     @Embedded
     private SettlementFee fee = SettlementFee.empty();
@@ -146,7 +146,7 @@ public class Settlement extends AbstractDomainRoot {
         this.status = SettlementStatus.PENDING;
     }
 
-    // todo  调查什么情况下结算项会进入作废状态？
+    // todo  调查什么情况下结算需求会进入作废状态？
     public void invalidate() {
         AssertionUtils.must(CollectionUtils.isEmpty(this.orders), SETTLEMENT_HAS_ORDER);
         this.status = SettlementStatus.CANCEL;
@@ -231,7 +231,7 @@ public class Settlement extends AbstractDomainRoot {
         if (orderId == null || CollectionUtils.isEmpty(this.orders)) {
             return;
         }
-        //如果删除的结算单存在其他费用,需要重置结算项的其他费用使用状态
+        //如果删除的结算单存在其他费用,需要重置结算需求的其他费用使用状态
         var orderToRemove = this.orders.stream().filter(order -> Objects.equals(order.getId(), orderId)).findFirst().orElse(null);
         if (orderToRemove != null && Boolean.TRUE.equals(orderToRemove.getHasOtherFee())) {
             this.otherFeeSettled = Boolean.FALSE;

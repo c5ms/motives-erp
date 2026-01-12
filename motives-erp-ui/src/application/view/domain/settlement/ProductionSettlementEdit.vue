@@ -13,7 +13,7 @@
         <div>
           <el-form label-width="10em" class="pr-24">
             <div class="mb-3">
-              <div class="text-sm font-semibold text-gray-700">结算项信息</div>
+              <div class="text-sm font-semibold text-gray-700">结算需求信息</div>
             </div>
             <div class="grid grid-cols-4">
               <el-form-item label="加工合同号">

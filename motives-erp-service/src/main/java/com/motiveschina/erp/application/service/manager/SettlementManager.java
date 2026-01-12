@@ -28,7 +28,7 @@ public class SettlementManager {
 
     public void generatePurchaseSettlement(PurchaseContract contract) {
         AssertionUtils.must(contract != null && contract.getId() != null, Settlement.SETTLEMENT_ERROR);
-        //判断是否已经生成过结算项
+        //判断是否已经生成过结算需求
         var existed = settlementRepository.queryOne(SettlementFilter.builder()
             .purchaseId(contract.getId())
             .build());
@@ -42,7 +42,7 @@ public class SettlementManager {
 
     public void generateProductionSettlement(ProductionContract contract) {
         AssertionUtils.must(contract != null && contract.getId() != null, Settlement.SETTLEMENT_ERROR);
-        //判断是否已经生成过结算项
+        //判断是否已经生成过结算需求
         var existed = settlementRepository.queryOne(SettlementFilter.builder()
             .purchaseId(contract.getId())
             .build());
@@ -65,7 +65,7 @@ public class SettlementManager {
     }
 
     private Settlement buildPurchaseSettlement(PurchaseContract contract) {
-        //结算项类型匹配
+        //结算需求类型匹配
         var type = resolveType(contract.getMaterialCategory());
         AssertionUtils.must(type != null, Settlement.SETTLEMENT_TYPE_ERROR);
 
@@ -103,7 +103,7 @@ public class SettlementManager {
     }
 
     private Settlement buildProductionSettlement(ProductionContract contract) {
-        //结算项类型匹配
+        //结算需求类型匹配
         var type = SettlementBizType.PRODUCTION_SETTLEMENT;
         var settlement = new Settlement();
         settlement.setProductionId(contract.getId());
