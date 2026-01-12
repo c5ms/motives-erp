@@ -21,9 +21,7 @@
       <el-table-column label="采购物料" v-slot="{row}">
         <span>{{ row.material?.name }}</span>
       </el-table-column>
-      <el-table-column label="采购颜色" prop="materialSchedule.materialColor" width="90"/>
-      <el-table-column label="采购尺码" prop="materialSchedule.materialSize" width="90"/>
-      <el-table-column label="采购数量" prop="materialSchedule.quantity" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
+      <el-table-column label="采购数量" prop="materialSchedule.scheduleQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
       <el-table-column label="采购单价" prop="materialSchedule.unitPrice" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
       <el-table-column label="含税总额" prop="totalAmountWithTax" width="100" align="right" v-slot="{row}">
         <span>{{ row.totalAmountWithTax != null ? utils.formatter.money(row.totalAmountWithTax, {currency: props.currency}) : '-' }}</span>

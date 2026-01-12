@@ -24,6 +24,7 @@ html {
   .cell {
     @apply p-1;
   }
+
 }
 
 .el-table .el-table__cell.app-rich-cell{
@@ -34,9 +35,6 @@ html {
   @apply px-4;
 }
 
-.el-descriptions .el-descriptions__body .el-descriptions__table.is-bordered .el-descriptions__cell{
-  padding: 3px 4px;
-}
 
 
 .el-date-editor {

@@ -1,5 +1,5 @@
 <template>
-  <app-panel :icon="List" s>
+  <app-panel :icon="List">
     <template #title>
       <div class="space-x-2">
         <span>物料清单</span>
@@ -22,10 +22,10 @@
     </template>
     <el-table :data="editableItems"
               border
+              height="100%"
               empty-text="暂无物料项目"
               :row-class-name="getRowClass"
               @row-dblclick="(row:EditableItem<BulkMaterialDto>)=>{ handleStartEdit(row)}"
-              native-scrollbar
               cell-class-name="app-rich-cell"
               key="item.id">
       <el-table-column label="#" width="60" prop="item.id" :formatter="appGridFormatter.onEmpty('新')" fixed="left" v-slot="{row}">
@@ -36,11 +36,11 @@
           <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="row.item.category" plain/>
         </div>
       </el-table-column>
-      <el-table-column label="部位" width="150" v-slot="{row}" fixed="left">
-        <inline-editor type="textarea" class="h-32 line-clamp-4" border :is-editing="row.isEditing " v-model="row.item.part" @change="markChanged(row)"/>
+      <el-table-column label="部位" v-slot="{row}" fixed="left">
+        <inline-editor type="textarea" class="h-[11em]" :rows="5" border :is-editing="row.isEditing " v-model="row.item.part" @change="markChanged(row)"/>
       </el-table-column>
       <el-table-column label="描述" width="200" v-slot="{row}" fixed="left">
-        <el-descriptions border :column="2" label-width="3em">
+        <el-descriptions border :column="2" label-width="4em">
           <el-descriptions-item label="描述" :span="2">
             <inline-editor :is-editing="row.isEditing" v-model="row.item.name" @change="markChanged(row)"/>
           </el-descriptions-item>
@@ -62,9 +62,8 @@
         </el-descriptions>
       </el-table-column>
       <el-table-column label="单耗" width="140" v-slot="{row}">
-        <el-descriptions border :column="1" label-width="5em">
-
-          <el-descriptions-item label="技术单耗">
+        <el-descriptions border :column="1" label-width="4em">
+          <el-descriptions-item label="报价">
             <inline-editor :disabled="row.item.isConsumptionSeparated"
                            :is-editing="row.isEditing "
                            type="number"
@@ -73,16 +72,17 @@
                            :suffix="BizDictionary.MaterialUnit.findLabel(row.item.material?.baseUnit)!">
             </inline-editor>
           </el-descriptions-item>
-          <el-descriptions-item label="采购单耗">
+          <el-descriptions-item label="采购">
             todo
           </el-descriptions-item>
-          <el-descriptions-item label="大货单耗">
+          <el-descriptions-item label="大货">
             todo
           </el-descriptions-item>
         </el-descriptions>
       </el-table-column>
       <el-table-column label="物料" width="200" v-slot="{row}">
-        <material-cell v-if="!row.item.isSkuBased"
+        <material-cell class="h-[11em]"
+                       v-if="!row.item.isSkuBased"
                        v-model:material="row.item.material"
                        show-id
                        show-header
@@ -97,64 +97,56 @@
                        :use-quick-select="row.isEditing"
                        @select="(mat: MaterialDto)=>handleSelectMat( row,mat)"/>
       </el-table-column>
-      <el-table-column label="分用料" align="center" v-if="props.plan?.skus?.length||0 > 0">
-        <el-table-column v-for="(sku) in props.plan.skus" :label="sku.code" :key="sku.code" width="160">
-          <template #header>
-            <div class="text-xs rounded border border-gray-200 bg-orange-50 p-1">
-              <div v-if="sku.customerOrderNo">订单：{{ sku.customerOrderNo }}</div>
-              <div v-if="sku.garmentColor">颜色：{{ sku.garmentColor }}</div>
-              <div v-if="sku.garmentSize">尺码：{{ sku.garmentSize }}</div>
-              <div v-if="sku.totalQuantity">件数：{{ sku.totalQuantity }}</div>
-            </div>
-          </template>
-          <template #default="{row}">
-            <bulk-material-sku-config-cell v-if="row.item.isSkuBased"
-                                           :sku-config="getSkuConfig(row, sku.code)!"
-                                           :is-editing="row.isEditing"
-                                           :category="row.item.category"
-                                           @change="(mat?: MaterialDto)=>handleSkuConfigChange(row, sku, mat)"/>
-            <div v-if="!row.item.isSkuBased" class="text-gray-300">
-              <material-cell :material="row.item.material"
-                             :filterCategory="row.item.category"
-                             show-header
-                             show-id
-                             show-composition
-                             show-supplier-material-no
-                             show-price
-                             show-color
-                             show-spec
-                             border
-                             @select="(mat: MaterialDto)=>handleSelectMat( row,mat)"/>
-            </div>
-          </template>
-        </el-table-column>
+      <el-table-column v-for="(sku) in props.plan.skus" :label="sku.code" :key="sku.code" width="160">
+        <template #header>
+          <div class="text-xs rounded border border-gray-200 bg-orange-50 p-1">
+            <div v-if="sku.customerOrderNo">订单：{{ sku.customerOrderNo }}</div>
+            <div v-if="sku.garmentColor">颜色：{{ sku.garmentColor }}</div>
+            <div v-if="sku.garmentSize">尺码：{{ sku.garmentSize }}</div>
+            <div v-if="sku.totalQuantity">件数：{{ sku.totalQuantity }}</div>
+          </div>
+        </template>
+        <template #default="{row}">
+          <material-cell class="h-[11em]"
+                         :class="{'text-gray-300': !row.item.isSkuBased}"
+                         :material="row.item.material"
+                         show-header
+                         show-id
+                         show-composition
+                         show-supplier-material-no
+                         show-price
+                         show-color
+                         show-spec
+                         border
+                         :filterCategory="row.item.category"
+                         :editable="row.item.isSkuBased && row.isEditing"
+                         :use-quick-select="row.item.isSkuBased &&  row.isEditing"
+                         @select="(mat: MaterialDto)=>handleSelectMat( row,mat)"/>
+        </template>
       </el-table-column>
-      <el-table-column label="分用量" align="center" label-class-name="bg-green-100">
-        <div v-if="props.plan.sizes?.length==0">无订单可配置</div>
-        <el-table-column v-for="(size) in props.plan.sizes" :key="size.size" :label="size.size" width="100">
-          <template #header>
-            <div class="text-xs rounded border border-gray-200 bg-cyan-50 p-1">
-              <div>尺码：{{ size.size }}</div>
-              <div>件数：{{ size.quantity }}</div>
-            </div>
-          </template>
-          <template #default="{row}">
-            <inline-editor :is-editing="row.isEditing && row.item.isConsumptionSeparated "
-                           type="number"
-                           border
-                           class="h-26 line-clamp-4"
-                           :precision="2"
-                           @input="(value)=>handleConfigConsumption(row,value as number,size.size)"
-                           :display="readConfigConsumption(row, size.size)"/>
-          </template>
-        </el-table-column>
+      <el-table-column v-for="(size) in props.plan.sizes" :key="size.size" :label="size.size" width="100">
+        <template #header>
+          <div class="text-xs rounded border border-gray-200 bg-cyan-50 p-1">
+            <div>尺码：{{ size.size }}</div>
+            <div>件数：{{ size.quantity }}</div>
+          </div>
+        </template>
+        <template #default="{row}">
+          <inline-editor :is-editing="row.isEditing && row.item.isConsumptionSeparated "
+                         type="number"
+                         border
+                         class="h-[11em]"
+                         :precision="2"
+                         @input="(value)=>handleConfigConsumption(row,value as number,size.size)"
+                         :display="readConfigConsumption(row, size.size)"/>
+        </template>
       </el-table-column>
       <el-table-column label="操作" width="120" align="center" v-slot="{row}" fixed="right" v-if="!BulkPlanService.isClosed(props.plan)">
         <app-array-editor-state :item="row"/>
         <div>&nbsp;</div>
-        <el-button-group >
-          <el-button type="success" :icon="CheckOne" @click="handleConfirmMaterial(row)" :loading="loading.isLoading" :disabled="!BulkMaterialService.canSubmit(row.item)" v-if="!isAnyEditing"/>
-          <el-button type="warning" :icon="CloseOne" @click="handleRevokeMaterial(row)" :loading="loading.isLoading" :disabled="!BulkMaterialService.canRevoke(row.item)" v-if="!isAnyEditing"/>
+        <el-button-group>
+          <el-button type="success" :icon="CheckOne" @click="handleConfirmMaterial(row)" :loading="loading.isLoading" :disabled="!BulkMaterialService.canSubmit(row.item)" v-if="!isAnyEditing && BulkMaterialService.canSubmit(row.item)"/>
+          <el-button type="warning" :icon="CloseOne" @click="handleRevokeMaterial(row)" :loading="loading.isLoading" :disabled="!BulkMaterialService.canRevoke(row.item)" v-if="!isAnyEditing && BulkMaterialService.canRevoke(row.item)"/>
           <el-button type="danger" :icon="Delete" @click="handleDeleteMaterial(row)" :disabled="!BulkMaterialService.canDelete(row.item)"/>
         </el-button-group>
       </el-table-column>
@@ -187,7 +179,6 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import BulkPlanService from "@/application/service/BulkPlanService.ts";
 import bulkPlanApi from "@/application/api/bulkPlanApi.ts";
 import type BulkPlanSkuDto from "@/application/model/dto/BulkPlanSkuDto.ts";
-import BulkMaterialSkuConfigCell from "@/application/view/domain/bulk/support/BulkMaterialSkuConfigCell.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 
 const props = defineProps<{
@@ -196,6 +187,7 @@ const props = defineProps<{
 
 const loading = useLoading()
 const emits = defineEmits(['saved', 'submitted'])
+
 
 const {
   markChanged,
@@ -367,7 +359,10 @@ const getSkuConfig = (row: EditableItem<BulkMaterialDto>, skuCode: string | unde
   return config
 }
 
-const handleSkuConfigChange = (row: EditableItem<BulkMaterialDto>, sku: BulkPlanSkuDto, mat?: MaterialDto | null) => {
+const handleSkuConfigChange = (row: EditableItem<BulkMaterialDto>, sku: BulkPlanSkuDto, mat: MaterialDto) => {
+  const config = getSkuConfig(row, sku.code)!
+  config.material = mat
+  config.materialId = mat.id
   markChanged(row)
 }
 

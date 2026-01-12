@@ -61,7 +61,7 @@
           </el-table-column>
           <el-table-column v-slot="{row}" label="物料" min-width="300">
             <div class="grid grid-cols-2">
-              <material-cell :material="row.material" show-header show-color show-spec/>
+              <material-cell :material="row.material" show-header show-color show-spec showCategory/>
               <material-cell :material="row.material" show-supplier-material-no show-price show-composition/>
             </div>
           </el-table-column>

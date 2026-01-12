@@ -139,6 +139,8 @@ import type {TableInstance} from 'element-plus';
 import {get} from "@vueuse/core";
 import BulkPlanService from "@/application/service/BulkPlanService.ts";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
+import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
+import AppCard from "@/framework/component/AppCard.vue";
 
 const props = defineProps<{
   plan: BulkPlanDto

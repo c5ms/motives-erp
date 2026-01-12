@@ -43,7 +43,7 @@
         </div>
       </el-table-column>
       <el-table-column label="采购进度" prop="acquiredQty" width="160" align="right" :formatter="appGridFormatter.number(2)" v-slot="{row}">
-        <progress-line :value="row.acquiredQty || 0" :total="row.demandQty" warning-if-overflow/>
+        <progress-line :value="(row.transferQty||0)+(row.purchaseQty||0)" :total="row.demandQty" warning-if-overflow/>
       </el-table-column>
       <el-table-column label="未采数量" prop="pendingQty" width="90" align="right" :formatter="appGridFormatter.number(2)"/>
       <el-table-column label="转换比率" prop="material.conversionRate" width="90" align="right" :formatter="appGridFormatter.number(2)"/>

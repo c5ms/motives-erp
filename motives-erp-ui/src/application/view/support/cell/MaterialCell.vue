@@ -1,7 +1,7 @@
 <template>
   <div v-loading="loading"
-       class="space-y-0.5 px-1 py-0.5 "
-       :class="{' border border-gray-200 bg-gray-50':border}">
+       class="space-y-0.5 px-1 py-1"
+       :class="{' border border-gray-200 bg-sky-50':border}">
     <div class="font-semibold flex">
       <div v-if="!material" class="text-gray-400 grow">
         <span v-if="!editable" class="text-gray-400">未选择物料...</span>
@@ -14,6 +14,7 @@
       </div>
       <div>
         <el-button v-if="editable && !useQuickSelect " :icon="Search" link @click="showSelectWindow = true"/>
+        <el-button v-if="editable && !useQuickSelect " :icon="Clear" link @click="clear"/>
       </div>
     </div>
     <el-input ref="quickInputRef"
@@ -22,14 +23,15 @@
               autofocus
               v-if="useQuickSelect"
               v-model.number="quickIdInput"
-              placeholder="输入id快速选择"
+              placeholder="按ID定位"
               @keyup.enter="handleQuickSet"
               @keydown.tab="handleQuickSet">
       <template #prefix>
         <span class="text-gray-400 text-xs">#</span>
       </template>
       <template #suffix>
-        <el-button v-if="editable " :icon="Search" link @click="showSelectWindow = true"/>
+        <el-button v-if="editable " :icon="Location" link @click="showSelectWindow = true"/>
+        <el-button v-if="editable " :icon="Clear" link/>
       </template>
     </el-input>
     <div v-if="material" class="text-xs">
@@ -80,8 +82,9 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import MaterialSelectWindow from "@/application/view/support/select/MaterialSelectWindow.vue";
 import materialApi from "@/application/api/materialApi.ts";
-import {Search} from "@icon-park/vue-next";
+import {Clear, Search} from "@icon-park/vue-next";
 import notifier from "@/framework/util/Notifier.ts";
+import {Location} from "@element-plus/icons-vue";
 
 defineProps<{
   material?: MaterialVo;
@@ -115,6 +118,7 @@ const emits = defineEmits<{
   'update:material': [material: MaterialVo | null]
   'update:materialId': [material: number | null]
   select: [material: MaterialDto]
+  clear: []
 }>()
 
 const handleMaterialChange = (mat: MaterialDto | null) => {
@@ -122,7 +126,13 @@ const handleMaterialChange = (mat: MaterialDto | null) => {
   emits('update:materialId', mat?.id || null)
   if (mat) {
     emits('select', mat)
+  } else {
+    emits('clear')
   }
+}
+
+const clear = () => {
+  handleMaterialChange(null)
 }
 
 const triggerNextQuickSelect = () => {
