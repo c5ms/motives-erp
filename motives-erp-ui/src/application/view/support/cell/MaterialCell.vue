@@ -1,7 +1,7 @@
 <template>
   <div v-loading="loading"
        class="space-y-0.5 px-1 py-1"
-       :class="{' border border-gray-200 bg-sky-50':border}">
+       :class="{' border border-gray-200 ':border}">
     <div class="font-semibold flex">
       <div v-if="!material" class="text-gray-400 grow">
         <span v-if="!editable" class="text-gray-400">未选择物料...</span>

@@ -81,7 +81,7 @@
         </el-descriptions>
       </el-table-column>
       <el-table-column label="物料" width="200" v-slot="{row}">
-        <material-cell class="h-[11em]"
+        <material-cell class="h-[11em] bg-sky-100"
                        v-if="!row.item.isSkuBased"
                        v-model:material="row.item.material"
                        show-id
@@ -99,7 +99,7 @@
       </el-table-column>
       <el-table-column v-for="(sku) in props.plan.skus" :label="sku.code" :key="sku.code" width="160">
         <template #header>
-          <div class="text-xs rounded border border-gray-200 bg-orange-50 p-1">
+          <div class="text-xs rounded border border-gray-200 bg-sky-100 p-1">
             <div v-if="sku.customerOrderNo">订单：{{ sku.customerOrderNo }}</div>
             <div v-if="sku.garmentColor">颜色：{{ sku.garmentColor }}</div>
             <div v-if="sku.garmentSize">尺码：{{ sku.garmentSize }}</div>
@@ -107,8 +107,8 @@
           </div>
         </template>
         <template #default="{row}">
-          <material-cell class="h-[11em]"
-                         :class="{'text-gray-300': !row.item.isSkuBased}"
+          <material-cell class="h-[11em] bg-sky-100"
+                         :class="{' opacity-50': !row.item.isSkuBased}"
                          :material="row.item.material"
                          show-header
                          show-id
