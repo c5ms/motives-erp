@@ -9,11 +9,11 @@
         <el-form-item label="工厂交期" prop="deliveryDate" :rules="[{required: true, message: '请选择工厂交期', trigger: 'change'}]">
           <el-date-picker v-model="scheduleEditor.data.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择交期" :disabled="scheduleEditor.isEdit || !canSchedule"/>
         </el-form-item>
-        <el-form-item label="加工费币种" prop="currency" :rules="[{message: '请选择币种', trigger: 'change'}]" >
+        <el-form-item label="加工费币种" prop="currency">
           <app-dict-select  v-model="scheduleEditor.data.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种" :disabled="scheduleEditor.isEdit || !canSchedule"/>
         </el-form-item>
-        <el-form-item label="加工费单价" prop="unitPrice" :rules="[{message: '请输入单价', trigger: 'blur'}]">
-          <el-input v-model.number="scheduleEditor.data.unitPrice" type="number" :disabled="scheduleEditor.isEdit || !canSchedule" placeholder="请输入单价"/>
+        <el-form-item label="加工费单价" prop="unitPrice">
+          <el-input-number v-model="scheduleEditor.data.unitPrice" :precision="2" :min="0" :controls="false" :disabled="scheduleEditor.isEdit || !canSchedule" placeholder="请输入单价" style="width: 100%"/>
         </el-form-item>
         <el-form-item label="排产项目" v-if="scheduleEditor.data.items && scheduleEditor.data.items.length > 0">
           <el-table :data="scheduleEditor.data.items" border stripe >
@@ -414,7 +414,8 @@ const openNew = () => {
 
   scheduleEditor.edit({
     factoryId: undefined,
-    // currency: SystemDefaults.currency,
+    currency: undefined,
+    unitPrice: undefined,
     items: items
   } as ProductionScheduleDto);
   visible.value = true;
