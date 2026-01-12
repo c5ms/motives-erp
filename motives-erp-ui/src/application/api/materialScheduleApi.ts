@@ -10,15 +10,12 @@ const materialScheduleApi = {
   listByPlanId(planId: number) {
     return http.get<MaterialScheduleDto[]>(`materialScheduleV2.listByPlanId?planId=${planId}`);
   },
-  saveSchedule(planId: number, schedule: MaterialScheduleDto) {
+  saveSchedule(planId: number, schedule: MaterialScheduleDto){
     return http.post<MaterialScheduleDto>(`materialScheduleV2.saveSchedule?planId=${planId}`, schedule);
   },
   deleteSchedule(id: number) {
     return http.post(`materialScheduleV2.deleteSchedule?id=${id}`);
   },
-  batchSaveSchedules(schedules: MaterialScheduleDto[]) {
-    return http.post<MaterialScheduleDto[]>("materialScheduleV2.batchSaveSchedules", schedules);
-  }
 };
 
 export default materialScheduleApi;

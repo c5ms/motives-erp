@@ -51,8 +51,11 @@
           <el-table-column v-slot="{row}" label="客户" min-width="200">
             <customer-cell :customer="row.customer"/>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="物料" min-width="200">
-            <material-cell :material="row.material" :material-color="row.materialColor" :material-size="row.materialSize"/>
+          <el-table-column v-slot="{row}" label="物料" min-width="300">
+            <div class="grid grid-cols-2">
+              <material-cell :material="row.material" show-header show-color show-spec />
+              <material-cell :material="row.material" show-supplier-material-no show-price show-composition/>
+            </div>
           </el-table-column>
           <el-table-column v-slot="{row}" label="供应商" min-width="200">
             <supplier-cell :supplier="row.supplier"/>
@@ -63,9 +66,9 @@
           </el-table-column>
           <el-table-column v-slot="{row}" label="采购" width="180">
             <div>
-              <div class="font-semibold">
-                {{ utils.formatter.number(row.quantity, {digits: 2}) || '' }}
-                {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
+              <div class="font-semibold flex items-center space-x-1">
+                <span>{{ utils.formatter.number(row.scheduleQty, {digits: 2}) || '' }}</span>
+                <span>{{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}</span>
               </div>
               <div class="text-xs text-orange-500">
                 <span>单价：</span>
@@ -120,6 +123,7 @@ import MaterialScheduleService from "@/application/service/MaterialScheduleServi
 import MaterialPreparationCell from "@/application/view/support/cell/MaterialPreparationCell.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
+import AppTag from "@/framework/component/AppTag.vue";
 
 const scheduleGrid = useDataGrid<MaterialScheduleDto>();
 const scheduleGridParams = useDataGridParams<MaterialScheduleQuery>({});

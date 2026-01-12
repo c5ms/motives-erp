@@ -84,6 +84,10 @@
                 <app-dict-select v-model="bulkOrderDetail.data.incoterms" :dictionary="bizDictionary.Incoterms" placeholder="请选择" clearable v-if="bulkOrderDetail.isEditing" />
                 <app-dict-render v-if="!bulkOrderDetail.isEditing" :dictionary="bizDictionary.Incoterms" :value="bulkOrderDetail.data.incoterms"/>
               </el-form-item>
+              <el-form-item label="主面料" prop="mainFabric">
+                <el-input v-model.trim="bulkOrderDetail.data.mainFabric" maxlength="200" clearable v-if="bulkOrderDetail.isEditing"/>
+                <span v-if="!bulkOrderDetail.isEditing">{{ bulkOrderDetail.data.mainFabric || '-' }}</span>
+              </el-form-item>
               <el-form-item label="交货地址" prop="deliveryAddress" class="col-span-2">
                 <el-input v-model.trim="bulkOrderDetail.data.deliveryAddress" maxlength="500" clearable v-if="bulkOrderDetail.isEditing"/>
                 <span v-if="!bulkOrderDetail.isEditing">{{ bulkOrderDetail.data.deliveryAddress || '-' }}</span>

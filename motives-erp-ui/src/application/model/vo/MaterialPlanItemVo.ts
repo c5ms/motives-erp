@@ -3,8 +3,6 @@ export default interface MaterialPlanItemVo {
   demandQty?: number;
   acquiredQty?: number;
   pendingQty?: number;
-  materialColor?: string;
-  materialSize?: string;
   materialConsumption?: number;
   materialLossRate?: number;
 }

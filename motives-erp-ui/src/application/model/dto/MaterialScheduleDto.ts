@@ -18,7 +18,7 @@ export default interface MaterialScheduleDto {
   preparation?: MaterialPreparationVo;
   customer?: CustomerVo;
   purpose?: string;
-  quantity?: number;
+  scheduleQty?: number;
   unitPrice?: number;
   deliveryDate?: string;
   currency?: string;
@@ -31,4 +31,6 @@ export default interface MaterialScheduleDto {
   materialSize?: string;
   receiveFactoryId?: number;
   receiveFactory?: FactoryVo;
+  effectiveQty?: number;
+  isOverflow?: boolean;
 }

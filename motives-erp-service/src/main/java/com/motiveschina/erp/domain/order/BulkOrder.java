@@ -134,6 +134,12 @@ public class BulkOrder extends AbstractDomainRoot {
     private Long bulkPlanId;
 
     /**
+     * 大货预算ID
+     */
+    @Column(name = "bulk_budget_id")
+    private Long bulkBudgetId;
+
+    /**
      * 品名
      */
     @Column(name = "product_name", length = 50)
@@ -184,10 +190,16 @@ public class BulkOrder extends AbstractDomainRoot {
     private String incoterms;
 
     /**
-     * 结汇方式（如 电汇TT、信用证LC”）
+     * 结汇方式（如 电汇TT、信用证LC"）
      */
     @Column(name = "payment_method", length = 50)
     private String paymentMethod;
+
+    /**
+     * 主面料
+     */
+    @Column(name = "main_fabric", length = 200)
+    private String mainFabric;
 
     /**
      * 订单状态
@@ -242,7 +254,7 @@ public class BulkOrder extends AbstractDomainRoot {
     // 计算订单所有的颜色集合
     public void summarizeColors() {
         this.colors = this.items.stream()
-            .map(BulkOrderItem::getColor)
+            .map(BulkOrderItem::getColorCode)
             .distinct()
             .toList();
     }
@@ -308,7 +320,6 @@ public class BulkOrder extends AbstractDomainRoot {
     }
 
     public void submitBudget() {
-        AssertionUtils.must(this.budgetStatus == BulkOrderBudgetStatus.DRAFT, BulkOrder.INVALID_BUDGET_STATUS);
         this.budgetStatus = BulkOrderBudgetStatus.COMPLETED;
     }
 

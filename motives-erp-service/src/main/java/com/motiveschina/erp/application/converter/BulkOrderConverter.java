@@ -9,6 +9,7 @@ import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.BulkPlanVo;
 import com.motiveschina.erp.application.model.vo.QuotationItemVo;
 import com.motiveschina.erp.domain.order.*;
+import com.motiveschina.erp.domain.plan.bulk.BulkPlanRepository;
 import com.motiveschina.erp.domain.shared.no.No;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -83,6 +84,7 @@ public class BulkOrderConverter {
             .season(bulkOrder.getSeason())
             .incoterms(bulkOrder.getIncoterms())
             .paymentMethod(bulkOrder.getPaymentMethod())
+            .mainFabric(bulkOrder.getMainFabric())
             .status(bulkOrder.getStatus())
             .remark(bulkOrder.getRemark())
             .items(toItemDtos(bulkOrder.getItems()))
@@ -95,8 +97,9 @@ public class BulkOrderConverter {
     public BulkOrderBudgetDto toBudgetDto(BulkOrderBudget budget) {
         return BulkOrderBudgetDto.builder()
             .processingFee(budget.getProcessingFee())
-            .materialFee(budget.getMaterialFee())
             .shippingFee(budget.getShippingFee())
+            .fabricFee(budget.getFabricFee())
+            .accessoryFee(budget.getAccessoryFee())
             .managementFee(budget.getManagementFee())
             .otherFee(budget.getOtherFee())
             .totalFee(budget.getTotalFee())

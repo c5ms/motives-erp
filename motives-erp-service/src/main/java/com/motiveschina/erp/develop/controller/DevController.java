@@ -145,7 +145,6 @@ public class DevController {
         }
         return BulkOrderBudgetDto.builder()
             .processingFee(budget.getProcessingFee())
-            .materialFee(budget.getMaterialFee())
             .shippingFee(budget.getShippingFee())
             .managementFee(budget.getManagementFee())
             .otherFee(budget.getOtherFee())

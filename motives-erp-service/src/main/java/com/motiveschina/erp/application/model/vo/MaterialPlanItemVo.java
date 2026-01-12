@@ -31,12 +31,6 @@ public class MaterialPlanItemVo {
     @Schema(description = "待获取数量")
     private BigDecimal pendingQty;
 
-    @Schema(description = "物料颜色")
-    private String materialColor;
-
-    @Schema(description = "物料尺码")
-    private String materialSize;
-
     @Schema(description = "物料单用量")
     private BigDecimal materialConsumption;
 

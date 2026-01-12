@@ -78,11 +78,11 @@ public class Material extends AbstractDomainRoot {
     @Column(name = "width", length = 50)
     private String width;
 
-    @Column(name = "weight", precision = 18, scale = 8)
+    @Column(name = "weight",  precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal weight;
 
-    @Column(name = "conversion_rate", precision = 18, scale = 8)
-    private BigDecimal conversionRate;
+    @Column(name = "conversion_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal conversionRate=BigDecimal.ONE;
 
     @Column(name = "remark")
     private String remark;

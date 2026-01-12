@@ -70,11 +70,11 @@ public class PurchaseContractEntry extends AbstractDomainRoot {
         entry.setMaterialSize(schedule.getMaterialSize());
         entry.setUnitPrice(schedule.getUnitPrice());
         entry.setBulkOrderId(schedule.getBulkOrderId());
-        entry.setQuantity(schedule.getQuantity() != null ? schedule.getQuantity() : BigDecimal.ZERO);
+        entry.setQuantity(schedule.getScheduleQty() != null ? schedule.getScheduleQty() : BigDecimal.ZERO);
         entry.setReceiveFactory(schedule.getReceiveFactory());
         entry.setDeliveryDate(schedule.getDeliveryDate());
-        var totalAmountWithTax = schedule.getUnitPrice() != null && schedule.getQuantity() != null
-            ? schedule.getUnitPrice().multiply(schedule.getQuantity())
+        var totalAmountWithTax = schedule.getUnitPrice() != null && schedule.getScheduleQty() != null
+            ? schedule.getUnitPrice().multiply(schedule.getScheduleQty())
             : BigDecimal.ZERO;
         entry.setAmount(PurchaseContractAmount.create(totalAmountWithTax, contract.getTaxRate()));
         return entry;

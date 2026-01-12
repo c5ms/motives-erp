@@ -1,12 +1,11 @@
 package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
-import com.motiveschina.erp.application.model.dto.BomMaterialColorDto;
 import com.motiveschina.erp.application.model.dto.BulkMaterialConsumptionDto;
 import com.motiveschina.erp.application.model.dto.BulkMaterialDto;
-import com.motiveschina.erp.application.model.dto.BulkMaterialSizeDto;
+import com.motiveschina.erp.application.model.dto.BulkMaterialSkuConfigDto;
 import com.motiveschina.erp.application.model.vo.BulkMaterialVo;
-import com.motiveschina.erp.domain.order.*;
+import com.motiveschina.erp.domain.plan.bulk.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,14 +46,10 @@ public class BulkMaterialConverter {
             .progress(material.getProgress())
             .status(material.getStatus())
             .consumption(material.getConsumption())
-            .isColorSeparated(material.isColorSeparated())
-            .isSizeSeparated(material.isSizeSeparated())
             .isConsumptionSeparated(material.isConsumptionSeparated())
+            .isSkuBased(material.isSkuBased())
             .lossRate(material.getLossRate())
-            .color(material.getColor())
-            .size(material.getSize())
-            .colors(toColorDtos(material.getColors()))
-            .sizes(toSizeDtos(material.getSizes()))
+            .skuConfigs(toSkuConfigDtos(material.getSkuConfigs()))
             .consumptions(toConsumptionDtos(material.getConsumptions()))
             .build();
     }
@@ -72,39 +67,22 @@ public class BulkMaterialConverter {
             .materialId(material.getMaterial().getId())
             .status(material.getStatus())
             .consumption(material.getConsumption())
-            .isColorSeparated(material.isColorSeparated())
-            .isSizeSeparated(material.isSizeSeparated())
             .isConsumptionSeparated(material.isConsumptionSeparated())
+            .isSkuBased(material.isSkuBased())
             .lossRate(material.getLossRate())
-            .color(material.getColor())
-            .size(material.getSize())
-//            .colors(toColorDtos(material.getColors()))
-//            .sizes(toSizeDtos(material.getSizes()))
-//            .consumptions(toConsumptionDtos(material.getConsumptions()))
             .build();
 
     }
 
-    private List<BomMaterialColorDto> toColorDtos(List<BulkMaterialColor> colors) {
-        if (colors == null) {
+    private List<BulkMaterialSkuConfigDto> toSkuConfigDtos(List<com.motiveschina.erp.domain.plan.bulk.BulkMaterialSkuConfig> skuConfigs) {
+        if (skuConfigs == null) {
             return null;
         }
-        return colors.stream()
-            .map(color -> BomMaterialColorDto.builder()
-                .garmentColor(color.getGarmentColor())
-                .materialColor(color.getMaterialColor())
-                .build())
-            .collect(Collectors.toList());
-    }
-
-    private List<BulkMaterialSizeDto> toSizeDtos(List<BulkMaterialSize> sizes) {
-        if (sizes == null) {
-            return null;
-        }
-        return sizes.stream()
-            .map(size -> BulkMaterialSizeDto.builder()
-                .garmentSize(size.getGarmentSize())
-                .materialSize(size.getMaterialSize())
+        return skuConfigs.stream()
+            .map(config -> BulkMaterialSkuConfigDto.builder()
+                .skuCode(config.getSkuCode())
+                .materialId(config.getMaterialId())
+                .material(SpringUtil.getBean(MaterialConverter.class).toVo(config.getMaterialId()).orElse( null))
                 .build())
             .collect(Collectors.toList());
     }

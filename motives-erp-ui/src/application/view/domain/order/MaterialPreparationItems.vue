@@ -1,94 +1,86 @@
 <template>
   <app-panel title="备料明细" :icon="List">
     <template #buttons>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="handleAddItem()" :disabled="!MaterialPreparationService.canEdit(preparation)">添加</el-button>
+      <div class="space-x-1 inline-block">
+        <el-button-group>
+          <el-button type="primary" :loading="loading.isLoading" :icon="Save" @click="saveAll()" v-if="isAnyEditing" :disabled="!MaterialPreparationService.canEdit(preparation)">保存全部</el-button>
+          <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消修改</el-button>
+        </el-button-group>
+        <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="handleAddItem()" :disabled="!MaterialPreparationService.canEdit(preparation)">添加</el-button>
+      </div>
     </template>
-    <el-table :data="items" border empty-text="暂无明细" v-loading="loading.isLoading">
-      <el-table-column label="#" width="60" prop="id" :formatter="appGridFormatter.onEmpty('新')" fixed="left" v-slot="{row}">
-        <span>{{ row.id }}</span>
+    <el-table :data="editableItems"
+              border
+              empty-text="暂无明细"
+              :row-class-name="getRowClass"
+              @row-dblclick="(row:EditableItem<MaterialPreparationItemDto>)=>{ handleStartEdit(row)}"
+              native-scrollbar
+              cell-class-name="app-rich-cell"
+              v-loading="loading.isLoading">
+      <el-table-column label="#" width="60" prop="item.id" :formatter="appGridFormatter.onEmpty('新')" fixed="left" v-slot="{row}">
+        <span>{{ row.item.id }}</span>
       </el-table-column>
-      <el-table-column label="物料" min-width="220" v-slot="{row}" fixed="left">
-        <material-cell :material="row.material" show-composition />
+      <el-table-column label="物料" min-width="250" v-slot="{row}" fixed="left">
+        <material-cell v-model:material="row.item.material"
+                       v-model:materialId="row.item.materialId"
+                       show-id
+                       show-header
+                       show-composition
+                       show-supplier-material-no
+                       show-price
+                       show-color
+                       show-spec
+                       border
+                       :filterCategory="preparation.category"
+                       :editable="row.isEditing && MaterialPreparationService.canEdit(preparation)"
+                       :useQuickSelect="row.isEditing && MaterialPreparationService.canEdit(preparation)"
+                       @select="(mat: MaterialDto)=>handleSelectMat(row, mat)"/>
       </el-table-column>
-      <el-table-column label="供应商" min-width="180" v-slot="{row}">
-        <supplier-cell :supplier="row.supplier"/>
-      </el-table-column>
-      <el-table-column label="颜色" min-width="120" v-slot="{row}">
-        {{ row.color || '-' }}
-      </el-table-column>
-      <el-table-column label="尺码" min-width="120" v-slot="{row}" v-if="preparation.category === MaterialCategory.ACCESSORY.name">
-        {{ row.size || '-' }}
+      <el-table-column label="供应商" min-width="200" v-slot="{row}">
+        <supplier-cell :supplier="row.item.supplier"/>
       </el-table-column>
       <el-table-column label="数量" width="150" v-slot="{row}">
-        {{ row.quantity || '-' }}
+        <inline-editor :is-editing="row.isEditing && MaterialPreparationService.canEdit(preparation)"
+                       type="number"
+                       v-model="row.item.quantity"
+                       @change="markChanged(row)"
+                       :precision="2"/>
       </el-table-column>
       <el-table-column label="备注" min-width="200" v-slot="{row}">
-        <div class="line-clamp-3">{{ row.remark || '-' }}</div>
+        <inline-editor :is-editing="row.isEditing && MaterialPreparationService.canEdit(preparation)"
+                       type="textarea"
+                       v-model="row.item.remark"
+                       @change="markChanged(row)"/>
       </el-table-column>
-      <el-table-column label="操作" width="120" align="center" v-slot="{row,$index}" fixed="right" v-if="MaterialPreparationService.canEdit(preparation)">
-        <el-button-group>
-          <el-button type="primary" :icon="Edit" @click="handleEditItem(row)"></el-button>
-          <el-button type="primary" :icon="Copy" @click="handleCopyItem(row)"></el-button>
-          <el-button type="warning" :icon="Delete" @click="handleDeleteItem(row)"></el-button>
+      <el-table-column label="操作" width="120" align="center" v-slot="{row}" fixed="right" v-if="MaterialPreparationService.canEdit(preparation)">
+        <app-array-editor-state :item="row"/>
+        <div>&nbsp;</div>
+        <el-button-group v-if="!isAnyEditing">
+          <el-button type="warning" :icon="Delete" @click="handleDeleteItem(row)" :disabled="row.isEditing"/>
         </el-button-group>
       </el-table-column>
     </el-table>
   </app-panel>
-
-  <app-editor-window :editor="itemEditor" height="600px" title="备料明细" width="800px">
-    <app-editor-view :editor="itemEditor" show-logs @save="saveItem">
-      <template #buttons>
-        <el-button :icon="Save" :loading="itemEditor.isLoading" @click="saveItem(itemEditor.data)">保存</el-button>
-      </template>
-
-      <template #default>
-        <div class="p-2 space-y-2">
-          <el-form ref="itemForm" :model="itemEditor.data" class="px-4" label-width="8em" @submit.prevent>
-            <el-form-item :rules="[{required:true,message:'物料必填'}]" label="物料" prop="materialId">
-              <material-select-v2 v-model="itemEditor.data.materialId" :category="preparation.category" @change="handleSelectMaterial"/>
-            </el-form-item>
-            <el-form-item label="颜色" prop="color">
-              <el-input v-model.trim="itemEditor.data.color" clearable maxlength="100"/>
-            </el-form-item>
-            <el-form-item label="尺码" prop="size" v-if="preparation.category === MaterialCategory.ACCESSORY.name">
-              <el-input v-model.trim="itemEditor.data.size" clearable maxlength="100"/>
-            </el-form-item>
-            <el-form-item :rules="[{required:true,message:'数量必填且必须大于0',validator:validateQuantity}]" label="数量" prop="quantity">
-              <el-input type="number" v-model="itemEditor.data.quantity" clearable/>
-            </el-form-item>
-            <el-form-item label="备注" prop="remark">
-              <el-input v-model.trim="itemEditor.data.remark" :rows="3" clearable maxlength="500" type="textarea"/>
-            </el-form-item>
-          </el-form>
-        </div>
-      </template>
-    </app-editor-view>
-  </app-editor-window>
 </template>
 
 <script setup lang="ts">
-import {computed, useTemplateRef} from "vue";
-import {Copy, Delete, Edit, List, Plus, Save} from "@icon-park/vue-next";
-import type {FormInstance} from "element-plus";
+import {computed, watch} from "vue";
+import {Back, Delete, List, Plus, Save} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type MaterialPreparationDto from "@/application/model/dto/MaterialPreparationDto.ts";
 import type MaterialPreparationItemDto from "@/application/model/dto/MaterialPreparationItemDto.ts";
 import materialPreparationApi from "@/application/api/materialPreparationApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
-import XEUtils from "xe-utils/ctor";
 import MaterialPreparationService from "@/application/service/MaterialPreparationService.ts";
-import MaterialSelect from "@/application/view/support/select/MaterialSelect.vue";
-import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import type MaterialDto from "@/application/model/dto/MaterialDto.ts";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
-import useDataEditor from "@/framework/util/useDataEditor.ts";
-import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
-import AppEditorView from "@/framework/component/AppEditorView.vue";
-import {vMaska} from "maska/vue"
-import MaterialSelectV2 from "@/application/view/support/select/MaterialSelectV2.vue";
+import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
+import InlineEditor from "@/application/view/common/InlineEditor.vue";
+import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
+import XEUtils from "xe-utils/ctor";
 
 const props = defineProps<{
   preparation: MaterialPreparationDto
@@ -97,44 +89,104 @@ const props = defineProps<{
 const loading = useLoading()
 const emits = defineEmits(['saved'])
 
-const items = computed(() => props.preparation.items || [])
+const {
+  markChanged,
+  startEdit,
+  endEdit,
+  addItem,
+  deleteItem,
+  getChangedItems,
+  merge,
+  restore,
+  initial,
+  editableItems,
+  isAnyEditing,
+  isAnyChange
+} = useArrayEditor<MaterialPreparationItemDto>(props.preparation.items || [])
 
-const itemEditor = useDataEditor<MaterialPreparationItemDto>()
-const itemForm = useTemplateRef<FormInstance>('itemForm')
+watch(() => props.preparation.items, (newItems) => {
+  initial(newItems || [])
+}, {deep: true})
 
-const validateQuantity = (_rule: any, value: any, callback: any) => {
-  if (value == null || value === '' || value <= 0) {
-    callback(new Error('数量必填且必须大于0'))
-  } else {
-    callback()
+const cancelEdit = async () => {
+  if (isAnyChange.value) {
+    await Notifier.messageConfirm('您对备料明细有更改未保存，您确认要取消编辑吗？')
+  }
+  restore()
+}
+
+const saveAll = async () => {
+  try {
+    loading.startLoading()
+    const {deleted, changed} = getChangedItems()
+
+    if (deleted.length > 0) {
+      for (const item of deleted) {
+        if (item.id) {
+          await materialPreparationApi.deleteItem(props.preparation.id!, item.id!)
+        }
+      }
+    }
+
+    if (changed.length > 0) {
+      for (const item of changed) {
+        const itemToSave = {
+          ...item,
+          quantity: typeof item.quantity === 'string' ? parseFloat(item.quantity) || 0 : item.quantity
+        }
+        await materialPreparationApi.saveItem(props.preparation.id!, itemToSave)
+      }
+    }
+
+    emits('saved')
+    merge()
+    Notifier.messageSuccess("明细已保存")
+  } catch (e) {
+    console.error('保存明细失败:', e)
+    Notifier.messageError("保存失败: " + (e as Error).message)
+  } finally {
+    loading.finishLoading()
   }
 }
 
+const handleStartEdit = (row: EditableItem<MaterialPreparationItemDto>) => {
+  if (!MaterialPreparationService.canEdit(props.preparation)) {
+    return;
+  }
+  startEdit(row)
+}
+
 const handleAddItem = () => {
-  itemEditor.edit({
+  addItem({
     category: props.preparation.category,
     quantity: 0
   } as MaterialPreparationItemDto)
 }
 
-const handleEditItem = (item: MaterialPreparationItemDto) => {
-  itemEditor.edit(item)
+const handleSelectMat = (row: EditableItem<MaterialPreparationItemDto>, mat: MaterialDto) => {
+  row.item.material = mat as any
+  row.item.materialId = mat.id
+  if (mat.supplier) {
+    row.item.supplier = mat.supplier
+    row.item.supplierId = mat.supplier.id
+  } else {
+    row.item.supplier = undefined
+    row.item.supplierId = undefined
+  }
+  markChanged(row)
 }
 
-const handleCopyItem = (item: MaterialPreparationItemDto) => {
-  const cloned = XEUtils.clone(item, true) as MaterialPreparationItemDto
-  delete cloned.id
-  itemEditor.edit(cloned)
-}
-
-const handleDeleteItem = async (item: MaterialPreparationItemDto) => {
-  if (!item.id) {
+const handleDeleteItem = async (row: EditableItem<MaterialPreparationItemDto>) => {
+  if (!row.item.id) {
+    deleteItem(row)
     return
   }
-  await Notifier.messageConfirm('您确定要删除该明细吗？')
   try {
+    await Notifier.messageConfirm('您确定要删除该明细吗？')
     loading.startLoading()
-    await materialPreparationApi.deleteItem(props.preparation.id!, item.id!)
+    await materialPreparationApi.deleteItem(props.preparation.id!, row.item.id!)
+    deleteItem(row)
+    merge()
     emits('saved')
     Notifier.messageSuccess("明细已删除")
   } catch (e) {
@@ -145,35 +197,7 @@ const handleDeleteItem = async (item: MaterialPreparationItemDto) => {
   }
 }
 
-const handleSelectMaterial = (mat: MaterialDto) => {
-  itemEditor.data.material = mat as any
-  itemEditor.data.materialId = mat.id
-  if (mat.supplier) {
-    itemEditor.data.supplier = mat.supplier
-    itemEditor.data.supplierId = mat.supplier.id
-  } else {
-    itemEditor.data.supplier = undefined
-    itemEditor.data.supplierId = undefined
-  }
-}
-
-const saveItem = async (item: MaterialPreparationItemDto) => {
-  await itemForm.value?.validate()
-  try {
-    itemEditor.startWriting()
-    const itemToSave = {
-      ...item,
-      quantity: typeof item.quantity === 'string' ? parseFloat(item.quantity) || 0 : item.quantity
-    }
-    const savedItem = await materialPreparationApi.saveItem(props.preparation.id!, itemToSave)
-    itemEditor.merge(savedItem)
-    itemEditor.addSuccess("明细已保存")
-    emits('saved')
-    Notifier.messageSuccess("明细已保存")
-  } catch (e) {
-    itemEditor.addError(e as Error)
-  } finally {
-    itemEditor.finishWriting()
-  }
+const getRowClass = ({row}: { row: EditableItem<MaterialPreparationItemDto> }) => {
+  return row.isDeleted ? 'text-gray-300 line-through' : ''
 }
 </script>

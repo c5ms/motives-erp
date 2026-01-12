@@ -1,5 +1,5 @@
 <template>
-  <app-window v-model="visible" :title="scheduleEditor.isEdit ? `编辑排产 #${scheduleEditor.data.id}` : '新建排产'" width="700px" height="500px" @close="handleClose">
+  <el-drawer v-model="visible" :title="scheduleEditor.isEdit ? `编辑排产 #${scheduleEditor.data.id}` : '新建排产'" size="700px" append-to-body @close="handleClose">
     <div v-if="scheduleEditor.data" class="h-full flex flex-col p-4">
       <el-form ref="scheduleFormRef" :model="scheduleEditor.data" label-width="7em" @submit.prevent class="flex-1 overflow-y-auto space-y-4">
         <el-form-item label="生产工厂" prop="factoryId" :rules="[{required: true, message: '请选择工厂', trigger: 'change'}]">
@@ -44,7 +44,7 @@
         <el-button type="primary" :icon="Save" :loading="scheduleEditor.isWriting" @click="handleSave" v-if="canSchedule">{{ scheduleEditor.isEdit ? '更新' : '保存' }}</el-button>
       </div>
     </div>
-  </app-window>
+  </el-drawer>
 </template>
 
 <script setup lang="ts">

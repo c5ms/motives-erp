@@ -56,11 +56,14 @@
           <el-table-column v-slot="{row}" label="客户" min-width="200">
             <customer-cell :customer="row.customer"/>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="供应商" min-width="200">
+          <el-table-column v-slot="{row}" label="供应商" min-width="150">
             <supplier-cell :supplier="row.supplier"/>
           </el-table-column>
           <el-table-column v-slot="{row}" label="物料" min-width="300">
-            <material-cell :material="row.material" :material-color="row.materialColor" :material-size="row.materialSize"/>
+            <div class="grid grid-cols-2">
+              <material-cell :material="row.material" show-header show-color show-spec/>
+              <material-cell :material="row.material" show-supplier-material-no show-price show-composition/>
+            </div>
           </el-table-column>
           <el-table-column label="完成情况" width="300" v-slot="{row}">
             <div class="space-y-2">
@@ -133,6 +136,7 @@ import MaterialScheduleEditor from "@/application/view/domain/material/MaterialS
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import type MaterialScheduleDto from "@/application/model/dto/MaterialScheduleDto.ts";
 import {ref} from "vue";
+import XEUtils from "xe-utils/ctor";
 
 const materialPlanGrid = useDataGrid<MaterialPlanDto>();
 const materialPlanGridParams = useDataGridParams<MaterialPlanQuery>({});
@@ -198,7 +202,7 @@ const handlePurchase = (row: MaterialPlanDto) => {
     planId: row.id,
     materialId: row.material?.id,
     material: row.material,
-    quantity: row.pendingQty || 0,
+    scheduleQty: XEUtils.ceil(XEUtils.divide(row.pendingQty||0, row.material?.conversionRate||1)),
     deliveryDate: undefined,
     remark: undefined,
     currency: row.material?.purchaseCurrency,

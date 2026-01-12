@@ -40,8 +40,8 @@ export class DataDetail<D> {
   }
 
   merge(data: D): void {
-    XEUtils.merge(this.data, data);
-    XEUtils.merge(this.original, this.data)
+    Object.assign(this.data!, data);
+    Object.assign(this.original!, data)
   }
 
 

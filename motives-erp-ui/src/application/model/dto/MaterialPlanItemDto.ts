@@ -6,8 +6,6 @@ export default interface MaterialPlanItemDto {
   demandQty?: number;
   acquiredQty?: number;
   pendingQty?: number;
-  materialColor?: string;
-  materialSize?: string;
   materialConsumption?: number;
   materialLossRate?: number;
   bulkOrderId?: number;

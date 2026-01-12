@@ -22,6 +22,5 @@ public interface ProductionScheduleRepository extends DomainRepository<Productio
     @Query("SELECT DISTINCT s.factory FROM ProductionSchedule s WHERE s.plan.id = :planId")
     List<Factory> findFactoryIdsByPlanId(@Param("planId") Long planId);
 
-    List<ProductionSchedule> findByBulkOrderIdIn(@Param("bulkOrderIds") Set<Long> bulkOrderIds);
-
+    List<ProductionSchedule> findByBulkOrderId(Long bulkOrderId);
 }

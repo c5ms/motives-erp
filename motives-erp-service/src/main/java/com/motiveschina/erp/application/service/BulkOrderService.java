@@ -10,6 +10,7 @@ import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.common.style.Style;
 import com.motiveschina.erp.domain.order.*;
+import com.motiveschina.erp.domain.plan.bulk.BulkPlanRepository;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -59,6 +60,7 @@ public class BulkOrderService {
         bulkOrder.setSeason(dto.getSeason());
         bulkOrder.setIncoterms(dto.getIncoterms());
         bulkOrder.setPaymentMethod(dto.getPaymentMethod());
+        bulkOrder.setMainFabric(dto.getMainFabric());
         bulkOrder.setRemark(dto.getRemark());
         //新创建的订单初始化的属性
         if (bulkOrder.isNew()) {
@@ -253,6 +255,7 @@ public class BulkOrderService {
         Optional.ofNullable(bulkOrder.getBulkPlanId()).map(bulkPlanRepository::require).ifPresent(plan -> {
             log.info("订单已有执行计划，订单明细变更后标记物料需求为待处理：{}", bulkOrder.getId());
             plan.pendingMaterialsSubmission();
+            plan.tidy();
             bulkPlanRepository.save(plan);
         });
 

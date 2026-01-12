@@ -58,12 +58,6 @@ public class MaterialPlanDto {
     @Schema(description = "是否采购完成")
     private Boolean purchaseCompleted;
 
-    @Schema(description = "物料颜色", accessMode = Schema.AccessMode.READ_ONLY)
-    private String materialColor;
-
-    @Schema(description = "物料尺码", accessMode = Schema.AccessMode.READ_ONLY)
-    private String materialSize;
-
     @Schema(description = "需求目的")
     private MaterialPlanPurpose purpose;
 

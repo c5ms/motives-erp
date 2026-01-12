@@ -3,7 +3,6 @@ package com.motiveschina.erp.domain.plan.material;
 import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Supplier;
-import com.motiveschina.erp.domain.shared.utils.DomainUtils;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
@@ -13,7 +12,6 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.Strings;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -49,12 +47,6 @@ public class MaterialPlan extends AbstractDomainRoot {
     @Column(name = "preparation_id")
     private Long preparationId;
 
-    @Column(name = "material_color")
-    private String materialColor;
-
-    @Column(name = "material_size")
-    private String materialSize;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;
@@ -76,12 +68,10 @@ public class MaterialPlan extends AbstractDomainRoot {
     @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialPlanItem> items = new ArrayList<>();
 
-    public static MaterialPlan create(Material material, String materialColor, String materialSize) {
+    public static MaterialPlan create(Material material) {
         var plan = new MaterialPlan();
         plan.material = material;
         plan.supplier = material.getSupplier();
-        plan.materialColor = DomainUtils.normalizeColor(materialColor);
-        plan.materialSize = DomainUtils.normalizeSize(materialSize);
         plan.tidy();
         return plan;
     }
@@ -98,7 +88,6 @@ public class MaterialPlan extends AbstractDomainRoot {
         this.purpose = purpose;
         return this;
     }
-
 
     public MaterialPlan setCustomer(Customer customer) {
         this.customer = customer;
@@ -117,7 +106,6 @@ public class MaterialPlan extends AbstractDomainRoot {
         this.tidy();
         return this;
     }
-
 
     public void completePurchase() {
         this.purchaseCompleted = true;
@@ -175,15 +163,11 @@ public class MaterialPlan extends AbstractDomainRoot {
         }
 
         var totalPurchaseQty = schedules.stream()
-            .map(MaterialSchedule::getQuantity)
+            .map(MaterialSchedule::getEffectiveQty)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         this.quantity = this.quantity.withPurchaseQty(totalPurchaseQty);
     }
 
-    public boolean isMatchColorAndSize(String materialColor, String materialSize) {
-        return Strings.CI.equals(this.materialColor, DomainUtils.normalizeColor(materialColor))
-            && Strings.CI.equals(this.materialSize, DomainUtils.normalizeSize(materialSize));
-    }
 }

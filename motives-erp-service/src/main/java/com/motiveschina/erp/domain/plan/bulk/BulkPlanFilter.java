@@ -1,5 +1,6 @@
-package com.motiveschina.erp.domain.order;
+package com.motiveschina.erp.domain.plan.bulk;
 
+import com.motiveschina.erp.domain.order.BulkPlanStatus;
 import com.motiveschina.erp.framework.core.DomainFilter;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.Builder;

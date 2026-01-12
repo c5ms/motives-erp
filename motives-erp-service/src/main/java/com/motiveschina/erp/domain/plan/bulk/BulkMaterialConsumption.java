@@ -1,14 +1,16 @@
-package com.motiveschina.erp.domain.order;
+package com.motiveschina.erp.domain.plan.bulk;
 
 import com.motiveschina.erp.domain.shared.utils.DomainUtils;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
+import java.math.BigDecimal;
+
 @Getter
 @Setter
 @FieldNameConstants
-public class BulkMaterialSize {
+public class BulkMaterialConsumption {
 
     /**
      * 成衣尺码
@@ -16,16 +18,11 @@ public class BulkMaterialSize {
     private String garmentSize;
 
     /**
-     * 物料尺码
+     * 物料用量
      */
-    private String materialSize;
-
+    private BigDecimal materialConsumption;
 
     public void setGarmentSize(String garmentSize) {
         this.garmentSize = DomainUtils.normalizeSize(garmentSize);
-    }
-
-    public void setMaterialSize(String materialSize) {
-        this.materialSize = DomainUtils.normalizeSize(materialSize);
     }
 }
