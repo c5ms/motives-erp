@@ -3,10 +3,9 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.dto.BulkMaterialDto;
 import com.motiveschina.erp.application.service.manager.MaterialPlanManager;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
-import com.motiveschina.erp.domain.order.*;
 import com.motiveschina.erp.domain.order.BulkOrder;
+import com.motiveschina.erp.domain.plan.bulk.*;
 import com.motiveschina.erp.domain.plan.material.MaterialScheduleRepository;
-import com.motiveschina.erp.domain.shared.utils.DomainUtils;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
@@ -64,31 +63,17 @@ public class BulkMaterialService {
                 bulkMaterial.setRemark(dto.getRemark());
                 bulkMaterial.setProgress(dto.getProgress());
                 bulkMaterial.setConsumption(dto.getConsumption());
-                bulkMaterial.setColorSeparated(BooleanUtils.isTrue(dto.getIsColorSeparated()));
-                bulkMaterial.setSizeSeparated(BooleanUtils.isTrue(dto.getIsSizeSeparated()));
                 bulkMaterial.setConsumptionSeparated(BooleanUtils.isTrue(dto.getIsConsumptionSeparated()));
+                bulkMaterial.setSkuBased(BooleanUtils.isTrue(dto.getIsSkuBased()));
                 bulkMaterial.setLossRate(dto.getLossRate());
-                bulkMaterial.setColor(DomainUtils.normalizeColor(dto.getColor()));
-                bulkMaterial.setSize(DomainUtils.normalizeSize(dto.getSize()));
-                bulkMaterial.setColors(
-                    CollectionUtils.emptyIfNull(dto.getColors())
+                bulkMaterial.setSkuConfigs(
+                    CollectionUtils.emptyIfNull(dto.getSkuConfigs())
                         .stream()
-                        .map(colorDto -> {
-                            var color = new BulkMaterialColor();
-                            color.setGarmentColor(colorDto.getGarmentColor());
-                            color.setMaterialColor(colorDto.getMaterialColor());
-                            return color;
-                        })
-                        .toList()
-                );
-                bulkMaterial.setSizes(
-                    CollectionUtils.emptyIfNull(dto.getSizes())
-                        .stream()
-                        .map(sizeDto -> {
-                            var size = new BulkMaterialSize();
-                            size.setGarmentSize(sizeDto.getGarmentSize());
-                            size.setMaterialSize(sizeDto.getMaterialSize());
-                            return size;
+                        .map(configDto -> {
+                            var config = new BulkMaterialSkuConfig();
+                            config.setSkuCode(configDto.getSkuCode());
+                            config.setMaterialId(configDto.getMaterialId());
+                            return config;
                         })
                         .toList()
                 );

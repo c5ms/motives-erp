@@ -136,6 +136,10 @@ public class BulkOrderDto {
     @Schema(description = "结汇方式")
     private String paymentMethod;
 
+    @Size(max = 200, message = "主面料长度不能超过200个字符")
+    @Schema(description = "主面料")
+    private String mainFabric;
+
     @Schema(description = "订单状态")
     @Builder.Default
     private BulkOrderStatus status = BulkOrderStatus.DRAFT;

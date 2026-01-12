@@ -98,8 +98,9 @@ public class MaterialConverter {
             .type(material.getType())
             .source(material.getSource())
             .supplierId(material.getSupplier() != null ? material.getSupplier().getId() : null)
-            .supplierProductNo(material.getSupplierMaterialNo())
-            .internalProductNo(material.getInternalMaterialNo())
+            .supplierMaterialNo(material.getSupplierMaterialNo())
+            .internalMaterialNo(material.getInternalMaterialNo())
+            .customerMaterialNo(material.getCustomerMaterialNo())
             .purchaseUnit(material.getPurchaseUnit())
             .purchaseCurrency(material.getPurchaseCurrency())
             .purchasePrice(material.getPurchasePrice())
@@ -112,6 +113,10 @@ public class MaterialConverter {
             .weight(material.getWeight())
             .conversionRate(material.getConversionRate())
             .remark(material.getRemark())
+            .color(material.getColor())
+            .specialPrice(material.getSpecialPrice())
+            .status(material.getStatus())
+            .customerId(material.getCustomer() != null ? material.getCustomer().getId() : null)
             .build();
     }
 }

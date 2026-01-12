@@ -1,12 +1,11 @@
-package com.motiveschina.erp.domain.order;
+package com.motiveschina.erp.domain.plan.bulk;
 
 import cn.hutool.core.util.NumberUtil;
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
-import com.motiveschina.erp.domain.order.support.BulkMaterialColorListConverter;
-import com.motiveschina.erp.domain.order.support.BulkMaterialConsumptionListConverter;
-import com.motiveschina.erp.domain.order.support.BulkMaterialSizeListConverter;
+import com.motiveschina.erp.domain.plan.bulk.support.BulkMaterialConsumptionListConverter;
+import com.motiveschina.erp.domain.plan.bulk.support.BulkMaterialSkuConfigListConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
@@ -84,22 +83,23 @@ public class BulkMaterial extends AbstractDomainRoot {
     private BigDecimal consumption;
 
     /**
-     * 是否分色
-     */
-    @Column(name = "is_color_separated")
-    private boolean isColorSeparated = false;
-
-    /**
-     * 是否分码
-     */
-    @Column(name = "is_size_separated")
-    private boolean isSizeSeparated = false;
-
-    /**
      * 是否分用量
      */
     @Column(name = "is_consumption_separated")
     private boolean isConsumptionSeparated = false;
+
+    /**
+     * 是否按SKU配置物料
+     */
+    @Column(name = "is_sku_based")
+    private boolean isSkuBased = false;
+
+    /**
+     * SKU物料配置（当isSkuBased为true时使用）
+     */
+    @Convert(converter = BulkMaterialSkuConfigListConverter.class)
+    @Column(name = "sku_configs", columnDefinition = "JSON")
+    private List<BulkMaterialSkuConfig> skuConfigs = Lists.newArrayList();
 
     /**
      * 损耗(%)
@@ -114,33 +114,7 @@ public class BulkMaterial extends AbstractDomainRoot {
     private Integer sortNum;
 
     /**
-     * 统配颜色
-     */
-    @Column(name = "color", length = 50)
-    private String color;
-
-    /**
-     * 统配尺码
-     */
-    @Column(name = "size", length = 50)
-    private String size;
-
-    /**
-     * 物料分色明细
-     */
-    @Convert(converter = BulkMaterialColorListConverter.class)
-    @Column(name = "colors", columnDefinition = "JSON")
-    private List<BulkMaterialColor> colors = Lists.newArrayList();
-
-    /**
-     * 物料用色配置
-     */
-    @Convert(converter = BulkMaterialSizeListConverter.class)
-    @Column(name = "sizes", columnDefinition = "JSON")
-    private List<BulkMaterialSize> sizes = Lists.newArrayList();
-
-    /**
-     * 物料用量配置
+     * 物料用量配置（按尺码）
      */
     @Convert(converter = BulkMaterialConsumptionListConverter.class)
     @Column(name = "consumptions", columnDefinition = "JSON")
@@ -166,39 +140,32 @@ public class BulkMaterial extends AbstractDomainRoot {
     @Column(name = "status", length = 50)
     private BulkMaterialStatus status = BulkMaterialStatus.DRAFT;
 
-    public Optional<String> getMaterialColorBy(BulkOrderItem item) {
-        if (!this.isColorSeparated) {
-            return Optional.ofNullable(this.color).filter(color -> !color.isEmpty());
+    public Optional<Long> getMaterialBySku(String skuCode) {
+        if (!this.isSkuBased) {
+            return Optional.ofNullable(this.material).map(Material::getId);
         }
-        var garmentColor = item.getColor();
-        return this.colors.stream()
-            .filter(c -> Strings.CI.equals(garmentColor, c.getGarmentColor()))
+        if (skuCode == null || skuCode.isEmpty()) {
+            return Optional.empty();
+        }
+        return this.skuConfigs.stream()
+            .filter(config -> skuCode.equals(config.getSkuCode()))
             .findFirst()
-            .map(BulkMaterialColor::getMaterialColor)
-            .filter(color -> !color.isEmpty());
+            .map(BulkMaterialSkuConfig::getMaterialId);
     }
 
-    public Optional<String> getMaterialSizeBy(BulkOrderItem item) {
-        if (!this.isSizeSeparated) {
-            return Optional.ofNullable(this.size).filter(size -> !size.isEmpty());
-        }
-
-        var garmentSize = item.getSize();
-        return this.sizes.stream()
-            .filter(c -> Strings.CI.equals(garmentSize, c.getGarmentSize()))
-            .findFirst()
-            .map(BulkMaterialSize::getMaterialSize)
-            .filter(size -> !size.isEmpty());
-    }
-
-    public BigDecimal getConsumptionBy(BulkOrderItem item) {
+    public BigDecimal getConsumptionBy(String garmentSize) {
         if (!this.isConsumptionSeparated) {
             return Optional.ofNullable(this.consumption)
                 .filter(consumption -> consumption.compareTo(BigDecimal.ZERO) > 0)
                 .orElse(BigDecimal.ZERO);
         }
 
-        var garmentSize = item.getSize();
+        if (garmentSize == null || garmentSize.isEmpty()) {
+            return Optional.ofNullable(this.consumption)
+                .filter(consumption -> consumption.compareTo(BigDecimal.ZERO) > 0)
+                .orElse(BigDecimal.ZERO);
+        }
+
         return this.consumptions.stream()
             .filter(c -> Strings.CI.equals(garmentSize, c.getGarmentSize()))
             .findFirst()
@@ -207,17 +174,11 @@ public class BulkMaterial extends AbstractDomainRoot {
             .orElse(BigDecimal.ZERO);
     }
 
-    /**
-     * 提交物料
-     */
     public void confirm() {
         AssertionUtils.must(this.hasConsumption(), "物料用量未配置，不可确认");
         this.status = BulkMaterialStatus.CONFIRMED;
     }
 
-    /**
-     * 撤销物料
-     */
     public void revoke() {
         if (this.progress.isHasPurchased()) {
             this.status = BulkMaterialStatus.CANCELED;
@@ -245,17 +206,12 @@ public class BulkMaterial extends AbstractDomainRoot {
         return this.progress == BulkMaterialProgress.COMPLETED;
     }
 
-    /**
-     * 是否可以计算MRP
-     *
-     * @return true 表示该物料已经可以计算MRP，false 表示该物料不能计算MRP
-     */
-    public boolean canGenerateMaterialPlan() {
-        return this.acquireType == BulkMaterialAcquireType.SELF_PURCHASE && this.status == BulkMaterialStatus.CONFIRMED;
-    }
-
     public boolean isConformed() {
         return this.status == BulkMaterialStatus.CONFIRMED;
+    }
+
+    public boolean canGenerateMaterialPlan() {
+        return this.acquireType == BulkMaterialAcquireType.SELF_PURCHASE && this.status == BulkMaterialStatus.CONFIRMED;
     }
 
     @PrePersist

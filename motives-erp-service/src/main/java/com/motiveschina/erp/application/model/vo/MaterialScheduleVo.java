@@ -2,9 +2,7 @@ package com.motiveschina.erp.application.model.vo;
 
 import com.motiveschina.erp.domain.plan.material.MaterialPlanPurpose;
 import com.motiveschina.erp.domain.plan.material.MaterialScheduleStatus;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.persistence.Column;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -39,8 +37,11 @@ public class MaterialScheduleVo {
     @Schema(description = "交期")
     private LocalDate deliveryDate;
 
-    @Schema(description = "采购数量")
-    private BigDecimal quantity;
+    @Schema(description = "计划数量")
+    private BigDecimal scheduleQty;
+
+    @Schema(description = "有效数量", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal effectiveQty;
 
     @Schema(description = "采购单价")
     private BigDecimal unitPrice;
@@ -71,5 +72,8 @@ public class MaterialScheduleVo {
 
     @Schema(description = "备注")
     private String remark;
+
+    @Schema(description = "是否超采", accessMode = Schema.AccessMode.READ_ONLY)
+    private Boolean isOverflow;
 }
 

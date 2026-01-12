@@ -104,8 +104,6 @@ public class MaterialPreparationService {
 
         item.setCategory(category);
         item.setMaterial(material);
-        item.setColor(dto.getColor());
-        item.setSize(dto.getSize());
         item.setQuantity(dto.getQuantity());
         item.setRemark(dto.getRemark());
         item.setSupplier(material.getSupplier());

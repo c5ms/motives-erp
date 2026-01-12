@@ -1,7 +1,6 @@
 import type MaterialVo from "../vo/MaterialVo";
-import type BulkMaterialColorDto from "./BulkMaterialColorDto.ts";
-import type BulkMaterialSizeDto from "./BulkMaterialSizeDto.ts";
 import type BulkMaterialConsumptionDto from "./BulkMaterialConsumptionDto.ts";
+import type BulkMaterialSkuConfigDto from "./BulkMaterialSkuConfigDto.ts";
 
 export default interface BulkMaterialDto {
   id?: number;
@@ -16,14 +15,10 @@ export default interface BulkMaterialDto {
   remark?: string;
   progress?: string;
   status?: string;
-  isColorSeparated?: boolean;
-  isSizeSeparated?: boolean;
   isConsumptionSeparated?: boolean;
+  isSkuBased?: boolean;
   lossRate?: number;
-  color?: string;
-  colors?: BulkMaterialColorDto[];
-  size?: string;
-  sizes?: BulkMaterialSizeDto[];
+  skuConfigs?: BulkMaterialSkuConfigDto[];
   consumption?: number;
   consumptions?: BulkMaterialConsumptionDto[];
 }

@@ -36,22 +36,50 @@
               </el-form-item>
               <el-form-item label="客户订单" class="col-span-4">
                 <div class="flex flex-wrap gap-1">
-                  <app-tag v-for="(no, index) in planDetail.data!.customerOrderNos" :key="index" plain>{{ no }}</app-tag>
+                  <app-tag v-for="(no, index) in planDetail.data!.customerOrderNos" :key="index" plain>{{ no.customerOrderNo }}</app-tag>
                   <span v-if="!planDetail.data!.customerOrderNos || planDetail.data!.customerOrderNos.length === 0" class="text-gray-400">-</span>
                 </div>
               </el-form-item>
               <el-form-item label="成衣尺码" class="col-span-4">
                 <div class="flex flex-wrap gap-1">
-                  <app-tag v-for="(size, index) in planDetail.data!.sizes" :key="index" plain>{{ size }}</app-tag>
-                  <span v-if="!planDetail.data!.sizes || planDetail.data!.sizes.length === 0" class="text-gray-400">-</span>
+                  <app-tag v-for="(size, index) in planDetail.data?.sizes" :key="index" plain>{{ size.size }}</app-tag>
+                  <span v-if="planDetail.data?.sizes?.length === 0" class="text-gray-400">-</span>
                 </div>
               </el-form-item>
               <el-form-item label="成衣颜色" class="col-span-4">
                 <div class="flex flex-wrap gap-1">
-                  <app-tag v-for="(color, index) in planDetail.data!.colors" :key="index" plain>{{ color }}</app-tag>
-                  <span v-if="!planDetail.data!.colors || planDetail.data!.colors.length === 0" class="text-gray-400">-</span>
+                  <app-tag v-for="(color, index) in planDetail.data?.colors" :key="index" plain>{{ color.color }}</app-tag>
+                  <span v-if="planDetail.data?.colors?.length === 0" class="text-gray-400">-</span>
                 </div>
               </el-form-item>
+              <el-form-item label="物料配置" class="col-span-4">
+                <div class="flex gap-6" v-if="planDetail.isEditing">
+                  <el-checkbox v-model="planDetail.data.configByOrder">按订单配置</el-checkbox>
+                  <el-checkbox v-model="planDetail.data.configByColor">按颜色配置</el-checkbox>
+                  <el-checkbox v-model="planDetail.data.configBySize">按尺码配置</el-checkbox>
+                </div>
+                <div class="flex gap-6" v-if="!planDetail.isEditing">
+                  <span v-if="planDetail.data?.configByOrder" class="text-gray-600">按订单配置</span>
+                  <span v-if="planDetail.data?.configByColor" class="text-gray-600">按颜色配置</span>
+                  <span v-if="planDetail.data?.configBySize" class="text-gray-600">按尺码配置</span>
+                </div>
+              </el-form-item>
+<!--              <el-form-item label="SKU列表" class="col-span-4">
+                <el-table :data="planDetail.data.skus"
+                          border
+                          row-key="code"
+                          highlight-current-row
+                          show-overflow-tooltip>
+                  <el-table-column label="订单编号" prop="orderNo" width="120"/>
+                  <el-table-column label="客户订单号" prop="customerOrderNo" width="140"/>
+                  <el-table-column label="客户子单号" prop="customerOrderItemNo" width="120"/>
+                  <el-table-column label="款号" prop="styleNo" width="100"/>
+                  <el-table-column label="主面料" prop="mainFabric" width="150" show-overflow-tooltip/>
+                  <el-table-column label="颜色" prop="garmentColor" width="100"/>
+                  <el-table-column label="尺码" prop="garmentSize" width="80"/>
+                  <el-table-column label="总数量" prop="totalQuantity" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
+                </el-table>
+              </el-form-item>-->
 
             </div>
             <el-form-item label="计划备注" prop="remark" class="col-span-4">
@@ -66,16 +94,16 @@
       <bulk-plan-materials :plan="planDetail.data!"
                            @saved="loadPlan()"
                            @submitted="loadMaterialPlans();loadPlan();"/>
-<!--      <bulk-plan-material-plans :material-plans="state.mrpPlans"
+      <bulk-plan-material-plans :material-plans="state.mrpPlans"
                                 :plan="planDetail.data!"
-                                v-loading="materialPlansLoading.isLoading"/>-->
+                                v-loading="materialPlansLoading.isLoading"/>
     </div>
   </app-page>
 </template>
 
 <script setup lang="ts">
 import {reactive, useTemplateRef} from "vue";
-import {Check, CircleCheck, CircleClose, Delete, Document, Edit, VideoPlay,Odometer} from "@element-plus/icons-vue"
+import {Check, CircleCheck, CircleClose, Delete, Document, Edit, Odometer, VideoPlay} from "@element-plus/icons-vue"
 import AppPage from "@/framework/component/AppPage.vue";
 import type BulkPlanDto from "@/application/model/dto/BulkPlanDto.ts";
 import bulkPlanApi from "@/application/api/bulkPlanApi.ts";
@@ -94,6 +122,7 @@ import useDataDetail from "@/framework/util/useDataDetail.ts";
 import BulkPlanService from "@/application/service/BulkPlanService.ts";
 import type MaterialPlanDto from "@/application/model/dto/MaterialPlanDto.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
+import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 
 const props = defineProps<{
   id: number;
@@ -129,7 +158,7 @@ const loadPlan = async () => {
     const plan = await bulkPlanApi.getById(props.id);
     planDetail.load(plan)
     await loadMaterialPlans()
-  }finally {
+  } finally {
     planDetail.finishLoading();
   }
 };
@@ -139,7 +168,7 @@ const handleSavePlan = async () => {
     await get(planForm)?.validate();
     planDetail.startWriting();
     const savedPlan = await bulkPlanApi.save(planDetail.data);
-    planDetail.merge(savedPlan);
+    planDetail.load(savedPlan);
     planDetail.endEdit()
     notifier.messageSuccess("计划信息已保存");
   } catch (e) {
@@ -212,6 +241,7 @@ const handleDelete = async () => {
     planDetail.finishWriting();
   }
 };
+
 
 loadPlan()
 </script>

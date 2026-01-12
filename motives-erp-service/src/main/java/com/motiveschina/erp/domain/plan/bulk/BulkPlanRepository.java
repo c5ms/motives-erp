@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.order;
+package com.motiveschina.erp.domain.plan.bulk;
 
 import com.motiveschina.erp.framework.core.DomainRepository;
 

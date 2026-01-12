@@ -8,8 +8,6 @@ export default interface MaterialPreparationItemDto {
   material?: MaterialVo;
   supplierId?: number;
   supplier?: SupplierVo;
-  color?: string;
-  size?: string;
   quantity?: number | string;
   remark?: string;
 }

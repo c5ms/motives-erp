@@ -60,7 +60,8 @@ public class MaterialScheduleConverter {
                 ? materialPreparationConverter.toVo(schedule.getPlan().getPreparationId()).orElse(null)
                 : null)
             .customer(customerConverter.toVo(schedule.getCustomer() != null ? schedule.getCustomer().getId() : null).orElse(null))
-            .quantity(schedule.getQuantity())
+            .scheduleQty(schedule.getScheduleQty())
+            .effectiveQty(schedule.getEffectiveQty())
             .unitPrice(schedule.getUnitPrice())
             .deliveryDate(schedule.getDeliveryDate())
             .currency(schedule.getCurrency())
@@ -74,6 +75,7 @@ public class MaterialScheduleConverter {
             .materialSize(schedule.getMaterialSize())
             .receiveFactoryId(schedule.getReceiveFactory() != null ? schedule.getReceiveFactory().getId() : null)
             .receiveFactory(schedule.getReceiveFactory() != null ? factoryConverter.toVo(schedule.getReceiveFactory().getId()).orElse(null) : null)
+            .isOverflow(schedule.isOverflow())
             .build();
     }
 
@@ -105,7 +107,8 @@ public class MaterialScheduleConverter {
             .bulkOrderId(schedule.getBulkOrderId())
             .supplierId(schedule.getSupplier() != null ? schedule.getSupplier().getId() : null)
             .customer(customerConverter.toVo(schedule.getCustomer() != null ? schedule.getCustomer().getId() : null).orElse(null))
-            .quantity(schedule.getQuantity())
+            .scheduleQty(schedule.getScheduleQty())
+            .effectiveQty(schedule.getEffectiveQty())
             .deliveryDate(schedule.getDeliveryDate())
             .currency(schedule.getCurrency())
             .unitPrice(schedule.getUnitPrice())
@@ -117,6 +120,7 @@ public class MaterialScheduleConverter {
             .materialColor(schedule.getMaterialColor())
             .materialSize(schedule.getMaterialSize())
             .remark(schedule.getRemark())
+            .isOverflow(schedule.isOverflow())
             .build();
     }
 

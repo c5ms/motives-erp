@@ -5,8 +5,10 @@ export default interface MaterialVo {
   type?: string;
   source?: string;
   supplierId?: number;
-  supplierProductNo?: string;
-  internalProductNo?: string;
+  supplierMaterialNo?: string;
+  internalMaterialNo?: string;
+  customerMaterialNo?: string;
+  customerId?: number;
   purchaseUnit?: string;
   purchasePrice?: string;
   purchaseCurrency?: string;
@@ -20,5 +22,7 @@ export default interface MaterialVo {
   weight?: number;
   conversionRate?: number;
   remark?: string;
+  specialPrice?: boolean;
+  status?: string;
 }
 

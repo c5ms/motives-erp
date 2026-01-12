@@ -1,6 +1,6 @@
-package com.motiveschina.erp.domain.order.support;
+package com.motiveschina.erp.domain.plan.bulk.support;
 
-import com.motiveschina.erp.domain.order.BulkMaterialConsumption;
+import com.motiveschina.erp.domain.plan.bulk.BulkMaterialConsumption;
 import com.motiveschina.erp.framework.core.jpa.AbstractObjectListConverter;
 import jakarta.persistence.Converter;
 

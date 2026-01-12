@@ -1,7 +1,6 @@
 <template>
   <app-panel title="采购计划" :icon="List" :isLoading="isLoading">
     <template #buttons>
-      <!--      <el-button :icon="Plus" @click="handleCreate" :disabled="plan.purchaseCompleted" type="primary" v-if="!plan.purchaseCompleted">新增</el-button>-->
       <el-button :icon="Refresh" :loading="isLoading" @click="querySchedules()" type="primary"/>
     </template>
     <el-table row-key="id" border :data="schedules" highlight-current-row show-overflow-tooltip native-scrollbar cell-class-name="app-rich-cell">
@@ -9,18 +8,20 @@
       <el-table-column label="供应商" min-width="200" prop="supplier" v-slot="{row}">
         <supplier-cell v-if="row.supplier" :supplier="row.supplier"/>
       </el-table-column>
-      <el-table-column label="物料" min-width="200" prop="material" v-slot="{row}">
-        <material-cell v-if="row.material" :material="row.material"/>
+      <el-table-column v-slot="{row}" label="物料" min-width="300">
+        <div class="grid grid-cols-2">
+          <material-cell :material="row.material" show-header show-color show-spec />
+          <material-cell :material="row.material" show-supplier-material-no show-price show-composition/>
+        </div>
       </el-table-column>
       <el-table-column label="收料厂" min-width="200" prop="receiveFactory" v-slot="{row}">
         <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory"/>
         <span class="text-xs text-gray-500">{{ row.deliveryDate }}</span>
       </el-table-column>
-<!--      <el-table-column label="交期" width="100" prop="deliveryDate"/>-->
       <el-table-column label="数量/价格" width="180" v-slot="{row}">
         <div>
           <div class="font-semibold">
-            {{ utils.formatter.number(row.quantity, {digits: 2}) || '' }}
+            {{ utils.formatter.number(row.scheduleQty, {digits: 2}) || '' }}
             {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
           </div>
           <div class="text-xs text-orange-500">
@@ -114,22 +115,6 @@ const querySchedules = async () => {
   }
 };
 
-const handleCreate = () => {
-  if (props.plan.purchaseCompleted) {
-    Notifier.messageWarning('该物料计划已完成，不允许新增采购计划');
-    return;
-  }
-  scheduleEditor.edit({
-    planId: props.plan.id,
-    materialId: props.plan.material?.id,
-    material: props.plan.material,
-    quantity: props.plan.pendingQty || 0,
-    deliveryDate: undefined,
-    remark: undefined,
-    receiveFactoryId: undefined
-  });
-};
-
 const handleEdit = (schedule: MaterialScheduleDto) => {
   if (props.plan.purchaseCompleted) {
     Notifier.messageWarning('该物料计划已完成，不允许编辑采购计划');
@@ -155,7 +140,7 @@ const handleCopy = (schedule: MaterialScheduleDto) => {
     planId: props.plan.id,
     materialId: schedule.materialId || schedule.material?.id,
     material: schedule.material,
-    quantity: props.plan.pendingQty || 0,
+    scheduleQty: props.plan.pendingQty || 0,
     deliveryDate: schedule.deliveryDate,
     remark: schedule.remark,
     currency: schedule.currency,

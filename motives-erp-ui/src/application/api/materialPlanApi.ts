@@ -2,6 +2,7 @@ import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 import type MaterialPlanQuery from "@/application/model/query/MaterialPlanQuery.ts";
 import type MaterialPlanDto from "@/application/model/dto/MaterialPlanDto.ts";
+import type FactoryVo from "@/application/model/vo/FactoryVo.ts";
 
 const materialPlanApi = {
   query(params: MaterialPlanQuery, page: PageQuery) {
@@ -15,6 +16,9 @@ const materialPlanApi = {
   },
   pendingPurchase(planId: number) {
     return http.post<MaterialPlanDto>(`materialPlan.pendingPurchase?planId=${planId}`);
+  },
+  getAvailableReceiveFactories(planId: number) {
+    return http.get<FactoryVo[]>(`materialPlan.getAvailableReceiveFactories?planId=${planId}`);
   }
 };
 

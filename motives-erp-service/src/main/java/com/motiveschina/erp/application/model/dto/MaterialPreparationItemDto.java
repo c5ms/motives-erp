@@ -36,12 +36,6 @@ public class MaterialPreparationItemDto {
     @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo supplier;
 
-    @Schema(description = "颜色")
-    private String color;
-
-    @Schema(description = "尺码")
-    private String size;
-
     @NotNull(message = "数量不能为空")
     @Schema(description = "数量")
     private java.math.BigDecimal quantity;

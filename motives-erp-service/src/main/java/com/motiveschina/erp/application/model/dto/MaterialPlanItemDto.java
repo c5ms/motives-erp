@@ -37,12 +37,6 @@ public class MaterialPlanItemDto {
     @Schema(description = "待获取数量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal pendingQty;
 
-    @Schema(description = "物料颜色", accessMode = Schema.AccessMode.READ_ONLY)
-    private String materialColor;
-
-    @Schema(description = "物料尺码", accessMode = Schema.AccessMode.READ_ONLY)
-    private String materialSize;
-
     @Schema(description = "物料单用量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal materialConsumption;
 

@@ -62,8 +62,6 @@ public class MaterialPlanConverter {
             .bulkOrder(bulkOrderConverter.toVo(plan.getBulkOrderId()).orElse(null))
             .preparation(materialPreparationConverter.toVo(plan.getPreparationId()).orElse(null))
             .purchaseCompleted(plan.isPurchaseCompleted())
-            .materialColor(plan.getMaterialColor())
-            .materialSize(plan.getMaterialSize())
             .purpose(plan.getPurpose())
             .items(toItemDtos(plan.getItems()))
             .build();
@@ -83,8 +81,6 @@ public class MaterialPlanConverter {
             .purchaseQty(planPurchaseQty)
             .transferQty(planTransferQty)
             .pendingQty(planPendingQty)
-            .materialColor(item.getMaterialColor())
-            .materialSize(item.getMaterialSize())
             .materialConsumption(item.getMaterialConsumption())
             .materialLossRate(item.getMaterialLossRate())
             .build();
@@ -115,8 +111,6 @@ public class MaterialPlanConverter {
             .purchaseQty(planPurchaseQty)
             .transferQty(planTransferQty)
             .pendingQty(planPendingQty)
-            .materialColor(item.getMaterialColor())
-            .materialSize(item.getMaterialSize())
             .materialConsumption(item.getMaterialConsumption())
             .materialLossRate(item.getMaterialLossRate())
             .bulkOrderId(item.getBulkOrderId())

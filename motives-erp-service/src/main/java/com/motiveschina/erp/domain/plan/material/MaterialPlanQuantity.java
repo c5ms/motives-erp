@@ -77,4 +77,8 @@ public class MaterialPlanQuantity {
         return this.purchaseQty.compareTo(BigDecimal.ZERO) > 0;
     }
 
+    public boolean hasPurchaseAll() {
+        return this.purchaseQty.compareTo(this.demandQty) >= 0;
+    }
+
 }

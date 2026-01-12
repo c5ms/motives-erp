@@ -4,7 +4,6 @@ import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.utils.DomainUtils;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
@@ -13,7 +12,6 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
-import java.util.Locale;
 
 @Entity
 @Table(name = "material_plan_item")
@@ -41,12 +39,6 @@ public class MaterialPlanItem {
     @Column(name = "demand_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal demandQty = BigDecimal.ZERO;
 
-    @Column(name = "material_color")
-    private String materialColor;
-
-    @Column(name = "material_size")
-    private String materialSize;
-
     @Column(name = "material_loss_rate")
     private BigDecimal materialLossRate;
 
@@ -69,13 +61,11 @@ public class MaterialPlanItem {
     @Column(name = "style_no")
     private String styleNo;
 
-    public static MaterialPlanItem create(Material material, String materialColor, String materialSize, BigDecimal demandQty) {
+    public static MaterialPlanItem create(Material material, BigDecimal demandQty) {
         var item = new MaterialPlanItem();
         item.material = material;
         item.supplier = material.getSupplier();
         item.demandQty = demandQty != null && demandQty.compareTo(BigDecimal.ZERO) > 0 ? demandQty : BigDecimal.ZERO;
-        item.materialSize = DomainUtils.normalizeSize(materialSize);
-        item.materialColor = DomainUtils.normalizeColor(materialColor);
         return item;
     }
 
@@ -104,7 +94,7 @@ public class MaterialPlanItem {
     }
 
     public GroupKey buildGroupKey() {
-        return new GroupKey(material.getId(), materialColor, materialSize);
+        return new GroupKey(material.getId());
     }
 
 
@@ -112,17 +102,12 @@ public class MaterialPlanItem {
     @EqualsAndHashCode(of = "value")
     public static class GroupKey{
         private final Long materialId;
-        private final String materialColor;
-        private final String materialSize;
 
         private final String value;
 
-        public GroupKey(Long materialId, String materialColor, String materialSize) {
+        public GroupKey(Long materialId) {
             this.materialId = materialId;
-            this.materialColor = materialColor;
-            this.materialSize = materialSize;
-            // 忽略大小写进行分组
-            this.value = String.format(Locale.US, "%s_%s_%s", materialId, materialColor.toLowerCase(Locale.ROOT), materialSize.toLowerCase(Locale.ROOT));
+            this.value = String.valueOf(materialId);
         }
 
     }

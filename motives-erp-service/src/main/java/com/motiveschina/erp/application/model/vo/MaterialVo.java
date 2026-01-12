@@ -3,6 +3,8 @@ package com.motiveschina.erp.application.model.vo;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.material.MaterialSource;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -35,11 +37,18 @@ public class MaterialVo {
     @Schema(description = "供应商ID")
     private Long supplierId;
 
+    @NotBlank(message = "供应商品号不能为空")
+    @Size(max = 100, message = "供应商品号长度不能超过100个字符")
     @Schema(description = "供应商品号")
-    private String supplierProductNo;
+    private String supplierMaterialNo;
 
+    @Size(max = 100, message = "公司内部品号长度不能超过100个字符")
     @Schema(description = "公司内部品号")
-    private String internalProductNo;
+    private String internalMaterialNo;
+
+    @Size(max = 100, message = "客户品号长度不能超过100个字符")
+    @Schema(description = "客户品号")
+    private String customerMaterialNo;
 
     @Schema(description = "采购单位")
     private String purchaseUnit;
@@ -76,5 +85,18 @@ public class MaterialVo {
 
     @Schema(description = "备注")
     private String remark;
+
+    @Size(max = 100, message = "颜色长度不能超过100个字符")
+    @Schema(description = "颜色")
+    private String color;
+
+    @Schema(description = "特价")
+    private Boolean specialPrice;
+
+    @Schema(description = "状态")
+    private com.motiveschina.erp.domain.common.material.MaterialStatus status;
+
+    @Schema(description = "客户ID")
+    private Long customerId;
 }
 
