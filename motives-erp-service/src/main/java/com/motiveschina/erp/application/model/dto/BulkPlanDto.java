@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.domain.order.BulkPlanBudgetStatus;
-import com.motiveschina.erp.domain.order.BulkPlanMaterialStatus;
+import com.motiveschina.erp.domain.plan.bulk.BulkPlanBudgetStatus;
+import com.motiveschina.erp.domain.plan.bulk.BulkPlanMaterialStatus;
 import com.motiveschina.erp.domain.order.BulkPlanStatus;
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -56,14 +56,26 @@ public class BulkPlanDto {
     @Schema(description = "备注")
     private String remark;
 
+    @Schema(description = "按订单配置")
+    private Boolean configByOrder;
+
+    @Schema(description = "按颜色配置")
+    private Boolean configByColor;
+
+    @Schema(description = "按尺码配置")
+    private Boolean configBySize;
+
     @Schema(description = "尺码组", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<String> sizes;
+    private List<BulkPlanSizeDto> sizes;
 
     @Schema(description = "颜色组", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<String> colors;
+    private List<BulkPlanColorDto> colors;
 
     @Schema(description = "客户订单编号", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<String> customerOrderNos;
+    private List<BulkPlanCustomerOrderNoDto> customerOrderNos;
+
+    @Schema(description = "SKU列表", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<BulkPlanSkuDto> skus;
 
     @Schema(description = "待处理物料数量", accessMode = Schema.AccessMode.READ_ONLY)
     @Builder.Default

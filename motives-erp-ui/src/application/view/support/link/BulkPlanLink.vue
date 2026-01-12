@@ -1,6 +1,6 @@
 <template>
   <el-link type="primary" @click="handleOpenPlan">
-    <slot>{{ no }}</slot>
+    <slot>{{ display||no }}</slot>
   </el-link>
 </template>
 
@@ -11,6 +11,7 @@ import {SystemPages} from "@/application/common/const.ts";
 const props = defineProps<{
   id?: number;
   no?: string;
+  display?: string;
 }>()
 
 const router = useRouter();

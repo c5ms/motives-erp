@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.plan.material;
 
+import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.material.MaterialSource;
@@ -62,7 +63,10 @@ public class MaterialSchedule extends AbstractDomainRoot {
     private BigDecimal unitPrice;
 
     @Column(name = "schedule_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal quantity = BigDecimal.ZERO;
+    private BigDecimal scheduleQty = BigDecimal.ZERO;
+
+    @Column(name = "effective_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal effectiveQty = BigDecimal.ZERO;
 
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount = BigDecimal.ZERO;
@@ -100,6 +104,10 @@ public class MaterialSchedule extends AbstractDomainRoot {
     @JoinColumn(name = "receive_factory_id")
     private Factory receiveFactory;
 
+    // todo 目前系统无法判定用户是否超采
+    @Column(name = "is_overflow")
+    private boolean isOverflow = false;
+
     public static MaterialSchedule create(MaterialPlan plan, LocalDate deliveryDate) {
         var schedule = new MaterialSchedule();
         schedule.plan = plan;
@@ -108,8 +116,6 @@ public class MaterialSchedule extends AbstractDomainRoot {
         schedule.customer = plan.getCustomer();
         schedule.styleNo = plan.getStyleNo();
         schedule.deliveryDate = deliveryDate;
-        schedule.materialColor = plan.getMaterialColor();
-        schedule.materialSize = plan.getMaterialSize();
         schedule.purpose = plan.getPurpose();
         return schedule;
     }
@@ -125,8 +131,8 @@ public class MaterialSchedule extends AbstractDomainRoot {
         return this;
     }
 
-    public MaterialSchedule setQuantity(BigDecimal quantity) {
-        this.quantity = quantity != null ? quantity : BigDecimal.ZERO;
+    public MaterialSchedule setScheduleQty(BigDecimal quantity) {
+        this.scheduleQty = quantity != null ? quantity : BigDecimal.ZERO;
         this.tidy();
         return this;
     }
@@ -168,11 +174,16 @@ public class MaterialSchedule extends AbstractDomainRoot {
     }
 
     private void tidy() {
-        if (this.unitPrice != null && this.quantity != null) {
-            this.totalAmount = this.unitPrice.multiply(this.quantity).setScale(DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP);
+        if (null != this.scheduleQty && null != this.material) {
+            this.effectiveQty = this.scheduleQty.multiply(this.material.getConversionRate());
+        }
+
+        if (this.unitPrice != null && this.scheduleQty != null) {
+            this.totalAmount = this.unitPrice.multiply(this.scheduleQty).setScale(DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP);
         } else {
             this.totalAmount = BigDecimal.ZERO;
         }
+
     }
 
 }

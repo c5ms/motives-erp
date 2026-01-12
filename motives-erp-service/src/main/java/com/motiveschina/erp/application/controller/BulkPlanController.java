@@ -59,7 +59,7 @@ public class BulkPlanController {
                                          @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = bulkPlanService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements())
-            .map(bulkPlanConverter::toDto);
+            .map(bulkPlanConverter::toSimpleDto);
     }
 
     @Operation(summary = "添加订单")

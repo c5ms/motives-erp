@@ -18,9 +18,6 @@ public class BulkOrderBudgetDto {
     @Schema(description = "单件加工费")
     private BigDecimal processingFee;
 
-    @Schema(description = "单件物料费")
-    private BigDecimal materialFee;
-
     @Schema(description = "单件运输费")
     private BigDecimal shippingFee;
 
@@ -38,4 +35,10 @@ public class BulkOrderBudgetDto {
 
     @Schema(description = "gp")
     private BigDecimal gp;
+
+    @Schema(description = "面料费")
+    private BigDecimal fabricFee;
+
+    @Schema(description = "辅料费")
+    private BigDecimal accessoryFee;
 }

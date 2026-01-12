@@ -21,7 +21,5 @@ export default interface MaterialPlanDto {
   preparation?: MaterialPreparationVo;
   purpose?: string;
   purchaseCompleted?: boolean;
-  materialColor?: string;
-  materialSize?: string;
   items?: MaterialPlanItemDto[];
 }

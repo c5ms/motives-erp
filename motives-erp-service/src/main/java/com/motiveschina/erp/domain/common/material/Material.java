@@ -4,8 +4,6 @@ import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.ErrorCode;
-import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -80,14 +78,20 @@ public class Material extends AbstractDomainRoot {
     @Column(name = "width", length = 50)
     private String width;
 
-    @Column(name = "weight", precision = 18, scale = 8)
+    @Column(name = "weight",  precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal weight;
 
-    @Column(name = "conversion_rate", precision = 18, scale = 8)
-    private BigDecimal conversionRate;
+    @Column(name = "conversion_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal conversionRate=BigDecimal.ONE;
 
     @Column(name = "remark")
     private String remark;
+
+    @Column(name = "color", length = 100)
+    private String color;
+
+    @Column(name = "special_price", nullable = false)
+    private Boolean specialPrice = false;
 
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "material")
     private List<MaterialPrice> prices = new ArrayList<>();

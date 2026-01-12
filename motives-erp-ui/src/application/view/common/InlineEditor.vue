@@ -86,10 +86,9 @@ const formattedDisplay = computed(() => {
 </script>
 
 <template>
-  <div @dblclick="handleDblCLick" class="w-full space-x-1">
-
-    <template v-if="showInput">
-      <input class="app-inline-editor min-h-full  px-1"
+  <div @dblclick="handleDblCLick" class="space-x-1 w-full">
+    <div v-if="showInput" class="flex">
+      <input class="app-inline-editor min-h-full px-1 w-full"
              ref="input"
              :disabled="props.disabled"
              :value="props.display != null ? props.display : (props.modelValue != null ? String(props.modelValue) : '')"
@@ -98,16 +97,19 @@ const formattedDisplay = computed(() => {
              v-if="(props.type==='text'||props.type==='number') && !$slots.input"
              :type="props.type"
              :step="step"/>
-      <textarea class="app-inline-editor min-h-full px-1"
+      <textarea class="app-inline-editor min-h-full px-1 w-full"
                 ref="input"
-                rows="2"
+                rows="6"
                 :disabled="props.disabled"
                 :value="props.display||props.modelValue"
                 @input="e=>{handleInput((e.target as HTMLInputElement)?.value!)}"
                 @change="handleChange"
                 v-if="props.type==='textarea' && !$slots.input"/>
       <slot name="input"/>
-    </template>
+      <div class="ml-1">
+        <slot name="suffix"> {{ suffix }}</slot>
+      </div>
+    </div>
 
     <div v-if="!showInput"
          :title="formattedDisplay"
@@ -125,7 +127,7 @@ const formattedDisplay = computed(() => {
 @reference "tailwindcss";
 
 .app-inline-editor {
-  @apply w-full outline-none focus:bg-yellow-200 bg-yellow-50 resize-none  border border-gray-200 ;
+  @apply outline-none focus:bg-yellow-200 bg-yellow-50 resize-none  border border-gray-200 ;
 
   &:disabled {
     @apply bg-gray-100 line-through text-gray-300;
@@ -139,7 +141,7 @@ const formattedDisplay = computed(() => {
 }
 
 .app-inline-editor-display {
-  @apply  grow size-full;
+  @apply  grow size-full ;
 
   &.is-disabled {
     @apply line-through text-gray-300;

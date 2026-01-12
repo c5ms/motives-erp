@@ -1,4 +1,5 @@
 import type SupplierVo from "../vo/SupplierVo";
+import type CustomerVo from "../vo/CustomerVo";
 import type MaterialPriceDto from "./MaterialPriceDto";
 
 export default interface MaterialDto {
@@ -24,8 +25,11 @@ export default interface MaterialDto {
   weight?: number;
   conversionRate?: number;
   remark?: string;
+  color?: string;
+  specialPrice?: boolean;
   status?: string;
   supplier?: SupplierVo;
+  customer?: CustomerVo;
   prices?: MaterialPriceDto[];
 }
 

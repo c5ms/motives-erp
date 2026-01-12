@@ -1,11 +1,11 @@
-package com.motiveschina.erp.domain.order;
+package com.motiveschina.erp.domain.plan.bulk;
 
 import com.motiveschina.erp.framework.core.DomainEnum;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * 采购类型枚举
+ * 采购进展
  */
 @Getter
 @AllArgsConstructor

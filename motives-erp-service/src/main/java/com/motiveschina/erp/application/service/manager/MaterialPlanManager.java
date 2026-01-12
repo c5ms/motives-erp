@@ -1,6 +1,10 @@
 package com.motiveschina.erp.application.service.manager;
 
+import com.motiveschina.erp.domain.common.material.Material;
+import com.motiveschina.erp.domain.common.material.MaterialRepository;
 import com.motiveschina.erp.domain.order.*;
+import com.motiveschina.erp.domain.plan.bulk.BulkMaterial;
+import com.motiveschina.erp.domain.plan.bulk.BulkMaterialRepository;
 import com.motiveschina.erp.domain.plan.material.*;
 import com.motiveschina.erp.domain.purchase.PurchaseContract;
 import com.motiveschina.erp.domain.shared.utils.DomainUtils;
@@ -23,6 +27,7 @@ public class MaterialPlanManager {
     private final BulkMaterialRepository bulkMaterialRepository;
     private final MaterialPlanRepository materialPlanRepository;
     private final MaterialScheduleRepository materialScheduleRepository;
+    private final MaterialRepository materialRepository;
 
     public void createFor(MaterialPreparation preparation) {
         var customer = preparation.getCustomer();
@@ -49,8 +54,6 @@ public class MaterialPlanManager {
 
         for (var entry : itemGroup.entrySet()) {
             var planItems = entry.getValue();
-            var materialColor = entry.getKey().getMaterialColor();
-            var materialSize = entry.getKey().getMaterialSize();
             var material = planItems.get(0).getMaterial();
 
             var purpose = switch (preparation.getPurpose()) {
@@ -60,9 +63,8 @@ public class MaterialPlanManager {
 
             var plan = existingPlans.stream()
                 .filter(ep -> ep.getMaterial().hasTheSameId(material))
-                .filter(ep -> ep.isMatchColorAndSize(materialColor, materialSize))
                 .findFirst()
-                .orElseGet(() -> MaterialPlan.create(material, materialColor, materialSize))
+                .orElseGet(() -> MaterialPlan.create(material))
                 .forMaterialPreparation(preparation.getId(), purpose)
                 .setStyle(styleNo)
                 .setCustomer(customer)
@@ -78,7 +80,6 @@ public class MaterialPlanManager {
     }
 
     public void createFor(BulkMaterial bulkMaterial, BulkOrder order) {
-        var material = bulkMaterial.getMaterial();
         var customer = bulkMaterial.getPlan().getCustomer();
         var styleNo = bulkMaterial.getStyleNo();
 
@@ -103,13 +104,12 @@ public class MaterialPlanManager {
 
         for (var entry : itemGroup.entrySet()) {
             var items = entry.getValue();
-            var materialColor = entry.getKey().getMaterialColor();
-            var materialSize = entry.getKey().getMaterialSize();
+            var planMaterial = items.get(0).getMaterial();
 
             var plan = existingPlans.stream()
-                .filter(ep -> ep.isMatchColorAndSize(materialColor, materialSize))
+                .filter(ep -> ep.getMaterial().hasTheSameId(planMaterial))
                 .findFirst()
-                .orElseGet(() -> MaterialPlan.create(material, materialColor, materialSize))
+                .orElseGet(() -> MaterialPlan.create(planMaterial))
                 .forBulkOrder(order.getId(), bulkMaterial.getId())
                 .setStyle(styleNo)
                 .setCustomer(customer)
@@ -219,22 +219,40 @@ public class MaterialPlanManager {
         if (!bulkMaterial.canGenerateMaterialPlan()) {
             return null;
         }
+
+        var plan = bulkMaterial.getPlan();
+        Material material;
+
+        if (bulkMaterial.isSkuBased()) {
+            var itemSku = plan.createSku(bulkOrderItem);
+            if (itemSku.isEmpty()) {
+                return null;
+            }
+            var materialId = bulkMaterial.getMaterialBySku(itemSku.getCode());
+            if (materialId.isEmpty()) {
+                return null;
+            }
+            material = materialRepository.findById(materialId.get()).orElse(null);
+        } else {
+            material = bulkMaterial.getMaterial();
+        }
+        if (material == null) {
+            return null;
+        }
+
         var orderQuantity = bulkOrderItem.getTotalQuantity();
         if (orderQuantity == null || orderQuantity <= 0) {
             return null;
         }
-        var materialColor = bulkMaterial.getMaterialColorBy(bulkOrderItem).orElse(null);
-        var materialSize = bulkMaterial.getMaterialSizeBy(bulkOrderItem).orElse(null);
-        var materialConsumption = bulkMaterial.getConsumptionBy(bulkOrderItem);
+
+        var materialConsumption = bulkMaterial.getConsumptionBy(bulkOrderItem.getSize());
         var materialLossRate = bulkMaterial.getLossRate() != null ? bulkMaterial.getLossRate() : BigDecimal.ZERO;
         var demandQty = DomainUtils.calculateDemandQuantity(orderQuantity, materialConsumption, materialLossRate);
         if (demandQty.compareTo(BigDecimal.ZERO) <= 0) {
             return null;
         }
-        var material = bulkMaterial.getMaterial();
-        demandQty = demandQty.divide(material.getConversionRate(), 2, RoundingMode.HALF_UP);
         return MaterialPlanItem
-            .create(material, materialColor, materialSize, demandQty)
+            .create(material, demandQty)
             .setBulkOrderItemId(bulkOrderItem.getId())
             .setConsumptionAndLoss(materialConsumption, materialLossRate);
     }
@@ -243,14 +261,13 @@ public class MaterialPlanManager {
         if (item.getMaterial() == null) {
             return null;
         }
-        var quantity = item.getQuantity();
-        if (quantity == null || quantity.compareTo(BigDecimal.ZERO) <= 0) {
+        var demandQty = item.getQuantity();
+        if (demandQty == null || demandQty.compareTo(BigDecimal.ZERO) <= 0) {
             return null;
         }
         var material = item.getMaterial();
-        var demandQty = quantity.divide(material.getConversionRate(), 2, RoundingMode.HALF_UP);
         return MaterialPlanItem
-            .create(material, item.getColor(), item.getSize(), demandQty);
+            .create(material, demandQty);
     }
 
     private void removeInvalidMaterialPlan(MaterialPlan plan) {

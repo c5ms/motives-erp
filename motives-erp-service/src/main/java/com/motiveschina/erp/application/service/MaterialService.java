@@ -72,6 +72,8 @@ public class MaterialService {
         material.setWeight(dto.getWeight());
         material.setConversionRate(dto.getConversionRate());
         material.setRemark(dto.getRemark());
+        material.setColor(dto.getColor());
+        material.setSpecialPrice(dto.getSpecialPrice() != null ? dto.getSpecialPrice() : false);
 
         materialRepository.save(material);
         return material;

@@ -7,10 +7,10 @@ import com.motiveschina.erp.application.service.manager.MaterialPlanManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.order.*;
-import com.motiveschina.erp.domain.order.BulkOrder;
-import com.motiveschina.erp.domain.order.BulkOrderBudget;
-import com.motiveschina.erp.domain.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.order.BulkOrderStatus;
+import com.motiveschina.erp.domain.plan.bulk.BulkMaterial;
+import com.motiveschina.erp.domain.plan.bulk.BulkPlan;
+import com.motiveschina.erp.domain.plan.bulk.BulkPlanFilter;
+import com.motiveschina.erp.domain.plan.bulk.BulkPlanRepository;
 import com.motiveschina.erp.domain.plan.material.MaterialPlan;
 import com.motiveschina.erp.domain.plan.material.MaterialPlanRepository;
 import com.motiveschina.erp.domain.plan.material.MaterialScheduleRepository;
@@ -47,6 +47,9 @@ public class BulkPlanService {
         plan.setCustomer(customer);
         plan.setName(dto.getName());
         plan.setRemark(dto.getRemark());
+        plan.setConfigByOrder(dto.getConfigByOrder() != null && dto.getConfigByOrder());
+        plan.setConfigByColor(dto.getConfigByColor() != null && dto.getConfigByColor());
+        plan.setConfigBySize(dto.getConfigBySize() != null && dto.getConfigBySize());
 
         if (plan.isNew()) {
             plan.setNo(ServiceUtils.nextNo(NoType.SALES_ORDER_PLAN));
@@ -54,13 +57,14 @@ public class BulkPlanService {
             plan.setStatus(BulkPlanStatus.DRAFT);
         }
 
+        plan.tidy();
         return bulkPlanRepository.save(plan);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var plan = bulkPlanRepository.require(id);
-        AssertionUtils.must(plan.getStatus() == BulkPlanStatus.DRAFT, BulkPlan.INVALID_STATUS);
+        AssertionUtils.must(plan.getStatus() == BulkPlanStatus.DRAFT, "非草稿状态不允许删除");
         bulkPlanRepository.delete(plan);
     }
 
@@ -101,6 +105,7 @@ public class BulkPlanService {
         var plan = bulkPlanRepository.require(planId);
         var addedOrders = bulkOrderRepository.findAllById(orderIds);
         plan.boundOrders(addedOrders);
+        plan.tidy();
         bulkPlanRepository.save(plan);
         return plan;
     }
@@ -117,6 +122,7 @@ public class BulkPlanService {
             plan.unboundOrder(order.getId());
         }
 
+        plan.tidy();
         bulkPlanRepository.save(plan);
         return plan;
     }
@@ -136,21 +142,20 @@ public class BulkPlanService {
     @Transactional(rollbackFor = Exception.class)
     public void saveBudgets(Long planId, List<BudgetSaveCommand> commands) {
         var plan = bulkPlanRepository.require(planId);
-
         for (BudgetSaveCommand command : commands) {
-            var bulkOrder = plan.findBoundOrder(command.getBulkOrderId()).orElseThrow(BulkPlan.NO_SUCH_ORDER::toException);
-            var budgetDto = command.getBudget();
-            var budget = BulkOrderBudget.builder()
-                .managementFee(budgetDto.getManagementFee())
-                .materialFee(budgetDto.getMaterialFee())
-                .otherFee(budgetDto.getOtherFee())
-                .processingFee(budgetDto.getProcessingFee())
-                .shippingFee(budgetDto.getShippingFee())
-                .unitPrice(bulkOrder.getUnitPrice())
-                .build();
-            bulkOrder.applyBudget(budget);
-            bulkOrder.tidyState();
-            bulkOrderRepository.save(bulkOrder);
+            plan.findBoundOrder(command.getBulkOrderId()).ifPresent(bulkOrder -> {
+                var budgetDto = command.getBudget();
+                var budget = BulkOrderBudget.builder()
+                    .managementFee(budgetDto.getManagementFee())
+                    .otherFee(budgetDto.getOtherFee())
+                    .processingFee(budgetDto.getProcessingFee())
+                    .shippingFee(budgetDto.getShippingFee())
+                    .unitPrice(bulkOrder.getUnitPrice())
+                    .build();
+                bulkOrder.applyBudget(budget);
+                bulkOrder.tidyState();
+                bulkOrderRepository.save(bulkOrder);
+            });
         }
         plan.tidyBudgetStatus();
         bulkPlanRepository.save(plan);

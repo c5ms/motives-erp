@@ -35,6 +35,7 @@ export default interface BulkOrderDto {
   season?: string;
   incoterms?: string;
   paymentMethod?: string;
+  mainFabric?: string;
   status?: string;
   scheduleStatus?: string;
   quotationStatus?: string;

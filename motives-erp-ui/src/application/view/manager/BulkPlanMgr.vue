@@ -35,8 +35,16 @@
           <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkPlanMaterialStatus)" align="center" label="物料" prop="materialPlanStatus" width="80"/>
           <el-table-column label="客户" prop="customer.shortName" width="100"/>
           <el-table-column label="款号" prop="styleNo" width="100"/>
-          <el-table-column :formatter="appGridFormatter.array()" label="客户订单" prop="customerOrderNos"/>
-          <el-table-column :formatter="appGridFormatter.array()" label="颜色" prop="colors"/>
+          <el-table-column label="客户订单" prop="customerOrderNos" v-slot="{row}">
+            <div class="flex flex-wrap gap-1">
+              <app-tag v-for="(no) in row.customerOrderNos" :key="no.customerOrderNo" >{{ no.customerOrderNo }}</app-tag>
+            </div>
+          </el-table-column>
+          <el-table-column label="颜色" prop="colors" v-slot="{row}">
+            <div class="flex flex-wrap gap-1">
+              <app-tag v-for="(color) in row.colors" :key="color.color" >{{ color.color }}</app-tag>
+            </div>
+          </el-table-column>
           <el-table-column v-slot="{row}" label="采购进度" width="100">
             <progress-line :total="row.materialDemandCount || 0" :value="row.materialCompletedCount || 0"/>
           </el-table-column>
@@ -107,6 +115,7 @@ import BulkPlanService from "@/application/service/BulkPlanService.ts";
 import BulkPlanStatus from "@/application/model/enums/BulkPlanStatus.ts";
 import type BulkMaterialDto from "@/application/model/dto/BulkMaterialDto.ts";
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
+import AppTag from "@/framework/component/AppTag.vue";
 
 const planGrid = useDataGrid<BulkPlanDto>();
 const planGridQuery = useDataGridParams<BulkPlanQuery>()

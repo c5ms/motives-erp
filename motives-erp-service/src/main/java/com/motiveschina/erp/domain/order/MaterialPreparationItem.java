@@ -45,18 +45,6 @@ public class MaterialPreparationItem extends AbstractDomainRoot {
     private Supplier supplier;
 
     /**
-     * 统配颜色
-     */
-    @Column(name = "color", length = 50)
-    private String color;
-
-    /**
-     * 统配尺码
-     */
-    @Column(name = "size", length = 50)
-    private String size;
-
-    /**
      * 数量
      */
     @Column(name = "quantity", nullable = false, precision = 18, scale = 8)

@@ -22,11 +22,6 @@ public class BulkOrderBudget {
     private BigDecimal processingFee = BigDecimal.ZERO;
 
     /**
-     * 单件物料费
-     */
-    private BigDecimal materialFee = BigDecimal.ZERO;
-
-    /**
      * 单件运输费
      */
     private BigDecimal shippingFee = BigDecimal.ZERO;
@@ -56,33 +51,47 @@ public class BulkOrderBudget {
      */
     private BigDecimal unitPrice = BigDecimal.ZERO;
 
+    /**
+     * 面料费
+     */
+    private BigDecimal fabricFee = BigDecimal.ZERO;
+
+    /**
+     * 辅料费
+     */
+    private BigDecimal accessoryFee = BigDecimal.ZERO;
+
     public static BulkOrderBudget empty() {
         return BulkOrderBudget.builder().build();
     }
 
     @Builder
     public static BulkOrderBudget of(BigDecimal processingFee,
-                                     BigDecimal materialFee,
                                      BigDecimal shippingFee,
                                      BigDecimal managementFee,
                                      BigDecimal otherFee,
-                                     BigDecimal unitPrice) {
+                                     BigDecimal unitPrice,
+                                     BigDecimal fabricFee,
+                                     BigDecimal accessoryFee) {
 
         var budget = new BulkOrderBudget();
         budget.setProcessingFee(processingFee);
-        budget.setMaterialFee(materialFee);
         budget.setShippingFee(shippingFee);
         budget.setManagementFee(managementFee);
         budget.setOtherFee(otherFee);
         budget.setUnitPrice(unitPrice);
+        budget.setFabricFee(fabricFee);
+        budget.setAccessoryFee(accessoryFee);
 
         // 计算总成本
-        budget.totalFee = BigDecimal.ZERO;
-        budget.totalFee = budget.totalFee.add(processingFee == null ? BigDecimal.ZERO : processingFee);
-        budget.totalFee = budget.totalFee.add(materialFee == null ? BigDecimal.ZERO : materialFee);
-        budget.totalFee = budget.totalFee.add(shippingFee == null ? BigDecimal.ZERO : shippingFee);
-        budget.totalFee = budget.totalFee.add(managementFee == null ? BigDecimal.ZERO : managementFee);
-        budget.totalFee = budget.totalFee.add(otherFee == null ? BigDecimal.ZERO : otherFee);
+        budget.totalFee = NumberUtil.add(
+            budget.fabricFee,
+            budget.accessoryFee,
+            budget.processingFee,
+            budget.shippingFee,
+            budget.managementFee,
+            budget.otherFee
+        );
 
         // 计算毛利率
         // todo 创建预算的时候给定的单价不应该允许 null或者小于0？
@@ -99,7 +108,6 @@ public class BulkOrderBudget {
         return !Objects.equals(this.totalFee, BigDecimal.ZERO) &&
                !Objects.equals(this.gp, BigDecimal.ZERO) &&
                !Objects.equals(this.processingFee, BigDecimal.ZERO) &&
-               !Objects.equals(this.materialFee, BigDecimal.ZERO) &&
                !Objects.equals(this.shippingFee, BigDecimal.ZERO) &&
                !Objects.equals(this.managementFee, BigDecimal.ZERO) &&
                !Objects.equals(this.otherFee, BigDecimal.ZERO) &&

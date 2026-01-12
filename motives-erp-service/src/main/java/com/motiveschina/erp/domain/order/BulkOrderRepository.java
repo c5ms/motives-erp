@@ -11,7 +11,7 @@ import java.util.List;
 @Repository
 public interface BulkOrderRepository extends DomainRepository<BulkOrder, Long> {
 
-    @Query("SELECT s FROM BulkOrder s WHERE s.bulkPlanId IS NULL AND s.customer.id = :customerId AND s.status IN :statuses AND (:styleNo IS NULL OR s.styleNo = :styleNo)")
+    @Query("SELECT s FROM BulkOrder s WHERE  s.customer.id = :customerId AND s.status IN :statuses AND (:styleNo IS NULL OR s.styleNo = :styleNo)")
     List<BulkOrder> findOrdersForCustomer(@Param("customerId") Long customerId, @Param("styleNo") String styleNo, @Param("statuses") List<BulkOrderStatus> statuses);
 
     @Query("SELECT s FROM BulkOrder s WHERE s.no = :no")

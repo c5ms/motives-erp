@@ -49,7 +49,7 @@
                 <span v-else>{{ contractDetail.data.taxRate != null ? utils.formatter.number(contractDetail.data.taxRate, {digits: 2}) + '%' : '-' }}</span>
               </el-form-item>
               <el-form-item label="币种" prop="currency">
-                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种" clearable/>
+                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种" clearable  :disabled="!!contractDetail.data?.id"/>
                 <app-dict-render v-else :dictionary="bizDictionary.Currency" :value="contractDetail.data.currency"/>
               </el-form-item>
               <el-form-item label="物料大类" prop="materialCategory" :rules="[{required:true,message:'物料大类必填'}]">

@@ -78,8 +78,6 @@ public class MaterialPreparationConverter {
             .material(materialConverter.toVo(item.getMaterial() != null ? item.getMaterial().getId() : null).orElse(null))
             .supplierId(item.getSupplier() != null ? item.getSupplier().getId() : null)
             .supplier(supplierConverter.toVo(item.getSupplier() != null ? item.getSupplier().getId() : null).orElse(null))
-            .color(item.getColor())
-            .size(item.getSize())
             .quantity(item.getQuantity())
             .remark(item.getRemark())
             .build();

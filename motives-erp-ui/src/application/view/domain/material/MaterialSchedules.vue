@@ -1,38 +1,48 @@
 <template>
   <app-panel title="采购计划" :icon="List" :isLoading="isLoading">
     <template #buttons>
-      <!--      <el-button :icon="Plus" @click="handleCreate" :disabled="plan.purchaseCompleted" type="primary" v-if="!plan.purchaseCompleted">新增</el-button>-->
       <el-button :icon="Refresh" :loading="isLoading" @click="querySchedules()" type="primary"/>
     </template>
-    <el-table row-key="id" border :data="schedules" highlight-current-row show-overflow-tooltip native-scrollbar>
+    <el-table row-key="id" border :data="schedules" highlight-current-row show-overflow-tooltip native-scrollbar cell-class-name="app-rich-cell">
       <el-table-column label="#" prop="id" width="60" align="center"/>
       <el-table-column label="供应商" min-width="200" prop="supplier" v-slot="{row}">
         <supplier-cell v-if="row.supplier" :supplier="row.supplier"/>
       </el-table-column>
-      <el-table-column label="物料" min-width="200" prop="material" v-slot="{row}">
-        <material-cell v-if="row.material" :material="row.material"/>
+      <el-table-column v-slot="{row}" label="物料" min-width="300">
+        <div class="grid grid-cols-2">
+          <material-cell :material="row.material" show-header show-color show-spec />
+          <material-cell :material="row.material" show-supplier-material-no show-price show-composition/>
+        </div>
       </el-table-column>
-      <el-table-column label="采购交期" width="100" prop="deliveryDate"/>
-      <el-table-column label="采购币种" width="80" align="center" prop="currency" v-slot="{row}">
-        <app-dict-render :dictionary="bizDictionary.Currency" :value="row.currency"/>
+      <el-table-column label="收料厂" min-width="200" prop="receiveFactory" v-slot="{row}">
+        <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory"/>
+        <span class="text-xs text-gray-500">{{ row.deliveryDate }}</span>
       </el-table-column>
-      <el-table-column label="采购数量" width="130" align="right" prop="quantity" v-slot="{row}">
-        <span class="font-semibold text-orange-600">{{ utils.formatter.number(row.quantity) || 0 }}</span>
-      </el-table-column>
-      <el-table-column label="采购单价" width="100" align="right" prop="unitPrice" v-slot="{row}">
-        <span class="font-semibold text-orange-600">{{ row.unitPrice ? formatMoney(row.unitPrice, row.currency) : '-' }}</span>
-      </el-table-column>
-      <el-table-column label="采购金额" width="100" align="right" prop="totalAmount" v-slot="{row}">
-        <span class="font-bold text-orange-600">{{ row.totalAmount ? formatMoney(row.totalAmount, row.currency) : '-' }}</span>
+      <el-table-column label="数量/价格" width="180" v-slot="{row}">
+        <div>
+          <div class="font-semibold">
+            {{ utils.formatter.number(row.scheduleQty, {digits: 2}) || '' }}
+            {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
+          </div>
+          <div class="text-xs text-orange-500">
+            <span>单价：</span>
+            {{ row.unitPrice ? formatMoney(row.unitPrice, row.currency) : '' }}
+            {{ BizDictionary.Currency.findLabel(row.currency) || row.currency || '' }}
+            /
+            {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
+          </div>
+          <div class="text-xs text-orange-500 ">
+            <span>共计：</span>
+            {{ row.totalAmount ? formatMoney(row.totalAmount, row.currency) : '' }}
+            {{ BizDictionary.Currency.findLabel(row.currency) || row.currency || '' }}
+          </div>
+        </div>
       </el-table-column>
       <el-table-column label="状态" width="100" align="center" prop="status" v-slot="{row}">
         <app-dict-render :dictionary="SysDictionary.MaterialScheduleStatus" :value="row.status"/>
       </el-table-column>
       <el-table-column label="合同编号" prop="contract.no" width="140" v-slot="{row}">
         <purchase-contract-link v-if="row.contractId" :contract-id="row.contractId" :contract-no="row.contract?.no"/>
-      </el-table-column>
-      <el-table-column label="收料工厂" min-width="200" prop="receiveFactory" v-slot="{row}">
-        <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory"/>
       </el-table-column>
       <el-table-column label="备注" min-width="150" align="left" prop="remark" v-slot="{row}">
         <span class="text-gray-600">{{ row.remark || '-' }}</span>
@@ -60,7 +70,7 @@ import type MaterialScheduleDto from "@/application/model/dto/MaterialScheduleDt
 import type MaterialPlanDto from "@/application/model/dto/MaterialPlanDto.ts";
 import {onMounted, ref, watch} from "vue";
 import Notifier from "@/framework/util/Notifier.ts";
-import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import materialPlanApi from "@/application/api/materialPlanApi.ts";
 import utils from "@/framework/util/Utils.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
@@ -105,22 +115,6 @@ const querySchedules = async () => {
   }
 };
 
-const handleCreate = () => {
-  if (props.plan.purchaseCompleted) {
-    Notifier.messageWarning('该物料计划已完成，不允许新增采购计划');
-    return;
-  }
-  scheduleEditor.edit({
-    planId: props.plan.id,
-    materialId: props.plan.material?.id,
-    material: props.plan.material,
-    quantity: props.plan.pendingQty || 0,
-    deliveryDate: undefined,
-    remark: undefined,
-    receiveFactoryId: undefined
-  });
-};
-
 const handleEdit = (schedule: MaterialScheduleDto) => {
   if (props.plan.purchaseCompleted) {
     Notifier.messageWarning('该物料计划已完成，不允许编辑采购计划');
@@ -146,7 +140,7 @@ const handleCopy = (schedule: MaterialScheduleDto) => {
     planId: props.plan.id,
     materialId: schedule.materialId || schedule.material?.id,
     material: schedule.material,
-    quantity: props.plan.pendingQty || 0,
+    scheduleQty: props.plan.pendingQty || 0,
     deliveryDate: schedule.deliveryDate,
     remark: schedule.remark,
     currency: schedule.currency,

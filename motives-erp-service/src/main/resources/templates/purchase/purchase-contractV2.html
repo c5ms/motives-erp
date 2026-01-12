@@ -165,7 +165,7 @@
             <th:block th:with="aggregatedDetails=${model.contractEntries}">
                 <tr th:each="detail : ${aggregatedDetails}">
                     <td th:text="${detail.material != null ? (detail.material.invoiceName != null and !#strings.isEmpty(detail.material.invoiceName) ? detail.material.invoiceName : detail.material.name) : '-'}">-</td>
-                    <td th:text="${detail.material != null and detail.material.supplierProductNo != null ? detail.material.supplierProductNo : '-'}">-</td>
+                    <td th:text="${detail.material != null and detail.material.supplierMaterialNo != null ? detail.material.supplierMaterialNo : '-'}">-</td>
                     <td th:text="${detail.materialColor != null and !#strings.isEmpty(detail.materialColor) ? detail.materialColor : '-'}">-</td>
                     <td th:text="${detail.materialSize != null and !#strings.isEmpty(detail.materialSize) ? detail.materialSize : '-'}">-</td>
                     <td th:text="${detail.material != null and detail.material.composition != null ? detail.material.composition : '-'}">-</td>
