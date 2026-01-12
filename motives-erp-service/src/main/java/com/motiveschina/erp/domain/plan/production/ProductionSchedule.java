@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.plan.production;
 
+import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Factory;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import jakarta.persistence.*;
@@ -46,6 +47,13 @@ public class ProductionSchedule {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "factory_id", nullable = false)
     private Factory factory;
+
+    /**
+     * 客户
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id", nullable = false)
+    private Customer customer;
 
     /**
      * 总排产数量
@@ -150,6 +158,7 @@ public class ProductionSchedule {
         var schedule = new ProductionSchedule();
         schedule.plan = plan;
         schedule.bulkOrderId = plan.getBulkOrderId();
+        schedule.customer = plan.getCustomer();
         schedule.factory = factory;
         schedule.setItems(new ArrayList<>());
         return schedule;
@@ -179,6 +188,7 @@ public class ProductionSchedule {
     public ProductionSchedule withPlan(ProductionPlan plan) {
         this.plan = plan;
         this.bulkOrderId = plan.getBulkOrderId();
+        this.customer = plan.getCustomer();
         return this;
     }
 
