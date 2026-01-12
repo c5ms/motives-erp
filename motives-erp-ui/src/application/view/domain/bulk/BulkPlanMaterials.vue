@@ -152,9 +152,9 @@
       <el-table-column label="操作" width="120" align="center" v-slot="{row}" fixed="right" v-if="!BulkPlanService.isClosed(props.plan)">
         <app-array-editor-state :item="row"/>
         <div>&nbsp;</div>
-        <el-button-group v-if="!isAnyEditing">
-          <el-button type="success" :icon="CheckOne" @click="handleConfirmMaterial(row)" :loading="loading.isLoading" :disabled="!BulkMaterialService.canSubmit(row.item)"/>
-          <el-button type="warning" :icon="CloseOne" @click="handleRevokeMaterial(row)" :loading="loading.isLoading" :disabled="!BulkMaterialService.canRevoke(row.item)"/>
+        <el-button-group >
+          <el-button type="success" :icon="CheckOne" @click="handleConfirmMaterial(row)" :loading="loading.isLoading" :disabled="!BulkMaterialService.canSubmit(row.item)" v-if="!isAnyEditing"/>
+          <el-button type="warning" :icon="CloseOne" @click="handleRevokeMaterial(row)" :loading="loading.isLoading" :disabled="!BulkMaterialService.canRevoke(row.item)" v-if="!isAnyEditing"/>
           <el-button type="danger" :icon="Delete" @click="handleDeleteMaterial(row)" :disabled="!BulkMaterialService.canDelete(row.item)"/>
         </el-button-group>
       </el-table-column>

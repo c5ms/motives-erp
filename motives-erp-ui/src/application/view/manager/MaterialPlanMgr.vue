@@ -202,7 +202,7 @@ const handlePurchase = (row: MaterialPlanDto) => {
     planId: row.id,
     materialId: row.material?.id,
     material: row.material,
-    scheduleQty: XEUtils.ceil(XEUtils.divide(row.pendingQty||0, row.material?.conversionRate||1)),
+    scheduleQty: XEUtils.divide(row.pendingQty||0, row.material?.conversionRate||1),
     deliveryDate: undefined,
     remark: undefined,
     currency: row.material?.purchaseCurrency,
