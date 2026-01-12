@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
+import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.domain.plan.production.ProductionScheduleContractStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -35,6 +36,12 @@ public class ProductionScheduleDto {
 
     @Schema(description = "工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
     private FactoryVo factory;
+
+    @Schema(description = "客户ID")
+    private Long customerId;
+
+    @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CustomerVo customer;
 
     @Schema(description = "订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;

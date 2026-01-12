@@ -1,6 +1,7 @@
 import type ProductionScheduleItemDto from "@/application/model/dto/ProductionScheduleItemDto.ts";
 import type FactoryVo from "@/application/model/vo/FactoryVo.ts";
 import type BulkOrderVo from "@/application/model/vo/BulkOrderVo.ts";
+import type CustomerVo from "@/application/model/vo/CustomerVo.ts";
 
 export default interface ProductionScheduleDto {
   id?: number;
@@ -8,6 +9,8 @@ export default interface ProductionScheduleDto {
   bulkOrderId?: number;
   factoryId?: number;
   factory?: FactoryVo;
+  customerId?: number;
+  customer?: CustomerVo;
   bulkOrder?: BulkOrderVo;
   quantity?: number;
   produced?: number;

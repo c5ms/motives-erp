@@ -39,6 +39,7 @@ public class ProductionScheduleConverter {
             return null;
         }
         var factoryConverter = SpringUtil.getBean(FactoryConverter.class);
+        var customerConverter = SpringUtil.getBean(CustomerConverter.class);
         var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
         var produced = calculateProduced(schedule.getId());
         return ProductionScheduleDto.builder()
@@ -47,6 +48,8 @@ public class ProductionScheduleConverter {
             .bulkOrderId(schedule.getBulkOrderId())
             .factoryId(schedule.getFactory() != null ? schedule.getFactory().getId() : null)
             .factory(factoryConverter.toVo(schedule.getFactory() != null ? schedule.getFactory().getId() : null).orElse(null))
+            .customerId(schedule.getCustomer() != null ? schedule.getCustomer().getId() : null)
+            .customer(customerConverter.toVo(schedule.getCustomer() != null ? schedule.getCustomer().getId() : null).orElse(null))
             .bulkOrder(bulkOrderConverter.toVo(schedule.getBulkOrderId()).orElse(null))
             .quantity(schedule.getQuantity())
             .produced(produced)
