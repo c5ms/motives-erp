@@ -69,7 +69,6 @@ public class DingUserService {
         var users = new ArrayList<DingUser>();
 
         while (true) {
-            // do we need processing theme with multiple thread?
             for (OapiV2UserListResponse.ListUserResponse listUserResponse : resp.getList()) {
                 OapiV2UserGetResponse.UserGetResponse tplRsp = new OapiV2UserGetResponse.UserGetResponse();
                 BeanUtils.copyProperties(listUserResponse, tplRsp);

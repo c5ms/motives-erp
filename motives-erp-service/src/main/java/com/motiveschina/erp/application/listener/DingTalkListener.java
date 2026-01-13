@@ -47,7 +47,7 @@ public class DingTalkListener implements CommandLineRunner {
                         //处理事件
                         DingApproval dingApproval = new DingApproval();
                         dingApproval.setProcessInstanceId(bizData.getString("processInstanceId"));
-                        approvalManager.refreshFromProcessInstance(dingApproval);
+                        approvalManager.refreshReview(dingApproval);
                         //消费成功
                         return EventAckStatus.SUCCESS;
                     } catch (Exception e) {

@@ -1,19 +1,13 @@
 package com.motiveschina.erp.application.service.handler;
 import com.motiveschina.erp.domain.approval.DingApproval;
+import com.motiveschina.erp.domain.common.user.DingUser;
+import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 
-/**
- * 钉钉审批结果处理策略接口
- * 根据 DingApprovalBasicInfo.name 选择不同实现
- */
+import java.util.Optional;
+
 public interface ApprovalHandler {
 
-    /**
-     * 是否支持当前审批名称
-     */
-    boolean support(String approvalName);
+    Optional<DingApproval> startReview(AbstractDomainRoot domain , DingUser user);
 
-    /**
-     * 处理审批结果
-     */
     void approvalResult(DingApproval approval);
 }

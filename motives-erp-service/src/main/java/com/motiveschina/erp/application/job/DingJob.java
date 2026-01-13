@@ -28,7 +28,7 @@ public class DingJob {
             for (DingApproval approval : runningApprovals) {
                 if (StringUtils.isNotBlank(approval.getProcessInstanceId())) {
                     try {
-                        approvalManager.refreshFromProcessInstance(approval);
+                        approvalManager.refreshReview(approval);
                         log.info("成功刷新审批，processInstanceId={}", approval.getProcessInstanceId());
                     } catch (Exception e) {
                         log.error("刷新审批失败，processInstanceId={}", approval.getProcessInstanceId(), e);
@@ -40,5 +40,4 @@ public class DingJob {
             log.error("刷新钉钉审批失败", e);
         }
     }
-
 }

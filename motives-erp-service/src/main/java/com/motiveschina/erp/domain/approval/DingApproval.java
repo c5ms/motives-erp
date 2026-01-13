@@ -11,7 +11,9 @@ import lombok.experimental.FieldNameConstants;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Entity
 @Table(name = "ding_approval")
@@ -32,6 +34,8 @@ public class DingApproval extends AbstractDomainRoot {
     @Convert(converter = DingApprovalBasicInfoConverter.class)
     @Column(name = "basic_info", columnDefinition = "JSON")
     private DingApprovalBasicInfo basicInfo = new DingApprovalBasicInfo();
+
+//    private Map<String, String> attributes= new HashMap<>();
 
     /**
      * 钉钉审批号

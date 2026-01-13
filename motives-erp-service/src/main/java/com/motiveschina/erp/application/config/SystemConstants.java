@@ -23,4 +23,8 @@ public final class SystemConstants {
     public final static String DICTIONARY_INCOTERMS = "Incoterms";
     public final static String DICTIONARY_MATERIAL_UNIT = "MaterialUnit";
 
+
+    //CacheStore
+    public final static String CACHE_BIZ_DICTIONARY = "CACHE_BIZ_DICTIONARY";
+
 }

@@ -161,7 +161,7 @@ public class PurchaseContractService {
     public PurchaseContract review(Long id)  {
         var contract = purchaseContractRepository.require(id);
         contract.review();
-        approvalManager.startPurchaseProcessInstance(contract);
+        approvalManager.startReview(contract);
         purchaseContractRepository.save(contract);
         return contract;
     }

@@ -5,7 +5,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class DingApprovalProcess {
+public class DingApprovalCode {
 
     private String purchase;
 

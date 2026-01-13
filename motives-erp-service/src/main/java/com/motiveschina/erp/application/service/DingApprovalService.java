@@ -7,7 +7,6 @@ import com.motiveschina.erp.application.model.command.DingApprovalSaveCommand;
 import com.motiveschina.erp.application.model.query.DingApprovalQuery;
 import com.motiveschina.erp.application.service.support.DingClient;
 import com.motiveschina.erp.domain.approval.DingApproval;
-import com.motiveschina.erp.domain.approval.DingApprovalConstant;
 import com.motiveschina.erp.domain.approval.DingApprovalField;
 import com.motiveschina.erp.domain.approval.DingApprovalFilter;
 import com.motiveschina.erp.domain.approval.DingApprovalStatus;
@@ -157,10 +156,8 @@ public class DingApprovalService {
             var component = new OapiProcessinstanceCreateRequest.FormComponentValueVo();
             component.setName(fieldName);
             component.setValue(fieldValue);
-
             formComponentValues.add(component);
         }
-
         return formComponentValues;
     }
 
@@ -441,27 +438,7 @@ public class DingApprovalService {
     }
         approval.setOperations(operationRecords);
         approval.setCreateAt(new Timestamp(processInstance.getCreateTime().getTime()).toLocalDateTime());
-        handleApprovalResult(approval);
         dingApprovalRepository.save(approval);
   }
-
-    private void handleApprovalResult(DingApproval approval) {
-        if (DingApprovalStatus.COMPLETED == approval.getStatus() || DingApprovalStatus.TERMINATED == approval.getStatus()) {
-            String approvalName = approval.getBasicInfo() != null ? approval.getBasicInfo().getName() : null;
-            if (StringUtils.isNotBlank(approvalName)) {
-                if (DingApprovalConstant.PURCHASE_CONTRACT.equals(approvalName)) {
-                    handlePurchaseContractApprovalResult(approval);
-                } else if (DingApprovalConstant.PRODUCTION_CONTRACT.equals(approvalName)) {
-                    handleProductionContractApprovalResult(approval);
-                }
-            }
-        }
-    }
-
-    private void handlePurchaseContractApprovalResult(DingApproval approval) {
-    }
-
-    private void handleProductionContractApprovalResult(DingApproval approval) {
-    }
 }
 
