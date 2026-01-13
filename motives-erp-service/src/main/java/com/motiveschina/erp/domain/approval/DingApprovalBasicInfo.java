@@ -10,6 +10,11 @@ import lombok.experimental.FieldNameConstants;
 public class DingApprovalBasicInfo {
 
     /**
+     * 业务ID
+     */
+    private Long id;
+
+    /**
      * 合同号
      */
     private String contractNo;

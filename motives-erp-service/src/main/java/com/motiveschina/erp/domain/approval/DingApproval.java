@@ -35,8 +35,6 @@ public class DingApproval extends AbstractDomainRoot {
     @Column(name = "basic_info", columnDefinition = "JSON")
     private DingApprovalBasicInfo basicInfo = new DingApprovalBasicInfo();
 
-//    private Map<String, String> attributes= new HashMap<>();
-
     /**
      * 钉钉审批号
      */

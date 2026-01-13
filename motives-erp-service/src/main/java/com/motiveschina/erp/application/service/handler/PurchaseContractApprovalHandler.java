@@ -58,7 +58,7 @@ public class PurchaseContractApprovalHandler implements ApprovalHandler {
     public Optional<DingApproval> startReview(AbstractDomainRoot domain, DingUser user) {
         if (domain instanceof PurchaseContract contract) {
             var formComponentValues = new ArrayList<OapiProcessinstanceCreateRequest.FormComponentValueVo>();
-            var processCode = dingProperties.getApprovalCode().getPurchase();
+            var processCode = dingProperties.getCode().getPurchase();
             String title ="客户"+ contract.getCustomer().getShortName() +
                 "&" +
                 contract.getSupplier().getShortName() +
@@ -77,6 +77,7 @@ public class PurchaseContractApprovalHandler implements ApprovalHandler {
             dingApproval.setTitle(title);
             dingApproval.setOriginatorUserId(user.getUserId());
             dingApproval.setStatus(DingApprovalStatus.RUNNING);
+            dingApproval.getBasicInfo().setId(contract.getId());
             dingApproval.getBasicInfo().setContractNo(contract.getNo().toString());
             dingApproval.getBasicInfo().setName(PURCHASE_CONTRACT);
             //发起钉钉审批
@@ -112,10 +113,9 @@ public class PurchaseContractApprovalHandler implements ApprovalHandler {
     public void approvalResult(DingApproval approval) {
        if(PURCHASE_CONTRACT.equals(approval.getBasicInfo().getName())){
            try {
-               String contractNo = approval.getBasicInfo().getContractNo();
-               PurchaseContract contract = purchaseContractRepository.findByNo(contractNo);
+               PurchaseContract contract = purchaseContractRepository.require(approval.getBasicInfo().getId());
                if (contract == null) {
-                   log.info("采购合同审批结果处理失败，未找到合同, contractNo: {}, approvalId: {}", contractNo, approval.getId());
+                   log.info("采购合同审批结果处理失败，未找到合同, contractNo: {}, approvalId: {}", approval.getBasicInfo().getId(), approval.getId());
                    return;
                }
                if (PurchaseContractStatus.REVIEW == contract.getStatus()) {

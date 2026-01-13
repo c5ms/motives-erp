@@ -7,6 +7,5 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface PurchaseContractRepository extends DomainRepository<PurchaseContract, Long> {
 
-    PurchaseContract findByNo(String contractNo);
 }
 

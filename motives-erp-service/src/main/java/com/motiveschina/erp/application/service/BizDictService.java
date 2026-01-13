@@ -5,6 +5,7 @@ import com.motiveschina.erp.application.model.dto.BizDictDto;
 import com.motiveschina.erp.domain.common.dictionary.BizDict;
 import com.motiveschina.erp.domain.common.dictionary.BizDictRepository;
 import com.motiveschina.erp.domain.common.dictionary.BizDictStatus;
+import com.motiveschina.erp.framework.dict.DictionaryReader;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -19,6 +20,7 @@ import java.util.Optional;
 public class BizDictService {
 
     private final BizDictRepository bizDictRepository;
+    private final DictionaryReader dictionaryReader;
 
     @Transactional(rollbackFor = Exception.class)
     public BizDict save(BizDictDto dto) {
@@ -76,7 +78,7 @@ public class BizDictService {
 
     @Transactional(readOnly = true)
     public List<BizDict> listAll() {
-        return bizDictRepository.findAll();
+        return dictionaryReader.getDictionaries();
     }
 
 
@@ -97,7 +99,6 @@ public class BizDictService {
                     bizDict.submit();
                 }
             }
-
             bizDictRepository.save(bizDict);
             return bizDict;
         }).toList();

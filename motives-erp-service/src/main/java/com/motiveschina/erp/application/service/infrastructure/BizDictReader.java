@@ -1,5 +1,8 @@
 package com.motiveschina.erp.application.service.infrastructure;
 
+import com.google.common.collect.Lists;
+import com.motiveschina.erp.application.config.SystemConstants;
+import com.motiveschina.erp.application.service.support.CaffeineStore;
 import com.motiveschina.erp.domain.common.dictionary.BizDict;
 import com.motiveschina.erp.domain.common.dictionary.BizDictRepository;
 import com.motiveschina.erp.domain.common.dictionary.BizDictStatus;
@@ -26,8 +29,9 @@ public class BizDictReader implements DictionaryReader {
         if (code == null || code.isBlank()) {
             return Optional.empty();
         }
-        var bizDicts = bizDictRepository.findByDictionary(code).stream()
-            .filter(bizDict -> bizDict.getStatus() == BizDictStatus.ENABLED)
+        List<BizDict> dictList = getDictionaries();
+        var bizDicts = dictList.stream()
+            .filter(bizDict -> code.equals(bizDict.getDictionary()))
             .toList();
         if (bizDicts.isEmpty()) {
             return Optional.empty();
@@ -43,26 +47,22 @@ public class BizDictReader implements DictionaryReader {
         if (dictionaryCode == null || dictionaryCode.isBlank() || entryCode == null || entryCode.isBlank()) {
             return Optional.empty();
         }
-        return bizDictRepository.findByDictionaryAndCode(dictionaryCode, entryCode)
-            .filter(bizDict -> bizDict.getStatus() == BizDictStatus.ENABLED)
+        List<BizDict> dictList = getDictionaries();
+        return dictList.stream()
+            .filter(bizDict -> dictionaryCode.equals(bizDict.getDictionary()) && entryCode.equals(bizDict.getCode()))
+            .findFirst()
             .map(this::toDictionaryEntry);
     }
 
     @Override
-    public List<Dictionary> listAllDictionaries() {
-        var allBizDicts = bizDictRepository.findAll().stream()
-            .filter(bizDict -> bizDict.getStatus() == BizDictStatus.ENABLED)
-            .collect(Collectors.groupingBy(BizDict::getDictionary));
-        return allBizDicts.entrySet().stream()
-            .filter(entry -> !entry.getValue().isEmpty())
-            .map(entry -> {
-                var dictionaryCode = entry.getKey();
-                var entries = entry.getValue().stream()
-                    .map(this::toDictionaryEntry)
-                    .collect(Collectors.toList());
-                return Dictionary.of(dictionaryCode, dictionaryCode, entries);
-            })
-            .collect(Collectors.toList());
+    public List<BizDict> getDictionaries() {
+        List<BizDict> allBizDicts = Lists.newArrayList();
+        if(CaffeineStore.getCache(SystemConstants.CACHE_BIZ_DICTIONARY)==null) {
+            allBizDicts = bizDictRepository.findAll().stream()
+                .filter(bizDict -> bizDict.getStatus() == BizDictStatus.ENABLED).toList();
+            CaffeineStore.setCache(SystemConstants.CACHE_BIZ_DICTIONARY,allBizDicts);
+        }
+        return allBizDicts;
     }
 
     private DictionaryEntry toDictionaryEntry(BizDict bizDict) {

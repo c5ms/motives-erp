@@ -9,5 +9,5 @@ public class DingProperties {
 
     private String clientId;
     private String clientSecret;
-    private DingApprovalCode approvalCode;
+    private DingApprovalCode code;
 }
