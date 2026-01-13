@@ -29,6 +29,7 @@ import MaterialScheduleMgr from "@/application/view/manager/MaterialScheduleMgr.
 import MaterialPlanMgr from "@/application/view/manager/MaterialPlanMgr.vue";
 import PurchaseContractMgr from "@/application/view/manager/PurchaseContractMgr.vue";
 import UserMgr from "@/application/view/manager/UserMgr.vue";
+import DeptMgr from "@/application/view/manager/DeptMgr.vue";
 import InventoryMgr from "@/application/view/manager/InventoryMgr.vue";
 import MaterialPreparationMgr from "@/application/view/manager/MaterialPreparationMgr.vue";
 import ProductionSettlementMgr from "@/application/view/manager/ProductionSettlementMgr.vue";
@@ -47,6 +48,7 @@ export default createApplication({
       icon: markRaw(Setting),
       children: [
         {label: "用户管理", name: "user_mgr", path: "/UserMgr", component: UserMgr},
+        {label: "组织架构", name: SystemPages.system_dept_mgr, path: "/DeptMgr", component: DeptMgr},
       ]
     },
     {

@@ -4,10 +4,14 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.io.Serializable;
+import java.util.List;
 
 @Data
 @Schema(description = "部门")
 public class DingDeptDto implements Serializable {
+
+    @Schema(description = "ID")
+    private Long id;
 
     @Schema(description = "部门ID")
     private Long deptId;
@@ -17,5 +21,8 @@ public class DingDeptDto implements Serializable {
 
     @Schema(description = "部门名称")
     private String name;
+
+    @Schema(description = "子部门列表")
+    private List<DingDeptDto> children;
 
 }

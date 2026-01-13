@@ -35,6 +35,7 @@ public class DingDeptConvertor {
             return null;
         }
         DingDeptDto dto = new DingDeptDto();
+        dto.setId(dingDept.getId());
         dto.setName(dingDept.getName());
         dto.setDeptId(dingDept.getDeptId());
         dto.setParentId(dingDept.getParentId());

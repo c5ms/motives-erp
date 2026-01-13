@@ -1,4 +1,6 @@
 package com.motiveschina.erp.application.service.support;
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.aliyun.dingtalkcontact_1_0.models.GetUserHeaders;
 import com.aliyun.dingtalkcontact_1_0.models.GetUserResponse;
@@ -9,8 +11,10 @@ import com.aliyun.dingtalkworkflow_1_0.models.*;
 import com.aliyun.teaopenapi.models.Config;
 import com.aliyun.teautil.models.RuntimeOptions;
 import com.dingtalk.api.DefaultDingTalkClient;
+import com.dingtalk.api.DingTalkClient;
 import com.dingtalk.api.request.*;
 import com.dingtalk.api.response.*;
+import com.google.common.collect.Lists;
 import com.motiveschina.erp.application.config.DingProperties;
 import com.motiveschina.erp.framework.core.BusinessException;
 import lombok.RequiredArgsConstructor;
@@ -125,6 +129,20 @@ public class DingClient {
             userListRequest.setCursor(from);
             userListRequest.setSize(size);
             return client.execute(userListRequest, "").getResult();
+        } catch (Exception e) {
+            throw new DingClientException("根据部门列出所有用户失败", e);
+        }
+    }
+
+    public JSONArray getSubDeptList(Long deptId) {
+        try {
+            DingTalkClient client = new DefaultDingTalkClient("https://oapi.dingtalk.com/topapi/v2/department/listsub");
+            OapiV2DepartmentListsubRequest req = new OapiV2DepartmentListsubRequest();
+            req.setDeptId(deptId);
+            req.setLanguage("zh_CN");
+            OapiV2DepartmentListsubResponse rsp = client.execute(req, getAccessToken());
+            JSONObject jsonObject = JSONUtil.parseObj(rsp.getBody());
+            return JSONUtil.parseArray(jsonObject.get("result"));
         } catch (Exception e) {
             throw new DingClientException("根据部门列出所有用户失败", e);
         }
