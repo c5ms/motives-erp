@@ -80,65 +80,10 @@ public class DingUser implements CurrentUser {
     private long deptId;
 
     /**
-     * 1级部门
-     */
-    @Column(name = "level1_dept", length = 100)
-    private String level1Dept;
-
-    /**
-     * 2级部门
-     */
-    @Column(name = "level2_dept", length = 100)
-    private String level2Dept;
-
-    /**
-     * 3级部门
-     */
-    @Column(name = "level3_dept", length = 100)
-    private String level3Dept;
-
-    /**
-     * 部门主管
-     */
-    @Column(name = "dept_manager", length = 100)
-    private String deptManager;
-
-    /**
-     * 直属主管
-     */
-    @Column(name = "direct_supervisor", length = 100)
-    private String directSupervisor;
-
-    /**
-     * 直属主管ID
-     */
-    @Column(name = "direct_supervisor_id", length = 50)
-    private String directSupervisorId;
-
-    /**
      * 职位
      */
     @Column(name = "position", length = 100)
     private String position;
-
-    /**
-     * 办公地点
-     */
-    @Column(name = "office_location", length = 200)
-    private String officeLocation;
-
-    /**
-     * 备注
-     */
-    @Column(name = "remark", length = 500)
-    private String remark;
-
-
-    /**
-     * 小号
-     */
-    @Column(name = "alias", length = 50)
-    private String alias;
 
     /**
      * 是否启用

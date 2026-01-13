@@ -198,7 +198,6 @@ public class DingApprovalService {
                     dingUserRepository.findByUserId(task.getUserId())
                         .ifPresent(dingUser -> {
                             dto.setUserName(dingUser.getName());
-                            dto.setAlias(dingUser.getAlias());
                             dto.setAvatar(dingUser.getAvatar());
                             if (dingUser.getDeptId() > 0) {
                                 dingDeptRepository.findByDeptId(dingUser.getDeptId())
@@ -230,7 +229,6 @@ public class DingApprovalService {
                     dingUserRepository.findByUserId(record.getUserId())
                         .ifPresent(dingUser -> {
                             dto.setUserName(dingUser.getName());
-                            dto.setAlias(dingUser.getAlias());
                             dto.setAvatar(dingUser.getAvatar());
                             if (dingUser.getDeptId() > 0) {
                                 dingDeptRepository.findByDeptId(dingUser.getDeptId())

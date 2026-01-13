@@ -57,13 +57,7 @@ public class DingUserController {
     @GetMapping("user.query")
     public PageResult<DingUserDto> query(@ParameterObject DingUserQuery query,
                                          @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
-        var spec = Specifications.query(DingUser.class)
-            .and(Objects.nonNull(query.getDeptId()), (root, query1, builder) -> builder.equal(root.get("deptId"), query.getDeptId()))
-            .and(StringUtils.isNotBlank(query.getName()), (root, query1, builder) -> builder.like(root.get("name"), "%" + query.getName() + "%"))
-            .and(Objects.nonNull(query.getActive()), (root, query1, builder) -> builder.equal(root.get("active"), query.getActive()))
-            .getSpec();
-
-        var result = dingUserRepository.findAll(spec, pageable);
+        var result = dingUserService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements()).map(dingUserConvertor::toDto);
     }
 
