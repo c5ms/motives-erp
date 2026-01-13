@@ -6,7 +6,7 @@
                 empty-text="暂无扣补款明细"
                 show-summary
                 :summary-method="summaryMethod"
-                native-scrollbar>
+                >
         <el-table-column label="费用类型" prop="name" width="200" align="center" v-slot="{row}">
           <app-dict-render :dictionary="bizDictionary.FeeType" :value="row.name"/>
         </el-table-column>

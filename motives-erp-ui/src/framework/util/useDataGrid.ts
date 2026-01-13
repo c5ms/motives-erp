@@ -84,7 +84,7 @@ export class UseDataGrid<Model> {
 
 }
 
-export default function useDataGrid<Model>(config: GridConfig = {}) {
+export default function useDataGrid<Model>(config: GridConfig = {}): UseDataGrid<Model> {
   config.pageNumber = config.pageNumber || 1;
   config.pageSize = config.pageSize || 20;
   const grid = new UseDataGrid<Model>(config)

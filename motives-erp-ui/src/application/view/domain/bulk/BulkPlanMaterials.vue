@@ -53,7 +53,7 @@
           <el-descriptions-item label="配置" :span="2">
             <div class="grid grid-cols-2">
               <el-checkbox v-model="row.item.isSkuBased" :disabled="!row.isEditing" @change="markChanged(row)">分用料</el-checkbox>
-              <el-checkbox v-model="row.item.isConsumptionSeparated" :disabled="!row.isEditing" @change="markChanged(row)">分用量</el-checkbox>
+              <el-checkbox v-model="row.item.isConsumptionSeparated" :disabled="!row.isEditing" v-if="props.plan.isConsumptionSeparated" @change="markChanged(row)">分用量</el-checkbox>
             </div>
           </el-descriptions-item>
           <el-descriptions-item label="损耗">
@@ -63,7 +63,7 @@
       </el-table-column>
       <el-table-column label="单耗" width="140" v-slot="{row}">
         <el-descriptions border :column="1" label-width="4em">
-          <el-descriptions-item label="报价">
+          <el-descriptions-item label="技术">
             <inline-editor :disabled="row.item.isConsumptionSeparated"
                            :is-editing="row.isEditing "
                            type="number"
@@ -95,7 +95,7 @@
                        :filterCategory="row.item.category"
                        :editable="row.isEditing "
                        :use-quick-select="row.isEditing"
-                       @select="(mat: MaterialDto)=>handleSelectMat( row,mat)"/>
+                       @select="(mat: MaterialDto|null)=>handleSelectMat( row,mat)"/>
       </el-table-column>
       <el-table-column v-for="(sku) in props.plan.skus" :label="sku.code" :key="sku.code" width="160">
         <template #header>
@@ -108,8 +108,8 @@
         </template>
         <template #default="{row}">
           <material-cell class="h-[11em] bg-sky-100"
-                         :class="{' opacity-50': !row.item.isSkuBased}"
-                         :material="row.item.material"
+                         v-if="row.item.isSkuBased"
+                         :material="getSkuConfig(row,sku)?.material"
                          show-header
                          show-id
                          show-composition
@@ -121,10 +121,10 @@
                          :filterCategory="row.item.category"
                          :editable="row.item.isSkuBased && row.isEditing"
                          :use-quick-select="row.item.isSkuBased &&  row.isEditing"
-                         @select="(mat: MaterialDto)=>handleSelectMat( row,mat)"/>
+                         @select="(mat: MaterialDto|null)=>handleSkuConfigChange( row,sku,mat)"/>
         </template>
       </el-table-column>
-      <el-table-column v-for="(size) in props.plan.sizes" :key="size.size" :label="size.size" width="100">
+      <el-table-column v-for="(size) in props.plan.sizes" :key="size.size" :label="size.size" width="100" v-if="props.plan.isConsumptionSeparated">
         <template #header>
           <div class="text-xs rounded border border-gray-200 bg-cyan-50 p-1">
             <div>尺码：{{ size.size }}</div>
@@ -132,7 +132,7 @@
           </div>
         </template>
         <template #default="{row}">
-          <inline-editor :is-editing="row.isEditing && row.item.isConsumptionSeparated "
+          <inline-editor :is-editing="row.isEditing && row.item.isConsumptionSeparated && props.plan.isConsumptionSeparated"
                          type="number"
                          border
                          class="h-[11em]"
@@ -237,11 +237,6 @@ const saveAll = async () => {
   }
 }
 
-const handleSelectMat = (row: EditableItem<BulkMaterialDto>, mat: MaterialDto) => {
-  row.item.material = mat
-  row.item.materialId = mat.id
-  markChanged(row)
-}
 
 const handleConfirmMaterial = async (row: EditableItem<BulkMaterialDto>) => {
   if (!row.item.id) {
@@ -343,15 +338,15 @@ const handleSubmitMaterials = async () => {
   }
 }
 
-const getSkuConfig = (row: EditableItem<BulkMaterialDto>, skuCode: string | undefined) => {
-  if (!skuCode) return undefined
+const getSkuConfig = (row: EditableItem<BulkMaterialDto>, sku: BulkPlanSkuDto) => {
+  if (!sku.code) return undefined
   if (!row.item.skuConfigs) {
     row.item.skuConfigs = []
   }
-  let config = row.item.skuConfigs.find(c => c.skuCode === skuCode)
+  let config = row.item.skuConfigs.find(c => c.skuCode === sku.code)
   if (!config) {
     config = {
-      skuCode: skuCode,
+      skuCode: sku.code,
       materialId: undefined
     }
     row.item.skuConfigs.push(config)
@@ -359,8 +354,28 @@ const getSkuConfig = (row: EditableItem<BulkMaterialDto>, skuCode: string | unde
   return config
 }
 
-const handleSkuConfigChange = (row: EditableItem<BulkMaterialDto>, sku: BulkPlanSkuDto, mat: MaterialDto) => {
-  const config = getSkuConfig(row, sku.code)!
+const handleSelectMat = (row: EditableItem<BulkMaterialDto>, mat: MaterialDto | null) => {
+  if (null == mat) {
+    row.item.material = undefined
+    row.item.materialId = undefined
+    markChanged(row)
+    return
+  }
+  row.item.material = mat
+  row.item.materialId = mat.id
+  markChanged(row)
+}
+
+const handleSkuConfigChange = (row: EditableItem<BulkMaterialDto>, sku: BulkPlanSkuDto, mat: MaterialDto | null) => {
+  const config = getSkuConfig(row, sku)!
+
+  if (null == mat) {
+    config.material = undefined
+    config.materialId = undefined
+    markChanged(row)
+    return
+  }
+
   config.material = mat
   config.materialId = mat.id
   markChanged(row)

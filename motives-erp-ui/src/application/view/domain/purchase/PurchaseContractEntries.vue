@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-4">
     <app-panel title="采购条目" :icon="List">
-      <el-table :data="entryList" border empty-text="暂无条目数据" native-scrollbar row-key="id" show-overflow-tooltip cell-class-name="app-rich-cell">
+      <el-table :data="entryList" border empty-text="暂无条目数据"  row-key="id" show-overflow-tooltip cell-class-name="app-rich-cell">
         <el-table-column label="订单信息" min-width="160" v-slot="{row}">
           <bulk-order-cell :bulk-order="row.bulkOrder"/>
         </el-table-column>
@@ -46,7 +46,7 @@
         <el-button v-if="isEditing" :icon="Check" type="success" @click="handleSave" :loading="isSaving">保存</el-button>
         <el-button v-if="isEditing" :icon="Close" @click="handleCancel">取消</el-button>
       </template>
-      <el-table :data="receiveFactoryList" border empty-text="暂无收料工厂数据" native-scrollbar row-key="id" show-overflow-tooltip>
+      <el-table :data="receiveFactoryList" border empty-text="暂无收料工厂数据"  row-key="id" show-overflow-tooltip>
         <el-table-column label="工厂" min-width="200" v-slot="{row}">
           <factory-cell v-if="row.factory" :factory="row.factory"/>
           <span v-else class="text-gray-400">-</span>

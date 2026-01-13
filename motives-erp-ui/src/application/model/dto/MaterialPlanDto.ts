@@ -20,6 +20,7 @@ export default interface MaterialPlanDto {
   bulkOrder?: BulkOrderVo;
   preparation?: MaterialPreparationVo;
   purpose?: string;
-  purchaseCompleted?: boolean;
+  isCompleted?: boolean;
+  isCompletable?: boolean;
   items?: MaterialPlanItemDto[];
 }

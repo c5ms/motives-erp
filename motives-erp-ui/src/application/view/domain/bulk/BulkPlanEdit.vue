@@ -53,15 +53,11 @@
                 </div>
               </el-form-item>
               <el-form-item label="分料模式" class="col-span-4">
-                <div class="flex gap-6" v-if="planDetail.isEditing">
-                  <el-checkbox v-model="planDetail.data.configByOrder">分订单</el-checkbox>
-                  <el-checkbox v-model="planDetail.data.configByColor">分颜色</el-checkbox>
-                  <el-checkbox v-model="planDetail.data.configBySize">分尺码</el-checkbox>
-                </div>
-                <div class="flex gap-6" v-if="!planDetail.isEditing">
-                  <app-tag v-if="planDetail.data?.configByOrder" type="primary">分订单</app-tag>
-                  <app-tag v-if="planDetail.data?.configByColor" type="primary">分颜色</app-tag>
-                  <app-tag v-if="planDetail.data?.configBySize" type="primary">分尺码</app-tag>
+                <div class="flex gap-6" >
+                  <el-checkbox v-model="planDetail.data.configByOrder" :disabled="!planDetail.isEditing">分订单</el-checkbox>
+                  <el-checkbox v-model="planDetail.data.configByColor"  :disabled="!planDetail.isEditing">分颜色</el-checkbox>
+                  <el-checkbox v-model="planDetail.data.configBySize"  :disabled="!planDetail.isEditing">分尺码</el-checkbox>
+                  <el-checkbox v-model="planDetail.data.isConsumptionSeparated"  :disabled="!planDetail.isEditing">分用量</el-checkbox>
                 </div>
               </el-form-item>
             </div>

@@ -28,7 +28,7 @@ public final class MaterialPlanFilter implements DomainFilter<MaterialPlan> {
             .and(StringUtils.isNotBlank(materialName), (root, query, builder) -> builder.like(root.get(MaterialPlan.Fields.material).get("name"), "%" + materialName + "%"))
             .and(Objects.nonNull(bulkOrderId), (root, query, builder) -> builder.equal(root.get(MaterialPlan.Fields.bulkOrderId), bulkOrderId))
             .and(Objects.nonNull(bulkMaterialId), (root, query, builder) -> builder.equal(root.get(MaterialPlan.Fields.bulkMaterialId), bulkMaterialId))
-            .and(Objects.nonNull(purchaseCompleted), (root, query, builder) -> builder.equal(root.get(MaterialPlan.Fields.purchaseCompleted), purchaseCompleted))
+            .and(Objects.nonNull(purchaseCompleted), (root, query, builder) -> builder.equal(root.get(MaterialPlan.Fields.isCompleted), purchaseCompleted))
             .getSpec();
     }
 }

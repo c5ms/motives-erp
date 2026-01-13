@@ -72,8 +72,5 @@ public class MaterialScheduleVo {
 
     @Schema(description = "备注")
     private String remark;
-
-    @Schema(description = "是否超采", accessMode = Schema.AccessMode.READ_ONLY)
-    private Boolean isOverflow;
 }
 

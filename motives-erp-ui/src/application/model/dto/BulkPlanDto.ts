@@ -21,6 +21,7 @@ export default interface BulkPlanDto {
   configByOrder?: boolean;
   configByColor?: boolean;
   configBySize?: boolean;
+  isConsumptionSeparated?: boolean;
   sizes: BulkPlanSizeDto[];
   colors: BulkPlanColorDto[];
   customerOrderNos: BulkPlanCustomerOrderNoDto[];

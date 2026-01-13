@@ -2,15 +2,12 @@
   <el-drawer v-model="editor.isVisible" :title="editor.data.id ? '编辑采购计划' : '新增采购计划'" size="600px" append-to-body @close="editor.close()">
     <el-form :model="editor.data" label-width="80px" class="p-4">
       <el-form-item label="采购物料" required>
-
-        <material-cell class="w-full"
+        <material-cell class="w-full rounded bg-blue-50 p-2"
                        v-model:materialId="editor.data.materialId"
                        v-model:material="editor.data.material"
-                       @select="handleMaterialChange"
                        show-all
                        border
-                       use-quick-select
-                       use-select
+                       editable
                        :filter-category="editor.data.material?.category"/>
       </el-form-item>
       <el-form-item label="采购交期" required>
@@ -114,13 +111,8 @@ watch(() => props.editor.isVisible, (visible) => {
   }
 });
 
-const handleMaterialChange = (material: MaterialVo) => {
-  props.editor.data.materialId = material.id;
-  props.editor.data.material = material;
-};
-
 const handleSave = async () => {
-  if (props.plan.purchaseCompleted) {
+  if (props.plan.isCompleted) {
     Notifier.messageWarning('该物料计划已完成，不允许保存采购计划');
     return;
   }

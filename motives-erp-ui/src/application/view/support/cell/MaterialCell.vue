@@ -1,6 +1,6 @@
 <template>
   <div v-loading="loading"
-       class="space-y-0.5 px-1 py-1"
+       class="space-y-0.5"
        :class="{' border border-gray-200 ':border}">
     <div class="font-semibold flex">
       <div v-if="!material" class="text-gray-400 grow">
@@ -21,17 +21,18 @@
               class="mat-quick-elect"
               tabindex="1"
               autofocus
-              v-if="useQuickSelect"
+              v-if="editable && useQuickSelect"
               v-model.number="quickIdInput"
               placeholder="按ID定位"
+              @blur="handleQuickSet"
               @keyup.enter="handleQuickSet"
               @keydown.tab="handleQuickSet">
       <template #prefix>
         <span class="text-gray-400 text-xs">#</span>
       </template>
       <template #suffix>
-        <el-button v-if="editable " :icon="Location" link @click="showSelectWindow = true"/>
-        <el-button v-if="editable " :icon="Clear" link/>
+        <el-button :icon="Location" link @click="showSelectWindow = true"/>
+        <el-button :icon="Clear" link @click="clear"/>
       </template>
     </el-input>
     <div v-if="material" class="text-xs">
@@ -117,18 +118,13 @@ const quickInputRef = useTemplateRef<InstanceType<typeof import('element-plus').
 const emits = defineEmits<{
   'update:material': [material: MaterialVo | null]
   'update:materialId': [material: number | null]
-  select: [material: MaterialDto]
-  clear: []
+  select: [material: MaterialDto | null]
 }>()
 
 const handleMaterialChange = (mat: MaterialDto | null) => {
   emits('update:material', mat)
   emits('update:materialId', mat?.id || null)
-  if (mat) {
-    emits('select', mat)
-  } else {
-    emits('clear')
-  }
+  emits('select', mat)
 }
 
 const clear = () => {

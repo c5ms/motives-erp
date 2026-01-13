@@ -16,15 +16,6 @@ html {
   --el-table-header-text-color: var(--color-gray-700);
   --el-table-text-color: var(--color-black);
   @apply cursor-default  overflow-hidden;
-
-  .el-table__cell {
-    @apply p-0;
-  }
-
-  .cell {
-    @apply p-1;
-  }
-
 }
 
 .el-table .el-table__cell.app-rich-cell{
@@ -35,7 +26,13 @@ html {
   @apply px-4;
 }
 
+.el-scrollbar__bar.is-horizontal {
+  height: 10px;
+}
 
+.el-scrollbar__bar.is-vertical {
+  width: 10px;
+}
 
 .el-date-editor {
   --el-date-editor-width: 100%;

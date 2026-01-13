@@ -4,7 +4,7 @@
       <span>结算单</span>
     </template>
    <div class="relative">
-    <el-table :data="orders" border empty-text="暂无结算单" native-scrollbar row-key="id" show-overflow-tooltip :row-class-name="getRowClassName" style="width: 100%">
+    <el-table :data="orders" border empty-text="暂无结算单"  row-key="id" show-overflow-tooltip :row-class-name="getRowClassName" style="width: 100%">
       <el-table-column label="结算编号" prop="no" width="160" :formatter="appGridFormatter.link(handleViewOrder)"/>
       <el-table-column label="结算金额" prop="totalAmount" width="140" align="right" v-slot="{row}">
         <span>{{ utils.formatter.money(row.totalAmount || 0, {currency: row.currency || currency}) }}</span>

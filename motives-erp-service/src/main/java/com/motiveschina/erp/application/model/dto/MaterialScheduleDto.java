@@ -100,6 +100,4 @@ public class MaterialScheduleDto {
     @Schema(description = "收料工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
     private FactoryVo receiveFactory;
 
-    @Schema(description = "是否超采", accessMode = Schema.AccessMode.READ_ONLY)
-    private Boolean isOverflow;
 }

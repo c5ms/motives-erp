@@ -61,7 +61,8 @@ public class MaterialPlanConverter {
 //            .bulkOrderId(plan.getBulkOrderId())
             .bulkOrder(bulkOrderConverter.toVo(plan.getBulkOrderId()).orElse(null))
             .preparation(materialPreparationConverter.toVo(plan.getPreparationId()).orElse(null))
-            .purchaseCompleted(plan.isPurchaseCompleted())
+            .isCompleted(plan.isCompleted())
+            .isCompletable(plan.isCompletable())
             .purpose(plan.getPurpose())
             .items(toItemDtos(plan.getItems()))
             .build();

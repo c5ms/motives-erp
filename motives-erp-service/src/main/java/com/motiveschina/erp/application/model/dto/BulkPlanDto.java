@@ -65,6 +65,9 @@ public class BulkPlanDto {
     @Schema(description = "按尺码配置")
     private Boolean configBySize;
 
+    @Schema(description = "分用量")
+    private Boolean isConsumptionSeparated;
+
     @Schema(description = "尺码组", accessMode = Schema.AccessMode.READ_ONLY)
     private List<BulkPlanSizeDto> sizes;
 

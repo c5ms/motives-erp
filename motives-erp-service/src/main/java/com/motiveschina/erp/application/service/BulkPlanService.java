@@ -50,6 +50,7 @@ public class BulkPlanService {
         plan.setConfigByOrder(dto.getConfigByOrder() != null && dto.getConfigByOrder());
         plan.setConfigByColor(dto.getConfigByColor() != null && dto.getConfigByColor());
         plan.setConfigBySize(dto.getConfigBySize() != null && dto.getConfigBySize());
+        plan.setConsumptionSeparated(dto.getIsConsumptionSeparated() != null && dto.getIsConsumptionSeparated());
 
         if (plan.isNew()) {
             plan.setNo(ServiceUtils.nextNo(NoType.SALES_ORDER_PLAN));

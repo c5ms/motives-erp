@@ -6,7 +6,7 @@
     <template #buttons>
       <el-button type="primary" :loading="loading.isLoading" :icon="Plan" @click="handleAddSchedule()" :disabled="!permissions.add()">添加采购计划</el-button>
     </template>
-    <el-table :data="items" border empty-text="暂无合同项目" native-scrollbar row-key="id" show-overflow-tooltip>
+    <el-table :data="items" border empty-text="暂无合同项目"  row-key="id" show-overflow-tooltip>
       <el-table-column label="计划编号" prop="scheduleId" width="80" align="right"/>
       <el-table-column label="订单编号" prop="bulkOrderId" width="120" v-slot="{row}">
         <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
@@ -42,7 +42,7 @@
       <div class="mb-4">
         <el-button type="primary" :icon="Refresh" @click="loadSchedulesForSelector" :loading="scheduleGrid.isLoading">刷新</el-button>
       </div>
-      <el-table row-key="id" ref="scheduleTable" border native-scrollbar :data="scheduleGrid.rows" show-overflow-tooltip empty-text="暂无可选择的物料计划" @selection-change="(selection: MaterialScheduleDto[])=>scheduleGrid.select(selection)" @row-click="handleScheduleRowClick">
+      <el-table row-key="id" ref="scheduleTable" border  :data="scheduleGrid.rows" show-overflow-tooltip empty-text="暂无可选择的物料计划" @selection-change="(selection: MaterialScheduleDto[])=>scheduleGrid.select(selection)" @row-click="handleScheduleRowClick">
         <el-table-column type="selection" width="55" align="center"/>
         <el-table-column prop="id" label="采购编号" width="80" />
         <el-table-column label="订单编号" prop="bulkOrder.no" width="120" v-slot="{row}">

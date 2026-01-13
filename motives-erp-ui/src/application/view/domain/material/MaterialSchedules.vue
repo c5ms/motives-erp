@@ -3,7 +3,7 @@
     <template #buttons>
       <el-button :icon="Refresh" :loading="isLoading" @click="querySchedules()" type="primary"/>
     </template>
-    <el-table row-key="id" border :data="schedules" highlight-current-row show-overflow-tooltip native-scrollbar cell-class-name="app-rich-cell">
+    <el-table row-key="id" border :data="schedules" highlight-current-row show-overflow-tooltip cell-class-name="app-rich-cell">
       <el-table-column label="#" prop="id" width="60" align="center"/>
       <el-table-column label="供应商" min-width="200" prop="supplier" v-slot="{row}">
         <supplier-cell v-if="row.supplier" :supplier="row.supplier"/>
@@ -38,21 +38,19 @@
           </div>
         </div>
       </el-table-column>
-      <el-table-column label="状态" width="100" align="center" prop="status" v-slot="{row}">
-        <app-dict-render :dictionary="SysDictionary.MaterialScheduleStatus" :value="row.status"/>
-      </el-table-column>
-      <el-table-column label="合同编号" prop="contract.no" width="140" v-slot="{row}">
-        <purchase-contract-link v-if="row.contractId" :contract-id="row.contractId" :contract-no="row.contract?.no"/>
+      <el-table-column v-slot="{row}" label="合同" min-width="150">
+        <purchase-contract-cell :contract="row.contract" v-if="row.contract"/>
+        <div v-else CLASS="text-gray-500">未做合同</div>
       </el-table-column>
       <el-table-column label="备注" min-width="150" align="left" prop="remark" v-slot="{row}">
         <span class="text-gray-600">{{ row.remark || '-' }}</span>
       </el-table-column>
-      <el-table-column label="操作" width="160" align="center" fixed="right">
+      <el-table-column label="操作" width="100" align="center" fixed="right">
         <template #default="{row}">
           <el-button-group>
-            <el-button type="primary" :icon="Edit" @click="handleEdit(row)" :disabled="isContracted(row.status) || plan.purchaseCompleted" v-if="!isContracted(row.status) && !plan.purchaseCompleted"/>
-            <el-button type="success" :icon="Copy" @click="handleCopy(row)" :disabled="plan.purchaseCompleted" v-if="!plan.purchaseCompleted"/>
-            <el-button type="danger" :icon="Delete" @click="handleDelete(row)" :disabled="isContracted(row.status) || plan.purchaseCompleted" v-if="!isContracted(row.status) && !plan.purchaseCompleted"/>
+            <el-button type="primary" :icon="Edit" @click="handleEdit(row)" :disabled="isContracted(row.status) || plan.isCompleted" v-if="!isContracted(row.status) && !plan.isCompleted"/>
+            <el-button type="success" :icon="Copy" @click="handleCopy(row)" :disabled="plan.isCompleted" v-if="!plan.isCompleted"/>
+            <el-button type="danger" :icon="Delete" @click="handleDelete(row)" :disabled="isContracted(row.status) || plan.isCompleted" v-if="!isContracted(row.status) && !plan.isCompleted"/>
           </el-button-group>
         </template>
       </el-table-column>
@@ -82,6 +80,7 @@ import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 import MaterialScheduleEditor from "@/application/view/domain/material/MaterialScheduleEditor.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
+import PurchaseContractCell from "@/application/view/support/cell/PurchaseContractCell.vue";
 
 const props = defineProps<{
   plan: MaterialPlanDto;
@@ -116,7 +115,7 @@ const querySchedules = async () => {
 };
 
 const handleEdit = (schedule: MaterialScheduleDto) => {
-  if (props.plan.purchaseCompleted) {
+  if (props.plan.isCompleted) {
     Notifier.messageWarning('该物料计划已完成，不允许编辑采购计划');
     return;
   }
@@ -132,7 +131,7 @@ const handleEdit = (schedule: MaterialScheduleDto) => {
 };
 
 const handleCopy = (schedule: MaterialScheduleDto) => {
-  if (props.plan.purchaseCompleted) {
+  if (props.plan.isCompleted) {
     Notifier.messageWarning('该物料计划已完成，不允许复制采购计划');
     return;
   }
@@ -156,7 +155,7 @@ const handleSaved = async () => {
 };
 
 const handleDelete = async (schedule: MaterialScheduleDto) => {
-  if (props.plan.purchaseCompleted) {
+  if (props.plan.isCompleted) {
     Notifier.messageWarning('该物料计划已完成，不允许删除采购计划');
     return;
   }

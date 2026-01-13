@@ -5,7 +5,7 @@
         <el-button type="primary" :icon="Plus" :loading="isLoading" @click="handleAddNew">新增送货单</el-button>
         <el-button :icon="Refresh" :loading="isLoading" @click="queryShipments()" link/>
       </template>
-      <el-table row-key="id" border :data="editableShipments" highlight-current-row show-overflow-tooltip native-scrollbar>
+      <el-table row-key="id" border :data="editableShipments" highlight-current-row show-overflow-tooltip >
         <el-table-column type="expand" width="50" v-slot="{row}">
           <div class="p-4">
             <purchase-shipment-items :items="row.item.items"
