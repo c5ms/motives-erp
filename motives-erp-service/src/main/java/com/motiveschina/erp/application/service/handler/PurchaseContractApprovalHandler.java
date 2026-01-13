@@ -41,19 +41,6 @@ public class PurchaseContractApprovalHandler implements ApprovalHandler {
 
     public final static String PURCHASE_CONTRACT = "采购合同";
 
-
-    //    @Override
-//    public Optional<DingApproval> startReview(AbstractDomainRoot domain) {
-//        var dingApproval = new DingApproval();
-//        dingApproval.setProcessCode(processCode);
-//        dingApproval.setTitle(title);
-//        dingApproval.setOriginatorUserId(user.getUserId());
-//        dingApproval.setStatus(DingApprovalStatus.RUNNING);
-//        dingApproval.getBasicInfo().setContractNo(contract.getNo().toString());
-//        dingApproval.getBasicInfo().setName(PRODUCTION_CONTRACT);
-//
-//        dingApproval.getAttributes().put("biz", domain.bizType() )
-//    }
     @Override
     public Optional<DingApproval> startReview(AbstractDomainRoot domain, DingUser user) {
         if (domain instanceof PurchaseContract contract) {
@@ -126,7 +113,7 @@ public class PurchaseContractApprovalHandler implements ApprovalHandler {
                            //物料计划
                            var schedules = materialScheduleRepository.findByContractId(contract.getId());
                            PurchaseContract finalContract = contract;
-                           schedules.forEach(schedule -> materialPlanManager.signupContractForSchedule(schedule, finalContract));
+                           schedules.forEach(schedule -> materialPlanManager.signupContract(schedule, finalContract));
                            //生成结算单
                            settlementManager.generatePurchaseSettlement(contract);
                        } else if (approval.getResult() == DingApprovalResult.refuse) {
