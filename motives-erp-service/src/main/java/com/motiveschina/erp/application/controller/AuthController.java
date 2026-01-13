@@ -1,7 +1,6 @@
 package com.motiveschina.erp.application.controller;
 
 import cn.hutool.core.util.IdUtil;
-import cn.hutool.extra.servlet.JakartaServletUtil;
 import com.aliyun.tea.TeaException;
 import com.motiveschina.erp.application.config.SystemConstants;
 import com.motiveschina.erp.application.converter.DingUserConvertor;
