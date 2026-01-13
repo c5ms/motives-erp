@@ -37,6 +37,7 @@
 import {type Component, computed, type PropType, ref, watch} from 'vue'
 import AppIcon from "@/framework/component/AppIcon.vue";
 import {Down, FullScreen, OverallReduction, Up} from "@icon-park/vue-next";
+import AppBlock from "@/framework/component/AppBlock.vue";
 
 const slots = defineSlots<{
   default: () => any,
@@ -149,7 +150,7 @@ watch(() => props.collapsed, (newValue) => {
 }
 
 .app-panel-body {
-  @apply p-3 transition-all duration-300 ease-in-out flex-1;
+  @apply p-3 transition-all duration-300 ease-in-out flex-1 overflow-auto;
 }
 
 .app-panel-footer {

@@ -35,6 +35,7 @@ public class ProductionContract extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "加工合同状态无效");
     public static final ErrorCode INVALID_INFO = SimpleErrorCode.of("INVALID_INFO", "合同信息不完整");
     public static final ErrorCode CANNOT_DELETE = SimpleErrorCode.of("CANNOT_DELETE", "只有草稿或撤销状态的合同可以删除");
+    public static final ErrorCode CURRENCY_MISMATCH = SimpleErrorCode.of("CURRENCY_MISMATCH", "无法添加与当前合同付款币种不一致的排产");
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "factory_id", nullable = false)
@@ -172,6 +173,7 @@ public class ProductionContract extends AbstractDomainRoot {
                 continue;
             }
             AssertionUtils.must(Objects.equals(schedule.getFactory().getId(), this.factory.getId()), INVALID_STATUS);
+            AssertionUtils.must(Objects.isNull(schedule.getCurrency()) || Objects.equals(schedule.getCurrency(), this.paymentCurrency), CURRENCY_MISMATCH);
 
             var item = new ProductionContractItem();
             item.setContract(this);

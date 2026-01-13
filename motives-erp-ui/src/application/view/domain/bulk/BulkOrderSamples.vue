@@ -7,7 +7,7 @@
       <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addNew()" v-if="BulkOrderService.canEdit(bulkOrder)">添加</el-button>
     </template>
     <div class="relative">
-      <el-table :data="editableSamples" border empty-text="暂无样品明细" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick" native-scrollbar>
+      <el-table :data="editableSamples" border empty-text="暂无样品明细" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick" >
         <el-table-column label="样品类型" prop="item.name" width="150" header-align="center" v-slot="{row}" fixed="left">
           <inline-editor v-model="row.item.name" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="markChanged(row)"/>
         </el-table-column>

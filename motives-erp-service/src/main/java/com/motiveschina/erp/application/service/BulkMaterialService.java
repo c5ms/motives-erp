@@ -13,9 +13,12 @@ import org.apache.commons.lang3.BooleanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.LongAdder;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -42,19 +45,6 @@ public class BulkMaterialService {
 
                 AssertionUtils.mustNot(bulkMaterial.isConformed(), "id=" + bulkMaterial.getId() + "的该物料已确认，不允许修改！");
 
-                if(bulkMaterial.isNew()){
-                    bulkMaterial.setCategory(dto.getCategory());
-                }
-
-                if(null!=dto.getMaterialId()){
-                    var material = materialRepository.require(dto.getMaterialId());
-                    bulkMaterial.setMaterial(material);
-                    bulkMaterial.setType(material.getType());
-                }else{
-                    bulkMaterial.setMaterial(null);
-                    bulkMaterial.setType(null);
-                }
-
                 bulkMaterial.setName(dto.getName());
                 bulkMaterial.setPart(dto.getPart());
                 bulkMaterial.setStyleNo(plan.getStyleNo());
@@ -66,28 +56,64 @@ public class BulkMaterialService {
                 bulkMaterial.setConsumptionSeparated(BooleanUtils.isTrue(dto.getIsConsumptionSeparated()));
                 bulkMaterial.setSkuBased(BooleanUtils.isTrue(dto.getIsSkuBased()));
                 bulkMaterial.setLossRate(dto.getLossRate());
-                bulkMaterial.setSkuConfigs(
-                    CollectionUtils.emptyIfNull(dto.getSkuConfigs())
-                        .stream()
-                        .map(configDto -> {
-                            var config = new BulkMaterialSkuConfig();
-                            config.setSkuCode(configDto.getSkuCode());
-                            config.setMaterialId(configDto.getMaterialId());
-                            return config;
-                        })
-                        .toList()
-                );
-                bulkMaterial.setConsumptions(
-                    CollectionUtils.emptyIfNull(dto.getConsumptions())
-                        .stream()
-                        .map(consumptionDto -> {
-                            var consumption = new BulkMaterialConsumption();
-                            consumption.setGarmentSize(consumptionDto.getGarmentSize());
-                            consumption.setMaterialConsumption(consumptionDto.getMaterialConsumption());
-                            return consumption;
-                        })
-                        .toList()
-                );
+
+                if (bulkMaterial.isNew()) {
+                    bulkMaterial.setCategory(dto.getCategory());
+                }
+                if (!plan.isConsumptionSeparated()) {
+                    bulkMaterial.setConsumptionSeparated(false);
+                }
+                if (CollectionUtils.isEmpty(plan.getSkus())) {
+                    bulkMaterial.setSkuBased(false);
+                }
+                if (null != dto.getMaterialId()) {
+                    var material = materialRepository.require(dto.getMaterialId());
+                    bulkMaterial.setMaterial(material);
+                    bulkMaterial.setType(material.getType());
+                } else {
+                    bulkMaterial.setMaterial(null);
+                    bulkMaterial.setType(null);
+                }
+
+                if (!bulkMaterial.isSkuBased()) {
+                    bulkMaterial.getSkuConfigs().clear();
+                } else {
+                    var skus = plan.getSkus().stream().map(BulkPlanSku::getCode).collect(Collectors.toSet());
+                    bulkMaterial.setMaterial(null);
+                    bulkMaterial.setSkuConfigs(
+                        CollectionUtils.emptyIfNull(dto.getSkuConfigs())
+                            .stream()
+                            .filter(configDto -> skus.contains(configDto.getSkuCode()))
+                            .map(configDto -> {
+                                var config = new BulkMaterialSkuConfig();
+                                config.setSkuCode(configDto.getSkuCode());
+                                config.setMaterialId(configDto.getMaterialId());
+                                return config;
+                            })
+                            .toList()
+                    );
+                }
+
+                if (!bulkMaterial.isConsumptionSeparated()) {
+                    bulkMaterial.getConsumptions().clear();
+                } else {
+
+                    var sizes=plan.getSizes().stream().map(BulkPlanSize::getSize).collect(Collectors.toSet());
+                    bulkMaterial.setConsumption(BigDecimal.ZERO);
+                    bulkMaterial.setConsumptions(
+                        CollectionUtils.emptyIfNull(dto.getConsumptions())
+                            .stream()
+                            .filter(consumptionDto -> sizes.contains(consumptionDto.getGarmentSize()))
+                            .map(consumptionDto -> {
+                                var consumption = new BulkMaterialConsumption();
+                                consumption.setGarmentSize(consumptionDto.getGarmentSize());
+                                consumption.setMaterialConsumption(consumptionDto.getMaterialConsumption());
+                                return consumption;
+                            })
+                            .toList()
+                    );
+
+                }
 
                 return bulkMaterial;
             })

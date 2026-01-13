@@ -26,6 +26,7 @@ const props = withDefaults(
     suffix?: string;
     border?: boolean;
     type?: 'text' | 'textarea' | 'number';
+    rows?: number;
     precision?: number;
   }>(),
   {
@@ -99,7 +100,7 @@ const formattedDisplay = computed(() => {
              :step="step"/>
       <textarea class="app-inline-editor min-h-full px-1 w-full"
                 ref="input"
-                rows="6"
+                :rows="rows"
                 :disabled="props.disabled"
                 :value="props.display||props.modelValue"
                 @input="e=>{handleInput((e.target as HTMLInputElement)?.value!)}"

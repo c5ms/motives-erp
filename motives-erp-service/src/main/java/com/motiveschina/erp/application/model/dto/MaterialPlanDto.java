@@ -56,7 +56,10 @@ public class MaterialPlanDto {
     private MaterialPreparationVo preparation;
 
     @Schema(description = "是否采购完成")
-    private Boolean purchaseCompleted;
+    private Boolean isCompleted;
+
+    @Schema(description = "是否可完成")
+    private Boolean isCompletable;
 
     @Schema(description = "需求目的")
     private MaterialPlanPurpose purpose;

@@ -27,15 +27,22 @@
       </template>
 
       <template #buttons>
+        <el-button type="danger" :icon="Delete" @click="handleDelete(current!)" :disabled="!current || !MaterialScheduleService.canDelete(current)"/>
         <el-button :icon="Search" type="primary" @click="querySchedule()">查询</el-button>
         <el-button :icon="Undo" type="primary" @click="querySchedule(true)">重置</el-button>
       </template>
 
       <template #data>
-        <el-table :data="scheduleGrid.rows" border height="100%" highlight-current-row row-key="id" cellClassName="app-rich-cell" native-scrollbar>
+        <el-table :data="scheduleGrid.rows"
+                  border
+                  height="100%"
+                  highlight-current-row
+                  row-key="id"
+                  cellClassName="app-rich-cell"
+                  @current-change="(selection:MaterialScheduleDto)=>current=selection">
           <el-table-column align="center" label="ID" prop="id" width="60"/>
           <el-table-column v-slot="{row}" label="业务" width="80" align="center">
-            <div class="flex flex-col space-y-1">
+            <div class="flex flex-col space-y-1 pt-1">
               <app-dict-render :dictionary="sysDictionary.MaterialPlanPurpose" :value="row.purpose"/>
               <app-dict-render :dictionary="sysDictionary.MaterialSource" :value="row.material.source"/>
             </div>
@@ -53,7 +60,7 @@
           </el-table-column>
           <el-table-column v-slot="{row}" label="物料" min-width="300">
             <div class="grid grid-cols-2">
-              <material-cell :material="row.material" show-header show-color show-spec />
+              <material-cell :material="row.material" show-header show-color show-spec/>
               <material-cell :material="row.material" show-supplier-material-no show-price show-composition/>
             </div>
           </el-table-column>
@@ -85,8 +92,8 @@
             </div>
           </el-table-column>
           <el-table-column label="备注" prop="remark" show-overflow-tooltip/>
-          <el-table-column label="操作" width="100" align="center" fixed="right" v-slot="{row}">
-            <el-button type="danger" :icon="Delete" @click="handleDelete(row)" :loading="deletingScheduleId === row.id" :disabled="!MaterialScheduleService.canDelete(row)"/>
+          <el-table-column label="操作" width="80" align="center" fixed="right" v-slot="{row}">
+            <el-button type="danger" :icon="Delete" @click="handleDelete(row)" :disabled="!MaterialScheduleService.canDelete(row)"/>
           </el-table-column>
         </el-table>
       </template>
@@ -123,16 +130,14 @@ import MaterialScheduleService from "@/application/service/MaterialScheduleServi
 import MaterialPreparationCell from "@/application/view/support/cell/MaterialPreparationCell.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
-import AppTag from "@/framework/component/AppTag.vue";
 
 const scheduleGrid = useDataGrid<MaterialScheduleDto>();
 const scheduleGridParams = useDataGridParams<MaterialScheduleQuery>({});
-const deletingScheduleId = ref<number | null>(null);
-
+const current = ref<MaterialScheduleDto>();
 
 const formatMoney = (amount?: number, currency?: string) => {
   if (amount == null) return '-';
-  return utils.formatter.money(amount, {currency: currency || 'CNY'});
+  return utils.formatter.money(amount, {currency: currency});
 };
 
 const querySchedule = async (reset: boolean = false) => {
@@ -152,14 +157,12 @@ const handleDelete = async (row: MaterialScheduleDto) => {
   }
   try {
     await Notifier.messageConfirm('确认删除该采购计划吗？');
-    deletingScheduleId.value = row.id;
+    scheduleGrid.startLoading();
     await materialScheduleApi.deleteSchedule(row.id);
     Notifier.messageSuccess('删除成功');
     await querySchedule();
-  } catch (error) {
-    Notifier.messageError((error as Error).message || '删除失败');
-  } finally {
-    deletingScheduleId.value = null;
+  }finally {
+    scheduleGrid.finishLoading();
   }
 };
 

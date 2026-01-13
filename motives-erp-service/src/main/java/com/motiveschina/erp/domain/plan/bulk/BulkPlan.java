@@ -71,6 +71,12 @@ public class BulkPlan extends AbstractDomainRoot {
     @Column(name = "config_by_size")
     private boolean configBySize;
 
+    /**
+     * 分用量
+     */
+    @Column(name = "is_consumption_separated")
+    private boolean isConsumptionSeparated = false;
+
     @Convert(converter = BulkPlanSizeListConverter.class)
     @Column(name = "sizes", columnDefinition = "JSON")
     private List<BulkPlanSize> sizes = new ArrayList<>();

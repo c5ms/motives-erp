@@ -9,7 +9,7 @@
       <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="handleCancelEdit" v-if="isAnyEditing">取消</el-button>
       <el-button type="primary" :loading="loading.isLoading" :icon="Plan" @click="handleAddSchedule()" :disabled="!permissions.add()">添加排产</el-button>
     </template>
-    <el-table :data="editableItems" border empty-text="暂无合同项目" native-scrollbar row-key="item.id" show-overflow-tooltip @row-dblclick="handleRowDblClick">
+    <el-table :data="editableItems" border empty-text="暂无合同项目"  row-key="item.id" show-overflow-tooltip @row-dblclick="handleRowDblClick">
       <el-table-column label="排产ID" prop="item.scheduleId" width="100" align="right"/>
       <el-table-column label="订单编号" prop="item.bulkOrder.no" width="120" v-slot="{row}">
         <bulk-order-link v-if="row.item.bulkOrder?.no" :no="row.item.bulkOrder.no"/>
@@ -77,7 +77,7 @@
       <div class="mb-4">
         <el-button type="primary" :icon="Refresh" @click="loadSchedulesForSelector" :loading="scheduleGrid.isLoading">刷新</el-button>
       </div>
-      <el-table row-key="id" ref="scheduleTable" border native-scrollbar :data="scheduleGrid.rows" show-overflow-tooltip empty-text="暂无可选择的排产" @selection-change="(selection: ProductionScheduleDto[])=>scheduleGrid.select(selection)" @row-click="handleScheduleRowClick">
+      <el-table row-key="id" ref="scheduleTable" border  :data="scheduleGrid.rows" show-overflow-tooltip empty-text="暂无可选择的排产" @selection-change="(selection: ProductionScheduleDto[])=>scheduleGrid.select(selection)" @row-click="handleScheduleRowClick">
         <el-table-column type="selection" width="55" align="center"/>
         <el-table-column label="ID" prop="id" width="80" />
         <el-table-column label="订单编号" prop="bulkOrder.no" width="120" v-slot="{row}">

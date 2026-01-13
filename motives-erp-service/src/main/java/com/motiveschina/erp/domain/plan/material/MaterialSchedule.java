@@ -26,27 +26,27 @@ import java.time.LocalDate;
 public class MaterialSchedule extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "plan_id", nullable = false)
+    @JoinColumn(name = "plan_id")
     private MaterialPlan plan;
 
     /**
      * 实采物料供应商，可能跟plan不一致。
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "supplier_id", nullable = false)
+    @JoinColumn(name = "supplier_id")
     private Supplier supplier;
 
     /**
      * 实采物料，可能跟plan不一致。
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "material_id", nullable = false)
+    @JoinColumn(name = "material_id")
     private Material material;
 
-    @Column(name = "bulk_order_id", nullable = false)
+    @Column(name = "bulk_order_id")
     private Long bulkOrderId;
 
-    @Column(name = "bulk_material_id", nullable = false)
+    @Column(name = "bulk_material_id")
     private Long bulkMaterialId;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -62,10 +62,10 @@ public class MaterialSchedule extends AbstractDomainRoot {
     @Column(name = "unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal unitPrice;
 
-    @Column(name = "schedule_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    @Column(name = "schedule_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal scheduleQty = BigDecimal.ZERO;
 
-    @Column(name = "effective_qty", nullable = false, precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    @Column(name = "effective_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal effectiveQty = BigDecimal.ZERO;
 
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
@@ -87,14 +87,14 @@ public class MaterialSchedule extends AbstractDomainRoot {
     private Long contractId;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false)
+    @Column(name = "status")
     private MaterialScheduleStatus status = MaterialScheduleStatus.CONTRACT_PENDING;
 
     @Column(name = "remark", length = 500)
     private String remark;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "purpose", nullable = false, length = 20)
+    @Column(name = "purpose", length = 20)
     private MaterialPlanPurpose purpose;
 
     @Column(name = "delivery_date")
@@ -103,10 +103,6 @@ public class MaterialSchedule extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "receive_factory_id")
     private Factory receiveFactory;
-
-    // todo 目前系统无法判定用户是否超采
-    @Column(name = "is_overflow")
-    private boolean isOverflow = false;
 
     public static MaterialSchedule create(MaterialPlan plan, LocalDate deliveryDate) {
         var schedule = new MaterialSchedule();

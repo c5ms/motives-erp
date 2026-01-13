@@ -6,7 +6,7 @@
       <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消</el-button>
       <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addNew()" v-if="BulkQuotationService.canEdit(quotation)">添加</el-button>
     </template>
-    <el-table :data="editableItems" border empty-text="暂无报价明细" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick" native-scrollbar>
+    <el-table :data="editableItems" border empty-text="暂无报价明细" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick" >
       <el-table-column label="报价编号" prop="item.no" width="150" v-slot="{row}" fixed="left">
         <span>{{ row.item.no || '-' }}</span>
       </el-table-column>

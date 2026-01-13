@@ -14,7 +14,7 @@
                 :row-style="getRowStyle"
                 show-summary
                 :summary-method="summaryMethod"
-                native-scrollbar>
+                >
         <el-table-column type="expand" width="50" fixed="left" v-slot="{row}">
           <div class="p-3 w-256 bg-blue-50">
             <purchase-settlement-item-fee-details

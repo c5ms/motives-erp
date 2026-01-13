@@ -173,7 +173,7 @@ public class PurchaseContractService {
         purchaseContractRepository.save(contract);
 
         var schedules = materialScheduleRepository.findByContractId(contract.getId());
-        schedules.forEach(schedule -> materialPlanManager.signupContractForSchedule(schedule, contract));
+        schedules.forEach(schedule -> materialPlanManager.signupContract(schedule, contract));
 
         settlementManager.invalidatePurchaseSettlement(contract);
         return contract;
@@ -206,7 +206,7 @@ public class PurchaseContractService {
         contract.addItemsFromSchedules(schedules);
 
         for (MaterialSchedule schedule : schedules) {
-            materialPlanManager.signupContractForSchedule(schedule, contract);
+            materialPlanManager.signupContract(schedule, contract);
         }
 
         contract.tidy();

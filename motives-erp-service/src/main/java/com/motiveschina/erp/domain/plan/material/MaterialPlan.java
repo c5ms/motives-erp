@@ -4,8 +4,6 @@ import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.ErrorCode;
-import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -24,8 +22,11 @@ import java.util.Objects;
 @Setter(AccessLevel.PROTECTED)
 @FieldNameConstants
 public class MaterialPlan extends AbstractDomainRoot {
-
-    public static final ErrorCode CANNOT_DELETE_SCHEDULE = SimpleErrorCode.of("CANNOT_DELETE_SCHEDULE", "已签合同的满足计划不能删除");
+    /**
+     * 物料计划最小完成百分比（97% = 100% - 3%）
+     * 用于：判断物料计划是否可以标记为完成状态
+     */
+    public static final BigDecimal MATERIAL_PLAN_MIN_COMPLETION_PERCENTAGE = new BigDecimal("97");
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_id", nullable = false)
@@ -54,9 +55,6 @@ public class MaterialPlan extends AbstractDomainRoot {
     @Column(name = "style_no")
     private String styleNo;
 
-    @Column(name = "purchase_completed", nullable = false)
-    private boolean purchaseCompleted = false;
-
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     private MaterialPlanStatus status = MaterialPlanStatus.EFFECTIVE;
@@ -67,6 +65,12 @@ public class MaterialPlan extends AbstractDomainRoot {
 
     @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialPlanItem> items = new ArrayList<>();
+
+    @Column(name = "is_completable", nullable = false, columnDefinition = "boolean default false")
+    private boolean completable = false;
+
+    @Column(name = "is_completed", nullable = false, columnDefinition = "boolean default false")
+    private boolean isCompleted = false;
 
     public static MaterialPlan create(Material material) {
         var plan = new MaterialPlan();
@@ -108,11 +112,11 @@ public class MaterialPlan extends AbstractDomainRoot {
     }
 
     public void completePurchase() {
-        this.purchaseCompleted = true;
+        this.isCompleted = true;
     }
 
     public void pendingPurchase() {
-        this.purchaseCompleted = false;
+        this.isCompleted = false;
     }
 
     public boolean isEffective() {
@@ -157,8 +161,9 @@ public class MaterialPlan extends AbstractDomainRoot {
      * @param schedules 已经安排的所有物料编排
      */
     public void updateQuantity(List<MaterialSchedule> schedules) {
-        if (schedules == null) {
+        if (schedules == null || schedules.isEmpty()) {
             this.quantity = this.quantity.withPurchaseQty(BigDecimal.ZERO);
+            this.completable = false;
             return;
         }
 
@@ -168,6 +173,11 @@ public class MaterialPlan extends AbstractDomainRoot {
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         this.quantity = this.quantity.withPurchaseQty(totalPurchaseQty);
+
+        var allContractsSigned = schedules.stream()
+            .allMatch(schedule -> schedule.getStatus() == MaterialScheduleStatus.CONTRACT_EFFECTIVE);
+        this.completable = this.quantity.getObtainedPercentage().compareTo(MATERIAL_PLAN_MIN_COMPLETION_PERCENTAGE) >= 0
+            && allContractsSigned;
     }
 
 }

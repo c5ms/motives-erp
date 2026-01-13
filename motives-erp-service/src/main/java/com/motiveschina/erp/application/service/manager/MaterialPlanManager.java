@@ -2,7 +2,10 @@ package com.motiveschina.erp.application.service.manager;
 
 import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
-import com.motiveschina.erp.domain.order.*;
+import com.motiveschina.erp.domain.order.BulkOrder;
+import com.motiveschina.erp.domain.order.BulkOrderItem;
+import com.motiveschina.erp.domain.order.MaterialPreparation;
+import com.motiveschina.erp.domain.order.MaterialPreparationItem;
 import com.motiveschina.erp.domain.plan.bulk.BulkMaterial;
 import com.motiveschina.erp.domain.plan.bulk.BulkMaterialRepository;
 import com.motiveschina.erp.domain.plan.material.*;
@@ -14,7 +17,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -176,7 +178,7 @@ public class MaterialPlanManager {
         this.pendingPurchase(plan);
     }
 
-    public void signupContractForSchedule(MaterialSchedule schedule, PurchaseContract contract) {
+    public void signupContract(MaterialSchedule schedule, PurchaseContract contract) {
         var scheduleStatus = switch (contract.getStatus()) {
             case DRAFT, REVOKED ,REVIEW , REFUSE-> MaterialScheduleStatus.CONTRACT_DRAFT;
             case EFFECTIVE -> MaterialScheduleStatus.CONTRACT_EFFECTIVE;
@@ -184,6 +186,13 @@ public class MaterialPlanManager {
         schedule.signupContract(contract.getId());
         schedule.setStatus(scheduleStatus);
         materialScheduleRepository.save(schedule);
+
+        var plan = schedule.getPlan();
+
+        var allSchedules = materialScheduleRepository.findByPlanId(plan.getId());
+        plan.updateQuantity(allSchedules);
+        materialPlanRepository.save(plan);
+
     }
 
     public void completePurchase(MaterialPlan plan) {
@@ -192,7 +201,7 @@ public class MaterialPlanManager {
 
         if (null != plan.getBulkMaterialId()) {
             var plans = materialPlanRepository.findByBulkMaterialId(plan.getBulkMaterialId());
-            var allCompleted = plans.stream().allMatch(MaterialPlan::isPurchaseCompleted);
+            var allCompleted = plans.stream().allMatch(MaterialPlan::isCompleted);
 
             if (allCompleted) {
                 var bomMaterial = bulkMaterialRepository.require(plan.getBulkMaterialId());

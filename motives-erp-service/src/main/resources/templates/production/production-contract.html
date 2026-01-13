@@ -133,7 +133,7 @@
     <table class="meta-table">
         <tr>
             <td>甲方：<span th:text="${model.contract.companyProfile != null ? model.contract.companyProfile.name : ''}">-</span></td>
-            <td>乙方：<span th:text="${model.contract.receivingFactory != null ? model.contract.receivingFactory.name : (model.items != null and !model.items.isEmpty() and model.items[0].customer != null ? model.items[0].customer.name : '')}">-</span></td>
+            <td>乙方：<span th:text="${model.contract.receivingFactory != null ? model.contract.receivingFactory.name : ''}">-</span></td>
             <td>加工合同号：<span th:text="${model.contract.no != null ? model.contract.no : ''}">-</span></td>
         </tr>
         <tr>

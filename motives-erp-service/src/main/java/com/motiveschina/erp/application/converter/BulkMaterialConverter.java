@@ -5,7 +5,9 @@ import com.motiveschina.erp.application.model.dto.BulkMaterialConsumptionDto;
 import com.motiveschina.erp.application.model.dto.BulkMaterialDto;
 import com.motiveschina.erp.application.model.dto.BulkMaterialSkuConfigDto;
 import com.motiveschina.erp.application.model.vo.BulkMaterialVo;
-import com.motiveschina.erp.domain.plan.bulk.*;
+import com.motiveschina.erp.domain.plan.bulk.BulkMaterial;
+import com.motiveschina.erp.domain.plan.bulk.BulkMaterialConsumption;
+import com.motiveschina.erp.domain.plan.bulk.BulkMaterialRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -64,7 +66,7 @@ public class BulkMaterialConverter {
             .name(material.getName())
             .part(material.getPart())
             .type(material.getType())
-            .materialId(material.getMaterial().getId())
+            .materialId(null != material.getMaterial() ? material.getMaterial().getId() : null)
             .status(material.getStatus())
             .consumption(material.getConsumption())
             .isConsumptionSeparated(material.isConsumptionSeparated())
@@ -82,7 +84,7 @@ public class BulkMaterialConverter {
             .map(config -> BulkMaterialSkuConfigDto.builder()
                 .skuCode(config.getSkuCode())
                 .materialId(config.getMaterialId())
-                .material(SpringUtil.getBean(MaterialConverter.class).toVo(config.getMaterialId()).orElse( null))
+                .material(SpringUtil.getBean(MaterialConverter.class).toVo(config.getMaterialId()).orElse(null))
                 .build())
             .collect(Collectors.toList());
     }
@@ -100,7 +102,7 @@ public class BulkMaterialConverter {
     }
 
     public Optional<BulkMaterialVo> toVo(Long bulkMaterialId) {
-        if(null==bulkMaterialId){
+        if (null == bulkMaterialId) {
             return Optional.empty();
         }
         return bulkMaterialRepository.findById(bulkMaterialId).map(this::toVo);

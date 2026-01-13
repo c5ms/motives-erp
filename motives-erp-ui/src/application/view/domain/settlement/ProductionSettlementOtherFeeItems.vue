@@ -7,7 +7,7 @@
                 header-align="center"
                 show-summary
                 :summary-method="summaryMethod"
-                native-scrollbar>
+                >
         <el-table-column label="费用类型" prop="feeType" header-align="center" width="200" :formatter="appGridFormatter.dict(bizDictionary.FeeType)" />
         <el-table-column label="金额" prop="amount" width="200" header-align="center" align="right">
           <template #default="{row}">

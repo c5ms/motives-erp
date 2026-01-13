@@ -14,7 +14,7 @@
               empty-text="暂无明细"
               :row-class-name="getRowClass"
               @row-dblclick="(row:EditableItem<MaterialPreparationItemDto>)=>{ handleStartEdit(row)}"
-              native-scrollbar
+
               cell-class-name="app-rich-cell"
               v-loading="loading.isLoading">
       <el-table-column label="#" width="60" prop="item.id" :formatter="appGridFormatter.onEmpty('新')" fixed="left" v-slot="{row}">
