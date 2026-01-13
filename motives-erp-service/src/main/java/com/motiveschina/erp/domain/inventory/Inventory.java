@@ -1,27 +1,22 @@
 package com.motiveschina.erp.domain.inventory;
 
-import com.motiveschina.erp.domain.common.material.Material;
-import com.motiveschina.erp.domain.common.partner.Factory;
-import com.motiveschina.erp.domain.common.partner.Supplier;
-import com.motiveschina.erp.domain.common.style.Style;
-import com.motiveschina.erp.domain.common.user.DingDept;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * 物料库存实体类
  */
 @Getter
-@Setter
+@Setter(AccessLevel.PROTECTED)
 @Entity
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "inventory")
-public class Inventory  {
+public class Inventory {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -34,7 +29,7 @@ public class Inventory  {
 
     // 什么东西
     @Embedded
-    private InventoryUnit unit;
+    private InventorySku sku;
 
     // 在什么位置
     @Embedded
@@ -68,27 +63,22 @@ public class Inventory  {
     @Column(name = "stock_out_time")
     private LocalDateTime stockOutTime;
 
-    // 库存锁, 表示当前库存被占用情况
-    @OneToMany(mappedBy = "inventory")
-    private List<InventoryLock> locks = new ArrayList<>();
 
-
-
-    public static Inventory pending(InventoryUnit unit,
+    public static Inventory pending(InventorySku sku,
                                     InventoryLocation location,
                                     InventoryQty quantity) {
-      var inventory = new Inventory();
-      inventory.status = InventoryStatus.PENDING;
-      inventory.unit = unit;
-      inventory.location = location;
-      inventory.quantity = quantity;
-      inventory.totalValue = unit.totalPriceOf(quantity);
-      inventory.empty = quantity.isEmpty();
-      inventory.shared = false;
-      inventory.locked = false;
-      inventory.stockInTime = null;
-      inventory.stockOutTime = null;
-      return inventory;
+        var inventory = new Inventory();
+        inventory.sku = sku;
+        inventory.location = location;
+        inventory.quantity = quantity;
+        inventory.totalValue = sku.totalPriceOf(quantity);
+        inventory.empty = quantity.isEmpty();
+        inventory.shared = false;
+        inventory.locked = false;
+        inventory.stockInTime = null;
+        inventory.stockOutTime = null;
+        inventory.status = InventoryStatus.PENDING;
+        return inventory;
     }
 
 }

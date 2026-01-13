@@ -32,7 +32,7 @@ public class InventoryConverter {
         var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
         var factoryConverter = SpringUtil.getBean(FactoryConverter.class);
 
-        var unit = inventory.getUnit();
+        var unit = inventory.getSku();
         var location = inventory.getLocation();
         var quantity = inventory.getQuantity();
 
