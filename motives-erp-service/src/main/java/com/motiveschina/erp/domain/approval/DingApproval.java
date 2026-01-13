@@ -1,10 +1,7 @@
 package com.motiveschina.erp.domain.approval;
 
 import com.google.common.collect.Lists;
-import com.motiveschina.erp.domain.order.BulkMaterialColor;
-import com.motiveschina.erp.domain.order.support.BulkMaterialColorListConverter;
 import com.motiveschina.erp.domain.order.support.DingApprovalBasicInfoConverter;
-import com.motiveschina.erp.domain.purchase.PurchaseContract;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.jpa.StringListConverter;
 import jakarta.persistence.*;

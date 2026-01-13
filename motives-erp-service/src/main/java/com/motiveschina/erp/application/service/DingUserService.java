@@ -168,7 +168,7 @@ public class DingUserService {
         dingUser.setEmail(resp.getEmail());
         dingUser.setMobile(resp.getMobile());
         dingUser.setTelephone(resp.getTelephone());
-        dingUser.setDeptId(resp.getDeptOrderList().stream().findFirst().map(OapiV2UserGetResponse.DeptOrder::getDeptId).orElse(null));
+        dingUser.setDeptId(resp.getDeptIdList().get(0));
         var ext = JSONUtil.parseObj(resp.getExtension());
         dingUser.setMobile(StringUtils.firstNonBlank(resp.getMobile(), ext.get("小号", String.class)));
 

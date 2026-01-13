@@ -1,12 +1,9 @@
 package com.motiveschina.erp.application.controller;
 
 
-import com.motiveschina.erp.application.converter.DingDeptConvertor;
 import com.motiveschina.erp.application.converter.DingUserConvertor;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.service.DingUserService;
-import com.motiveschina.erp.domain.common.user.DingDept;
-import com.motiveschina.erp.domain.common.user.DingDeptRepository;
 import com.motiveschina.erp.domain.common.user.DingUser;
 import com.motiveschina.erp.domain.common.user.DingUserRepository;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -20,19 +17,10 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
-import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.InputStream;
