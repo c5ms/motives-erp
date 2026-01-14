@@ -7,8 +7,8 @@ import java.util.List;
 
 public interface InventoryRepository extends DomainRepository<Inventory, Long> {
 
-    List<Inventory> findByUnit(InventoryUnit unit);
+    List<Inventory> findByUnit(InventorySku unit);
 
-    @Query("select i from Inventory i where i.unit.purchaseContractId = ?1")
+    @Query("select i from Inventory i where i.sku.purchaseContractId = ?1")
     List<Inventory> findByContract(Long id);
 }
