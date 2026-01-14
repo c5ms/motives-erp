@@ -34,10 +34,7 @@ spring:
 
     cache:
         type: caffeine
-    data:
-        redis:
-            repositories:
-                enabled: false
+
     web:
         resources:
             static-locations: file:./ui/

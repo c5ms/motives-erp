@@ -35,8 +35,6 @@ public class InventoryQty {
         inventoryQty.setAvailableQty(BigDecimal.ZERO);
         inventoryQty.setTotalQty(pendingQty);
         inventoryQty.setLockedQty(BigDecimal.ZERO);
-        inventoryQty.setLockedQty(BigDecimal.ZERO);
-        inventoryQty.setLockedQty(BigDecimal.ZERO);
         return inventoryQty;
     }
 
