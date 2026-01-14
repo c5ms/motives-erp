@@ -21,10 +21,13 @@ public class Inventory {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // 库存状态： 正常在库，待入库，投产中
     @Column(name = "status", nullable = false)
     @Enumerated(EnumType.STRING)
     private InventoryStatus status;
+
+    @Column(name = "source", nullable = false)
+    @Enumerated(EnumType.STRING)
+    private InventorySource source;
 
     // 什么东西
     @Embedded
@@ -63,7 +66,7 @@ public class Inventory {
     private LocalDateTime stockOutTime;
 
 
-    public static Inventory pending(InventorySku sku,
+    public static Inventory create(InventorySku sku,
                                     InventoryLocation location,
                                     InventoryQty quantity) {
         var inventory = new Inventory();
@@ -76,7 +79,7 @@ public class Inventory {
         inventory.locked = false;
         inventory.stockInTime = null;
         inventory.stockOutTime = null;
-        inventory.status = InventoryStatus.IN_PRODUCTION;
+        inventory.status = InventoryStatus.NORMAL;
         return inventory;
     }
 

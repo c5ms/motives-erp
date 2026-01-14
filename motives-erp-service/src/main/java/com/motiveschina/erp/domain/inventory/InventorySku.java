@@ -30,9 +30,9 @@ public class InventorySku {
     private BigDecimal unitPrice;
 
     public static InventorySku materialForBulkOrder(Material material,
-                                                    BigDecimal unitPrice,InventoryType type) {
+                                                    BigDecimal unitPrice) {
        var inventoryUnit = new InventorySku();
-       inventoryUnit.setType(type);
+       inventoryUnit.setType(InventoryType.MATERIAL);
        inventoryUnit.setMaterial(material);
        inventoryUnit.setSupplier(material.getSupplier());
        inventoryUnit.setUnitPrice(unitPrice);

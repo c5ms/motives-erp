@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.service.manager;
 
 import com.motiveschina.erp.domain.inventory.*;
+import com.motiveschina.erp.domain.plan.material.MaterialSchedule;
 import com.motiveschina.erp.domain.plan.material.MaterialScheduleRepository;
 import com.motiveschina.erp.domain.production.FactoryMaterialReceipt;
 import com.motiveschina.erp.domain.production.FactoryMaterialReceiptItem;
@@ -8,7 +9,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
-
 import java.math.BigDecimal;
 import java.util.ArrayList;
 
@@ -28,11 +28,7 @@ public class InventoryManager {
 
         for (FactoryMaterialReceiptItem item : factoryMaterialReceipt.getItems()) {
             var schedule = materialScheduleRepository.findById(item.getScheduleId())
-                .orElse(null);
-
-            if (schedule == null) {
-                continue;
-            }
+                .orElseThrow(MaterialSchedule.MATERIAL_SCHEDULE_ERROR::toException);
 
             var unitPrice = schedule.getUnitPrice() != null ? schedule.getUnitPrice() : BigDecimal.ZERO;
             var receiveQty = item.getReceiveQty() != null ? item.getReceiveQty() : BigDecimal.ZERO;
@@ -41,10 +37,10 @@ public class InventoryManager {
                 continue;
             }
 
-            var sku = InventorySku.materialForBulkOrder(item.getMaterial(), unitPrice ,InventoryType.GARMENT);
+            var sku = InventorySku.materialForBulkOrder(item.getMaterial(), unitPrice);
             var location = InventoryLocation.factory(factoryMaterialReceipt.getFactory());
-            var qty = InventoryQty.pending(receiveQty);
-            var inventory = Inventory.pending(sku, location, qty);
+            var qty = InventoryQty.qty(receiveQty);
+            var inventory = Inventory.create(sku, location, qty);
 
             inventories.add(inventory);
         }

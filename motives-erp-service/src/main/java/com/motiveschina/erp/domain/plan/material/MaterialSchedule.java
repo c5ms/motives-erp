@@ -9,6 +9,8 @@ import com.motiveschina.erp.domain.common.partner.Factory;
 import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.core.ErrorCode;
+import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -24,6 +26,8 @@ import java.time.LocalDate;
 @Setter(AccessLevel.PROTECTED)
 @FieldNameConstants
 public class MaterialSchedule extends AbstractDomainRoot {
+
+    public static final ErrorCode MATERIAL_SCHEDULE_ERROR = SimpleErrorCode.of("MATERIAL_SCHEDULE_ERROR", "此物料对应计划不存在");
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "plan_id")
