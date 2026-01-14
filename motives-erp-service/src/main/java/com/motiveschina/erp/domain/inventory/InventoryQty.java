@@ -31,11 +31,9 @@ public class InventoryQty {
 
     public static InventoryQty pending(BigDecimal pendingQty) {
         var inventoryQty = new InventoryQty();
-        inventoryQty.setPendingQty(pendingQty);
-        inventoryQty.setAvailableQty(BigDecimal.ZERO);
+        inventoryQty.setPendingQty(BigDecimal.ZERO);
+        inventoryQty.setAvailableQty(pendingQty);
         inventoryQty.setTotalQty(pendingQty);
-        inventoryQty.setLockedQty(BigDecimal.ZERO);
-        inventoryQty.setLockedQty(BigDecimal.ZERO);
         inventoryQty.setLockedQty(BigDecimal.ZERO);
         return inventoryQty;
     }

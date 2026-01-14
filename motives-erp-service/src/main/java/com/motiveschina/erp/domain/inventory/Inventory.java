@@ -3,7 +3,6 @@ package com.motiveschina.erp.domain.inventory;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
@@ -77,7 +76,7 @@ public class Inventory {
         inventory.locked = false;
         inventory.stockInTime = null;
         inventory.stockOutTime = null;
-        inventory.status = InventoryStatus.PENDING;
+        inventory.status = InventoryStatus.IN_PRODUCTION;
         return inventory;
     }
 

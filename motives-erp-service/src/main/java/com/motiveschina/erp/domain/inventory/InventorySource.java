@@ -16,10 +16,10 @@ import java.math.BigDecimal;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class InventorySource {
     // 大货订单
-    @Column(name = "unit_bulk_order_id")
+    //@Column(name = "unit_bulk_order_id")
     private Long bulkOrderId;
 
     // 采购合同
-    @Column(name = "unit_purchase_contract_id")
+   // @Column(name = "unit_purchase_contract_id")
     private Long purchaseContractId;
 }

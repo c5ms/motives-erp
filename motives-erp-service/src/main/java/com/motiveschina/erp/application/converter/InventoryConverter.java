@@ -41,8 +41,6 @@ public class InventoryConverter {
             .status(inventory.getStatus())
             .type(unit != null ? unit.getType() : null)
             .materialId(unit != null && unit.getMaterial() != null ? unit.getMaterial().getId() : null)
-            .bulkOrderId(unit != null ? unit.getBulkOrderId() : null)
-            .purchaseOrderId(unit != null ? unit.getPurchaseContractId() : null)
             .supplierId(unit != null && unit.getSupplier() != null ? unit.getSupplier().getId() : null)
             .unitPrice(unit != null ? unit.getUnitPrice() : null)
             .locationType(location != null ? location.getType() : null)
