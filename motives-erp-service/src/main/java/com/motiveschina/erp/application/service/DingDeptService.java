@@ -4,8 +4,10 @@ import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
 import com.motiveschina.erp.application.converter.DingDeptConvertor;
 import com.motiveschina.erp.application.model.dto.DingDeptDto;
+import com.motiveschina.erp.application.model.dto.DingDeptQuery;
 import com.motiveschina.erp.application.service.support.DingClient;
 import com.motiveschina.erp.domain.common.user.DingDept;
+import com.motiveschina.erp.domain.common.user.DingDeptFilter;
 import com.motiveschina.erp.domain.common.user.DingDeptRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,6 +27,14 @@ public class DingDeptService {
     private final DingDeptRepository dingDeptRepository;
     private final DingDeptConvertor dingDeptConvertor;
     private final DingClient dingClient;
+
+    @Transactional(readOnly = true)
+    public List<DingDept> search(DingDeptQuery query, Sort sort) {
+        var filter = DingDeptFilter.builder()
+            .name(query.getName())
+            .build();
+        return dingDeptRepository.query(filter, sort);
+    }
 
     @Transactional(readOnly = true)
     public List<DingDeptDto> listTree() {

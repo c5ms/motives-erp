@@ -22,7 +22,10 @@
           </template>
 
           <template #title>
-            <span>{{ selectedDept?.name }}</span>
+            <div class="flex items-center gap-2">
+              <span>{{ selectedDept?.name }}</span>
+              <el-button :icon="Refresh" :loading="isSyncingUsers" type="success" @click="handleSyncUsersByDept">按部门同步</el-button>
+            </div>
           </template>
 
           <template #buttons>
@@ -50,22 +53,17 @@
               <el-table-column align="left" label="工号" prop="jobNumber" width="150"/>
               <el-table-column align="left" label="邮箱" prop="email" width="180"/>
               <el-table-column align="left" label="手机" prop="mobile" width="120"/>
-              <el-table-column align="left" label="座机" prop="telephone" width="120"/>
-              <el-table-column align="left" label="1级部门" prop="level1Dept" width="120"/>
-              <el-table-column align="left" label="2级部门" prop="level2Dept" width="120"/>
-              <el-table-column align="left" label="3级部门" prop="level3Dept" width="120"/>
-              <el-table-column align="left" label="部门主管" prop="deptManager" width="100"/>
-              <el-table-column align="left" label="直属主管" prop="directSupervisor" width="100"/>
-              <el-table-column align="left" label="职位" prop="position" width="120"/>
-              <el-table-column align="left" label="办公地点" prop="officeLocation" width="150"/>
-              <el-table-column align="center" label="司龄" prop="companyAge" width="80"/>
-              <el-table-column align="left" label="小号" prop="alias" width="100"/>
+              <el-table-column align="left" label="部门" prop="departmentName" width="160"/>
+              <el-table-column align="left" label="职位" prop="position" width="140"/>
               <el-table-column v-slot="{row}" align="center" label="状态" width="80">
                 <app-tag v-if="row.active" type="success">启用</app-tag>
                 <app-tag v-else type="warning">禁用</app-tag>
               </el-table-column>
               <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="入职日期" prop="hiredDate" width="120"/>
               <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" align="center" label="最后登录" prop="lastLoginTime" width="150"/>
+              <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="120">
+                <el-button :icon="Refresh" type="success" @click="handleSync(row)"/>
+              </el-table-column>
             </el-table>
           </template>
         </app-grid-view>
@@ -104,11 +102,11 @@
             <el-descriptions-item label="手机" label-width="6em">
               {{ userEditor.data.mobile || '-' }}
             </el-descriptions-item>
-            <el-descriptions-item label="座机" label-width="6em">
-              {{ (userEditor.data as any).telephone || '-' }}
+            <el-descriptions-item label="部门" label-width="6em">
+              {{ (userEditor.data as any).departmentName || '-' }}
             </el-descriptions-item>
-            <el-descriptions-item label="小号" label-width="6em">
-              {{ (userEditor.data as any).alias || '-' }}
+            <el-descriptions-item label="职位" label-width="6em">
+              {{ (userEditor.data as any).position || '-' }}
             </el-descriptions-item>
             <el-descriptions-item label="状态" label-width="6em">
               <app-tag v-if="userEditor.data.active" type="success">启用</app-tag>
@@ -117,55 +115,8 @@
             <el-descriptions-item label="入职日期" label-width="8em">
               {{ userEditor.data.hiredDate ? new Date(userEditor.data.hiredDate).toLocaleDateString('zh-CN') : '-' }}
             </el-descriptions-item>
-            <el-descriptions-item label="司龄" label-width="8em">
-              {{ (userEditor.data as any).companyAge ? (userEditor.data as any).companyAge + '年' : '-' }}
-            </el-descriptions-item>
             <el-descriptions-item label="最后登录" label-width="8em">
               {{ userEditor.data.lastLoginTime ? new Date(userEditor.data.lastLoginTime).toLocaleString('zh-CN') : '-' }}
-            </el-descriptions-item>
-          </el-descriptions>
-
-          <el-descriptions :column="2" border title="部门层级信息">
-            <el-descriptions-item label="1级部门" label-width="8em">
-              {{ (userEditor.data as any).level1Dept || '-' }}
-            </el-descriptions-item>
-            <el-descriptions-item label="2级部门" label-width="8em">
-              {{ (userEditor.data as any).level2Dept || '-' }}
-            </el-descriptions-item>
-            <el-descriptions-item label="3级部门" label-width="8em">
-              {{ (userEditor.data as any).level3Dept || '-' }}
-            </el-descriptions-item>
-            <el-descriptions-item label="部门主管" label-width="8em">
-              {{ (userEditor.data as any).deptManager || '-' }}
-            </el-descriptions-item>
-            <el-descriptions-item label="直属主管" label-width="8em">
-              {{ (userEditor.data as any).directSupervisor || '-' }}
-            </el-descriptions-item>
-            <el-descriptions-item label="直属主管ID" label-width="8em">
-              {{ (userEditor.data as any).directSupervisorId || '-' }}
-            </el-descriptions-item>
-          </el-descriptions>
-
-          <el-descriptions :column="2" border title="职位和办公信息">
-            <el-descriptions-item label="职位" label-width="6em">
-              {{ (userEditor.data as any).position || '-' }}
-            </el-descriptions-item>
-            <el-descriptions-item label="办公地点" label-width="8em">
-              {{ (userEditor.data as any).officeLocation || '-' }}
-            </el-descriptions-item>
-            <el-descriptions-item :span="2" label="备注" label-width="6em">
-              {{ (userEditor.data as any).remark || '-' }}
-            </el-descriptions-item>
-          </el-descriptions>
-
-
-          <el-descriptions v-if="userEditor.data.roles && userEditor.data.roles.length > 0" :column="1" border title="角色信息">
-            <el-descriptions-item label="角色列表" label-width="8em">
-              <div class="flex flex-wrap gap-1">
-                <el-tag v-for="role in userEditor.data.roles" :key="role" type="info">
-                  {{ role }}
-                </el-tag>
-              </div>
             </el-descriptions-item>
           </el-descriptions>
         </div>
@@ -209,6 +160,7 @@ const deptTree = ref<DeptTreeNode[]>([]);
 const defaultExpandedKeys = ref<number[]>([]);
 const deptTreeRef = useTemplateRef<any>('deptTreeRef');
 const isSyncing = ref(false);
+const isSyncingUsers = ref(false);
 const userEditor = useDataEditor<DingUserDto>();
 const userGridQuery = useDataGridParams<DingUserQuery>({});
 const userGrid = useDataGrid<DingUserDto>();
@@ -293,6 +245,37 @@ const queryUser = async (reset: boolean = false) => {
 
 const handleEdit = (user: DingUserDto) => {
   userEditor.edit(user);
+};
+
+const handleSync = async (user: DingUserDto) => {
+  if (!user.userId) {
+    Notifier.messageError('用户ID不能为空');
+    return;
+  }
+  try {
+    await dingUserApi.syncByUserId(user.userId);
+    Notifier.messageSuccess('用户同步成功');
+    await queryUser();
+  } catch (error) {
+    Notifier.messageError('用户同步失败');
+  }
+};
+
+const handleSyncUsersByDept = async () => {
+  if (!selectedDept.value?.deptId) {
+    Notifier.messageError('请先选择部门');
+    return;
+  }
+  try {
+    isSyncingUsers.value = true;
+    await dingUserApi.syncByDeptId(selectedDept.value.deptId);
+    Notifier.messageSuccess('用户同步成功');
+    await queryUser();
+  } catch (error) {
+    Notifier.messageError('用户同步失败');
+  } finally {
+    isSyncingUsers.value = false;
+  }
 };
 
 const handleSyncDepartments = async () => {

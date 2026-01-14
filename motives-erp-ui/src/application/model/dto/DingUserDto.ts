@@ -8,6 +8,7 @@ export interface DingUserDto {
   avatar?: string;
   email?: string;
   mobile?: string;
+  departmentName?: string;
   level1Dept?: string;
   level2Dept?: string;
   level3Dept?: string;

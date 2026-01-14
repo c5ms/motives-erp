@@ -20,6 +20,7 @@ import com.motiveschina.erp.domain.common.user.DingUserRepository;
 import com.motiveschina.erp.framework.security.Principal;
 import com.motiveschina.erp.framework.security.PrincipalAuthenticationToken;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -59,7 +60,6 @@ public class DingUserService {
 
     @Transactional(rollbackFor = Exception.class)
     public Optional<DingUser> syncUserByUserId(String userid) {
-        //todo 可能多个部门
         var getUserResponse = dingClient.getUserByUserId(userid);
         if (null != getUserResponse) {
             var dingUser = syncUser(getUserResponse);
@@ -71,25 +71,42 @@ public class DingUserService {
 
     @Transactional(rollbackFor = Exception.class)
     public List<DingUser> syncUserByDept(Long deptId) {
-        var resp = dingClient.listUserByDept(deptId, 0, 100);
-        var users = new ArrayList<DingUser>();
+        var users = new ArrayList<>(syncUsersByDeptId(deptId));
 
-        while (true) {
-            for (OapiV2UserListResponse.ListUserResponse listUserResponse : resp.getList()) {
-                OapiV2UserGetResponse.UserGetResponse tplRsp = new OapiV2UserGetResponse.UserGetResponse();
-                BeanUtils.copyProperties(listUserResponse, tplRsp);
-                var user = syncUser(tplRsp);
-                users.add(user);
+        var subDeptList = dingDeptRepository.findByParentId(deptId);
+        if (CollectionUtils.isNotEmpty(subDeptList)) {
+            for (DingDept subDept : subDeptList) {
+                if (subDept.getDeptId() != null) {
+                    users.addAll(syncUserByDept(subDept.getDeptId()));
+                }
             }
-
-            if (!resp.getHasMore()) {
-                break;
-            }
-
-            resp = dingClient.listUserByDept(deptId, resp.getNextCursor(), 100);
         }
+        dingUserRepository.saveAll(users);
+        return users;
+    }
 
+    private List<DingUser> syncUsersByDeptId(Long deptId) {
+        var users = new ArrayList<DingUser>();
+        long cursor = 0;
+        int pageSize = 100;
+        OapiV2UserListResponse.PageResult resp;
 
+        do {
+            resp = dingClient.listUserByDept(deptId, cursor, pageSize);
+            users.addAll(syncUsersFromResponse(resp));
+            cursor = resp.getHasMore() ? resp.getNextCursor() : 0;
+        } while (resp.getHasMore());
+
+        return users;
+    }
+
+    private List<DingUser> syncUsersFromResponse(OapiV2UserListResponse.PageResult resp) {
+        var users = new ArrayList<DingUser>();
+        for (OapiV2UserListResponse.ListUserResponse listUserResponse : resp.getList()) {
+            var tplRsp = new OapiV2UserGetResponse.UserGetResponse();
+            BeanUtils.copyProperties(listUserResponse, tplRsp);
+            users.add(syncUser(tplRsp));
+        }
         return users;
     }
 
@@ -167,19 +184,20 @@ public class DingUserService {
         dingUser.setEmail(resp.getEmail());
         dingUser.setMobile(resp.getMobile());
         dingUser.setTelephone(resp.getTelephone());
+        dingUser.setPosition(resp.getTitle());
         dingUser.setDeptId(resp.getDeptIdList().get(0));
         var ext = JSONUtil.parseObj(resp.getExtension());
         dingUser.setMobile(StringUtils.firstNonBlank(resp.getMobile(), ext.get("小号", String.class)));
 
-        // sync all depts by the user
-        var dingDepts = new ArrayList<DingDept>();
-        for (OapiV2DepartmentListparentbyuserResponse.DeptParentResponse deptParentResponse : dingClient.listDeptByUserId(resp.getUserid()).getParentList()) {
-            for (Long deptId : CollectionUtil.reverse(deptParentResponse.getParentDeptIdList())) {
-                var dingDept = syncDeptById(deptId);
-                dingDepts.add(dingDept);
-            }
-        }
-        dingDeptRepository.saveAll(dingDepts);
+//        // sync all depts by the user
+//        var dingDepts = new ArrayList<DingDept>();
+//        for (OapiV2DepartmentListparentbyuserResponse.DeptParentResponse deptParentResponse : dingClient.listDeptByUserId(resp.getUserid()).getParentList()) {
+//            for (Long deptId : CollectionUtil.reverse(deptParentResponse.getParentDeptIdList())) {
+//                var dingDept = syncDeptById(deptId);
+//                dingDepts.add(dingDept);
+//            }
+//        }
+//        dingDeptRepository.saveAll(dingDepts);
 
         return dingUser;
     }

@@ -11,7 +11,5 @@ public interface DingDeptRepository extends DomainRepository<DingDept, Long> {
 
     Optional<DingDept> findByDeptId(Long deptId);
 
-    Optional<DingDept> getByDeptId(Long deptId);
-
     List<DingDept> findByParentId(Long parentId);
 }
