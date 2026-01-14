@@ -33,8 +33,16 @@ import java.util.stream.Collectors;
 @Table(name = "purchase_contract")
 @Getter
 @Setter
+@NamedEntityGraph(name = PurchaseContract.GRAPH_WITH_ITEMS, attributeNodes = {
+    @NamedAttributeNode("customer"),
+    @NamedAttributeNode("supplier"),
+    @NamedAttributeNode("contractFile"),
+    @NamedAttributeNode("companyProfile"),
+    @NamedAttributeNode("clause")
+})
 @FieldNameConstants
 public class PurchaseContract extends AbstractDomainRoot {
+    public static final String GRAPH_WITH_ITEMS="PurchaseContract.withItems";
 
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "采购合同状态无效");
     public static final ErrorCode INVALID_INFO = SimpleErrorCode.of("INVALID_INFO", "合同信息不完整");

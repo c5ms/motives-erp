@@ -60,7 +60,7 @@ public class PurchaseContractService {
             .settlementStatus(query.getSettlementStatus())
             .no(query.getNo())
             .build();
-        return purchaseContractRepository.query(filter, pageable);
+        return purchaseContractRepository.findAll(filter.toSpec(), pageable);
     }
 
     @Transactional(rollbackFor = Exception.class)
