@@ -36,6 +36,7 @@ export const SystemPages = {
   material_preparation_mgr:   'material.preparation.manager',
 
   // 生产管理
+  factory_material_receipt_mgr:        'factory.material-receipt.manager',
   production_plan_mgr:         'production.plan.manager',
   production_schedule_mgr:      'production.schedule.manager',
   production_report:            'production.report',

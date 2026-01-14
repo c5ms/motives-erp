@@ -3,12 +3,9 @@ package com.motiveschina.erp.domain.production;
 import com.motiveschina.erp.domain.common.partner.Factory;
 import com.motiveschina.erp.domain.plan.material.MaterialSchedule;
 import com.motiveschina.erp.domain.plan.material.MaterialScheduleStatus;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.ErrorCode;
-import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -17,7 +14,6 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 import org.apache.commons.collections4.CollectionUtils;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,12 +26,6 @@ import java.util.stream.Collectors;
 @Setter(AccessLevel.PROTECTED)
 @FieldNameConstants
 public class FactoryMaterialReceipt extends AbstractDomainRoot {
-
-    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "收料单状态无效");
-    public static final ErrorCode CANNOT_DELETE = SimpleErrorCode.of("CANNOT_DELETE", "只有草稿状态的收料单可以删除");
-    public static final ErrorCode SCHEDULE_NOT_CONTRACT_EFFECTIVE = SimpleErrorCode.of("SCHEDULE_NOT_CONTRACT_EFFECTIVE", "只有签了合同的物料采购计划才可以收料");
-    public static final ErrorCode FACTORY_MISMATCH = SimpleErrorCode.of("FACTORY_MISMATCH", "物料采购计划的接收工厂与收料单工厂不一致");
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "factory_id", nullable = false)
     private Factory factory;
@@ -52,6 +42,10 @@ public class FactoryMaterialReceipt extends AbstractDomainRoot {
 
     @Column(name = "remark", length = 500)
     private String remark;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false, length = 20)
+    private FactoryMaterialReceiptStatus status = FactoryMaterialReceiptStatus.DRAFT;
 
     @OneToMany(mappedBy = "receipt", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<FactoryMaterialReceiptItem> items = new ArrayList<>();
@@ -78,7 +72,28 @@ public class FactoryMaterialReceipt extends AbstractDomainRoot {
         return this;
     }
 
+    public void submit() {
+        AssertionUtils.must(this.status == FactoryMaterialReceiptStatus.DRAFT || this.status == FactoryMaterialReceiptStatus.REVOKED, "工厂收料单状态无效");
+        AssertionUtils.must(isCompleted(), "收料单信息不完整");
+        this.status = FactoryMaterialReceiptStatus.EFFECTIVE;
+    }
+
+    public boolean isCompleted() {
+        return this.factory != null
+               && this.items != null && !this.items.isEmpty();
+    }
+
+    public void revoke() {
+        AssertionUtils.must(this.status == FactoryMaterialReceiptStatus.EFFECTIVE, "工厂收料单状态无效");
+        this.status = FactoryMaterialReceiptStatus.REVOKED;
+    }
+
+    public boolean canDelete() {
+        return this.status == FactoryMaterialReceiptStatus.DRAFT || this.status == FactoryMaterialReceiptStatus.REVOKED;
+    }
+
     public void addItemsFromSchedules(List<MaterialSchedule> schedules) {
+        AssertionUtils.must(this.status == FactoryMaterialReceiptStatus.DRAFT || this.status == FactoryMaterialReceiptStatus.REVOKED, "工厂收料单状态无效");
         if (CollectionUtils.isEmpty(schedules)) {
             return;
         }
@@ -93,8 +108,8 @@ public class FactoryMaterialReceipt extends AbstractDomainRoot {
                 continue;
             }
 
-            AssertionUtils.must(schedule.getStatus() == MaterialScheduleStatus.CONTRACT_EFFECTIVE, SCHEDULE_NOT_CONTRACT_EFFECTIVE);
-            AssertionUtils.must(schedule.getReceiveFactory() != null && Objects.equals(schedule.getReceiveFactory().getId(), this.factory.getId()), FACTORY_MISMATCH);
+            AssertionUtils.must(schedule.getStatus() == MaterialScheduleStatus.CONTRACT_EFFECTIVE, "只有签了合同的物料采购计划才可以收料");
+            AssertionUtils.must(schedule.getReceiveFactory() != null && Objects.equals(schedule.getReceiveFactory().getId(), this.factory.getId()), "物料采购计划的接收工厂与收料单工厂不一致");
 
             var item = FactoryMaterialReceiptItem.create(this, schedule);
             newItems.add(item);
@@ -104,6 +119,7 @@ public class FactoryMaterialReceipt extends AbstractDomainRoot {
     }
 
     public void removeItem(Long itemId) {
+        AssertionUtils.must(this.status == FactoryMaterialReceiptStatus.DRAFT || this.status == FactoryMaterialReceiptStatus.REVOKED, "工厂收料单状态无效");
         this.items.stream()
             .filter(i -> Objects.equals(i.getId(), itemId))
             .findFirst()

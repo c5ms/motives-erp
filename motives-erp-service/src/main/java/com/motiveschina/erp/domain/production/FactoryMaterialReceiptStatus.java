@@ -5,9 +5,9 @@ import com.motiveschina.erp.framework.core.DomainEnum;
 /**
  * 工厂收料单状态
  */
-public enum FactoryMaterialReceiveSlipStatus implements DomainEnum {
-    PENDING,
-    CONFIRMED,
-    REJECTED;
+public enum FactoryMaterialReceiptStatus implements DomainEnum {
+    DRAFT,
+    EFFECTIVE,
+    REVOKED;
 }
 

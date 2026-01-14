@@ -9,6 +9,7 @@ export interface MaterialScheduleVo {
   customer?: CustomerVo;
   deliveryDate?: string;
   quantity?: number;
+  scheduleQty?: number;
   currency?: string;
   unitPrice?: string;
   totalAmount?: number;

@@ -42,6 +42,7 @@ import InventoryStatus from "@/application/model/enums/InventoryStatus.ts";
 import MaterialPreparationStatus from "@/application/model/enums/MaterialPreparationStatus.ts";
 import MaterialPreparationPurpose from "@/application/model/enums/MaterialPreparationPurpose.ts";
 import MaterialPlanPurpose from "@/application/model/enums/MaterialPlanPurpose.ts";
+import FactoryMaterialReceiptStatus from "@/application/model/enums/FactoryMaterialReceiptStatus.ts";
 
 export default {
   BizDictStatus: Dictionary.fromObject(BizDictStatus),
@@ -87,5 +88,6 @@ export default {
   InventoryStatus: Dictionary.fromObject(InventoryStatus),
   MaterialPreparationStatus: Dictionary.fromObject(MaterialPreparationStatus),
   MaterialPreparationPurpose: Dictionary.fromObject(MaterialPreparationPurpose),
+  FactoryMaterialReceiptStatus: Dictionary.fromObject(FactoryMaterialReceiptStatus),
 };
 

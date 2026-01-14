@@ -34,6 +34,7 @@ import InventoryMgr from "@/application/view/manager/InventoryMgr.vue";
 import MaterialPreparationMgr from "@/application/view/manager/MaterialPreparationMgr.vue";
 import ProductionSettlementMgr from "@/application/view/manager/ProductionSettlementMgr.vue";
 import ApprovalMgr from "@/application/view/manager/ApprovalMgr.vue";
+import FactoryMaterialReceiptMgr from "@/application/view/manager/FactoryMaterialReceiptMgr.vue";
 
 
 export default createApplication({
@@ -83,6 +84,7 @@ export default createApplication({
       label: "生产管理",
       icon: markRaw(FactoryBuilding),
       children: [
+        {label: "工厂收料", name: SystemPages.factory_material_receipt_mgr, path: "/FactoryMaterialReceiptMgr", component: FactoryMaterialReceiptMgr},
         {label: "生产计划", name: SystemPages.production_plan_mgr, path: "/ProductionPlanMgr", component: ProductionPlanMgr},
         {label: "排产跟踪", name: SystemPages.production_schedule_mgr, path: "/ProductionScheduleMgr", component: ProductionScheduleMgr},
         {label: "生产日报", name: SystemPages.production_report, path: "/ProductionReportMgr", component: ProductionReportMgr},
