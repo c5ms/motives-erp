@@ -11,5 +11,4 @@ public enum InventoryLocationType implements DomainEnum {
     FACTORY,
     SUPPLIER,
     DEPARTMENT;
-
 }

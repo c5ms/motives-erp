@@ -1,24 +1,24 @@
 import http from "@/application/common/http";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient";
-import type {QuotationQuery} from "@/application/model/query/QuotationQuery";
-import type {QuotationDto} from "@/application/model/dto/QuotationDto";
-import type {QuotationItemDto} from "@/application/model/dto/QuotationItemDto";
+import type BulkQuotationQuery from "@/application/model/query/BulkQuotationQuery.ts";
+import type BulkQuotationDto from "@/application/model/dto/BulkQuotationDto.ts";
+import type BulkQuotationItemDto from "@/application/model/dto/BulkQuotationItemDto.ts";
 
 const quotationApi = {
-  query(params: QuotationQuery, page: PageQuery) {
-    return http.get<PageResult<QuotationDto>>('quotation.query', {...params, ...page})
+  query(params: BulkQuotationQuery, page: PageQuery) {
+    return http.get<PageResult<BulkQuotationDto>>('quotation.query', {...params, ...page})
   },
 
-  list(params: QuotationQuery) {
-    return http.get<QuotationDto[]>('quotation.list', params)
+  list(params: BulkQuotationQuery) {
+    return http.get<BulkQuotationDto[]>('quotation.list', params)
   },
 
   getById(id: number) {
-    return http.get<QuotationDto>(`quotation.getById?id=${id}`)
+    return http.get<BulkQuotationDto>(`quotation.getById?id=${id}`)
   },
 
-  save(quotation: QuotationDto) {
-    return http.post<QuotationDto>('quotation.save', quotation)
+  save(quotation: BulkQuotationDto) {
+    return http.post<BulkQuotationDto>('quotation.save', quotation)
   },
 
   delete(id: number) {
@@ -26,11 +26,11 @@ const quotationApi = {
   },
 
   submit(id: number) {
-    return http.post<QuotationDto>(`quotation.submit?id=${id}`)
+    return http.post<BulkQuotationDto>(`quotation.submit?id=${id}`)
   },
 
-  saveItems(quotationId: number, items: QuotationItemDto[]) {
-    return http.post<QuotationItemDto[]>(`quotation.saveItems?quotationId=${quotationId}`, items)
+  saveItems(quotationId: number, items: BulkQuotationItemDto[]) {
+    return http.post<BulkQuotationItemDto[]>(`quotation.saveItems?quotationId=${quotationId}`, items)
   },
 
   deleteItems(quotationId: number, itemIds: number[]) {

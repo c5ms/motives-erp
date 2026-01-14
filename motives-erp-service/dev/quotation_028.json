@@ -1,0 +1,60 @@
+{
+  "styleNo": "SL-028",
+  "season": "2024冬季",
+  "productName": "连衣裙",
+  "attachment": "https://example.com/attachment28.pdf",
+  "remark": "测试报价单数据 - 连衣裙系列",
+  "quotationRound": 2,
+  "items": [
+    {
+      "color": "咖啡色",
+      "qty": 902,
+      "unitCost": 33.84,
+      "unitPrice": 54.65,
+      "currency": "USD",
+      "isReturn": false,
+      "incoterms": "FOB",
+      "remark": "咖啡色款"
+    },
+    {
+      "color": "橙色",
+      "qty": 1269,
+      "unitCost": 62.05,
+      "unitPrice": 87.26,
+      "currency": "EUR",
+      "isReturn": false,
+      "incoterms": "EXW",
+      "remark": "橙色款"
+    },
+    {
+      "color": "深蓝色",
+      "qty": 854,
+      "unitCost": 41.06,
+      "unitPrice": 54.95,
+      "currency": "EUR",
+      "isReturn": true,
+      "incoterms": "DDP",
+      "remark": "深蓝色款"
+    },
+    {
+      "color": "卡其色",
+      "qty": 692,
+      "unitCost": 33.39,
+      "unitPrice": 49.77,
+      "currency": "USD",
+      "isReturn": false,
+      "incoterms": "CIF",
+      "remark": "卡其色款"
+    },
+    {
+      "color": "红色",
+      "qty": 765,
+      "unitCost": 45.67,
+      "unitPrice": 63.09,
+      "currency": "USD",
+      "isReturn": true,
+      "incoterms": "EXW",
+      "remark": "红色款"
+    }
+  ]
+}

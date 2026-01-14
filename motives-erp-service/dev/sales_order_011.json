@@ -1,0 +1,130 @@
+{
+  "orderDate": "2024-04-27",
+  "styleNo": "SL-111",
+  "styleDescription": "卫衣 - 2024冬季款",
+  "orderType": "DOMESTIC",
+  "customerOrderNo": "CST-111",
+  "customerOrderItemNo": "001",
+  "budget": {
+    "processingFee": 30.91,
+    "materialFee": 26.28,
+    "shippingFee": 7.65,
+    "managementFee": 5.74,
+    "otherFee": 3.2,
+    "unitPrice": 73.78
+  },
+  "unitPrice": 78.6,
+  "deliveryDate": "2024-08-23",
+  "deliveryAddress": "江苏省苏州市工业园区",
+  "image": "https://example.com/image111.jpg",
+  "productName": "卫衣",
+  "currency": "CNY",
+  "unit": "件",
+  "sizes": [
+    "M",
+    "XL",
+    "L"
+  ],
+  "colors": [
+    "浅蓝色",
+    "米白色",
+    "橙色",
+    "红色"
+  ],
+  "season": "2024冬季",
+  "incoterms": "FOB",
+  "paymentMethod": "现金",
+  "remark": "测试订单数据 - 卫衣大货订单",
+  "items": [
+    {
+      "color": "浅蓝色",
+      "colorEn": "Light Blue",
+      "colorCode": "LBL000",
+      "size": "M",
+      "originalQuantity": 349,
+      "cuttingQuantity": 30,
+      "remark": "浅蓝色M码"
+    },
+    {
+      "color": "浅蓝色",
+      "colorEn": "Light Blue",
+      "colorCode": "LBL000",
+      "size": "XL",
+      "originalQuantity": 703,
+      "cuttingQuantity": 60,
+      "remark": "浅蓝色XL码"
+    },
+    {
+      "color": "浅蓝色",
+      "colorEn": "Light Blue",
+      "colorCode": "LBL000",
+      "size": "L",
+      "originalQuantity": 636,
+      "cuttingQuantity": 36,
+      "remark": "浅蓝色L码"
+    },
+    {
+      "color": "米白色",
+      "colorEn": "Beige",
+      "colorCode": "BGE001",
+      "size": "XL",
+      "originalQuantity": 441,
+      "cuttingQuantity": 27,
+      "remark": "米白色XL码"
+    },
+    {
+      "color": "米白色",
+      "colorEn": "Beige",
+      "colorCode": "BGE001",
+      "size": "L",
+      "originalQuantity": 178,
+      "cuttingQuantity": 16,
+      "remark": "米白色L码"
+    },
+    {
+      "color": "米白色",
+      "colorEn": "Beige",
+      "colorCode": "BGE001",
+      "size": "M",
+      "originalQuantity": 748,
+      "cuttingQuantity": 44,
+      "remark": "米白色M码"
+    },
+    {
+      "color": "橙色",
+      "colorEn": "Orange",
+      "colorCode": "ORG002",
+      "size": "XL",
+      "originalQuantity": 760,
+      "cuttingQuantity": 47,
+      "remark": "橙色XL码"
+    },
+    {
+      "color": "橙色",
+      "colorEn": "Orange",
+      "colorCode": "ORG002",
+      "size": "L",
+      "originalQuantity": 341,
+      "cuttingQuantity": 20,
+      "remark": "橙色L码"
+    },
+    {
+      "color": "红色",
+      "colorEn": "Red",
+      "colorCode": "RED003",
+      "size": "XL",
+      "originalQuantity": 277,
+      "cuttingQuantity": 22,
+      "remark": "红色XL码"
+    },
+    {
+      "color": "红色",
+      "colorEn": "Red",
+      "colorCode": "RED003",
+      "size": "M",
+      "originalQuantity": 256,
+      "cuttingQuantity": 24,
+      "remark": "红色M码"
+    }
+  ]
+}

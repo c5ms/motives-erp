@@ -3,93 +3,79 @@ export const SystemFormats = {
   datetime: 'YYYY-MM-DD HH:mm:ss',
 }
 
-export const SystemPages = {
-  // 系统首页
-  homepage: 'homepage',
-  login: 'login',
-  none: 'none',
+export const SystemDefaults={
+  currency:'USD'
+}
 
+export const SystemPages = {
   // 系统管理
-  system_user_mgr: 'system.user.mgr',
-  system_dept_mgr: 'system.dept.mgr',
-  system_config: 'system.config',
-  system_size_mgr: 'system.size.mgr',
-  system_size_group_mgr: 'system.size.group.mgr',
+  system_dept_mgr:             'system.dept.manager',
+  system_file_mgr:             'system.file.manager',
 
   // 审批管理
-  approval_task_mgr: 'approval.task.mgr',
-  approval_flow_mgr: 'approval.handler',
+  approval_task_mgr:           'approval.task.manager',
+  approval_flow_mgr:           'approval.flow.manager',
 
-  // 销售管理
-  style_mgr: 'style.mgr',
-  customer_mgr: 'customer.mgr',
-  sample_order_mgr: 'sample.development',
-  bulk_quotation: 'bulk.quotation',
-  material_sales: 'material.sales',
-  bulk_material: 'bulk.material',
-  bulk_order_mgr: 'bulk.sales.mgr',
-  material_plan_mgr: 'material.plan.mgr',
-  bulk_shipping: 'bulk.shipping',
-  cutting_management: 'cutting.management',
-  bom_mgr: 'bom.mgr',
-  budget_mgr: 'budget.mgr',
-  sales_order_mgr: 'sales.order.mgr',
-  sales_order_execution_mgr: 'sales.order.execution.mgr',
-  production_schedule_mgr: 'production.schedule.mgr',
-  production_bom_mgr: 'production.bom.mgr',
-  material_requirement_mgr: 'material.requirement.mgr',
-  garment_requirement_mgr: 'garment.requirement.mgr',
+  // 基础维护
+  customer_mgr:                'customer.manager',
+  supplier_mgr:                'supplier.manager',
+  factory_mgr:                 'factory.manager',
+  logistics_company_mgr:       'logistics.company.manager',
+  third_party_company_mgr:     'third.party.company.manager',
+  company_profile_mgr:         'company.profile.manager',
+  material_mgr:                'material.manager',
+  clause_mgr:                  'clause.manager',
+  biz_dict_mgr:                'biz.dict.manager',
+  style_mgr:                   'style.manager',
+
+  // 订单管理
+  bulk_quotation_mgr:         'bulk.bulk-quotation.manager',
+  bulk_order_mgr:             'bulk.order.manager',
+  bulk_plan_mgr:              'bulk.plan.manager',
+  bulk_budget_mgr:            'bulk.budget.mgr',
+  material_preparation_mgr:   'material.preparation.manager',
 
   // 生产管理
-  factory_mgr: 'factory.mgr',
-  production_planning: 'production.planning',
-  framework_agreement: 'framework.agreement',
-  outsourcing_processing: 'outsourcing.processing',
-  production_order_mgr: 'production.order.mgr',
-  factory_receipt: 'factory.receipt',
-  quality_inspection: 'quality.inspection',
-  production_material_check: 'production.material.check',
+  production_plan_mgr:         'production.plan.manager',
+  production_schedule_mgr:      'production.schedule.manager',
+  production_report:            'production.report',
+  production_contract_mgr:      'production.contract.manager',
 
   // 采购管理
-  supplier_mgr: 'supplier.mgr',
-  purchase_order_mgr: 'purchase.order.mgr',
-  garment_purchase: 'garment.purchase',
-  material_purchase: 'material.purchase',
-  material_acceptance: 'material.acceptance',
-  material_return: 'material.return',
-  material_development: 'material.development',
-  material_mgr: 'material.mgr',
-  supplier_material_mgr: 'supplier.material.mgr',
-  company_profile_mgr: 'company.profile.mgr',
-  clause_mgr: 'clause.mgr',
-  biz_dict_mgr: 'biz.dict.mgr',
-
-  // 库存管理
-  warehouse_mgr: 'warehouse.mgr',
-  inventory_mgr: 'inventory.mgr',
-  material_inbound: 'material.inbound',
-  material_outbound: 'material.outbound',
-  garment_inbound: 'garment.inbound',
-  garment_outbound: 'garment.outbound',
-  surplus_recovery: 'surplus.recovery',
-  surplus_offset: 'surplus.offset',
-  inventory_transfer: 'inventory.transfer',
-  inventory_check: 'inventory.check',
-  warehouse_sorting: 'warehouse.sorting',
+  material_plan_mgr:           'material.plan.manager',
+  material_schedule_mgr:        'material.schedule.manager',
+  purchase_contract_mgr:       'purchase.contract.manager',
 
   // 物流管理
-  logistics_company_mgr: 'logistics.company.mgr',
-  booking_commission: 'booking.commission',
-  material_export: 'material.export',
-  third_party_company_mgr: 'third.party.company.mgr',
+  delivery_plan_mgr:           'delivery.plan.manager',
+
+  // 库存管理
+  inventory_mgr:               'inventory.manager',
+  material_inbound:             'material.inbound',
+  material_outbound:            'material.outbound',
+  garment_inbound:              'garment.inbound',
+  garment_outbound:             'garment.outbound',
+  surplus_recovery:             'surplus.recovery',
+  surplus_offset:               'surplus.offset',
+  inventory_transfer:           'inventory.transfer',
+  inventory_check:              'inventory.check',
+  warehouse_sorting:            'warehouse.sorting',
 
   // 财务管理
-  payment_application: 'payment.application',
-  payment_execution: 'payment.execution',
-  financial_settlement: 'financial.settlement',
+  purchase_settlement_mgr:      'purchase.settlement.manager',
+  production_settlement_mgr:    'production.settlement.mgr',
+  payment_production_mgr:       'payment.production.manager',
+  payment_delivery_mgr:         'payment.delivery.manager',
+  payment_register_mgr:         'payment.register.manager',
+  payment_application_mgr:      'payment.application.manager',
+  payment_execution_mgr:        'payment.execution.manager',
+  financial_settlement_mgr:     'financial.settlement.manager',
 
   // 经营分析
-  shipping_insurance: 'shipping.insurance',
-  business_analysis: 'business.analysis',
-  business_report: 'business.report',
+  shipping_insurance_mgr:       'shipping.insurance.manager',
+  business_analysis:            'business.analysis.query',
+  business_report:              'business.report',
+
+  //单据审批
+  approval:              'approval',
 }

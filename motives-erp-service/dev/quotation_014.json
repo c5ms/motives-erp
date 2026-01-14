@@ -1,0 +1,30 @@
+{
+  "styleNo": "SL-014",
+  "season": "2024春季",
+  "productName": "连衣裙",
+  "attachment": "https://example.com/attachment14.pdf",
+  "remark": "测试报价单数据 - 连衣裙系列",
+  "quotationRound": 3,
+  "items": [
+    {
+      "color": "灰色",
+      "qty": 1998,
+      "unitCost": 38.52,
+      "unitPrice": 46.31,
+      "currency": "EUR",
+      "isReturn": false,
+      "incoterms": "DDP",
+      "remark": "灰色款"
+    },
+    {
+      "color": "蓝色",
+      "qty": 630,
+      "unitCost": 78.0,
+      "unitPrice": 119.42,
+      "currency": "EUR",
+      "isReturn": false,
+      "incoterms": "EXW",
+      "remark": "蓝色款"
+    }
+  ]
+}

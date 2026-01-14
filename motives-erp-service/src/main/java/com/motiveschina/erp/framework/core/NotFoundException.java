@@ -7,15 +7,11 @@ public class NotFoundException extends RuntimeException {
     }
 
     public static NotFoundException empty() {
-        return new NotFoundException("No required principal can be found");
+        return new NotFoundException("没有找到必须的数据");
     }
 
     public static NotFoundException of(String message) {
         return new NotFoundException(message);
     }
 
-    @Override
-    public synchronized Throwable fillInStackTrace() {
-        return this;
-    }
 }

@@ -1,0 +1,169 @@
+package com.motiveschina.erp.application.service;
+
+import com.motiveschina.erp.application.model.dto.BulkMaterialDto;
+import com.motiveschina.erp.application.service.manager.MaterialPlanManager;
+import com.motiveschina.erp.domain.common.material.MaterialRepository;
+import com.motiveschina.erp.domain.order.BulkOrder;
+import com.motiveschina.erp.domain.plan.bulk.*;
+import com.motiveschina.erp.domain.plan.material.MaterialScheduleRepository;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
+import lombok.RequiredArgsConstructor;
+import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.BooleanUtils;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.atomic.LongAdder;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class BulkMaterialService {
+
+    private final BulkPlanRepository bulkPlanRepository;
+    private final MaterialRepository materialRepository;
+    private final BulkMaterialRepository bulkMaterialRepository;
+    private final MaterialScheduleRepository materialScheduleRepository;
+
+    private final MaterialPlanManager materialPlanManager;
+
+    @Transactional(rollbackFor = Exception.class)
+    public List<BulkMaterial> saveMaterials(Long planId, List<BulkMaterialDto> materialDtos) {
+        var plan = bulkPlanRepository.require(planId);
+        var sortNum = new LongAdder();
+
+        var materials = materialDtos.stream().map(dto -> {
+                sortNum.increment();
+
+                var bulkMaterial = Optional.ofNullable(dto.getId())
+                    .flatMap(plan::findMaterial)
+                    .orElseGet(plan::createNewMaterial);
+
+                AssertionUtils.mustNot(bulkMaterial.isConformed(), "id=" + bulkMaterial.getId() + "的该物料已确认，不允许修改！");
+
+                bulkMaterial.setName(dto.getName());
+                bulkMaterial.setPart(dto.getPart());
+                bulkMaterial.setStyleNo(plan.getStyleNo());
+                bulkMaterial.setSortNum(sortNum.intValue());
+                bulkMaterial.setAcquireType(dto.getAcquireType());
+                bulkMaterial.setRemark(dto.getRemark());
+                bulkMaterial.setProgress(dto.getProgress());
+                bulkMaterial.setConsumption(dto.getConsumption());
+                bulkMaterial.setConsumptionSeparated(BooleanUtils.isTrue(dto.getIsConsumptionSeparated()));
+                bulkMaterial.setSkuBased(BooleanUtils.isTrue(dto.getIsSkuBased()));
+                bulkMaterial.setLossRate(dto.getLossRate());
+
+                if (bulkMaterial.isNew()) {
+                    bulkMaterial.setCategory(dto.getCategory());
+                }
+                if (!plan.isConsumptionSeparated()) {
+                    bulkMaterial.setConsumptionSeparated(false);
+                }
+                if (CollectionUtils.isEmpty(plan.getSkus())) {
+                    bulkMaterial.setSkuBased(false);
+                }
+                if (null != dto.getMaterialId()) {
+                    var material = materialRepository.require(dto.getMaterialId());
+                    bulkMaterial.setMaterial(material);
+                    bulkMaterial.setType(material.getType());
+                } else {
+                    bulkMaterial.setMaterial(null);
+                    bulkMaterial.setType(null);
+                }
+
+                if (!bulkMaterial.isSkuBased()) {
+                    bulkMaterial.getSkuConfigs().clear();
+                } else {
+                    var skus = plan.getSkus().stream().map(BulkPlanSku::getCode).collect(Collectors.toSet());
+                    bulkMaterial.setMaterial(null);
+                    bulkMaterial.setSkuConfigs(
+                        CollectionUtils.emptyIfNull(dto.getSkuConfigs())
+                            .stream()
+                            .filter(configDto -> skus.contains(configDto.getSkuCode()))
+                            .map(configDto -> {
+                                var config = new BulkMaterialSkuConfig();
+                                config.setSkuCode(configDto.getSkuCode());
+                                config.setMaterialId(configDto.getMaterialId());
+                                return config;
+                            })
+                            .toList()
+                    );
+                }
+
+                if (!bulkMaterial.isConsumptionSeparated()) {
+                    bulkMaterial.getConsumptions().clear();
+                } else {
+
+                    var sizes=plan.getSizes().stream().map(BulkPlanSize::getSize).collect(Collectors.toSet());
+                    bulkMaterial.setConsumption(BigDecimal.ZERO);
+                    bulkMaterial.setConsumptions(
+                        CollectionUtils.emptyIfNull(dto.getConsumptions())
+                            .stream()
+                            .filter(consumptionDto -> sizes.contains(consumptionDto.getGarmentSize()))
+                            .map(consumptionDto -> {
+                                var consumption = new BulkMaterialConsumption();
+                                consumption.setGarmentSize(consumptionDto.getGarmentSize());
+                                consumption.setMaterialConsumption(consumptionDto.getMaterialConsumption());
+                                return consumption;
+                            })
+                            .toList()
+                    );
+
+                }
+
+                return bulkMaterial;
+            })
+            .toList();
+
+        bulkMaterialRepository.saveAll(materials);
+        bulkPlanRepository.save(plan);
+        return materials;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteMaterials(List<Long> materialIds) {
+        var materials = bulkMaterialRepository.findAllById(materialIds);
+
+        for (BulkMaterial material : materials) {
+            var hasAnyMaterialSchedule = materialScheduleRepository.existsByBulkMaterialId(material.getId());
+            AssertionUtils.mustNot(hasAnyMaterialSchedule, "该物料下有物料采购计划，请取消这些计划后再删除物料！");
+            bulkMaterialRepository.delete(material);
+            materialPlanManager.removeFor(material);
+        }
+
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkMaterial confirmMaterial(Long materialId) {
+        var material = bulkMaterialRepository.require(materialId);
+        material.confirm();
+        bulkMaterialRepository.save(material);
+
+        // generate requirement for the material if the plan is effective
+        for (BulkOrder order : material.getPlan().getOrders()) {
+            if (order.isEffective()) {
+                materialPlanManager.createFor(material, order);
+            }
+        }
+
+        return material;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkMaterial revokeMaterial(Long materialId) {
+        var hasAnyMaterialSchedule = materialScheduleRepository.existsByBulkMaterialId(materialId);
+        AssertionUtils.mustNot(hasAnyMaterialSchedule, "该物料下有物料采购计划，请取消这些计划后再取消物料！");
+
+        var material = bulkMaterialRepository.require(materialId);
+        material.revoke();
+        bulkMaterialRepository.save(material);
+
+        materialPlanManager.removeFor(material);
+        return material;
+    }
+
+}

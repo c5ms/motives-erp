@@ -1,28 +1,43 @@
-import type {CustomerDto} from "@/application/model/dto/CustomerDto.ts";
+import type CustomerDto from "@/application/model/dto/CustomerDto.ts";
 import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
+import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
+
+function canEdit(customer: CustomerDto) {
+  return true;
+}
+
+function canDelete(customer: CustomerDto) {
+  return allTrue([
+    isExisting(customer.id),
+    isStatusEqual(customer.status, PartnerStatus.DRAFT)
+  ]);
+}
+
+function canSubmit(customer: CustomerDto) {
+  return allTrue([
+    isExisting(customer?.id),
+    isStatusEqual(customer?.status, PartnerStatus.DRAFT)
+  ]);
+}
+
+function canEnable(customer: CustomerDto) {
+  return allTrue([
+    isExisting(customer?.id),
+    isStatusEqual(customer?.status, PartnerStatus.DISABLED)
+  ]);
+}
+
+function canDisable(customer: CustomerDto) {
+  return allTrue([
+    isExisting(customer?.id),
+    isStatusEqual(customer?.status, PartnerStatus.ENABLED)
+  ]);
+}
 
 export default {
-
-  canEdit(customer: CustomerDto) {
-    return true;
-  },
-
-  canDelete(customer: CustomerDto) {
-    return !!customer.id && customer.status === PartnerStatus.DRAFT.name;
-  },
-
-  canSubmit(customer: CustomerDto) {
-    return !!customer?.id && customer?.status === PartnerStatus.DRAFT.name;
-  },
-
-  canEnable(customer: CustomerDto) {
-    return !!customer?.id && customer?.status === PartnerStatus.DISABLED.name;
-  },
-
-  canDisable(customer: CustomerDto) {
-    return !!customer?.id && customer?.status === PartnerStatus.ENABLED.name;
-  },
+  canEdit,
+  canDelete,
+  canSubmit,
+  canEnable,
+  canDisable,
 };
-
-
-

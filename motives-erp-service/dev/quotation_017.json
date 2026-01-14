@@ -1,0 +1,40 @@
+{
+  "styleNo": "SL-017",
+  "season": "2024冬季",
+  "productName": "POLO衫",
+  "attachment": "https://example.com/attachment17.pdf",
+  "remark": "测试报价单数据 - POLO衫系列",
+  "quotationRound": 2,
+  "items": [
+    {
+      "color": "紫色",
+      "qty": 1083,
+      "unitCost": 89.13,
+      "unitPrice": 152.87,
+      "currency": "USD",
+      "isReturn": false,
+      "incoterms": "FOB",
+      "remark": "紫色款"
+    },
+    {
+      "color": "粉色",
+      "qty": 1016,
+      "unitCost": 40.94,
+      "unitPrice": 68.66,
+      "currency": "USD",
+      "isReturn": true,
+      "incoterms": "DDP",
+      "remark": "粉色款"
+    },
+    {
+      "color": "白色",
+      "qty": 1116,
+      "unitCost": 42.9,
+      "unitPrice": 73.73,
+      "currency": "EUR",
+      "isReturn": false,
+      "incoterms": "CIF",
+      "remark": "白色款"
+    }
+  ]
+}

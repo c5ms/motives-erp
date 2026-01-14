@@ -1,0 +1,40 @@
+{
+  "styleNo": "SL-006",
+  "season": "2024秋季",
+  "productName": "半身裙",
+  "attachment": "https://example.com/attachment6.pdf",
+  "remark": "测试报价单数据 - 半身裙系列",
+  "quotationRound": 1,
+  "items": [
+    {
+      "color": "蓝色",
+      "qty": 1404,
+      "unitCost": 96.05,
+      "unitPrice": 168.42,
+      "currency": "CNY",
+      "isReturn": false,
+      "incoterms": "CIF",
+      "remark": "蓝色款"
+    },
+    {
+      "color": "白色",
+      "qty": 1300,
+      "unitCost": 16.66,
+      "unitPrice": 29.28,
+      "currency": "EUR",
+      "isReturn": false,
+      "incoterms": "EXW",
+      "remark": "白色款"
+    },
+    {
+      "color": "粉色",
+      "qty": 1461,
+      "unitCost": 95.49,
+      "unitPrice": 119.5,
+      "currency": "USD",
+      "isReturn": false,
+      "incoterms": "CIF",
+      "remark": "粉色款"
+    }
+  ]
+}

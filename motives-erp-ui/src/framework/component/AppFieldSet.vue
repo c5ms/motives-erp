@@ -10,7 +10,7 @@ const props = defineProps<{
 </script>
 
 <template>
-  <fieldset class="border border-gray-200 p-3 rounded ">
+  <fieldset class="border border-gray-200 p-3 rounded">
     <legend class=" font-medium">{{ props.title }}</legend>
     <div>
       <slot name="default"/>
@@ -19,5 +19,5 @@ const props = defineProps<{
 </template>
 
 <style>
-@import "tailwindcss";
+@reference "tailwindcss";
 </style>

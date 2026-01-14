@@ -1,0 +1,149 @@
+{
+  "orderDate": "2024-04-08",
+  "styleNo": "SL-118",
+  "styleDescription": "短裤 - 2024春夏款",
+  "orderType": "DOMESTIC",
+  "customerOrderNo": "CST-118",
+  "customerOrderItemNo": "002",
+  "budget": {
+    "processingFee": 30.24,
+    "materialFee": 37.53,
+    "shippingFee": 8.15,
+    "managementFee": 6.18,
+    "otherFee": 2.31,
+    "unitPrice": 84.41
+  },
+  "unitPrice": 98.87,
+  "deliveryDate": "2024-08-06",
+  "deliveryAddress": "浙江省宁波市北仑区",
+  "image": "https://example.com/image118.jpg",
+  "productName": "短裤",
+  "currency": "CNY",
+  "unit": "条",
+  "sizes": [
+    "28",
+    "36",
+    "30",
+    "32",
+    "34"
+  ],
+  "colors": [
+    "深蓝色",
+    "咖啡色",
+    "灰色"
+  ],
+  "season": "2024春夏",
+  "incoterms": "FOB",
+  "paymentMethod": "银行转账",
+  "remark": "测试订单数据 - 短裤大货订单",
+  "items": [
+    {
+      "color": "深蓝色",
+      "colorEn": "Navy Blue",
+      "colorCode": "DBL000",
+      "size": "32",
+      "originalQuantity": 220,
+      "cuttingQuantity": 15,
+      "remark": "深蓝色32码"
+    },
+    {
+      "color": "深蓝色",
+      "colorEn": "Navy Blue",
+      "colorCode": "DBL000",
+      "size": "34",
+      "originalQuantity": 366,
+      "cuttingQuantity": 32,
+      "remark": "深蓝色34码"
+    },
+    {
+      "color": "深蓝色",
+      "colorEn": "Navy Blue",
+      "colorCode": "DBL000",
+      "size": "30",
+      "originalQuantity": 319,
+      "cuttingQuantity": 24,
+      "remark": "深蓝色30码"
+    },
+    {
+      "color": "咖啡色",
+      "colorEn": "Brown",
+      "colorCode": "BRN001",
+      "size": "36",
+      "originalQuantity": 276,
+      "cuttingQuantity": 27,
+      "remark": "咖啡色36码"
+    },
+    {
+      "color": "咖啡色",
+      "colorEn": "Brown",
+      "colorCode": "BRN001",
+      "size": "28",
+      "originalQuantity": 555,
+      "cuttingQuantity": 29,
+      "remark": "咖啡色28码"
+    },
+    {
+      "color": "咖啡色",
+      "colorEn": "Brown",
+      "colorCode": "BRN001",
+      "size": "32",
+      "originalQuantity": 798,
+      "cuttingQuantity": 59,
+      "remark": "咖啡色32码"
+    },
+    {
+      "color": "咖啡色",
+      "colorEn": "Brown",
+      "colorCode": "BRN001",
+      "size": "30",
+      "originalQuantity": 783,
+      "cuttingQuantity": 61,
+      "remark": "咖啡色30码"
+    },
+    {
+      "color": "咖啡色",
+      "colorEn": "Brown",
+      "colorCode": "BRN001",
+      "size": "34",
+      "originalQuantity": 166,
+      "cuttingQuantity": 16,
+      "remark": "咖啡色34码"
+    },
+    {
+      "color": "灰色",
+      "colorEn": "Gray",
+      "colorCode": "GRY002",
+      "size": "30",
+      "originalQuantity": 470,
+      "cuttingQuantity": 39,
+      "remark": "灰色30码"
+    },
+    {
+      "color": "灰色",
+      "colorEn": "Gray",
+      "colorCode": "GRY002",
+      "size": "36",
+      "originalQuantity": 329,
+      "cuttingQuantity": 19,
+      "remark": "灰色36码"
+    },
+    {
+      "color": "灰色",
+      "colorEn": "Gray",
+      "colorCode": "GRY002",
+      "size": "34",
+      "originalQuantity": 305,
+      "cuttingQuantity": 19,
+      "remark": "灰色34码"
+    },
+    {
+      "color": "灰色",
+      "colorEn": "Gray",
+      "colorCode": "GRY002",
+      "size": "28",
+      "originalQuantity": 342,
+      "cuttingQuantity": 32,
+      "remark": "灰色28码"
+    }
+  ]
+}

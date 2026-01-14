@@ -1,6 +1,5 @@
 package com.motiveschina.erp.framework.config;
 
-import cn.hutool.extra.spring.SpringUtil;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.json.JsonReadFeature;
@@ -20,7 +19,6 @@ import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalTimeSerializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.YearMonthSerializer;
 import com.motiveschina.erp.framework.core.DomainAuditorAware;
-import com.motiveschina.erp.framework.core.KryoRedisSerializer;
 import com.motiveschina.erp.framework.log.RequestLogInterceptor;
 import com.motiveschina.erp.framework.web.DownloadHttpMessageConverter;
 import io.swagger.v3.core.jackson.ModelResolver;
@@ -41,21 +39,17 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.http.HttpMessageConverters;
 import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
-import org.springframework.data.redis.cache.RedisCacheConfiguration;
-import org.springframework.data.redis.cache.RedisCacheManager;
-import org.springframework.data.redis.connection.RedisConnectionFactory;
-import org.springframework.data.redis.serializer.RedisSerializationContext;
-import org.springframework.data.redis.serializer.RedisSerializer;
-import org.springframework.data.redis.serializer.StringRedisSerializer;
 import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-import java.time.*;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -143,11 +137,11 @@ public class MotivesConfigure implements WebMvcConfigurer {
     }
 
     @Bean
-    GroupedOpenApi restApi() {
+    GroupedOpenApi devApi() {
         return GroupedOpenApi.builder()
-            .group("rest-api")
-            .displayName("rest")
-            .pathsToMatch("/**")
+            .group("dev-api")
+            .displayName("dev")
+            .pathsToMatch("/dev.**")
             .build();
     }
 
@@ -191,33 +185,6 @@ public class MotivesConfigure implements WebMvcConfigurer {
                     .name(openApiProperties.getLicense().getName())
                     .url(openApiProperties.getLicense().getUrl()))
             );
-    }
-
-
-    @Bean
-    RedisSerializer<Object> kryRedisSerializer() {
-        return new KryoRedisSerializer<>();
-    }
-
-    @Bean
-    RedisCacheConfiguration defaultCacheConfig(RedisSerializer<Object> redisSerializer) {
-        Duration duration = Duration.parse("PT8H");
-        var prefix = SpringUtil.getApplicationName();
-        return RedisCacheConfiguration.defaultCacheConfig()
-            .serializeKeysWith(RedisSerializationContext.SerializationPair.fromSerializer(new StringRedisSerializer()))
-            .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(redisSerializer))
-            .entryTtl(duration)
-            .prefixCacheNameWith(prefix + ":");
-    }
-
-    @Bean
-    @ConditionalOnBean(RedisConnectionFactory.class)
-    CacheManager cacheManager(RedisConnectionFactory redisConnectionFactory, RedisCacheConfiguration defaultCacheConfig) {
-        return RedisCacheManager.builder(redisConnectionFactory)
-            .cacheDefaults(defaultCacheConfig)
-            .enableCreateOnMissingCache()
-            .transactionAware()
-            .build();
     }
 
     @Bean

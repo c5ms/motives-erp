@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.ClauseDto;
+import com.motiveschina.erp.application.model.vo.ClauseVo;
 import com.motiveschina.erp.domain.common.clause.Clause;
 import com.motiveschina.erp.domain.common.clause.ClauseRepository;
 import lombok.RequiredArgsConstructor;
@@ -36,6 +37,17 @@ public class ClauseConverter {
             .content(clause.getContent())
             .status(clause.getStatus())
             .build();
+    }
+
+    public ClauseVo toVo(Clause clause) {
+        if (clause == null) {
+            return null;
+        }
+        var vo = new ClauseVo();
+        vo.setId(clause.getId());
+        vo.setName(clause.getName());
+        vo.setType(clause.getType());
+        return vo;
     }
 }
 

@@ -1,27 +1,43 @@
-import type {SupplierDto} from "@/application/model/dto/SupplierDto.ts";
+import type SupplierDto from "@/application/model/dto/SupplierDto.ts";
 import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
+import {allTrue, isExisting, isStatusEqual} from "@/framework/util/Checks.ts";
 
-export default {
-
-  canDelete(supplier: SupplierDto) {
-    return !!supplier.id && supplier.status === PartnerStatus.DRAFT.name;
-  },
-
-  canEdit(supplier: SupplierDto) {
-    return true;
-  },
-
-  canDisable(supplier: SupplierDto) {
-    return !!supplier.id && supplier.status === PartnerStatus.ENABLED.name;
-  },
-
-  canEnable(supplier: SupplierDto) {
-    return !!supplier.id && supplier.status === PartnerStatus.DISABLED.name;
-  },
-
-  canSubmit(supplier: SupplierDto) {
-    return !!supplier.id && supplier.status === PartnerStatus.DRAFT.name;
-  },
-
+function canDelete(supplier: SupplierDto) {
+  return allTrue([
+    isExisting(supplier.id),
+    isStatusEqual(supplier.status, PartnerStatus.DRAFT)
+  ]);
 }
 
+function canEdit(supplier: SupplierDto) {
+  return true;
+}
+
+function canDisable(supplier: SupplierDto) {
+  return allTrue([
+    isExisting(supplier.id),
+    isStatusEqual(supplier.status, PartnerStatus.ENABLED)
+  ]);
+}
+
+function canEnable(supplier: SupplierDto) {
+  return allTrue([
+    isExisting(supplier.id),
+    isStatusEqual(supplier.status, PartnerStatus.DISABLED)
+  ]);
+}
+
+function canSubmit(supplier: SupplierDto) {
+  return allTrue([
+    isExisting(supplier.id),
+    isStatusEqual(supplier.status, PartnerStatus.DRAFT)
+  ]);
+}
+
+export default {
+  canDelete,
+  canEdit,
+  canDisable,
+  canEnable,
+  canSubmit,
+};

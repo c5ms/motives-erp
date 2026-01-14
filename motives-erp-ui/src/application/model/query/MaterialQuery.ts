@@ -1,7 +1,12 @@
-export interface MaterialQuery {
-  category?: string;
-  subcategory?: string;
+export default interface MaterialQuery {
   name?: string;
+  category?: string;
+  type?: string;
+  supplierId?: number;
+  customerId?: number;
+  supplierProductNo?: string;
+  internalMaterialNo?: string;
+  customerMaterialNo?: string;
   status?: string;
 }
 

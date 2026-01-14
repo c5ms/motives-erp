@@ -1,6 +1,6 @@
-import type {CustomerContactDto} from "./CustomerContactDto";
+import type CustomerContactDto from "./CustomerContactDto";
 
-export interface CustomerDto {
+export default interface CustomerDto {
   id?: number;
   version?: number;
   code?: string;

@@ -1,0 +1,54 @@
+package com.motiveschina.erp.application.model.vo;
+
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.domain.plan.bulk.BulkMaterialStatus;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.math.BigDecimal;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Schema(description = "订单物料简单信息")
+public class BulkMaterialVo {
+
+    @Schema(description = "ID")
+    private Long id;
+
+    @Schema(description = "名称")
+    private String name;
+
+    @Schema(description = "类型")
+    private MaterialCategory category;
+
+    @Schema(description = "部位")
+    private String part;
+
+    @Schema(description = "物料类型")
+    private String type;
+
+    @Schema(description = "状态")
+    private BulkMaterialStatus status;
+
+    @Schema(description = "物料ID")
+    private Long  materialId;
+
+    @Schema(description = "单用量")
+    private BigDecimal consumption;
+
+    @Schema(description = "损耗")
+    private BigDecimal lossRate;
+
+    @Schema(description = "是否分用量")
+    private Boolean isConsumptionSeparated;
+
+    @Schema(description = "是否按SKU配置物料")
+    private Boolean isSkuBased;
+
+}
+

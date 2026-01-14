@@ -14,26 +14,24 @@ html {
 .el-table {
   --el-table-header-bg-color: var(--color-gray-50);
   --el-table-header-text-color: var(--color-gray-700);
-  --el-table-text-color: var(--color-gray-900);
-  --el-table-row-hover-bg-color: var(--color-sky-50);
-  --el-table-current-row-bg-color: var(--color-sky-200);
+  --el-table-text-color: var(--color-black);
   @apply cursor-default  overflow-hidden;
+}
 
-  .el-table__row.current-row td.el-table__cell {
-    background-color: var(--el-table-current-row-bg-color) !important;
-  }
-
-  .el-table__cell {
-    @apply p-0;
-  }
-
-  .cell {
-    @apply p-1.5;
-  }
+.el-table .el-table__cell.app-rich-cell{
+  vertical-align: top;
 }
 
 .el-input-group__prepend, .el-input-group__append {
   @apply px-4;
+}
+
+.el-scrollbar__bar.is-horizontal {
+  height: 10px;
+}
+
+.el-scrollbar__bar.is-vertical {
+  width: 10px;
 }
 
 .el-date-editor {

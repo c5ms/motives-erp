@@ -7,7 +7,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "motives.logs.logstash")
 public class LogstashProperties {
     private boolean enabled;
-    private String url = "localhost:5000";
+    private String host = "localhost:5000";
     private String trustStoreLocation;
     private String trustStorePassword;
 }

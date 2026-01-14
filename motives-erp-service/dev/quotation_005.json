@@ -1,0 +1,60 @@
+{
+  "styleNo": "SL-005",
+  "season": "2024夏季",
+  "productName": "毛衣",
+  "attachment": "https://example.com/attachment5.pdf",
+  "remark": "测试报价单数据 - 毛衣系列",
+  "quotationRound": 3,
+  "items": [
+    {
+      "color": "深蓝色",
+      "qty": 1343,
+      "unitCost": 56.95,
+      "unitPrice": 94.17,
+      "currency": "USD",
+      "isReturn": false,
+      "incoterms": "CIF",
+      "remark": "深蓝色款"
+    },
+    {
+      "color": "红色",
+      "qty": 1922,
+      "unitCost": 72.84,
+      "unitPrice": 113.47,
+      "currency": "USD",
+      "isReturn": false,
+      "incoterms": "CIF",
+      "remark": "红色款"
+    },
+    {
+      "color": "浅蓝色",
+      "qty": 1383,
+      "unitCost": 36.37,
+      "unitPrice": 55.72,
+      "currency": "EUR",
+      "isReturn": true,
+      "incoterms": "DDP",
+      "remark": "浅蓝色款"
+    },
+    {
+      "color": "驼色",
+      "qty": 528,
+      "unitCost": 39.95,
+      "unitPrice": 51.73,
+      "currency": "CNY",
+      "isReturn": true,
+      "incoterms": "EXW",
+      "remark": "驼色款"
+    },
+    {
+      "color": "紫色",
+      "qty": 1339,
+      "unitCost": 92.57,
+      "unitPrice": 159.43,
+      "currency": "EUR",
+      "isReturn": false,
+      "incoterms": "CIF",
+      "remark": "紫色款"
+    }
+  ]
+}

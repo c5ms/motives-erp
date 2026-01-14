@@ -1,0 +1,249 @@
+package com.motiveschina.erp.application.converter;
+
+import com.motiveschina.erp.application.model.dto.BulkOrderBudgetDto;
+import com.motiveschina.erp.application.model.dto.BulkOrderDto;
+import com.motiveschina.erp.application.model.dto.BulkOrderItemDto;
+import com.motiveschina.erp.application.model.dto.BulkOrderSampleDto;
+import com.motiveschina.erp.application.model.vo.BulkOrderItemVo;
+import com.motiveschina.erp.application.model.vo.BulkOrderVo;
+import com.motiveschina.erp.application.model.vo.BulkPlanVo;
+import com.motiveschina.erp.application.model.vo.QuotationItemVo;
+import com.motiveschina.erp.domain.order.*;
+import com.motiveschina.erp.domain.plan.bulk.BulkPlanRepository;
+import com.motiveschina.erp.domain.shared.no.No;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+import static java.util.Optional.ofNullable;
+
+@Component
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class BulkOrderConverter {
+
+    private final BulkOrderRepository bulkOrderRepository;
+    private final BulkOrderItemRepository bulkOrderItemRepository;
+    private final BulkQuotationRepository bulkQuotationRepository;
+    private final BulkPlanRepository bulkPlanRepository;
+    private final CustomerConverter customerConverter;
+
+    public Optional<BulkOrderDto> toDto(Long id) {
+        if (id == null) {
+            return Optional.empty();
+        }
+        return bulkOrderRepository.findById(id).map(this::toDto);
+    }
+
+    public Optional<BulkOrderDto> toDtoByNo(No no) {
+        return bulkOrderRepository.findByNo(no).map(this::toDto);
+    }
+
+    public BulkOrderDto toDto(BulkOrder bulkOrder) {
+        if (bulkOrder == null) {
+            return null;
+        }
+        var budget = ofNullable(bulkOrder.getBudget())
+            .map(this::toBudgetDto)
+            .orElse(null);
+        return BulkOrderDto.builder()
+            .id(bulkOrder.getId())
+            .version(bulkOrder.getVersion())
+            .no(bulkOrder.getNo())
+            .orderDate(bulkOrder.getOrderDate())
+            .styleNo(bulkOrder.getStyleNo())
+            .styleDescription(bulkOrder.getStyleDescription())
+            .customerOrderNo(bulkOrder.getCustomerOrderNo())
+            .customerOrderItemNo(bulkOrder.getCustomerOrderItemNo())
+            .budget(budget)
+            .quotationStatus(bulkOrder.getQuotationStatus())
+            .budgetStatus(bulkOrder.getBudgetStatus())
+            .scheduleStatus(bulkOrder.getScheduleStatus())
+            .unitPrice(bulkOrder.getUnitPrice())
+            .deliveryDate(bulkOrder.getDeliveryDate())
+            .deliveryAddress(bulkOrder.getDeliveryAddress())
+            .image(bulkOrder.getImage())
+            .customerId(bulkOrder.getCustomer() != null ? bulkOrder.getCustomer().getId() : null)
+            .customer(customerConverter.toVo(bulkOrder.getCustomer() != null ? bulkOrder.getCustomer().getId() : null).orElse(null))
+            .quotationId(bulkOrder.getQuotationId())
+            .quotationItemId(bulkOrder.getQuotationItemId())
+            .quotation(toQuotationItemVo(bulkOrder.getQuotationId(), bulkOrder.getQuotationItemId()))
+            .bulkPlanId(bulkOrder.getBulkPlanId())
+            .bulkPlan(toBulkPlanVo(bulkOrder.getBulkPlanId()))
+            .productName(bulkOrder.getProductName())
+            .currency(bulkOrder.getCurrency())
+            .unit(bulkOrder.getUnit())
+            .sizes(bulkOrder.getSizes())
+            .colors(bulkOrder.getColors())
+            .totalQuantity(bulkOrder.getTotalQuantity())
+            .season(bulkOrder.getSeason())
+            .incoterms(bulkOrder.getIncoterms())
+            .paymentMethod(bulkOrder.getPaymentMethod())
+            .mainFabric(bulkOrder.getMainFabric())
+            .status(bulkOrder.getStatus())
+            .remark(bulkOrder.getRemark())
+            .items(toItemDtos(bulkOrder.getItems()))
+            .samples(toSampleDtos(bulkOrder.getItems()))
+            .createAt(bulkOrder.getCreateAt())
+            .updateAt(bulkOrder.getUpdateAt())
+            .build();
+    }
+
+    public BulkOrderBudgetDto toBudgetDto(BulkOrderBudget budget) {
+        return BulkOrderBudgetDto.builder()
+            .processingFee(budget.getProcessingFee())
+            .shippingFee(budget.getShippingFee())
+            .fabricFee(budget.getFabricFee())
+            .accessoryFee(budget.getAccessoryFee())
+            .managementFee(budget.getManagementFee())
+            .otherFee(budget.getOtherFee())
+            .totalFee(budget.getTotalFee())
+            .unitPrice(budget.getUnitPrice())
+            .gp(budget.getGp())
+            .build();
+    }
+
+    private List<BulkOrderItemDto> toItemDtos(List<BulkOrderItem> items) {
+        if (items == null || items.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return items.stream()
+            .filter(item -> item.getType() == BulkOrderItemType.PRODUCT)
+            .map(this::toItemDto)
+            .collect(Collectors.toList());
+    }
+
+    public BulkOrderItemDto toItemDto(BulkOrderItem item) {
+        if (item == null) {
+            return null;
+        }
+        return BulkOrderItemDto.builder()
+            .id(item.getId())
+            .type(item.getType())
+            .color(item.getColor())
+            .colorEn(item.getColorEn())
+            .colorCode(item.getColorCode())
+            .size(item.getSize())
+            .originalQuantity(item.getOriginalQuantity())
+            .cuttingQuantity(item.getCuttingQuantity())
+            .cuttingRate(item.getCuttingRate())
+            .totalQuantity(item.getTotalQuantity())
+            .remark(item.getRemark())
+            .build();
+    }
+
+    private List<BulkOrderSampleDto> toSampleDtos(List<BulkOrderItem> items) {
+        if (items == null || items.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return items.stream()
+            .filter(item -> item.getType() == BulkOrderItemType.SAMPLE)
+            .map(this::toSampleDto)
+            .collect(Collectors.toList());
+    }
+
+    public BulkOrderSampleDto toSampleDto(BulkOrderItem item) {
+        if (item == null) {
+            return null;
+        }
+        return BulkOrderSampleDto.builder()
+            .id(item.getId())
+            .type(item.getType())
+            .name(item.getName())
+            .deliveryTime(item.getDeliveryTime())
+            .remark(item.getRemark())
+            .color(item.getColor())
+            .size(item.getSize())
+            .originalQuantity(item.getOriginalQuantity())
+            .isCharge(item.getIsCharge())
+            .build();
+    }
+
+    public Optional<BulkOrderVo> toVo(Long id) {
+        if (id == null) {
+            return Optional.empty();
+        }
+        return bulkOrderRepository.findById(id).map(this::toVo);
+    }
+
+    public BulkOrderVo toVo(BulkOrder bulkOrder) {
+        if (bulkOrder == null) {
+            return null;
+        }
+        return BulkOrderVo.builder()
+            .id(bulkOrder.getId())
+            .no(bulkOrder.getNo())
+            .customerOrderNo(bulkOrder.getCustomerOrderNo())
+            .customerOrderItemNo(bulkOrder.getCustomerOrderItemNo())
+            .styleNo(bulkOrder.getStyleNo())
+            .styleDescription(bulkOrder.getStyleDescription())
+            .orderDate(bulkOrder.getOrderDate())
+            .deliveryDate(bulkOrder.getDeliveryDate())
+            .totalQuantity(bulkOrder.getTotalQuantity())
+            .unit(bulkOrder.getUnit())
+            .build();
+    }
+
+    public Optional<BulkOrderItemVo> toItemVo(Long id) {
+        if (id == null) {
+            return Optional.empty();
+        }
+        return bulkOrderItemRepository.findById(id).map(this::toItemVo);
+    }
+
+    public BulkOrderItemVo toItemVo(BulkOrderItem item) {
+        if (item == null) {
+            return null;
+        }
+        return BulkOrderItemVo.builder()
+            .id(item.getId())
+            .color(item.getColor())
+            .size(item.getSize())
+            .totalQuantity(item.getTotalQuantity())
+            .remark(item.getRemark())
+            .build();
+    }
+
+    private QuotationItemVo toQuotationItemVo(Long quotationId, Long quotationItemId) {
+        if (quotationId == null || quotationItemId == null) {
+            return null;
+        }
+        return bulkQuotationRepository.findById(quotationId)
+            .flatMap(quotation -> quotation.getItems().stream()
+                .filter(item -> item.getId() != null && item.getId().equals(quotationItemId))
+                .findFirst()
+                .map(item -> QuotationItemVo.builder()
+                    .id(item.getId())
+                    .quotationNo(quotation.getNo() != null ? quotation.getNo().toString() : null)
+                    .no(item.getNo())
+                    .color(item.getColor())
+                    .qty(item.getQty())
+                    .unitCost(item.getUnitCost())
+                    .unitPrice(item.getUnitPrice())
+                    .gp(item.getGp())
+                    .currency(item.getCurrency())
+                    .isReturn(item.getIsReturn())
+                    .incoterms(item.getIncoterms())
+                    .remark(item.getRemark())
+                    .build()))
+            .orElse(null);
+    }
+
+    private BulkPlanVo toBulkPlanVo(Long bulkPlanId) {
+        if (bulkPlanId == null) {
+            return null;
+        }
+        return bulkPlanRepository.findById(bulkPlanId)
+            .map(plan -> BulkPlanVo.builder()
+                .id(plan.getId())
+                .no(plan.getNo())
+                .build())
+            .orElse(null);
+    }
+}
+

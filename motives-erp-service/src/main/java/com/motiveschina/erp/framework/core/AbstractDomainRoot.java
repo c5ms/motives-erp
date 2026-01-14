@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.builder.EqualsBuilder;
+import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedBy;
@@ -16,6 +18,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 领域聚合根，所有聚合根的基类
@@ -73,5 +76,13 @@ public abstract class AbstractDomainRoot implements Persistable<Long>, DomainRoo
             return clazz.getSimpleName();
         }
         return StringUtils.firstNonBlank(table.name(), clazz.getSimpleName());
+    }
+
+    public boolean hasTheSameId(AbstractDomainRoot root) {
+        return Objects.equals(root.getId(), this.getId());
+    }
+
+    public boolean hasTheSameId(Long id) {
+        return Objects.equals(id, this.getId());
     }
 }

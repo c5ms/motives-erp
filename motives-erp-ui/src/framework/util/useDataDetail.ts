@@ -1,11 +1,6 @@
 import {reactive} from "vue";
 import XEUtils from "xe-utils/ctor";
 
-interface EditorData {
-  id?: any
-}
-
-const nil = {};
 
 export class DataDetail<D> {
   isReady: boolean = false
@@ -13,10 +8,10 @@ export class DataDetail<D> {
   isEditing: boolean = false
   isLoading: boolean = false
 
-  original: D & EditorData = {} as D & EditorData
-  data: D & EditorData = {} as D & EditorData
+  original: D  = {} as D
+  data: D  = {} as D 
 
-  load(data: D & EditorData): void {
+  load(data: D ): void {
     if (!data) {
       return;
     }
@@ -45,8 +40,8 @@ export class DataDetail<D> {
   }
 
   merge(data: D): void {
-    XEUtils.merge(this.data, data);
-    XEUtils.merge(this.original, this.data)
+    Object.assign(this.data!, data);
+    Object.assign(this.original!, data)
   }
 
 

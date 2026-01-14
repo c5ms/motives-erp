@@ -37,6 +37,7 @@
 import {type Component, computed, type PropType, ref, watch} from 'vue'
 import AppIcon from "@/framework/component/AppIcon.vue";
 import {Down, FullScreen, OverallReduction, Up} from "@icon-park/vue-next";
+import AppBlock from "@/framework/component/AppBlock.vue";
 
 const slots = defineSlots<{
   default: () => any,
@@ -86,7 +87,7 @@ watch(() => props.collapsed, (newValue) => {
 </script>
 
 <style>
-@import "tailwindcss";
+@reference "tailwindcss";
 
 @keyframes app-panel-zoomIn {
   from {
@@ -113,7 +114,7 @@ watch(() => props.collapsed, (newValue) => {
 }
 
 .app-panel {
-  @apply overflow-hidden  bg-white rounded-lg  border border-gray-200 ;
+  @apply overflow-hidden  bg-white rounded-lg  border border-gray-200;
 
   &.is-full {
     @apply fixed left-0 top-0 w-full h-full z-50 bg-white p-2 border-0;
@@ -123,6 +124,7 @@ watch(() => props.collapsed, (newValue) => {
 
 .app-panel-container {
   @apply flex flex-col size-full;
+
   &.is-full {
     @apply rounded  overflow-hidden border border-gray-300 h-full;
   }
@@ -148,7 +150,7 @@ watch(() => props.collapsed, (newValue) => {
 }
 
 .app-panel-body {
-  @apply p-3 transition-all duration-300 ease-in-out flex-1;
+  @apply p-3 transition-all duration-300 ease-in-out flex-1 overflow-auto;
 }
 
 .app-panel-footer {

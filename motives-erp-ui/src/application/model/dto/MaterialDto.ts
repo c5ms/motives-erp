@@ -1,10 +1,35 @@
-export interface MaterialDto {
+import type SupplierVo from "../vo/SupplierVo";
+import type CustomerVo from "../vo/CustomerVo";
+import type MaterialPriceDto from "./MaterialPriceDto";
+
+export default interface MaterialDto {
   id?: number;
-  category?: string;
-  subcategory?: string;
   name?: string;
-  unit?: string;
+  category?: string;
+  type?: string;
+  supplierId?: number;
+  supplierMaterialNo?: string;
+  internalMaterialNo?: string;
+  customerMaterialNo?: string;
+  source?: string;
+  customerId?: number;
+  purchaseUnit?: string;
+  purchasePrice?: string;
+  purchaseCurrency?: string;
+  baseUnit?: string;
+  invoiceName?: string;
+  customsName?: string;
+  specification?: string;
+  composition?: string;
+  width?: string;
+  weight?: number;
+  conversionRate?: number;
   remark?: string;
+  color?: string;
+  specialPrice?: boolean;
   status?: string;
+  supplier?: SupplierVo;
+  customer?: CustomerVo;
+  prices?: MaterialPriceDto[];
 }
 

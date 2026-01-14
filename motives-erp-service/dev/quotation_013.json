@@ -1,0 +1,30 @@
+{
+  "styleNo": "SL-013",
+  "season": "2024冬季",
+  "productName": "POLO衫",
+  "attachment": "https://example.com/attachment13.pdf",
+  "remark": "测试报价单数据 - POLO衫系列",
+  "quotationRound": 3,
+  "items": [
+    {
+      "color": "驼色",
+      "qty": 575,
+      "unitCost": 37.48,
+      "unitPrice": 64.98,
+      "currency": "CNY",
+      "isReturn": false,
+      "incoterms": "FOB",
+      "remark": "驼色款"
+    },
+    {
+      "color": "蓝色",
+      "qty": 1538,
+      "unitCost": 32.9,
+      "unitPrice": 46.25,
+      "currency": "CNY",
+      "isReturn": false,
+      "incoterms": "EXW",
+      "remark": "蓝色款"
+    }
+  ]
+}

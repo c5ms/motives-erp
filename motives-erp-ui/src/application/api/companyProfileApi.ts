@@ -1,7 +1,7 @@
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 import http from "@/application/common/http";
-import type {CompanyProfileQuery} from "@/application/model/query/CompanyProfileQuery";
-import type {CompanyProfileDto} from "@/application/model/dto/CompanyProfileDto";
+import type CompanyProfileQuery from "@/application/model/query/CompanyProfileQuery";
+import type CompanyProfileDto from "@/application/model/dto/CompanyProfileDto";
 
 const companyProfileApi = {
   query(params: CompanyProfileQuery, page: PageQuery) {

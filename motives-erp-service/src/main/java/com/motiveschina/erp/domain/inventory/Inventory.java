@@ -1,22 +1,22 @@
 package com.motiveschina.erp.domain.inventory;
 
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * 物料库存实体类
  */
 @Getter
-@Setter
+@Setter(AccessLevel.PROTECTED)
 @Entity
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "inventory")
-public class Inventory implements ToUniqueCode {
+public class Inventory {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -29,7 +29,7 @@ public class Inventory implements ToUniqueCode {
 
     // 什么东西
     @Embedded
-    private InventoryUnit unit;
+    private InventorySku sku;
 
     // 在什么位置
     @Embedded
@@ -42,10 +42,6 @@ public class Inventory implements ToUniqueCode {
     // 总价值
     @Column(name = "total_value", nullable = false)
     private BigDecimal totalValue;
-
-    // 责任部门
-    @Column(name = "department_id")
-    private Long departmentId;
 
     // 是否为空
     @Column(name = "is_empty", nullable = false)
@@ -67,46 +63,22 @@ public class Inventory implements ToUniqueCode {
     @Column(name = "stock_out_time")
     private LocalDateTime stockOutTime;
 
-    // 库存锁, 表示当前库存被占用情况
-    @OneToMany(mappedBy = "inventory")
-    private List<InventoryLock> locks = new ArrayList<>();
 
-    @Builder
-    public Inventory(InventoryUnit unit,
-                     InventoryLocation location,
-                     InventoryQty quantity,
-                     Long departmentId,
-                     InventoryStatus status) {
-        this.unit = unit;
-        this.location = location;
-        this.quantity = quantity;
-        this.totalValue = unit.totalPriceOf(quantity);
-        this.departmentId = departmentId;
-        this.empty = quantity.isEmpty();
-        this.shared = false;
-        this.locked = false;
-        this.stockInTime = null;
-        this.stockOutTime = null;
-        this.status = status;
-        this.locks = new ArrayList<>();
-    }
-
-
-    public static Inventory pending(InventoryUnit unit,
+    public static Inventory pending(InventorySku sku,
                                     InventoryLocation location,
-                                    InventoryQty quantity,
-                                    Long departmentId) {
-        return Inventory.builder()
-            .unit(unit)
-            .location(location)
-            .quantity(quantity)
-            .departmentId(departmentId)
-            .status(InventoryStatus.PENDING)
-            .build();
+                                    InventoryQty quantity) {
+        var inventory = new Inventory();
+        inventory.sku = sku;
+        inventory.location = location;
+        inventory.quantity = quantity;
+        inventory.totalValue = sku.totalPriceOf(quantity);
+        inventory.empty = quantity.isEmpty();
+        inventory.shared = false;
+        inventory.locked = false;
+        inventory.stockInTime = null;
+        inventory.stockOutTime = null;
+        inventory.status = InventoryStatus.PENDING;
+        return inventory;
     }
 
-    @Override
-    public String toUniqueCode() {
-        return String.format("%s@%s", unit.toUniqueCode(), location.toSku());
-    }
 }

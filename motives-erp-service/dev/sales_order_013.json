@@ -1,0 +1,113 @@
+{
+  "orderDate": "2024-06-02",
+  "styleNo": "SL-113",
+  "styleDescription": "马甲 - 2024春季款",
+  "orderType": "FOREIGN",
+  "customerOrderNo": "CST-113",
+  "customerOrderItemNo": "003",
+  "budget": {
+    "processingFee": 13.24,
+    "materialFee": 19.23,
+    "shippingFee": 2.61,
+    "managementFee": 3.29,
+    "otherFee": 1.59,
+    "unitPrice": 39.96
+  },
+  "unitPrice": 39.78,
+  "deliveryDate": "2024-08-04",
+  "deliveryAddress": "福建省厦门市海沧区",
+  "image": "https://example.com/image113.jpg",
+  "productName": "马甲",
+  "currency": "EUR",
+  "unit": "件",
+  "sizes": [
+    "XS",
+    "M",
+    "XXL",
+    "XL",
+    "S"
+  ],
+  "colors": [
+    "紫色",
+    "蓝色",
+    "卡其色"
+  ],
+  "season": "2024春季",
+  "incoterms": "FOB",
+  "paymentMethod": "D/P",
+  "remark": "测试订单数据 - 马甲大货订单",
+  "items": [
+    {
+      "color": "紫色",
+      "colorEn": "Purple",
+      "colorCode": "PRP000",
+      "size": "S",
+      "originalQuantity": 672,
+      "cuttingQuantity": 57,
+      "remark": "紫色S码"
+    },
+    {
+      "color": "紫色",
+      "colorEn": "Purple",
+      "colorCode": "PRP000",
+      "size": "XS",
+      "originalQuantity": 758,
+      "cuttingQuantity": 58,
+      "remark": "紫色XS码"
+    },
+    {
+      "color": "紫色",
+      "colorEn": "Purple",
+      "colorCode": "PRP000",
+      "size": "M",
+      "originalQuantity": 230,
+      "cuttingQuantity": 21,
+      "remark": "紫色M码"
+    },
+    {
+      "color": "蓝色",
+      "colorEn": "Blue",
+      "colorCode": "BLU001",
+      "size": "XL",
+      "originalQuantity": 118,
+      "cuttingQuantity": 7,
+      "remark": "蓝色XL码"
+    },
+    {
+      "color": "蓝色",
+      "colorEn": "Blue",
+      "colorCode": "BLU001",
+      "size": "XXL",
+      "originalQuantity": 416,
+      "cuttingQuantity": 25,
+      "remark": "蓝色XXL码"
+    },
+    {
+      "color": "卡其色",
+      "colorEn": "Khaki",
+      "colorCode": "KHK002",
+      "size": "XXL",
+      "originalQuantity": 331,
+      "cuttingQuantity": 20,
+      "remark": "卡其色XXL码"
+    },
+    {
+      "color": "卡其色",
+      "colorEn": "Khaki",
+      "colorCode": "KHK002",
+      "size": "XL",
+      "originalQuantity": 258,
+      "cuttingQuantity": 13,
+      "remark": "卡其色XL码"
+    },
+    {
+      "color": "卡其色",
+      "colorEn": "Khaki",
+      "colorCode": "KHK002",
+      "size": "XS",
+      "originalQuantity": 402,
+      "cuttingQuantity": 23,
+      "remark": "卡其色XS码"
+    }
+  ]
+}

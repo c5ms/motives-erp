@@ -2,19 +2,16 @@ import {reactive} from "vue";
 import XEUtils from "xe-utils/ctor";
 import Message from "@/framework/util/Message.ts";
 
-interface EditorData {
-  id?: any
-}
-
 export class UseDataEditor<D> {
-  original: D & EditorData = {} as D & EditorData
-  data: D & EditorData = {} as D & EditorData
+  original: D = {} as D
+  data: D = {} as D
+  idProperty: string = 'id'
   isVisible: boolean = false
   isWriting: boolean = false
   isReading: boolean = false
   log?: Message | null = null
 
-  open(data: D & EditorData | null = null): void {
+  open(data: D | null = null): void {
     if (data == null) {
       this.isVisible = true
       this.isReading = true;
@@ -29,10 +26,10 @@ export class UseDataEditor<D> {
     this.log = null;
     this.isReading = false;
     this.isWriting = false;
-    this.data = {} as D & EditorData
+    this.data = {} as D
   }
 
-  edit(data: D & EditorData): void {
+  edit(data: D): void {
     this.original = data;
     this.data = XEUtils.clone(data, true);
     this.isVisible = true;
@@ -56,11 +53,11 @@ export class UseDataEditor<D> {
 
 
   get isCreate() {
-    return !this.data?.id;
+    return !(this.data??{})[this.idProperty]
   }
 
   get isEdit() {
-    return this.data?.id;
+    return (this.data??{})[this.idProperty]
   }
 
   get isLoading() {
@@ -81,17 +78,18 @@ export class UseDataEditor<D> {
     this.setLog(Message.success(message))
   }
 
-  private setLog(log: Message) {
+  setLog(log: Message) {
     this.log = log;
   }
 
 }
 
-export default function useDataEditor<D = any>(data: D | null = null): UseDataEditor<D> {
-  const editor = reactive(new UseDataEditor<D>())
+export default function useDataEditor<D>(data: D | null = null, idProperty: string = 'id'): UseDataEditor<D> {
+  const editor = new UseDataEditor<D>();
+  editor.idProperty = idProperty;
   if (data) {
     editor.edit(data)
   }
-  return editor as UseDataEditor<D>;
+  return reactive(editor) as UseDataEditor<D>;
 }
 

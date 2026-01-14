@@ -29,6 +29,8 @@ interface PrintOptions {
   fetchOptions?: RequestInit;
   /** 远程内容选择器（用于从远程HTML中提取特定元素） */
   remoteSelector?: string;
+  /** 是否使用当前页面CSS，默认为true，如果false，则只关心要打印的内容，不添加本地css */
+  useCurrentPageCss?: boolean;
 }
 
 // 打印结果接口
@@ -63,7 +65,8 @@ class HtmlPrintUtil {
     customStyles: '',
     autoClose: true,
     margin: '20px',
-    orientation: 'portrait'
+    orientation: 'portrait',
+    useCurrentPageCss: false
   };
 
   /**
@@ -148,7 +151,7 @@ class HtmlPrintUtil {
         const config = {...this.DEFAULT_OPTIONS, ...options} as Required<PrintOptions>;
 
         // 创建打印窗口
-        const printWindow = window.open('', '_blank', 'width=800,height=600');
+        const printWindow = window.open('', '_blank', 'width=1080,height=900');
         if (!printWindow) {
           resolve({
             success: false,
@@ -157,8 +160,12 @@ class HtmlPrintUtil {
           return;
         }
 
-        // 获取样式表
-        this.getStyleSheets()
+        // 根据配置决定是否获取样式表
+        const getStylesPromise = config.useCurrentPageCss 
+          ? this.getStyleSheets()
+          : Promise.resolve([] as StyleSheetInfo[]);
+
+        getStylesPromise
           .then((styles) => {
             // 写入HTML内容
             printWindow.document.write(this.generatePrintHtml(html, styles, config));
@@ -294,9 +301,9 @@ class HtmlPrintUtil {
    * @returns 完整的HTML字符串
    */
   private static generatePrintHtml(content: string, styles: StyleSheetInfo[], options: Required<PrintOptions>): string {
-    const allStyles = styles
-      .map(style => style.rules)
-      .join('\n');
+    const allStyles = options.useCurrentPageCss 
+      ? styles.map(style => style.rules).join('\n')
+      : '';
 
     return `
       <!DOCTYPE html>
@@ -311,7 +318,6 @@ class HtmlPrintUtil {
           @media print {
             body {
               margin: ${options.margin};
-              font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             }
             .no-print {
               display: none !important;
@@ -324,7 +330,6 @@ class HtmlPrintUtil {
           
           @media screen {
             body {
-              font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
               margin: 0;
               padding: 20px;
               background-color: #f5f5f5;
@@ -464,7 +469,9 @@ class HtmlPrintUtil {
     return new Promise(async (resolve, reject) => {
       try {
         const config = {...this.DEFAULT_OPTIONS, ...options} as Required<PrintOptions>;
-        const styles = await this.getStyleSheets();
+        const styles = config.useCurrentPageCss 
+          ? await this.getStyleSheets()
+          : [];
         const fullHtml = this.generatePrintHtml(html, styles, config);
 
         const blob = new Blob([fullHtml], {type: 'text/html'});
@@ -484,9 +491,4 @@ export default HtmlPrintUtil;
 export type {PrintOptions, PrintResult, StyleSheetInfo, RemoteContentResult};
 
 // 导出便捷方法
-export const printElement = HtmlPrintUtil.printElement.bind(HtmlPrintUtil);
-export const printHtml = HtmlPrintUtil.printHtml.bind(HtmlPrintUtil);
-export const printPage = HtmlPrintUtil.printPage.bind(HtmlPrintUtil);
-export const printRemoteContent = HtmlPrintUtil.printRemoteContent.bind(HtmlPrintUtil);
-export const isPrintSupported = HtmlPrintUtil.isPrintSupported.bind(HtmlPrintUtil);
-export const getPrintPreviewUrl = HtmlPrintUtil.getPrintPreviewUrl.bind(HtmlPrintUtil);
+export const printHtml = HtmlPrintUtil.printElement.bind(HtmlPrintUtil);

@@ -20,7 +20,7 @@ const props = withDefaults(defineProps<Props>(), {})
 </script>
 
 <style>
-@import "tailwindcss";
+@reference "tailwindcss";
 
 .app-grid-highlight {
   background-color: #aed22a;

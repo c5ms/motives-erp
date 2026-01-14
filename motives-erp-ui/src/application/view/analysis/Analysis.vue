@@ -120,7 +120,7 @@
             <div class="flex items-center justify-between mb-6">
               <h2 class="text-lg font-semibold text-gray-900">产品分析</h2>
               <div class="flex items-center space-x-4">
-                <el-select v-model="selectedProductCategory" placeholder="选择产品类别" size="small">
+                <el-select v-model="selectedProductCategory" placeholder="选择产品类别" >
                   <el-option label="全部类别" value="all"/>
                   <el-option label="上衣" value="tops"/>
                   <el-option label="裤装" value="pants"/>
@@ -172,7 +172,7 @@
                 <div class="flex items-center">
                   <img :src="customer.avatar" alt="客户头像" class="w-8 h-8 rounded-full">
                   <div class="ml-3">
-                    <p class="text-sm font-medium text-gray-900">{{ customer.name }}</p>
+                    <p class="text-sm font-medium text-gray-900">{{ customer.shortName }}</p>
                     <p class="text-xs text-gray-500">{{ customer.country }}</p>
                   </div>
                 </div>
@@ -191,7 +191,7 @@
             <div class="flex items-center justify-between mb-6">
               <h2 class="text-lg font-semibold text-gray-900">订单分析</h2>
               <div class="flex items-center space-x-4">
-                <el-select v-model="selectedOrderStatus" placeholder="订单状态" size="small">
+                <el-select v-model="selectedOrderStatus" placeholder="订单状态" >
                   <el-option label="全部状态" value="all"/>
                   <el-option label="待付款" value="pending"/>
                   <el-option label="生产中" value="processing"/>
@@ -221,7 +221,7 @@
                     <div class="flex items-center">
                       <img :src="order.customer.avatar" alt="客户头像" class="w-8 h-8 rounded-full">
                       <div class="ml-3">
-                        <p class="text-sm font-medium text-gray-900">{{ order.customer.name }}</p>
+                        <p class="text-sm font-medium text-gray-900">{{ order.customer.shortName }}</p>
                         <p class="text-xs text-gray-500">{{ order.customer.country }}</p>
                       </div>
                     </div>
@@ -558,7 +558,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-@import "tailwindcss";
+  @reference "tailwindcss";
 
 :root {
   --primary: #165DFF;

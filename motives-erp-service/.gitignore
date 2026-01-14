@@ -4,5 +4,6 @@
 
 # compile file
 target
+upload
 
 *.iml

@@ -1,4 +1,4 @@
-export interface LogisticsCompanyContactDto {
+export default interface LogisticsCompanyContactDto {
   id?: number;
   contactName?: string;
   contactPhone?: string;

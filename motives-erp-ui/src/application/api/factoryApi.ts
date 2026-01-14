@@ -1,7 +1,7 @@
 import http from "@/application/common/http";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient";
-import type {FactoryQuery} from "@/application/model/query/FactoryQuery";
-import type {FactoryDto} from "@/application/model/dto/FactoryDto";
+import type FactoryQuery from "@/application/model/query/FactoryQuery";
+import type FactoryDto from "@/application/model/dto/FactoryDto";
 
 const factoryApi = {
   query(params: FactoryQuery, page: PageQuery) {
@@ -30,6 +30,10 @@ const factoryApi = {
 
   submit(id: number) {
     return http.post<FactoryDto>(`factory.submit?id=${id}`)
+  },
+
+  list(params: FactoryQuery) {
+    return http.get<FactoryDto[]>("factory.list", params);
   }
 };
 

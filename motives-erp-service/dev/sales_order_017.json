@@ -1,0 +1,123 @@
+{
+  "orderDate": "2024-01-13",
+  "styleNo": "SL-117",
+  "styleDescription": "POLO衫 - 2024冬季款",
+  "orderType": "DOMESTIC",
+  "customerOrderNo": "CST-117",
+  "customerOrderItemNo": "001",
+  "budget": {
+    "processingFee": 26.82,
+    "materialFee": 43.41,
+    "shippingFee": 6.8,
+    "managementFee": 8.06,
+    "otherFee": 3.74,
+    "unitPrice": 88.83
+  },
+  "unitPrice": 89.54,
+  "deliveryDate": "2024-05-07",
+  "deliveryAddress": "浙江省宁波市北仑区",
+  "image": "https://example.com/image117.jpg",
+  "productName": "POLO衫",
+  "currency": "CNY",
+  "unit": "件",
+  "sizes": [
+    "M",
+    "XS",
+    "XXL",
+    "S",
+    "L"
+  ],
+  "colors": [
+    "咖啡色",
+    "浅蓝色",
+    "卡其色",
+    "绿色"
+  ],
+  "season": "2024冬季",
+  "incoterms": "DDP",
+  "paymentMethod": "银行转账",
+  "remark": "测试订单数据 - POLO衫大货订单",
+  "items": [
+    {
+      "color": "咖啡色",
+      "colorEn": "Brown",
+      "colorCode": "BRN000",
+      "size": "S",
+      "originalQuantity": 658,
+      "cuttingQuantity": 50,
+      "remark": "咖啡色S码"
+    },
+    {
+      "color": "咖啡色",
+      "colorEn": "Brown",
+      "colorCode": "BRN000",
+      "size": "XS",
+      "originalQuantity": 428,
+      "cuttingQuantity": 24,
+      "remark": "咖啡色XS码"
+    },
+    {
+      "color": "浅蓝色",
+      "colorEn": "Light Blue",
+      "colorCode": "LBL001",
+      "size": "XXL",
+      "originalQuantity": 413,
+      "cuttingQuantity": 34,
+      "remark": "浅蓝色XXL码"
+    },
+    {
+      "color": "浅蓝色",
+      "colorEn": "Light Blue",
+      "colorCode": "LBL001",
+      "size": "L",
+      "originalQuantity": 717,
+      "cuttingQuantity": 62,
+      "remark": "浅蓝色L码"
+    },
+    {
+      "color": "卡其色",
+      "colorEn": "Khaki",
+      "colorCode": "KHK002",
+      "size": "S",
+      "originalQuantity": 143,
+      "cuttingQuantity": 12,
+      "remark": "卡其色S码"
+    },
+    {
+      "color": "卡其色",
+      "colorEn": "Khaki",
+      "colorCode": "KHK002",
+      "size": "XXL",
+      "originalQuantity": 729,
+      "cuttingQuantity": 63,
+      "remark": "卡其色XXL码"
+    },
+    {
+      "color": "卡其色",
+      "colorEn": "Khaki",
+      "colorCode": "KHK002",
+      "size": "XS",
+      "originalQuantity": 381,
+      "cuttingQuantity": 20,
+      "remark": "卡其色XS码"
+    },
+    {
+      "color": "绿色",
+      "colorEn": "Green",
+      "colorCode": "GRN003",
+      "size": "S",
+      "originalQuantity": 625,
+      "cuttingQuantity": 41,
+      "remark": "绿色S码"
+    },
+    {
+      "color": "绿色",
+      "colorEn": "Green",
+      "colorCode": "GRN003",
+      "size": "XXL",
+      "originalQuantity": 131,
+      "cuttingQuantity": 8,
+      "remark": "绿色XXL码"
+    }
+  ]
+}

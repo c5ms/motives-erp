@@ -54,7 +54,7 @@ const props = withDefaults(defineProps<{
 
 <style>
 
-@import "tailwindcss";
+@reference "tailwindcss";
 
 .app-admin {
   @apply h-full w-full flex ;

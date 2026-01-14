@@ -1,0 +1,25 @@
+import type MaterialVo from "../vo/MaterialVo";
+import type BulkMaterialConsumptionDto from "./BulkMaterialConsumptionDto.ts";
+import type BulkMaterialSkuConfigDto from "./BulkMaterialSkuConfigDto.ts";
+
+export default interface BulkMaterialDto {
+  id?: number;
+  version?: number;
+  category?: string;
+  name?: string;
+  part?: string;
+  type?: string;
+  materialId?: number;
+  material?: MaterialVo;
+  acquireType?: string;
+  remark?: string;
+  progress?: string;
+  status?: string;
+  isConsumptionSeparated?: boolean;
+  isSkuBased?: boolean;
+  lossRate?: number;
+  skuConfigs?: BulkMaterialSkuConfigDto[];
+  consumption?: number;
+  consumptions?: BulkMaterialConsumptionDto[];
+}
+

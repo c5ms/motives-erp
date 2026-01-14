@@ -32,15 +32,16 @@ public class Slf4jRequestLogAppender implements RequestLogAppender {
         var exception = RequestLogContext.getCurrentError();
         var marker = new LogstashMarker("requestLog") {
             @Override
-            public void writeTo(JsonGenerator generator) throws IOException {
-                generator.writePOJOField("request", requestLog.getRequest());
-                generator.writePOJOField("response", requestLog.getResponse());
-                generator.writeNumberField("duration", requestLog.getDuration());
-                generator.writeStringField("operate", requestLog.getOperation());
-                generator.writeStringField("client_ip", requestLog.getClientIp());
-                generator.writeNumberField("user_id", requestLog.getUserId());
-                generator.writePOJOField("principal", subject.getPrincipal());
+            public void writeTo(tools.jackson.core.JsonGenerator generator) {
+                generator.writePOJOProperty("request", requestLog.getRequest());
+                generator.writePOJOProperty("response", requestLog.getResponse());
+                generator.writeNumberProperty("duration", requestLog.getDuration());
+                generator.writeStringProperty("operate", requestLog.getOperation());
+                generator.writeStringProperty("client_ip", requestLog.getClientIp());
+                generator.writeNumberProperty("user_id", requestLog.getUserId());
+                generator.writePOJOProperty("principal", subject.getPrincipal());
             }
+
         };
 
         // 找到合适的 logger
@@ -74,7 +75,7 @@ public class Slf4jRequestLogAppender implements RequestLogAppender {
                         , requestLog.getOperation()
                         , requestLog.getDuration()
                         , ExceptionUtils.getRootCauseMessage(exception.get())
-//                        , ExceptionUtils.getRootCause(exception.get())
+                        , ExceptionUtils.getRootCause(exception.get())
                     );
                     return;
                 }

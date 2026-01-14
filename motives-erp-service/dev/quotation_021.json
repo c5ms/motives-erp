@@ -1,0 +1,60 @@
+{
+  "styleNo": "SL-021",
+  "season": "2025春夏",
+  "productName": "短裤",
+  "attachment": "https://example.com/attachment21.pdf",
+  "remark": "测试报价单数据 - 短裤系列",
+  "quotationRound": 1,
+  "items": [
+    {
+      "color": "黑色",
+      "qty": 548,
+      "unitCost": 53.8,
+      "unitPrice": 90.43,
+      "currency": "EUR",
+      "isReturn": false,
+      "incoterms": "CIF",
+      "remark": "黑色款"
+    },
+    {
+      "color": "藏青色",
+      "qty": 1846,
+      "unitCost": 90.77,
+      "unitPrice": 142.29,
+      "currency": "EUR",
+      "isReturn": false,
+      "incoterms": "EXW",
+      "remark": "藏青色款"
+    },
+    {
+      "color": "驼色",
+      "qty": 1823,
+      "unitCost": 88.23,
+      "unitPrice": 129.7,
+      "currency": "CNY",
+      "isReturn": true,
+      "incoterms": "CIF",
+      "remark": "驼色款"
+    },
+    {
+      "color": "紫色",
+      "qty": 1583,
+      "unitCost": 35.34,
+      "unitPrice": 51.74,
+      "currency": "EUR",
+      "isReturn": false,
+      "incoterms": "DDP",
+      "remark": "紫色款"
+    },
+    {
+      "color": "粉色",
+      "qty": 954,
+      "unitCost": 90.91,
+      "unitPrice": 113.49,
+      "currency": "CNY",
+      "isReturn": true,
+      "incoterms": "EXW",
+      "remark": "粉色款"
+    }
+  ]
+}

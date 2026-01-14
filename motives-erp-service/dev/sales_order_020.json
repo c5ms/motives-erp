@@ -1,0 +1,131 @@
+{
+  "orderDate": "2024-06-13",
+  "styleNo": "SL-120",
+  "styleDescription": "T恤 - 2025春夏款",
+  "orderType": "DOMESTIC",
+  "customerOrderNo": "CST-120",
+  "customerOrderItemNo": "003",
+  "budget": {
+    "processingFee": 31.74,
+    "materialFee": 38.43,
+    "shippingFee": 5.71,
+    "managementFee": 4.72,
+    "otherFee": 1.92,
+    "unitPrice": 82.52
+  },
+  "unitPrice": 87.95,
+  "deliveryDate": "2024-09-30",
+  "deliveryAddress": "上海市浦东新区外高桥保税区",
+  "image": "https://example.com/image120.jpg",
+  "productName": "T恤",
+  "currency": "CNY",
+  "unit": "件",
+  "sizes": [
+    "XXL",
+    "S",
+    "L",
+    "M",
+    "XS"
+  ],
+  "colors": [
+    "驼色",
+    "橙色",
+    "酒红色"
+  ],
+  "season": "2025春夏",
+  "incoterms": "EXW",
+  "paymentMethod": "现金",
+  "remark": "测试订单数据 - T恤大货订单",
+  "items": [
+    {
+      "color": "驼色",
+      "colorEn": "Camel",
+      "colorCode": "CAM000",
+      "size": "M",
+      "originalQuantity": 721,
+      "cuttingQuantity": 45,
+      "remark": "驼色M码"
+    },
+    {
+      "color": "驼色",
+      "colorEn": "Camel",
+      "colorCode": "CAM000",
+      "size": "XS",
+      "originalQuantity": 420,
+      "cuttingQuantity": 31,
+      "remark": "驼色XS码"
+    },
+    {
+      "color": "驼色",
+      "colorEn": "Camel",
+      "colorCode": "CAM000",
+      "size": "S",
+      "originalQuantity": 453,
+      "cuttingQuantity": 34,
+      "remark": "驼色S码"
+    },
+    {
+      "color": "驼色",
+      "colorEn": "Camel",
+      "colorCode": "CAM000",
+      "size": "XXL",
+      "originalQuantity": 233,
+      "cuttingQuantity": 23,
+      "remark": "驼色XXL码"
+    },
+    {
+      "color": "驼色",
+      "colorEn": "Camel",
+      "colorCode": "CAM000",
+      "size": "L",
+      "originalQuantity": 479,
+      "cuttingQuantity": 39,
+      "remark": "驼色L码"
+    },
+    {
+      "color": "橙色",
+      "colorEn": "Orange",
+      "colorCode": "ORG001",
+      "size": "L",
+      "originalQuantity": 577,
+      "cuttingQuantity": 31,
+      "remark": "橙色L码"
+    },
+    {
+      "color": "橙色",
+      "colorEn": "Orange",
+      "colorCode": "ORG001",
+      "size": "S",
+      "originalQuantity": 373,
+      "cuttingQuantity": 32,
+      "remark": "橙色S码"
+    },
+    {
+      "color": "酒红色",
+      "colorEn": "Wine Red",
+      "colorCode": "WNR002",
+      "size": "S",
+      "originalQuantity": 397,
+      "cuttingQuantity": 31,
+      "remark": "酒红色S码"
+    },
+    {
+      "color": "酒红色",
+      "colorEn": "Wine Red",
+      "colorCode": "WNR002",
+      "size": "XXL",
+      "originalQuantity": 730,
+      "cuttingQuantity": 62,
+      "remark": "酒红色XXL码"
+    },
+    {
+      "color": "酒红色",
+      "colorEn": "Wine Red",
+      "colorCode": "WNR002",
+      "size": "M",
+      "originalQuantity": 354,
+      "cuttingQuantity": 22,
+      "remark": "酒红色M码"
+    }
+  ]
+}
