@@ -21,6 +21,7 @@ public class DingUserDto implements Serializable {
     private String avatar;
     private String email;
     private String mobile;
+    private String departmentName;
     private String level1Dept;
     private String level2Dept;
     private String level3Dept;

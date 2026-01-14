@@ -88,12 +88,8 @@ public class DingUploadClient {
             Client client = createClient();
             GetFileUploadInfoHeaders getFileUploadInfoHeaders = new GetFileUploadInfoHeaders();
             getFileUploadInfoHeaders.xAcsDingtalkAccessToken = dingClient.getAccessToken();
-//        GetFileUploadInfoRequest.GetFileUploadInfoRequestOptionPreCheckParam optionPreCheckParam = new GetFileUploadInfoRequest.GetFileUploadInfoRequestOptionPreCheckParam()
-//            .setSize(512L)
-//            .setName("dentry_name");
             GetFileUploadInfoRequest.GetFileUploadInfoRequestOption option = new GetFileUploadInfoRequest.GetFileUploadInfoRequestOption()
                 .setStorageDriver("DINGTALK")
-//            .setPreCheckParam(optionPreCheckParam)
                 .setPreferRegion("ZHANGJIAKOU")
                 .setPreferIntranet(true);
             GetFileUploadInfoRequest getFileUploadInfoRequest = new GetFileUploadInfoRequest()
@@ -131,22 +127,10 @@ public class DingUploadClient {
         Client client = createClient();
         CommitFileHeaders commitFileHeaders = new CommitFileHeaders();
         commitFileHeaders.xAcsDingtalkAccessToken = dingClient.getAccessToken();
-//        CommitFileRequest.CommitFileRequestOptionAppProperties optionAppProperties0 = new CommitFileRequest.CommitFileRequestOptionAppProperties()
-//            .setName("test_name")
-//            .setValue("test_value")
-//            .setVisibility("PUBLIC");
-//        CommitFileRequest.CommitFileRequestOption option = new CommitFileRequest.CommitFileRequestOption()
-//            .setSize(512L)
-//            .setConflictStrategy("AUTO_RENAME")
-//            .setAppProperties(java.util.Arrays.asList(
-//                optionAppProperties0
-//            ))
-//            .setConvertToOnlineDoc(false);
           CommitFileRequest commitFileRequest = new CommitFileRequest()
               .setUnionId(unionId)
               .setUploadKey(uploadKey)
               .setName(fileName);
-//            .setOption(option);
            CommitFileResponse response = client.commitFileWithOptions(parentDentryUuid, commitFileRequest, commitFileHeaders, new RuntimeOptions());
             return response.getBody();
         } catch (TeaException err) {
@@ -176,26 +160,9 @@ public class DingUploadClient {
         Client client = createClient();
         SearchDentriesHeaders searchDentriesHeaders = new SearchDentriesHeaders();
         searchDentriesHeaders.xAcsDingtalkAccessToken = dingClient.getAccessToken();
-//        SearchDentriesRequest.SearchDentriesRequestOptionVisitTimeRange optionVisitTimeRange = new SearchDentriesRequest.SearchDentriesRequestOptionVisitTimeRange();
-//        SearchDentriesRequest.SearchDentriesRequestOptionCreateTimeRange optionCreateTimeRange = new SearchDentriesRequest.SearchDentriesRequestOptionCreateTimeRange();
-//        SearchDentriesRequest.SearchDentriesRequestOption option = new SearchDentriesRequest.SearchDentriesRequestOption()
-//           .setNextToken("next_token")
-//           .setMaxResults(20)
-//            .setDentryCategories(java.util.Arrays.asList(
-//                "category"
-//            ))
-//            .setCreatorIds(java.util.Arrays.asList(
-//                "creator_id"
-//            ))
-//            .setModifierIds(java.util.Arrays.asList(
-//                "modifier_id"
-//            ))
-//            .setCreateTimeRange(optionCreateTimeRange)
-//            .setVisitTimeRange(optionVisitTimeRange);
           SearchDentriesRequest searchDentriesRequest = new SearchDentriesRequest()
             .setOperatorId(operatorId)
             .setKeyword(keyword);
-          //.setOption(option);
 
        SearchDentriesResponse response = client.searchDentriesWithOptions(searchDentriesRequest, searchDentriesHeaders, new RuntimeOptions());
         return response.getBody();

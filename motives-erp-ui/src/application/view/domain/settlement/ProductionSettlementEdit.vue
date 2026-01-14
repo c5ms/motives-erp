@@ -13,7 +13,7 @@
         <div>
           <el-form label-width="10em" class="pr-24">
             <div class="mb-3">
-              <div class="text-sm font-semibold text-gray-700">结算项信息</div>
+              <div class="text-sm font-semibold text-gray-700">结算需求信息</div>
             </div>
             <div class="grid grid-cols-4">
               <el-form-item label="加工合同号">
@@ -37,7 +37,7 @@
               <el-form-item label="应付金额">
                 <span>{{ utils.formatter.money(productionSettlementDetail!.totalAmount!, {currency: productionSettlementDetail!.currency}) }}</span>
               </el-form-item>
-              <el-form-item label="结算金额">
+              <el-form-item label="结算总金额">
                 <span>{{ utils.formatter.money(productionSettlementDetail!.settlementAmount!, {currency: productionSettlementDetail!.currency}) }}</span>
               </el-form-item>
               <el-form-item label="补款金额">
@@ -53,7 +53,7 @@
             <div class="mt-4 border-t pt-4" v-if="currentOrder">
               <div class="text-sm font-semibold mb-3 text-gray-700">结算单费用</div>
               <div class="grid grid-cols-4">
-                <el-form-item label="结算金额">
+                <el-form-item label="结算总金额">
                   <span>{{ utils.formatter.money(currentOrder?.totalAmount || 0, {currency: productionSettlementDetail!.currency}) }}</span>
                 </el-form-item>
                 <el-form-item label="加工费金额">

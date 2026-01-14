@@ -41,7 +41,7 @@ class Settlement {
 
 class SettlementOrder {
     + no：结算单编号
-    + settlementId：待结算项ID
+    + settlementId：待结算需求
     + paymentOrderId：支付单ID
     + type：结算业务类型：面料|辅料|生产|船务
     + amount：结算金额
@@ -52,7 +52,7 @@ class SettlementOrder {
     + remark：备注
 }
 class SettlementOrderItem {
-    +  settlementId：待结算项ID
+    +  settlementId：待结算需求
     + bulkOrderId：大货订单号
     + purchaseOrderItemId：采购明细ID
     + productionOrderItemId：生产明细ID
@@ -65,7 +65,7 @@ class SettlementOrderItem {
 }
 
 class SettlementItem {
-   +  settlementId：待结算项ID
+   +  settlementId：待结算需求
    + bulkOrderId：大货订单号
    + purchaseOrderItemId：采购明细ID
    + productionOrderItemId：生产明细ID
@@ -120,7 +120,7 @@ end note
 note top of PaymentOrder
   核心规则：
   1. 结算单金额可以批量选择合并支付
-  2. 支付完成后同步更新结算单/待结算项的已付金额
+  2. 支付完成后同步更新结算单/待结算需求的已付金额
   3. 部分支付场景：
     + 工厂着急提前在支付一部分工资。
     + 部分结款、尾款一直压着。

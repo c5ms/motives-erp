@@ -1,4 +1,6 @@
 package com.motiveschina.erp.application.service.support;
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.aliyun.dingtalkcontact_1_0.models.GetUserHeaders;
 import com.aliyun.dingtalkcontact_1_0.models.GetUserResponse;
@@ -9,10 +11,12 @@ import com.aliyun.dingtalkworkflow_1_0.models.*;
 import com.aliyun.teaopenapi.models.Config;
 import com.aliyun.teautil.models.RuntimeOptions;
 import com.dingtalk.api.DefaultDingTalkClient;
+import com.dingtalk.api.DingTalkClient;
 import com.dingtalk.api.request.*;
 import com.dingtalk.api.response.*;
+import com.google.common.collect.Lists;
 import com.motiveschina.erp.application.config.DingProperties;
-import com.motiveschina.erp.domain.approval.DingApprovalStatus;
+import com.motiveschina.erp.framework.core.BusinessException;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -21,8 +25,6 @@ import org.springframework.web.util.UriComponentsBuilder;
 import javax.annotation.Nonnull;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.time.LocalDate;
-import java.time.temporal.TemporalAdjusters;
 import java.util.*;
 
 @Slf4j
@@ -132,6 +134,20 @@ public class DingClient {
         }
     }
 
+    public JSONArray getSubDeptList(Long deptId) {
+        try {
+            DingTalkClient client = new DefaultDingTalkClient("https://oapi.dingtalk.com/topapi/v2/department/listsub");
+            OapiV2DepartmentListsubRequest req = new OapiV2DepartmentListsubRequest();
+            req.setDeptId(deptId);
+            req.setLanguage("zh_CN");
+            OapiV2DepartmentListsubResponse rsp = client.execute(req, getAccessToken());
+            JSONObject jsonObject = JSONUtil.parseObj(rsp.getBody());
+            return JSONUtil.parseArray(jsonObject.get("result"));
+        } catch (Exception e) {
+            throw new DingClientException("根据部门列出所有用户失败", e);
+        }
+    }
+
     /**
      * 发送钉钉群聊机器人消息，
      * @ param msg
@@ -160,32 +176,34 @@ public class DingClient {
      * 发起审批实例
      * @param processCode
      * @param originatorUserId
-     * @param deptId
+     * @param deptId 如传其他部门ID,则钉钉显示其他部门信息,如传入的部门ID不存在,则钉钉显示空，但如果审批逻辑为下级主管审批,可能造成数据的错乱指定错误。
      * @param formComponentValues
      * @return
      */
-    public String startProcessInstance(String processCode , String originatorUserId , String deptId ,
+    public String startProcessInstance(String processCode , String originatorUserId , Long deptId ,
                                        List<OapiProcessinstanceCreateRequest.FormComponentValueVo> formComponentValues) {
+        String uuid = UUID.randomUUID().toString();
         try {
-            originatorUserId = "17612670030328591";
-            //todo 后续用户可能更换部门，要考虑什么调用接口时刷新
-            deptId = "933267181";
             var token = getAccessToken();
             OapiProcessinstanceCreateRequest request = new OapiProcessinstanceCreateRequest();
             request.setProcessCode(processCode);
             request.setOriginatorUserId(originatorUserId);
-            request.setDeptId(Long.parseLong(deptId));
+            request.setDeptId(deptId);
             //暂时模拟测试表单参数,后续根据实际参数进行封装
             request.setFormComponentValues(formComponentValues);
             var client = new DefaultDingTalkClient("https://oapi.dingtalk.com/topapi/processinstance/create?access_token=" + token);
+            log.info("{}startProcessInstance request:{}", uuid, JSONUtil.toJsonStr(request));
             OapiProcessinstanceCreateResponse response = client.execute(request, token);
+            log.info("{}startProcessInstance response:{}", uuid, JSONUtil.toJsonStr(response));
             if (!response.isSuccess()) {
-                throw new DingClientException("发起钉钉审批实例失败: " + response.getErrmsg(), null);
+                //todo 接入钉钉通知异常情况
+               throw BusinessException.of("钉钉审批发起失败,请联系信息中心排查");
             }
             return response.getProcessInstanceId();
         } catch (Exception e) {
-            log.error("发起钉钉审批实例失败", e);
-            throw new DingClientException("发起钉钉审批实例失败", e);
+            //todo 接入钉钉通知异常情况
+            log.info("startProcessInstance发起钉钉审批实例失败", e);
+            throw BusinessException.of("钉钉审批发起失败,请联系信息中心排查");
         }
     }
 
@@ -196,6 +214,7 @@ public class DingClient {
      * @param remark
      */
     public void revokeProcessInstance(String processInstanceId, String operatingUserId, String remark )  {
+        String uuid = UUID.randomUUID().toString();
         try {
             operatingUserId = "17612670030328591";
             Client client = createClient();
@@ -206,10 +225,12 @@ public class DingClient {
                 .setIsSystem(false)
                 .setRemark(remark)
                 .setOperatingUserId(operatingUserId);
+            log.info("{}revokeProcessInstance request:{}", uuid, JSONUtil.toJsonStr(terminateProcessInstanceRequest));
             TerminateProcessInstanceResponse response = client.terminateProcessInstanceWithOptions(terminateProcessInstanceRequest, terminateProcessInstanceHeaders, new RuntimeOptions());
-            System.out.printf("成功");
-        } catch (Exception err) {
-            log.error("发起钉钉审批实例失败", err);
+            log.info("{}revokeProcessInstance response:{}", uuid, JSONUtil.toJsonStr(response));
+        } catch (Exception e) {
+            log.info("revokeProcessInstance发起钉钉撤销失败", e);
+            throw BusinessException.of("钉钉审批发起失败,请联系信息中心排查");
         }
     }
 
@@ -219,20 +240,24 @@ public class DingClient {
      * @return 审批实例详情
      */
     public OapiProcessinstanceGetResponse.ProcessInstanceTopVo getProcessInstance(String processInstanceId) {
+        String uuid = UUID.randomUUID().toString();
         try {
             var token = getAccessToken();
             var client = new DefaultDingTalkClient("https://oapi.dingtalk.com/topapi/processinstance/get?access_token=" + token);
             var request = new OapiProcessinstanceGetRequest();
             request.setProcessInstanceId(processInstanceId);
+            log.info("{}getProcessInstance request:{}", uuid, JSONUtil.toJsonStr(request));
             OapiProcessinstanceGetResponse response = client.execute(request, token);
-            System.out.printf("完成");
+            log.info("{}getProcessInstance response:{}", uuid, JSONUtil.toJsonStr(response));
             if (!response.isSuccess()) {
-                throw new DingClientException("查询钉钉审批实例失败: " + response.getErrmsg(), null);
+                //todo 接入钉钉通知异常情况
+                throw BusinessException.of("钉钉审批发起失败,请联系信息中心排查");
             }
             return response.getProcessInstance();
         } catch (Exception e) {
-            log.error("查询钉钉审批实例失败, processInstanceId={}", processInstanceId, e);
-            throw new DingClientException("查询钉钉审批实例失败", e);
+            //todo 接入钉钉通知异常情况
+            log.info("getProcessInstance 查询单个审批实例失败", e);
+            throw BusinessException.of("钉钉审批发起失败,请联系信息中心排查");
         }
     }
 
@@ -275,26 +300,12 @@ public class DingClient {
             Client client = createClient();
             ExecuteProcessInstanceHeaders executeProcessInstanceHeaders = new ExecuteProcessInstanceHeaders();
             executeProcessInstanceHeaders.xAcsDingtalkAccessToken = getAccessToken();
-//            ExecuteProcessInstanceRequest.ExecuteProcessInstanceRequestFileAttachments fileAttachments0 = new ExecuteProcessInstanceRequest.ExecuteProcessInstanceRequestFileAttachments()
-//                .setSpaceId("123")
-//                .setFileSize("1024")
-//                .setFileId("B1oQixxxx")
-//                .setFileName("文件名称。")
-//                .setFileType("file");
-//            ExecuteProcessInstanceRequest.ExecuteProcessInstanceRequestFile file = new ExecuteProcessInstanceRequest.ExecuteProcessInstanceRequestFile()
-//                .setPhotos(java.util.Arrays.asList(
-//                    "https://url1"
-//                ))
-//                .setAttachments(java.util.Arrays.asList(
-//                    fileAttachments0
-//                ));
             ExecuteProcessInstanceRequest executeProcessInstanceRequest = new ExecuteProcessInstanceRequest()
                 .setProcessInstanceId(processInstanceId)
                 .setRemark(remark)
                 .setResult(result)
                 .setActionerUserId(actionerUserId)
                 .setTaskId(taskId);
-//                .setFile(file);
             ExecuteProcessInstanceResponse response = client.executeProcessInstanceWithOptions(executeProcessInstanceRequest, executeProcessInstanceHeaders, new com.aliyun.teautil.models.RuntimeOptions());
             System.out.printf("完成");
         } catch (Exception e) {
@@ -318,59 +329,17 @@ public class DingClient {
             Client client = createClient();
             RedirectWorkflowTaskHeaders redirectWorkflowTaskHeaders = new RedirectWorkflowTaskHeaders();
             redirectWorkflowTaskHeaders.xAcsDingtalkAccessToken = getAccessToken();
-//        RedirectWorkflowTaskRequest.RedirectWorkflowTaskRequestFileAttachments fileAttachments0 = new RedirectWorkflowTaskRequest.RedirectWorkflowTaskRequestFileAttachments()
-//            .setSpaceId("123")
-//            .setFileSize("1024")
-//            .setFileId("B1oQixxxx")
-//            .setFileName("文件名称")
-//            .setFileType("file");
-//        RedirectWorkflowTaskRequest.RedirectWorkflowTaskRequestFile file = new RedirectWorkflowTaskRequest.RedirectWorkflowTaskRequestFile()
-//            .setPhotos(java.util.Arrays.asList(
-//                "\"https://url1\""
-//            ))
-//            .setAttachments(java.util.Arrays.asList(
-//                fileAttachments0
-//            ));
             RedirectWorkflowTaskRequest redirectWorkflowTaskRequest = new RedirectWorkflowTaskRequest()
                 .setTaskId(taskId)
                 .setToUserId(toUserId)
                 .setRemark(remark)
                 .setOperateUserId(operateUserId);
-//            .setActionName("test")
-//            .setFile(file);
             client.redirectWorkflowTaskWithOptions(redirectWorkflowTaskRequest, redirectWorkflowTaskHeaders, new com.aliyun.teautil.models.RuntimeOptions());
         } catch (Exception err) {
             log.error("转交审批任务失败, processInstanceId={}, taskId={}, toUserId={}, operateUserId={}", processInstanceId, taskId, toUserId, operateUserId, err);
         }
     }
 
-    public  void getInstanceList(String processCode , Long nextToken)  {
-        try {
-        Client client = createClient();
-        ListProcessInstanceIdsHeaders listProcessInstanceIdsHeaders = new ListProcessInstanceIdsHeaders();
-        listProcessInstanceIdsHeaders.xAcsDingtalkAccessToken = getAccessToken();
-        ListProcessInstanceIdsRequest listProcessInstanceIdsRequest = new ListProcessInstanceIdsRequest()
-            .setProcessCode("PROC-FF6Y2xxxx")
-            .setStartTime(1L)
-            .setEndTime(1496678400000L)
-            .setNextToken(nextToken)
-            .setMaxResults(20L)
-            .setUserIds(List.of(
-                "发起userid"
-            ))
-            .setStatuses(List.of(
-                DingApprovalStatus.COMPLETED.name()
-            ));
-
-            ListProcessInstanceIdsResponse response = client.listProcessInstanceIdsWithOptions(listProcessInstanceIdsRequest, listProcessInstanceIdsHeaders, new com.aliyun.teautil.models.RuntimeOptions());
-        } catch (Exception err) {
-            log.error("获取审批实例列表失败", err);
-        }
-    }
-
-    public static void main(String[] args) {
-        System.out.printf(LocalDate.now().with(TemporalAdjusters.firstDayOfMonth()).toString());
-    }
     /**
      * 获取审批Schema
      */
@@ -454,7 +423,7 @@ public class DingClient {
      * @param name
      * @return
      */
-    private static OapiProcessinstanceCreateRequest.FormComponentValueVo buildTextComponent(
+    public static OapiProcessinstanceCreateRequest.FormComponentValueVo buildTextComponent(
         String value, String name) {
         OapiProcessinstanceCreateRequest.FormComponentValueVo component = new OapiProcessinstanceCreateRequest.FormComponentValueVo();
         component.setName(name);
@@ -468,7 +437,7 @@ public class DingClient {
      * @param name
      * @return
      */
-    private static OapiProcessinstanceCreateRequest.FormComponentValueVo buildMultiSelectComponent(
+    public static OapiProcessinstanceCreateRequest.FormComponentValueVo buildMultiSelectComponent(
         List<String> selectValues, String name) {
         OapiProcessinstanceCreateRequest.FormComponentValueVo component = new OapiProcessinstanceCreateRequest.FormComponentValueVo();
         component.setName(name);
@@ -482,7 +451,7 @@ public class DingClient {
      * @param name 组件名称
      * @return 附件组件
      */
-    private static OapiProcessinstanceCreateRequest.FormComponentValueVo buildAttachmentComponent(
+    public static OapiProcessinstanceCreateRequest.FormComponentValueVo buildAttachmentComponent(
         List<Map<String, String>> attachmentList, String name) {
         OapiProcessinstanceCreateRequest.FormComponentValueVo component = new OapiProcessinstanceCreateRequest.FormComponentValueVo();
         component.setName(name);

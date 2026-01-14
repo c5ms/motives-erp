@@ -38,6 +38,7 @@ public class PurchaseContract extends AbstractDomainRoot {
 
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "采购合同状态无效");
     public static final ErrorCode INVALID_INFO = SimpleErrorCode.of("INVALID_INFO", "合同信息不完整");
+    public static final ErrorCode APPROVAL_STATUS = SimpleErrorCode.of("APPROVAL_STATUS", "当前状态不可提交审批");
 
     @Convert(converter = NoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
@@ -177,8 +178,18 @@ public class PurchaseContract extends AbstractDomainRoot {
     @Column(name = "status", nullable = false, length = 20)
     private PurchaseContractStatus status = PurchaseContractStatus.DRAFT;
 
+    public void review() {
+        AssertionUtils.must(this.status == PurchaseContractStatus.DRAFT || this.status == PurchaseContractStatus.REFUSE|| this.status == PurchaseContractStatus.REVOKED, APPROVAL_STATUS);
+        AssertionUtils.must(isCompleted(), INVALID_INFO);
+        this.status = PurchaseContractStatus.REVIEW;
+    }
+    public void refuse() {
+        AssertionUtils.must(this.status == PurchaseContractStatus.REVIEW, INVALID_STATUS);
+        this.status = PurchaseContractStatus.REFUSE;
+    }
+
     public void submit() {
-        AssertionUtils.must(this.status == PurchaseContractStatus.DRAFT || this.status == PurchaseContractStatus.REVOKED, INVALID_STATUS);
+        AssertionUtils.must(this.status == PurchaseContractStatus.REVIEW, INVALID_STATUS);
         AssertionUtils.must(isCompleted(), INVALID_INFO);
         this.status = PurchaseContractStatus.EFFECTIVE;
     }

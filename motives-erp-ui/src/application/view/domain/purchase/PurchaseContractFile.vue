@@ -30,6 +30,7 @@ import {printHtml} from "@/framework/util/UseHtmlPrint.ts";
 import AppHtmlRender from "@/framework/component/AppHtmlRender.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import PurchaseContractService from "@/application/service/PurchaseContractService.ts";
+import PurchaseContractStatus from "@/application/model/enums/PurchaseContractStatus.ts";
 
 const props = defineProps<{
   contract: PurchaseContractDto;
@@ -44,7 +45,8 @@ const hasContract = computed<boolean>(() => !!props.contract.contractFile?.id);
 
 const permissions = {
   regenerate() {
-    return PurchaseContractService.canRegenerateContract(contractDetail.data!);
+    return PurchaseContractService.canRegenerateContract(contractDetail.data!) 
+      && contractDetail.data?.status !== PurchaseContractStatus.REVIEW.name;
   }
 }
 

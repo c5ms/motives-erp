@@ -89,9 +89,6 @@ public class DingApprovalDetailDto {
         @Schema(description = "操作人姓名")
         private String userName;
 
-        @Schema(description = "操作人别名")
-        private String alias;
-
         @Schema(description = "操作人头像")
         private String avatar;
 
@@ -128,9 +125,6 @@ public class DingApprovalDetailDto {
 
         @Schema(description = "处理人姓名")
         private String userName;
-
-        @Schema(description = "处理人别名")
-        private String alias;
 
         @Schema(description = "处理人头像")
         private String avatar;

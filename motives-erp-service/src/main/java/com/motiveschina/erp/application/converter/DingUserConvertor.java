@@ -36,6 +36,8 @@ public class DingUserConvertor {
             return null;
         }
 
+        var dept = dingDeptRepository.findByDeptId(dingUser.getDeptId());
+
         return new DingUserDto()
             .setUserId(dingUser.getUserId())
             .setUnionId(dingUser.getUnionId())
@@ -46,16 +48,8 @@ public class DingUserConvertor {
             .setName(dingUser.getName())
             .setEmail(dingUser.getEmail())
             .setMobile(dingUser.getMobile())
-            .setLevel1Dept(dingUser.getLevel1Dept())
-            .setLevel2Dept(dingUser.getLevel2Dept())
-            .setLevel3Dept(dingUser.getLevel3Dept())
-            .setDeptManager(dingUser.getDeptManager())
-            .setDirectSupervisor(dingUser.getDirectSupervisor())
-            .setDirectSupervisorId(dingUser.getDirectSupervisorId())
+            .setDepartmentName(dept.map(DingDept::getName).orElse(null))
             .setPosition(dingUser.getPosition())
-            .setOfficeLocation(dingUser.getOfficeLocation())
-            .setRemark(dingUser.getRemark())
-            .setAlias(dingUser.getAlias())
             .setActive(dingUser.getActive())
             .setLastLoginTime(dingUser.getLastLoginTime())
             .setRoles(dingUser.getRoles());

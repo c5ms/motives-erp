@@ -5,7 +5,9 @@ import com.motiveschina.erp.application.model.dto.PurchaseContractItemFeeDto;
 import com.motiveschina.erp.application.model.dto.PurchaseContractReceiveFactoryDto;
 import com.motiveschina.erp.application.model.query.PurchaseContractQuery;
 import com.motiveschina.erp.application.service.infrastructure.FileManager;
+import com.motiveschina.erp.application.service.manager.ApprovalManager;
 import com.motiveschina.erp.application.service.manager.MaterialPlanManager;
+import com.motiveschina.erp.application.service.manager.PurchaseContractManager;
 import com.motiveschina.erp.application.service.manager.SettlementManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.clause.ClauseRepository;
@@ -39,11 +41,11 @@ public class PurchaseContractService {
     private final CustomerRepository customerRepository;
     private final CompanyProfileRepository companyProfileRepository;
     private final ClauseRepository clauseRepository;
-    private final PurchaseContractGenerator purchaseContractGenerator;
-    private final FileManager fileManager;
     private final MaterialPlanManager materialPlanManager;
     private final SettlementManager settlementManager;
     private final FactoryRepository factoryRepository;
+    private final ApprovalManager approvalManager;
+    private final PurchaseContractManager purchaseContractManager;
 
     @Transactional(readOnly = true)
     public Page<PurchaseContract> query(PurchaseContractQuery query, Pageable pageable) {
@@ -156,17 +158,11 @@ public class PurchaseContractService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public PurchaseContract submit(Long id) throws Exception {
+    public PurchaseContract review(Long id)  {
         var contract = purchaseContractRepository.require(id);
-        contract.submit();
-        generateContractFileIfPossible(contract);
+        contract.review();
+        approvalManager.startReview(contract);
         purchaseContractRepository.save(contract);
-
-        var schedules = materialScheduleRepository.findByContractId(contract.getId());
-        schedules.forEach(schedule -> materialPlanManager.signupContract(schedule, contract));
-
-        // 生成结算单
-        settlementManager.generatePurchaseSettlement(contract);
         return contract;
     }
 
@@ -186,7 +182,7 @@ public class PurchaseContractService {
     @Transactional(rollbackFor = Exception.class)
     public PurchaseContract regenerateContract(Long id) throws Exception {
         var contract = purchaseContractRepository.require(id);
-        generateContractFileIfPossible(contract);
+        purchaseContractManager.generateContractFileIfPossible(contract);
         return purchaseContractRepository.save(contract);
     }
 
@@ -283,15 +279,19 @@ public class PurchaseContractService {
             .collect(Collectors.toList());
     }
 
-    private void generateContractFileIfPossible(PurchaseContract contract) throws Exception {
-        if (contract.canGenerate()) {
-            if (contract.getContractFile() != null) {
-                fileManager.removeFile(contract.getContractFile());
-            }
-            var sysFile = purchaseContractGenerator.generateContract(contract);
-            contract.setContractFile(sysFile);
-        }
-    }
+
+//    private void adjustContractForSchedules(PurchaseContract contract) {
+//        // 撤销关联的所有计划，避免合同中已经删除掉某些采购计划
+//        var schedules = materialScheduleRepository.findByContractId(contract.getId());
+//        schedules.forEach(MaterialSchedule::releaseContract);
+//
+//        // 合同中所有剩下的计划签订到此合同中
+//        for (var item : CollectionUtils.emptyIfNull(contract.getItems())) {
+//            var scheduleId = item.getScheduleId();
+//            var schedule = materialScheduleRepository.require(scheduleId);
+//            materialPlanManager.signupContractForSchedule(schedule, contract);
+//        }
+//    }
 
     public void summary(PurchaseContract contract) {
         var scheduleIds = contract.getItems().stream()
@@ -332,11 +332,11 @@ public class PurchaseContractService {
 
         var existingReceiveFactories = contract.getReceiveFactories() != null
             ? contract.getReceiveFactories().stream()
-                .collect(Collectors.toMap(
-                    factory -> factory.getFactory().getId(),
-                    factory -> factory,
-                    (existing, replacement) -> existing
-                ))
+            .collect(Collectors.toMap(
+                factory -> factory.getFactory().getId(),
+                factory -> factory,
+                (existing, replacement) -> existing
+            ))
             : new java.util.HashMap<Long, PurchaseContractReceiveFactory>();
 
         var finalReceiveFactories = new ArrayList<PurchaseContractReceiveFactory>();

@@ -253,7 +253,6 @@ import SupplierSelect from "@/application/view/support/select/SupplierSelect.vue
 import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import MaterialPrices from "@/application/view/domain/material/MaterialPrices.vue";
-import {vMaska} from "maska/vue"
 import utils from "@/framework/util/Utils.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 
