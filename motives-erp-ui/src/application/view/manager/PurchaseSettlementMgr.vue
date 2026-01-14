@@ -43,7 +43,7 @@
           <el-table-column v-slot="{row}" align="right" label="应付金额" prop="totalAmount" width="120">
             <span>{{ utils.formatter.money(row.totalAmount!, {currency: row.currency}) }}</span>
           </el-table-column>
-          <el-table-column v-slot="{row}" align="right" label="结算金额" prop="settlementAmount" width="120">
+          <el-table-column v-slot="{row}" align="right" label="结算总金额" prop="settlementAmount" width="120">
             <span>{{ utils.formatter.money(row.settlementAmount!, {currency: row.currency}) }}</span>
           </el-table-column>
           <el-table-column v-slot="{row}" align="right" label="补款金额" prop="additionAmount" width="120">

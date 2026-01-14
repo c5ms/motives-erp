@@ -20,7 +20,7 @@ import java.util.List;
 public class SettlementOrderItem extends AbstractDomainRoot {
 
     /**
-     * 待结算项
+     * 待结算需求
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "settlement_order_id", nullable = false)

@@ -36,6 +36,11 @@
           <el-table-column label="发起人部门" prop="originatorDeptName" width="160"/>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="创建时间" prop="createAt" width="200"/>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="完成时间" prop="finishTime" width="200"/>
+          <el-table-column label="操作" width="100" align="center" fixed="right">
+            <template #default="{row}">
+              <el-button type="primary" link @click="handleRefreshApproval(row)">刷新</el-button>
+            </template>
+          </el-table-column>
         </el-table>
       </template>
     </app-grid-view>
@@ -363,6 +368,21 @@ const handleViewDetail = async (processInstanceId: string) => {
     detailDialogVisible.value = false;
   } finally {
     detailLoading.finishLoading();
+  }
+};
+
+const handleRefreshApproval = async (approval: DingApprovalDto) => {
+  if (!approval?.id) {
+    Notifier.messageError("审批ID不存在");
+    return;
+  }
+  try {
+    await dingApprovalApi.refresh(approval.id);
+    Notifier.messageSuccess("审批已刷新");
+    await queryApproval();
+  } catch (error) {
+    console.error("刷新审批失败:", error);
+    Notifier.messageError("刷新审批失败");
   }
 };
 

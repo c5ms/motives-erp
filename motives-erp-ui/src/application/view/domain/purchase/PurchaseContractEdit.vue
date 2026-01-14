@@ -11,7 +11,7 @@
             <el-button type="primary" :icon="Check" @click="handleSaveContract()" v-if="contractDetail.isEditing" :loading="contractDetail.isWriting">保存</el-button>
             <el-button type="primary" :icon="Edit" @click="contractDetail.startEdit()" v-if="permissions.canStartEdit()" :loading="contractDetail.isWriting">修改</el-button>
             <el-button type="primary" :icon="Back" @click="contractDetail.cancelEdit()" v-if="contractDetail.isEditing" :loading="contractDetail.isWriting">取消</el-button>
-            <el-button type="success" :icon="Check" @click="handleSubmit()" v-if="permissions.submit()" :loading="contractDetail.isWriting">提交</el-button>
+            <el-button type="warning" :icon="CheckOne" @click="handleReview()" v-if="permissions.review()" :loading="contractDetail.isWriting">审核</el-button>
             <el-button type="warning" :icon="Close" @click="handleRevoke()" v-if="permissions.revoke()" :loading="contractDetail.isWriting">撤销</el-button>
             <el-button type="danger" :icon="Delete" @click="handleDelete()" v-if="permissions.delete()" :loading="contractDetail.isWriting">删除</el-button>
           </el-button-group>
@@ -23,11 +23,11 @@
                 <span>{{ contractDetail.data.no || '-' }}</span>
               </el-form-item>
               <el-form-item label="供应商" prop="supplierId" :rules="[{required:true,message:'供应商必填'}]">
-                <supplier-select v-if="contractDetail.isEditing" v-model="contractDetail.data.supplierId" placeholder="请选择供应商" :disabled="true"/>
+                <supplier-select v-if="contractDetail.isEditing" v-model="contractDetail.data.supplierId" placeholder="请选择供应商" :disabled="true || permissions.isReviewStatus()"/>
                 <span v-else>{{ contractDetail.data.supplier?.shortName || '-' }}</span>
               </el-form-item>
               <el-form-item label="客户" prop="customerId" :rules="[{required:true,message:'客户必填'}]">
-                <customer-select v-if="contractDetail.isEditing" v-model="contractDetail.data.customerId" placeholder="请选择客户" :disabled="!!contractDetail.data?.id"/>
+                <customer-select v-if="contractDetail.isEditing" v-model="contractDetail.data.customerId" placeholder="请选择客户" :disabled="!!contractDetail.data?.id || permissions.isReviewStatus()"/>
                 <span v-else>{{ contractDetail.data.customer?.shortName || '-' }}</span>
               </el-form-item>
               <el-form-item label="状态" prop="status">
@@ -37,47 +37,47 @@
                 <app-dict-render :dictionary="SysDictionary.PurchaseContractSettlementStatus" :value="contractDetail.data.settlementStatus"/>
               </el-form-item>
               <el-form-item label="公司抬头" prop="companyProfileId">
-                <company-profile-select v-if="contractDetail.isEditing" v-model="contractDetail.data.companyProfileId" clearable placeholder="请选择公司抬头" @change="handleCompanyProfileChange"/>
+                <company-profile-select v-if="contractDetail.isEditing" v-model="contractDetail.data.companyProfileId" clearable placeholder="请选择公司抬头" :disabled="permissions.isReviewStatus()" @change="handleCompanyProfileChange"/>
                 <span v-else>{{ contractDetail.data.companyProfile?.name || '-' }}</span>
               </el-form-item>
               <el-form-item label="签约地点" prop="signingPlace">
-                <el-input v-if="contractDetail.isEditing" v-model.trim="contractDetail.data.signingPlace" maxlength="50" clearable/>
+                <el-input v-if="contractDetail.isEditing" v-model.trim="contractDetail.data.signingPlace" maxlength="50" clearable :disabled="permissions.isReviewStatus()"/>
                 <span v-else>{{ contractDetail.data.signingPlace || '-' }}</span>
               </el-form-item>
               <el-form-item label="税率" prop="taxRate">
-                <el-input-number v-if="contractDetail.isEditing" v-model="contractDetail.data.taxRate" :min="0" :max="100" :controls="false" align="left" :precision="2"/>
-                <span v-else>{{ contractDetail.data.taxRate != null ? utils.formatter.number(contractDetail.data.taxRate, {digits: 2}) + '%' : '-' }}</span>
+                <el-input-number v-if="contractDetail.isEditing" v-model="contractDetail.data.taxRate" :min="0" :max="100" :controls="false" align="left" :precision="2" :disabled="permissions.isReviewStatus()"/>
+                <span v-else>{{ contractDetail.data.taxRate != null ? utils.formatter.number(contractDetail.data.taxRate, {digits:2}) + '%' : '-' }}</span>
               </el-form-item>
               <el-form-item label="币种" prop="currency">
-                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种" clearable  :disabled="!!contractDetail.data?.id"/>
+                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.currency" :dictionary="bizDictionary.Currency" placeholder="请选择币种" clearable :disabled="!!contractDetail.data?.id || permissions.isReviewStatus()"/>
                 <app-dict-render v-else :dictionary="bizDictionary.Currency" :value="contractDetail.data.currency"/>
               </el-form-item>
-              <el-form-item label="物料大类" prop="materialCategory" :rules="[{required:true,message:'物料大类必填'}]">
-                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.materialCategory" :dictionary="SysDictionary.MaterialCategory" placeholder="请选择物料大类" clearable :disabled="!!contractDetail.data?.id"/>
+              <el-form-item label="物料类别" prop="materialCategory" :rules="[{required:true,message:'物料大类必填'}]">
+                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.materialCategory" :dictionary="SysDictionary.MaterialCategory" placeholder="请选择物料大类" clearable :disabled="!!contractDetail.data?.id || permissions.isReviewStatus()"/>
                 <app-dict-render v-else :dictionary="SysDictionary.MaterialCategory" :value="contractDetail.data.materialCategory"/>
               </el-form-item>
               <el-form-item label="物料类型" prop="materialSource" :rules="[{required:true,message:'物料类型必填'}]">
-                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.materialSource" :dictionary="SysDictionary.MaterialSource" placeholder="请选择物料类型" clearable :disabled="!!contractDetail.data?.id"/>
+                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.materialSource" :dictionary="SysDictionary.PurchaseType" placeholder="请选择物料类型" clearable :disabled="!!contractDetail.data?.id || permissions.isReviewStatus()"/>
                 <app-dict-render v-else :dictionary="SysDictionary.MaterialSource" :value="contractDetail.data.materialSource"/>
               </el-form-item>
               <el-form-item label="采购原因" prop="purpose" :rules="[{required:true,message:'采购原因必填'}]">
-                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.purpose" :dictionary="SysDictionary.MaterialPlanPurpose" placeholder="请选择采购原因" clearable :disabled="!!contractDetail.data?.id"/>
+                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.purpose" :dictionary="SysDictionary.PurchasePurpose" placeholder="请选择采购原因" clearable :disabled="!!contractDetail.data?.id || permissions.isReviewStatus()"/>
                 <app-dict-render v-else :dictionary="SysDictionary.MaterialPlanPurpose" :value="contractDetail.data.purpose"/>
               </el-form-item>
               <el-form-item label="合同账期" prop="contractTerm" :rules="[{required:true,message:'合同账期必填'}]">
-                <el-input v-if="contractDetail.isEditing" v-model.trim="contractDetail.data.contractTerm" maxlength="50" clearable :disabled="!!contractDetail.data?.id"/>
+                <el-input v-if="contractDetail.isEditing" v-model.trim="contractDetail.data.contractTerm" maxlength="50" clearable :disabled="!!contractDetail.data?.id || permissions.isReviewStatus()"/>
                 <span v-else>{{ contractDetail.data.contractTerm || '-' }}</span>
               </el-form-item>
               <el-form-item label="价格条款" prop="incoterms" :rules="[{required:true,message:'价格条款必填'}]">
-                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.incoterms" :dictionary="bizDictionary.Incoterms" placeholder="请选择价格条款" clearable :disabled="!!contractDetail.data?.id"/>
+                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.incoterms" :dictionary="bizDictionary.Incoterms" placeholder="请选择价格条款" clearable :disabled="!!contractDetail.data?.id || permissions.isReviewStatus()"/>
                 <app-dict-render v-else :dictionary="bizDictionary.Incoterms" :value="contractDetail.data.incoterms"/>
               </el-form-item>
               <el-form-item label="对色光源" prop="lightSource">
-                <el-input v-if="contractDetail.isEditing" v-model.trim="contractDetail.data.lightSource" maxlength="50" clearable/>
+                <el-input v-if="contractDetail.isEditing" v-model.trim="contractDetail.data.lightSource" maxlength="50" clearable :disabled="permissions.isReviewStatus()"/>
                 <span v-else>{{ contractDetail.data.lightSource || '-' }}</span>
               </el-form-item>
               <el-form-item label="付款方式" prop="paymentMethod">
-                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" placeholder="请选择付款方式" clearable/>
+                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" placeholder="请选择付款方式" clearable :disabled="permissions.isReviewStatus()"/>
                 <app-dict-render v-else :dictionary="bizDictionary.PaymentMethod" :value="contractDetail.data.paymentMethod"/>
               </el-form-item>
               <el-form-item label="含税总额" prop="totalAmountWithTax">
@@ -114,7 +114,7 @@ import AppPage from "@/framework/component/AppPage.vue";
 import type {PurchaseContractDto} from "@/application/model/dto/PurchaseContractDto.ts";
 import purchaseContractApi from '@/application/api/purchaseContractApi.ts';
 import notifier from "@/framework/util/Notifier.ts";
-import {Back, Check, Close, Delete, Edit, FileText} from "@icon-park/vue-next";
+import {Back, Check, CheckOne, Close, Delete, Edit, FileText} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
@@ -124,6 +124,7 @@ import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import PurchaseContractService from "@/application/service/PurchaseContractService.ts";
+import PurchaseContractStatus from "@/application/model/enums/PurchaseContractStatus.ts";
 import SupplierSelect from "@/application/view/support/select/SupplierSelect.vue";
 import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue";
 import CompanyProfileSelect from "@/application/view/support/select/CompanyProfileSelect.vue";
@@ -138,7 +139,7 @@ const props = defineProps<{
   id: number;
 }>()
 
-const emits = defineEmits(['saved', 'deleted', 'submitted', 'revoked'])
+const emits = defineEmits(['saved', 'deleted', 'revoked'])
 
 const contractDetail = useDataDetail<PurchaseContractDto>()
 const contractForm = useTemplateRef<FormInstance>('contractForm')
@@ -153,11 +154,14 @@ const permissions = {
   delete() {
     return PurchaseContractService.canDelete(contractDetail.data!);
   },
-  submit() {
-    return PurchaseContractService.canSubmit(contractDetail.data!);
+  review() {
+    return PurchaseContractService.canReview(contractDetail.data!);
   },
   revoke() {
     return PurchaseContractService.canRevoke(contractDetail.data!);
+  },
+  isReviewStatus() {
+    return contractDetail.data?.status === PurchaseContractStatus.REVIEW.name;
   }
 }
 
@@ -166,6 +170,9 @@ const loadContract = async () => {
     contractDetail.startLoading();
     const contract = await purchaseContractApi.getById(props.id);
     contractDetail.load(contract)
+    if (contract.status === PurchaseContractStatus.REVIEW.name && contractDetail.isEditing) {
+      contractDetail.endEdit();
+    }
   } finally {
     contractDetail.finishLoading();
   }
@@ -190,16 +197,15 @@ const handleSaveContract = async () => {
   }
 }
 
-const handleSubmit = async () => {
+const handleReview = async () => {
   try {
-    await notifier.messageConfirm('确认提交该采购合同吗？');
+    await notifier.messageConfirm('确认提交该采购合同进行审批吗？');
     contractDetail.startWriting();
-    const submittedContract = await purchaseContractApi.submit(contractDetail.data!.id!);
-    contractDetail.merge(submittedContract);
+    const reviewedContract = await purchaseContractApi.review(contractDetail.data!.id!);
+    contractDetail.merge(reviewedContract);
     contractDetail.endEdit();
-    notifier.messageSuccess('采购合同提交成功');
-    emits('submitted', submittedContract);
-    emits('saved', submittedContract);
+    notifier.messageSuccess('采购合同已提交审批');
+    emits('saved', reviewedContract);
     await loadContract();
   } finally {
     contractDetail.finishWriting();

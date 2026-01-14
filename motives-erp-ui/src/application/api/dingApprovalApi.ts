@@ -36,6 +36,10 @@ const dingApprovalApi = {
 
   revoke(command: DingApprovalRevokeCommand) {
     return http.post("dingApproval.revoke", command);
+  },
+
+  refresh(id: number) {
+    return http.get("dingApproval.refresh", {id});
   }
 };
 

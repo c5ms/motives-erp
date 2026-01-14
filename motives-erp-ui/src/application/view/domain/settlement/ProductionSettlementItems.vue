@@ -69,7 +69,7 @@
                          @change="() => onItemChanged(row)"/>
           <span v-else style="color: blue;"> {{row.item.adjustedPrice != null ? utils.formatter.money(row.item.adjustedPrice, {currency: settlement.currency}) : '输入单价'}} </span>
         </el-table-column>
-        <el-table-column label="结算金额" prop="item.adjustedQuantity" width="100" align="right"  v-slot="{row}">
+        <el-table-column label="结算总金额" prop="item.adjustedQuantity" width="100" align="right"  v-slot="{row}">
           <span v-if="row.item.adjustedPrice != null && row.item.adjustedQuantity != null">
             {{utils.formatter.money((row.item.adjustedPrice || 0) * (row.item.adjustedQuantity || 0), {currency: settlement.currency})}}
           </span>
@@ -214,7 +214,7 @@ const summaryMethod = ({columns, data}: { columns: any[]; data: EditableItem<Pro
     } else if (columnLabel === '结算数量' && column.property === 'item.adjustedQuantity') {
       const total = data.reduce((sum, row) => sum + (row.item.adjustedQuantity ?? 0), 0)
       sums[index] = Number(total.toFixed(2))
-    } else if (columnLabel === '结算金额') {
+    } else if (columnLabel === '结算总金额') {
       const totalAmount = data.reduce((sum, row) => {
         const price = row.item.adjustedPrice ?? 0
         const qty = row.item.adjustedQuantity ?? 0

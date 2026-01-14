@@ -2,26 +2,33 @@ import type {PurchaseContractDto} from "@/application/model/dto/PurchaseContract
 import PurchaseContractStatus from "@/application/model/enums/PurchaseContractStatus.ts";
 import {allTrue, isExisting, isStatusEqual, isStatusIn} from "@/framework/util/Checks.ts";
 
-const DRAFT_OR_REVOKED = [PurchaseContractStatus.DRAFT, PurchaseContractStatus.REVOKED];
+const DRAFT_OR_REVOKED_OR_REFUSE = [PurchaseContractStatus.DRAFT, PurchaseContractStatus.REVOKED, PurchaseContractStatus.REFUSE];
 
 function canEdit(contract: PurchaseContractDto) {
   return allTrue([
     isExisting(contract?.id),
-    isStatusIn(contract.status, DRAFT_OR_REVOKED)
+    isStatusIn(contract.status, DRAFT_OR_REVOKED_OR_REFUSE)
   ]);
 }
 
 function canDelete(contract: PurchaseContractDto) {
   return allTrue([
     isExisting(contract.id),
-    isStatusIn(contract.status, DRAFT_OR_REVOKED)
+    isStatusIn(contract.status, DRAFT_OR_REVOKED_OR_REFUSE)
+  ]);
+}
+
+function canReview(contract: PurchaseContractDto) {
+  return allTrue([
+    isExisting(contract.id),
+    isStatusIn(contract.status, DRAFT_OR_REVOKED_OR_REFUSE)
   ]);
 }
 
 function canSubmit(contract: PurchaseContractDto) {
   return allTrue([
     isExisting(contract.id),
-    isStatusIn(contract.status, DRAFT_OR_REVOKED)
+    isStatusIn(contract.status, DRAFT_OR_REVOKED_OR_REFUSE)
   ]);
 }
 
@@ -35,13 +42,14 @@ function canRevoke(contract: PurchaseContractDto) {
 function canRegenerateContract(contract: PurchaseContractDto) {
   return allTrue([
     isExisting(contract.id),
-    isStatusIn(contract.status, DRAFT_OR_REVOKED)
+    isStatusIn(contract.status, DRAFT_OR_REVOKED_OR_REFUSE)
   ]);
 }
 
 export default {
   canEdit,
   canDelete,
+  canReview,
   canSubmit,
   canRevoke,
   canRegenerateContract,

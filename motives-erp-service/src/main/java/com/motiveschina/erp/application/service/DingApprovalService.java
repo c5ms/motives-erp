@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.service;
 
 import cn.hutool.json.JSONUtil;
 import com.dingtalk.api.request.OapiProcessinstanceCreateRequest;
+import com.motiveschina.erp.application.service.manager.ApprovalManager;
 import com.motiveschina.erp.domain.approval.DingApprovalOperationResult;
 import com.motiveschina.erp.application.model.command.DingApprovalSaveCommand;
 import com.motiveschina.erp.application.model.query.DingApprovalQuery;
@@ -40,12 +41,14 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@Deprecated
 public class DingApprovalService {
 
     private final DingApprovalRepository dingApprovalRepository;
     private final DingUserRepository dingUserRepository;
     private final DingDeptRepository dingDeptRepository;
     private final DingClient dingClient;
+    private final ApprovalManager approvalManager;
 
     @Transactional(readOnly = true)
     public Page<DingApproval> query(DingApprovalQuery query, Pageable pageable) {
@@ -62,7 +65,7 @@ public class DingApprovalService {
     public DingApproval save(DingApprovalSaveCommand command) {
 
         var dingApproval = new DingApproval();
-        dingApproval.setProcessCode(command.getFormType());
+        dingApproval.setProcessCode("PROC-C9173A9D-1C21-4EE3-9049-EA21DC62E8DC");
         dingApproval.setProcessName(StringUtils.isNotBlank(command.getFormTypeName()) ? command.getFormTypeName() : command.getFormType());
         dingApproval.setTitle(command.getFormTypeName());
         dingApproval.setStatus(DingApprovalStatus.RUNNING);
@@ -70,7 +73,7 @@ public class DingApprovalService {
         if (StringUtils.isNotBlank(command.getTitle())) {
             DingApprovalField field = new DingApprovalField();
             field.setDingApproval(dingApproval);
-            field.setFieldName("标题");
+            field.setFieldName("合同编号");
             field.setFieldValue(command.getTitle());
             field.setComponentType("TextField");
             fields.add(field);
@@ -133,9 +136,9 @@ public class DingApprovalService {
         }
         List<OapiProcessinstanceCreateRequest.FormComponentValueVo> formComponentValues = convertToFormComponentValues(fieldMap);
         String processInstanceId = dingClient.startProcessInstance(
-            command.getFormType(),
-            null,
-            null,
+            "PROC-C9173A9D-1C21-4EE3-9049-EA21DC62E8DC",
+            "17612670030328591",
+            933267181L,
             formComponentValues);
 
         dingApproval.setProcessInstanceId(processInstanceId);
@@ -155,10 +158,8 @@ public class DingApprovalService {
             var component = new OapiProcessinstanceCreateRequest.FormComponentValueVo();
             component.setName(fieldName);
             component.setValue(fieldValue);
-
             formComponentValues.add(component);
         }
-
         return formComponentValues;
     }
 
@@ -197,7 +198,6 @@ public class DingApprovalService {
                     dingUserRepository.findByUserId(task.getUserId())
                         .ifPresent(dingUser -> {
                             dto.setUserName(dingUser.getName());
-                            dto.setAlias(dingUser.getAlias());
                             dto.setAvatar(dingUser.getAvatar());
                             if (dingUser.getDeptId() > 0) {
                                 dingDeptRepository.findByDeptId(dingUser.getDeptId())
@@ -229,7 +229,6 @@ public class DingApprovalService {
                     dingUserRepository.findByUserId(record.getUserId())
                         .ifPresent(dingUser -> {
                             dto.setUserName(dingUser.getName());
-                            dto.setAlias(dingUser.getAlias());
                             dto.setAvatar(dingUser.getAvatar());
                             if (dingUser.getDeptId() > 0) {
                                 dingDeptRepository.findByDeptId(dingUser.getDeptId())
@@ -335,111 +334,36 @@ public class DingApprovalService {
     @Transactional(rollbackFor = Exception.class)
     public void comment(DingApprovalCommentCommand command) {
         dingClient.addComment(command.getProcessInstanceId(), null, command.getText());
+        DingApproval approval = dingApprovalRepository.findByProcessInstanceId(command.getProcessInstanceId());
+        this.refreshFromProcessInstance(approval);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void execute(DingApprovalExecuteCommand command) {
         Long taskId = getRunningTaskId(command.getProcessInstanceId());
         dingClient.executeTask(command.getProcessInstanceId(), taskId, command.getResult().name(), null, command.getRemark());
+        DingApproval approval = dingApprovalRepository.findByProcessInstanceId(command.getProcessInstanceId());
+        this.refreshFromProcessInstance(approval);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void forward(DingApprovalForwardCommand command) {
         Long taskId = getRunningTaskId(command.getProcessInstanceId());
         dingClient.forwardWorkflowTask(command.getProcessInstanceId(), taskId, command.getToUserId(), null, command.getRemark());
+        DingApproval approval = dingApprovalRepository.findByProcessInstanceId(command.getProcessInstanceId());
+        this.refreshFromProcessInstance(approval);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void revoke(DingApprovalRevokeCommand command) {
         dingClient.revokeProcessInstance(command.getProcessInstanceId(), null, command.getRemark());
+        DingApproval approval = dingApprovalRepository.findByProcessInstanceId(command.getProcessInstanceId());
+        this.refreshFromProcessInstance(approval);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void refreshFromProcessInstance(DingApproval approval) {
-        OapiProcessinstanceGetResponse.ProcessInstanceTopVo processInstance = dingClient.getProcessInstance(approval.getProcessInstanceId());
-        approval.setTitle(processInstance.getTitle());
-        approval.setBusinessId(processInstance.getBusinessId());
-        approval.setOriginatorUserId(processInstance.getOriginatorUserid());
-        approval.setOriginatorDeptName(processInstance.getOriginatorDeptName());
-        try {
-            approval.setStatus(DingApprovalStatus.valueOf(processInstance.getStatus()));
-        } catch (IllegalArgumentException e) {
-            log.error("未知的审批状态processInstance.getStatus(): {}", processInstance.getStatus());
-        }
-        try {
-            approval.setResult(DingApprovalResult.valueOf(processInstance.getResult()));
-        } catch (IllegalArgumentException e) {
-            log.error("未知的审批状态processInstance.getResult(): {}", processInstance.getResult());
-        }
-        if (processInstance.getFinishTime() != null) {
-            approval.setFinishTime(new Timestamp(processInstance.getFinishTime().getTime()).toLocalDateTime());
-        }
-        try {
-            approval.setBizAction(DingApprovalBizAction.valueOf(processInstance.getBizAction()));
-        } catch (IllegalArgumentException e) {
-            log.error("未知的业务动作processInstance.getBizAction(): {}", processInstance.getBizAction());
-        }
-        try {
-            approval.setResult(DingApprovalResult.valueOf(processInstance.getResult()));
-        } catch (IllegalArgumentException e) {
-            log.error("未知的审批结果processInstance.getResult(): {}", processInstance.getResult());
-        }
-        approval.setCcUserIds(processInstance.getCcUserids());
-
-        List<DingApprovalField> fields = new ArrayList<>();
-        if (processInstance.getFormComponentValues() != null) {
-            for (OapiProcessinstanceGetResponse.FormComponentValueVo formValue : processInstance.getFormComponentValues()) {
-                if (formValue != null && !Objects.equals(formValue.getValue(), "null")) {
-                    DingApprovalField field = approval.createField();
-                    field.setFieldId(formValue.getId());
-                    field.setFieldName(formValue.getName());
-                    field.setFieldValue(formValue.getValue());
-                    field.setComponentType(formValue.getComponentType());
-                    fields.add(field);
-                }
-            }
-        }
-        approval.setFields(fields);
-        List<DingApprovalTask> tasks = new ArrayList<>();
-        if (processInstance.getTasks() != null) {
-            for (OapiProcessinstanceGetResponse.TaskTopVo task : processInstance.getTasks()) {
-                DingApprovalTask approvalTask = approval.createTask();
-                approvalTask.setTaskId(task.getTaskid());
-                approvalTask.setUserId(task.getUserid());
-                approvalTask.setTaskStatus(task.getTaskStatus());
-                approvalTask.setTaskResult(task.getTaskResult());
-                if (task.getFinishTime() != null) {
-                    approvalTask.setFinishTime(new Timestamp(task.getFinishTime().getTime()).toLocalDateTime());
-                }
-                tasks.add(approvalTask);
-            }
-        }
-        approval.setTasks(tasks);
-       List<DingApprovalOperation> operationRecords = new ArrayList<>();
-        if(processInstance.getOperationRecords()!=null){
-        for (OapiProcessinstanceGetResponse.OperationRecordsVo record : processInstance.getOperationRecords()) {
-                DingApprovalOperation operationRecord = approval.createOperationRecord();
-                operationRecord.setUserId(record.getUserid());
-                try {
-                    operationRecord.setType(DingApprovalOperationType.valueOf(record.getOperationType()));
-                } catch (IllegalArgumentException e) {
-                    log.error("未知的操作类型record.getOperationType(): {}", record.getOperationType());
-                }
-                try {
-                    operationRecord.setResult(DingApprovalOperationResult.valueOf(record.getOperationResult()));
-                } catch (IllegalArgumentException e) {
-                    log.error("未知的操作类型record.getOperationResult(): {}", record.getOperationResult());
-                }
-                operationRecord.setRemark(record.getRemark());
-                if (record.getDate() != null) {
-                    operationRecord.setOperationDate(new java.sql.Timestamp(record.getDate().getTime()).toLocalDateTime());
-                }
-             operationRecords.add(operationRecord);
-        }
-    }
-        approval.setOperations(operationRecords);
-        approval.setCreateAt(new Timestamp(processInstance.getCreateTime().getTime()).toLocalDateTime());
-        dingApprovalRepository.save(approval);
+        approvalManager.refreshReview(approval);
   }
 }
 
