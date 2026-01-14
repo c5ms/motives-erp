@@ -9,7 +9,5 @@ import lombok.Getter;
 public enum InventoryStatus implements DomainEnum {
     NORMAL,
     PENDING,
-    PARTIAL_PENDING,
     IN_PRODUCTION;
-
 }

@@ -1,7 +1,7 @@
 <template>
   <div v-loading="loading"
-       class="space-y-0.5 px-1 py-0.5 "
-       :class="{' border border-gray-200 bg-gray-50':border}">
+       class="space-y-0.5"
+       :class="{' border border-gray-200 ':border}">
     <div class="font-semibold flex">
       <div v-if="!material" class="text-gray-400 grow">
         <span v-if="!editable" class="text-gray-400">未选择物料...</span>
@@ -14,22 +14,25 @@
       </div>
       <div>
         <el-button v-if="editable && !useQuickSelect " :icon="Search" link @click="showSelectWindow = true"/>
+        <el-button v-if="editable && !useQuickSelect " :icon="Clear" link @click="clear"/>
       </div>
     </div>
     <el-input ref="quickInputRef"
               class="mat-quick-elect"
               tabindex="1"
               autofocus
-              v-if="useQuickSelect"
+              v-if="editable && useQuickSelect"
               v-model.number="quickIdInput"
-              placeholder="输入id快速选择"
+              placeholder="按ID定位"
+              @blur="handleQuickSet"
               @keyup.enter="handleQuickSet"
               @keydown.tab="handleQuickSet">
       <template #prefix>
         <span class="text-gray-400 text-xs">#</span>
       </template>
       <template #suffix>
-        <el-button v-if="editable " :icon="Search" link @click="showSelectWindow = true"/>
+        <el-button :icon="Location" link @click="showSelectWindow = true"/>
+        <el-button :icon="Clear" link @click="clear"/>
       </template>
     </el-input>
     <div v-if="material" class="text-xs">
@@ -80,8 +83,9 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import MaterialSelectWindow from "@/application/view/support/select/MaterialSelectWindow.vue";
 import materialApi from "@/application/api/materialApi.ts";
-import {Search} from "@icon-park/vue-next";
+import {Clear, Search} from "@icon-park/vue-next";
 import notifier from "@/framework/util/Notifier.ts";
+import {Location} from "@element-plus/icons-vue";
 
 defineProps<{
   material?: MaterialVo;
@@ -114,15 +118,17 @@ const quickInputRef = useTemplateRef<InstanceType<typeof import('element-plus').
 const emits = defineEmits<{
   'update:material': [material: MaterialVo | null]
   'update:materialId': [material: number | null]
-  select: [material: MaterialDto]
+  select: [material: MaterialDto | null]
 }>()
 
 const handleMaterialChange = (mat: MaterialDto | null) => {
   emits('update:material', mat)
   emits('update:materialId', mat?.id || null)
-  if (mat) {
-    emits('select', mat)
-  }
+  emits('select', mat)
+}
+
+const clear = () => {
+  handleMaterialChange(null)
 }
 
 const triggerNextQuickSelect = () => {

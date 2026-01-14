@@ -20,5 +20,4 @@ export interface MaterialScheduleVo {
   materialSize?: string;
   remark?: string;
   effectiveQty?: number;
-  isOverflow?: boolean;
 }

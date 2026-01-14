@@ -52,35 +52,14 @@
                   <span v-if="planDetail.data?.colors?.length === 0" class="text-gray-400">-</span>
                 </div>
               </el-form-item>
-              <el-form-item label="物料配置" class="col-span-4">
-                <div class="flex gap-6" v-if="planDetail.isEditing">
-                  <el-checkbox v-model="planDetail.data.configByOrder">按订单配置</el-checkbox>
-                  <el-checkbox v-model="planDetail.data.configByColor">按颜色配置</el-checkbox>
-                  <el-checkbox v-model="planDetail.data.configBySize">按尺码配置</el-checkbox>
-                </div>
-                <div class="flex gap-6" v-if="!planDetail.isEditing">
-                  <span v-if="planDetail.data?.configByOrder" class="text-gray-600">按订单配置</span>
-                  <span v-if="planDetail.data?.configByColor" class="text-gray-600">按颜色配置</span>
-                  <span v-if="planDetail.data?.configBySize" class="text-gray-600">按尺码配置</span>
+              <el-form-item label="分料模式" class="col-span-4">
+                <div class="flex gap-6" >
+                  <el-checkbox v-model="planDetail.data.configByOrder" :disabled="!planDetail.isEditing">分订单</el-checkbox>
+                  <el-checkbox v-model="planDetail.data.configByColor"  :disabled="!planDetail.isEditing">分颜色</el-checkbox>
+                  <el-checkbox v-model="planDetail.data.configBySize"  :disabled="!planDetail.isEditing">分尺码</el-checkbox>
+                  <el-checkbox v-model="planDetail.data.isConsumptionSeparated"  :disabled="!planDetail.isEditing">分用量</el-checkbox>
                 </div>
               </el-form-item>
-<!--              <el-form-item label="SKU列表" class="col-span-4">
-                <el-table :data="planDetail.data.skus"
-                          border
-                          row-key="code"
-                          highlight-current-row
-                          show-overflow-tooltip>
-                  <el-table-column label="订单编号" prop="orderNo" width="120"/>
-                  <el-table-column label="客户订单号" prop="customerOrderNo" width="140"/>
-                  <el-table-column label="客户子单号" prop="customerOrderItemNo" width="120"/>
-                  <el-table-column label="款号" prop="styleNo" width="100"/>
-                  <el-table-column label="主面料" prop="mainFabric" width="150" show-overflow-tooltip/>
-                  <el-table-column label="颜色" prop="garmentColor" width="100"/>
-                  <el-table-column label="尺码" prop="garmentSize" width="80"/>
-                  <el-table-column label="总数量" prop="totalQuantity" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
-                </el-table>
-              </el-form-item>-->
-
             </div>
             <el-form-item label="计划备注" prop="remark" class="col-span-4">
               <el-input v-model.trim="planDetail.data.remark" type="textarea" :rows="3" maxlength="500" clearable v-if="planDetail.isEditing"/>

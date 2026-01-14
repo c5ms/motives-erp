@@ -163,7 +163,7 @@ public class PurchaseContractService {
         purchaseContractRepository.save(contract);
 
         var schedules = materialScheduleRepository.findByContractId(contract.getId());
-        schedules.forEach(schedule -> materialPlanManager.signupContractForSchedule(schedule, contract));
+        schedules.forEach(schedule -> materialPlanManager.signupContract(schedule, contract));
 
         // 生成结算单
         settlementManager.generatePurchaseSettlement(contract);
@@ -177,7 +177,7 @@ public class PurchaseContractService {
         purchaseContractRepository.save(contract);
 
         var schedules = materialScheduleRepository.findByContractId(contract.getId());
-        schedules.forEach(schedule -> materialPlanManager.signupContractForSchedule(schedule, contract));
+        schedules.forEach(schedule -> materialPlanManager.signupContract(schedule, contract));
 
         settlementManager.invalidatePurchaseSettlement(contract);
         return contract;
@@ -210,7 +210,7 @@ public class PurchaseContractService {
         contract.addItemsFromSchedules(schedules);
 
         for (MaterialSchedule schedule : schedules) {
-            materialPlanManager.signupContractForSchedule(schedule, contract);
+            materialPlanManager.signupContract(schedule, contract);
         }
 
         contract.tidy();
@@ -292,19 +292,6 @@ public class PurchaseContractService {
             contract.setContractFile(sysFile);
         }
     }
-
-//    private void adjustContractForSchedules(PurchaseContract contract) {
-//        // 撤销关联的所有计划，避免合同中已经删除掉某些采购计划
-//        var schedules = materialScheduleRepository.findByContractId(contract.getId());
-//        schedules.forEach(MaterialSchedule::releaseContract);
-//
-//        // 合同中所有剩下的计划签订到此合同中
-//        for (var item : CollectionUtils.emptyIfNull(contract.getItems())) {
-//            var scheduleId = item.getScheduleId();
-//            var schedule = materialScheduleRepository.require(scheduleId);
-//            materialPlanManager.signupContractForSchedule(schedule, contract);
-//        }
-//    }
 
     public void summary(PurchaseContract contract) {
         var scheduleIds = contract.getItems().stream()

@@ -4,5 +4,5 @@ export default interface MaterialPlanQuery {
   materialName?: string;
   bulkOrderId?: number;
   bulkOrderMaterialId?: number;
-  purchaseCompleted?: boolean;
+  isCompleted?: boolean;
 }

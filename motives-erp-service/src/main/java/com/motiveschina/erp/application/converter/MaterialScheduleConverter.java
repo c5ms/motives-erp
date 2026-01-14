@@ -75,7 +75,6 @@ public class MaterialScheduleConverter {
             .materialSize(schedule.getMaterialSize())
             .receiveFactoryId(schedule.getReceiveFactory() != null ? schedule.getReceiveFactory().getId() : null)
             .receiveFactory(schedule.getReceiveFactory() != null ? factoryConverter.toVo(schedule.getReceiveFactory().getId()).orElse(null) : null)
-            .isOverflow(schedule.isOverflow())
             .build();
     }
 
@@ -120,7 +119,6 @@ public class MaterialScheduleConverter {
             .materialColor(schedule.getMaterialColor())
             .materialSize(schedule.getMaterialSize())
             .remark(schedule.getRemark())
-            .isOverflow(schedule.isOverflow())
             .build();
     }
 

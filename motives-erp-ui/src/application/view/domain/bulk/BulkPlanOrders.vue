@@ -9,7 +9,7 @@
       <el-button type="primary" :icon="Refresh" @click="loadOrders()">刷新</el-button>
     </template>
 
-    <el-table row-key="id" border :data="editableOrders" show-overflow-tooltip native-scrollbar empty-text="暂无相关订单" @row-dblclick="handleRowDblClick">
+    <el-table row-key="id" border :data="editableOrders" show-overflow-tooltip  empty-text="暂无相关订单" @row-dblclick="handleRowDblClick">
       <el-table-column label="ID" prop="item.id" width="60"/>
       <el-table-column label="订单编号" prop="item.no" width="120" v-slot="{row}">
         <bulk-order-link v-if="row.item.no" :no="row.item.no"/>
@@ -78,7 +78,7 @@
         <el-button type="primary" :icon="Refresh" @click="loadUnboundOrdersForSelector" :loading="orderGrid.isLoading">刷新</el-button>
       </div>
       <el-table row-key="id" ref="bulkOrderTable" border
-                native-scrollbar
+
                 :data="orderGrid.rows"
                 show-overflow-tooltip
                 empty-text="暂无可绑定的订单"
@@ -139,6 +139,8 @@ import type {TableInstance} from 'element-plus';
 import {get} from "@vueuse/core";
 import BulkPlanService from "@/application/service/BulkPlanService.ts";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
+import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
+import AppCard from "@/framework/component/AppCard.vue";
 
 const props = defineProps<{
   plan: BulkPlanDto

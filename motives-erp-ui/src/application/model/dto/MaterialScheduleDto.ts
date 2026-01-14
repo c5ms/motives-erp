@@ -32,5 +32,4 @@ export default interface MaterialScheduleDto {
   receiveFactoryId?: number;
   receiveFactory?: FactoryVo;
   effectiveQty?: number;
-  isOverflow?: boolean;
 }

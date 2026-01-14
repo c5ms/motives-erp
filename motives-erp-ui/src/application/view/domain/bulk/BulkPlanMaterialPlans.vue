@@ -5,7 +5,7 @@
         <span>物料需求</span>
       </div>
     </template>
-    <el-table :data="materialPlans" border empty-text="暂无物料计划" native-scrollbar row-key="id" show-overflow-tooltip>
+    <el-table :data="materialPlans" border empty-text="暂无物料计划"  row-key="id" show-overflow-tooltip>
       <el-table-column type="expand" width="50" v-slot="{row}">
         <div class="p-4 pl-12 bg-sky-100">
           <el-table :data="row.items || []" border  empty-text="该计划为空">
@@ -43,14 +43,14 @@
         </div>
       </el-table-column>
       <el-table-column label="采购进度" prop="acquiredQty" width="160" align="right" :formatter="appGridFormatter.number(2)" v-slot="{row}">
-        <progress-line :value="row.acquiredQty || 0" :total="row.demandQty" warning-if-overflow/>
+        <progress-line :value="(row.transferQty||0)+(row.purchaseQty||0)" :total="row.demandQty" warning-if-overflow/>
       </el-table-column>
       <el-table-column label="未采数量" prop="pendingQty" width="90" align="right" :formatter="appGridFormatter.number(2)"/>
       <el-table-column label="转换比率" prop="material.conversionRate" width="90" align="right" :formatter="appGridFormatter.number(2)"/>
       <el-table-column label="采购单位" prop="material.purchaseUnit" align="center" width="80" :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit,true)"/>
       <el-table-column label="采购完成" width="100" align="center" v-slot="{row}">
-        <app-tag v-if="row.purchaseCompleted" type="success">已完成</app-tag>
-        <app-tag v-if="!row.purchaseCompleted" type="primary">未完成</app-tag>
+        <app-tag v-if="row.isCompleted" type="success">已完成</app-tag>
+        <app-tag v-if="!row.isCompleted" type="primary">未完成</app-tag>
       </el-table-column>
     </el-table>
   </app-panel>

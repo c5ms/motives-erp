@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.service;
 
-import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.application.model.dto.MaterialScheduleDto;
 import com.motiveschina.erp.application.model.query.MaterialScheduleQuery;
 import com.motiveschina.erp.application.service.manager.MaterialPlanManager;
@@ -66,7 +65,7 @@ public class MaterialScheduleService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteSchedule(Long id) {
         var schedule = materialScheduleRepository.require(id);
-        AssertionUtils.must(schedule.getStatus() == MaterialScheduleStatus.CONTRACT_PENDING, MaterialPlan.CANNOT_DELETE_SCHEDULE);
+        AssertionUtils.must(schedule.getStatus() == MaterialScheduleStatus.CONTRACT_PENDING, "已签合同的满足计划不能删除");
         materialPlanManager.deleteSchedule(schedule);
     }
 

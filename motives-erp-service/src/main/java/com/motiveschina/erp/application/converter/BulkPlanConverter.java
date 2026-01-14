@@ -57,6 +57,7 @@ public class BulkPlanConverter {
             .configByOrder(plan.isConfigByOrder())
             .configByColor(plan.isConfigByColor())
             .configBySize(plan.isConfigBySize())
+            .isConsumptionSeparated(plan.isConsumptionSeparated())
             .materialDemandCount(plan.getMaterials().size())
             .materialCompletedCount((int) plan.getMaterials().stream().filter(BulkMaterial::isCompleted).count())
             .createAt(plan.getCreateAt())

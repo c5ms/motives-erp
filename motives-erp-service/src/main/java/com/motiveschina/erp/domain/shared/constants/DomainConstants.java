@@ -16,6 +16,4 @@ public class DomainConstants {
      * 用于：数量，金额，单价，总价 等 BigDecimal 场景
      */
     public static final int DECIMAL_SCALE = 8;
-
-
 }

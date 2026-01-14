@@ -18,7 +18,7 @@
       <el-table row-key="id"
                 ref="quotationTable"
                 border
-                native-scrollbar
+
                 height="400"
                 :data="quotationGrid.rows"
                 show-overflow-tooltip
