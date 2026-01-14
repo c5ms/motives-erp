@@ -28,7 +28,14 @@ import java.util.Optional;
 @Getter
 @Setter
 @FieldNameConstants
+@NamedEntityGraph(name = "BulkOrder.withDetails", attributeNodes = {
+    @NamedAttributeNode("items"),
+    @NamedAttributeNode("customer"),
+    @NamedAttributeNode("style")
+})
 public class BulkOrder extends AbstractDomainRoot {
+    public static final String GRAPH_WITH_DETAILS="BulkOrder.withDetails";
+
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "订单状态无效");
     public static final ErrorCode INVALID_BUDGET_STATUS = SimpleErrorCode.of("INVALID_BUDGET_STATUS", "订单预算状态无效");
     public static final ErrorCode ORDER_SUBMIT_ERROR_QUOTE_UNBOUND = SimpleErrorCode.of("ORDER_SUBMIT_ERROR_QUOTE_UNBOUND", "订单需要绑定报价才能提交");
