@@ -117,7 +117,7 @@ public class BulkOrderService {
             .customerId(query.getCustomerId())
             .status(query.getStatus())
             .build();
-        return bulkOrderRepository.query(filter, pageable);
+        return bulkOrderRepository.findAll(filter.toSpec(), pageable);
     }
 
     @Transactional(rollbackFor = Exception.class)
