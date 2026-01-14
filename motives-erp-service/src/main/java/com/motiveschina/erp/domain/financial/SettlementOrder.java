@@ -40,7 +40,7 @@ public class SettlementOrder extends AbstractDomainRoot {
     private No no;
 
     /**
-     * 待结算项
+     * 待结算需求
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "settlement_id", nullable = false)
@@ -60,7 +60,7 @@ public class SettlementOrder extends AbstractDomainRoot {
     private SettlementBizType type;
 
     /**
-     * 结算项费用组成
+     * 结算需求费用组成
      */
     @Embedded
     private SettlementOrderFee fee = SettlementOrderFee.empty();

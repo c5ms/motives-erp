@@ -13,8 +13,6 @@
       </template>
 
       <template #title>
-        <el-button :icon="Plus" type="primary" @click="handleAdd()">同步用户</el-button>
-        <el-button :icon="Refresh" type="success" @click="handleSyncByDept()">按部门同步</el-button>
         <el-button :icon="Upload" type="warning" @click="handleImport()">导入用户</el-button>
       </template>
 
@@ -43,16 +41,8 @@
           <el-table-column align="left" label="工号" prop="jobNumber" width="150"/>
           <el-table-column align="left" label="邮箱" prop="email" width="180"/>
           <el-table-column align="left" label="手机" prop="mobile" width="120"/>
-          <el-table-column align="left" label="座机" prop="telephone" width="120"/>
-          <el-table-column align="left" label="1级部门" prop="level1Dept" width="120"/>
-          <el-table-column align="left" label="2级部门" prop="level2Dept" width="120"/>
-          <el-table-column align="left" label="3级部门" prop="level3Dept" width="120"/>
-          <el-table-column align="left" label="部门主管" prop="deptManager" width="100"/>
-          <el-table-column align="left" label="直属主管" prop="directSupervisor" width="100"/>
-          <el-table-column align="left" label="职位" prop="position" width="120"/>
-          <el-table-column align="left" label="办公地点" prop="officeLocation" width="150"/>
-          <el-table-column align="center" label="司龄" prop="companyAge" width="80"/>
-          <el-table-column align="left" label="小号" prop="alias" width="100"/>
+          <el-table-column align="left" label="部门" prop="departmentName" width="160"/>
+          <el-table-column align="left" label="职位" prop="position" width="140"/>
           <el-table-column v-slot="{row}" align="center" label="状态" width="80">
             <app-tag v-if="row.active" type="success">启用</app-tag>
             <app-tag v-else type="warning">禁用</app-tag>
@@ -65,32 +55,6 @@
         </el-table>
       </template>
     </app-grid-view>
-
-    <!-- 同步用户对话框 -->
-    <el-dialog v-model="syncDialogVisible" :close-on-click-modal="false" title="同步用户" width="30em">
-      <el-form :model="syncForm" label-width="80px">
-        <el-form-item label="用户ID" required>
-          <el-input v-model="syncForm.userId" clearable placeholder="请输入钉钉用户ID"/>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="syncDialogVisible = false">取消</el-button>
-        <el-button :loading="syncLoading" type="primary" @click="handleSyncUser">同步</el-button>
-      </template>
-    </el-dialog>
-
-    <!-- 按部门同步对话框 -->
-    <el-dialog v-model="syncDeptDialogVisible" :close-on-click-modal="false" title="按部门同步用户" width="30em">
-      <el-form :model="syncDeptForm" label-width="80px">
-        <el-form-item label="部门" required>
-          <dept-select v-model="syncDeptForm.deptId"/>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="syncDeptDialogVisible = false">取消</el-button>
-        <el-button :loading="syncDeptLoading" type="primary" @click="handleSyncByDeptConfirm">同步</el-button>
-      </template>
-    </el-dialog>
 
     <!-- 导入用户对话框 -->
     <user-import-dialog v-model="importDialogVisible" @success="handleImportSuccess"/>
@@ -238,20 +202,6 @@ const userEditor = useDataEditor<DingUserDto>();
 const userGridQuery = useDataGridParams<DingUserQuery>({})
 const userGrid = useDataGrid<DingUserDto>();
 
-// 同步用户相关状态
-const syncDialogVisible = ref(false);
-const syncLoading = ref(false);
-const syncForm = ref({
-  userId: ''
-});
-
-// 按部门同步相关状态
-const syncDeptDialogVisible = ref(false);
-const syncDeptLoading = ref(false);
-const syncDeptForm = ref({
-  deptId: null as number | null
-});
-
 // 导入用户相关状态
 const importDialogVisible = ref(false);
 
@@ -266,58 +216,8 @@ const queryUser = async (reset: boolean = false) => {
   }
 };
 
-const handleAdd = () => {
-  syncForm.value.userId = '';
-  syncDialogVisible.value = true;
-};
-
 const handleEdit = (user: DingUserDto) => {
   userEditor.edit(user);
-};
-
-const handleSyncUser = async () => {
-  if (!syncForm.value.userId.trim()) {
-    notifier.messageError('请输入用户ID');
-    return;
-  }
-
-  try {
-    syncLoading.value = true;
-    const user = await dingUserApi.syncByUserId(syncForm.value.userId.trim());
-    notifier.messageSuccess('用户同步成功');
-    syncDialogVisible.value = false;
-    syncForm.value.userId = '';
-    await queryUser();
-  } catch (error) {
-    notifier.messageError('用户同步失败');
-  } finally {
-    syncLoading.value = false;
-  }
-};
-
-const handleSyncByDept = () => {
-  syncDeptForm.value.deptId = null;
-  syncDeptDialogVisible.value = true;
-};
-
-const handleSyncByDeptConfirm = async () => {
-  if (!syncDeptForm.value.deptId) {
-    notifier.messageError('请选择部门');
-    return;
-  }
-
-  try {
-    syncDeptLoading.value = true;
-    const users = await dingUserApi.syncByDeptId(syncDeptForm.value.deptId);
-    notifier.messageSuccess(`成功同步 ${users.length} 个用户`);
-    syncDeptDialogVisible.value = false;
-    syncDeptForm.value.deptId = null;
-    await queryUser();
-  } catch (error) {
-    notifier.messageError('按部门同步用户失败');
-  } finally {
-    syncDeptLoading.value = false;
-  }
 };
 
 const handleSync = async (user: DingUser) => {

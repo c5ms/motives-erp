@@ -1,5 +1,7 @@
 package com.motiveschina.erp.framework.dict;
 
+import com.motiveschina.erp.domain.common.dictionary.BizDict;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -12,7 +14,7 @@ public interface DictionaryReader {
 
     Optional<DictionaryEntry> getEntry(String dictionaryCode, String entryCode);
 
-    List<Dictionary> listAllDictionaries();
+    List<BizDict> getDictionaries();
 
     default String getLabelIfExist(String dictionaryCode, String entryCode) {
         return getEntry(dictionaryCode, entryCode)

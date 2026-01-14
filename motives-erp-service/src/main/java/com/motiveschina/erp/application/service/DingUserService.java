@@ -10,15 +10,20 @@ import com.dingtalk.api.response.OapiV2UserGetResponse;
 import com.dingtalk.api.response.OapiV2UserListResponse;
 import com.motiveschina.erp.application.config.SystemConstants;
 import com.motiveschina.erp.application.model.dto.DingUserImportDto;
+import com.motiveschina.erp.application.model.dto.DingUserQuery;
 import com.motiveschina.erp.application.service.support.DingClient;
 import com.motiveschina.erp.domain.common.user.DingDept;
 import com.motiveschina.erp.domain.common.user.DingDeptRepository;
 import com.motiveschina.erp.domain.common.user.DingUser;
+import com.motiveschina.erp.domain.common.user.DingUserFilter;
 import com.motiveschina.erp.domain.common.user.DingUserRepository;
 import com.motiveschina.erp.framework.security.Principal;
 import com.motiveschina.erp.framework.security.PrincipalAuthenticationToken;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.beans.BeanUtils;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.core.Authentication;
@@ -30,6 +35,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -65,26 +71,42 @@ public class DingUserService {
 
     @Transactional(rollbackFor = Exception.class)
     public List<DingUser> syncUserByDept(Long deptId) {
-        var resp = dingClient.listUserByDept(deptId, 0, 100);
-        var users = new ArrayList<DingUser>();
+        var users = new ArrayList<>(syncUsersByDeptId(deptId));
 
-        while (true) {
-            // do we need processing theme with multiple thread?
-            for (OapiV2UserListResponse.ListUserResponse listUserResponse : resp.getList()) {
-                OapiV2UserGetResponse.UserGetResponse tplRsp = new OapiV2UserGetResponse.UserGetResponse();
-                BeanUtils.copyProperties(listUserResponse, tplRsp);
-                var user = syncUser(tplRsp);
-                users.add(user);
+        var subDeptList = dingDeptRepository.findByParentId(deptId);
+        if (CollectionUtils.isNotEmpty(subDeptList)) {
+            for (DingDept subDept : subDeptList) {
+                if (subDept.getDeptId() != null) {
+                    users.addAll(syncUserByDept(subDept.getDeptId()));
+                }
             }
-
-            if (!resp.getHasMore()) {
-                break;
-            }
-
-            resp = dingClient.listUserByDept(deptId, resp.getNextCursor(), 100);
         }
+        dingUserRepository.saveAll(users);
+        return users;
+    }
 
+    private List<DingUser> syncUsersByDeptId(Long deptId) {
+        var users = new ArrayList<DingUser>();
+        long cursor = 0;
+        int pageSize = 100;
+        OapiV2UserListResponse.PageResult resp;
 
+        do {
+            resp = dingClient.listUserByDept(deptId, cursor, pageSize);
+            users.addAll(syncUsersFromResponse(resp));
+            cursor = resp.getHasMore() ? resp.getNextCursor() : 0;
+        } while (resp.getHasMore());
+
+        return users;
+    }
+
+    private List<DingUser> syncUsersFromResponse(OapiV2UserListResponse.PageResult resp) {
+        var users = new ArrayList<DingUser>();
+        for (OapiV2UserListResponse.ListUserResponse listUserResponse : resp.getList()) {
+            var tplRsp = new OapiV2UserGetResponse.UserGetResponse();
+            BeanUtils.copyProperties(listUserResponse, tplRsp);
+            users.add(syncUser(tplRsp));
+        }
         return users;
     }
 
@@ -110,6 +132,21 @@ public class DingUserService {
         return users;
     }
 
+    @Transactional(readOnly = true)
+    public Page<DingUser> query(DingUserQuery query, Pageable pageable) {
+        List<Long> deptIds = null;
+        if (Objects.nonNull(query.getDeptId())) {
+            var allDeptList = dingDeptRepository.findAll();
+            deptIds = getAllSubDeptIds(query.getDeptId(), allDeptList);
+        }
+        var filter = DingUserFilter.builder()
+            .deptIds(deptIds)
+            .name(query.getName())
+            .active(query.getActive())
+            .build();
+        return dingUserRepository.query(filter, pageable);
+    }
+
     private DingUser syncUser(DingUserImportDto rc) {
         // 根据用户ID查找现有用户，如果不存在则创建新用户
         var dingUser = dingUserRepository.findByUserId(rc.getUserId()).orElseGet(DingUser::new);
@@ -120,34 +157,13 @@ public class DingUserService {
         // 优先使用英文名，如果为空则使用用户ID
         dingUser.setName(rc.getName());
 
-        // 设置联系信息
-
-
         // 设置入职时间和部门信息
         dingUser.setHiredDate(rc.getEntryDate());
         dingUser.setDeptId(rc.getMainDeptId());
         dingUser.setActive(true); // 默认启用
-
-        // 设置部门层级信息
-        dingUser.setLevel1Dept(rc.getLevel1Dept());
-        dingUser.setLevel2Dept(rc.getLevel2Dept());
-        dingUser.setLevel3Dept(rc.getLevel3Dept());
-
-        // 设置管理信息
-        dingUser.setDeptManager(rc.getDeptManager());
-        dingUser.setDirectSupervisor(rc.getDirectSupervisor());
-        dingUser.setDirectSupervisorId(rc.getDirectSupervisorId());
-
-        // 设置职位和办公信息
-        dingUser.setPosition(rc.getPosition());
-        dingUser.setOfficeLocation(rc.getOfficeLocation());
-        dingUser.setRemark(rc.getRemark());
-
         // 邮箱 手机 座机 小号
         dingUser.setEmail(rc.getEmail());
         dingUser.setMobile(rc.getMobile());
-        dingUser.setTelephone(rc.getExtension());
-        dingUser.setAlias(rc.getAlias());
 
         return dingUser;
     }
@@ -168,19 +184,20 @@ public class DingUserService {
         dingUser.setEmail(resp.getEmail());
         dingUser.setMobile(resp.getMobile());
         dingUser.setTelephone(resp.getTelephone());
-        dingUser.setDeptId(resp.getDeptOrderList().stream().findFirst().map(OapiV2UserGetResponse.DeptOrder::getDeptId).orElse(null));
+        dingUser.setPosition(resp.getTitle());
+        dingUser.setDeptId(resp.getDeptIdList().get(0));
         var ext = JSONUtil.parseObj(resp.getExtension());
         dingUser.setMobile(StringUtils.firstNonBlank(resp.getMobile(), ext.get("小号", String.class)));
 
-        // sync all depts by the user
-        var dingDepts = new ArrayList<DingDept>();
-        for (OapiV2DepartmentListparentbyuserResponse.DeptParentResponse deptParentResponse : dingClient.listDeptByUserId(resp.getUserid()).getParentList()) {
-            for (Long deptId : CollectionUtil.reverse(deptParentResponse.getParentDeptIdList())) {
-                var dingDept = syncDeptById(deptId);
-                dingDepts.add(dingDept);
-            }
-        }
-        dingDeptRepository.saveAll(dingDepts);
+//        // sync all depts by the user
+//        var dingDepts = new ArrayList<DingDept>();
+//        for (OapiV2DepartmentListparentbyuserResponse.DeptParentResponse deptParentResponse : dingClient.listDeptByUserId(resp.getUserid()).getParentList()) {
+//            for (Long deptId : CollectionUtil.reverse(deptParentResponse.getParentDeptIdList())) {
+//                var dingDept = syncDeptById(deptId);
+//                dingDepts.add(dingDept);
+//            }
+//        }
+//        dingDeptRepository.saveAll(dingDepts);
 
         return dingUser;
     }
@@ -193,6 +210,24 @@ public class DingUserService {
         sysDept.setParentId(dept.getParentId());
         sysDept.setDeptId(dept.getDeptId());
         return sysDept;
+    }
+
+    private List<Long> getAllSubDeptIds(Long deptId, List<DingDept> allDeptList) {
+        List<Long> deptIds = new ArrayList<>();
+        deptIds.add(deptId);
+        collectSubDeptIds(deptId, allDeptList, deptIds);
+        return deptIds;
+    }
+
+    private void collectSubDeptIds(Long parentDeptId, List<DingDept> allDeptList, List<Long> deptIds) {
+        allDeptList.stream()
+            .filter(subDept -> Objects.equals(parentDeptId, subDept.getParentId()))
+            .forEach(subDept -> {
+                if (subDept.getDeptId() != null) {
+                    deptIds.add(subDept.getDeptId());
+                    collectSubDeptIds(subDept.getDeptId(), allDeptList, deptIds);
+                }
+            });
     }
 
     public Authentication authorize(DingUser dingUser, String authCode) {

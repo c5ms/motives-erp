@@ -3,7 +3,7 @@
     <div class="relative inline-block">
       <el-table :data="fees"
                 border
-                empty-text="暂无结算项"
+                empty-text="暂无结算需求"
                 header-align="center"
                 show-summary
                 :summary-method="summaryMethod"

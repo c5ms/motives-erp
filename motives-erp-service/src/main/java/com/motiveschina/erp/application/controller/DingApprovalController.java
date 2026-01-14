@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.config.DingProperties;
 import com.motiveschina.erp.application.converter.DingApprovalConverter;
 import com.motiveschina.erp.application.model.command.DingApprovalCommentCommand;
 import com.motiveschina.erp.application.model.command.DingApprovalExecuteCommand;
@@ -11,7 +10,10 @@ import com.motiveschina.erp.application.model.dto.DingApprovalDto;
 import com.motiveschina.erp.application.model.dto.DingApprovalDetailDto;
 import com.motiveschina.erp.application.model.query.DingApprovalQuery;
 import com.motiveschina.erp.application.service.DingApprovalService;
-import com.motiveschina.erp.domain.approval.*;
+import com.motiveschina.erp.application.service.manager.ApprovalManager;
+import com.motiveschina.erp.domain.approval.DingApproval;
+import com.motiveschina.erp.domain.approval.DingApprovalRepository;
+import com.motiveschina.erp.domain.approval.DingApprovalStatus;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -28,8 +30,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
 import java.util.List;
-import java.util.Map;
 
 @Slf4j
 @RestController
@@ -40,6 +42,7 @@ public class DingApprovalController {
     private final DingApprovalService dingApprovalService;
     private final DingApprovalConverter dingApprovalConverter;
     private final DingApprovalRepository dingApprovalRepository;
+    private final ApprovalManager approvalManager;
 
     @Operation(summary = "分页查询")
     @GetMapping("dingApproval.query")
@@ -89,13 +92,13 @@ public class DingApprovalController {
         dingApprovalService.revoke(command);
     }
     @GetMapping("refreshApproval")
-    public void refreshApproval() {
+    public void refreshAllRunningApprovals() {
         try {
             List<DingApproval> runningApprovals = dingApprovalRepository.findByStatus(DingApprovalStatus.RUNNING);
             for (DingApproval approval : runningApprovals) {
                 if (StringUtils.isNotBlank(approval.getProcessInstanceId())) {
                     try {
-                        dingApprovalService.refreshFromProcessInstance(approval);
+                        approvalManager.refreshReview(approval);
                         log.info("成功刷新审批，processInstanceId={}", approval.getProcessInstanceId());
                     } catch (Exception e) {
                         log.error("刷新审批失败，processInstanceId={}", approval.getProcessInstanceId(), e);
@@ -106,5 +109,12 @@ public class DingApprovalController {
         } catch (Exception e) {
             log.error("刷新钉钉审批失败", e);
         }
+    }
+
+    @Operation(summary = "刷新单条审批")
+    @GetMapping("dingApproval.refresh")
+    public void refresh(@RequestParam("id") Long id) {
+        DingApproval approval = dingApprovalRepository.require(id);
+        approvalManager.refreshReview(approval);
     }
 }
