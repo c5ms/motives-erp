@@ -1,5 +1,5 @@
 <template>
-  <app-window v-model="visible" append-to-body width="80%"   title="选择物料" @close="handleClose">
+  <app-window v-model="visible" append-to-body width="80%" :icon="Aiming" title="选择物料" @close="handleClose">
     <div class="p-2 size-full ">
       <app-grid-view :grid="materialGrid" pagination query-form-label-width="5em" show-query-form @query="queryMaterial">
         <template #form>
@@ -13,16 +13,8 @@
                          placeholder="请选择物料分类"/>
           </app-grid-params-field>
           <br>
-
-          <app-grid-params-field label="品号">
-            <el-input v-model="materialGridParams.query.supplierProductNo" clearable>
-              <template #prepend>包含</template>
-            </el-input>
-          </app-grid-params-field>
-          <app-grid-params-field label="我司品号">
-            <el-input v-model="materialGridParams.query.internalMaterialNo" clearable>
-              <template #prepend>包含</template>
-            </el-input>
+          <app-grid-params-field label="搜索">
+            <el-input v-model="materialGridParams.query.keyword" clearable placeholder="搜索供应商品号、我司品号" @input="handleKeywordInput"/>
           </app-grid-params-field>
           <app-grid-params-field label="供应商">
             <supplier-select-v2 v-model="materialGridParams.query.supplierId" :disabled="!!props.supplierId" clearable/>
@@ -71,7 +63,8 @@
 
 <script lang="ts" setup>
 import {onMounted, ref, watch} from "vue";
-import {Search, Undo} from "@icon-park/vue-next";
+import {Aiming, Search, Undo} from "@icon-park/vue-next";
+import {useDebounceFn} from "@vueuse/core";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
@@ -86,7 +79,6 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 import MaterialStatus from "@/application/model/enums/MaterialStatus.ts";
-import SupplierSelect from "@/application/view/support/select/SupplierSelect.vue";
 import materialTypeApi from "@/application/api/materialTypeApi.ts";
 import type MaterialTypeDto from "@/application/model/dto/MaterialTypeDto";
 import XEUtils from "xe-utils/ctor";
@@ -159,6 +151,14 @@ const queryMaterial = async (reset: boolean = false) => {
   } finally {
     materialGrid.finishLoading()
   }
+}
+
+const debouncedQueryMaterial = useDebounceFn(() => {
+  queryMaterial()
+}, 250)
+
+const handleKeywordInput = () => {
+  debouncedQueryMaterial()
 }
 
 const handleSelectMaterial = (row: MaterialDto) => {

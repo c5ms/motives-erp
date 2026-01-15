@@ -7,6 +7,7 @@ export default interface MaterialQuery {
   supplierProductNo?: string;
   internalMaterialNo?: string;
   customerMaterialNo?: string;
+  keyword?: string;
   status?: string;
 }
 

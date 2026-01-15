@@ -18,7 +18,7 @@ public final class MaterialFilter implements DomainFilter<Material> {
     private Long customerId;
     private String supplierProductNo;
     private String internalMaterialNo;
-    private String customerMaterialNo;
+    private String keyword;
     private MaterialStatus status;
 
     public Specification<Material> toSpec() {
@@ -28,7 +28,10 @@ public final class MaterialFilter implements DomainFilter<Material> {
             .and(Objects.nonNull(this.customerId), (root, query, builder) -> builder.equal(root.get("customer").get("id"), this.customerId))
             .and(StringUtils.isNotBlank(this.supplierProductNo), (root, query, builder) -> builder.like(root.get("supplierMaterialNo"), "%" + this.supplierProductNo + "%"))
             .and(StringUtils.isNotBlank(this.internalMaterialNo), (root, query, builder) -> builder.like(root.get("internalMaterialNo"), "%" + this.internalMaterialNo + "%"))
-            .and(StringUtils.isNotBlank(this.customerMaterialNo), (root, query, builder) -> builder.like(root.get("customerMaterialNo"), "%" + this.customerMaterialNo + "%"))
+            .and(StringUtils.isNotBlank(this.keyword), (root, query, builder) -> builder.or(
+                builder.like(root.get("supplierMaterialNo"), "%" + this.keyword + "%"),
+                builder.like(root.get("internalMaterialNo"), "%" + this.keyword + "%")
+            ))
             .and(Objects.nonNull(this.status), (root, query, builder) -> builder.equal(root.get("status"), this.status))
             .getSpec();
     }

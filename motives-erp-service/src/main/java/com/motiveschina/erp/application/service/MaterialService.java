@@ -100,7 +100,7 @@ public class MaterialService {
             .customerId(query.getCustomerId())
             .supplierProductNo(query.getSupplierProductNo())
             .internalMaterialNo(query.getInternalMaterialNo())
-            .customerMaterialNo(query.getCustomerMaterialNo())
+            .keyword(query.getKeyword())
             .status(query.getStatus())
             .build();
         return materialRepository.query(filter, pageable);

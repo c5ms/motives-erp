@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.model.query;
 
-import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.material.MaterialStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -24,8 +23,8 @@ public class MaterialQuery {
     @Schema(description = "我司品号")
     private String internalMaterialNo;
 
-    @Schema(description = "客户品号")
-    private String customerMaterialNo;
+    @Schema(description = "关键字（搜索供应商品号和我司品号）")
+    private String keyword;
 
     @Schema(description = "状态")
     private MaterialStatus status;
