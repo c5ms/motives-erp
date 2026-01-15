@@ -37,7 +37,7 @@ public class InventoryManager {
                 continue;
             }
 
-            var sku = InventoryUnit.materialForBulkOrder(item.getMaterial(), unitPrice);
+            var sku = InventoryUnit.material(item.getMaterial(), unitPrice);
             var location = InventoryLocation.factory(factoryMaterialReceipt.getFactory());
             var qty = InventoryQty.qty(receiveQty);
             var inventory = Inventory.create(sku, location, qty);

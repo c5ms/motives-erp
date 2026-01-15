@@ -32,7 +32,7 @@ public class InventoryUnit {
     @Column(name = "unit_price", nullable = false)
     private BigDecimal unitPrice;
 
-    public static InventoryUnit material(Material material,   BigDecimal unitPrice) {
+    public static InventoryUnit material(Material material,BigDecimal unitPrice) {
         var inventoryUnit = new InventoryUnit();
         inventoryUnit.setType(InventoryUnitType.MATERIAL);
         inventoryUnit.setMaterial(material);

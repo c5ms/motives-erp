@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.inventory;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -31,20 +30,12 @@ public class Inventory {
     private InventoryStatus status;
 
     // 怎么来的
-    @Column(name = "sorce")
-    private InventorySource source;
-
-    // 为了干什么
-    @Column(name = "type")
-    private InventoryType type;
+    @Embedded
+    private InventoryCtx ctx;
 
     // 库存的东西是什么
     @Embedded
     private InventoryUnit sku;
-
-    // 业务上下文
-    @Embedded
-    private InventoryCtx ctx;
 
     // 在什么位置
     @Embedded
@@ -53,7 +44,6 @@ public class Inventory {
     // 有多少
     @Embedded
     private InventoryQty quantity;
-
 
     // 总价值
     @Column(name = "total_value", nullable = false)
