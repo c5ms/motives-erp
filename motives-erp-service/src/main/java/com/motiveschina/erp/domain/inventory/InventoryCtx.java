@@ -1,0 +1,52 @@
+package com.motiveschina.erp.domain.inventory;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter(AccessLevel.PROTECTED)
+@Embeddable
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class InventoryCtx {
+
+    // 怎么来的
+    @Column(name = "sorce")
+    private InventorySource source;
+
+    // 工厂收料单
+    @Column(name = "rel_material_receipt__id")
+    private Long factoryMaterialReceiptId;
+
+    // 工厂收料单
+    @Column(name = "rel_material_receipt_item_id")
+    private Long factoryMaterialReceiptItemId;
+
+    // 采购场景
+    @Column(name = "rel_material_schedule_id")
+    private Long materialScheduleId;
+
+    // 调拨场景
+    @Column(name = "rel_transfer_id")
+    private Long transferOrderId;
+
+
+    // --------------------------- 上面是来源，下面是目的 ------------------
+
+
+    // 为了干什么
+    @Column(name = "type")
+    private InventoryType type;
+
+    // 关联大货订单
+    @Column(name = "rel_bulk_order_id")
+    private Long bulkOrderId;
+
+    // 备料业务
+    @Column(name = "rel_preparation_id")
+    private Long preparationId;
+
+}

@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.inventory;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -21,17 +22,29 @@ public class Inventory {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Version
+    @Column(name = "version")
+    private Long version;
+
     @Column(name = "status", nullable = false)
     @Enumerated(EnumType.STRING)
     private InventoryStatus status;
 
-    @Column(name = "source", nullable = false)
-    @Enumerated(EnumType.STRING)
+    // 怎么来的
+    @Column(name = "sorce")
     private InventorySource source;
 
-    // 什么东西
+    // 为了干什么
+    @Column(name = "type")
+    private InventoryType type;
+
+    // 库存的东西是什么
     @Embedded
-    private InventorySku sku;
+    private InventoryUnit sku;
+
+    // 业务上下文
+    @Embedded
+    private InventoryCtx ctx;
 
     // 在什么位置
     @Embedded
@@ -40,6 +53,7 @@ public class Inventory {
     // 有多少
     @Embedded
     private InventoryQty quantity;
+
 
     // 总价值
     @Column(name = "total_value", nullable = false)
@@ -65,10 +79,9 @@ public class Inventory {
     @Column(name = "stock_out_time")
     private LocalDateTime stockOutTime;
 
-
-    public static Inventory create(InventorySku sku,
-                                    InventoryLocation location,
-                                    InventoryQty quantity) {
+    public static Inventory create(InventoryUnit sku,
+                                   InventoryLocation location,
+                                   InventoryQty quantity) {
         var inventory = new Inventory();
         inventory.sku = sku;
         inventory.location = location;

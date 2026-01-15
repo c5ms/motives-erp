@@ -6,7 +6,7 @@ import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.inventory.InventoryLocationType;
 import com.motiveschina.erp.domain.inventory.InventorySource;
 import com.motiveschina.erp.domain.inventory.InventoryStatus;
-import com.motiveschina.erp.domain.inventory.InventoryType;
+import com.motiveschina.erp.domain.inventory.InventoryUnitType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -33,7 +33,7 @@ public class InventoryDto {
     private InventorySource source;
 
     @Schema(description = "库存类型")
-    private InventoryType type;
+    private InventoryUnitType type;
 
     @Schema(description = "物料ID")
     private Long materialId;

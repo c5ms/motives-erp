@@ -10,7 +10,7 @@ public enum InventorySource implements DomainEnum {
     /**
      * 结转
      */
-    CARRY_FORWARD,
+    FORWARD,
     /**
      * 采购
      */

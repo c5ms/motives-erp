@@ -14,5 +14,5 @@ public enum InventoryStatus implements DomainEnum {
     /**
      * 出清
      */
-    CLEARANCE;
+    EMPTY;
 }
