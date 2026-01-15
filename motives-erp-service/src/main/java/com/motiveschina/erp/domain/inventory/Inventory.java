@@ -1,10 +1,12 @@
 package com.motiveschina.erp.domain.inventory;
 
+import com.motiveschina.erp.framework.core.ErrorCode;
+import com.motiveschina.erp.framework.core.SimpleErrorCode;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -16,6 +18,9 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "inventory")
 public class Inventory {
+
+    public static final ErrorCode CANNOT_CANCEL_NOT_EMPTY = SimpleErrorCode.of("CANNOT_CANCEL_NOT_EMPTY", "当前库存已被使用,无法退回");
+    public static final ErrorCode CANNOT_CANCEL_LOCKED = SimpleErrorCode.of("CANNOT_CANCEL_LOCKED", "存在锁定数量的库存不能退回");
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -35,7 +40,7 @@ public class Inventory {
 
     // 库存的东西是什么
     @Embedded
-    private InventoryUnit sku;
+    private InventoryUnit unit;
 
     // 在什么位置
     @Embedded
@@ -69,14 +74,15 @@ public class Inventory {
     @Column(name = "stock_out_time")
     private LocalDateTime stockOutTime;
 
-    public static Inventory create(InventoryUnit sku,
+    public static Inventory create(InventoryCtx ctx ,InventoryUnit unit,
                                    InventoryLocation location,
                                    InventoryQty quantity) {
         var inventory = new Inventory();
-        inventory.sku = sku;
+        inventory.ctx = ctx;
+        inventory.unit = unit;
         inventory.location = location;
         inventory.quantity = quantity;
-        inventory.totalValue = sku.totalPriceOf(quantity);
+        inventory.totalValue = unit.totalPriceOf(quantity);
         inventory.empty = quantity.isEmpty();
         inventory.shared = false;
         inventory.locked = false;
@@ -84,6 +90,11 @@ public class Inventory {
         inventory.stockOutTime = null;
         inventory.status = InventoryStatus.NORMAL;
         return inventory;
+    }
+
+    public void validateCanCancel() {
+        AssertionUtils.must(!this.empty, CANNOT_CANCEL_NOT_EMPTY);
+        AssertionUtils.must(this.quantity.getLockedQty().compareTo(BigDecimal.ZERO) <= 0, CANNOT_CANCEL_LOCKED);
     }
 
 }

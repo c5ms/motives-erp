@@ -36,18 +36,28 @@ public class InventoryManager {
             if (receiveQty.compareTo(BigDecimal.ZERO) <= 0) {
                 continue;
             }
-
-            var sku = InventoryUnit.material(item.getMaterial(), unitPrice);
+            //上游来源关联单据
+            InventoryCtx ctx = InventoryCtx.bulkMaterialReceiptCtx(item);
+            //确认是什么东西
+            var unit = InventoryUnit.material(item.getMaterial(), unitPrice);
+            //确认在什么位置
             var location = InventoryLocation.factory(factoryMaterialReceipt.getFactory());
+            //确认数量多少
             var qty = InventoryQty.qty(receiveQty);
-            var inventory = Inventory.create(sku, location, qty);
+            var inventory = Inventory.create(ctx, unit, location, qty);
 
             inventories.add(inventory);
         }
-
         if (CollectionUtils.isNotEmpty(inventories)) {
             inventoryRepository.saveAll(inventories);
         }
+    }
+
+    public void invalidate(Long inventoryId) {
+        var inventory = inventoryRepository.findById(inventoryId)
+            .orElseThrow(() -> new RuntimeException("库存记录不存在"));
+        inventory.validateCanCancel();
+        inventoryRepository.delete(inventory);
     }
 
 }

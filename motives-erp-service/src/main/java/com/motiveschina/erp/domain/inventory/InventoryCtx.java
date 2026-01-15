@@ -1,5 +1,7 @@
 package com.motiveschina.erp.domain.inventory;
 
+import com.motiveschina.erp.domain.common.partner.Factory;
+import com.motiveschina.erp.domain.production.FactoryMaterialReceiptItem;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import lombok.AccessLevel;
@@ -51,5 +53,17 @@ public class InventoryCtx {
     // 备料业务
     @Column(name = "rel_preparation_id")
     private Long preparationId;
+
+
+    public static InventoryCtx bulkMaterialReceiptCtx(FactoryMaterialReceiptItem receipt) {
+        var ctx = new InventoryCtx();
+        ctx.setSource(InventorySource.PURCHASE);
+        ctx.setType(InventoryType.BULK_MATERIAL);
+        ctx.setBulkOrderId(receipt.getBulkOrderId());
+        ctx.setMaterialScheduleId(receipt.getScheduleId());
+        ctx.setFactoryMaterialReceiptId(receipt.getReceipt().getId());
+        ctx.setFactoryMaterialReceiptItemId(receipt.getId());
+        return ctx;
+    }
 
 }
