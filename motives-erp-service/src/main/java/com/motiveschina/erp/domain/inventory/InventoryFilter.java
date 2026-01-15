@@ -14,7 +14,7 @@ public final class InventoryFilter implements DomainFilter<Inventory> {
 
     private InventoryStatus status;
     private InventorySource source;
-    private InventoryType type;
+    private InventoryUnitType type;
     private Long materialId;
     private Long supplierId;
     private Long factoryId;

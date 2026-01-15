@@ -1,104 +1,48 @@
 package com.motiveschina.erp.domain.inventory;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Embeddable;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import lombok.*;
+import com.motiveschina.erp.domain.common.material.Material;
+import com.motiveschina.erp.domain.common.partner.Supplier;
+import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 
 @Getter
-@Setter
+@Setter(AccessLevel.PROTECTED)
 @Embeddable
-
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class InventoryUnit implements ToUniqueCode {
+public class InventoryUnit {
 
-    // 库存类型： 成衣，样衣， 物料
-    // todo 生产用料，生产余料？
     @Column(name = "unit_type", nullable = false)
     @Enumerated(EnumType.STRING)
-    private InventoryType type;
+    private InventoryUnitType type;
 
-    // 如果是成衣、样衣，则记录款式id
-    @Column(name = "unit_style_id")
-    private Long styleId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "unit_material_id")
+    private Material material;
 
-    // 如果是物料，则记录物料id
-    @Column(name = "unit_material_id")
-    private Long materialId;
-
-    // 大货订单 id
-    @Column(name = "unit_bulk_order_id")
-    private Long bulkOrderId;
-
-    // 采购订单 id
-    @Column(name = "unit_purchase_order_id")
-    private Long purchaseOrderId;
-
-    // 供应商 id
-    @Column(name = "unit_supplier_id")
-    private Long supplierId;
+    @ManyToOne
+    @JoinColumn(name = "unit_supplier_id")
+    private Supplier supplier;
 
     // 单件价值
     @Column(name = "unit_price", nullable = false)
     private BigDecimal unitPrice;
 
-    @Builder
-    public InventoryUnit(InventoryType type,
-                         Long styleId,
-                         Long materialId,
-                         Long bulkOrderId,
-                         Long purchaseOrderId,
-                         Long supplierId,
-                         BigDecimal unitPrice) {
-        this.type = type;
-        this.styleId = styleId;
-        this.materialId = materialId;
-        this.bulkOrderId = bulkOrderId;
-        this.purchaseOrderId = purchaseOrderId;
-        this.supplierId = supplierId;
-        this.unitPrice = unitPrice;
-    }
-
-    /**
-     * 大货生产所需物料
-     *
-     * @param materialId      物料
-     * @param unitPrice       单价
-     * @param bulkOrderId     大货订单
-     * @param supplierId      供应商
-     * @param purchaseOrderId 采购订单
-     * @return 物料库存品
-     */
-    public static InventoryUnit materialForBulkOrder(Long materialId,
-                                                     BigDecimal unitPrice,
-                                                     Long bulkOrderId,
-                                                     Long supplierId,
-                                                     Long purchaseOrderId) {
-        return InventoryUnit.builder()
-            .type(InventoryType.MATERIAL)
-            .bulkOrderId(bulkOrderId)
-            .unitPrice(unitPrice)
-            .purchaseOrderId(purchaseOrderId)
-            .supplierId(supplierId)
-            .materialId(materialId)
-            .build();
+    public static InventoryUnit material(Material material,BigDecimal unitPrice) {
+        var inventoryUnit = new InventoryUnit();
+        inventoryUnit.setType(InventoryUnitType.MATERIAL);
+        inventoryUnit.setMaterial(material);
+        inventoryUnit.setSupplier(material.getSupplier());
+        inventoryUnit.setUnitPrice(unitPrice);
+        return inventoryUnit;
     }
 
     public BigDecimal totalPriceOf(InventoryQty qty) {
         return this.unitPrice.multiply(qty.getTotalQty());
-    }
-
-
-    public String toUniqueCode() {
-        return String.format("%s_%s_%s_%s_%s",
-            type,
-            styleId,
-            bulkOrderId,
-            purchaseOrderId,
-            supplierId);
     }
 
 }
