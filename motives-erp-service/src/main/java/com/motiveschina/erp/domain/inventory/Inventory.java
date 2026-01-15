@@ -77,7 +77,7 @@ public class Inventory {
         inventory.empty = quantity.isEmpty();
         inventory.shared = false;
         inventory.locked = false;
-        inventory.stockInTime = null;
+        inventory.stockInTime = LocalDateTime.now();
         inventory.stockOutTime = null;
         inventory.status = InventoryStatus.NORMAL;
         return inventory;

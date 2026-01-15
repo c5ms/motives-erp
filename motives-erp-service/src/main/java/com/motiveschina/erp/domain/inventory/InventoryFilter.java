@@ -13,15 +13,11 @@ import java.util.Objects;
 public final class InventoryFilter implements DomainFilter<Inventory> {
 
     private InventoryStatus status;
+    private InventorySource source;
     private InventoryType type;
     private Long materialId;
-    private Long styleId;
-    private Long bulkOrderId;
-    private Long purchaseOrderId;
     private Long supplierId;
-    private Long departmentId;
     private Long factoryId;
-    private Long warehouseId;
     private Boolean empty;
     private Boolean shared;
     private Boolean locked;
@@ -29,11 +25,10 @@ public final class InventoryFilter implements DomainFilter<Inventory> {
     public Specification<Inventory> toSpec() {
         return Specifications.query(Inventory.class)
             .and(Objects.nonNull(this.status), (root, query, builder) -> builder.equal(root.get("status"), this.status))
-            .and(Objects.nonNull(this.type), (root, query, builder) -> builder.equal(root.get("unit").get("type"), this.type))
-            .and(Objects.nonNull(this.materialId), (root, query, builder) -> builder.equal(root.get("unit").get("material").get("id"), this.materialId))
-            .and(Objects.nonNull(this.bulkOrderId), (root, query, builder) -> builder.equal(root.get("unit").get("bulkOrderId"), this.bulkOrderId))
-            .and(Objects.nonNull(this.purchaseOrderId), (root, query, builder) -> builder.equal(root.get("unit").get("purchaseContractId"), this.purchaseOrderId))
-            .and(Objects.nonNull(this.supplierId), (root, query, builder) -> builder.equal(root.get("unit").get("supplier").get("id"), this.supplierId))
+            .and(Objects.nonNull(this.source), (root, query, builder) -> builder.equal(root.get("source"), this.source))
+            .and(Objects.nonNull(this.type), (root, query, builder) -> builder.equal(root.get("sku").get("type"), this.type))
+            .and(Objects.nonNull(this.materialId), (root, query, builder) -> builder.equal(root.get("sku").get("material").get("id"), this.materialId))
+            .and(Objects.nonNull(this.supplierId), (root, query, builder) -> builder.equal(root.get("sku").get("supplier").get("id"), this.supplierId))
             .and(Objects.nonNull(this.factoryId), (root, query, builder) -> builder.equal(root.get("location").get("factory").get("id"), this.factoryId))
             .and(Objects.nonNull(this.empty), (root, query, builder) -> builder.equal(root.get("empty"), this.empty))
             .and(Objects.nonNull(this.shared), (root, query, builder) -> builder.equal(root.get("shared"), this.shared))

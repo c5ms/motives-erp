@@ -39,6 +39,7 @@ import PurchaseShipmentProgress from "@/application/model/enums/PurchaseShipment
 import PurchaseShipmentDestination from "@/application/model/enums/PurchaseShipmentDestination.ts";
 import InventoryType from "@/application/model/enums/InventoryType.ts";
 import InventoryStatus from "@/application/model/enums/InventoryStatus.ts";
+import InventorySource from "@/application/model/enums/InventorySource.ts";
 import MaterialPreparationStatus from "@/application/model/enums/MaterialPreparationStatus.ts";
 import MaterialPreparationPurpose from "@/application/model/enums/MaterialPreparationPurpose.ts";
 import MaterialPlanPurpose from "@/application/model/enums/MaterialPlanPurpose.ts";
@@ -85,6 +86,7 @@ export default {
   PurchaseShipmentDestination: Dictionary.fromObject(PurchaseShipmentDestination),
   InventoryType: Dictionary.fromObject(InventoryType),
   InventoryStatus: Dictionary.fromObject(InventoryStatus),
+  InventorySource: Dictionary.fromObject(InventorySource),
   MaterialPreparationStatus: Dictionary.fromObject(MaterialPreparationStatus),
   MaterialPreparationPurpose: Dictionary.fromObject(MaterialPreparationPurpose),
 };
