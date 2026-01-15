@@ -21,7 +21,12 @@ public class InventoryLock {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Version
+    @Column(name = "version")
+    private Long version;
+
     // 业务单据
+    //todo 单据还需要在思考下场景
     @Embedded
     private No bizNo;
 
@@ -34,9 +39,12 @@ public class InventoryLock {
     @Column(name = "qty")
     private BigDecimal qty;
 
-    // 时间
+    // 锁定时间
     @Column(name = "lock_time")
     private LocalDateTime lockTime;
 
+    // 释放时间
+    @Column(name = "release_time")
+    private LocalDateTime releaseTime;
 
 }
