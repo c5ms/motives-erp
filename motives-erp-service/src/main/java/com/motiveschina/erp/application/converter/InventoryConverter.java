@@ -32,14 +32,14 @@ public class InventoryConverter {
         var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
         var factoryConverter = SpringUtil.getBean(FactoryConverter.class);
 
-        var unit = inventory.getSku();
+        var unit = inventory.getUnit();
         var location = inventory.getLocation();
         var quantity = inventory.getQuantity();
 
         return InventoryDto.builder()
             .id(inventory.getId())
             .status(inventory.getStatus())
-            .source(inventory.getSource())
+            .source(inventory.getCtx().getSource())
             .type(unit != null ? unit.getType() : null)
             .materialId(unit != null && unit.getMaterial() != null ? unit.getMaterial().getId() : null)
             .supplierId(unit != null && unit.getSupplier() != null ? unit.getSupplier().getId() : null)

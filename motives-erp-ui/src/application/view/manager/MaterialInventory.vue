@@ -32,7 +32,7 @@
       <template #title>
         <div class="flex items-center space-x-2">
           <app-icon :icon="Warehousing"/>
-          <span>库存管理</span>
+          <span>物料库存</span>
         </div>
       </template>
 
@@ -54,7 +54,7 @@
             <app-dict-render :dictionary="SysDictionary.InventorySource" :value="row.source"/>
           </el-table-column>
           <el-table-column v-slot="{row}" label="物料" min-width="200">
-            <material-cell v-if="row.material" :material="row.material"/>
+            <material-cell v-if="row.material" :material="row.material" show-all/>
           </el-table-column>
           <el-table-column v-slot="{row}" label="供应商" min-width="150">
             <supplier-cell v-if="row.supplier" :supplier="row.supplier"/>
@@ -159,7 +159,7 @@ const queryInventory = async (reset: boolean = false) => {
   try {
     reset && inventoryGridParams.reset();
     inventoryGrid.startLoading();
-    const result = await inventoryApi.query(inventoryGridParams.query, inventoryGrid.pagination);
+    const result = await inventoryApi.queryMaterial(inventoryGridParams.query, inventoryGrid.pagination);
     inventoryGrid.updatePage(result);
   } catch (error) {
     Notifier.messageError((error as Error).message || '查询失败');

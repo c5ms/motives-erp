@@ -31,7 +31,16 @@ public class InventoryQty {
         return inventoryQty;
     }
 
+    public static InventoryQty resetQty() {
+        var inventoryQty = new InventoryQty();
+        inventoryQty.setTotalQty(BigDecimal.ZERO);
+        inventoryQty.setAvailableQty(BigDecimal.ZERO);
+        inventoryQty.setLockedQty(BigDecimal.ZERO);
+        return inventoryQty;
+    }
+
     public boolean isEmpty() {
         return BigDecimal.ZERO.equals(this.totalQty);
     }
+
 }
