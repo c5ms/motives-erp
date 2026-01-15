@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.inventory;
 
-import com.motiveschina.erp.domain.common.partner.Factory;
 import com.motiveschina.erp.domain.production.FactoryMaterialReceiptItem;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
@@ -63,6 +62,15 @@ public class InventoryCtx {
         ctx.setMaterialScheduleId(receipt.getScheduleId());
         ctx.setFactoryMaterialReceiptId(receipt.getReceipt().getId());
         ctx.setFactoryMaterialReceiptItemId(receipt.getId());
+        return ctx;
+    }
+
+    public static InventoryCtx forward(Long bulkOrderId) {
+        var ctx = new InventoryCtx();
+        ctx.setSource(InventorySource.FORWARD);
+        ctx.setType(InventoryType.PRODUCTION_LEFTOVER);
+        ctx.setBulkOrderId(bulkOrderId);
+        //todo 考虑结转还需要复制什么过来业务ID数据？
         return ctx;
     }
 

@@ -49,8 +49,9 @@ export const SystemPages = {
   // 物流管理
   delivery_plan_mgr:           'delivery.plan.manager',
 
-  // 库存管理
-  inventory_mgr:               'inventory.manager',
+  // 物料库存
+  material_inventory_mgr:       'material.inventory',
+  garment_inventory_mgr:        'garment.inventory',
   material_inbound:             'material.inbound',
   material_outbound:            'material.outbound',
   garment_inbound:              'garment.inbound',

@@ -30,7 +30,8 @@ import MaterialPlanMgr from "@/application/view/manager/MaterialPlanMgr.vue";
 import PurchaseContractMgr from "@/application/view/manager/PurchaseContractMgr.vue";
 import UserMgr from "@/application/view/manager/UserMgr.vue";
 import DeptMgr from "@/application/view/manager/DeptMgr.vue";
-import InventoryMgr from "@/application/view/manager/InventoryMgr.vue";
+import MaterialInventory from "@/application/view/manager/MaterialInventory.vue";
+import GarmentInventory from "@/application/view/manager/GarmentInventory.vue";
 import MaterialPreparationMgr from "@/application/view/manager/MaterialPreparationMgr.vue";
 import ProductionSettlementMgr from "@/application/view/manager/ProductionSettlementMgr.vue";
 import ApprovalMgr from "@/application/view/manager/ApprovalMgr.vue";
@@ -107,10 +108,11 @@ export default createApplication({
     },
 
     {
-      label: "库存管理",
+      label: "物料库存",
       icon: markRaw(Warehousing),
       children: [
-        {label: "库存管理", name: SystemPages.inventory_mgr, path: "/InventoryMgr", component: InventoryMgr},
+        {label: "物料库存", name: SystemPages.material_inventory_mgr, path: "/MaterialInventory", component: MaterialInventory},
+        {label: "成衣库存", name: SystemPages.garment_inventory_mgr, path: "/GarmentInventory", component: GarmentInventory},
         {label: "物料入库", name: SystemPages.material_inbound, path: "/MaterialInbound", component: Todo, isDeveloping: true},
         {label: "物料出库", name: SystemPages.material_outbound, path: "/MaterialOutbound", component: Todo, isDeveloping: true},
         {label: "成衣入库", name: SystemPages.garment_inbound, path: "/GarmentInbound", component: Todo, isDeveloping: true},
