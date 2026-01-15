@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -35,7 +34,7 @@ public class Inventory {
 
     // 库存的东西是什么
     @Embedded
-    private InventoryUnit sku;
+    private InventoryUnit unit;
 
     // 在什么位置
     @Embedded
@@ -69,14 +68,15 @@ public class Inventory {
     @Column(name = "stock_out_time")
     private LocalDateTime stockOutTime;
 
-    public static Inventory create(InventoryUnit sku,
+    public static Inventory create(InventoryCtx ctx ,InventoryUnit unit,
                                    InventoryLocation location,
                                    InventoryQty quantity) {
         var inventory = new Inventory();
-        inventory.sku = sku;
+        inventory.ctx = ctx;
+        inventory.unit = unit;
         inventory.location = location;
         inventory.quantity = quantity;
-        inventory.totalValue = sku.totalPriceOf(quantity);
+        inventory.totalValue = unit.totalPriceOf(quantity);
         inventory.empty = quantity.isEmpty();
         inventory.shared = false;
         inventory.locked = false;
