@@ -24,6 +24,12 @@ public class FactoryMaterialVerifySlipItem extends AbstractDomainRoot {
     private FactoryMaterialVerifySlip factoryMaterialVerifySlip;
 
     /**
+     * 排产计划id
+     */
+    @Column(name = "schedule_id", nullable = false)
+    private Long scheduleId;
+
+    /**
      * 大货订单
      */
     @Column(name = "bulk_order_id")
@@ -49,26 +55,26 @@ public class FactoryMaterialVerifySlipItem extends AbstractDomainRoot {
     /**
      * 当前库存数量
      */
-    @Column(name = "current_stock_quantity")
-    private Integer currentStockQuantity;
+    @Column(name = "current_stock_qty")
+    private Integer currentStockQty;
 
     /**
      * 生产使用数量
      */
-    @Column(name = "production_use_quantity")
-    private Integer productionUseQuantity;
+    @Column(name = "production_use_qty")
+    private Integer productionUseQty;
 
     /**
      * 余料数量
      */
-    @Column(name = "remainder_quantity")
-    private Integer remainderQuantity;
+    @Column(name = "remainder_qty")
+    private Integer remainderQty;
 
     /**
      * 实际库存数量
      */
-    @Column(name = "actual_stock_quantity")
-    private Integer actualStockQuantity;
+    @Column(name = "actual_stock_qty")
+    private Integer actualStockQty;
 
     /**
      * 余料占比

@@ -24,6 +24,9 @@ public class FactoryMaterialReceiptItem extends AbstractDomainRoot {
     @JoinColumn(name = "receipt_id", nullable = false)
     private FactoryMaterialReceipt receipt;
 
+    /**
+     * 物料采购计划id
+     */
     @Column(name = "schedule_id", nullable = false)
     private Long scheduleId;
 
