@@ -9,6 +9,9 @@
         <app-grid-params-field label="库存状态">
           <app-dict-select v-model="inventoryGridParams.query.status" :dictionary="SysDictionary.InventoryStatus" clearable placeholder="全部"/>
         </app-grid-params-field>
+        <app-grid-params-field label="库存来源">
+          <app-dict-select v-model="inventoryGridParams.query.source" :dictionary="SysDictionary.InventorySource" clearable placeholder="全部"/>
+        </app-grid-params-field>
         <app-grid-params-field label="物料">
           <material-select v-model="inventoryGridParams.query.materialId" clearable placeholder="全部"/>
         </app-grid-params-field>
@@ -47,6 +50,9 @@
           <el-table-column label="库存状态" width="100" v-slot="{row}">
             <app-dict-render :dictionary="SysDictionary.InventoryStatus" :value="row.status"/>
           </el-table-column>
+          <el-table-column label="库存来源" width="100" v-slot="{row}">
+            <app-dict-render :dictionary="SysDictionary.InventorySource" :value="row.source"/>
+          </el-table-column>
           <el-table-column v-slot="{row}" label="物料" min-width="200">
             <material-cell v-if="row.material" :material="row.material"/>
           </el-table-column>
@@ -62,14 +68,6 @@
               <div v-if="row.locationType === 'SUPPLIER' && row.locationSupplier">
                 <span class="text-gray-500">供应商:</span>
                 <supplier-cell :supplier="row.locationSupplier"/>
-              </div>
-              <div v-if="row.locationType === 'WAREHOUSE'">
-                <span class="text-gray-500">仓库ID:</span>
-                <span>{{ row.warehouseId }}</span>
-              </div>
-              <div v-if="row.locationType === 'DEPARTMENT'">
-                <span class="text-gray-500">部门ID:</span>
-                <span>{{ row.departmentId }}</span>
               </div>
             </div>
           </el-table-column>
@@ -102,7 +100,9 @@
           <el-table-column label="状态" width="120" v-slot="{row}">
             <div class="space-y-1">
               <app-tag v-if="row.locked" type="warning">已锁定</app-tag>
+              <app-tag v-else type="warning" >未锁定</app-tag>
               <app-tag v-if="row.shared" type="success">共享</app-tag>
+              <app-tag v-else type="success" >不共享</app-tag>
               <app-tag v-if="row.empty" type="info">空</app-tag>
             </div>
           </el-table-column>

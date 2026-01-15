@@ -7,8 +7,7 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum InventoryType implements DomainEnum {
-    GARMENT,
-    SAMPLE,
+
     MATERIAL;
 
 }

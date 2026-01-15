@@ -25,22 +25,16 @@ public class InventorySku {
     @JoinColumn(name = "unit_supplier_id")
     private Supplier supplier;
 
-
-
     // 单件价值
     @Column(name = "unit_price", nullable = false)
     private BigDecimal unitPrice;
 
     public static InventorySku materialForBulkOrder(Material material,
-                                                    BigDecimal unitPrice,
-                                                    Long bulkOrderId,
-                                                    Long purchaseContractId) {
+                                                    BigDecimal unitPrice) {
        var inventoryUnit = new InventorySku();
        inventoryUnit.setType(InventoryType.MATERIAL);
        inventoryUnit.setMaterial(material);
        inventoryUnit.setSupplier(material.getSupplier());
-       inventoryUnit.setBulkOrderId(bulkOrderId);
-       inventoryUnit.setPurchaseContractId(purchaseContractId);
        inventoryUnit.setUnitPrice(unitPrice);
        return inventoryUnit;
     }
