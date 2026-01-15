@@ -63,8 +63,8 @@ public class FactoryMaterialReturnItem extends AbstractDomainRoot {
         var item = new FactoryMaterialReturnItem();
         item.factoryMaterialReturn = factoryMaterialReturn;
         item.inventoryId = inventory.getId();
-        item.material = inventory.getSku() != null ? inventory.getSku().getMaterial() : null;
-        item.supplier = inventory.getSku() != null ? inventory.getSku().getSupplier() : null;
+        item.material = inventory.getUnit() != null ? inventory.getUnit().getMaterial() : null;
+        item.supplier = inventory.getUnit() != null ? inventory.getUnit().getSupplier() : null;
         item.currentStockQty = inventory.getQuantity() != null && inventory.getQuantity().getAvailableQty() != null
             ? inventory.getQuantity().getAvailableQty().intValue() : null;
         item.actualStockQty = item.currentStockQty;
