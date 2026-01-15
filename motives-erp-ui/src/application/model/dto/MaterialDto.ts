@@ -6,7 +6,9 @@ export default interface MaterialDto {
   id?: number;
   name?: string;
   category?: string;
-  type?: string;
+  type?: number;
+  path: string;
+  nature?: string;
   supplierId?: number;
   supplierMaterialNo?: string;
   internalMaterialNo?: string;

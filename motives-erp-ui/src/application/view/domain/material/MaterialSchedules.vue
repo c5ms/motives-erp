@@ -1,24 +1,21 @@
 <template>
-  <app-panel title="采购计划" :icon="List" :isLoading="isLoading">
+  <app-panel :icon="List" :isLoading="isLoading" title="采购计划">
     <template #buttons>
-      <el-button :icon="Refresh" :loading="isLoading" @click="querySchedules()" type="primary"/>
+      <el-button :icon="Refresh" :loading="isLoading" type="primary" @click="querySchedules()"/>
     </template>
-    <el-table row-key="id" border :data="schedules" highlight-current-row show-overflow-tooltip cell-class-name="app-rich-cell">
-      <el-table-column label="#" prop="id" width="60" align="center"/>
-      <el-table-column label="供应商" min-width="200" prop="supplier" v-slot="{row}">
+    <el-table :data="schedules" border cell-class-name="app-rich-cell" highlight-current-row row-key="id" show-overflow-tooltip>
+      <el-table-column align="center" label="#" prop="id" width="60"/>
+      <el-table-column v-slot="{row}" label="供应商" min-width="200" prop="supplier">
         <supplier-cell v-if="row.supplier" :supplier="row.supplier"/>
       </el-table-column>
       <el-table-column v-slot="{row}" label="物料" min-width="300">
-        <div class="grid grid-cols-2">
-          <material-cell :material="row.material" show-header show-color show-spec />
-          <material-cell :material="row.material" show-supplier-material-no show-price show-composition/>
-        </div>
+        <material-cell :columns="2" :material="row.material" show-main/>
       </el-table-column>
-      <el-table-column label="收料厂" min-width="200" prop="receiveFactory" v-slot="{row}">
+      <el-table-column v-slot="{row}" label="收料厂" min-width="200" prop="receiveFactory">
         <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory"/>
         <span class="text-xs text-gray-500">{{ row.deliveryDate }}</span>
       </el-table-column>
-      <el-table-column label="数量/价格" width="180" v-slot="{row}">
+      <el-table-column v-slot="{row}" label="数量/价格" width="180">
         <div>
           <div class="font-semibold">
             {{ utils.formatter.number(row.scheduleQty, {digits: 2}) || '' }}
@@ -39,28 +36,28 @@
         </div>
       </el-table-column>
       <el-table-column v-slot="{row}" label="合同" min-width="150">
-        <purchase-contract-cell :contract="row.contract" v-if="row.contract"/>
+        <purchase-contract-cell v-if="row.contract" :contract="row.contract"/>
         <div v-else CLASS="text-gray-500">未做合同</div>
       </el-table-column>
-      <el-table-column label="备注" min-width="150" align="left" prop="remark" v-slot="{row}">
+      <el-table-column v-slot="{row}" align="left" label="备注" min-width="150" prop="remark">
         <span class="text-gray-600">{{ row.remark || '-' }}</span>
       </el-table-column>
-      <el-table-column label="操作" width="100" align="center" fixed="right">
+      <el-table-column align="center" fixed="right" label="操作" width="100">
         <template #default="{row}">
           <el-button-group>
-            <el-button type="primary" :icon="Edit" @click="handleEdit(row)" :disabled="isContracted(row.status) || plan.isCompleted" v-if="!isContracted(row.status) && !plan.isCompleted"/>
-            <el-button type="success" :icon="Copy" @click="handleCopy(row)" :disabled="plan.isCompleted" v-if="!plan.isCompleted"/>
-            <el-button type="danger" :icon="Delete" @click="handleDelete(row)" :disabled="isContracted(row.status) || plan.isCompleted" v-if="!isContracted(row.status) && !plan.isCompleted"/>
+            <el-button v-if="!isContracted(row.status) && !plan.isCompleted" :disabled="isContracted(row.status) || plan.isCompleted" :icon="Edit" type="primary" @click="handleEdit(row)"/>
+            <el-button v-if="!plan.isCompleted" :disabled="plan.isCompleted" :icon="Copy" type="success" @click="handleCopy(row)"/>
+            <el-button v-if="!isContracted(row.status) && !plan.isCompleted" :disabled="isContracted(row.status) || plan.isCompleted" :icon="Delete" type="danger" @click="handleDelete(row)"/>
           </el-button-group>
         </template>
       </el-table-column>
     </el-table>
   </app-panel>
 
-  <material-schedule-editor :plan="plan" :editor="scheduleEditor" @saved="handleSaved"/>
+  <material-schedule-editor :editor="scheduleEditor" :plan="plan" @saved="handleSaved"/>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {Copy, Delete, Edit, List, Refresh} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import materialScheduleApi from "@/application/api/materialScheduleApi.ts";
@@ -71,10 +68,7 @@ import Notifier from "@/framework/util/Notifier.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import materialPlanApi from "@/application/api/materialPlanApi.ts";
 import utils from "@/framework/util/Utils.ts";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
-import PurchaseContractLink from "@/application/view/support/link/PurchaseContractLink.vue";
 import MaterialScheduleStatus from "@/application/model/enums/MaterialScheduleStatus.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 import MaterialScheduleEditor from "@/application/view/domain/material/MaterialScheduleEditor.vue";

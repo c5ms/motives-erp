@@ -17,16 +17,16 @@
       </template>
 
       <template #data>
-        <el-table :data="productionSettlementGrid.rows" border cell-class-name="bg-blue-100" height="100%" highlight-current-row  row-key="id" show-overflow-tooltip style="width: 100%" @current-change="handleRowChange">
+        <el-table :data="productionSettlementGrid.rows" border cell-class-name="bg-blue-100" height="100%" highlight-current-row row-key="id" show-overflow-tooltip style="width: 100%" @current-change="handleRowChange">
           <el-table-column v-slot="{row}" type="expand" width="50">
             <div class="p-3 bg-blue-50">
               <production-settlement-item-list :key="row.id"
-                                             :currency="row.currency"
-                                             :orders="row.orders || []"
-                                             :settlement-id="row.id"
-                                             :settlement-status="row.status"
-                                             @saved="queryProductionSettlement"
-                                             @view-order="handleViewOrder"/>
+                                               :currency="row.currency"
+                                               :orders="row.orders || []"
+                                               :settlement-id="row.id"
+                                               :settlement-status="row.status"
+                                               @saved="queryProductionSettlement"
+                                               @view-order="handleViewOrder"/>
             </div>
           </el-table-column>
           <el-table-column label="加工合同号" prop="productionContractNo" width="140"/>

@@ -4,8 +4,8 @@
   </div>
 </template>
 
-<script setup lang="ts">
-import {ref, watch, onMounted, onUnmounted, nextTick} from "vue";
+<script lang="ts" setup>
+import {nextTick, onMounted, onUnmounted, ref, watch} from "vue";
 import * as echarts from "echarts";
 import type ProductionReportDto from "@/application/model/dto/ProductionReportDto.ts";
 
@@ -27,7 +27,7 @@ const updateChart = () => {
       return;
     }
   }
-  const dateMap = new Map<string, {online: number, offline: number}>();
+  const dateMap = new Map<string, { online: number, offline: number }>();
   props.reports.forEach(report => {
     if (report.reportDate) {
       const date = report.reportDate;
@@ -146,7 +146,7 @@ onMounted(() => {
   nextTick(() => {
     if (chartRef.value && !chartInstance) {
       window.addEventListener('resize', handleChartResize);
-      
+
       if (ResizeObserver && chartRef.value) {
         resizeObserver = new ResizeObserver(() => {
           if (!chartInstance && chartRef.value) {
@@ -160,7 +160,7 @@ onMounted(() => {
         });
         resizeObserver.observe(chartRef.value);
       }
-      
+
       updateChart();
     }
   });

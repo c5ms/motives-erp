@@ -156,10 +156,8 @@ public class BulkBudgetService {
             if (dto.getMaterialId() != null) {
                 var material = materialRepository.require(dto.getMaterialId());
                 bulkBudgetMaterial.setMaterial(material);
-                bulkBudgetMaterial.setType(material.getType());
             } else {
                 bulkBudgetMaterial.setMaterial(null);
-                bulkBudgetMaterial.setType(dto.getType());
             }
 
             bulkBudgetMaterial.setCategory(dto.getCategory());

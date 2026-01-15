@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 
 import {computed, nextTick, useTemplateRef} from "vue";
 import utils from "@/framework/util/Utils.ts";
@@ -87,25 +87,25 @@ const formattedDisplay = computed(() => {
 </script>
 
 <template>
-  <div @dblclick="handleDblCLick" class="space-x-1 w-full">
+  <div class="space-x-1 w-full" @dblclick="handleDblCLick">
     <div v-if="showInput" class="flex">
-      <input class="app-inline-editor min-h-full px-1 w-full"
+      <input v-if="(props.type==='text'||props.type==='number') && !$slots.input"
              ref="input"
              :disabled="props.disabled"
-             :value="props.display != null ? props.display : (props.modelValue != null ? String(props.modelValue) : '')"
-             @input="e=>{handleInput((e.target as HTMLInputElement)?.value!)}"
-             @change="handleChange"
-             v-if="(props.type==='text'||props.type==='number') && !$slots.input"
+             :step="step"
              :type="props.type"
-             :step="step"/>
-      <textarea class="app-inline-editor min-h-full px-1 w-full"
+             :value="props.display != null ? props.display : (props.modelValue != null ? String(props.modelValue) : '')"
+             class="app-inline-editor min-h-full px-1 w-full"
+             @change="handleChange"
+             @input="e=>{handleInput((e.target as HTMLInputElement)?.value!)}"/>
+      <textarea v-if="props.type==='textarea' && !$slots.input"
                 ref="input"
-                :rows="rows"
                 :disabled="props.disabled"
+                :rows="rows"
                 :value="props.display||props.modelValue"
-                @input="e=>{handleInput((e.target as HTMLInputElement)?.value!)}"
+                class="app-inline-editor min-h-full px-1 w-full"
                 @change="handleChange"
-                v-if="props.type==='textarea' && !$slots.input"/>
+                @input="e=>{handleInput((e.target as HTMLInputElement)?.value!)}"/>
       <slot name="input"/>
       <div class="ml-1">
         <slot name="suffix"> {{ suffix }}</slot>
@@ -113,10 +113,10 @@ const formattedDisplay = computed(() => {
     </div>
 
     <div v-if="!showInput"
+         :class="{'border border-gray-100 bg-gray-50 px-1':props.border,'is-disabled': props.disabled}"
          :title="formattedDisplay"
-         class="app-inline-editor-display "
-         :class="{'border border-gray-100 bg-gray-50 px-1':props.border,'is-disabled': props.disabled}">
-      <slot name="display" v-if="$slots.display"/>
+         class="app-inline-editor-display ">
+      <slot v-if="$slots.display" name="display"/>
       <span v-else>{{ formattedDisplay || '-' }}
         <slot name="suffix"> {{ suffix }}</slot>
       </span>
@@ -142,7 +142,7 @@ const formattedDisplay = computed(() => {
 }
 
 .app-inline-editor-display {
-  @apply  grow size-full ;
+  @apply grow size-full ;
 
   &.is-disabled {
     @apply line-through text-gray-300;

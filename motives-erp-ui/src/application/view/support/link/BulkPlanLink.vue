@@ -1,10 +1,10 @@
 <template>
   <el-link type="primary" @click="handleOpenPlan">
-    <slot>{{ display||no }}</slot>
+    <slot>{{ display || no }}</slot>
   </el-link>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {useRouter} from "vue-router";
 import {SystemPages} from "@/application/common/const.ts";
 

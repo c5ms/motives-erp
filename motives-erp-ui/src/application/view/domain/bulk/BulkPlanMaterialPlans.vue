@@ -5,36 +5,36 @@
         <span>物料需求</span>
       </div>
     </template>
-    <el-table :data="materialPlans" border empty-text="暂无物料计划"  row-key="id" show-overflow-tooltip>
-      <el-table-column type="expand" width="50" v-slot="{row}">
+    <el-table :data="materialPlans" border empty-text="暂无物料计划" row-key="id" show-overflow-tooltip>
+      <el-table-column v-slot="{row}" type="expand" width="50">
         <div class="p-4 pl-12 bg-sky-100">
-          <el-table :data="row.items || []" border  empty-text="该计划为空">
-            <el-table-column label="订单项" width="300" v-slot="{row: item}">
+          <el-table :data="row.items || []" border empty-text="该计划为空">
+            <el-table-column v-slot="{row: item}" label="订单项" width="300">
               <div v-if="item.bulkOrderItem" class="space-x-1 flex flex-wrap">
                 <span class="text-blue-600">{{ item.bulkOrderItem.color || '-' }}</span>
                 <span>/</span>
                 <span class="text-green-600">{{ item.bulkOrderItem.size || '-' }}</span>
                 <span class="text-gray-400">×</span>
                 <span class="font-semibold">{{ item.bulkOrderItem.totalQuantity || 0 }}</span>
-                <app-dict-render v-if="row.bulkOrder?.unit" :dictionary="bizDictionary.GarmentUnit" :value="row.bulkOrder.unit" plain class="ml-1"/>
+                <app-dict-render v-if="row.bulkOrder?.unit" :dictionary="bizDictionary.GarmentUnit" :value="row.bulkOrder.unit" class="ml-1" plain/>
               </div>
             </el-table-column>
-            <el-table-column label="订单数量" prop="bulkOrderItem.totalQuantity" width="100" :formatter="appGridFormatter.number(2)"/>
-            <el-table-column label="单用量" prop="materialConsumption" width="60" :formatter="appGridFormatter.number(2)"/>
-            <el-table-column label="损耗率" prop="materialLossRate" width="60" :formatter="appGridFormatter.suffix('%')"/>
-            <el-table-column label="需求数量" prop="demandQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
+            <el-table-column :formatter="appGridFormatter.number(2)" label="订单数量" prop="bulkOrderItem.totalQuantity" width="100"/>
+            <el-table-column :formatter="appGridFormatter.number(2)" label="单用量" prop="materialConsumption" width="60"/>
+            <el-table-column :formatter="appGridFormatter.suffix('%')" label="损耗率" prop="materialLossRate" width="60"/>
+            <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="需求数量" prop="demandQty" width="100"/>
           </el-table>
         </div>
       </el-table-column>
       <el-table-column label="#" prop="id" width="60"/>
-      <el-table-column label="订单编号" width="120" v-slot="{row}">
+      <el-table-column v-slot="{row}" label="订单编号" width="120">
         <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
       </el-table-column>
-      <el-table-column label="客户订单号" prop="bulkOrder.customerOrderNo" width="120" v-slot="{row}">
+      <el-table-column v-slot="{row}" label="客户订单号" prop="bulkOrder.customerOrderNo" width="120">
         <span>{{ row.bulkOrder?.customerOrderNo }}{{ row.bulkOrder?.customerOrderItemNo ? '-' + row.bulkOrder.customerOrderItemNo : '' }}</span>
       </el-table-column>
-      <el-table-column label="订单数量" prop="bulkOrder.totalQuantity" width="90" :formatter="appGridFormatter.number(2)"/>
-      <el-table-column label="物料" min-width="200" v-slot="{row}">
+      <el-table-column :formatter="appGridFormatter.number(2)" label="订单数量" prop="bulkOrder.totalQuantity" width="90"/>
+      <el-table-column v-slot="{row}" label="物料" min-width="200">
         <div class="flex items-center space-x-2">
           <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="row.material?.category" plain/>
           <span class="font-semibold">{{ row.material?.name }}</span>
@@ -42,13 +42,13 @@
           <span v-if="row.material?.specification" class="text-xs text-gray-500">规格: {{ row.material.specification }}</span>
         </div>
       </el-table-column>
-      <el-table-column label="采购进度" prop="acquiredQty" width="160" align="right" :formatter="appGridFormatter.number(2)" v-slot="{row}">
-        <progress-line :value="(row.transferQty||0)+(row.purchaseQty||0)" :total="row.demandQty" warning-if-overflow/>
+      <el-table-column v-slot="{row}" :formatter="appGridFormatter.number(2)" align="right" label="采购进度" prop="acquiredQty" width="160">
+        <progress-line :total="row.demandQty" :value="(row.transferQty||0)+(row.purchaseQty||0)" warning-if-overflow/>
       </el-table-column>
-      <el-table-column label="未采数量" prop="pendingQty" width="90" align="right" :formatter="appGridFormatter.number(2)"/>
-      <el-table-column label="转换比率" prop="material.conversionRate" width="90" align="right" :formatter="appGridFormatter.number(2)"/>
-      <el-table-column label="采购单位" prop="material.purchaseUnit" align="center" width="80" :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit,true)"/>
-      <el-table-column label="采购完成" width="100" align="center" v-slot="{row}">
+      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="未采数量" prop="pendingQty" width="90"/>
+      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="转换比率" prop="material.conversionRate" width="90"/>
+      <el-table-column :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit,true)" align="center" label="采购单位" prop="material.purchaseUnit" width="80"/>
+      <el-table-column v-slot="{row}" align="center" label="采购完成" width="100">
         <app-tag v-if="row.isCompleted" type="success">已完成</app-tag>
         <app-tag v-if="!row.isCompleted" type="primary">未完成</app-tag>
       </el-table-column>
@@ -56,7 +56,7 @@
   </app-panel>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {List} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";

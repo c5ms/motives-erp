@@ -1,22 +1,22 @@
 <template>
   <el-select v-model="input"
-             filterable
-             clearable
-             placeholder="请选择供应商"
              :disabled="disabled"
-             :loading="loading"
-             @change="onSelect"
-             @focus="load()"
-             default-first-option
              :empty-values="[null, undefined]"
-             :value-on-clear="null">
+             :loading="loading"
+             :value-on-clear="null"
+             clearable
+             default-first-option
+             filterable
+             placeholder="请选择供应商"
+             @change="onSelect"
+             @focus="load()">
     <template #header>
-      <el-button type="primary" :icon="Refresh" @click="load(true)">刷新</el-button>
+      <el-button :icon="Refresh" type="primary" @click="load(true)">刷新</el-button>
     </template>
     <el-option v-for="item in items"
                :key="item.id"
-               :value="item.id"
-               :label="item.shortName">
+               :label="item.shortName"
+               :value="item.id">
       <div class="flex justify-between">
         <span>{{ item.name }}</span>
         <span v-if="item.shortName" class="text-gray-400">({{ item.shortName }})</span>
@@ -25,7 +25,7 @@
   </el-select>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import useSupplierList from "@/application/view/support/select/store/SupplierList.ts"
 import {onMounted} from "vue";
 import {Refresh} from "@icon-park/vue-next";

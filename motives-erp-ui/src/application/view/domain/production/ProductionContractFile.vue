@@ -1,14 +1,14 @@
 <template>
-  <div class="flex space-x-2" v-if="contractDetail.isReady">
-    <app-panel title="合同条款" class="flex-2">
+  <div v-if="contractDetail.isReady" class="flex space-x-2">
+    <app-panel class="flex-2" title="合同条款">
       <template #buttons>
         <el-button-group>
-          <el-button type="primary" :icon="Save" @click="handleSaveContract()" v-if="contractDetail.isEditing" :loading="contractDetail.isWriting">保存</el-button>
-          <el-button type="primary" :icon="Edit" @click="contractDetail.startEdit()" v-if="permissions.canStartEdit()" :loading="contractDetail.isWriting">修改</el-button>
-          <el-button type="primary" :icon="Back" @click="contractDetail.cancelEdit()" v-if="contractDetail.isEditing" :loading="contractDetail.isWriting">取消</el-button>
+          <el-button v-if="contractDetail.isEditing" :icon="Save" :loading="contractDetail.isWriting" type="primary" @click="handleSaveContract()">保存</el-button>
+          <el-button v-if="permissions.canStartEdit()" :icon="Edit" :loading="contractDetail.isWriting" type="primary" @click="contractDetail.startEdit()">修改</el-button>
+          <el-button v-if="contractDetail.isEditing" :icon="Back" :loading="contractDetail.isWriting" type="primary" @click="contractDetail.cancelEdit()">取消</el-button>
         </el-button-group>
       </template>
-      <el-form ref="contractForm" :model="contractDetail.data" label-width="6em" class="pr-4">
+      <el-form ref="contractForm" :model="contractDetail.data" class="pr-4" label-width="6em">
         <el-form-item label="合同条款" prop="clauseId">
           <clause-select v-if="contractDetail.isEditing"
                          v-model="contractDetail.data.clauseId"
@@ -17,7 +17,7 @@
           <span v-else>{{ contractDetail.data.clause?.name || '-' }}</span>
         </el-form-item>
         <el-form-item label="" prop="clauseContent">
-          <div class="h-156 w-full" v-if="contractDetail.isEditing">
+          <div v-if="contractDetail.isEditing" class="h-156 w-full">
             <rich-text-editor v-model="contractDetail.data.clauseContent"/>
           </div>
           <div v-else class="h-auto border border-gray-200 w-full rounded bg-gray-50 overflow-auto p-2">
@@ -26,11 +26,11 @@
         </el-form-item>
       </el-form>
     </app-panel>
-    <app-panel title="合同文件" class="flex-3">
+    <app-panel class="flex-3" title="合同文件">
       <template #buttons>
         <el-button-group>
-          <el-button type="primary" :loading="regenerating" @click="handleRegenerateContract" :disabled="!contract.id || !permissions.regenerate()">生成</el-button>
-          <el-button type="primary" @click="handlePrint" :disabled="!hasContract">打印</el-button>
+          <el-button :disabled="!contract.id || !permissions.regenerate()" :loading="regenerating" type="primary" @click="handleRegenerateContract">生成</el-button>
+          <el-button :disabled="!hasContract" type="primary" @click="handlePrint">打印</el-button>
         </el-button-group>
       </template>
       <div v-if="hasContract">
@@ -45,7 +45,7 @@
   </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {computed, ref, useTemplateRef, watch} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import {Back, Edit, Save} from "@icon-park/vue-next";

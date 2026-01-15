@@ -5,10 +5,10 @@
     </div>
     <div class="flex-1 relative h-6 bg-gray-200 rounded overflow-hidden">
       <div
-        class="absolute left-0 top-0 h-full transition-all duration-300"
         :class="progressColorClass"
-        :style="{ width: `${Math.min(percentage, 100)}%` }"/>
-      <div class="absolute inset-0 flex items-center justify-between px-2 text-xs z-10 " :class="textColorClass">
+        :style="{ width: `${Math.min(percentage, 100)}%` }"
+        class="absolute left-0 top-0 h-full transition-all duration-300"/>
+      <div :class="textColorClass" class="absolute inset-0 flex items-center justify-between px-2 text-xs z-10 ">
         <span v-if="showOverflowWarning" class="font-semibold">
           +{{ formatOverflowRatio(overflowRatio) }}
         </span>
@@ -18,7 +18,7 @@
   </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {computed} from "vue";
 import utils from "@/framework/util/Utils.ts";
 
@@ -41,14 +41,14 @@ const percentage = computed(() => {
 });
 
 const isOverflow = computed(() => {
-  if(props.total<=0 && props.value>0){
+  if (props.total <= 0 && props.value > 0) {
     return true;
   }
   return props.total > 0 && props.value > props.total;
 });
 
 const overflowRatio = computed(() => {
-  if(props.total<=0 && props.value>0){
+  if (props.total <= 0 && props.value > 0) {
     return 100;
   }
   if (!isOverflow.value || props.total <= 0) return 0;
@@ -95,7 +95,7 @@ const formatNumber = (num: number) => {
   return utils.formatter.number(num);
 };
 
-const formatOverflowRatio=(num: number) => {
+const formatOverflowRatio = (num: number) => {
   return `${utils.formatter.number(num)}%`;
 };
 

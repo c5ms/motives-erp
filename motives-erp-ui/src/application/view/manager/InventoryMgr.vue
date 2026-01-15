@@ -9,11 +9,9 @@
         <app-grid-params-field label="库存状态">
           <app-dict-select v-model="inventoryGridParams.query.status" :dictionary="SysDictionary.InventoryStatus" clearable placeholder="全部"/>
         </app-grid-params-field>
-        <app-grid-params-field label="物料">
-          <material-select v-model="inventoryGridParams.query.materialId" clearable placeholder="全部"/>
-        </app-grid-params-field>
+
         <app-grid-params-field label="供应商">
-          <supplier-select v-model="inventoryGridParams.query.supplierId" clearable placeholder="全部"/>
+          <supplier-select-v2 v-model="inventoryGridParams.query.supplierId" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="工厂">
           <factory-select v-model="inventoryGridParams.query.factoryId" clearable placeholder="全部"/>
@@ -39,12 +37,12 @@
       </template>
 
       <template #data>
-        <el-table height="100%" highlight-current-row :data="inventoryGrid.rows" border row-key="id">
+        <el-table :data="inventoryGrid.rows" border height="100%" highlight-current-row row-key="id">
           <el-table-column align="center" label="ID" prop="id" width="60"/>
-          <el-table-column label="库存类型" width="100" v-slot="{row}">
+          <el-table-column v-slot="{row}" label="库存类型" width="100">
             <app-dict-render :dictionary="SysDictionary.InventoryType" :value="row.type"/>
           </el-table-column>
-          <el-table-column label="库存状态" width="100" v-slot="{row}">
+          <el-table-column v-slot="{row}" label="库存状态" width="100">
             <app-dict-render :dictionary="SysDictionary.InventoryStatus" :value="row.status"/>
           </el-table-column>
           <el-table-column v-slot="{row}" label="物料" min-width="200">
@@ -73,7 +71,7 @@
               </div>
             </div>
           </el-table-column>
-          <el-table-column label="数量信息" width="200" v-slot="{row}">
+          <el-table-column v-slot="{row}" label="数量信息" width="200">
             <div class="space-y-1 text-sm">
               <div class="flex justify-between">
                 <span class="text-gray-500">总数量:</span>
@@ -89,17 +87,17 @@
               </div>
             </div>
           </el-table-column>
-          <el-table-column label="单价" prop="unitPrice" width="100" align="right">
+          <el-table-column align="right" label="单价" prop="unitPrice" width="100">
             <template #default="{row}">
               {{ formatMoney(row.unitPrice) }}
             </template>
           </el-table-column>
-          <el-table-column label="总价值" prop="totalValue" width="120" align="right">
+          <el-table-column align="right" label="总价值" prop="totalValue" width="120">
             <template #default="{row}">
               {{ formatMoney(row.totalValue) }}
             </template>
           </el-table-column>
-          <el-table-column label="状态" width="120" v-slot="{row}">
+          <el-table-column v-slot="{row}" label="状态" width="120">
             <div class="space-y-1">
               <app-tag v-if="row.locked" type="warning">已锁定</app-tag>
               <app-tag v-if="row.shared" type="success">共享</app-tag>
@@ -137,8 +135,6 @@ import AppIcon from "@/framework/component/AppIcon.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import AppTag from "@/framework/component/AppTag.vue";
-import MaterialSelect from "@/application/view/support/select/MaterialSelect.vue";
-import SupplierSelect from "@/application/view/support/select/SupplierSelect.vue";
 import FactorySelect from "@/application/view/support/select/FactorySelect.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
@@ -146,6 +142,7 @@ import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import {SystemFormats} from "@/application/common/const.ts";
+import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 
 const inventoryGrid = useDataGrid<InventoryDto>();
 const inventoryGridParams = useDataGridParams<InventoryQuery>({});

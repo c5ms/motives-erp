@@ -1,26 +1,26 @@
 <template>
-  <app-panel title="扣补款明细" :icon="TableFile">
-    <div  class="relative inline-block" >
+  <app-panel :icon="TableFile" title="扣补款明细">
+    <div class="relative inline-block">
       <el-table :data="items"
+                :summary-method="summaryMethod"
                 border
                 empty-text="暂无扣补款明细"
                 show-summary
-                :summary-method="summaryMethod"
-                >
-        <el-table-column label="费用类型" prop="name" width="200" align="center" v-slot="{row}">
+      >
+        <el-table-column v-slot="{row}" align="center" label="费用类型" prop="name" width="200">
           <app-dict-render :dictionary="bizDictionary.FeeType" :value="row.name"/>
         </el-table-column>
-        <el-table-column label="扣补款类型" prop="type" width="200" align="center" v-slot="{row}">
+        <el-table-column v-slot="{row}" align="center" label="扣补款类型" prop="type" width="200">
           <app-dict-render :dictionary="SysDictionary.SettlementOrderFeeDetailType" :value="row.type"/>
         </el-table-column>
-        <el-table-column label="费用" prop="fee" width="200" align="right" v-slot="{row}">
+        <el-table-column v-slot="{row}" align="right" label="费用" prop="fee" width="200">
           <span :style="{color: row.type === SettlementOrderFeeDetailType.DEDUCTION.name ? 'red' : row.type === SettlementOrderFeeDetailType.ADDITION.name ? 'green' : 'blue'}">
             <span v-if="row.type === SettlementOrderFeeDetailType.DEDUCTION.name">-</span>
             <span v-else-if="row.type === SettlementOrderFeeDetailType.ADDITION.name">+</span>
-            {{row.fee != null ? utils.formatter.money(Math.abs(row.fee || 0), {currency: settlement.currency}) : '-'}}
+            {{ row.fee != null ? utils.formatter.money(Math.abs(row.fee || 0), {currency: settlement.currency}) : '-' }}
           </span>
         </el-table-column>
-        <el-table-column label="备注" prop="remark" header-align="center" width="450" v-slot="{row}">
+        <el-table-column v-slot="{row}" header-align="center" label="备注" prop="remark" width="450">
           <span>{{ row.remark || '-' }}</span>
         </el-table-column>
       </el-table>
@@ -28,8 +28,8 @@
   </app-panel>
 </template>
 
-<script setup lang="ts">
-import {toRefs, watch, ref} from "vue";
+<script lang="ts" setup>
+import {ref, toRefs, watch} from "vue";
 import {TableFile} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type ProductionSettlementDto from "@/application/model/dto/ProductionSettlementDto";

@@ -1,7 +1,6 @@
 import {ref} from "vue";
 import clauseApi from "@/application/api/clauseApi.ts";
 import type ClauseDto from "@/application/model/dto/ClauseDto.ts";
-import ClauseType from "@/application/model/enums/ClauseType.ts";
 import ClauseStatus from "@/application/model/enums/ClauseStatus.ts";
 import type {PageResult} from "@/framework/util/useApiClient.ts";
 import {useThrottleFn} from "@vueuse/core";

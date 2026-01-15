@@ -12,6 +12,6 @@ export default interface SupplierQuery {
   nature?: string;
   isGrsCertification?: boolean;
   isOversea?: boolean;
-  status?: SysDictionary.PartnerStatus;
+  status?: string;
 }
 

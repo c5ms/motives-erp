@@ -1,70 +1,64 @@
 <template>
-  <app-panel title="备料明细" :icon="List">
+  <app-panel :icon="List" title="备料明细">
     <template #buttons>
       <div class="space-x-1 inline-block">
         <el-button-group>
-          <el-button type="primary" :loading="loading.isLoading" :icon="Save" @click="saveAll()" v-if="isAnyEditing" :disabled="!MaterialPreparationService.canEdit(preparation)">保存全部</el-button>
-          <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消修改</el-button>
+          <el-button v-if="isAnyEditing" :disabled="!MaterialPreparationService.canEdit(preparation)" :icon="Save" :loading="loading.isLoading" type="primary" @click="saveAll()">保存全部</el-button>
+          <el-button v-if="isAnyEditing" :icon="Back" :loading="loading.isLoading" type="primary" @click="cancelEdit()">取消修改</el-button>
         </el-button-group>
-        <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="handleAddItem()" :disabled="!MaterialPreparationService.canEdit(preparation)">添加</el-button>
+        <el-button :disabled="!MaterialPreparationService.canEdit(preparation)" :icon="Plus" :loading="loading.isLoading" type="primary" @click="handleAddItem()">添加</el-button>
       </div>
     </template>
-    <el-table :data="editableItems"
-              border
-              empty-text="暂无明细"
+    <el-table v-loading="loading.isLoading"
+              :data="editableItems"
               :row-class-name="getRowClass"
-              @row-dblclick="(row:EditableItem<MaterialPreparationItemDto>)=>{ handleStartEdit(row)}"
-
+              border
               cell-class-name="app-rich-cell"
-              v-loading="loading.isLoading">
-      <el-table-column label="#" width="60" prop="item.id" :formatter="appGridFormatter.onEmpty('新')" fixed="left" v-slot="{row}">
+
+              empty-text="暂无明细"
+              @row-dblclick="(row:EditableItem<MaterialPreparationItemDto>)=>{ handleStartEdit(row)}">
+      <el-table-column v-slot="{row}" :formatter="appGridFormatter.onEmpty('新')" fixed="left" label="#" prop="item.id" width="60">
         <span>{{ row.item.id }}</span>
       </el-table-column>
-      <el-table-column label="物料" min-width="250" v-slot="{row}" fixed="left">
+      <el-table-column v-slot="{row}" fixed="left" label="物料" min-width="250">
         <material-cell v-model:material="row.item.material"
                        v-model:materialId="row.item.materialId"
-                       show-id
-                       show-header
-                       show-composition
-                       show-supplier-material-no
-                       show-price
-                       show-color
-                       show-spec
-                       border
-                       :filterCategory="preparation.category"
                        :editable="row.isEditing && MaterialPreparationService.canEdit(preparation)"
+                       :filterCategory="preparation.category"
                        :useQuickSelect="row.isEditing && MaterialPreparationService.canEdit(preparation)"
+                       border
+                       show-main
                        @select="(mat: MaterialDto)=>handleSelectMat(row, mat)"/>
       </el-table-column>
-      <el-table-column label="供应商" min-width="200" v-slot="{row}">
+      <el-table-column v-slot="{row}" label="供应商" min-width="200">
         <supplier-cell :supplier="row.item.supplier"/>
       </el-table-column>
-      <el-table-column label="数量" width="150" v-slot="{row}">
-        <inline-editor :is-editing="row.isEditing && MaterialPreparationService.canEdit(preparation)"
+      <el-table-column v-slot="{row}" label="数量" width="150">
+        <inline-editor v-model="row.item.quantity"
+                       :is-editing="row.isEditing && MaterialPreparationService.canEdit(preparation)"
+                       :precision="2"
                        type="number"
-                       v-model="row.item.quantity"
-                       @change="markChanged(row)"
-                       :precision="2"/>
-      </el-table-column>
-      <el-table-column label="备注" min-width="200" v-slot="{row}">
-        <inline-editor :is-editing="row.isEditing && MaterialPreparationService.canEdit(preparation)"
-                       type="textarea"
-                       v-model="row.item.remark"
                        @change="markChanged(row)"/>
       </el-table-column>
-      <el-table-column label="操作" width="120" align="center" v-slot="{row}" fixed="right" v-if="MaterialPreparationService.canEdit(preparation)">
+      <el-table-column v-slot="{row}" label="备注" min-width="200">
+        <inline-editor v-model="row.item.remark"
+                       :is-editing="row.isEditing && MaterialPreparationService.canEdit(preparation)"
+                       type="textarea"
+                       @change="markChanged(row)"/>
+      </el-table-column>
+      <el-table-column v-if="MaterialPreparationService.canEdit(preparation)" v-slot="{row}" align="center" fixed="right" label="操作" width="120">
         <app-array-editor-state :item="row"/>
         <div>&nbsp;</div>
         <el-button-group v-if="!isAnyEditing">
-          <el-button type="warning" :icon="Delete" @click="handleDeleteItem(row)" :disabled="row.isEditing"/>
+          <el-button :disabled="row.isEditing" :icon="Delete" type="warning" @click="handleDeleteItem(row)"/>
         </el-button-group>
       </el-table-column>
     </el-table>
   </app-panel>
 </template>
 
-<script setup lang="ts">
-import {computed, watch} from "vue";
+<script lang="ts" setup>
+import {watch} from "vue";
 import {Back, Delete, List, Plus, Save} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type MaterialPreparationDto from "@/application/model/dto/MaterialPreparationDto.ts";
@@ -80,7 +74,6 @@ import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import InlineEditor from "@/application/view/common/InlineEditor.vue";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
-import XEUtils from "xe-utils/ctor";
 
 const props = defineProps<{
   preparation: MaterialPreparationDto

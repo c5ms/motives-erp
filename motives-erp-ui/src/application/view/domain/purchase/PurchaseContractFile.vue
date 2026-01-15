@@ -3,8 +3,8 @@
     <app-panel title="合同文件">
       <template #buttons>
         <el-button-group>
-          <el-button type="primary" :loading="regenerating" @click="handleRegenerateContract" :disabled="!contract.id || !permissions.regenerate()">生成</el-button>
-          <el-button type="primary" @click="handlePrint" :disabled="!hasContract">打印</el-button>
+          <el-button :disabled="!contract.id || !permissions.regenerate()" :loading="regenerating" type="primary" @click="handleRegenerateContract">生成</el-button>
+          <el-button :disabled="!hasContract" type="primary" @click="handlePrint">打印</el-button>
         </el-button-group>
       </template>
       <div v-if="hasContract">
@@ -19,7 +19,7 @@
   </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {computed, ref, watch} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {PurchaseContractDto} from "@/application/model/dto/PurchaseContractDto.ts";
@@ -45,7 +45,7 @@ const hasContract = computed<boolean>(() => !!props.contract.contractFile?.id);
 
 const permissions = {
   regenerate() {
-    return PurchaseContractService.canRegenerateContract(contractDetail.data!) 
+    return PurchaseContractService.canRegenerateContract(contractDetail.data!)
       && contractDetail.data?.status !== PurchaseContractStatus.REVIEW.name;
   }
 }

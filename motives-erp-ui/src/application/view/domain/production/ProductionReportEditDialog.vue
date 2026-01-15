@@ -1,58 +1,58 @@
 <template>
-  <app-window v-model="visible" :title="reportEditor.isEdit ? `编辑日报 #${reportEditor.data.id}` : '新建日报'" width="800px" height="600px" @close="handleClose">
+  <app-window v-model="visible" :title="reportEditor.isEdit ? `编辑日报 #${reportEditor.data.id}` : '新建日报'" height="600px" width="800px" @close="handleClose">
     <div v-if="reportEditor.data" class="h-full flex flex-col p-4">
-      <el-form ref="reportFormRef" :model="reportEditor.data" label-width="7em" @submit.prevent class="flex-1 overflow-y-auto space-y-4">
+      <el-form ref="reportFormRef" :model="reportEditor.data" class="flex-1 overflow-y-auto space-y-4" label-width="7em" @submit.prevent>
         <div class="grid grid-cols-2 gap-x-4 gap-y-2">
-          <el-form-item label="日期" prop="reportDate" :rules="[{required: true, message: '请选择日报日期', trigger: 'change'}]">
-            <el-date-picker v-model="reportEditor.data.reportDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日报日期" :disabled="reportEditor.isEdit || !canEdit" class="report-form-input" style="width: 200px;"/>
+          <el-form-item :rules="[{required: true, message: '请选择日报日期', trigger: 'change'}]" label="日期" prop="reportDate">
+            <el-date-picker v-model="reportEditor.data.reportDate" :disabled="reportEditor.isEdit || !canEdit" class="report-form-input" format="YYYY-MM-DD" placeholder="选择日报日期" style="width: 200px;" type="date" value-format="YYYY-MM-DD"/>
           </el-form-item>
-          <el-form-item label="工厂" prop="factoryId" :rules="[{required: true, message: '请选择工厂', trigger: 'change'}]">
-            <el-select v-model="reportEditor.data.factoryId" placeholder="请选择工厂" :disabled="true" class="report-form-input">
+          <el-form-item :rules="[{required: true, message: '请选择工厂', trigger: 'change'}]" label="工厂" prop="factoryId">
+            <el-select v-model="reportEditor.data.factoryId" :disabled="true" class="report-form-input" placeholder="请选择工厂">
               <el-option v-for="factory in availableFactories" :key="factory.id" :label="factory.shortName" :value="factory.id"/>
             </el-select>
           </el-form-item>
           <el-form-item label="颜色" prop="color">
-            <el-input v-model="reportEditor.data.color" placeholder="请输入颜色" :disabled="!canEdit" class="report-form-input" maxlength="50"/>
+            <el-input v-model="reportEditor.data.color" :disabled="!canEdit" class="report-form-input" maxlength="50" placeholder="请输入颜色"/>
           </el-form-item>
           <el-form-item label="生产班组" prop="productionTeam">
-            <el-input v-model="reportEditor.data.productionTeam" :disabled="!canEdit" placeholder="请输入生产班组" maxlength="50" class="report-form-input"/>
+            <el-input v-model="reportEditor.data.productionTeam" :disabled="!canEdit" class="report-form-input" maxlength="50" placeholder="请输入生产班组"/>
           </el-form-item>
           <el-form-item label="在册人数" prop="registeredCount">
-            <el-input v-model.number="reportEditor.data.registeredCount" type="number" :disabled="!canEdit" placeholder="请输入在册人数" class="report-form-input"/>
+            <el-input v-model.number="reportEditor.data.registeredCount" :disabled="!canEdit" class="report-form-input" placeholder="请输入在册人数" type="number"/>
           </el-form-item>
           <el-form-item label="出勤人数" prop="attendanceCount">
-            <el-input v-model.number="reportEditor.data.attendanceCount" type="number" :disabled="!canEdit" placeholder="请输入出勤人数" class="report-form-input"/>
+            <el-input v-model.number="reportEditor.data.attendanceCount" :disabled="!canEdit" class="report-form-input" placeholder="请输入出勤人数" type="number"/>
           </el-form-item>
           <el-form-item label="裁剪数量" prop="cuttingQuantity">
-            <el-input v-model.number="reportEditor.data.cuttingQuantity" type="number" :disabled="!canEdit" placeholder="请输入裁剪数量" class="report-form-input"/>
+            <el-input v-model.number="reportEditor.data.cuttingQuantity" :disabled="!canEdit" class="report-form-input" placeholder="请输入裁剪数量" type="number"/>
           </el-form-item>
           <el-form-item label="上线数量" prop="onlineQuantity">
-            <el-input v-model.number="reportEditor.data.onlineQuantity" type="number" :disabled="!canEdit" placeholder="请输入上线数量" class="report-form-input"/>
+            <el-input v-model.number="reportEditor.data.onlineQuantity" :disabled="!canEdit" class="report-form-input" placeholder="请输入上线数量" type="number"/>
           </el-form-item>
           <el-form-item label="下线数量" prop="offlineQuantity">
-            <el-input v-model.number="reportEditor.data.offlineQuantity" type="number" :disabled="!canEdit" placeholder="请输入下线数量" class="report-form-input"/>
+            <el-input v-model.number="reportEditor.data.offlineQuantity" :disabled="!canEdit" class="report-form-input" placeholder="请输入下线数量" type="number"/>
           </el-form-item>
           <el-form-item label="整熨数量" prop="ironingQuantity">
-            <el-input v-model.number="reportEditor.data.ironingQuantity" type="number" :disabled="!canEdit" placeholder="请输入整熨数量" class="report-form-input"/>
+            <el-input v-model.number="reportEditor.data.ironingQuantity" :disabled="!canEdit" class="report-form-input" placeholder="请输入整熨数量" type="number"/>
           </el-form-item>
           <el-form-item label="包装数量" prop="packagingQuantity">
-            <el-input v-model.number="reportEditor.data.packagingQuantity" type="number" :disabled="!canEdit" placeholder="请输入包装数量" class="report-form-input"/>
+            <el-input v-model.number="reportEditor.data.packagingQuantity" :disabled="!canEdit" class="report-form-input" placeholder="请输入包装数量" type="number"/>
           </el-form-item>
-          <el-form-item label="备注" prop="remark" class="col-span-2">
-            <el-input v-model="reportEditor.data.remark" type="textarea" :rows="3" :disabled="!canEdit" placeholder="请输入备注" maxlength="500" show-word-limit class="report-form-textarea"/>
+          <el-form-item class="col-span-2" label="备注" prop="remark">
+            <el-input v-model="reportEditor.data.remark" :disabled="!canEdit" :rows="3" class="report-form-textarea" maxlength="500" placeholder="请输入备注" show-word-limit type="textarea"/>
           </el-form-item>
         </div>
       </el-form>
       <div class="flex justify-end space-x-2 pt-4 mt-4">
         <el-button @click="handleClose">取消</el-button>
-        <el-button type="danger" :icon="Delete" @click="handleDelete" v-if="reportEditor.isEdit && canEdit">删除</el-button>
-        <el-button type="primary" :icon="Save" :loading="reportEditor.isWriting" @click="handleSave" :disabled="!canSave">{{ reportEditor.isEdit ? '更新' : '保存' }}</el-button>
+        <el-button v-if="reportEditor.isEdit && canEdit" :icon="Delete" type="danger" @click="handleDelete">删除</el-button>
+        <el-button :disabled="!canSave" :icon="Save" :loading="reportEditor.isWriting" type="primary" @click="handleSave">{{ reportEditor.isEdit ? '更新' : '保存' }}</el-button>
       </div>
     </div>
   </app-window>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {computed, useTemplateRef, watch} from "vue";
 import {Delete, Save} from "@icon-park/vue-next";
 import AppWindow from "@/framework/component/AppWindow.vue";
@@ -148,13 +148,13 @@ const handleDelete = async () => {
 };
 
 const openNew = () => {
-    reportEditor.edit({
-      reportDate: dayjs().format('YYYY-MM-DD'),
-      planId: props.plan.id,
-      scheduleId: props.scheduleId,
-      factoryId: props.availableFactories[0]?.id,
-      color: undefined,
-      productionTeam: undefined,
+  reportEditor.edit({
+    reportDate: dayjs().format('YYYY-MM-DD'),
+    planId: props.plan.id,
+    scheduleId: props.scheduleId,
+    factoryId: props.availableFactories[0]?.id,
+    color: undefined,
+    productionTeam: undefined,
     registeredCount: 0,
     attendanceCount: 0,
     cuttingQuantity: 0,

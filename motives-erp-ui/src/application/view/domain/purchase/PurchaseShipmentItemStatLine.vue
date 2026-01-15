@@ -7,7 +7,7 @@
   </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {computed} from "vue";
 import utils from "@/framework/util/Utils.ts";
 import type {PurchaseShipmentItemDto} from "@/application/model/dto/PurchaseShipmentItemDto.ts";

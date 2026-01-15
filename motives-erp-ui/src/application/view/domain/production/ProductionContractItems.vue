@@ -4,47 +4,47 @@
       <span>排产项目</span>
     </template>
     <template #buttons>
-      <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="handleSaveItems" v-if="isAnyEditing">保存</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Edit" @click="startEditAll()" v-if="!isAnyEditing && permissions.edit()">编辑</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="handleCancelEdit" v-if="isAnyEditing">取消</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Plan" @click="handleAddSchedule()" :disabled="!permissions.add()">添加排产</el-button>
+      <el-button v-if="isAnyEditing" :icon="Check" :loading="loading.isLoading" type="success" @click="handleSaveItems">保存</el-button>
+      <el-button v-if="!isAnyEditing && permissions.edit()" :icon="Edit" :loading="loading.isLoading" type="primary" @click="startEditAll()">编辑</el-button>
+      <el-button v-if="isAnyEditing" :icon="Back" :loading="loading.isLoading" type="primary" @click="handleCancelEdit">取消</el-button>
+      <el-button :disabled="!permissions.add()" :icon="Plan" :loading="loading.isLoading" type="primary" @click="handleAddSchedule()">添加排产</el-button>
     </template>
-    <el-table :data="editableItems" border empty-text="暂无合同项目"  row-key="item.id" show-overflow-tooltip @row-dblclick="handleRowDblClick">
-      <el-table-column label="排产ID" prop="item.scheduleId" width="100" align="right"/>
-      <el-table-column label="订单编号" prop="item.bulkOrder.no" width="120" v-slot="{row}">
+    <el-table :data="editableItems" border empty-text="暂无合同项目" row-key="item.id" show-overflow-tooltip @row-dblclick="handleRowDblClick">
+      <el-table-column align="right" label="排产ID" prop="item.scheduleId" width="100"/>
+      <el-table-column v-slot="{row}" label="订单编号" prop="item.bulkOrder.no" width="120">
         <bulk-order-link v-if="row.item.bulkOrder?.no" :no="row.item.bulkOrder.no"/>
       </el-table-column>
-      <el-table-column label="客户订单号" width="150" v-slot="{row}">
+      <el-table-column v-slot="{row}" label="客户订单号" width="150">
         {{ row.item.bulkOrder?.customerOrderNo }}{{ row.item.bulkOrder?.customerOrderItemNo ? '-' + row.item.bulkOrder.customerOrderItemNo : '' }}
       </el-table-column>
       <el-table-column label="款号" prop="item.bulkOrder.styleNo" width="100"/>
-      <el-table-column label="订单交期" prop="item.bulkOrder.deliveryDate" width="100" align="center" :formatter="formatOrderDeliveryDate"/>
-      <el-table-column label="订单数量" prop="item.bulkOrder.totalQuantity" width="100" align="right" :formatter="appGridFormatter.number(0)"/>
-      <el-table-column label="工厂交期" prop="item.schedule.deliveryDate" width="100" align="center" :formatter="formatScheduleDeliveryDate"/>
-      <el-table-column label="排产单价" width="80" align="right" v-slot="{row}">
+      <el-table-column :formatter="formatOrderDeliveryDate" align="center" label="订单交期" prop="item.bulkOrder.deliveryDate" width="100"/>
+      <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="订单数量" prop="item.bulkOrder.totalQuantity" width="100"/>
+      <el-table-column :formatter="formatScheduleDeliveryDate" align="center" label="工厂交期" prop="item.schedule.deliveryDate" width="100"/>
+      <el-table-column v-slot="{row}" align="right" label="排产单价" width="80">
         <span class="text-orange-600">{{ row.item.schedule.unitPrice ? utils.formatter.number(row.item.schedule.unitPrice, row.item.schedule.currency) : '待定' }}</span>
       </el-table-column>
-      <el-table-column label="合同单价" width="80" v-slot="{row}" align="right">
-        <inline-editor v-if="row.isEditing && permissions.edit()" v-model="row.item.unitPrice" type="number" :precision="2" :is-editing="row.isEditing && permissions.edit()" @change="handleUnitPriceChange(row)"/>
+      <el-table-column v-slot="{row}" align="right" label="合同单价" width="80">
+        <inline-editor v-if="row.isEditing && permissions.edit()" v-model="row.item.unitPrice" :is-editing="row.isEditing && permissions.edit()" :precision="2" type="number" @change="handleUnitPriceChange(row)"/>
         <span v-else-if="row.item.unitPrice != null && props.paymentCurrency">{{ utils.formatter.money(row.item.unitPrice, {currency: props.paymentCurrency}) }}</span>
         <span v-else-if="row.item.unitPrice != null">{{ utils.formatter.number(row.item.unitPrice, {digits: 2}) }}</span>
         <span v-else>-</span>
       </el-table-column>
-      <el-table-column label="加工数量" prop="item.quantity" width="100" align="right" :formatter="appGridFormatter.number(0)"/>
-      <el-table-column label="加工费总金额" width="120" v-slot="{row}" align="right">
+      <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="加工数量" prop="item.quantity" width="100"/>
+      <el-table-column v-slot="{row}" align="right" label="加工费总金额" width="120">
         <span v-if="row.item.totalAmount != null && props.paymentCurrency">{{ utils.formatter.money(row.item.totalAmount, {currency: props.paymentCurrency}) }}</span>
         <span v-else>-</span>
       </el-table-column>
-      <el-table-column label="附加费用" width="120" align="right" v-slot="{row}">
+      <el-table-column v-slot="{row}" align="right" label="附加费用" width="120">
         <div class="flex items-center justify-end gap-2">
           <span>{{ getExtraAmount(row.item) != null ? utils.formatter.money(getExtraAmount(row.item)!, {currency: props.paymentCurrency}) : '-' }}</span>
-          <el-button type="primary" :icon="List" @click="handleShowFeesWindow(row)"/>
+          <el-button :icon="List" type="primary" @click="handleShowFeesWindow(row)"/>
         </div>
       </el-table-column>
-      <el-table-column label="操作" width="160" fixed="right" align="center" v-slot="{row}">
+      <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="160">
         <el-button-group>
-          <el-button type="primary" :icon="Edit" @click="startEdit(row)" :disabled="row.isEditing || !permissions.edit()"/>
-          <el-button type="danger" :icon="Delete" @click="handleDeleteItem(row.item)" :loading="loading.isLoading" :disabled="!permissions.delete(row.item)">删除</el-button>
+          <el-button :disabled="row.isEditing || !permissions.edit()" :icon="Edit" type="primary" @click="startEdit(row)"/>
+          <el-button :disabled="!permissions.delete(row.item)" :icon="Delete" :loading="loading.isLoading" type="danger" @click="handleDeleteItem(row.item)">删除</el-button>
         </el-button-group>
       </el-table-column>
     </el-table>
@@ -66,39 +66,39 @@
     <el-dialog v-model="showFeesWindow.visible"
                :title="`附加费用管理 - ${showFeesWindow.item?.bulkOrder?.no || ''}`"
                width="800px">
-        <production-contract-item-fees
-          v-if="showFeesWindow.item?.id && contract"
-          :contract="contract"
-          :contract-item-id="showFeesWindow.item.id"
-          @saved="handleFeesWindowSaved"/>
+      <production-contract-item-fees
+        v-if="showFeesWindow.item?.id && contract"
+        :contract="contract"
+        :contract-item-id="showFeesWindow.item.id"
+        @saved="handleFeesWindowSaved"/>
     </el-dialog>
 
-    <el-dialog v-model="showScheduleSelector" title="选择排产" width="1200px" :close-on-click-modal="false" :close-on-press-escape="false">
+    <el-dialog v-model="showScheduleSelector" :close-on-click-modal="false" :close-on-press-escape="false" title="选择排产" width="1200px">
       <div class="mb-4">
-        <el-button type="primary" :icon="Refresh" @click="loadSchedulesForSelector" :loading="scheduleGrid.isLoading">刷新</el-button>
+        <el-button :icon="Refresh" :loading="scheduleGrid.isLoading" type="primary" @click="loadSchedulesForSelector">刷新</el-button>
       </div>
-      <el-table row-key="id" ref="scheduleTable" border  :data="scheduleGrid.rows" show-overflow-tooltip empty-text="暂无可选择的排产" @selection-change="(selection: ProductionScheduleDto[])=>scheduleGrid.select(selection)" @row-click="handleScheduleRowClick">
-        <el-table-column type="selection" width="55" align="center"/>
-        <el-table-column label="ID" prop="id" width="80" />
-        <el-table-column label="订单编号" prop="bulkOrder.no" width="120" v-slot="{row}">
+      <el-table ref="scheduleTable" :data="scheduleGrid.rows" border empty-text="暂无可选择的排产" row-key="id" show-overflow-tooltip @selection-change="(selection: ProductionScheduleDto[])=>scheduleGrid.select(selection)" @row-click="handleScheduleRowClick">
+        <el-table-column align="center" type="selection" width="55"/>
+        <el-table-column label="ID" prop="id" width="80"/>
+        <el-table-column v-slot="{row}" label="订单编号" prop="bulkOrder.no" width="120">
           <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
         </el-table-column>
-        <el-table-column label="客户订单号" width="150" v-slot="{row}">
+        <el-table-column v-slot="{row}" label="客户订单号" width="150">
           {{ row.bulkOrder?.customerOrderNo }}{{ row.bulkOrder?.customerOrderItemNo ? '-' + row.bulkOrder.customerOrderItemNo : '' }}
         </el-table-column>
         <el-table-column label="款号" prop="bulkOrder.styleNo" width="100"/>
-        <el-table-column label="数量" prop="quantity" width="100" align="right"/>
-        <el-table-column label="交期" prop="deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-        <el-table-column label="单价" prop="unitPrice" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
-        <el-table-column label="币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
-        <el-table-column label="总金额" prop="totalAmount" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
+        <el-table-column align="right" label="数量" prop="quantity" width="100"/>
+        <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="交期" prop="deliveryDate" width="100"/>
+        <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="单价" prop="unitPrice" width="120"/>
+        <el-table-column :formatter="appGridFormatter.dict(BizDictionary.Currency)" align="center" label="币种" prop="currency" width="80"/>
+        <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总金额" prop="totalAmount" width="120"/>
       </el-table>
       <template #footer>
         <div class="flex justify-between items-center">
           <span class="text-gray-600">已选择 {{ scheduleGrid.selection.length }} 个排产</span>
           <div class="flex gap-2">
             <el-button @click="showScheduleSelector = false">取消</el-button>
-            <el-button type="primary" @click="handleConfirmScheduleSelect" :disabled="scheduleGrid.selection.length === 0">确定 ({{ scheduleGrid.selection.length }})</el-button>
+            <el-button :disabled="scheduleGrid.selection.length === 0" type="primary" @click="handleConfirmScheduleSelect">确定 ({{ scheduleGrid.selection.length }})</el-button>
           </div>
         </div>
       </template>
@@ -106,11 +106,11 @@
   </app-panel>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {computed, ref, useTemplateRef, watch} from "vue";
 import {Back, Check, Delete, Edit, List, Plan, Refresh} from "@icon-park/vue-next";
 import type ProductionContractDto from "@/application/model/dto/ProductionContractDto.ts";
-import {useArrayEditor, EditableItem} from "@/framework/util/useArrayEditor.ts";
+import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import type ProductionContractItemDto from "@/application/model/dto/ProductionContractItemDto.ts";
@@ -240,11 +240,11 @@ const totalQuantity = computed(() => {
 
 const amountByCurrency = computed(() => {
   const paymentCurrency = props.paymentCurrency || 'CNY'
-  
+
   if (!editableItems || editableItems.length === 0) {
     return []
   }
-  
+
   let totalAmount = 0
   for (const editableItem of editableItems) {
     if (editableItem.isDeleted) {
@@ -255,7 +255,7 @@ const amountByCurrency = computed(() => {
     const extraAmount = getExtraAmount(item) || 0
     totalAmount += (itemAmount + extraAmount)
   }
-  
+
   return [{
     currency: paymentCurrency,
     amount: totalAmount,
@@ -276,8 +276,8 @@ const emits = defineEmits(['saved'])
 const loading = useLoading()
 const showScheduleSelector = ref(false)
 const scheduleGrid = useDataGrid<ProductionScheduleDto>()
-const scheduleTable = useTemplateRef<{toggleRowSelection: (row: ProductionScheduleDto) => void}>('scheduleTable')
-const showFeesWindow = ref<{visible: boolean; item?: ProductionContractItemDto}>({visible: false})
+const scheduleTable = useTemplateRef<{ toggleRowSelection: (row: ProductionScheduleDto) => void }>('scheduleTable')
+const showFeesWindow = ref<{ visible: boolean; item?: ProductionContractItemDto }>({visible: false})
 
 const handleAddSchedule = () => {
   if (!permissions.add()) {
@@ -331,7 +331,7 @@ const handleConfirmScheduleSelect = async () => {
     Notifier.messageSuccess('添加成功')
     showScheduleSelector.value = false
     emits('saved')
-  }  finally {
+  } finally {
     loading.finishLoading()
   }
 }
@@ -350,7 +350,7 @@ const handleDeleteItem = async (row: ProductionContractItemDto) => {
     await productionContractApi.removeItem(props.contractId, row.id)
     Notifier.messageSuccess('删除成功')
     emits('saved')
-  }  finally {
+  } finally {
     loading.finishLoading()
   }
 }

@@ -3,11 +3,11 @@
     <slot>{{ contractNo || contractId }}</slot>
   </el-link>
 
-  <app-window v-model="showDialog" title="加工合同详情" width="1200px" height="90%" @close="showDialog = false">
+  <app-window v-model="showDialog" height="90%" title="加工合同详情" width="1200px" @close="showDialog = false">
     <div v-if="contractDetail.isLoading" class="text-center py-8">加载中...</div>
     <div v-else-if="contractDetail.isReady && contractDetail.data" class="space-y-4 p-4">
       <el-descriptions :column="2" border>
-        <el-descriptions-item label="合同编号" :span="2">{{ contractDetail.data.no || '-' }}</el-descriptions-item>
+        <el-descriptions-item :span="2" label="合同编号">{{ contractDetail.data.no || '-' }}</el-descriptions-item>
         <el-descriptions-item label="工厂">{{ contractDetail.data.factory?.shortName || '-' }}</el-descriptions-item>
         <el-descriptions-item label="状态">
           <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="contractDetail.data.status"/>
@@ -29,19 +29,19 @@
       <div v-if="contractDetail.data.items && contractDetail.data.items.length > 0">
         <div class="text-lg font-semibold mb-2 border-b border-b-gray-300">合同项目</div>
         <el-table :data="contractDetail.data.items" border>
-          <el-table-column label="订单编号" prop="bulkOrder.no" width="120" />
-          <el-table-column label="客户订单号" width="150" v-slot="{row}">
+          <el-table-column label="订单编号" prop="bulkOrder.no" width="120"/>
+          <el-table-column v-slot="{row}" label="客户订单号" width="150">
             {{ row.bulkOrder?.customerOrderNo || '-' }}{{ row.bulkOrder?.customerOrderItemNo ? '-' + row.bulkOrder.customerOrderItemNo : '' }}
           </el-table-column>
           <el-table-column label="款号" prop="bulkOrder.styleNo" width="100"/>
-          <el-table-column label="生产数量" prop="quantity" width="100" align="right"/>
-          <el-table-column label="结算单价" prop="unitPrice" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
-          <el-table-column label="总金额" prop="totalAmount" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
+          <el-table-column align="right" label="生产数量" prop="quantity" width="100"/>
+          <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="结算单价" prop="unitPrice" width="120"/>
+          <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总金额" prop="totalAmount" width="120"/>
         </el-table>
       </div>
       <div v-if="hasContractFile">
         <div class="text-lg font-semibold mb-2 border-b border-b-gray-300">合同文件</div>
-        <div class="border border-gray-200 rounded bg-gray-50 overflow-auto p-4" >
+        <div class="border border-gray-200 rounded bg-gray-50 overflow-auto p-4">
           <app-html-render v-if="contractContent" :content="contractContent" container-class="overflow-auto"/>
           <div v-else class="text-center py-8 text-gray-400">加载中...</div>
         </div>
@@ -54,8 +54,8 @@
   </app-window>
 </template>
 
-<script setup lang="ts">
-import {ref, watch, computed} from "vue";
+<script lang="ts" setup>
+import {computed, ref, watch} from "vue";
 import type ProductionContractDto from "@/application/model/dto/ProductionContractDto.ts";
 import productionContractApi from "@/application/api/productionContractApi.ts";
 import sysFileApi from "@/application/api/sysFileApi.ts";

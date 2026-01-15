@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-button :icon="Search" @click="handleOpen()">选择</el-button>
-    <el-dialog v-model="visible" title="选择报价" width="1200px" :close-on-click-modal="false" :close-on-press-escape="false">
+    <el-dialog v-model="visible" :close-on-click-modal="false" :close-on-press-escape="false" title="选择报价" width="1200px">
       <div class="mb-4 flex gap-4 items-center">
         <div class="flex items-center gap-2">
           <span class="text-gray-600">客户：</span>
@@ -9,25 +9,25 @@
         </div>
         <div class="flex items-center gap-2">
           <span class="text-gray-600">报价款号：</span>
-          <el-input v-model="searchStyleNo" placeholder="请输入款号" style="width: 200px" clearable @keyup.enter="loadQuotations"/>
-          <el-button type="primary" :icon="Search" @click="loadQuotations" :loading="quotationGrid.isLoading" :disabled="!canSearch">搜索</el-button>
+          <el-input v-model="searchStyleNo" clearable placeholder="请输入款号" style="width: 200px" @keyup.enter="loadQuotations"/>
+          <el-button :disabled="!canSearch" :icon="Search" :loading="quotationGrid.isLoading" type="primary" @click="loadQuotations">搜索</el-button>
         </div>
-        <el-button :icon="Refresh" @click="loadQuotations" :loading="quotationGrid.isLoading" :disabled="!canSearch">刷新</el-button>
+        <el-button :disabled="!canSearch" :icon="Refresh" :loading="quotationGrid.isLoading" @click="loadQuotations">刷新</el-button>
       </div>
 
-      <el-table row-key="id"
-                ref="quotationTable"
+      <el-table ref="quotationTable"
+                :data="quotationGrid.rows"
                 border
 
-                height="400"
-                :data="quotationGrid.rows"
-                show-overflow-tooltip
-                highlight-current-row
                 empty-text="暂无可选择的报价"
+                height="400"
+                highlight-current-row
+                row-key="id"
+                show-overflow-tooltip
                 @selection-change="(selection: BulkQuotationSelection[])=>quotationGrid.select(selection)"
                 @row-dblclick="handleRowDblClick"
                 @row-click="handleRowClick">
-        <el-table-column type="selection" width="55" align="center" v-if="props.multiSelect"/>
+        <el-table-column v-if="props.multiSelect" align="center" type="selection" width="55"/>
         <el-table-column label="报价编号" prop="item.no" width="150"/>
         <el-table-column label="款号" prop="quotation.styleNo" width="80"/>
         <el-table-column label="品名" prop="quotation.productName" width="80"/>
@@ -38,9 +38,9 @@
         <el-table-column label="成本" prop="item.unitCost" width="80"/>
         <el-table-column label="报价" prop="item.unitPrice" width="80"/>
         <el-table-column label="GP%" prop="item.gp" width="80"/>
-        <el-table-column label="币种" prop="item.currency" width="80" :formatter="appGridFormatter.dict(bizDictionary.Currency)"/>
-        <el-table-column label="是否返单" prop="item.isReturn" width="80" :formatter="appGridFormatter.yesOrNo('是','否')"/>
-        <el-table-column label="价格条款" prop="item.incoterms" width="120" :formatter="appGridFormatter.dict(bizDictionary.Incoterms)"/>
+        <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Currency)" label="币种" prop="item.currency" width="80"/>
+        <el-table-column :formatter="appGridFormatter.yesOrNo('是','否')" label="是否返单" prop="item.isReturn" width="80"/>
+        <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Incoterms)" label="价格条款" prop="item.incoterms" width="120"/>
         <el-table-column label="备注" prop="item.remark"/>
       </el-table>
 
@@ -49,7 +49,7 @@
           <span class="text-gray-600">已选择 {{ quotationGrid.selection.length }} 个报价</span>
           <div class="flex gap-2">
             <el-button @click="handleCancel">取消</el-button>
-            <el-button type="primary" @click="handleConfirm" :disabled="quotationGrid.selection.length === 0">确定 ({{ quotationGrid.selection.length }})</el-button>
+            <el-button :disabled="quotationGrid.selection.length === 0" type="primary" @click="handleConfirm">确定 ({{ quotationGrid.selection.length }})</el-button>
           </div>
         </div>
       </template>
@@ -58,7 +58,7 @@
   </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {computed, ref, useTemplateRef, watch} from 'vue'
 import {Refresh, Search} from "@icon-park/vue-next"
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx"

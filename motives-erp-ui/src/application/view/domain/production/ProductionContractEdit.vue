@@ -1,33 +1,33 @@
 <template>
-  <app-page :is-loading="contractDetail.isLoading" >
-    <div class="space-y-1" v-if="contractDetail.isReady">
-      <app-panel title="加工合同信息" :icon="FileText" :is-loading="contractDetail.isLoading">
+  <app-page :is-loading="contractDetail.isLoading">
+    <div v-if="contractDetail.isReady" class="space-y-1">
+      <app-panel :icon="FileText" :is-loading="contractDetail.isLoading" title="加工合同信息">
         <template #title>
           <span v-if="contractDetail.data!.no" class="ml-2">{{ contractDetail.data!.no }}</span>
-          <app-dict-render class="ml-2" :dictionary="SysDictionary.ProductionContractStatus" :value="contractDetail.data!.status"/>
+          <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="contractDetail.data!.status" class="ml-2"/>
         </template>
         <template #buttons>
           <el-button-group>
-            <el-button type="primary" :icon="Check" @click="handleSaveContract()" v-if="contractDetail.isEditing" :loading="contractDetail.isWriting">保存</el-button>
-            <el-button type="primary" :icon="Edit" @click="contractDetail.startEdit()" v-if="permissions.canStartEdit()" :loading="contractDetail.isWriting">修改</el-button>
-            <el-button type="primary" :icon="Back" @click="contractDetail.cancelEdit()" v-if="contractDetail.isEditing" :loading="contractDetail.isWriting">取消</el-button>
-            <el-button type="success" :icon="Check" @click="handleSubmit()" v-if="permissions.submit()" :loading="contractDetail.isWriting">提交</el-button>
-            <el-button type="warning" :icon="Close" @click="handleRevoke()" v-if="permissions.revoke()" :loading="contractDetail.isWriting">撤销</el-button>
-            <el-button type="danger" :icon="Delete" @click="handleDelete()" v-if="permissions.delete()" :loading="contractDetail.isWriting">删除</el-button>
+            <el-button v-if="contractDetail.isEditing" :icon="Check" :loading="contractDetail.isWriting" type="primary" @click="handleSaveContract()">保存</el-button>
+            <el-button v-if="permissions.canStartEdit()" :icon="Edit" :loading="contractDetail.isWriting" type="primary" @click="contractDetail.startEdit()">修改</el-button>
+            <el-button v-if="contractDetail.isEditing" :icon="Back" :loading="contractDetail.isWriting" type="primary" @click="contractDetail.cancelEdit()">取消</el-button>
+            <el-button v-if="permissions.submit()" :icon="Check" :loading="contractDetail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
+            <el-button v-if="permissions.revoke()" :icon="Close" :loading="contractDetail.isWriting" type="warning" @click="handleRevoke()">撤销</el-button>
+            <el-button v-if="permissions.delete()" :icon="Delete" :loading="contractDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
           </el-button-group>
         </template>
         <div v-if="contractDetail.isReady">
-          <el-form ref="contractForm" :model="contractDetail.data" label-width="6em" class="pr-8">
+          <el-form ref="contractForm" :model="contractDetail.data" class="pr-8" label-width="6em">
             <div class="grid grid-cols-4">
               <el-form-item label="合同编号" prop="no">
                 <span>{{ contractDetail.data.no || '-' }}</span>
               </el-form-item>
-              <el-form-item label="加工厂" prop="factoryId" :rules="[{required:true,message:'加工厂必填'}]">
-                <factory-select v-if="contractDetail.isEditing" v-model="contractDetail.data.factoryId" placeholder="请选择加工厂" :disabled="true"/>
+              <el-form-item :rules="[{required:true,message:'加工厂必填'}]" label="加工厂" prop="factoryId">
+                <factory-select v-if="contractDetail.isEditing" v-model="contractDetail.data.factoryId" :disabled="true" placeholder="请选择加工厂"/>
                 <span v-else>{{ contractDetail.data.factory?.shortName || '-' }}</span>
               </el-form-item>
-              <el-form-item label="客户" prop="customerId" :rules="[{required:true,message:'客户必填'}]">
-                <customer-select v-if="contractDetail.isEditing" v-model="contractDetail.data.customerId" placeholder="请选择客户" :disabled="true"/>
+              <el-form-item :rules="[{required:true,message:'客户必填'}]" label="客户" prop="customerId">
+                <customer-select v-if="contractDetail.isEditing" v-model="contractDetail.data.customerId" :disabled="true" placeholder="请选择客户"/>
                 <span v-else>{{ contractDetail.data.customer?.shortName || '-' }}</span>
               </el-form-item>
               <el-form-item label="总金额" prop="totalAmount">
@@ -41,19 +41,19 @@
                 <span v-else>{{ contractDetail.data.companyProfile?.name || '-' }}</span>
               </el-form-item>
               <el-form-item label="签约地点" prop="signingPlace">
-                <el-input v-if="contractDetail.isEditing" v-model.trim="contractDetail.data.signingPlace" maxlength="50" clearable/>
+                <el-input v-if="contractDetail.isEditing" v-model.trim="contractDetail.data.signingPlace" clearable maxlength="50"/>
                 <span v-else>{{ contractDetail.data.signingPlace || '-' }}</span>
               </el-form-item>
               <el-form-item label="签订日期" prop="signingDate">
-                <el-date-picker v-if="contractDetail.isEditing" v-model="contractDetail.data.signingDate" type="date" value-format="YYYY-MM-DD" style="width: 100%"/>
+                <el-date-picker v-if="contractDetail.isEditing" v-model="contractDetail.data.signingDate" style="width: 100%" type="date" value-format="YYYY-MM-DD"/>
                 <span v-else>{{ contractDetail.data.signingDate || '-' }}</span>
               </el-form-item>
               <el-form-item label="税率" prop="taxRate">
-                <el-input-number v-if="contractDetail.isEditing" v-model="contractDetail.data.taxRate" :min="0" :max="100" :controls="false" align="left"/>
+                <el-input-number v-if="contractDetail.isEditing" v-model="contractDetail.data.taxRate" :controls="false" :max="100" :min="0" align="left"/>
                 <span v-else>{{ contractDetail.data.taxRate != null ? contractDetail.data.taxRate + '%' : '-' }}</span>
               </el-form-item>
               <el-form-item label="付款方式" prop="paymentMethod">
-                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" placeholder="请选择付款方式" clearable/>
+                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" clearable placeholder="请选择付款方式"/>
                 <app-dict-render v-else :dictionary="bizDictionary.PaymentMethod" :value="contractDetail.data.paymentMethod"/>
               </el-form-item>
               <el-form-item label="收款工厂" prop="receivingFactoryId">
@@ -61,11 +61,11 @@
                 <span v-else>{{ contractDetail.data.receivingFactory?.name || '-' }}</span>
               </el-form-item>
               <el-form-item label="付款币种" prop="paymentCurrency">
-                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.paymentCurrency" :dictionary="bizDictionary.Currency" placeholder="请选择付款币种" clearable/>
+                <app-dict-select v-if="contractDetail.isEditing" v-model="contractDetail.data.paymentCurrency" :dictionary="bizDictionary.Currency" clearable placeholder="请选择付款币种"/>
                 <app-dict-render v-else :dictionary="bizDictionary.Currency" :value="contractDetail.data.paymentCurrency"/>
               </el-form-item>
               <el-form-item label="付款期限" prop="paymentTerm">
-                <el-input v-if="contractDetail.isEditing" v-model.trim="contractDetail.data.paymentTerm" maxlength="100" clearable/>
+                <el-input v-if="contractDetail.isEditing" v-model.trim="contractDetail.data.paymentTerm" clearable maxlength="100"/>
                 <span v-else>{{ contractDetail.data.paymentTerm || '-' }}</span>
               </el-form-item>
               <el-form-item label="总加工数量" prop="totalQuantity">
@@ -78,7 +78,7 @@
 
       <el-tabs type="border-card">
         <el-tab-pane label="排产项目">
-          <production-contract-items v-if="contractDetail.data" :items="contractDetail.data.items || []" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :payment-currency="contractDetail.data.paymentCurrency" :contract="contractDetail.data" @saved="loadContract"/>
+          <production-contract-items v-if="contractDetail.data" :contract="contractDetail.data" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :items="contractDetail.data.items || []" :payment-currency="contractDetail.data.paymentCurrency" @saved="loadContract"/>
         </el-tab-pane>
         <el-tab-pane label="合同文件">
           <production-contract-file v-if="contractDetail.data" :contract="contractDetail.data" @saved="loadContract"/>
@@ -88,7 +88,7 @@
   </app-page>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {useTemplateRef} from "vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import type ProductionContractDto from "@/application/model/dto/ProductionContractDto.ts";
@@ -169,7 +169,7 @@ const handleSaveContract = async () => {
     contractDetail.endEdit()
     notifier.messageSuccess("加工合同信息已保存");
     emits('saved');
-  }  finally {
+  } finally {
     contractDetail.finishWriting();
   }
 }

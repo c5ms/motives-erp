@@ -8,7 +8,6 @@ export default interface BulkMaterialDto {
   category?: string;
   name?: string;
   part?: string;
-  type?: string;
   materialId?: number;
   material?: MaterialVo;
   acquireType?: string;

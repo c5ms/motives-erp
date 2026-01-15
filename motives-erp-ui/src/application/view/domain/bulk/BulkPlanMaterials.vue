@@ -9,67 +9,67 @@
     <template #buttons>
       <div class="space-x-1 inline-block">
         <el-button-group>
-          <el-button type="primary" :loading="loading.isLoading" :icon="Save" @click="saveAll()" v-if="isAnyEditing" :disabled="BulkPlanService.isClosed(props.plan)">保存全部</el-button>
-          <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消修改</el-button>
+          <el-button v-if="isAnyEditing" :disabled="BulkPlanService.isClosed(props.plan)" :icon="Save" :loading="loading.isLoading" type="primary" @click="saveAll()">保存全部</el-button>
+          <el-button v-if="isAnyEditing" :icon="Back" :loading="loading.isLoading" type="primary" @click="cancelEdit()">取消修改</el-button>
         </el-button-group>
         <el-button-group>
-          <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addFabric()" :disabled="BulkPlanService.isClosed(props.plan)">添加面料</el-button>
-          <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addAccessory()" :disabled="BulkPlanService.isClosed(props.plan)">添加辅料</el-button>
-          <el-button type="primary" :loading="loading.isLoading" :icon="ImportAndExport" disabled>同款导入</el-button>
+          <el-button :disabled="BulkPlanService.isClosed(props.plan)" :icon="Plus" :loading="loading.isLoading" type="primary" @click="addFabric()">添加面料</el-button>
+          <el-button :disabled="BulkPlanService.isClosed(props.plan)" :icon="Plus" :loading="loading.isLoading" type="primary" @click="addAccessory()">添加辅料</el-button>
+          <el-button :icon="ImportAndExport" :loading="loading.isLoading" disabled type="primary">同款导入</el-button>
         </el-button-group>
-        <el-button type="success" :loading="loading.isLoading" :icon="CheckOne" @click="handleSubmitMaterials" :disabled="BulkPlanService.isClosed(props.plan)">提交</el-button>
+        <el-button :disabled="BulkPlanService.isClosed(props.plan)" :icon="CheckOne" :loading="loading.isLoading" type="success" @click="handleSubmitMaterials">提交</el-button>
       </div>
     </template>
-    <el-table :data="editableItems"
-              border
-              height="100%"
-              empty-text="暂无物料项目"
+    <el-table key="item.id"
+              :data="editableItems"
               :row-class-name="getRowClass"
-              @row-dblclick="(row:EditableItem<BulkMaterialDto>)=>{ handleStartEdit(row)}"
+              border
               cell-class-name="app-rich-cell"
-              key="item.id">
-      <el-table-column label="#" width="60" prop="item.id" :formatter="appGridFormatter.onEmpty('新')" fixed="left" v-slot="{row}">
+              empty-text="暂无物料项目"
+              height="100%"
+              @row-dblclick="(row:EditableItem<BulkMaterialDto>)=>{ handleStartEdit(row)}">
+      <el-table-column v-slot="{row}" :formatter="appGridFormatter.onEmpty('新')" fixed="left" label="#" prop="item.id" width="60">
         <span> {{ row.item.id }}</span>
       </el-table-column>
-      <el-table-column label="类型" width="50" align="center" v-slot="{row}" fixed="left">
+      <el-table-column v-slot="{row}" align="center" fixed="left" label="类型" width="50">
         <div class="h-18 line-clamp-3">
           <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="row.item.category" plain/>
         </div>
       </el-table-column>
-      <el-table-column label="部位" v-slot="{row}" fixed="left">
-        <inline-editor type="textarea" class="h-[11em]" :rows="5" border :is-editing="row.isEditing " v-model="row.item.part" @change="markChanged(row)"/>
+      <el-table-column v-slot="{row}" fixed="left" label="部位">
+        <inline-editor v-model="row.item.part" :is-editing="row.isEditing " :rows="5" border class="h-[11em]" type="textarea" @change="markChanged(row)"/>
       </el-table-column>
-      <el-table-column label="描述" width="200" v-slot="{row}" fixed="left">
-        <el-descriptions border :column="2" label-width="4em">
-          <el-descriptions-item label="描述" :span="2">
-            <inline-editor :is-editing="row.isEditing" v-model="row.item.name" @change="markChanged(row)"/>
+      <el-table-column v-slot="{row}" fixed="left" label="描述" width="200">
+        <el-descriptions :column="2" border label-width="4em">
+          <el-descriptions-item :span="2" label="描述">
+            <inline-editor v-model="row.item.name" :is-editing="row.isEditing" @change="markChanged(row)"/>
           </el-descriptions-item>
-          <el-descriptions-item label="状态" :span="2">
+          <el-descriptions-item :span="2" label="状态">
             <div class="space-x-1">
               <app-dict-render :dictionary="SysDictionary.BulkMaterialStatus" :value="row.item.status"/>
               <app-dict-render :dictionary="SysDictionary.BulkMaterialProgress" :value="row.item.progress"/>
             </div>
           </el-descriptions-item>
-          <el-descriptions-item label="配置" :span="2">
+          <el-descriptions-item :span="2" label="配置">
             <div class="grid grid-cols-2">
               <el-checkbox v-model="row.item.isSkuBased" :disabled="!row.isEditing" @change="markChanged(row)">分用料</el-checkbox>
-              <el-checkbox v-model="row.item.isConsumptionSeparated" :disabled="!row.isEditing" v-if="props.plan.isConsumptionSeparated" @change="markChanged(row)">分用量</el-checkbox>
+              <el-checkbox v-if="props.plan.isConsumptionSeparated" v-model="row.item.isConsumptionSeparated" :disabled="!row.isEditing" @change="markChanged(row)">分用量</el-checkbox>
             </div>
           </el-descriptions-item>
           <el-descriptions-item label="损耗">
-            <inline-editor :is-editing="row.isEditing" type="number" v-model="row.item.lossRate" @change="markChanged(row)" suffix="%"/>
+            <inline-editor v-model="row.item.lossRate" :is-editing="row.isEditing" suffix="%" type="number" @change="markChanged(row)"/>
           </el-descriptions-item>
         </el-descriptions>
       </el-table-column>
-      <el-table-column label="单耗" width="140" v-slot="{row}">
-        <el-descriptions border :column="1" label-width="4em">
+      <el-table-column v-slot="{row}" label="单耗" width="140">
+        <el-descriptions :column="1" border label-width="4em">
           <el-descriptions-item label="技术">
-            <inline-editor :disabled="row.item.isConsumptionSeparated"
+            <inline-editor v-model="row.item.consumption"
+                           :disabled="row.item.isConsumptionSeparated"
                            :is-editing="row.isEditing "
+                           :suffix="BizDictionary.MaterialUnit.findLabel(row.item.material?.baseUnit)!"
                            type="number"
-                           v-model="row.item.consumption"
-                           @change="markChanged(row)"
-                           :suffix="BizDictionary.MaterialUnit.findLabel(row.item.material?.baseUnit)!">
+                           @change="markChanged(row)">
             </inline-editor>
           </el-descriptions-item>
           <el-descriptions-item label="采购">
@@ -80,24 +80,18 @@
           </el-descriptions-item>
         </el-descriptions>
       </el-table-column>
-      <el-table-column label="物料" width="200" v-slot="{row}">
-        <material-cell class="h-[11em] bg-sky-100"
-                       v-if="!row.item.isSkuBased"
+      <el-table-column v-slot="{row}" label="物料" width="200">
+        <material-cell v-if="!row.item.isSkuBased"
                        v-model:material="row.item.material"
-                       show-id
-                       show-header
-                       show-composition
-                       show-supplier-material-no
-                       show-price
-                       show-color
-                       show-spec
-                       border
-                       :filterCategory="row.item.category"
                        :editable="row.isEditing "
+                       :filterCategory="row.item.category"
                        :use-quick-select="row.isEditing"
+                       border
+                       class="h-[11em] bg-sky-100"
+                       show-main
                        @select="(mat: MaterialDto|null)=>handleSelectMat( row,mat)"/>
       </el-table-column>
-      <el-table-column v-for="(sku) in props.plan.skus" :label="sku.code" :key="sku.code" width="160">
+      <el-table-column v-for="(sku) in props.plan.skus" :key="sku.code" :label="sku.code" width="160">
         <template #header>
           <div class="text-xs rounded border border-gray-200 bg-sky-100 p-1">
             <div v-if="sku.customerOrderNo">订单：{{ sku.customerOrderNo }}</div>
@@ -107,24 +101,18 @@
           </div>
         </template>
         <template #default="{row}">
-          <material-cell class="h-[11em] bg-sky-100"
-                         v-if="row.item.isSkuBased"
-                         :material="getSkuConfig(row,sku)?.material"
-                         show-header
-                         show-id
-                         show-composition
-                         show-supplier-material-no
-                         show-price
-                         show-color
-                         show-spec
-                         border
-                         :filterCategory="row.item.category"
+          <material-cell v-if="row.item.isSkuBased"
                          :editable="row.item.isSkuBased && row.isEditing"
+                         :filterCategory="row.item.category"
+                         :material="getSkuConfig(row,sku)?.material"
                          :use-quick-select="row.item.isSkuBased &&  row.isEditing"
+                         border
+                         class="h-[11em] bg-sky-100"
+                         show-main
                          @select="(mat: MaterialDto|null)=>handleSkuConfigChange( row,sku,mat)"/>
         </template>
       </el-table-column>
-      <el-table-column v-for="(size) in props.plan.sizes" :key="size.size" :label="size.size" width="100" v-if="props.plan.isConsumptionSeparated">
+      <el-table-column v-for="(size) in props.plan.sizes" v-if="props.plan.isConsumptionSeparated" :key="size.size" :label="size.size" width="100">
         <template #header>
           <div class="text-xs rounded border border-gray-200 bg-cyan-50 p-1">
             <div>尺码：{{ size.size }}</div>
@@ -132,29 +120,29 @@
           </div>
         </template>
         <template #default="{row}">
-          <inline-editor :is-editing="row.isEditing && row.item.isConsumptionSeparated && props.plan.isConsumptionSeparated"
-                         type="number"
+          <inline-editor :display="readConfigConsumption(row, size.size)"
+                         :is-editing="row.isEditing && row.item.isConsumptionSeparated && props.plan.isConsumptionSeparated"
+                         :precision="2"
                          border
                          class="h-[11em]"
-                         :precision="2"
-                         @input="(value)=>handleConfigConsumption(row,value as number,size.size)"
-                         :display="readConfigConsumption(row, size.size)"/>
+                         type="number"
+                         @input="(value)=>handleConfigConsumption(row,value as number,size.size)"/>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="120" align="center" v-slot="{row}" fixed="right" v-if="!BulkPlanService.isClosed(props.plan)">
+      <el-table-column v-if="!BulkPlanService.isClosed(props.plan)" v-slot="{row}" align="center" fixed="right" label="操作" width="120">
         <app-array-editor-state :item="row"/>
         <div>&nbsp;</div>
         <el-button-group>
-          <el-button type="success" :icon="CheckOne" @click="handleConfirmMaterial(row)" :loading="loading.isLoading" :disabled="!BulkMaterialService.canSubmit(row.item)" v-if="!isAnyEditing && BulkMaterialService.canSubmit(row.item)"/>
-          <el-button type="warning" :icon="CloseOne" @click="handleRevokeMaterial(row)" :loading="loading.isLoading" :disabled="!BulkMaterialService.canRevoke(row.item)" v-if="!isAnyEditing && BulkMaterialService.canRevoke(row.item)"/>
-          <el-button type="danger" :icon="Delete" @click="handleDeleteMaterial(row)" :disabled="!BulkMaterialService.canDelete(row.item)"/>
+          <el-button v-if="!isAnyEditing && BulkMaterialService.canSubmit(row.item)" :disabled="!BulkMaterialService.canSubmit(row.item)" :icon="CheckOne" :loading="loading.isLoading" type="success" @click="handleConfirmMaterial(row)"/>
+          <el-button v-if="!isAnyEditing && BulkMaterialService.canRevoke(row.item)" :disabled="!BulkMaterialService.canRevoke(row.item)" :icon="CloseOne" :loading="loading.isLoading" type="warning" @click="handleRevokeMaterial(row)"/>
+          <el-button :disabled="!BulkMaterialService.canDelete(row.item)" :icon="Delete" type="danger" @click="handleDeleteMaterial(row)"/>
         </el-button-group>
       </el-table-column>
     </el-table>
   </app-panel>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {Back, CheckOne, CloseOne, Delete, ImportAndExport, List, Plus, Save} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import type BulkPlanDto from "@/application/model/dto/BulkPlanDto.ts";

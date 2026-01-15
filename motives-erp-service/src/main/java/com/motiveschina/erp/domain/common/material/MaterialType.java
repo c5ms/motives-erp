@@ -1,0 +1,38 @@
+package com.motiveschina.erp.domain.common.material;
+
+import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.FieldNameConstants;
+
+@Entity
+@Table(name = "com_material_type")
+@Getter
+@Setter
+@FieldNameConstants
+public class MaterialType extends AbstractDomainRoot {
+
+    @Column(name = "parent_id")
+    private Long parentId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "category", nullable = false, length = 20)
+    private MaterialCategory category;
+
+    @Column(name = "name", nullable = false, length = 200)
+    private String name;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "nature", length = 20)
+    private MaterialNature nature;
+
+    @Column(name = "description", length = 500)
+    private String description;
+
+    @Column(name = "code", length = 500)
+    private String code;
+
+    @Column(name = "path", length = 500)
+    public String path;
+}

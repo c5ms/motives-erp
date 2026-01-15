@@ -4,7 +4,7 @@
 
       <template #form>
         <app-grid-params-field label="供应商">
-          <supplier-select v-model="contractGridParams.query.supplierId" clearable placeholder="全部"/>
+          <supplier-select-v2 v-model="contractGridParams.query.supplierId" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="客户">
           <customer-select v-model="contractGridParams.query.customerId" clearable placeholder="全部"/>
@@ -47,8 +47,8 @@
                                   :key="contract.id"
                                   :contract="contract"
                                   @click="handleOpenContract"
-                                  @delete="handleDeleteContract"
                                   @copy="handleCopyContract"
+                                  @delete="handleDeleteContract"
                                   @review="handleReviewContract"/>
         </div>
         <div v-if="contractGrid.rows.length === 0" class="text-center py-12 text-gray-400">
@@ -63,7 +63,7 @@
       <el-form ref="ContractCreateForm" :model="contractCreator.data" label-width="8em" @submit.prevent>
         <div class=" p-4 pr-8">
           <el-form-item :rules="[{required:true,message:'供应商必填'}]" label="供应商" prop="supplierId">
-            <supplier-select v-model="contractCreator.data.supplierId" :disabled="contractCreator.isEdit" placeholder="请选择供应商"/>
+            <supplier-select-v2 v-model="contractCreator.data.supplierId" :disabled="contractCreator.isEdit" placeholder="请选择供应商"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'客户必填'}]" label="客户" prop="customerId">
             <customer-select v-model="contractCreator.data.customerId" :disabled="contractCreator.isEdit" placeholder="请选择客户"/>
@@ -109,7 +109,7 @@
 <script lang="ts" setup>
 import {useTemplateRef} from "vue";
 import type {FormInstance} from "element-plus";
-import {Add, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Add, Save, Search, Undo} from "@icon-park/vue-next";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import purchaseContractApi from '@/application/api/purchaseContractApi.ts';
 import type {PurchaseContractDto} from '@/application/model/dto/PurchaseContractDto';
@@ -123,7 +123,6 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import PurchaseContractEdit from "@/application/view/domain/purchase/PurchaseContractEdit.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
-import SupplierSelect from "@/application/view/support/select/SupplierSelect.vue";
 import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue";
 import CompanyProfileSelect from "@/application/view/support/select/CompanyProfileSelect.vue";
 import ClauseSelect from "@/application/view/support/select/ClauseSelect.vue";
@@ -132,12 +131,11 @@ import type ClauseDto from "@/application/model/dto/ClauseDto.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import {get} from "@vueuse/core";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import {SystemFormats} from "@/application/common/const.ts";
 import PurchaseContractService from "@/application/service/PurchaseContractService.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import utils from "@/framework/util/Utils.ts";
 import ClauseType from "@/application/model/enums/ClauseType.ts";
 import PurchaseContractCard from "@/application/view/domain/purchase/PurchaseContractCard.vue";
+import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 
 const contractGrid = useDataGrid<PurchaseContractDto>();
 const contractGridParams = useDataGridParams<PurchaseContractQuery>({})

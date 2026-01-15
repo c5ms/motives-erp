@@ -13,8 +13,6 @@ import java.util.Objects;
 @Builder
 public final class MaterialFilter implements DomainFilter<Material> {
 
-    private String name;
-    private MaterialCategory category;
     private String type;
     private Long supplierId;
     private Long customerId;
@@ -25,9 +23,7 @@ public final class MaterialFilter implements DomainFilter<Material> {
 
     public Specification<Material> toSpec() {
         return Specifications.query(Material.class)
-            .and(StringUtils.isNotBlank(this.name), (root, query, builder) -> builder.like(root.get("name"), "%" + this.name + "%"))
-            .and(Objects.nonNull(this.category), (root, query, builder) -> builder.equal(root.get("category"), this.category))
-            .and(StringUtils.isNotBlank(this.type), (root, query, builder) -> builder.equal(root.get("type"), this.type))
+            .and(Objects.nonNull(this.type), (root, query, builder) -> builder.equal(root.get("type"), this.type))
             .and(Objects.nonNull(this.supplierId), (root, query, builder) -> builder.equal(root.get("supplier").get("id"), this.supplierId))
             .and(Objects.nonNull(this.customerId), (root, query, builder) -> builder.equal(root.get("customer").get("id"), this.customerId))
             .and(StringUtils.isNotBlank(this.supplierProductNo), (root, query, builder) -> builder.like(root.get("supplierMaterialNo"), "%" + this.supplierProductNo + "%"))

@@ -42,15 +42,15 @@
               <progress-line :total="row.quantity || 0" :value="row.produced || 0" warning-if-overflow/>
             </div>
           </el-table-column>
-          <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
-            <el-button type="primary" :icon="FileText" @click="handleTrack(row)">跟踪</el-button>
+          <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="120">
+            <el-button :icon="FileText" type="primary" @click="handleTrack(row)">跟踪</el-button>
           </el-table-column>
         </el-table>
       </template>
     </app-grid-view>
   </app-page>
 
-  <app-editor-window width="1400px" height="900px" :editor="trackingEditor" title="生产跟踪">
+  <app-editor-window :editor="trackingEditor" height="900px" title="生产跟踪" width="1400px">
     <production-schedule-tracking v-if="trackingEditor.data?.id" :schedule-id="trackingEditor.data.id" @changed="handleTrackingChanged"/>
   </app-editor-window>
 </template>
@@ -69,7 +69,6 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import FactorySelect from "@/application/view/support/select/FactorySelect.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
-import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import ProductionContractLink from "@/application/view/support/link/ProductionContractLink.vue";
@@ -77,7 +76,6 @@ import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import ProductionScheduleTracking from "@/application/view/domain/production/ProductionScheduleTracking.vue";
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
-import utils from "@/framework/util/Utils.ts";
 
 const scheduleGrid = useDataGrid<ProductionScheduleDto>();
 const trackingEditor = useDataEditor<ProductionScheduleDto>();

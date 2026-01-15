@@ -23,7 +23,6 @@ public class BulkBudgetMaterialConverter {
             .id(material.getId())
             .version(material.getVersion())
             .category(material.getCategory())
-            .type(material.getType())
             .styleNo(material.getStyleNo())
             .part(material.getPart())
             .materialId(material.getMaterial() != null ? material.getMaterial().getId() : null)

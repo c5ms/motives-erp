@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.domain.common.material.MaterialNature;
 import com.motiveschina.erp.domain.common.material.MaterialSource;
 import com.motiveschina.erp.domain.common.material.MaterialStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -25,19 +25,22 @@ public class MaterialDto {
     @Schema(description = "ID")
     private Long id;
 
-    @NotBlank(message = "名称不能为空")
-    @Size(max = 200, message = "名称长度不能超过200个字符")
-    @Schema(description = "名称")
-    private String name;
+    @Schema(description = "物料编码", accessMode = Schema.AccessMode.READ_ONLY)
+    private String code;
 
     @NotNull(message = "物料类型不能为空")
     @Schema(description = "物料类型")
     private MaterialCategory category;
 
-    @NotBlank(message = "物料分类不能为空")
-    @Size(max = 100, message = "物料分类长度不能超过100个字符")
+    @NotNull(message = "物料分类不能为空")
     @Schema(description = "物料分类")
     private String type;
+
+    @Schema(description = "物料分类路径", accessMode = Schema.AccessMode.READ_ONLY)
+    private String path;
+
+    @Schema(description = "性质", accessMode = Schema.AccessMode.READ_ONLY)
+    private MaterialNature nature;
 
     @Schema(description = "供应商ID")
     private Long supplierId;
@@ -51,15 +54,8 @@ public class MaterialDto {
     @Schema(description = "公司内部品号")
     private String internalMaterialNo;
 
-    @Size(max = 100, message = "客户品号长度不能超过100个字符")
-    @Schema(description = "客户品号")
-    private String customerMaterialNo;
-
     @Schema(description = "物料来源")
     private MaterialSource source;
-
-    @Schema(description = "客户ID")
-    private Long customerId;
 
     @Size(max = 50, message = "采购单位长度不能超过50个字符")
     @Schema(description = "采购单位")
@@ -118,11 +114,5 @@ public class MaterialDto {
 
     @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo supplier;
-
-    @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private CustomerVo customer;
-
-    @Schema(description = "价格列表", accessMode = Schema.AccessMode.READ_ONLY)
-    private java.util.List<MaterialPriceDto> prices;
 }
 

@@ -1,47 +1,47 @@
 <template>
   <div class="p-1 h-full flex flex-col space-y-1">
-    <app-panel class="flex-2" title="排产列表" :isLoading="isLoading" >
+    <app-panel :isLoading="isLoading" class="flex-2" title="排产列表">
       <template #buttons>
-        <el-button type="primary" :icon="AddOne" @click="handleNew" :disabled="!canSchedule">新建排产</el-button>
-        <el-button v-if="isDev" type="warning" :icon="MagicStick"  :loading="isRandomFilling" @click="handleRandomFill">随机排产</el-button>
-        <el-button type="primary" :icon="Refresh"  :loading="isLoading" @click="querySchedules()">刷新</el-button>
+        <el-button :disabled="!canSchedule" :icon="AddOne" type="primary" @click="handleNew">新建排产</el-button>
+        <el-button v-if="isDev" :icon="MagicStick" :loading="isRandomFilling" type="warning" @click="handleRandomFill">随机排产</el-button>
+        <el-button :icon="Refresh" :loading="isLoading" type="primary" @click="querySchedules()">刷新</el-button>
       </template>
       <div class="space-y-2">
-        <el-table  row-key="id" border :data="schedules" highlight-current-row show-overflow-tooltip @row-click="handleSelectSchedule" :row-class-name="getRowClassName">
-          <el-table-column label="#" prop="id" width="60" align="center"/>
-          <el-table-column label="工厂" prop="factory.shortName" width="130"  v-slot="{row}">
+        <el-table :data="schedules" :row-class-name="getRowClassName" border highlight-current-row row-key="id" show-overflow-tooltip @row-click="handleSelectSchedule">
+          <el-table-column align="center" label="#" prop="id" width="60"/>
+          <el-table-column v-slot="{row}" label="工厂" prop="factory.shortName" width="130">
             <span class="font-semibold text-blue-500">{{ row.factory?.shortName || '-' }}</span>
           </el-table-column>
-          <el-table-column label="工厂交期" prop="deliveryDate" width="120" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-          <el-table-column label="排产数量" prop="quantity" width="110" align="right" v-slot="{row}">
+          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="工厂交期" prop="deliveryDate" width="120"/>
+          <el-table-column v-slot="{row}" align="right" label="排产数量" prop="quantity" width="110">
             <span class="font-semibold text-orange-600">{{ utils.formatter.number(row.quantity || 0) }}</span>
           </el-table-column>
-          <el-table-column label="加工单价" width="150" align="right" v-slot="{row}">
+          <el-table-column v-slot="{row}" align="right" label="加工单价" width="150">
             <span class="text-orange-600">{{ row.unitPrice ? formatMoney(row.unitPrice, row.currency) : '待定' }}</span>
           </el-table-column>
-          <el-table-column label="总金额" width="150" align="right" v-slot="{row}">
+          <el-table-column v-slot="{row}" align="right" label="总金额" width="150">
             <span class="font-bold text-orange-600">{{ row.totalAmount ? formatMoney(row.totalAmount, row.currency) : '-' }}</span>
           </el-table-column>
-          <el-table-column label="齐料日" prop="materialReadyDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-          <el-table-column label="放料日" prop="materialReleaseDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-          <el-table-column label="开裁日" prop="actualCuttingDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-          <el-table-column label="投产日" prop="productionStartDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-          <el-table-column label="合同状态" prop="contractStatus" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.ProductionScheduleContractStatus)" />
-          <el-table-column label="操作" width="180" align="center" fixed="right">
+          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="齐料日" prop="materialReadyDate" width="100"/>
+          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="放料日" prop="materialReleaseDate" width="100"/>
+          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="开裁日" prop="actualCuttingDate" width="100"/>
+          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="投产日" prop="productionStartDate" width="100"/>
+          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.ProductionScheduleContractStatus)" align="center" label="合同状态" prop="contractStatus" width="80"/>
+          <el-table-column align="center" fixed="right" label="操作" width="180">
             <template #default="{row}">
-              <el-button type="primary" :icon="Edit" size="small" @click.stop="handleEdit(row)" :disabled="!canSchedule || !permissions.edit(row)">编辑</el-button>
-              <el-button type="danger" :icon="Delete" size="small" @click.stop="handleDelete(row)" :disabled="!canSchedule || !permissions.delete(row)">删除</el-button>
+              <el-button :disabled="!canSchedule || !permissions.edit(row)" :icon="Edit" size="small" type="primary" @click.stop="handleEdit(row)">编辑</el-button>
+              <el-button :disabled="!canSchedule || !permissions.delete(row)" :icon="Delete" size="small" type="danger" @click.stop="handleDelete(row)">删除</el-button>
             </template>
           </el-table-column>
         </el-table>
       </div>
     </app-panel>
-    <production-schedule-edit-dialog ref="editDialogRef" v-model="editDialogVisible" :plan="plan" @saved="handleDialogSaved" @deleted="handleDialogDeleted"/>
+    <production-schedule-edit-dialog ref="editDialogRef" v-model="editDialogVisible" :plan="plan" @deleted="handleDialogDeleted" @saved="handleDialogSaved"/>
   </div>
 </template>
 
-<script setup lang="ts">
-import {AddOne, Check, Delete, Edit, Play, Refresh} from "@icon-park/vue-next";
+<script lang="ts" setup>
+import {AddOne, Delete, Edit, Refresh} from "@icon-park/vue-next";
 import {MagicStick} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
@@ -54,7 +54,6 @@ import Notifier from "@/framework/util/Notifier.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import ProductionScheduleService from "@/application/service/ProductionScheduleService.ts";
 import ProductionPlanService from "@/application/service/ProductionPlanService.ts";
-import productionPlanApi from "@/application/api/productionPlanApi.ts";
 import utils from "@/framework/util/Utils.ts";
 import ProductionScheduleEditDialog from "./ProductionScheduleEditDialog.vue";
 

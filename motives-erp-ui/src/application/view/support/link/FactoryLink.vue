@@ -2,11 +2,11 @@
   <el-link type="primary" @click="showDialog = true">
     <slot>{{ factoryName }}</slot>
   </el-link>
-  <app-window v-model="showDialog" title="工厂详情" width="800px" height="300px" @close="showDialog = false">
+  <app-window v-model="showDialog" height="300px" title="工厂详情" width="800px" @close="showDialog = false">
     <div v-if="factoryDetail.isLoading" class="text-center py-8">加载中...</div>
     <div v-else-if="factoryDetail.isReady && factoryDetail.data" class="space-y-4 p-4">
       <el-descriptions :column="2" border>
-        <el-descriptions-item label="工厂名称" :span="2">{{ factoryDetail.data.name }}</el-descriptions-item>
+        <el-descriptions-item :span="2" label="工厂名称">{{ factoryDetail.data.name }}</el-descriptions-item>
         <el-descriptions-item label="工厂简称">{{ factoryDetail.data.shortName || '-' }}</el-descriptions-item>
         <el-descriptions-item label="状态">
           <app-dict-render :dictionary="SysDictionary.PartnerStatus" :value="factoryDetail.data.status"/>
@@ -20,7 +20,7 @@
         <el-descriptions-item label="所属地区">{{ factoryDetail.data.region || '-' }}</el-descriptions-item>
         <el-descriptions-item label="开户银行">{{ factoryDetail.data.bank || '-' }}</el-descriptions-item>
         <el-descriptions-item label="银行账号">{{ factoryDetail.data.bankAccount || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="备注" :span="2">{{ factoryDetail.data.remark || '-' }}</el-descriptions-item>
+        <el-descriptions-item :span="2" label="备注">{{ factoryDetail.data.remark || '-' }}</el-descriptions-item>
       </el-descriptions>
       <div v-if="factoryDetail.data.contacts && factoryDetail.data.contacts.length > 0">
         <div class="text-lg font-semibold mb-2 border-b border-b-gray-300">联系人信息</div>
@@ -29,7 +29,7 @@
           <el-table-column label="联系电话" prop="contactPhone" width="180"/>
           <el-table-column label="传真" prop="contactFax" width="180"/>
           <el-table-column label="邮箱" prop="contactEmail" width="200"/>
-          <el-table-column label="备注" prop="contactRemark" min-width="200"/>
+          <el-table-column label="备注" min-width="200" prop="contactRemark"/>
         </el-table>
       </div>
     </div>
@@ -37,7 +37,7 @@
   </app-window>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {ref, watch} from "vue";
 import type FactoryDto from "@/application/model/dto/FactoryDto.ts";
 import factoryApi from "@/application/api/factoryApi.ts";

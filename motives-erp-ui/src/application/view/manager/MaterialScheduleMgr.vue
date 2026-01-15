@@ -4,7 +4,7 @@
 
       <template #form>
         <app-grid-params-field label="供应商">
-          <supplier-select v-model="scheduleGridParams.query.supplierId" clearable placeholder="全部"/>
+          <supplier-select-v2 v-model="scheduleGridParams.query.supplierId" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="订单编号">
           <el-input v-model.trim="scheduleGridParams.query.bulkOrderNo" clearable placeholder="请输入订单编号"/>
@@ -27,7 +27,7 @@
       </template>
 
       <template #buttons>
-        <el-button type="danger" :icon="Delete" @click="handleDelete(current!)" :disabled="!current || !MaterialScheduleService.canDelete(current)"/>
+        <el-button :disabled="!current || !MaterialScheduleService.canDelete(current)" :icon="Delete" type="danger" @click="handleDelete(current!)"/>
         <el-button :icon="Search" type="primary" @click="querySchedule()">查询</el-button>
         <el-button :icon="Undo" type="primary" @click="querySchedule(true)">重置</el-button>
       </template>
@@ -35,20 +35,20 @@
       <template #data>
         <el-table :data="scheduleGrid.rows"
                   border
+                  cellClassName="app-rich-cell"
                   height="100%"
                   highlight-current-row
                   row-key="id"
-                  cellClassName="app-rich-cell"
                   @current-change="(selection:MaterialScheduleDto)=>current=selection">
           <el-table-column align="center" label="ID" prop="id" width="60"/>
-          <el-table-column v-slot="{row}" label="业务" width="80" align="center">
+          <el-table-column v-slot="{row}" align="center" label="业务" width="80">
             <div class="flex flex-col space-y-1 pt-1">
               <app-dict-render :dictionary="sysDictionary.MaterialPlanPurpose" :value="row.purpose"/>
               <app-dict-render :dictionary="sysDictionary.MaterialSource" :value="row.material.source"/>
             </div>
           </el-table-column>
           <el-table-column v-slot="{row}" label="合同" min-width="150">
-            <purchase-contract-cell :contract="row.contract" v-if="row.contract"/>
+            <purchase-contract-cell v-if="row.contract" :contract="row.contract"/>
             <div v-else CLASS="text-gray-500">未做合同</div>
           </el-table-column>
           <el-table-column v-slot="{row}" label="单据" min-width="260">
@@ -59,10 +59,7 @@
             <customer-cell :customer="row.customer"/>
           </el-table-column>
           <el-table-column v-slot="{row}" label="物料" min-width="300">
-            <div class="grid grid-cols-2">
-              <material-cell :material="row.material" show-header show-color show-spec/>
-              <material-cell :material="row.material" show-supplier-material-no show-price show-composition/>
-            </div>
+            <material-cell :columns="2" :material="row.material" show-main/>
           </el-table-column>
           <el-table-column v-slot="{row}" label="供应商" min-width="200">
             <supplier-cell :supplier="row.supplier"/>
@@ -92,8 +89,8 @@
             </div>
           </el-table-column>
           <el-table-column label="备注" prop="remark" show-overflow-tooltip/>
-          <el-table-column label="操作" width="80" align="center" fixed="right" v-slot="{row}">
-            <el-button type="danger" :icon="Delete" @click="handleDelete(row)" :disabled="!MaterialScheduleService.canDelete(row)"/>
+          <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="80">
+            <el-button :disabled="!MaterialScheduleService.canDelete(row)" :icon="Delete" type="danger" @click="handleDelete(row)"/>
           </el-table-column>
         </el-table>
       </template>
@@ -111,7 +108,6 @@ import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import SupplierSelect from "@/application/view/support/select/SupplierSelect.vue";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import sysDictionary from "@/application/model/dictionary/SysDictionary.ts";
@@ -130,6 +126,7 @@ import MaterialScheduleService from "@/application/service/MaterialScheduleServi
 import MaterialPreparationCell from "@/application/view/support/cell/MaterialPreparationCell.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
+import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 
 const scheduleGrid = useDataGrid<MaterialScheduleDto>();
 const scheduleGridParams = useDataGridParams<MaterialScheduleQuery>({});
@@ -161,7 +158,7 @@ const handleDelete = async (row: MaterialScheduleDto) => {
     await materialScheduleApi.deleteSchedule(row.id);
     Notifier.messageSuccess('删除成功');
     await querySchedule();
-  }finally {
+  } finally {
     scheduleGrid.finishLoading();
   }
 };

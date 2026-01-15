@@ -10,15 +10,15 @@
       </div>
       <div class="text-xs text-gray-800 font-semibold">
         <span>类型：</span>
-        <span>{{ sysDictionary.MaterialCategory.findLabel(props.preparation?.category!)||'-' }}</span>
+        <span>{{ sysDictionary.MaterialCategory.findLabel(props.preparation?.category!) || '-' }}</span>
       </div>
       <div class="text-xs text-gray-500">
         <span>款号：</span>
-        <span>{{ props.preparation?.styleNo||'-' }}</span>
+        <span>{{ props.preparation?.styleNo || '-' }}</span>
       </div>
-      <div class="text-xs text-gray-500" >
+      <div class="text-xs text-gray-500">
         <span>季节：</span>
-        <span>{{ props.preparation?.season||'-' }}</span>
+        <span>{{ props.preparation?.season || '-' }}</span>
       </div>
     </div>
   </div>

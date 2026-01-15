@@ -1,93 +1,93 @@
 <template>
-  <app-panel title="物料项明细" :icon="TableFile">
+  <app-panel :icon="TableFile" title="物料项明细">
     <template #buttons>
-      <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing" :disabled="!canEdit">保存</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Edit" @click="startEditAllItems()" v-if="!isAnyEditing" :disabled="!canEdit">编辑</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消</el-button>
+      <el-button v-if="isAnyEditing" :disabled="!canEdit" :icon="Check" :loading="loading.isLoading" type="success" @click="saveAll()">保存</el-button>
+      <el-button v-if="!isAnyEditing" :disabled="!canEdit" :icon="Edit" :loading="loading.isLoading" type="primary" @click="startEditAllItems()">编辑</el-button>
+      <el-button v-if="isAnyEditing" :icon="Back" :loading="loading.isLoading" type="primary" @click="cancelEdit()">取消</el-button>
     </template>
     <div class="relative">
       <el-table :data="editableItems"
+                :row-class-name="getRowClass"
+                :row-style="getRowStyle"
+                :summary-method="summaryMethod"
                 border
                 empty-text="暂无物料项"
-                :row-class-name="getRowClass"
-                @row-dblclick="handleRowDblClick"
-                :row-style="getRowStyle"
                 show-summary
-                :summary-method="summaryMethod"
-                >
-        <el-table-column type="expand" width="50" fixed="left" v-slot="{row}">
+                @row-dblclick="handleRowDblClick"
+      >
+        <el-table-column v-slot="{row}" fixed="left" type="expand" width="50">
           <div class="p-3 w-256 bg-blue-50">
             <purchase-settlement-item-fee-details
               v-if="settlementOrderId && row.item.settlementOrderItemId"
+              :bulk-order-id="row.item.bulkOrderId"
               :settlement="settlement"
               :settlement-order-id="settlementOrderId"
               :settlement-order-item-id="row.item.settlementOrderItemId"
-              :bulk-order-id="row.item.bulkOrderId"
               @saved="handleFeeDetailsSaved"/>
           </div>
         </el-table-column>
-        <el-table-column label="订单编号" prop="item.bulkOrder.no" width="120" fixed="left" v-slot="{row}">
+        <el-table-column v-slot="{row}" fixed="left" label="订单编号" prop="item.bulkOrder.no" width="120">
           <span>{{ row.item.bulkOrder?.no || '-' }}</span>
         </el-table-column>
-        <el-table-column label="款号" prop="item.bulkOrder.styleNo" width="120" fixed="left" v-slot="{row}">
+        <el-table-column v-slot="{row}" fixed="left" label="款号" prop="item.bulkOrder.styleNo" width="120">
           <span>{{ row.item.bulkOrder?.styleNo || '-' }}</span>
         </el-table-column>
-        <el-table-column label="客户订单号" prop="item.bulkOrder.customerOrderNo" width="160" fixed="left" v-slot="{row}">
+        <el-table-column v-slot="{row}" fixed="left" label="客户订单号" prop="item.bulkOrder.customerOrderNo" width="160">
           <span>
-            {{row.item.bulkOrder.customerOrderNo + (row.item.bulkOrder.customerOrderItemNo ? '-' + row.item.bulkOrder.customerOrderItemNo : '') }}
+            {{ row.item.bulkOrder.customerOrderNo + (row.item.bulkOrder.customerOrderItemNo ? '-' + row.item.bulkOrder.customerOrderItemNo : '') }}
           </span>
         </el-table-column>
-        <el-table-column label="物料" prop="item.supplierMaterial.name" width="130" fixed="left" v-slot="{row}">
+        <el-table-column v-slot="{row}" fixed="left" label="物料" prop="item.supplierMaterial.name" width="130">
           <span>{{ row.item.supplierMaterial?.name || '-' }}</span>
         </el-table-column>
-        <el-table-column label="颜色" prop="item.supplierMaterial.color" width="130" fixed="left" v-slot="{row}">
+        <el-table-column v-slot="{row}" fixed="left" label="颜色" prop="item.supplierMaterial.color" width="130">
           <span>{{ row.item.supplierMaterial?.color || '-' }}</span>
         </el-table-column>
-        <el-table-column label="规格说明" prop="item.supplierMaterial.specification" width="160"  v-slot="{row}">
+        <el-table-column v-slot="{row}" label="规格说明" prop="item.supplierMaterial.specification" width="160">
           <span>{{ row.item.supplierMaterial?.specification || '-' }}</span>
         </el-table-column>
-        <el-table-column label="已结数量" prop="item.settledQuantity" width="100" align="right"  v-slot="{row}">
+        <el-table-column v-slot="{row}" align="right" label="已结数量" prop="item.settledQuantity" width="100">
           <span>{{ row.item.settledQuantity ?? 0 }}</span>
         </el-table-column>
-        <el-table-column label="订单数量" prop="item.quantity" width="100" align="right"  v-slot="{row}">
+        <el-table-column v-slot="{row}" align="right" label="订单数量" prop="item.quantity" width="100">
           <span>{{ row.item.quantity ?? 0 }}</span>
         </el-table-column>
-        <el-table-column label="订单单价" prop="item.price" width="100" align="right"  v-slot="{row}">
+        <el-table-column v-slot="{row}" align="right" label="订单单价" prop="item.price" width="100">
           <span>{{ utils.formatter.money(row.item.price || 0, {currency: settlement.currency}) }}</span>
         </el-table-column>
-        <el-table-column label="订单总金额" prop="purchaseTotalAmount" width="140" align="right" v-slot="{row}">
+        <el-table-column v-slot="{row}" align="right" label="订单总金额" prop="purchaseTotalAmount" width="140">
           <span>
-            {{utils.formatter.money((row.item.price || 0) * (row.item.quantity || 0), {currency: settlement.currency})}}
+            {{ utils.formatter.money((row.item.price || 0) * (row.item.quantity || 0), {currency: settlement.currency}) }}
           </span>
         </el-table-column>
-        <el-table-column label="结算数量" prop="item.adjustedQuantity" width="100" align="right"  v-slot="{row}">
+        <el-table-column v-slot="{row}" align="right" label="结算数量" prop="item.adjustedQuantity" width="100">
           <inline-editor v-if="row.isEditing"
                          v-model="row.item.adjustedQuantity"
-                         type="number"
-                         :precision="2"
                          :is-editing="row.isEditing"
+                         :precision="2"
+                         type="number"
                          @change="() => onItemChanged(row)"/>
-          <span v-else style="color: blue;"> {{row.item.adjustedQuantity ?? '输入数量'}} </span>
+          <span v-else style="color: blue;"> {{ row.item.adjustedQuantity ?? '输入数量' }} </span>
         </el-table-column>
-        <el-table-column label="结算单价" prop="item.adjustedPrice" width="100" align="right"  v-slot="{row}">
+        <el-table-column v-slot="{row}" align="right" label="结算单价" prop="item.adjustedPrice" width="100">
           <inline-editor v-if="row.isEditing"
                          v-model="row.item.adjustedPrice"
-                         type="number"
-                         :precision="2"
                          :is-editing="row.isEditing"
+                         :precision="2"
+                         type="number"
                          @change="() => onItemChanged(row)"/>
-          <span v-else style="color: blue;"> {{row.item.adjustedPrice != null ? utils.formatter.money(row.item.adjustedPrice, {currency: settlement.currency}) : '输入单价'}} </span>
+          <span v-else style="color: blue;"> {{ row.item.adjustedPrice != null ? utils.formatter.money(row.item.adjustedPrice, {currency: settlement.currency}) : '输入单价' }} </span>
         </el-table-column>
-        <el-table-column label="结算总金额" prop="item.adjustedQuantity" width="100" align="right"  v-slot="{row}">
+        <el-table-column v-slot="{row}" align="right" label="结算总金额" prop="item.adjustedQuantity" width="100">
           <span v-if="row.item.adjustedPrice != null && row.item.adjustedQuantity != null">
-            {{utils.formatter.money((row.item.adjustedPrice || 0) * (row.item.adjustedQuantity || 0), {currency: settlement.currency})}}
+            {{ utils.formatter.money((row.item.adjustedPrice || 0) * (row.item.adjustedQuantity || 0), {currency: settlement.currency}) }}
           </span>
           <span v-else></span>
         </el-table-column>
-        <el-table-column label="操作" width="120" align="center" header-align="center" v-slot="{row}">
+        <el-table-column v-slot="{row}" align="center" header-align="center" label="操作" width="120">
           <app-array-editor-state :item="row"/>
           <el-button-group>
-            <el-button type="primary" :icon="Edit" @click="handleStartEdit(row)" :disabled="row.isEditing || !canEdit"/>
+            <el-button :disabled="row.isEditing || !canEdit" :icon="Edit" type="primary" @click="handleStartEdit(row)"/>
           </el-button-group>
         </el-table-column>
       </el-table>
@@ -95,7 +95,7 @@
   </app-panel>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {Back, Check, Edit, TableFile} from "@icon-park/vue-next";
 import {computed, toRefs, watch} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
@@ -183,7 +183,7 @@ const handleRowDblClick = (row: EditableItem<PurchaseSettlementItemDto>) => {
 
 const getRowStyle = ({row}: { row: EditableItem<PurchaseSettlementItemDto> }) => {
   if (!canEdit.value) {
-    return { cursor: 'not-allowed' };
+    return {cursor: 'not-allowed'};
   }
   return {};
 }
@@ -254,10 +254,10 @@ const saveAll = async () => {
         if (item.settlementOrderItemId != null) {
           return item.adjustedQuantity != null && item.adjustedPrice != null
         }
-        return item.adjustedQuantity != null && item.adjustedQuantity > 0 && 
-               item.adjustedPrice != null && item.adjustedPrice > 0
+        return item.adjustedQuantity != null && item.adjustedQuantity > 0 &&
+          item.adjustedPrice != null && item.adjustedPrice > 0
       })
-    
+
     if (validItems.length === 0) {
       Notifier.messageWarning('没有可保存的数据，请确保结算数量和结算单价都已填写')
       return
@@ -267,7 +267,7 @@ const saveAll = async () => {
       Notifier.messageWarning('没有可用的结算单')
       return
     }
-    
+
     const command: SettlementOrderItemsCommand = {
       settlementId: settlement.value.id,
       settlementOrderId: props.settlementOrderId,
@@ -280,7 +280,7 @@ const saveAll = async () => {
         remark: item.adjustedRemark ?? undefined
       }))
     }
-    
+
     await purchaseSettlementApi.saveOrderItems(command)
     merge()
     Notifier.messageSuccess('结算物料项明细已保存')

@@ -1,37 +1,37 @@
 <template>
-  <app-panel title="附加费用" :icon="FileText">
+  <app-panel :icon="FileText" title="附加费用">
     <template #buttons>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="handleAdd()" :disabled="!canEdit">新增</el-button>
-      <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing">保存</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消</el-button>
+      <el-button :disabled="!canEdit" :icon="Plus" :loading="loading.isLoading" type="primary" @click="handleAdd()">新增</el-button>
+      <el-button v-if="isAnyEditing" :icon="Check" :loading="loading.isLoading" type="success" @click="saveAll()">保存</el-button>
+      <el-button v-if="isAnyEditing" :icon="Back" :loading="loading.isLoading" type="primary" @click="cancelEdit()">取消</el-button>
     </template>
-    <el-table :data="editableItems" border empty-text="暂无附加费用" :row-class-name="getRowClass" row-key="item.id" show-overflow-tooltip @row-dblclick="handleRowDblClick" >
-      <el-table-column label="操作" width="60" align="center" v-slot="{row}">
+    <el-table :data="editableItems" :row-class-name="getRowClass" border empty-text="暂无附加费用" row-key="item.id" show-overflow-tooltip @row-dblclick="handleRowDblClick">
+      <el-table-column v-slot="{row}" align="center" label="操作" width="60">
         <app-array-editor-state :item="row"/>
       </el-table-column>
-      <el-table-column label="费用类型"  align="center" v-slot="{row}">
-        <app-dict-select v-if="row.isEditing && canEdit" v-model="row.item.feeType" :dictionary="bizDictionary.FeeType" placeholder="请选择费用类型" clearable @change="markChanged(row)"/>
+      <el-table-column v-slot="{row}" align="center" label="费用类型">
+        <app-dict-select v-if="row.isEditing && canEdit" v-model="row.item.feeType" :dictionary="bizDictionary.FeeType" clearable placeholder="请选择费用类型" @change="markChanged(row)"/>
         <app-dict-render v-else :dictionary="bizDictionary.FeeType" :value="row.item.feeType"/>
       </el-table-column>
-      <el-table-column label="费用金额"  align="right" v-slot="{row}">
-        <inline-editor v-if="row.isEditing && canEdit" v-model="row.item.amount" type="number" :precision="2" :is-editing="row.isEditing" @change="markChanged(row)"/>
+      <el-table-column v-slot="{row}" align="right" label="费用金额">
+        <inline-editor v-if="row.isEditing && canEdit" v-model="row.item.amount" :is-editing="row.isEditing" :precision="2" type="number" @change="markChanged(row)"/>
         <span v-else>{{ row.item.amount != null ? utils.formatter.money(row.item.amount, {currency: currency}) : '-' }}</span>
       </el-table-column>
-      <el-table-column label="备注" v-slot="{row}">
-        <inline-editor v-if="row.isEditing && canEdit" v-model="row.item.remark" type="text" :is-editing="row.isEditing" @change="markChanged(row)"/>
+      <el-table-column v-slot="{row}" label="备注">
+        <inline-editor v-if="row.isEditing && canEdit" v-model="row.item.remark" :is-editing="row.isEditing" type="text" @change="markChanged(row)"/>
         <span v-else>{{ row.item.remark || '-' }}</span>
       </el-table-column>
-      <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
+      <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="120">
         <el-button-group>
-          <el-button type="primary" :icon="Edit" @click="handleStartEdit(row)" :disabled="row.isEditing || !canEdit" />
-          <el-button type="danger" :icon="Delete" @click="markDeleted(row)" :disabled="!canEdit" />
+          <el-button :disabled="row.isEditing || !canEdit" :icon="Edit" type="primary" @click="handleStartEdit(row)"/>
+          <el-button :disabled="!canEdit" :icon="Delete" type="danger" @click="markDeleted(row)"/>
         </el-button-group>
       </el-table-column>
     </el-table>
   </app-panel>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {computed, watch} from "vue";
 import {Back, Check, Delete, Edit, FileText, Plus} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";

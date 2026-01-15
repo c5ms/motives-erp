@@ -26,8 +26,8 @@
       <template #data>
         <el-table :data="supplierGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="#" prop="id" width="60"/>
-          <el-table-column :formatter="appGridFormatter.link(handleEditSupplier)" label="供应商名称" prop="name" width="180"/>
-          <el-table-column label="供应商简称" prop="shortName" width="120"/>
+          <el-table-column :formatter="appGridFormatter.link(handleEditSupplier)" label="供应商名称" prop="name"/>
+          <el-table-column label="供应商简称" prop="shortName"/>
           <el-table-column v-slot="{row}" align="center" label="类型" width="100">
             <div class="space-x-1">
               <app-tag v-if="row.isFabric">面料</app-tag>
@@ -173,26 +173,26 @@
 
                 <app-panel title="联系人管理">
                   <template #buttons>
-                    <el-button :icon="Add"  type="primary" @click="addContact">添加联系人</el-button>
+                    <el-button :icon="Add" type="primary" @click="addContact">添加联系人</el-button>
                   </template>
-                  <el-table :data="supplierEditor.data.contacts" border  stripe>
+                  <el-table :data="supplierEditor.data.contacts" border stripe>
                     <el-table-column v-slot="{row}" label="联系人姓名" prop="contactName" width="180">
-                      <el-input v-model.trim="row.contactName" clearable maxlength="100" />
+                      <el-input v-model.trim="row.contactName" clearable maxlength="100"/>
                     </el-table-column>
                     <el-table-column v-slot="{row}" label="联系电话" prop="contactPhone" width="180">
-                      <el-input v-model.trim="row.contactPhone" clearable maxlength="50" />
+                      <el-input v-model.trim="row.contactPhone" clearable maxlength="50"/>
                     </el-table-column>
                     <el-table-column v-slot="{row}" label="传真" prop="contactFax" width="180">
-                      <el-input v-model.trim="row.contactFax" clearable maxlength="50" />
+                      <el-input v-model.trim="row.contactFax" clearable maxlength="50"/>
                     </el-table-column>
                     <el-table-column v-slot="{row}" label="邮箱" prop="contactEmail" width="180">
-                      <el-input v-model.trim="row.contactEmail" clearable maxlength="100" />
+                      <el-input v-model.trim="row.contactEmail" clearable maxlength="100"/>
                     </el-table-column>
                     <el-table-column v-slot="{row}" label="备注" prop="contactRemark">
-                      <el-input v-model.trim="row.contactRemark" clearable maxlength="100" />
+                      <el-input v-model.trim="row.contactRemark" clearable maxlength="100"/>
                     </el-table-column>
                     <el-table-column v-slot="{row, $index}" align="center" fixed="right" label="操作" width="140">
-                      <el-button :icon="Delete"  type="danger" @click="removeContact($index)">删除</el-button>
+                      <el-button :icon="Delete" type="danger" @click="removeContact($index)">删除</el-button>
                     </el-table-column>
                   </el-table>
                 </app-panel>
@@ -288,9 +288,9 @@ const handleDisable = async (supplier: SupplierDto) => {
   try {
     supplierEditor.startWriting();
     const resp = await supplierApi.disable(supplier.id!);
-      supplierEditor.addSuccess("已停用");
-      supplierEditor.merge(resp);
-      Notifier.messageSuccess("已停用");
+    supplierEditor.addSuccess("已停用");
+    supplierEditor.merge(resp);
+    Notifier.messageSuccess("已停用");
     await querySupplier();
   } finally {
     supplierEditor.finishWriting();
@@ -305,9 +305,9 @@ const handleSubmit = async (supplier: SupplierDto) => {
   try {
     supplierEditor.startWriting();
     const resp = await supplierApi.submit(supplier.id!);
-      supplierEditor.addSuccess("已提交");
-      supplierEditor.merge(resp);
-      Notifier.messageSuccess("已提交");
+    supplierEditor.addSuccess("已提交");
+    supplierEditor.merge(resp);
+    Notifier.messageSuccess("已提交");
     await querySupplier();
   } catch (e) {
     supplierEditor.addError(e as Error);
@@ -324,9 +324,9 @@ const handleEnable = async (supplier: SupplierDto) => {
   try {
     supplierEditor.startWriting();
     const resp = await supplierApi.enable(supplier.id!);
-      supplierEditor.addSuccess("已启用");
-      supplierEditor.merge(resp);
-      Notifier.messageSuccess("已启用");
+    supplierEditor.addSuccess("已启用");
+    supplierEditor.merge(resp);
+    Notifier.messageSuccess("已启用");
     await querySupplier();
   } finally {
     supplierEditor.finishWriting();

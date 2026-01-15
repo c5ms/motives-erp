@@ -34,7 +34,7 @@
           <el-table-column label="公司抬头" prop="companyProfile.name" width="150"/>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="签订日期" prop="signingDate" width="100"/>
           <el-table-column :formatter="appGridFormatter.number()" align="right" label="总加工数量" prop="totalQuantity" width="100"/>
-          <el-table-column align="right" label="总金额" prop="totalAmount" width="120" v-slot="{row}">
+          <el-table-column v-slot="{row}" align="right" label="总金额" prop="totalAmount" width="120">
             <span>{{ row.totalAmountWithTax != null ? formatMoney(row.totalAmountWithTax, row.paymentCurrency) : (row.totalAmount != null ? formatMoney(row.totalAmount, row.paymentCurrency) : '-') }}</span>
           </el-table-column>
           <el-table-column :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)" align="center" label="付款方式" prop="paymentMethod" width="100"/>
@@ -45,7 +45,7 @@
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="更新时间" prop="updateAt" width="160"/>
           <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="160">
             <el-button-group>
-              <el-button type="primary" :icon="Copy" @click="handleCopyContract(row)"/>
+              <el-button :icon="Copy" type="primary" @click="handleCopyContract(row)"/>
               <el-button :disabled="!ProductionContractService.canDelete(row)" :icon="Delete" type="danger" @click="handleDeleteContract(row)"/>
             </el-button-group>
           </el-table-column>
@@ -68,28 +68,28 @@
             <customer-select v-model="contractCreator.data.customerId" :disabled="contractCreator.isEdit" placeholder="请选择客户"/>
           </el-form-item>
           <el-form-item label="签约地点" prop="signingPlace">
-            <el-input v-model.trim="contractCreator.data.signingPlace" :disabled="contractCreator.isEdit" maxlength="50" clearable placeholder="请输入签约地点"/>
+            <el-input v-model.trim="contractCreator.data.signingPlace" :disabled="contractCreator.isEdit" clearable maxlength="50" placeholder="请输入签约地点"/>
           </el-form-item>
           <el-form-item label="签订日期" prop="signingDate">
-            <el-date-picker v-model="contractCreator.data.signingDate" :disabled="contractCreator.isEdit" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" style="width: 100%" placeholder="请选择签订日期"/>
+            <el-date-picker v-model="contractCreator.data.signingDate" :disabled="contractCreator.isEdit" format="YYYY-MM-DD" placeholder="请选择签订日期" style="width: 100%" type="date" value-format="YYYY-MM-DD"/>
           </el-form-item>
           <el-form-item label="税率" prop="taxRate">
-            <el-input-number v-model="contractCreator.data.taxRate" :disabled="contractCreator.isEdit" :min="0" :max="100" :controls="false" align="left" placeholder="请输入税率"/>
+            <el-input-number v-model="contractCreator.data.taxRate" :controls="false" :disabled="contractCreator.isEdit" :max="100" :min="0" align="left" placeholder="请输入税率"/>
           </el-form-item>
           <el-form-item label="付款方式" prop="paymentMethod">
-            <app-dict-select v-model="contractCreator.data.paymentMethod" :dictionary="BizDictionary.PaymentMethod" :disabled="contractCreator.isEdit" placeholder="请选择付款方式" clearable/>
+            <app-dict-select v-model="contractCreator.data.paymentMethod" :dictionary="BizDictionary.PaymentMethod" :disabled="contractCreator.isEdit" clearable placeholder="请选择付款方式"/>
           </el-form-item>
           <el-form-item label="收款工厂" prop="receivingFactoryId">
             <factory-select v-model="contractCreator.data.receivingFactoryId" :disabled="contractCreator.isEdit" clearable placeholder="请选择收款工厂"/>
           </el-form-item>
           <el-form-item label="付款币种" prop="paymentCurrency">
-            <app-dict-select v-model="contractCreator.data.paymentCurrency" :dictionary="BizDictionary.Currency" :disabled="contractCreator.isEdit" placeholder="请选择付款币种" clearable/>
+            <app-dict-select v-model="contractCreator.data.paymentCurrency" :dictionary="BizDictionary.Currency" :disabled="contractCreator.isEdit" clearable placeholder="请选择付款币种"/>
           </el-form-item>
           <el-form-item label="付款期限" prop="paymentTerm">
-            <el-input v-model.trim="contractCreator.data.paymentTerm" :disabled="contractCreator.isEdit" maxlength="100" clearable placeholder="请输入付款期限"/>
+            <el-input v-model.trim="contractCreator.data.paymentTerm" :disabled="contractCreator.isEdit" clearable maxlength="100" placeholder="请输入付款期限"/>
           </el-form-item>
           <el-form-item label="合同条款" prop="clauseId">
-            <clause-select :type="ClauseType.PRODUCTION_CONTRACT.name" v-model="contractCreator.data.clauseId" :disabled="contractCreator.isEdit" placeholder="请选择合同条款" @change="handleClauseChange"/>
+            <clause-select v-model="contractCreator.data.clauseId" :disabled="contractCreator.isEdit" :type="ClauseType.PRODUCTION_CONTRACT.name" placeholder="请选择合同条款" @change="handleClauseChange"/>
           </el-form-item>
         </div>
       </el-form>
@@ -99,7 +99,7 @@
     </app-editor-view>
   </app-editor-window>
 
-    <production-contract-edit v-if="!!id"  :id="id" @deleted="backToList"/>
+  <production-contract-edit v-if="!!id" :id="id" @deleted="backToList"/>
 </template>
 
 <script lang="ts" setup>

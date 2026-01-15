@@ -35,14 +35,14 @@
           <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkPlanMaterialStatus)" align="center" label="物料" prop="materialPlanStatus" width="80"/>
           <el-table-column label="客户" prop="customer.shortName" width="100"/>
           <el-table-column label="款号" prop="styleNo" width="100"/>
-          <el-table-column label="客户订单" prop="customerOrderNos" v-slot="{row}">
+          <el-table-column v-slot="{row}" label="客户订单" prop="customerOrderNos">
             <div class="flex flex-wrap gap-1">
-              <app-tag v-for="(no) in row.customerOrderNos" :key="no.customerOrderNo" >{{ no.customerOrderNo }}</app-tag>
+              <app-tag v-for="(no) in row.customerOrderNos" :key="no.customerOrderNo">{{ no.customerOrderNo }}</app-tag>
             </div>
           </el-table-column>
-          <el-table-column label="颜色" prop="colors" v-slot="{row}">
+          <el-table-column v-slot="{row}" label="颜色" prop="colors">
             <div class="flex  gap-1">
-              <app-tag v-for="(color) in row.colors" :key="color.color" >{{ color.color }}</app-tag>
+              <app-tag v-for="(color) in row.colors" :key="color.color">{{ color.color }}</app-tag>
             </div>
           </el-table-column>
           <el-table-column v-slot="{row}" label="采购进度" width="100">

@@ -122,16 +122,3 @@ html {
   @apply bg-gray-500/35
 }
 
-
-.app-table-input {
-  @apply w-full outline-none focus:bg-yellow-200 bg-yellow-50 resize-none  border border-gray-200 px-1;
-  &:disabled {
-    @apply bg-gray-100 line-through text-gray-300;
-  }
-
-  &::-webkit-outer-spin-button,
-  &::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0; /* 移除默认边距，避免布局偏移 */
-  }
-}

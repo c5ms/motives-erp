@@ -1,29 +1,28 @@
 <template>
-  <div v-loading="loading"
-       class="space-y-0.5"
-       :class="{' border border-gray-200 ':border}">
+  <div v-loading="loading" :class="{' border border-gray-200 ':border}"
+       class="space-y-0.5 p-1">
     <div class="font-semibold flex">
       <div v-if="!material" class="text-gray-400 grow">
         <span v-if="!editable" class="text-gray-400">未选择物料...</span>
         <span v-if="editable">请选择...</span>
       </div>
-      <div v-if="material && (showHeader ||showAll)" class=" truncate text-ellipsis grow  max-w-full space-x-1">
-        <span v-if="showCategory ||showAll">{{ SysDictionary.MaterialCategory.findLabel(material?.category!) }}</span>
-        <span v-if="showId ||showAll">#{{ material?.id }}</span>
-        <span>{{ material?.name }}</span>
+      <div v-if="material" class="truncate text-ellipsis grow  max-w-full space-x-1">
+        <span>{{ sysDictionary.MaterialCategory.findLabel(material?.category!) }}</span>
+        <span>#{{ material?.id }}</span>
+        <span>{{ material?.supplierMaterialNo }}</span>
       </div>
-      <div>
+      <div class="absolute top-0 right-2">
         <el-button v-if="editable && !useQuickSelect " :icon="Search" link @click="showSelectWindow = true"/>
         <el-button v-if="editable && !useQuickSelect " :icon="Clear" link @click="clear"/>
       </div>
     </div>
-    <el-input ref="quickInputRef"
-              class="mat-quick-elect"
-              tabindex="1"
-              autofocus
-              v-if="editable && useQuickSelect"
+    <el-input v-if="editable && useQuickSelect"
+              ref="quickInputRef"
               v-model.number="quickIdInput"
+              autofocus
+              class="mat-quick-elect"
               placeholder="按ID定位"
+              tabindex="1"
               @blur="handleQuickSet"
               @keyup.enter="handleQuickSet"
               @keydown.tab="handleQuickSet">
@@ -36,40 +35,49 @@
       </template>
     </el-input>
     <div v-if="material" class="text-xs">
-      <div v-if="showSupplierMaterialNo ||showAll">
-        <span class="text-gray-400">品号：</span>
-        <span class="text-gray-400">{{ material?.supplierMaterialNo || '-' }}</span>
-      </div>
-      <div v-if="showPrice ||showAll">
-        <div class="text-orange-500 space-x-0.5">
-          <span class="text-gray-400">价格：</span>
-          <span>{{ material?.purchasePrice }}</span>
-          <span>{{ bizDictionary.Currency.findLabel(material?.purchaseCurrency!) }}</span>
-          <span>/</span>
-          <span>{{ bizDictionary.MaterialUnit.findLabel(material?.purchaseUnit!) }}</span>
-          <span>=</span>
-          <span>{{ material?.conversionRate }}</span>
+      <div :class="{['grid-cols-'+columns||1]:true}" class="grid">
+        <div v-if="showMain">
+          <div class="text-orange-500 space-x-0.5">
+            <span class="text-gray-400">价格：</span>
+            <span>{{ material?.purchasePrice }}</span>
+            <span>{{ bizDictionary.Currency.findLabel(material?.purchaseCurrency!) }}</span>
+            <span>/</span>
+            <span>{{ bizDictionary.MaterialUnit.findLabel(material?.purchaseUnit!) }}</span>
+            <span>=</span>
+            <span>{{ material?.conversionRate }}</span>
+            <span>{{ bizDictionary.MaterialUnit.findLabel(material?.baseUnit!) }}</span>
+          </div>
+        </div>
+        <div v-if="showMain">
+          <span class="text-gray-400">颜色：</span>
+          <span>{{ material?.color || '-' }}</span>
+        </div>
+        <div v-if="showMain">
+          <span class="text-gray-400">规格：</span>
+          <span>{{ material?.specification || '-' }}</span>
+        </div>
+        <div v-if="showOthers">
+          <span class="text-gray-400">幅宽：</span>
+          <span>{{ material?.width }}</span>
           <span>{{ bizDictionary.MaterialUnit.findLabel(material?.baseUnit!) }}</span>
         </div>
+        <div v-if="showOthers">
+          <span class="text-gray-400">克重：</span>
+          <span>{{ material?.weight }}</span>
+          <span>{{ bizDictionary.MaterialUnit.findLabel(material?.baseUnit!) }}</span>
+        </div>
+        <div v-if="showMain">
+          <span class="text-gray-400">成分：</span>
+          <span>{{ material?.composition }}</span>
+        </div>
       </div>
-      <div v-if="showComposition ||showAll">
-        <span class="text-gray-400">成分：</span>
-        <span>{{ material?.composition }}</span>
-      </div>
-      <div v-if="showColor ||showAll">
-        <span class="text-gray-400">颜色：</span>
-        <span>{{ material?.color || '-' }}</span>
-      </div>
-      <div v-if="showSpec ||showAll">
-        <span class="text-gray-400">规格：</span>
-        <span>{{ material?.specification || '-' }}</span>
-      </div>
+
     </div>
     <material-select-window v-if="editable"
                             v-model="showSelectWindow"
                             :category="filterCategory"
-                            :supplier-id="filterSupplierId"
                             :customer-id="filterCustomerId"
+                            :supplier-id="filterSupplierId"
                             @change="handleMaterialChange"/>
   </div>
 
@@ -79,28 +87,22 @@
 import {nextTick, ref, useTemplateRef} from "vue";
 import type MaterialVo from "@/application/model/vo/MaterialVo.ts";
 import type MaterialDto from "@/application/model/dto/MaterialDto.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import MaterialSelectWindow from "@/application/view/support/select/MaterialSelectWindow.vue";
 import materialApi from "@/application/api/materialApi.ts";
 import {Clear, Search} from "@icon-park/vue-next";
 import notifier from "@/framework/util/Notifier.ts";
 import {Location} from "@element-plus/icons-vue";
+import sysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 
 defineProps<{
-  material?: MaterialVo;
+  material?: MaterialVo | null;
   materialId?: number;
   border?: boolean;
-  showAll?: boolean
-
-  showId?: boolean;
-  showHeader?: boolean;
+  showMain?: boolean
+  showOthers?: boolean
   showCategory?: boolean;
-  showPrice?: boolean;
-  showComposition?: boolean;
-  showSupplierMaterialNo?: boolean;
-  showColor?: boolean;
-  showSpec?: boolean;
+  columns?: number
 
   editable?: boolean;
   useQuickSelect?: boolean;

@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible" title="快速导入业务字典" width="900px" :close-on-click-modal="false" @close="handleClose">
+  <el-dialog v-model="visible" :close-on-click-modal="false" title="快速导入业务字典" width="900px" @close="handleClose">
     <div class="space-y-4">
       <div class="bg-blue-50 p-3 rounded text-sm">
         <div class="font-semibold mb-2">使用说明：</div>
@@ -14,7 +14,7 @@
 
       <div>
         <div class="mb-2 font-semibold">粘贴内容：</div>
-        <el-input v-model="csvContent" type="textarea" :rows="8" placeholder="请粘贴CSV格式的内容，支持逗号或空格分隔" @input="handleInput"/>
+        <el-input v-model="csvContent" :rows="8" placeholder="请粘贴CSV格式的内容，支持逗号或空格分隔" type="textarea" @input="handleInput"/>
       </div>
 
       <div>
@@ -23,17 +23,17 @@
 
       <div v-if="previewData.length > 0">
         <div class="mb-2 font-semibold">导入预览（共 {{ previewData.length }} 条）：</div>
-        <el-table :data="previewData" border max-height="300" highlight-current-row>
+        <el-table :data="previewData" border highlight-current-row max-height="300">
           <el-table-column label="编码" prop="code" width="150"/>
           <el-table-column label="名称" prop="label" width="200"/>
           <el-table-column label="描述" prop="description"/>
-          <el-table-column label="状态" width="100" align="center" v-slot="{row}">
-            <el-tag v-if="row.importStatus === 'success'" type="success" >成功</el-tag>
-            <el-tag v-else-if="row.importStatus === 'error'" type="danger" >失败</el-tag>
-            <el-tag v-else-if="row.importStatus === 'pending'" type="info" >待导入</el-tag>
+          <el-table-column v-slot="{row}" align="center" label="状态" width="100">
+            <el-tag v-if="row.importStatus === 'success'" type="success">成功</el-tag>
+            <el-tag v-else-if="row.importStatus === 'error'" type="danger">失败</el-tag>
+            <el-tag v-else-if="row.importStatus === 'pending'" type="info">待导入</el-tag>
             <span v-else>-</span>
           </el-table-column>
-          <el-table-column label="错误信息" prop="errorMessage" v-if="hasError" show-overflow-tooltip/>
+          <el-table-column v-if="hasError" label="错误信息" prop="errorMessage" show-overflow-tooltip/>
         </el-table>
       </div>
 
@@ -45,12 +45,12 @@
 
     <template #footer>
       <el-button @click="handleClose">取消</el-button>
-      <el-button type="primary" :loading="isImporting" :disabled="previewData.length === 0" @click="handleImport">确定导入</el-button>
+      <el-button :disabled="previewData.length === 0" :loading="isImporting" type="primary" @click="handleImport">确定导入</el-button>
     </template>
   </el-dialog>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {computed, ref, watch} from "vue";
 import type BizDictDto from "@/application/model/dto/BizDictDto.ts";
 import bizDictApi from "@/application/api/bizDictApi.ts";

@@ -36,8 +36,8 @@
           </el-table-column>
           <el-table-column label="客户" prop="customer.shortName" width="100"/>
           <el-table-column label="款号" prop="styleNo" width="100"/>
-          <el-table-column label="颜色" prop="color" width="100" show-overflow-tooltip/>
-          <el-table-column label="生产班组" prop="productionTeam" width="100" show-overflow-tooltip/>
+          <el-table-column label="颜色" prop="color" show-overflow-tooltip width="100"/>
+          <el-table-column label="生产班组" prop="productionTeam" show-overflow-tooltip width="100"/>
           <el-table-column v-slot="{row}" align="right" label="下单数量" prop="bulkOrder.totalQuantity" width="100">
             <span class="font-semibold text-gray-700">{{ utils.formatter.number(row.bulkOrder?.totalQuantity || 0) }}</span>
           </el-table-column>

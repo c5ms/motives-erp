@@ -8,25 +8,25 @@
         <app-tag v-if="!plan.productionCompleted" type="primary">未完成</app-tag>
       </div>
       <div class="grow">
-        <progress-line :value="plan.produced || 0" :total="plan.demand || 0"  warning-if-overflow/>
+        <progress-line :total="plan.demand || 0" :value="plan.produced || 0" warning-if-overflow/>
       </div>
-      <el-button type="primary" :icon="Check" @click="handleCompleteProduction" v-if="!plan.productionCompleted" :disabled="plan.productionCompleted">完成生产</el-button>
-      <el-button type="primary" :icon="Play" @click="handlePendingProduction" v-if="plan.productionCompleted" :disabled="!plan.productionCompleted">继续生产</el-button>
+      <el-button v-if="!plan.productionCompleted" :disabled="plan.productionCompleted" :icon="Check" type="primary" @click="handleCompleteProduction">完成生产</el-button>
+      <el-button v-if="plan.productionCompleted" :disabled="!plan.productionCompleted" :icon="Play" type="primary" @click="handlePendingProduction">继续生产</el-button>
     </div>
 
     <div class="flex-1 flex gap-1 grow">
-      <app-panel title="日报列表" :isLoading="isLoading" class="flex-3">
+      <app-panel :isLoading="isLoading" class="flex-3" title="日报列表">
         <template #buttons>
-          <el-button v-if="isDev" type="warning" :icon="MagicStick"  :loading="isRandomFilling" @click="handleRandomFill">随机填写</el-button>
-          <el-button type="primary" :icon="Refresh"  :loading="isLoading" @click="queryReports()">刷新</el-button>
+          <el-button v-if="isDev" :icon="MagicStick" :loading="isRandomFilling" type="warning" @click="handleRandomFill">随机填写</el-button>
+          <el-button :icon="Refresh" :loading="isLoading" type="primary" @click="queryReports()">刷新</el-button>
         </template>
         <div class="space-y-2">
           <production-report-chart :reports="reports"/>
-          <el-table  row-key="id" border :data="reports" highlight-current-row show-overflow-tooltip @row-click="handleSelectReport">
-            <el-table-column label="#" prop="id" width="60" align="center"/>
-            <el-table-column label="日期" prop="reportDate" width="110" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table :data="reports" border highlight-current-row row-key="id" show-overflow-tooltip @row-click="handleSelectReport">
+            <el-table-column align="center" label="#" prop="id" width="60"/>
+            <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="日期" prop="reportDate" width="110"/>
             <el-table-column label="工厂" prop="factory.shortName"/>
-            <el-table-column label="备注" prop="remark" min-width="150" show-overflow-tooltip>
+            <el-table-column label="备注" min-width="150" prop="remark" show-overflow-tooltip>
               <template #default="{row}">
                 <span class="text-gray-600">{{ row.remark || '-' }}</span>
               </template>
@@ -34,31 +34,31 @@
           </el-table>
         </div>
       </app-panel>
-      <app-panel  class="flex-2">
+      <app-panel class="flex-2">
         <template #title>
-          {{reportEditor.isEdit ? `编辑日报 #${reportEditor.data.id}` : '新建日报'}}
+          {{ reportEditor.isEdit ? `编辑日报 #${reportEditor.data.id}` : '新建日报' }}
         </template>
         <template #buttons>
-          <el-button type="primary" :icon="AddOne"  @click="handleNew" v-if="reportEditor.isEdit" :disabled="!canEdit">新建</el-button>
-          <el-button type="danger" :icon="Delete"  @click="handleDelete(reportEditor.data)" v-if="reportEditor.isEdit && canEdit">删除</el-button>
-          <el-button type="primary" :icon="Save"  :loading="reportEditor.isWriting" @click="handleSave" :disabled="!canSave">{{ reportEditor.isEdit ? '更新' : '保存' }}</el-button>
+          <el-button v-if="reportEditor.isEdit" :disabled="!canEdit" :icon="AddOne" type="primary" @click="handleNew">新建</el-button>
+          <el-button v-if="reportEditor.isEdit && canEdit" :icon="Delete" type="danger" @click="handleDelete(reportEditor.data)">删除</el-button>
+          <el-button :disabled="!canSave" :icon="Save" :loading="reportEditor.isWriting" type="primary" @click="handleSave">{{ reportEditor.isEdit ? '更新' : '保存' }}</el-button>
         </template>
         <el-form ref="reportFormRef" :model="reportEditor.data" label-width="4em" @submit.prevent>
-          <el-form-item label="日期" prop="reportDate" :rules="[{required: true, message: '请选择日报日期', trigger: 'change'}]">
-            <el-date-picker v-model="reportEditor.data.reportDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择日报日期" :disabled="reportEditor.isEdit || !canEdit"/>
+          <el-form-item :rules="[{required: true, message: '请选择日报日期', trigger: 'change'}]" label="日期" prop="reportDate">
+            <el-date-picker v-model="reportEditor.data.reportDate" :disabled="reportEditor.isEdit || !canEdit" format="YYYY-MM-DD" placeholder="选择日报日期" type="date" value-format="YYYY-MM-DD"/>
           </el-form-item>
-          <el-form-item label="工厂" prop="factoryId" :rules="[{required: true, message: '请选择工厂', trigger: 'change'}]">
-            <el-select v-model="reportEditor.data.factoryId" placeholder="请选择工厂" :disabled="reportEditor.isEdit || !canEdit">
+          <el-form-item :rules="[{required: true, message: '请选择工厂', trigger: 'change'}]" label="工厂" prop="factoryId">
+            <el-select v-model="reportEditor.data.factoryId" :disabled="reportEditor.isEdit || !canEdit" placeholder="请选择工厂">
               <el-option v-for="factory in availableFactories" :key="factory.id" :label="factory.shortName" :value="factory.id"/>
             </el-select>
           </el-form-item>
           <el-form-item label="颜色" prop="color">
-            <el-select v-model="reportEditor.data.color" placeholder="不选择颜色（默认）" clearable :disabled="!canEdit">
+            <el-select v-model="reportEditor.data.color" :disabled="!canEdit" clearable placeholder="不选择颜色（默认）">
               <el-option v-for="color in availableColors" :key="color" :label="color" :value="color"/>
             </el-select>
           </el-form-item>
           <el-form-item label="备注" prop="remark">
-            <el-input v-model="reportEditor.data.remark" type="textarea" :rows="3" :disabled="!canEdit" placeholder="请输入备注" maxlength="500" show-word-limit/>
+            <el-input v-model="reportEditor.data.remark" :disabled="!canEdit" :rows="3" maxlength="500" placeholder="请输入备注" show-word-limit type="textarea"/>
           </el-form-item>
         </el-form>
       </app-panel>
@@ -66,7 +66,7 @@
   </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {AddOne, Check, Delete, Play, Refresh, Save} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";

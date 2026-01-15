@@ -3,6 +3,7 @@ export default interface MaterialVo {
   name?: string;
   category?: string;
   type?: string;
+  path: string;
   source?: string;
   supplierId?: number;
   supplierMaterialNo?: string;
