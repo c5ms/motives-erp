@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.dto.FactoryMaterialReceiptDto;
 import com.motiveschina.erp.application.model.dto.FactoryMaterialReceiptItemDto;
 import com.motiveschina.erp.application.model.query.FactoryMaterialReceiptQuery;
+import com.motiveschina.erp.application.service.manager.InventoryManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.plan.material.MaterialSchedule;
@@ -32,6 +33,7 @@ public class FactoryMaterialReceiptService {
     private final FactoryMaterialReceiptRepository factoryMaterialReceiptRepository;
     private final FactoryRepository factoryRepository;
     private final MaterialScheduleRepository materialScheduleRepository;
+    private final InventoryManager inventoryManager;
 
     @Transactional(readOnly = true)
     public Page<FactoryMaterialReceipt> query(FactoryMaterialReceiptQuery query, Pageable pageable) {
@@ -78,6 +80,7 @@ public class FactoryMaterialReceiptService {
     public FactoryMaterialReceipt submit(Long id) {
         var receipt = factoryMaterialReceiptRepository.require(id);
         receipt.submit();
+        inventoryManager.createFor(receipt);
         return factoryMaterialReceiptRepository.save(receipt);
     }
 

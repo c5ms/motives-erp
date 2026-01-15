@@ -35,6 +35,7 @@ import MaterialPreparationMgr from "@/application/view/manager/MaterialPreparati
 import ProductionSettlementMgr from "@/application/view/manager/ProductionSettlementMgr.vue";
 import ApprovalMgr from "@/application/view/manager/ApprovalMgr.vue";
 import FactoryMaterialReceiptMgr from "@/application/view/manager/FactoryMaterialReceiptMgr.vue";
+import FactoryMaterialReturnMgr from "@/application/view/manager/FactoryMaterialReturnMgr.vue";
 
 
 export default createApplication({
@@ -89,6 +90,7 @@ export default createApplication({
         {label: "排产跟踪", name: SystemPages.production_schedule_mgr, path: "/ProductionScheduleMgr", component: ProductionScheduleMgr},
         {label: "生产日报", name: SystemPages.production_report, path: "/ProductionReportMgr", component: ProductionReportMgr},
         {label: "加工合同", name: SystemPages.production_contract_mgr, path: "/ProductionContractMgr", component: ProductionContractMgr},
+        {label: "工厂核料", name: SystemPages.factory_material_return_mgr, path: "/FactoryMaterialReturnMgr", component: FactoryMaterialReturnMgr},
       ]
     },
     {

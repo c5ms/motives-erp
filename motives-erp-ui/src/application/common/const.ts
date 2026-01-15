@@ -41,6 +41,7 @@ export const SystemPages = {
   production_schedule_mgr:      'production.schedule.manager',
   production_report:            'production.report',
   production_contract_mgr:      'production.contract.manager',
+  factory_material_return_mgr:        'factory.material-return.manager',
 
   // 采购管理
   material_plan_mgr:           'material.plan.manager',

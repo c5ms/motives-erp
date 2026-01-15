@@ -17,6 +17,7 @@ public enum NoType {
     MATERIAL_PREPARATION("BL", "备料单"),
     PRODUCTION_CONTRACT("MQI", "加工合同"),
     FACTORY_MATERIAL_RECEIPT("GCSL", "工厂收料单"),
+    FACTORY_MATERIAL_RETURN("GCHL", "工厂核料单"),
     SETTLEMENT_ORDER("JS", "结算单");
 
     private final String code;
