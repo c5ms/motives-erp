@@ -36,7 +36,6 @@ public class InventoryManager {
             if (receiveQty.compareTo(BigDecimal.ZERO) <= 0) {
                 continue;
             }
-
             //上游来源关联单据
             InventoryCtx ctx = InventoryCtx.bulkMaterialReceiptCtx(item);
             //确认是什么东西
@@ -49,10 +48,16 @@ public class InventoryManager {
 
             inventories.add(inventory);
         }
-
         if (CollectionUtils.isNotEmpty(inventories)) {
             inventoryRepository.saveAll(inventories);
         }
+    }
+
+    public void invalidate(Long inventoryId) {
+        var inventory = inventoryRepository.findById(inventoryId)
+            .orElseThrow(() -> new RuntimeException("库存记录不存在"));
+        inventory.validateCanCancel();
+        inventoryRepository.delete(inventory);
     }
 
 }

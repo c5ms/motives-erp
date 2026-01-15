@@ -1,5 +1,8 @@
 package com.motiveschina.erp.domain.inventory;
 
+import com.motiveschina.erp.framework.core.ErrorCode;
+import com.motiveschina.erp.framework.core.SimpleErrorCode;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -15,6 +18,9 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "inventory")
 public class Inventory {
+
+    public static final ErrorCode CANNOT_CANCEL_NOT_EMPTY = SimpleErrorCode.of("CANNOT_CANCEL_NOT_EMPTY", "当前库存已被使用,无法退回");
+    public static final ErrorCode CANNOT_CANCEL_LOCKED = SimpleErrorCode.of("CANNOT_CANCEL_LOCKED", "存在锁定数量的库存不能退回");
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -84,6 +90,11 @@ public class Inventory {
         inventory.stockOutTime = null;
         inventory.status = InventoryStatus.NORMAL;
         return inventory;
+    }
+
+    public void validateCanCancel() {
+        AssertionUtils.must(!this.empty, CANNOT_CANCEL_NOT_EMPTY);
+        AssertionUtils.must(this.quantity.getLockedQty().compareTo(BigDecimal.ZERO) <= 0, CANNOT_CANCEL_LOCKED);
     }
 
 }
