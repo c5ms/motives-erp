@@ -18,6 +18,7 @@ import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -81,7 +82,8 @@ public class PurchaseContractApprovalHandler implements ApprovalHandler {
         var lines = new ArrayList<String>();
         lines.add("物料\t\t颜色\t\t尺码\t\t数量\t\t单价\t\t金额");
         for (var entry : contract.getEntries()) {
-            var materialName = entry.getMaterial() != null ? entry.getMaterial().getName() : "";
+            var materialName = entry.getMaterial() != null ?
+                (StringUtils.isNotBlank(entry.getMaterial().getInvoiceName()) ? entry.getMaterial().getInvoiceName() : entry.getMaterial().getCode()) : "";
             var materialColor = entry.getMaterialColor() != null ? entry.getMaterialColor() : "";
             var materialSize = entry.getMaterialSize() != null ? entry.getMaterialSize() : "";
             var quantity = entry.getQuantity() != null ? entry.getQuantity().setScale(2, RoundingMode.HALF_UP).toString().toString() : "0";

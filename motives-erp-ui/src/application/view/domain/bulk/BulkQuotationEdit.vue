@@ -1,7 +1,7 @@
 <template>
   <app-page :is-loading="quotationDetail.isLoading" use-scroll>
-    <div class="space-y-1" v-if="quotationDetail.isReady">
-      <app-panel title="报价单信息" :icon="FileText" :is-loading="quotationDetail.isLoading">
+    <div v-if="quotationDetail.isReady" class="space-y-1">
+      <app-panel :icon="FileText" :is-loading="quotationDetail.isLoading" title="报价单信息">
         <template #title>
           <span>报价单</span>
           <span>{{ quotationDetail.data!.no }}</span>
@@ -9,41 +9,41 @@
         </template>
         <template #buttons>
           <el-button-group>
-            <el-button type="success" :icon="Check" @click="handleSaveQuotation()" v-if="quotationDetail.isEditing" :loading="quotationDetail.isWriting">保存</el-button>
-            <el-button type="primary" :icon="Edit" @click="quotationDetail.startEdit()" v-if="!quotationDetail.isEditing && quotationUtils.canEdit(quotationDetail.data!)" :loading="quotationDetail.isWriting">编辑</el-button>
-            <el-button type="primary" :icon="Back" @click="quotationDetail.cancelEdit()" v-if="quotationDetail.isEditing" :loading="quotationDetail.isWriting">取消</el-button>
+            <el-button v-if="quotationDetail.isEditing" :icon="Check" :loading="quotationDetail.isWriting" type="success" @click="handleSaveQuotation()">保存</el-button>
+            <el-button v-if="!quotationDetail.isEditing && quotationUtils.canEdit(quotationDetail.data!)" :icon="Edit" :loading="quotationDetail.isWriting" type="primary" @click="quotationDetail.startEdit()">编辑</el-button>
+            <el-button v-if="quotationDetail.isEditing" :icon="Back" :loading="quotationDetail.isWriting" type="primary" @click="quotationDetail.cancelEdit()">取消</el-button>
           </el-button-group>
           &nbsp;
           <el-button-group>
-            <el-button type="success" :icon="Check" @click="handleSubmit()" :disabled="!quotationUtils.canSubmit(quotationDetail.data!)" :loading="quotationDetail.isWriting">提交</el-button>
-            <el-button type="danger" :icon="Delete" @click="handleDelete()" :disabled="!quotationUtils.canDelete(quotationDetail.data!)" :loading="quotationDetail.isWriting">删除</el-button>
+            <el-button :disabled="!quotationUtils.canSubmit(quotationDetail.data!)" :icon="Check" :loading="quotationDetail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
+            <el-button :disabled="!quotationUtils.canDelete(quotationDetail.data!)" :icon="Delete" :loading="quotationDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
           </el-button-group>
         </template>
         <div v-if="quotationDetail.isReady">
-          <el-form ref="quotationForm" :model="quotationDetail.data" label-width="10em" class="px-4">
+          <el-form ref="quotationForm" :model="quotationDetail.data" class="px-4" label-width="10em">
             <div class="grid grid-cols-4 ">
-              <el-form-item label="客户名称" prop="customerId" :rules="[{required:true,message:'客户名称必填'}]">
+              <el-form-item :rules="[{required:true,message:'客户名称必填'}]" label="客户名称" prop="customerId">
                 <customer-select v-if="quotationDetail.isEditing" v-model="quotationDetail.data.customerId"/>
                 <span v-if="!quotationDetail.isEditing">{{ quotationDetail.data.customerName || '-' }}</span>
               </el-form-item>
               <el-form-item label="报价轮数" prop="quotationRound">
-                <el-input-number align="left" v-if="quotationDetail.isEditing" v-model="quotationDetail.data.quotationRound" :min="1" :precision="0" :step="1" :controls="false" style="width: 100%"/>
+                <el-input-number v-if="quotationDetail.isEditing" v-model="quotationDetail.data.quotationRound" :controls="false" :min="1" :precision="0" :step="1" align="left" style="width: 100%"/>
                 <span v-if="!quotationDetail.isEditing">{{ quotationDetail.data.quotationRound || '-' }}</span>
               </el-form-item>
-              <el-form-item label="款号" prop="styleNo" :rules="[{required: true, message: '款号必填'}]">
-                <el-input v-if="quotationDetail.isEditing" v-model.trim="quotationDetail.data.styleNo" maxlength="50" clearable placeholder="请输入款号"/>
+              <el-form-item :rules="[{required: true, message: '款号必填'}]" label="款号" prop="styleNo">
+                <el-input v-if="quotationDetail.isEditing" v-model.trim="quotationDetail.data.styleNo" clearable maxlength="50" placeholder="请输入款号"/>
                 <span v-if="!quotationDetail.isEditing">{{ quotationDetail.data.styleNo || '-' }}</span>
               </el-form-item>
               <el-form-item label="款季" prop="season">
-                <el-input v-if="quotationDetail.isEditing" v-model.trim="quotationDetail.data.season" maxlength="50" clearable placeholder="请输入款季"/>
+                <el-input v-if="quotationDetail.isEditing" v-model.trim="quotationDetail.data.season" clearable maxlength="50" placeholder="请输入款季"/>
                 <span v-if="!quotationDetail.isEditing">{{ quotationDetail.data.season || '-' }}</span>
               </el-form-item>
               <el-form-item label="品名" prop="productName">
-                <el-input v-if="quotationDetail.isEditing" v-model.trim="quotationDetail.data.productName" maxlength="100" clearable placeholder="请输入品名"/>
+                <el-input v-if="quotationDetail.isEditing" v-model.trim="quotationDetail.data.productName" clearable maxlength="100" placeholder="请输入品名"/>
                 <span v-if="!quotationDetail.isEditing">{{ quotationDetail.data.productName || '-' }}</span>
               </el-form-item>
-              <el-form-item label="备注" prop="remark" class="col-span-4">
-                <el-input v-if="quotationDetail.isEditing" v-model.trim="quotationDetail.data.remark" type="textarea" :rows="3" maxlength="500" clearable placeholder="请输入备注信息"/>
+              <el-form-item class="col-span-4" label="备注" prop="remark">
+                <el-input v-if="quotationDetail.isEditing" v-model.trim="quotationDetail.data.remark" :rows="3" clearable maxlength="500" placeholder="请输入备注信息" type="textarea"/>
                 <span v-if="!quotationDetail.isEditing">{{ quotationDetail.data.remark || '-' }}</span>
               </el-form-item>
             </div>
@@ -56,7 +56,7 @@
   </app-page>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {useTemplateRef} from "vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import type BulkQuotationDto from "@/application/model/dto/BulkQuotationDto.ts";

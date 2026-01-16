@@ -1,11 +1,11 @@
 <template>
   <div class=" border border-gray-300 rounded bg-white overflow-hidden flex flex-col cursor-pointer hover:shadow-md hover:border-blue-300 transition-all duration-150" @click="handleClick">
     <div class="border-b border-b-gray-200 p-2 min-h-11 bg-gray-100 flex justify-between items-center">
-      <div class="text-sm font-semibold  truncate">{{ contract.no  }}</div>
+      <div class="text-sm font-semibold  truncate">{{ contract.no }}</div>
       <div class="flex items-center gap-1">
-        <el-button :disabled="!canReview" :icon="Check" circle  type="warning" @click.stop="handleReview"/>
-        <el-button :icon="Copy" circle  type="primary" @click.stop="handleCopy"/>
-        <el-button :disabled="!canDelete" :icon="Delete" circle  type="danger" @click.stop="handleDelete"/>
+        <el-button :disabled="!canReview" :icon="Check" circle type="warning" @click.stop="handleReview"/>
+        <el-button :icon="Copy" circle type="primary" @click.stop="handleCopy"/>
+        <el-button :disabled="!canDelete" :icon="Delete" circle type="danger" @click.stop="handleDelete"/>
       </div>
     </div>
     <div class="p-2 grow space-y-1 text-xs">
@@ -19,7 +19,7 @@
       </div>
       <div class="flex items-center gap-1">
         <span class="text-gray-500 w-18 flex-shrink-0">物料大类：</span>
-        <span>{{SysDictionary.MaterialCategory.findLabel(contract.materialCategory!)}}</span>
+        <span>{{ SysDictionary.MaterialCategory.findLabel(contract.materialCategory!) }}</span>
       </div>
       <div class="flex items-center gap-1">
         <span class="text-gray-500 w-18 flex-shrink-0">物料类型：</span>
@@ -36,12 +36,12 @@
     </div>
     <div class="border-t border-t-gray-200 p-2 space-y-1">
       <div class="flex items-center gap-1 mb-1">
-        <app-dict-render :dictionary="SysDictionary.PurchaseContractStatus" :value="contract.status" />
-        <app-dict-render :dictionary="SysDictionary.PurchaseContractSettlementStatus" :value="contract.settlementStatus"  />
-        <app-dict-render :dictionary="BizDictionary.Currency" :value="contract.currency"  />
-        <app-dict-render :dictionary="SysDictionary.MaterialPlanPurpose" :value="contract.purpose"  />
-        <app-dict-render :dictionary="SysDictionary.MaterialSource" :value="contract.materialSource"  />
-        <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="contract.materialCategory"  />
+        <app-dict-render :dictionary="SysDictionary.PurchaseContractStatus" :value="contract.status"/>
+        <app-dict-render :dictionary="SysDictionary.PurchaseContractSettlementStatus" :value="contract.settlementStatus"/>
+        <app-dict-render :dictionary="BizDictionary.Currency" :value="contract.currency"/>
+        <app-dict-render :dictionary="SysDictionary.MaterialPlanPurpose" :value="contract.purpose"/>
+        <app-dict-render :dictionary="SysDictionary.MaterialSource" :value="contract.materialSource"/>
+        <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="contract.materialCategory"/>
       </div>
       <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded p-1.5 mb-1 border border-gray-100">
         <div class="flex justify-between items-center mb-0.5">
@@ -73,7 +73,6 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
-import sysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 
 const props = defineProps<{
   contract: PurchaseContractDto;

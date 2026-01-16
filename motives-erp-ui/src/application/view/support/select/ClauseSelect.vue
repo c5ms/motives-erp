@@ -1,36 +1,34 @@
 <template>
   <el-select v-model="input"
-             filterable
-             clearable
-             placeholder="请选择合同条款"
              :disabled="disabled"
-             :loading="loading"
-             @change="onSelect"
-             @focus="load()"
-             default-first-option
              :empty-values="[null, undefined]"
-             :value-on-clear="null">
+             :loading="loading"
+             :value-on-clear="null"
+             clearable
+             default-first-option
+             filterable
+             placeholder="请选择合同条款"
+             @change="onSelect"
+             @focus="load()">
     <template #header>
-      <el-button type="primary" :icon="Refresh" @click="load(true)">刷新</el-button>
+      <el-button :icon="Refresh" type="primary" @click="load(true)">刷新</el-button>
     </template>
     <el-option v-for="item in items"
                :key="item.id"
-               :value="item.id"
-               :label="item.name"/>
+               :label="item.name"
+               :value="item.id"/>
   </el-select>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import useClauseList from "@/application/view/support/select/store/ClauseList.ts";
 import {onMounted} from "vue";
 import {Refresh} from "@icon-park/vue-next";
-import type ClauseDto from "@/application/model/dto/ClauseDto.ts";
 import {get} from "@vueuse/core";
-import ClauseType from "@/application/model/enums/ClauseType.ts";
 
 const props = defineProps<{
   disabled?: boolean
-  type:string
+  type: string
 }>()
 
 const emits = defineEmits(['change'])

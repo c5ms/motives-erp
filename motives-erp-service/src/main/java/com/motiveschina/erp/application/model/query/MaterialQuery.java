@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.model.query;
 
-import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.material.MaterialStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -9,13 +8,7 @@ import lombok.Data;
 @Schema(description = "物料查询条件")
 public class MaterialQuery {
 
-    @Schema(description = "品名")
-    private String name;
-
-    @Schema(description = "物料类型")
-    private MaterialCategory category;
-
-    @Schema(description = "物料分类")
+    @Schema(description = "物料分类ID")
     private String type;
 
     @Schema(description = "供应商ID")
@@ -30,8 +23,8 @@ public class MaterialQuery {
     @Schema(description = "我司品号")
     private String internalMaterialNo;
 
-    @Schema(description = "客户品号")
-    private String customerMaterialNo;
+    @Schema(description = "关键字（搜索供应商品号和我司品号）")
+    private String keyword;
 
     @Schema(description = "状态")
     private MaterialStatus status;

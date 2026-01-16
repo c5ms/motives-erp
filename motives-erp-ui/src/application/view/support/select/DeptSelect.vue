@@ -1,24 +1,24 @@
 <template>
   <el-select
     v-model="input"
-    filterable
-    clearable
-    placeholder="请选择部门"
     :disabled="disabled"
-    :loading="loading"
-    @change="onSelect"
-    @focus="load()"
-    default-first-option
     :empty-values="[null, undefined]"
-    :value-on-clear="null">
+    :loading="loading"
+    :value-on-clear="null"
+    clearable
+    default-first-option
+    filterable
+    placeholder="请选择部门"
+    @change="onSelect"
+    @focus="load()">
     <template #header>
-      <el-button type="primary" :icon="Refresh" @click="load(true)">刷新</el-button>
+      <el-button :icon="Refresh" type="primary" @click="load(true)">刷新</el-button>
     </template>
     <el-option
       v-for="item in items"
       :key="item.deptId"
-      :value="item.deptId"
-      :label="item.name">
+      :label="item.name"
+      :value="item.deptId">
       <div class="flex justify-between">
         <span>{{ item.name }}</span>
       </div>
@@ -26,11 +26,10 @@
   </el-select>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import useDeptList from "./store/DeptList.ts"
-import {computed, onMounted} from "vue";
+import {onMounted} from "vue";
 import {Refresh} from "@icon-park/vue-next";
-import XEUtils from "xe-utils/ctor";
 
 defineProps<{
   disabled?: boolean

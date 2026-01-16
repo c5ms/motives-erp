@@ -126,6 +126,18 @@ public class SupplierDto {
     @Schema(description = "SWIFT码")
     private String swiftCode;
 
+    @Size(max = 200, message = "开户行长度不能超过200个字符")
+    @Schema(description = "开户行")
+    private String bankName;
+
+    @Size(max = 100, message = "银行账户长度不能超过100个字符")
+    @Schema(description = "银行账户")
+    private String bankAccount;
+
+    @Size(max = 500, message = "银行地址长度不能超过500个字符")
+    @Schema(description = "银行地址")
+    private String bankAddress;
+
     @Schema(description = "供应商状态", accessMode = Schema.AccessMode.READ_ONLY)
     private PartnerStatus status;
 

@@ -4,7 +4,6 @@ export default interface BulkBudgetMaterialDto {
   id?: number;
   version?: number;
   category?: string;
-  type?: string;
   styleNo?: string;
   part?: string;
   materialId?: number;

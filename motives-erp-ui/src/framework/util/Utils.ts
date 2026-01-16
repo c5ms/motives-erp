@@ -340,15 +340,20 @@ class FormatterUtils {
   static money(amount: number, config: CurrencyConfig = {}): string {
     const {currency = 'CNY', digits = 2, locale = navigator.language} = config;
 
-    const formatter = new Intl.NumberFormat(locale, {
-      style: 'currency',
-      currency: currency || 'CNY',
-      currencyDisplay: 'narrowSymbol',
-      minimumFractionDigits: digits,
-      maximumFractionDigits: digits
-    });
+    try {
+      const formatter = new Intl.NumberFormat(locale, {
+        style: 'currency',
+        currency: currency || 'CNY',
+        currencyDisplay: 'narrowSymbol',
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
 
-    return formatter.format(amount);
+      return formatter.format(amount);
+    }catch (e){
+      console.error(e)
+      return ''
+    }
   }
 
   /**

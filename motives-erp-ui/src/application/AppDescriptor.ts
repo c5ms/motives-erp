@@ -1,5 +1,5 @@
 import {markRaw} from "vue";
-import {Audit, BankCard, ChartLine, FactoryBuilding, Home, Order, Setting, ShoppingCart, Truck, Warehousing} from "@icon-park/vue-next";
+import {Audit, BankCard, ChartLine, FactoryBuilding, Home, Label, Order, Setting, ShoppingCart, Truck, Warehousing} from "@icon-park/vue-next";
 import Analysis from "@/application/view/analysis/Analysis.vue";
 import Todo from "@/application/page/Todo.vue";
 import {createApplication} from "@/framework/util/Application.ts";
@@ -37,6 +37,9 @@ import ProductionSettlementMgr from "@/application/view/manager/ProductionSettle
 import ApprovalMgr from "@/application/view/manager/ApprovalMgr.vue";
 import FactoryMaterialReceiptMgr from "@/application/view/manager/FactoryMaterialReceiptMgr.vue";
 import FactoryMaterialReturnMgr from "@/application/view/manager/FactoryMaterialReturnMgr.vue";
+import MaterialSearch from "@/application/view/manager/MaterialSearch.vue";
+import MaterialTypeMgr from "@/application/view/manager/MaterialTypeMgr.vue";
+import MaterialPriceMgr from "@/application/view/manager/MaterialPriceMgr.vue";
 
 
 export default createApplication({
@@ -52,6 +55,7 @@ export default createApplication({
       children: [
         {label: "用户管理", name: "user_mgr", path: "/UserMgr", component: UserMgr},
         {label: "组织架构", name: SystemPages.system_dept_mgr, path: "/DeptMgr", component: DeptMgr},
+
       ]
     },
     {
@@ -64,10 +68,12 @@ export default createApplication({
         {label: "物流公司", name: SystemPages.logistics_company_mgr, path: "/LogisticsCompanyMgr", component: LogisticsCompanyMgr},
         {label: "三方公司", name: SystemPages.third_party_company_mgr, path: "/ThirdCompanyMgr", component: ThirdCompanyMgr},
         {label: "公司抬头", name: SystemPages.company_profile_mgr, path: "/CompanyProfileMgr", component: CompanyProfileMgr},
-        {label: "物料字典", name: SystemPages.material_mgr, path: "/MaterialMgr", component: MaterialMgr},
+        {label: "物料分类", name: SystemPages.material_type_mgr, path: "/MaterialTypeMgr", component: MaterialTypeMgr},
+        {label: "物料档案", name: SystemPages.material_mgr, path: "/MaterialMgr", component: MaterialMgr},
+        {label: "物料价格", name: SystemPages.material_price_mgr, path: "/MaterialPriceMgr", component: MaterialPriceMgr},
         {label: "条款", name: SystemPages.clause_mgr, path: "/ClauseMgr", component: ClauseMgr},
-        {label: "业务字典", name: SystemPages.biz_dict_mgr, path: "/BizDictMgr", component: BizDictMgr},
         {label: "款式", name: SystemPages.style_mgr, path: "/StyleMgr", component: StyleMgr},
+        {label: "业务字典", name: SystemPages.biz_dict_mgr, path: "/BizDictMgr", component: BizDictMgr},
         {label: "系统文件", name: SystemPages.system_file_mgr, path: "/SysFileMgr", component: SysFileMgr},
       ]
     },
@@ -159,6 +165,14 @@ export default createApplication({
       icon: markRaw(Audit),
       children: [
         {label: "钉钉审批", name: SystemPages.approval, path: "/ApprovalMgr", component: ApprovalMgr},
+      ]
+    },
+
+    {
+      label: "实验功能",
+      icon: markRaw(Label),
+      children: [
+        {label: "物料查询", name: "MaterialSearch", path: "/materialSearch", component: MaterialSearch},
       ]
     },
 

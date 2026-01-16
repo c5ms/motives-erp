@@ -41,7 +41,6 @@ public class BulkMaterialConverter {
             .category(material.getCategory())
             .name(material.getName())
             .part(material.getPart())
-            .type(material.getType())
             .materialId(material.getMaterial() != null ? material.getMaterial().getId() : null)
             .material(SpringUtil.getBean(MaterialConverter.class).toVo(material.getMaterial()))
             .acquireType(material.getAcquireType())

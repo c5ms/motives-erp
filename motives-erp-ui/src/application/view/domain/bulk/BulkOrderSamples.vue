@@ -1,61 +1,61 @@
 <template>
-  <app-panel title="样品明细" :icon="TableFile">
+  <app-panel :icon="TableFile" title="样品明细">
     <template #buttons>
-      <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing">保存</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Edit" @click="startEditAll()" v-if="!isAnyEditing && BulkOrderService.canEdit(bulkOrder)">编辑</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="addNew()" v-if="BulkOrderService.canEdit(bulkOrder)">添加</el-button>
+      <el-button v-if="isAnyEditing" :icon="Check" :loading="loading.isLoading" type="success" @click="saveAll()">保存</el-button>
+      <el-button v-if="!isAnyEditing && BulkOrderService.canEdit(bulkOrder)" :icon="Edit" :loading="loading.isLoading" type="primary" @click="startEditAll()">编辑</el-button>
+      <el-button v-if="isAnyEditing" :icon="Back" :loading="loading.isLoading" type="primary" @click="cancelEdit()">取消</el-button>
+      <el-button v-if="BulkOrderService.canEdit(bulkOrder)" :icon="Plus" :loading="loading.isLoading" type="primary" @click="addNew()">添加</el-button>
     </template>
     <div class="relative">
-      <el-table :data="editableSamples" border empty-text="暂无样品明细" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick" >
-        <el-table-column label="样品类型" prop="item.name" width="150" header-align="center" v-slot="{row}" fixed="left">
+      <el-table :data="editableSamples" :row-class-name="getRowClass" border empty-text="暂无样品明细" @row-dblclick="handleRowDblClick">
+        <el-table-column v-slot="{row}" fixed="left" header-align="center" label="样品类型" prop="item.name" width="150">
           <inline-editor v-model="row.item.name" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="markChanged(row)"/>
         </el-table-column>
-        <el-table-column label="交付时间" prop="item.deliveryTime" width="150" header-align="center" v-slot="{row}">
+        <el-table-column v-slot="{row}" header-align="center" label="交付时间" prop="item.deliveryTime" width="150">
           <el-date-picker v-if="row.isEditing && BulkOrderService.canEdit(bulkOrder)"
                           v-model="row.item.deliveryTime"
-                          type="date"
-                          value-format="YYYY-MM-DD"
+                          clearable
                           format="YYYY-MM-DD"
                           placeholder="选择日期"
-                          clearable
-                          style="width: 100%"/>
+                          style="width: 100%"
+                          type="date"
+                          value-format="YYYY-MM-DD"/>
           <span v-else>{{ row.item.deliveryTime }}</span>
         </el-table-column>
-        <el-table-column label="颜色" prop="item.color" width="150" header-align="center" v-slot="{row}">
+        <el-table-column v-slot="{row}" header-align="center" label="颜色" prop="item.color" width="150">
           <inline-editor v-model="row.item.color" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="markChanged(row)"/>
         </el-table-column>
-        <el-table-column label="尺码" prop="item.size" width="150" header-align="center" v-slot="{row}">
+        <el-table-column v-slot="{row}" header-align="center" label="尺码" prop="item.size" width="150">
           <inline-editor v-model="row.item.size" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="markChanged(row)"/>
         </el-table-column>
-        <el-table-column label="数量" prop="item.originalQuantity" width="150" align="right" header-align="center" v-slot="{row}">
-          <inline-editor v-model="row.item.originalQuantity" type="number" :precision="0" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="markChanged(row)"/>
+        <el-table-column v-slot="{row}" align="right" header-align="center" label="数量" prop="item.originalQuantity" width="150">
+          <inline-editor v-model="row.item.originalQuantity" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" :precision="0" type="number" @change="markChanged(row)"/>
         </el-table-column>
-        <el-table-column label="是否收费" prop="item.isCharge" width="150" align="center" header-align="center" v-slot="{row}">
-          <el-select v-if="row.isEditing && BulkOrderService.canEdit(bulkOrder)" v-model="row.item.isCharge" @change="markChanged(row)" style="width: 100%" clearable>
-            <el-option label="免费" :value="false"/>
-            <el-option label="收费" :value="true"/>
+        <el-table-column v-slot="{row}" align="center" header-align="center" label="是否收费" prop="item.isCharge" width="150">
+          <el-select v-if="row.isEditing && BulkOrderService.canEdit(bulkOrder)" v-model="row.item.isCharge" clearable style="width: 100%" @change="markChanged(row)">
+            <el-option :value="false" label="免费"/>
+            <el-option :value="true" label="收费"/>
           </el-select>
           <span v-else>{{ row.item.isCharge ? '收费' : '免费' }}</span>
         </el-table-column>
-        <el-table-column label="备注" prop="item.remark" width="305" header-align="center" v-slot="{row}">
+        <el-table-column v-slot="{row}" header-align="center" label="备注" prop="item.remark" width="305">
           <inline-editor v-model="row.item.remark" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="markChanged(row)"/>
         </el-table-column>
-        <el-table-column label="操作" width="160" align="center" header-align="center" v-slot="{row,$index}" fixed="right">
+        <el-table-column v-slot="{row,$index}" align="center" fixed="right" header-align="center" label="操作" width="160">
           <app-array-editor-state :item="row"/>
           <el-button-group>
-            <el-button type="primary" :icon="Edit" @click="startEdit(row)" :disabled="row.isEditing || !BulkOrderService.canEdit(bulkOrder)"/>
-            <el-button type="primary" :icon="Copy" @click="copyOne($index,row.item)" :disabled="!BulkOrderService.canEdit(bulkOrder)"/>
-            <el-button type="warning" :icon="Delete" @click="markDeleted(row)" :disabled="!BulkOrderService.canEdit(bulkOrder)"/>
+            <el-button :disabled="row.isEditing || !BulkOrderService.canEdit(bulkOrder)" :icon="Edit" type="primary" @click="startEdit(row)"/>
+            <el-button :disabled="!BulkOrderService.canEdit(bulkOrder)" :icon="Copy" type="primary" @click="copyOne($index,row.item)"/>
+            <el-button :disabled="!BulkOrderService.canEdit(bulkOrder)" :icon="Delete" type="warning" @click="markDeleted(row)"/>
           </el-button-group>
         </el-table-column>
       </el-table>
-      <bulk-order-item-stat-line :items="editableSamples.filter(item => !item.isDeleted).map(item => item.item)" :unit-price="bulkOrder.unitPrice" :currency="bulkOrder.currency"/>
+      <bulk-order-item-stat-line :currency="bulkOrder.currency" :items="editableSamples.filter(item => !item.isDeleted).map(item => item.item)" :unit-price="bulkOrder.unitPrice"/>
     </div>
   </app-panel>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {Back, Check, Copy, Delete, Edit, Plus, TableFile} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import bulkOrderApi from "@/application/api/bulkOrderApi.ts";

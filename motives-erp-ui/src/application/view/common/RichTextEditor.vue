@@ -1,8 +1,7 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import {onBeforeUnmount, ref, shallowRef} from 'vue'
 import {Editor, Toolbar} from '@wangeditor-next/editor-for-vue'
 import type {IEditorConfig, IToolbarConfig} from '@wangeditor-next/editor';
-import AppPanel from "@/framework/component/AppPanel.vue";
 
 // 编辑器实例，必须用 shallowRef
 const editorRef = shallowRef()
@@ -43,18 +42,18 @@ const handleCreated = (editor: any) => {
 </script>
 
 <template>
-    <div class="w-full h-full border border-gray-200 flex flex-col bg-white z-50" >
-      <Toolbar class="border-b border-b-gray-200"
-               :editor="editorRef"
-               :defaultConfig="toolbarConfig"
-               :mode="mode"/>
-      <Editor style="height:100%;"
-              class="grow overflow-auto custom-editor"
-              v-model="model"
-              :defaultConfig="editorConfig"
-              :mode="mode"
-              @onCreated="handleCreated"/>
-    </div>
+  <div class="w-full h-full border border-gray-200 flex flex-col bg-white z-50">
+    <Toolbar :defaultConfig="toolbarConfig"
+             :editor="editorRef"
+             :mode="mode"
+             class="border-b border-b-gray-200"/>
+    <Editor v-model="model"
+            :defaultConfig="editorConfig"
+            :mode="mode"
+            class="grow overflow-auto custom-editor"
+            style="height:100%;"
+            @onCreated="handleCreated"/>
+  </div>
 
 </template>
 

@@ -26,9 +26,6 @@ public class BulkBudgetMaterialDto {
     @Schema(description = "类型")
     private MaterialCategory category;
 
-    @Schema(description = "物料类型")
-    private String type;
-
     @Schema(description = "款号")
     private String styleNo;
 

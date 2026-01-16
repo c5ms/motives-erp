@@ -131,26 +131,26 @@
                 </app-panel>
                 <app-panel title="联系人管理">
                   <template #buttons>
-                    <el-button :icon="Add"  type="primary" @click="addContact">添加联系人</el-button>
+                    <el-button :icon="Add" type="primary" @click="addContact">添加联系人</el-button>
                   </template>
-                  <el-table :data="logisticsCompanyEditor.data.contacts" border  stripe>
+                  <el-table :data="logisticsCompanyEditor.data.contacts" border stripe>
                     <el-table-column v-slot="{row}" label="联系人姓名" prop="contactName" width="180">
-                      <el-input v-model.trim="row.contactName" clearable maxlength="100" />
+                      <el-input v-model.trim="row.contactName" clearable maxlength="100"/>
                     </el-table-column>
                     <el-table-column v-slot="{row}" label="联系电话" prop="contactPhone" width="180">
-                      <el-input v-model.trim="row.contactPhone" clearable maxlength="50" />
+                      <el-input v-model.trim="row.contactPhone" clearable maxlength="50"/>
                     </el-table-column>
                     <el-table-column v-slot="{row}" label="传真" prop="contactFax" width="180">
-                      <el-input v-model.trim="row.contactFax" clearable maxlength="50" />
+                      <el-input v-model.trim="row.contactFax" clearable maxlength="50"/>
                     </el-table-column>
                     <el-table-column v-slot="{row}" label="邮箱" prop="contactEmail" width="180">
-                      <el-input v-model.trim="row.contactEmail" clearable maxlength="100" />
+                      <el-input v-model.trim="row.contactEmail" clearable maxlength="100"/>
                     </el-table-column>
                     <el-table-column v-slot="{row}" label="备注" prop="remark">
-                      <el-input v-model.trim="row.remark" clearable maxlength="100" />
+                      <el-input v-model.trim="row.remark" clearable maxlength="100"/>
                     </el-table-column>
                     <el-table-column v-slot="{row, $index}" align="center" fixed="right" label="操作" width="140">
-                      <el-button :icon="Delete"  type="danger" @click="removeContact($index)">删除</el-button>
+                      <el-button :icon="Delete" type="danger" @click="removeContact($index)">删除</el-button>
                     </el-table-column>
                   </el-table>
                 </app-panel>
@@ -245,9 +245,9 @@ const handleDisable = async (logisticsCompany: LogisticsCompanyDto) => {
   try {
     logisticsCompanyEditor.startWriting();
     const resp = await logisticsCompanyApi.disable(logisticsCompany.id!);
-      logisticsCompanyEditor.addSuccess("已禁用");
-      logisticsCompanyEditor.merge(resp);
-      Notifier.messageSuccess("已禁用");
+    logisticsCompanyEditor.addSuccess("已禁用");
+    logisticsCompanyEditor.merge(resp);
+    Notifier.messageSuccess("已禁用");
     await queryLogisticsCompany();
   } finally {
     logisticsCompanyEditor.finishWriting();
@@ -262,9 +262,9 @@ const handleEnable = async (logisticsCompany: LogisticsCompanyDto) => {
   try {
     logisticsCompanyEditor.startWriting();
     const resp = await logisticsCompanyApi.enable(logisticsCompany.id!);
-      logisticsCompanyEditor.addSuccess("已启用");
-      logisticsCompanyEditor.merge(resp);
-      Notifier.messageSuccess("已启用");
+    logisticsCompanyEditor.addSuccess("已启用");
+    logisticsCompanyEditor.merge(resp);
+    Notifier.messageSuccess("已启用");
     await queryLogisticsCompany();
   } finally {
     logisticsCompanyEditor.finishWriting();
@@ -279,12 +279,12 @@ const handleSubmit = async (logisticsCompany: LogisticsCompanyDto) => {
   try {
     logisticsCompanyEditor.startWriting();
     const resp = await logisticsCompanyApi.submit(logisticsCompany.id!);
-      logisticsCompanyEditor.addSuccess("已提交");
-      logisticsCompanyEditor.merge(resp);
-      Notifier.messageSuccess("已提交");
+    logisticsCompanyEditor.addSuccess("已提交");
+    logisticsCompanyEditor.merge(resp);
+    Notifier.messageSuccess("已提交");
     await queryLogisticsCompany();
   } catch (e) {
-      logisticsCompanyEditor.addError(e as Error);
+    logisticsCompanyEditor.addError(e as Error);
   } finally {
     logisticsCompanyEditor.finishWriting();
   }

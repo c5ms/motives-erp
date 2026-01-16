@@ -2,12 +2,12 @@
   <el-link type="primary" @click="showDialog = true">
     <slot>{{ no }}</slot>
   </el-link>
-  <app-window v-model="showDialog" title="订单详情" width="1200px" height="90%" @close="showDialog = false">
+  <app-window v-model="showDialog" height="90%" title="订单详情" width="1200px" @close="showDialog = false">
     <div v-if="bulkOrderDetail.isLoading" class="text-center py-8">加载中...</div>
     <div v-else-if="bulkOrderDetail.isReady && bulkOrderDetail.data" class="space-y-4 p-4">
       <el-descriptions :column="2" border>
-        <el-descriptions-item label="订单编号" :span="2">{{ bulkOrderDetail.data.no }}</el-descriptions-item>
-        <el-descriptions-item label="执行状态" :span="2">
+        <el-descriptions-item :span="2" label="订单编号">{{ bulkOrderDetail.data.no }}</el-descriptions-item>
+        <el-descriptions-item :span="2" label="执行状态">
           <div class="flex gap-3 items-center">
             <div class="flex items-center gap-1.5">
               <span class="text-gray-500 text-sm">单据</span>
@@ -72,8 +72,8 @@
           <app-dict-render :dictionary="bizDictionary.Incoterms" :value="bulkOrderDetail.data.incoterms"/>
         </el-descriptions-item>
         <el-descriptions-item label="交货地址">{{ bulkOrderDetail.data.deliveryAddress }}</el-descriptions-item>
-        <el-descriptions-item label="款式描述" :span="2">{{ bulkOrderDetail.data.styleDescription }}</el-descriptions-item>
-        <el-descriptions-item label="订单备注" :span="2">{{ bulkOrderDetail.data.remark }}</el-descriptions-item>
+        <el-descriptions-item :span="2" label="款式描述">{{ bulkOrderDetail.data.styleDescription }}</el-descriptions-item>
+        <el-descriptions-item :span="2" label="订单备注">{{ bulkOrderDetail.data.remark }}</el-descriptions-item>
       </el-descriptions>
       <div v-if="bulkOrderDetail.data.budget">
         <div class="text-lg font-semibold mb-2 border-b border-b-gray-300">预算信息</div>
@@ -108,23 +108,23 @@
           <el-table-column label="外文颜色" prop="colorEn" width="120"/>
           <el-table-column label="色号" prop="colorCode" width="120"/>
           <el-table-column label="尺码" prop="size" width="120"/>
-          <el-table-column label="订单数量" prop="originalQuantity" width="120" align="right" :formatter="appGridFormatter.number(0)"/>
-          <el-table-column label="加裁数量" prop="cuttingQuantity" width="120" align="right" :formatter="appGridFormatter.number(0)"/>
-          <el-table-column label="总数量" prop="totalQuantity" width="120" align="right" :formatter="appGridFormatter.number(0)"/>
-          <el-table-column label="加裁率(%)" prop="cuttingRate" width="120" align="right" :formatter="appGridFormatter.suffix('%')"/>
-          <el-table-column label="备注" prop="remark" min-width="200"/>
+          <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="订单数量" prop="originalQuantity" width="120"/>
+          <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="加裁数量" prop="cuttingQuantity" width="120"/>
+          <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="总数量" prop="totalQuantity" width="120"/>
+          <el-table-column :formatter="appGridFormatter.suffix('%')" align="right" label="加裁率(%)" prop="cuttingRate" width="120"/>
+          <el-table-column label="备注" min-width="200" prop="remark"/>
         </el-table>
       </div>
       <div v-if="bulkOrderDetail.data.samples && bulkOrderDetail.data.samples.length > 0">
         <div class="text-lg font-semibold mb-2  border-b border-b-gray-300">样品明细</div>
         <el-table :data="bulkOrderDetail.data.samples" border>
           <el-table-column label="样品类型" prop="name" width="150"/>
-          <el-table-column label="交付时间" prop="deliveryTime" width="150" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="交付时间" prop="deliveryTime" width="150"/>
           <el-table-column label="颜色" prop="color" width="150"/>
           <el-table-column label="尺码" prop="size" width="150"/>
-          <el-table-column label="数量" prop="originalQuantity" width="150" align="right" :formatter="appGridFormatter.number(0)"/>
-          <el-table-column label="是否收费" prop="isCharge" width="150" align="center" :formatter="appGridFormatter.yesOrNo('收费', '免费')"/>
-          <el-table-column label="备注" prop="remark" min-width="200"/>
+          <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="数量" prop="originalQuantity" width="150"/>
+          <el-table-column :formatter="appGridFormatter.yesOrNo('收费', '免费')" align="center" label="是否收费" prop="isCharge" width="150"/>
+          <el-table-column label="备注" min-width="200" prop="remark"/>
         </el-table>
       </div>
     </div>
@@ -132,7 +132,7 @@
   </app-window>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {ref, watch} from "vue";
 import type BulkOrderDto from "@/application/model/dto/BulkOrderDto.ts";
 import bulkOrderApi from "@/application/api/bulkOrderApi.ts";

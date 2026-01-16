@@ -127,26 +127,26 @@
                 </app-panel>
                 <app-panel title="联系人管理">
                   <template #buttons>
-                    <el-button :icon="Add"  type="primary" @click="addContact">添加联系人</el-button>
+                    <el-button :icon="Add" type="primary" @click="addContact">添加联系人</el-button>
                   </template>
-                  <el-table :data="thirdCompanyEditor.data.contacts" border  stripe>
+                  <el-table :data="thirdCompanyEditor.data.contacts" border stripe>
                     <el-table-column v-slot="{row}" label="联系人姓名" prop="contactName" width="180">
-                      <el-input v-model.trim="row.contactName" clearable maxlength="100" />
+                      <el-input v-model.trim="row.contactName" clearable maxlength="100"/>
                     </el-table-column>
                     <el-table-column v-slot="{row}" label="联系电话" prop="contactPhone" width="180">
-                      <el-input v-model.trim="row.contactPhone" clearable maxlength="50" />
+                      <el-input v-model.trim="row.contactPhone" clearable maxlength="50"/>
                     </el-table-column>
                     <el-table-column v-slot="{row}" label="传真" prop="contactFax" width="180">
-                      <el-input v-model.trim="row.contactFax" clearable maxlength="50" />
+                      <el-input v-model.trim="row.contactFax" clearable maxlength="50"/>
                     </el-table-column>
                     <el-table-column v-slot="{row}" label="邮箱" prop="contactEmail" width="180">
-                      <el-input v-model.trim="row.contactEmail" clearable maxlength="100" />
+                      <el-input v-model.trim="row.contactEmail" clearable maxlength="100"/>
                     </el-table-column>
                     <el-table-column v-slot="{row}" label="备注" prop="remark">
-                      <el-input v-model.trim="row.remark" clearable maxlength="100" />
+                      <el-input v-model.trim="row.remark" clearable maxlength="100"/>
                     </el-table-column>
                     <el-table-column v-slot="{row, $index}" align="center" fixed="right" label="操作" width="140">
-                      <el-button :icon="Delete"  type="danger" @click="removeContact($index)">删除</el-button>
+                      <el-button :icon="Delete" type="danger" @click="removeContact($index)">删除</el-button>
                     </el-table-column>
                   </el-table>
                 </app-panel>
@@ -240,9 +240,9 @@ const handleDisable = async (thirdCompany: ThirdCompanyDto) => {
   try {
     thirdCompanyEditor.startWriting();
     const resp = await thirdCompanyApi.disable(thirdCompany.id!);
-      thirdCompanyEditor.addSuccess("已禁用");
-      thirdCompanyEditor.merge(resp);
-      Notifier.messageSuccess("已禁用");
+    thirdCompanyEditor.addSuccess("已禁用");
+    thirdCompanyEditor.merge(resp);
+    Notifier.messageSuccess("已禁用");
     await queryThirdCompany();
   } finally {
     thirdCompanyEditor.finishWriting();
@@ -257,9 +257,9 @@ const handleEnable = async (thirdCompany: ThirdCompanyDto) => {
   try {
     thirdCompanyEditor.startWriting();
     const resp = await thirdCompanyApi.enable(thirdCompany.id!);
-      thirdCompanyEditor.addSuccess("已启用");
-      thirdCompanyEditor.merge(resp);
-      Notifier.messageSuccess("已启用");
+    thirdCompanyEditor.addSuccess("已启用");
+    thirdCompanyEditor.merge(resp);
+    Notifier.messageSuccess("已启用");
     await queryThirdCompany();
   } finally {
     thirdCompanyEditor.finishWriting();
@@ -274,12 +274,12 @@ const handleSubmit = async (thirdCompany: ThirdCompanyDto) => {
   try {
     thirdCompanyEditor.startWriting();
     const resp = await thirdCompanyApi.submit(thirdCompany.id!);
-      thirdCompanyEditor.addSuccess("已提交");
-      thirdCompanyEditor.merge(resp);
-      Notifier.messageSuccess("已提交");
+    thirdCompanyEditor.addSuccess("已提交");
+    thirdCompanyEditor.merge(resp);
+    Notifier.messageSuccess("已提交");
     await queryThirdCompany();
   } catch (e) {
-      thirdCompanyEditor.addError(e as Error);
+    thirdCompanyEditor.addError(e as Error);
   } finally {
     thirdCompanyEditor.finishWriting();
   }

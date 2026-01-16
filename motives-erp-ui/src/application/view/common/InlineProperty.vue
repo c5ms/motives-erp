@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import AppBlock from "@/framework/component/AppBlock.vue";
 
 const props = defineProps<{
@@ -9,7 +9,7 @@ const props = defineProps<{
 <template>
 
   <div class="app-property-span">
-    <div class="p-1 px-2 text-gray-500 font-bold bg-stone-50  border-r border-r-gray-300" v-if="props.label">
+    <div v-if="props.label" class="p-1 px-2 text-gray-500 font-bold bg-stone-50  border-r border-r-gray-300">
       {{ props.label }}
     </div>
     <div class="p-1 px-2 bg-stone-50  grow   overflow-hidden">

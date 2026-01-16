@@ -1,23 +1,23 @@
 <template>
   <app-page :is-loading="detail.isLoading" use-scroll>
-    <div class="space-y-1" v-if="detail.isReady">
-      <app-panel title="备料单信息" :icon="Odometer" :is-loading="detail.isLoading">
+    <div v-if="detail.isReady" class="space-y-1">
+      <app-panel :icon="Odometer" :is-loading="detail.isLoading" title="备料单信息">
         <template #title>
           <span v-if="detail.data!.no" class="ml-2">{{ detail.data!.no }}</span>
-          <app-dict-render class="ml-2" :dictionary="SysDictionary.MaterialPreparationStatus" :value="detail.data!.status"/>
+          <app-dict-render :dictionary="SysDictionary.MaterialPreparationStatus" :value="detail.data!.status" class="ml-2"/>
         </template>
         <template #buttons>
           <el-button-group>
-            <el-button type="success" :icon="Document" @click="handleSave()" v-if="detail.isEditing" :loading="detail.isWriting">保存</el-button>
-            <el-button type="primary" :icon="Edit" @click="detail.startEdit()" v-if="!detail.isEditing && MaterialPreparationService.canEdit(detail.data!)" :loading="detail.isWriting">修改</el-button>
-            <el-button type="primary" :icon="CircleClose" @click="detail.cancelEdit()" v-if="detail.isEditing" :loading="detail.isWriting">取消</el-button>
-            <el-button type="success" :icon="Check" @click="handleSubmit()" v-if="MaterialPreparationService.canSubmit(detail.data!)" :loading="detail.isWriting">提交</el-button>
-            <el-button type="warning" :icon="Close" @click="handleRevoke()" v-if="MaterialPreparationService.canRevoke(detail.data!)" :loading="detail.isWriting">撤销</el-button>
-            <el-button type="danger" :icon="Delete" @click="handleDelete()" v-if="MaterialPreparationService.canDelete(detail.data!)" :loading="detail.isWriting">删除</el-button>
+            <el-button v-if="detail.isEditing" :icon="Document" :loading="detail.isWriting" type="success" @click="handleSave()">保存</el-button>
+            <el-button v-if="!detail.isEditing && MaterialPreparationService.canEdit(detail.data!)" :icon="Edit" :loading="detail.isWriting" type="primary" @click="detail.startEdit()">修改</el-button>
+            <el-button v-if="detail.isEditing" :icon="CircleClose" :loading="detail.isWriting" type="primary" @click="detail.cancelEdit()">取消</el-button>
+            <el-button v-if="MaterialPreparationService.canSubmit(detail.data!)" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
+            <el-button v-if="MaterialPreparationService.canRevoke(detail.data!)" :icon="Close" :loading="detail.isWriting" type="warning" @click="handleRevoke()">撤销</el-button>
+            <el-button v-if="MaterialPreparationService.canDelete(detail.data!)" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
           </el-button-group>
         </template>
         <div v-if="detail.isReady">
-          <el-form ref="formRef" :model="detail.data" label-width="6em" class="pr-8">
+          <el-form ref="formRef" :model="detail.data" class="pr-8" label-width="6em">
             <div class="grid grid-cols-4 gap-x-12">
               <el-form-item label="备料单号" prop="no">
                 <span>{{ detail.data.no || '-' }}</span>
@@ -35,12 +35,12 @@
                 <app-dict-render :dictionary="SysDictionary.MaterialPreparationPurpose" :value="detail.data.purpose"/>
               </el-form-item>
               <el-form-item label="季节" prop="season">
-                <el-input v-model.trim="detail.data.season" maxlength="50" clearable v-if="detail.isEditing"/>
+                <el-input v-if="detail.isEditing" v-model.trim="detail.data.season" clearable maxlength="50"/>
                 <span v-if="!detail.isEditing">{{ detail.data.season || '-' }}</span>
               </el-form-item>
             </div>
-            <el-form-item label="备注" prop="remark" class="col-span-4">
-              <el-input v-model.trim="detail.data.remark" type="textarea" :rows="3" maxlength="500" clearable v-if="detail.isEditing"/>
+            <el-form-item class="col-span-4" label="备注" prop="remark">
+              <el-input v-if="detail.isEditing" v-model.trim="detail.data.remark" :rows="3" clearable maxlength="500" type="textarea"/>
               <span v-if="!detail.isEditing">{{ detail.data.remark || '-' }}</span>
             </el-form-item>
           </el-form>
@@ -52,7 +52,7 @@
   </app-page>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {useTemplateRef} from "vue";
 import {Check, CircleClose, Close, Delete, Document, Edit, Odometer} from "@element-plus/icons-vue";
 import AppPage from "@/framework/component/AppPage.vue";

@@ -1,8 +1,8 @@
 <template>
   <div class="p-1 flex flex-col space-y-1">
-    <app-panel title="生产详情" :isLoading="scheduleLoading.isLoading" class="flex-shrink-0">
+    <app-panel :isLoading="scheduleLoading.isLoading" class="flex-shrink-0" title="生产详情">
       <template #buttons>
-        <el-button type="success" :icon="Check" @click="handleSaveSchedule" v-if="canEdit" :loading="scheduleEditor.isWriting">保存</el-button>
+        <el-button v-if="canEdit" :icon="Check" :loading="scheduleEditor.isWriting" type="success" @click="handleSaveSchedule">保存</el-button>
       </template>
       <div v-if="schedule" class="space-y-4">
         <div>
@@ -31,7 +31,7 @@
             <el-descriptions-item label="合同状态">
               <app-dict-render :dictionary="SysDictionary.ProductionScheduleContractStatus" :value="schedule.contractStatus"/>
             </el-descriptions-item>
-            <el-descriptions-item label="合同编号" v-if="schedule.contractNo">
+            <el-descriptions-item v-if="schedule.contractNo" label="合同编号">
               <production-contract-detail-link v-if="schedule.contractId" :contract-id="schedule.contractId" :contract-no="schedule.contractNo">
                 {{ schedule.contractNo }}
               </production-contract-detail-link>
@@ -45,32 +45,32 @@
           <el-descriptions :column="3" border>
             <el-descriptions-item label="齐料日">
               <div class="schedule-date-picker-wrapper">
-                <el-date-picker v-model="scheduleEditor.data.materialReadyDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择齐料日" :disabled="!canEdit" class="schedule-date-picker" style="width: 200px;"/>
+                <el-date-picker v-model="scheduleEditor.data.materialReadyDate" :disabled="!canEdit" class="schedule-date-picker" format="YYYY-MM-DD" placeholder="选择齐料日" style="width: 200px;" type="date" value-format="YYYY-MM-DD"/>
               </div>
             </el-descriptions-item>
             <el-descriptions-item label="放料日">
               <div class="schedule-date-picker-wrapper">
-                <el-date-picker v-model="scheduleEditor.data.materialReleaseDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择放料日" :disabled="!canEdit" class="schedule-date-picker" style="width: 200px;"/>
+                <el-date-picker v-model="scheduleEditor.data.materialReleaseDate" :disabled="!canEdit" class="schedule-date-picker" format="YYYY-MM-DD" placeholder="选择放料日" style="width: 200px;" type="date" value-format="YYYY-MM-DD"/>
               </div>
             </el-descriptions-item>
             <el-descriptions-item label="开裁日">
               <div class="schedule-date-picker-wrapper">
-                <el-date-picker v-model="scheduleEditor.data.actualCuttingDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择实际裁剪日" :disabled="!canEdit" class="schedule-date-picker" style="width: 200px;"/>
+                <el-date-picker v-model="scheduleEditor.data.actualCuttingDate" :disabled="!canEdit" class="schedule-date-picker" format="YYYY-MM-DD" placeholder="选择实际裁剪日" style="width: 200px;" type="date" value-format="YYYY-MM-DD"/>
               </div>
             </el-descriptions-item>
             <el-descriptions-item label="投产日">
               <div class="schedule-date-picker-wrapper">
-                <el-date-picker v-model="scheduleEditor.data.productionStartDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择投产日" :disabled="!canEdit" class="schedule-date-picker" style="width: 200px;"/>
+                <el-date-picker v-model="scheduleEditor.data.productionStartDate" :disabled="!canEdit" class="schedule-date-picker" format="YYYY-MM-DD" placeholder="选择投产日" style="width: 200px;" type="date" value-format="YYYY-MM-DD"/>
               </div>
             </el-descriptions-item>
             <el-descriptions-item label="日产量（第一周）">
               <div class="schedule-input-wrapper">
-                <el-input v-model.number="scheduleEditor.data.firstWeekCapacity" type="number" :disabled="!canEdit" placeholder="请输入日产量" class="schedule-input-number"/>
+                <el-input v-model.number="scheduleEditor.data.firstWeekCapacity" :disabled="!canEdit" class="schedule-input-number" placeholder="请输入日产量" type="number"/>
               </div>
             </el-descriptions-item>
             <el-descriptions-item label="日产量（第二周）">
               <div class="schedule-input-wrapper">
-                <el-input v-model.number="scheduleEditor.data.secondWeekCapacity" type="number" :disabled="!canEdit" placeholder="请输入日产量" class="schedule-input-number"/>
+                <el-input v-model.number="scheduleEditor.data.secondWeekCapacity" :disabled="!canEdit" class="schedule-input-number" placeholder="请输入日产量" type="number"/>
               </div>
             </el-descriptions-item>
           </el-descriptions>
@@ -78,49 +78,49 @@
       </div>
     </app-panel>
 
-    <app-panel title="日报列表" :isLoading="reportLoading.isLoading">
+    <app-panel :isLoading="reportLoading.isLoading" title="日报列表">
       <template #buttons>
-        <el-button type="primary" :icon="AddOne" size="small" @click="handleNew" :disabled="!canEdit">新建日报</el-button>
-        <el-button v-if="isDev" type="warning" :icon="MagicStick" size="small" :loading="isRandomFilling" @click="handleRandomFill">随机填写</el-button>
-        <el-button type="primary" :icon="Refresh" size="small" :loading="reportLoading.isLoading" @click="queryReports()">刷新</el-button>
+        <el-button :disabled="!canEdit" :icon="AddOne" size="small" type="primary" @click="handleNew">新建日报</el-button>
+        <el-button v-if="isDev" :icon="MagicStick" :loading="isRandomFilling" size="small" type="warning" @click="handleRandomFill">随机填写</el-button>
+        <el-button :icon="Refresh" :loading="reportLoading.isLoading" size="small" type="primary" @click="queryReports()">刷新</el-button>
       </template>
       <div class="space-y-2">
         <production-report-chart :reports="reports"/>
-        <el-table row-key="id" border :data="reports" highlight-current-row show-overflow-tooltip>
-          <el-table-column label="#" prop="id" width="60" align="center"/>
-          <el-table-column label="日期" prop="reportDate" width="110" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+        <el-table :data="reports" border highlight-current-row row-key="id" show-overflow-tooltip>
+          <el-table-column align="center" label="#" prop="id" width="60"/>
+          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="日期" prop="reportDate" width="110"/>
           <el-table-column label="工厂" prop="factory.shortName" width="100"/>
-          <el-table-column label="生产班组" prop="productionTeam" width="100" show-overflow-tooltip/>
-          <el-table-column label="在册人数" prop="registeredCount" width="90" align="right" v-slot="{row}">
+          <el-table-column label="生产班组" prop="productionTeam" show-overflow-tooltip width="100"/>
+          <el-table-column v-slot="{row}" align="right" label="在册人数" prop="registeredCount" width="90">
             {{ utils.formatter.number(row.registeredCount || 0) }}
           </el-table-column>
-          <el-table-column label="出勤人数" prop="attendanceCount" width="90" align="right" v-slot="{row}">
+          <el-table-column v-slot="{row}" align="right" label="出勤人数" prop="attendanceCount" width="90">
             {{ utils.formatter.number(row.attendanceCount || 0) }}
           </el-table-column>
-          <el-table-column label="裁剪数量" prop="cuttingQuantity" width="100" align="right" v-slot="{row}">
+          <el-table-column v-slot="{row}" align="right" label="裁剪数量" prop="cuttingQuantity" width="100">
             {{ utils.formatter.number(row.cuttingQuantity || 0) }}
           </el-table-column>
-          <el-table-column label="上线数量" prop="onlineQuantity" width="100" align="right" v-slot="{row}">
+          <el-table-column v-slot="{row}" align="right" label="上线数量" prop="onlineQuantity" width="100">
             {{ utils.formatter.number(row.onlineQuantity || 0) }}
           </el-table-column>
-          <el-table-column label="下线数量" prop="offlineQuantity" width="100" align="right" v-slot="{row}">
+          <el-table-column v-slot="{row}" align="right" label="下线数量" prop="offlineQuantity" width="100">
             {{ utils.formatter.number(row.offlineQuantity || 0) }}
           </el-table-column>
-          <el-table-column label="整熨数量" prop="ironingQuantity" width="100" align="right" v-slot="{row}">
+          <el-table-column v-slot="{row}" align="right" label="整熨数量" prop="ironingQuantity" width="100">
             {{ utils.formatter.number(row.ironingQuantity || 0) }}
           </el-table-column>
-          <el-table-column label="包装数量" prop="packagingQuantity" width="100" align="right" v-slot="{row}">
+          <el-table-column v-slot="{row}" align="right" label="包装数量" prop="packagingQuantity" width="100">
             {{ utils.formatter.number(row.packagingQuantity || 0) }}
           </el-table-column>
-          <el-table-column label="备注" prop="remark" min-width="150" show-overflow-tooltip>
+          <el-table-column label="备注" min-width="150" prop="remark" show-overflow-tooltip>
             <template #default="{row}">
               <span class="text-gray-600">{{ row.remark || '-' }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="150" align="center" fixed="right">
+          <el-table-column align="center" fixed="right" label="操作" width="150">
             <template #default="{row}">
-              <el-button type="primary" link size="small" @click="handleEdit(row)" :disabled="!canEdit">编辑</el-button>
-              <el-button type="danger" link size="small" @click="handleDelete(row)" :disabled="!canEdit">删除</el-button>
+              <el-button :disabled="!canEdit" link size="small" type="primary" @click="handleEdit(row)">编辑</el-button>
+              <el-button :disabled="!canEdit" link size="small" type="danger" @click="handleDelete(row)">删除</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -128,20 +128,20 @@
     </app-panel>
     <production-report-edit-dialog
       v-if="plan"
+      ref="reportDialogRef"
       v-model="reportDialogVisible"
+      :available-factories="availableFactories"
       :plan="plan"
       :schedule-id="schedule?.id"
-      :available-factories="availableFactories"
-      @saved="handleDialogSaved"
       @deleted="handleDialogDeleted"
-      ref="reportDialogRef"
+      @saved="handleDialogSaved"
     />
   </div>
 </template>
 
-<script setup lang="ts">
-import {ref, onMounted, watch, computed, useTemplateRef} from "vue";
-import {Check, Refresh, AddOne} from "@icon-park/vue-next";
+<script lang="ts" setup>
+import {computed, onMounted, ref, useTemplateRef, watch} from "vue";
+import {AddOne, Check, Refresh} from "@icon-park/vue-next";
 import {MagicStick} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import productionScheduleApi from "@/application/api/productionScheduleApi.ts";
@@ -174,7 +174,7 @@ const emits = defineEmits<{
 const schedule = ref<ProductionScheduleDto | null>(null);
 const plan = ref<ProductionPlanDto | null>(null);
 const scheduleLoading = useLoading();
-const scheduleEditor = useDataEditor<ProductionScheduleDto & {actualCuttingDate?: string; materialReadyDate?: string; materialReleaseDate?: string; productionStartDate?: string; firstWeekCapacity?: number; secondWeekCapacity?: number}>();
+const scheduleEditor = useDataEditor<ProductionScheduleDto & { actualCuttingDate?: string; materialReadyDate?: string; materialReleaseDate?: string; productionStartDate?: string; firstWeekCapacity?: number; secondWeekCapacity?: number }>();
 const reportLoading = useLoading();
 const reports = ref<ProductionReportDto[]>([]);
 const isRandomFilling = ref(false);

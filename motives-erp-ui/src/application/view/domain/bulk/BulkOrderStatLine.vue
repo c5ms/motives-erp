@@ -15,7 +15,7 @@
   </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {computed} from "vue";
 import type BulkOrderDto from "@/application/model/dto/BulkOrderDto.ts";
 import utils from "@/framework/util/Utils.ts";

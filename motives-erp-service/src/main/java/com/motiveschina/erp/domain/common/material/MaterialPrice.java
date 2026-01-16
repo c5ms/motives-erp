@@ -24,8 +24,9 @@ public class MaterialPrice extends AbstractDomainRoot {
     @Column(name = "price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal price;
 
-    @Column(name = "enabled")
-    private Boolean enabled = true;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 20)
+    private MaterialPriceStatus status = MaterialPriceStatus.DRAFT;
 
     @Column(name = "enabled_date")
     private LocalDate enabledDate;
@@ -33,13 +34,13 @@ public class MaterialPrice extends AbstractDomainRoot {
     @Column(name = "register_date")
     private LocalDate registerDate;
 
-    public void enable() {
-        this.enabled = true;
+    public void submit() {
+        this.status = MaterialPriceStatus.ENABLED;
         this.enabledDate = LocalDate.now();
     }
 
     public void disable() {
-        this.enabled = false;
+        this.status = MaterialPriceStatus.DISABLED;
     }
 }
 

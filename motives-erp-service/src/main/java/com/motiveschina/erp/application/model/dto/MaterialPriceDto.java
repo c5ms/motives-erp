@@ -1,8 +1,10 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.application.model.vo.MaterialVo;
+import com.motiveschina.erp.application.model.vo.SupplierVo;
+import com.motiveschina.erp.domain.common.material.MaterialPriceStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -28,13 +30,19 @@ public class MaterialPriceDto {
     @Schema(description = "价格")
     private BigDecimal price;
 
-    @Schema(description = "是否启用", accessMode = Schema.AccessMode.READ_ONLY)
-    private Boolean enabled;
+    @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
+    private MaterialPriceStatus status;
 
     @Schema(description = "启用日期", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDate enabledDate;
 
     @Schema(description = "登记日期", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDate registerDate;
+
+    @Schema(description = "物料信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private MaterialVo material;
+
+    @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private SupplierVo supplier;
 }
 

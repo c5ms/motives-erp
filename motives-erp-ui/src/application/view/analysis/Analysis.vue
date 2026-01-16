@@ -12,10 +12,10 @@
           <div class="flex items-center space-x-4">
             <el-date-picker
               v-model="dateRange"
-              type="daterange"
+              end-placeholder="结束日期"
               range-separator="至"
               start-placeholder="开始日期"
-              end-placeholder="结束日期"
+              type="daterange"
               value-format="YYYY-MM-DD"
               @change="onDateRangeChange"
             ></el-date-picker>
@@ -120,7 +120,7 @@
             <div class="flex items-center justify-between mb-6">
               <h2 class="text-lg font-semibold text-gray-900">产品分析</h2>
               <div class="flex items-center space-x-4">
-                <el-select v-model="selectedProductCategory" placeholder="选择产品类别" >
+                <el-select v-model="selectedProductCategory" placeholder="选择产品类别">
                   <el-option label="全部类别" value="all"/>
                   <el-option label="上衣" value="tops"/>
                   <el-option label="裤装" value="pants"/>
@@ -139,7 +139,7 @@
               <div class="space-y-4">
                 <div v-for="(item, index) in topProducts" :key="index" class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                   <div class="flex items-center">
-                    <div class="w-2 h-2 rounded-full" :class="getCategoryColor(item.category)"></div>
+                    <div :class="getCategoryColor(item.category)" class="w-2 h-2 rounded-full"></div>
                     <span class="ml-2 text-sm text-gray-600">{{ item.name }}</span>
                   </div>
                   <div class="text-sm font-medium text-gray-900">${{ item.revenue }}</div>
@@ -191,7 +191,7 @@
             <div class="flex items-center justify-between mb-6">
               <h2 class="text-lg font-semibold text-gray-900">订单分析</h2>
               <div class="flex items-center space-x-4">
-                <el-select v-model="selectedOrderStatus" placeholder="订单状态" >
+                <el-select v-model="selectedOrderStatus" placeholder="订单状态">
                   <el-option label="全部状态" value="all"/>
                   <el-option label="待付款" value="pending"/>
                   <el-option label="生产中" value="processing"/>
@@ -207,11 +207,11 @@
               <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-gray-50">
                 <tr>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">订单编号</th>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">客户</th>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">日期</th>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">金额</th>
-                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">状态</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" scope="col">订单编号</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" scope="col">客户</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" scope="col">日期</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" scope="col">金额</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" scope="col">状态</th>
                 </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
@@ -264,7 +264,7 @@
   </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {onMounted, ref} from 'vue';
 import * as echarts from 'echarts';
 import Chart from 'chart.js/auto';
@@ -558,7 +558,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-  @reference "tailwindcss";
+@reference "tailwindcss";
 
 :root {
   --primary: #165DFF;

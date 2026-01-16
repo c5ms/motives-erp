@@ -1,47 +1,47 @@
 <template>
-  <app-panel title="扣补款列表" :icon="FileText">
+  <app-panel :icon="FileText" title="扣补款列表">
     <template #buttons>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Plus" @click="handleAdd()" :disabled="!canEdit">新增</el-button>
-      <el-button type="success" :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing">保存</el-button>
-      <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消</el-button>
+      <el-button :disabled="!canEdit" :icon="Plus" :loading="loading.isLoading" type="primary" @click="handleAdd()">新增</el-button>
+      <el-button v-if="isAnyEditing" :icon="Check" :loading="loading.isLoading" type="success" @click="saveAll()">保存</el-button>
+      <el-button v-if="isAnyEditing" :icon="Back" :loading="loading.isLoading" type="primary" @click="cancelEdit()">取消</el-button>
     </template>
-    <el-table :data="editableItems || []" border empty-text="暂无扣补款明细" :row-class-name="getRowClass"  row-key="item.id" show-overflow-tooltip @row-dblclick="handleRowDblClick" size="small" :show-header="true">
-      <el-table-column label="#" width="60" prop="item.id" :formatter="appGridFormatter.onEmpty('新')" v-slot="{row}">
+    <el-table :data="editableItems || []" :row-class-name="getRowClass" :show-header="true" border empty-text="暂无扣补款明细" row-key="item.id" show-overflow-tooltip size="small" @row-dblclick="handleRowDblClick">
+      <el-table-column v-slot="{row}" :formatter="appGridFormatter.onEmpty('新')" label="#" prop="item.id" width="60">
         <app-array-editor-state :item="row"/>
         <span> {{ row.item.id }}</span>
       </el-table-column>
-      <el-table-column label="费用类型" width="200" align="center" v-slot="{row}">
-        <app-dict-select v-if="row.isEditing && canEdit" v-model="row.item.name" :dictionary="bizDictionary.FeeType" placeholder="请选择费用类型" clearable @change="markChanged(row)"/>
+      <el-table-column v-slot="{row}" align="center" label="费用类型" width="200">
+        <app-dict-select v-if="row.isEditing && canEdit" v-model="row.item.name" :dictionary="bizDictionary.FeeType" clearable placeholder="请选择费用类型" @change="markChanged(row)"/>
         <app-dict-render v-else :dictionary="bizDictionary.FeeType" :value="row.item.name"/>
       </el-table-column>
-      <el-table-column label="扣补款类型" width="120" align="center" v-slot="{row}">
+      <el-table-column v-slot="{row}" align="center" label="扣补款类型" width="120">
         <app-dict-select v-if="row.isEditing && canEdit" v-model="row.item.type" :dictionary="SysDictionary.SettlementOrderFeeDetailType" @change="markChanged(row)"/>
         <app-dict-render v-else :dictionary="SysDictionary.SettlementOrderFeeDetailType" :value="row.item.type"/>
       </el-table-column>
-      <el-table-column label="费用" width="150" align="right" v-slot="{row}">
-        <inline-editor v-if="row.isEditing && canEdit" v-model="row.item.fee" type="number" :precision="2" :is-editing="row.isEditing" @change="markChanged(row)"/>
+      <el-table-column v-slot="{row}" align="right" label="费用" width="150">
+        <inline-editor v-if="row.isEditing && canEdit" v-model="row.item.fee" :is-editing="row.isEditing" :precision="2" type="number" @change="markChanged(row)"/>
         <span v-else :style="{color: row.item.type === SettlementOrderFeeDetailType.DEDUCTION.name ? 'red' : row.item.type === SettlementOrderFeeDetailType.ADDITION.name ? 'green' : 'blue'}">
           <span v-if="row.item.type === SettlementOrderFeeDetailType.DEDUCTION.name">-</span>
           <span v-else-if="row.item.type === SettlementOrderFeeDetailType.ADDITION.name">+</span>
-          {{row.item.fee != null ? utils.formatter.money(Math.abs(row.item.fee || 0), {currency: currency}) : '-'}}
+          {{ row.item.fee != null ? utils.formatter.money(Math.abs(row.item.fee || 0), {currency: currency}) : '-' }}
         </span>
       </el-table-column>
-      <el-table-column label="备注" min-width="300" v-slot="{row}">
-        <inline-editor v-if="row.isEditing && canEdit" v-model="row.item.remark" type="text" :is-editing="row.isEditing" @change="markChanged(row)"/>
+      <el-table-column v-slot="{row}" label="备注" min-width="300">
+        <inline-editor v-if="row.isEditing && canEdit" v-model="row.item.remark" :is-editing="row.isEditing" type="text" @change="markChanged(row)"/>
         <span v-else>{{ row.item.remark || '-' }}</span>
       </el-table-column>
-      <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
+      <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="120">
         <el-button-group>
-          <el-button type="primary" :icon="Edit" @click="handleStartEdit(row)" :disabled="row.isEditing || !canEdit" size="small"/>
-          <el-button type="danger" :icon="Delete" @click="markDeleted(row)" :disabled="!canEdit" size="small"/>
+          <el-button :disabled="row.isEditing || !canEdit" :icon="Edit" size="small" type="primary" @click="handleStartEdit(row)"/>
+          <el-button :disabled="!canEdit" :icon="Delete" size="small" type="danger" @click="markDeleted(row)"/>
         </el-button-group>
       </el-table-column>
     </el-table>
   </app-panel>
 </template>
 
-<script setup lang="ts">
-import {computed, watch, ref} from "vue";
+<script lang="ts" setup>
+import {computed, ref, watch} from "vue";
 import {Back, Check, Delete, Edit, FileText, Plus} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type SettlementOrderFeeDetailDto from "@/application/model/dto/SettlementOrderFeeDetailDto";

@@ -2,13 +2,13 @@
   <div class="text-right p-2 bg-gray-50 border border-gray-200 my-1 w-full">
     <div class="text-red-600 font-bold">
       <span>含税金额：{{ formattedTotalAmountWithTax }}</span>
-<!--      <span class="ml-4">不含税总金额：{{ formattedTotalAmount }}</span>-->
+      <!--      <span class="ml-4">不含税总金额：{{ formattedTotalAmount }}</span>-->
       <span class="ml-4">税额：{{ formattedTaxAmount }}</span>
     </div>
   </div>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {computed} from "vue";
 import utils from "@/framework/util/Utils.ts";
 import type {PurchaseContractItemDto} from "@/application/model/dto/PurchaseContractItemDto.ts";

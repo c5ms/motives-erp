@@ -36,9 +36,9 @@
       </template>
 
       <template #data>
-        <el-table height="100%" highlight-current-row :data="materialPlanGrid.rows" border row-key="id" cell-class-name="app-rich-cell">
+        <el-table :data="materialPlanGrid.rows" border cell-class-name="app-rich-cell" height="100%" highlight-current-row row-key="id">
           <el-table-column v-slot="{row}" type="expand">
-            <div class="p-4 pb-12 ">
+            <div class="p-4 pb-12">
               <material-schedules :plan="row" @changed="handleRefreshSchedule(row)"/>
             </div>
           </el-table-column>
@@ -60,12 +60,9 @@
             <supplier-cell :supplier="row.supplier"/>
           </el-table-column>
           <el-table-column v-slot="{row}" label="物料" min-width="300">
-            <div class="grid grid-cols-2">
-              <material-cell :material="row.material" show-header show-color show-spec showCategory/>
-              <material-cell :material="row.material" show-supplier-material-no show-price show-composition/>
-            </div>
+            <material-cell :columns="2" :material="row.material" show-main/>
           </el-table-column>
-          <el-table-column label="完成情况" width="300" v-slot="{row}">
+          <el-table-column v-slot="{row}" label="完成情况" width="300">
             <div class="space-y-2">
               <div class="flex items-center space-x-1 justify-between">
                 <div>
@@ -73,10 +70,10 @@
                   <app-tag v-if="!row.isCompleted" type="primary">未完成</app-tag>
                 </div>
                 <div class="grow">
-                  <progress-line :total="row.demandQty || 0" :value="(row.purchaseQty || 0) + (row.transferQty || 0)" warning-if-overflow percentage-mode/>
+                  <progress-line :total="row.demandQty || 0" :value="(row.purchaseQty || 0) + (row.transferQty || 0)" percentage-mode warning-if-overflow/>
                 </div>
                 <div>
-                  <el-button v-if="!row.isCompleted" :icon="CheckOne" type="primary" :disabled="!row.isCompletable" @click="handleCompletePurchase(row)">完成</el-button>
+                  <el-button v-if="!row.isCompleted" :disabled="!row.isCompletable" :icon="CheckOne" type="primary" @click="handleCompletePurchase(row)">完成</el-button>
                   <el-button v-if="row.isCompleted" :icon="Play" type="primary" @click="handlePendingPurchase(row)">继续</el-button>
                 </div>
               </div>
@@ -96,17 +93,17 @@
               </div>
             </div>
           </el-table-column>
-          <el-table-column label="操作" width="140" align="center" v-slot="{row}">
+          <el-table-column v-slot="{row}" align="center" label="操作" width="140">
             <el-button-group>
-              <el-button :icon="ShoppingCart" type="primary" @click="handlePurchase(row)" :disabled="row.isCompleted">采购</el-button>
-              <el-button :icon="Switch" type="info" disabled>调拨</el-button>
+              <el-button :disabled="row.isCompleted" :icon="ShoppingCart" type="primary" @click="handlePurchase(row)">采购</el-button>
+              <el-button :icon="Switch" disabled type="info">调拨</el-button>
             </el-button-group>
           </el-table-column>
         </el-table>
       </template>
     </app-grid-view>
 
-    <material-schedule-editor v-if="currentPlan" :plan="currentPlan" :editor="scheduleEditor" @saved="() => handleScheduleSaved()"/>
+    <material-schedule-editor v-if="currentPlan" :editor="scheduleEditor" :plan="currentPlan" @saved="() => handleScheduleSaved()"/>
   </app-page>
 </template>
 
@@ -204,7 +201,7 @@ const handlePurchase = (row: MaterialPlanDto) => {
     planId: row.id,
     materialId: row.material?.id,
     material: row.material,
-    scheduleQty: XEUtils.divide(row.pendingQty||0, row.material?.conversionRate||1),
+    scheduleQty: XEUtils.divide(row.pendingQty || 0, row.material?.conversionRate || 1),
     deliveryDate: undefined,
     remark: undefined,
     currency: row.material?.purchaseCurrency,

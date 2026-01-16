@@ -1,26 +1,26 @@
 <template>
-  <app-panel title="其他费用明细" :icon="TableFile">
+  <app-panel :icon="TableFile" title="其他费用明细">
     <div class="relative inline-block">
       <el-table :data="fees"
+                :summary-method="summaryMethod"
                 border
                 empty-text="暂无结算需求"
                 header-align="center"
                 show-summary
-                :summary-method="summaryMethod"
-                >
-        <el-table-column label="费用类型" prop="feeType" header-align="center" width="200" :formatter="appGridFormatter.dict(bizDictionary.FeeType)" />
-        <el-table-column label="金额" prop="amount" width="200" header-align="center" align="right">
+      >
+        <el-table-column :formatter="appGridFormatter.dict(bizDictionary.FeeType)" header-align="center" label="费用类型" prop="feeType" width="200"/>
+        <el-table-column align="right" header-align="center" label="金额" prop="amount" width="200">
           <template #default="{row}">
             <span>{{ formatMoney(row.amount) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="费用说明" prop="otherFeeDesc" header-align="center" width="450"/>
+        <el-table-column header-align="center" label="费用说明" prop="otherFeeDesc" width="450"/>
       </el-table>
     </div>
   </app-panel>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {TableFile} from "@icon-park/vue-next";
 import {toRefs} from "vue";
 import AppPanel from "@/framework/component/AppPanel.vue";

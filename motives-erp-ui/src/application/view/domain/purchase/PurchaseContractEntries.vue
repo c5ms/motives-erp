@@ -1,17 +1,14 @@
 <template>
   <div class="space-y-4">
-    <app-panel title="采购条目" :icon="List">
-      <el-table :data="entryList" border empty-text="暂无条目数据"  row-key="id" show-overflow-tooltip cell-class-name="app-rich-cell">
-        <el-table-column label="订单信息" min-width="160" v-slot="{row}">
+    <app-panel :icon="List" title="采购条目">
+      <el-table :data="entryList" border cell-class-name="app-rich-cell" empty-text="暂无条目数据" row-key="id" show-overflow-tooltip>
+        <el-table-column v-slot="{row}" label="订单信息" min-width="160">
           <bulk-order-cell :bulk-order="row.bulkOrder"/>
         </el-table-column>
-        <el-table-column label="物料信息" min-width="200" v-slot="{row}">
-          <div class="grid grid-cols-2">
-            <material-cell :material="row.material" show-header show-color show-spec />
-            <material-cell :material="row.material" show-supplier-material-no show-price show-composition/>
-          </div>
+        <el-table-column v-slot="{row}" label="物料信息" min-width="200">
+          <material-cell :columns="2" :material="row.material" show-color show-header show-spec/>
         </el-table-column>
-        <el-table-column label="采购数量" min-width="150" align="right" v-slot="{row}">
+        <el-table-column v-slot="{row}" align="right" label="采购数量" min-width="150">
           <div v-if="row.quantity != null && row.unitPrice != null && row.material?.purchaseUnit" class="text-right">
             <div class="font-semibold">
               {{ utils.formatter.number(row.quantity, {digits: 2}) || '' }}
@@ -34,37 +31,37 @@
           </div>
           <span v-else class="text-gray-400">-</span>
         </el-table-column>
-        <el-table-column label="收料工厂" min-width="120" v-slot="{row}">
+        <el-table-column v-slot="{row}" label="收料工厂" min-width="120">
           <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory"/>
         </el-table-column>
       </el-table>
     </app-panel>
 
-    <app-panel title="收料工厂" :icon="FactoryBuilding">
+    <app-panel :icon="FactoryBuilding" title="收料工厂">
       <template #buttons>
         <el-button v-if="canEdit" :icon="Edit" type="primary" @click="handleEdit">编辑</el-button>
-        <el-button v-if="isEditing" :icon="Check" type="success" @click="handleSave" :loading="isSaving">保存</el-button>
+        <el-button v-if="isEditing" :icon="Check" :loading="isSaving" type="success" @click="handleSave">保存</el-button>
         <el-button v-if="isEditing" :icon="Close" @click="handleCancel">取消</el-button>
       </template>
-      <el-table :data="receiveFactoryList" border empty-text="暂无收料工厂数据"  row-key="id" show-overflow-tooltip>
-        <el-table-column label="工厂" min-width="200" v-slot="{row}">
+      <el-table :data="receiveFactoryList" border empty-text="暂无收料工厂数据" row-key="id" show-overflow-tooltip>
+        <el-table-column v-slot="{row}" label="工厂" min-width="200">
           <factory-cell v-if="row.factory" :factory="row.factory"/>
           <span v-else class="text-gray-400">-</span>
         </el-table-column>
-        <el-table-column label="联系人" min-width="120" v-slot="{row, $index}">
-          <el-input v-if="isEditing" v-model.trim="editingData[$index].contactName" maxlength="100" clearable size="small"/>
+        <el-table-column v-slot="{row, $index}" label="联系人" min-width="120">
+          <el-input v-if="isEditing" v-model.trim="editingData[$index].contactName" clearable maxlength="100" size="small"/>
           <span v-else>{{ row.contactName || '-' }}</span>
         </el-table-column>
-        <el-table-column label="联系电话" min-width="120" v-slot="{row, $index}">
-          <el-input v-if="isEditing" v-model.trim="editingData[$index].contactPhone" maxlength="50" clearable size="small"/>
+        <el-table-column v-slot="{row, $index}" label="联系电话" min-width="120">
+          <el-input v-if="isEditing" v-model.trim="editingData[$index].contactPhone" clearable maxlength="50" size="small"/>
           <span v-else>{{ row.contactPhone || '-' }}</span>
         </el-table-column>
-        <el-table-column label="地址" min-width="200" v-slot="{row, $index}">
-          <el-input v-if="isEditing" v-model.trim="editingData[$index].address" maxlength="500" clearable size="small"/>
+        <el-table-column v-slot="{row, $index}" label="地址" min-width="200">
+          <el-input v-if="isEditing" v-model.trim="editingData[$index].address" clearable maxlength="500" size="small"/>
           <span v-else>{{ row.address || '-' }}</span>
         </el-table-column>
-        <el-table-column label="备注" min-width="200" v-slot="{row, $index}">
-          <el-input v-if="isEditing" v-model.trim="editingData[$index].remark" maxlength="500" clearable size="small"/>
+        <el-table-column v-slot="{row, $index}" label="备注" min-width="200">
+          <el-input v-if="isEditing" v-model.trim="editingData[$index].remark" clearable maxlength="500" size="small"/>
           <span v-else>{{ row.remark || '-' }}</span>
         </el-table-column>
       </el-table>
@@ -73,9 +70,8 @@
   </div>
 </template>
 
-<script setup lang="ts">
-import {FactoryBuilding, List} from "@icon-park/vue-next";
-import {Check, Close, Edit} from "@icon-park/vue-next";
+<script lang="ts" setup>
+import {Check, Close, Edit, FactoryBuilding, List} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type {PurchaseContractEntryDto} from "@/application/model/dto/PurchaseContractEntryDto.ts";
 import type {PurchaseContractReceiveFactoryDto} from "@/application/model/dto/PurchaseContractReceiveFactoryDto.ts";

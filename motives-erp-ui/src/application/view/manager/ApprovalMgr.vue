@@ -22,23 +22,23 @@
 
       <template #data>
         <el-table :data="approvalGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column label="钉钉审批号" prop="businessId" width="200" v-slot="{row}">
-            <el-link v-if="row.businessId && row.processInstanceId" type="primary" @click="handleViewDetail(row.processInstanceId)" style="cursor: pointer;">{{ row.businessId }}</el-link>
+          <el-table-column v-slot="{row}" label="钉钉审批号" prop="businessId" width="200">
+            <el-link v-if="row.businessId && row.processInstanceId" style="cursor: pointer;" type="primary" @click="handleViewDetail(row.processInstanceId)">{{ row.businessId }}</el-link>
             <span v-else>{{ row.businessId || '-' }}</span>
           </el-table-column>
-          <el-table-column label="审批标题" prop="title" min-width="160"/>
+          <el-table-column label="审批标题" min-width="160" prop="title"/>
           <el-table-column label="当前状态" prop="status" width="120">
             <template #default="{row}">
               {{ DingApprovalStatus[row.status as keyof typeof DingApprovalStatus]?.label || row.status || '-' }}
             </template>
           </el-table-column>
-          <el-table-column label="发起人" prop="originatorUserName" min-width="140"/>
+          <el-table-column label="发起人" min-width="140" prop="originatorUserName"/>
           <el-table-column label="发起人部门" prop="originatorDeptName" width="160"/>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="创建时间" prop="createAt" width="200"/>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="完成时间" prop="finishTime" width="200"/>
-          <el-table-column label="操作" width="100" align="center" fixed="right">
+          <el-table-column align="center" fixed="right" label="操作" width="100">
             <template #default="{row}">
-              <el-button type="primary" link @click="handleRefreshApproval(row)">刷新</el-button>
+              <el-button link type="primary" @click="handleRefreshApproval(row)">刷新</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -51,7 +51,7 @@
           <el-input v-model="approvalForm.title" clearable placeholder="title"/>
         </el-form-item>
         <el-form-item label="多行标题">
-          <el-input v-model="approvalForm.multiTitle" type="textarea" :rows="3" clearable placeholder="请输入"/>
+          <el-input v-model="approvalForm.multiTitle" :rows="3" clearable placeholder="请输入" type="textarea"/>
         </el-form-item>
         <el-form-item label="天数">
           <el-input-number v-model="approvalForm.days" :controls="false" :min="0" class="w-full" clearable placeholder="请输入数字"/>
@@ -60,9 +60,9 @@
           <el-date-picker v-model="approvalForm.date" :format="SystemFormats.date" :value-format="SystemFormats.date" class="w-full" clearable placeholder="请选择" type="date"/>
         </el-form-item>
         <el-form-item label="金额">
-          <el-input-number v-model="approvalForm.amount" :controls="false" :precision="2" :min="0" class="w-full" placeholder="请输入金额"/>
+          <el-input-number v-model="approvalForm.amount" :controls="false" :min="0" :precision="2" class="w-full" placeholder="请输入金额"/>
         </el-form-item>
-        <el-form-item label="大写" v-if="approvalForm.amount">
+        <el-form-item v-if="approvalForm.amount" label="大写">
           <span>{{ formatAmountToChinese(approvalForm.amount) }}</span>
         </el-form-item>
       </el-form>
@@ -76,7 +76,7 @@
       <div v-loading="detailLoading.isLoading">
         <div v-if="approvalDetail">
           <el-descriptions :column="2" border class="mb-4">
-            <el-descriptions-item label="审批标题" :span="2">{{ approvalDetail.title || '-' }}</el-descriptions-item>
+            <el-descriptions-item :span="2" label="审批标题">{{ approvalDetail.title || '-' }}</el-descriptions-item>
             <el-descriptions-item label="发起人">{{ approvalDetail.originatorUserName || '-' }}</el-descriptions-item>
             <el-descriptions-item label="当前审批状态">{{ DingApprovalStatus[approvalDetail.status as keyof typeof DingApprovalStatus]?.label || approvalDetail.status || '-' }}</el-descriptions-item>
             <el-descriptions-item label="钉钉审批号">{{ approvalDetail.businessId || '-' }}</el-descriptions-item>
@@ -104,7 +104,7 @@
               <el-table-column label="处理人" width="200">
                 <template #default="{row}">
                   <div class="flex items-center gap-2">
-                    <el-avatar v-if="row.avatar" :src="row.avatar" :size="32"/>
+                    <el-avatar v-if="row.avatar" :size="32" :src="row.avatar"/>
                     <el-avatar v-else :size="32">
                       <span>{{ row.userName?.charAt(0) || '' }}</span>
                     </el-avatar>
@@ -144,7 +144,7 @@
           <div v-if="approvalDetail.ccUsers && approvalDetail.ccUsers.length > 0" class="mb-4">
             <div class="flex flex-wrap gap-3">
               <div v-for="ccUser in approvalDetail.ccUsers" :key="ccUser.userId" class="flex items-center gap-2">
-                <el-avatar v-if="ccUser.avatar" :src="ccUser.avatar" :size="32"/>
+                <el-avatar v-if="ccUser.avatar" :size="32" :src="ccUser.avatar"/>
                 <el-avatar v-else :size="32">
                   <span>{{ ccUser.userName?.charAt(0) || '' }}</span>
                 </el-avatar>
@@ -160,7 +160,7 @@
               <el-table-column label="操作人" width="200">
                 <template #default="{row}">
                   <div class="flex items-center gap-2">
-                    <el-avatar v-if="row.avatar" :src="row.avatar" :size="32"/>
+                    <el-avatar v-if="row.avatar" :size="32" :src="row.avatar"/>
                     <el-avatar v-else :size="32">
                       <span>{{ row.userName?.charAt(0) || '' }}</span>
                     </el-avatar>
@@ -183,7 +183,7 @@
                   {{ formatTimestamp(row.date) }}
                 </template>
               </el-table-column>
-              <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
+              <el-table-column label="备注" min-width="200" prop="remark" show-overflow-tooltip/>
             </el-table>
           </div>
           <div v-else class="text-gray-500">暂无操作记录</div>
@@ -206,8 +206,8 @@
 
     <el-dialog v-model="commentDialogVisible" :close-on-click-modal="false" title="审批评论" width="500px">
       <el-form ref="commentFormRef" :model="commentForm" label-width="100px">
-        <el-form-item label="评论内容" prop="text" :rules="[{required: true, message: '评论内容不能为空'}]">
-          <el-input v-model="commentForm.text" type="textarea" :rows="4" placeholder="请输入评论内容"/>
+        <el-form-item :rules="[{required: true, message: '评论内容不能为空'}]" label="评论内容" prop="text">
+          <el-input v-model="commentForm.text" :rows="4" placeholder="请输入评论内容" type="textarea"/>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -218,11 +218,11 @@
 
     <el-dialog v-model="forwardDialogVisible" :close-on-click-modal="false" title="审批转交" width="500px">
       <el-form ref="forwardFormRef" :model="forwardForm" label-width="100px">
-        <el-form-item label="转交给" prop="toUserId" :rules="[{required: true, message: '请选择转交人'}]">
-          <el-select v-model="forwardForm.toUserId" filterable :loading="userSearchLoading" clearable placeholder="请选择转交人" class="w-full">
+        <el-form-item :rules="[{required: true, message: '请选择转交人'}]" label="转交给" prop="toUserId">
+          <el-select v-model="forwardForm.toUserId" :loading="userSearchLoading" class="w-full" clearable filterable placeholder="请选择转交人">
             <el-option v-for="user in userList" :key="user.userId" :label="user.name" :value="user.userId">
               <div class="flex items-center gap-2">
-                <el-avatar v-if="user.avatar" :src="user.avatar" :size="24"/>
+                <el-avatar v-if="user.avatar" :size="24" :src="user.avatar"/>
                 <el-avatar v-else :size="24">
                   <span>{{ user.name?.charAt(0) || '' }}</span>
                 </el-avatar>
@@ -232,7 +232,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="备注">
-          <el-input v-model="forwardForm.remark" type="textarea" :rows="3" placeholder="请输入备注"/>
+          <el-input v-model="forwardForm.remark" :rows="3" placeholder="请输入备注" type="textarea"/>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -244,7 +244,7 @@
     <el-dialog v-model="executeDialogVisible" :close-on-click-modal="false" :title="executeForm.result === 'agree' ? '审批同意' : '审批拒绝'" width="500px">
       <el-form ref="executeFormRef" :model="executeForm" label-width="100px">
         <el-form-item label="备注">
-          <el-input v-model="executeForm.remark" type="textarea" :rows="4" placeholder="请输入备注"/>
+          <el-input v-model="executeForm.remark" :rows="4" placeholder="请输入备注" type="textarea"/>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -256,7 +256,7 @@
     <el-dialog v-model="revokeDialogVisible" :close-on-click-modal="false" title="审批撤回" width="500px">
       <el-form ref="revokeFormRef" :model="revokeForm" label-width="100px">
         <el-form-item label="备注">
-          <el-input v-model="revokeForm.remark" type="textarea" :rows="4" placeholder="请输入备注"/>
+          <el-input v-model="revokeForm.remark" :rows="4" placeholder="请输入备注" type="textarea"/>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -274,7 +274,6 @@ import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
-import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
@@ -289,7 +288,6 @@ import type DingApprovalRevokeCommand from "@/application/model/command/DingAppr
 import type DingApprovalDetailDto from "@/application/model/dto/DingApprovalDetailDto.ts";
 import type {DingUserDto} from "@/application/model/dto/DingUserDto.ts";
 import {SystemFormats} from "@/application/common/const.ts";
-import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import DingApprovalOperationType from "@/application/model/enums/DingApprovalOperationType.ts";
@@ -394,12 +392,12 @@ const formatAmountToChinese = (amount: number | undefined): string => {
   const chineseUnits = ['', '拾', '佰', '仟'];
   const chineseBigUnits = ['', '万', '亿'];
   const decimalUnits = ['角', '分'];
-  
+
   const integerPart = Math.floor(amount);
   const decimalPart = Math.round((amount - integerPart) * 100);
-  
+
   let result = '';
-  
+
   if (integerPart === 0) {
     result = '零';
   } else {
@@ -415,7 +413,7 @@ const formatAmountToChinese = (amount: number | undefined): string => {
       unitIndex++;
     }
   }
-  
+
   if (decimalPart > 0) {
     const jiao = Math.floor(decimalPart / 10);
     const fen = decimalPart % 10;
@@ -428,7 +426,7 @@ const formatAmountToChinese = (amount: number | undefined): string => {
   } else {
     result += '整';
   }
-  
+
   return result + '元';
 };
 
@@ -468,7 +466,7 @@ const handleSubmitApproval = async () => {
       date: approvalForm.value.date,
       amount: approvalForm.value.amount
     };
-    
+
     await dingApprovalApi.save(command);
     Notifier.messageSuccess('审批已发起');
     createDialogVisible.value = false;

@@ -43,8 +43,8 @@
           <el-table-column label="款号" prop="styleNo" width="100"/>
           <el-table-column label="品名" prop="productName" width="100"/>
           <el-table-column label="主面料" prop="mainFabric" width="150"/>
-          <el-table-column label="件数" prop="totalQuantity" width="60" align="right" :formatter="appGridFormatter.number()"/>
-          <el-table-column label="单价" prop="unitPrice" width="80" v-slot="{row}" align="right">
+          <el-table-column :formatter="appGridFormatter.number()" align="right" label="件数" prop="totalQuantity" width="60"/>
+          <el-table-column v-slot="{row}" align="right" label="单价" prop="unitPrice" width="80">
             <span>{{ Utils.formatter.money(row.unitPrice, {currency: row.currency}) }}</span>
           </el-table-column>
           <el-table-column label="款描" prop="styleDescription"/>
@@ -57,7 +57,7 @@
           <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="120">
             <el-button-group>
               <el-button :icon="Copy" @click="handleCopyBulkOrder(row)"/>
-              <el-button :icon="Delete" @click="deleteBulkOrder(row)" :disabled="!BulkOrderService.canDelete(row)"/>
+              <el-button :disabled="!BulkOrderService.canDelete(row)" :icon="Delete" @click="deleteBulkOrder(row)"/>
             </el-button-group>
           </el-table-column>
         </el-table>

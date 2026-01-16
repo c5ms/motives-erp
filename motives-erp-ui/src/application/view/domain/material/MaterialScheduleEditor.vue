@@ -1,20 +1,22 @@
 <template>
-  <el-drawer v-model="editor.isVisible" :title="editor.data.id ? '编辑采购计划' : '新增采购计划'" size="600px" append-to-body @close="editor.close()">
-    <el-form :model="editor.data" label-width="80px" class="p-4">
+  <el-drawer v-model="editor.isVisible" :title="editor.data.id ? '编辑采购计划' : '新增采购计划'" append-to-body size="600px" @close="editor.close()">
+    <el-form :model="editor.data" class="p-4" label-width="80px">
       <el-form-item label="采购物料" required>
-        <material-cell class="w-full rounded bg-blue-50 p-2"
+        <material-cell v-model:material="editor.data.material"
                        v-model:materialId="editor.data.materialId"
-                       v-model:material="editor.data.material"
-                       show-all
+                       :columns="2"
+                       :filter-category="editor.data.material?.category"
                        border
+                       class="w-full rounded bg-blue-50 p-2"
                        editable
-                       :filter-category="editor.data.material?.category"/>
+                       showMain
+                       showOthers/>
       </el-form-item>
       <el-form-item label="采购交期" required>
-        <el-date-picker v-model="editor.data.deliveryDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择交期"/>
+        <el-date-picker v-model="editor.data.deliveryDate" format="YYYY-MM-DD" placeholder="选择交期" type="date" value-format="YYYY-MM-DD"/>
       </el-form-item>
       <el-form-item label="采购数量" required>
-        <el-input type="number" v-model="editor.data.scheduleQty" :min="0" :precision="2" placeholder="请输入采购数量">
+        <el-input v-model="editor.data.scheduleQty" :min="0" :precision="2" placeholder="请输入采购数量" type="number">
           <template #suffix>
             {{ bizDictionary.MaterialUnit.findLabel(editor.data?.material?.purchaseUnit!) }}
           </template>
@@ -31,15 +33,15 @@
       </el-form-item>
       <el-form-item label="收料工厂">
         <el-select v-model="editor.data.receiveFactoryId"
-                   filterable
-                   clearable
-                   placeholder="请选择收料工厂"
+                   :disabled="!props.plan?.id"
                    :loading="loadingFactories"
-                   :disabled="!props.plan?.id">
+                   clearable
+                   filterable
+                   placeholder="请选择收料工厂">
           <el-option v-for="factory in availableFactories"
                      :key="factory.id"
-                     :value="factory.id"
-                     :label="factory.name">
+                     :label="factory.name"
+                     :value="factory.id">
             <div class="flex justify-between">
               <span>{{ factory.name }}</span>
               <span v-if="factory.shortName" class="text-gray-400">({{ factory.shortName }})</span>
@@ -48,21 +50,20 @@
         </el-select>
       </el-form-item>
       <el-form-item label="备注">
-        <el-input v-model.trim="editor.data.remark" type="textarea" :rows="3" placeholder="请输入备注" maxlength="500" show-word-limit/>
+        <el-input v-model.trim="editor.data.remark" :rows="3" maxlength="500" placeholder="请输入备注" show-word-limit type="textarea"/>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" :icon="Check" @click="handleSave" :loading="editor.isWriting">保存</el-button>
+        <el-button :icon="Check" :loading="editor.isWriting" type="primary" @click="handleSave">保存</el-button>
         <el-button :icon="Close" @click="editor.close()">取消</el-button>
       </el-form-item>
     </el-form>
   </el-drawer>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {Check, Close} from "@icon-park/vue-next";
 import {ref, watch} from "vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
-import type MaterialVo from "@/application/model/vo/MaterialVo.ts";
 import type MaterialPlanDto from "@/application/model/dto/MaterialPlanDto.ts";
 import type MaterialScheduleDto from "@/application/model/dto/MaterialScheduleDto.ts";
 import type FactoryVo from "@/application/model/vo/FactoryVo.ts";

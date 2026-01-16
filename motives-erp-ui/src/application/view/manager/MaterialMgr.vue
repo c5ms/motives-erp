@@ -1,105 +1,87 @@
 <template>
   <app-page class="material-mgr">
 
-    <div class="flex h-full space-x-2">
-      <app-panel :icon="Book" class="w-72" title="物料分类">
-        <el-tree :data="materialTypes" :expand-on-click-node="false" default-expand-all highlight-current @current-change="handleSelectMaterialType"/>
-      </app-panel>
+    <app-grid-view :grid="materialGrid" pagination query-form-label-width="5em" show-query-form @query="queryMaterial">
+      <template #form>
+        <app-grid-params-field class="w-[40em]" label="物料类型">
+          <el-cascader v-model="materialGridParams.query.type"
+                       :options="materialTypeCascaderOptions"
+                       :props="{ value: 'code', label: 'name', children: 'children', checkStrictly: false,emitPath:false }"
+                       class="w-full"
+                       clearable
+                       filterable
+                       placeholder="请选择物料分类"/>
+        </app-grid-params-field>
+        <br>
 
-      <div class="grow">
-        <el-empty v-if="!selectedType" description="请选择物料类型以管理"/>
-        <app-grid-view v-if="selectedType" :grid="materialGrid" pagination query-form-label-width="5em" show-query-form @query="queryMaterial">
-          <template #form>
-            <app-grid-params-field label="供应商品名">
-              <el-input v-model="materialGridParams.query.name" clearable>
-                <template #prepend>包含</template>
-              </el-input>
-            </app-grid-params-field>
-            <app-grid-params-field label="供应商品号">
-              <el-input v-model="materialGridParams.query.supplierProductNo" clearable>
-                <template #prepend>包含</template>
-              </el-input>
-            </app-grid-params-field>
-            <app-grid-params-field label="我司品号">
-              <el-input v-model="materialGridParams.query.internalMaterialNo" clearable>
-                <template #prepend>包含</template>
-              </el-input>
-            </app-grid-params-field>
-            <app-grid-params-field label="客户品号">
-              <el-input v-model="materialGridParams.query.customerMaterialNo" clearable>
-                <template #prepend>包含</template>
-              </el-input>
-            </app-grid-params-field>
-            <app-grid-params-field label="供应商">
-              <supplier-select v-model="materialGridParams.query.supplierId" clearable/>
-            </app-grid-params-field>
-            <app-grid-params-field label="客户">
-              <customer-select v-model="materialGridParams.query.customerId" clearable/>
-            </app-grid-params-field>
-            <app-grid-params-field label="状态">
-              <app-dict-select v-model="materialGridParams.query.status" :dictionary="SysDictionary.MaterialStatus" placeholder="全部"/>
-            </app-grid-params-field>
-          </template>
+        <app-grid-params-field label="品号">
+          <el-input v-model="materialGridParams.query.supplierProductNo" clearable>
+            <template #prepend>包含</template>
+          </el-input>
+        </app-grid-params-field>
+        <app-grid-params-field label="我司品号">
+          <el-input v-model="materialGridParams.query.internalMaterialNo" clearable>
+            <template #prepend>包含</template>
+          </el-input>
+        </app-grid-params-field>
+        <app-grid-params-field label="供应商">
+          <supplier-select-v2 v-model="materialGridParams.query.supplierId" clearable/>
+        </app-grid-params-field>
+        <app-grid-params-field label="状态">
+          <app-dict-select v-model="materialGridParams.query.status" :dictionary="SysDictionary.MaterialStatus" placeholder="全部"/>
+        </app-grid-params-field>
+      </template>
 
-          <template #title>
-            <el-button :icon="Add" type="primary" @click="handleCreateMaterial">新建</el-button>
-          </template>
+      <template #title>
+        <el-button :icon="Add" type="primary" @click="handleCreateMaterial">新建</el-button>
+      </template>
 
-          <template #buttons>
-            <el-button :icon="Search" type="primary" @click="queryMaterial()">查询</el-button>
-            <el-button :icon="Undo" type="primary" @click="queryMaterial(true)">重置</el-button>
-          </template>
+      <template #buttons>
+        <el-button :icon="Search" type="primary" @click="queryMaterial()">查询</el-button>
+        <el-button :icon="Undo" type="primary" @click="queryMaterial(true)">重置</el-button>
+      </template>
 
-          <template #data>
-            <el-table :data="materialGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-              <el-table-column prop="id" label="#"/>
-              <el-table-column v-slot="{row}" label="分类" width="100" prop="type">
-                <div class="space-x-1">
-                  <app-dict-render v-if="row.category===MaterialCategory.FABRIC.name" :dictionary="bizDictionary.FabricType" :value="row.type" plain/>
-                  <app-dict-render v-if="row.category===MaterialCategory.ACCESSORY.name" :dictionary="bizDictionary.AccessoryType" :value="row.type" plain/>
-                </div>
-              </el-table-column>
-              <el-table-column :formatter="appGridFormatter.link(handleEditMaterial)" label="供应商品名" min-width="200" prop="name"/>
-              <el-table-column label="供应商品号" prop="supplierMaterialNo" width="100"/>
-              <el-table-column label="我司品号" prop="internalMaterialNo" width="100"/>
-              <el-table-column label="客户品号" prop="customerMaterialNo" width="100"/>
-              <el-table-column label="开发类型" width="90" :formatter="appGridFormatter.dict(SysDictionary.MaterialSource)"/>
-              <el-table-column label="供应商" prop="supplier.shortName" width="120"/>
-              <el-table-column label="单位" prop="purchaseUnit" width="90" v-slot="{row}">
-                <div class="justify-center items-center space-x-1">
-                  <span>1</span>
-                  <app-dict-render :dictionary="bizDictionary.MaterialUnit" :value="row.purchaseUnit" plain/>
-                  <span>=</span>
-                  <span>{{ row.conversionRate }}</span>
-                  <app-dict-render :dictionary="bizDictionary.MaterialUnit" :value="row.baseUnit" plain/>
-                </div>
-              </el-table-column>
-              <el-table-column label="价格" width="80" align="right" v-slot="{row}">
-                <span>{{ utils.formatter.number(row.purchasePrice, {digits: 2}) }}</span>
-                <span>{{ bizDictionary.Currency.findLabel(row.purchaseCurrency) }}</span>
-              </el-table-column>
-              <el-table-column label="规格" prop="specification"/>
-              <el-table-column label="成分" prop="composition"/>
-              <el-table-column label="颜色" prop="color" width="100"/>
-              <el-table-column v-slot="{row}" label="特价" width="80" align="center">
-                <app-tag v-if="row.specialPrice" type="warning">特价</app-tag>
-              </el-table-column>
-              <el-table-column align="center" fixed="right" label="状态" prop="status" :formatter="appGridFormatter.dict(SysDictionary.MaterialStatus)"/>
-              <el-table-column align="center" fixed="right" label="操作" width="100" v-slot="{row}">
-                <el-button-group>
-                  <el-button v-if="MaterialService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)"></el-button>
-                  <el-button v-if="MaterialService.canEnable(row)" :icon="CheckOne" @click="handleEnable(row)"></el-button>
-                  <el-button v-if="MaterialService.canDisable(row)" :icon="CloseOne" @click="handleDisable(row)"></el-button>
-                  <el-button :icon="Copy" @click="handleCopyMaterial(row)"></el-button>
-                  <el-button :disabled="!MaterialService.canDelete(row)" :icon="Delete" @click="deleteMaterial(row)"></el-button>
-                </el-button-group>
-              </el-table-column>
-            </el-table>
-          </template>
-        </app-grid-view>
-      </div>
-
-    </div>
+      <template #data>
+        <el-table :data="materialGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
+          <el-table-column label="ID" prop="id" width="90"/>
+          <el-table-column label="分类" min-width="120" prop="path"/>
+          <el-table-column :formatter="appGridFormatter.link(handleEditMaterial)" label="供应商品号" min-width="130" prop="supplierMaterialNo"/>
+          <el-table-column label="我司品号" min-width="130" prop="internalMaterialNo"/>
+          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.MaterialSource)" label="开发类型" prop="source" width="90"/>
+          <el-table-column label="供应商" prop="supplier.shortName" width="120"/>
+          <el-table-column v-slot="{row}" label="单位" prop="purchaseUnit" width="140">
+            <div class="justify-center items-center space-x-1">
+              <span>1</span>
+              <app-dict-render :dictionary="bizDictionary.MaterialUnit" :value="row.purchaseUnit" plain/>
+              <span>=</span>
+              <span>{{ row.conversionRate }}</span>
+              <app-dict-render :dictionary="bizDictionary.MaterialUnit" :value="row.baseUnit" plain/>
+            </div>
+          </el-table-column>
+          <el-table-column v-slot="{row}" align="right" label="价格" width="80">
+            <span>{{ utils.formatter.number(row.purchasePrice, {digits: 2}) }}</span>
+            <span>{{ bizDictionary.Currency.findLabel(row.purchaseCurrency) }}</span>
+          </el-table-column>
+          <el-table-column label="规格" prop="specification" width="100"/>
+          <el-table-column label="成分" prop="composition"/>
+          <el-table-column label="颜色" prop="color" width="140"/>
+          <el-table-column v-slot="{row}" align="center" label="特价" width="80">
+            <app-tag v-if="row.specialPrice" type="warning">特价</app-tag>
+          </el-table-column>
+          <el-table-column label="物料编码" min-width="200" prop="code"/>
+          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.MaterialStatus)" align="center" fixed="right" label="状态" prop="status" width="80"/>
+          <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="100">
+            <el-button-group>
+              <el-button v-if="MaterialService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)"></el-button>
+              <el-button v-if="MaterialService.canEnable(row)" :icon="CheckOne" @click="handleEnable(row)"></el-button>
+              <el-button v-if="MaterialService.canDisable(row)" :icon="CloseOne" @click="handleDisable(row)"></el-button>
+              <el-button :icon="Copy" @click="handleCopyMaterial(row)"></el-button>
+              <el-button :disabled="!MaterialService.canDelete(row)" :icon="Delete" @click="deleteMaterial(row)"></el-button>
+            </el-button-group>
+          </el-table-column>
+        </el-table>
+      </template>
+    </app-grid-view>
 
 
     <app-editor-window :editor="materialEditor" height="890px" title="物料信息" width="1080px">
@@ -120,18 +102,18 @@
             <div class="flex-3 overflow-auto">
               <el-form ref="materialForm" :model="materialEditor.data" class="px-4" label-width="7em" @submit.prevent>
                 <div class="flex">
-                  <el-form-item :rules="[{required:true,message:'供应商必填'}]" label="供应商" prop="supplierId" class="grow">
-                    <supplier-select v-model="materialEditor.data.supplierId"/>
+                  <el-form-item :rules="[{required:true,message:'供应商必填'}]" class="grow" label="供应商" prop="supplierId">
+                    <supplier-select-v2 v-model="materialEditor.data.supplierId"/>
                   </el-form-item>
 
-                  <el-form-item label="特价" prop="specialPrice" label-width="4em">
+                  <el-form-item label="特价" label-width="4em" prop="specialPrice">
                     <el-checkbox v-model="materialEditor.data.specialPrice"/>
                   </el-form-item>
                 </div>
-
-                <el-form-item :rules="[{required:true,message:'名称必填'}]" label="供应商品名" prop="name">
-                  <el-input v-model.trim="materialEditor.data.name" clearable maxlength="200"/>
+                <el-form-item :rules="[{required:true,message:'品号必填'}]" label="品号" prop="supplierMaterialNo">
+                  <el-input v-model.trim="materialEditor.data.supplierMaterialNo" clearable maxlength="100"/>
                 </el-form-item>
+
                 <el-form-item label="开票品名" prop="invoiceName">
                   <el-input v-model.trim="materialEditor.data.invoiceName" clearable maxlength="200"/>
                 </el-form-item>
@@ -139,45 +121,27 @@
                   <el-input v-model.trim="materialEditor.data.customsName" clearable maxlength="200"/>
                 </el-form-item>
 
-                <div class="grid grid-cols-2">
-                  <el-form-item :rules="[{required:true,message:'物料类型必填'}]" label="物料大类" prop="category">
-                    <app-dict-select v-model="materialEditor.data.category" :dictionary="SysDictionary.MaterialCategory" :disabled="!!materialEditor.data.id" placeholder="请选择物料类型"/>
-                  </el-form-item>
-                  <el-form-item v-if="materialEditor.data.category===MaterialCategory.FABRIC.name" :rules="[{required: true, message: '面料分类必须选择'}]" label="面料分类" prop="type">
-                    <app-dict-select v-model.trim="materialEditor.data.type" :dictionary="bizDictionary.FabricType" placeholder="请选择面料分类"/>
-                  </el-form-item>
-                  <el-form-item v-if="materialEditor.data.category===MaterialCategory.ACCESSORY.name" :rules="[{required: true, message: '辅料分类必须选择'}]" label="辅料分类" prop="type">
-                    <app-dict-select v-model.trim="materialEditor.data.type" :dictionary="bizDictionary.AccessoryType" placeholder="请选择辅料分类"/>
-                  </el-form-item>
-                </div>
+                <el-form-item :rules="[{required: true, message: '物料分类必须选择'}]" label="物料分类" prop="type">
+                  <el-cascader v-model="materialEditor.data.type"
+                               :options="materialTypeCascaderOptions"
+                               :props="{ value: 'code', label: 'name', children: 'children', checkStrictly: false,emitPath:false }"
+                               class="w-full"
+                               clearable
+                               filterable
+                               placeholder="请选择物料分类"/>
+                </el-form-item>
                 <el-form-item label="开发类型" prop="source">
                   <app-dict-select v-model="materialEditor.data.source" :dictionary="SysDictionary.MaterialSource" placeholder="请选择物料来源"/>
-                </el-form-item>
-
-                <div class="grid grid-cols-2">
-                  <el-form-item :rules="[{required:materialEditor.data.source === MaterialSource.CUSTOMER.name,message:'客户指定物料必须选择客户'}]" label="客户" prop="customerId">
-                    <customer-select v-model="materialEditor.data.customerId" :disabled="materialEditor.data.source !== MaterialSource.CUSTOMER.name"/>
-                  </el-form-item>
-                  <el-form-item label="客户品号" prop="customerMaterialNo" :rules="[{required:materialEditor.data.source === MaterialSource.CUSTOMER.name,message:'客户指定物料必须填写客户品号'}]">
-                    <el-input v-model.trim="materialEditor.data.customerMaterialNo" clearable maxlength="100" :disabled="materialEditor.data.source !== MaterialSource.CUSTOMER.name"/>
-                  </el-form-item>
-                </div>
-
-
-                <el-form-item :rules="[{required:true,message:'供应商品号必填'}]" label="供应商品号" prop="supplierMaterialNo">
-                  <el-input v-model.trim="materialEditor.data.supplierMaterialNo" clearable maxlength="100"/>
                 </el-form-item>
                 <el-form-item label="我司品号" prop="internalMaterialNo">
                   <el-input v-model.trim="materialEditor.data.internalMaterialNo" clearable maxlength="100"/>
                 </el-form-item>
-
-
                 <div class="grid grid-cols-2">
                   <el-form-item label="采购单位" prop="purchaseUnit">
                     <app-dict-select v-model="materialEditor.data.purchaseUnit" :dictionary="bizDictionary.MaterialUnit" placeholder="请选择采购单位"/>
                   </el-form-item>
                   <el-form-item label="采购币种" prop="purchaseCurrency">
-                    <app-dict-select v-model="materialEditor.data.purchaseCurrency" :dictionary="bizDictionary.Currency" placeholder="请选择采购币种" clearable/>
+                    <app-dict-select v-model="materialEditor.data.purchaseCurrency" :dictionary="bizDictionary.Currency" clearable placeholder="请选择采购币种"/>
                   </el-form-item>
                 </div>
                 <div class="grid grid-cols-2">
@@ -185,15 +149,12 @@
                     <app-dict-select v-model="materialEditor.data.baseUnit" :dictionary="bizDictionary.MaterialUnit" placeholder="请选择使用单位"/>
                   </el-form-item>
                   <el-form-item label="转换比率" prop="conversionRate">
-                    <el-input v-maska="{ eager: true, number: { fraction: 2 }}" v-model="materialEditor.data.conversionRate" clearable/>
+                    <el-input v-model="materialEditor.data.conversionRate" clearable type="number"/>
                   </el-form-item>
                 </div>
-
                 <el-form-item label="颜色" prop="color">
                   <el-input v-model.trim="materialEditor.data.color" clearable maxlength="100"/>
                 </el-form-item>
-
-
                 <el-form-item label="规格" prop="specification">
                   <el-input v-model.trim="materialEditor.data.specification" clearable maxlength="200"/>
                 </el-form-item>
@@ -201,10 +162,10 @@
                   <el-input v-model.trim="materialEditor.data.composition" clearable maxlength="100"/>
                 </el-form-item>
                 <el-form-item label="幅宽" prop="width">
-                  <el-input v-maska="{ eager: true, number: { fraction: 2 }}" v-model.trim="materialEditor.data.width" clearable maxlength="50"/>
+                  <el-input v-model.trim="materialEditor.data.width" clearable maxlength="50" type="number"/>
                 </el-form-item>
                 <el-form-item label="克重" prop="weight">
-                  <el-input v-maska="{ eager: true, number: { fraction: 2 }}" v-model="materialEditor.data.weight" clearable/>
+                  <el-input v-model="materialEditor.data.weight" clearable type="number"/>
                 </el-form-item>
                 <el-form-item label="备注" prop="remark">
                   <el-input v-model.trim="materialEditor.data.remark" :rows="3" maxlength="500" show-word-limit type="textarea"/>
@@ -212,7 +173,9 @@
               </el-form>
             </div>
             <div class="flex-2  border-gray-200 ">
-              <material-prices :prices="materialEditor.data.prices" :material-id="materialEditor.data.id" @refresh="handleRefreshPrices"/>
+              <app-panel :icon="Money" class="h-full" title="英文属性">
+
+              </app-panel>
             </div>
           </div>
         </template>
@@ -224,9 +187,9 @@
 </template>
 
 <script lang="ts" setup>
-import {ref, useTemplateRef} from "vue";
-import {Add, Book, CheckOne, CloseOne, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
-import type {ElTree, FormInstance} from "element-plus";
+import {onMounted, ref, useTemplateRef} from "vue";
+import {Add, CheckOne, CloseOne, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
@@ -241,7 +204,6 @@ import type MaterialDto from "@/application/model/dto/MaterialDto";
 import type MaterialQuery from "@/application/model/query/MaterialQuery";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import AppPanel from "@/framework/component/AppPanel.vue";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import XEUtils from "xe-utils/ctor";
@@ -249,67 +211,58 @@ import MaterialService from "@/application/service/MaterialService.ts";
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 import MaterialStatus from "@/application/model/enums/MaterialStatus.ts";
 import MaterialSource from "@/application/model/enums/MaterialSource.ts";
-import SupplierSelect from "@/application/view/support/select/SupplierSelect.vue";
-import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import MaterialPrices from "@/application/view/domain/material/MaterialPrices.vue";
 import utils from "@/framework/util/Utils.ts";
 import AppTag from "@/framework/component/AppTag.vue";
+import AppPanel from "@/framework/component/AppPanel.vue";
+import {Money} from "@element-plus/icons-vue";
+import materialTypeApi from "@/application/api/materialTypeApi.ts";
+import type MaterialTypeDto from "@/application/model/dto/MaterialTypeDto";
+import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 
-declare interface MaterialTypeNode {
-  label: string;
-  category: string;
-  type: string | null;
-  children: MaterialTypeNode[]
-}
 
 const materialForm = useTemplateRef<FormInstance>("materialForm");
 const materialEditor = useDataEditor<MaterialDto>();
 const materialGrid = useDataGrid<MaterialDto>();
 const materialGridParams = useDataGridParams<MaterialQuery>({});
-const selectedType = ref<MaterialTypeNode>()
-const materialTypes = [
-  {
-    label: bizDictionary.FabricType.schema?.label,
-    category: MaterialCategory.FABRIC.name,
-    type: null,
-    children: bizDictionary.FabricType.entries.map(dictionary => ({
-      category: MaterialCategory.FABRIC.name,
-      label: dictionary.label,
-      type: dictionary.code,
-    }))
-  },
-  {
-    label: bizDictionary.AccessoryType.schema?.label,
-    category: MaterialCategory.ACCESSORY.name,
-    type: null,
-    children: bizDictionary.AccessoryType.entries.map(dictionary => ({
-      label: dictionary.label,
-      category: MaterialCategory.ACCESSORY.name,
-      type: dictionary.code,
-    }))
-  }
-] as MaterialTypeNode[]
+const materialTypeCascaderOptions = ref<any[]>([])
 
-const handleSelectMaterialType = (node: MaterialTypeNode) => {
-  selectedType.value = node;
-  if (node) {
-    materialGridParams.query.category = node.category;
-    materialGridParams.query.type = node.type!;
+const loadMaterialTypes = async () => {
+  try {
+    const result = await materialTypeApi.listAll();
+
+    const fabricTree = XEUtils.toArrayTree(result.filter(item => item.category === MaterialCategory.FABRIC.name), {
+      parentKey: 'parentId',
+      key: 'id',
+    });
+    const accessoryTree = XEUtils.toArrayTree(result.filter(item => item.category === MaterialCategory.ACCESSORY.name), {
+      parentKey: 'parentId',
+      key: 'id',
+    });
+
+    materialTypeCascaderOptions.value = [
+      {
+        id: -1,
+        name: SysDictionary.MaterialCategory.findLabel(MaterialCategory.FABRIC.name),
+        category: MaterialCategory.FABRIC.name,
+        children: fabricTree
+      } as MaterialTypeDto,
+      {
+        id: -2,
+        name: SysDictionary.MaterialCategory.findLabel(MaterialCategory.ACCESSORY.name),
+        category: MaterialCategory.ACCESSORY.name,
+        children: accessoryTree
+      } as MaterialTypeDto
+    ]
+
+  } catch (e) {
+    console.error('加载物料分类失败:', e);
   }
-  queryMaterial();
 }
 
 const queryMaterial = async (reset: boolean = false) => {
-  if (!selectedType.value) {
-    return
-  }
   try {
     reset && materialGridParams.reset();
-    if (selectedType.value) {
-      materialGridParams.query.category = selectedType.value.category;
-      materialGridParams.query.type = selectedType.value.type!;
-    }
     materialGrid.startLoading();
     const result = await materialApi.query(materialGridParams.query, materialGrid.pagination);
     materialGrid.updatePage(result);
@@ -336,7 +289,7 @@ const deleteMaterial = async (material: MaterialDto) => {
   }
 };
 
-const handleEditMaterial = (material: MaterialDto) => {
+const handleEditMaterial = async (material: MaterialDto) => {
   try {
     materialEditor.edit(material);
   } catch (e) {
@@ -347,10 +300,11 @@ const handleEditMaterial = (material: MaterialDto) => {
 const handleCreateMaterial = () => {
   materialEditor.edit({
     status: MaterialStatus.DRAFT.name,
-    category: selectedType.value!.category,
-    type: selectedType.value!.type!,
+    nature: MaterialSource.SELF.name,
+    path: []
   });
 };
+
 
 const handleCopyMaterial = (material: MaterialDto) => {
   try {
@@ -417,17 +371,6 @@ const handleDisable = async (material: MaterialDto) => {
   }
 };
 
-const handleRefreshPrices = async () => {
-  if (materialEditor.data.id) {
-    try {
-      const data = await materialApi.getById(materialEditor.data.id);
-      materialEditor.data.prices = data.prices;
-    } catch (e) {
-      materialEditor.addError(e as Error);
-    }
-  }
-}
-
 const saveMaterial = async (material: MaterialDto) => {
   await materialForm.value?.validate();
   try {
@@ -443,5 +386,9 @@ const saveMaterial = async (material: MaterialDto) => {
   }
 };
 
+onMounted(() => {
+  loadMaterialTypes();
+  queryMaterial()
+});
 </script>
 

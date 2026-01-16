@@ -150,6 +150,7 @@ const queryCompanyProfile = async (reset: boolean = false) => {
   }
 };
 
+
 const deleteCompanyProfile = async (companyProfile: CompanyProfileDto) => {
   await Notifier.messageConfirm('您确定要删除该公司抬头吗？')
   try {

@@ -153,7 +153,7 @@
           <el-descriptions v-if="userEditor.data.deptList && userEditor.data.deptList.length > 0" :column="1" border title="所属部门">
             <el-descriptions-item label="部门列表" label-width="8em">
               <div class="flex flex-wrap gap-1">
-                <el-tag v-for="deptId in userEditor.data.deptList" :key="deptId" >
+                <el-tag v-for="deptId in userEditor.data.deptList" :key="deptId">
                   部门ID: {{ deptId }}
                 </el-tag>
               </div>
@@ -164,7 +164,7 @@
           <el-descriptions v-if="userEditor.data.roles && userEditor.data.roles.length > 0" :column="1" border title="角色信息">
             <el-descriptions-item label="角色列表" label-width="8em">
               <div class="flex flex-wrap gap-1">
-                <el-tag v-for="role in userEditor.data.roles" :key="role"  type="info">
+                <el-tag v-for="role in userEditor.data.roles" :key="role" type="info">
                   {{ role }}
                 </el-tag>
               </div>
@@ -179,7 +179,7 @@
 
 <script lang="ts" setup>
 import {onMounted, ref} from "vue";
-import {Plus, Refresh, Search, Undo, Upload} from "@icon-park/vue-next";
+import {Refresh, Search, Undo, Upload} from "@icon-park/vue-next";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";

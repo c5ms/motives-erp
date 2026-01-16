@@ -6,7 +6,7 @@
           <el-button :icon="Refresh" :loading="isSyncing" type="primary" @click="handleSyncDepartments">同步</el-button>
         </template>
         <div class="dept-tree-container">
-          <el-tree ref="deptTreeRef" :data="deptTree" :expand-on-click-node="false" :default-expanded-keys="defaultExpandedKeys" node-key="id" highlight-current @current-change="handleSelectDept"/>
+          <el-tree ref="deptTreeRef" :data="deptTree" :default-expanded-keys="defaultExpandedKeys" :expand-on-click-node="false" highlight-current node-key="id" @current-change="handleSelectDept"/>
         </div>
       </app-panel>
 
@@ -186,7 +186,7 @@ const convertToTreeNode = (dept: DingDeptDto): DeptTreeNode => {
     label: dept.name || '',
     deptId: dept.deptId,
     dept: dept,
-    children: dept.children && dept.children.length > 0 
+    children: dept.children && dept.children.length > 0
       ? dept.children.map(child => convertToTreeNode(child))
       : undefined
   };
@@ -198,7 +198,7 @@ const loadDeptTree = async () => {
     const depts = await dingDeptApi.list();
     deptTree.value = depts.map(dept => convertToTreeNode(dept));
     defaultExpandedKeys.value = deptTree.value.map(node => node.id);
-    
+
     await nextTick();
     const rootNode = findNodeByDeptId(deptTree.value, 1);
     if (rootNode && deptTreeRef.value) {

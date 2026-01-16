@@ -36,9 +36,6 @@ public class BulkMaterialDto {
     @Schema(description = "部位")
     private String part;
 
-    @Schema(description = "物料类型")
-    private String type;
-
     @Schema(description = "物料ID")
     private Long materialId;
 

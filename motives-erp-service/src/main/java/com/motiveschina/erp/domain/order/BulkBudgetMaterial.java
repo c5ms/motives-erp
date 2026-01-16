@@ -21,9 +21,6 @@ public class BulkBudgetMaterial extends AbstractDomainRoot {
     @Column(name = "category", nullable = false)
     private MaterialCategory category;
 
-    @Column(name = "type", nullable = false)
-    private String type;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "budget_id", nullable = false)
     private BulkBudget budget;

@@ -69,7 +69,6 @@ public class BulkMaterialService {
                 if (null != dto.getMaterialId()) {
                     var material = materialRepository.require(dto.getMaterialId());
                     bulkMaterial.setMaterial(material);
-                    bulkMaterial.setType(material.getType());
                 } else {
                     bulkMaterial.setMaterial(null);
                     bulkMaterial.setType(null);

@@ -1,7 +1,7 @@
 <template>
-  <app-window v-model="visible" :width="width" :height="height" :title="title" :icon="List" @close="handleClose">
+  <app-window v-model="visible" :height="height" :icon="List" :title="title" :width="width" @close="handleClose">
     <template #buttons>
-      <el-button type="primary" :icon="Check" @click="confirm" :disabled="resultItems.length === 0">保存</el-button>
+      <el-button :disabled="resultItems.length === 0" :icon="Check" type="primary" @click="confirm">保存</el-button>
     </template>
     <div class="p-4 space-y-4">
       <div class="text-sm text-gray-500" style="color: red">
@@ -10,19 +10,19 @@
       <div class="grid grid-cols-2 gap-4">
         <div>
           <div class="mb-2 font-medium">纵向的值（每行一个）</div>
-          <el-input v-model="verticalValues" type="textarea" :rows="10" placeholder="请输入纵向的值，每行一个"/>
+          <el-input v-model="verticalValues" :rows="10" placeholder="请输入纵向的值，每行一个" type="textarea"/>
         </div>
         <div>
           <div class="mb-2 font-medium">横向的值（每行一个）</div>
-          <el-input v-model="horizontalValues" type="textarea" :rows="10" placeholder="请输入横向的值，每行一个"/>
+          <el-input v-model="horizontalValues" :rows="10" placeholder="请输入横向的值，每行一个" type="textarea"/>
         </div>
       </div>
       <div>
         <div class="mb-2 font-medium">结果列表（共{{ resultItems.length }}项）</div>
         <div class="border rounded overflow-auto max-h-96">
-          <el-table :data="resultItems" border  max-height="400">
-            <el-table-column label="序号" type="index" width="60" align="center"/>
-            <el-table-column label="拼接结果" prop="size" min-width="200"/>
+          <el-table :data="resultItems" border max-height="400">
+            <el-table-column align="center" label="序号" type="index" width="60"/>
+            <el-table-column label="拼接结果" min-width="200" prop="size"/>
           </el-table>
         </div>
       </div>
@@ -30,7 +30,7 @@
   </app-window>
 </template>
 
-<script setup lang="ts">
+<script lang="ts" setup>
 import {computed, ref, watch} from "vue";
 import {Check, List} from "@icon-park/vue-next";
 import AppWindow from "@/framework/component/AppWindow.vue";

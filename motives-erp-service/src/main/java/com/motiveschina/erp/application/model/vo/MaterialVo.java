@@ -22,14 +22,17 @@ public class MaterialVo {
     @Schema(description = "ID")
     private Long id;
 
-    @Schema(description = "物料名称")
-    private String name;
+    @Schema(description = "物料编码")
+    private String code;
 
     @Schema(description = "物料类型")
     private MaterialCategory category;
 
     @Schema(description = "物料分类")
     private String type;
+
+    @Schema(description = "物料分类路径", accessMode = Schema.AccessMode.READ_ONLY)
+    private String path;
 
     @Schema(description = "物料来源")
     private MaterialSource source;
@@ -45,10 +48,6 @@ public class MaterialVo {
     @Size(max = 100, message = "公司内部品号长度不能超过100个字符")
     @Schema(description = "公司内部品号")
     private String internalMaterialNo;
-
-    @Size(max = 100, message = "客户品号长度不能超过100个字符")
-    @Schema(description = "客户品号")
-    private String customerMaterialNo;
 
     @Schema(description = "采购单位")
     private String purchaseUnit;
@@ -96,7 +95,5 @@ public class MaterialVo {
     @Schema(description = "状态")
     private com.motiveschina.erp.domain.common.material.MaterialStatus status;
 
-    @Schema(description = "客户ID")
-    private Long customerId;
 }
 

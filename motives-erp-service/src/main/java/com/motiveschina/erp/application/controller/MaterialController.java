@@ -2,7 +2,6 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.MaterialConverter;
 import com.motiveschina.erp.application.model.dto.MaterialDto;
-import com.motiveschina.erp.application.model.dto.MaterialPriceDto;
 import com.motiveschina.erp.application.model.query.MaterialQuery;
 import com.motiveschina.erp.application.service.MaterialService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -78,39 +77,5 @@ public class MaterialController {
         return PageResult.of(result.getContent(), result.getTotalElements()).map(materialConverter::toDto);
     }
 
-    @Operation(summary = "列表查询")
-    @GetMapping("material.list")
-    public List<MaterialDto> list(@ParameterObject MaterialQuery query,
-                                  @ParameterObject @SortDefault(sort = "id", direction = Direction.DESC) Sort sort) {
-        var materials = materialService.list(query, sort);
-        return materials.stream().map(materialConverter::toDto).toList();
-    }
-
-    @Operation(summary = "新增价格")
-    @PostMapping("material.createPrice")
-    public MaterialPriceDto createPrice(@Valid @RequestBody MaterialPriceDto dto) {
-        var price = materialService.createPrice(dto);
-        return materialConverter.toPriceDto(price);
-    }
-
-    @Operation(summary = "删除价格")
-    @PostMapping("material.deletePrice")
-    public void deletePrice(@Parameter(description = "价格ID") @RequestParam Long priceId) {
-        materialService.deletePrice(priceId);
-    }
-
-    @Operation(summary = "启用价格")
-    @PostMapping("material.enablePrice")
-    public MaterialPriceDto enablePrice(@Parameter(description = "价格ID") @RequestParam Long priceId) {
-        var price = materialService.enablePrice(priceId);
-        return materialConverter.toPriceDto(price);
-    }
-
-    @Operation(summary = "禁用价格")
-    @PostMapping("material.disablePrice")
-    public MaterialPriceDto disablePrice(@Parameter(description = "价格ID") @RequestParam Long priceId) {
-        var price = materialService.disablePrice(priceId);
-        return materialConverter.toPriceDto(price);
-    }
 }
 

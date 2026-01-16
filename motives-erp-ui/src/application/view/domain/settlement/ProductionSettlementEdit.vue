@@ -1,17 +1,17 @@
 <template>
   <app-page :is-loading="isLoading" use-scroll>
-    <div class="space-y-1" v-if="productionSettlementDetail">
-      <app-panel title="结算信息" :icon="FileText" :is-loading="isLoading">
+    <div v-if="productionSettlementDetail" class="space-y-1">
+      <app-panel :icon="FileText" :is-loading="isLoading" title="结算信息">
         <template #title>
           <span>结算单</span>
           <span v-if="orderNo" class="ml-2">{{ orderNo }}</span>
-          <app-dict-render class="ml-2" :dictionary="SysDictionary.SettlementOrderStatus" :value="currentOrder?.status"/>
+          <app-dict-render :dictionary="SysDictionary.SettlementOrderStatus" :value="currentOrder?.status" class="ml-2"/>
         </template>
         <template #buttons>
-          <el-button type="success" :icon="Check" @click="handleSubmit" :loading="submitLoading.isLoading" :disabled="!canSubmit">提交</el-button>
+          <el-button :disabled="!canSubmit" :icon="Check" :loading="submitLoading.isLoading" type="success" @click="handleSubmit">提交</el-button>
         </template>
         <div>
-          <el-form label-width="10em" class="pr-24">
+          <el-form class="pr-24" label-width="10em">
             <div class="mb-3">
               <div class="text-sm font-semibold text-gray-700">结算需求信息</div>
             </div>
@@ -50,7 +50,7 @@
                 <span>{{ utils.formatter.money(productionSettlementDetail!.paidAmount!, {currency: productionSettlementDetail!.currency}) }}</span>
               </el-form-item>
             </div>
-            <div class="mt-4 border-t pt-4" v-if="currentOrder">
+            <div v-if="currentOrder" class="mt-4 border-t pt-4">
               <div class="text-sm font-semibold mb-3 text-gray-700">结算单费用</div>
               <div class="grid grid-cols-4">
                 <el-form-item label="结算总金额">
@@ -69,7 +69,7 @@
                   <span>{{ utils.formatter.money(currentOrder?.deductionAmount || 0, {currency: productionSettlementDetail!.currency}) }}</span>
                 </el-form-item>
               </div>
-              <div class="mt-3" v-if="(productionSettlementDetail?.otherAmount || 0) > 0">
+              <div v-if="(productionSettlementDetail?.otherAmount || 0) > 0" class="mt-3">
                 <el-form-item class="other-fee-form-item">
                   <div class="other-fee-checkbox-wrapper">
                     <span class="checkbox-text">其他费用:</span>
@@ -77,7 +77,7 @@
                       {{ utils.formatter.money(productionSettlementDetail!.otherAmount!, {currency: productionSettlementDetail!.currency}) }}
                     </span>
                     <span class="checkbox-text">(勾选结算)</span>
-                    <el-checkbox :model-value="isOtherFeeSettled" @click="handleOtherFeeSettledClick" class="other-fee-checkbox" :disabled="!orderId || otherFeeSettledLoading.isLoading"/>
+                    <el-checkbox :disabled="!orderId || otherFeeSettledLoading.isLoading" :model-value="isOtherFeeSettled" class="other-fee-checkbox" @click="handleOtherFeeSettledClick"/>
                   </div>
                 </el-form-item>
               </div>
@@ -93,8 +93,8 @@
           </template>
           <production-settlement-items
             v-if="productionSettlementDetail"
-            :settlement="productionSettlementDetail"
             :items="settlementItems"
+            :settlement="productionSettlementDetail"
             :settlement-order-id="orderId"
             @saved="loadProductionSettlement"
             @fee-details-saved="updateSettlementSummary"
@@ -119,8 +119,8 @@
           <production-settlement-other-fee-items
             v-if="productionSettlementDetail && activeTab === 'OTHER_FEE'"
             ref="otherFeeItemsRef"
-            :settlement="productionSettlementDetail"
             :fees="otherFees"
+            :settlement="productionSettlementDetail"
           />
         </el-tab-pane>
       </el-tabs>
@@ -128,8 +128,8 @@
   </app-page>
 </template>
 
-<script setup lang="ts">
-import {computed, ref, nextTick} from "vue";
+<script lang="ts" setup>
+import {computed, nextTick, ref} from "vue";
 import {useRouteQuery} from "@vueuse/router";
 import {useRouter} from "vue-router";
 import AppPage from "@/framework/component/AppPage.vue";
@@ -164,9 +164,9 @@ const orderNo = useRouteQuery<string | undefined>('orderNo', undefined, {mode: '
 const highlightOrderId = ref<number | undefined>();
 const router = useRouter();
 const submitLoading = useLoading();
-const feeDetailsRef = ref<{loadItems: () => Promise<void>} | null>(null);
+const feeDetailsRef = ref<{ loadItems: () => Promise<void> } | null>(null);
 const otherFeeSettledLoading = useLoading();
-const otherFeeItemsRef = ref<{loadItems: () => Promise<void>} | null>(null);
+const otherFeeItemsRef = ref<{ loadItems: () => Promise<void> } | null>(null);
 const otherFees = ref<ProductionSettlementOtherFeeDto[]>([]);
 
 const currentOrder = computed(() => {

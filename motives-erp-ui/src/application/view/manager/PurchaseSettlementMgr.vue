@@ -20,7 +20,7 @@
       </template>
 
       <template #data>
-        <el-table :data="purchaseSettlementGrid.rows" border cell-class-name="bg-blue-100" height="100%" highlight-current-row  row-key="id" show-overflow-tooltip style="width: 100%" @current-change="handleRowChange">
+        <el-table :data="purchaseSettlementGrid.rows" border cell-class-name="bg-blue-100" height="100%" highlight-current-row row-key="id" show-overflow-tooltip style="width: 100%" @current-change="handleRowChange">
           <el-table-column v-slot="{row}" type="expand" width="50">
             <div class="p-3 bg-blue-50">
               <purchase-settlement-item-list :key="row.id"
