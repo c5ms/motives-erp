@@ -10,7 +10,7 @@
           <app-dict-select v-model="inventoryGridParams.query.source" :dictionary="SysDictionary.InventorySource" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="供应商">
-          <supplier-select v-model="inventoryGridParams.query.supplierId" clearable placeholder="全部"/>
+          <supplier-select-v2 v-model="inventoryGridParams.query.supplierId" placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="工厂">
           <factory-select v-model="inventoryGridParams.query.factoryId" clearable placeholder="全部"/>
@@ -125,7 +125,7 @@ import AppIcon from "@/framework/component/AppIcon.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import AppTag from "@/framework/component/AppTag.vue";
-import SupplierSelect from "@/application/view/support/select/SupplierSelect.vue";
+import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 import FactorySelect from "@/application/view/support/select/FactorySelect.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";

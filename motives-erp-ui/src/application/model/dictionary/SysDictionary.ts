@@ -47,8 +47,6 @@ import FactoryMaterialReceiptStatus from "@/application/model/enums/FactoryMater
 import FactoryMaterialReturnStatus from "@/application/model/enums/FactoryMaterialReturnStatus.ts";
 import MaterialNature from "@/application/model/enums/MaterialNature.ts";
 import MaterialPriceStatus from "@/application/model/enums/MaterialPriceStatus.ts";
-import FactoryMaterialReceiptStatus from "@/application/model/enums/FactoryMaterialReceiptStatus.ts";
-import FactoryMaterialReturnStatus from "@/application/model/enums/FactoryMaterialReturnStatus.ts";
 
 export default {
   BizDictStatus: Dictionary.fromObject(BizDictStatus),
@@ -99,7 +97,5 @@ export default {
   FactoryMaterialReceiptStatus: Dictionary.fromObject(FactoryMaterialReceiptStatus),
   FactoryMaterialReturnStatus: Dictionary.fromObject(FactoryMaterialReturnStatus),
   MaterialPriceStatus: Dictionary.fromObject(MaterialPriceStatus),
-  FactoryMaterialReceiptStatus: Dictionary.fromObject(FactoryMaterialReceiptStatus),
-  FactoryMaterialReturnStatus: Dictionary.fromObject(FactoryMaterialReturnStatus),
 };
 
