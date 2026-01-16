@@ -3,6 +3,7 @@ package com.motiveschina.erp.domain.production;
 import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.inventory.Inventory;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -41,49 +42,61 @@ public class FactoryMaterialReturnItem extends AbstractDomainRoot {
     @Column(name = "bulk_material_id")
     private Long bulkMaterialId;
 
-    @Column(name = "current_stock_qty")
-    private Integer currentStockQty;
+    @Column(name = "current_stock_qty",  precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal currentStockQty;
 
-    @Column(name = "production_use_qty")
-    private Integer productionUseQty;
+    @Column(name = "production_use_qty",  precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal productionUseQty;
 
-    @Column(name = "remainder_qty")
-    private Integer remainderQty;
+    @Column(name = "remainder_qty",  precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal remainderQty;
 
-    @Column(name = "actual_stock_qty")
-    private Integer actualStockQty;
+    @Column(name = "actual_stock_qty",  precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal actualStockQty;
 
-    @Column(name = "remainder_ratio", precision = 5, scale = 2)
+    @Column(name = "remainder_ratio", precision = 10, scale = 2)
     private BigDecimal remainderRatio;
 
     @Column(name = "remark", length = 500)
     private String remark;
 
-    public static FactoryMaterialReturnItem create(FactoryMaterialReturn factoryMaterialReturn, Inventory inventory) {
+    public static FactoryMaterialReturnItem create(FactoryMaterialReturn factoryMaterialReturn, Inventory inventory, BigDecimal productionUseQty) {
         var item = new FactoryMaterialReturnItem();
         item.factoryMaterialReturn = factoryMaterialReturn;
         item.inventoryId = inventory.getId();
         item.material = inventory.getUnit() != null ? inventory.getUnit().getMaterial() : null;
         item.supplier = inventory.getUnit() != null ? inventory.getUnit().getSupplier() : null;
+        item.bulkOrderId = inventory.getCtx() != null ? inventory.getCtx().getBulkOrderId() : null;
         item.currentStockQty = inventory.getQuantity() != null && inventory.getQuantity().getAvailableQty() != null
-            ? inventory.getQuantity().getAvailableQty().intValue() : null;
+            ? inventory.getQuantity().getAvailableQty() : null;
+        item.productionUseQty = productionUseQty;
         item.actualStockQty = item.currentStockQty;
+        item.calculateRemainderQty();
         return item;
     }
 
-    public FactoryMaterialReturnItem setProductionUseQty(Integer productionUseQty) {
+    public FactoryMaterialReturnItem setProductionUseQty(BigDecimal productionUseQty) {
         this.productionUseQty = productionUseQty;
         return this;
     }
 
-    public FactoryMaterialReturnItem setRemainderQty(Integer remainderQty) {
+    public FactoryMaterialReturnItem setRemainderQty(BigDecimal remainderQty) {
         this.remainderQty = remainderQty;
         return this;
     }
 
-    public FactoryMaterialReturnItem setActualStockQty(Integer actualStockQty) {
+    public FactoryMaterialReturnItem setActualStockQty(BigDecimal actualStockQty) {
         this.actualStockQty = actualStockQty;
         return this;
+    }
+
+    private void calculateRemainderQty() {
+        if (this.currentStockQty != null && this.productionUseQty != null) {
+            this.remainderQty = this.currentStockQty.subtract(this.productionUseQty);
+        } else {
+            this.remainderQty = null;
+        }
+        this.calculateRemainderRatio();
     }
 
     public FactoryMaterialReturnItem setRemark(String remark) {
@@ -92,9 +105,9 @@ public class FactoryMaterialReturnItem extends AbstractDomainRoot {
     }
 
     public void calculateRemainderRatio() {
-        if (this.currentStockQty != null && this.currentStockQty > 0 && this.remainderQty != null) {
-            this.remainderRatio = BigDecimal.valueOf(this.remainderQty)
-                .divide(BigDecimal.valueOf(this.currentStockQty), 4, RoundingMode.HALF_UP)
+        if (this.currentStockQty != null && this.currentStockQty.compareTo(BigDecimal.ZERO) > 0 && this.remainderQty != null) {
+            this.remainderRatio = this.remainderQty
+                .divide(this.currentStockQty, 4, RoundingMode.HALF_UP)
                 .multiply(BigDecimal.valueOf(100))
                 .setScale(2, RoundingMode.HALF_UP);
         } else {

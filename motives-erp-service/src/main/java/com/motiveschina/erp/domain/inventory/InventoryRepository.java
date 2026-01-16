@@ -7,5 +7,5 @@ import java.util.List;
 
 public interface InventoryRepository extends DomainRepository<Inventory, Long> {
 
-
+    List<Inventory> findAllByCtx_FactoryMaterialReceiptId(Long receiptId);
 }

@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.dto.FactoryMaterialReturnDto;
 import com.motiveschina.erp.application.model.dto.FactoryMaterialReturnItemDto;
 import com.motiveschina.erp.application.model.query.FactoryMaterialReturnQuery;
+import com.motiveschina.erp.application.service.manager.InventoryManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.inventory.Inventory;
@@ -12,6 +13,9 @@ import com.motiveschina.erp.domain.inventory.InventoryStatus;
 import com.motiveschina.erp.domain.production.FactoryMaterialReturn;
 import com.motiveschina.erp.domain.production.FactoryMaterialReturnFilter;
 import com.motiveschina.erp.domain.production.FactoryMaterialReturnRepository;
+import com.motiveschina.erp.domain.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.plan.bulk.BulkMaterialRepository;
+import com.motiveschina.erp.domain.plan.material.MaterialScheduleRepository;
 import com.motiveschina.erp.domain.production.FactoryMaterialReturnStatus;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -23,6 +27,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -34,6 +39,10 @@ public class FactoryMaterialReturnService {
     private final FactoryMaterialReturnRepository factoryMaterialReturnRepository;
     private final FactoryRepository factoryRepository;
     private final InventoryRepository inventoryRepository;
+    private final InventoryManager inventoryManager;
+    private final BulkMaterialRepository bulkMaterialRepository;
+    private final BulkOrderRepository bulkOrderRepository;
+    private final MaterialScheduleRepository materialScheduleRepository;
 
     @Transactional(readOnly = true)
     public Page<FactoryMaterialReturn> query(FactoryMaterialReturnQuery query, Pageable pageable) {
@@ -80,6 +89,9 @@ public class FactoryMaterialReturnService {
     public FactoryMaterialReturn submit(Long id) {
         var returnSlip = factoryMaterialReturnRepository.require(id);
         returnSlip.submit();
+        returnSlip.getItems().forEach(item -> {
+            inventoryManager.calculateMaterial(item.getInventoryId(), item.getCurrentStockQty().subtract(item.getActualStockQty()));
+        });
         return factoryMaterialReturnRepository.save(returnSlip);
     }
 
@@ -87,6 +99,7 @@ public class FactoryMaterialReturnService {
     public FactoryMaterialReturn revoke(Long id) {
         var returnSlip = factoryMaterialReturnRepository.require(id);
         returnSlip.revoke();
+        returnSlip.getItems().forEach(item -> inventoryManager.invalidate(item.getInventoryId()));
         return factoryMaterialReturnRepository.save(returnSlip);
     }
 
@@ -105,8 +118,44 @@ public class FactoryMaterialReturnService {
     public FactoryMaterialReturn addItemsFromInventories(Long returnSlipId, List<Long> inventoryIds) {
         var returnSlip = factoryMaterialReturnRepository.require(returnSlipId);
         var inventories = inventoryRepository.findAllById(inventoryIds);
-        returnSlip.addItemsFromInventories(inventories);
+        for (var inventory : inventories) {
+            var productionUseQty = calculateProductionUseQty(inventory);
+            returnSlip.addItemFromInventory(inventory, productionUseQty);
+        }
         return factoryMaterialReturnRepository.save(returnSlip);
+    }
+
+    private BigDecimal calculateProductionUseQty(Inventory inventory) {
+        if (inventory.getCtx() == null) {
+            return BigDecimal.ZERO;
+        }
+        var bulkOrderId = inventory.getCtx().getBulkOrderId();
+        var materialScheduleId = inventory.getCtx().getMaterialScheduleId();
+        if (bulkOrderId == null || materialScheduleId == null) {
+            return BigDecimal.ZERO;
+        }
+        var materialSchedule = materialScheduleRepository.findById(materialScheduleId).orElse(null);
+        if (materialSchedule == null) {
+            return BigDecimal.ZERO;
+        }
+        var bulkMaterialId = materialSchedule.getBulkMaterialId();
+        if (bulkMaterialId == null) {
+            return BigDecimal.ZERO;
+        }
+        var bulkOrder = bulkOrderRepository.findById(bulkOrderId).orElse(null);
+        var bulkMaterial = bulkMaterialRepository.findById(bulkMaterialId).orElse(null);
+        if (bulkOrder == null || bulkMaterial == null) {
+            return BigDecimal.ZERO;
+        }
+        var consumption = bulkMaterial.getConsumption();
+        if (consumption == null || consumption.compareTo(BigDecimal.ZERO) <= 0) {
+            return BigDecimal.ZERO;
+        }
+        var productionQty = bulkOrder.getTotalQuantity();
+        if (productionQty == null || productionQty <= 0) {
+            return BigDecimal.ZERO;
+        }
+        return consumption.multiply(BigDecimal.valueOf(productionQty));
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -136,18 +185,8 @@ public class FactoryMaterialReturnService {
                 .filter(item -> Objects.equals(item.getId(), itemDto.getId()))
                 .findFirst()
                 .ifPresent(item -> {
-                    if (itemDto.getProductionUseQty() != null) {
-                        item.setProductionUseQty(itemDto.getProductionUseQty());
-                    }
-                    if (itemDto.getRemainderQty() != null) {
-                        item.setRemainderQty(itemDto.getRemainderQty());
-                        item.calculateRemainderRatio();
-                    }
                     if (itemDto.getActualStockQty() != null) {
                         item.setActualStockQty(itemDto.getActualStockQty());
-                    }
-                    if (itemDto.getRemark() != null) {
-                        item.setRemark(itemDto.getRemark());
                     }
                 });
         }

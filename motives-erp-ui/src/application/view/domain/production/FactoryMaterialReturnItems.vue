@@ -14,28 +14,17 @@
       <el-table-column label="物料" prop="item.material.name" width="150"/>
       <el-table-column label="供应商" prop="item.supplier.shortName" width="150"/>
       <el-table-column label="当前库存数量" prop="item.currentStockQty" width="120" align="right" :formatter="appGridFormatter.number(0)"/>
-      <el-table-column label="生产使用数量" width="120" v-slot="{row}" align="right">
-        <inline-editor v-if="row.isEditing && permissions.edit()" v-model="row.item.productionUseQty" type="number" :is-editing="row.isEditing && permissions.edit()" @change="handleProductionUseQtyChange(row)"/>
-        <span v-else>{{ row.item.productionUseQty != null ? utils.formatter.number(row.item.productionUseQty) : '-' }}</span>
-      </el-table-column>
-      <el-table-column label="余料数量" width="120" v-slot="{row}" align="right">
-        <inline-editor v-if="row.isEditing && permissions.edit()" v-model="row.item.remainderQty" type="number" :is-editing="row.isEditing && permissions.edit()" @change="handleRemainderQtyChange(row)"/>
-        <span v-else>{{ row.item.remainderQty != null ? utils.formatter.number(row.item.remainderQty) : '-' }}</span>
-      </el-table-column>
+      <el-table-column label="生产使用数量" prop="item.productionUseQty" width="120" align="right" :formatter="appGridFormatter.number(0)"/>
+      <el-table-column label="余料数量" prop="item.remainderQty" width="120" align="right" :formatter="appGridFormatter.number(0)"/>
       <el-table-column label="实际库存数量" width="120" v-slot="{row}" align="right">
-        <inline-editor v-if="row.isEditing && permissions.edit()" v-model="row.item.actualStockQty" type="number" :is-editing="row.isEditing && permissions.edit()" @change="markChanged(row)"/>
+        <inline-editor v-if="row.isEditing && permissions.edit()" v-model="row.item.actualStockQty" type="number" :is-editing="row.isEditing && permissions.edit()" @change="handleActualStockQtyChange(row)"/>
         <span v-else>{{ row.item.actualStockQty != null ? utils.formatter.number(row.item.actualStockQty) : '-' }}</span>
       </el-table-column>
       <el-table-column label="余料占比" prop="item.remainderRatio" width="100" align="right" v-slot="{row}">
         <span v-if="row.item.remainderRatio != null">{{ utils.formatter.number(row.item.remainderRatio, {digits: 2}) }}%</span>
         <span v-else>-</span>
       </el-table-column>
-      <el-table-column label="备注" prop="item.remark" min-width="200">
-        <template v-slot="{row}">
-          <inline-editor v-if="row.isEditing && permissions.edit()" v-model="row.item.remark" type="textarea" :is-editing="row.isEditing && permissions.edit()" @change="markChanged(row)"/>
-          <span v-else>{{ row.item.remark || '-' }}</span>
-        </template>
-      </el-table-column>
+      <el-table-column label="备注" prop="item.remark" min-width="200"/>
       <el-table-column label="操作" width="160" fixed="right" align="center" v-slot="{row}">
         <el-button-group>
           <el-button type="primary" :icon="Edit" @click="startEdit(row)" :disabled="row.isEditing || !permissions.edit()"/>
@@ -130,24 +119,8 @@ const handleRowDblClick = (row: EditableItem<FactoryMaterialReturnItemDto>) => {
   }
 }
 
-const handleProductionUseQtyChange = (row: EditableItem<FactoryMaterialReturnItemDto>) => {
+const handleActualStockQtyChange = (row: EditableItem<FactoryMaterialReturnItemDto>) => {
   markChanged(row)
-  calculateRemainderRatio(row)
-}
-
-const handleRemainderQtyChange = (row: EditableItem<FactoryMaterialReturnItemDto>) => {
-  markChanged(row)
-  calculateRemainderRatio(row)
-}
-
-const calculateRemainderRatio = (row: EditableItem<FactoryMaterialReturnItemDto>) => {
-  const currentStockQty = row.item.currentStockQty
-  const remainderQty = row.item.remainderQty
-  if (currentStockQty != null && currentStockQty > 0 && remainderQty != null) {
-    row.item.remainderRatio = Math.round((remainderQty / currentStockQty) * 10000) / 100
-  } else {
-    row.item.remainderRatio = undefined
-  }
 }
 
 const handleSaveItems = async () => {

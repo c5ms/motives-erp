@@ -6,14 +6,15 @@ import com.motiveschina.erp.application.model.query.FactoryMaterialReceiptQuery;
 import com.motiveschina.erp.application.service.manager.InventoryManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
+import com.motiveschina.erp.domain.inventory.Inventory;
+import com.motiveschina.erp.domain.inventory.InventoryCtx;
+import com.motiveschina.erp.domain.inventory.InventoryRepository;
 import com.motiveschina.erp.domain.plan.material.MaterialSchedule;
 import com.motiveschina.erp.domain.plan.material.MaterialScheduleRepository;
 import com.motiveschina.erp.domain.plan.material.MaterialScheduleStatus;
-import com.motiveschina.erp.domain.production.FactoryMaterialReceipt;
-import com.motiveschina.erp.domain.production.FactoryMaterialReceiptFilter;
-import com.motiveschina.erp.domain.production.FactoryMaterialReceiptRepository;
-import com.motiveschina.erp.domain.production.FactoryMaterialReceiptStatus;
+import com.motiveschina.erp.domain.production.*;
 import com.motiveschina.erp.domain.shared.no.NoType;
+import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
@@ -34,6 +35,7 @@ public class FactoryMaterialReceiptService {
     private final FactoryRepository factoryRepository;
     private final MaterialScheduleRepository materialScheduleRepository;
     private final InventoryManager inventoryManager;
+    private final InventoryRepository inventoryRepository;
 
     @Transactional(readOnly = true)
     public Page<FactoryMaterialReceipt> query(FactoryMaterialReceiptQuery query, Pageable pageable) {
@@ -80,7 +82,7 @@ public class FactoryMaterialReceiptService {
     public FactoryMaterialReceipt submit(Long id) {
         var receipt = factoryMaterialReceiptRepository.require(id);
         receipt.submit();
-        inventoryManager.createFor(receipt);
+        inventoryManager.createForMaterialReceipt(receipt);
         return factoryMaterialReceiptRepository.save(receipt);
     }
 
@@ -88,6 +90,8 @@ public class FactoryMaterialReceiptService {
     public FactoryMaterialReceipt revoke(Long id) {
         var receipt = factoryMaterialReceiptRepository.require(id);
         receipt.revoke();
+        var inventoryList = inventoryRepository.findAllByCtx_FactoryMaterialReceiptId(receipt.getId());
+        inventoryList.forEach(inventory -> inventoryManager.invalidate(inventory.getId()));
         return factoryMaterialReceiptRepository.save(receipt);
     }
 

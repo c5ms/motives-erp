@@ -49,16 +49,16 @@ public class FactoryMaterialReturnItemDto {
     private Long bulkMaterialId;
 
     @Schema(description = "当前库存数量")
-    private Integer currentStockQty;
+    private BigDecimal currentStockQty;
 
     @Schema(description = "生产使用数量")
-    private Integer productionUseQty;
+    private BigDecimal productionUseQty;
 
     @Schema(description = "余料数量")
-    private Integer remainderQty;
+    private BigDecimal remainderQty;
 
     @Schema(description = "实际库存数量")
-    private Integer actualStockQty;
+    private BigDecimal actualStockQty;
 
     @Schema(description = "余料占比")
     private BigDecimal remainderRatio;

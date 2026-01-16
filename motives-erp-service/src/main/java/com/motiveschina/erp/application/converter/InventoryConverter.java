@@ -39,7 +39,7 @@ public class InventoryConverter {
         return InventoryDto.builder()
             .id(inventory.getId())
             .status(inventory.getStatus())
-            .source(inventory.getCtx().getSource())
+            .source(inventory.getCtx() != null ? inventory.getCtx().getSource() : null)
             .type(unit != null ? unit.getType() : null)
             .materialId(unit != null && unit.getMaterial() != null ? unit.getMaterial().getId() : null)
             .supplierId(unit != null && unit.getSupplier() != null ? unit.getSupplier().getId() : null)

@@ -93,9 +93,9 @@ public class FactoryMaterialReturn extends AbstractDomainRoot {
         return this.status == FactoryMaterialReturnStatus.DRAFT || this.status == FactoryMaterialReturnStatus.REVOKED;
     }
 
-    public void addItemsFromInventories(List<Inventory> inventories) {
+    public void addItemFromInventory(Inventory inventory, java.math.BigDecimal productionUseQty) {
         AssertionUtils.must(this.status == FactoryMaterialReturnStatus.DRAFT || this.status == FactoryMaterialReturnStatus.REVOKED, "工厂核料单状态无效");
-        if (CollectionUtils.isEmpty(inventories)) {
+        if (inventory == null || inventory.getId() == null) {
             return;
         }
 
@@ -104,21 +104,16 @@ public class FactoryMaterialReturn extends AbstractDomainRoot {
             .filter(Objects::nonNull)
             .collect(Collectors.toSet());
 
-        var newItems = new ArrayList<FactoryMaterialReturnItem>();
-        for (Inventory inventory : inventories) {
-            if (inventory.getId() == null || existingInventoryIds.contains(inventory.getId())) {
-                continue;
-            }
-
-            AssertionUtils.must(inventory.getStatus() == InventoryStatus.NORMAL, "只有正常状态的库存才可以核料");
-            AssertionUtils.must(inventory.getLocation() != null && inventory.getLocation().getFactory() != null
-                && Objects.equals(inventory.getLocation().getFactory().getId(), this.factory.getId()), "库存的工厂与核料单工厂不一致");
-
-            var item = FactoryMaterialReturnItem.create(this, inventory);
-            newItems.add(item);
+        if (existingInventoryIds.contains(inventory.getId())) {
+            return;
         }
 
-        this.items.addAll(newItems);
+        AssertionUtils.must(inventory.getStatus() == InventoryStatus.NORMAL, "只有正常状态的库存才可以核料");
+        AssertionUtils.must(inventory.getLocation() != null && inventory.getLocation().getFactory() != null
+            && Objects.equals(inventory.getLocation().getFactory().getId(), this.factory.getId()), "库存的工厂与核料单工厂不一致");
+
+        var item = FactoryMaterialReturnItem.create(this, inventory, productionUseQty);
+        this.items.add(item);
     }
 
     public void removeItem(Long itemId) {
