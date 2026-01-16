@@ -3,5 +3,7 @@ export default interface DingApprovalQuery {
   title?: string;
   status?: string;
   originatorUserId?: string;
+  businessId?: string;
+  contractNo?: string;
 }
 

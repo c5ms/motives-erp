@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.service.handler;
 
 import com.dingtalk.api.request.OapiProcessinstanceCreateRequest;
+import com.google.common.collect.Lists;
 import com.motiveschina.erp.application.config.DingProperties;
 import com.motiveschina.erp.application.service.manager.MaterialPlanManager;
 import com.motiveschina.erp.application.service.manager.PurchaseContractManager;
@@ -24,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 
@@ -64,6 +66,7 @@ public class PurchaseContractApprovalHandler implements ApprovalHandler {
             dingApproval.setProcessCode(processCode);
             dingApproval.setTitle(title);
             dingApproval.setOriginatorUserId(user.getUserId());
+            dingApproval.setExecutorUserIds(Lists.newArrayList(user.getUserId()));
             dingApproval.setStatus(DingApprovalStatus.RUNNING);
             dingApproval.getBasicInfo().setId(contract.getId());
             dingApproval.getBasicInfo().setContractNo(contract.getNo().toString());

@@ -81,6 +81,6 @@ export const SystemPages = {
   business_analysis:            'business.analysis.query',
   business_report:              'business.report',
 
-  //单据审批
-  approval:              'approval',
+  // 单据审批
+  purchase_approval_mgr:        'purchase.approval.manager',
 }

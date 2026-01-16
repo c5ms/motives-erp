@@ -5,6 +5,7 @@ import com.motiveschina.erp.domain.plan.material.MaterialSchedule;
 import com.motiveschina.erp.domain.plan.material.MaterialScheduleRepository;
 import com.motiveschina.erp.domain.production.FactoryMaterialReceipt;
 import com.motiveschina.erp.domain.production.FactoryMaterialReceiptItem;
+import com.motiveschina.erp.domain.production.FactoryMaterialReturn;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
@@ -20,7 +21,10 @@ public class InventoryManager {
     private final InventoryRepository inventoryRepository;
     private final MaterialScheduleRepository materialScheduleRepository;
 
-    public void createForMaterialReceipt (FactoryMaterialReceipt factoryMaterialReceipt) {
+    /**
+     * 工厂收料
+     */
+    public void confirmFactoryMaterialReceipt(FactoryMaterialReceipt factoryMaterialReceipt) {
         if (factoryMaterialReceipt == null || CollectionUtils.isEmpty(factoryMaterialReceipt.getItems())) {
             return;
         }
@@ -54,20 +58,59 @@ public class InventoryManager {
     }
 
     /**
-     * 核料
+     *  工厂收料退回
      */
-    public void calculateMaterial(Long inventoryId, BigDecimal consumeQty) {
-        var inventory = inventoryRepository.findById(inventoryId)
-            .orElseThrow(() -> new RuntimeException("库存记录不存在"));
+    public void cancelFactoryMaterialReceipt(FactoryMaterialReceipt factoryMaterialReceipt) {
+        if (factoryMaterialReceipt == null) {
+            return;
+        }
+        var inventories = inventoryRepository.findByFactoryMaterialReceiptInventory(InventorySource.PURCHASE, InventoryType.BULK_MATERIAL, factoryMaterialReceipt.getId());
+        if (CollectionUtils.isEmpty(inventories)) {
+            return;
+        }
+        //检查是否可用
+        inventories.forEach(Inventory::validateCanCancel);
 
-        inventory.consumeAvailableQty(consumeQty);
-        inventoryRepository.save(inventory);
+        inventoryRepository.deleteAll(inventories);
     }
 
     /**
-     * 生产结转
+     * 发起工厂核料中
      */
-    public void forward(Long inventoryId) {
+    public void initiateFactoryMaterialReturn(FactoryMaterialReturn factoryMaterialReturn) {
+//        var inventory = inventoryRepository.findById(inventoryId)
+//            .orElseThrow(() -> new RuntimeException("库存记录不存在"));
+//
+//        inventory.consumeAvailableQty(consumeQty);
+//        inventoryRepository.save(inventory);
+    }
+
+    /**
+     * 工厂核料完成
+     */
+    public void confirmFactoryMaterialReturn(FactoryMaterialReturn factoryMaterialReturn) {
+//        var inventory = inventoryRepository.findById(inventoryId)
+//            .orElseThrow(() -> new RuntimeException("库存记录不存在"));
+//
+//        inventory.consumeAvailableQty(consumeQty);
+//        inventoryRepository.save(inventory);
+    }
+
+
+    /**
+     *  工厂核料退回
+     */
+    public void cancelFactoryMaterialReturn(Long inventoryId) {
+//        var inventory = inventoryRepository.findById(inventoryId)
+//            .orElseThrow(() -> new RuntimeException("库存记录不存在"));
+//        inventory.validateCanCancel();
+//        inventoryRepository.delete(inventory);
+    }
+
+    /**
+     * 工厂物料结转
+     */
+    public void forwardFactoryMaterial(Long inventoryId) {
         var inventory = inventoryRepository.findById(inventoryId)
             .orElseThrow(() -> new RuntimeException("库存记录不存在"));
 
@@ -80,18 +123,5 @@ public class InventoryManager {
         inventoryRepository.save(newInventory);
 
     }
-
-    /**
-     *  退回作废库存
-     */
-    public void invalidate(Long inventoryId) {
-        var inventory = inventoryRepository.findById(inventoryId)
-            .orElseThrow(() -> new RuntimeException("库存记录不存在"));
-        inventory.validateCanCancel();
-        inventoryRepository.delete(inventory);
-    }
-
-
-
 }
 

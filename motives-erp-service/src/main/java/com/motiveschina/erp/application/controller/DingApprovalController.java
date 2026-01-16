@@ -1,15 +1,13 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.converter.DingApprovalConverter;
+import com.motiveschina.erp.application.converter.PurchaseApprovalConverter;
 import com.motiveschina.erp.application.model.command.DingApprovalCommentCommand;
 import com.motiveschina.erp.application.model.command.DingApprovalExecuteCommand;
 import com.motiveschina.erp.application.model.command.DingApprovalForwardCommand;
-import com.motiveschina.erp.application.model.command.DingApprovalRevokeCommand;
-import com.motiveschina.erp.application.model.command.DingApprovalSaveCommand;
 import com.motiveschina.erp.application.model.dto.DingApprovalDto;
 import com.motiveschina.erp.application.model.dto.DingApprovalDetailDto;
 import com.motiveschina.erp.application.model.query.DingApprovalQuery;
-import com.motiveschina.erp.application.service.DingApprovalService;
+import com.motiveschina.erp.application.service.ApprovalService;
 import com.motiveschina.erp.application.service.manager.ApprovalManager;
 import com.motiveschina.erp.domain.approval.DingApproval;
 import com.motiveschina.erp.domain.approval.DingApprovalRepository;
@@ -35,62 +33,49 @@ import java.util.List;
 
 @Slf4j
 @RestController
-@Tag(name = "钉钉审批管理", description = "钉钉审批的管理接口")
+@Tag(name = "单据审批管理", description = "单据审批的管理接口")
 @RequiredArgsConstructor
 public class DingApprovalController {
 
-    private final DingApprovalService dingApprovalService;
-    private final DingApprovalConverter dingApprovalConverter;
+    private final ApprovalService approvalService;
+    private final PurchaseApprovalConverter purchaseApprovalConverter;
     private final DingApprovalRepository dingApprovalRepository;
     private final ApprovalManager approvalManager;
 
-    @Operation(summary = "分页查询")
-    @GetMapping("dingApproval.query")
-    public PageResult<DingApprovalDto> query(@ParameterObject DingApprovalQuery query,
-                                              @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
-        var result = dingApprovalService.query(query, pageable);
+    @Operation(summary = "采购审批分页查询")
+    @GetMapping("approval.queryPurchase")
+    public PageResult<DingApprovalDto> queryPurchase(@ParameterObject DingApprovalQuery query,
+                                                     @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+        var result = approvalService.queryPurchase(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements())
-            .map(dingApprovalConverter::toDto);
-    }
-
-    @Operation(summary = "发起审批")
-    @PostMapping("dingApproval.save")
-    public DingApprovalDto save(@Valid @RequestBody DingApprovalSaveCommand command) {
-        command.setFormType("PROC-9FCCD355-6CB1-4C0A-B1FA-EC38FCA444EF");
-        var dingApproval = dingApprovalService.save(command);
-        return dingApprovalConverter.toDto(dingApproval);
+            .map(purchaseApprovalConverter::toDto);
     }
 
     @Operation(summary = "获取审批详情")
-    @GetMapping("dingApproval.getDetail")
+    @GetMapping("approval.getDetail")
     public DingApprovalDetailDto getDetail(@RequestParam("processInstanceId") String processInstanceId) {
-        return dingApprovalService.getDetail(processInstanceId);
+        return approvalService.getDetail(processInstanceId);
     }
 
 
     @Operation(summary = "审批评论")
-    @PostMapping("dingApproval.comment")
+    @PostMapping("approval.comment")
     public void comment(@Valid @RequestBody DingApprovalCommentCommand command) {
-        dingApprovalService.comment(command);
+        approvalService.comment(command);
     }
 
     @Operation(summary = "审批执行（同意/拒绝）")
-    @PostMapping("dingApproval.execute")
+    @PostMapping("approval.execute")
     public void execute(@Valid @RequestBody DingApprovalExecuteCommand command) {
-        dingApprovalService.execute(command);
+        approvalService.execute(command);
     }
 
     @Operation(summary = "审批转交")
-    @PostMapping("dingApproval.forward")
+    @PostMapping("approval.forward")
     public void forward(@Valid @RequestBody DingApprovalForwardCommand command) {
-        dingApprovalService.forward(command);
+        approvalService.forward(command);
     }
 
-    @Operation(summary = "审批撤回")
-    @PostMapping("dingApproval.revoke")
-    public void revoke(@Valid @RequestBody DingApprovalRevokeCommand command) {
-        dingApprovalService.revoke(command);
-    }
     @GetMapping("refreshApproval")
     public void refreshAllRunningApprovals() {
         try {
@@ -112,7 +97,7 @@ public class DingApprovalController {
     }
 
     @Operation(summary = "刷新单条审批")
-    @GetMapping("dingApproval.refresh")
+    @GetMapping("approval.refresh")
     public void refresh(@RequestParam("id") Long id) {
         DingApproval approval = dingApprovalRepository.require(id);
         approvalManager.refreshReview(approval);

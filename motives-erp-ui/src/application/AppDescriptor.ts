@@ -34,7 +34,7 @@ import MaterialInventory from "@/application/view/manager/MaterialInventory.vue"
 import GarmentInventory from "@/application/view/manager/GarmentInventory.vue";
 import MaterialPreparationMgr from "@/application/view/manager/MaterialPreparationMgr.vue";
 import ProductionSettlementMgr from "@/application/view/manager/ProductionSettlementMgr.vue";
-import ApprovalMgr from "@/application/view/manager/ApprovalMgr.vue";
+import PurchaseApprovalMgr from "@/application/view/manager/PurchaseApprovalMgr.vue";
 import FactoryMaterialReceiptMgr from "@/application/view/manager/FactoryMaterialReceiptMgr.vue";
 import FactoryMaterialReturnMgr from "@/application/view/manager/FactoryMaterialReturnMgr.vue";
 import MaterialSearch from "@/application/view/manager/MaterialSearch.vue";
@@ -55,7 +55,6 @@ export default createApplication({
       children: [
         {label: "用户管理", name: "user_mgr", path: "/UserMgr", component: UserMgr},
         {label: "组织架构", name: SystemPages.system_dept_mgr, path: "/DeptMgr", component: DeptMgr},
-
       ]
     },
     {
@@ -164,7 +163,7 @@ export default createApplication({
       label: "单据审批",
       icon: markRaw(Audit),
       children: [
-        {label: "钉钉审批", name: SystemPages.approval, path: "/ApprovalMgr", component: ApprovalMgr},
+        {label: "采购审批", name: SystemPages.purchase_approval_mgr, path: "/PurchaseApprovalMgr", component: PurchaseApprovalMgr},
       ]
     },
 

@@ -92,7 +92,7 @@ public class FactoryMaterialReturnService {
         var returnSlip = factoryMaterialReturnRepository.require(id);
         returnSlip.submit();
         returnSlip.getItems().forEach(item -> {
-            inventoryManager.calculateMaterial(item.getInventoryId(), item.getCurrentStockQty().subtract(item.getActualStockQty()));
+        //    inventoryManager.calculateMaterial(item.getInventoryId(), item.getCurrentStockQty().subtract(item.getActualStockQty()));
         });
         return factoryMaterialReturnRepository.save(returnSlip);
     }
@@ -101,7 +101,7 @@ public class FactoryMaterialReturnService {
     public FactoryMaterialReturn revoke(Long id) {
         var returnSlip = factoryMaterialReturnRepository.require(id);
         returnSlip.revoke();
-        returnSlip.getItems().forEach(item -> inventoryManager.invalidate(item.getInventoryId()));
+     //   returnSlip.getItems().forEach(item -> inventoryManager.invalidate(item.getInventoryId()));
         return factoryMaterialReturnRepository.save(returnSlip);
     }
 

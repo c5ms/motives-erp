@@ -101,6 +101,7 @@ public class Inventory {
 
     public void validateCanCancel() {
         AssertionUtils.must(!this.empty, CANNOT_CANCEL_NOT_EMPTY);
+        AssertionUtils.must(!this.locked, INVENTORY_LOCKED);
         AssertionUtils.must(this.quantity.getLockedQty().compareTo(BigDecimal.ZERO) <= 0, CANNOT_CANCEL_LOCKED);
     }
 

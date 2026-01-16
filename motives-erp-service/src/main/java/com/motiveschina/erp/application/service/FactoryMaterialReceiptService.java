@@ -82,7 +82,7 @@ public class FactoryMaterialReceiptService {
     public FactoryMaterialReceipt submit(Long id) {
         var receipt = factoryMaterialReceiptRepository.require(id);
         receipt.submit();
-        inventoryManager.createForMaterialReceipt(receipt);
+        inventoryManager.confirmFactoryMaterialReceipt(receipt);
         return factoryMaterialReceiptRepository.save(receipt);
     }
 
@@ -91,7 +91,7 @@ public class FactoryMaterialReceiptService {
         var receipt = factoryMaterialReceiptRepository.require(id);
         receipt.revoke();
         var inventoryList = inventoryRepository.findAllByCtx_FactoryMaterialReceiptId(receipt.getId());
-        inventoryList.forEach(inventory -> inventoryManager.invalidate(inventory.getId()));
+        inventoryList.forEach(inventory -> inventoryManager.cancelFactoryMaterialReceipt(receipt));
         return factoryMaterialReceiptRepository.save(receipt);
     }
 

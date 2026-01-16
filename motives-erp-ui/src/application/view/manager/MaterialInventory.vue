@@ -9,7 +9,12 @@
         <app-grid-params-field label="库存状态">
           <app-dict-select v-model="inventoryGridParams.query.status" :dictionary="SysDictionary.InventoryStatus" clearable placeholder="全部"/>
         </app-grid-params-field>
-
+        <app-grid-params-field label="库存来源">
+          <app-dict-select v-model="inventoryGridParams.query.source" :dictionary="SysDictionary.InventorySource" clearable placeholder="全部"/>
+        </app-grid-params-field>
+        <app-grid-params-field label="物料">
+          <material-select v-model="inventoryGridParams.query.materialId" clearable placeholder="全部"/>
+        </app-grid-params-field>
         <app-grid-params-field label="供应商">
           <supplier-select-v2 v-model="inventoryGridParams.query.supplierId" clearable placeholder="全部"/>
         </app-grid-params-field>
@@ -27,7 +32,7 @@
       <template #title>
         <div class="flex items-center space-x-2">
           <app-icon :icon="Warehousing"/>
-          <span>库存管理</span>
+          <span>物料库存</span>
         </div>
       </template>
 
@@ -45,8 +50,11 @@
           <el-table-column v-slot="{row}" label="库存状态" width="100">
             <app-dict-render :dictionary="SysDictionary.InventoryStatus" :value="row.status"/>
           </el-table-column>
+          <el-table-column label="库存来源" width="100" v-slot="{row}">
+            <app-dict-render :dictionary="SysDictionary.InventorySource" :value="row.source"/>
+          </el-table-column>
           <el-table-column v-slot="{row}" label="物料" min-width="200">
-            <material-cell v-if="row.material" :material="row.material"/>
+            <material-cell v-if="row.material" :material="row.material" show-all/>
           </el-table-column>
           <el-table-column v-slot="{row}" label="供应商" min-width="150">
             <supplier-cell v-if="row.supplier" :supplier="row.supplier"/>
@@ -60,14 +68,6 @@
               <div v-if="row.locationType === 'SUPPLIER' && row.locationSupplier">
                 <span class="text-gray-500">供应商:</span>
                 <supplier-cell :supplier="row.locationSupplier"/>
-              </div>
-              <div v-if="row.locationType === 'WAREHOUSE'">
-                <span class="text-gray-500">仓库ID:</span>
-                <span>{{ row.warehouseId }}</span>
-              </div>
-              <div v-if="row.locationType === 'DEPARTMENT'">
-                <span class="text-gray-500">部门ID:</span>
-                <span>{{ row.departmentId }}</span>
               </div>
             </div>
           </el-table-column>
@@ -100,7 +100,9 @@
           <el-table-column v-slot="{row}" label="状态" width="120">
             <div class="space-y-1">
               <app-tag v-if="row.locked" type="warning">已锁定</app-tag>
+              <app-tag v-else type="warning" >未锁定</app-tag>
               <app-tag v-if="row.shared" type="success">共享</app-tag>
+              <app-tag v-else type="success" >不共享</app-tag>
               <app-tag v-if="row.empty" type="info">空</app-tag>
             </div>
           </el-table-column>
@@ -156,7 +158,7 @@ const queryInventory = async (reset: boolean = false) => {
   try {
     reset && inventoryGridParams.reset();
     inventoryGrid.startLoading();
-    const result = await inventoryApi.query(inventoryGridParams.query, inventoryGrid.pagination);
+    const result = await inventoryApi.queryMaterial(inventoryGridParams.query, inventoryGrid.pagination);
     inventoryGrid.updatePage(result);
   } catch (error) {
     Notifier.messageError((error as Error).message || '查询失败');
