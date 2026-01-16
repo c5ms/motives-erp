@@ -59,7 +59,7 @@ public class BulkBudgetController {
                                          @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = bulkBudgetService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements())
-            .map(bulkBudgetConverter::toDto);
+            .map(bulkBudgetConverter::toSimpleDto);
     }
 
     @Operation(summary = "提交")

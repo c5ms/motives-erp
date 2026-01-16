@@ -340,7 +340,6 @@ public class BulkOrder extends AbstractDomainRoot {
         setStatus(BulkOrderStatus.EFFECTIVE);
     }
 
-
     public void completeSchedule() {
         this.scheduleStatus = BulkOrderScheduleStatus.COMPLETED;
     }

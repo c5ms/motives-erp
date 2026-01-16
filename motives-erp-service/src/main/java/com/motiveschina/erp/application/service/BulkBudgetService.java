@@ -41,12 +41,6 @@ public class BulkBudgetService {
         budget.setCustomer(customer);
         budget.setStyleNo(dto.getStyleNo());
         budget.setRemark(dto.getRemark());
-        budget.setDetailMode(dto.getDetailMode() != null && dto.getDetailMode());
-
-        if (!budget.isDetailMode()) {
-            budget.setFabricFee(dto.getFabricFee());
-            budget.setAccessoryFee(dto.getAccessoryFee());
-        }
 
         if (budget.isNew()) {
             budget.setNo(ServiceUtils.nextNo(NoType.BULK_BUDGET));
@@ -66,7 +60,8 @@ public class BulkBudgetService {
     @Transactional(rollbackFor = Exception.class)
     public BulkBudget submit(Long id) {
         var budget = bulkBudgetRepository.require(id);
-        budget.submit();
+        var orders = bulkOrderRepository.findByBulkBudgetId(id);
+        budget.submit(orders);
         bulkBudgetRepository.save(budget);
         return budget;
     }
@@ -74,23 +69,27 @@ public class BulkBudgetService {
     @Transactional(rollbackFor = Exception.class)
     public void saveBudgets(Long budgetId, List<BudgetSaveCommand> commands) {
         var budget = bulkBudgetRepository.require(budgetId);
+        var orders = bulkOrderRepository.findByBulkBudgetId(budgetId);
 
         for (BudgetSaveCommand command : commands) {
-            budget.findOrder(command.getBulkOrderId()).ifPresent(order -> {
-                var budgetDto = command.getBudget();
-                var orderBudget = BulkOrderBudget.builder()
-                    .managementFee(budgetDto.getManagementFee())
-                    .otherFee(budgetDto.getOtherFee())
-                    .processingFee(budgetDto.getProcessingFee())
-                    .shippingFee(budgetDto.getShippingFee())
-                    .fabricFee(budgetDto.getFabricFee())
-                    .accessoryFee(budgetDto.getAccessoryFee())
-                    .unitPrice(order.getUnitPrice())
-                    .build();
-                order.applyBudget(orderBudget);
-                order.tidyState();
-                bulkOrderRepository.save(order);
-            });
+            orders.stream()
+                .filter(order -> Objects.equals(order.getId(), command.getBulkOrderId()))
+                .findFirst()
+                .ifPresent(order -> {
+                    var budgetDto = command.getBudget();
+                    var orderBudget = BulkOrderBudget.builder()
+                        .managementFee(budgetDto.getManagementFee())
+                        .otherFee(budgetDto.getOtherFee())
+                        .processingFee(budgetDto.getProcessingFee())
+                        .shippingFee(budgetDto.getShippingFee())
+                        .fabricFee(budgetDto.getFabricFee())
+                        .accessoryFee(budgetDto.getAccessoryFee())
+                        .unitPrice(order.getUnitPrice())
+                        .build();
+                    order.applyBudget(orderBudget);
+                    order.tidyState();
+                    bulkOrderRepository.save(order);
+                });
         }
         bulkBudgetRepository.save(budget);
     }
@@ -101,9 +100,13 @@ public class BulkBudgetService {
     public BulkBudget addOrders(Long budgetId, List<Long> orderIds) {
         var budget = bulkBudgetRepository.require(budgetId);
         var addedOrders = bulkOrderRepository.findAllById(orderIds);
+        var existingOrderIds = bulkOrderRepository.findByBulkBudgetId(budgetId).stream()
+            .map(BulkOrder::getId)
+            .toList();
         for (BulkOrder order : addedOrders) {
-            if (!budget.getOrders().contains(order)) {
-                budget.getOrders().add(order);
+            if (!existingOrderIds.contains(order.getId())) {
+                order.setBulkBudgetId(budgetId);
+                bulkOrderRepository.save(order);
             }
         }
         return bulkBudgetRepository.save(budget);
@@ -112,7 +115,13 @@ public class BulkBudgetService {
     @Transactional(rollbackFor = Exception.class)
     public BulkBudget removeOrders(Long budgetId, List<Long> orderIds) {
         var budget = bulkBudgetRepository.require(budgetId);
-        budget.getOrders().removeIf(order -> orderIds.contains(order.getId()));
+        var orders = bulkOrderRepository.findAllById(orderIds);
+        for (BulkOrder order : orders) {
+            if (Objects.equals(order.getBulkBudgetId(), budgetId)) {
+                order.setBulkBudgetId(null);
+                bulkOrderRepository.save(order);
+            }
+        }
         return bulkBudgetRepository.save(budget);
     }
 
@@ -127,8 +136,7 @@ public class BulkBudgetService {
 
     @Transactional(readOnly = true)
     public List<BulkOrder> listBoundOrders(Long budgetId) {
-        var budget = bulkBudgetRepository.require(budgetId);
-        return budget.getOrders();
+        return bulkOrderRepository.findByBulkBudgetId(budgetId);
     }
 
     @Transactional(readOnly = true)
@@ -144,7 +152,6 @@ public class BulkBudgetService {
     @Transactional(rollbackFor = Exception.class)
     public List<BulkBudgetMaterial> saveMaterials(Long budgetId, List<BulkBudgetMaterialDto> materialDtos) {
         var budget = bulkBudgetRepository.require(budgetId);
-        AssertionUtils.must(budget.isDetailMode(), () -> new IllegalArgumentException("预算单未启用详情模式"));
 
         var saved = new ArrayList<BulkBudgetMaterial>();
         for (BulkBudgetMaterialDto dto : materialDtos) {

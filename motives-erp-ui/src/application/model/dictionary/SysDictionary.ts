@@ -44,6 +44,7 @@ import MaterialPreparationPurpose from "@/application/model/enums/MaterialPrepar
 import MaterialPlanPurpose from "@/application/model/enums/MaterialPlanPurpose.ts";
 import MaterialNature from "@/application/model/enums/MaterialNature.ts";
 import MaterialPriceStatus from "@/application/model/enums/MaterialPriceStatus.ts";
+import BulkBudgetStatus from "@/application/model/enums/BulkBudgetStatus.ts";
 
 export default {
   BizDictStatus: Dictionary.fromObject(BizDictStatus),
@@ -91,5 +92,6 @@ export default {
   MaterialPreparationStatus: Dictionary.fromObject(MaterialPreparationStatus),
   MaterialPreparationPurpose: Dictionary.fromObject(MaterialPreparationPurpose),
   MaterialPriceStatus: Dictionary.fromObject(MaterialPriceStatus),
+  BulkBudgetStatus: Dictionary.fromObject(BulkBudgetStatus),
 };
 

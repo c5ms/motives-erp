@@ -54,9 +54,6 @@ public class BulkBudgetDto {
     @Schema(description = "辅料费")
     private BigDecimal accessoryFee;
 
-    @Schema(description = "详情模式")
-    private Boolean detailMode;
-
     @Schema(description = "物料清单")
     private List<BulkBudgetMaterialDto> materials;
 

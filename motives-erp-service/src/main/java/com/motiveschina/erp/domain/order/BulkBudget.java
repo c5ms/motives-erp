@@ -51,7 +51,6 @@ public class BulkBudget extends AbstractDomainRoot {
     @Column(name = "style_no", nullable = false, length = 50)
     private String styleNo;
 
-
     /**
      * 订单状态
      */
@@ -66,29 +65,16 @@ public class BulkBudget extends AbstractDomainRoot {
     private String remark;
 
     /**
-     * 相关订单
-     */
-    @JoinColumn(name = "bulk_budget_id")
-    @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    private List<BulkOrder> orders = new ArrayList<>();
-
-    /**
      * 面料费
      */
     @Column(name = "fabric_fee", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private java.math.BigDecimal fabricFee;
+    private BigDecimal fabricFee;
 
     /**
      * 辅料费
      */
     @Column(name = "accessory_fee", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private java.math.BigDecimal accessoryFee;
-
-    /**
-     * 详情模式
-     */
-    @Column(name = "detail_mode", nullable = false)
-    private boolean detailMode = false;
+    private BigDecimal accessoryFee;
 
     /**
      * 物料清单
@@ -97,14 +83,8 @@ public class BulkBudget extends AbstractDomainRoot {
     @OrderBy("id")
     private List<BulkBudgetMaterial> materials = new ArrayList<>();
 
-    public Optional<BulkOrder> findOrder(Long bulkOrderId) {
-        return orders.stream()
-            .filter(order -> Objects.equals(order.getId(), bulkOrderId))
-            .findFirst();
-    }
-
-    public void submit() {
-        for (BulkOrder order : this.getOrders()) {
+    public void submit(List<BulkOrder> orders) {
+        for (BulkOrder order : orders) {
             if (!order.isBudgetCompleted()) {
                 order.submitBudget();
             }

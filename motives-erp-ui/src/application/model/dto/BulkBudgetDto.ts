@@ -14,7 +14,6 @@ export default interface BulkBudgetDto {
   remark?: string;
   fabricFee?: number | null;
   accessoryFee?: number | null;
-  detailMode?: boolean;
   materials?: BulkBudgetMaterialDto[];
   orders?: BulkOrderDto[];
   createAt?: string;
