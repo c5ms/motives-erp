@@ -77,4 +77,20 @@ public class ProductionScheduleController {
         return productionScheduleConverter.toDto(schedule);
     }
 
+    @Operation(summary = "完成生产")
+    @PostMapping("productionSchedule.completeProduction")
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionScheduleDto completeProduction(@Parameter(description = "排产记录ID") @RequestParam Long id) {
+        var schedule = productionScheduleService.completeProduction(id);
+        return productionScheduleConverter.toDto(schedule);
+    }
+
+    @Operation(summary = "继续生产")
+    @PostMapping("productionSchedule.pendingProduction")
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionScheduleDto pendingProduction(@Parameter(description = "排产记录ID") @RequestParam Long id) {
+        var schedule = productionScheduleService.pendingProduction(id);
+        return productionScheduleConverter.toDto(schedule);
+    }
+
 }

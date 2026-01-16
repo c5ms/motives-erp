@@ -91,6 +91,9 @@ public class ProductionScheduleDto {
     @Schema(description = "合同状态")
     private ProductionScheduleContractStatus contractStatus;
 
+    @Schema(description = "是否完成")
+    private Boolean isCompleted;
+
     @Valid
     @Schema(description = "排产明细列表")
     private List<ProductionScheduleItemDto> items;

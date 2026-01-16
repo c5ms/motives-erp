@@ -123,4 +123,18 @@ public class ProductionScheduleService {
         return productionScheduleRepository.save(schedule);
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionSchedule completeProduction(Long id) {
+        var schedule = productionScheduleRepository.require(id);
+        schedule.completeProduction();
+        return productionScheduleRepository.save(schedule);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionSchedule pendingProduction(Long id) {
+        var schedule = productionScheduleRepository.require(id);
+        schedule.pendingProduction();
+        return productionScheduleRepository.save(schedule);
+    }
+
 }

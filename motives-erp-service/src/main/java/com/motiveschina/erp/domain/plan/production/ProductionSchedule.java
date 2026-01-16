@@ -148,6 +148,12 @@ public class ProductionSchedule {
     private ProductionScheduleContractStatus contractStatus = ProductionScheduleContractStatus.PENDING;
 
     /**
+     * 是否完成
+     */
+    @Column(name = "is_completed", nullable = false, columnDefinition = "boolean default false")
+    private boolean isCompleted = false;
+
+    /**
      * 创建排产记录
      *
      * @param plan    生产计划
@@ -249,6 +255,14 @@ public class ProductionSchedule {
         this.contractId = null;
         this.contractNo = null;
         this.contractStatus = ProductionScheduleContractStatus.PENDING;
+    }
+
+    public void completeProduction() {
+        this.isCompleted = true;
+    }
+
+    public void pendingProduction() {
+        this.isCompleted = false;
     }
 
     private void tidy() {
