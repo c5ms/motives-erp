@@ -7,7 +7,6 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.Set;
 
 @Repository
 public interface ProductionScheduleRepository extends DomainRepository<ProductionSchedule, Long> {
@@ -23,4 +22,7 @@ public interface ProductionScheduleRepository extends DomainRepository<Productio
     List<Factory> findFactoryIdsByPlanId(@Param("planId") Long planId);
 
     List<ProductionSchedule> findByBulkOrderId(Long bulkOrderId);
+
+    @Query("SELECT s FROM ProductionSchedule s WHERE s.plan.id = :planId AND s.factory.id = :factoryId")
+    List<ProductionSchedule> findByPlanIdAndFactoryId(@Param("planId") Long planId, @Param("factoryId") Long factoryId);
 }

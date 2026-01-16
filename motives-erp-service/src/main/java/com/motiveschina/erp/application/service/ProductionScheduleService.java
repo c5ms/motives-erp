@@ -44,6 +44,12 @@ public class ProductionScheduleService {
         var plan = productionPlanRepository.require(planId);
         var factory = factoryRepository.require(dto.getFactoryId());
 
+        var isNew = dto.getId() == null;
+        if (isNew) {
+            var existingSchedules = productionScheduleRepository.findByPlanIdAndFactoryId(planId, factory.getId());
+            AssertionUtils.must(existingSchedules.isEmpty(), "该生产计划下已存在该工厂的排产记录，不能重复创建");
+        }
+
         var schedule = Optional.ofNullable(dto.getId())
             .flatMap(productionScheduleRepository::findById)
             .orElseGet(() -> ProductionSchedule.create(plan, factory));
