@@ -24,6 +24,12 @@ const productionScheduleApi = {
   },
   updateScheduleProductionInfo(id: number, command: UpdateScheduleProductionInfoCommand) {
     return http.post<ProductionScheduleDto>(`productionSchedule.updateScheduleProductionInfo?id=${id}`, command);
+  },
+  completeProduction(id: number) {
+    return http.post<ProductionScheduleDto>(`productionSchedule.completeProduction?id=${id}`);
+  },
+  pendingProduction(id: number) {
+    return http.post<ProductionScheduleDto>(`productionSchedule.pendingProduction?id=${id}`);
   }
 };
 
