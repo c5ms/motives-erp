@@ -25,11 +25,27 @@
       <el-table-column label="供应商" prop="item.supplier.shortName" width="150"/>
       <el-table-column label="交期" prop="item.schedule.deliveryDate" width="100" align="center" :formatter="formatScheduleDeliveryDate"/>
       <el-table-column label="计划数量" width="120" v-slot="{row}" align="right">
-        <span>{{ row.item.schedule?.scheduleQty != null ? utils.formatter.number(row.item.schedule.scheduleQty, {digits: 2}) : (row.item.receiveQty != null ? utils.formatter.number(row.item.receiveQty, {digits: 2}) : '-') }}</span>
+        <span v-if="row.item.schedule?.scheduleQty != null">
+          {{ utils.formatter.number(row.item.schedule.scheduleQty, {digits: 2}) }}{{ row.item.material?.baseUnit ? ' ' + BizDictionary.MaterialUnit.findLabel(row.item.material.baseUnit) : '' }}
+        </span>
+        <span v-else-if="row.item.receiveQty != null">
+          {{ utils.formatter.number(row.item.receiveQty, {digits: 2}) }}{{ row.item.material?.baseUnit ? ' ' + BizDictionary.MaterialUnit.findLabel(row.item.material.baseUnit) : '' }}
+        </span>
+        <span v-else>-</span>
       </el-table-column>
       <el-table-column label="收料数量" width="120" v-slot="{row}" align="right">
-        <inline-editor v-if="row.isEditing && permissions.edit()" v-model="row.item.receiveQty" type="number" :precision="2" :is-editing="row.isEditing && permissions.edit()" @change="markChanged(row)"/>
-        <span v-else>{{ row.item.receiveQty != null ? utils.formatter.number(row.item.receiveQty, {digits: 2}) : '-' }}</span>
+        <template v-if="row.isEditing && permissions.edit()">
+          <div class="flex items-center justify-end gap-1">
+            <inline-editor v-model="row.item.receiveQty" type="number" :precision="2" :is-editing="row.isEditing && permissions.edit()" @change="markChanged(row)"/>
+            <span v-if="row.item.material?.baseUnit">{{ BizDictionary.MaterialUnit.findLabel(row.item.material.baseUnit) }}</span>
+          </div>
+        </template>
+        <span v-else>
+          <template v-if="row.item.receiveQty != null">
+            {{ utils.formatter.number(row.item.receiveQty, {digits: 2}) }}{{ row.item.material?.baseUnit ? ' ' + BizDictionary.MaterialUnit.findLabel(row.item.material.baseUnit) : '' }}
+          </template>
+          <template v-else>-</template>
+        </span>
       </el-table-column>
       <el-table-column label="备注" prop="item.remark" min-width="200">
         <template v-slot="{row}">
@@ -65,7 +81,12 @@
         <el-table-column label="物料规格" prop="materialSize" width="100"/>
         <el-table-column label="供应商" prop="supplier.shortName" width="150"/>
         <el-table-column label="交期" prop="deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-        <el-table-column label="计划数量" prop="scheduleQty" width="120" align="right" :formatter="appGridFormatter.number(2)"/>
+        <el-table-column label="计划数量" width="120" v-slot="{row}" align="right">
+          <span v-if="row.scheduleQty != null">
+            {{ utils.formatter.number(row.scheduleQty, {digits: 2}) }}{{ row.material?.baseUnit ? ' ' + BizDictionary.MaterialUnit.findLabel(row.material.baseUnit) : '' }}
+          </span>
+          <span v-else>-</span>
+        </el-table-column>
       </el-table>
       <template #footer>
         <div class="flex justify-between items-center">
@@ -99,6 +120,7 @@ import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import InlineEditor from "@/application/view/common/InlineEditor.vue";
 import {SystemFormats} from "@/application/common/const.ts";
 import FactoryMaterialReceiptStatus from "@/application/model/enums/FactoryMaterialReceiptStatus.ts";
+import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 
 const props = defineProps<{
   items: FactoryMaterialReceiptItemDto[];
