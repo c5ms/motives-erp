@@ -1,6 +1,6 @@
 <template>
-  <el-drawer v-model="visible" append-to-body size="1160px" title="选择加工厂" @close="handleClose">
-    <div class="p-2 size-full">
+  <el-dialog v-model="visible" append-to-body width="80%"  @close="handleClose"  title="选择加工厂" >
+    <div class="p-2 size-full h-[70vh]">
       <app-grid-view :grid="factoryGrid" pagination query-form-label-width="5em" show-query-form @query="queryFactory">
         <template #form>
           <app-grid-params-field label="加工厂名称">
@@ -42,7 +42,7 @@
         </template>
       </app-grid-view>
     </div>
-  </el-drawer>
+  </el-dialog>
 </template>
 
 <script lang="ts" setup>

@@ -1,6 +1,6 @@
 <template>
-  <app-window v-model="visible" append-to-body width="80%" :icon="Aiming" title="选择物料" @close="handleClose">
-    <div class="p-2 size-full ">
+  <el-dialog v-model="visible" append-to-body width="80%" @close="handleClose" title="选择物料">
+    <div class="p-2 size-full h-[70vh] ">
       <app-grid-view :grid="materialGrid" pagination query-form-label-width="5em" show-query-form @query="queryMaterial">
         <template #form>
           <app-grid-params-field class="w-[40em]" label="物料类型">
@@ -58,12 +58,12 @@
         </template>
       </app-grid-view>
     </div>
-  </app-window>
+  </el-dialog>
 </template>
 
 <script lang="ts" setup>
 import {onMounted, ref, watch} from "vue";
-import {Aiming, Search, Undo} from "@icon-park/vue-next";
+import {Search, Undo} from "@icon-park/vue-next";
 import {useDebounceFn} from "@vueuse/core";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
@@ -84,7 +84,6 @@ import type MaterialTypeDto from "@/application/model/dto/MaterialTypeDto";
 import XEUtils from "xe-utils/ctor";
 import utils from "@/framework/util/Utils.ts";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
-import AppWindow from "@/framework/component/AppWindow.vue";
 
 const props = defineProps<{
   category?: string;

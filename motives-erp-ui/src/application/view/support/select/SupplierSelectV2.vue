@@ -1,6 +1,6 @@
 <template>
   <div class="flex items-center gap-2 w-full">
-    <el-input v-model="displayText" :disabled="disabled" class="flex-1" clearable placeholder="请选择供应商" readonly>
+    <el-input v-model="displayText" :disabled="disabled" class="flex-1" clearable placeholder="请选择供应商" readonly @dblclick.stop.prevent="showSelectWindow = true">
       <template #suffix>
         <el-icon v-if="loading" class="is-loading">
           <Loading/>

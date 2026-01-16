@@ -87,7 +87,7 @@
                        :filterCategory="row.item.category"
                        :use-quick-select="row.isEditing"
                        border
-                       class="h-[11em] bg-sky-100"
+                       class="h-[11em] bg-sky-100 p-1 border border-gray-200"
                        show-main
                        @select="(mat: MaterialDto|null)=>handleSelectMat( row,mat)"/>
       </el-table-column>
@@ -107,7 +107,7 @@
                          :material="getSkuConfig(row,sku)?.material"
                          :use-quick-select="row.item.isSkuBased &&  row.isEditing"
                          border
-                         class="h-[11em] bg-sky-100"
+                         class="h-[11em] bg-sky-100 p-1 border border-gray-200"
                          show-main
                          @select="(mat: MaterialDto|null)=>handleSkuConfigChange( row,sku,mat)"/>
         </template>
@@ -124,7 +124,7 @@
                          :is-editing="row.isEditing && row.item.isConsumptionSeparated && props.plan.isConsumptionSeparated"
                          :precision="2"
                          border
-                         class="h-[11em]"
+                         class="h-[11em] bg-sky-100 p-1 border border-gray-200"
                          type="number"
                          @input="(value)=>handleConfigConsumption(row,value as number,size.size)"/>
         </template>
