@@ -1,7 +1,9 @@
 package com.motiveschina.erp.application.controller;
 
+import com.motiveschina.erp.application.converter.BulkOrderConverter;
 import com.motiveschina.erp.application.converter.FactoryMaterialReturnConverter;
 import com.motiveschina.erp.application.converter.InventoryConverter;
+import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.dto.FactoryMaterialReturnDto;
 import com.motiveschina.erp.application.model.dto.FactoryMaterialReturnItemDto;
 import com.motiveschina.erp.application.model.dto.InventoryDto;
@@ -31,6 +33,7 @@ public class FactoryMaterialReturnController {
     private final FactoryMaterialReturnService factoryMaterialReturnService;
     private final FactoryMaterialReturnConverter factoryMaterialReturnConverter;
     private final InventoryConverter inventoryConverter;
+    private final BulkOrderConverter bulkOrderConverter;
 
     @Operation(summary = "保存")
     @PostMapping("factoryMaterialReturn.save")
@@ -104,6 +107,23 @@ public class FactoryMaterialReturnController {
     @PostMapping("factoryMaterialReturn.revoke")
     public FactoryMaterialReturnDto revoke(@Parameter(description = "ID") @RequestParam Long id) {
         var returnSlip = factoryMaterialReturnService.revoke(id);
+        return factoryMaterialReturnConverter.toDto(returnSlip);
+    }
+
+    @Operation(summary = "查询可用订单")
+    @GetMapping("factoryMaterialReturn.listAvailableOrders")
+    public List<BulkOrderDto> listAvailableOrders(@Parameter(description = "核料单ID") @RequestParam Long returnSlipId) {
+        var result = factoryMaterialReturnService.listAvailableOrders(returnSlipId);
+        return result.stream()
+            .map(bulkOrderConverter::toDto)
+            .collect(Collectors.toList());
+    }
+
+    @Operation(summary = "从订单添加核料单条目")
+    @PostMapping("factoryMaterialReturn.addItemsFromOrders")
+    public FactoryMaterialReturnDto addItemsFromOrders(@Parameter(description = "核料单ID") @RequestParam Long returnSlipId,
+                                                        @RequestBody List<Long> orderIds) {
+        var returnSlip = factoryMaterialReturnService.addItemsFromOrders(returnSlipId, orderIds);
         return factoryMaterialReturnConverter.toDto(returnSlip);
     }
 }

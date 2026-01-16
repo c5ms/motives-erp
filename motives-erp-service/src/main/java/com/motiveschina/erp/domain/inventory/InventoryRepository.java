@@ -2,10 +2,14 @@ package com.motiveschina.erp.domain.inventory;
 
 import com.motiveschina.erp.framework.core.DomainRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
 public interface InventoryRepository extends DomainRepository<Inventory, Long> {
 
     List<Inventory> findAllByCtx_FactoryMaterialReceiptId(Long receiptId);
+
+    @Query("SELECT i FROM Inventory i WHERE i.ctx.bulkOrderId = :bulkOrderId AND i.location.factory.id = :factoryId AND i.status = :status AND i.empty = false")
+    List<Inventory> findByBulkOrderIdAndFactoryIdAndStatus(@Param("bulkOrderId") Long bulkOrderId, @Param("factoryId") Long factoryId, @Param("status") InventoryStatus status);
 }

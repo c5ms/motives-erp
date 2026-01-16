@@ -13,7 +13,9 @@ import com.motiveschina.erp.domain.inventory.InventoryStatus;
 import com.motiveschina.erp.domain.production.FactoryMaterialReturn;
 import com.motiveschina.erp.domain.production.FactoryMaterialReturnFilter;
 import com.motiveschina.erp.domain.production.FactoryMaterialReturnRepository;
+import com.motiveschina.erp.domain.order.BulkOrder;
 import com.motiveschina.erp.domain.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.order.BulkOrderStatus;
 import com.motiveschina.erp.domain.plan.bulk.BulkMaterialRepository;
 import com.motiveschina.erp.domain.plan.material.MaterialScheduleRepository;
 import com.motiveschina.erp.domain.production.FactoryMaterialReturnStatus;
@@ -121,6 +123,59 @@ public class FactoryMaterialReturnService {
         for (var inventory : inventories) {
             var productionUseQty = calculateProductionUseQty(inventory);
             returnSlip.addItemFromInventory(inventory, productionUseQty);
+        }
+        return factoryMaterialReturnRepository.save(returnSlip);
+    }
+
+    @Transactional(readOnly = true)
+    public List<BulkOrder> listAvailableOrders(Long returnSlipId) {
+        var returnSlip = factoryMaterialReturnRepository.require(returnSlipId);
+        var factoryId = returnSlip.getFactory().getId();
+        var existingBulkOrderIds = returnSlip.getItems().stream()
+            .map(item -> {
+                if (item.getInventoryId() == null) {
+                    return null;
+                }
+                var inventory = inventoryRepository.findById(item.getInventoryId()).orElse(null);
+                return inventory != null && inventory.getCtx() != null ? inventory.getCtx().getBulkOrderId() : null;
+            })
+            .filter(Objects::nonNull)
+            .collect(java.util.stream.Collectors.toSet());
+        var allInventories = inventoryRepository.query(
+            InventoryFilter.builder()
+                .factoryId(factoryId)
+                .status(InventoryStatus.NORMAL)
+                .empty(false)
+                .build(),
+            Sort.by("id")
+        );
+        var orderIds = allInventories.stream()
+            .map(inventory -> inventory.getCtx() != null ? inventory.getCtx().getBulkOrderId() : null)
+            .filter(Objects::nonNull)
+            .distinct()
+            .filter(orderId -> !existingBulkOrderIds.contains(orderId))
+            .toList();
+        if (orderIds.isEmpty()) {
+            return List.of();
+        }
+        return bulkOrderRepository.findAllById(orderIds).stream()
+            .filter(order -> order.getStatus() == BulkOrderStatus.EFFECTIVE)
+            .toList();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public FactoryMaterialReturn addItemsFromOrders(Long returnSlipId, List<Long> orderIds) {
+        var returnSlip = factoryMaterialReturnRepository.require(returnSlipId);
+        var factoryId = returnSlip.getFactory().getId();
+        for (var orderId : orderIds) {
+            var inventories = inventoryRepository.findByBulkOrderIdAndFactoryIdAndStatus(orderId, factoryId, InventoryStatus.NORMAL);
+            for (var inventory : inventories) {
+                if (returnSlip.getItems().stream().anyMatch(item -> Objects.equals(item.getInventoryId(), inventory.getId()))) {
+                    continue;
+                }
+                var productionUseQty = calculateProductionUseQty(inventory);
+                returnSlip.addItemFromInventory(inventory, productionUseQty);
+            }
         }
         return factoryMaterialReturnRepository.save(returnSlip);
     }
