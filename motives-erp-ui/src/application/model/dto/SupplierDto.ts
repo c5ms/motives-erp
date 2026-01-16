@@ -30,6 +30,9 @@ export default interface SupplierDto {
   isOversea?: boolean;
   paymentMethod?: string;
   swiftCode?: string;
+  bankName?: string;
+  bankAccount?: string;
+  bankAddress?: string;
   status?: string;
   contacts?: SupplierContactDto[];
 }

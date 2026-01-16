@@ -104,6 +104,15 @@ public class Supplier extends AbstractDomainRoot {
     @Column(name = "swift_code", length = 20)
     private String swiftCode;// SWIFT码
 
+    @Column(name = "bank_name", length = 200)
+    private String bankName; // 开户行
+
+    @Column(name = "bank_account", length = 100)
+    private String bankAccount; // 银行账户
+
+    @Column(name = "bank_address", length = 500)
+    private String bankAddress; // 银行地址
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
     private PartnerStatus status = PartnerStatus.DRAFT; // 供应商状态

@@ -162,6 +162,15 @@
                     <el-form-item label="Swift code" prop="swiftCode">
                       <el-input v-model.trim="supplierEditor.data.swiftCode" clearable maxlength="20"/>
                     </el-form-item>
+                    <el-form-item label="开户行" prop="bankName">
+                      <el-input v-model.trim="supplierEditor.data.bankName" clearable maxlength="200"/>
+                    </el-form-item>
+                    <el-form-item label="银行账户" prop="bankAccount">
+                      <el-input v-model.trim="supplierEditor.data.bankAccount" clearable maxlength="100"/>
+                    </el-form-item>
+                    <el-form-item class="col-span-2" label="银行地址" prop="bankAddress">
+                      <el-input v-model.trim="supplierEditor.data.bankAddress" clearable maxlength="500"/>
+                    </el-form-item>
                     <el-form-item label="有无GRS认证" prop="isGrsCertification">
                       <el-checkbox v-model="supplierEditor.data.isGrsCertification"/>
                     </el-form-item>
