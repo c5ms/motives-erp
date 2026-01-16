@@ -2,7 +2,6 @@ package com.motiveschina.erp.domain.inventory;
 
 import com.motiveschina.erp.domain.shared.no.No;
 import jakarta.persistence.*;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -13,7 +12,7 @@ import java.time.LocalDateTime;
  * 库存锁，表示当前库存被占用情况，通常出库的时候会先申请库存锁，然后依据库存锁来出库。
  */
 @Getter
-@Setter(AccessLevel.PROTECTED)
+@Setter
 @Entity
 @Table(name = "inventory_lock")
 public class InventoryLock {
@@ -22,7 +21,12 @@ public class InventoryLock {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Version
+    @Column(name = "version")
+    private Long version;
+
     // 业务单据
+    //todo 单据还需要在思考下场景
     @Embedded
     private No bizNo;
 
@@ -35,9 +39,12 @@ public class InventoryLock {
     @Column(name = "qty")
     private BigDecimal qty;
 
-    // 时间
+    // 锁定时间
     @Column(name = "lock_time")
     private LocalDateTime lockTime;
 
+    // 释放时间
+    @Column(name = "release_time")
+    private LocalDateTime releaseTime;
 
 }

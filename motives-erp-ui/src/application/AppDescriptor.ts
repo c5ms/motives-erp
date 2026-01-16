@@ -30,13 +30,16 @@ import MaterialPlanMgr from "@/application/view/manager/MaterialPlanMgr.vue";
 import PurchaseContractMgr from "@/application/view/manager/PurchaseContractMgr.vue";
 import UserMgr from "@/application/view/manager/UserMgr.vue";
 import DeptMgr from "@/application/view/manager/DeptMgr.vue";
-import InventoryMgr from "@/application/view/manager/InventoryMgr.vue";
+import MaterialInventory from "@/application/view/manager/MaterialInventory.vue";
+import GarmentInventory from "@/application/view/manager/GarmentInventory.vue";
 import MaterialPreparationMgr from "@/application/view/manager/MaterialPreparationMgr.vue";
 import ProductionSettlementMgr from "@/application/view/manager/ProductionSettlementMgr.vue";
-import ApprovalMgr from "@/application/view/manager/ApprovalMgr.vue";
+import PurchaseApprovalMgr from "@/application/view/manager/PurchaseApprovalMgr.vue";
 import MaterialSearch from "@/application/view/manager/MaterialSearch.vue";
 import MaterialTypeMgr from "@/application/view/manager/MaterialTypeMgr.vue";
 import MaterialPriceMgr from "@/application/view/manager/MaterialPriceMgr.vue";
+import FactoryMaterialReceiptMgr from "@/application/view/manager/FactoryMaterialReceiptMgr.vue";
+import FactoryMaterialReturnMgr from "@/application/view/manager/FactoryMaterialReturnMgr.vue";
 
 
 export default createApplication({
@@ -52,7 +55,6 @@ export default createApplication({
       children: [
         {label: "用户管理", name: "user_mgr", path: "/UserMgr", component: UserMgr},
         {label: "组织架构", name: SystemPages.system_dept_mgr, path: "/DeptMgr", component: DeptMgr},
-
       ]
     },
     {
@@ -89,10 +91,12 @@ export default createApplication({
       label: "生产管理",
       icon: markRaw(FactoryBuilding),
       children: [
+        {label: "工厂收料", name: SystemPages.factory_material_receipt_mgr, path: "/FactoryMaterialReceiptMgr", component: FactoryMaterialReceiptMgr},
         {label: "生产计划", name: SystemPages.production_plan_mgr, path: "/ProductionPlanMgr", component: ProductionPlanMgr},
         {label: "排产跟踪", name: SystemPages.production_schedule_mgr, path: "/ProductionScheduleMgr", component: ProductionScheduleMgr},
         {label: "生产日报", name: SystemPages.production_report, path: "/ProductionReportMgr", component: ProductionReportMgr},
         {label: "加工合同", name: SystemPages.production_contract_mgr, path: "/ProductionContractMgr", component: ProductionContractMgr},
+        {label: "工厂核料", name: SystemPages.factory_material_return_mgr, path: "/FactoryMaterialReturnMgr", component: FactoryMaterialReturnMgr},
       ]
     },
     {
@@ -113,10 +117,11 @@ export default createApplication({
     },
 
     {
-      label: "库存管理",
+      label: "物料库存",
       icon: markRaw(Warehousing),
       children: [
-        {label: "库存管理", name: SystemPages.inventory_mgr, path: "/InventoryMgr", component: InventoryMgr},
+        {label: "物料库存", name: SystemPages.material_inventory_mgr, path: "/MaterialInventory", component: MaterialInventory},
+        {label: "成衣库存", name: SystemPages.garment_inventory_mgr, path: "/GarmentInventory", component: GarmentInventory},
         {label: "物料入库", name: SystemPages.material_inbound, path: "/MaterialInbound", component: Todo, isDeveloping: true},
         {label: "物料出库", name: SystemPages.material_outbound, path: "/MaterialOutbound", component: Todo, isDeveloping: true},
         {label: "成衣入库", name: SystemPages.garment_inbound, path: "/GarmentInbound", component: Todo, isDeveloping: true},
@@ -158,7 +163,7 @@ export default createApplication({
       label: "单据审批",
       icon: markRaw(Audit),
       children: [
-        {label: "钉钉审批", name: SystemPages.approval, path: "/ApprovalMgr", component: ApprovalMgr},
+        {label: "采购审批", name: SystemPages.purchase_approval_mgr, path: "/PurchaseApprovalMgr", component: PurchaseApprovalMgr},
       ]
     },
 

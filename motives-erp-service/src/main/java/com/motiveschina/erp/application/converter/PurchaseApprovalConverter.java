@@ -1,9 +1,12 @@
 package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.DingApprovalDto;
+import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.approval.DingApproval;
 import com.motiveschina.erp.domain.approval.DingApprovalRepository;
 import com.motiveschina.erp.domain.common.user.DingUserRepository;
+import com.motiveschina.erp.domain.purchase.PurchaseContractRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,10 +18,13 @@ import java.util.Optional;
 @Component
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class DingApprovalConverter {
+public class PurchaseApprovalConverter {
 
     private final DingApprovalRepository dingApprovalRepository;
     private final DingUserRepository dingUserRepository;
+    private final PurchaseContractRepository purchaseContractRepository;
+    private final CustomerConverter customerConverter;
+    private final SupplierConverter supplierConverter;
 
     public Optional<DingApprovalDto> toDto(Long id) {
         if (id == null) {
@@ -45,7 +51,8 @@ public class DingApprovalConverter {
                 .map(user -> user.getName())
                 .orElse(null);
         }
-        return DingApprovalDto.builder()
+
+        DingApprovalDto.DingApprovalDtoBuilder builder = DingApprovalDto.builder()
             .id(dingApproval.getId())
             .version(dingApproval.getVersion())
             .processInstanceId(dingApproval.getProcessInstanceId())
@@ -60,8 +67,29 @@ public class DingApprovalConverter {
             .fieldMap(fieldMap)
             .createAt(dingApproval.getCreateAt())
             .finishTime(dingApproval.getFinishTime())
-            .updateAt(dingApproval.getUpdateAt())
-            .build();
+            .updateAt(dingApproval.getUpdateAt());
+
+        if (dingApproval.getBasicInfo() != null && dingApproval.getBasicInfo().getId() != null) {
+            purchaseContractRepository.findById(dingApproval.getBasicInfo().getId())
+                .ifPresent(contract -> {
+                    builder.contractNo(contract.getNo() != null ? contract.getNo().toString() : null);
+                    if (contract.getSupplier() != null) {
+                        SupplierVo supplierVo = supplierConverter.toVo(contract.getSupplier());
+                        builder.supplier(supplierVo);
+                    }
+                    if (contract.getCustomer() != null) {
+                        CustomerVo customerVo = customerConverter.toVo(contract.getCustomer());
+                        builder.customer(customerVo);
+                    }
+                    if (contract.getAmount() != null) {
+                        builder.taxAmount(contract.getAmount().getTaxAmount());
+                        builder.totalAmountWithTax(contract.getAmount().getTotalAmountWithTax());
+                    }
+                    builder.currency(contract.getCurrency());
+                });
+        }
+
+        return builder.build();
     }
 }
 

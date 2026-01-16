@@ -10,4 +10,5 @@ public class DingProperties {
     private String clientId;
     private String clientSecret;
     private DingApprovalCode code;
+    private boolean skip;
 }

@@ -43,4 +43,6 @@ public interface MaterialScheduleRepository extends DomainRepository<MaterialSch
                 	mat.source
         """)
     List<ContractPending> listContractPending();
+
+    List<MaterialSchedule> findByReceiveFactoryIdAndStatus(@Param("receiveFactoryId") Long receiveFactoryId, @Param("status") MaterialScheduleStatus status);
 }

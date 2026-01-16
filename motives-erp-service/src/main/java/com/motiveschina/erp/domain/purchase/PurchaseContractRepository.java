@@ -16,5 +16,8 @@ public interface PurchaseContractRepository extends DomainRepository<PurchaseCon
     @NotNull
     @EntityGraph(value = PurchaseContract.GRAPH_WITH_ITEMS, type = EntityGraph.EntityGraphType.LOAD)
     Page<PurchaseContract> findAll(@Nullable Specification<PurchaseContract> spec, @NotNull Pageable pageable);
+
+    @EntityGraph(value = PurchaseContract.GRAPH_WITH_ITEMS, type = EntityGraph.EntityGraphType.LOAD)
+    java.util.Optional<PurchaseContract> findById(Long id);
 }
 

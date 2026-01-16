@@ -1,38 +1,51 @@
 package com.motiveschina.erp.domain.inventory;
 
-import com.motiveschina.erp.domain.common.material.Material;
-import com.motiveschina.erp.domain.common.partner.Factory;
-import com.motiveschina.erp.domain.common.partner.Supplier;
-import com.motiveschina.erp.domain.common.style.Style;
-import com.motiveschina.erp.domain.common.user.DingDept;
+import com.motiveschina.erp.framework.core.ErrorCode;
+import com.motiveschina.erp.framework.core.SimpleErrorCode;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
-import lombok.*;
-
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * 物料库存实体类
  */
 @Getter
-@Setter
+@Setter(AccessLevel.PROTECTED)
 @Entity
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "inventory")
-public class Inventory  {
+public class Inventory {
+
+    public static final ErrorCode CANNOT_CANCEL_NOT_EMPTY = SimpleErrorCode.of("CANNOT_CANCEL_NOT_EMPTY", "当前库存已被使用,无法退回");
+    public static final ErrorCode CANNOT_CANCEL_LOCKED = SimpleErrorCode.of("CANNOT_CANCEL_LOCKED", "存在锁定数量的库存不能退回");
+    public static final ErrorCode INSUFFICIENT_AVAILABLE_QTY = SimpleErrorCode.of("INSUFFICIENT_AVAILABLE_QTY", "可用数量不足");
+    public static final ErrorCode INVALID_CONSUME_QTY = SimpleErrorCode.of("INVALID_CONSUME_QTY", "操作数量必须大于0");
+    public static final ErrorCode INVENTORY_LOCKED =  SimpleErrorCode.of("INVENTORY_LOCKED", "库存已被锁定，无法操作");
+    public static final ErrorCode CANNOT_FORWARD_LOCKED = SimpleErrorCode.of("CANNOT_FORWARD_LOCKED", "库存已被锁定，无法结转");
+    public static final ErrorCode CANNOT_FORWARD_HAS_LOCKED_QTY = SimpleErrorCode.of("CANNOT_FORWARD_HAS_LOCKED_QTY", "存在锁定数量的库存不能结转");
+    public static final ErrorCode CANNOT_FORWARD_INVALID_STATUS = SimpleErrorCode.of("CANNOT_FORWARD_INVALID_STATUS", "只有正常状态的库存才能结转");
+    public static final ErrorCode CANNOT_FORWARD_NO_AVAILABLE_QTY = SimpleErrorCode.of("CANNOT_FORWARD_NO_AVAILABLE_QTY", "可用数量必须大于0才能结转");
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // 库存状态： 正常在库，待入库，投产中
+    @Version
+    @Column(name = "version")
+    private Long version;
+
     @Column(name = "status", nullable = false)
     @Enumerated(EnumType.STRING)
     private InventoryStatus status;
 
-    // 什么东西
+    // 怎么来的
+    @Embedded
+    private InventoryCtx ctx;
+
+    // 库存的东西是什么
     @Embedded
     private InventoryUnit unit;
 
@@ -68,27 +81,77 @@ public class Inventory  {
     @Column(name = "stock_out_time")
     private LocalDateTime stockOutTime;
 
-    // 库存锁, 表示当前库存被占用情况
-    @OneToMany(mappedBy = "inventory")
-    private List<InventoryLock> locks = new ArrayList<>();
+    public static Inventory create(InventoryCtx ctx ,InventoryUnit unit,
+                                   InventoryLocation location,
+                                   InventoryQty quantity) {
+        var inventory = new Inventory();
+        inventory.ctx = ctx;
+        inventory.unit = unit;
+        inventory.location = location;
+        inventory.quantity = quantity;
+        inventory.totalValue = unit.totalPriceOf(quantity);
+        inventory.empty = quantity.isEmpty();
+        inventory.shared = false;
+        inventory.locked = false;
+        inventory.stockInTime = LocalDateTime.now();
+        inventory.stockOutTime = null;
+        inventory.status = InventoryStatus.NORMAL;
+        return inventory;
+    }
 
+    public void validateCanCancel() {
+        AssertionUtils.must(!this.empty, CANNOT_CANCEL_NOT_EMPTY);
+        AssertionUtils.must(!this.locked, INVENTORY_LOCKED);
+        AssertionUtils.must(this.quantity.getLockedQty().compareTo(BigDecimal.ZERO) <= 0, CANNOT_CANCEL_LOCKED);
+    }
 
+    public void consumeAvailableQty(BigDecimal consumeQty) {
+        AssertionUtils.must(consumeQty != null && consumeQty.compareTo(BigDecimal.ZERO) > 0, INVALID_CONSUME_QTY);
+        AssertionUtils.must(this.quantity.getAvailableQty().compareTo(consumeQty) >= 0, INSUFFICIENT_AVAILABLE_QTY);
+        AssertionUtils.must(!this.locked, INVENTORY_LOCKED);
 
-    public static Inventory pending(InventoryUnit unit,
-                                    InventoryLocation location,
-                                    InventoryQty quantity) {
-      var inventory = new Inventory();
-      inventory.status = InventoryStatus.PENDING;
-      inventory.unit = unit;
-      inventory.location = location;
-      inventory.quantity = quantity;
-      inventory.totalValue = unit.totalPriceOf(quantity);
-      inventory.empty = quantity.isEmpty();
-      inventory.shared = false;
-      inventory.locked = false;
-      inventory.stockInTime = null;
-      inventory.stockOutTime = null;
-      return inventory;
+        var availableQty = this.quantity.getAvailableQty();
+        var lockedQty = this.quantity.getLockedQty();
+        var newAvailableQty = availableQty.subtract(consumeQty);
+        var newTotalQty = newAvailableQty.add(lockedQty);
+
+        this.quantity.setTotalQty(newTotalQty);
+        this.quantity.setAvailableQty(newAvailableQty);
+        this.totalValue = this.unit.totalPriceOf(this.quantity);
+        this.empty = newTotalQty.compareTo(BigDecimal.ZERO) <= 0;
+        this.stockOutTime = LocalDateTime.now();
+        //todo 后续需要有出入库log
+        if (this.empty && lockedQty.compareTo(BigDecimal.ZERO) <= 0) {
+            this.status = InventoryStatus.EMPTY;
+        }
+    }
+
+    public void completeInventory() {
+        AssertionUtils.must(!this.locked, CANNOT_FORWARD_LOCKED);
+        AssertionUtils.must(this.quantity.getLockedQty().compareTo(BigDecimal.ZERO) <= 0, CANNOT_FORWARD_HAS_LOCKED_QTY);
+        AssertionUtils.must(this.status == InventoryStatus.NORMAL, CANNOT_FORWARD_INVALID_STATUS);
+        AssertionUtils.must(this.quantity.getAvailableQty().compareTo(BigDecimal.ZERO) > 0, CANNOT_FORWARD_NO_AVAILABLE_QTY);
+        this.quantity = InventoryQty.resetQty();
+        this.status = InventoryStatus.EMPTY;
+        this.totalValue = this.unit.totalPriceOf(this.quantity);
+        this.empty = quantity.getTotalQty().compareTo(BigDecimal.ZERO) <= 0;
+        this.stockOutTime = LocalDateTime.now();
+
+    }
+
+    public Inventory forwardInventory(BigDecimal availableQty) {
+
+        //上游来源关联单据
+        InventoryCtx ctx = InventoryCtx.forward(this.ctx.getBulkOrderId());
+        //确认是什么东西
+        var unit = this.unit;
+        //确认在什么位置
+        var location = this.location;
+        //确认数量多少
+        var qty = InventoryQty.qty(availableQty);
+
+        return Inventory.create(ctx, unit, location, qty);
+
     }
 
 }

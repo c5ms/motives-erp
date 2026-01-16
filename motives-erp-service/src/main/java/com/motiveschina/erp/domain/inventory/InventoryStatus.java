@@ -7,9 +7,12 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum InventoryStatus implements DomainEnum {
+    /**
+     * 正常
+     */
     NORMAL,
-    PENDING,
-    PARTIAL_PENDING,
-    IN_PRODUCTION;
-
+    /**
+     * 出清
+     */
+    EMPTY;
 }

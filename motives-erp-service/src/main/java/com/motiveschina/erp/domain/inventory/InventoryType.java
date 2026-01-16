@@ -7,8 +7,19 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum InventoryType implements DomainEnum {
-    GARMENT,
-    SAMPLE,
-    MATERIAL;
 
+   // ----------物料 --------
+    //大货物料
+    BULK_MATERIAL,
+
+    //生产备料
+    PREPARATION_MATERIAL,
+
+    //生产余料
+    PRODUCTION_LEFTOVER;
+
+
+    //todo
+    // 调放样
+    // 成衣
 }

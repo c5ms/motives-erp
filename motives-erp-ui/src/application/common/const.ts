@@ -38,10 +38,12 @@ export const SystemPages = {
   material_preparation_mgr:   'material.preparation.manager',
 
   // 生产管理
+  factory_material_receipt_mgr:        'factory.material-receipt.manager',
   production_plan_mgr:         'production.plan.manager',
   production_schedule_mgr:      'production.schedule.manager',
   production_report:            'production.report',
   production_contract_mgr:      'production.contract.manager',
+  factory_material_return_mgr:        'factory.material-return.manager',
 
   // 采购管理
   material_plan_mgr:           'material.plan.manager',
@@ -51,8 +53,9 @@ export const SystemPages = {
   // 物流管理
   delivery_plan_mgr:           'delivery.plan.manager',
 
-  // 库存管理
-  inventory_mgr:               'inventory.manager',
+  // 物料库存
+  material_inventory_mgr:       'material.inventory',
+  garment_inventory_mgr:        'garment.inventory',
   material_inbound:             'material.inbound',
   material_outbound:            'material.outbound',
   garment_inbound:              'garment.inbound',
@@ -78,6 +81,6 @@ export const SystemPages = {
   business_analysis:            'business.analysis.query',
   business_report:              'business.report',
 
-  //单据审批
-  approval:              'approval',
+  // 单据审批
+  purchase_approval_mgr:        'purchase.approval.manager',
 }
