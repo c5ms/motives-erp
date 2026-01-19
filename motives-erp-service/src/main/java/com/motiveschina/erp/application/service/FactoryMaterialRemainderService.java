@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.model.dto.FactoryMaterialRemainderDto;
 import com.motiveschina.erp.application.model.query.FactoryMaterialRemainderQuery;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderFilter;
@@ -60,5 +61,50 @@ public class FactoryMaterialRemainderService {
             .map(BulkOrder::getId)
             .filter(Objects::nonNull)
             .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public List<FactoryMaterialRemainder> queryAll(FactoryMaterialRemainderQuery query) {
+        var bulkOrderIds = findBulkOrderIds(query);
+        if (bulkOrderIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        var filter = FactoryMaterialRemainderFilter.builder()
+            .factoryId(query.getFactoryId())
+            .bulkOrderIds(bulkOrderIds)
+            .status(query.getStatus())
+            .build();
+
+        return factoryMaterialRemainderRepository.query(filter);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public List<FactoryMaterialRemainder> batchUpdate(List<FactoryMaterialRemainderDto> dtos) {
+        var remainders = new java.util.ArrayList<FactoryMaterialRemainder>();
+        for (var dto : dtos) {
+            var remainder = factoryMaterialRemainderRepository.require(dto.getId());
+            if (dto.getBusinessDescription() != null) {
+                remainder.withBusinessDescription(dto.getBusinessDescription());
+            }
+            if (dto.getFactoryDescription() != null) {
+                remainder.withFactoryDescription(dto.getFactoryDescription());
+            }
+            if (dto.getActualBaseUnitQty() != null) {
+                remainder.withActualBaseUnitQty(dto.getActualBaseUnitQty());
+            }
+            if (dto.getActualPurchaseUnitQty() != null) {
+                remainder.withActualPurchaseUnitQty(dto.getActualPurchaseUnitQty());
+            }
+            remainders.add(remainder);
+        }
+        return factoryMaterialRemainderRepository.saveAll(remainders);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public List<FactoryMaterialRemainder> batchSubmit(List<Long> ids) {
+        var remainders = factoryMaterialRemainderRepository.findAllById(ids);
+        remainders.forEach(FactoryMaterialRemainder::submit);
+        return factoryMaterialRemainderRepository.saveAll(remainders);
     }
 }

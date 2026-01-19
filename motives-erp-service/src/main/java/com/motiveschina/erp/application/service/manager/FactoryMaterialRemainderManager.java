@@ -7,10 +7,13 @@ import com.motiveschina.erp.domain.production.material.FactoryMaterialRemainder;
 import com.motiveschina.erp.domain.production.material.FactoryMaterialRemainderItem;
 import com.motiveschina.erp.domain.production.material.FactoryMaterialRemainderRepository;
 import com.motiveschina.erp.domain.production.plan.ProductionSchedule;
+import com.motiveschina.erp.domain.purchase.plan.MaterialPlan;
+import com.motiveschina.erp.domain.purchase.plan.MaterialPlanRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -22,6 +25,7 @@ public class FactoryMaterialRemainderManager {
 
     private final FactoryMaterialRemainderRepository factoryMaterialRemainderRepository;
     private final InventoryRepository inventoryRepository;
+    private final MaterialPlanRepository materialPlanRepository;
 
     public void createFor(ProductionSchedule schedule) {
         var factory = schedule.getFactory();
@@ -74,6 +78,8 @@ public class FactoryMaterialRemainderManager {
                 .toList();
 
             remainder.setItems(items);
+            var materialConsumption = getMaterialConsumption(schedule.getBulkOrderId(), material.getId());
+            remainder.calculateConsumeAndRemainQty(materialConsumption);
             factoryMaterialRemainderRepository.save(remainder);
             invalidRemainders.remove(remainder);
         }
@@ -98,5 +104,27 @@ public class FactoryMaterialRemainderManager {
             return;
         }
         factoryMaterialRemainderRepository.delete(remainder);
+    }
+
+    private BigDecimal getMaterialConsumption(Long bulkOrderId, Long materialId) {
+        if (bulkOrderId == null || materialId == null) {
+            return BigDecimal.ZERO;
+        }
+        var materialPlans = materialPlanRepository.findByBulkOrderId(bulkOrderId);
+        if (materialPlans == null || materialPlans.isEmpty()) {
+            return BigDecimal.ZERO;
+        }
+        for (MaterialPlan plan : materialPlans) {
+            if (plan.getMaterial() != null && Objects.equals(plan.getMaterial().getId(), materialId)) {
+                var items = plan.getItems();
+                if (items != null && !items.isEmpty()) {
+                    var firstItem = items.get(0);
+                    if (firstItem.getMaterialConsumption() != null) {
+                        return firstItem.getMaterialConsumption();
+                    }
+                }
+            }
+        }
+        return BigDecimal.ZERO;
     }
 }

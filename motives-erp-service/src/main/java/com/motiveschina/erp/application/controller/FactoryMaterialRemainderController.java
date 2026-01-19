@@ -13,10 +13,9 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Optional;
 
 @RestController
@@ -40,5 +39,32 @@ public class FactoryMaterialRemainderController {
         var result = factoryMaterialRemainderService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements())
             .map(factoryMaterialRemainderConverter::toDto);
+    }
+
+    @Operation(summary = "查询所有（不分页）")
+    @GetMapping("factoryMaterialRemainder.queryAll")
+    public List<FactoryMaterialRemainderDto> queryAll(@ParameterObject FactoryMaterialRemainderQuery query) {
+        var result = factoryMaterialRemainderService.queryAll(query);
+        return result.stream()
+            .map(factoryMaterialRemainderConverter::toDto)
+            .toList();
+    }
+
+    @Operation(summary = "批量更新")
+    @PostMapping("factoryMaterialRemainder.batchUpdate")
+    public List<FactoryMaterialRemainderDto> batchUpdate(@RequestBody List<FactoryMaterialRemainderDto> dtos) {
+        var result = factoryMaterialRemainderService.batchUpdate(dtos);
+        return result.stream()
+            .map(factoryMaterialRemainderConverter::toDto)
+            .toList();
+    }
+
+    @Operation(summary = "批量提交")
+    @PostMapping("factoryMaterialRemainder.batchSubmit")
+    public List<FactoryMaterialRemainderDto> batchSubmit(@RequestBody List<Long> ids) {
+        var result = factoryMaterialRemainderService.batchSubmit(ids);
+        return result.stream()
+            .map(factoryMaterialRemainderConverter::toDto)
+            .toList();
     }
 }

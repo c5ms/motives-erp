@@ -37,7 +37,8 @@
           </el-table-column>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="工厂交期" prop="deliveryDate" width="100"/>
           <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="加工数量" prop="quantity" width="100"/>
-          <el-table-column v-slot="{row}" label="生产进度" min-width="380">
+          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.ProductionScheduleMaterialRemainderStatus)" align="center" label="核料状态" prop="materialRemainderStatus" width="100"/>
+          <el-table-column v-slot="{row}" label="生产进度" min-width="180">
             <div class="flex justify-center items-center space-x-1">
               <app-tag v-if="row.isCompleted" type="success">已完成</app-tag>
               <app-tag v-if="!row.isCompleted" type="primary">未完成</app-tag>
@@ -73,7 +74,6 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import FactorySelect from "@/application/view/support/select/FactorySelect.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
-import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import ProductionContractLink from "@/application/view/support/link/ProductionContractLink.vue";
@@ -81,7 +81,6 @@ import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import ProductionScheduleTracking from "@/application/view/domain/production/ProductionScheduleTracking.vue";
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
-import utils from "@/framework/util/Utils.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 

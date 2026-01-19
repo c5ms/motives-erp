@@ -49,8 +49,26 @@ public class FactoryMaterialRemainderDto {
     @Schema(description = "物料信息", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialVo material;
 
-    @Schema(description = "收料数量")
+    @Schema(description = "当前库存数量")
     private BigDecimal receiveQty;
+
+    @Schema(description = "生产使用数量")
+    private BigDecimal consumeQty;
+
+    @Schema(description = "余料数量")
+    private BigDecimal remainQty;
+
+    @Schema(description = "业务情况说明")
+    private String businessDescription;
+
+    @Schema(description = "工厂情况说明")
+    private String factoryDescription;
+
+    @Schema(description = "实际库存基本单位数量")
+    private BigDecimal actualBaseUnitQty;
+
+    @Schema(description = "实际库存采购单位数量")
+    private BigDecimal actualPurchaseUnitQty;
 
     @Schema(description = "状态")
     private FactoryMaterialRemainderStatus status;

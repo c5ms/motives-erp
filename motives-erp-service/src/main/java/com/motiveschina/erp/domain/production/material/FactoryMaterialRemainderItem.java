@@ -2,7 +2,6 @@ package com.motiveschina.erp.domain.production.material;
 
 import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.inventory.Inventory;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -31,20 +30,40 @@ public class FactoryMaterialRemainderItem extends AbstractDomainRoot {
     @JoinColumn(name = "material_id", nullable = false)
     private Material material;
 
-    @Column(name = "receive_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE, nullable = false)
-    private BigDecimal receiveQty;
-
+    @Embedded
+    private FactoryMaterialRemainderQty qty;
     public static FactoryMaterialRemainderItem create(FactoryMaterialRemainder remainder, Inventory inventory) {
         var item = new FactoryMaterialRemainderItem();
         item.factoryMaterialRemainder = remainder;
         item.inventoryId = inventory.getId();
         item.material = inventory.getUnit() != null ? inventory.getUnit().getMaterial() : null;
-        item.receiveQty = inventory.getQuantity().getTotalQty();
+        item.qty = new FactoryMaterialRemainderQty();
+        item.qty.setReceiveQty(inventory.getQuantity().getTotalQty());
         return item;
     }
 
     public GroupKey buildGroupKey() {
         return new GroupKey(material.getId());
+    }
+
+    public BigDecimal getReceiveQty() {
+        return this.qty != null ? this.qty.getReceiveQty() : null;
+    }
+
+    public BigDecimal getConsumeQty() {
+        return this.qty != null ? this.qty.getConsumeQty() : null;
+    }
+
+    public BigDecimal getRemainQty() {
+        return this.qty != null ? this.qty.getRemainQty() : null;
+    }
+
+    public BigDecimal getActualBaseUnitQty() {
+        return this.qty != null ? this.qty.getActualBaseUnitQty() : null;
+    }
+
+    public BigDecimal getActualPurchaseUnitQty() {
+        return this.qty != null ? this.qty.getActualPurchaseUnitQty() : null;
     }
 
     @Getter

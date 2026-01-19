@@ -33,4 +33,16 @@ public class FactoryMaterialRemainderItemDto {
 
     @Schema(description = "收料数量")
     private BigDecimal receiveQty;
+
+    @Schema(description = "生产使用数量")
+    private BigDecimal consumeQty;
+
+    @Schema(description = "余料数量")
+    private BigDecimal remainQty;
+
+    @Schema(description = "实际库存基本单位数量")
+    private BigDecimal actualBaseUnitQty;
+
+    @Schema(description = "实际库存采购单位数量")
+    private BigDecimal actualPurchaseUnitQty;
 }

@@ -14,6 +14,12 @@ export default interface FactoryMaterialRemainderDto {
   materialId?: number;
   material?: MaterialVo;
   receiveQty?: number;
+  consumeQty?: number;
+  remainQty?: number;
+  businessDescription?: string;
+  factoryDescription?: string;
+  actualBaseUnitQty?: number;
+  actualPurchaseUnitQty?: number;
   status?: string;
   items?: FactoryMaterialRemainderItemDto[];
   createAt?: string;

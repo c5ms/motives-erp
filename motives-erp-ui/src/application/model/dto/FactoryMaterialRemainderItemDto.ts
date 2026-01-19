@@ -7,4 +7,8 @@ export default interface FactoryMaterialRemainderItemDto {
   materialId?: number;
   material?: MaterialVo;
   receiveQty?: number;
+  consumeQty?: number;
+  remainQty?: number;
+  actualBaseUnitQty?: number;
+  actualPurchaseUnitQty?: number;
 }

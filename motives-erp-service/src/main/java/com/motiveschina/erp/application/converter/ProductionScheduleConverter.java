@@ -66,6 +66,7 @@ public class ProductionScheduleConverter {
             .contractId(schedule.getContractId())
             .contractNo(schedule.getContractNo())
             .contractStatus(schedule.getContractStatus())
+            .materialRemainderStatus(schedule.getMaterialRemainderStatus())
             .isCompleted(schedule.isCompleted())
             .items(toItemDtos(schedule.getItems()))
             .build();

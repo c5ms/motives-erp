@@ -47,6 +47,12 @@ public class FactoryMaterialRemainderConverter {
             .materialId(remainder.getMaterial() != null ? remainder.getMaterial().getId() : null)
             .material(materialConverter.toVo(remainder.getMaterial() != null ? remainder.getMaterial().getId() : null).orElse(null))
             .receiveQty(remainder.getReceiveQty())
+            .consumeQty(remainder.getConsumeQty())
+            .remainQty(remainder.getRemainQty())
+            .businessDescription(remainder.getBusinessDescription())
+            .factoryDescription(remainder.getFactoryDescription())
+            .actualBaseUnitQty(remainder.getActualBaseUnitQty())
+            .actualPurchaseUnitQty(remainder.getActualPurchaseUnitQty())
             .status(remainder.getStatus())
             .items(toItemDtos(remainder.getItems()))
             .createAt(remainder.getCreateAt())
@@ -75,6 +81,10 @@ public class FactoryMaterialRemainderConverter {
             .materialId(item.getMaterial() != null ? item.getMaterial().getId() : null)
             .material(materialConverter.toVo(item.getMaterial() != null ? item.getMaterial().getId() : null).orElse(null))
             .receiveQty(item.getReceiveQty())
+            .consumeQty(item.getConsumeQty())
+            .remainQty(item.getRemainQty())
+            .actualBaseUnitQty(item.getActualBaseUnitQty())
+            .actualPurchaseUnitQty(item.getActualPurchaseUnitQty())
             .build();
     }
 }
