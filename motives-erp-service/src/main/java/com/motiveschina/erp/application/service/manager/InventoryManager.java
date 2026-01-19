@@ -23,52 +23,52 @@ public class InventoryManager {
     private final MaterialScheduleRepository materialScheduleRepository;
 
     /**
-     * 发起工厂核料中
+     * 工厂核料
      */
-    public void initiateFactoryMaterialReturn(FactoryMaterialRemainder factoryMaterialReturn) {
-//        var inventory = inventoryRepository.findById(inventoryId)
-//            .orElseThrow(() -> new RuntimeException("库存记录不存在"));
-//
-//        inventory.consumeAvailableQty(consumeQty);
-//        inventoryRepository.save(inventory);
-    }
-
-    /**
-     * 工厂核料完成
-     */
-    public void confirmFactoryMaterialReturn(FactoryMaterialRemainder factoryMaterialReturn) {
-//        var inventory = inventoryRepository.findById(inventoryId)
-//            .orElseThrow(() -> new RuntimeException("库存记录不存在"));
-//
-//        inventory.consumeAvailableQty(consumeQty);
-//        inventoryRepository.save(inventory);
+    public void initiateFactoryMaterialRemainder(FactoryMaterialRemainder factoryMaterialRemainder) {
+        if (factoryMaterialRemainder == null || CollectionUtils.isEmpty(factoryMaterialRemainder.getItems())) {
+            return;
+        }
+        for (var item : factoryMaterialRemainder.getItems()) {
+            var inventory = inventoryRepository.require(item.getInventoryId());
+            inventory.confirmQty(item.getReceiveQty());
+            inventoryRepository.save(inventory);
+        }
     }
 
     /**
      *  工厂核料退回
      */
-    public void cancelFactoryMaterialReturn(Long inventoryId) {
-//        var inventory = inventoryRepository.findById(inventoryId)
-//            .orElseThrow(() -> new RuntimeException("库存记录不存在"));
-//        inventory.validateCanCancel();
-//        inventoryRepository.delete(inventory);
+    public void cancelFactoryMaterialRemainder(FactoryMaterialRemainder factoryMaterialRemainder) {
+        if (factoryMaterialRemainder == null || CollectionUtils.isEmpty(factoryMaterialRemainder.getItems())) {
+            return;
+        }
+        for (var item : factoryMaterialRemainder.getItems()) {
+            var inventory = inventoryRepository.require(item.getInventoryId());
+            inventory.cancelQty(item.getReceiveQty());
+            inventoryRepository.save(inventory);
+        }
     }
 
     /**
-     * 工厂物料结转
+     * 工厂核料结转
      */
-    public void forwardFactoryMaterial(Long inventoryId) {
-        var inventory = inventoryRepository.findById(inventoryId)
-            .orElseThrow(() -> new RuntimeException("库存记录不存在"));
+    public void forwardFactoryMaterial(FactoryMaterialRemainder factoryMaterialRemainder) {
+        if (factoryMaterialRemainder == null || CollectionUtils.isEmpty(factoryMaterialRemainder.getItems())) {
+            return;
+        }
 
-        BigDecimal availableQty = inventory.getQuantity().getAvailableQty();
+        for (var item : factoryMaterialRemainder.getItems()) {
+            var inventory = inventoryRepository.require(item.getInventoryId());
 
-        inventory.completeInventory();
-        inventoryRepository.save(inventory);
+            BigDecimal availableQty = inventory.getQuantity().getAvailableQty();
 
-        var newInventory = inventory.forwardInventory(availableQty);
-        inventoryRepository.save(newInventory);
+            inventory.completeInventory();
+            inventoryRepository.save(inventory);
 
+            var newInventory = inventory.forwardInventory(availableQty);
+            inventoryRepository.save(newInventory);
+        }
     }
 
     /**

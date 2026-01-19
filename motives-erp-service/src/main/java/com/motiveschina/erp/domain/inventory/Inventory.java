@@ -24,7 +24,6 @@ public class Inventory {
     public static final ErrorCode INSUFFICIENT_AVAILABLE_QTY = SimpleErrorCode.of("INSUFFICIENT_AVAILABLE_QTY", "可用数量不足");
     public static final ErrorCode INVALID_CONSUME_QTY = SimpleErrorCode.of("INVALID_CONSUME_QTY", "操作数量必须大于0");
     public static final ErrorCode INVENTORY_LOCKED =  SimpleErrorCode.of("INVENTORY_LOCKED", "库存已被锁定，无法操作");
-    public static final ErrorCode CANNOT_FORWARD_LOCKED = SimpleErrorCode.of("CANNOT_FORWARD_LOCKED", "库存已被锁定，无法结转");
     public static final ErrorCode CANNOT_FORWARD_HAS_LOCKED_QTY = SimpleErrorCode.of("CANNOT_FORWARD_HAS_LOCKED_QTY", "存在锁定数量的库存不能结转");
     public static final ErrorCode CANNOT_FORWARD_INVALID_STATUS = SimpleErrorCode.of("CANNOT_FORWARD_INVALID_STATUS", "只有正常状态的库存才能结转");
     public static final ErrorCode CANNOT_FORWARD_NO_AVAILABLE_QTY = SimpleErrorCode.of("CANNOT_FORWARD_NO_AVAILABLE_QTY", "可用数量必须大于0才能结转");
@@ -105,29 +104,8 @@ public class Inventory {
         AssertionUtils.must(this.quantity.getLockedQty().compareTo(BigDecimal.ZERO) <= 0, CANNOT_CANCEL_LOCKED);
     }
 
-    public void consumeAvailableQty(BigDecimal consumeQty) {
-        AssertionUtils.must(consumeQty != null && consumeQty.compareTo(BigDecimal.ZERO) > 0, INVALID_CONSUME_QTY);
-        AssertionUtils.must(this.quantity.getAvailableQty().compareTo(consumeQty) >= 0, INSUFFICIENT_AVAILABLE_QTY);
-        AssertionUtils.must(!this.locked, INVENTORY_LOCKED);
-
-        var availableQty = this.quantity.getAvailableQty();
-        var lockedQty = this.quantity.getLockedQty();
-        var newAvailableQty = availableQty.subtract(consumeQty);
-        var newTotalQty = newAvailableQty.add(lockedQty);
-
-        this.quantity.setTotalQty(newTotalQty);
-        this.quantity.setAvailableQty(newAvailableQty);
-        this.totalValue = this.unit.totalPriceOf(this.quantity);
-        this.empty = newTotalQty.compareTo(BigDecimal.ZERO) <= 0;
-        this.stockOutTime = LocalDateTime.now();
-        //todo 后续需要有出入库log
-        if (this.empty && lockedQty.compareTo(BigDecimal.ZERO) <= 0) {
-            this.status = InventoryStatus.EMPTY;
-        }
-    }
 
     public void completeInventory() {
-        AssertionUtils.must(!this.locked, CANNOT_FORWARD_LOCKED);
         AssertionUtils.must(this.quantity.getLockedQty().compareTo(BigDecimal.ZERO) <= 0, CANNOT_FORWARD_HAS_LOCKED_QTY);
         AssertionUtils.must(this.status == InventoryStatus.NORMAL, CANNOT_FORWARD_INVALID_STATUS);
         AssertionUtils.must(this.quantity.getAvailableQty().compareTo(BigDecimal.ZERO) > 0, CANNOT_FORWARD_NO_AVAILABLE_QTY);
@@ -140,7 +118,6 @@ public class Inventory {
     }
 
     public Inventory forwardInventory(BigDecimal availableQty) {
-
         //上游来源关联单据
         InventoryCtx ctx = InventoryCtx.forward(this.ctx.getBulkOrderId());
         //确认是什么东西
@@ -152,6 +129,104 @@ public class Inventory {
 
         return Inventory.create(ctx, unit, location, qty);
 
+    }
+
+    /**
+     * 确认库存使用(无锁定库存版)
+     */
+    public void confirmQty(BigDecimal receiveQty) {
+        AssertionUtils.must(!this.locked, INVENTORY_LOCKED);
+        AssertionUtils.must(this.quantity.getAvailableQty().compareTo(receiveQty) >= 0, INSUFFICIENT_AVAILABLE_QTY);
+
+        var availableQty = this.quantity.getAvailableQty();
+        var newAvailableQty = availableQty.subtract(receiveQty);
+
+        this.quantity.setAvailableQty(newAvailableQty);
+        this.quantity.setTotalQty(newAvailableQty);
+        this.totalValue = this.unit.totalPriceOf(this.quantity);
+        this.empty = quantity.isEmpty();
+        if (this.empty) {
+            this.status = InventoryStatus.EMPTY;
+        }
+    }
+
+    /**
+     * 库存回退(无锁定库存版)
+     */
+    public void cancelQty(BigDecimal receiveQty) {
+        AssertionUtils.must(this.status == InventoryStatus.EMPTY, "只有出清的库存单可以退回");
+        AssertionUtils.must(receiveQty != null && receiveQty.compareTo(BigDecimal.ZERO) > 0, INVALID_CONSUME_QTY);
+
+        this.quantity.setAvailableQty(receiveQty);
+        this.quantity.setTotalQty(receiveQty);
+        this.totalValue = this.unit.totalPriceOf(this.quantity);
+        this.status = InventoryStatus.NORMAL;
+        this.empty = quantity.isEmpty();
+    }
+
+    /**
+     * 锁定库存
+     */
+    public void lockAvailableQty(BigDecimal receiveQty) {
+        AssertionUtils.must(receiveQty != null && receiveQty.compareTo(BigDecimal.ZERO) > 0, INVALID_CONSUME_QTY);
+        AssertionUtils.must(!this.locked, INVENTORY_LOCKED);
+        AssertionUtils.must(this.quantity.getAvailableQty().compareTo(receiveQty) >= 0, INSUFFICIENT_AVAILABLE_QTY);
+
+        var availableQty = this.quantity.getAvailableQty();
+        var lockedQty = this.quantity.getLockedQty();
+        var newAvailableQty = availableQty.subtract(receiveQty);
+        var newLockedQty = lockedQty.add(receiveQty);
+
+        this.quantity.setAvailableQty(newAvailableQty);
+        this.quantity.setLockedQty(newLockedQty);
+        this.quantity.setTotalQty(this.quantity.getAvailableQty().add(this.quantity.getLockedQty()));
+        this.locked = true;
+    }
+
+    /**
+     * 确认库存使用(锁定库存版)
+     */
+    public void unlockConfirmQty() {
+        AssertionUtils.must(this.locked, "当前库存未发起核料,不能进行确认");
+        AssertionUtils.must(this.quantity.getLockedQty().compareTo(BigDecimal.ZERO) <= 0, "未存在库存锁定核料数量,不能进行确认");
+        var availableQty = this.quantity.getAvailableQty();
+        var newLockedQty = BigDecimal.ZERO;
+        var newAvailableQty = availableQty.add(newLockedQty);
+
+        this.quantity.setLockedQty(newLockedQty);
+        this.quantity.setAvailableQty(newAvailableQty);
+        this.quantity.setTotalQty(newAvailableQty.add(newLockedQty));
+        this.totalValue = this.unit.totalPriceOf(this.quantity);
+        this.empty = quantity.isEmpty();
+        if (newLockedQty.compareTo(BigDecimal.ZERO) <= 0) {
+            this.locked = false;
+        }
+        if (this.empty) {
+            this.status = InventoryStatus.EMPTY;
+        }
+    }
+
+    /**
+     * 库存回退(锁定库存版)
+     */
+    public void unlockCancelQty() {
+        AssertionUtils.must(this.locked, "当前库存未发起核料,不能进行退回");
+        var lockedQty = this.quantity.getLockedQty();
+        AssertionUtils.must(lockedQty.compareTo(BigDecimal.ZERO) > 0, "未存在库存锁定核料数量,不能进行退回");
+
+        var availableQty = this.quantity.getAvailableQty();
+        var newLockedQty = BigDecimal.ZERO;
+        var newAvailableQty = availableQty.add(lockedQty);
+
+        this.quantity.setLockedQty(newLockedQty);
+        this.quantity.setAvailableQty(newAvailableQty);
+        this.quantity.setTotalQty(newAvailableQty.add(newLockedQty));
+        this.totalValue = this.unit.totalPriceOf(this.quantity);
+        this.locked = false;
+        this.empty = quantity.isEmpty();
+        if (this.empty) {
+            this.status = InventoryStatus.EMPTY;
+        }
     }
 
 }
