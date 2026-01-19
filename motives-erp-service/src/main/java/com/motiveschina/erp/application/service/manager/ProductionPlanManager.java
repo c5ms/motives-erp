@@ -1,9 +1,16 @@
 package com.motiveschina.erp.application.service.manager;
 
-import com.motiveschina.erp.domain.order.BulkOrder;
-import com.motiveschina.erp.domain.order.BulkOrderItem;
-import com.motiveschina.erp.domain.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.plan.production.*;
+import com.motiveschina.erp.domain.bulk.order.BulkOrder;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.production.plan.ProductionPlan;
+import com.motiveschina.erp.domain.production.plan.ProductionPlanItem;
+import com.motiveschina.erp.domain.production.plan.ProductionPlanItemType;
+import com.motiveschina.erp.domain.production.plan.ProductionPlanRepository;
+import com.motiveschina.erp.domain.production.report.ProductionReport;
+import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
+import com.motiveschina.erp.domain.production.plan.ProductionSchedule;
+import com.motiveschina.erp.domain.production.plan.ProductionScheduleRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

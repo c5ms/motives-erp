@@ -1,7 +1,7 @@
 package com.motiveschina.erp.domain.approval;
 
 import com.google.common.collect.Lists;
-import com.motiveschina.erp.domain.order.support.DingApprovalBasicInfoConverter;
+import com.motiveschina.erp.domain.approval.support.DingApprovalBasicInfoConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.jpa.StringListConverter;
 import jakarta.persistence.*;
@@ -11,9 +11,7 @@ import lombok.experimental.FieldNameConstants;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @Entity
 @Table(name = "ding_approval")

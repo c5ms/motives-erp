@@ -1,0 +1,36 @@
+package com.motiveschina.erp.application.model.dto;
+
+import com.motiveschina.erp.application.model.vo.MaterialVo;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.math.BigDecimal;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Schema(description = "生产核料条目")
+public class FactoryMaterialRemainderItemDto {
+
+    @Schema(description = "ID")
+    private Long id;
+
+    @Schema(description = "版本号")
+    private Long version;
+
+    @Schema(description = "库存ID")
+    private Long inventoryId;
+
+    @Schema(description = "物料ID")
+    private Long materialId;
+
+    @Schema(description = "物料信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private MaterialVo material;
+
+    @Schema(description = "收料数量")
+    private BigDecimal receiveQty;
+}

@@ -1,19 +1,17 @@
 package com.motiveschina.erp.application.service;
 
-import com.motiveschina.erp.application.model.command.BudgetSaveCommand;
+import com.motiveschina.erp.domain.bulk.bom.*;
+import com.motiveschina.erp.domain.bulk.order.BulkOrder;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.application.model.dto.BulkPlanDto;
 import com.motiveschina.erp.application.model.query.BulkPlanQuery;
 import com.motiveschina.erp.application.service.manager.MaterialPlanManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
-import com.motiveschina.erp.domain.order.*;
-import com.motiveschina.erp.domain.plan.bulk.BulkMaterial;
-import com.motiveschina.erp.domain.plan.bulk.BulkPlan;
-import com.motiveschina.erp.domain.plan.bulk.BulkPlanFilter;
-import com.motiveschina.erp.domain.plan.bulk.BulkPlanRepository;
-import com.motiveschina.erp.domain.plan.material.MaterialPlan;
-import com.motiveschina.erp.domain.plan.material.MaterialPlanRepository;
-import com.motiveschina.erp.domain.plan.material.MaterialScheduleRepository;
+import com.motiveschina.erp.domain.purchase.plan.MaterialPlan;
+import com.motiveschina.erp.domain.purchase.plan.MaterialPlanRepository;
+import com.motiveschina.erp.domain.purchase.plan.MaterialScheduleRepository;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -140,34 +138,6 @@ public class BulkPlanService {
         return plan.getOrders();
     }
 
-    @Transactional(rollbackFor = Exception.class)
-    public void saveBudgets(Long planId, List<BudgetSaveCommand> commands) {
-        var plan = bulkPlanRepository.require(planId);
-        for (BudgetSaveCommand command : commands) {
-            plan.findBoundOrder(command.getBulkOrderId()).ifPresent(bulkOrder -> {
-                var budgetDto = command.getBudget();
-                var budget = BulkOrderBudget.builder()
-                    .managementFee(budgetDto.getManagementFee())
-                    .otherFee(budgetDto.getOtherFee())
-                    .processingFee(budgetDto.getProcessingFee())
-                    .shippingFee(budgetDto.getShippingFee())
-                    .unitPrice(bulkOrder.getUnitPrice())
-                    .build();
-                bulkOrder.applyBudget(budget);
-                bulkOrder.tidyState();
-                bulkOrderRepository.save(bulkOrder);
-            });
-        }
-        plan.tidyBudgetStatus();
-        bulkPlanRepository.save(plan);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public void submitBudgets(Long planId) {
-        var plan = bulkPlanRepository.require(planId);
-        plan.submitBudgets();
-        bulkPlanRepository.save(plan);
-    }
 
     @Transactional(rollbackFor = Exception.class)
     public void submitMaterials(Long planId) {
@@ -175,7 +145,7 @@ public class BulkPlanService {
 
         for (BulkMaterial material : plan.getMaterials()) {
             for (BulkOrder order : plan.getOrders()) {
-                materialPlanManager.createFor(material, order);
+                materialPlanManager.requestFor(material, order);
             }
         }
 

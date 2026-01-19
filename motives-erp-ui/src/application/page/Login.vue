@@ -19,13 +19,11 @@
 </template>
 
 <script lang="ts" setup>
-import {onMounted, ref} from 'vue'
+import {ref} from 'vue'
 import assets from '@/application/assets'
 import DingDingService from "@/application/service/DingDingService.ts";
-import {useAuthentication} from "@/application/store/AuthStore.ts";
 
 const isLoading = ref(false);
-const auth = useAuthentication()
 
 const loginByDingDing = () => {
   DingDingService.redirectToLogin()

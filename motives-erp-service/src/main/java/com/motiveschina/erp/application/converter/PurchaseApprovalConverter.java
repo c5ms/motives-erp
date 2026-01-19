@@ -6,7 +6,7 @@ import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.approval.DingApproval;
 import com.motiveschina.erp.domain.approval.DingApprovalRepository;
 import com.motiveschina.erp.domain.common.user.DingUserRepository;
-import com.motiveschina.erp.domain.purchase.PurchaseContractRepository;
+import com.motiveschina.erp.domain.purchase.contract.PurchaseContractRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;

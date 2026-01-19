@@ -38,17 +38,17 @@ export const SystemPages = {
   material_preparation_mgr:   'material.preparation.manager',
 
   // 生产管理
-  factory_material_receipt_mgr:        'factory.material-receipt.manager',
   production_plan_mgr:         'production.plan.manager',
   production_schedule_mgr:      'production.schedule.manager',
   production_report:            'production.report',
   production_contract_mgr:      'production.contract.manager',
-  factory_material_return_mgr:        'factory.material-return.manager',
 
   // 采购管理
   material_plan_mgr:           'material.plan.manager',
   material_schedule_mgr:        'material.schedule.manager',
   purchase_contract_mgr:       'purchase.contract.manager',
+  material_receipt_mgr:         'material.receipt.manager',
+  factory_material_remainder_mgr:     'factory.material-remainder.manager',
 
   // 物流管理
   delivery_plan_mgr:           'delivery.plan.manager',

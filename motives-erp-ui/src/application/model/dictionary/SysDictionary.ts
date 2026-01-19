@@ -43,10 +43,12 @@ import InventorySource from "@/application/model/enums/InventorySource.ts";
 import MaterialPreparationStatus from "@/application/model/enums/MaterialPreparationStatus.ts";
 import MaterialPreparationPurpose from "@/application/model/enums/MaterialPreparationPurpose.ts";
 import MaterialPlanPurpose from "@/application/model/enums/MaterialPlanPurpose.ts";
-import FactoryMaterialReceiptStatus from "@/application/model/enums/FactoryMaterialReceiptStatus.ts";
-import FactoryMaterialReturnStatus from "@/application/model/enums/FactoryMaterialReturnStatus.ts";
+import FactoryMaterialRemainderStatus from "@/application/model/enums/FactoryMaterialRemainderStatus.ts";
+import MaterialReceiptType from "@/application/model/enums/MaterialReceiptType.ts";
+import MaterialReceiptStatus from "@/application/model/enums/MaterialReceiptStatus.ts";
 import MaterialNature from "@/application/model/enums/MaterialNature.ts";
 import MaterialPriceStatus from "@/application/model/enums/MaterialPriceStatus.ts";
+import BulkBudgetStatus from "@/application/model/enums/BulkBudgetStatus.ts";
 
 export default {
   BizDictStatus: Dictionary.fromObject(BizDictStatus),
@@ -94,8 +96,10 @@ export default {
   InventorySource: Dictionary.fromObject(InventorySource),
   MaterialPreparationStatus: Dictionary.fromObject(MaterialPreparationStatus),
   MaterialPreparationPurpose: Dictionary.fromObject(MaterialPreparationPurpose),
-  FactoryMaterialReceiptStatus: Dictionary.fromObject(FactoryMaterialReceiptStatus),
-  FactoryMaterialReturnStatus: Dictionary.fromObject(FactoryMaterialReturnStatus),
+  FactoryMaterialRemainderStatus: Dictionary.fromObject(FactoryMaterialRemainderStatus),
+  MaterialReceiptType: Dictionary.fromObject(MaterialReceiptType),
+  MaterialReceiptStatus: Dictionary.fromObject(MaterialReceiptStatus),
   MaterialPriceStatus: Dictionary.fromObject(MaterialPriceStatus),
+  BulkBudgetStatus: Dictionary.fromObject(BulkBudgetStatus),
 };
 

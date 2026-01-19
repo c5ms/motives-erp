@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.query;
 
-import com.motiveschina.erp.domain.order.BulkBudgetStatus;
+import com.motiveschina.erp.domain.bulk.budget.BulkBudgetStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

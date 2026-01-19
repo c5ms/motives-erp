@@ -117,18 +117,6 @@ public class BulkPlanController {
         return bulkPlanConverter.toDto(plan);
     }
 
-    @Operation(summary = "保存订单预算")
-    @PostMapping("bulkPlan.saveBudgets")
-    public void saveBudgets(@Parameter(description = "执行计划ID") @RequestParam Long planId,
-                            @Valid @RequestBody List<BudgetSaveCommand> commands) {
-        bulkPlanService.saveBudgets(planId, commands);
-    }
-
-    @Operation(summary = "提交订单预算")
-    @PostMapping("bulkPlan.submitBudgets")
-    public void submitBudgets(@Parameter(description = "执行计划ID") @RequestParam Long planId) {
-        bulkPlanService.submitBudgets(planId);
-    }
 
     @Operation(summary = "提交物料需求")
     @PostMapping("bulkPlan.submitMaterials")

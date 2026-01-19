@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.vo;
 
-import com.motiveschina.erp.domain.plan.material.MaterialPlanPurpose;
-import com.motiveschina.erp.domain.plan.material.MaterialScheduleStatus;
+import com.motiveschina.erp.domain.purchase.plan.MaterialPlanPurpose;
+import com.motiveschina.erp.domain.purchase.plan.MaterialScheduleStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -42,6 +42,9 @@ public class MaterialScheduleVo {
 
     @Schema(description = "有效数量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal effectiveQty;
+
+    @Schema(description = "收货数量", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal receivedQty;
 
     @Schema(description = "采购单价")
     private BigDecimal unitPrice;

@@ -2,9 +2,9 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.BulkQuotationDto;
 import com.motiveschina.erp.application.model.dto.BulkQuotationItemDto;
-import com.motiveschina.erp.domain.order.BulkQuotation;
-import com.motiveschina.erp.domain.order.BulkQuotationItem;
-import com.motiveschina.erp.domain.order.BulkQuotationRepository;
+import com.motiveschina.erp.domain.bulk.quotation.BulkQuotation;
+import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationItem;
+import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;

@@ -13,8 +13,9 @@ import com.motiveschina.erp.application.model.dto.PurchaseContractEntryDto;
 import com.motiveschina.erp.application.model.dto.PurchaseContractReceiveFactoryDto;
 import com.motiveschina.erp.application.service.infrastructure.FileManager;
 import com.motiveschina.erp.domain.common.file.SysFile;
-import com.motiveschina.erp.domain.purchase.PurchaseContract;
-import com.motiveschina.erp.domain.purchase.PurchaseContractGenerator;
+import com.motiveschina.erp.domain.purchase.contract.PurchaseContract;
+import com.motiveschina.erp.domain.purchase.contract.PurchaseContractGenerator;
+import com.motiveschina.erp.domain.purchase.contract.PurchaseContractItemFee;
 import com.motiveschina.erp.framework.dict.DictionaryReader;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -157,7 +158,7 @@ public class DefaultPurchaseContractGenerator implements PurchaseContractGenerat
         private final BigDecimal amount;
         private final String otherFeeDesc;
 
-        public ItemFeeViewModel(com.motiveschina.erp.domain.purchase.PurchaseContractItemFee fee, DictionaryReader dictionaryReader) {
+        public ItemFeeViewModel(PurchaseContractItemFee fee, DictionaryReader dictionaryReader) {
             this.feeType = fee.getFeeType();
             this.feeTypeLabel = dictionaryReader.getLabelIfExist(SystemConstants.DICTIONARY_FEE_TYPE, fee.getFeeType());
             this.amount = fee.getAmount();

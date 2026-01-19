@@ -2,10 +2,10 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.BulkMaterialDto;
 import com.motiveschina.erp.application.service.manager.MaterialPlanManager;
+import com.motiveschina.erp.domain.bulk.bom.*;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
-import com.motiveschina.erp.domain.order.BulkOrder;
-import com.motiveschina.erp.domain.plan.bulk.*;
-import com.motiveschina.erp.domain.plan.material.MaterialScheduleRepository;
+import com.motiveschina.erp.domain.bulk.order.BulkOrder;
+import com.motiveschina.erp.domain.purchase.plan.MaterialScheduleRepository;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
@@ -14,7 +14,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.LongAdder;
@@ -145,7 +144,7 @@ public class BulkMaterialService {
         // generate requirement for the material if the plan is effective
         for (BulkOrder order : material.getPlan().getOrders()) {
             if (order.isEffective()) {
-                materialPlanManager.createFor(material, order);
+                materialPlanManager.requestFor(material, order);
             }
         }
 

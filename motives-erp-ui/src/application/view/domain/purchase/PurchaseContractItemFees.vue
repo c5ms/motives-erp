@@ -14,11 +14,11 @@
         <app-dict-render v-else :dictionary="bizDictionary.FeeType" :value="row.item.feeType"/>
       </el-table-column>
       <el-table-column v-slot="{row}" align="right" label="费用金额">
-        <inline-editor v-if="row.isEditing && canEdit" v-model="row.item.amount" :is-editing="row.isEditing" :precision="2" type="number" @change="markChanged(row)"/>
+        <rich-cell-editor v-if="row.isEditing && canEdit" v-model="row.item.amount" :is-editing="row.isEditing" :precision="2" type="number" @change="markChanged(row)"/>
         <span v-else>{{ row.item.amount != null ? utils.formatter.money(row.item.amount, {currency: currency}) : '-' }}</span>
       </el-table-column>
       <el-table-column v-slot="{row}" label="备注">
-        <inline-editor v-if="row.isEditing && canEdit" v-model="row.item.remark" :is-editing="row.isEditing" type="text" @change="markChanged(row)"/>
+        <rich-cell-editor v-if="row.isEditing && canEdit" v-model="row.item.remark" :is-editing="row.isEditing" type="text" @change="markChanged(row)"/>
         <span v-else>{{ row.item.remark || '-' }}</span>
       </el-table-column>
       <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="120">
@@ -40,7 +40,7 @@ import purchaseContractApi from "@/application/api/purchaseContractApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
-import InlineEditor from "@/application/view/common/InlineEditor.vue";
+import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 import utils from "@/framework/util/Utils.ts";
 import purchaseContractUtils from "@/application/service/PurchaseContractService.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";

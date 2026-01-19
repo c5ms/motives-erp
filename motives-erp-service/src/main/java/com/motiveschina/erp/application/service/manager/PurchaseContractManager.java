@@ -1,13 +1,9 @@
 package com.motiveschina.erp.application.service.manager;
 
 import com.motiveschina.erp.application.service.infrastructure.FileManager;
-import com.motiveschina.erp.domain.approval.*;
-import com.motiveschina.erp.domain.plan.material.MaterialSchedule;
-import com.motiveschina.erp.domain.plan.material.MaterialScheduleRepository;
-import com.motiveschina.erp.domain.plan.material.MaterialScheduleStatus;
-import com.motiveschina.erp.domain.purchase.PurchaseContract;
-import com.motiveschina.erp.domain.purchase.PurchaseContractGenerator;
-import com.motiveschina.erp.domain.purchase.PurchaseContractRepository;
+import com.motiveschina.erp.domain.purchase.contract.PurchaseContract;
+import com.motiveschina.erp.domain.purchase.contract.PurchaseContractGenerator;
+import com.motiveschina.erp.domain.purchase.contract.PurchaseContractRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-4">
     <app-panel :icon="List" title="采购条目">
-      <el-table :data="entryList" border cell-class-name="app-rich-cell" empty-text="暂无条目数据" row-key="id" show-overflow-tooltip>
+      <el-table :data="entryList" border cell-class-name="rich-cell" empty-text="暂无条目数据" row-key="id" show-overflow-tooltip>
         <el-table-column v-slot="{row}" label="订单信息" min-width="160">
           <bulk-order-cell :bulk-order="row.bulkOrder"/>
         </el-table-column>

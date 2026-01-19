@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-0.5">
+  <div :class="{'rich-cell-box':border}">
     <div class="font-semibold">
       <span>{{ props.customer?.shortName }}</span>
     </div>
@@ -18,6 +18,7 @@ import type CustomerVo from "@/application/model/vo/CustomerVo.ts";
 
 const props = defineProps<{
   customer?: CustomerVo;
+  border?: boolean;
 }>();
 </script>
 

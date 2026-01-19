@@ -1,6 +1,7 @@
 import type CustomerVo from "../vo/CustomerVo";
 import type BulkOrderDto from "./BulkOrderDto.ts";
 import type BulkBudgetMaterialDto from "./BulkBudgetMaterialDto.ts";
+import type BulkBudgetItemDto from "./BulkBudgetItemDto.ts";
 
 export default interface BulkBudgetDto {
   id?: number;
@@ -14,9 +15,8 @@ export default interface BulkBudgetDto {
   remark?: string;
   fabricFee?: number | null;
   accessoryFee?: number | null;
-  detailMode?: boolean;
   materials?: BulkBudgetMaterialDto[];
-  orders?: BulkOrderDto[];
+  items?: BulkBudgetItemDto[];
   createAt?: string;
   updateAt?: string;
 }

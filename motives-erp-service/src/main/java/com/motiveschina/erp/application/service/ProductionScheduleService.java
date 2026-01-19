@@ -3,9 +3,12 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.command.UpdateScheduleProductionInfoCommand;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionScheduleQuery;
+import com.motiveschina.erp.application.service.manager.FactoryMaterialRemainderManager;
 import com.motiveschina.erp.application.service.manager.ProductionPlanManager;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
-import com.motiveschina.erp.domain.plan.production.*;
+import com.motiveschina.erp.domain.production.plan.*;
+import com.motiveschina.erp.domain.production.report.ProductionReport;
+import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -26,6 +29,7 @@ public class ProductionScheduleService {
     private final ProductionScheduleRepository productionScheduleRepository;
     private final ProductionReportRepository productionReportRepository;
     private final ProductionPlanManager productionPlanManager;
+    private final FactoryMaterialRemainderManager factoryMaterialRemainderManager;
 
     @Transactional(readOnly = true)
     public Page<ProductionSchedule> query(ProductionScheduleQuery query, Pageable pageable) {
@@ -127,7 +131,9 @@ public class ProductionScheduleService {
     public ProductionSchedule completeProduction(Long id) {
         var schedule = productionScheduleRepository.require(id);
         schedule.completeProduction();
-        return productionScheduleRepository.save(schedule);
+        var savedSchedule = productionScheduleRepository.save(schedule);
+        factoryMaterialRemainderManager.createFor(savedSchedule);
+        return savedSchedule;
     }
 
     @Transactional(rollbackFor = Exception.class)

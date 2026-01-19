@@ -36,7 +36,7 @@ export default {
       if (!cellValue) {
         return <span>-</span>
       }
-      return (<AppDictRender dictionary={dict} value={cellValue} plain={plain}/>)
+      return (<AppDictRender dictionary={dict} value={cellValue}/>)
     }
   },
 

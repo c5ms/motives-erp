@@ -1,79 +1,78 @@
 <template>
-  <div v-loading="loading" :class="{' border border-gray-200 p-1 bg-sky-50 mt-1':border}" class="space-y-0.5 p-1">
-    <el-input v-if="editable && useQuickSelect"
-              ref="quickInputRef"
-              v-model.number="quickIdInput"
-              autofocus
-              class="mat-quick-elect"
-              placeholder="按ID定位或选择"
-              tabindex="1"
-              @blur="handleQuickSet"
-              @keyup.enter="handleQuickSet"
-              @keydown.tab="handleQuickSet">
-      <template #prefix>
-        <span class="text-gray-400 text-xs">#</span>
-      </template>
-      <template #suffix>
-        <el-button :icon="Search" link @click="showSelectWindow = true"/>
-        <el-button :icon="Clear" link @click="clear"/>
-      </template>
-    </el-input>
-    <div class="font-semibold flex w-full">
-      <div v-if="!material" class="text-gray-400 grow">
-        <span v-if="!editable" class="text-gray-400">未选择物料...</span>
-        <span v-if="editable && !useQuickSelect">请选择...</span>
-      </div>
-      <div v-if="material" class="space-x-1 w-full flex">
-          <div>#{{ material?.id }}</div>
-<!--          <div class="w-18">{{ sysDictionary.MaterialCategory.findLabel(material?.category!) }}</div>-->
-          <div class="truncate text-ellipsis grow">{{ material?.supplierMaterialNo }}</div>
-      </div>
-      <div>
-        <el-button v-if="editable && !useQuickSelect " :icon="Search" link @click="showSelectWindow = true"/>
-        <el-button v-if="editable && !useQuickSelect " :icon="Clear" link @click="clear"/>
-      </div>
-    </div>
+  <div v-loading="loading" :class="{'rich-cell-box':border}">
+    <div class="flex flex-col h-full">
 
-    <div v-if="material" class="text-xs">
-      <div :class="{['grid-cols-'+columns||1]:true}" class="grid">
-        <div v-if="showMain">
-          <div class="text-orange-500 space-x-0.5">
-            <span class="text-gray-400">价格：</span>
-            <span>{{ material?.purchasePrice }}</span>
-            <span>{{ bizDictionary.Currency.findLabel(material?.purchaseCurrency!) }}</span>
-            <span>/</span>
-            <span>{{ bizDictionary.MaterialUnit.findLabel(material?.purchaseUnit!) }}</span>
-            <span>=</span>
-            <span>{{ material?.conversionRate }}</span>
-            <span>{{ bizDictionary.MaterialUnit.findLabel(material?.baseUnit!) }}</span>
+      <div v-if="material" class="font-semibold">
+        <div class="flex w-full">
+          <div class="space-x-1 w-full flex items-center">
+            <app-dict-render :dictionary="sysDictionary.MaterialSource" :value="material?.source" plain/>
+            <div>#{{ material?.id }}</div>
+            <div class="truncate text-ellipsis grow">{{ material?.supplierMaterialNo }}</div>
+          </div>
+          <div>
+            <el-button v-if="editable && !useQuickSelect " :icon="Search" link @click="showSelectWindow = true"/>
+            <el-button v-if="editable && !useQuickSelect " :icon="Clear" link @click="clear"/>
           </div>
         </div>
-        <div v-if="showMain">
-          <span class="text-gray-400">颜色：</span>
-          <span>{{ material?.color || '-' }}</span>
-        </div>
-        <div v-if="showMain">
-          <span class="text-gray-400">规格：</span>
-          <span>{{ material?.specification || '-' }}</span>
-        </div>
-        <div v-if="showOthers">
-          <span class="text-gray-400">幅宽：</span>
-          <span>{{ material?.width }}</span>
-          <span>{{ bizDictionary.MaterialUnit.findLabel(material?.baseUnit!) }}</span>
-        </div>
-        <div v-if="showOthers">
-          <span class="text-gray-400">克重：</span>
-          <span>{{ material?.weight }}</span>
-          <span>{{ bizDictionary.MaterialUnit.findLabel(material?.baseUnit!) }}</span>
-        </div>
-        <div v-if="showMain">
-          <span class="text-gray-400">成分：</span>
-          <span>{{ material?.composition }}</span>
+        <div :class="{['grid-cols-'+columns||1]:true}" class="text-xs grid grid-flow-dense">
+          <div v-if="showMain">
+            <div class=" space-x-0.5">
+              <span class="text-gray-400">价格：</span>
+              <span>{{ material?.purchasePrice }}</span>
+              <span>{{ bizDictionary.Currency.findLabel(material?.purchaseCurrency!) }}</span>
+              <span>/</span>
+              <span>{{ bizDictionary.MaterialUnit.findLabel(material?.purchaseUnit!) }}</span>
+              <span>=</span>
+              <span>{{ material?.conversionRate }}</span>
+              <span>{{ bizDictionary.MaterialUnit.findLabel(material?.baseUnit!) }}</span>
+            </div>
+          </div>
+          <div v-if="showMain">
+            <span class="text-gray-400">颜色：</span>
+            <span>{{ material?.color || '-' }}</span>
+          </div>
+          <div v-if="showMain">
+            <span class="text-gray-400">规格：</span>
+            <span>{{ material?.specification || '-' }}</span>
+          </div>
+          <div v-if="showOthers">
+            <span class="text-gray-400">幅宽：</span>
+            <span>{{ material?.width }}</span>
+            <span>{{ bizDictionary.MaterialUnit.findLabel(material?.baseUnit!) }}</span>
+          </div>
+          <div v-if="showOthers">
+            <span class="text-gray-400">克重：</span>
+            <span>{{ material?.weight }}</span>
+            <span>{{ bizDictionary.MaterialUnit.findLabel(material?.baseUnit!) }}</span>
+          </div>
+          <div v-if="showMain">
+            <span class="text-gray-400">成分：</span>
+            <span>{{ material?.composition }}</span>
+          </div>
         </div>
       </div>
-
+      <div v-if="!material" class="text-gray-400 grow">
+        <span class="text-gray-400">未选择物料...</span>
+      </div>
+      <el-input v-if="editable && useQuickSelect"
+                ref="quickInputRef"
+                v-model.number="quickIdInput"
+                autofocus
+                class="mat-quick-elect"
+                placeholder="按ID搜索"
+                tabindex="1"
+                @blur="handleQuickSet"
+                @keyup.enter="handleQuickSet"
+                @keydown.tab="handleQuickSet">
+        <template #prefix>
+          <span class="text-gray-400 text-xs">#</span>
+        </template>
+        <template #suffix>
+          <el-button :icon="Search" link @click="showSelectWindow = true"/>
+          <el-button :icon="Clear" link @click="clear"/>
+        </template>
+      </el-input>
     </div>
-
 
     <material-select-window v-if="editable"
                             v-model="showSelectWindow"
@@ -94,6 +93,8 @@ import MaterialSelectWindow from "@/application/view/support/select/MaterialSele
 import materialApi from "@/application/api/materialApi.ts";
 import {Clear, Search} from "@icon-park/vue-next";
 import notifier from "@/framework/util/Notifier.ts";
+import sysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
 
 defineProps<{
   material?: MaterialVo | null;

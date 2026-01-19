@@ -13,7 +13,7 @@
               :data="editableItems"
               :row-class-name="getRowClass"
               border
-              cell-class-name="app-rich-cell"
+              cell-class-name="rich-cell"
 
               empty-text="暂无明细"
               @row-dblclick="(row:EditableItem<MaterialPreparationItemDto>)=>{ handleStartEdit(row)}">
@@ -34,14 +34,14 @@
         <supplier-cell :supplier="row.item.supplier"/>
       </el-table-column>
       <el-table-column v-slot="{row}" label="数量" width="150">
-        <inline-editor v-model="row.item.quantity"
+        <rich-cell-editor v-model="row.item.quantity"
                        :is-editing="row.isEditing && MaterialPreparationService.canEdit(preparation)"
                        :precision="2"
                        type="number"
                        @change="markChanged(row)"/>
       </el-table-column>
       <el-table-column v-slot="{row}" label="备注" min-width="200">
-        <inline-editor v-model="row.item.remark"
+        <rich-cell-editor v-model="row.item.remark"
                        :is-editing="row.isEditing && MaterialPreparationService.canEdit(preparation)"
                        type="textarea"
                        @change="markChanged(row)"/>
@@ -72,7 +72,7 @@ import type MaterialDto from "@/application/model/dto/MaterialDto.ts";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
-import InlineEditor from "@/application/view/common/InlineEditor.vue";
+import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 
 const props = defineProps<{

@@ -30,7 +30,7 @@ public class Customer extends AbstractDomainRoot {
     /**
      * 客户代码（核心唯一标识,由经营管理部分配）// 非空、唯一
      */
-    @Column(name = "code", nullable = false, unique = true, length = 64)
+    @Column(name = "code",  unique = true, length = 64)
     private String code;
 
     /**
@@ -42,7 +42,7 @@ public class Customer extends AbstractDomainRoot {
     /**
      * 客户名称 唯一性
      */
-    @Column(name = "name", nullable = false, length = 200)
+    @Column(name = "name",  length = 200)
     private String name;
 
     /**
@@ -54,7 +54,7 @@ public class Customer extends AbstractDomainRoot {
     /**
      * 客户简称
      */
-    @Column(name = "short_name", nullable = false, length = 100)
+    @Column(name = "short_name",  length = 100)
     private String shortName;
 
     /**

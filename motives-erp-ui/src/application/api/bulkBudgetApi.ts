@@ -5,6 +5,7 @@ import type BulkBudgetQuery from "@/application/model/query/BulkBudgetQuery.ts";
 import type BulkBudgetDto from "@/application/model/dto/BulkBudgetDto.ts";
 import type BulkBudgetMaterialDto from "@/application/model/dto/BulkBudgetMaterialDto.ts";
 import type BudgetSaveCommand from "@/application/model/command/BudgetSaveCommand";
+import type BulkBudgetItemDto from "@/application/model/dto/BulkBudgetItemDto.ts";
 
 const bulkBudgetApi = {
   query(params: BulkBudgetQuery, page: PageQuery) {
@@ -25,6 +26,10 @@ const bulkBudgetApi = {
 
   submit(id: number) {
     return http.post<BulkBudgetDto>(`bulkBudget.submit?id=${id}`)
+  },
+
+  revoke(id: number) {
+    return http.post<BulkBudgetDto>(`bulkBudget.revoke?id=${id}`)
   },
 
   saveBudgets(budgetId: number, commands: BudgetSaveCommand[]) {
@@ -53,6 +58,14 @@ const bulkBudgetApi = {
 
   deleteMaterials(materialIds: number[]) {
     return http.post(`bulkBudget.deleteMaterials`, materialIds)
+  },
+
+  listBudgetItems(budgetId: number) {
+    return http.get<BulkBudgetItemDto[]>(`bulkBudget.listBudgetItems?budgetId=${budgetId}`)
+  },
+
+  importFromBom(budgetId: number) {
+    return http.post<BulkBudgetMaterialDto[]>(`bulkBudget.importFromBom?budgetId=${budgetId}`)
   }
 };
 

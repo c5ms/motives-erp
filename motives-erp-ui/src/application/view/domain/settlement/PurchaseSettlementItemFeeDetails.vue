@@ -19,7 +19,7 @@
         <app-dict-render v-else :dictionary="SysDictionary.SettlementOrderFeeDetailType" :value="row.item.type"/>
       </el-table-column>
       <el-table-column v-slot="{row}" align="right" label="费用" width="150">
-        <inline-editor v-if="row.isEditing && canEdit" v-model="row.item.fee" :is-editing="row.isEditing" :precision="2" type="number" @change="markChanged(row)"/>
+        <rich-cell-editor v-if="row.isEditing && canEdit" v-model="row.item.fee" :is-editing="row.isEditing" :precision="2" type="number" @change="markChanged(row)"/>
         <span v-else :style="{color: row.item.type === SettlementOrderFeeDetailType.DEDUCTION.name ? 'red' : row.item.type === SettlementOrderFeeDetailType.ADDITION.name ? 'green' : 'blue'}">
           <span v-if="row.item.type === SettlementOrderFeeDetailType.DEDUCTION.name">-</span>
           <span v-else-if="row.item.type === SettlementOrderFeeDetailType.ADDITION.name">+</span>
@@ -27,7 +27,7 @@
         </span>
       </el-table-column>
       <el-table-column v-slot="{row}" label="备注" min-width="300">
-        <inline-editor v-if="row.isEditing && canEdit" v-model="row.item.remark" :is-editing="row.isEditing" type="text" @change="markChanged(row)"/>
+        <rich-cell-editor v-if="row.isEditing && canEdit" v-model="row.item.remark" :is-editing="row.isEditing" type="text" @change="markChanged(row)"/>
         <span v-else>{{ row.item.remark || '-' }}</span>
       </el-table-column>
       <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="120">
@@ -49,7 +49,7 @@ import purchaseSettlementApi from "@/application/api/purchaseSettlementApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
-import InlineEditor from "@/application/view/common/InlineEditor.vue";
+import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 import utils from "@/framework/util/Utils.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";

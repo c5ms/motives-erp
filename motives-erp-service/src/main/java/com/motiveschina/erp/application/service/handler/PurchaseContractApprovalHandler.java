@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.service.handler;
 import com.dingtalk.api.request.OapiProcessinstanceCreateRequest;
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.application.config.DingProperties;
+import com.motiveschina.erp.application.service.manager.ApprovalHandler;
 import com.motiveschina.erp.application.service.manager.MaterialPlanManager;
 import com.motiveschina.erp.application.service.manager.PurchaseContractManager;
 import com.motiveschina.erp.application.service.manager.SettlementManager;
@@ -11,10 +12,10 @@ import com.motiveschina.erp.domain.approval.DingApproval;
 import com.motiveschina.erp.domain.approval.DingApprovalResult;
 import com.motiveschina.erp.domain.approval.DingApprovalStatus;
 import com.motiveschina.erp.domain.common.user.DingUser;
-import com.motiveschina.erp.domain.plan.material.MaterialScheduleRepository;
-import com.motiveschina.erp.domain.purchase.PurchaseContract;
-import com.motiveschina.erp.domain.purchase.PurchaseContractRepository;
-import com.motiveschina.erp.domain.purchase.PurchaseContractStatus;
+import com.motiveschina.erp.domain.purchase.plan.MaterialScheduleRepository;
+import com.motiveschina.erp.domain.purchase.contract.PurchaseContract;
+import com.motiveschina.erp.domain.purchase.contract.PurchaseContractRepository;
+import com.motiveschina.erp.domain.purchase.contract.PurchaseContractStatus;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,7 +26,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.RoundingMode;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
 
@@ -87,8 +87,8 @@ public class PurchaseContractApprovalHandler implements ApprovalHandler {
         for (var entry : contract.getEntries()) {
             var materialName = entry.getMaterial() != null ?
                 (StringUtils.isNotBlank(entry.getMaterial().getInvoiceName()) ? entry.getMaterial().getInvoiceName() : entry.getMaterial().getCode()) : "";
-            var materialColor = entry.getMaterialColor() != null ? entry.getMaterialColor() : "";
-            var materialSize = entry.getMaterialSize() != null ? entry.getMaterialSize() : "";
+            var materialColor = entry.getMaterial().getColor();
+            var materialSize =  entry.getMaterial().getSpecification();
             var quantity = entry.getQuantity() != null ? entry.getQuantity().setScale(2, RoundingMode.HALF_UP).toString().toString() : "0";
             var unitPrice = entry.getUnitPrice() != null ? entry.getUnitPrice().setScale(2, RoundingMode.HALF_UP).toString() : "0.00";
             var amount = entry.getAmount() != null && entry.getAmount().getTotalAmountWithTax() != null

@@ -23,13 +23,13 @@ public class Factory extends AbstractDomainRoot {
     public final static ErrorCode DUPLICATED_FACTORY_SHORT_NAME = SimpleErrorCode.of("DUPLICATED_FACTORY_SHORT_NAME", "加工厂简称已存在");
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
 
-    @Column(name = "name", nullable = false, length = 100)
+    @Column(name = "name",  length = 100)
     private String name;// 加工厂名称
 
     @Column(name = "name_en", length = 100)
     private String nameEn;// 加工厂英文名称
 
-    @Column(name = "short_name", nullable = false, length = 100)
+    @Column(name = "short_name",  length = 100)
     private String shortName;// 加工厂简称
 
     @Column(name = "address", length = 500)

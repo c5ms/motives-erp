@@ -31,8 +31,6 @@ import java.util.Objects;
 @EntityListeners(AuditingEntityListener.class)
 public abstract class AbstractDomainRoot implements Persistable<Long>, DomainRoot {
 
-    private transient final @Transient List<DomainEvent> domainEvents = new ArrayList<>();
-
     @Id
     @Column(name = "id", unique = true, nullable = false)
     @GeneratedValue(strategy = GenerationType.IDENTITY)

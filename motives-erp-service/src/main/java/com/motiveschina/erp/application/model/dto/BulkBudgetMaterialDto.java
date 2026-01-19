@@ -9,6 +9,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Data
 @Builder
@@ -56,7 +57,28 @@ public class BulkBudgetMaterialDto {
     @Schema(description = "备注")
     private String remark;
 
-    @Schema(description = "预算金额")
+    @Schema(description = "物料分类")
+    private String type;
+
+    @Schema(description = "物料描述")
+    private String name;
+
+    @Schema(description = "单耗（每个订单单位需要的物料数量）")
+    private BigDecimal consumption;
+
+    @Schema(description = "损耗(%)")
+    private BigDecimal lossRate;
+
+    @Schema(description = "单价（物料的单价，默认从物料获取，可以修改）")
+    private BigDecimal unitPrice;
+
+    @Schema(description = "排序")
+    private Integer sortNum;
+
+    @Schema(description = "适用订单ID列表")
+    private List<Long> orderIds;
+
+    @Schema(description = "预算金额（根据单耗、单价和适用订单数量计算得出）")
     private BigDecimal amount;
 }
 

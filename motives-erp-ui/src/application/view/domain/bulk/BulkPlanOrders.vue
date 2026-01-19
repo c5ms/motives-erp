@@ -231,37 +231,7 @@ const handleUnbindOrder = async (order: BulkOrderDto) => {
   emits('orders-changed')
 }
 
-const cancelEdit = async () => {
-  if (isAnyChange.value) {
-    await Notifier.messageConfirm('您对订单预算有更改未保存，您确认要取消编辑吗？')
-  }
-  restore()
-}
 
-const saveAll = async () => {
-  try {
-    loading.startLoading()
-    const {changed} = getChangedItems()
-
-    if (changed.length === 0) {
-      merge()
-      Notifier.messageWarning('没有需要保存的更改')
-      return
-    }
-
-    const commands: BudgetSaveCommand[] = changed.map(order => ({
-      bulkOrderId: order.id!,
-      budget: order.budget!
-    }))
-    await bulkPlanApi.saveBudgets(props.plan.id!, commands)
-    Notifier.messageSuccess('保存成功')
-    await loadOrders()
-    merge()
-    emits('orders-changed')
-  } finally {
-    loading.finishLoading()
-  }
-}
 
 const handleRowDblClick = (row: EditableItem<BulkOrderDto>) => {
   if (!isBudgetEffective(row) && !BulkPlanService.isClosed(props.plan)) {
@@ -269,26 +239,6 @@ const handleRowDblClick = (row: EditableItem<BulkOrderDto>) => {
   }
 }
 
-const handleStartEditAll = () => {
-  editableOrders.forEach(order => {
-    if (!isBudgetEffective(order)) {
-      startEdit(order)
-    }
-  })
-}
-
-const submitBudgets = async () => {
-  await Notifier.messageConfirm(`请确认所有预算已填写正确，并确认是否要提交预算？`)
-  try {
-    loading.startLoading()
-    await bulkPlanApi.submitBudgets(props.plan.id!)
-    Notifier.messageSuccess('提交成功')
-    await loadOrders()
-    emits('orders-changed')
-  } finally {
-    loading.finishLoading()
-  }
-}
 
 loadOrders();
 </script>

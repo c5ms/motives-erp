@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.ProductionContractItemFeeDto;
-import com.motiveschina.erp.domain.production.ProductionContractItemFee;
+import com.motiveschina.erp.domain.production.contract.ProductionContractItemFee;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;

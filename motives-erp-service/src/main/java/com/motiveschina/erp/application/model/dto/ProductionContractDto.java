@@ -4,7 +4,7 @@ import com.motiveschina.erp.application.model.vo.ClauseVo;
 import com.motiveschina.erp.application.model.vo.CompanyProfileVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.domain.production.ProductionContractStatus;
+import com.motiveschina.erp.domain.production.contract.ProductionContractStatus;
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;

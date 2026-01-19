@@ -2,10 +2,12 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.BulkBudgetConverter;
 import com.motiveschina.erp.application.converter.BulkBudgetMaterialConverter;
+import com.motiveschina.erp.application.converter.BulkBudgetItemConverter;
 import com.motiveschina.erp.application.converter.BulkOrderConverter;
 import com.motiveschina.erp.application.model.command.BudgetSaveCommand;
 import com.motiveschina.erp.application.model.dto.BulkBudgetDto;
 import com.motiveschina.erp.application.model.dto.BulkBudgetMaterialDto;
+import com.motiveschina.erp.application.model.dto.BulkBudgetItemDto;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.query.BulkBudgetQuery;
 import com.motiveschina.erp.application.service.BulkBudgetService;
@@ -32,6 +34,7 @@ public class BulkBudgetController {
     private final BulkBudgetService bulkBudgetService;
     private final BulkBudgetConverter bulkBudgetConverter;
     private final BulkBudgetMaterialConverter bulkBudgetMaterialConverter;
+    private final BulkBudgetItemConverter bulkBudgetItemConverter;
     private final BulkOrderConverter bulkOrderConverter;
 
     @Operation(summary = "保存")
@@ -59,13 +62,20 @@ public class BulkBudgetController {
                                          @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = bulkBudgetService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements())
-            .map(bulkBudgetConverter::toDto);
+            .map(bulkBudgetConverter::toSimpleDto);
     }
 
     @Operation(summary = "提交")
     @PostMapping("bulkBudget.submit")
     public BulkBudgetDto submit(@Parameter(description = "预算ID") @RequestParam Long id) {
         var budget = bulkBudgetService.submit(id);
+        return bulkBudgetConverter.toDto(budget);
+    }
+
+    @Operation(summary = "撤销")
+    @PostMapping("bulkBudget.revoke")
+    public BulkBudgetDto revoke(@Parameter(description = "预算ID") @RequestParam Long id) {
+        var budget = bulkBudgetService.revoke(id);
         return bulkBudgetConverter.toDto(budget);
     }
 
@@ -124,6 +134,24 @@ public class BulkBudgetController {
     @PostMapping("bulkBudget.deleteMaterials")
     public void deleteMaterials(@RequestBody List<Long> materialIds) {
         bulkBudgetService.deleteMaterials(materialIds);
+    }
+
+    @Operation(summary = "列出预算明细")
+    @GetMapping("bulkBudget.listBudgetItems")
+    public List<BulkBudgetItemDto> listBudgetItems(@Parameter(description = "预算ID") @RequestParam Long budgetId) {
+        return bulkBudgetService.listBudgetItems(budgetId)
+            .stream()
+            .map(bulkBudgetItemConverter::toDto)
+            .toList();
+    }
+
+    @Operation(summary = "从BOM导入物料预算")
+    @PostMapping("bulkBudget.importFromBom")
+    public List<BulkBudgetMaterialDto> importFromBom(@Parameter(description = "预算ID") @RequestParam Long budgetId) {
+        return bulkBudgetService.importFromBom(budgetId)
+            .stream()
+            .map(bulkBudgetMaterialConverter::toDto)
+            .toList();
     }
 }
 

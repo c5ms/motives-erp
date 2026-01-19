@@ -58,6 +58,7 @@
           <span v-if="bulkOrderDetail.data.quotation">
             {{ utils.formatter.money(bulkOrderDetail.data.quotation?.unitPrice || 0, {currency: bulkOrderDetail.data.quotation?.currency}) }}
           </span>
+          <span v-else class="text-gray-400">-</span>
         </el-descriptions-item>
         <el-descriptions-item label="订单单价">
           <span v-if="bulkOrderDetail.data.unitPrice">{{ utils.formatter.money(bulkOrderDetail.data.unitPrice, {currency: bulkOrderDetail.data.currency}) }}</span>

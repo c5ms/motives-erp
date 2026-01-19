@@ -1,15 +1,17 @@
 package com.motiveschina.erp.application.converter;
 
-import com.motiveschina.erp.application.model.dto.BulkOrderBudgetDto;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.dto.BulkOrderItemDto;
 import com.motiveschina.erp.application.model.dto.BulkOrderSampleDto;
+import com.motiveschina.erp.application.model.vo.BulkBudgetVo;
 import com.motiveschina.erp.application.model.vo.BulkOrderItemVo;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.BulkPlanVo;
 import com.motiveschina.erp.application.model.vo.QuotationItemVo;
-import com.motiveschina.erp.domain.order.*;
-import com.motiveschina.erp.domain.plan.bulk.BulkPlanRepository;
+import com.motiveschina.erp.domain.bulk.budget.BulkBudgetRepository;
+import com.motiveschina.erp.domain.bulk.order.*;
+import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationRepository;
+import com.motiveschina.erp.domain.bulk.bom.BulkPlanRepository;
 import com.motiveschina.erp.domain.shared.no.No;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -20,8 +22,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import static java.util.Optional.ofNullable;
-
 @Component
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -31,6 +31,7 @@ public class BulkOrderConverter {
     private final BulkOrderItemRepository bulkOrderItemRepository;
     private final BulkQuotationRepository bulkQuotationRepository;
     private final BulkPlanRepository bulkPlanRepository;
+    private final BulkBudgetRepository bulkBudgetRepository;
     private final CustomerConverter customerConverter;
 
     public Optional<BulkOrderDto> toDto(Long id) {
@@ -48,9 +49,6 @@ public class BulkOrderConverter {
         if (bulkOrder == null) {
             return null;
         }
-        var budget = ofNullable(bulkOrder.getBudget())
-            .map(this::toBudgetDto)
-            .orElse(null);
         return BulkOrderDto.builder()
             .id(bulkOrder.getId())
             .version(bulkOrder.getVersion())
@@ -60,9 +58,14 @@ public class BulkOrderConverter {
             .styleDescription(bulkOrder.getStyleDescription())
             .customerOrderNo(bulkOrder.getCustomerOrderNo())
             .customerOrderItemNo(bulkOrder.getCustomerOrderItemNo())
-            .budget(budget)
             .quotationStatus(bulkOrder.getQuotationStatus())
             .budgetStatus(bulkOrder.getBudgetStatus())
+            .quotationCost(bulkOrder.getQuotationCost())
+            .quotationPrice(bulkOrder.getQuotationPrice())
+            .quotationGp(bulkOrder.getQuotationGp())
+            .budgetCost(bulkOrder.getBudgetCost())
+            .budgetGp(bulkOrder.getBudgetGp())
+            .bulkBudgetItemId(bulkOrder.getBulkBudgetItemId())
             .scheduleStatus(bulkOrder.getScheduleStatus())
             .unitPrice(bulkOrder.getUnitPrice())
             .deliveryDate(bulkOrder.getDeliveryDate())
@@ -75,6 +78,8 @@ public class BulkOrderConverter {
             .quotation(toQuotationItemVo(bulkOrder.getQuotationId(), bulkOrder.getQuotationItemId()))
             .bulkPlanId(bulkOrder.getBulkPlanId())
             .bulkPlan(toBulkPlanVo(bulkOrder.getBulkPlanId()))
+            .bulkBudgetId(bulkOrder.getBulkBudgetId())
+            .bulkBudget(toBulkBudgetVo(bulkOrder.getBulkBudgetId()))
             .productName(bulkOrder.getProductName())
             .currency(bulkOrder.getCurrency())
             .unit(bulkOrder.getUnit())
@@ -91,20 +96,6 @@ public class BulkOrderConverter {
             .samples(toSampleDtos(bulkOrder.getItems()))
             .createAt(bulkOrder.getCreateAt())
             .updateAt(bulkOrder.getUpdateAt())
-            .build();
-    }
-
-    public BulkOrderBudgetDto toBudgetDto(BulkOrderBudget budget) {
-        return BulkOrderBudgetDto.builder()
-            .processingFee(budget.getProcessingFee())
-            .shippingFee(budget.getShippingFee())
-            .fabricFee(budget.getFabricFee())
-            .accessoryFee(budget.getAccessoryFee())
-            .managementFee(budget.getManagementFee())
-            .otherFee(budget.getOtherFee())
-            .totalFee(budget.getTotalFee())
-            .unitPrice(budget.getUnitPrice())
-            .gp(budget.getGp())
             .build();
     }
 
@@ -209,6 +200,7 @@ public class BulkOrderConverter {
             .build();
     }
 
+
     private QuotationItemVo toQuotationItemVo(Long quotationId, Long quotationItemId) {
         if (quotationId == null || quotationItemId == null) {
             return null;
@@ -242,6 +234,18 @@ public class BulkOrderConverter {
             .map(plan -> BulkPlanVo.builder()
                 .id(plan.getId())
                 .no(plan.getNo())
+                .build())
+            .orElse(null);
+    }
+
+    private BulkBudgetVo toBulkBudgetVo(Long bulkBudgetId) {
+        if (bulkBudgetId == null) {
+            return null;
+        }
+        return bulkBudgetRepository.findById(bulkBudgetId)
+            .map(budget -> BulkBudgetVo.builder()
+                .id(budget.getId())
+                .no(budget.getNo())
                 .build())
             .orElse(null);
     }

@@ -27,9 +27,8 @@ export default interface MaterialScheduleDto {
   contract?: PurchaseContractVo;
   status?: string;
   remark?: string;
-  materialColor?: string;
-  materialSize?: string;
   receiveFactoryId?: number;
   receiveFactory?: FactoryVo;
   effectiveQty?: number;
+  receivedQty?: number;
 }

@@ -34,46 +34,15 @@
 
       <template #data>
         <el-table :data="scheduleGrid.rows"
-                  border
-                  cellClassName="app-rich-cell"
                   height="100%"
                   highlight-current-row
                   row-key="id"
                   @current-change="(selection:MaterialScheduleDto)=>current=selection">
           <el-table-column align="center" label="ID" prop="id" width="60"/>
-          <el-table-column v-slot="{row}" align="center" label="业务" width="80">
-            <div class="flex flex-col space-y-1 pt-1">
-              <app-dict-render :dictionary="sysDictionary.MaterialPlanPurpose" :value="row.purpose"/>
-              <app-dict-render :dictionary="sysDictionary.MaterialSource" :value="row.material.source"/>
-            </div>
-          </el-table-column>
-          <el-table-column v-slot="{row}" label="合同" min-width="150">
-            <purchase-contract-cell v-if="row.contract" :contract="row.contract"/>
-            <div v-else CLASS="text-gray-500">未做合同</div>
-          </el-table-column>
-          <el-table-column v-slot="{row}" label="单据" min-width="260">
-            <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder"/>
-            <material-preparation-cell v-if="row.preparation" :preparation="row.preparation"/>
-          </el-table-column>
-          <el-table-column v-slot="{row}" label="客户" min-width="200">
-            <customer-cell :customer="row.customer"/>
-          </el-table-column>
-          <el-table-column v-slot="{row}" label="物料" min-width="300">
-            <material-cell :columns="2" :material="row.material" show-main/>
-          </el-table-column>
-          <el-table-column v-slot="{row}" label="供应商" min-width="200">
-            <supplier-cell :supplier="row.supplier"/>
-          </el-table-column>
-          <el-table-column v-slot="{row}" label="收料工厂" min-width="200">
-            <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory"/>
-            <span class="text-xs text-gray-500">{{ row.deliveryDate }}</span>
-          </el-table-column>
-          <el-table-column v-slot="{row}" label="采购" width="180">
-            <div>
-              <div class="font-semibold flex items-center space-x-1">
-                <span>{{ utils.formatter.number(row.scheduleQty, {digits: 2}) || '' }}</span>
-                <span>{{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}</span>
-              </div>
+          <el-table-column v-slot="{row}" label="合同" min-width="200">
+            <div class="rich-cell-box h-17">
+              <purchase-contract-cell v-if="row.contract" :contract="row.contract"/>
+              <div v-else class="text-gray-500">未做合同</div>
               <div class="text-xs text-orange-500">
                 <span>单价：</span>
                 {{ row.unitPrice ? formatMoney(row.unitPrice, row.currency) : '' }}
@@ -88,7 +57,47 @@
               </div>
             </div>
           </el-table-column>
-          <el-table-column label="备注" prop="remark" show-overflow-tooltip/>
+          <el-table-column v-slot="{row}" label="客户" min-width="150">
+            <customer-cell :customer="row.customer" border/>
+          </el-table-column>
+          <el-table-column v-slot="{row}" label="业务" min-width="260">
+            <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
+            <material-preparation-cell v-if="row.preparation" :preparation="row.preparation" border/>
+          </el-table-column>
+          <el-table-column v-slot="{row}" label="物料" min-width="300">
+            <material-cell :columns="2" :material="row.material" show-main border/>
+          </el-table-column>
+          <el-table-column v-slot="{row}" label="收料情况" width="200">
+            <div class="rich-cell-box">
+              <div class="flex items-center space-x-1 justify-between">
+                <progress-line :total="row.scheduleQty || 0" :value="row.receivedQty || 0" warning-if-overflow/>
+              </div>
+              <div class="text-xs text-gray-500">交期：{{ row.deliveryDate }}</div>
+              <div class=" text-xs grid grid-cols-2">
+                <div class="flex items-center space-x-1">
+                  <span class="text-gray-500">采购：</span>
+                  <span class=" text-gray-800 font-semibold">
+                      {{ utils.formatter.number(row.scheduleQty, {digits: 2}) || '' }}
+                      {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
+                  </span>
+                </div>
+                <div class="flex items-center space-x-1">
+                  <span class="text-gray-500">到料：</span>
+                  <span class=" text-orange-600">
+                    {{ utils.formatter.number(row.receivedQty || 0) }}
+                     {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </el-table-column>
+          <el-table-column v-slot="{row}" label="供应商" min-width="150">
+            <supplier-cell :supplier="row.supplier" border />
+          </el-table-column>
+          <el-table-column v-slot="{row}" label="收料工厂" min-width="150">
+            <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory" border/>
+          </el-table-column>
+          <el-table-column label="备注" prop="remark" show-overflow-tooltip class-name="rich-cell"/>
           <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="80">
             <el-button :disabled="!MaterialScheduleService.canDelete(row)" :icon="Delete" type="danger" @click="handleDelete(row)"/>
           </el-table-column>
@@ -110,7 +119,6 @@ import AppPage from "@/framework/component/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import sysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import PurchaseContractCell from "@/application/view/support/cell/PurchaseContractCell.vue";
 import utils from "@/framework/util/Utils.ts";
@@ -124,9 +132,9 @@ import Notifier from "@/framework/util/Notifier.ts";
 import {ref} from "vue";
 import MaterialScheduleService from "@/application/service/MaterialScheduleService.ts";
 import MaterialPreparationCell from "@/application/view/support/cell/MaterialPreparationCell.vue";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
+import ProgressLine from "@/application/view/common/ProgressLine.vue";
 
 const scheduleGrid = useDataGrid<MaterialScheduleDto>();
 const scheduleGridParams = useDataGridParams<MaterialScheduleQuery>({});

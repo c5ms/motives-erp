@@ -36,34 +36,28 @@
       </template>
 
       <template #data>
-        <el-table :data="materialPlanGrid.rows" border cell-class-name="app-rich-cell" height="100%" highlight-current-row row-key="id">
+        <el-table :data="materialPlanGrid.rows" border height="100%" highlight-current-row row-key="id">
           <el-table-column v-slot="{row}" type="expand">
             <div class="p-4 pb-12">
               <material-schedules :plan="row" @changed="handleRefreshSchedule(row)"/>
             </div>
           </el-table-column>
           <el-table-column align="center" label="ID" prop="id" width="60"/>
-          <el-table-column v-slot="{row}" label="业务" width="70">
-            <div class="flex flex-col space-y-1">
-              <app-dict-render :dictionary="sysDictionary.MaterialPlanPurpose" :value="row.purpose"/>
-              <app-dict-render :dictionary="sysDictionary.MaterialSource" :value="row.material.source"/>
-            </div>
-          </el-table-column>
-          <el-table-column v-slot="{row}" label="单据" min-width="260">
-            <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder"/>
-            <material-preparation-cell v-if="row.preparation" :preparation="row.preparation"/>
+          <el-table-column v-slot="{row}" label="业务" min-width="260">
+            <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
+            <material-preparation-cell v-if="row.preparation" :preparation="row.preparation" border/>
           </el-table-column>
           <el-table-column v-slot="{row}" label="客户" min-width="200">
-            <customer-cell :customer="row.customer"/>
+            <customer-cell :customer="row.customer" border/>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="供应商" min-width="150">
-            <supplier-cell :supplier="row.supplier"/>
+          <el-table-column v-slot="{row}" label="供应商" min-width="200">
+            <supplier-cell :supplier="row.supplier" border />
           </el-table-column>
           <el-table-column v-slot="{row}" label="物料" min-width="300">
-            <material-cell :columns="2" :material="row.material" show-main/>
+            <material-cell :columns="2" :material="row.material" show-main border/>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="完成情况" width="300">
-            <div class="space-y-2">
+          <el-table-column v-slot="{row}" label="采购情况" width="300">
+            <div class="space-y-2 rich-cell-box">
               <div class="flex items-center space-x-1 justify-between">
                 <div>
                   <app-tag v-if="row.isCompleted" type="success">已完成</app-tag>
@@ -93,7 +87,7 @@
               </div>
             </div>
           </el-table-column>
-          <el-table-column v-slot="{row}" align="center" label="操作" width="140">
+          <el-table-column v-slot="{row}" align="center" label="操作" width="140" class-name="rich-cell">
             <el-button-group>
               <el-button :disabled="row.isCompleted" :icon="ShoppingCart" type="primary" @click="handlePurchase(row)">采购</el-button>
               <el-button :icon="Switch" disabled type="info">调拨</el-button>

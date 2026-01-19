@@ -1,6 +1,7 @@
 <template>
-  <div class="space-y-0.5">
+  <div :class="{'rich-cell-box':border}">
     <div class="font-semibold">
+      <app-tag plain>备料单</app-tag>
       <span>{{ props.preparation?.no }}</span>
     </div>
     <div class="grid grid-cols-2">
@@ -29,8 +30,11 @@ import type MaterialPreparationDto from "@/application/model/dto/MaterialPrepara
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import sysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import AppTag from "@/framework/component/AppTag.vue";
 
 const props = defineProps<{
   preparation?: MaterialPreparationDto;
+  showBizType?: boolean;
+  border?: boolean;
 }>();
 </script>

@@ -4,7 +4,6 @@ import com.motiveschina.erp.application.model.dto.PurchaseContractDto;
 import com.motiveschina.erp.application.model.dto.PurchaseContractItemFeeDto;
 import com.motiveschina.erp.application.model.dto.PurchaseContractReceiveFactoryDto;
 import com.motiveschina.erp.application.model.query.PurchaseContractQuery;
-import com.motiveschina.erp.application.service.infrastructure.FileManager;
 import com.motiveschina.erp.application.service.manager.ApprovalManager;
 import com.motiveschina.erp.application.service.manager.MaterialPlanManager;
 import com.motiveschina.erp.application.service.manager.PurchaseContractManager;
@@ -16,9 +15,9 @@ import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.common.partner.Factory;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.common.partner.SupplierRepository;
-import com.motiveschina.erp.domain.plan.material.MaterialSchedule;
-import com.motiveschina.erp.domain.plan.material.MaterialScheduleRepository;
-import com.motiveschina.erp.domain.purchase.*;
+import com.motiveschina.erp.domain.purchase.plan.MaterialSchedule;
+import com.motiveschina.erp.domain.purchase.plan.MaterialScheduleRepository;
+import com.motiveschina.erp.domain.purchase.contract.*;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -158,7 +157,7 @@ public class PurchaseContractService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public PurchaseContract review(Long id)  {
+    public PurchaseContract review(Long id) throws Exception {
         var contract = purchaseContractRepository.require(id);
         contract.review();
         approvalManager.startReview(contract);

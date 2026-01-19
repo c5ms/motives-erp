@@ -1,14 +1,14 @@
 <template>
-  <div class="space-y-0.5">
+  <div :class="{'rich-cell-box':border}">
     <div class="font-semibold space-x-2">
       <purchase-contract-link :contract-id="props.contract?.id" :contract-no="props.contract?.no!"/>
       <app-dict-render :dictionary="SysDictionary.PurchaseContractStatus" :value="props.contract?.status"/>
       <el-button :icon="Edit" link @click="handleEditContract"/>
     </div>
-    <div v-if="props.contract?.totalAmountWithTax" class="text-xs text-orange-500">
+<!--    <div v-if="props.contract?.totalAmountWithTax" class="text-xs text-orange-500">
       <span>总额：</span>
       <span>{{ formatMoney(props.contract.totalAmountWithTax) }}</span>
-    </div>
+    </div>-->
   </div>
 </template>
 
@@ -26,6 +26,7 @@ const router = useRouter();
 
 const props = defineProps<{
   contract?: PurchaseContractVo;
+  border?: boolean;
 }>();
 
 const formatMoney = (amount?: number) => {

@@ -11,18 +11,18 @@
         <span>{{ row.item.no || '-' }}</span>
       </el-table-column>
       <el-table-column v-slot="{row}" fixed="left" label="颜色" prop="item.color" width="120">
-        <inline-editor v-model="row.item.color" :is-editing="row.isEditing && BulkQuotationService.canEdit(quotation)" @change="markChanged(row)"/>
+        <rich-cell-editor v-model="row.item.color" :is-editing="row.isEditing && BulkQuotationService.canEdit(quotation)" @change="markChanged(row)"/>
       </el-table-column>
       <el-table-column v-slot="{row}" :formatter="appGridFormatter.number()" align="right" label="数量" prop="item.qty" width="80">
-        <inline-editor v-model="row.item.qty" :is-editing="row.isEditing && BulkQuotationService.canEdit(quotation)" :precision="0" type="number" @change="markChanged(row)"/>
+        <rich-cell-editor v-model="row.item.qty" :is-editing="row.isEditing && BulkQuotationService.canEdit(quotation)" :precision="0" type="number" @change="markChanged(row)"/>
       </el-table-column>
       <el-table-column v-slot="{row}" align="right" label="单件成本" prop="item.unitCost" width="90">
-        <inline-editor v-if="row.isEditing && BulkQuotationService.canEdit(quotation)" v-model="row.item.unitCost" :is-editing="row.isEditing && BulkQuotationService.canEdit(quotation)" :precision="2" type="number" @change="handleUnitCostChange(row)"/>
+        <rich-cell-editor v-if="row.isEditing && BulkQuotationService.canEdit(quotation)" v-model="row.item.unitCost" :is-editing="row.isEditing && BulkQuotationService.canEdit(quotation)" :precision="2" type="number" @change="handleUnitCostChange(row)"/>
         <span v-else-if="row.item.unitCost && row.item.currency">{{ utils.formatter.money(row.item.unitCost, {currency: row.item.currency}) }}</span>
         <span v-else>-</span>
       </el-table-column>
       <el-table-column v-slot="{row}" align="right" label="单件报价" prop="item.unitPrice" width="90">
-        <inline-editor v-if="row.isEditing && BulkQuotationService.canEdit(quotation)" v-model="row.item.unitPrice" :is-editing="row.isEditing && BulkQuotationService.canEdit(quotation)" :precision="2" type="number" @change="handleUnitPriceChange(row)"/>
+        <rich-cell-editor v-if="row.isEditing && BulkQuotationService.canEdit(quotation)" v-model="row.item.unitPrice" :is-editing="row.isEditing && BulkQuotationService.canEdit(quotation)" :precision="2" type="number" @change="handleUnitPriceChange(row)"/>
         <span v-else-if="row.item.unitPrice && row.item.currency">{{ utils.formatter.money(row.item.unitPrice, {currency: row.item.currency}) }}</span>
         <span v-else>-</span>
       </el-table-column>
@@ -42,7 +42,7 @@
         <app-dict-render v-else :dictionary="bizDictionary.Incoterms" :value="row.item.incoterms"/>
       </el-table-column>
       <el-table-column v-slot="{row}" align="left" label="备注" min-width="140" prop="item.remark">
-        <inline-editor v-model="row.item.remark" :is-editing="row.isEditing && BulkQuotationService.canEdit(quotation)" @change="markChanged(row)"/>
+        <rich-cell-editor v-model="row.item.remark" :is-editing="row.isEditing && BulkQuotationService.canEdit(quotation)" @change="markChanged(row)"/>
       </el-table-column>
       <el-table-column v-slot="{row,$index}" align="center" fixed="right" label="操作" width="160">
         <app-array-editor-state :item="row"/>
@@ -73,7 +73,7 @@ import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import utils from "@/framework/util/Utils.ts";
-import InlineEditor from "@/application/view/common/InlineEditor.vue";
+import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 
 const props = defineProps<{

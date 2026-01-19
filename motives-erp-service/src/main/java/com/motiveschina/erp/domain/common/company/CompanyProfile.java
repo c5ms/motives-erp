@@ -23,7 +23,7 @@ import lombok.Setter;
 public class CompanyProfile extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
 
-    @Column(name = "name", nullable = false, length = 200)
+    @Column(name = "name",  length = 200)
     private String name;
 
     @Column(name = "name_en", length = 200)
@@ -33,7 +33,7 @@ public class CompanyProfile extends AbstractDomainRoot {
     @Column(name = "unified_code", length = 100)
     private String unifiedCode;
 
-    @Column(name = "address", nullable = false, length = 500)
+    @Column(name = "address",  length = 500)
     private String address;
 
     @Column(name = "address_en", length = 500)
@@ -47,7 +47,7 @@ public class CompanyProfile extends AbstractDomainRoot {
     // ======== 联系信息 ========
 
     // 电话
-    @Column(name = "phone", nullable = false, length = 50)
+    @Column(name = "phone",  length = 50)
     private String phone;
 
     // 传真
@@ -55,7 +55,7 @@ public class CompanyProfile extends AbstractDomainRoot {
     private String fax;
 
     // 联系人
-    @Column(name = "contact_person", nullable = false, length = 100)
+    @Column(name = "contact_person",  length = 100)
     private String contactPerson;
 
     // 邮箱
@@ -79,7 +79,7 @@ public class CompanyProfile extends AbstractDomainRoot {
     private String bankAccount;
     // 状态
     @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false, length = 20)
+    @Column(name = "status",  length = 20)
     private CompanyProfileStatus status = CompanyProfileStatus.DRAFT;
 
     public void enable() {

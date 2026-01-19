@@ -107,11 +107,11 @@ provide('app-grid-view-config', config)
 }
 
 .app-grid__params {
-  @apply bg-gray-50 rounded-lg p-2  border border-gray-200;
+  @apply bg-gray-50 rounded p-2  border border-gray-200;
 }
 
 .app-grid__body {
-  @apply grow bg-white overflow-hidden  rounded-lg  border border-gray-200;
+  @apply grow bg-white overflow-hidden  rounded  border border-gray-200;
 }
 
 .app-grid__toolbar {

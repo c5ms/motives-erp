@@ -1,12 +1,13 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.application.model.vo.BulkBudgetVo;
 import com.motiveschina.erp.application.model.vo.BulkPlanVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.QuotationItemVo;
-import com.motiveschina.erp.domain.order.BulkOrderBudgetStatus;
-import com.motiveschina.erp.domain.order.BulkOrderScheduleStatus;
-import com.motiveschina.erp.domain.order.BulkOrderQuotationStatus;
-import com.motiveschina.erp.domain.order.BulkOrderStatus;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderBudgetStatus;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderScheduleStatus;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderQuotationStatus;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -61,9 +62,23 @@ public class BulkOrderDto {
     @Schema(description = "客户子单号")
     private String customerOrderItemNo;
 
-    @Valid
-    @Schema(description = "成衣单件预算项构成")
-    private BulkOrderBudgetDto budget;
+    @Schema(description = "报价成本")
+    private BigDecimal quotationCost;
+
+    @Schema(description = "报价单价")
+    private BigDecimal quotationPrice;
+
+    @Schema(description = "报价GP")
+    private BigDecimal quotationGp;
+
+    @Schema(description = "预算成本")
+    private BigDecimal budgetCost;
+
+    @Schema(description = "预算毛利率")
+    private BigDecimal budgetGp;
+
+    @Schema(description = "预算明细ID")
+    private Long bulkBudgetItemId;
 
     @NotNull(message = "成衣单价不能为空")
     @Schema(description = "成衣单价")
@@ -101,6 +116,12 @@ public class BulkOrderDto {
 
     @Schema(description = "大货计划信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkPlanVo bulkPlan;
+
+    @Schema(description = "大货预算ID")
+    private Long bulkBudgetId;
+
+    @Schema(description = "大货预算信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private BulkBudgetVo bulkBudget;
 
     @Size(max = 50, message = "品名长度不能超过50个字符")
     @Schema(description = "品名")

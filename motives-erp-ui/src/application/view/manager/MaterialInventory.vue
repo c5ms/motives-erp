@@ -13,7 +13,7 @@
           <app-dict-select v-model="inventoryGridParams.query.source" :dictionary="SysDictionary.InventorySource" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="物料">
-          <material-select v-model="inventoryGridParams.query.materialId" clearable placeholder="全部"/>
+          <material-select-v2 v-model="inventoryGridParams.query.materialId" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="供应商">
           <supplier-select-v2 v-model="inventoryGridParams.query.supplierId" clearable placeholder="全部"/>
@@ -44,77 +44,95 @@
       <template #data>
         <el-table :data="inventoryGrid.rows" border height="100%" highlight-current-row row-key="id">
           <el-table-column align="center" label="ID" prop="id" width="60"/>
-          <el-table-column v-slot="{row}" label="库存类型" width="100">
-            <app-dict-render :dictionary="SysDictionary.InventoryType" :value="row.type"/>
+          <el-table-column v-slot="{row}" label="库存信息" width="300">
+            <div class="rich-cell-box">
+              <div class="space-y-1 text-xs grid grid-cols-3">
+                <div class="flex items-center space-x-1">
+                  <span class="text-gray-500">状态:</span>
+                  <app-dict-render :dictionary="SysDictionary.InventoryStatus" :value="row.status" />
+                </div>
+                <div class="flex items-center space-x-1">
+                  <span class="text-gray-500">类型:</span>
+                  <app-dict-render :dictionary="SysDictionary.InventoryType" :value="row.type" />
+                </div>
+                <div class="flex items-center space-x-1">
+                  <span class="text-gray-500">来源:</span>
+                  <app-dict-render :dictionary="SysDictionary.InventorySource" :value="row.source" />
+                </div>
+                <div class="flex items-center space-x-1">
+                  <span class="text-gray-500">锁定:</span>
+                  <app-tag v-if="row.locked" type="warning" >已锁定</app-tag>
+                  <app-tag v-else type="warning" >未锁定</app-tag>
+                </div>
+                <div class="flex items-center space-x-1">
+                  <span class="text-gray-500">共享:</span>
+                  <app-tag v-if="row.shared" type="success" >共享</app-tag>
+                  <app-tag v-else type="warning">不共享</app-tag>
+                </div>
+                <div class="flex items-center space-x-1">
+                  <span class="text-gray-500">出清:</span>
+                  <app-tag v-if="row.empty" type="warning" >已出清</app-tag>
+                  <app-tag v-if="!row.empty" type="success" >未出清</app-tag>
+                </div>
+              </div>
+            </div>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="库存状态" width="100">
-            <app-dict-render :dictionary="SysDictionary.InventoryStatus" :value="row.status"/>
-          </el-table-column>
-          <el-table-column label="库存来源" width="100" v-slot="{row}">
-            <app-dict-render :dictionary="SysDictionary.InventorySource" :value="row.source"/>
-          </el-table-column>
-          <el-table-column v-slot="{row}" label="物料" min-width="200">
-            <material-cell v-if="row.material" :material="row.material" show-all/>
+          <el-table-column v-slot="{row}" label="物料" min-width="280">
+            <material-cell v-if="row.material" :material="row.material" :columns="2" show-main border/>
           </el-table-column>
           <el-table-column v-slot="{row}" label="供应商" min-width="150">
-            <supplier-cell v-if="row.supplier" :supplier="row.supplier"/>
+            <supplier-cell v-if="row.supplier" :supplier="row.supplier" border/>
           </el-table-column>
           <el-table-column v-slot="{row}" label="位置" min-width="150">
-            <div class="space-y-1">
               <div v-if="row.locationType === 'FACTORY' && row.factory">
-                <span class="text-gray-500">工厂:</span>
-                <factory-cell :factory="row.factory"/>
+                <factory-cell :factory="row.factory" show-biz-type border/>
               </div>
               <div v-if="row.locationType === 'SUPPLIER' && row.locationSupplier">
                 <span class="text-gray-500">供应商:</span>
-                <supplier-cell :supplier="row.locationSupplier"/>
+                <supplier-cell :supplier="row.locationSupplier" border/>
+            </div>
+          </el-table-column>
+          <el-table-column v-slot="{row}" label="数量信息" width="120">
+            <div class="rich-cell-box">
+              <div class="space-y-1 text-xs">
+                <div class="flex justify-between">
+                  <span class="text-gray-500">总数量:</span>
+                  <span>{{ row.totalQty }}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-500">可用数量:</span>
+                  <span>{{ row.availableQty }}</span>
+                </div>
               </div>
             </div>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="数量信息" width="200">
-            <div class="space-y-1 text-sm">
-              <div class="flex justify-between">
-                <span class="text-gray-500">总数量:</span>
-                <span>{{ row.totalQty }}</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-gray-500">可用数量:</span>
-                <span>{{ row.availableQty }}</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-gray-500">锁定数量:</span>
-                <span>{{ row.lockedQty }}</span>
+          <el-table-column v-slot="{row}" label="价值信息" width="150">
+            <div class="rich-cell-box">
+              <div class="space-y-1 text-xs">
+                <div class="flex justify-between">
+                  <span class="text-gray-500">单价:</span>
+                  <span class="text-right">{{ formatMoney(row.unitPrice) }}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-500">总价值:</span>
+                  <span class="text-right">{{ formatMoney(row.totalValue) }}</span>
+                </div>
               </div>
             </div>
           </el-table-column>
-          <el-table-column align="right" label="单价" prop="unitPrice" width="100">
-            <template #default="{row}">
-              {{ formatMoney(row.unitPrice) }}
-            </template>
-          </el-table-column>
-          <el-table-column align="right" label="总价值" prop="totalValue" width="120">
-            <template #default="{row}">
-              {{ formatMoney(row.totalValue) }}
-            </template>
-          </el-table-column>
-          <el-table-column v-slot="{row}" label="状态" width="120">
-            <div class="space-y-1">
-              <app-tag v-if="row.locked" type="warning">已锁定</app-tag>
-              <app-tag v-else type="warning" >未锁定</app-tag>
-              <app-tag v-if="row.shared" type="success">共享</app-tag>
-              <app-tag v-else type="success" >不共享</app-tag>
-              <app-tag v-if="row.empty" type="info">空</app-tag>
+          <el-table-column v-slot="{row}" label="出库入时间" width="180">
+            <div class="rich-cell-box">
+              <div class="space-y-1 text-xs">
+                <div class="flex items-center space-x-1">
+                  <span class="text-gray-500">入库:</span>
+                  <span>{{ row.stockInTime ? utils.formatter.date(row.stockInTime, SystemFormats.datetime) : '-' }}</span>
+                </div>
+                <div class="flex items-center space-x-1">
+                  <span class="text-gray-500">出库:</span>
+                  <span>{{ row.stockOutTime ? utils.formatter.date(row.stockOutTime, SystemFormats.datetime) : '-' }}</span>
+                </div>
+              </div>
             </div>
-          </el-table-column>
-          <el-table-column label="入库时间" prop="stockInTime" width="150">
-            <template #default="{row}">
-              {{ row.stockInTime ? utils.formatter.date(row.stockInTime, SystemFormats.datetime) : '' }}
-            </template>
-          </el-table-column>
-          <el-table-column label="出库时间" prop="stockOutTime" width="150">
-            <template #default="{row}">
-              {{ row.stockOutTime ? utils.formatter.date(row.stockOutTime, SystemFormats.datetime) : '' }}
-            </template>
           </el-table-column>
         </el-table>
       </template>
@@ -145,6 +163,7 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
+import MaterialSelectV2 from "@/application/view/support/select/MaterialSelectV2.vue";
 
 const inventoryGrid = useDataGrid<InventoryDto>();
 const inventoryGridParams = useDataGridParams<InventoryQuery>({});

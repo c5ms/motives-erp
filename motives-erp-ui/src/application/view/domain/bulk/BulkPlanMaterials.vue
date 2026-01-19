@@ -24,61 +24,95 @@
               :data="editableItems"
               :row-class-name="getRowClass"
               border
-              cell-class-name="app-rich-cell"
+              cell-class-name="rich-cell"
               empty-text="暂无物料项目"
               height="100%"
               @row-dblclick="(row:EditableItem<BulkMaterialDto>)=>{ handleStartEdit(row)}">
-      <el-table-column v-slot="{row}" :formatter="appGridFormatter.onEmpty('新')" fixed="left" label="#" prop="item.id" width="60">
-        <span> {{ row.item.id }}</span>
-      </el-table-column>
-      <el-table-column v-slot="{row}" align="center" fixed="left" label="类型" width="50">
-        <div class="h-18 line-clamp-3">
-          <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="row.item.category" plain/>
+      <el-table-column v-slot="{row}" fixed="left" label="条目" width="150">
+        <div class="rich-cell-box h-32">
+          <div class="space-y-1 divide-y divide-gray-100">
+            <div class="text-xs space-x-1 pb-0.5 divide-x divide-gray-100">
+              <span>编号 </span>
+              <span>{{ row.item.id }}</span>
+            </div>
+            <div class="grid grid-cols-2">
+              <div class="text-xs space-x-1 pb-0.5  divide-x divide-gray-100">
+                <span>类型</span>
+                <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="row.item.category" plain/>
+              </div>
+              <div class="text-xs space-x-1 pb-0.5  divide-x divide-gray-100">
+                <span>操作</span>
+                <app-array-editor-state :item="row"/>
+              </div>
+            </div>
+            <div class="text-xs space-x-1 flex items-center pb-0.5  divide-x divide-gray-100">
+              <span>状态</span>
+              <div class="space-x-1 grow">
+                <app-dict-render :dictionary="SysDictionary.BulkMaterialStatus" :value="row.item.status"/>
+                <app-dict-render :dictionary="SysDictionary.BulkMaterialProgress" :value="row.item.progress"/>
+              </div>
+            </div>
+            <div v-if="!BulkPlanService.isClosed(props.plan)" class="border-gray-200 justify-between">
+              <el-button-group>
+                <el-button :disabled="!BulkMaterialService.canSubmit(row.item) || isAnyEditing" type="success" @click="handleConfirmMaterial(row)">提交</el-button>
+                <el-button :disabled="!BulkMaterialService.canRevoke(row.item) || isAnyEditing" type="warning" @click="handleRevokeMaterial(row)">撤销</el-button>
+                <el-button :disabled="!BulkMaterialService.canDelete(row.item) || isAnyEditing" type="danger" @click="handleDeleteMaterial(row)">删除</el-button>
+              </el-button-group>
+            </div>
+          </div>
         </div>
       </el-table-column>
       <el-table-column v-slot="{row}" fixed="left" label="部位">
-        <inline-editor v-model="row.item.part" :is-editing="row.isEditing " :rows="5" border class="h-[11em]" type="textarea" @change="markChanged(row)"/>
+        <div class="rich-cell-box h-32">
+          <rich-cell-editor type="textarea" v-model="row.item.part" :is-editing="row.isEditing" @change="markChanged(row)"/>
+        </div>
       </el-table-column>
-      <el-table-column v-slot="{row}" fixed="left" label="描述" width="200">
-        <el-descriptions :column="2" border label-width="4em">
-          <el-descriptions-item :span="2" label="描述">
-            <inline-editor v-model="row.item.name" :is-editing="row.isEditing" @change="markChanged(row)"/>
-          </el-descriptions-item>
-          <el-descriptions-item :span="2" label="状态">
-            <div class="space-x-1">
-              <app-dict-render :dictionary="SysDictionary.BulkMaterialStatus" :value="row.item.status"/>
-              <app-dict-render :dictionary="SysDictionary.BulkMaterialProgress" :value="row.item.progress"/>
+      <el-table-column v-slot="{row}" fixed="left" label="描述" width="180">
+        <div class="rich-cell-box h-32 space-y-1 divide-y divide-gray-100">
+          <div class="flex space-x-1">
+            <div class="w-10 text-gray-500">描述</div>
+            <div class="grow">
+              <rich-cell-editor v-model="row.item.name" :is-editing="row.isEditing" @change="markChanged(row)"/>
             </div>
-          </el-descriptions-item>
-          <el-descriptions-item :span="2" label="配置">
-            <div class="grid grid-cols-2">
+          </div>
+          <div class="flex space-x-1">
+            <div class="w-10 text-gray-500">配置</div>
+            <div class="grow">
               <el-checkbox v-model="row.item.isSkuBased" :disabled="!row.isEditing" @change="markChanged(row)">分用料</el-checkbox>
               <el-checkbox v-if="props.plan.isConsumptionSeparated" v-model="row.item.isConsumptionSeparated" :disabled="!row.isEditing" @change="markChanged(row)">分用量</el-checkbox>
             </div>
-          </el-descriptions-item>
-          <el-descriptions-item label="损耗">
-            <inline-editor v-model="row.item.lossRate" :is-editing="row.isEditing" suffix="%" type="number" @change="markChanged(row)"/>
-          </el-descriptions-item>
-        </el-descriptions>
+          </div>
+          <div class="flex space-x-1">
+            <div class="w-10 text-gray-500">损耗</div>
+            <div class="grow">
+              <rich-cell-editor v-model="row.item.lossRate" :is-editing="row.isEditing" suffix="%" type="number" @change="markChanged(row)"/>
+            </div>
+          </div>
+        </div>
       </el-table-column>
       <el-table-column v-slot="{row}" label="单耗" width="140">
-        <el-descriptions :column="1" border label-width="4em">
-          <el-descriptions-item label="技术">
-            <inline-editor v-model="row.item.consumption"
-                           :disabled="row.item.isConsumptionSeparated"
-                           :is-editing="row.isEditing "
-                           :suffix="BizDictionary.MaterialUnit.findLabel(row.item.material?.baseUnit)!"
-                           type="number"
-                           @change="markChanged(row)">
-            </inline-editor>
-          </el-descriptions-item>
-          <el-descriptions-item label="采购">
-            todo
-          </el-descriptions-item>
-          <el-descriptions-item label="大货">
-            todo
-          </el-descriptions-item>
-        </el-descriptions>
+        <div class="rich-cell-box h-32 space-y-1 divide-y divide-gray-100">
+          <div class="flex space-x-1">
+            <div class="w-16 text-gray-500">技术单耗</div>
+            <div class="grow">
+              <rich-cell-editor v-model="row.item.consumption"
+                             :disabled="row.item.isConsumptionSeparated"
+                             :is-editing="row.isEditing "
+                             :suffix="BizDictionary.MaterialUnit.findLabel(row.item.material?.baseUnit)!"
+                             type="number"
+                             @change="markChanged(row)"/>
+            </div>
+          </div>
+          <div class="flex space-x-1">
+            <div class="w-16 text-gray-500">采购单耗</div>
+            TODO
+          </div>
+          <div class="flex space-x-1">
+            <div class="w-16 text-gray-500">大货单耗</div>
+            TODO
+          </div>
+
+        </div>
       </el-table-column>
       <el-table-column v-slot="{row}" label="物料" width="200">
         <material-cell v-if="!row.item.isSkuBased"
@@ -87,7 +121,7 @@
                        :filterCategory="row.item.category"
                        :use-quick-select="row.isEditing"
                        border
-                       class="h-[11em] bg-sky-100 p-1 border border-gray-200"
+                       class="h-32 bg-sky-50!"
                        show-main
                        @select="(mat: MaterialDto|null)=>handleSelectMat( row,mat)"/>
       </el-table-column>
@@ -107,7 +141,7 @@
                          :material="getSkuConfig(row,sku)?.material"
                          :use-quick-select="row.item.isSkuBased &&  row.isEditing"
                          border
-                         class="h-[11em] bg-sky-100 p-1 border border-gray-200"
+                         class="h-32 bg-sky-50!"
                          show-main
                          @select="(mat: MaterialDto|null)=>handleSkuConfigChange( row,sku,mat)"/>
         </template>
@@ -120,31 +154,22 @@
           </div>
         </template>
         <template #default="{row}">
-          <inline-editor :display="readConfigConsumption(row, size.size)"
+          <rich-cell-editor :display="readConfigConsumption(row, size.size)"
                          :is-editing="row.isEditing && row.item.isConsumptionSeparated && props.plan.isConsumptionSeparated"
                          :precision="2"
                          border
-                         class="h-[11em] bg-sky-100 p-1 border border-gray-200"
+                         class="h-32 bg-sky-100 p-1 border border-gray-200"
                          type="number"
                          @input="(value)=>handleConfigConsumption(row,value as number,size.size)"/>
         </template>
       </el-table-column>
-      <el-table-column v-if="!BulkPlanService.isClosed(props.plan)" v-slot="{row}" align="center" fixed="right" label="操作" width="120">
-        <app-array-editor-state :item="row"/>
-        <div>&nbsp;</div>
-        <el-button-group>
-          <el-button v-if="!isAnyEditing && BulkMaterialService.canSubmit(row.item)" :disabled="!BulkMaterialService.canSubmit(row.item)" :icon="CheckOne" :loading="loading.isLoading" type="success" @click="handleConfirmMaterial(row)"/>
-          <el-button v-if="!isAnyEditing && BulkMaterialService.canRevoke(row.item)" :disabled="!BulkMaterialService.canRevoke(row.item)" :icon="CloseOne" :loading="loading.isLoading" type="warning" @click="handleRevokeMaterial(row)"/>
-          <el-button :disabled="!BulkMaterialService.canDelete(row.item)" :icon="Delete" type="danger" @click="handleDeleteMaterial(row)"/>
-        </el-button-group>
-      </el-table-column>
+
     </el-table>
   </app-panel>
 </template>
 
 <script lang="ts" setup>
-import {Back, CheckOne, CloseOne, Delete, ImportAndExport, List, Plus, Save} from "@icon-park/vue-next";
-import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
+import {Back, CheckOne, ImportAndExport, List, Plus, Save} from "@icon-park/vue-next";
 import type BulkPlanDto from "@/application/model/dto/BulkPlanDto.ts";
 import type BulkMaterialDto from "@/application/model/dto/BulkMaterialDto.ts";
 import bulkMaterialApi from "@/application/api/bulkMaterialApi.ts";
@@ -156,7 +181,7 @@ import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type MaterialDto from "@/application/model/dto/MaterialDto.ts";
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
-import InlineEditor from "@/application/view/common/InlineEditor.vue";
+import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 import BulkMaterialService from "@/application/service/BulkMaterialService.ts";
 import BulkMaterialAcquireType from "@/application/model/enums/BulkMaterialAcquireType.ts";
 import BulkMaterialProgress from "@/application/model/enums/BulkMaterialProgress.ts";

@@ -2,9 +2,9 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.*;
-import com.motiveschina.erp.domain.plan.bulk.BulkMaterial;
-import com.motiveschina.erp.domain.plan.bulk.BulkPlan;
-import com.motiveschina.erp.domain.plan.bulk.BulkPlanRepository;
+import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
+import com.motiveschina.erp.domain.bulk.bom.BulkPlan;
+import com.motiveschina.erp.domain.bulk.bom.BulkPlanRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
