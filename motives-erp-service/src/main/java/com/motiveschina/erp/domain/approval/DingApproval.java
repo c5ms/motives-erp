@@ -65,11 +65,26 @@ public class DingApproval extends AbstractDomainRoot {
     private String originatorDeptName;
 
     /**
-     * 流程执行用户ID列表
+     * 全流程用户ID列表
      */
-    @Column(name = "executor_user_ids", columnDefinition = "json")
+    @Column(name = "all_executed_user_ids", columnDefinition = "json")
     @Convert(converter = StringListConverter.class)
-    private List<String> executorUserIds = new ArrayList<>();
+    private List<String> allExecutedUserIds = new ArrayList<>();
+
+    /**
+     * 已处理流程用户ID列表
+     */
+    @Column(name = "executed_user_ids", columnDefinition = "json")
+    @Convert(converter = StringListConverter.class)
+    private List<String> executedUserIds = new ArrayList<>();
+
+
+    /**
+     * 等待处理流程用户ID列表
+     */
+    @Column(name = "wait_executor_user_ids", columnDefinition = "json")
+    @Convert(converter = StringListConverter.class)
+    private List<String> waitExecutorUserIds = new ArrayList<>();
 
     /**
      * 状态

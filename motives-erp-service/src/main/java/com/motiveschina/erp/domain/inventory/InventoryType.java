@@ -18,8 +18,6 @@ public enum InventoryType implements DomainEnum {
     //生产余料
     PRODUCTION_LEFTOVER;
 
-
     //todo
-    // 调放样
-    // 成衣
+    // 调放样 、成衣
 }

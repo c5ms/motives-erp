@@ -39,7 +39,7 @@
                 class="top-menu-bar-dropdown-item-icon"
                 @click.stop="handleOpenMenuInNewTab(menu)"
                 title="在新标签页中打开">
-                <app-icon :icon="Share" size="0.9em" />
+                <app-icon :icon="Share" size="0.9em"/>
               </el-button>
             </div>
           </div>
@@ -52,42 +52,35 @@
     <div class="top-menu-bar-body">
       <div class="top-menu-bar-view-container">
         <div class="top-menu-bar-view-header">
-          <div class="flex justify-between items-center w-full px-2">
+          <div class="flex justify-between items-center  px-1 py-1">
             <div class="flex items-center">
-              <div class="flex items-center rounded-md py-1.5">
-                <div class="flex items-center space-x-1 px-2 py-1 rounded hover:bg-blue-50 cursor-pointer transition-colors duration-150 bg-stone-100 mr-2" @click="handleBack">
-                  <app-icon size="1em" :icon="Back" class="text-blue-600"/>
-                  <span class="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors duration-150">返回</span>
-                </div>
+              <el-button link @click="handleBack">
+                <app-icon :icon="Back" class="text-blue-600"/>
+                <span class="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors duration-150">返回</span>
+              </el-button>
 
-                <div class="flex items-center space-x-1 px-2 py-1 rounded hover:bg-blue-50 cursor-pointer transition-colors duration-150 bg-stone-100">
-                  <app-icon size="1.1em" :icon="route.meta['icon'] || Home" class="text-blue-600"/>
-                  <span class="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors duration-150">{{ route.meta['group'] || '首页' }}</span>
-                </div>
+              <el-button link>
+                <app-icon :icon="route.meta['icon'] || Home" class="text-blue-600"/>
+                <span class="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors duration-150">{{ route.meta['group'] || '首页' }}</span>
+              </el-button>
 
-                <div v-if="route.meta['group']" class="flex items-center mx-1">
-                  <app-icon size="0.9em" :icon="Right" class="text-gray-400"/>
-                </div>
-
-                <div v-if="route.meta['group'] && route.meta['title']" class="flex items-center space-x-1 px-2 py-1 rounded hover:bg-blue-50 cursor-pointer transition-colors duration-150 bg-stone-100">
-                  <app-icon size="1.1em" :icon="Folder" class="text-blue-500"/>
-                  <span class="text-sm font-medium text-gray-900 hover:text-blue-600 transition-colors duration-150">{{ route.meta['title'] }}</span>
-                </div>
+              <div v-if="route.meta['group']" class="flex items-center ">
+                <app-icon :icon="Right" class="text-gray-400"/>
               </div>
+
+              <el-button v-if="route.meta['group'] && route.meta['title']" link>
+                <app-icon :icon="Folder" class="text-blue-500"/>
+                <span class="text-sm font-medium text-gray-900 hover:text-blue-600 transition-colors duration-150">{{ route.meta['title'] }}</span>
+              </el-button>
             </div>
+            <div class="flex items-center">
+              <el-button @click="handleOpenInNewTab" title="在浏览器新标签页中打开" link>
+                <app-icon  :icon="openInNewTab" class="group-hover:scale-110 transition-transform duration-200"/>
+              </el-button>
 
-            <div class="flex items-center space-x-1">
-              <div class="flex items-center rounded-lg px-2 py-1">
-                <button @click="handleOpenInNewTab" title="在浏览器新标签页中打开" class="p-2 rounded-md hover:bg-blue-50 text-gray-600 hover:text-blue-600 transition-all duration-200 group">
-                  <app-icon size="1.2em" :icon="openInNewTab" class="group-hover:scale-110 transition-transform duration-200"/>
-                </button>
-
-                <div class="w-px h-6 bg-gray-200 mx-1"></div>
-
-                <button @click="handleRefresh" title="刷新" class="p-2 rounded-md hover:bg-blue-50 text-gray-600 hover:text-blue-600 transition-all duration-200 group" :class="{'animate-spin': isRefreshing}">
-                  <app-icon size="1.2em" :icon="Refresh" class="group-hover:scale-110 transition-transform duration-200"/>
-                </button>
-              </div>
+              <el-button @click="handleRefresh" title="刷新" link :class="{'animate-spin': isRefreshing}">
+                <app-icon  :icon="Refresh" class="group-hover:scale-110 transition-transform duration-200"/>
+              </el-button>
             </div>
           </div>
         </div>
@@ -133,7 +126,7 @@ const handleGroupEnter = (index: number) => {
     clearTimeout(timer);
     closeTimers.delete(index);
   }
-  
+
   // 清除其他组的定时器（切换菜单组时）
   closeTimers.forEach((timer, key) => {
     if (key !== index) {
@@ -141,7 +134,7 @@ const handleGroupEnter = (index: number) => {
       closeTimers.delete(key);
     }
   });
-  
+
   // 立即显示当前菜单组
   hoveredGroupIndex.value = index;
 };
@@ -152,7 +145,7 @@ const handleGroupLeave = (index: number) => {
   if (existingTimer) {
     clearTimeout(existingTimer);
   }
-  
+
   // 设置延迟关闭定时器
   const timer = setTimeout(() => {
     // 只有当当前悬停的组仍然是这个组时才关闭
@@ -161,7 +154,7 @@ const handleGroupLeave = (index: number) => {
     }
     closeTimers.delete(index);
   }, 300); // 增加到300ms延迟，给用户更多时间移动鼠标
-  
+
   closeTimers.set(index, timer);
 };
 
@@ -197,16 +190,16 @@ const handleBack = () => {
 
 const handleOpenMenuInNewTab = (menu: Menu) => {
   if (menu.isDeveloping) return;
-  
+
   let url = '';
   if (menu.name && router.hasRoute(menu.name)) {
     // 使用路由名称构建 URL
-    const route = router.resolve({ name: menu.name });
+    const route = router.resolve({name: menu.name});
     url = route.href;
   } else if (menu.path) {
     url = menu.path;
   }
-  
+
   if (url) {
     // 如果是相对路径，转换为绝对路径
     if (url.startsWith('/')) {
@@ -261,6 +254,7 @@ const formatGroupLabel = (label: string | undefined): string => {
   @apply min-w-54 py-1 z-50;
   margin-top: 2px; /* 移除间隙，让菜单组和下拉菜单紧密连接 */
   /* 添加一个小的向上延伸区域，确保鼠标移动时不会触发 mouseleave */
+
   &::before {
     content: '';
     @apply absolute -top-1 left-0 right-0 h-1;
@@ -296,10 +290,6 @@ const formatGroupLabel = (label: string | undefined): string => {
 .top-menu-bar-view-container {
   @apply flex flex-col h-full overflow-hidden bg-white;
 
-  &.is-full {
-    @apply absolute left-0 top-0 w-full h-full bg-gray-50 z-10;
-    animation: top-menu-bar-view-zoomIn 150ms;
-  }
 }
 
 @keyframes top-menu-bar-view-zoomIn {
@@ -309,7 +299,7 @@ const formatGroupLabel = (label: string | undefined): string => {
 }
 
 .top-menu-bar-view-header {
-  @apply relative items-center h-10 text-sm flex  border-gray-200 overflow-hidden bg-gray-200 border-b border-b-gray-300;
+  @apply relative items-center  overflow-hidden bg-gray-200 border-b border-b-gray-300 shadow-lg;
 }
 
 .top-menu-bar-view-content {

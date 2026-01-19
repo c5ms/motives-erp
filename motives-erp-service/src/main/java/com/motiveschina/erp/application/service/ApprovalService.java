@@ -15,6 +15,7 @@ import com.motiveschina.erp.domain.approval.DingApprovalField;
 import com.motiveschina.erp.domain.approval.DingApprovalFilter;
 import com.motiveschina.erp.domain.approval.DingApprovalOperation;
 import com.motiveschina.erp.domain.approval.DingApprovalOperationType;
+import com.motiveschina.erp.domain.approval.DingApprovalTabType;
 import com.motiveschina.erp.domain.approval.DingApprovalTask;
 import com.motiveschina.erp.domain.approval.DingApprovalRepository;
 import com.motiveschina.erp.domain.common.user.DingDeptRepository;
@@ -28,7 +29,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.sql.Timestamp;
 import java.util.*;
 
@@ -51,14 +51,26 @@ public class ApprovalService {
             .processInstanceId(query.getProcessInstanceId())
             .title(query.getTitle())
             .status(query.getStatus())
-            .originatorUserId(query.getOriginatorUserId())
             .processCode(dingProperties.getCode().getPurchase())
             .businessId(query.getBusinessId())
             .contractNo(query.getContractNo());
 
         if (!SecurityUtils.isAnonymous()) {
             DingUser user = (DingUser) ServiceUtils.getCurrentUser();
-            filterBuilder.executorUserId(user.getUserId());
+            String currentUserId = user.getUserId();
+
+            DingApprovalTabType tabType = query.getTabType();
+            if (DingApprovalTabType.ALL == tabType) {
+                filterBuilder.allExecutedUserIds(currentUserId);
+            }else if (DingApprovalTabType.PENDING == tabType) {
+                filterBuilder.waitExecutorUserIds(currentUserId);
+            }else if (DingApprovalTabType.PROCESSED == tabType) {
+                filterBuilder.executedUserIds(currentUserId);
+            } else if (DingApprovalTabType.MY_INITIATED == tabType) {
+                filterBuilder.originatorUserId(currentUserId);
+            }else if (DingApprovalTabType.CC_TO_ME == tabType) {
+                filterBuilder.ccUserId(currentUserId);
+            }
         }
 
         return dingApprovalRepository.query(filterBuilder.build(), pageable);
@@ -98,6 +110,7 @@ public class ApprovalService {
                 if (StringUtils.isNotBlank(task.getUserId())) {
                     dingUserRepository.findByUserId(task.getUserId())
                         .ifPresent(dingUser -> {
+                            dto.setDingUserId(dingUser.getId());
                             dto.setUserName(dingUser.getName());
                             dto.setAvatar(dingUser.getAvatar());
                             if (dingUser.getDeptId() > 0) {

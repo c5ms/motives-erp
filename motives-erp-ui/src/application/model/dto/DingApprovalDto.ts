@@ -14,5 +14,7 @@ export default interface DingApprovalDto {
   createAt?: string;
   finishTime?: string;
   updateAt?: string;
+  waitExecutorUserIds?: string[];
+  waitExecutorUserNames?: string[];
 }
 

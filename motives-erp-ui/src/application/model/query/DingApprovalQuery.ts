@@ -5,5 +5,7 @@ export default interface DingApprovalQuery {
   originatorUserId?: string;
   businessId?: string;
   contractNo?: string;
+  ccUserId?: string;
+  tabType?: string;
 }
 

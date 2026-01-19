@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.query;
 
+import com.motiveschina.erp.domain.approval.DingApprovalTabType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -27,5 +28,11 @@ public class DingApprovalQuery {
 
     @Schema(description = "合同号")
     private String contractNo;
+
+    @Schema(description = "抄送人ID")
+    private String ccUserId;
+
+    @Schema(description = "页面标签页类型")
+    private DingApprovalTabType tabType;
 }
 

@@ -54,7 +54,7 @@
             </div>
             <div v-if="!BulkPlanService.isClosed(props.plan)" class="border-gray-200 justify-between">
               <el-button-group>
-                <el-button :disabled="!BulkMaterialService.canSubmit(row.item) || isAnyEditing" type="success" @click="handleConfirmMaterial(row)">提交</el-button>
+                <el-button :disabled="!BulkMaterialService.canSubmit(row.item) || isAnyEditing" type="success" @click="handleConfirmMaterial(row)">确认</el-button>
                 <el-button :disabled="!BulkMaterialService.canRevoke(row.item) || isAnyEditing" type="warning" @click="handleRevokeMaterial(row)">撤销</el-button>
                 <el-button :disabled="!BulkMaterialService.canDelete(row.item) || isAnyEditing" type="danger" @click="handleDeleteMaterial(row)">删除</el-button>
               </el-button-group>
@@ -123,6 +123,7 @@
                        border
                        class="h-32 bg-sky-50!"
                        show-main
+                       show-id
                        @select="(mat: MaterialDto|null)=>handleSelectMat( row,mat)"/>
       </el-table-column>
       <el-table-column v-for="(sku) in props.plan.skus" :key="sku.code" :label="sku.code" width="160">
@@ -143,6 +144,7 @@
                          border
                          class="h-32 bg-sky-50!"
                          show-main
+                         show-id
                          @select="(mat: MaterialDto|null)=>handleSkuConfigChange( row,sku,mat)"/>
         </template>
       </el-table-column>

@@ -5,15 +5,19 @@ import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.approval.DingApproval;
 import com.motiveschina.erp.domain.approval.DingApprovalRepository;
+import com.motiveschina.erp.domain.common.user.DingUser;
 import com.motiveschina.erp.domain.common.user.DingUserRepository;
 import com.motiveschina.erp.domain.purchase.contract.PurchaseContractRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -67,7 +71,16 @@ public class PurchaseApprovalConverter {
             .fieldMap(fieldMap)
             .createAt(dingApproval.getCreateAt())
             .finishTime(dingApproval.getFinishTime())
-            .updateAt(dingApproval.getUpdateAt());
+            .updateAt(dingApproval.getUpdateAt())
+            .waitExecutorUserIds(dingApproval.getWaitExecutorUserIds() != null ? new ArrayList<>(dingApproval.getWaitExecutorUserIds()) : null);
+
+        if (dingApproval.getWaitExecutorUserIds() != null && !dingApproval.getWaitExecutorUserIds().isEmpty()) {
+            List<String> waitExecutorUserNames = dingUserRepository.findByUserIdIn(dingApproval.getWaitExecutorUserIds())
+                .stream()
+                .map(DingUser::getName)
+                .collect(Collectors.toList());
+            builder.waitExecutorUserNames(waitExecutorUserNames);
+        }
 
         if (dingApproval.getBasicInfo() != null && dingApproval.getBasicInfo().getId() != null) {
             purchaseContractRepository.findById(dingApproval.getBasicInfo().getId())
