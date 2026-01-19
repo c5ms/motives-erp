@@ -13,6 +13,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.List;
 
 @Slf4j
 @Component
@@ -25,29 +26,34 @@ public class InventoryManager {
     /**
      * 工厂核料
      */
-    public void initiateFactoryMaterialRemainder(FactoryMaterialRemainder factoryMaterialRemainder) {
-        if (factoryMaterialRemainder == null || CollectionUtils.isEmpty(factoryMaterialRemainder.getItems())) {
+    public void initiateFactoryMaterialRemainders(List<FactoryMaterialRemainder> factoryMaterialRemainders) {
+        if (CollectionUtils.isEmpty(factoryMaterialRemainders)) {
             return;
         }
-        for (var item : factoryMaterialRemainder.getItems()) {
-            var inventory = inventoryRepository.require(item.getInventoryId());
-            inventory.confirmQty(item.getReceiveQty());
-            inventoryRepository.save(inventory);
-        }
+        factoryMaterialRemainders.forEach(factoryMaterialRemainder -> {
+            for (var item : factoryMaterialRemainder.getItems()) {
+                var inventory = inventoryRepository.require(item.getInventoryId());
+                inventory.confirmQty(item.getReceiveQty().subtract(item.getActualBaseUnitQty()));
+                inventoryRepository.save(inventory);
+            }
+        });
     }
 
     /**
      *  工厂核料退回
      */
-    public void cancelFactoryMaterialRemainder(FactoryMaterialRemainder factoryMaterialRemainder) {
-        if (factoryMaterialRemainder == null || CollectionUtils.isEmpty(factoryMaterialRemainder.getItems())) {
+    public void cancelFactoryMaterialRemainder(List<FactoryMaterialRemainder> factoryMaterialRemainders) {
+        if (CollectionUtils.isEmpty(factoryMaterialRemainders)) {
             return;
         }
-        for (var item : factoryMaterialRemainder.getItems()) {
-            var inventory = inventoryRepository.require(item.getInventoryId());
-            inventory.cancelQty(item.getReceiveQty());
-            inventoryRepository.save(inventory);
-        }
+        factoryMaterialRemainders.forEach(factoryMaterialRemainder -> {
+            for (var item : factoryMaterialRemainder.getItems()) {
+                var inventory = inventoryRepository.require(item.getInventoryId());
+                inventory.cancelQty(item.getReceiveQty().subtract(item.getActualBaseUnitQty()));
+                inventoryRepository.save(inventory);
+            }
+        });
+
     }
 
     /**

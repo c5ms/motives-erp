@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.FactoryMaterialRemainderDto;
 import com.motiveschina.erp.application.model.query.FactoryMaterialRemainderQuery;
+import com.motiveschina.erp.application.service.manager.InventoryManager;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderFilter;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
@@ -26,6 +27,7 @@ public class FactoryMaterialRemainderService {
 
     private final FactoryMaterialRemainderRepository factoryMaterialRemainderRepository;
     private final BulkOrderRepository bulkOrderRepository;
+    private final InventoryManager inventoryManager;
 
     @Transactional(readOnly = true)
     public Page<FactoryMaterialRemainder> query(FactoryMaterialRemainderQuery query, Pageable pageable) {
@@ -105,6 +107,7 @@ public class FactoryMaterialRemainderService {
     public List<FactoryMaterialRemainder> batchSubmit(List<Long> ids) {
         var remainders = factoryMaterialRemainderRepository.findAllById(ids);
         remainders.forEach(FactoryMaterialRemainder::submit);
+        inventoryManager.initiateFactoryMaterialRemainders(remainders);
         return factoryMaterialRemainderRepository.saveAll(remainders);
     }
 }
