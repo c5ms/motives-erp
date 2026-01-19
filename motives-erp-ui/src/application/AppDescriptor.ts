@@ -118,7 +118,7 @@ export default createApplication({
     },
 
     {
-      label: "物料库存",
+      label: "库存",
       icon: markRaw(Warehousing),
       children: [
         {label: "物料库存", name: SystemPages.material_inventory_mgr, path: "/MaterialInventory", component: MaterialInventory},
