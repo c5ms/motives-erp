@@ -5,7 +5,7 @@ import com.motiveschina.erp.application.model.query.MaterialScheduleQuery;
 import com.motiveschina.erp.application.service.manager.MaterialPlanManager;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
-import com.motiveschina.erp.domain.plan.material.*;
+import com.motiveschina.erp.domain.purchase.plan.*;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -73,6 +73,5 @@ public class MaterialScheduleService {
     public List<MaterialSchedule> listByPlanId(Long planId) {
         return materialScheduleRepository.findByPlanId(planId);
     }
-
 
 }

@@ -6,8 +6,8 @@ import com.motiveschina.erp.application.model.command.SettlementOrderFeeDetailsC
 import com.motiveschina.erp.application.model.command.SettlementOrderItemsCommand;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
 import com.motiveschina.erp.domain.financial.*;
-import com.motiveschina.erp.domain.purchase.PurchaseContractItemFee;
-import com.motiveschina.erp.domain.purchase.PurchaseContractRepository;
+import com.motiveschina.erp.domain.purchase.contract.PurchaseContractItemFee;
+import com.motiveschina.erp.domain.purchase.contract.PurchaseContractRepository;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;

@@ -77,6 +77,9 @@ public class SupplierConverter {
             .isOversea(supplier.getIsOversea())
             .paymentMethod(supplier.getPaymentMethod())
             .swiftCode(supplier.getSwiftCode())
+            .bankName(supplier.getBankName())
+            .bankAccount(supplier.getBankAccount())
+            .bankAddress(supplier.getBankAddress())
             .status(supplier.getStatus())
             .contacts(contactDtos)
             .build();

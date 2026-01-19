@@ -4,10 +4,10 @@ import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleItemDto;
 import com.motiveschina.erp.application.model.vo.ProductionScheduleVo;
-import com.motiveschina.erp.domain.plan.production.ProductionSchedule;
-import com.motiveschina.erp.domain.plan.production.ProductionScheduleItem;
-import com.motiveschina.erp.domain.plan.production.ProductionScheduleRepository;
-import com.motiveschina.erp.domain.plan.production.ProductionReportRepository;
+import com.motiveschina.erp.domain.production.plan.ProductionSchedule;
+import com.motiveschina.erp.domain.production.plan.ProductionScheduleItem;
+import com.motiveschina.erp.domain.production.plan.ProductionScheduleRepository;
+import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -66,6 +66,7 @@ public class ProductionScheduleConverter {
             .contractId(schedule.getContractId())
             .contractNo(schedule.getContractNo())
             .contractStatus(schedule.getContractStatus())
+            .isCompleted(schedule.isCompleted())
             .items(toItemDtos(schedule.getItems()))
             .build();
     }

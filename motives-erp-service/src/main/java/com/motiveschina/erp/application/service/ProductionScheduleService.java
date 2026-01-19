@@ -3,9 +3,12 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.command.UpdateScheduleProductionInfoCommand;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionScheduleQuery;
+import com.motiveschina.erp.application.service.manager.FactoryMaterialRemainderManager;
 import com.motiveschina.erp.application.service.manager.ProductionPlanManager;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
-import com.motiveschina.erp.domain.plan.production.*;
+import com.motiveschina.erp.domain.production.plan.*;
+import com.motiveschina.erp.domain.production.report.ProductionReport;
+import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -26,6 +29,7 @@ public class ProductionScheduleService {
     private final ProductionScheduleRepository productionScheduleRepository;
     private final ProductionReportRepository productionReportRepository;
     private final ProductionPlanManager productionPlanManager;
+    private final FactoryMaterialRemainderManager factoryMaterialRemainderManager;
 
     @Transactional(readOnly = true)
     public Page<ProductionSchedule> query(ProductionScheduleQuery query, Pageable pageable) {
@@ -43,6 +47,12 @@ public class ProductionScheduleService {
     public ProductionSchedule saveSchedule(Long planId, ProductionScheduleDto dto) {
         var plan = productionPlanRepository.require(planId);
         var factory = factoryRepository.require(dto.getFactoryId());
+
+        var isNew = dto.getId() == null;
+        if (isNew) {
+            var existingSchedules = productionScheduleRepository.findByPlanIdAndFactoryId(planId, factory.getId());
+            AssertionUtils.must(existingSchedules.isEmpty(), "该生产计划下已存在该工厂的排产记录，不能重复创建");
+        }
 
         var schedule = Optional.ofNullable(dto.getId())
             .flatMap(productionScheduleRepository::findById)
@@ -114,6 +124,22 @@ public class ProductionScheduleService {
         if (command.getSecondWeekCapacity() != null) {
             schedule.withSecondWeekCapacity(command.getSecondWeekCapacity());
         }
+        return productionScheduleRepository.save(schedule);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionSchedule completeProduction(Long id) {
+        var schedule = productionScheduleRepository.require(id);
+        schedule.completeProduction();
+        var savedSchedule = productionScheduleRepository.save(schedule);
+        factoryMaterialRemainderManager.createFor(savedSchedule);
+        return savedSchedule;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionSchedule pendingProduction(Long id) {
+        var schedule = productionScheduleRepository.require(id);
+        schedule.pendingProduction();
         return productionScheduleRepository.save(schedule);
     }
 

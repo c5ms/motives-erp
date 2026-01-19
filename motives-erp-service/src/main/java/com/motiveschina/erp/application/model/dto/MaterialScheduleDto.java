@@ -7,8 +7,8 @@ import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.application.model.vo.MaterialPreparationVo;
 import com.motiveschina.erp.application.model.vo.PurchaseContractVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
-import com.motiveschina.erp.domain.plan.material.MaterialPlanPurpose;
-import com.motiveschina.erp.domain.plan.material.MaterialScheduleStatus;
+import com.motiveschina.erp.domain.purchase.plan.MaterialPlanPurpose;
+import com.motiveschina.erp.domain.purchase.plan.MaterialScheduleStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -60,6 +60,9 @@ public class MaterialScheduleDto {
 
     @Schema(description = "有效数量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal effectiveQty;
+
+    @Schema(description = "收料数量", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal receivedQty;
 
     @Schema(description = "采购单价")
     private BigDecimal unitPrice;

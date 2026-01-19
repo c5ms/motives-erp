@@ -14,6 +14,13 @@ export default interface BulkBudgetMaterialDto {
   weight?: number;
   unit?: string;
   remark?: string;
+  type?: string;
+  name?: string;
+  consumption?: number;
+  lossRate?: number;
+  unitPrice?: number;
+  sortNum?: number;
+  orderIds?: number[];
   amount?: number;
 }
 

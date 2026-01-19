@@ -3,7 +3,6 @@ package com.motiveschina.erp.domain.inventory;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import lombok.*;
-
 import java.math.BigDecimal;
 
 @Getter
@@ -20,20 +19,22 @@ public class InventoryQty {
     @Column(name = "available_qty", nullable = false)
     private BigDecimal availableQty = BigDecimal.ZERO;
 
-    // 在途数量，表示未来某个时间点可能会存在的数量
-    @Column(name = "pending_qty", nullable = false)
-    private BigDecimal pendingQty = BigDecimal.ZERO;
-
     // 锁定数量，锁定数量不能超过总数量，
-    // 比如：如果业务人员申请一批库存调拨到其他订单生产计划上，则这部分库存被锁定，不能被其他订单使用，当对应的调拨单执行结束之后，这部分库存被出库
     @Column(name = "locked_qty", nullable = false)
     private BigDecimal lockedQty = BigDecimal.ZERO;
 
-    public static InventoryQty pending(BigDecimal pendingQty) {
+    public static InventoryQty qty(BigDecimal qty) {
         var inventoryQty = new InventoryQty();
-        inventoryQty.setPendingQty(pendingQty);
+        inventoryQty.setTotalQty(qty);
+        inventoryQty.setAvailableQty(qty);
+        inventoryQty.setLockedQty(BigDecimal.ZERO);
+        return inventoryQty;
+    }
+
+    public static InventoryQty resetQty() {
+        var inventoryQty = new InventoryQty();
+        inventoryQty.setTotalQty(BigDecimal.ZERO);
         inventoryQty.setAvailableQty(BigDecimal.ZERO);
-        inventoryQty.setTotalQty(pendingQty);
         inventoryQty.setLockedQty(BigDecimal.ZERO);
         return inventoryQty;
     }
@@ -41,4 +42,5 @@ public class InventoryQty {
     public boolean isEmpty() {
         return BigDecimal.ZERO.equals(this.totalQty);
     }
+
 }

@@ -25,7 +25,7 @@
         <span class="text-orange-600">{{ row.item.schedule.unitPrice ? utils.formatter.number(row.item.schedule.unitPrice, row.item.schedule.currency) : '待定' }}</span>
       </el-table-column>
       <el-table-column v-slot="{row}" align="right" label="合同单价" width="80">
-        <inline-editor v-if="row.isEditing && permissions.edit()" v-model="row.item.unitPrice" :is-editing="row.isEditing && permissions.edit()" :precision="2" type="number" @change="handleUnitPriceChange(row)"/>
+        <rich-cell-editor v-if="row.isEditing && permissions.edit()" v-model="row.item.unitPrice" :is-editing="row.isEditing && permissions.edit()" :precision="2" type="number" @change="handleUnitPriceChange(row)"/>
         <span v-else-if="row.item.unitPrice != null && props.paymentCurrency">{{ utils.formatter.money(row.item.unitPrice, {currency: props.paymentCurrency}) }}</span>
         <span v-else-if="row.item.unitPrice != null">{{ utils.formatter.number(row.item.unitPrice, {digits: 2}) }}</span>
         <span v-else>-</span>
@@ -125,7 +125,7 @@ import ProductionContractStatus from "@/application/model/enums/ProductionContra
 import utils from "@/framework/util/Utils.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
-import InlineEditor from "@/application/view/common/InlineEditor.vue";
+import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 import ProductionContractItemFees from "@/application/view/domain/production/ProductionContractItemFees.vue";
 
 const props = defineProps<{

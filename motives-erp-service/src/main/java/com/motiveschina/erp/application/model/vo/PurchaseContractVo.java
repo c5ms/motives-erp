@@ -1,14 +1,25 @@
 package com.motiveschina.erp.application.model.vo;
 
-import com.motiveschina.erp.domain.purchase.PurchaseContractStatus;
+import com.motiveschina.erp.application.model.dto.PurchaseContractEntryDto;
+import com.motiveschina.erp.application.model.dto.PurchaseContractItemDto;
+import com.motiveschina.erp.application.model.dto.PurchaseContractReceiveFactoryDto;
+import com.motiveschina.erp.application.model.dto.SysFileDto;
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.domain.common.material.MaterialSource;
+import com.motiveschina.erp.domain.purchase.contract.PurchaseContractSettlementStatus;
+import com.motiveschina.erp.domain.purchase.contract.PurchaseContractStatus;
+import com.motiveschina.erp.domain.purchase.plan.MaterialPlanPurpose;
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @Builder
@@ -20,13 +31,79 @@ public class PurchaseContractVo {
     @Schema(description = "ID")
     private Long id;
 
+    @Schema(description = "版本号")
+    private Long version;
+
     @Schema(description = "合同编号")
     private No no;
 
-    @Schema(description = "合同状态")
+    @Schema(description = "供应商ID")
+    private Long supplierId;
+
+    @Schema(description = "客户ID")
+    private Long customerId;
+
+    @Schema(description = "合同文件ID")
+    private Long contractFileId;
+
+    @Schema(description = "状态")
     private PurchaseContractStatus status;
+
+    @Schema(description = "结算状态", accessMode = Schema.AccessMode.READ_ONLY)
+    private PurchaseContractSettlementStatus settlementStatus;
+
+    @Schema(description = "公司抬头ID")
+    private Long companyProfileId;
+
+    @Schema(description = "合同条款ID")
+    private Long clauseId;
+
+    @Schema(description = "签约地点")
+    private String signingPlace;
+
+    @Schema(description = "付款方式")
+    private String paymentMethod;
+
+    @Schema(description = "税率")
+    private BigDecimal taxRate;
+
+    @Schema(description = "币种")
+    private String currency;
+
+    @Schema(description = "物料类别")
+    private MaterialCategory materialCategory;
+
+    @Schema(description = "物料类型")
+    private MaterialSource materialSource;
+
+    @Schema(description = "采购目的")
+    private MaterialPlanPurpose purpose;
+
+    @Schema(description = "合同账期")
+    private String contractTerm;
+
+    @Schema(description = "价格条款")
+    private String incoterms;
+
+    @Schema(description = "对色光源")
+    private String lightSource;
 
     @Schema(description = "含税总金额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal totalAmountWithTax;
+
+    @Schema(description = "不含税总金额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal totalAmount;
+
+    @Schema(description = "税额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal taxAmount;
+
+    @Schema(description = "附加费用金额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal extraAmount;
+
+    @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime createAt;
+
+    @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime updateAt;
 }
 

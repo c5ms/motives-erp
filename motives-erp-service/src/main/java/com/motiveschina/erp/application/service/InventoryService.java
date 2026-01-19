@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.model.query.InventoryQuery;
 import com.motiveschina.erp.domain.inventory.Inventory;
 import com.motiveschina.erp.domain.inventory.InventoryFilter;
 import com.motiveschina.erp.domain.inventory.InventoryRepository;
+import com.motiveschina.erp.domain.inventory.InventoryUnitType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -20,18 +21,14 @@ public class InventoryService {
     private final InventoryRepository inventoryRepository;
 
     @Transactional(readOnly = true)
-    public Page<Inventory> query(InventoryQuery query, Pageable pageable) {
+    public Page<Inventory> queryMaterial(InventoryQuery query, Pageable pageable) {
         var filter = InventoryFilter.builder()
             .status(query.getStatus())
-            .type(query.getType())
+            .source(query.getSource())
+            .type(InventoryUnitType.MATERIAL)
             .materialId(query.getMaterialId())
-            .styleId(query.getStyleId())
-            .bulkOrderId(query.getBulkOrderId())
-            .purchaseOrderId(query.getPurchaseOrderId())
             .supplierId(query.getSupplierId())
-            .departmentId(query.getDepartmentId())
             .factoryId(query.getFactoryId())
-            .warehouseId(query.getWarehouseId())
             .empty(query.getEmpty())
             .shared(query.getShared())
             .locked(query.getLocked())
@@ -40,18 +37,46 @@ public class InventoryService {
     }
 
     @Transactional(readOnly = true)
-    public List<Inventory> list(InventoryQuery query, Sort sort) {
+    public List<Inventory> listMaterial(InventoryQuery query, Sort sort) {
         var filter = InventoryFilter.builder()
             .status(query.getStatus())
-            .type(query.getType())
+            .source(query.getSource())
+            .type(InventoryUnitType.MATERIAL)
             .materialId(query.getMaterialId())
-            .styleId(query.getStyleId())
-            .bulkOrderId(query.getBulkOrderId())
-            .purchaseOrderId(query.getPurchaseOrderId())
             .supplierId(query.getSupplierId())
-            .departmentId(query.getDepartmentId())
             .factoryId(query.getFactoryId())
-            .warehouseId(query.getWarehouseId())
+            .empty(query.getEmpty())
+            .shared(query.getShared())
+            .locked(query.getLocked())
+            .build();
+        return inventoryRepository.query(filter, sort);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Inventory> queryGarment(InventoryQuery query, Pageable pageable) {
+        var filter = InventoryFilter.builder()
+            .status(query.getStatus())
+            .source(query.getSource())
+            .type(InventoryUnitType.GARMENT)
+            .materialId(query.getMaterialId())
+            .supplierId(query.getSupplierId())
+            .factoryId(query.getFactoryId())
+            .empty(query.getEmpty())
+            .shared(query.getShared())
+            .locked(query.getLocked())
+            .build();
+        return inventoryRepository.query(filter, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Inventory> listGarment(InventoryQuery query, Sort sort) {
+        var filter = InventoryFilter.builder()
+            .status(query.getStatus())
+            .source(query.getSource())
+            .type(InventoryUnitType.GARMENT)
+            .materialId(query.getMaterialId())
+            .supplierId(query.getSupplierId())
+            .factoryId(query.getFactoryId())
             .empty(query.getEmpty())
             .shared(query.getShared())
             .locked(query.getLocked())

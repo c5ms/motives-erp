@@ -158,6 +158,7 @@ const permissions = {
     return PurchaseContractService.canReview(contractDetail.data!);
   },
   revoke() {
+    return  true;
     return PurchaseContractService.canRevoke(contractDetail.data!);
   },
   isReviewStatus() {

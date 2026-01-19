@@ -31,30 +31,49 @@
 
       <template #data>
         <el-table :data="bulkOrderGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column :formatter="appGridFormatter.link(handleOpenBulkOrder)" label="订单编号" prop="no" width="120"/>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkOrderStatus)" align="center" label="状态" prop="status" width="80"/>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkOrderQuotationStatus)" align="center" label="报价" prop="quotationStatus" width="80"/>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkOrderBudgetStatus)" align="center" label="预算" prop="budgetStatus" width="80"/>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkOrderScheduleStatus)" align="center" label="生产" prop="scheduleStatus" width="100"/>
+          <el-table-column label="订单编号" prop="no" width="120" :formatter="appGridFormatter.link(handleOpenBulkOrder)"/>
+          <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.BulkOrderStatus)"/>
+          <el-table-column label="报价" prop="quotationStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.BulkOrderQuotationStatus)"/>
+          <el-table-column label="预算" prop="budgetStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.BulkOrderBudgetStatus)"/>
+          <el-table-column label="生产" prop="scheduleStatus" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.BulkOrderScheduleStatus)"/>
           <el-table-column label="客户" prop="customer.shortName" width="120"/>
-          <el-table-column v-slot="{row}" label="客户单号" prop="customerOrderNo" width="140">
+          <el-table-column label="客户单号" prop="customerOrderNo" width="140" v-slot="{row}">
             <span>{{ row.customerOrderNo + '' + (row.customerOrderItemNo ? '-' + row.customerOrderItemNo : '') }} </span>
           </el-table-column>
           <el-table-column label="款号" prop="styleNo" width="100"/>
           <el-table-column label="品名" prop="productName" width="100"/>
           <el-table-column label="主面料" prop="mainFabric" width="150"/>
-          <el-table-column :formatter="appGridFormatter.number()" align="right" label="件数" prop="totalQuantity" width="60"/>
-          <el-table-column v-slot="{row}" align="right" label="单价" prop="unitPrice" width="80">
+          <el-table-column label="件数" prop="totalQuantity" align="right" width="60" :formatter="appGridFormatter.number()"/>
+          <el-table-column label="成交单价" prop="unitPrice" align="right" width="100" v-slot="{row}">
             <span>{{ Utils.formatter.money(row.unitPrice, {currency: row.currency}) }}</span>
           </el-table-column>
+          <el-table-column label="报价成本" prop="quotationCost" align="right" width="100" v-slot="{row}">
+            <span v-if="row.quotationCost != null">{{ Utils.formatter.money(row.quotationCost, {currency: row.currency}) }}</span>
+            <span v-else class="text-gray-400">-</span>
+          </el-table-column>
+          <el-table-column label="报价GP" prop="quotationGp" align="right" width="80" v-slot="{row}">
+            <span v-if="row.quotationGp != null">{{ Utils.formatter.number(row.quotationGp, {digits: 2}) }}%</span>
+            <span v-else class="text-gray-400">-</span>
+          </el-table-column>
+          <el-table-column label="预算成本" prop="budgetCost" align="right" width="100" v-slot="{row}">
+            <span v-if="row.budgetCost != null">{{ Utils.formatter.money(row.budgetCost, {currency: row.currency}) }}</span>
+            <span v-else class="text-gray-400">-</span>
+          </el-table-column>
+          <el-table-column label="预算GP" prop="budgetGp" align="right" width="80" v-slot="{row}">
+            <span v-if="row.budgetGp != null">{{ Utils.formatter.number(row.budgetGp, {digits: 2}) }}%</span>
+            <span v-else class="text-gray-400">-</span>
+          </el-table-column>
           <el-table-column label="款描" prop="styleDescription"/>
-          <el-table-column :formatter="appGridFormatter.array()" label="颜色" prop="colors"/>
-          <el-table-column v-slot="{row}" label="计划" prop="bulkPlan.no" width="120">
+          <el-table-column label="颜色" prop="colors" :formatter="appGridFormatter.array()"/>
+          <el-table-column label="计划" prop="bulkPlan.no" width="120" v-slot="{row}">
             <bulk-plan-link v-if="row.bulkPlan?.id && row.bulkPlan?.no" :id="row.bulkPlan.id" :display="row.bulkPlan.no"/>
           </el-table-column>
-          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="来单日期" prop="orderDate" width="100"/>
-          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="交货日期" prop="deliveryDate" width="100"/>
-          <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="120">
+          <el-table-column label="预算" prop="bulkBudget.no" width="120" v-slot="{row}">
+            <bulk-budget-link v-if="row.bulkBudget?.id && row.bulkBudget?.no" :id="row.bulkBudget.id" :display="row.bulkBudget.no"/>
+          </el-table-column>
+          <el-table-column label="来单日期" prop="orderDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="交货日期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="操作" align="center" fixed="right" width="120" v-slot="{row}">
             <el-button-group>
               <el-button :icon="Copy" @click="handleCopyBulkOrder(row)"/>
               <el-button :disabled="!BulkOrderService.canDelete(row)" :icon="Delete" @click="deleteBulkOrder(row)"/>
@@ -140,6 +159,7 @@ import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import BulkOrderEdit from "@/application/view/domain/bulk/BulkOrderEdit.vue";
 import BulkPlanLink from "@/application/view/support/link/BulkPlanLink.vue";
+import BulkBudgetLink from "@/application/view/support/link/BulkBudgetLink.vue";
 import {get} from "@vueuse/core";
 import BulkOrderStatus from "@/application/model/enums/BulkOrderStatus.ts";
 import {SystemFormats} from "@/application/common/const.ts";

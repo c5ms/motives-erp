@@ -1,25 +1,30 @@
 <template>
-  <app-panel :icon="List" :isLoading="isLoading" title="采购计划">
+  <app-panel :icon="List"  :isLoading="isLoading" title="采购计划">
     <template #buttons>
       <el-button :icon="Refresh" :loading="isLoading" type="primary" @click="querySchedules()"/>
     </template>
-    <el-table :data="schedules" border cell-class-name="app-rich-cell" highlight-current-row row-key="id" show-overflow-tooltip>
+    <el-table :data="schedules" border cell-class-name="rich-cell" highlight-current-row row-key="id" >
       <el-table-column align="center" label="#" prop="id" width="60"/>
-      <el-table-column v-slot="{row}" label="供应商" min-width="200" prop="supplier">
-        <supplier-cell v-if="row.supplier" :supplier="row.supplier"/>
+      <el-table-column v-slot="{row}" label="合同" min-width="200">
+        <div class="rich-cell-box h-17">
+          <purchase-contract-cell v-if="row.contract" :contract="row.contract"/>
+          <div v-else class="text-gray-500">未做合同</div>
+        </div>
       </el-table-column>
       <el-table-column v-slot="{row}" label="物料" min-width="300">
-        <material-cell :columns="2" :material="row.material" show-main/>
+        <material-cell :columns="2" :material="row.material" show-main border/>
       </el-table-column>
-      <el-table-column v-slot="{row}" label="收料厂" min-width="200" prop="receiveFactory">
-        <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory"/>
-        <span class="text-xs text-gray-500">{{ row.deliveryDate }}</span>
+      <el-table-column v-slot="{row}" label="供应商" min-width="150">
+        <supplier-cell :supplier="row.supplier" border />
       </el-table-column>
-      <el-table-column v-slot="{row}" label="数量/价格" width="180">
-        <div>
-          <div class="font-semibold">
-            {{ utils.formatter.number(row.scheduleQty, {digits: 2}) || '' }}
-            {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
+      <el-table-column v-slot="{row}" label="收料厂" min-width="150">
+        <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory" border/>
+      </el-table-column>
+      <el-table-column v-slot="{row}" label="数量" width="180">
+        <div class="rich-cell-box">
+          <div class="font-semibold flex items-center space-x-1">
+            <span>{{ utils.formatter.number(row.scheduleQty, {digits: 2}) || '' }}</span>
+            <span>{{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}</span>
           </div>
           <div class="text-xs text-orange-500">
             <span>单价：</span>
@@ -35,9 +40,29 @@
           </div>
         </div>
       </el-table-column>
-      <el-table-column v-slot="{row}" label="合同" min-width="150">
-        <purchase-contract-cell v-if="row.contract" :contract="row.contract"/>
-        <div v-else CLASS="text-gray-500">未做合同</div>
+      <el-table-column v-slot="{row}" label="到料" width="200">
+        <div class="rich-cell-box">
+          <div class="flex items-center space-x-1 justify-between">
+            <progress-line :total="row.scheduleQty || 0" :value="row.receivedQty || 0" warning-if-overflow/>
+          </div>
+          <div class="text-xs text-gray-500">交期：{{ row.deliveryDate }}</div>
+          <div class=" text-xs grid grid-cols-2">
+            <div class="flex items-center space-x-1">
+              <span class="text-gray-500">采购：</span>
+              <span class=" text-gray-800">
+                      {{ utils.formatter.number(row.scheduleQty, {digits: 2}) || '' }}
+                      {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
+                  </span>
+            </div>
+            <div class="flex items-center space-x-1">
+              <span class="text-gray-500">到料：</span>
+              <span class=" text-orange-600">
+                    {{ utils.formatter.number(row.receivedQty || 0) }}
+                     {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
+                  </span>
+            </div>
+          </div>
+        </div>
       </el-table-column>
       <el-table-column v-slot="{row}" align="left" label="备注" min-width="150" prop="remark">
         <span class="text-gray-600">{{ row.remark || '-' }}</span>
@@ -75,6 +100,7 @@ import MaterialScheduleEditor from "@/application/view/domain/material/MaterialS
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import PurchaseContractCell from "@/application/view/support/cell/PurchaseContractCell.vue";
+import ProgressLine from "@/application/view/common/ProgressLine.vue";
 
 const props = defineProps<{
   plan: MaterialPlanDto;

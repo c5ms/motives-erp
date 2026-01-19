@@ -67,7 +67,7 @@ public class PurchaseContractController {
 
     @Operation(summary = "审核")
     @PostMapping("purchaseContract.review")
-    public PurchaseContractDto review(@Parameter(description = "ID") @RequestParam Long id) {
+    public PurchaseContractDto review(@Parameter(description = "ID") @RequestParam Long id) throws Exception {
         var contract = purchaseContractService.review(id);
         return purchaseContractConverter.toDto(contract);
     }

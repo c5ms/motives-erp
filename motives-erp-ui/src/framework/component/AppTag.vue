@@ -28,7 +28,7 @@ const props = withDefaults(defineProps<{
 @reference "tailwindcss";
 
 .app-tag {
-  @apply inline-block text-xs border  duration-150 cursor-default rounded p-1;
+  @apply inline-block text-xs border  duration-150 cursor-default rounded p-0.5;
 
   &.is-primary {
     @apply bg-sky-100  text-sky-600 border-gray-200
@@ -55,7 +55,7 @@ const props = withDefaults(defineProps<{
   }
 
   &.is-plain {
-    @apply bg-blue-100 text-gray-600 border-gray-300 p-0.5;
+    @apply bg-blue-100 text-gray-800 border-gray-300;
   }
 
 }

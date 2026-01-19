@@ -19,26 +19,42 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@Tag(name = "库存管理", description = "库存的管理接口")
+@Tag(name = "物料库存", description = "物料库存的管理接口")
 @RequiredArgsConstructor
 public class InventoryController {
 
     private final InventoryService inventoryService;
     private final InventoryConverter inventoryConverter;
 
-    @Operation(summary = "分页查询")
-    @GetMapping("inventory.query")
-    public PageResult<InventoryDto> query(@ParameterObject InventoryQuery query,
-                                          @ParameterObject @PageableDefault(sort = {"id"}, direction = Sort.Direction.DESC) Pageable pageable) {
-        var result = inventoryService.query(query, pageable);
+    @Operation(summary = "物料库存分页查询")
+    @GetMapping("inventory.queryMaterial")
+    public PageResult<InventoryDto> queryMaterial(@ParameterObject InventoryQuery query,
+                                                   @ParameterObject @PageableDefault(sort = {"id"}, direction = Sort.Direction.DESC) Pageable pageable) {
+        var result = inventoryService.queryMaterial(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements()).map(inventoryConverter::toDto);
     }
 
-    @Operation(summary = "列表查询")
-    @GetMapping("inventory.list")
-    public List<InventoryDto> list(@ParameterObject InventoryQuery query,
-                                   @ParameterObject @SortDefault(sort = "id", direction = Direction.DESC) Sort sort) {
-        var inventories = inventoryService.list(query, sort);
+    @Operation(summary = "物料库存列表查询")
+    @GetMapping("inventory.listMaterial")
+    public List<InventoryDto> listMaterial(@ParameterObject InventoryQuery query,
+                                           @ParameterObject @SortDefault(sort = "id", direction = Direction.DESC) Sort sort) {
+        var inventories = inventoryService.listMaterial(query, sort);
+        return inventories.stream().map(inventoryConverter::toDto).toList();
+    }
+
+    @Operation(summary = "成衣库存分页查询")
+    @GetMapping("inventory.queryGarment")
+    public PageResult<InventoryDto> queryGarment(@ParameterObject InventoryQuery query,
+                                                  @ParameterObject @PageableDefault(sort = {"id"}, direction = Sort.Direction.DESC) Pageable pageable) {
+        var result = inventoryService.queryGarment(query, pageable);
+        return PageResult.of(result.getContent(), result.getTotalElements()).map(inventoryConverter::toDto);
+    }
+
+    @Operation(summary = "成衣库存列表查询")
+    @GetMapping("inventory.listGarment")
+    public List<InventoryDto> listGarment(@ParameterObject InventoryQuery query,
+                                          @ParameterObject @SortDefault(sort = "id", direction = Direction.DESC) Sort sort) {
+        var inventories = inventoryService.listGarment(query, sort);
         return inventories.stream().map(inventoryConverter::toDto).toList();
     }
 }

@@ -12,6 +12,7 @@
             <el-button v-if="!budgetDetail.isEditing && BulkBudgetService.canEdit(budgetDetail.data!)" :icon="Edit" :loading="budgetDetail.isWriting" type="primary" @click="budgetDetail.startEdit()">修改</el-button>
             <el-button v-if="budgetDetail.isEditing" :icon="CircleClose" :loading="budgetDetail.isWriting" type="primary" @click="budgetDetail.cancelEdit()">取消</el-button>
             <el-button v-if="BulkBudgetService.canSubmit(budgetDetail.data!)" :icon="Check" :loading="budgetDetail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
+            <el-button v-if="BulkBudgetService.canRevoke(budgetDetail.data!)" :icon="VideoPlay" :loading="budgetDetail.isWriting" type="warning" @click="handleRevoke()">撤销</el-button>
             <el-button v-if="BulkBudgetService.canDelete(budgetDetail.data!)" :icon="Delete" :loading="budgetDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
           </el-button-group>
         </template>
@@ -45,13 +46,15 @@
           </el-form>
         </div>
       </app-panel>
+      <bulk-budget-orders ref="budgetOrders" :budget="budgetDetail.data!" @items-changed="loadBudget"/>
+      <bulk-budget-materials :key="budgetDetail.data?.version" :budget="budgetDetail.data!" @materials-changed="loadBudget"/>
     </div>
   </app-page>
 </template>
 
 <script lang="ts" setup>
-import {useTemplateRef} from "vue";
-import {Check, CircleClose, Delete, Document, Edit, Odometer} from "@element-plus/icons-vue"
+import {watch, useTemplateRef} from "vue";
+import {Check, CircleClose, Delete, Document, Edit, Odometer, VideoPlay} from "@element-plus/icons-vue"
 import AppPage from "@/framework/component/AppPage.vue";
 import type BulkBudgetDto from "@/application/model/dto/BulkBudgetDto.ts";
 import bulkBudgetApi from "@/application/api/bulkBudgetApi.ts";
@@ -63,6 +66,8 @@ import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import BulkBudgetService from "@/application/service/BulkBudgetService.ts";
+import BulkBudgetOrders from "@/application/view/domain/bulk/BulkBudgetOrders.vue";
+import BulkBudgetMaterials from "@/application/view/domain/bulk/BulkBudgetMaterials.vue";
 
 const props = defineProps<{
   id: number;
@@ -72,6 +77,7 @@ const emits = defineEmits(['saved', 'submit', 'deleted'])
 
 const budgetDetail = useDataDetail<BulkBudgetDto>()
 const budgetForm = useTemplateRef<FormInstance>('budgetForm')
+const budgetOrdersRef = useTemplateRef<InstanceType<typeof BulkBudgetOrders>>('budgetOrders')
 
 const loadBudget = async () => {
   try {
@@ -101,6 +107,12 @@ const handleSaveBudget = async () => {
   }
 }
 
+watch(() => budgetDetail.data?.version, (newVersion, oldVersion) => {
+  if (newVersion && oldVersion && newVersion !== oldVersion) {
+    get(budgetOrdersRef)?.loadItems();
+  }
+})
+
 const handleSubmit = async () => {
   try {
     await notifier.messageConfirm('确认提交该预算吗？');
@@ -110,6 +122,20 @@ const handleSubmit = async () => {
     budgetDetail.endEdit()
     notifier.messageSuccess('预算提交成功');
     emits('submit');
+    await loadBudget()
+  } finally {
+    budgetDetail.finishWriting();
+  }
+};
+
+const handleRevoke = async () => {
+  try {
+    await notifier.messageConfirm('确认撤销该预算吗？');
+    budgetDetail.startWriting();
+    const resp = await bulkBudgetApi.revoke(budgetDetail.data!.id!);
+    budgetDetail.merge(resp);
+    budgetDetail.endEdit()
+    notifier.messageSuccess('预算撤销成功');
     await loadBudget()
   } finally {
     budgetDetail.finishWriting();

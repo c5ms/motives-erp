@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.query;
 
-import com.motiveschina.erp.domain.order.MaterialPreparationStatus;
+import com.motiveschina.erp.domain.bulk.material.MaterialPreparationStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

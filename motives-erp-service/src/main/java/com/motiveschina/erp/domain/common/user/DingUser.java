@@ -50,7 +50,7 @@ public class DingUser implements CurrentUser {
     /**
      * 姓名
      */
-    @Column(name = "name", nullable = false, length = 100)
+    @Column(name = "name",  length = 100)
     private String name;
     /**
      * 头像

@@ -12,14 +12,29 @@ html {
 
 
 .el-table {
-  --el-table-header-bg-color: var(--color-gray-50);
-  --el-table-header-text-color: var(--color-gray-700);
+  --el-table-header-bg-color: var(--color-gray-100);
+  --el-table-header-text-color: var(--color-gray-800);
   --el-table-text-color: var(--color-black);
   @apply cursor-default  overflow-hidden;
+
+  .el-table__cell {
+    @apply p-0;
+  }
+
+  .cell {
+    @apply p-1;
+  }
+
 }
 
-.el-table .el-table__cell.app-rich-cell{
+.el-table .el-table__cell.rich-cell {
   vertical-align: top;
+}
+
+.el-table .el-table__cell {
+  & .rich-cell-box {
+    @apply border rounded border-gray-200 p-1 bg-gray-50 min-h-17 ;
+  }
 }
 
 .el-input-group__prepend, .el-input-group__append {
@@ -120,5 +135,14 @@ html {
 
 .el-overlay.el-modal-dialog {
   @apply bg-gray-500/35
+}
+
+.el-dialog{
+  --el-dialog-margin-top:10vh;
+  --el-dialog-padding-primary:12px;
+}
+
+.el-overlay-dialog{
+  /*@apply overflow-hidden;*/
 }
 

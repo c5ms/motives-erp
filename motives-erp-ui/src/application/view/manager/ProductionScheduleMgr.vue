@@ -37,26 +37,30 @@
           </el-table-column>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="工厂交期" prop="deliveryDate" width="100"/>
           <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="加工数量" prop="quantity" width="100"/>
-          <el-table-column v-slot="{row}" label="生产进度" min-width="280">
-            <div class="flex justify-center items-center">
+          <el-table-column v-slot="{row}" label="生产进度" min-width="380">
+            <div class="flex justify-center items-center space-x-1">
+              <app-tag v-if="row.isCompleted" type="success">已完成</app-tag>
+              <app-tag v-if="!row.isCompleted" type="primary">未完成</app-tag>
               <progress-line :total="row.quantity || 0" :value="row.produced || 0" warning-if-overflow/>
+              <el-button v-if="!row.isCompleted" :icon="CheckOne" type="success" @click="handleCompleteProduction(row)">完成</el-button>
+              <el-button v-if="row.isCompleted" :icon="Play" type="primary" @click="handlePendingProduction(row)">继续</el-button>
             </div>
           </el-table-column>
-          <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="120">
-            <el-button :icon="FileText" type="primary" @click="handleTrack(row)">跟踪</el-button>
+          <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
+            <el-button type="primary" :icon="FileText" @click="handleTrack(row)">跟踪</el-button>
           </el-table-column>
         </el-table>
       </template>
     </app-grid-view>
   </app-page>
 
-  <app-editor-window :editor="trackingEditor" height="900px" title="生产跟踪" width="1400px">
+  <app-editor-window width="1400px" height="900px" :editor="trackingEditor" title="生产跟踪">
     <production-schedule-tracking v-if="trackingEditor.data?.id" :schedule-id="trackingEditor.data.id" @changed="handleTrackingChanged"/>
   </app-editor-window>
 </template>
 
 <script lang="ts" setup>
-import {Calendar, FileText, Search, Undo} from "@icon-park/vue-next";
+import {Calendar, CheckOne, FileText, Play, Search, Undo} from "@icon-park/vue-next";
 import productionScheduleApi from '@/application/api/productionScheduleApi.ts';
 import type ProductionScheduleDto from '@/application/model/dto/ProductionScheduleDto.ts';
 import type {ProductionScheduleQuery} from '@/application/model/query/ProductionScheduleQuery';
@@ -69,6 +73,7 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import FactorySelect from "@/application/view/support/select/FactorySelect.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import {SystemFormats} from "@/application/common/const.ts";
+import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import ProductionContractLink from "@/application/view/support/link/ProductionContractLink.vue";
@@ -76,6 +81,9 @@ import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import ProductionScheduleTracking from "@/application/view/domain/production/ProductionScheduleTracking.vue";
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
+import utils from "@/framework/util/Utils.ts";
+import Notifier from "@/framework/util/Notifier.ts";
+import AppTag from "@/framework/component/AppTag.vue";
 
 const scheduleGrid = useDataGrid<ProductionScheduleDto>();
 const trackingEditor = useDataEditor<ProductionScheduleDto>();
@@ -98,6 +106,32 @@ const handleTrack = (row: ProductionScheduleDto) => {
 
 const handleTrackingChanged = () => {
   querySchedule();
+};
+
+const handleCompleteProduction = async (row: ProductionScheduleDto) => {
+  try {
+    await Notifier.messageConfirm('确认完成生产吗？完成后将标记该排产记录的生产状态为已完成。');
+    scheduleGrid.startLoading();
+    const updated = await productionScheduleApi.completeProduction(row.id!);
+    Object.assign(row, updated);
+    await querySchedule();
+    Notifier.messageSuccess('生产已完成');
+  } finally {
+    scheduleGrid.finishLoading();
+  }
+};
+
+const handlePendingProduction = async (row: ProductionScheduleDto) => {
+  try {
+    await Notifier.messageConfirm('确认继续生产吗？继续后将允许修改该排产记录的生产状态。');
+    scheduleGrid.startLoading();
+    const updated = await productionScheduleApi.pendingProduction(row.id!);
+    Object.assign(row, updated);
+    await querySchedule();
+    Notifier.messageSuccess('已继续生产');
+  } finally {
+    scheduleGrid.finishLoading();
+  }
 };
 
 querySchedule()

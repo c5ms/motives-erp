@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.BulkBudgetMaterialDto;
-import com.motiveschina.erp.domain.order.BulkBudgetMaterial;
+import com.motiveschina.erp.domain.bulk.budget.BulkBudgetMaterial;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,12 +27,13 @@ public class BulkBudgetMaterialConverter {
             .part(material.getPart())
             .materialId(material.getMaterial() != null ? material.getMaterial().getId() : null)
             .material(material.getMaterial() != null ? materialConverter.toVo(material.getMaterial().getId()).orElse(null) : null)
-            .specification(material.getSpecification())
-            .composition(material.getComposition())
-            .width(material.getWidth())
-            .weight(material.getWeight())
-            .unit(material.getUnit())
+            .type(material.getType())
+            .name(material.getName())
             .remark(material.getRemark())
+            .consumption(material.getConsumption())
+            .lossRate(material.getLossRate())
+            .unitPrice(material.getUnitPrice())
+            .orderIds(material.getOrderIds())
             .amount(material.getAmount())
             .build();
     }

@@ -30,7 +30,7 @@ public class Clause extends AbstractDomainRoot {
     private ClauseType type;
 
     @Lob
-    @Column(name = "content", nullable = false, columnDefinition = "text")
+    @Column(name = "content",  columnDefinition = "text")
     private String content;
 
     @Column(name = "status", nullable = false)

@@ -4,9 +4,9 @@ import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.MaterialPlanDto;
 import com.motiveschina.erp.application.model.dto.MaterialPlanItemDto;
 import com.motiveschina.erp.application.model.vo.MaterialPlanItemVo;
-import com.motiveschina.erp.domain.plan.material.MaterialPlan;
-import com.motiveschina.erp.domain.plan.material.MaterialPlanItem;
-import com.motiveschina.erp.domain.plan.material.MaterialPlanRepository;
+import com.motiveschina.erp.domain.purchase.plan.MaterialPlan;
+import com.motiveschina.erp.domain.purchase.plan.MaterialPlanItem;
+import com.motiveschina.erp.domain.purchase.plan.MaterialPlanRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -101,17 +101,11 @@ public class MaterialPlanConverter {
             return null;
         }
         var plan = item.getPlan();
-        var planPurchaseQty = plan != null && plan.getQuantity() != null ? plan.getQuantity().getPurchaseQty() : BigDecimal.ZERO;
-        var planTransferQty = plan != null && plan.getQuantity() != null ? plan.getQuantity().getTransferQty() : BigDecimal.ZERO;
-        var planPendingQty = plan != null && plan.getQuantity() != null ? plan.getQuantity().getPendingQty() : BigDecimal.ZERO;
         var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
         return MaterialPlanItemDto.builder()
             .id(item.getId())
             .planId(item.getPlan() != null ? item.getPlan().getId() : null)
             .demandQty(item.getDemandQty())
-            .purchaseQty(planPurchaseQty)
-            .transferQty(planTransferQty)
-            .pendingQty(planPendingQty)
             .materialConsumption(item.getMaterialConsumption())
             .materialLossRate(item.getMaterialLossRate())
             .bulkOrderId(item.getBulkOrderId())

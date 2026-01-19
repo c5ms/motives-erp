@@ -5,9 +5,10 @@ import com.motiveschina.erp.application.model.dto.BulkMaterialConsumptionDto;
 import com.motiveschina.erp.application.model.dto.BulkMaterialDto;
 import com.motiveschina.erp.application.model.dto.BulkMaterialSkuConfigDto;
 import com.motiveschina.erp.application.model.vo.BulkMaterialVo;
-import com.motiveschina.erp.domain.plan.bulk.BulkMaterial;
-import com.motiveschina.erp.domain.plan.bulk.BulkMaterialConsumption;
-import com.motiveschina.erp.domain.plan.bulk.BulkMaterialRepository;
+import com.motiveschina.erp.domain.bulk.bom.BulkMaterialSkuConfig;
+import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
+import com.motiveschina.erp.domain.bulk.bom.BulkMaterialConsumption;
+import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -75,7 +76,7 @@ public class BulkMaterialConverter {
 
     }
 
-    private List<BulkMaterialSkuConfigDto> toSkuConfigDtos(List<com.motiveschina.erp.domain.plan.bulk.BulkMaterialSkuConfig> skuConfigs) {
+    private List<BulkMaterialSkuConfigDto> toSkuConfigDtos(List<BulkMaterialSkuConfig> skuConfigs) {
         if (skuConfigs == null) {
             return null;
         }

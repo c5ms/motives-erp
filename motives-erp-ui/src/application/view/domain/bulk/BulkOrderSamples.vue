@@ -9,7 +9,7 @@
     <div class="relative">
       <el-table :data="editableSamples" :row-class-name="getRowClass" border empty-text="暂无样品明细" @row-dblclick="handleRowDblClick">
         <el-table-column v-slot="{row}" fixed="left" header-align="center" label="样品类型" prop="item.name" width="150">
-          <inline-editor v-model="row.item.name" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="markChanged(row)"/>
+          <rich-cell-editor v-model="row.item.name" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="markChanged(row)"/>
         </el-table-column>
         <el-table-column v-slot="{row}" header-align="center" label="交付时间" prop="item.deliveryTime" width="150">
           <el-date-picker v-if="row.isEditing && BulkOrderService.canEdit(bulkOrder)"
@@ -23,13 +23,13 @@
           <span v-else>{{ row.item.deliveryTime }}</span>
         </el-table-column>
         <el-table-column v-slot="{row}" header-align="center" label="颜色" prop="item.color" width="150">
-          <inline-editor v-model="row.item.color" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="markChanged(row)"/>
+          <rich-cell-editor v-model="row.item.color" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="markChanged(row)"/>
         </el-table-column>
         <el-table-column v-slot="{row}" header-align="center" label="尺码" prop="item.size" width="150">
-          <inline-editor v-model="row.item.size" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="markChanged(row)"/>
+          <rich-cell-editor v-model="row.item.size" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="markChanged(row)"/>
         </el-table-column>
         <el-table-column v-slot="{row}" align="right" header-align="center" label="数量" prop="item.originalQuantity" width="150">
-          <inline-editor v-model="row.item.originalQuantity" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" :precision="0" type="number" @change="markChanged(row)"/>
+          <rich-cell-editor v-model="row.item.originalQuantity" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" :precision="0" type="number" @change="markChanged(row)"/>
         </el-table-column>
         <el-table-column v-slot="{row}" align="center" header-align="center" label="是否收费" prop="item.isCharge" width="150">
           <el-select v-if="row.isEditing && BulkOrderService.canEdit(bulkOrder)" v-model="row.item.isCharge" clearable style="width: 100%" @change="markChanged(row)">
@@ -39,7 +39,7 @@
           <span v-else>{{ row.item.isCharge ? '收费' : '免费' }}</span>
         </el-table-column>
         <el-table-column v-slot="{row}" header-align="center" label="备注" prop="item.remark" width="305">
-          <inline-editor v-model="row.item.remark" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="markChanged(row)"/>
+          <rich-cell-editor v-model="row.item.remark" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="markChanged(row)"/>
         </el-table-column>
         <el-table-column v-slot="{row,$index}" align="center" fixed="right" header-align="center" label="操作" width="160">
           <app-array-editor-state :item="row"/>
@@ -68,7 +68,7 @@ import XEUtils from "xe-utils/ctor";
 import BulkOrderService from "@/application/service/BulkOrderService.ts";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import BulkOrderItemStatLine from "@/application/view/domain/bulk/BulkOrderItemStatLine.vue";
-import InlineEditor from "@/application/view/common/InlineEditor.vue";
+import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 
 const props = defineProps<{
   bulkOrder: BulkOrderDto

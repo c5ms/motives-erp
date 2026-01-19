@@ -17,10 +17,10 @@ public class MaterialType extends AbstractDomainRoot {
     private Long parentId;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "category", nullable = false, length = 20)
+    @Column(name = "category",  length = 20)
     private MaterialCategory category;
 
-    @Column(name = "name", nullable = false, length = 200)
+    @Column(name = "name",  length = 200)
     private String name;
 
     @Enumerated(EnumType.STRING)

@@ -1,7 +1,6 @@
-import type BulkOrderBudget from "../dto/BulkOrderBudget.ts";
+import type BulkBudgetItemDto from "../dto/BulkBudgetItemDto.ts";
 
 export default interface BudgetSaveCommand {
-  bulkOrderId: number;
-  budget: BulkOrderBudget;
+  item: BulkBudgetItemDto;
 }
 

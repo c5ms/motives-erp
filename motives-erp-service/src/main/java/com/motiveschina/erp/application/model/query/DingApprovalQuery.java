@@ -18,5 +18,14 @@ public class DingApprovalQuery {
 
     @Schema(description = "发起人ID")
     private String originatorUserId;
+
+    @Schema(description = "流程模板编码")
+    private String processCode;
+
+    @Schema(description = "钉钉审批号")
+    private String businessId;
+
+    @Schema(description = "合同号")
+    private String contractNo;
 }
 

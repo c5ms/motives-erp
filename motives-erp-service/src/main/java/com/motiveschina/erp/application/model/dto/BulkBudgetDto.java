@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.domain.order.BulkBudgetStatus;
-import com.motiveschina.erp.domain.plan.bulk.BulkPlanBudgetStatus;
+import com.motiveschina.erp.domain.bulk.budget.BulkBudgetStatus;
+import com.motiveschina.erp.domain.bulk.bom.BulkPlanBudgetStatus;
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -57,8 +57,8 @@ public class BulkBudgetDto {
     @Schema(description = "物料清单")
     private List<BulkBudgetMaterialDto> materials;
 
-    @Schema(description = "相关订单")
-    private List<BulkOrderDto> orders;
+    @Schema(description = "预算明细")
+    private List<BulkBudgetItemDto> items;
 
     @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime createAt;

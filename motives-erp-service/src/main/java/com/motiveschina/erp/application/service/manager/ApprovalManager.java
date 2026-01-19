@@ -1,12 +1,13 @@
 package com.motiveschina.erp.application.service.manager;
 
 import com.dingtalk.api.response.OapiProcessinstanceGetResponse;
-import com.motiveschina.erp.application.service.handler.ApprovalHandler;
+import com.google.common.collect.Lists;
+import com.motiveschina.erp.application.config.DingProperties;
 import com.motiveschina.erp.application.service.support.DingClient;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.approval.*;
 import com.motiveschina.erp.domain.common.user.DingUser;
-import com.motiveschina.erp.domain.purchase.PurchaseContract;
+import com.motiveschina.erp.domain.purchase.contract.PurchaseContract;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,7 +26,7 @@ public class ApprovalManager {
     private final DingClient dingClient;
     private final DingApprovalRepository dingApprovalRepository;
     private final List<ApprovalHandler> handlers;
-
+    private final DingProperties dingProperties;
 
 
     @Transactional
@@ -40,6 +41,11 @@ public class ApprovalManager {
         OapiProcessinstanceGetResponse.ProcessInstanceTopVo processInstance = dingClient.getProcessInstance(approval.getProcessInstanceId());
         applyProcessInstanceToApproval(approval, processInstance);
         dingApprovalRepository.save(approval);
+        //直接返回成功审批结果,测试环境跳过审批
+            if(dingProperties.isSkip()) {
+            approval.setStatus(DingApprovalStatus.COMPLETED);
+            approval.setResult(DingApprovalResult.agree);
+        }
         handlers.forEach(approvalHandler -> approvalHandler.approvalResult(approval));
     }
 
@@ -97,6 +103,13 @@ public class ApprovalManager {
             }
         }
         approval.setTasks(tasks);
+
+        //审批流程节点人保存
+        List <String> executorUserIds = Lists.newArrayList();
+        executorUserIds.add(processInstance.getOriginatorUserid());
+        executorUserIds.addAll(tasks.stream().map(DingApprovalTask::getUserId).distinct().toList());
+        approval.setExecutorUserIds(executorUserIds);
+
         List<DingApprovalOperation> operationRecords = new ArrayList<>();
         if(processInstance.getOperationRecords()!=null){
             for (OapiProcessinstanceGetResponse.OperationRecordsVo record : processInstance.getOperationRecords()) {

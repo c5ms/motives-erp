@@ -1,6 +1,7 @@
 <template>
-  <div class="space-y-0.5">
-    <div class="font-semibold">
+  <div :class="{'rich-cell-box':border}">
+    <div class="font-semibold flex space-x-2 items-center">
+      <app-tag v-if="showBizType" plain>大货订单</app-tag>
       <bulk-order-link v-if="props.bulkOrder?.no" :no="props.bulkOrder.no"/>
       <span v-else>{{ props.bulkOrder?.no }}</span>
     </div>
@@ -33,10 +34,13 @@ import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import type CustomerVo from "@/application/model/vo/CustomerVo.ts";
 import utils from "@/framework/util/Utils.ts";
 import {SystemFormats} from "@/application/common/const.ts";
+import AppTag from "@/framework/component/AppTag.vue";
 
 const props = defineProps<{
   bulkOrder: BulkOrderVo;
   customer?: CustomerVo;
+  showBizType?: boolean;
+  border?: boolean;
 }>();
 </script>
 

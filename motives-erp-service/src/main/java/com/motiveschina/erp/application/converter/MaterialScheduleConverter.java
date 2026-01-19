@@ -4,9 +4,9 @@ import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.MaterialScheduleDto;
 import com.motiveschina.erp.application.model.vo.MaterialScheduleVo;
 import com.motiveschina.erp.application.model.vo.PurchaseContractVo;
-import com.motiveschina.erp.domain.plan.material.MaterialSchedule;
-import com.motiveschina.erp.domain.plan.material.MaterialScheduleRepository;
-import com.motiveschina.erp.domain.purchase.PurchaseContractRepository;
+import com.motiveschina.erp.domain.purchase.plan.MaterialSchedule;
+import com.motiveschina.erp.domain.purchase.plan.MaterialScheduleRepository;
+import com.motiveschina.erp.domain.purchase.contract.PurchaseContractRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -62,6 +62,7 @@ public class MaterialScheduleConverter {
             .customer(customerConverter.toVo(schedule.getCustomer() != null ? schedule.getCustomer().getId() : null).orElse(null))
             .scheduleQty(schedule.getScheduleQty())
             .effectiveQty(schedule.getEffectiveQty())
+            .receivedQty(schedule.getReceivedQty())
             .unitPrice(schedule.getUnitPrice())
             .deliveryDate(schedule.getDeliveryDate())
             .currency(schedule.getCurrency())
@@ -71,8 +72,6 @@ public class MaterialScheduleConverter {
             .status(schedule.getStatus())
             .remark(schedule.getRemark())
             .purpose(schedule.getPurpose())
-            .materialColor(schedule.getMaterialColor())
-            .materialSize(schedule.getMaterialSize())
             .receiveFactoryId(schedule.getReceiveFactory() != null ? schedule.getReceiveFactory().getId() : null)
             .receiveFactory(schedule.getReceiveFactory() != null ? factoryConverter.toVo(schedule.getReceiveFactory().getId()).orElse(null) : null)
             .build();
@@ -108,6 +107,7 @@ public class MaterialScheduleConverter {
             .customer(customerConverter.toVo(schedule.getCustomer() != null ? schedule.getCustomer().getId() : null).orElse(null))
             .scheduleQty(schedule.getScheduleQty())
             .effectiveQty(schedule.getEffectiveQty())
+            .receivedQty(schedule.getReceivedQty())
             .deliveryDate(schedule.getDeliveryDate())
             .currency(schedule.getCurrency())
             .unitPrice(schedule.getUnitPrice())
@@ -116,8 +116,6 @@ public class MaterialScheduleConverter {
             .contract(contract)
             .status(schedule.getStatus())
             .purpose(schedule.getPurpose())
-            .materialColor(schedule.getMaterialColor())
-            .materialSize(schedule.getMaterialSize())
             .remark(schedule.getRemark())
             .build();
     }

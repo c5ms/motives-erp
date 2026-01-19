@@ -2,11 +2,11 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
-import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.inventory.InventoryLocationType;
+import com.motiveschina.erp.domain.inventory.InventorySource;
 import com.motiveschina.erp.domain.inventory.InventoryStatus;
-import com.motiveschina.erp.domain.inventory.InventoryType;
+import com.motiveschina.erp.domain.inventory.InventoryUnitType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -29,20 +29,14 @@ public class InventoryDto {
     @Schema(description = "库存状态")
     private InventoryStatus status;
 
+    @Schema(description = "库存来源")
+    private InventorySource source;
+
     @Schema(description = "库存类型")
-    private InventoryType type;
+    private InventoryUnitType type;
 
     @Schema(description = "物料ID")
     private Long materialId;
-
-    @Schema(description = "款式ID")
-    private Long styleId;
-
-    @Schema(description = "大货订单ID")
-    private Long bulkOrderId;
-
-    @Schema(description = "采购订单ID")
-    private Long purchaseOrderId;
 
     @Schema(description = "供应商ID")
     private Long supplierId;
@@ -56,12 +50,6 @@ public class InventoryDto {
     @Schema(description = "工厂ID")
     private Long factoryId;
 
-    @Schema(description = "部门ID")
-    private Long departmentId;
-
-    @Schema(description = "仓库ID")
-    private Long warehouseId;
-
     @Schema(description = "位置供应商ID")
     private Long locationSupplierId;
 
@@ -70,9 +58,6 @@ public class InventoryDto {
 
     @Schema(description = "可用数量")
     private BigDecimal availableQty;
-
-    @Schema(description = "在途数量")
-    private BigDecimal pendingQty;
 
     @Schema(description = "锁定数量")
     private BigDecimal lockedQty;
@@ -97,9 +82,6 @@ public class InventoryDto {
 
     @Schema(description = "物料信息", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialVo material;
-
-    @Schema(description = "款式信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private StyleVo style;
 
     @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo supplier;

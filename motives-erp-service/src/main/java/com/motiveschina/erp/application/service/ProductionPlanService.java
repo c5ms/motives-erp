@@ -2,9 +2,9 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.query.ProductionPlanQuery;
 import com.motiveschina.erp.application.service.manager.ProductionPlanManager;
-import com.motiveschina.erp.domain.plan.production.ProductionPlan;
-import com.motiveschina.erp.domain.plan.production.ProductionPlanFilter;
-import com.motiveschina.erp.domain.plan.production.ProductionPlanRepository;
+import com.motiveschina.erp.domain.production.plan.ProductionPlan;
+import com.motiveschina.erp.domain.production.plan.ProductionPlanFilter;
+import com.motiveschina.erp.domain.production.plan.ProductionPlanRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

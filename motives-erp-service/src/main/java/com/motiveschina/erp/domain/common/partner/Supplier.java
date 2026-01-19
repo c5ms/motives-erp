@@ -23,13 +23,13 @@ public class Supplier extends AbstractDomainRoot {
     public final static ErrorCode ERROR_SUPPLIER_SHORT_NAME_EXISTS = SimpleErrorCode.of("ERROR_SUPPLIER_SHORT_NAME_EXISTS", "供应商简称已存在");
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
 
-    @Column(name = "name", nullable = false, length = 200)
+    @Column(name = "name",  length = 200)
     private String name;// 供应商名称
 
     @Column(name = "name_en", length = 200)
     private String nameEn;// 供应商英文名称
 
-    @Column(name = "short_name", nullable = false, length = 100)
+    @Column(name = "short_name",  length = 100)
     private String shortName;// 供应商简称
 
     @Column(name = "is_fabric" )
@@ -103,6 +103,15 @@ public class Supplier extends AbstractDomainRoot {
 
     @Column(name = "swift_code", length = 20)
     private String swiftCode;// SWIFT码
+
+    @Column(name = "bank_name", length = 200)
+    private String bankName; // 开户行
+
+    @Column(name = "bank_account", length = 100)
+    private String bankAccount; // 银行账户
+
+    @Column(name = "bank_address", length = 500)
+    private String bankAddress; // 银行地址
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)

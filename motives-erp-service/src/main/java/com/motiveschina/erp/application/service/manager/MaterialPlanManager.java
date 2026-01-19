@@ -1,24 +1,27 @@
 package com.motiveschina.erp.application.service.manager;
 
+import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
+import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
+import com.motiveschina.erp.domain.bulk.material.MaterialPreparation;
+import com.motiveschina.erp.domain.bulk.material.MaterialPreparationItem;
+import com.motiveschina.erp.domain.bulk.order.BulkOrder;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
 import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
-import com.motiveschina.erp.domain.order.BulkOrder;
-import com.motiveschina.erp.domain.order.BulkOrderItem;
-import com.motiveschina.erp.domain.order.MaterialPreparation;
-import com.motiveschina.erp.domain.order.MaterialPreparationItem;
-import com.motiveschina.erp.domain.plan.bulk.BulkMaterial;
-import com.motiveschina.erp.domain.plan.bulk.BulkMaterialRepository;
-import com.motiveschina.erp.domain.plan.material.*;
-import com.motiveschina.erp.domain.purchase.PurchaseContract;
+import com.motiveschina.erp.domain.purchase.contract.PurchaseContract;
+import com.motiveschina.erp.domain.purchase.plan.*;
 import com.motiveschina.erp.domain.shared.utils.DomainUtils;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.builder.EqualsBuilder;
+import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -31,7 +34,7 @@ public class MaterialPlanManager {
     private final MaterialScheduleRepository materialScheduleRepository;
     private final MaterialRepository materialRepository;
 
-    public void createFor(MaterialPreparation preparation) {
+    public void requestFor(MaterialPreparation preparation) {
         var customer = preparation.getCustomer();
         var styleNo = preparation.getStyleNo();
         var items = preparation.getItems();
@@ -81,14 +84,15 @@ public class MaterialPlanManager {
         }
     }
 
-    public void createFor(BulkMaterial bulkMaterial, BulkOrder order) {
+    public void requestFor(BulkMaterial bulkMaterial, BulkOrder order) {
         var customer = bulkMaterial.getPlan().getCustomer();
         var styleNo = bulkMaterial.getStyleNo();
 
         var allItems = order.getItems()
             .stream()
             .map(item -> createPlanItem(bulkMaterial, item))
-            .filter(Objects::nonNull)
+            .filter(Optional::isPresent)
+            .map(Optional::get)
             .filter(MaterialPlanItem::isActive)
             .toList();
 
@@ -180,7 +184,7 @@ public class MaterialPlanManager {
 
     public void signupContract(MaterialSchedule schedule, PurchaseContract contract) {
         var scheduleStatus = switch (contract.getStatus()) {
-            case DRAFT, REVOKED ,REVIEW , REFUSE-> MaterialScheduleStatus.CONTRACT_DRAFT;
+            case DRAFT, REVOKED, REVIEW, REFUSE -> MaterialScheduleStatus.CONTRACT_DRAFT;
             case EFFECTIVE -> MaterialScheduleStatus.CONTRACT_EFFECTIVE;
         };
         schedule.signupContract(contract.getId());
@@ -224,46 +228,53 @@ public class MaterialPlanManager {
 
     }
 
-    private MaterialPlanItem createPlanItem(BulkMaterial bulkMaterial, BulkOrderItem bulkOrderItem) {
+    private Optional<MaterialPlanItem> createPlanItem(BulkMaterial bulkMaterial, BulkOrderItem bulkOrderItem) {
         if (!bulkMaterial.canGenerateMaterialPlan()) {
-            return null;
+            return Optional.empty();
         }
+        return this.getActuallyMaterial(bulkMaterial, bulkOrderItem).map(actuallyMaterial -> {
+            var orderQuantity = bulkOrderItem.getTotalQuantity();
+            if (orderQuantity == null || orderQuantity <= 0) {
+                return null;
+            }
 
+            var materialConsumption = actuallyMaterial.consumption();
+            var materialLossRate = actuallyMaterial.lossRate();
+            var demandQty = DomainUtils.calculateDemandQuantity(orderQuantity, materialConsumption, materialLossRate);
+            if (demandQty.compareTo(BigDecimal.ZERO) <= 0) {
+                return null;
+            }
+
+            return MaterialPlanItem
+                .create(actuallyMaterial.material(), demandQty)
+                .setBulkOrderItemId(bulkOrderItem.getId())
+                .setConsumptionAndLoss(materialConsumption, materialLossRate);
+        });
+    }
+
+    public Optional<ActuallyMaterial> getActuallyMaterial(BulkMaterial bulkMaterial, BulkOrderItem bulkOrderItem) {
         var plan = bulkMaterial.getPlan();
         Material material;
 
         if (bulkMaterial.isSkuBased()) {
             var itemSku = plan.createSku(bulkOrderItem);
             if (itemSku.isEmpty()) {
-                return null;
+                return Optional.empty();
             }
             var materialId = bulkMaterial.getMaterialBySku(itemSku.getCode());
             if (materialId.isEmpty()) {
-                return null;
+                return Optional.empty();
             }
             material = materialRepository.findById(materialId.get()).orElse(null);
         } else {
             material = bulkMaterial.getMaterial();
         }
-        if (material == null) {
-            return null;
-        }
-
-        var orderQuantity = bulkOrderItem.getTotalQuantity();
-        if (orderQuantity == null || orderQuantity <= 0) {
-            return null;
-        }
 
         var materialConsumption = bulkMaterial.getConsumptionBy(bulkOrderItem.getSize());
         var materialLossRate = bulkMaterial.getLossRate() != null ? bulkMaterial.getLossRate() : BigDecimal.ZERO;
-        var demandQty = DomainUtils.calculateDemandQuantity(orderQuantity, materialConsumption, materialLossRate);
-        if (demandQty.compareTo(BigDecimal.ZERO) <= 0) {
-            return null;
-        }
-        return MaterialPlanItem
-            .create(material, demandQty)
-            .setBulkOrderItemId(bulkOrderItem.getId())
-            .setConsumptionAndLoss(materialConsumption, materialLossRate);
+
+        var actuallyMaterial = new ActuallyMaterial(material, materialConsumption, materialLossRate);
+        return Optional.of(actuallyMaterial);
     }
 
     private MaterialPlanItem createPlanItem(MaterialPreparationItem item) {
@@ -291,5 +302,8 @@ public class MaterialPlanManager {
         }
     }
 
+    public record ActuallyMaterial(Material material, BigDecimal consumption, BigDecimal lossRate) {
+
+    }
 
 }

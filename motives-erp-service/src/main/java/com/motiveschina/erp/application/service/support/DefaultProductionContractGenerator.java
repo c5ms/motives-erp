@@ -11,17 +11,18 @@ import com.motiveschina.erp.application.service.infrastructure.FileManager;
 import com.motiveschina.erp.domain.common.file.SysFile;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.plan.bulk.BulkMaterial;
-import com.motiveschina.erp.domain.order.BulkOrder;
-import com.motiveschina.erp.domain.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.plan.bulk.BulkPlan;
-import com.motiveschina.erp.domain.plan.bulk.BulkPlanRepository;
-import com.motiveschina.erp.domain.plan.production.ProductionSchedule;
-import com.motiveschina.erp.domain.plan.production.ProductionScheduleRepository;
-import com.motiveschina.erp.domain.production.ProductionContract;
-import com.motiveschina.erp.domain.production.ProductionContractGenerator;
-import com.motiveschina.erp.domain.production.ProductionContractItem;
-import com.motiveschina.erp.domain.production.ProductionContractItemFee;
+import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
+import com.motiveschina.erp.domain.bulk.order.BulkOrder;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.bulk.bom.BulkPlan;
+import com.motiveschina.erp.domain.bulk.bom.BulkPlanRepository;
+import com.motiveschina.erp.domain.production.plan.ProductionSchedule;
+import com.motiveschina.erp.domain.production.plan.ProductionScheduleRepository;
+import com.motiveschina.erp.domain.production.contract.ProductionContract;
+import com.motiveschina.erp.domain.production.contract.ProductionContractGenerator;
+import com.motiveschina.erp.domain.production.contract.ProductionContractItem;
+import com.motiveschina.erp.domain.production.contract.ProductionContractItemFee;
+import com.motiveschina.erp.domain.production.plan.ProductionPlan;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.dict.DictionaryReader;
 import lombok.Getter;
@@ -266,7 +267,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
         private final int rowNo;
         private final ProductionContractItem item;
         private final ProductionSchedule schedule;
-        private final com.motiveschina.erp.domain.plan.production.ProductionPlan plan;
+        private final ProductionPlan plan;
         private final BulkOrder bulkOrder;
         private final BulkPlan bulkPlan;
         private final String styleNo;
@@ -287,10 +288,10 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
         private final String fabricComposition;
 
         public ItemViewModel(int rowNo, ProductionContractItem item, ProductionSchedule schedule,
-                            com.motiveschina.erp.domain.plan.production.ProductionPlan plan, BulkOrder bulkOrder,
-                            BulkPlan bulkPlan, BulkMaterial fabricMaterial,
-                            BigDecimal unitPrice, BigDecimal unitPriceWithoutTax, BigDecimal totalAmount,
-                            BigDecimal extraAmount, BigDecimal totalAmountWithFee, String currency) {
+                             ProductionPlan plan, BulkOrder bulkOrder,
+                             BulkPlan bulkPlan, BulkMaterial fabricMaterial,
+                             BigDecimal unitPrice, BigDecimal unitPriceWithoutTax, BigDecimal totalAmount,
+                             BigDecimal extraAmount, BigDecimal totalAmountWithFee, String currency) {
             this.rowNo = rowNo;
             this.item = item;
             this.schedule = schedule;

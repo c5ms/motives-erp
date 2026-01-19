@@ -10,22 +10,22 @@
     <div class="relative">
       <el-table :data="editableItems" :row-class-name="getRowClass" border empty-text="暂无订单明细" @row-dblclick="handleRowDblClick">
         <el-table-column v-slot="{row}" label="颜色" prop="item.color" width="120">
-          <inline-editor v-model="row.item.color" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="() => onItemChanged(row)"/>
+          <rich-cell-editor v-model="row.item.color" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="() => onItemChanged(row)"/>
         </el-table-column>
         <el-table-column v-slot="{row}" label="外文颜色" prop="item.colorEn" width="120">
-          <inline-editor v-model="row.item.colorEn" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="() => onItemChanged(row)"/>
+          <rich-cell-editor v-model="row.item.colorEn" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="() => onItemChanged(row)"/>
         </el-table-column>
         <el-table-column v-slot="{row}" label="色号" prop="item.colorCode" width="120">
-          <inline-editor v-model="row.item.colorCode" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="() => onItemChanged(row)"/>
+          <rich-cell-editor v-model="row.item.colorCode" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="() => onItemChanged(row)"/>
         </el-table-column>
         <el-table-column v-slot="{row}" label="尺码" prop="item.size" width="120">
-          <inline-editor v-model="row.item.size" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="() => onItemChanged(row)"/>
+          <rich-cell-editor v-model="row.item.size" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="() => onItemChanged(row)"/>
         </el-table-column>
         <el-table-column v-slot="{row}" align="right" label="订单数量" prop="item.originalQuantity" width="120">
-          <inline-editor v-model="row.item.originalQuantity" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" :precision="0" type="number" @change="() => onItemChanged(row)"/>
+          <rich-cell-editor v-model="row.item.originalQuantity" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" :precision="0" type="number" @change="() => onItemChanged(row)"/>
         </el-table-column>
         <el-table-column v-slot="{row}" align="right" label="加裁数量" prop="item.cuttingQuantity" width="120">
-          <inline-editor v-model="row.item.cuttingQuantity" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" :precision="0" type="number" @change="() => onItemChanged(row)"/>
+          <rich-cell-editor v-model="row.item.cuttingQuantity" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" :precision="0" type="number" @change="() => onItemChanged(row)"/>
         </el-table-column>
         <el-table-column v-slot="{row}" align="right" label="总数量" prop="item.totalQuantity" width="120">
           <span>{{ row.item.totalQuantity ?? '-' }}</span>
@@ -34,7 +34,7 @@
           <span>{{ row.item.cuttingRate ?? '-' }}%</span>
         </el-table-column>
         <el-table-column v-slot="{row}" label="备注" prop="item.remark" width="245">
-          <inline-editor v-model="row.item.remark" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="() => onItemChanged(row)"/>
+          <rich-cell-editor v-model="row.item.remark" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="() => onItemChanged(row)"/>
         </el-table-column>
         <el-table-column v-slot="{row,$index}" align="center" fixed="right" label="操作" width="160">
           <app-array-editor-state :item="row"/>
@@ -66,7 +66,7 @@ import BulkOrderService from "@/application/service/BulkOrderService.ts";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import BulkOrderItemStatLine from "@/application/view/domain/bulk/BulkOrderItemStatLine.vue";
 import BulkOrderItemCartesianDialog from "@/application/view/domain/bulk/BulkOrderItemCartesianDialog.vue";
-import InlineEditor from "@/application/view/common/InlineEditor.vue";
+import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 
 const props = defineProps<{
   bulkOrder: BulkOrderDto

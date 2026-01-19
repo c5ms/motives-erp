@@ -2,7 +2,6 @@ package com.motiveschina.erp.application.service.infrastructure;
 
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.application.config.SystemConstants;
-import com.motiveschina.erp.application.service.support.CaffeineStore;
 import com.motiveschina.erp.domain.common.dictionary.BizDict;
 import com.motiveschina.erp.domain.common.dictionary.BizDictRepository;
 import com.motiveschina.erp.domain.common.dictionary.BizDictStatus;

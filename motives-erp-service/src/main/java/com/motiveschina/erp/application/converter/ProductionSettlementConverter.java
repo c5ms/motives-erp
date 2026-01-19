@@ -3,9 +3,10 @@ package com.motiveschina.erp.application.converter;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.domain.financial.*;
-import com.motiveschina.erp.domain.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.production.ProductionContractItemFee;
-import com.motiveschina.erp.domain.production.ProductionContractRepository;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.production.contract.ProductionContractItemFee;
+import com.motiveschina.erp.domain.production.contract.ProductionContractRepository;
+import com.motiveschina.erp.domain.production.contract.ProductionContractItem;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
@@ -100,8 +101,8 @@ public class ProductionSettlementConverter {
 
         var productionContract = settlement.getProductionId() != null ? productionContractRepository.findById(settlement.getProductionId()).orElse(null) : null;
         var itemsMap = productionContract != null && CollectionUtils.isNotEmpty(productionContract.getItems())
-            ? productionContract.getItems().stream().collect(Collectors.toMap(com.motiveschina.erp.domain.production.ProductionContractItem::getId, item -> item))
-            : Collections.<Long, com.motiveschina.erp.domain.production.ProductionContractItem>emptyMap();
+            ? productionContract.getItems().stream().collect(Collectors.toMap(ProductionContractItem::getId, item -> item))
+            : Collections.<Long, ProductionContractItem>emptyMap();
 
         return settlement.getItems().stream()
             .map(item -> {

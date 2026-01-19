@@ -2,9 +2,9 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.BulkBudgetDto;
-import com.motiveschina.erp.domain.order.BulkBudget;
-import com.motiveschina.erp.domain.order.BulkBudgetRepository;
-import com.motiveschina.erp.domain.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.bulk.budget.BulkBudget;
+import com.motiveschina.erp.domain.bulk.budget.BulkBudgetRepository;
+import com.motiveschina.erp.domain.bulk.budget.BulkBudgetItemRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,7 +17,7 @@ import java.util.Optional;
 public class BulkBudgetConverter {
 
     private final BulkBudgetRepository bulkBudgetRepository;
-    private final BulkOrderRepository bulkOrderRepository;
+    private final BulkBudgetItemRepository bulkBudgetItemRepository;
 
     public Optional<BulkBudgetDto> toDto(Long id) {
         if (id == null) {
@@ -40,7 +40,6 @@ public class BulkBudgetConverter {
         }
 
         var customerConverter = SpringUtil.getBean(CustomerConverter.class);
-        var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
         var bulkBudgetMaterialConverter = SpringUtil.getBean(BulkBudgetMaterialConverter.class);
 
         var dto = BulkBudgetDto.builder()
@@ -59,14 +58,15 @@ public class BulkBudgetConverter {
             .build();
 
         if (withDetail) {
+            var bulkBudgetItemConverter = SpringUtil.getBean(BulkBudgetItemConverter.class);
             dto.setMaterials(
                 budget.getMaterials().stream()
                     .map(bulkBudgetMaterialConverter::toDto)
                     .toList()
             );
-            dto.setOrders(
-                bulkOrderRepository.findByBulkBudgetId(budget.getId()).stream()
-                    .map(bulkOrderConverter::toDto)
+            dto.setItems(
+                bulkBudgetItemRepository.findByBudgetId(budget.getId()).stream()
+                    .map(bulkBudgetItemConverter::toDto)
                     .toList()
             );
         }

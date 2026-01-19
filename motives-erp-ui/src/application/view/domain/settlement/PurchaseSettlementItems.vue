@@ -61,7 +61,7 @@
           </span>
         </el-table-column>
         <el-table-column v-slot="{row}" align="right" label="结算数量" prop="item.adjustedQuantity" width="100">
-          <inline-editor v-if="row.isEditing"
+          <rich-cell-editor v-if="row.isEditing"
                          v-model="row.item.adjustedQuantity"
                          :is-editing="row.isEditing"
                          :precision="2"
@@ -70,7 +70,7 @@
           <span v-else style="color: blue;"> {{ row.item.adjustedQuantity ?? '输入数量' }} </span>
         </el-table-column>
         <el-table-column v-slot="{row}" align="right" label="结算单价" prop="item.adjustedPrice" width="100">
-          <inline-editor v-if="row.isEditing"
+          <rich-cell-editor v-if="row.isEditing"
                          v-model="row.item.adjustedPrice"
                          :is-editing="row.isEditing"
                          :precision="2"
@@ -104,7 +104,7 @@ import type PurchaseSettlementItemDto from "@/application/model/dto/PurchaseSett
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
-import InlineEditor from "@/application/view/common/InlineEditor.vue";
+import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import purchaseSettlementApi from "@/application/api/purchaseSettlementApi.ts";
 import utils from "@/framework/util/Utils.ts";

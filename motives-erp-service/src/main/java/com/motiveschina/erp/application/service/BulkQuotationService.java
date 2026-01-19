@@ -6,7 +6,7 @@ import com.motiveschina.erp.application.model.query.QuotationQuery;
 import com.motiveschina.erp.application.service.infrastructure.SerialGenerator;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
-import com.motiveschina.erp.domain.order.*;
+import com.motiveschina.erp.domain.bulk.quotation.*;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;

@@ -26,7 +26,7 @@ public class Style extends AbstractDomainRoot {
     @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
 
-    @Column(name = "style_no", nullable = false, length = 50)
+    @Column(name = "style_no",  length = 50)
     private String styleNo;
 
     @Column(name = "style_name", length = 200)

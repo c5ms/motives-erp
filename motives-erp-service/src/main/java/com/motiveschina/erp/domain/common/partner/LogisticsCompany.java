@@ -24,13 +24,13 @@ public class LogisticsCompany extends AbstractDomainRoot {
     public static final ErrorCode DUPLICATE_NAME = SimpleErrorCode.of("DUPLICATE_NAME", "物流公司名称已存在");
     public static final ErrorCode DUPLICATE_SHORT_NAME = SimpleErrorCode.of("DUPLICATE_SHORT_NAME", "物流公司简称已存在");
 
-    @Column(name = "name", nullable = false, length = 200)
+    @Column(name = "name",  length = 200)
     private String name; // 物流公司名称
 
     @Column(name = "name_en", length = 200)
     private String nameEn; // 物流公司名称（英文）
 
-    @Column(name = "short_name", nullable = false, length = 100)
+    @Column(name = "short_name",  length = 100)
     private String shortName; // 物流公司简称
 
     @Column(name = "country", length = 100)

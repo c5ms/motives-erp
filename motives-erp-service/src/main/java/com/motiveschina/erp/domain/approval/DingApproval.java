@@ -1,7 +1,7 @@
 package com.motiveschina.erp.domain.approval;
 
 import com.google.common.collect.Lists;
-import com.motiveschina.erp.domain.order.support.DingApprovalBasicInfoConverter;
+import com.motiveschina.erp.domain.approval.support.DingApprovalBasicInfoConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.jpa.StringListConverter;
 import jakarta.persistence.*;
@@ -11,9 +11,7 @@ import lombok.experimental.FieldNameConstants;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @Entity
 @Table(name = "ding_approval")
@@ -47,11 +45,6 @@ public class DingApproval extends AbstractDomainRoot {
     @Column(name = "process_code")
     private String processCode;
 
-    /**
-     * 实例模板名称
-     */
-    @Column(name = "process_name")
-    private String processName;
 
     /**
      * 审批标题
@@ -70,6 +63,13 @@ public class DingApproval extends AbstractDomainRoot {
      */
     @Column(name = "originator_dept_name")
     private String originatorDeptName;
+
+    /**
+     * 流程执行用户ID列表
+     */
+    @Column(name = "executor_user_ids", columnDefinition = "json")
+    @Convert(converter = StringListConverter.class)
+    private List<String> executorUserIds = new ArrayList<>();
 
     /**
      * 状态

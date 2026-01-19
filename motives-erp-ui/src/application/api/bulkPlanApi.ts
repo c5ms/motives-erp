@@ -51,14 +51,6 @@ const bulkPlanApi = {
     return http.post<BulkPlanDto>(`bulkPlan.reopen?planId=${id}`)
   },
 
-  saveBudgets(planId: number, commands: BudgetSaveCommand[]) {
-    return http.post(`bulkPlan.saveBudgets?planId=${planId}`, commands);
-  },
-
-  submitBudgets(planId: number) {
-    return http.post(`bulkPlan.submitBudgets?planId=${planId}`);
-  },
-
   submitMaterials(planId: number) {
     return http.post(`bulkPlan.submitMaterials?planId=${planId}`);
   },

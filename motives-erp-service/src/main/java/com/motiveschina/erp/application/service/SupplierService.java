@@ -67,6 +67,9 @@ public class SupplierService {
         // 财务信息
         supplier.setPaymentMethod(dto.getPaymentMethod());
         supplier.setSwiftCode(dto.getSwiftCode());
+        supplier.setBankName(dto.getBankName());
+        supplier.setBankAccount(dto.getBankAccount());
+        supplier.setBankAddress(dto.getBankAddress());
 
         // 备注
         supplier.setRemark(dto.getRemark());

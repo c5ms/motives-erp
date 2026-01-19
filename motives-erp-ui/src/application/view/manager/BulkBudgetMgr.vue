@@ -25,22 +25,30 @@
 
       <template #data>
         <el-table :data="budgetGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column :formatter="appGridFormatter.link(handleOpenBudget)" label="预算编号" prop="no" width="120"/>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkBudgetStatus)" align="center" label="状态" prop="status" width="100"/>
-          <el-table-column label="客户" prop="customer.shortName" width="100"/>
+          <el-table-column label="预算编号" prop="no" width="120" :formatter="appGridFormatter.link(handleOpenBudget)"/>
+          <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.BulkBudgetStatus)"/>
+          <el-table-column label="客户" prop="customer.shortName" width="120"/>
           <el-table-column label="款号" prop="styleNo" width="100"/>
-          <el-table-column label="面料费" prop="fabricFee" width="100">
+          <el-table-column label="面料费" prop="fabricFee" align="right" width="100">
             <template #default="{row}">
               {{ row.fabricFee != null ? row.fabricFee.toFixed(2) : '-' }}
             </template>
           </el-table-column>
-          <el-table-column label="辅料费" prop="accessoryFee" width="100">
+          <el-table-column label="辅料费" prop="accessoryFee" align="right" width="100">
             <template #default="{row}">
               {{ row.accessoryFee != null ? row.accessoryFee.toFixed(2) : '-' }}
             </template>
           </el-table-column>
-          <el-table-column label="备注" prop="remark"/>
-          <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="120">
+          <el-table-column label="订单数" prop="items" align="center" width="80" v-slot="{row}">
+            <span>{{ row.items?.length || 0 }}</span>
+          </el-table-column>
+          <el-table-column label="物料数" prop="materials" align="center" width="80" v-slot="{row}">
+            <span>{{ row.materials?.length || 0 }}</span>
+          </el-table-column>
+          <el-table-column label="创建时间" prop="createAt" width="120" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="更新时间" prop="updateAt" width="120" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="备注" prop="remark" min-width="200"/>
+          <el-table-column label="操作" align="center" fixed="right" width="120" v-slot="{row}">
             <el-button-group>
               <el-button :disabled="!BulkBudgetService.canDelete(row)" :icon="Delete" @click="deleteBudget(row)"/>
             </el-button-group>
@@ -98,6 +106,7 @@ import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import {get} from "@vueuse/core";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import BulkBudgetService from "@/application/service/BulkBudgetService.ts";
+import {SystemFormats} from "@/application/common/const.ts";
 
 const budgetGrid = useDataGrid<BulkBudgetDto>();
 const budgetGridQuery = useDataGridParams<BulkBudgetQuery>()

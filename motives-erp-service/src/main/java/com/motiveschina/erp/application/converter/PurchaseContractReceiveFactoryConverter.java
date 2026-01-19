@@ -2,8 +2,8 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.PurchaseContractReceiveFactoryDto;
-import com.motiveschina.erp.domain.purchase.PurchaseContractReceiveFactory;
-import com.motiveschina.erp.domain.purchase.PurchaseContractReceiveFactoryRepository;
+import com.motiveschina.erp.domain.purchase.contract.PurchaseContractReceiveFactory;
+import com.motiveschina.erp.domain.purchase.contract.PurchaseContractReceiveFactoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;

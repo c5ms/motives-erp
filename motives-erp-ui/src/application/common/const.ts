@@ -47,12 +47,15 @@ export const SystemPages = {
   material_plan_mgr:           'material.plan.manager',
   material_schedule_mgr:        'material.schedule.manager',
   purchase_contract_mgr:       'purchase.contract.manager',
+  material_receipt_mgr:         'material.receipt.manager',
+  factory_material_remainder_mgr:     'factory.material-remainder.manager',
 
   // 物流管理
   delivery_plan_mgr:           'delivery.plan.manager',
 
-  // 库存管理
-  inventory_mgr:               'inventory.manager',
+  // 物料库存
+  material_inventory_mgr:       'material.inventory',
+  garment_inventory_mgr:        'garment.inventory',
   material_inbound:             'material.inbound',
   material_outbound:            'material.outbound',
   garment_inbound:              'garment.inbound',
@@ -78,6 +81,6 @@ export const SystemPages = {
   business_analysis:            'business.analysis.query',
   business_report:              'business.report',
 
-  //单据审批
-  approval:              'approval',
+  // 单据审批
+  purchase_approval_mgr:        'purchase.approval.manager',
 }

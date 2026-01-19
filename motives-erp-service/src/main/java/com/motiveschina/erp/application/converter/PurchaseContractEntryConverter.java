@@ -2,8 +2,8 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.PurchaseContractEntryDto;
-import com.motiveschina.erp.domain.purchase.PurchaseContractEntry;
-import com.motiveschina.erp.domain.purchase.PurchaseContractEntryRepository;
+import com.motiveschina.erp.domain.purchase.contract.PurchaseContractEntry;
+import com.motiveschina.erp.domain.purchase.contract.PurchaseContractEntryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,9 +41,7 @@ public class PurchaseContractEntryConverter {
             .materialId(entry.getMaterial() != null ? entry.getMaterial().getId() : null)
             .material(entry.getMaterial() != null ? materialConverter.toVo(entry.getMaterial()) : null)
             .supplierId(entry.getSupplier() != null ? entry.getSupplier().getId() : null)
-            .supplier(entry.getSupplier() != null ? supplierConverter.toVo(entry.getSupplier() != null ? entry.getSupplier().getId() : null).orElse(null) : null)
-            .materialColor(entry.getMaterialColor())
-            .materialSize(entry.getMaterialSize())
+            .supplier(entry.getSupplier() != null ? supplierConverter.toVo(entry.getSupplier().getId()).orElse(null) : null)
             .quantity(entry.getQuantity())
             .unitPrice(entry.getUnitPrice())
             .totalAmountWithTax(entry.getAmount() != null ? entry.getAmount().getTotalAmountWithTax() : null)

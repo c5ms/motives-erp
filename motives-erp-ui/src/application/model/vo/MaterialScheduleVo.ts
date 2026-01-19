@@ -1,7 +1,7 @@
 import type PurchaseContractVo from "./PurchaseContractVo";
 import type CustomerVo from "./CustomerVo";
 
-export interface MaterialScheduleVo {
+export default interface MaterialScheduleVo {
   id?: number;
   planId?: number;
   bulkOrderId?: number;
@@ -9,6 +9,7 @@ export interface MaterialScheduleVo {
   customer?: CustomerVo;
   deliveryDate?: string;
   quantity?: number;
+  scheduleQty?: number;
   currency?: string;
   unitPrice?: string;
   totalAmount?: number;

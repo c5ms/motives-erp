@@ -1,7 +1,8 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.*;
-import com.motiveschina.erp.domain.plan.material.MaterialPlanPurpose;
+import com.motiveschina.erp.domain.purchase.plan.MaterialPlanPurpose;
+import com.motiveschina.erp.domain.purchase.plan.MaterialPlanQuantity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -27,6 +28,9 @@ public class MaterialPlanDto {
 
     @Schema(description = "供应商ID", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo supplier;
+
+    @Schema(description = "需求数量")
+    private MaterialPlanQuantity quantity ;
 
     @Schema(description = "需求数量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal demandQty;
