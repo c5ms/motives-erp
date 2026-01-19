@@ -120,6 +120,9 @@ public class DingApprovalDetailDto {
         @Schema(description = "任务结果")
         private String taskResult;
 
+        @Schema(description = "处理人DingUser主键ID")
+        private Long dingUserId;
+
         @Schema(description = "处理人用户ID")
         private String userId;
 

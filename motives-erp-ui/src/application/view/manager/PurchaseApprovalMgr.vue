@@ -150,9 +150,9 @@
       <template #footer>
           <div class="flex gap-2">
             <el-button type="primary" @click="handleComment">审批评论</el-button>
-            <el-button type="primary" @click="handleForward">审批转交</el-button>
-            <el-button type="success" @click="handleExecute('agree')">审批同意</el-button>
-            <el-button type="danger" @click="handleExecute('refuse')">审批拒绝</el-button>
+            <el-button v-if="canOperateApproval" type="primary" @click="handleForward">审批转交</el-button>
+            <el-button v-if="canOperateApproval" type="success" @click="handleExecute('agree')">审批同意</el-button>
+            <el-button v-if="canOperateApproval" type="danger" @click="handleExecute('refuse')">审批拒绝</el-button>
           </div>
       </template>
     </el-dialog>
@@ -210,7 +210,7 @@
 </template>
 
 <script lang="ts" setup>
-import {onMounted, ref, watch} from "vue";
+import {computed, onMounted, ref, watch} from "vue";
 import {Search, Undo, List, Checklist, Check, Send, Share} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
@@ -232,6 +232,7 @@ import {SystemFormats} from "@/application/common/const.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import DingApprovalStatus from "@/application/model/enums/DingApprovalStatus.ts";
+import DingApprovalTaskStatus from "@/application/model/enums/DingApprovalTaskStatus.ts";
 import dingUserApi from "@/application/api/dingUserApi.ts";
 import CustomerCell from "@/application/view/support/cell/CustomerCell.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
@@ -240,6 +241,7 @@ import ApprovalDetailBasicInfo from "@/application/view/manager/approval/Approva
 import ApprovalDetailContent from "@/application/view/manager/approval/ApprovalDetailContent.vue";
 import ApprovalDetailTasks from "@/application/view/manager/approval/ApprovalDetailTasks.vue";
 import ApprovalDetailOperations from "@/application/view/manager/approval/ApprovalDetailOperations.vue";
+import {useAuthentication} from "@/application/store/AuthStore.ts";
 
 const approvalGrid = useDataGrid<DingApprovalDto>();
 const approvalGridParams = useDataGridParams<DingApprovalQuery>({});
@@ -261,6 +263,17 @@ const executeDialogVisible = ref(false);
 const executeFormRef = ref<FormInstance>();
 const executeForm = ref({result: 'agree' as 'agree' | 'refuse', remark: ''});
 const executeLoading = useLoading();
+
+const auth = useAuthentication();
+
+const canOperateApproval = computed(() => {
+  const detail = approvalDetail.value;
+  const currentUserId = auth.userId;
+  if (!detail || !detail.tasks || !currentUserId) {
+    return false;
+  }
+  return detail.tasks.some(task => task.taskStatus === DingApprovalTaskStatus.RUNNING.name && task.dingUserId === currentUserId);
+});
 
 const formatJsonValue = (value: string): string => {
   try {

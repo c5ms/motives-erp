@@ -110,6 +110,7 @@ public class ApprovalService {
                 if (StringUtils.isNotBlank(task.getUserId())) {
                     dingUserRepository.findByUserId(task.getUserId())
                         .ifPresent(dingUser -> {
+                            dto.setDingUserId(dingUser.getId());
                             dto.setUserName(dingUser.getName());
                             dto.setAvatar(dingUser.getAvatar());
                             if (dingUser.getDeptId() > 0) {
