@@ -12,10 +12,10 @@ import com.motiveschina.erp.domain.approval.DingApproval;
 import com.motiveschina.erp.domain.approval.DingApprovalResult;
 import com.motiveschina.erp.domain.approval.DingApprovalStatus;
 import com.motiveschina.erp.domain.common.user.DingUser;
-import com.motiveschina.erp.domain.purchase.plan.MaterialScheduleRepository;
 import com.motiveschina.erp.domain.purchase.contract.PurchaseContract;
 import com.motiveschina.erp.domain.purchase.contract.PurchaseContractRepository;
 import com.motiveschina.erp.domain.purchase.contract.PurchaseContractStatus;
+import com.motiveschina.erp.domain.purchase.plan.MaterialScheduleRepository;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,7 +23,6 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Optional;
@@ -66,7 +65,7 @@ public class PurchaseContractApprovalHandler implements ApprovalHandler {
             dingApproval.setProcessCode(processCode);
             dingApproval.setTitle(title);
             dingApproval.setOriginatorUserId(user.getUserId());
-            dingApproval.setExecutorUserIds(Lists.newArrayList(user.getUserId()));
+            dingApproval.setAllExecutedUserIds(Lists.newArrayList(user.getUserId()));
             dingApproval.setStatus(DingApprovalStatus.RUNNING);
             dingApproval.getBasicInfo().setId(contract.getId());
             dingApproval.getBasicInfo().setContractNo(contract.getNo().toString());
@@ -83,12 +82,12 @@ public class PurchaseContractApprovalHandler implements ApprovalHandler {
             return "";
         }
         var lines = new ArrayList<String>();
-        lines.add("物料\t\t颜色\t\t尺码\t\t数量\t\t单价\t\t金额");
+        lines.add("物料\t\t颜色\t\t规格\t\t数量\t\t单价\t\t金额");
         for (var entry : contract.getEntries()) {
             var materialName = entry.getMaterial() != null ?
                 (StringUtils.isNotBlank(entry.getMaterial().getInvoiceName()) ? entry.getMaterial().getInvoiceName() : entry.getMaterial().getCode()) : "";
-            var materialColor = entry.getMaterial().getColor();
-            var materialSize =  entry.getMaterial().getSpecification();
+            var materialColor = entry.getMaterial().getColor() != null ? entry.getMaterial().getColor()  : "";
+            var materialSize = entry.getMaterial().getSpecification() != null ?entry.getMaterial().getSpecification() : "";
             var quantity = entry.getQuantity() != null ? entry.getQuantity().setScale(2, RoundingMode.HALF_UP).toString().toString() : "0";
             var unitPrice = entry.getUnitPrice() != null ? entry.getUnitPrice().setScale(2, RoundingMode.HALF_UP).toString() : "0.00";
             var amount = entry.getAmount() != null && entry.getAmount().getTotalAmountWithTax() != null

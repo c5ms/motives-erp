@@ -108,7 +108,17 @@ public class ApprovalManager {
         List <String> executorUserIds = Lists.newArrayList();
         executorUserIds.add(processInstance.getOriginatorUserid());
         executorUserIds.addAll(tasks.stream().map(DingApprovalTask::getUserId).distinct().toList());
-        approval.setExecutorUserIds(executorUserIds);
+        approval.setAllExecutedUserIds(executorUserIds);
+
+        approval.setWaitExecutorUserIds(tasks.stream()
+            .filter(task -> "RUNNING".equals(task.getTaskStatus()))
+            .map(DingApprovalTask::getUserId)
+            .distinct().toList());
+
+        approval.setExecutedUserIds(tasks.stream()
+            .filter(task -> !"RUNNING".equals(task.getTaskStatus()))
+            .map(DingApprovalTask::getUserId)
+            .distinct().toList());
 
         List<DingApprovalOperation> operationRecords = new ArrayList<>();
         if(processInstance.getOperationRecords()!=null){

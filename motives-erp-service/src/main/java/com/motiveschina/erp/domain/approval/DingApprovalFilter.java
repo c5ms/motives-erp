@@ -18,7 +18,10 @@ public final class DingApprovalFilter implements DomainFilter<DingApproval> {
     private String processCode;
     private String businessId;
     private String contractNo;
-    private String executorUserId;
+    private String allExecutedUserIds;
+    private String waitExecutorUserIds;
+    private String executedUserIds;
+    private String ccUserId;
 
     @Override
     public Specification<DingApproval> toSpec() {
@@ -44,12 +47,39 @@ public final class DingApprovalFilter implements DomainFilter<DingApproval> {
                 );
                 return builder.like(extractedContractNo.as(String.class), "%" + contractNo + "%");
             })
-            .and(StringUtils.isNotBlank(executorUserId), (root, query, builder) -> {
-                var executorUserIdsPath = root.get(DingApproval.Fields.executorUserIds).as(String.class);
+            .and(StringUtils.isNotBlank(allExecutedUserIds), (root, query, builder) -> {
+                var allExecutedUserIdsPath = root.get(DingApproval.Fields.allExecutedUserIds).as(String.class);
                 return builder.isTrue(
                     builder.function("JSON_CONTAINS", Boolean.class,
-                        executorUserIdsPath,
-                        builder.literal("\"" + executorUserId + "\"")
+                        allExecutedUserIdsPath,
+                        builder.literal("\"" + allExecutedUserIds + "\"")
+                    )
+                );
+            })
+            .and(StringUtils.isNotBlank(waitExecutorUserIds), (root, query, builder) -> {
+                var waitExecutorUserIdsPath = root.get(DingApproval.Fields.waitExecutorUserIds).as(String.class);
+                return builder.isTrue(
+                    builder.function("JSON_CONTAINS", Boolean.class,
+                        waitExecutorUserIdsPath,
+                        builder.literal("\"" + waitExecutorUserIds + "\"")
+                    )
+                );
+            })
+            .and(StringUtils.isNotBlank(executedUserIds), (root, query, builder) -> {
+                var executedUserIdsPath = root.get(DingApproval.Fields.executedUserIds).as(String.class);
+                return builder.isTrue(
+                    builder.function("JSON_CONTAINS", Boolean.class,
+                        executedUserIdsPath,
+                        builder.literal("\"" + executedUserIds + "\"")
+                    )
+                );
+            })
+            .and(StringUtils.isNotBlank(ccUserId), (root, query, builder) -> {
+                var ccUserIdsPath = root.get(DingApproval.Fields.ccUserIds).as(String.class);
+                return builder.isTrue(
+                    builder.function("JSON_CONTAINS", Boolean.class,
+                        ccUserIdsPath,
+                        builder.literal("\"" + ccUserId + "\"")
                     )
                 );
             })

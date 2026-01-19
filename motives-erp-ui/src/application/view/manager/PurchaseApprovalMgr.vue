@@ -54,10 +54,10 @@
         <app-grid-params-field label="合同号">
           <el-input v-model="approvalGridParams.query.contractNo" clearable placeholder="请输入合同号"/>
         </app-grid-params-field>
-        <app-grid-params-field label="标题">
+        <app-grid-params-field label="审批标题">
           <el-input v-model="approvalGridParams.query.title" clearable placeholder="请输入标题"/>
         </app-grid-params-field>
-        <app-grid-params-field label="状态">
+        <app-grid-params-field label="当前状态">
           <el-select v-model="approvalGridParams.query.status" clearable placeholder="全部" class="w-full">
             <el-option v-for="(value, key) in DingApprovalStatus" :key="key" :label="value.label" :value="key"/>
           </el-select>
@@ -76,6 +76,13 @@
             <el-link v-if="row.businessId && row.processInstanceId" type="primary" @click="handleViewDetail(row.processInstanceId)" style="cursor: pointer;">{{ row.businessId }}</el-link>
             <span v-else>{{ row.businessId || '-' }}</span>
           </el-table-column>
+          <el-table-column label="发起人" min-width="180" v-slot="{row}">
+            <div v-if="row.originatorUserName || row.originatorDeptName" class="space-y-0.5">
+              <div v-if="row.originatorUserName" class="font-semibold">{{ row.originatorUserName }}</div>
+              <div v-if="row.originatorDeptName" class="text-xs text-gray-500">{{ row.originatorDeptName }}</div>
+            </div>
+            <span v-else class="text-gray-500">-</span>
+          </el-table-column>
           <el-table-column label="审批标题" prop="title" min-width="200"/>
           <el-table-column label="合同号" prop="contractNo" min-width="150" v-slot="{row}">
             <span v-if="row.contractNo" class="text-sm">{{ row.contractNo }}</span>
@@ -91,17 +98,16 @@
           <el-table-column v-slot="{row}" label="供应商" min-width="200">
             <supplier-cell :supplier="row.supplier"/>
           </el-table-column>
+          <el-table-column label="审批人" min-width="200" v-slot="{row}">
+            <div v-if="row.waitExecutorUserNames && row.waitExecutorUserNames.length > 0" class="flex flex-wrap gap-1">
+              <el-tag v-for="(userName, index) in row.waitExecutorUserNames" :key="index" size="small" class="mb-1">{{ userName }}</el-tag>
+            </div>
+            <span v-else class="text-gray-500">-</span>
+          </el-table-column>
           <el-table-column label="当前状态" prop="status" width="120">
             <template #default="{row}">
               {{ DingApprovalStatus[row.status as keyof typeof DingApprovalStatus]?.label || row.status || '-' }}
             </template>
-          </el-table-column>
-          <el-table-column label="发起人" min-width="180" v-slot="{row}">
-            <div v-if="row.originatorUserName || row.originatorDeptName" class="space-y-0.5">
-              <div v-if="row.originatorUserName" class="font-semibold">{{ row.originatorUserName }}</div>
-              <div v-if="row.originatorDeptName" class="text-xs text-gray-500">{{ row.originatorDeptName }}</div>
-            </div>
-            <span v-else class="text-gray-500">-</span>
           </el-table-column>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="创建时间" prop="createAt" width="200"/>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="完成时间" prop="finishTime" width="200"/>
@@ -115,7 +121,7 @@
     </app-grid-view>
 
     <el-dialog v-model="detailDialogVisible" :close-on-click-modal="false" title="审批详情" width="1000px">
-      <div v-loading="detailLoading.isLoading">
+      <div v-loading="detailLoading.isLoading" class="approval-detail-content">
         <div v-if="approvalDetail">
           <approval-detail-basic-info :detail="approvalDetail"/>
 
@@ -142,15 +148,12 @@
         <div v-else class="text-gray-500">暂无数据</div>
       </div>
       <template #footer>
-        <div class="flex justify-between items-center w-full">
           <div class="flex gap-2">
             <el-button type="primary" @click="handleComment">审批评论</el-button>
             <el-button type="primary" @click="handleForward">审批转交</el-button>
             <el-button type="success" @click="handleExecute('agree')">审批同意</el-button>
             <el-button type="danger" @click="handleExecute('refuse')">审批拒绝</el-button>
           </div>
-          <el-button @click="detailDialogVisible = false">关闭</el-button>
-        </div>
       </template>
     </el-dialog>
 
@@ -207,7 +210,7 @@
 </template>
 
 <script lang="ts" setup>
-import {onMounted, ref} from "vue";
+import {onMounted, ref, watch} from "vue";
 import {Search, Undo, List, Checklist, Check, Send, Share} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
@@ -319,13 +322,21 @@ const formatMoney = (amount?: number, currency?: string) => {
 const queryApproval = async (reset: boolean = false) => {
   try {
     reset && approvalGridParams.reset();
+    
+    const query = {...approvalGridParams.query};
+    query.tabType = activeTab.value;
+    
     approvalGrid.startLoading();
-    const result = await dingApprovalApi.query(approvalGridParams.query, approvalGrid.pagination);
+    const result = await dingApprovalApi.query(query, approvalGrid.pagination);
     approvalGrid.updatePage(result);
   } finally {
     approvalGrid.finishLoading();
   }
 };
+
+watch(activeTab, () => {
+  queryApproval();
+});
 
 const handleComment = () => {
   if (!approvalDetail.value?.processInstanceId) {
@@ -479,6 +490,12 @@ onMounted(queryApproval);
 .approval-tabs :deep(.el-tabs__active-bar) {
   @apply bg-blue-600;
   height: 2px;
+}
+
+.approval-detail-content {
+  max-height: 70vh;
+  overflow-y: auto;
+  padding-right: 8px;
 }
 </style>
 

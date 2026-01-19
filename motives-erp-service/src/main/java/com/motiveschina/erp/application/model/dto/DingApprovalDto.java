@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 
 @Data
@@ -81,5 +82,11 @@ public class DingApprovalDto {
 
     @Schema(description = "币种", accessMode = Schema.AccessMode.READ_ONLY)
     private String currency;
+
+    @Schema(description = "待处理审批人用户ID列表", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<String> waitExecutorUserIds;
+
+    @Schema(description = "待处理审批人用户名称列表", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<String> waitExecutorUserNames;
 }
 
