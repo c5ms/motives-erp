@@ -22,7 +22,7 @@
       <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="订单数量" prop="item.bulkOrder.totalQuantity" width="100"/>
       <el-table-column :formatter="formatScheduleDeliveryDate" align="center" label="工厂交期" prop="item.schedule.deliveryDate" width="100"/>
       <el-table-column v-slot="{row}" align="right" label="排产单价" width="80">
-        <span class="text-orange-600">{{ row.item.schedule.unitPrice ? utils.formatter.number(row.item.schedule.unitPrice, row.item.schedule.currency) : '待定' }}</span>
+        <span class="text-orange-600">{{ row.item.schedule.unitPrice ? utils.formatter.money(row.item.schedule.unitPrice, {currency: row.item.schedule.currency}) : '待定' }}</span>
       </el-table-column>
       <el-table-column v-slot="{row}" align="right" label="合同单价" width="80">
         <rich-cell-editor v-if="row.isEditing && permissions.edit()" v-model="row.item.unitPrice" :is-editing="row.isEditing && permissions.edit()" :precision="2" type="number" @change="handleUnitPriceChange(row)"/>
