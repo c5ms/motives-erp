@@ -6,7 +6,7 @@ import com.motiveschina.erp.domain.purchase.receipt.MaterialReceiptItem;
 import com.motiveschina.erp.domain.purchase.receipt.MaterialReceiptType;
 import com.motiveschina.erp.domain.purchase.plan.MaterialSchedule;
 import com.motiveschina.erp.domain.purchase.plan.MaterialScheduleRepository;
-import com.motiveschina.erp.domain.production.material.FactoryMaterialRemainder;
+import com.motiveschina.erp.domain.production.material.FactoryMaterialRemain;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
@@ -26,12 +26,12 @@ public class InventoryManager {
     /**
      * 工厂核料
      */
-    public void initiateFactoryMaterialRemainders(List<FactoryMaterialRemainder> factoryMaterialRemainders) {
-        if (CollectionUtils.isEmpty(factoryMaterialRemainders)) {
+    public void initiateFactoryMaterialRemain(List<FactoryMaterialRemain> factoryMaterialRemains) {
+        if (CollectionUtils.isEmpty(factoryMaterialRemains)) {
             return;
         }
-        factoryMaterialRemainders.forEach(factoryMaterialRemainder -> {
-            for (var item : factoryMaterialRemainder.getItems()) {
+        factoryMaterialRemains.forEach(factoryMaterialRemain -> {
+            for (var item : factoryMaterialRemain.getItems()) {
                 var inventory = inventoryRepository.require(item.getInventoryId());
                 inventory.confirmQty(item.getReceiveQty().subtract(item.getActualBaseUnitQty()));
                 inventoryRepository.save(inventory);
@@ -42,12 +42,12 @@ public class InventoryManager {
     /**
      *  工厂核料退回
      */
-    public void cancelFactoryMaterialRemainder(List<FactoryMaterialRemainder> factoryMaterialRemainders) {
-        if (CollectionUtils.isEmpty(factoryMaterialRemainders)) {
+    public void cancelFactoryMaterialRemain(List<FactoryMaterialRemain> factoryMaterialRemains) {
+        if (CollectionUtils.isEmpty(factoryMaterialRemains)) {
             return;
         }
-        factoryMaterialRemainders.forEach(factoryMaterialRemainder -> {
-            for (var item : factoryMaterialRemainder.getItems()) {
+        factoryMaterialRemains.forEach(factoryMaterialRemain -> {
+            for (var item : factoryMaterialRemain.getItems()) {
                 var inventory = inventoryRepository.require(item.getInventoryId());
                 inventory.cancelQty(item.getReceiveQty().subtract(item.getActualBaseUnitQty()));
                 inventoryRepository.save(inventory);
@@ -59,12 +59,12 @@ public class InventoryManager {
     /**
      * 工厂核料结转
      */
-    public void forwardFactoryMaterial(FactoryMaterialRemainder factoryMaterialRemainder) {
-        if (factoryMaterialRemainder == null || CollectionUtils.isEmpty(factoryMaterialRemainder.getItems())) {
+    public void forwardFactoryMaterial(FactoryMaterialRemain factoryMaterialRemain) {
+        if (factoryMaterialRemain == null || CollectionUtils.isEmpty(factoryMaterialRemain.getItems())) {
             return;
         }
 
-        for (var item : factoryMaterialRemainder.getItems()) {
+        for (var item : factoryMaterialRemain.getItems()) {
             var inventory = inventoryRepository.require(item.getInventoryId());
 
             BigDecimal availableQty = inventory.getQuantity().getAvailableQty();

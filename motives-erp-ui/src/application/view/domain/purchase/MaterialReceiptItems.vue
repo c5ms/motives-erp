@@ -27,7 +27,7 @@
               <span class="text-gray-500">采购数量:</span>
               <span class="font-semibold">
                 <template v-if="row.item.schedule?.scheduleQty != null">
-                  {{ utils.formatter.number(row.item.schedule.scheduleQty, {digits: 2}) }}{{ row.item.material?.baseUnit ? ' ' + BizDictionary.MaterialUnit.findLabel(row.item.material.baseUnit) : '' }}
+                  {{ formatScheduleQtyInBaseUnit(row.item.schedule.scheduleQty, row.item.material) }}
                 </template>
                 <template v-else-if="row.item.receiveQty != null">
                   {{ utils.formatter.number(row.item.receiveQty, {digits: 2}) }}{{ row.item.material?.baseUnit ? ' ' + BizDictionary.MaterialUnit.findLabel(row.item.material.baseUnit) : '' }}
@@ -82,16 +82,18 @@
         </el-table-column>
         <el-table-column label="款号" prop="bulkOrder.styleNo" width="100"/>
         <el-table-column label="订单交期" prop="bulkOrder.deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-        <el-table-column label="物料" prop="material.name" width="150"/>
+        <el-table-column label="物料" min-width="240">
+          <template #default="{row}">
+            <material-cell v-if="row.material" :material="row.material" show-main border/>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
         <el-table-column label="物料颜色" prop="materialColor" width="100"/>
         <el-table-column label="物料规格" prop="materialSize" width="100"/>
         <el-table-column label="供应商" prop="supplier.shortName" width="150"/>
         <el-table-column label="交期" prop="deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
         <el-table-column label="计划数量" width="120" v-slot="{row}" align="right">
-          <span v-if="row.scheduleQty != null">
-            {{ utils.formatter.number(row.scheduleQty, {digits: 2}) }}{{ row.material?.baseUnit ? ' ' + BizDictionary.MaterialUnit.findLabel(row.material.baseUnit) : '' }}
-          </span>
-          <span v-else>-</span>
+          <span>{{ formatSchedulePlanQtyInBaseUnit(row) }}</span>
         </el-table-column>
       </el-table>
       <template #footer>
@@ -130,6 +132,8 @@ import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
+import XEUtils from "xe-utils/ctor";
+import type MaterialVo from "@/application/model/vo/MaterialVo.ts";
 
 const props = defineProps<{
   items: MaterialReceiptItemDto[];
@@ -167,7 +171,18 @@ const {
 } = useArrayEditor<MaterialReceiptItemDto>(props.items || [])
 
 watch(() => props.items, (newItems) => {
-  initial(newItems || [])
+  const rows = (newItems || []).map(i => {
+    const scheduleQty = i?.schedule?.scheduleQty
+    const rate = i?.material?.conversionRate
+    if (scheduleQty != null && rate != null && XEUtils.isNumber(rate) && rate > 0) {
+      const expected = scheduleQty * rate
+      if (i.receiveQty == null || Math.abs(i.receiveQty - scheduleQty) < 1e-9) {
+        i.receiveQty = expected
+      }
+    }
+    return i
+  })
+  initial(rows)
 }, {deep: true})
 
 const handleRowDblClick = (row: EditableItem<MaterialReceiptItemDto>) => {
@@ -257,6 +272,26 @@ const loadSchedulesForSelector = async () => {
 
 const handleScheduleRowClick = (row: MaterialScheduleDto) => {
   get(scheduleTable)?.toggleRowSelection(row)
+}
+
+const formatScheduleQtyInBaseUnit = (scheduleQty: number | null | undefined, material: MaterialVo | null | undefined) => {
+  if (scheduleQty == null) {
+    return '-'
+  }
+  const rate = material?.conversionRate
+  const baseQty = rate != null && XEUtils.isNumber(rate) && rate > 0 ? scheduleQty * rate : scheduleQty
+  const unitLabel = material?.baseUnit ? BizDictionary.MaterialUnit.findLabel(material.baseUnit) : null
+  return `${utils.formatter.number(baseQty, {digits: 2})}${unitLabel ? ' ' + unitLabel : ''}`
+}
+
+const formatSchedulePlanQtyInBaseUnit = (row: MaterialScheduleDto) => {
+  if (row?.scheduleQty == null) {
+    return '-'
+  }
+  const rate = row.material?.conversionRate
+  const baseQty = rate != null && XEUtils.isNumber(rate) && rate > 0 ? row.scheduleQty * rate : row.scheduleQty
+  const unitLabel = row.material?.baseUnit ? BizDictionary.MaterialUnit.findLabel(row.material.baseUnit) : null
+  return `${utils.formatter.number(baseQty, {digits: 2})}${unitLabel ? ' ' + unitLabel : ''}`
 }
 
 const handleConfirmScheduleSelect = async () => {

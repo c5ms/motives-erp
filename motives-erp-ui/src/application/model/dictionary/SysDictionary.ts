@@ -45,6 +45,7 @@ import MaterialPreparationStatus from "@/application/model/enums/MaterialPrepara
 import MaterialPreparationPurpose from "@/application/model/enums/MaterialPreparationPurpose.ts";
 import MaterialPlanPurpose from "@/application/model/enums/MaterialPlanPurpose.ts";
 import FactoryMaterialRemainderStatus from "@/application/model/enums/FactoryMaterialRemainderStatus.ts";
+import FactoryMaterialRemainStatus from "@/application/model/enums/FactoryMaterialRemainStatus.ts";
 import MaterialReceiptType from "@/application/model/enums/MaterialReceiptType.ts";
 import MaterialReceiptStatus from "@/application/model/enums/MaterialReceiptStatus.ts";
 import MaterialNature from "@/application/model/enums/MaterialNature.ts";
@@ -99,6 +100,7 @@ export default {
   MaterialPreparationStatus: Dictionary.fromObject(MaterialPreparationStatus),
   MaterialPreparationPurpose: Dictionary.fromObject(MaterialPreparationPurpose),
   FactoryMaterialRemainderStatus: Dictionary.fromObject(FactoryMaterialRemainderStatus),
+  FactoryMaterialRemainStatus: Dictionary.fromObject(FactoryMaterialRemainStatus),
   MaterialReceiptType: Dictionary.fromObject(MaterialReceiptType),
   MaterialReceiptStatus: Dictionary.fromObject(MaterialReceiptStatus),
   MaterialPriceStatus: Dictionary.fromObject(MaterialPriceStatus),

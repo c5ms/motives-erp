@@ -3,7 +3,6 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.command.UpdateScheduleProductionInfoCommand;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionScheduleQuery;
-import com.motiveschina.erp.application.service.manager.FactoryMaterialRemainderManager;
 import com.motiveschina.erp.application.service.manager.ProductionPlanManager;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.production.plan.*;
@@ -29,7 +28,6 @@ public class ProductionScheduleService {
     private final ProductionScheduleRepository productionScheduleRepository;
     private final ProductionReportRepository productionReportRepository;
     private final ProductionPlanManager productionPlanManager;
-    private final FactoryMaterialRemainderManager factoryMaterialRemainderManager;
 
     @Transactional(readOnly = true)
     public Page<ProductionSchedule> query(ProductionScheduleQuery query, Pageable pageable) {
@@ -49,6 +47,10 @@ public class ProductionScheduleService {
         var factory = factoryRepository.require(dto.getFactoryId());
 
         var isNew = dto.getId() == null;
+        if (!isNew) {
+            var existing = productionScheduleRepository.require(dto.getId());
+            AssertionUtils.must(existing.getMaterialRemainderStatus() == ProductionScheduleMaterialRemainderStatus.PENDING, "该排产已进入核料流程，不允许修改");
+        }
         if (isNew) {
             var existingSchedules = productionScheduleRepository.findByPlanIdAndFactoryId(planId, factory.getId());
             AssertionUtils.must(existingSchedules.isEmpty(), "该生产计划下已存在该工厂的排产记录，不能重复创建");
@@ -96,6 +98,7 @@ public class ProductionScheduleService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteSchedule(Long id) {
         var schedule = productionScheduleRepository.require(id);
+        AssertionUtils.must(schedule.getMaterialRemainderStatus() == ProductionScheduleMaterialRemainderStatus.PENDING, "该排产已进入核料流程，不允许删除");
         List<ProductionReport> reports = productionReportRepository.findByScheduleId(id);
         AssertionUtils.must(schedule.getContractStatus() == ProductionScheduleContractStatus.PENDING && reports.isEmpty(), "已签合同或存在日报的排产记录不能删除");
         productionPlanManager.deleteSchedule(schedule);
@@ -131,9 +134,7 @@ public class ProductionScheduleService {
     public ProductionSchedule completeProduction(Long id) {
         var schedule = productionScheduleRepository.require(id);
         schedule.completeProduction();
-        var savedSchedule = productionScheduleRepository.save(schedule);
-        factoryMaterialRemainderManager.createFor(savedSchedule);
-        return savedSchedule;
+        return productionScheduleRepository.save(schedule);
     }
 
     @Transactional(rollbackFor = Exception.class)

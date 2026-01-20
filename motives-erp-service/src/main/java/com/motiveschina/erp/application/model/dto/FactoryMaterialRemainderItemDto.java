@@ -45,4 +45,10 @@ public class FactoryMaterialRemainderItemDto {
 
     @Schema(description = "实际库存采购单位数量")
     private BigDecimal actualPurchaseUnitQty;
+
+    @Schema(description = "业务情况说明")
+    private String businessDescription;
+
+    @Schema(description = "工厂情况说明")
+    private String factoryDescription;
 }

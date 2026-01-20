@@ -267,12 +267,17 @@ public class ProductionSchedule {
 
     public void completeProduction() {
         this.isCompleted = true;
-        this.materialRemainderStatus = ProductionScheduleMaterialRemainderStatus.DRAFT;
+        this.materialRemainderStatus = ProductionScheduleMaterialRemainderStatus.PENDING;
     }
 
     public void pendingProduction() {
         this.isCompleted = false;
         this.materialRemainderStatus = ProductionScheduleMaterialRemainderStatus.PENDING;
+    }
+
+    public ProductionSchedule withMaterialRemainderStatus(ProductionScheduleMaterialRemainderStatus materialRemainderStatus) {
+        this.materialRemainderStatus = materialRemainderStatus != null ? materialRemainderStatus : ProductionScheduleMaterialRemainderStatus.PENDING;
+        return this;
     }
 
     private void tidy() {

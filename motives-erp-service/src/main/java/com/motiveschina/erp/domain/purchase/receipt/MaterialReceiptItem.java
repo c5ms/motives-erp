@@ -53,7 +53,14 @@ public class MaterialReceiptItem extends AbstractDomainRoot {
         item.scheduleId = schedule.getId();
         item.material = schedule.getMaterial();
         item.supplier = schedule.getSupplier();
-        item.receiveQty = schedule.getScheduleQty();
+        var scheduleQty = schedule.getScheduleQty() != null ? schedule.getScheduleQty() : BigDecimal.ZERO;
+        var rate = schedule.getMaterial() != null && schedule.getMaterial().getConversionRate() != null
+            ? schedule.getMaterial().getConversionRate()
+            : BigDecimal.ONE;
+        if (rate.compareTo(BigDecimal.ZERO) <= 0) {
+            rate = BigDecimal.ONE;
+        }
+        item.receiveQty = scheduleQty.multiply(rate);
         item.bulkOrderId = schedule.getBulkOrderId();
         item.bulkMaterialId = schedule.getBulkMaterialId();
         return item;
