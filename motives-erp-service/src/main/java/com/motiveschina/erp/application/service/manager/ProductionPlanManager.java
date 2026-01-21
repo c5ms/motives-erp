@@ -63,6 +63,13 @@ public class ProductionPlanManager {
             .forBulkOrder(order.getCustomer(), order.getStyleNo(), order.getId())
             .mergeItems(items)
             .pendingSchedule();
+
+        var allSchedules = productionScheduleRepository.findByPlanId(plan.getId());
+        plan.updateScheduleProgress(allSchedules);
+
+        var allReports = productionReportRepository.findByPlanId(plan.getId());
+        plan.updateProductionProgress(allReports);
+
         productionPlanRepository.save(plan);
 
         order.pendingSchedule();
