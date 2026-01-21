@@ -7,14 +7,11 @@ import Main from "@/application/page/Main.vue";
 import {SystemPages} from "@/application/common/const.ts";
 import CompanyProfileMgr from "@/application/view/manager/CompanyProfileMgr.vue";
 import SupplierMgr from "@/application/view/manager/SupplierMgr.vue";
-import SupplierV2Mgr from "@/application/view/manager/SupplierV2Mgr.vue";
 import CustomerMgr from "@/application/view/manager/CustomerMgr.vue";
-import CustomerV2Mgr from "@/application/view/manager/CustomerV2Mgr.vue";
 import MaterialMgr from "@/application/view/manager/MaterialMgr.vue";
 import ClauseMgr from "@/application/view/manager/ClauseMgr.vue";
 import BizDictMgr from "@/application/view/manager/BizDictMgr.vue";
 import FactoryMgr from "@/application/view/manager/FactoryMgr.vue";
-import FactoryV2Mgr from "@/application/view/manager/FactoryV2Mgr.vue";
 import ThirdCompanyMgr from "@/application/view/manager/ThirdCompanyMgr.vue";
 import LogisticsCompanyMgr from "@/application/view/manager/LogisticsCompanyMgr.vue";
 import BulkOrderMgr from "@/application/view/manager/BulkOrderMgr.vue";
@@ -60,11 +57,8 @@ export default createApplication({
         {label: "用户管理", name: "user_mgr", path: "/UserMgr", component: UserMgr},
         {label: "组织架构", name: SystemPages.system_dept_mgr, path: "/DeptMgr", component: DeptMgr},
         {label: "客户", name: SystemPages.customer_mgr, path: "/CustomerMgr", component: CustomerMgr},
-        {label: "客户管理 v2", name: "customer_v2_mgr", path: "/CustomerV2Mgr", component: CustomerV2Mgr},
         {label: "供应商", name: SystemPages.supplier_mgr, path: "/SupplierMgr", component: SupplierMgr},
-        {label: "供应商管理 v2", name: "supplier_v2_mgr", path: "/SupplierV2Mgr", component: SupplierV2Mgr},
         {label: "加工厂", name: SystemPages.factory_mgr, path: "/FactoryMgr", component: FactoryMgr},
-        {label: "加工厂管理 v2", name: "factory_v2_mgr", path: "/FactoryV2Mgr", component: FactoryV2Mgr},
         {label: "物流公司", name: SystemPages.logistics_company_mgr, path: "/LogisticsCompanyMgr", component: LogisticsCompanyMgr},
         {label: "三方公司", name: SystemPages.third_party_company_mgr, path: "/ThirdCompanyMgr", component: ThirdCompanyMgr},
         {label: "公司抬头", name: SystemPages.company_profile_mgr, path: "/CompanyProfileMgr", component: CompanyProfileMgr},

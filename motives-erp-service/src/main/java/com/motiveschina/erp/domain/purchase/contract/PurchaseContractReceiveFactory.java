@@ -51,6 +51,7 @@ public class PurchaseContractReceiveFactory extends AbstractDomainRoot {
         return receiveFactory;
     }
 
+
     public PurchaseContractReceiveFactory merge(PurchaseContractReceiveFactory other) {
         if (other == null) {
             return this;
