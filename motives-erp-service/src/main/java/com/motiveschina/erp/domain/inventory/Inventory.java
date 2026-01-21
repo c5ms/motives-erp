@@ -151,20 +151,6 @@ public class Inventory {
     }
 
     /**
-     * 库存回退(无锁定库存版)
-     */
-    public void cancelQty(BigDecimal receiveQty) {
-        AssertionUtils.must(this.status == InventoryStatus.EMPTY, "只有出清的库存单可以退回");
-        AssertionUtils.must(receiveQty != null && receiveQty.compareTo(BigDecimal.ZERO) > 0, INVALID_CONSUME_QTY);
-
-        this.quantity.setAvailableQty(receiveQty);
-        this.quantity.setTotalQty(receiveQty);
-        this.totalValue = this.unit.totalPriceOf(this.quantity);
-        this.status = InventoryStatus.NORMAL;
-        this.empty = quantity.isEmpty();
-    }
-
-    /**
      * 锁定库存
      */
     public void lockAvailableQty(BigDecimal receiveQty) {
@@ -181,6 +167,22 @@ public class Inventory {
         this.quantity.setLockedQty(newLockedQty);
         this.quantity.setTotalQty(this.quantity.getAvailableQty().add(this.quantity.getLockedQty()));
         this.locked = true;
+    }
+
+    /**
+     * 库存回退(无锁定库存版)
+     */
+    public void cancelQty(BigDecimal receiveQty) {
+//        AssertionUtils.must(this.status == InventoryStatus.EMPTY, "只有出清的库存单可以退回");
+        AssertionUtils.must(receiveQty != null && receiveQty.compareTo(BigDecimal.ZERO) > 0, INVALID_CONSUME_QTY);
+        var availableQty = this.quantity.getAvailableQty();
+        var newAvailableQty = availableQty.add(receiveQty);
+
+        this.quantity.setAvailableQty(newAvailableQty);
+        this.quantity.setTotalQty(newAvailableQty);
+        this.totalValue = this.unit.totalPriceOf(this.quantity);
+        this.status = InventoryStatus.NORMAL;
+        this.empty = quantity.isEmpty();
     }
 
     /**

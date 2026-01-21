@@ -62,7 +62,7 @@
     </app-editor-view>
   </app-editor-window>
 
-  <factory-material-remain-edit v-if="id" :id="id" @back="backToList"/>
+  <factory-material-remain-edit v-if="id" :id="id" @back="handleBackFromEdit" @saved="queryRemain" @deleted="handleBackFromEdit"/>
 </template>
 
 <script lang="ts" setup>
@@ -135,6 +135,11 @@ const handleOpenRemain = (row: FactoryMaterialRemainDto) => {
     return;
   }
   openById(row.id);
+}
+
+const handleBackFromEdit = async () => {
+  backToList()
+  await queryRemain()
 }
 
 onMounted(() => queryRemain())

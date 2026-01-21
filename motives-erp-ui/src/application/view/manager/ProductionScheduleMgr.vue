@@ -43,8 +43,8 @@
               <app-tag v-if="row.isCompleted" type="success">已完成</app-tag>
               <app-tag v-if="!row.isCompleted" type="primary">未完成</app-tag>
               <progress-line :total="row.quantity || 0" :value="row.produced || 0" warning-if-overflow/>
-              <el-button v-if="!row.isCompleted" :icon="CheckOne" type="success" @click="handleCompleteProduction(row)">完成</el-button>
-              <el-button v-if="row.isCompleted" :icon="Play" type="primary" @click="handlePendingProduction(row)">继续</el-button>
+              <el-button v-if="!row.isCompleted && canOperateProgress(row)" :icon="CheckOne" type="success" @click="handleCompleteProduction(row)">完成</el-button>
+              <el-button v-if="row.isCompleted && canOperateProgress(row)" :icon="Play" type="primary" @click="handlePendingProduction(row)">继续</el-button>
             </div>
           </el-table-column>
           <el-table-column label="操作" width="120" align="center" fixed="right" v-slot="{row}">
@@ -107,7 +107,15 @@ const handleTrackingChanged = () => {
   querySchedule();
 };
 
+const canOperateProgress = (row: ProductionScheduleDto) => {
+  return row?.materialRemainderStatus === 'PENDING'
+}
+
 const handleCompleteProduction = async (row: ProductionScheduleDto) => {
+  if (!canOperateProgress(row)) {
+    Notifier.messageWarning('排产已进入核料流程，不允许操作生产进度')
+    return
+  }
   try {
     await Notifier.messageConfirm('确认完成生产吗？完成后将标记该排产记录的生产状态为已完成。');
     scheduleGrid.startLoading();
@@ -121,6 +129,10 @@ const handleCompleteProduction = async (row: ProductionScheduleDto) => {
 };
 
 const handlePendingProduction = async (row: ProductionScheduleDto) => {
+  if (!canOperateProgress(row)) {
+    Notifier.messageWarning('排产已进入核料流程，不允许操作生产进度')
+    return
+  }
   try {
     await Notifier.messageConfirm('确认继续生产吗？继续后将允许修改该排产记录的生产状态。');
     scheduleGrid.startLoading();

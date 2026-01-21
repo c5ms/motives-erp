@@ -5,7 +5,7 @@ import com.motiveschina.erp.framework.core.DomainEnum;
 /**
  * 生产计划核料状态状态
  */
-public enum ProductionScheduleMaterialRemainderStatus implements DomainEnum {
+public enum ProductionScheduleMaterialRemainStatus implements DomainEnum {
     PENDING,
     DRAFT,
     EFFECTIVE;

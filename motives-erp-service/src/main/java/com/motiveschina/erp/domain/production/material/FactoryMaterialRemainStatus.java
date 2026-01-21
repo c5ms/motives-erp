@@ -4,5 +4,6 @@ import com.motiveschina.erp.framework.core.DomainEnum;
 
 public enum FactoryMaterialRemainStatus implements DomainEnum {
     PENDING,
-    COMPLETED;
+    COMPLETED,
+    REVOKED;
 }

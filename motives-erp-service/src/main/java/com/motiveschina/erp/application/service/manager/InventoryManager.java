@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Slf4j
 @Component
@@ -26,34 +27,29 @@ public class InventoryManager {
     /**
      * 工厂核料
      */
-    public void initiateFactoryMaterialRemain(List<FactoryMaterialRemain> factoryMaterialRemains) {
-        if (CollectionUtils.isEmpty(factoryMaterialRemains)) {
+    public void initiateFactoryMaterialRemain(FactoryMaterialRemain factoryMaterialRemain) {
+        if (Objects.isNull(factoryMaterialRemain) || CollectionUtils.isEmpty(factoryMaterialRemain.getItems())) {
             return;
         }
-        factoryMaterialRemains.forEach(factoryMaterialRemain -> {
-            for (var item : factoryMaterialRemain.getItems()) {
-                var inventory = inventoryRepository.require(item.getInventoryId());
-                inventory.confirmQty(item.getReceiveQty().subtract(item.getActualBaseUnitQty()));
-                inventoryRepository.save(inventory);
-            }
-        });
+        for (var item : factoryMaterialRemain.getItems()) {
+            var inventory = inventoryRepository.require(item.getInventoryId());
+            inventory.confirmQty(item.getReceiveQty().subtract(item.getActualBaseUnitQty()));
+            inventoryRepository.save(inventory);
+        }
     }
 
     /**
      *  工厂核料退回
      */
-    public void cancelFactoryMaterialRemain(List<FactoryMaterialRemain> factoryMaterialRemains) {
-        if (CollectionUtils.isEmpty(factoryMaterialRemains)) {
+    public void cancelFactoryMaterialRemain(FactoryMaterialRemain factoryMaterialRemain) {
+        if (Objects.isNull(factoryMaterialRemain) || CollectionUtils.isEmpty(factoryMaterialRemain.getItems())) {
             return;
         }
-        factoryMaterialRemains.forEach(factoryMaterialRemain -> {
-            for (var item : factoryMaterialRemain.getItems()) {
-                var inventory = inventoryRepository.require(item.getInventoryId());
-                inventory.cancelQty(item.getReceiveQty().subtract(item.getActualBaseUnitQty()));
-                inventoryRepository.save(inventory);
-            }
-        });
-
+        for (var item : factoryMaterialRemain.getItems()) {
+            var inventory = inventoryRepository.require(item.getInventoryId());
+            inventory.cancelQty(item.getReceiveQty().subtract(item.getActualBaseUnitQty()));
+            inventoryRepository.save(inventory);
+        }
     }
 
     /**
@@ -122,6 +118,7 @@ public class InventoryManager {
     /**
      * 取消收料（通用）
      */
+    // todo 当前撤销采购入库单时,发现关联的库存存在核销数据,没有拦截住,导致可以撤销采购入库单
     public void cancelMaterialReceipt(MaterialReceipt materialReceipt) {
         if (materialReceipt == null) {
             return;

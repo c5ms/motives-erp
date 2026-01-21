@@ -12,13 +12,13 @@
           <div v-if="row.quantity != null && row.unitPrice != null && row.material?.purchaseUnit" class="text-right">
             <div class="font-semibold">
               {{ utils.formatter.number(row.quantity, {digits: 2}) || '' }}
-              {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
+              {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) || row.material.purchaseUnit }}
             </div>
             <div class="text-xs text-gray-500">
               {{ row.unitPrice ? formatMoney(row.unitPrice, props.currency) : '' }}
               {{ BizDictionary.Currency.findLabel(props.currency || SystemDefaults.currency) || props.currency || SystemDefaults.currency }}
               /
-              {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
+              {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) || row.material.purchaseUnit }}
             </div>
             <div class="text-xs text-orange-500">
               <span>共计：</span>

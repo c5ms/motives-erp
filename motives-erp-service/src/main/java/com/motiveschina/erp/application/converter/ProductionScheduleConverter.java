@@ -109,6 +109,8 @@ public class ProductionScheduleConverter {
         if (schedule == null) {
             return null;
         }
+        var factoryConverter = SpringUtil.getBean(FactoryConverter.class);
+        var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
         return ProductionScheduleVo.builder()
             .id(schedule.getId())
             .quantity(schedule.getQuantity())
@@ -117,6 +119,10 @@ public class ProductionScheduleConverter {
             .unitPrice(schedule.getUnitPrice())
             .currency(schedule.getCurrency())
             .totalAmount(schedule.getTotalAmount())
+            .factory(factoryConverter.toVo(schedule.getFactory() != null ? schedule.getFactory().getId() : null).orElse(null))
+            .bulkOrder(bulkOrderConverter.toVo(schedule.getBulkOrderId()).orElse(null))
+            .contractId(schedule.getContractId())
+            .contractNo(schedule.getContractNo())
             .build();
     }
 

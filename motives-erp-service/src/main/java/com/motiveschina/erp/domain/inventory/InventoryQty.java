@@ -40,7 +40,7 @@ public class InventoryQty {
     }
 
     public boolean isEmpty() {
-        return BigDecimal.ZERO.equals(this.totalQty);
+        return BigDecimal.ZERO.compareTo(this.totalQty) == 0;
     }
 
 }

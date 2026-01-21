@@ -96,4 +96,17 @@ public class FactoryMaterialRemainderController {
         var remain = factoryMaterialRemainService.submit(remainId);
         return factoryMaterialRemainConverter.toDto(remain);
     }
+
+    @Operation(summary = "撤销核料单（退回库存并解锁排产）")
+    @PostMapping("factoryMaterialRemain.revoke")
+    public FactoryMaterialRemainDto revoke(@Parameter(description = "核料单ID") @RequestParam Long remainId) {
+        var remain = factoryMaterialRemainService.revoke(remainId);
+        return factoryMaterialRemainConverter.toDto(remain);
+    }
+
+    @Operation(summary = "删除核料单（仅待处理/已撤销可删）")
+    @PostMapping("factoryMaterialRemain.delete")
+    public void delete(@Parameter(description = "核料单ID") @RequestParam Long id) {
+        factoryMaterialRemainService.delete(id);
+    }
 }

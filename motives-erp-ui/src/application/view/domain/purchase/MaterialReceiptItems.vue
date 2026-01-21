@@ -30,7 +30,7 @@
                   {{ formatScheduleQtyInBaseUnit(row.item.schedule.scheduleQty, row.item.material) }}
                 </template>
                 <template v-else-if="row.item.receiveQty != null">
-                  {{ utils.formatter.number(row.item.receiveQty, {digits: 2}) }}{{ row.item.material?.baseUnit ? ' ' + BizDictionary.MaterialUnit.findLabel(row.item.material.baseUnit) : '' }}
+                  {{ utils.formatter.number(row.item.receiveQty, {digits: 2}) }}{{ row.item.material?.baseUnit ? ' ' + unitLabel(row.item.material.baseUnit) : '' }}
                 </template>
                 <template v-else>-</template>
               </span>
@@ -39,13 +39,15 @@
               <span class="text-gray-500">收料数量:</span>
               <template v-if="row.isEditing && permissions.edit()">
                 <div class="flex items-center justify-end gap-1">
-                  <rich-cell-editor v-model="row.item.receiveQty" type="number" :precision="2" :is-editing="row.isEditing && permissions.edit()" @change="markChanged(row)"/>
-                  <span v-if="row.item.material?.baseUnit">{{ BizDictionary.MaterialUnit.findLabel(row.item.material.baseUnit) }}</span>
+                  <div class="w-24">
+                    <rich-cell-editor v-model="row.item.receiveQty" type="number" :precision="2" :is-editing="row.isEditing && permissions.edit()" @change="markChanged(row)"/>
+                  </div>
+                  <span v-if="row.item.material?.baseUnit">{{ unitLabel(row.item.material.baseUnit) }}</span>
                 </div>
               </template>
               <span v-else class="text-orange-600 font-semibold">
                 <template v-if="row.item.receiveQty != null">
-                  {{ utils.formatter.number(row.item.receiveQty, {digits: 2}) }}{{ row.item.material?.baseUnit ? ' ' + BizDictionary.MaterialUnit.findLabel(row.item.material.baseUnit) : '' }}
+                  {{ utils.formatter.number(row.item.receiveQty, {digits: 2}) }}{{ row.item.material?.baseUnit ? ' ' + unitLabel(row.item.material.baseUnit) : '' }}
                 </template>
                 <template v-else>-</template>
               </span>
@@ -134,6 +136,13 @@ import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import XEUtils from "xe-utils/ctor";
 import type MaterialVo from "@/application/model/vo/MaterialVo.ts";
+
+const unitLabel = (code?: string | null) => {
+  if (!code) {
+    return ''
+  }
+  return BizDictionary.MaterialUnit.findLabel(code) || code
+}
 
 const props = defineProps<{
   items: MaterialReceiptItemDto[];
@@ -280,8 +289,8 @@ const formatScheduleQtyInBaseUnit = (scheduleQty: number | null | undefined, mat
   }
   const rate = material?.conversionRate
   const baseQty = rate != null && XEUtils.isNumber(rate) && rate > 0 ? scheduleQty * rate : scheduleQty
-  const unitLabel = material?.baseUnit ? BizDictionary.MaterialUnit.findLabel(material.baseUnit) : null
-  return `${utils.formatter.number(baseQty, {digits: 2})}${unitLabel ? ' ' + unitLabel : ''}`
+  const u = material?.baseUnit ? unitLabel(material.baseUnit) : ''
+  return `${utils.formatter.number(baseQty, {digits: 2})}${u ? ' ' + u : ''}`
 }
 
 const formatSchedulePlanQtyInBaseUnit = (row: MaterialScheduleDto) => {
@@ -290,8 +299,8 @@ const formatSchedulePlanQtyInBaseUnit = (row: MaterialScheduleDto) => {
   }
   const rate = row.material?.conversionRate
   const baseQty = rate != null && XEUtils.isNumber(rate) && rate > 0 ? row.scheduleQty * rate : row.scheduleQty
-  const unitLabel = row.material?.baseUnit ? BizDictionary.MaterialUnit.findLabel(row.material.baseUnit) : null
-  return `${utils.formatter.number(baseQty, {digits: 2})}${unitLabel ? ' ' + unitLabel : ''}`
+  const u = row.material?.baseUnit ? unitLabel(row.material.baseUnit) : ''
+  return `${utils.formatter.number(baseQty, {digits: 2})}${u ? ' ' + u : ''}`
 }
 
 const handleConfirmScheduleSelect = async () => {

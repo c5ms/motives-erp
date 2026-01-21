@@ -49,7 +49,7 @@ public class ProductionScheduleService {
         var isNew = dto.getId() == null;
         if (!isNew) {
             var existing = productionScheduleRepository.require(dto.getId());
-            AssertionUtils.must(existing.getMaterialRemainderStatus() == ProductionScheduleMaterialRemainderStatus.PENDING, "该排产已进入核料流程，不允许修改");
+            AssertionUtils.must(existing.getMaterialRemainderStatus() == ProductionScheduleMaterialRemainStatus.PENDING, "该排产已进入核料流程，不允许修改");
         }
         if (isNew) {
             var existingSchedules = productionScheduleRepository.findByPlanIdAndFactoryId(planId, factory.getId());
@@ -98,7 +98,7 @@ public class ProductionScheduleService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteSchedule(Long id) {
         var schedule = productionScheduleRepository.require(id);
-        AssertionUtils.must(schedule.getMaterialRemainderStatus() == ProductionScheduleMaterialRemainderStatus.PENDING, "该排产已进入核料流程，不允许删除");
+        AssertionUtils.must(schedule.getMaterialRemainderStatus() == ProductionScheduleMaterialRemainStatus.PENDING, "该排产已进入核料流程，不允许删除");
         List<ProductionReport> reports = productionReportRepository.findByScheduleId(id);
         AssertionUtils.must(schedule.getContractStatus() == ProductionScheduleContractStatus.PENDING && reports.isEmpty(), "已签合同或存在日报的排产记录不能删除");
         productionPlanManager.deleteSchedule(schedule);
@@ -133,6 +133,7 @@ public class ProductionScheduleService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionSchedule completeProduction(Long id) {
         var schedule = productionScheduleRepository.require(id);
+        AssertionUtils.must(schedule.getMaterialRemainderStatus() == ProductionScheduleMaterialRemainStatus.PENDING, "排产已进入核料流程，不允许操作生产进度");
         schedule.completeProduction();
         return productionScheduleRepository.save(schedule);
     }
@@ -140,6 +141,7 @@ public class ProductionScheduleService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionSchedule pendingProduction(Long id) {
         var schedule = productionScheduleRepository.require(id);
+        AssertionUtils.must(schedule.getMaterialRemainderStatus() == ProductionScheduleMaterialRemainStatus.PENDING, "排产已进入核料流程，不允许操作生产进度");
         schedule.pendingProduction();
         return productionScheduleRepository.save(schedule);
     }

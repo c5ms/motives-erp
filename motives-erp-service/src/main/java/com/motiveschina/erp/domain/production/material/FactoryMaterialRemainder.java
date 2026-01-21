@@ -26,12 +26,4 @@ public class FactoryMaterialRemainder extends AbstractDomainRoot {
     @Column(name = "bulk_order_id", nullable = false)
     private Long bulkOrderId;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false, length = 20)
-    private FactoryMaterialRemainderStatus status = FactoryMaterialRemainderStatus.PENDING;
-
-    public void complete() {
-        this.status = FactoryMaterialRemainderStatus.COMPLETED;
-    }
-
 }

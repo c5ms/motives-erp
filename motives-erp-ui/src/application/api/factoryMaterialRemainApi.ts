@@ -41,6 +41,14 @@ const factoryMaterialRemainApi = {
   submit(remainId: number) {
     return http.post<FactoryMaterialRemainDto>(`factoryMaterialRemain.submit?remainId=${remainId}`, {})
   },
+
+  revoke(remainId: number) {
+    return http.post<FactoryMaterialRemainDto>(`factoryMaterialRemain.revoke?remainId=${remainId}`, {})
+  },
+
+  delete(id: number) {
+    return http.post(`factoryMaterialRemain.delete?id=${id}`)
+  },
 };
 
 export default factoryMaterialRemainApi;

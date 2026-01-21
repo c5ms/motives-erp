@@ -4,6 +4,7 @@ import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Factory;
 import com.motiveschina.erp.domain.production.plan.ProductionSchedule;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -99,7 +100,13 @@ public class FactoryMaterialRemain extends AbstractDomainRoot {
     }
 
     public void submit() {
+        AssertionUtils.must(this.status == FactoryMaterialRemainStatus.PENDING || this.status == FactoryMaterialRemainStatus.REVOKED, "核料单状态无效");
         this.status = FactoryMaterialRemainStatus.COMPLETED;
+    }
+
+    public void revoke() {
+        AssertionUtils.must(this.status == FactoryMaterialRemainStatus.COMPLETED, "核料单状态无效");
+        this.status = FactoryMaterialRemainStatus.REVOKED;
     }
 
 }

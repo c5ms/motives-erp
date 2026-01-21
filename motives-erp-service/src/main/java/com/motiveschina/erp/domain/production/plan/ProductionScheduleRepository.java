@@ -36,6 +36,6 @@ public interface ProductionScheduleRepository extends DomainRepository<Productio
         """)
     List<ProductionSchedule> findAvailableForRemain(@Param("bulkOrderIds") List<Long> bulkOrderIds,
                                                     @Param("factoryId") Long factoryId,
-                                                    @Param("status") ProductionScheduleMaterialRemainderStatus status,
+                                                    @Param("status") ProductionScheduleMaterialRemainStatus status,
                                                     @Param("excludeIds") List<Long> excludeIds);
 }

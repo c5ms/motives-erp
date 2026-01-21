@@ -37,6 +37,7 @@ public class FactoryMaterialRemainConverter {
         var scheduleConverter = SpringUtil.getBean(ProductionScheduleConverter.class);
         var materialConverter = SpringUtil.getBean(MaterialConverter.class);
 
+        var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
         var remainderDtos = remain.getRemainders() == null ? Collections.<FactoryMaterialRemainderDto>emptyList()
             : remain.getRemainders().stream().map(r -> FactoryMaterialRemainderDto.builder()
                 .id(r.getId())
@@ -44,7 +45,7 @@ public class FactoryMaterialRemainConverter {
                 .productionScheduleId(r.getProductionSchedule() != null ? r.getProductionSchedule().getId() : null)
                 .productionSchedule(scheduleConverter.toVo(r.getProductionSchedule() != null ? r.getProductionSchedule().getId() : null).orElse(null))
                 .bulkOrderId(r.getBulkOrderId())
-                .status(r.getStatus())
+                .bulkOrder(bulkOrderConverter.toVo(r.getBulkOrderId()).orElse(null))
                 .build()
             ).toList();
 

@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.ProductionScheduleVo;
-import com.motiveschina.erp.domain.production.material.FactoryMaterialRemainderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -30,6 +30,7 @@ public class FactoryMaterialRemainderDto {
     @Schema(description = "大货订单ID")
     private Long bulkOrderId;
 
-    @Schema(description = "状态")
-    private FactoryMaterialRemainderStatus status;
+    @Schema(description = "大货订单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private BulkOrderVo bulkOrder;
+
 }
