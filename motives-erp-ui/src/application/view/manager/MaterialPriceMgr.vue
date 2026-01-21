@@ -2,7 +2,7 @@
   <app-page class="material-price-mgr">
     <app-grid-view :grid="priceGrid" pagination query-form-label-width="5em" show-query-form @query="queryPrice">
       <template #form>
-        <app-grid-params-field class="w-[40em]" label="物料类型">
+        <app-grid-params-field class="w-[40em]" label="物料类型" newLine>
           <el-cascader v-model="priceGridParams.query.type"
                        :options="materialTypeCascaderOptions"
                        :props="{ value: 'id', label: 'name', children: 'children', checkStrictly: false,emitPath:false }"
@@ -11,8 +11,6 @@
                        filterable
                        placeholder="请选择物料分类"/>
         </app-grid-params-field>
-        <br>
-
         <app-grid-params-field label="品号">
           <el-input v-model="priceGridParams.query.supplierProductNo" clearable>
             <template #prepend>包含</template>

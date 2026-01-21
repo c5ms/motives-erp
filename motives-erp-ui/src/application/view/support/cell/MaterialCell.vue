@@ -4,6 +4,7 @@
       <div v-if="material" class="w-full">
         <div class="flex w-full font-semibold">
           <div class="space-x-1 w-full flex items-center">
+            <div>#{{ material?.id }}</div>
             <div class="truncate text-ellipsis ">
               <span>{{ material?.supplierMaterialNo }}</span>
             </div>
