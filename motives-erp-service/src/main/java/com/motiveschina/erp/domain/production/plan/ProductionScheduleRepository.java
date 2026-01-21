@@ -25,4 +25,17 @@ public interface ProductionScheduleRepository extends DomainRepository<Productio
 
     @Query("SELECT s FROM ProductionSchedule s WHERE s.plan.id = :planId AND s.factory.id = :factoryId")
     List<ProductionSchedule> findByPlanIdAndFactoryId(@Param("planId") Long planId, @Param("factoryId") Long factoryId);
+
+    @Query("""
+        SELECT s FROM ProductionSchedule s
+        WHERE s.bulkOrderId IN :bulkOrderIds
+          AND s.factory.id = :factoryId
+          AND s.isCompleted = true
+          AND s.materialRemainderStatus = :status
+          AND (:excludeIds IS NULL OR s.id NOT IN :excludeIds)
+        """)
+    List<ProductionSchedule> findAvailableForRemain(@Param("bulkOrderIds") List<Long> bulkOrderIds,
+                                                    @Param("factoryId") Long factoryId,
+                                                    @Param("status") ProductionScheduleMaterialRemainStatus status,
+                                                    @Param("excludeIds") List<Long> excludeIds);
 }

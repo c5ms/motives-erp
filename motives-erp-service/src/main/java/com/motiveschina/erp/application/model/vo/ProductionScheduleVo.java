@@ -36,4 +36,16 @@ public class ProductionScheduleVo {
 
     @Schema(description = "总成本")
     private BigDecimal totalAmount;
+
+    @Schema(description = "工厂")
+    private FactoryVo factory;
+
+    @Schema(description = "订单")
+    private BulkOrderVo bulkOrder;
+
+    @Schema(description = "合同ID")
+    private Long contractId;
+
+    @Schema(description = "合同编号")
+    private String contractNo;
 }

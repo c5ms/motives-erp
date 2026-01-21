@@ -153,7 +153,7 @@ public class ProductionSchedule {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "material_remainder_status", nullable = false)
-    private ProductionScheduleMaterialRemainderStatus materialRemainderStatus = ProductionScheduleMaterialRemainderStatus.PENDING;
+    private ProductionScheduleMaterialRemainStatus materialRemainderStatus = ProductionScheduleMaterialRemainStatus.PENDING;
 
     /**
      * 是否完成
@@ -267,12 +267,17 @@ public class ProductionSchedule {
 
     public void completeProduction() {
         this.isCompleted = true;
-        this.materialRemainderStatus = ProductionScheduleMaterialRemainderStatus.DRAFT;
+        this.materialRemainderStatus = ProductionScheduleMaterialRemainStatus.PENDING;
     }
 
     public void pendingProduction() {
         this.isCompleted = false;
-        this.materialRemainderStatus = ProductionScheduleMaterialRemainderStatus.PENDING;
+        this.materialRemainderStatus = ProductionScheduleMaterialRemainStatus.PENDING;
+    }
+
+    public ProductionSchedule withMaterialRemainderStatus(ProductionScheduleMaterialRemainStatus materialRemainderStatus) {
+        this.materialRemainderStatus = materialRemainderStatus != null ? materialRemainderStatus : ProductionScheduleMaterialRemainStatus.PENDING;
+        return this;
     }
 
     private void tidy() {

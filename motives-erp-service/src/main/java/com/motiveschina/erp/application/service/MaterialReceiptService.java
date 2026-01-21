@@ -141,8 +141,28 @@ public class MaterialReceiptService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialReceipt addItemsFromSchedules(Long receiptId, List<Long> scheduleIds) {
         var receipt = materialReceiptRepository.require(receiptId);
+        var existedScheduleIds = CollectionUtils.emptyIfNull(receipt.getItems()).stream()
+            .map(MaterialReceiptItem::getScheduleId)
+            .filter(Objects::nonNull)
+            .toList();
         var schedules = materialScheduleRepository.findAllById(scheduleIds);
         receipt.addItemsFromSchedules(schedules);
+
+        for (var s : schedules) {
+            if (s == null || s.getId() == null || existedScheduleIds.contains(s.getId())) {
+                continue;
+            }
+            var scheduleQty = s.getScheduleQty() != null ? s.getScheduleQty() : BigDecimal.ZERO;
+            var rate = s.getMaterial() != null && s.getMaterial().getConversionRate() != null ? s.getMaterial().getConversionRate() : BigDecimal.ONE;
+            if (rate.compareTo(BigDecimal.ZERO) <= 0) {
+                rate = BigDecimal.ONE;
+            }
+            var baseReceiveQty = scheduleQty.multiply(rate);
+            receipt.getItems().stream()
+                .filter(i -> Objects.equals(i.getScheduleId(), s.getId()))
+                .findFirst()
+                .ifPresent(i -> i.setReceiveQty(baseReceiveQty));
+        }
         return materialReceiptRepository.save(receipt);
     }
 
