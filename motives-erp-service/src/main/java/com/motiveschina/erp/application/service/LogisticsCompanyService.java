@@ -10,7 +10,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collections;
 import java.util.Optional;
 
 @Service
@@ -28,7 +27,6 @@ public class LogisticsCompanyService {
         AssertionUtils.must(logisticsCompanyRepository.findByIdNotEqualAndName(dto.getId(), dto.getName()).isEmpty(), LogisticsCompany.DUPLICATE_NAME);
         AssertionUtils.must(logisticsCompanyRepository.findByIdNotEqualAndShortName(dto.getId(), dto.getShortName()).isEmpty(), LogisticsCompany.DUPLICATE_SHORT_NAME);
 
-        // 基础信息
         logisticsCompany.setName(dto.getName());
         logisticsCompany.setNameEn(dto.getNameEn());
         logisticsCompany.setShortName(dto.getShortName());
@@ -37,44 +35,26 @@ public class LogisticsCompanyService {
         logisticsCompany.setLegalRepresentative(dto.getLegalRepresentative());
         logisticsCompany.setRegisteredCapital(dto.getRegisteredCapital());
         logisticsCompany.setUnifiedCode(dto.getUnifiedCode());
-
-        // 联系信息
+        logisticsCompany.setAddress(dto.getAddress());
+        logisticsCompany.setAddressEn(dto.getAddressEn());
         logisticsCompany.setPhone(dto.getPhone());
         logisticsCompany.setFax(dto.getFax());
         logisticsCompany.setEmail(dto.getEmail());
-
-        // 地址信息
-        logisticsCompany.setAddress(dto.getAddress());
-        logisticsCompany.setAddressEn(dto.getAddressEn());
-
-        // 财务信息
-        logisticsCompany.setBankName(dto.getBankName());
+        logisticsCompany.setContactName(dto.getContactName());
+        logisticsCompany.setContactPhone(dto.getContactPhone());
+        logisticsCompany.setContactEmail(dto.getContactEmail());
+        logisticsCompany.setPaymentTerm(dto.getPaymentTerm());
+        logisticsCompany.setPaymentMethod(dto.getPaymentMethod());
+        logisticsCompany.setSettlementCurrency(dto.getSettlementCurrency());
+        logisticsCompany.setBank(dto.getBank());
         logisticsCompany.setBankAddress(dto.getBankAddress());
-        logisticsCompany.setSwiftCode(dto.getSwiftCode());
         logisticsCompany.setBankAccount(dto.getBankAccount());
-
-        // 状态信息
-        logisticsCompany.setStatus(dto.getStatus());
-
-        // 备注
+        logisticsCompany.setSwiftCode(dto.getSwiftCode());
         logisticsCompany.setRemark(dto.getRemark());
-
 
         if (logisticsCompany.isNew()) {
             logisticsCompany.setStatus(PartnerStatus.DRAFT);
         }
-
-        logisticsCompany.setContacts(Optional.ofNullable(dto.getContacts()).orElseGet(Collections::emptyList).stream().map(contactDto -> {
-            var contact = logisticsCompany.findContact(contactDto.getId()).orElseGet(LogisticsCompanyContact::new);
-
-            contact.setContactName(contactDto.getContactName());
-            contact.setContactPhone(contactDto.getContactPhone());
-            contact.setContactFax(contactDto.getContactFax());
-            contact.setContactEmail(contactDto.getContactEmail());
-            contact.setRemark(contactDto.getRemark());
-
-            return contact;
-        }).toList());
 
         logisticsCompanyRepository.save(logisticsCompany);
         return logisticsCompany;
@@ -83,7 +63,7 @@ public class LogisticsCompanyService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var logisticsCompany = logisticsCompanyRepository.require(id);
-        AssertionUtils.must(logisticsCompany.getStatus() == com.motiveschina.erp.domain.common.partner.PartnerStatus.DRAFT, LogisticsCompany.INVALID_STATUS);
+        AssertionUtils.must(logisticsCompany.getStatus() == PartnerStatus.DRAFT, LogisticsCompany.INVALID_STATUS);
         logisticsCompanyRepository.delete(logisticsCompany);
     }
 
@@ -121,4 +101,3 @@ public class LogisticsCompanyService {
         return logisticsCompanyRepository.query(filter, pageable);
     }
 }
-

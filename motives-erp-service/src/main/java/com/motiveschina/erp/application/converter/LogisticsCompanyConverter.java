@@ -1,17 +1,13 @@
 package com.motiveschina.erp.application.converter;
 
-import com.motiveschina.erp.application.model.dto.LogisticsCompanyContactDto;
 import com.motiveschina.erp.application.model.dto.LogisticsCompanyDto;
 import com.motiveschina.erp.domain.common.partner.LogisticsCompany;
 import com.motiveschina.erp.domain.common.partner.LogisticsCompanyRepository;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -31,19 +27,6 @@ public class LogisticsCompanyConverter {
         if (logisticsCompany == null) {
             return null;
         }
-        List<LogisticsCompanyContactDto> contacts = null;
-        if (CollectionUtils.isNotEmpty(logisticsCompany.getContacts())) {
-            contacts = logisticsCompany.getContacts().stream()
-                .map(contact -> LogisticsCompanyContactDto.builder()
-                    .id(contact.getId())
-                    .contactName(contact.getContactName())
-                    .contactPhone(contact.getContactPhone())
-                    .contactFax(contact.getContactFax())
-                    .contactEmail(contact.getContactEmail())
-                    .remark(contact.getRemark())
-                    .build())
-                .collect(Collectors.toList());
-        }
         return LogisticsCompanyDto.builder()
             .id(logisticsCompany.getId())
             .version(logisticsCompany.getVersion())
@@ -60,14 +43,18 @@ public class LogisticsCompanyConverter {
             .phone(logisticsCompany.getPhone())
             .fax(logisticsCompany.getFax())
             .email(logisticsCompany.getEmail())
-            .bankName(logisticsCompany.getBankName())
+            .contactName(logisticsCompany.getContactName())
+            .contactPhone(logisticsCompany.getContactPhone())
+            .contactEmail(logisticsCompany.getContactEmail())
+            .paymentTerm(logisticsCompany.getPaymentTerm())
+            .paymentMethod(logisticsCompany.getPaymentMethod())
+            .settlementCurrency(logisticsCompany.getSettlementCurrency())
+            .bank(logisticsCompany.getBank())
             .bankAddress(logisticsCompany.getBankAddress())
-            .swiftCode(logisticsCompany.getSwiftCode())
             .bankAccount(logisticsCompany.getBankAccount())
+            .swiftCode(logisticsCompany.getSwiftCode())
             .remark(logisticsCompany.getRemark())
             .status(logisticsCompany.getStatus())
-            .contacts(contacts)
             .build();
     }
 }
-

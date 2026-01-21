@@ -25,17 +25,22 @@
       </template>
       <template #data>
         <el-table :data="factoryGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column label="加工厂名称" prop="name" width="200" :formatter="appGridFormatter.link(handleEditFactory)"/>
-          <el-table-column label="加工厂简称" prop="shortName" width="150"/>
-          <el-table-column label="所属国家" prop="country" width="100" :formatter="appGridFormatter.dict(bizDictionary.Country)"/>
-          <el-table-column label="所属地区" prop="region" width="100"/>
-          <el-table-column label="加工厂类别" prop="type" width="120"/>
+          <el-table-column label="名称" prop="name" width="200" :formatter="appGridFormatter.link(handleEditFactory)"/>
+          <el-table-column label="简称" prop="shortName" width="150"/>
+          <el-table-column label="国家" prop="country" width="100" :formatter="appGridFormatter.dict(bizDictionary.Country)"/>
           <el-table-column label="电话" prop="phone" width="120"/>
-          <el-table-column label="邮箱" prop="email" width="160"/>
-          <el-table-column label="是否海外" prop="isOversea" align="center" width="90" :formatter="appGridFormatter.yesOrNo('是','否')"/>
-          <el-table-column label="进出口权" prop="importExportRight" align="center" width="90" :formatter="appGridFormatter.yesOrNo('是','否')"/>
-          <el-table-column label="付款账期" prop="paymentTerm" align="right" width="100"/>
-          <el-table-column label="合作日期" prop="cooperationDate" width="120" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="人数" prop="employeeNumber" align="right" width="80"/>
+          <el-table-column label="海外" prop="isOversea" align="center" width="70" :formatter="appGridFormatter.onTrue('是','success')"/>
+          <el-table-column label="进出口权" prop="hasImportExportRight" align="center" width="80" :formatter="appGridFormatter.onTrue('有','success')"/>
+          <el-table-column label="加贸手册" prop="canProcessTradeManual" align="center" width="80" :formatter="appGridFormatter.onTrue('可办','success')"/>
+          <el-table-column label="样品" prop="isSampleFactory" align="center" width="70" :formatter="appGridFormatter.onTrue('可做','success')"/>
+          <el-table-column label="全额发票" prop="canAcceptFullGarmentInvoice" align="center" width="80" :formatter="appGridFormatter.onTrue('接受','success')"/>
+          <el-table-column label="付款方式" prop="paymentMethod" width="100" :formatter="appGridFormatter.dict(bizDictionary.PaymentMethod)"/>
+          <el-table-column label="付款账期" prop="paymentTerm" width="100" show-overflow-tooltip/>
+          <el-table-column label="结算币种" prop="settlementCurrency" width="100" :formatter="appGridFormatter.dict(bizDictionary.Currency)"/>
+          <el-table-column label="收款银行" prop="bank" width="150" show-overflow-tooltip/>
+          <el-table-column label="帐号" prop="bankAccount" width="120" show-overflow-tooltip/>
+          <el-table-column label="Swift Code" prop="swiftCode" width="100" show-overflow-tooltip/>
           <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
           <el-table-column label="状态" prop="status" align="center" fixed="right" width="90" :formatter="appGridFormatter.dict(SysDictionary.PartnerStatus)"></el-table-column>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
@@ -50,7 +55,7 @@
         </el-table>
       </template>
     </app-grid-view>
-    <app-editor-window :editor="factoryEditor" height="900px" title="加工厂" width="1200px">
+    <app-editor-window :editor="factoryEditor" height="900px" title="加工厂管理" width="1400px">
       <app-editor-view :editor="factoryEditor" show-logs @save="saveFactory">
         <template #buttons>
           <el-button-group>
@@ -63,120 +68,146 @@
         </template>
         <template #default>
           <div class="px-1">
-            <el-form ref="factoryForm" :model="factoryEditor.data" label-width="11em" @submit.prevent>
-              <div class="space-y-1">
-                <app-panel title="基本信息">
-                  <div class="grid grid-cols-2">
-                    <el-form-item :rules="[{required:true,message:'加工厂名称必填'}]" label="加工厂名称" prop="name">
-                      <el-input v-model.trim="factoryEditor.data.name" clearable maxlength="100"/>
-                    </el-form-item>
-                    <el-form-item label="加工厂英文名称" prop="nameEn">
-                      <el-input v-model.trim="factoryEditor.data.nameEn" clearable maxlength="100"/>
-                    </el-form-item>
-                    <el-form-item :rules="[{required:true,message:'加工厂简称必填'}]" label="加工厂简称" prop="shortName">
-                      <el-input v-model.trim="factoryEditor.data.shortName" clearable maxlength="100"/>
-                    </el-form-item>
-                    <el-form-item label="加工厂类别" prop="type">
-                      <el-input v-model.trim="factoryEditor.data.type" clearable maxlength="100"/>
-                    </el-form-item>
-                    <el-form-item :rules="[{required:true,message:'所属国家必填'}]" label="所属国家" prop="country">
-                      <app-dict-select v-model="factoryEditor.data.country" :dictionary="bizDictionary.Country" clearable placeholder="请选择"/>
-                    </el-form-item>
-                    <el-form-item label="所属地区" prop="region">
-                      <el-input v-model.trim="factoryEditor.data.region" clearable maxlength="100"/>
-                    </el-form-item>
-                    <el-form-item label="统一信用代码" prop="unifiedCode">
-                      <el-input v-model.trim="factoryEditor.data.unifiedCode" clearable maxlength="100"/>
-                    </el-form-item>
-                    <el-form-item label="合作日期" prop="cooperationDate">
-                      <el-date-picker v-model="factoryEditor.data.cooperationDate" class="w-full" clearable type="date" value-format="YYYY-MM-DD"/>
-                    </el-form-item>
-                  </div>
-                  <el-form-item label="地址" prop="address">
-                    <el-input v-model.trim="factoryEditor.data.address" clearable maxlength="500"/>
+            <el-form ref="factoryForm" :model="factoryEditor.data" label-width="12em" @submit.prevent>
+              <div class="space-y-1 pr-24">
+                <el-divider content-position="left">基本信息</el-divider>
+                <div class="grid grid-cols-2">
+                  <el-form-item :rules="[{required:true,message:'工厂全称必填'}]" label="全称" prop="name">
+                    <el-input v-model.trim="factoryEditor.data.name" clearable maxlength="200"/>
                   </el-form-item>
-                  <el-form-item label="英文地址" prop="addressEn">
-                    <el-input v-model.trim="factoryEditor.data.addressEn" clearable maxlength="500"/>
+                  <el-form-item label="英文全称" prop="nameEn">
+                    <el-input v-model.trim="factoryEditor.data.nameEn" clearable maxlength="200"/>
                   </el-form-item>
-                  <el-form-item label="备注" prop="remark">
-                    <el-input v-model.trim="factoryEditor.data.remark" :rows="4" clearable maxlength="2000" type="textarea"/>
+                  <el-form-item :rules="[{required:true,message:'工厂简称必填'}]" label="简称" prop="shortName">
+                    <el-input v-model.trim="factoryEditor.data.shortName" clearable maxlength="100"/>
                   </el-form-item>
-                </app-panel>
-                <app-panel title="联系信息">
-                  <div class="grid grid-cols-2">
-                    <el-form-item label="法定代表人" prop="legalRepresentative">
-                      <el-input v-model.trim="factoryEditor.data.legalRepresentative" clearable maxlength="100"/>
-                    </el-form-item>
-                    <el-form-item label="电话" prop="phone">
-                      <el-input v-model.trim="factoryEditor.data.phone" clearable maxlength="50"/>
-                    </el-form-item>
-                    <el-form-item label="传真" prop="fax">
-                      <el-input v-model.trim="factoryEditor.data.fax" clearable maxlength="50"/>
-                    </el-form-item>
-                    <el-form-item label="邮箱" prop="email">
-                      <el-input v-model.trim="factoryEditor.data.email" clearable maxlength="100"/>
-                    </el-form-item>
-                  </div>
-                </app-panel>
-                <app-panel title="银行信息">
-                  <div class="grid grid-cols-2">
-                    <el-form-item label="开户银行" prop="bank">
-                      <el-input v-model.trim="factoryEditor.data.bank" clearable maxlength="100"/>
-                    </el-form-item>
-                    <el-form-item label="银行账号" prop="bankAccount">
-                      <el-input v-model.trim="factoryEditor.data.bankAccount" clearable maxlength="100"/>
-                    </el-form-item>
-                    <el-form-item label="Swift code" prop="swiftCode">
-                      <el-input v-model.trim="factoryEditor.data.swiftCode" clearable maxlength="20"/>
-                    </el-form-item>
-                  </div>
-                  <el-form-item label="银行地址" prop="bankAddress">
-                    <el-input v-model.trim="factoryEditor.data.bankAddress" clearable maxlength="100"/>
+                  <el-form-item :rules="[{required:true,message:'国家必填'}]" label="国家" prop="country">
+                    <app-dict-select v-model="factoryEditor.data.country" :dictionary="bizDictionary.Country" clearable placeholder="请选择"/>
                   </el-form-item>
-                </app-panel>
-                <app-panel title="经营信息">
-                  <div class="grid grid-cols-2">
-                    <el-form-item label="付款方式" prop="paymentMethod">
-                      <el-input v-model.trim="factoryEditor.data.paymentMethod" clearable maxlength="100"/>
-                    </el-form-item>
-                    <el-form-item label="付款账期" prop="paymentTerm">
-                      <el-input-number v-model="factoryEditor.data.paymentTerm" :controls="false" :min="0" align="left">
-                        <template #suffix>天</template>
-                      </el-input-number>
-                    </el-form-item>
-                    <el-form-item label="是否海外" prop="isOversea">
-                      <el-checkbox v-model="factoryEditor.data.isOversea"/>
-                    </el-form-item>
-                    <el-form-item label="进出口权" prop="importExportRight">
-                      <el-checkbox v-model="factoryEditor.data.importExportRight"/>
-                    </el-form-item>
-                  </div>
-                </app-panel>
-                <app-panel title="联系人管理">
-                  <template #buttons>
-                    <el-button :icon="Add" type="primary" @click="addContact">添加联系人</el-button>
-                  </template>
-                  <el-table :data="factoryEditor.data.contacts" border stripe>
-                    <el-table-column label="联系人姓名" prop="contactName" v-slot="{row}" width="180">
-                      <el-input v-model.trim="row.contactName" clearable maxlength="100"/>
-                    </el-table-column>
-                    <el-table-column label="联系电话" prop="contactPhone" v-slot="{row}" width="180">
-                      <el-input v-model.trim="row.contactPhone" clearable maxlength="50"/>
-                    </el-table-column>
-                    <el-table-column label="传真" prop="contactFax" v-slot="{row}" width="180">
-                      <el-input v-model.trim="row.contactFax" clearable maxlength="50"/>
-                    </el-table-column>
-                    <el-table-column label="邮箱" prop="contactEmail" v-slot="{row}" width="180">
-                      <el-input v-model.trim="row.contactEmail" clearable maxlength="100"/>
-                    </el-table-column>
-                    <el-table-column label="备注" prop="contactRemark" v-slot="{row}">
-                      <el-input v-model.trim="row.contactRemark" clearable maxlength="100"/>
-                    </el-table-column>
-                    <el-table-column label="操作" v-slot="{row, $index}" align="center" fixed="right" width="140">
-                      <el-button :icon="Delete" type="danger" @click="removeContact($index)">删除</el-button>
-                    </el-table-column>
-                  </el-table>
-                </app-panel>
+                  <el-form-item label="电话" prop="phone">
+                    <el-input v-model.trim="factoryEditor.data.phone" clearable maxlength="50"/>
+                  </el-form-item>
+                  <el-form-item label="海外" prop="isOversea">
+                    <el-checkbox v-model="factoryEditor.data.isOversea"/>
+                  </el-form-item>
+                </div>
+                <el-form-item label="地址" prop="address">
+                  <el-input v-model.trim="factoryEditor.data.address" clearable maxlength="500"/>
+                </el-form-item>
+                <el-form-item label="英文地址" prop="addressEn">
+                  <el-input v-model.trim="factoryEditor.data.addressEn" clearable maxlength="500"/>
+                </el-form-item>
+                <div class="grid grid-cols-2">
+                  <el-form-item label="每月产能" prop="monthlyCapacity">
+                    <el-input v-model.trim="factoryEditor.data.monthlyCapacity" clearable maxlength="100">
+                      <template #append>件</template>
+                    </el-input>
+                  </el-form-item>
+                  <el-form-item label="员工人数" prop="employeeNumber">
+                    <el-input-number v-model="factoryEditor.data.employeeNumber" :controls="false" :min="0" align="left">
+                      <template #suffix>人</template>
+                    </el-input-number>
+                  </el-form-item>
+                  <el-form-item label="厂房" prop="factoryType">
+                    <el-input v-model.trim="factoryEditor.data.factoryType" clearable maxlength="50"/>
+                  </el-form-item>
+                  <el-form-item label="面积" prop="factoryArea">
+                    <el-input-number v-model="factoryEditor.data.factoryArea" :controls="false" :min="0" :precision="2" align="left">
+                      <template #suffix>平方米</template>
+                    </el-input-number>
+                  </el-form-item>
+                </div>
+                <div class="grid grid-cols-4">
+                  <el-form-item label="进出口权" prop="hasImportExportRight">
+                    <el-checkbox v-model="factoryEditor.data.hasImportExportRight"/>
+                  </el-form-item>
+                  <el-form-item label="加工贸易手册" prop="canProcessTradeManual">
+                    <el-checkbox v-model="factoryEditor.data.canProcessTradeManual"/>
+                  </el-form-item>
+                  <el-form-item label="样品工厂" prop="isSampleFactory">
+                    <el-checkbox v-model="factoryEditor.data.isSampleFactory"/>
+                  </el-form-item>
+                  <el-form-item label="接受全额发票" prop="canAcceptFullGarmentInvoice">
+                    <el-checkbox v-model="factoryEditor.data.canAcceptFullGarmentInvoice"/>
+                  </el-form-item>
+                </div>
+                <el-form-item label="验厂资格有效期" prop="auditQualificationExpiry">
+                  <el-input v-model.trim="factoryEditor.data.auditQualificationExpiry" clearable maxlength="200"/>
+                </el-form-item>
+                <el-form-item label="全额发票说明" prop="fullGarmentInvoiceRemark">
+                  <el-input v-model.trim="factoryEditor.data.fullGarmentInvoiceRemark" :rows="2" clearable maxlength="500" type="textarea"/>
+                </el-form-item>
+                <el-divider content-position="left">业务信息</el-divider>
+                <el-form-item label="主要客户" prop="majorCustomers">
+                  <el-input v-model.trim="factoryEditor.data.majorCustomers" clearable maxlength="500"/>
+                </el-form-item>
+                <el-form-item label="主要产品" prop="mainProductTypes">
+                  <el-input v-model.trim="factoryEditor.data.mainProductTypes" clearable maxlength="500"/>
+                </el-form-item>
+                <el-form-item label="评估结果" prop="evaluationResult">
+                  <el-input v-model.trim="factoryEditor.data.evaluationResult" clearable maxlength="200"/>
+                </el-form-item>
+                <el-divider content-position="left">法人信息</el-divider>
+                <div class="grid grid-cols-2">
+                  <el-form-item label="法人代表" prop="legalRepresentative">
+                    <el-input v-model.trim="factoryEditor.data.legalRepresentative" clearable maxlength="100"/>
+                  </el-form-item>
+                  <el-form-item label="手机号" prop="legalRepresentativePhone">
+                    <el-input v-model.trim="factoryEditor.data.legalRepresentativePhone" clearable maxlength="50"/>
+                  </el-form-item>
+                  <el-form-item label="税号" prop="taxNumber">
+                    <el-input v-model.trim="factoryEditor.data.taxNumber" clearable maxlength="100"/>
+                  </el-form-item>
+                </div>
+                <el-divider content-position="left">联系人</el-divider>
+                <div class="grid grid-cols-2">
+                  <el-form-item label="生产联系人" prop="productionContact">
+                    <el-input v-model.trim="factoryEditor.data.productionContact" clearable maxlength="100"/>
+                  </el-form-item>
+                  <el-form-item label="手机号" prop="productionContactPhone">
+                    <el-input v-model.trim="factoryEditor.data.productionContactPhone" clearable maxlength="50"/>
+                  </el-form-item>
+                  <el-form-item label="邮箱" prop="productionContactEmail">
+                    <el-input v-model.trim="factoryEditor.data.productionContactEmail" clearable maxlength="100"/>
+                  </el-form-item>
+                  <el-form-item label="仓库联系人" prop="warehouseContact">
+                    <el-input v-model.trim="factoryEditor.data.warehouseContact" clearable maxlength="100"/>
+                  </el-form-item>
+                  <el-form-item label="手机号" prop="warehouseContactPhone">
+                    <el-input v-model.trim="factoryEditor.data.warehouseContactPhone" clearable maxlength="50"/>
+                  </el-form-item>
+                  <el-form-item label="邮箱" prop="warehouseContactEmail">
+                    <el-input v-model.trim="factoryEditor.data.warehouseContactEmail" clearable maxlength="100"/>
+                  </el-form-item>
+                </div>
+                <el-divider content-position="left">付款信息</el-divider>
+                <div class="grid grid-cols-2">
+                  <el-form-item label="付款方式" prop="paymentMethod">
+                    <app-dict-select v-model="factoryEditor.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" clearable placeholder="请选择"/>
+                  </el-form-item>
+                  <el-form-item label="付款账期" prop="paymentTerm">
+                    <el-input v-model.trim="factoryEditor.data.paymentTerm" clearable maxlength="100"/>
+                  </el-form-item>
+                  <el-form-item label="结算币种" prop="settlementCurrency">
+                    <app-dict-select v-model="factoryEditor.data.settlementCurrency" :dictionary="bizDictionary.Currency" clearable placeholder="请选择"/>
+                  </el-form-item>
+                  <el-form-item label="收款银行" prop="bank">
+                    <el-input v-model.trim="factoryEditor.data.bank" clearable maxlength="200"/>
+                  </el-form-item>
+                  <el-form-item label="帐号" prop="bankAccount">
+                    <el-input v-model.trim="factoryEditor.data.bankAccount" clearable maxlength="100"/>
+                  </el-form-item>
+                  <el-form-item label="Swift Code" prop="swiftCode">
+                    <el-input v-model.trim="factoryEditor.data.swiftCode" clearable maxlength="50"/>
+                  </el-form-item>
+                </div>
+                <el-form-item label="银行地址" prop="bankAddress">
+                  <el-input v-model.trim="factoryEditor.data.bankAddress" clearable maxlength="500"/>
+                </el-form-item>
+                <el-divider content-position="left">其他信息</el-divider>
+                <el-form-item label="备注" prop="remark">
+                  <el-input v-model.trim="factoryEditor.data.remark" :rows="4" clearable maxlength="2000" type="textarea"/>
+                </el-form-item>
               </div>
             </el-form>
           </div>
@@ -194,7 +225,6 @@ import AppPage from "@/framework/component/AppPage.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import factoryApi from '@/application/api/factoryApi.ts';
 import type FactoryDto from '@/application/model/dto/FactoryDto';
-import type FactoryContactDto from '@/application/model/dto/FactoryContactDto';
 import type FactoryQuery from '@/application/model/query/FactoryQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -207,10 +237,8 @@ import AppEditorView from "@/framework/component/AppEditorView.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import FactoryService from "@/application/service/FactoryService.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import AppPanel from "@/framework/component/AppPanel.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
-import {SystemFormats} from "@/application/common/const.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 
 const factoryForm = useTemplateRef<FormInstance>('factoryForm')
@@ -245,14 +273,13 @@ const deleteFactory = async (factory: FactoryDto) => {
 };
 
 const handleCreateFactory = async () => {
-  factoryEditor.edit({status: PartnerStatus.DRAFT.name, contacts: []});
+  factoryEditor.edit({status: PartnerStatus.DRAFT.name});
 };
 
 const handleEditFactory = async (factory: FactoryDto) => {
   factoryEditor.open();
   try {
     const detail = await factoryApi.getById(factory.id!);
-    detail.contacts = detail.contacts ?? [];
     factoryEditor.edit(detail);
   } catch (e) {
     factoryEditor.addError(e as Error);
@@ -318,42 +345,20 @@ const handleCopyFactory = async (factory: FactoryDto) => {
     const cloned = XEUtils.clone(factory, true) as FactoryDto;
     delete cloned.id;
     cloned.status = PartnerStatus.DRAFT.name;
-    cloned.contacts = (cloned.contacts ?? []).map((contact: FactoryContactDto) => {
-      const next = {...contact};
-      delete next.id;
-      return next;
-    });
     factoryEditor.edit(cloned);
   } catch (e) {
     factoryEditor.addError(e as Error);
   }
 };
 
-const addContact = () => {
-  if (!factoryEditor.data.contacts) {
-    factoryEditor.data.contacts = [];
-  }
-  factoryEditor.data.contacts.push({});
-};
-
-const removeContact = (index: number) => {
-  factoryEditor.data.contacts?.splice(index, 1);
-};
-
-const sanitizeContacts = () => {
-  factoryEditor.data.contacts = (factoryEditor.data.contacts ?? []).filter(contact => contact.contactName || contact.contactPhone || contact.contactFax || contact.contactEmail || contact.contactRemark);
-};
-
 const saveFactory = async () => {
   await factoryForm.value?.validate();
-  sanitizeContacts();
   if (!factoryEditor.data.id && !factoryEditor.data.status) {
     factoryEditor.data.status = PartnerStatus.DRAFT.name;
   }
   try {
     factoryEditor.startWriting();
     const response = await factoryApi.save(factoryEditor.data);
-    response.contacts = response.contacts ?? [];
     factoryEditor.merge(response);
     factoryEditor.addSuccess("加工厂已保存");
     await queryFactory();
@@ -366,4 +371,3 @@ const saveFactory = async () => {
 
 onMounted(queryFactory)
 </script>
-

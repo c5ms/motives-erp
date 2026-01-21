@@ -1,17 +1,13 @@
 package com.motiveschina.erp.application.converter;
 
-import com.motiveschina.erp.application.model.dto.ThirdCompanyContactDto;
 import com.motiveschina.erp.application.model.dto.ThirdCompanyDto;
 import com.motiveschina.erp.domain.common.partner.ThirdCompany;
 import com.motiveschina.erp.domain.common.partner.ThirdCompanyRepository;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -31,19 +27,6 @@ public class ThirdCompanyConverter {
         if (thirdCompany == null) {
             return null;
         }
-        List<ThirdCompanyContactDto> contacts = null;
-        if (CollectionUtils.isNotEmpty(thirdCompany.getContacts())) {
-            contacts = thirdCompany.getContacts().stream()
-                .map(contact -> ThirdCompanyContactDto.builder()
-                    .id(contact.getId())
-                    .contactName(contact.getContactName())
-                    .contactPhone(contact.getContactPhone())
-                    .contactFax(contact.getContactFax())
-                    .contactEmail(contact.getContactEmail())
-                    .remark(contact.getRemark())
-                    .build())
-                .collect(Collectors.toList());
-        }
         return ThirdCompanyDto.builder()
             .id(thirdCompany.getId())
             .version(thirdCompany.getVersion())
@@ -59,13 +42,18 @@ public class ThirdCompanyConverter {
             .phone(thirdCompany.getPhone())
             .fax(thirdCompany.getFax())
             .email(thirdCompany.getEmail())
-            .bankName(thirdCompany.getBankName())
+            .contactName(thirdCompany.getContactName())
+            .contactPhone(thirdCompany.getContactPhone())
+            .contactEmail(thirdCompany.getContactEmail())
+            .paymentTerm(thirdCompany.getPaymentTerm())
+            .paymentMethod(thirdCompany.getPaymentMethod())
+            .settlementCurrency(thirdCompany.getSettlementCurrency())
+            .bank(thirdCompany.getBank())
             .bankAddress(thirdCompany.getBankAddress())
-            .swiftCode(thirdCompany.getSwiftCode())
             .bankAccount(thirdCompany.getBankAccount())
+            .swiftCode(thirdCompany.getSwiftCode())
             .remark(thirdCompany.getRemark())
             .status(thirdCompany.getStatus())
-            .contacts(contacts)
             .build();
     }
 }

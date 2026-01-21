@@ -1,20 +1,14 @@
 package com.motiveschina.erp.domain.common.partner;
 
-import com.google.common.collect.Lists;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
-import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
 
 @Getter
 @Setter
@@ -23,42 +17,37 @@ import java.util.Optional;
 @FieldNameConstants
 public class Customer extends AbstractDomainRoot {
 
-    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
     public static final ErrorCode DUPLICATED_CUSTOMER_CODE = SimpleErrorCode.of("DUPLICATED_CUSTOMER_CODE", "客户编码已存在");
-    public final static ErrorCode DUPLICATED_CUSTOMER_NAME = SimpleErrorCode.of("DUPLICATED_CUSTOMER_NAME", "客户名称已存在");
-    public final static ErrorCode DUPLICATED_CUSTOMER_SHORT_NAME = SimpleErrorCode.of("DUPLICATED_CUSTOMER_SHORT_NAME", "客户简称已存在");
+    public static final ErrorCode DUPLICATED_CUSTOMER_NAME = SimpleErrorCode.of("DUPLICATED_CUSTOMER_NAME", "客户名称已存在");
+    public static final ErrorCode DUPLICATED_CUSTOMER_SHORT_NAME = SimpleErrorCode.of("DUPLICATED_CUSTOMER_SHORT_NAME", "客户简称已存在");
+    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
+
     /**
-     * 客户代码（核心唯一标识,由经营管理部分配）// 非空、唯一
+     * 客户编码（核心唯一标识,由经营管理部分配）
      */
-    @Column(name = "code",  unique = true, length = 64)
+    @Column(name = "code", unique = true, length = 64)
     private String code;
 
     /**
-     * 发展日期 yyyy-MM-dd
+     * 客户全称（审批流属性：客户全称，示例：ROGER STUART CLOTHES,INC.）
      */
-    @Column(name = "development_date")
-    private LocalDate developmentDate;
-
-    /**
-     * 客户名称 唯一性
-     */
-    @Column(name = "name",  length = 200)
+    @Column(name = "name", length = 200)
     private String name;
 
     /**
-     * 客户名称-英文 唯一性
+     * 客户英文全称
      */
     @Column(name = "name_en", length = 200)
     private String nameEn;
 
     /**
-     * 客户简称
+     * 客户简称（审批流属性：客户简称，示例：ROGER）
      */
-    @Column(name = "short_name",  length = 100)
+    @Column(name = "short_name", length = 100)
     private String shortName;
 
     /**
-     * 所属国家
+     * 所属国家（审批流属性：所属国家，示例：UNITED STATES）
      */
     @Column(name = "country", length = 100)
     private String country;
@@ -70,100 +59,154 @@ public class Customer extends AbstractDomainRoot {
     private String address;
 
     /**
-     * 地址 -英文
+     * 英文地址（审批流属性：英文地址，示例：729 S.LOS ANGELES ST.,LOS ANGELES, CA 90014）
      */
     @Column(name = "address_en", length = 500)
     private String addressEn;
 
     /**
-     * 联系电话
+     * 客户电话（审批流属性：客户电话，示例：818.723.7902）
      */
     @Column(name = "phone", length = 50)
     private String phone;
 
     /**
-     * 电子邮件
+     * 开发渠道（审批流属性：开发渠道，示例：其他）
      */
-    @Column(name = "email", length = 100)
-    private String email;
+    @Column(name = "development_channel", length = 100)
+    private String developmentChannel;
 
     /**
-     * 成立日期
+     * 其他开发渠道信息说明（审批流属性：其他开发渠道信息说明，示例：DAVID）
      */
-    @Column(name = "establishment_date")
-    private LocalDate establishmentDate;
+    @Column(name = "development_channel_remark", length = 500)
+    private String developmentChannelRemark;
 
     /**
-     * 备注
+     * 联系人（审批流属性：联系人，示例：Shayna Keller）
      */
-    @Column(name = "remark", length = 500)
-    private String remark;
+    @Column(name = "contact_name", length = 100)
+    private String contactName;
 
     /**
-     *  结汇方式（如 电汇TT、信用证LC”）
+     * 联系电话（审批流属性：电话，示例：818.723.7902）
      */
-    @Column(name = "payment_method", length = 50)
+    @Column(name = "contact_phone", length = 100)
+    private String contactPhone;
+
+    /**
+     * 联系人邮箱（审批流属性：E-Mail，示例：shayna@rogerstuartclothesla.com）
+     */
+    @Column(name = "contact_email", length = 100)
+    private String contactEmail;
+
+    /**
+     * 自营品牌（审批流属性：自营品牌，示例：有）
+     */
+    @Column(name = "has_own_brand")
+    private Boolean hasOwnBrand = false;
+
+    /**
+     * 自营品牌列举（审批流属性：自营品牌列举，示例：ROGER STUART CLOTHES,INC.）
+     */
+    @Column(name = "own_brands", length = 500)
+    private String ownBrands;
+
+    /**
+     * 公司类型（审批流属性：公司类型，示例：零售商）
+     */
+    @Column(name = "company_type", length = 100)
+    private String companyType;
+
+    /**
+     * 验货要求（审批流属性：验货要求，示例：无）
+     */
+    @Column(name = "inspection_requirement", length = 200)
+    private String inspectionRequirement;
+
+    /**
+     * 验厂要求（审批流属性：验厂要求，示例：质量验厂）
+     */
+    @Column(name = "audit_requirement", length = 200)
+    private String auditRequirement;
+
+    /**
+     * 具体验厂要求（审批流属性：具体验厂要求，示例：无验厂要求）
+     */
+    @Column(name = "audit_requirement_detail", length = 500)
+    private String auditRequirementDetail;
+
+    /**
+     * 价格条款（审批流属性：价格条款，示例：LDP）
+     */
+    @Column(name = "incoterms", length = 50)
+    private String incoterms;
+
+    /**
+     * 付款方式（审批流属性：付款方式，示例：TT 45 DAYS）
+     */
+    @Column(name = "payment_method", length = 100)
     private String paymentMethod;
 
     /**
-     * 账期
+     * 结算币种（审批流属性：结算币种，示例：美元）
      */
-    @Column(name = "account_period")
-    private Integer accountPeriod;
+    @Column(name = "settlement_currency", length = 50)
+    private String settlementCurrency;
 
     /**
-     * 付款条款
+     * 收款银行
      */
-    @Column(name = "payment_term", length = 100)
-    private String paymentTerm;
+    @Column(name = "bank", length = 200)
+    private String bank;
 
     /**
-     * 银行名称
-     */
-    @Column(name = "bank_name", length = 200)
-    private String bankName;
-
-    /**
-     * 银行账号
-     */
-    @Column(name = "account_number", length = 100)
-    private String accountNumber;
-
-    /**
-     * 银行国际代码
-     */
-    @Column(name = "swift_code", length = 50)
-    private String swiftCode;
-
-    /**
-     * 银行地址
+     * 收款行地址
      */
     @Column(name = "bank_address", length = 500)
     private String bankAddress;
 
     /**
+     * 帐号
+     */
+    @Column(name = "bank_account", length = 100)
+    private String bankAccount;
+
+    /**
+     * Swift Code
+     */
+    @Column(name = "swift_code", length = 50)
+    private String swiftCode;
+
+    /**
      * 是否投保
      */
     @Column(name = "is_insured")
-    private Boolean isInsured= false;
+    private Boolean isInsured = false;
 
     /**
-     *  中信宝保险公司买方代码
+     * 中信宝保险公司买方代码
      */
-    @Column(name = "insurance_buyer_Code", length = 100)
+    @Column(name = "insurance_buyer_code", length = 100)
     private String insuranceBuyerCode;
 
     /**
      * 保险投保比例
      */
-    @Column(name = "insurance_ratio", precision = 10, scale = 2)
+    @Column(name = "insurance_ratio", precision = 18, scale = 8)
     private BigDecimal insuranceRatio;
 
     /**
      * 保险生效额度
      */
-    @Column(name = "insurance_limit", precision = 20, scale = 2)
+    @Column(name = "insurance_limit", precision = 18, scale = 8)
     private BigDecimal insuranceLimit;
+
+    /**
+     * 备注
+     */
+    @Column(name = "remark", length = 2000)
+    private String remark;
 
     /**
      * 状态
@@ -172,45 +215,15 @@ public class Customer extends AbstractDomainRoot {
     @Column(name = "status", length = 20)
     private PartnerStatus status = PartnerStatus.DRAFT;
 
-    /**
-     * 停用时间
-     */
-    @Column(name = "disable_time")
-    private LocalDateTime disableTime;
-
-    /**
-     * 联系人信息
-     */
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "customer")
-    private List<CustomerContact> contacts = Lists.newArrayList();
-
-
     public void enable() {
-        AssertionUtils.must(this.status == PartnerStatus.DISABLED, INVALID_STATUS);
         this.status = PartnerStatus.ENABLED;
     }
 
     public void disable() {
-        AssertionUtils.must(this.status == PartnerStatus.ENABLED, INVALID_STATUS);
         this.status = PartnerStatus.DISABLED;
     }
 
     public void submit() {
-        AssertionUtils.must(this.status == PartnerStatus.DRAFT, INVALID_STATUS);
         this.status = PartnerStatus.ENABLED;
     }
-
-    public Customer setContacts(List<CustomerContact> contacts) {
-        this.contacts.clear();
-        this.contacts.addAll(contacts);
-        this.contacts.forEach(contact -> contact.setCustomer(this));
-        return this;
-    }
-
-    public Optional<CustomerContact> findContact(Long id) {
-        return contacts.stream().filter(contact -> contact.getId().equals(id)).findFirst();
-    }
-
-    //todo 创建一对多的附件结构
-
 }

@@ -45,6 +45,11 @@ const BizDictionary = {
     code: 'FeeType',
     label: '费用类型',
     extension: [],
+  }),
+  SupplierNature: Dictionary.fromSchema({
+    code: 'SupplierNature',
+    label: '供应商性质',
+    extension: [],
   })
 }
 

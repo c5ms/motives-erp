@@ -1,0 +1,36 @@
+export default interface CustomerV2Dto {
+  id?: number;
+  version?: number;
+  code?: string;
+  name?: string;
+  nameEn?: string;
+  shortName?: string;
+  country?: string;
+  address?: string;
+  addressEn?: string;
+  phone?: string;
+  developmentChannel?: string;
+  developmentChannelRemark?: string;
+  incoterms?: string;
+  paymentMethod?: string;
+  settlementCurrency?: string;
+  bank?: string;
+  bankAddress?: string;
+  bankAccount?: string;
+  swiftCode?: string;
+  hasOwnBrand?: boolean;
+  ownBrands?: string;
+  companyType?: string;
+  inspectionRequirement?: string;
+  auditRequirement?: string;
+  auditRequirementDetail?: string;
+  contactName?: string;
+  contactPhone?: string;
+  contactEmail?: string;
+  isInsured?: boolean;
+  insuranceBuyerCode?: string;
+  insuranceRatio?: number;
+  insuranceLimit?: number;
+  remark?: string;
+  status?: string;
+}

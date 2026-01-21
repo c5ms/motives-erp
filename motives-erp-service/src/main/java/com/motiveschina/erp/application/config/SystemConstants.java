@@ -31,4 +31,7 @@ public final class SystemConstants {
     // 美元
     public final static String CURRENCY_USD = "USD";
 
+    // 中国
+    public final static String COUNTRY_CN = "CN";
+
 }

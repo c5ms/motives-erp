@@ -10,7 +10,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collections;
 import java.util.Optional;
 
 @Service
@@ -28,7 +27,6 @@ public class ThirdCompanyService {
         AssertionUtils.must(thirdCompanyRepository.findByIdNotEqualAndName(dto.getId(), dto.getName()).isEmpty(), ThirdCompany.DUPLICATE_NAME);
         AssertionUtils.must(thirdCompanyRepository.findByIdNotEqualAndShortName(dto.getId(), dto.getShortName()).isEmpty(), ThirdCompany.DUPLICATE_SHORT_NAME);
 
-        // 基础信息
         thirdCompany.setName(dto.getName());
         thirdCompany.setNameEn(dto.getNameEn());
         thirdCompany.setShortName(dto.getShortName());
@@ -36,43 +34,26 @@ public class ThirdCompanyService {
         thirdCompany.setRegion(dto.getRegion());
         thirdCompany.setLegalRepresentative(dto.getLegalRepresentative());
         thirdCompany.setUnifiedCode(dto.getUnifiedCode());
-
-        // 联系信息
+        thirdCompany.setAddress(dto.getAddress());
+        thirdCompany.setAddressEn(dto.getAddressEn());
         thirdCompany.setPhone(dto.getPhone());
         thirdCompany.setFax(dto.getFax());
         thirdCompany.setEmail(dto.getEmail());
-
-        // 地址信息
-        thirdCompany.setAddress(dto.getAddress());
-        thirdCompany.setAddressEn(dto.getAddressEn());
-
-        // 财务信息
-        thirdCompany.setBankName(dto.getBankName());
+        thirdCompany.setContactName(dto.getContactName());
+        thirdCompany.setContactPhone(dto.getContactPhone());
+        thirdCompany.setContactEmail(dto.getContactEmail());
+        thirdCompany.setPaymentTerm(dto.getPaymentTerm());
+        thirdCompany.setPaymentMethod(dto.getPaymentMethod());
+        thirdCompany.setSettlementCurrency(dto.getSettlementCurrency());
+        thirdCompany.setBank(dto.getBank());
         thirdCompany.setBankAddress(dto.getBankAddress());
-        thirdCompany.setSwiftCode(dto.getSwiftCode());
         thirdCompany.setBankAccount(dto.getBankAccount());
-
-        // 状态信息
-        thirdCompany.setStatus(dto.getStatus());
-
-        // 备注
+        thirdCompany.setSwiftCode(dto.getSwiftCode());
         thirdCompany.setRemark(dto.getRemark());
 
         if (thirdCompany.isNew()) {
             thirdCompany.setStatus(PartnerStatus.DRAFT);
         }
-
-        thirdCompany.setContacts(Optional.ofNullable(dto.getContacts()).orElseGet(Collections::emptyList).stream().map(contactDto -> {
-            var contact = thirdCompany.findContact(contactDto.getId()).orElseGet(ThirdCompanyContact::new);
-
-            contact.setContactName(contactDto.getContactName());
-            contact.setContactPhone(contactDto.getContactPhone());
-            contact.setContactFax(contactDto.getContactFax());
-            contact.setContactEmail(contactDto.getContactEmail());
-            contact.setRemark(contactDto.getRemark());
-
-            return contact;
-        }).toList());
 
         thirdCompanyRepository.save(thirdCompany);
         return thirdCompany;
@@ -81,7 +62,7 @@ public class ThirdCompanyService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var thirdCompany = thirdCompanyRepository.require(id);
-        AssertionUtils.must(thirdCompany.getStatus() == com.motiveschina.erp.domain.common.partner.PartnerStatus.DRAFT, ThirdCompany.INVALID_STATUS);
+        AssertionUtils.must(thirdCompany.getStatus() == PartnerStatus.DRAFT, ThirdCompany.INVALID_STATUS);
         thirdCompanyRepository.delete(thirdCompany);
     }
 

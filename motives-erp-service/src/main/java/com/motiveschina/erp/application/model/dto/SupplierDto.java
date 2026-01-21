@@ -11,7 +11,6 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.List;
 
 @Data
 @Builder
@@ -25,13 +24,13 @@ public class SupplierDto {
     @Schema(description = "版本号", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
 
-    @NotBlank(message = "供应商名称不能为空")
-    @Size(max = 200, message = "供应商名称长度不能超过200个字符")
-    @Schema(description = "供应商名称")
+    @NotBlank(message = "供应商全称不能为空")
+    @Size(max = 200, message = "供应商全称长度不能超过200个字符")
+    @Schema(description = "供应商全称")
     private String name;
 
-    @Size(max = 200, message = "供应商英文名称长度不能超过200个字符")
-    @Schema(description = "供应商英文名称")
+    @Size(max = 200, message = "供应商英文全称长度不能超过200个字符")
+    @Schema(description = "供应商英文全称")
     private String nameEn;
 
     @NotBlank(message = "供应商简称不能为空")
@@ -39,109 +38,123 @@ public class SupplierDto {
     @Schema(description = "供应商简称")
     private String shortName;
 
-    @Schema(description = "是否面料供应商")
+    @Size(max = 500, message = "开发渠道长度不能超过500个字符")
+    @Schema(description = "开发渠道")
+    private String developmentChannel;
+
+    @Schema(description = "是否为面料供应商")
     private Boolean isFabric;
 
-    @Schema(description = "是否辅料供应商")
+    @Schema(description = "是否为辅料供应商")
     private Boolean isAccessory;
 
-    @Size(max = 100, message = "所属国家长度不能超过100个字符")
-    @Schema(description = "所属国家")
-    private String country;
+    @Schema(description = "是否为大货供应商")
+    private Boolean isBulk;
 
-    @Size(max = 200, message = "所属地区长度不能超过200个字符")
-    @Schema(description = "所属地区")
-    private String region;
+    @Schema(description = "是否为样品供应商")
+    private Boolean isSample;
 
-    @Size(max = 10, message = "供应商类别长度不能超过10个字符")
-    @Schema(description = "供应商类别")
-    private String category;
+    @Schema(description = "是否需要预付定金")
+    private Boolean requiresAdvancePayment;
 
-    @Size(max = 10, message = "供应商来源长度不能超过10个字符")
-    @Schema(description = "供应商来源")
-    private String source;
-
-    @Size(max = 10, message = "供应商性质长度不能超过10个字符")
+    @Size(max = 100, message = "供应商性质长度不能超过100个字符")
     @Schema(description = "供应商性质")
     private String nature;
 
-    @Size(max = 100, message = "法定代表人长度不能超过100个字符")
-    @Schema(description = "法定代表人")
+    @Size(max = 100, message = "法人代表长度不能超过100个字符")
+    @Schema(description = "法人代表")
     private String legalRepresentative;
 
     @Size(max = 50, message = "电话长度不能超过50个字符")
     @Schema(description = "电话")
     private String phone;
 
-    @Size(max = 50, message = "传真长度不能超过50个字符")
-    @Schema(description = "传真")
-    private String fax;
+    @Size(max = 100, message = "税号长度不能超过100个字符")
+    @Schema(description = "税号(TIN或其他纳税人识别号)")
+    private String taxNumber;
 
-    @Size(max = 100, message = "邮箱长度不能超过100个字符")
-    @Schema(description = "邮箱")
-    private String email;
-
-    @Size(max = 100, message = "统一信用代码长度不能超过100个字符")
-    @Schema(description = "统一信用代码")
-    private String unifiedCode;
-
-    @Size(max = 500, message = "供应商地址长度不能超过500个字符")
-    @Schema(description = "供应商地址")
+    @Size(max = 500, message = "地址长度不能超过500个字符")
+    @Schema(description = "地址")
     private String address;
 
-    @Size(max = 500, message = "供应商英文地址长度不能超过500个字符")
-    @Schema(description = "供应商英文地址")
+    @Size(max = 500, message = "英文地址长度不能超过500个字符")
+    @Schema(description = "英文地址")
     private String addressEn;
 
     @Schema(description = "注册日期")
     private LocalDate registerDate;
 
-    @Schema(description = "注册资金")
+    @Schema(description = "注册资本（万元）")
     private BigDecimal registeredCapital;
 
-    @Schema(description = "年销售额")
+    @Schema(description = "年产能/销售额（万元）")
     private BigDecimal annualSales;
 
-    @Schema(description = "员工人数")
+    @Schema(description = "公司人数")
     private Integer employeeNumber;
 
-    @Schema(description = "公司面积")
-    private BigDecimal companyArea;
+    @Size(max = 100, message = "联系人长度不能超过100个字符")
+    @Schema(description = "联系人")
+    private String contactName;
 
-    @Size(max = 500, message = "备注长度不能超过500个字符")
-    @Schema(description = "备注")
-    private String remark;
+    @Size(max = 100, message = "联系电话长度不能超过100个字符")
+    @Schema(description = "联系电话")
+    private String contactPhone;
 
-    @Schema(description = "是否GRS认证")
+    @Size(max = 100, message = "联系人邮箱长度不能超过100个字符")
+    @Schema(description = "联系人邮箱")
+    private String contactEmail;
+
+    @Size(max = 2000, message = "公司简介及主营产品长度不能超过2000个字符")
+    @Schema(description = "公司简介及主营产品")
+    private String companyProfile;
+
+    @Size(max = 500, message = "合作的主要客户和品牌名称长度不能超过500个字符")
+    @Schema(description = "合作的主要客户和品牌名称")
+    private String majorCustomers;
+
+    @Schema(description = "GRS认证")
     private Boolean isGrsCertification;
+
+    @Size(max = 100, message = "付款方式长度不能超过100个字符")
+    @Schema(description = "付款方式")
+    private String paymentMethod;
+
+    @Size(max = 100, message = "付款账期长度不能超过100个字符")
+    @Schema(description = "付款账期")
+    private String paymentTerm;
+
+    @Size(max = 50, message = "结算币种长度不能超过50个字符")
+    @Schema(description = "结算币种")
+    private String settlementCurrency;
+
+    @Size(max = 100, message = "所在国家长度不能超过100个字符")
+    @Schema(description = "所在国家")
+    private String country;
 
     @Schema(description = "是否海外")
     private Boolean isOversea;
 
-    @Size(max = 200, message = "付款方式长度不能超过200个字符")
-    @Schema(description = "付款方式")
-    private String paymentMethod;
+    @Size(max = 200, message = "收款银行长度不能超过200个字符")
+    @Schema(description = "收款银行")
+    private String bank;
 
-    @Size(max = 20, message = "SWIFT码长度不能超过20个字符")
-    @Schema(description = "SWIFT码")
-    private String swiftCode;
+    @Size(max = 500, message = "收款行地址长度不能超过500个字符")
+    @Schema(description = "收款行地址")
+    private String bankAddress;
 
-    @Size(max = 200, message = "开户行长度不能超过200个字符")
-    @Schema(description = "开户行")
-    private String bankName;
-
-    @Size(max = 100, message = "银行账户长度不能超过100个字符")
-    @Schema(description = "银行账户")
+    @Size(max = 100, message = "帐号长度不能超过100个字符")
+    @Schema(description = "帐号")
     private String bankAccount;
 
-    @Size(max = 500, message = "银行地址长度不能超过500个字符")
-    @Schema(description = "银行地址")
-    private String bankAddress;
+    @Size(max = 50, message = "Swift Code长度不能超过50个字符")
+    @Schema(description = "Swift Code")
+    private String swiftCode;
+
+    @Size(max = 2000, message = "备注长度不能超过2000个字符")
+    @Schema(description = "备注")
+    private String remark;
 
     @Schema(description = "供应商状态", accessMode = Schema.AccessMode.READ_ONLY)
     private PartnerStatus status;
-
-    @Schema(description = "联系人列表")
-    private List<SupplierContactDto> contacts;
 }
-

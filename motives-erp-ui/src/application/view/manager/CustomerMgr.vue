@@ -1,183 +1,189 @@
 <template>
   <app-page>
     <app-grid-view :grid="customerGrid" pagination query-form-label-width="5em" show-query-form @query="queryCustomer">
-
       <template #form>
-        <app-grid-params-field label="客户编码">
-          <el-input v-model="customerGridParams.query.code" clearable placeholder="请输入客户编码"/>
-        </app-grid-params-field>
         <app-grid-params-field label="客户名称">
-          <el-input v-model="customerGridParams.query.name" clearable placeholder="请输入客户名称"/>
+          <el-input v-model="customerGridParams.query.name" clearable>
+            <template #prepend>包含</template>
+          </el-input>
+        </app-grid-params-field>
+        <app-grid-params-field label="客户简称">
+          <el-input v-model="customerGridParams.query.shortName" clearable>
+            <template #prepend>包含</template>
+          </el-input>
         </app-grid-params-field>
         <app-grid-params-field label="状态">
-          <app-dict-select v-model="customerGridParams.query.status" :dictionary="SysDictionary.PartnerStatus" clearable placeholder="全部"/>
+          <app-dict-select v-model="customerGridParams.query.status" :dictionary="SysDictionary.PartnerStatus" placeholder="全部"/>
         </app-grid-params-field>
       </template>
-
       <template #title>
-        <el-button :icon="Add" type="primary" @click="handleCreateCustomer">新建</el-button>
+        <el-button :icon="Add" type="primary" @click="handleCreateCustomer()">新建</el-button>
       </template>
-
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryCustomer()">查询</el-button>
         <el-button :icon="Undo" type="primary" @click="queryCustomer(true)">重置</el-button>
       </template>
-
       <template #data>
         <el-table :data="customerGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column label="客户编码" prop="code" width="140"/>
-          <el-table-column label="客户名称" prop="name" min-width="240" :formatter="appGridFormatter.link(handleEditCustomer)"/>
-          <el-table-column label="简称" prop="shortName" width="140"/>
-          <el-table-column label="所属国家" prop="country" width="140" :formatter="appGridFormatter.dict(bizDictionary.Country)"/>
-          <el-table-column label="联系电话" prop="phone" width="140"/>
-          <el-table-column label="发展日期" prop="developmentDate" width="120" :formatter="appGridFormatter.date('YYYY-MM-DD')"/>
-          <el-table-column label="支付方式" prop="paymentMethod" width="140" :formatter="appGridFormatter.dict(bizDictionary.PaymentMethod)"/>
-          <el-table-column label="是否投保" prop="isInsured" align="center" width="100" :formatter="appGridFormatter.yesOrNo('是','否')"/>
+          <el-table-column label="编码" prop="code" width="120"/>
+          <el-table-column label="名称" prop="name" width="200" :formatter="appGridFormatter.link(handleEditCustomer)"/>
+          <el-table-column label="简称" prop="shortName" width="150"/>
+          <el-table-column label="国家" prop="country" width="100" :formatter="appGridFormatter.dict(bizDictionary.Country)"/>
+          <el-table-column label="电话" prop="phone" width="120"/>
+          <el-table-column label="自营品牌" prop="hasOwnBrand" align="center" width="80" :formatter="appGridFormatter.onTrue('有','success')"/>
+          <el-table-column label="公司类型" prop="companyType" width="100"/>
+          <el-table-column label="价格条款" prop="incoterms" width="100" :formatter="appGridFormatter.dict(bizDictionary.Incoterms)"/>
+          <el-table-column label="付款方式" prop="paymentMethod" width="100" :formatter="appGridFormatter.dict(bizDictionary.PaymentMethod)"/>
+          <el-table-column label="结算币种" prop="settlementCurrency" width="100" :formatter="appGridFormatter.dict(bizDictionary.Currency)"/>
+          <el-table-column label="收款银行" prop="bank" width="150" show-overflow-tooltip/>
+          <el-table-column label="帐号" prop="bankAccount" width="120" show-overflow-tooltip/>
+          <el-table-column label="Swift Code" prop="swiftCode" width="100" show-overflow-tooltip/>
+          <el-table-column label="是否投保" prop="isInsured" align="center" width="80" :formatter="appGridFormatter.onTrue('是','success')"/>
           <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
-          <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.PartnerStatus)"/>
+          <el-table-column label="状态" prop="status" align="center" fixed="right" width="90" :formatter="appGridFormatter.dict(SysDictionary.PartnerStatus)"></el-table-column>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
             <el-button-group>
-              <el-button v-if="customerService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)"></el-button>
-              <el-button v-if="customerService.canEnable(row)" :icon="CheckOne" @click="handleEnable(row)"></el-button>
-              <el-button v-if="customerService.canDisable(row)" :icon="CloseOne" @click="handleDisable(row)"></el-button>
+              <el-button v-if="CustomerService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)"></el-button>
+              <el-button v-if="CustomerService.canEnable(row)" :icon="CheckOne" @click="handleEnable(row)"></el-button>
+              <el-button v-if="CustomerService.canDisable(row)" :icon="CloseOne" @click="handleDisable(row)"></el-button>
               <el-button :icon="Copy" @click="handleCopyCustomer(row)"></el-button>
-              <el-button :disabled="!customerService.canDelete(row)" :icon="Delete" @click="deleteCustomer(row)"></el-button>
+              <el-button :disabled="!CustomerService.canDelete(row)" :icon="Delete" @click="deleteCustomer(row)"></el-button>
             </el-button-group>
           </el-table-column>
         </el-table>
       </template>
     </app-grid-view>
-
-    <app-editor-window :editor="customerEditor" height="900px" title="客户信息" width="1100px">
+    <app-editor-window :editor="customerEditor" height="900px" title="客户管理" width="1400px">
       <app-editor-view :editor="customerEditor" show-logs @save="saveCustomer">
         <template #buttons>
           <el-button-group>
-            <el-button :disabled="!customerService.canEdit(customerEditor.data)" :icon="Save" :loading="customerEditor.isLoading" @click="saveCustomer">保存</el-button>
-            <el-button :disabled="!customerService.canSubmit(customerEditor.data)" :icon="CheckOne" :loading="customerEditor.isLoading" @click="handleSubmit(customerEditor.data)">提交</el-button>
-            <el-button :disabled="!customerService.canEnable(customerEditor.data)" :icon="CheckOne" :loading="customerEditor.isLoading" @click="handleEnable(customerEditor.data)">启用</el-button>
-            <el-button :disabled="!customerService.canDisable(customerEditor.data)" :icon="CloseOne" :loading="customerEditor.isLoading" @click="handleDisable(customerEditor.data)">禁用</el-button>
-            <el-button :disabled="!customerService.canDelete(customerEditor.data)" :icon="Delete" :loading="customerEditor.isLoading" @click="deleteCustomer(customerEditor.data)">删除</el-button>
+            <el-button :disabled="!CustomerService.canEdit(customerEditor.data)" :icon="Save" :loading="customerEditor.isLoading" @click="saveCustomer">保存</el-button>
+            <el-button :disabled="!CustomerService.canSubmit(customerEditor.data)" :icon="CheckOne" :loading="customerEditor.isLoading" @click="handleSubmit(customerEditor.data)">提交</el-button>
+            <el-button :disabled="!CustomerService.canEnable(customerEditor.data)" :icon="CheckOne" :loading="customerEditor.isLoading" @click="handleEnable(customerEditor.data)">启用</el-button>
+            <el-button :disabled="!CustomerService.canDisable(customerEditor.data)" :icon="CloseOne" :loading="customerEditor.isLoading" @click="handleDisable(customerEditor.data)">停用</el-button>
+            <el-button :disabled="!CustomerService.canDelete(customerEditor.data)" :icon="Delete" :loading="customerEditor.isLoading" @click="deleteCustomer(customerEditor.data)">删除</el-button>
           </el-button-group>
         </template>
-
         <template #default>
           <div class="px-1">
-            <el-form ref="customerForm" :model="customerEditor.data" label-width="11em" @submit.prevent>
-              <div class="space-y-1">
-                <app-panel title="基础信息">
-                  <div class="grid grid-cols-2">
-                    <el-form-item :rules="[{required: true, message: '客户编码必填'}]" label="客户编码" prop="code">
-                      <el-input v-model.trim="customerEditor.data.code" :disabled="!!customerEditor.data.id" clearable maxlength="64"/>
-                    </el-form-item>
-                    <el-form-item :rules="[{required: true, message: '客户名称必填'}]" label="客户名称" prop="name">
-                      <el-input v-model.trim="customerEditor.data.name" clearable maxlength="200"/>
-                    </el-form-item>
-                    <el-form-item label="客户英文名称" prop="nameEn">
-                      <el-input v-model.trim="customerEditor.data.nameEn" clearable maxlength="200"/>
-                    </el-form-item>
-                    <el-form-item :rules="[{required: true, message: '客户简称必填'}]" label="客户简称" prop="shortName">
-                      <el-input v-model.trim="customerEditor.data.shortName" clearable maxlength="100"/>
-                    </el-form-item>
-                    <el-form-item label="所属国家" prop="country">
-                      <app-dict-select v-model="customerEditor.data.country" :dictionary="bizDictionary.Country" clearable placeholder="请选择"/>
-                    </el-form-item>
-                    <el-form-item label="联系电话" prop="phone">
-                      <el-input v-model.trim="customerEditor.data.phone" clearable maxlength="50"/>
-                    </el-form-item>
-                    <el-form-item label="电子邮箱" prop="email">
-                      <el-input v-model.trim="customerEditor.data.email" clearable maxlength="100"/>
-                    </el-form-item>
-                    <el-form-item label="发展日期" prop="developmentDate">
-                      <el-date-picker v-model="customerEditor.data.developmentDate" :format="SystemFormats.date" :value-format="SystemFormats.date" class="w-full" clearable placeholder="选择日期" type="date"/>
-                    </el-form-item>
-                    <el-form-item label="成立日期" prop="establishmentDate">
-                      <el-date-picker v-model="customerEditor.data.establishmentDate" class="w-full" clearable format="YYYY-MM-DD" placeholder="选择日期" type="date" value-format="YYYY-MM-DD"/>
-                    </el-form-item>
-                  </div>
-                  <el-form-item label="中文地址" prop="address">
-                    <el-input v-model.trim="customerEditor.data.address" :rows="2" maxlength="500" show-word-limit type="textarea"/>
+            <el-form ref="customerForm" :model="customerEditor.data" label-width="12em" @submit.prevent>
+              <div class="space-y-1 pr-24">
+                <el-divider content-position="left">基本信息</el-divider>
+                <div class="grid grid-cols-2">
+                  <el-form-item :rules="[{required:true,message:'客户编码必填'}]" label="编码" prop="code">
+                    <el-input v-model.trim="customerEditor.data.code" clearable maxlength="64"/>
                   </el-form-item>
-                  <el-form-item label="英文地址" prop="addressEn">
-                    <el-input v-model.trim="customerEditor.data.addressEn" :rows="2" maxlength="500" show-word-limit type="textarea"/>
+                  <el-form-item :rules="[{required:true,message:'客户全称必填'}]" label="全称" prop="name">
+                    <el-input v-model.trim="customerEditor.data.name" clearable maxlength="200"/>
                   </el-form-item>
-                </app-panel>
-
-                <app-panel title="付款信息">
-                  <div class="grid grid-cols-2">
-                    <el-form-item label="付款方式" prop="paymentMethod">
-                      <app-dict-select v-model="customerEditor.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" clearable placeholder="请选择"/>
-                    </el-form-item>
-                    <el-form-item label="账期(天)" prop="accountPeriod">
-                      <el-input-number v-model="customerEditor.data.accountPeriod" :controls="false" :max="365" :min="0" class="w-full" placeholder="天数"/>
-                    </el-form-item>
-                    <el-form-item label="付款条款" prop="paymentTerm">
-                      <el-input v-model.trim="customerEditor.data.paymentTerm" clearable maxlength="100"/>
-                    </el-form-item>
-                    <el-form-item label="银行名称" prop="bankName">
-                      <el-input v-model.trim="customerEditor.data.bankName" clearable maxlength="200"/>
-                    </el-form-item>
-                    <el-form-item label="银行账号" prop="accountNumber">
-                      <el-input v-model.trim="customerEditor.data.accountNumber" clearable maxlength="100"/>
-                    </el-form-item>
-                    <el-form-item label="Swift code" prop="swiftCode">
-                      <el-input v-model.trim="customerEditor.data.swiftCode" clearable maxlength="50"/>
-                    </el-form-item>
-                  </div>
-                  <el-form-item label="银行地址" prop="bankAddress">
-                    <el-input v-model.trim="customerEditor.data.bankAddress" :rows="2" maxlength="500" show-word-limit type="textarea"/>
+                  <el-form-item label="英文全称" prop="nameEn">
+                    <el-input v-model.trim="customerEditor.data.nameEn" clearable maxlength="200"/>
                   </el-form-item>
-                </app-panel>
-
-                <app-panel title="保险信息">
-                  <div class="grid grid-cols-2">
-                    <el-form-item label="是否投保" prop="isInsured">
-                      <el-switch v-model="customerEditor.data.isInsured"/>
-                    </el-form-item>
-                    <el-form-item label="保险买方代码" prop="insuranceBuyerCode">
-                      <el-input v-model.trim="customerEditor.data.insuranceBuyerCode" clearable maxlength="100"/>
-                    </el-form-item>
-                    <el-form-item label="保险额度" prop="insuranceLimit">
-                      <el-input-number v-model="customerEditor.data.insuranceLimit" :controls="false" :min="0" :precision="2" :step="1000" class="w-full" placeholder="金额"/>
-                    </el-form-item>
-                    <el-form-item label="保险比例" prop="insuranceRatio">
-                      <el-input-number v-model="customerEditor.data.insuranceRatio" :controls="false" :max="100" :min="0" :precision="2" :step="0.1" class="w-full" placeholder="百分比">
-                        <template #suffix>%</template>
-                      </el-input-number>
-                    </el-form-item>
-                  </div>
-                </app-panel>
-
-                <app-panel title="其他信息">
-                  <el-form-item label="备注" prop="remark">
-                    <el-input v-model.trim="customerEditor.data.remark" :rows="3" maxlength="500" show-word-limit type="textarea"/>
+                  <el-form-item :rules="[{required:true,message:'客户简称必填'}]" label="简称" prop="shortName">
+                    <el-input v-model.trim="customerEditor.data.shortName" clearable maxlength="100"/>
                   </el-form-item>
-                </app-panel>
-
-                <app-panel title="联系人管理">
-                  <template #buttons>
-                    <el-button :icon="Add" type="primary" @click="addContact">添加联系人</el-button>
-                  </template>
-                  <el-table :data="customerEditor.data.contacts" border stripe>
-                    <el-table-column label="联系人姓名" prop="contactName" v-slot="{row}" width="180">
-                      <el-input v-model.trim="row.contactName" clearable maxlength="100"/>
-                    </el-table-column>
-                    <el-table-column label="联系电话" prop="contactPhone" v-slot="{row}" width="180">
-                      <el-input v-model.trim="row.contactPhone" clearable maxlength="50"/>
-                    </el-table-column>
-                    <el-table-column label="传真" prop="contactFax" v-slot="{row}" width="180">
-                      <el-input v-model.trim="row.contactFax" clearable maxlength="50"/>
-                    </el-table-column>
-                    <el-table-column label="邮箱" prop="contactEmail" v-slot="{row}" width="180">
-                      <el-input v-model.trim="row.contactEmail" clearable maxlength="100"/>
-                    </el-table-column>
-                    <el-table-column label="备注" prop="remark" v-slot="{row}">
-                      <el-input v-model.trim="row.remark" clearable maxlength="100"/>
-                    </el-table-column>
-                    <el-table-column label="操作" v-slot="{row, $index}" align="center" fixed="right" width="140">
-                      <el-button :icon="Delete" type="danger" @click="removeContact($index)">删除</el-button>
-                    </el-table-column>
-                  </el-table>
-                </app-panel>
+                  <el-form-item :rules="[{required:true,message:'国家必填'}]" label="国家" prop="country">
+                    <app-dict-select v-model="customerEditor.data.country" :dictionary="bizDictionary.Country" clearable placeholder="请选择"/>
+                  </el-form-item>
+                  <el-form-item label="电话" prop="phone">
+                    <el-input v-model.trim="customerEditor.data.phone" clearable maxlength="50"/>
+                  </el-form-item>
+                  <el-form-item label="公司类型" prop="companyType">
+                    <el-input v-model.trim="customerEditor.data.companyType" clearable maxlength="100"/>
+                  </el-form-item>
+                </div>
+                <el-form-item label="地址" prop="address">
+                  <el-input v-model.trim="customerEditor.data.address" clearable maxlength="500"/>
+                </el-form-item>
+                <el-form-item label="英文地址" prop="addressEn">
+                  <el-input v-model.trim="customerEditor.data.addressEn" clearable maxlength="500"/>
+                </el-form-item>
+                <el-divider content-position="left">开发渠道</el-divider>
+                <div class="grid grid-cols-2">
+                  <el-form-item label="开发渠道" prop="developmentChannel">
+                    <el-input v-model.trim="customerEditor.data.developmentChannel" clearable maxlength="100"/>
+                  </el-form-item>
+                  <el-form-item label="其他开发渠道信息说明" prop="developmentChannelRemark">
+                    <el-input v-model.trim="customerEditor.data.developmentChannelRemark" clearable maxlength="500"/>
+                  </el-form-item>
+                </div>
+                <el-divider content-position="left">业务信息</el-divider>
+                <div class="grid grid-cols-2">
+                  <el-form-item label="自营品牌" prop="hasOwnBrand" class="col-span-2">
+                    <el-checkbox v-model="customerEditor.data.hasOwnBrand"/>
+                  </el-form-item>
+                  <el-form-item label="验货要求" prop="inspectionRequirement">
+                    <el-input v-model.trim="customerEditor.data.inspectionRequirement" clearable maxlength="200"/>
+                  </el-form-item>
+                  <el-form-item label="验厂要求" prop="auditRequirement">
+                    <el-input v-model.trim="customerEditor.data.auditRequirement" clearable maxlength="200"/>
+                  </el-form-item>
+                </div>
+                <el-form-item label="自营品牌列举" prop="ownBrands">
+                  <el-input v-model.trim="customerEditor.data.ownBrands" clearable maxlength="500"/>
+                </el-form-item>
+                <el-form-item label="具体验厂要求" prop="auditRequirementDetail">
+                  <el-input v-model.trim="customerEditor.data.auditRequirementDetail" :rows="2" clearable maxlength="500" type="textarea"/>
+                </el-form-item>
+                <el-divider content-position="left">联系人信息</el-divider>
+                <div class="grid grid-cols-2">
+                  <el-form-item label="联系人" prop="contactName">
+                    <el-input v-model.trim="customerEditor.data.contactName" clearable maxlength="100"/>
+                  </el-form-item>
+                  <el-form-item label="联系电话" prop="contactPhone">
+                    <el-input v-model.trim="customerEditor.data.contactPhone" clearable maxlength="100"/>
+                  </el-form-item>
+                  <el-form-item label="联系人邮箱" prop="contactEmail">
+                    <el-input v-model.trim="customerEditor.data.contactEmail" clearable maxlength="100"/>
+                  </el-form-item>
+                </div>
+                <el-divider content-position="left">付款信息</el-divider>
+                <div class="grid grid-cols-2">
+                  <el-form-item label="价格条款" prop="incoterms">
+                    <app-dict-select v-model="customerEditor.data.incoterms" :dictionary="bizDictionary.Incoterms" clearable placeholder="请选择"/>
+                  </el-form-item>
+                  <el-form-item label="付款方式" prop="paymentMethod">
+                    <app-dict-select v-model="customerEditor.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" clearable placeholder="请选择"/>
+                  </el-form-item>
+                  <el-form-item label="结算币种" prop="settlementCurrency">
+                    <app-dict-select v-model="customerEditor.data.settlementCurrency" :dictionary="bizDictionary.Currency" clearable placeholder="请选择"/>
+                  </el-form-item>
+                  <el-form-item label="收款银行" prop="bank">
+                    <el-input v-model.trim="customerEditor.data.bank" clearable maxlength="200"/>
+                  </el-form-item>
+                  <el-form-item label="帐号" prop="bankAccount">
+                    <el-input v-model.trim="customerEditor.data.bankAccount" clearable maxlength="100"/>
+                  </el-form-item>
+                  <el-form-item label="Swift Code" prop="swiftCode">
+                    <el-input v-model.trim="customerEditor.data.swiftCode" clearable maxlength="50"/>
+                  </el-form-item>
+                </div>
+                <el-form-item label="银行地址" prop="bankAddress">
+                  <el-input v-model.trim="customerEditor.data.bankAddress" clearable maxlength="500"/>
+                </el-form-item>
+                <el-divider content-position="left">保险信息</el-divider>
+                <div class="grid grid-cols-2">
+                  <el-form-item label="是否投保" prop="isInsured">
+                    <el-checkbox v-model="customerEditor.data.isInsured"/>
+                  </el-form-item>
+                  <el-form-item label="买方代码" prop="insuranceBuyerCode">
+                    <el-input v-model.trim="customerEditor.data.insuranceBuyerCode" clearable maxlength="100"/>
+                  </el-form-item>
+                  <el-form-item label="投保比例" prop="insuranceRatio">
+                    <el-input-number v-model="customerEditor.data.insuranceRatio" :controls="false" :min="0" :max="100" :precision="2" align="left">
+                      <template #suffix>%</template>
+                    </el-input-number>
+                  </el-form-item>
+                  <el-form-item label="生效额度" prop="insuranceLimit">
+                    <el-input-number v-model="customerEditor.data.insuranceLimit" :controls="false" :min="0" :precision="2" align="left">
+                      <template #suffix>元</template>
+                    </el-input-number>
+                  </el-form-item>
+                </div>
+                <el-divider content-position="left">其他信息</el-divider>
+                <el-form-item label="备注" prop="remark">
+                  <el-input v-model.trim="customerEditor.data.remark" :rows="4" clearable maxlength="2000" type="textarea"/>
+                </el-form-item>
               </div>
             </el-form>
           </div>
@@ -192,71 +198,83 @@ import {onMounted, useTemplateRef} from "vue";
 import {Add, CheckOne, CloseOne, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
+import useDataEditor from "@/framework/util/useDataEditor.ts";
+import customerApi from '@/application/api/customerApi.ts';
+import type CustomerDto from '@/application/model/dto/CustomerDto';
+import type CustomerQuery from '@/application/model/query/CustomerQuery';
+import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
+import Notifier from "@/framework/util/Notifier.ts";
+import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import XEUtils from "xe-utils/ctor";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
-import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import AppPanel from "@/framework/component/AppPanel.vue";
-import useDataGrid from "@/framework/util/useDataGrid.ts";
-import useDataEditor from "@/framework/util/useDataEditor.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import Notifier from "@/framework/util/Notifier.ts";
-import XEUtils from "xe-utils/ctor";
-import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import customerApi from "@/application/api/customerApi.ts";
-import type CustomerDto from "@/application/model/dto/CustomerDto";
-import type CustomerContactDto from "@/application/model/dto/CustomerContactDto";
-import type CustomerQuery from "@/application/model/query/CustomerQuery";
+import CustomerService from "@/application/service/CustomerService.ts";
+import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import PartnerStatus from "@/application/model/enums/PartnerStatus.ts";
-import customerService from "@/application/service/CustomerService.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import {SystemFormats} from "@/application/common/const.ts";
 
-const customerForm = useTemplateRef<FormInstance>("customerForm");
+const customerForm = useTemplateRef<FormInstance>('customerForm')
 const customerEditor = useDataEditor<CustomerDto>();
 const customerGrid = useDataGrid<CustomerDto>();
-const customerGridParams = useDataGridParams<CustomerQuery>({});
-
-const ensureContacts = () => {
-  if (!customerEditor.data.contacts) {
-    customerEditor.data.contacts = [] as CustomerContactDto[];
-  }
-};
-
-const addContact = () => {
-  ensureContacts();
-  customerEditor.data.contacts!.push({} as CustomerContactDto);
-};
-
-const removeContact = (index: number) => {
-  ensureContacts();
-  customerEditor.data.contacts!.splice(index, 1);
-};
+const customerGridParams = useDataGridParams<CustomerQuery>({})
 
 const queryCustomer = async (reset: boolean = false) => {
   try {
     reset && customerGridParams.reset();
     customerGrid.startLoading();
     const result = await customerApi.query(customerGridParams.query, customerGrid.pagination);
-    customerGrid.updatePage(result);
+    customerGrid.updatePage(result)
   } finally {
     customerGrid.finishLoading();
   }
 };
 
 const deleteCustomer = async (customer: CustomerDto) => {
-  if (!customer?.id) {
-    return;
-  }
-  await Notifier.messageConfirm("您确定要删除该客户吗？");
+  await Notifier.messageConfirm('您确定要删除该客户吗？')
   try {
     customerEditor.startWriting();
-    await customerApi.delete(customer.id);
+    await customerApi.delete(customer.id!);
     await queryCustomer();
     customerEditor.addWarning("客户已删除");
     customerEditor.close();
+  } catch (e) {
+    customerEditor.addError(e as Error);
+  } finally {
+    customerEditor.finishWriting();
+  }
+};
+
+const handleCreateCustomer = async () => {
+  customerEditor.edit({status: PartnerStatus.DRAFT.name});
+};
+
+const handleEditCustomer = async (customer: CustomerDto) => {
+  customerEditor.open();
+  try {
+    const detail = await customerApi.getById(customer.id!);
+    customerEditor.edit(detail);
+  } catch (e) {
+    customerEditor.addError(e as Error);
+    customerEditor.close();
+  }
+};
+
+const handleDisable = async (customer: CustomerDto) => {
+  if (!customer?.id) {
+    return;
+  }
+  await Notifier.messageConfirm('您确定要停用该客户吗？')
+  try {
+    customerEditor.startWriting();
+    const resp = await customerApi.disable(customer.id!);
+    customerEditor.addSuccess("已停用");
+    customerEditor.merge(resp);
+    Notifier.messageSuccess("已停用");
+    await queryCustomer();
   } finally {
     customerEditor.finishWriting();
   }
@@ -266,10 +284,10 @@ const handleSubmit = async (customer: CustomerDto) => {
   if (!customer?.id) {
     return;
   }
-  await Notifier.messageConfirm("您确定要提交该客户吗？");
+  await Notifier.messageConfirm('您确定要提交该客户吗？')
   try {
     customerEditor.startWriting();
-    const resp = await customerApi.submit(customer.id);
+    const resp = await customerApi.submit(customer.id!);
     customerEditor.addSuccess("已提交");
     customerEditor.merge(resp);
     Notifier.messageSuccess("已提交");
@@ -285,10 +303,10 @@ const handleEnable = async (customer: CustomerDto) => {
   if (!customer?.id) {
     return;
   }
-  await Notifier.messageConfirm("您确定要启用该客户吗？");
+  await Notifier.messageConfirm('您确定要启用该客户吗？')
   try {
     customerEditor.startWriting();
-    const resp = await customerApi.enable(customer.id);
+    const resp = await customerApi.enable(customer.id!);
     customerEditor.addSuccess("已启用");
     customerEditor.merge(resp);
     Notifier.messageSuccess("已启用");
@@ -298,50 +316,12 @@ const handleEnable = async (customer: CustomerDto) => {
   }
 };
 
-const handleDisable = async (customer: CustomerDto) => {
-  if (!customer?.id) {
-    return;
-  }
-  await Notifier.messageConfirm("您确定要禁用该客户吗？");
+const handleCopyCustomer = async (customer: CustomerDto) => {
   try {
-    customerEditor.startWriting();
-    const resp = await customerApi.disable(customer.id);
-    customerEditor.addSuccess("已禁用");
-    customerEditor.merge(resp);
-    Notifier.messageSuccess("已禁用");
-    await queryCustomer();
-  } finally {
-    customerEditor.finishWriting();
-  }
-};
-
-const handleCreateCustomer = () => {
-  customerEditor.edit({
-    status: PartnerStatus.DRAFT.name,
-    isInsured: false,
-    contacts: [],
-  });
-};
-
-const handleEditCustomer = (customer: CustomerDto) => {
-  try {
-    customerEditor.edit(customer);
-    customerEditor.data.contacts = customerEditor.data.contacts ?? [];
-  } catch (e) {
-    customerEditor.addError(e as Error);
-  }
-};
-
-const handleCopyCustomer = (customer: CustomerDto) => {
-  try {
-    const copy = XEUtils.clone(customer, true) as CustomerDto;
-    delete copy.id;
-    delete copy.version;
-    copy.code = undefined;
-    copy.contacts?.forEach((contact: CustomerContactDto) => {
-      delete contact.id;
-    });
-    customerEditor.edit(copy);
+    const cloned = XEUtils.clone(customer, true) as CustomerDto;
+    delete cloned.id;
+    cloned.status = PartnerStatus.DRAFT.name;
+    customerEditor.edit(cloned);
   } catch (e) {
     customerEditor.addError(e as Error);
   }
@@ -349,6 +329,9 @@ const handleCopyCustomer = (customer: CustomerDto) => {
 
 const saveCustomer = async () => {
   await customerForm.value?.validate();
+  if (!customerEditor.data.id && !customerEditor.data.status) {
+    customerEditor.data.status = PartnerStatus.DRAFT.name;
+  }
   try {
     customerEditor.startWriting();
     const response = await customerApi.save(customerEditor.data);
@@ -362,5 +345,5 @@ const saveCustomer = async () => {
   }
 };
 
-onMounted(queryCustomer);
+onMounted(queryCustomer)
 </script>

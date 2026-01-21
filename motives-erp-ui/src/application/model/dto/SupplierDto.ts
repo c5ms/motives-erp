@@ -1,39 +1,40 @@
-import type SupplierContactDto from "./SupplierContactDto";
-
 export default interface SupplierDto {
   id?: number;
   version?: number;
   name?: string;
   nameEn?: string;
   shortName?: string;
+  developmentChannel?: string;
   isFabric?: boolean;
   isAccessory?: boolean;
-  country?: string;
-  region?: string;
-  category?: string;
-  source?: string;
+  isBulk?: boolean;
+  isSample?: boolean;
+  requiresAdvancePayment?: boolean;
   nature?: string;
   legalRepresentative?: string;
   phone?: string;
-  fax?: string;
-  email?: string;
-  unifiedCode?: string;
+  taxNumber?: string;
   address?: string;
   addressEn?: string;
   registerDate?: string;
   registeredCapital?: number;
   annualSales?: number;
   employeeNumber?: number;
-  companyArea?: number;
-  remark?: string;
+  contactName?: string;
+  contactPhone?: string;
+  contactEmail?: string;
+  companyProfile?: string;
+  majorCustomers?: string;
   isGrsCertification?: boolean;
-  isOversea?: boolean;
   paymentMethod?: string;
-  swiftCode?: string;
-  bankName?: string;
-  bankAccount?: string;
+  paymentTerm?: string;
+  settlementCurrency?: string;
+  country?: string;
+  isOversea?: boolean;
+  bank?: string;
   bankAddress?: string;
+  bankAccount?: string;
+  swiftCode?: string;
+  remark?: string;
   status?: string;
-  contacts?: SupplierContactDto[];
 }
-

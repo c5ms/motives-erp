@@ -13,21 +13,19 @@ import java.util.Objects;
 @Builder
 public final class CustomerFilter implements DomainFilter<Customer> {
 
-    private String code;
     private String name;
+    private String shortName;
     private PartnerStatus status;
 
     @Override
     public Specification<Customer> toSpec() {
         return Specifications.query(Customer.class)
-            .and(StringUtils.isNotBlank(code),
-                (root, query, builder) -> builder.like(root.get("code"), "%" + code + "%"))
             .and(StringUtils.isNotBlank(name),
                 (root, query, builder) -> builder.like(root.get("name"), "%" + name + "%"))
+            .and(StringUtils.isNotBlank(shortName),
+                (root, query, builder) -> builder.like(root.get("shortName"), "%" + shortName + "%"))
             .and(Objects.nonNull(status),
                 (root, query, builder) -> builder.equal(root.get("status"), status))
             .getSpec();
     }
 }
-
-
