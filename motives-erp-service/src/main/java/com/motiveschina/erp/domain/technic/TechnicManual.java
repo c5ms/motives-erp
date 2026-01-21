@@ -39,13 +39,13 @@ public class TechnicManual extends AbstractDomainRoot {
     @Column(name = "remark", length = 500)
     private String remark;
 
-    @Lob
-    @Column(name = "tech_description", columnDefinition = "text")
-    private String techDescription;
+//    @Lob
+    @Column(name = "description", columnDefinition = "text")
+    private String description;
 
     @Convert(converter = LongListConverter.class)
-    @Column(name = "attachments", columnDefinition = "JSON")
-    private List<Long> attachments = new ArrayList<>();
+    @Column(name = "files", columnDefinition = "JSON")
+    private List<Long> files = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)

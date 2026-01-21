@@ -43,6 +43,10 @@ const technicManualApi = {
 
   listBoundOrders(technicManualId: number) {
     return http.get<BulkOrderDto[]>(`technicManual.listBoundOrders?technicManualId=${technicManualId}`);
+  },
+
+  saveFiles(id: number, fileIds: number[]) {
+    return http.post<TechnicManualDto>(`technicManual.saveFiles?id=${id}`, fileIds);
   }
 };
 

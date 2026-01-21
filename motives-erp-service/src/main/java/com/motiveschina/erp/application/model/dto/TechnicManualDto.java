@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.SysFileVo;
 import com.motiveschina.erp.domain.technic.TechnicManualStatus;
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -47,11 +48,11 @@ public class TechnicManualDto {
     @Schema(description = "备注")
     private String remark;
 
-    @Schema(description = "技术描述")
-    private String techDescription;
+    @Schema(description = "工艺描述")
+    private String description;
 
-    @Schema(description = "附件列表")
-    private List<Long> attachments;
+    @Schema(description = "文件列表")
+    private List<Long> fileIds;
 
     @Schema(description = "状态")
     @Builder.Default

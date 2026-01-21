@@ -32,6 +32,7 @@
         </template>
       </el-table-column>
     </el-table>
+
     <el-dialog v-model="showOrderSelector" :close-on-click-modal="false" :close-on-press-escape="false" title="选择订单" width="1200px">
       <div class="mb-4">
         <el-button :icon="Refresh" :loading="orderGrid.isLoading" type="primary" @click="loadUnboundOrdersForSelector">刷新</el-button>
@@ -107,8 +108,7 @@ const boundOrders = ref<BulkOrderDto[]>([])
 const loadOrders = async () => {
   try {
     loading.startLoading()
-    const result = await technicManualApi.listBoundOrders(props.technicManual.id!)
-    boundOrders.value = result
+    boundOrders.value = await technicManualApi.listBoundOrders(props.technicManual.id!)
   } finally {
     loading.finishLoading()
   }

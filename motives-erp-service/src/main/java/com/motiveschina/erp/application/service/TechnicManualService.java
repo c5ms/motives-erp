@@ -20,6 +20,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -41,14 +42,21 @@ public class TechnicManualService {
         technicManual.setCustomer(customerRepository.require(dto.getCustomerId()));
         technicManual.setStyleNo(dto.getStyleNo());
         technicManual.setRemark(dto.getRemark());
-        technicManual.setTechDescription(dto.getTechDescription());
-        technicManual.setAttachments(dto.getAttachments());
+        technicManual.setDescription(dto.getDescription());
+        technicManual.setFiles(dto.getFileIds() != null ? dto.getFileIds() : new ArrayList<>());
 
         if (technicManual.isNew()) {
             technicManual.setNo(ServiceUtils.nextNo(NoType.TECHNIC_MANUAL));
             technicManual.setStatus(TechnicManualStatus.DRAFT);
         }
 
+        return technicManualRepository.save(technicManual);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public TechnicManual saveFiles(Long id, List<Long> fileIds) {
+        var technicManual = technicManualRepository.require(id);
+        technicManual.setFiles(fileIds != null ? fileIds : new ArrayList<>());
         return technicManualRepository.save(technicManual);
     }
 
@@ -80,7 +88,7 @@ public class TechnicManualService {
 
     @Transactional(rollbackFor = Exception.class)
     public TechnicManual addOrders(Long technicManualId, List<Long> orderIds) {
-        var technicManual = technicManualRepository.require(technicManualId);
+        technicManualRepository.require(technicManualId);
         var addedOrders = bulkOrderRepository.findAllById(orderIds);
         for (BulkOrder order : addedOrders) {
             if (Objects.isNull(order.getTechnicManualId())) {
@@ -88,7 +96,7 @@ public class TechnicManualService {
                 bulkOrderRepository.save(order);
             }
         }
-        return technicManual;
+        return technicManualRepository.require(technicManualId);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -114,7 +122,7 @@ public class TechnicManualService {
 
     @Transactional(readOnly = true)
     public List<BulkOrder> listBoundOrders(Long technicManualId) {
-        var technicManual = technicManualRepository.require(technicManualId);
+        technicManualRepository.require(technicManualId);
         return bulkOrderRepository.findByTechnicManualId(technicManualId);
     }
 

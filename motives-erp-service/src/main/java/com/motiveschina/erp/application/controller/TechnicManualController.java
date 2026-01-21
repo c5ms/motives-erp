@@ -105,4 +105,12 @@ public class TechnicManualController {
             .toList();
     }
 
+    @Operation(summary = "保存文件")
+    @PostMapping("technicManual.saveFiles")
+    public TechnicManualDto saveFiles(@Parameter(description = "工艺书ID") @RequestParam Long id,
+                                      @RequestBody List<Long> fileIds) {
+        var technicManual = technicManualService.saveFiles(id, fileIds);
+        return technicManualConverter.toDto(technicManual);
+    }
+
 }

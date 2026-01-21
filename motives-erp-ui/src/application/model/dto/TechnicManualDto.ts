@@ -1,4 +1,5 @@
 import type CustomerVo from "@/application/model/vo/CustomerVo.ts";
+import type SysFileVo from "@/application/model/vo/SysFileVo.ts";
 import TechnicManualStatus from "@/application/model/enums/TechnicManualStatus.ts";
 
 export default interface TechnicManualDto {
@@ -9,8 +10,8 @@ export default interface TechnicManualDto {
   customer?: CustomerVo;
   styleNo?: string;
   remark?: string;
-  techDescription?: string;
-  attachments?: number[];
+  description?: string;
+  fileIds?: number[];
   status?: string;
   createAt?: string;
   updateAt?: string;

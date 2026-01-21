@@ -30,44 +30,11 @@
                 <el-input v-if="technicManualDetail.isEditing" v-model.trim="technicManualDetail.data.remark" :rows="3" maxlength="500" show-word-limit type="textarea"/>
                 <span v-if="!technicManualDetail.isEditing">{{ technicManualDetail.data.remark || '-' }}</span>
               </el-form-item>
-              <el-form-item class="col-span-4" label="技术描述" prop="techDescription">
-                <div v-if="technicManualDetail.isEditing" class="h-96 w-full">
-                  <rich-text-editor-v2 v-model="technicManualDetail.data.techDescription"/>
-                </div>
-                <div v-else class="h-auto border border-gray-200 w-full rounded bg-gray-50 overflow-auto p-2">
-                  <app-html-render :content="technicManualDetail.data.techDescription" container-class="overflow-auto"/>
-                </div>
+              <el-form-item class="col-span-4" label="说明信息">
+                <el-input v-if="technicManualDetail.isEditing" v-model.trim="technicManualDetail.data.description" :rows="3" maxlength="5000" show-word-limit type="textarea"/>
+                <span v-else class="whitespace-pre-wrap">{{ technicManualDetail.data.description || '-' }}</span>
               </el-form-item>
-              <el-form-item class="col-span-4" label="技术附件">
-                <div v-if="technicManualDetail.isEditing" class="space-y-2">
-                  <el-upload
-                    v-model:file-list="fileList"
-                    :auto-upload="false"
-                    :on-change="handleFileChange"
-                    :on-remove="handleFileRemove"
-                    class="w-full"
-                    drag
-                    multiple>
-                    <el-icon class="el-icon--upload"><upload-web /></el-icon>
-                    <div class="el-upload__text">
-                      将文件拖到此处，或<em>点击上传</em>
-                    </div>
-                  </el-upload>
-                  <div v-if="existingFiles.length > 0" class="space-y-1">
-                    <div v-for="file in existingFiles" :key="file.id" class="flex items-center justify-between p-2 border border-gray-200 rounded">
-                      <span class="flex-1">{{ file.name }}</span>
-                      <el-button :icon="Delete" link type="danger" @click="handleRemoveExistingFile(file.id!)">删除</el-button>
-                    </div>
-                  </div>
-                </div>
-                <div v-else class="space-y-1">
-                  <div v-for="fileId in technicManualDetail.data.attachments" :key="fileId" class="flex items-center justify-between p-2 border border-gray-200 rounded">
-                    <span class="flex-1">{{ getFileName(fileId) }}</span>
-                    <el-button :icon="MailReview" link type="primary" @click="handleViewFile(fileId)">查看</el-button>
-                  </div>
-                  <div v-if="!technicManualDetail.data.attachments || technicManualDetail.data.attachments.length === 0" class="text-gray-400 text-sm">暂无附件</div>
-                </div>
-              </el-form-item>
+
               <el-form-item class="col-span-4" label="状态">
                 <app-dict-render :dictionary="SysDictionary.TechnicManualStatus" :value="technicManualDetail.data!.status"/>
               </el-form-item>
@@ -76,31 +43,33 @@
         </div>
       </app-panel>
       <technic-manual-orders :technic-manual="technicManualDetail.data!" @orders-changed="loadTechnicManual()"/>
+
+      <file-list-panel title="技术附件"
+                       v-model:fileIds="technicManualDetail.data.fileIds"
+                       :directory="'/technic-manual/'+technicManualDetail.data.id"
+                       @change="handleFilesChange"/>
     </div>
   </app-page>
 </template>
 
 <script lang="ts" setup>
-import {computed, ref, useTemplateRef} from "vue";
+import {useTemplateRef} from "vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import type TechnicManualDto from "@/application/model/dto/TechnicManualDto.ts";
 import technicManualApi from "@/application/api/technicManualApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import {Back, Check, Delete, Edit, FileText, UploadWeb,MailReview} from "@icon-park/vue-next";
+import {Back, Check, Delete, Edit, FileText} from "@icon-park/vue-next";
 import TechnicManualService from "@/application/service/TechnicManualService.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue";
-import RichTextEditor from "@/application/view/common/RichTextEditor.vue";
-import AppHtmlRender from "@/framework/component/AppHtmlRender.vue";
-import type {FormInstance, UploadFile} from "element-plus";
+import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import sysFileApi from "@/application/api/sysFileApi.ts";
-import type SysFileDto from "@/application/model/dto/SysFileDto.ts";
 import TechnicManualOrders from "@/application/view/domain/technic/TechnicManualOrders.vue";
-import RichTextEditorV2 from "@/application/view/common/RichTextEditorV2.vue";
+import FileListPanel from "@/application/view/domain/file/FileListPanel.vue";
 
 const props = defineProps<{
   id: number;
@@ -110,16 +79,12 @@ const emits = defineEmits(['saved', 'submit', 'deleted'])
 
 const technicManualDetail = useDataDetail<TechnicManualDto>()
 const technicManualForm = useTemplateRef<FormInstance>('technicManualForm')
-const fileList = ref<UploadFile[]>([])
-const existingFiles = ref<SysFileDto[]>([])
-const fileMap = ref<Map<number, SysFileDto>>(new Map())
 
 const loadTechnicManual = async () => {
   try {
     technicManualDetail.startLoading();
     const technicManual = await technicManualApi.getById(props.id);
     technicManualDetail.load(technicManual)
-    await loadAttachments()
   } catch (error) {
     console.error('加载工艺书失败:', error);
     Notifier.messageError('加载工艺书失败');
@@ -128,85 +93,27 @@ const loadTechnicManual = async () => {
   }
 };
 
-const loadAttachments = async () => {
-  const attachmentIds = technicManualDetail.data?.attachments || []
-  if (attachmentIds.length === 0) {
-    existingFiles.value = []
-    fileMap.value.clear()
-    return
-  }
-  try {
-    const files: SysFileDto[] = []
-    for (const fileId of attachmentIds) {
-      try {
-        const file = await sysFileApi.getById(fileId)
-        if (file) {
-          files.push(file)
-          fileMap.value.set(fileId, file)
-        }
-      } catch (e) {
-        console.warn(`加载文件失败: ${fileId}`, e)
-      }
+const handleFilesChange = async (fileIds: number[]) => {
+  technicManualDetail.data!.fileIds = fileIds
+  if (technicManualDetail.data!.id) {
+    try {
+      const saved = await technicManualApi.saveFiles(technicManualDetail.data!.id, fileIds)
+      technicManualDetail.merge(saved)
+    } catch (e) {
+      console.error('保存文件失败:', e)
+      Notifier.messageError('保存文件失败')
     }
-    existingFiles.value = files
-  } catch (e) {
-    console.error('加载附件失败', e)
   }
-}
-
-const getFileName = (fileId: number): string => {
-  return fileMap.value.get(fileId)?.name || `文件${fileId}`
-}
-
-const handleFileChange = (file: UploadFile) => {
-  // 文件选择后的处理，实际上传在保存时进行
-}
-
-const handleFileRemove = (file: UploadFile) => {
-  // 从待上传列表中移除
-}
-
-const handleRemoveExistingFile = async (fileId: number) => {
-  const attachments = technicManualDetail.data?.attachments || []
-  technicManualDetail.data!.attachments = attachments.filter(id => id !== fileId)
-  await loadAttachments()
-}
-
-const handleViewFile = (fileId: number) => {
-  window.open(sysFileApi.getPreviewUrl(fileId), '_blank')
 }
 
 const handleSaveTechnicManual = async () => {
   try {
     await get(technicManualForm)?.validate();
-    
-    // 处理文件上传
-    const newFileIds: number[] = []
-    for (const file of fileList.value) {
-      if (file.raw) {
-        try {
-          const uploadedFile = await sysFileApi.upload(undefined, file.raw, file.name).await()
-          if (uploadedFile?.id) {
-            newFileIds.push(uploadedFile.id)
-          }
-        } catch (e) {
-          console.error('文件上传失败:', e)
-          Notifier.messageError(`文件 ${file.name} 上传失败`)
-          return
-        }
-      }
-    }
-    
-    // 合并附件列表
-    const existingIds = technicManualDetail.data?.attachments || []
-    technicManualDetail.data!.attachments = [...existingIds, ...newFileIds]
-    
+
     technicManualDetail.startWriting();
     const saved = await technicManualApi.save(technicManualDetail.data);
     technicManualDetail.merge(saved);
     technicManualDetail.endEdit()
-    fileList.value = []
-    await loadAttachments()
     Notifier.messageSuccess("工艺书信息已保存");
   } catch (e) {
     if (e !== 'cancel') {
