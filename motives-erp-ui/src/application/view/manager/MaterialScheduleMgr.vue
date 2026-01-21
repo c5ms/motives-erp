@@ -73,7 +73,7 @@
           <el-table-column label="收料情况" v-slot="{row}" width="280">
             <div class="rich-cell-box">
               <div class="flex items-center space-x-1 justify-between">
-                <progress-line :total="row.scheduleQty || 0" :value="row.receivedQty || 0" warning-if-overflow/>
+                <progress-line :total="row.scheduleQty || 0" :value="getReceivedQtyInPurchaseUnit(row)" warning-if-overflow/>
               </div>
               <div class="text-xs text-gray-500">交期：{{ row.deliveryDate }}</div>
               <div class=" text-xs grid grid-cols-2">
@@ -87,7 +87,7 @@
                 <div class="flex items-center space-x-1">
                   <span class="text-gray-500">到料：</span>
                   <span class=" text-orange-600">
-                    {{ utils.formatter.number(row.receivedQty || 0) }}
+                    {{ utils.formatter.number(getReceivedQtyInPurchaseUnit(row), {digits: 2}) }}
                      {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
                   </span>
                 </div>
@@ -150,6 +150,13 @@ const router = useRouter();
 const formatMoney = (amount?: number, currency?: string) => {
   if (amount == null) return '-';
   return utils.formatter.money(amount, {currency: currency});
+};
+
+const getReceivedQtyInPurchaseUnit = (row: MaterialScheduleDto) => {
+  if (!row.receivedQty || !row.material?.conversionRate || row.material.conversionRate <= 0) {
+    return 0;
+  }
+  return row.receivedQty / row.material.conversionRate;
 };
 
 const querySchedule = async (reset: boolean = false) => {

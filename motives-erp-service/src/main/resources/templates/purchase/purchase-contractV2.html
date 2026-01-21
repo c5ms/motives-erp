@@ -182,7 +182,7 @@
                     <td colspan="13">暂无货物明细</td>
                 </tr>
                 <tr th:if="${!#lists.isEmpty(aggregatedDetails)}" style="font-weight: bold;">
-                    <td colspan="9" style="text-align: right;">合计：</td>
+                    <td colspan="8" style="text-align: right;">合计：</td>
                     <td class="amount" th:text="${model.totalQuantity != null ? #numbers.formatDecimal(model.totalQuantity, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
                     <td></td>
                     <td class="amount" th:text="${model.totalAmountWithTax != null ? #numbers.formatDecimal(model.totalAmountWithTax, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
