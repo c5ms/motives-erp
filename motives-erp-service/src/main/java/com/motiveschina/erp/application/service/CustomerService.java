@@ -11,7 +11,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -31,62 +30,41 @@ public class CustomerService {
         AssertionUtils.must(customerRepository.findByIdNotEqualAndName(dto.getId(), dto.getName()).isEmpty(), Customer.DUPLICATED_CUSTOMER_NAME);
         AssertionUtils.must(customerRepository.findByIdNotEqualAndShortName(dto.getId(), dto.getShortName()).isEmpty(), Customer.DUPLICATED_CUSTOMER_SHORT_NAME);
 
-        // 基础信息
         customer.setCode(dto.getCode());
         customer.setName(dto.getName());
         customer.setNameEn(dto.getNameEn());
         customer.setShortName(dto.getShortName());
         customer.setCountry(dto.getCountry());
-
-        // 联系信息
-        customer.setPhone(dto.getPhone());
-        customer.setEmail(dto.getEmail());
-
-        // 地址信息
         customer.setAddress(dto.getAddress());
         customer.setAddressEn(dto.getAddressEn());
-
-        // 公司信息
-        customer.setDevelopmentDate(dto.getDevelopmentDate());
-        customer.setEstablishmentDate(dto.getEstablishmentDate());
-
-        // 财务信息
+        customer.setPhone(dto.getPhone());
+        customer.setDevelopmentChannel(dto.getDevelopmentChannel());
+        customer.setDevelopmentChannelRemark(dto.getDevelopmentChannelRemark());
+        customer.setIncoterms(dto.getIncoterms());
         customer.setPaymentMethod(dto.getPaymentMethod());
-        customer.setAccountPeriod(dto.getAccountPeriod());
-        customer.setPaymentTerm(dto.getPaymentTerm());
-        customer.setBankName(dto.getBankName());
+        customer.setSettlementCurrency(dto.getSettlementCurrency());
+        customer.setBank(dto.getBank());
         customer.setBankAddress(dto.getBankAddress());
-        customer.setAccountNumber(dto.getAccountNumber());
+        customer.setBankAccount(dto.getBankAccount());
         customer.setSwiftCode(dto.getSwiftCode());
-
-        // 保险信息
+        customer.setHasOwnBrand(dto.getHasOwnBrand());
+        customer.setOwnBrands(dto.getOwnBrands());
+        customer.setCompanyType(dto.getCompanyType());
+        customer.setInspectionRequirement(dto.getInspectionRequirement());
+        customer.setAuditRequirement(dto.getAuditRequirement());
+        customer.setAuditRequirementDetail(dto.getAuditRequirementDetail());
+        customer.setContactName(dto.getContactName());
+        customer.setContactPhone(dto.getContactPhone());
+        customer.setContactEmail(dto.getContactEmail());
         customer.setIsInsured(dto.getIsInsured());
         customer.setInsuranceBuyerCode(dto.getInsuranceBuyerCode());
         customer.setInsuranceRatio(dto.getInsuranceRatio());
         customer.setInsuranceLimit(dto.getInsuranceLimit());
-
-        // 状态信息
-        customer.setStatus(Optional.ofNullable(dto.getStatus()).orElse(PartnerStatus.DRAFT));
-        customer.setDisableTime(dto.getDisableTime());
-
-        // 备注
         customer.setRemark(dto.getRemark());
 
         if (customer.isNew()) {
             customer.setStatus(PartnerStatus.DRAFT);
         }
-
-        customer.setContacts(Optional.ofNullable(dto.getContacts()).orElseGet(Collections::emptyList).stream().map(contactDto -> {
-            var contact = customer.findContact(contactDto.getId()).orElseGet(CustomerContact::new);
-
-            contact.setContactName(contactDto.getContactName());
-            contact.setContactPhone(contactDto.getContactPhone());
-            contact.setContactFax(contactDto.getContactFax());
-            contact.setContactEmail(contactDto.getContactEmail());
-            contact.setRemark(contactDto.getRemark());
-
-            return contact;
-        }).toList());
 
         return customerRepository.save(customer);
     }
@@ -101,41 +79,32 @@ public class CustomerService {
     @Transactional(readOnly = true)
     public Page<Customer> query(CustomerQuery query, Pageable pageable) {
         var filter = CustomerFilter.builder()
-            .code(query.getCode())
             .name(query.getName())
+            .shortName(query.getShortName())
             .status(query.getStatus())
             .build();
         return customerRepository.query(filter, pageable);
     }
 
-    /**
-     * 分页查询封装，方便与参考项目保持方法命名一致
-     */
     @Transactional(readOnly = true)
     public Page<Customer> queryCustomers(CustomerQuery query, Pageable pageable) {
         return query(query, pageable);
     }
 
-    /**
-     * 列表查询（不分页），支持排序
-     */
     @Transactional(readOnly = true)
     public List<Customer> listCustomers(CustomerQuery query, Sort sort) {
         var filter = CustomerFilter.builder()
-            .code(query.getCode())
             .name(query.getName())
+            .shortName(query.getShortName())
             .status(query.getStatus())
             .build();
         return customerRepository.query(filter, sort);
     }
 
-    /**
-     * 提交：将客户从草稿状态提交为启用状态
-     */
     @Transactional(rollbackFor = Exception.class)
     public Customer submit(Long id) {
         var customer = customerRepository.require(id);
-        customer.setStatus(PartnerStatus.ENABLED);
+        customer.submit();
         return customerRepository.save(customer);
     }
 
@@ -152,7 +121,4 @@ public class CustomerService {
         customer.disable();
         return customerRepository.save(customer);
     }
-
 }
-
-

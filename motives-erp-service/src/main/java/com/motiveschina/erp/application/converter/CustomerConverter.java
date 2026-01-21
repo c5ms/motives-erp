@@ -1,19 +1,14 @@
 package com.motiveschina.erp.application.converter;
 
-import com.motiveschina.erp.application.model.dto.CustomerContactDto;
 import com.motiveschina.erp.application.model.dto.CustomerDto;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.common.partner.CustomerContact;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collections;
-import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -37,7 +32,6 @@ public class CustomerConverter {
             .id(customer.getId())
             .version(customer.getVersion())
             .code(customer.getCode())
-            .developmentDate(customer.getDevelopmentDate())
             .name(customer.getName())
             .nameEn(customer.getNameEn())
             .shortName(customer.getShortName())
@@ -45,23 +39,30 @@ public class CustomerConverter {
             .address(customer.getAddress())
             .addressEn(customer.getAddressEn())
             .phone(customer.getPhone())
-            .email(customer.getEmail())
-            .establishmentDate(customer.getEstablishmentDate())
-            .remark(customer.getRemark())
+            .developmentChannel(customer.getDevelopmentChannel())
+            .developmentChannelRemark(customer.getDevelopmentChannelRemark())
+            .incoterms(customer.getIncoterms())
             .paymentMethod(customer.getPaymentMethod())
-            .accountPeriod(customer.getAccountPeriod())
-            .paymentTerm(customer.getPaymentTerm())
-            .bankName(customer.getBankName())
-            .accountNumber(customer.getAccountNumber())
-            .swiftCode(customer.getSwiftCode())
+            .settlementCurrency(customer.getSettlementCurrency())
+            .bank(customer.getBank())
             .bankAddress(customer.getBankAddress())
+            .bankAccount(customer.getBankAccount())
+            .swiftCode(customer.getSwiftCode())
+            .hasOwnBrand(customer.getHasOwnBrand())
+            .ownBrands(customer.getOwnBrands())
+            .companyType(customer.getCompanyType())
+            .inspectionRequirement(customer.getInspectionRequirement())
+            .auditRequirement(customer.getAuditRequirement())
+            .auditRequirementDetail(customer.getAuditRequirementDetail())
+            .contactName(customer.getContactName())
+            .contactPhone(customer.getContactPhone())
+            .contactEmail(customer.getContactEmail())
             .isInsured(customer.getIsInsured())
             .insuranceBuyerCode(customer.getInsuranceBuyerCode())
             .insuranceRatio(customer.getInsuranceRatio())
             .insuranceLimit(customer.getInsuranceLimit())
+            .remark(customer.getRemark())
             .status(customer.getStatus())
-            .disableTime(customer.getDisableTime())
-            .contacts(toContactDtos(customer.getContacts()))
             .build();
     }
 
@@ -83,22 +84,4 @@ public class CustomerConverter {
             .shortName(customer.getShortName())
             .build();
     }
-
-    private List<CustomerContactDto> toContactDtos(List<CustomerContact> contacts) {
-        if (contacts == null || contacts.isEmpty()) {
-            return Collections.emptyList();
-        }
-        return contacts.stream()
-            .map(contact -> CustomerContactDto.builder()
-                .id(contact.getId())
-                .contactName(contact.getContactName())
-                .contactPhone(contact.getContactPhone())
-                .contactFax(contact.getContactFax())
-                .contactEmail(contact.getContactEmail())
-                .remark(contact.getRemark())
-                .build())
-            .collect(Collectors.toList());
-    }
 }
-
-

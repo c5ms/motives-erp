@@ -44,11 +44,8 @@ public class PurchaseContractReceiveFactory extends AbstractDomainRoot {
         receiveFactory.setPurchaseContract(contract);
         receiveFactory.setFactory(schedule.getReceiveFactory());
         var factory = schedule.getReceiveFactory();
-        var firstContact = factory.getContacts() != null && !factory.getContacts().isEmpty()
-            ? factory.getContacts().get(0)
-            : null;
-        receiveFactory.setContactName(firstContact != null ? firstContact.getContactName() : null);
-        receiveFactory.setContactPhone(firstContact != null ? firstContact.getContactPhone() : null);
+        receiveFactory.setContactName(factory.getWarehouseContact());
+        receiveFactory.setContactPhone(factory.getWarehouseContactPhone());
         receiveFactory.setAddress(factory.getAddress());
         receiveFactory.setRemark(null);
         return receiveFactory;

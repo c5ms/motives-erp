@@ -3,149 +3,250 @@ package com.motiveschina.erp.domain.common.partner;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
-import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 
-@Entity
-@Table(name = "com_supplier")
 @Getter
 @Setter
+@Entity
+@Table(name = "com_supplier")
+@FieldNameConstants
 public class Supplier extends AbstractDomainRoot {
-    public final static ErrorCode ERROR_SUPPLIER_NAME_EXISTS = SimpleErrorCode.of("ERROR_SUPPLIER_NAME_EXISTS", "供应商名称已存在");
-    public final static ErrorCode ERROR_SUPPLIER_SHORT_NAME_EXISTS = SimpleErrorCode.of("ERROR_SUPPLIER_SHORT_NAME_EXISTS", "供应商简称已存在");
+    public static final ErrorCode DUPLICATED_SUPPLIER_NAME = SimpleErrorCode.of("DUPLICATED_SUPPLIER_NAME", "供应商名称已存在");
+    public static final ErrorCode DUPLICATED_SUPPLIER_SHORT_NAME = SimpleErrorCode.of("DUPLICATED_SUPPLIER_SHORT_NAME", "供应商简称已存在");
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
 
-    @Column(name = "name",  length = 200)
-    private String name;// 供应商名称
+    /**
+     * 供应商全称（审批流属性：供应商全称，示例：INDUSTRIA DE DISENO TEXTIL, S.A.）
+     */
+    @Column(name = "name", length = 200)
+    private String name;
 
+    /**
+     * 供应商英文全称
+     */
     @Column(name = "name_en", length = 200)
-    private String nameEn;// 供应商英文名称
+    private String nameEn;
 
-    @Column(name = "short_name",  length = 100)
-    private String shortName;// 供应商简称
+    /**
+     * 供应商简称（审批流属性：供应商简称，示例：INDITEX）
+     */
+    @Column(name = "short_name", length = 100)
+    private String shortName;
 
-    @Column(name = "is_fabric" )
-    private Boolean isFabric;// 供应商是否为面料供应商
-
-    @Column(name = "is_accessory" )
-    private Boolean isAccessory;// 供应商是否为辅料供应商
-
+    /**
+     * 所在国家
+     */
     @Column(name = "country", length = 100)
-    private String country;// 所属国家
+    private String country;
 
-    @Column(name = "region", length = 200)
-    private String region;// 所属地区
+    /**
+     * 地址（审批流属性：地址，示例：Avda.de la Diputacion-Edificio Inditex, 15143 ARTEIXO A CORUNA EXPANA）
+     */
+    @Column(name = "address", length = 500)
+    private String address;
 
-    @Column(name = "category", length = 10)
-    private String category;// 供应商类别
+    /**
+     * 英文地址
+     */
+    @Column(name = "address_en", length = 500)
+    private String addressEn;
 
-    @Column(name = "source", length = 10)
-    private String source; // 供应商来源
+    /**
+     * 开发渠道（审批流属性：开发渠道，示例：展会取得 / 原无锡易鑫纺织品有限公司更改公司名称（韩国设计师Richard介绍））
+     */
+    @Column(name = "development_channel", length = 500)
+    private String developmentChannel;
 
-    @Column(name = "nature", length = 10)
-    private String nature;// 供应商性质
+    /**
+     * 是否为面料供应商
+     */
+    @Column(name = "is_fabric")
+    private Boolean isFabric = false;
 
+    /**
+     * 是否为辅料供应商
+     */
+    @Column(name = "is_accessory")
+    private Boolean isAccessory = false;
+
+    /**
+     * 是否为大货供应商
+     */
+    @Column(name = "is_bulk")
+    private Boolean isBulk = false;
+
+    /**
+     * 是否为样品供应商
+     */
+    @Column(name = "is_sample")
+    private Boolean isSample = false;
+
+    /**
+     * 供应商性质（审批流属性：供应商性质，示例：贸易型）
+     */
+    @Column(name = "nature", length = 100)
+    private String nature;
+
+    /**
+     * 法人代表（审批流属性：法人代表，示例：Óscar García Maceiras）
+     */
     @Column(name = "legal_representative", length = 100)
-    private String legalRepresentative;// 法定代表人
+    private String legalRepresentative;
 
+    /**
+     * 电话（审批流属性：电话，示例：+34 981 185 400）
+     */
     @Column(name = "phone", length = 50)
     private String phone;
 
-    @Column(name = "fax", length = 50)
-    private String fax;
+    /**
+     * 税号（审批流属性：税号(TIN或其他纳税人识别号)，示例：A-15075062）
+     */
+    @Column(name = "tax_number", length = 100)
+    private String taxNumber;
 
-    @Column(name = "email", length = 100)
-    private String email;
-
-    @Column(name = "unified_code", length = 100)
-    private String unifiedCode; // 统一信用代码
-
-    @Column(name = "address", length = 500)
-    private String address;// 供应商地址
-
-    @Column(name = "address_en", length = 500)
-    private String addressEn;// 供应商英文地址
-
+    /**
+     * 注册日期（审批流属性：注册日期，示例：1985-06-12）
+     */
     @Column(name = "register_date")
-    private LocalDate registerDate;// 注册日期
+    private LocalDate registerDate;
 
-    @Column(name = "registered_capital")
-    private BigDecimal registeredCapital;// 注册资金
+    /**
+     * 注册资本（万元）（审批流属性：注册资本（万元），示例：1000）
+     */
+    @Column(name = "registered_capital", precision = 18, scale = 8)
+    private BigDecimal registeredCapital;
 
-    @Column(name = "annual_sales")
-    private BigDecimal annualSales;// 年销售额
+    /**
+     * 年产能/销售额（万元）（审批流属性：年产能/销售额（万元），示例：1000000）
+     */
+    @Column(name = "annual_sales", precision = 18, scale = 8)
+    private BigDecimal annualSales;
 
+    /**
+     * 公司人数（审批流属性：公司人数，示例：100000）
+     */
     @Column(name = "employee_number")
-    private Integer employeeNumber;// 员工人数
+    private Integer employeeNumber;
 
-    @Column(name = "company_area")
-    private BigDecimal companyArea;// 公司面积
+    /**
+     * 联系人（审批流属性：联系人，示例：xiaowen Luo）
+     */
+    @Column(name = "contact_name", length = 100)
+    private String contactName;
 
-    @Column(name = "remark", length = 500)
-    private String remark;// 备注
+    /**
+     * 联系电话（审批流属性：联系电话，示例：+34 981 185 400 | Ext: 80405）
+     */
+    @Column(name = "contact_phone", length = 100)
+    private String contactPhone;
 
+    /**
+     * 联系人邮箱
+     */
+    @Column(name = "contact_email", length = 100)
+    private String contactEmail;
+
+    /**
+     * 公司简介及主营产品（审批流属性：公司简介及主营产品，示例：INDITEX集团，主营服装、家纺等）
+     */
+    @Column(name = "company_profile", length = 2000)
+    private String companyProfile;
+
+    /**
+     * 合作的主要客户和品牌名称（审批流属性：合作的主要客户和品牌名称，示例：ZARA, PULL&BEAR, LEFTIES）
+     */
+    @Column(name = "major_customers", length = 500)
+    private String majorCustomers;
+
+    /**
+     * GRS认证（审批流属性：GRS认证，示例：有）
+     */
     @Column(name = "is_grs_certification")
-    private Boolean isGrsCertification = false;// 是否GRS认证
+    private Boolean isGrsCertification = false;
 
+    /**
+     * 是否海外
+     */
     @Column(name = "is_oversea")
-    private Boolean isOversea = false;// 是否海外
+    private Boolean isOversea = false;
 
-    @Column(name = "payment_method", length = 200)
-    private String paymentMethod;// 付款方式
+    /**
+     * 付款方式（审批流属性：付款方式，示例：货到付款）
+     */
+    @Column(name = "payment_method", length = 100)
+    private String paymentMethod;
 
-    @Column(name = "swift_code", length = 20)
-    private String swiftCode;// SWIFT码
+    /**
+     * 付款账期（审批流属性：付款账期）
+     */
+    @Column(name = "payment_term", length = 100)
+    private String paymentTerm;
 
-    @Column(name = "bank_name", length = 200)
-    private String bankName; // 开户行
+    /**
+     * 结算币种（审批流属性：结算币种，示例：欧元）
+     */
+    @Column(name = "settlement_currency", length = 50)
+    private String settlementCurrency;
 
-    @Column(name = "bank_account", length = 100)
-    private String bankAccount; // 银行账户
+    /**
+     * 收款银行
+     */
+    @Column(name = "bank", length = 200)
+    private String bank;
 
+    /**
+     * 收款行地址
+     */
     @Column(name = "bank_address", length = 500)
-    private String bankAddress; // 银行地址
+    private String bankAddress;
 
+    /**
+     * 帐号
+     */
+    @Column(name = "bank_account", length = 100)
+    private String bankAccount;
+
+    /**
+     * Swift Code
+     */
+    @Column(name = "swift_code", length = 50)
+    private String swiftCode;
+
+    /**
+     * 是否需要预付定金（审批流属性：是否需要预付定金，示例：否）
+     */
+    @Column(name = "requires_advance_payment")
+    private Boolean requiresAdvancePayment = false;
+
+    /**
+     * 备注
+     */
+    @Column(name = "remark", length = 2000)
+    private String remark;
+
+    /**
+     * 状态
+     */
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
-    private PartnerStatus status = PartnerStatus.DRAFT; // 供应商状态
-
-
-    // 关联实体
-    @OneToMany(mappedBy = "supplier", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<SupplierContact> contacts = new ArrayList<>();
-
-
-    public Supplier setContacts(List<SupplierContact> contacts) {
-        this.contacts.clear();
-        this.contacts.addAll(contacts);
-        this.contacts.forEach(contact -> contact.setSupplier(this));
-        return this;
-    }
-
-    public Optional<SupplierContact> findContact(Long id) {
-        return contacts.stream().filter(contact -> contact.getId().equals(id)).findFirst();
-    }
+    private PartnerStatus status = PartnerStatus.DRAFT;
 
     public void enable() {
-        AssertionUtils.must(this.status == PartnerStatus.DISABLED, INVALID_STATUS);
         this.status = PartnerStatus.ENABLED;
     }
 
     public void disable() {
-        AssertionUtils.must(this.status == PartnerStatus.ENABLED, INVALID_STATUS);
         this.status = PartnerStatus.DISABLED;
     }
 
     public void submit() {
-        AssertionUtils.must(this.status == PartnerStatus.DRAFT, INVALID_STATUS);
         this.status = PartnerStatus.ENABLED;
     }
 }

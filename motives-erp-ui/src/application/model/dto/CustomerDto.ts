@@ -1,10 +1,7 @@
-import type CustomerContactDto from "./CustomerContactDto";
-
 export default interface CustomerDto {
   id?: number;
   version?: number;
   code?: string;
-  developmentDate?: string | null;
   name?: string;
   nameEn?: string;
   shortName?: string;
@@ -12,22 +9,28 @@ export default interface CustomerDto {
   address?: string;
   addressEn?: string;
   phone?: string;
-  email?: string;
-  establishmentDate?: string | null;
-  remark?: string;
+  developmentChannel?: string;
+  developmentChannelRemark?: string;
+  incoterms?: string;
   paymentMethod?: string;
-  accountPeriod?: number | null;
-  paymentTerm?: string;
-  bankName?: string;
-  accountNumber?: string;
-  swiftCode?: string;
+  settlementCurrency?: string;
+  bank?: string;
   bankAddress?: string;
+  bankAccount?: string;
+  swiftCode?: string;
+  hasOwnBrand?: boolean;
+  ownBrands?: string;
+  companyType?: string;
+  inspectionRequirement?: string;
+  auditRequirement?: string;
+  auditRequirementDetail?: string;
+  contactName?: string;
+  contactPhone?: string;
+  contactEmail?: string;
   isInsured?: boolean;
   insuranceBuyerCode?: string;
-  insuranceRatio?: number | null;
-  insuranceLimit?: number | null;
+  insuranceRatio?: number;
+  insuranceLimit?: number;
+  remark?: string;
   status?: string;
-  disableTime?: string | null;
-  contacts?: CustomerContactDto[];
 }
-

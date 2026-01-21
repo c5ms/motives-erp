@@ -9,8 +9,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.List;
-
 @Data
 @Builder
 @NoArgsConstructor
@@ -73,29 +71,50 @@ public class ThirdCompanyDto {
     @Schema(description = "邮箱")
     private String email;
 
-    @Size(max = 200, message = "开户行长度不能超过200个字符")
-    @Schema(description = "开户行")
-    private String bankName;
+    @Size(max = 100, message = "联系人长度不能超过100个字符")
+    @Schema(description = "联系人")
+    private String contactName;
 
-    @Size(max = 500, message = "银行地址长度不能超过500个字符")
-    @Schema(description = "银行地址")
+    @Size(max = 100, message = "联系电话长度不能超过100个字符")
+    @Schema(description = "联系电话")
+    private String contactPhone;
+
+    @Size(max = 100, message = "联系人邮箱长度不能超过100个字符")
+    @Schema(description = "联系人邮箱")
+    private String contactEmail;
+
+    @Size(max = 100, message = "付款账期长度不能超过100个字符")
+    @Schema(description = "付款账期")
+    private String paymentTerm;
+
+    @Size(max = 100, message = "付款方式长度不能超过100个字符")
+    @Schema(description = "付款方式")
+    private String paymentMethod;
+
+    @Size(max = 50, message = "结算币种长度不能超过50个字符")
+    @Schema(description = "结算币种")
+    private String settlementCurrency;
+
+    @Size(max = 200, message = "收款银行长度不能超过200个字符")
+    @Schema(description = "收款银行")
+    private String bank;
+
+    @Size(max = 500, message = "收款行地址长度不能超过500个字符")
+    @Schema(description = "收款行地址")
     private String bankAddress;
 
-    @Size(max = 50, message = "SwiftCode长度不能超过50个字符")
-    @Schema(description = "SwiftCode")
-    private String swiftCode;
-
-    @Size(max = 100, message = "银行账户长度不能超过100个字符")
-    @Schema(description = "银行账户")
+    @Size(max = 100, message = "帐号长度不能超过100个字符")
+    @Schema(description = "帐号")
     private String bankAccount;
 
-    @Size(max = 1000, message = "备注长度不能超过1000个字符")
+    @Size(max = 50, message = "Swift Code长度不能超过50个字符")
+    @Schema(description = "Swift Code")
+    private String swiftCode;
+
+    @Size(max = 2000, message = "备注长度不能超过2000个字符")
     @Schema(description = "备注")
     private String remark;
 
     @Schema(description = "状态")
     private PartnerStatus status;
-
-    @Schema(description = "联系人列表")
-    private List<ThirdCompanyContactDto> contacts;
 }

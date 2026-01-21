@@ -1,5 +1,3 @@
-import type LogisticsCompanyContactDto from "./LogisticsCompanyContactDto";
-
 export default interface LogisticsCompanyDto {
   id?: number;
   version?: number;
@@ -16,12 +14,16 @@ export default interface LogisticsCompanyDto {
   phone?: string;
   fax?: string;
   email?: string;
-  bankName?: string;
+  contactName?: string;
+  contactPhone?: string;
+  contactEmail?: string;
+  paymentTerm?: string;
+  paymentMethod?: string;
+  settlementCurrency?: string;
+  bank?: string;
   bankAddress?: string;
-  swiftCode?: string;
   bankAccount?: string;
+  swiftCode?: string;
   remark?: string;
   status?: string;
-  contacts?: LogisticsCompanyContactDto[];
 }
-

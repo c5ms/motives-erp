@@ -1,18 +1,14 @@
 package com.motiveschina.erp.application.converter;
 
-import com.motiveschina.erp.application.model.dto.SupplierContactDto;
 import com.motiveschina.erp.application.model.dto.SupplierDto;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.common.partner.Supplier;
-import com.motiveschina.erp.domain.common.partner.SupplierContact;
 import com.motiveschina.erp.domain.common.partner.SupplierRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
 @Slf4j
@@ -34,54 +30,45 @@ public class SupplierConverter {
         if (supplier == null) {
             return null;
         }
-        List<SupplierContactDto> contactDtos = new ArrayList<>();
-        if (supplier.getContacts() != null) {
-            for (SupplierContact contact : supplier.getContacts()) {
-                contactDtos.add(SupplierContactDto.builder()
-                    .id(contact.getId())
-                    .contactName(contact.getContactName())
-                    .contactPhone(contact.getContactPhone())
-                    .contactFax(contact.getContactFax())
-                    .contactEmail(contact.getContactEmail())
-                    .contactRemark(contact.getRemark())
-                    .build());
-            }
-        }
         return SupplierDto.builder()
             .id(supplier.getId())
             .version(supplier.getVersion())
             .name(supplier.getName())
             .nameEn(supplier.getNameEn())
             .shortName(supplier.getShortName())
+            .developmentChannel(supplier.getDevelopmentChannel())
             .isFabric(supplier.getIsFabric())
             .isAccessory(supplier.getIsAccessory())
-            .country(supplier.getCountry())
-            .region(supplier.getRegion())
-            .category(supplier.getCategory())
-            .source(supplier.getSource())
+            .isBulk(supplier.getIsBulk())
+            .isSample(supplier.getIsSample())
+            .requiresAdvancePayment(supplier.getRequiresAdvancePayment())
             .nature(supplier.getNature())
             .legalRepresentative(supplier.getLegalRepresentative())
             .phone(supplier.getPhone())
-            .fax(supplier.getFax())
-            .email(supplier.getEmail())
-            .unifiedCode(supplier.getUnifiedCode())
+            .taxNumber(supplier.getTaxNumber())
             .address(supplier.getAddress())
             .addressEn(supplier.getAddressEn())
             .registerDate(supplier.getRegisterDate())
             .registeredCapital(supplier.getRegisteredCapital())
             .annualSales(supplier.getAnnualSales())
             .employeeNumber(supplier.getEmployeeNumber())
-            .companyArea(supplier.getCompanyArea())
-            .remark(supplier.getRemark())
+            .contactName(supplier.getContactName())
+            .contactPhone(supplier.getContactPhone())
+            .contactEmail(supplier.getContactEmail())
+            .companyProfile(supplier.getCompanyProfile())
+            .majorCustomers(supplier.getMajorCustomers())
             .isGrsCertification(supplier.getIsGrsCertification())
-            .isOversea(supplier.getIsOversea())
             .paymentMethod(supplier.getPaymentMethod())
-            .swiftCode(supplier.getSwiftCode())
-            .bankName(supplier.getBankName())
-            .bankAccount(supplier.getBankAccount())
+            .paymentTerm(supplier.getPaymentTerm())
+            .settlementCurrency(supplier.getSettlementCurrency())
+            .country(supplier.getCountry())
+            .isOversea(supplier.getIsOversea())
+            .bank(supplier.getBank())
             .bankAddress(supplier.getBankAddress())
+            .bankAccount(supplier.getBankAccount())
+            .swiftCode(supplier.getSwiftCode())
+            .remark(supplier.getRemark())
             .status(supplier.getStatus())
-            .contacts(contactDtos)
             .build();
     }
 
@@ -103,4 +90,3 @@ public class SupplierConverter {
             .build();
     }
 }
-

@@ -1,8 +1,6 @@
 package com.motiveschina.erp.domain.common.partner;
 
 import com.motiveschina.erp.framework.core.DomainRepository;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;

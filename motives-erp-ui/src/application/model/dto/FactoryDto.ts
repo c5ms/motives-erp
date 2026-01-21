@@ -1,5 +1,3 @@
-import type FactoryContactDto from "./FactoryContactDto";
-
 export default interface FactoryDto {
   id?: number;
   version?: number;
@@ -8,25 +6,38 @@ export default interface FactoryDto {
   shortName?: string;
   address?: string;
   addressEn?: string;
-  country?: string;
-  region?: string;
-  legalRepresentative?: string;
-  phone?: string;
-  fax?: string;
-  email?: string;
-  unifiedCode?: string;
+  paymentTerm?: string;
   paymentMethod?: string;
-  type?: string;
-  cooperationDate?: string;
+  settlementCurrency?: string;
+  monthlyCapacity?: string;
+  employeeNumber?: number;
+  phone?: string;
+  hasImportExportRight?: boolean;
+  factoryType?: string;
+  factoryArea?: number;
+  majorCustomers?: string;
+  mainProductTypes?: string;
+  auditQualificationExpiry?: string;
+  country?: string;
+  isOversea?: boolean;
+  canProcessTradeManual?: boolean;
+  isSampleFactory?: boolean;
+  canAcceptFullGarmentInvoice?: boolean;
+  fullGarmentInvoiceRemark?: string;
+  legalRepresentative?: string;
+  taxNumber?: string;
+  legalRepresentativePhone?: string;
+  productionContact?: string;
+  productionContactPhone?: string;
+  productionContactEmail?: string;
+  warehouseContact?: string;
+  warehouseContactPhone?: string;
+  warehouseContactEmail?: string;
   remark?: string;
+  evaluationResult?: string;
   bank?: string;
   bankAddress?: string;
   bankAccount?: string;
   swiftCode?: string;
-  isOversea?: boolean;
-  importExportRight?: boolean;
-  paymentTerm?: number;
   status?: string;
-  contacts?: FactoryContactDto[];
 }
-

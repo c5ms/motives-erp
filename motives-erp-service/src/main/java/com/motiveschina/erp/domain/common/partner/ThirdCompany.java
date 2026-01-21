@@ -3,20 +3,15 @@ package com.motiveschina.erp.domain.common.partner;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.ErrorCode;
 import com.motiveschina.erp.framework.core.SimpleErrorCode;
-import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-
-@Entity
-@Table(name = "com_third_company")
 @Getter
 @Setter
+@Entity
+@Table(name = "com_third_company")
 @FieldNameConstants
 public class ThirdCompany extends AbstractDomainRoot {
 
@@ -24,90 +19,88 @@ public class ThirdCompany extends AbstractDomainRoot {
     public static final ErrorCode DUPLICATE_NAME = SimpleErrorCode.of("DUPLICATE_NAME", "三方公司名称已存在");
     public static final ErrorCode DUPLICATE_SHORT_NAME = SimpleErrorCode.of("DUPLICATE_SHORT_NAME", "三方公司简称已存在");
 
-
-    @Column(name = "name",  length = 200)
-    private String name; // 三方公司名称
+    @Column(name = "name", length = 200)
+    private String name;
 
     @Column(name = "name_en", length = 200)
-    private String nameEn; // 三方公司名称（英文）
+    private String nameEn;
 
-    @Column(name = "short_name",  length = 100)
-    private String shortName; // 三方公司简称
+    @Column(name = "short_name", length = 100)
+    private String shortName;
 
     @Column(name = "country", length = 100)
-    private String country; // 国家
+    private String country;
 
     @Column(name = "region", length = 100)
-    private String region; // 地区
-
-    @Column(name = "legal_representative", length = 100)
-    private String legalRepresentative; // 法人代表
-
-    @Column(name = "unified_code", length = 100)
-    private String unifiedCode; // 统一信用代码
+    private String region;
 
     @Column(name = "address", length = 500)
-    private String address; // 地址
+    private String address;
 
     @Column(name = "address_en", length = 500)
-    private String addressEn; // 地址（英文）
+    private String addressEn;
+
+    @Column(name = "legal_representative", length = 100)
+    private String legalRepresentative;
 
     @Column(name = "phone", length = 50)
-    private String phone; // 电话
+    private String phone;
 
     @Column(name = "fax", length = 50)
-    private String fax; // 传真
+    private String fax;
 
     @Column(name = "email", length = 100)
-    private String email; // 邮箱
+    private String email;
 
-    @Column(name = "bank_name", length = 200)
-    private String bankName; // 开户行
+    @Column(name = "unified_code", length = 100)
+    private String unifiedCode;
+
+    @Column(name = "contact_name", length = 100)
+    private String contactName;
+
+    @Column(name = "contact_phone", length = 100)
+    private String contactPhone;
+
+    @Column(name = "contact_email", length = 100)
+    private String contactEmail;
+
+    @Column(name = "payment_method", length = 100)
+    private String paymentMethod;
+
+    @Column(name = "payment_term", length = 100)
+    private String paymentTerm;
+
+    @Column(name = "settlement_currency", length = 50)
+    private String settlementCurrency;
+
+    @Column(name = "bank", length = 200)
+    private String bank;
 
     @Column(name = "bank_address", length = 500)
-    private String bankAddress; // 银行地址
-
-    @Column(name = "swift_code", length = 50)
-    private String swiftCode; // SwiftCode
+    private String bankAddress;
 
     @Column(name = "bank_account", length = 100)
-    private String bankAccount; // 银行账户
+    private String bankAccount;
 
-    @Column(name = "remark", length = 1000)
-    private String remark; // 备注
+    @Column(name = "swift_code", length = 50)
+    private String swiftCode;
+
+    @Column(name = "remark", length = 2000)
+    private String remark;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
-    private PartnerStatus status = PartnerStatus.DRAFT; // 默认草稿
-
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "thirdCompany")
-    private List<ThirdCompanyContact> contacts = new ArrayList<>(); // 联系人列表
-
-
-
-    public ThirdCompany setContacts(List<ThirdCompanyContact> contacts) {
-        this.contacts.clear();
-        this.contacts.addAll(contacts);
-        this.contacts.forEach(contact -> contact.setThirdCompany(this));
-        return this;
-    }
-
-    public Optional<ThirdCompanyContact> findContact(Long id) {
-        return contacts.stream().filter(contact -> contact.getId().equals(id)).findFirst();
-    }
+    private PartnerStatus status = PartnerStatus.DRAFT;
 
     public void enable() {
-        AssertionUtils.must(this.status == PartnerStatus.DISABLED, INVALID_STATUS);
         this.status = PartnerStatus.ENABLED;
     }
 
     public void disable() {
-        AssertionUtils.must(this.status == PartnerStatus.ENABLED, INVALID_STATUS);
         this.status = PartnerStatus.DISABLED;
     }
 
     public void submit() {
-        AssertionUtils.must(this.status == PartnerStatus.DRAFT, INVALID_STATUS);
         this.status = PartnerStatus.ENABLED;
     }
 }
