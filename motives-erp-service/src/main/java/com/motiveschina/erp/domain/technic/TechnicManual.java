@@ -39,7 +39,7 @@ public class TechnicManual extends AbstractDomainRoot {
     @Column(name = "remark", length = 500)
     private String remark;
 
-//    @Lob
+    @Lob
     @Column(name = "description", columnDefinition = "text")
     private String description;
 

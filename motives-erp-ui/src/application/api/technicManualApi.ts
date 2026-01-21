@@ -3,6 +3,7 @@ import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 import type TechnicManualQuery from "@/application/model/query/TechnicManualQuery.ts";
 import type TechnicManualDto from "@/application/model/dto/TechnicManualDto.ts";
 import type BulkOrderDto from "@/application/model/dto/BulkOrderDto.ts";
+import type TechnicManualDescriptionCommand from "@/application/model/command/TechnicManualDescriptionCommand.ts";
 
 const technicManualApi = {
   query(params: TechnicManualQuery, page: PageQuery) {
@@ -47,7 +48,8 @@ const technicManualApi = {
 
   saveFiles(id: number, fileIds: number[]) {
     return http.post<TechnicManualDto>(`technicManual.saveFiles?id=${id}`, fileIds);
-  }
+  },
+
 };
 
 export default technicManualApi;

@@ -60,6 +60,7 @@ public class TechnicManualService {
         return technicManualRepository.save(technicManual);
     }
 
+
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var technicManual = technicManualRepository.require(id);

@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.BulkOrderConverter;
 import com.motiveschina.erp.application.converter.TechnicManualConverter;
+import com.motiveschina.erp.application.model.command.TechnicManualDescriptionCommand;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.dto.TechnicManualDto;
 import com.motiveschina.erp.application.model.query.TechnicManualQuery;
@@ -112,5 +113,6 @@ public class TechnicManualController {
         var technicManual = technicManualService.saveFiles(id, fileIds);
         return technicManualConverter.toDto(technicManual);
     }
+
 
 }

@@ -17,7 +17,7 @@
         </el-form-item>
         <el-form-item label="" prop="clauseContent">
           <div v-if="contractDetail.isEditing && !permissions.isReviewStatus()" class="h-156 w-full">
-            <rich-text-editor v-model="contractDetail.data.clauseContent"/>
+            <rich-text-editor-v2 v-model="contractDetail.data.clauseContent"/>
           </div>
           <div v-else class="h-auto border border-gray-200 w-full rounded bg-gray-50 overflow-auto p-2">
             <app-html-render :content="contractDetail.data.clauseContent" container-class="overflow-auto"/>
@@ -45,6 +45,7 @@ import PurchaseContractStatus from "@/application/model/enums/PurchaseContractSt
 import type {FormInstance} from "element-plus";
 import type ClauseVo from "@/application/model/vo/ClauseVo.ts";
 import ClauseType from "@/application/model/enums/ClauseType.ts";
+import RichTextEditorV2 from "@/application/view/common/RichTextEditorV2.vue";
 
 const props = defineProps<{
   contract: PurchaseContractDto;

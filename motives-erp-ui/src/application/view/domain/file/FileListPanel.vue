@@ -7,14 +7,14 @@
          <span v-if="pendingFiles.length > 0" class="text-sm text-gray-500">
         待上传: {{ pendingFiles.length }} 个文件
       </span>
-      <el-button :icon="Plus" size="small" type="primary" @click="handleSelectFiles">选择文件</el-button>
-      <el-button :icon="Upload" :loading="uploading" size="small" type="success" @click="handleUploadAll">上传</el-button>
+      <el-button v-if="editable" :icon="Plus" size="small" type="primary" @click="handleSelectFiles">选择文件</el-button>
+      <el-button v-if="editable" :icon="Upload" :loading="uploading" size="small" type="success" @click="handleUploadAll">上传</el-button>
     </template>
 
       <div
         :class="{
-        'border-blue-400 bg-blue-50': isDragOver,
-        'border-gray-200': !isDragOver
+        'border-blue-400 bg-blue-50': isDragOver && editable,
+        'border-gray-200': !isDragOver || !editable
       }"
         class="min-h-32 transition-colors"
         @dragleave="handleDragLeave"
@@ -73,6 +73,7 @@
                   size="small"
                   @click="handlePreview(row)">预览</el-button>
                 <el-button
+                  v-if="editable"
                   :icon="Delete"
                   size="small"
                   type="danger"
@@ -128,13 +129,15 @@ interface Props {
   directory?: string
   accept?: string
   maxSize?: number
+  editable?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   fileIds: () => [],
   directory: '/',
   accept: undefined,
-  maxSize: 0
+  maxSize: 0,
+  editable: true
 })
 
 const emits = defineEmits<{
@@ -197,6 +200,7 @@ const loadUploadedFiles = async () => {
 watch(() => props.fileIds, loadUploadedFiles, {immediate: true})
 
 const handleSelectFiles = async () => {
+  if (!props.editable) return
   try {
     const files = await Utils.files.select({
       multiple: true,
@@ -212,18 +216,21 @@ const handleSelectFiles = async () => {
 }
 
 const handleDragOver = (e: DragEvent) => {
+  if (!props.editable) return
   e.preventDefault()
   e.stopPropagation()
   isDragOver.value = true
 }
 
 const handleDragLeave = (e: DragEvent) => {
+  if (!props.editable) return
   e.preventDefault()
   e.stopPropagation()
   isDragOver.value = false
 }
 
 const handleDrop = (e: DragEvent) => {
+  if (!props.editable) return
   e.preventDefault()
   e.stopPropagation()
   isDragOver.value = false
@@ -257,6 +264,7 @@ const addFiles = (files: File[]) => {
 }
 
 const handleUploadAll = async () => {
+  if (!props.editable) return
   const filesToUpload = pendingFiles.value.filter(f => f.status === 'pending' || f.status === 'error')
   if (filesToUpload.length === 0) {
     Notifier.messageWarning('没有待上传的文件')
@@ -313,6 +321,7 @@ const handleUploadAll = async () => {
 }
 
 const handleRemove = async (row: FileItem) => {
+  if (!props.editable) return
   if (row.status === 'uploading') {
     Notifier.messageWarning('文件正在上传中，无法删除')
     return

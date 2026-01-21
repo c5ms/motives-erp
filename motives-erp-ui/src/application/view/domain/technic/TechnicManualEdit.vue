@@ -1,5 +1,6 @@
 <template>
   <app-page :is-loading="technicManualDetail.isLoading" use-scroll>
+
     <div v-if="technicManualDetail.isReady" class="space-y-1">
       <app-panel :icon="FileText" :is-loading="technicManualDetail.isLoading" title="工艺书信息">
         <template #title>
@@ -30,10 +31,6 @@
                 <el-input v-if="technicManualDetail.isEditing" v-model.trim="technicManualDetail.data.remark" :rows="3" maxlength="500" show-word-limit type="textarea"/>
                 <span v-if="!technicManualDetail.isEditing">{{ technicManualDetail.data.remark || '-' }}</span>
               </el-form-item>
-              <el-form-item class="col-span-4" label="说明信息">
-                <el-input v-if="technicManualDetail.isEditing" v-model.trim="technicManualDetail.data.description" :rows="3" maxlength="5000" show-word-limit type="textarea"/>
-                <span v-else class="whitespace-pre-wrap">{{ technicManualDetail.data.description || '-' }}</span>
-              </el-form-item>
 
               <el-form-item class="col-span-4" label="状态">
                 <app-dict-render :dictionary="SysDictionary.TechnicManualStatus" :value="technicManualDetail.data!.status"/>
@@ -44,16 +41,30 @@
       </app-panel>
       <technic-manual-orders :technic-manual="technicManualDetail.data!" @orders-changed="loadTechnicManual()"/>
 
-      <file-list-panel title="技术附件"
-                       v-model:fileIds="technicManualDetail.data.fileIds"
-                       :directory="'/technic-manual/'+technicManualDetail.data.id"
-                       @change="handleFilesChange"/>
+      <el-tabs type="border-card">
+        <el-tab-pane label="工艺文件">
+          <file-list-panel title="工艺文件"
+                           v-model:fileIds="technicManualDetail.data.fileIds"
+                           :directory="'/technic-manual/'+technicManualDetail.data.id"
+                           :editable="technicManualDetail.isEditing"
+                           @change="handleFilesChange"/>
+        </el-tab-pane>
+        <el-tab-pane label="工艺说明">
+          <div v-if="technicManualDetail.isEditing" class="h-96 w-full">
+            <rich-text-editor-v2 v-model="descriptionContent"/>
+          </div>
+          <div v-else class="h-auto border border-gray-200 w-full rounded bg-gray-50 overflow-auto p-2">
+            <app-html-render v-if="descriptionContent" :content="descriptionContent" container-class="overflow-auto"/>
+            <div v-else class="text-gray-400 text-sm">暂无工艺说明</div>
+          </div>
+        </el-tab-pane>
+      </el-tabs>
     </div>
   </app-page>
 </template>
 
 <script lang="ts" setup>
-import {useTemplateRef} from "vue";
+import {ref, useTemplateRef, watch} from "vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import type TechnicManualDto from "@/application/model/dto/TechnicManualDto.ts";
 import technicManualApi from "@/application/api/technicManualApi.ts";
@@ -70,6 +81,10 @@ import useDataDetail from "@/framework/util/useDataDetail.ts";
 import sysFileApi from "@/application/api/sysFileApi.ts";
 import TechnicManualOrders from "@/application/view/domain/technic/TechnicManualOrders.vue";
 import FileListPanel from "@/application/view/domain/file/FileListPanel.vue";
+import RichTextEditorV2 from "@/application/view/common/RichTextEditorV2.vue";
+import AppHtmlRender from "@/framework/component/AppHtmlRender.vue";
+import {useLoading} from "@/framework/util/UseLoading.ts";
+import AppToolbar from "@/framework/component/AppToolbar.vue";
 
 const props = defineProps<{
   id: number;
@@ -79,12 +94,14 @@ const emits = defineEmits(['saved', 'submit', 'deleted'])
 
 const technicManualDetail = useDataDetail<TechnicManualDto>()
 const technicManualForm = useTemplateRef<FormInstance>('technicManualForm')
+const descriptionContent = ref<string>('')
 
 const loadTechnicManual = async () => {
   try {
     technicManualDetail.startLoading();
     const technicManual = await technicManualApi.getById(props.id);
     technicManualDetail.load(technicManual)
+    descriptionContent.value = technicManual.description || ''
   } catch (error) {
     console.error('加载工艺书失败:', error);
     Notifier.messageError('加载工艺书失败');
@@ -92,6 +109,12 @@ const loadTechnicManual = async () => {
     technicManualDetail.finishLoading();
   }
 };
+
+watch(() => technicManualDetail.data?.description, (newDesc) => {
+  if (newDesc !== undefined) {
+    descriptionContent.value = newDesc
+  }
+}, {immediate: true})
 
 const handleFilesChange = async (fileIds: number[]) => {
   technicManualDetail.data!.fileIds = fileIds
@@ -106,13 +129,16 @@ const handleFilesChange = async (fileIds: number[]) => {
   }
 }
 
+
 const handleSaveTechnicManual = async () => {
   try {
     await get(technicManualForm)?.validate();
 
+    technicManualDetail.data!.description = descriptionContent.value
     technicManualDetail.startWriting();
     const saved = await technicManualApi.save(technicManualDetail.data);
     technicManualDetail.merge(saved);
+    descriptionContent.value = saved.description || ''
     technicManualDetail.endEdit()
     Notifier.messageSuccess("工艺书信息已保存");
   } catch (e) {
