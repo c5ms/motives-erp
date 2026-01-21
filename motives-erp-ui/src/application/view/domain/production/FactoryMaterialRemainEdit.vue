@@ -421,7 +421,7 @@ const handleRemoveSchedule = async (row: any) => {
     remain.value = await factoryMaterialRemainApi.removeSchedules(props.id, [row.productionScheduleId])
     Notifier.messageSuccess('删除成功')
   } catch (e) {
-    Notifier.messageError((e as Error).message || '删除失败')
+    // Notifier.messageError((e as Error).message || '删除失败')
   } finally {
     isLoading.value = false
   }
@@ -446,7 +446,6 @@ const handleSubmit = async () => {
     Notifier.messageSuccess('提交成功')
     emits('saved')
   } catch (e) {
-    Notifier.messageError((e as Error).message || '提交失败')
   } finally {
     isLoading.value = false
   }
@@ -467,7 +466,6 @@ const handleRevoke = async () => {
     Notifier.messageSuccess('撤销成功')
     emits('saved')
   } catch (e) {
-    Notifier.messageError((e as Error).message || '撤销失败')
   } finally {
     isLoading.value = false
   }
@@ -489,7 +487,6 @@ const handleDelete = async () => {
     emits('deleted')
     emits('back')
   } catch (e) {
-    Notifier.messageError((e as Error).message || '删除失败')
   } finally {
     isLoading.value = false
   }
