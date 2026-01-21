@@ -9,8 +9,8 @@ const props = withDefaults(defineProps<{
 </script>
 
 <template>
-  <div class="z-10" :class="{'sticky top-0 ':props.stickyTop}">
-    <div class="p-1 rounded bg-gray-50 border border-gray-300">
+  <div class="z-10 sticky top-0" :class="{'sticky top-0 ':props.stickyTop}">
+    <div class="p-1 rounded bg-gray-100 border border-gray-300 ">
       <div class="flex justify-between">
         <div class="">
           <slot name="left"/>
