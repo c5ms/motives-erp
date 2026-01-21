@@ -72,17 +72,10 @@ watch(() => props.grid.changeVersion, (value, oldValue, onCleanup) => {
   }
 })
 
-const config = computed(oldValue => {
-  return {
-    paramLabelWidth: props.queryFormLabelWidth
-  }
-})
 
 const handleQuery = () => {
   emits('query')
 }
-
-provide('app-grid-view-config', config)
 
 </script>
 

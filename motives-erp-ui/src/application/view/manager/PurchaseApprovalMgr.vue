@@ -88,17 +88,17 @@
             <span v-if="row.contractNo" class="text-sm">{{ row.contractNo }}</span>
             <span v-else class="text-gray-500">-</span>
           </el-table-column>
-          <el-table-column label="完税金额" min-width="150" v-slot="{row}">
+          <el-table-column label="完税金额" v-slot="{row}" min-width="150">
             <span v-if="row.taxAmount">{{ formatMoney(row.taxAmount, row.currency) }}</span>
             <span v-else class="text-gray-500">-</span>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="客户" min-width="200">
+          <el-table-column label="客户" v-slot="{row}" min-width="200">
             <customer-cell :customer="row.customer"/>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="供应商" min-width="200">
+          <el-table-column label="供应商" v-slot="{row}" min-width="200">
             <supplier-cell :supplier="row.supplier"/>
           </el-table-column>
-          <el-table-column label="审批人" min-width="200" v-slot="{row}">
+          <el-table-column label="审批人" v-slot="{row}" min-width="200">
             <div v-if="row.waitExecutorUserNames && row.waitExecutorUserNames.length > 0" class="flex flex-wrap gap-1">
               <el-tag v-for="(userName, index) in row.waitExecutorUserNames" :key="index" size="small" class="mb-1">{{ userName }}</el-tag>
             </div>
@@ -109,8 +109,8 @@
               {{ DingApprovalStatus[row.status as keyof typeof DingApprovalStatus]?.label || row.status || '-' }}
             </template>
           </el-table-column>
-          <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="创建时间" prop="createAt" width="200"/>
-          <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="完成时间" prop="finishTime" width="200"/>
+          <el-table-column label="创建时间" prop="createAt" width="200" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="完成时间" prop="finishTime" width="200" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="操作" width="100" align="center" fixed="right">
             <template #default="{row}">
               <el-button type="primary" link @click="handleRefreshApproval(row)">刷新</el-button>

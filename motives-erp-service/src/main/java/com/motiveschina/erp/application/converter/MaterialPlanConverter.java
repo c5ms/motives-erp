@@ -73,9 +73,9 @@ public class MaterialPlanConverter {
             return null;
         }
         var plan = item.getPlan();
-        var planPurchaseQty = plan != null && plan.getQuantity() != null ? plan.getQuantity().getPurchaseQty() : BigDecimal.ZERO;
-        var planTransferQty = plan != null && plan.getQuantity() != null ? plan.getQuantity().getTransferQty() : BigDecimal.ZERO;
-        var planPendingQty = plan != null && plan.getQuantity() != null ? plan.getQuantity().getPendingQty() : BigDecimal.ZERO;
+        var planPurchaseQty = plan != null ? plan.getQuantity().getPurchaseQty() : BigDecimal.ZERO;
+        var planTransferQty = plan != null ? plan.getQuantity().getTransferQty() : BigDecimal.ZERO;
+        var planPendingQty = plan != null ? plan.getQuantity().getPendingQty() : BigDecimal.ZERO;
         return MaterialPlanItemVo.builder()
             .id(item.getId())
             .demandQty(item.getDemandQty())
@@ -83,7 +83,6 @@ public class MaterialPlanConverter {
             .transferQty(planTransferQty)
             .pendingQty(planPendingQty)
             .materialConsumption(item.getMaterialConsumption())
-            .materialLossRate(item.getMaterialLossRate())
             .build();
     }
 
@@ -107,7 +106,6 @@ public class MaterialPlanConverter {
             .planId(item.getPlan() != null ? item.getPlan().getId() : null)
             .demandQty(item.getDemandQty())
             .materialConsumption(item.getMaterialConsumption())
-            .materialLossRate(item.getMaterialLossRate())
             .bulkOrderId(item.getBulkOrderId())
             .bulkMaterialId(item.getBulkMaterialId())
             .bulkOrderItemId(item.getBulkOrderItemId())

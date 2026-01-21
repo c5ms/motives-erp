@@ -21,8 +21,15 @@ const materialPriceApi = {
     return http.post<MaterialPriceDto>(`materialPrice.submit?id=${id}`);
   },
 
+  delete(id: number) {
+    return http.post<void>(`materialPrice.delete?id=${id}`);
+  },
+
   list(params: MaterialPriceQuery, sort?: any) {
     return http.get<MaterialPriceDto[]>("materialPrice.list", {...params, ...sort});
+  },
+  listByMaterialId(materialId: number) {
+    return http.get<MaterialPriceDto[]>(`materialPrice.listByMaterialId?materialId=${materialId}`);
   }
 };
 

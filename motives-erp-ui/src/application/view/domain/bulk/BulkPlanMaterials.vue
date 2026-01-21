@@ -62,41 +62,65 @@
           </div>
         </div>
       </el-table-column>
-      <el-table-column v-slot="{row}" fixed="left" label="部位">
+      <el-table-column v-slot="{row}" fixed="left" label="部位" width="240">
         <div class="rich-cell-box h-32">
           <rich-cell-editor type="textarea" v-model="row.item.part" :is-editing="row.isEditing" @change="markChanged(row)"/>
         </div>
       </el-table-column>
-      <el-table-column v-slot="{row}" fixed="left" label="描述" width="180">
-        <div class="rich-cell-box h-32 space-y-1 divide-y divide-gray-100">
+      <el-table-column v-slot="{row}" fixed="left" label="描述" width="240">
+        <div class="rich-cell-box h-32 space-y-0.5 divide-y divide-gray-100">
           <div class="flex space-x-1">
-            <div class="w-10 text-gray-500">描述</div>
+            <div class="w-12 text-gray-500">描述</div>
             <div class="grow">
               <rich-cell-editor v-model="row.item.name" :is-editing="row.isEditing" @change="markChanged(row)"/>
             </div>
           </div>
           <div class="flex space-x-1">
-            <div class="w-10 text-gray-500">配置</div>
+            <div class="w-12 text-gray-500">获取</div>
             <div class="grow">
+              <el-select v-if="row.isEditing" v-model="row.item.acquireType" size="small" class="w-full" @change="markChanged(row)">
+                <el-option v-for="(value, key) in BulkMaterialAcquireType" :key="key" :label="value.label" :value="value.name"/>
+              </el-select>
+              <app-dict-render v-else :dictionary="SysDictionary.BulkMaterialAcquireType" :value="row.item.acquireType" plain/>
+            </div>
+          </div>
+          <div class="flex space-x-1">
+            <div class="w-12 text-gray-500">配置</div>
+            <div class="grow grid grid-cols-2">
               <el-checkbox v-model="row.item.isSkuBased" :disabled="!row.isEditing" @change="markChanged(row)">分用料</el-checkbox>
               <el-checkbox v-if="props.plan.isConsumptionSeparated" v-model="row.item.isConsumptionSeparated" :disabled="!row.isEditing" @change="markChanged(row)">分用量</el-checkbox>
             </div>
           </div>
-          <div class="flex space-x-1">
-            <div class="w-10 text-gray-500">损耗</div>
-            <div class="grow">
-              <rich-cell-editor v-model="row.item.lossRate" :is-editing="row.isEditing" suffix="%" type="number" @change="markChanged(row)"/>
+          <div class="grid grid-cols-2 space-x-1 ">
+            <div class="flex space-x-1">
+              <div class="w-16 text-gray-500">报价单耗</div>
+              <div class="grow">
+                <rich-cell-editor v-model="row.item.quotationConsumption"
+                                  :is-editing="row.isEditing "
+                                  :suffix="BizDictionary.MaterialUnit.findLabel(row.item.material?.baseUnit)!"
+                                  type="number"
+                                  @change="markChanged(row)"/>
+              </div>
+            </div>
+            <div class="flex space-x-1">
+              <div class="w-16 text-gray-500">订料单耗</div>
+              <div class="grow">
+                <rich-cell-editor v-model="row.item.orderConsumption"
+                                  :is-editing="row.isEditing "
+                                  :suffix="BizDictionary.MaterialUnit.findLabel(row.item.material?.baseUnit)!"
+                                  type="number"
+                                  @change="markChanged(row)"/>
+              </div>
             </div>
           </div>
         </div>
       </el-table-column>
-      <el-table-column v-slot="{row}" label="单耗" width="140">
+<!--      <el-table-column v-slot="{row}" label="单耗" width="140">
         <div class="rich-cell-box h-32 space-y-1 divide-y divide-gray-100">
           <div class="flex space-x-1">
-            <div class="w-16 text-gray-500">技术单耗</div>
+            <div class="w-16 text-gray-500">报价单耗</div>
             <div class="grow">
-              <rich-cell-editor v-model="row.item.consumption"
-                             :disabled="row.item.isConsumptionSeparated"
+              <rich-cell-editor v-model="row.item.quotationConsumption"
                              :is-editing="row.isEditing "
                              :suffix="BizDictionary.MaterialUnit.findLabel(row.item.material?.baseUnit)!"
                              type="number"
@@ -104,17 +128,18 @@
             </div>
           </div>
           <div class="flex space-x-1">
-            <div class="w-16 text-gray-500">采购单耗</div>
-            TODO
+            <div class="w-16 text-gray-500">订料单耗</div>
+            <div class="grow">
+              <rich-cell-editor v-model="row.item.orderConsumption"
+                             :is-editing="row.isEditing "
+                             :suffix="BizDictionary.MaterialUnit.findLabel(row.item.material?.baseUnit)!"
+                             type="number"
+                             @change="markChanged(row)"/>
+            </div>
           </div>
-          <div class="flex space-x-1">
-            <div class="w-16 text-gray-500">大货单耗</div>
-            TODO
-          </div>
-
         </div>
-      </el-table-column>
-      <el-table-column v-slot="{row}" label="物料" width="200">
+      </el-table-column>-->
+      <el-table-column v-slot="{row}" label="通用物料" width="200">
         <material-cell v-if="!row.item.isSkuBased"
                        v-model:material="row.item.material"
                        :editable="row.isEditing "
@@ -126,7 +151,7 @@
                        show-id
                        @select="(mat: MaterialDto|null)=>handleSelectMat( row,mat)"/>
       </el-table-column>
-      <el-table-column v-for="(sku) in props.plan.skus" :key="sku.code" :label="sku.code" width="160">
+      <el-table-column v-for="(sku) in props.plan.skus" :key="sku.code" :label="sku.code" width="180">
         <template #header>
           <div class="text-xs rounded border border-gray-200 bg-sky-100 p-1">
             <div v-if="sku.customerOrderNo">订单：{{ sku.customerOrderNo }}</div>
@@ -148,7 +173,7 @@
                          @select="(mat: MaterialDto|null)=>handleSkuConfigChange( row,sku,mat)"/>
         </template>
       </el-table-column>
-      <el-table-column v-for="(size) in props.plan.sizes" v-if="props.plan.isConsumptionSeparated" :key="size.size" :label="size.size" width="100">
+      <el-table-column v-for="(size) in props.plan.sizes" v-if="props.plan.isConsumptionSeparated" :key="size.size" :label="size.size" width="140">
         <template #header>
           <div class="text-xs rounded border border-gray-200 bg-cyan-50 p-1">
             <div>尺码：{{ size.size }}</div>
@@ -156,13 +181,24 @@
           </div>
         </template>
         <template #default="{row}">
-          <rich-cell-editor :display="readConfigConsumption(row, size.size)"
-                         :is-editing="row.isEditing && row.item.isConsumptionSeparated && props.plan.isConsumptionSeparated"
-                         :precision="2"
-                         border
-                         class="h-32 bg-sky-100 p-1 border border-gray-200"
-                         type="number"
-                         @input="(value)=>handleConfigConsumption(row,value as number,size.size)"/>
+          <div class="rich-cell-box h-32 space-y-1 divide-y divide-gray-100">
+            <div class="flex space-x-1">
+              <div class="w-16  text-gray-500">报价单耗</div>
+              <div class="grow"> {{ row.item.quotationConsumption}}</div>
+            </div>
+            <div class="flex space-x-1">
+              <div class="w-16  text-gray-500">订料单耗</div>
+              <div class="grow">
+                <rich-cell-editor :display="readConfigConsumption(row, size.size)"
+                               :is-editing="row.isEditing && row.item.isConsumptionSeparated && props.plan.isConsumptionSeparated"
+                               :precision="2"
+                               border
+                               class="bg-sky-100 p-1 border border-gray-200"
+                               type="number"
+                               @input="(value)=>handleConfigConsumption(row,value as number,size.size)"/>
+              </div>
+            </div>
+          </div>
         </template>
       </el-table-column>
 
@@ -396,7 +432,7 @@ const handleSkuConfigChange = (row: EditableItem<BulkMaterialDto>, sku: BulkPlan
   markChanged(row)
 }
 
-const handleConfigConsumption = (row: EditableItem<BulkMaterialDto>, materialConsumption: number, garmentSize: string) => {
+const handleConfigConsumption = (row: EditableItem<BulkMaterialDto>, value: number, garmentSize: string) => {
   markChanged(row)
   if (!row.item.consumptions) {
     row.item.consumptions = []
@@ -405,16 +441,16 @@ const handleConfigConsumption = (row: EditableItem<BulkMaterialDto>, materialCon
   if (!cfg) {
     row.item.consumptions.push({
       garmentSize,
-      materialConsumption: materialConsumption
+      orderConsumption: value
     })
     return
   }
-  cfg.materialConsumption = materialConsumption
+  cfg.orderConsumption = value
 }
 
 const readConfigConsumption = (row: EditableItem<BulkMaterialDto>, garmentSize: string) => {
   if (!row.item.isConsumptionSeparated) {
-    return row.item.consumption
+    return row.item.orderConsumption
   }
   if (!row.item.consumptions) {
     row.item.consumptions = []
@@ -423,11 +459,11 @@ const readConfigConsumption = (row: EditableItem<BulkMaterialDto>, garmentSize: 
   if (!cfg) {
     row.item.consumptions.push({
       garmentSize,
-      materialConsumption: undefined
+      orderConsumption: undefined
     })
-    return
+    return ''
   }
-  return cfg.materialConsumption || ''
+  return cfg.orderConsumption || ''
 }
 
 const getRowClass = ({row}: { row: EditableItem<BulkMaterialDto> }) => {

@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible" append-to-body width="80%" @close="handleClose" title="选择物料" >
+  <el-dialog v-model="visible" append-to-body width="80%" @close="handleClose" title="选择物料">
     <div class="p-2 size-full h-[680px] ">
       <app-grid-view :grid="materialGrid" pagination query-form-label-width="5em" show-query-form @query="queryMaterial">
         <template #form>
@@ -29,31 +29,30 @@
         <template #data>
           <el-table :data="materialGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip @row-click="handleSelectMaterial">
             <el-table-column label="ID" prop="id" width="60"/>
-            <el-table-column label="分类" min-width="120" prop="path"/>
-            <el-table-column label="供应商品号" min-width="130" prop="supplierMaterialNo"/>
-            <el-table-column label="我司品号" min-width="130" prop="internalMaterialNo"/>
-            <el-table-column :formatter="appGridFormatter.dict(SysDictionary.MaterialSource)" label="开发类型" prop="source" width="90"/>
-            <el-table-column label="供应商" prop="supplier.shortName" width="120"/>
-            <el-table-column v-slot="{row}" label="单位" prop="purchaseUnit" width="140">
+            <el-table-column label="供应商品号" prop="supplierMaterialNo"/>
+            <el-table-column label="我司品号" prop="internalMaterialNo"/>
+            <el-table-column label="开票品名" prop="invoiceName"/>
+            <el-table-column label="报关品名" prop="customsName"/>
+            <el-table-column label="供应商" prop="supplier.shortName"/>
+            <el-table-column label="规格" prop="specification"/>
+            <el-table-column label="颜色" prop="color"/>
+            <el-table-column label="成分" prop="composition"/>
+            <el-table-column label="单位" prop="purchaseUnit" v-slot="{row}">
               <div class="justify-center items-center space-x-1">
                 <span>1</span>
-                <app-dict-render :dictionary="bizDictionary.MaterialUnit" :value="row.purchaseUnit" plain/>
-                <span>=</span>
-                <span>{{ row.conversionRate }}</span>
-                <app-dict-render :dictionary="bizDictionary.MaterialUnit" :value="row.baseUnit" plain/>
+                <span>{{bizDictionary.MaterialUnit.findLabel(row.purchaseUnit)}}</span>
+                <span v-if="row.conversionRate!==1">=</span>
+                <span v-if="row.conversionRate!==1">{{ row.conversionRate }}</span>
+                <span v-if="row.conversionRate!==1">{{ bizDictionary.MaterialUnit.findLabel(row.baseUnit) }}</span>
               </div>
             </el-table-column>
-            <el-table-column v-slot="{row}" align="right" label="价格" width="80">
-              <span>{{ utils.formatter.number(row.purchasePrice, {digits: 2}) }}</span>
-              <span>{{ bizDictionary.Currency.findLabel(row.purchaseCurrency) }}</span>
-            </el-table-column>
-            <el-table-column label="规格" prop="specification" width="100"/>
-            <el-table-column label="成分" prop="composition"/>
-            <el-table-column label="颜色" prop="color" width="140"/>
-            <el-table-column v-slot="{row}" align="center" label="特价" width="80">
-              <app-tag v-if="row.specialPrice" type="warning">特价</app-tag>
-            </el-table-column>
-            <el-table-column label="物料编码" min-width="200" prop="code"/>
+            <el-table-column label="币种" prop="purchaseCurrency" align="center" :formatter="appGridFormatter.dict(bizDictionary.Currency)"/>
+            <el-table-column label="分类" prop="path"/>
+            <el-table-column label="登记来源" prop="source" :formatter="appGridFormatter.dict(SysDictionary.MaterialSource)"/>
+            <el-table-column label="宽度" prop="width"/>
+            <el-table-column label="重量" prop="weight" align="right"/>
+            <el-table-column label="物料编码" prop="code"/>
+            <el-table-column label="备注" prop="remark" show-overflow-tooltip/>
           </el-table>
         </template>
       </app-grid-view>
@@ -68,7 +67,6 @@ import {useDebounceFn} from "@vueuse/core";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import AppTag from "@/framework/component/AppTag.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
@@ -82,7 +80,6 @@ import MaterialStatus from "@/application/model/enums/MaterialStatus.ts";
 import materialTypeApi from "@/application/api/materialTypeApi.ts";
 import type MaterialTypeDto from "@/application/model/dto/MaterialTypeDto";
 import XEUtils from "xe-utils/ctor";
-import utils from "@/framework/util/Utils.ts";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 
 const props = defineProps<{

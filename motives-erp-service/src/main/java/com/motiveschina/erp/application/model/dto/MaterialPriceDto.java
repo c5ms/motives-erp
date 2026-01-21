@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.common.material.MaterialPriceStatus;
@@ -30,6 +31,15 @@ public class MaterialPriceDto {
     @Schema(description = "价格")
     private BigDecimal price;
 
+    @Schema(description = "特价")
+    private Boolean specialPrice;
+
+    @Schema(description = "客户独享标记")
+    private Boolean exclusive;
+
+    @Schema(description = "客户ID")
+    private Long customerId;
+
     @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialPriceStatus status;
 
@@ -44,5 +54,8 @@ public class MaterialPriceDto {
 
     @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo supplier;
+
+    @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CustomerVo customer;
 }
 

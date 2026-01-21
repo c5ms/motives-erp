@@ -10,12 +10,9 @@ import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
 import com.motiveschina.erp.domain.purchase.contract.PurchaseContract;
 import com.motiveschina.erp.domain.purchase.plan.*;
-import com.motiveschina.erp.domain.shared.utils.DomainUtils;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.builder.EqualsBuilder;
-import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -239,8 +236,7 @@ public class MaterialPlanManager {
             }
 
             var materialConsumption = actuallyMaterial.consumption();
-            var materialLossRate = actuallyMaterial.lossRate();
-            var demandQty = DomainUtils.calculateDemandQuantity(orderQuantity, materialConsumption, materialLossRate);
+            var demandQty = materialConsumption.multiply(BigDecimal.valueOf(orderQuantity));
             if (demandQty.compareTo(BigDecimal.ZERO) <= 0) {
                 return null;
             }
@@ -248,7 +244,7 @@ public class MaterialPlanManager {
             return MaterialPlanItem
                 .create(actuallyMaterial.material(), demandQty)
                 .setBulkOrderItemId(bulkOrderItem.getId())
-                .setConsumptionAndLoss(materialConsumption, materialLossRate);
+                .setConsumption(materialConsumption);
         });
     }
 
@@ -265,15 +261,18 @@ public class MaterialPlanManager {
             if (materialId.isEmpty()) {
                 return Optional.empty();
             }
-            material = materialRepository.findById(materialId.get()).orElse(null);
+            material = materialRepository.require(materialId.get());
         } else {
             material = bulkMaterial.getMaterial();
         }
 
-        var materialConsumption = bulkMaterial.getConsumptionBy(bulkOrderItem.getSize());
-        var materialLossRate = bulkMaterial.getLossRate() != null ? bulkMaterial.getLossRate() : BigDecimal.ZERO;
+        if (material == null){
+            return Optional.empty();
+        }
 
-        var actuallyMaterial = new ActuallyMaterial(material, materialConsumption, materialLossRate);
+        var materialConsumption = bulkMaterial.getConsumptionBy(bulkOrderItem.getSize());
+
+        var actuallyMaterial = new ActuallyMaterial(material, materialConsumption);
         return Optional.of(actuallyMaterial);
     }
 
@@ -302,7 +301,7 @@ public class MaterialPlanManager {
         }
     }
 
-    public record ActuallyMaterial(Material material, BigDecimal consumption, BigDecimal lossRate) {
+    public record ActuallyMaterial(Material material, BigDecimal consumption) {
 
     }
 

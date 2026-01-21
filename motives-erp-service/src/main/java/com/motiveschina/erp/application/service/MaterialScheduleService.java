@@ -3,6 +3,9 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.dto.MaterialScheduleDto;
 import com.motiveschina.erp.application.model.query.MaterialScheduleQuery;
 import com.motiveschina.erp.application.service.manager.MaterialPlanManager;
+import com.motiveschina.erp.domain.common.material.MaterialPrice;
+import com.motiveschina.erp.domain.common.material.MaterialPriceRepository;
+import com.motiveschina.erp.domain.common.material.MaterialPriceStatus;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.purchase.plan.*;
@@ -25,6 +28,7 @@ public class MaterialScheduleService {
     private final MaterialPlanManager materialPlanManager;
     private final FactoryRepository factoryRepository;
     private final MaterialRepository materialRepository;
+    private final MaterialPriceRepository materialPriceRepository;
 
     @Transactional(readOnly = true)
     public Page<MaterialSchedule> query(MaterialScheduleQuery query, Pageable pageable) {
@@ -46,10 +50,16 @@ public class MaterialScheduleService {
 
         var material = materialRepository.require(dto.getMaterialId());
 
+        MaterialPrice materialPrice = null;
+        if (dto.getMaterialPriceId() != null) {
+            materialPrice = materialPriceRepository.require(dto.getMaterialPriceId());
+            AssertionUtils.must(materialPrice.getMaterial().hasTheSameId( material), "物料价格与所选物料不匹配");
+        }
+
         var schedule = Optional.ofNullable(dto.getId())
             .flatMap(materialScheduleRepository::findById)
             .orElseGet(() -> MaterialSchedule.create(plan, dto.getDeliveryDate()))
-            .setMaterial(material)
+            .setMaterial(material, materialPrice)
             .setRemark(dto.getRemark())
             .setScheduleQty(dto.getScheduleQty());
 

@@ -16,7 +16,6 @@ export default interface MaterialDto {
   source?: string;
   customerId?: number;
   purchaseUnit?: string;
-  purchasePrice?: string;
   purchaseCurrency?: string;
   baseUnit?: string;
   invoiceName?: string;
@@ -28,7 +27,6 @@ export default interface MaterialDto {
   conversionRate?: number;
   remark?: string;
   color?: string;
-  specialPrice?: boolean;
   status?: string;
   supplier?: SupplierVo;
   customer?: CustomerVo;

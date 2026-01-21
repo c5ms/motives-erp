@@ -65,9 +65,6 @@ public class MaterialDto {
     @Schema(description = "采购币种")
     private String purchaseCurrency;
 
-    @Schema(description = "采购价格",accessMode = Schema.AccessMode.READ_ONLY)
-    private BigDecimal purchasePrice;
-
     @Size(max = 50, message = "基本单位长度不能超过50个字符")
     @Schema(description = "基本单位")
     private String baseUnit;
@@ -105,9 +102,6 @@ public class MaterialDto {
     @Size(max = 100, message = "颜色长度不能超过100个字符")
     @Schema(description = "颜色")
     private String color;
-
-    @Schema(description = "特价")
-    private Boolean specialPrice;
 
     @Schema(description = "状态")
     private MaterialStatus status;

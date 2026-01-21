@@ -27,15 +27,15 @@
         <el-table :data="thirdCompanyGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column :formatter="appGridFormatter.link(handleEditThirdCompany)" label="公司名称" prop="name" width="200"/>
           <el-table-column label="简称" prop="shortName" width="150"/>
-          <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Country)" label="国家" prop="country" width="100"/>
+          <el-table-column label="国家" prop="country" width="100" :formatter="appGridFormatter.dict(bizDictionary.Country)"/>
           <el-table-column label="地区" prop="region" width="100"/>
           <el-table-column label="法人代表" prop="legalRepresentative" width="120"/>
           <el-table-column label="统一信用代码" prop="unifiedCode" width="150"/>
           <el-table-column label="地址" prop="address" width="auto"/>
           <el-table-column label="电话" prop="phone" width="120"/>
-          <el-table-column label="备注" min-width="200" prop="remark" show-overflow-tooltip/>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.PartnerStatus)" align="center" fixed="right" label="状态" prop="status" width="90"></el-table-column>
-          <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="130">
+          <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
+          <el-table-column label="状态" prop="status" align="center" fixed="right" width="90" :formatter="appGridFormatter.dict(SysDictionary.PartnerStatus)"></el-table-column>
+          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
             <el-button-group>
               <el-button v-if="ThirdCompanyService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)"></el-button>
               <el-button v-if="ThirdCompanyService.canEnable(row)" :icon="CheckOne" @click="handleEnable(row)"></el-button>

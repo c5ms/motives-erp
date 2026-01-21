@@ -37,14 +37,14 @@
 
       <template #data>
         <el-table height="100%" highlight-current-row :data="inventoryGrid.rows" border row-key="id">
-          <el-table-column align="center" label="ID" prop="id" width="60"/>
-          <el-table-column label="库存状态" width="100" v-slot="{row}">
+          <el-table-column label="ID" prop="id" align="center" width="60"/>
+          <el-table-column label="库存状态" v-slot="{row}" width="100">
             <app-dict-render :dictionary="SysDictionary.InventoryStatus" :value="row.status"/>
           </el-table-column>
-          <el-table-column label="库存来源" width="100" v-slot="{row}">
+          <el-table-column label="库存来源" v-slot="{row}" width="100">
             <app-dict-render :dictionary="SysDictionary.InventorySource" :value="row.source"/>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="供应商" min-width="150">
+          <el-table-column label="供应商" v-slot="{row}" min-width="150">
             <supplier-cell v-if="row.supplier" :supplier="row.supplier"/>
           </el-table-column>
           <el-table-column v-slot="{row}" label="位置" min-width="150">

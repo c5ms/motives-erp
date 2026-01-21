@@ -53,6 +53,8 @@ public class BulkBudgetConverter {
             .remark(budget.getRemark())
             .fabricFee(budget.getFabricFee())
             .accessoryFee(budget.getAccessoryFee())
+            .exchangeRate(budget.getExchangeRate())
+            .taxRate(budget.getTaxRate())
             .createAt(budget.getCreateAt())
             .updateAt(budget.getUpdateAt())
             .build();

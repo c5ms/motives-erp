@@ -40,7 +40,7 @@
           </div>
         </div>
       </el-table-column>
-      <el-table-column v-slot="{row}" label="到料" width="200">
+      <el-table-column v-slot="{row}" label="到料" width="220">
         <div class="rich-cell-box">
           <div class="flex items-center space-x-1 justify-between">
             <progress-line :total="row.scheduleQty || 0" :value="row.receivedQty || 0" warning-if-overflow/>
@@ -96,7 +96,7 @@ import utils from "@/framework/util/Utils.ts";
 import MaterialScheduleStatus from "@/application/model/enums/MaterialScheduleStatus.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
-import MaterialScheduleEditor from "@/application/view/domain/material/MaterialScheduleEditor.vue";
+import MaterialScheduleEditor from "@/application/view/domain/purchase/MaterialScheduleEditor.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import PurchaseContractCell from "@/application/view/support/cell/PurchaseContractCell.vue";

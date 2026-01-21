@@ -28,11 +28,8 @@ public class MaterialPlanItemDto {
     @Schema(description = "需求数量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal demandQty;
 
-    @Schema(description = "物料单用量", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "订料单耗", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal materialConsumption;
-
-    @Schema(description = "物料损耗率", accessMode = Schema.AccessMode.READ_ONLY)
-    private BigDecimal materialLossRate;
 
     @Schema(description = "大货订单ID")
     private Long bulkOrderId;

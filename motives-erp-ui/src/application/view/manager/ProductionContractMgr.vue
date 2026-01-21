@@ -37,13 +37,13 @@
           <el-table-column v-slot="{row}" align="right" label="总金额" prop="totalAmount" width="120">
             <span>{{ row.totalAmountWithTax != null ? formatMoney(row.totalAmountWithTax, row.paymentCurrency) : (row.totalAmount != null ? formatMoney(row.totalAmount, row.paymentCurrency) : '-') }}</span>
           </el-table-column>
-          <el-table-column :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)" align="center" label="付款方式" prop="paymentMethod" width="100"/>
-          <el-table-column :formatter="appGridFormatter.dict(BizDictionary.Currency)" align="center" label="付款币种" prop="paymentCurrency" width="100"/>
+          <el-table-column label="付款方式" prop="paymentMethod" align="center" width="100" :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)"/>
+          <el-table-column label="付款币种" prop="paymentCurrency" align="center" width="100" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
           <el-table-column label="收款工厂" prop="receivingFactory.name" width="120"/>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.ProductionContractStatus)" align="center" label="状态" prop="status" width="100"/>
-          <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="创建时间" prop="createAt" width="160"/>
-          <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="更新时间" prop="updateAt" width="160"/>
-          <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="160">
+          <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.ProductionContractStatus)"/>
+          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="160">
             <el-button-group>
               <el-button :icon="Copy" type="primary" @click="handleCopyContract(row)"/>
               <el-button :disabled="!ProductionContractService.canDelete(row)" :icon="Delete" type="danger" @click="handleDeleteContract(row)"/>

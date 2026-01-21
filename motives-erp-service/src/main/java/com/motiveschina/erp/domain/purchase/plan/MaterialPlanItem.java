@@ -39,9 +39,6 @@ public class MaterialPlanItem {
     @Column(name = "demand_qty",  precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal demandQty = BigDecimal.ZERO;
 
-    @Column(name = "material_loss_rate")
-    private BigDecimal materialLossRate;
-
     @Column(name = "material_consumption")
     private BigDecimal materialConsumption;
 
@@ -69,9 +66,8 @@ public class MaterialPlanItem {
         return item;
     }
 
-    public MaterialPlanItem setConsumptionAndLoss(BigDecimal consumption, BigDecimal lossRate) {
+    public MaterialPlanItem setConsumption(BigDecimal consumption) {
         this.materialConsumption = consumption;
-        this.materialLossRate = lossRate;
         return this;
     }
 

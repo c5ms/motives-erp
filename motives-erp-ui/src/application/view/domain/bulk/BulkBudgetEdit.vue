@@ -38,6 +38,22 @@
               <el-form-item label="辅料费" prop="accessoryFee">
                 <span>{{ budgetDetail.data.accessoryFee != null ? budgetDetail.data.accessoryFee.toFixed(2) : '-' }}</span>
               </el-form-item>
+              <el-form-item label="美元汇率" prop="exchangeRate">
+                <el-input v-if="budgetDetail.isEditing"
+                          type="number"
+                                 v-model="budgetDetail.data.exchangeRate"
+                                 :precision="8"
+                                 class="w-full"/>
+                <span v-if="!budgetDetail.isEditing">{{ budgetDetail.data.exchangeRate != null ? budgetDetail.data.exchangeRate.toFixed(2) : '-' }}</span>
+              </el-form-item>
+              <el-form-item label="税率" prop="taxRate">
+                <el-input v-if="budgetDetail.isEditing"
+                                 type="number"
+                                 v-model="budgetDetail.data.taxRate"
+                                 :precision="8"
+                                 class="w-full"/>
+                <span v-if="!budgetDetail.isEditing">{{ budgetDetail.data.taxRate != null ? budgetDetail.data.taxRate.toFixed(2) : '-' }}</span>
+              </el-form-item>
             </div>
             <el-form-item class="col-span-4" label="备注" prop="remark">
               <el-input v-if="budgetDetail.isEditing" v-model.trim="budgetDetail.data.remark" :rows="3" clearable maxlength="500" type="textarea"/>

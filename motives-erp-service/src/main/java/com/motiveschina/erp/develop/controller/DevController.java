@@ -312,7 +312,6 @@ public class DevController {
         material.setRemark(getText(item, "采购备注"));
         material.setColor(getText(item, "颜色"));
         material.setSource(Strings.CS.equals(getText(item, "原始类别"),"自主采购")?MaterialSource.SELF:MaterialSource.CUSTOMER);
-        material.setSpecialPrice(specialPrice);
         material.setStatus("否".equals(getText(item, "是否停用")) ? MaterialStatus.DISABLED : MaterialStatus.ENABLED);
 
         material.setSchemaVersion(Material.SCHEMA_V_1_0);
@@ -322,7 +321,6 @@ public class DevController {
         BigDecimal price = null;
         if (StringUtils.isNotBlank(purchasePriceText)) {
             price = parseDecimal(purchasePriceText, null);
-            material.setPurchasePrice(price);
         }
 
         return new MaterialData(material, price);

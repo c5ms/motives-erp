@@ -30,10 +30,6 @@ public class MaterialScheduleVo {
     @Schema(description = "供应商ID")
     private Long supplierId;
 
-    @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private CustomerVo customer;
-
-
     @Schema(description = "交期")
     private LocalDate deliveryDate;
 
@@ -57,9 +53,6 @@ public class MaterialScheduleVo {
 
     @Schema(description = "合同ID")
     private Long contractId;
-
-    @Schema(description = "合同信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private PurchaseContractVo contract;
 
     @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialScheduleStatus status;

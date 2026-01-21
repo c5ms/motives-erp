@@ -40,6 +40,9 @@ public class MaterialScheduleDto {
     @Schema(description = "物料ID")
     private Long materialId;
 
+    @Schema(description = "物料价格ID")
+    private Long materialPriceId;
+
     @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo supplier;
 

@@ -23,8 +23,8 @@
 
       <template #data>
         <el-table :data="userGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column align="right" label="ID" prop="id" width="60"/>
-          <el-table-column v-slot="{row}" align="center" label="头像" width="80">
+              <el-table-column label="ID" prop="id" align="right" width="60"/>
+              <el-table-column label="头像" v-slot="{row}" align="center" width="80">
             <el-avatar v-if="row.avatar" :size="40" :src="row.avatar">
               <template #error>
                 <div class="flex items-center justify-center w-full h-full bg-gray-200">
@@ -36,14 +36,14 @@
               <span class="text-gray-500">{{ row.name?.charAt(0) || '?' }}</span>
             </el-avatar>
           </el-table-column>
-          <el-table-column align="left" label="用户ID" prop="userId" width="150"/>
-          <el-table-column :formatter="appGridFormatter.link(handleEdit)" align="left" label="姓名" prop="name" width="100"/>
-          <el-table-column align="left" label="工号" prop="jobNumber" width="150"/>
-          <el-table-column align="left" label="邮箱" prop="email" width="180"/>
-          <el-table-column align="left" label="手机" prop="mobile" width="120"/>
-          <el-table-column align="left" label="部门" prop="departmentName" width="160"/>
-          <el-table-column align="left" label="职位" prop="position" width="140"/>
-          <el-table-column v-slot="{row}" align="center" label="状态" width="80">
+          <el-table-column label="用户ID" prop="userId" align="left" width="150"/>
+          <el-table-column label="姓名" prop="name" align="left" width="100" :formatter="appGridFormatter.link(handleEdit)"/>
+          <el-table-column label="工号" prop="jobNumber" align="left" width="150"/>
+          <el-table-column label="邮箱" prop="email" align="left" width="180"/>
+          <el-table-column label="手机" prop="mobile" align="left" width="120"/>
+          <el-table-column label="部门" prop="departmentName" align="left" width="160"/>
+          <el-table-column label="职位" prop="position" align="left" width="140"/>
+          <el-table-column label="状态" v-slot="{row}" align="center" width="80">
             <app-tag v-if="row.active" type="success">启用</app-tag>
             <app-tag v-else type="warning">禁用</app-tag>
           </el-table-column>

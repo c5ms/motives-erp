@@ -1,6 +1,7 @@
 package com.motiveschina.erp.domain.purchase.contract;
 
 import com.motiveschina.erp.domain.common.material.Material;
+import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Factory;
 import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.purchase.plan.MaterialSchedule;
@@ -45,6 +46,9 @@ public class PurchaseContractEntry extends AbstractDomainRoot {
     @Column(name = "bulk_order_id")
     private Long bulkOrderId;
 
+    @Column(name = "preparation_id")
+    private Long preparationId;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "receive_factory_id")
     private Factory receiveFactory;
@@ -62,6 +66,7 @@ public class PurchaseContractEntry extends AbstractDomainRoot {
         entry.setSupplier(schedule.getSupplier());
         entry.setUnitPrice(schedule.getUnitPrice());
         entry.setBulkOrderId(schedule.getBulkOrderId());
+        entry.setPreparationId(schedule.getPreparationId());
         entry.setQuantity(schedule.getScheduleQty() != null ? schedule.getScheduleQty() : BigDecimal.ZERO);
         entry.setReceiveFactory(schedule.getReceiveFactory());
         entry.setDeliveryDate(schedule.getDeliveryDate());
@@ -75,6 +80,7 @@ public class PurchaseContractEntry extends AbstractDomainRoot {
     public String key() {
         return String.join("-", Arrays.asList(
             String.valueOf(this.bulkOrderId),
+            String.valueOf(this.preparationId),
             String.valueOf(this.material != null ? this.material.getId() : ""),
             String.valueOf(this.supplier != null ? this.supplier.getId() : ""),
             String.valueOf(this.receiveFactory != null ? this.receiveFactory.getId() : ""),

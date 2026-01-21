@@ -37,29 +37,29 @@
           <el-table-column label="预算" prop="budgetStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.BulkOrderBudgetStatus)"/>
           <el-table-column label="生产" prop="scheduleStatus" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.BulkOrderScheduleStatus)"/>
           <el-table-column label="客户" prop="customer.shortName" width="120"/>
-          <el-table-column label="客户单号" prop="customerOrderNo" width="140" v-slot="{row}">
+          <el-table-column label="客户单号" prop="customerOrderNo" v-slot="{row}" width="140">
             <span>{{ row.customerOrderNo + '' + (row.customerOrderItemNo ? '-' + row.customerOrderItemNo : '') }} </span>
           </el-table-column>
           <el-table-column label="款号" prop="styleNo" width="100"/>
           <el-table-column label="品名" prop="productName" width="100"/>
           <el-table-column label="主面料" prop="mainFabric" width="150"/>
           <el-table-column label="件数" prop="totalQuantity" align="right" width="60" :formatter="appGridFormatter.number()"/>
-          <el-table-column label="成交单价" prop="unitPrice" align="right" width="100" v-slot="{row}">
+          <el-table-column label="成交单价" prop="unitPrice" v-slot="{row}" align="right" width="100">
             <span>{{ Utils.formatter.money(row.unitPrice, {currency: row.currency}) }}</span>
           </el-table-column>
-          <el-table-column label="报价成本" prop="quotationCost" align="right" width="100" v-slot="{row}">
+          <el-table-column label="报价成本" prop="quotationCost" v-slot="{row}" align="right" width="100">
             <span v-if="row.quotationCost != null">{{ Utils.formatter.money(row.quotationCost, {currency: row.currency}) }}</span>
             <span v-else class="text-gray-400">-</span>
           </el-table-column>
-          <el-table-column label="报价GP" prop="quotationGp" align="right" width="80" v-slot="{row}">
+          <el-table-column label="报价GP" prop="quotationGp" v-slot="{row}" align="right" width="80">
             <span v-if="row.quotationGp != null">{{ Utils.formatter.number(row.quotationGp, {digits: 2}) }}%</span>
             <span v-else class="text-gray-400">-</span>
           </el-table-column>
-          <el-table-column label="预算成本" prop="budgetCost" align="right" width="100" v-slot="{row}">
+          <el-table-column label="预算成本" prop="budgetCost" v-slot="{row}" align="right" width="100">
             <span v-if="row.budgetCost != null">{{ Utils.formatter.money(row.budgetCost, {currency: row.currency}) }}</span>
             <span v-else class="text-gray-400">-</span>
           </el-table-column>
-          <el-table-column label="预算GP" prop="budgetGp" align="right" width="80" v-slot="{row}">
+          <el-table-column label="预算GP" prop="budgetGp" v-slot="{row}" align="right" width="80">
             <span v-if="row.budgetGp != null">{{ Utils.formatter.number(row.budgetGp, {digits: 2}) }}%</span>
             <span v-else class="text-gray-400">-</span>
           </el-table-column>

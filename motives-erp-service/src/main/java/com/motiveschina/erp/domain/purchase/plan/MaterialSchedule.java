@@ -2,6 +2,7 @@ package com.motiveschina.erp.domain.purchase.plan;
 
 import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.domain.common.material.MaterialPrice;
 import com.motiveschina.erp.domain.common.material.MaterialSource;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Factory;
@@ -65,6 +66,10 @@ public class MaterialSchedule extends AbstractDomainRoot {
     @Column(name = "currency", length = 20)
     private String currency;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "material_price_id")
+    private MaterialPrice materialPrice;
+
     @Column(name = "unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal unitPrice= BigDecimal.ZERO;
 
@@ -120,13 +125,14 @@ public class MaterialSchedule extends AbstractDomainRoot {
         return schedule;
     }
 
-    public MaterialSchedule setMaterial(Material material) {
+    public MaterialSchedule setMaterial(Material material, MaterialPrice price) {
         this.material = material;
+        this.materialPrice = price;
+        this.unitPrice = price != null ? price.getPrice() : BigDecimal.ZERO;
         this.supplier = material.getSupplier();
         this.materialCategory = material.getCategory();
         this.materialSource = material.getSource();
         this.currency = material.getPurchaseCurrency();
-        this.unitPrice = material.getPurchasePrice();
         this.tidy();
         return this;
     }

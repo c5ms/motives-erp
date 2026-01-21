@@ -43,10 +43,10 @@
             </div>
           </el-table-column>
           <el-table-column label="ID" prop="id" width="60"/>
-          <el-table-column v-slot="{row}" label="订单编号" prop="bulkOrder.no" width="120">
+          <el-table-column label="订单编号" prop="bulkOrder.no" v-slot="{row}" width="120">
             <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="客户订单号" prop="bulkOrder.customerOrderNo" width="150">
+          <el-table-column label="客户订单号" prop="bulkOrder.customerOrderNo" v-slot="{row}" width="150">
             <span>{{ row.bulkOrder?.customerOrderNo }}{{ row.bulkOrder?.customerOrderItemNo ? '-' + row.bulkOrder.customerOrderItemNo : '' }}</span>
           </el-table-column>
           <el-table-column label="客户" prop="customer.shortName" width="120"/>

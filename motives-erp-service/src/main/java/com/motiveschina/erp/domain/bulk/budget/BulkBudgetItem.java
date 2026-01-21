@@ -11,7 +11,6 @@ import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.Objects;
 
 @Table(name = "bulk_budget_item")
 @Entity
@@ -28,6 +27,13 @@ public class BulkBudgetItem extends AbstractDomainRoot {
     @JoinColumn(name = "bulk_order_id", nullable = false)
     private BulkOrder bulkOrder;
 
+    @Column(name = "gp", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal gp = BigDecimal.ZERO;
+
+    // 单件利润
+    @Column(name = "unit_profit", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal unitProfit = BigDecimal.ZERO;
+
     @Column(name = "processing_fee", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal processingFee = BigDecimal.ZERO;
 
@@ -43,9 +49,6 @@ public class BulkBudgetItem extends AbstractDomainRoot {
     @Column(name = "total_fee", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalFee = BigDecimal.ZERO;
 
-    @Column(name = "gp", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal gp = BigDecimal.ZERO;
-
     @Column(name = "unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal unitPrice = BigDecimal.ZERO;
 
@@ -55,31 +58,47 @@ public class BulkBudgetItem extends AbstractDomainRoot {
     @Column(name = "accessory_fee", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal accessoryFee = BigDecimal.ZERO;
 
-    public void calculate() {
+    // FOB成本（面料+辅料+加工）
+    @Column(name = "fob_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal fobCost = BigDecimal.ZERO;
+
+    // 佣金
+    @Column(name = "commission", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal commission = BigDecimal.ZERO;
+
+    // 税金
+    @Column(name = "tax", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal tax = BigDecimal.ZERO;
+
+    public void tidy() {
+        // 计算FOB成本（面料+辅料+加工）
+        this.fobCost = NumberUtil.add(
+            this.fabricFee != null ? this.fabricFee : BigDecimal.ZERO,
+            this.accessoryFee != null ? this.accessoryFee : BigDecimal.ZERO,
+            this.processingFee != null ? this.processingFee : BigDecimal.ZERO
+        );
+
+        // 计算总成本（包含佣金和税金）
         this.totalFee = NumberUtil.add(
             this.fabricFee != null ? this.fabricFee : BigDecimal.ZERO,
             this.accessoryFee != null ? this.accessoryFee : BigDecimal.ZERO,
             this.processingFee != null ? this.processingFee : BigDecimal.ZERO,
             this.shippingFee != null ? this.shippingFee : BigDecimal.ZERO,
             this.managementFee != null ? this.managementFee : BigDecimal.ZERO,
-            this.otherFee != null ? this.otherFee : BigDecimal.ZERO
+            this.otherFee != null ? this.otherFee : BigDecimal.ZERO,
+            this.commission != null ? this.commission : BigDecimal.ZERO,
+            this.tax != null ? this.tax : BigDecimal.ZERO
         );
 
+        // 计算单件利润（单价-总成本）
         if (this.unitPrice != null && NumberUtil.isGreater(this.unitPrice, BigDecimal.ZERO)) {
+            this.unitProfit = this.unitPrice.subtract(this.totalFee);
             var subtract = this.unitPrice.subtract(this.totalFee);
             this.gp = subtract.divide(this.unitPrice, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(100));
         } else {
+            this.unitProfit = BigDecimal.ZERO;
             this.gp = BigDecimal.ZERO;
         }
     }
 
-    public boolean isEffective() {
-        return !Objects.equals(this.totalFee, BigDecimal.ZERO) &&
-               !Objects.equals(this.gp, BigDecimal.ZERO) &&
-               !Objects.equals(this.processingFee, BigDecimal.ZERO) &&
-               !Objects.equals(this.shippingFee, BigDecimal.ZERO) &&
-               !Objects.equals(this.managementFee, BigDecimal.ZERO) &&
-               !Objects.equals(this.otherFee, BigDecimal.ZERO) &&
-               !Objects.equals(this.unitPrice, BigDecimal.ZERO);
-    }
 }

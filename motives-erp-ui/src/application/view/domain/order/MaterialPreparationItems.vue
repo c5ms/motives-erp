@@ -14,24 +14,24 @@
               :row-class-name="getRowClass"
               border
               cell-class-name="rich-cell"
-
               empty-text="暂无明细"
               @row-dblclick="(row:EditableItem<MaterialPreparationItemDto>)=>{ handleStartEdit(row)}">
       <el-table-column v-slot="{row}" :formatter="appGridFormatter.onEmpty('新')" fixed="left" label="#" prop="item.id" width="60">
         <span>{{ row.item.id }}</span>
       </el-table-column>
-      <el-table-column v-slot="{row}" fixed="left" label="物料" min-width="250">
+      <el-table-column v-slot="{row}" fixed="left" label="物料" min-width="320">
         <material-cell v-model:material="row.item.material"
                        v-model:materialId="row.item.materialId"
                        :editable="row.isEditing && MaterialPreparationService.canEdit(preparation)"
                        :filterCategory="preparation.category"
-                       :useQuickSelect="row.isEditing && MaterialPreparationService.canEdit(preparation)"
                        border
+                       :columns="4"
                        show-main
-                       @select="(mat: MaterialDto)=>handleSelectMat(row, mat)"/>
+                       show-others
+                       @select="(mat: MaterialDto|null)=>handleSelectMat(row, mat!)"/>
       </el-table-column>
       <el-table-column v-slot="{row}" label="供应商" min-width="200">
-        <supplier-cell :supplier="row.item.supplier"/>
+        <supplier-cell :supplier="row.item.supplier" border/>
       </el-table-column>
       <el-table-column v-slot="{row}" label="数量" width="150">
         <rich-cell-editor v-model="row.item.quantity"

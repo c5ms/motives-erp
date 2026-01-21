@@ -33,6 +33,7 @@ public class PurchaseContractEntryConverter {
         var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
         var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
         var factoryConverter = SpringUtil.getBean(FactoryConverter.class);
+        var materialPreparationConverter = SpringUtil.getBean(MaterialPreparationConverter.class);
 
         return PurchaseContractEntryDto.builder()
             .id(entry.getId())
@@ -49,6 +50,8 @@ public class PurchaseContractEntryConverter {
             .taxAmount(entry.getAmount() != null ? entry.getAmount().getTaxAmount() : null)
             .bulkOrderId(entry.getBulkOrderId())
             .bulkOrder(entry.getBulkOrderId() != null ? bulkOrderConverter.toVo(entry.getBulkOrderId()).orElse(null) : null)
+            .preparationId(entry.getPreparationId())
+            .preparation(materialPreparationConverter.toVo(entry.getPreparationId()).orElse(null))
             .receiveFactory(entry.getReceiveFactory() != null ? factoryConverter.toVo(entry.getReceiveFactory().getId()).orElse(null) : null)
             .deliveryDate(entry.getDeliveryDate())
             .build();

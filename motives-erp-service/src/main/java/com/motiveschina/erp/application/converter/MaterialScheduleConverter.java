@@ -54,6 +54,8 @@ public class MaterialScheduleConverter {
             .bulkOrderId(schedule.getBulkOrderId())
             .supplierId(schedule.getSupplier() != null ? schedule.getSupplier().getId() : null)
             .supplier(supplierConverter.toVo(schedule.getSupplier() != null ? schedule.getSupplier().getId() : null).orElse(null))
+            .materialId(schedule.getMaterial() != null ? schedule.getMaterial().getId() : null)
+            .materialPriceId(schedule.getMaterialPrice() != null ? schedule.getMaterialPrice().getId() : null)
             .material(materialConverter.toVo(schedule.getMaterial() != null ? schedule.getMaterial().getId() : null).orElse(null))
             .bulkOrder(bulkOrderConverter.toVo(schedule.getBulkOrderId()).orElse(null))
             .preparation(schedule.getPlan() != null && schedule.getPlan().getPreparationId() != null
@@ -94,7 +96,7 @@ public class MaterialScheduleConverter {
                     .id(c.getId())
                     .no(c.getNo())
                     .status(c.getStatus())
-                    .totalAmountWithTax(c.getAmount() != null ? c.getAmount().getTotalAmountWithTax() : null)
+                    .totalAmountWithTax(c.getAmount().getTotalAmountWithTax())
                     .build())
                 .orElse(null)
             : null;
@@ -104,7 +106,6 @@ public class MaterialScheduleConverter {
             .planId(schedule.getPlan() != null ? schedule.getPlan().getId() : null)
             .bulkOrderId(schedule.getBulkOrderId())
             .supplierId(schedule.getSupplier() != null ? schedule.getSupplier().getId() : null)
-            .customer(customerConverter.toVo(schedule.getCustomer() != null ? schedule.getCustomer().getId() : null).orElse(null))
             .scheduleQty(schedule.getScheduleQty())
             .effectiveQty(schedule.getEffectiveQty())
             .receivedQty(schedule.getReceivedQty())
@@ -113,7 +114,6 @@ public class MaterialScheduleConverter {
             .unitPrice(schedule.getUnitPrice())
             .totalAmount(schedule.getTotalAmount())
             .contractId(schedule.getContractId())
-            .contract(contract)
             .status(schedule.getStatus())
             .purpose(schedule.getPurpose())
             .remark(schedule.getRemark())

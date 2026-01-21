@@ -15,4 +15,8 @@ export default interface BulkBudgetItemDto {
   unitPrice?: number;
   totalFee?: number;
   gp?: number;
+  fobCost?: number;
+  commission?: number;
+  tax?: number;
+  unitProfit?: number;
 }

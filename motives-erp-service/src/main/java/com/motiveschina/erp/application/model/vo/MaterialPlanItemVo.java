@@ -31,9 +31,7 @@ public class MaterialPlanItemVo {
     @Schema(description = "待获取数量")
     private BigDecimal pendingQty;
 
-    @Schema(description = "物料单用量")
+    @Schema(description = "物料单耗")
     private BigDecimal materialConsumption;
 
-    @Schema(description = "物料损耗率")
-    private BigDecimal materialLossRate;
 }

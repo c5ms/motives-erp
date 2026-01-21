@@ -1,18 +1,16 @@
 package com.motiveschina.erp.domain.bulk.budget;
 
-import com.google.common.collect.Lists;
+import com.motiveschina.erp.application.config.SystemConstants;
 import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.jpa.LongListConverter;
 import jakarta.persistence.*;
-import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
-import java.util.List;
+import java.math.RoundingMode;
 
 @Entity
 @Table(name = "bulk_budget_material")
@@ -20,144 +18,127 @@ import java.util.List;
 @Setter
 public class BulkBudgetMaterial extends AbstractDomainRoot {
 
+    // 物料分类
     @Enumerated(EnumType.STRING)
     @Column(name = "category", nullable = false)
     private MaterialCategory category;
 
+    // 预算单
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "budget_id", nullable = false)
     private BulkBudget budget;
 
-    @Column(name = "style_no")
-    private String styleNo;
-
+    // 部位
     @Column(name = "part")
     private String part;
 
+    // 物料
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_id")
     private Material material;
 
-    /**
-     * 物料分类
-     */
-    @Column(name = "type")
-    private String type;
-
-    /**
-     * 物料描述
-     */
+    // 用料名称
     @Column(name = "name", length = 200)
     private String name;
 
+    // 备注
     @Column(name = "remark", length = 500)
     private String remark;
 
-    /**
-     * 单耗（每个订单单位需要的物料数量）
-     */
+    // 单耗（每个订单单位需要的物料数量）
     @Column(name = "consumption", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal consumption;
 
-    /**
-     * 损耗(%)
-     */
-    @Column(name = "loss_rate", precision = 5, scale = 2)
-    private BigDecimal lossRate;
+    // 物料品号
+    @Column(name = "material_code", length = 200)
+    private String materialCode;
 
-    /**
-     * 单价（物料的单价，默认从物料获取，可以修改）
-     */
-    @Column(name = "unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal unitPrice;
+    // 物料名称
+    @Column(name = "material_name", length = 200)
+    private String materialName;
 
-    /**
-     * 适用订单ID列表（JSON格式存储）
-     */
-    @Convert(converter = LongListConverter.class)
-    @Column(name = "order_ids", columnDefinition = "JSON")
-    private List<Long> orderIds = Lists.newArrayList();
+    // 物料颜色
+    @Column(name = "material_color", length = 100)
+    private String materialColor;
 
-    /**
-     * 预算金额（根据单耗、单价和适用订单数量计算得出）
-     */
-    @Column(name = "amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal amount = BigDecimal.ZERO;
+    // 物料规格
+    @Column(name = "material_specification", length = 200)
+    private String materialSpecification;
+
+    // 使用单位（业务字典）
+    @Column(name = "use_unit", length = 50)
+    private String useUnit;
+
+    // 转换比率
+    @Column(name = "conversion_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal conversionRate = BigDecimal.ONE;
+
+    // 采购单价
+    @Column(name = "purchase_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal purchasePrice;
+
+    // 采购币种
+    @Column(name = "purchase_currency", length = 20)
+    private String purchaseCurrency;
+
+    // 去税金额
+    @Column(name = "amount_excluding_tax", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal amountExcludingTax;
+
+    // 含税金额
+    @Column(name = "amount_including_tax", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal amountIncludingTax;
+
+    // 美元去税金额
+    @Column(name = "usd_amount_excluding_tax", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal usdAmountExcludingTax;
+
+    // 美元含税金额
+    @Column(name = "usd_amount_including_tax", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal usdAmountIncludingTax;
+
+    // 税率
+    @Column(name = "tax_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal taxRate;
+
+    // 汇率
+    @Column(name = "exchange_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal exchangeRate;
 
     public void tidy() {
-        // 计算amount：单耗 * 单价 = 件成本
-        if (getConsumption() == null || getUnitPrice() == null) {
-            setAmount(BigDecimal.ZERO);
-        } else {
-            // 计算amount（考虑损耗率）
-            var consumption = getConsumption();
-            setAmount(consumption.multiply(getUnitPrice()));
-        }
-    }
+        setExchangeRate(budget.getExchangeRate());
+        setTaxRate(budget.getTaxRate());
 
-    /**
-     * 构建分组键，用于合并重复的预算物料
-     * 根据物料ID、部位和名称进行分组
-     */
-    public GroupKey buildGroupKey() {
-        var materialId = this.material != null ? this.material.getId() : null;
-        return new GroupKey(materialId);
-    }
-
-    /**
-     * 合并另一个预算物料的数据
-     * 主要用于合并orderIds，其他字段取最大值或第一个非空值
-     */
-    public void mergeFrom(BulkBudgetMaterial other) {
-        if (other == null) {
+        if (consumption == null || null == purchasePrice) {
+            setAmountExcludingTax(BigDecimal.ZERO);
+            setAmountIncludingTax(BigDecimal.ZERO);
+            setUsdAmountExcludingTax(BigDecimal.ZERO);
+            setUsdAmountIncludingTax(BigDecimal.ZERO);
             return;
         }
 
-        // 合并orderIds（去重）
-        if (other.getOrderIds() != null) {
-            for (var orderId : other.getOrderIds()) {
-                if (!this.orderIds.contains(orderId)) {
-                    this.orderIds.add(orderId);
-                }
+        // 含税金额
+        BigDecimal includeTax = consumption.multiply(purchasePrice).divide(conversionRate, RoundingMode.HALF_UP);
+        BigDecimal excludeTax = includeTax.divide(BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), RoundingMode.HALF_UP)), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        setAmountIncludingTax(includeTax);
+        setAmountExcludingTax(excludeTax);
+
+        // 换算汇率后结果
+        // 如果采购币种是美元，则不需要转换，直接使用原值
+        // 如果采购币种不是美元（如人民币），则需要根据汇率转换
+        if (SystemConstants.CURRENCY_USD.equalsIgnoreCase(purchaseCurrency)) {
+            setUsdAmountExcludingTax(getAmountExcludingTax());
+            setUsdAmountIncludingTax(getAmountIncludingTax());
+        } else {
+            if (exchangeRate != null && exchangeRate.compareTo(BigDecimal.ZERO) > 0) {
+                setUsdAmountExcludingTax(getAmountExcludingTax().divide(exchangeRate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP));
+                setUsdAmountIncludingTax(getAmountIncludingTax().divide(exchangeRate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP));
+            } else {
+                setUsdAmountExcludingTax(BigDecimal.ZERO);
+                setUsdAmountIncludingTax(BigDecimal.ZERO);
             }
         }
-
-        // 合并其他字段：取最大值或第一个非空值
-        // 单耗：取最大值（因为不同订单明细项可能有不同的单耗）
-        if (other.getConsumption() != null) {
-            if (this.consumption == null ||
-                other.getConsumption().compareTo(this.consumption) > 0) {
-                this.consumption = other.getConsumption();
-            }
-        }
-
-        // 损耗率：取最大值
-        if (other.getLossRate() != null) {
-            if (this.lossRate == null ||
-                other.getLossRate().compareTo(this.lossRate) > 0) {
-                this.lossRate = other.getLossRate();
-            }
-        }
-
-        // 单价：取第一个非空值（通常应该相同）
-        if (this.unitPrice == null && other.getUnitPrice() != null) {
-            this.unitPrice = other.getUnitPrice();
-        }
-
-        // 重新计算amount
-        this.tidy();
     }
 
-    @Getter
-    @EqualsAndHashCode(of = "value")
-    public static class GroupKey {
-        private final Long materialId;
-        private final String value;
-
-        public GroupKey(Long materialId) {
-            this.materialId = materialId;
-            this.value = (materialId != null ? materialId.toString() : "null");
-        }
-    }
 }
 

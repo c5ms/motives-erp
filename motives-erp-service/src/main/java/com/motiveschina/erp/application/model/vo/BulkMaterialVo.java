@@ -38,11 +38,12 @@ public class BulkMaterialVo {
     @Schema(description = "物料ID")
     private Long  materialId;
 
-    @Schema(description = "单用量")
-    private BigDecimal consumption;
+    @Schema(description = "报价单耗")
+    private BigDecimal quotationConsumption;
 
-    @Schema(description = "损耗")
-    private BigDecimal lossRate;
+    @Schema(description = "订料单耗")
+    private BigDecimal orderConsumption;
+
 
     @Schema(description = "是否分用量")
     private Boolean isConsumptionSeparated;

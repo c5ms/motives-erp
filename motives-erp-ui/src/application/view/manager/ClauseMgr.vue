@@ -27,10 +27,10 @@
 
       <template #data>
         <el-table :data="clauseGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column :formatter="appGridFormatter.link(handleEditClause)" label="名称" prop="name"/>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.ClauseType)" align="center" label="类型" prop="type" width="120"/>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.ClauseStatus)" align="center" label="状态" prop="status" width="100"/>
-          <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="130">
+          <el-table-column label="名称" prop="name" :formatter="appGridFormatter.link(handleEditClause)"/>
+          <el-table-column label="类型" prop="type" align="center" width="120" :formatter="appGridFormatter.dict(SysDictionary.ClauseType)"/>
+          <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.ClauseStatus)"/>
+          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
             <el-button-group>
               <el-button v-if="ClauseService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)"></el-button>
               <el-button v-if="ClauseService.canEnable(row)" :icon="CheckOne" @click="handleEnable(row)"></el-button>

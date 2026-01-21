@@ -27,12 +27,12 @@
           <el-table-column :formatter="appGridFormatter.link(handleOpen)" label="单号" prop="no" width="120"/>
           <el-table-column label="客户" prop="customer.shortName" width="120"/>
           <el-table-column label="款号" prop="styleNo" width="120"/>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)" align="center" label="物料类型" prop="category" width="100"/>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.MaterialPreparationPurpose)" align="center" label="备料目的" prop="purpose" width="120"/>
+          <el-table-column label="物料类型" prop="category" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
+          <el-table-column label="备料目的" prop="purpose" align="center" width="120" :formatter="appGridFormatter.dict(SysDictionary.MaterialPreparationPurpose)"/>
           <el-table-column label="季节" prop="season" width="120"/>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.MaterialPreparationStatus)" align="center" label="状态" prop="status" width="100"/>
+          <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialPreparationStatus)"/>
           <el-table-column label="创建时间" prop="createAt" width="160"/>
-          <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="120">
+          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="120">
             <el-button-group>
               <el-button :disabled="!MaterialPreparationService.canDelete(row)" :icon="Delete" @click="handleDelete(row)"/>
             </el-button-group>

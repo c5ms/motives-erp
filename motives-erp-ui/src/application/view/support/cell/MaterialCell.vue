@@ -1,83 +1,80 @@
 <template>
   <div v-loading="loading" :class="{'rich-cell-box':border}">
-    <div v-if="material" class=" w-full">
-
-      <div class="flex w-full font-semibold">
-        <div class="space-x-1 w-full flex items-center">
-          <div class="w-10">
-            <app-dict-render :dictionary="sysDictionary.MaterialSource" :value="material?.source" plain/>
-          </div>
-          <div class="truncate text-ellipsis ">
-            <span>{{ material?.supplierMaterialNo }}</span>
+    <div class="flex flex-col h-full">
+      <div v-if="material" class="w-full">
+        <div class="flex w-full font-semibold">
+          <div class="space-x-1 w-full flex items-center">
+            <div>#{{ material?.id }}</div>
+            <div class="truncate text-ellipsis ">
+              <span>{{ material?.supplierMaterialNo }}</span>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div :class="{['grid-cols-'+columns||1]:true}" class="text-xs grid grid-flow-dense">
-        <div v-if="showMain">
-          <div class=" space-x-0.5">
-            <span class="text-gray-400">价格：</span>
-            <span>{{ material?.purchasePrice }}</span>
-            <span>{{ bizDictionary.Currency.findLabel(material?.purchaseCurrency!) }}</span>
-            <span>/</span>
-            <span>{{ bizDictionary.MaterialUnit.findLabel(material?.purchaseUnit!) }}</span>
-            <span>=</span>
-            <span>{{ material?.conversionRate }}</span>
+        <div :class="{['grid-cols-'+columns||1]:true}" class="text-xs grid grid-flow-dense overflow-hidden">
+          <div v-if="showMain" class="text-nowrap">
+            <span class="text-gray-400">品名：</span>
+            <span>{{ material?.invoiceName || '-' }}</span>
+          </div>
+          <div v-if="showMain" class="text-nowrap">
+            <span class="text-gray-400">颜色：</span>
+            <span :title="material?.color">{{ material?.color || '-' }}</span>
+          </div>
+          <div v-if="showMain" class="text-nowrap">
+            <span class="text-gray-400">规格：</span>
+            <span>{{ material?.specification || '-' }}</span>
+          </div>
+          <div v-if="showOthers" class="text-nowrap">
+            <div class=" space-x-0.5">
+              <span class="text-gray-400">转换：</span>
+              <span>1</span>
+              <span>{{ bizDictionary.MaterialUnit.findLabel(material?.purchaseUnit!) }}</span>
+              <span>=</span>
+              <span>{{ material?.conversionRate }}</span>
+              <span>{{ bizDictionary.MaterialUnit.findLabel(material?.baseUnit!) }}</span>
+            </div>
+          </div>
+          <div v-if="showOthers" class="text-nowrap">
+            <span class="text-gray-400">幅宽：</span>
+            <span>{{ material?.width }}</span>
             <span>{{ bizDictionary.MaterialUnit.findLabel(material?.baseUnit!) }}</span>
           </div>
-        </div>
-        <div v-if="showMain">
-          <span class="text-gray-400">颜色：</span>
-          <span>{{ material?.color || '-' }}</span>
-        </div>
-        <div v-if="showMain">
-          <span class="text-gray-400">规格：</span>
-          <span>{{ material?.specification || '-' }}</span>
-        </div>
-        <div v-if="showOthers">
-          <span class="text-gray-400">幅宽：</span>
-          <span>{{ material?.width }}</span>
-          <span>{{ bizDictionary.MaterialUnit.findLabel(material?.baseUnit!) }}</span>
-        </div>
-        <div v-if="showOthers">
-          <span class="text-gray-400">克重：</span>
-          <span>{{ material?.weight }}</span>
-          <span>{{ bizDictionary.MaterialUnit.findLabel(material?.baseUnit!) }}</span>
-        </div>
-        <div v-if="showMain">
-          <span class="text-gray-400">成分：</span>
-          <span>{{ material?.composition }}</span>
+          <div v-if="showOthers" class="text-nowrap">
+            <span class="text-gray-400">克重：</span>
+            <span>{{ material?.weight }}</span>
+            <span>{{ bizDictionary.MaterialUnit.findLabel(material?.baseUnit!) }}</span>
+          </div>
+          <div v-if="showMain" class="text-nowrap">
+            <span class="text-gray-400">成分：</span>
+            <span :title="material?.composition">{{ material?.composition }}</span>
+          </div>
         </div>
       </div>
+      <div v-if="!material" class="text-gray-400 grow">
+        <span class="text-gray-400">未选择物料...</span>
+      </div>
+      <div v-if="!editable && showId" class="flex w-full mt-0.5 border rounded px-2 border-gray-300">
+        <div class="w-full bg-gray-50" @dblclick.stop>#{{ material?.id }}</div>
+      </div>
+      <el-input v-if="editable"
+                ref="quickInputRef"
+                v-model.number="quickIdInput"
+                autofocus
+                class="mat-quick-elect"
+                :placeholder="material?.id+''"
+                tabindex="1"
+                @blur="handleQuickSet"
+                @keyup.enter="handleQuickSet"
+                @keydown.tab="handleQuickSet">
+        <template #prefix>
+          <span class="text-gray-400 text-xs">#</span>
+        </template>
+        <template #suffix>
+          <el-button :icon="Search" link @click="showSelectWindow = true"/>
+          <el-button :icon="Clear" link @click="clear"/>
+        </template>
+      </el-input>
     </div>
-
-    <div v-if="!material" class="text-gray-400 grow">
-      <span class="text-gray-400">未选择物料...</span>
-    </div>
-
-    <div class="flex w-full mt-0.5 border-t border-gray-300" v-if="!editable && showId">
-      <div class="w-full bg-gray-50 ">#{{ material?.id }}</div>
-    </div>
-
-    <el-input v-if="editable && useQuickSelect"
-              ref="quickInputRef"
-              v-model.number="quickIdInput"
-              autofocus
-              class="mat-quick-elect"
-              :placeholder="material?.id"
-              tabindex="1"
-              @blur="handleQuickSet"
-              @keyup.enter="handleQuickSet"
-              @keydown.tab="handleQuickSet">
-      <template #prefix>
-        <span class="text-gray-400 text-xs">#</span>
-      </template>
-      <template #suffix>
-        <el-button :icon="Search" link @click="showSelectWindow = true"/>
-        <el-button :icon="Clear" link @click="clear"/>
-      </template>
-    </el-input>
-
     <material-select-window v-if="editable"
                             v-model="showSelectWindow"
                             :category="filterCategory"
@@ -85,12 +82,6 @@
                             :supplier-id="filterSupplierId"
                             @change="handleMaterialChange"/>
   </div>
-
-  <!--  <div>-->
-  <!--    <el-button v-if="editable && !useQuickSelect " :icon="Search" link @click="showSelectWindow = true"/>-->
-  <!--    <el-button v-if="editable && !useQuickSelect " :icon="Clear" link @click="clear"/>-->
-  <!--  </div>-->
-
 </template>
 
 <script lang="ts" setup>
@@ -105,7 +96,7 @@ import notifier from "@/framework/util/Notifier.ts";
 import sysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 
-defineProps<{
+const props = defineProps<{
   material?: MaterialVo | null;
   materialId?: number;
   border?: boolean;
@@ -114,17 +105,14 @@ defineProps<{
   showOthers?: boolean
   showCategory?: boolean;
   columns?: number
-
   editable?: boolean;
-  useQuickSelect?: boolean;
-
   filterCategory?: string;
   filterSupplierId?: number;
   filterCustomerId?: number;
 }>()
 
 const showSelectWindow = ref(false)
-const quickIdInput = ref<number | null>()
+const quickIdInput = ref<number | null>(props.materialId || props.material?.id || null)
 const loading = ref(false)
 const quickInputRef = useTemplateRef<InstanceType<typeof import('element-plus').ElInput>>('quickInputRef')
 
@@ -135,13 +123,15 @@ const emits = defineEmits<{
 }>()
 
 const handleMaterialChange = (mat: MaterialDto | null) => {
-  emits('update:material', mat)
+  emits('update:material', mat as MaterialVo | null)
   emits('update:materialId', mat?.id || null)
   emits('select', mat)
+  quickIdInput.value = mat?.id!
 }
 
 const clear = () => {
   handleMaterialChange(null)
+  quickIdInput.value = null;
 }
 
 const triggerNextQuickSelect = () => {
@@ -172,6 +162,10 @@ const handleQuickSet = async () => {
     return
   }
 
+  if (id === props.material?.id || props.materialId === id) {
+    return
+  }
+
   if (loading.value) {
     return
   }
@@ -181,9 +175,7 @@ const handleQuickSet = async () => {
     const materialDto = await materialApi.getById(id)
     if (materialDto) {
       const materialVo = materialDto as MaterialVo
-      emits('update:material', materialVo)
-      emits('select', materialDto)
-      quickIdInput.value = null
+      handleMaterialChange(materialVo)
       notifier.messageSuccess(`物料 #${id} 设置成功`)
       triggerNextQuickSelect()
     } else {

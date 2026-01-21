@@ -4,7 +4,10 @@ export const SystemFormats = {
 }
 
 export const SystemDefaults={
-  currency:'USD'
+  currency:'USD',
+  BUDGET_CURRENCY:'USD',
+
+  QUICK_ACTION_CREATE_PURCHASE_CONTRACT:'quick-action-create-purchase-contract'
 }
 
 export const SystemPages = {

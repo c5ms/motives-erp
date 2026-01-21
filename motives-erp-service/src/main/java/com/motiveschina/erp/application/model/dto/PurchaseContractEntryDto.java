@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
+import com.motiveschina.erp.application.model.vo.MaterialPreparationVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -66,6 +67,12 @@ public class PurchaseContractEntryDto {
 
     @Schema(description = "大货订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;
+
+    @Schema(description = "备料单ID")
+    private Long preparationId;
+
+    @Schema(description = "备料单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private MaterialPreparationVo preparation;
 
     @Schema(description = "单位标签")
     private String unitLabel;

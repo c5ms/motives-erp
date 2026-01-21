@@ -145,18 +145,19 @@ public class BulkOrder extends AbstractDomainRoot {
     @Column(name = "quotation_gp", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal quotationGp;
 
+    /**
+     * 报价状态
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "quotation_status",  length = 20)
+    private BulkOrderQuotationStatus quotationStatus = BulkOrderQuotationStatus.PENDING;
+
 
     /**
-     * 大货预算ID
+     * 预算ID
      */
     @Column(name = "bulk_budget_id")
     private Long bulkBudgetId;
-
-    /**
-     * 预算明细ID
-     */
-    @Column(name = "bulk_budget_item_id")
-    private Long bulkBudgetItemId;
 
     /**
      * 预算成本
@@ -169,6 +170,14 @@ public class BulkOrder extends AbstractDomainRoot {
      */
     @Column(name = "budget_gp", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal budgetGp;
+
+
+    /**
+     * 预算状态
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "budget_status",  length = 20)
+    private BulkOrderBudgetStatus budgetStatus = BulkOrderBudgetStatus.PENDING;
 
     /**
      * 大货计划ID
@@ -244,20 +253,6 @@ public class BulkOrder extends AbstractDomainRoot {
     @Enumerated(EnumType.STRING)
     @Column(name = "status",  length = 20)
     private BulkOrderStatus status = BulkOrderStatus.DRAFT;
-
-    /**
-     * 报价状态
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "quotation_status",  length = 20)
-    private BulkOrderQuotationStatus quotationStatus = BulkOrderQuotationStatus.PENDING;
-
-    /**
-     * 预算状态
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "budget_status",  length = 20)
-    private BulkOrderBudgetStatus budgetStatus = BulkOrderBudgetStatus.PENDING;
 
 
 

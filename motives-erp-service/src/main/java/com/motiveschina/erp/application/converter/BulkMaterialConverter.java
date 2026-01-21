@@ -47,10 +47,10 @@ public class BulkMaterialConverter {
             .acquireType(material.getAcquireType())
             .progress(material.getProgress())
             .status(material.getStatus())
-            .consumption(material.getConsumption())
+            .quotationConsumption(material.getQuotationConsumption())
+            .orderConsumption(material.getOrderConsumption())
             .isConsumptionSeparated(material.isConsumptionSeparated())
             .isSkuBased(material.isSkuBased())
-            .lossRate(material.getLossRate())
             .skuConfigs(toSkuConfigDtos(material.getSkuConfigs()))
             .consumptions(toConsumptionDtos(material.getConsumptions()))
             .build();
@@ -68,10 +68,10 @@ public class BulkMaterialConverter {
             .type(material.getType())
             .materialId(null != material.getMaterial() ? material.getMaterial().getId() : null)
             .status(material.getStatus())
-            .consumption(material.getConsumption())
+            .quotationConsumption(material.getQuotationConsumption())
+            .orderConsumption(material.getOrderConsumption())
             .isConsumptionSeparated(material.isConsumptionSeparated())
             .isSkuBased(material.isSkuBased())
-            .lossRate(material.getLossRate())
             .build();
 
     }
@@ -96,7 +96,7 @@ public class BulkMaterialConverter {
         return consumptions.stream()
             .map(consumption -> BulkMaterialConsumptionDto.builder()
                 .garmentSize(consumption.getGarmentSize())
-                .materialConsumption(consumption.getMaterialConsumption())
+                .orderConsumption(consumption.getOrderConsumption())
                 .build())
             .collect(Collectors.toList());
     }

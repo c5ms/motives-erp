@@ -18,7 +18,6 @@ import lombok.experimental.FieldNameConstants;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -33,58 +32,50 @@ public class BulkBudget extends AbstractDomainRoot {
 
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "无效的状态");
 
-    /**
-     * 计划编号
-     */
+    // 计划编号
     @Convert(converter = NoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
     private No no;
 
-    /**
-     * 对应客户
-     */
+    // 对应客户
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
 
-    /**
-     * 款号
-     */
+    // 款号
     @Column(name = "style_no", length = 50)
     private String styleNo;
 
-    /**
-     * 订单状态
-     */
+    // 订单状态
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
     private BulkBudgetStatus status = BulkBudgetStatus.DRAFT;
 
-    /**
-     * 备注
-     */
+    // 备注
     @Column(name = "remark")
     private String remark;
 
-    /**
-     * 面料费
-     */
+    // 面料费
     @Column(name = "fabric_fee", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal fabricFee;
 
-    /**
-     * 辅料费
-     */
+    // 辅料费
     @Column(name = "accessory_fee", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal accessoryFee;
 
+    // 汇率
+    @Column(name = "exchange_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal exchangeRate;
 
+    // 税率
+    @Column(name = "tax_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal taxRate;
+
+    // 预算明细列表
     @OneToMany(mappedBy = "budget", cascade = CascadeType.ALL)
     private List<BulkBudgetItem> items = new ArrayList<>();
 
-    /**
-     * 物料清单
-     */
+    // 物料清单
     @OneToMany(mappedBy = "budget", cascade = CascadeType.ALL)
     @OrderBy("id")
     private List<BulkBudgetMaterial> materials = new ArrayList<>();
@@ -94,7 +85,6 @@ public class BulkBudget extends AbstractDomainRoot {
             var order = item.getBulkOrder();
             order.setBudgetCost(item.getTotalFee());
             order.setBudgetGp(item.getGp());
-            order.setBulkBudgetItemId(item.getId());
             order.setBudgetStatus(BulkOrderBudgetStatus.COMPLETED);
         }
         this.setStatus(BulkBudgetStatus.EFFECTIVE);
@@ -110,48 +100,40 @@ public class BulkBudget extends AbstractDomainRoot {
     }
 
     public void tidy() {
-        {
             var fabricFee = BigDecimal.ZERO;
             var accessoryFee = BigDecimal.ZERO;
 
             for (BulkBudgetMaterial material : this.getMaterials()) {
-                if (material.getAmount() == null) {
+                if (material.getAmountExcludingTax() == null) {
                     continue;
                 }
                 if (material.getCategory() == MaterialCategory.FABRIC) {
-                    fabricFee = fabricFee.add(material.getAmount());
+                    fabricFee = fabricFee.add(material.getAmountExcludingTax());
                 } else if (material.getCategory() == MaterialCategory.ACCESSORY) {
-                    accessoryFee = accessoryFee.add(material.getAmount());
+                    accessoryFee = accessoryFee.add(material.getAmountExcludingTax());
                 }
             }
 
             this.setFabricFee(fabricFee);
             this.setAccessoryFee(accessoryFee);
-        }
 
 
         for (var item : items) {
-            var orderId = item.getBulkOrder().getId();
-            var fabricFee = materials.stream()
-                .filter(m -> m.getMaterial().getCategory() == MaterialCategory.FABRIC)
-                .filter(m -> m.getOrderIds().contains(orderId))
-                .map(BulkBudgetMaterial::getAmount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-            var accessoryFee = materials.stream()
-                .filter(m -> m.getMaterial().getCategory() == MaterialCategory.ACCESSORY)
-                .filter(m -> m.getOrderIds().contains(orderId))
-                .map(BulkBudgetMaterial::getAmount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
             item.setFabricFee(fabricFee);
             item.setAccessoryFee(accessoryFee);
-            item.calculate();
+            item.tidy();
         }
 
     }
 
     public Optional<BulkBudgetMaterial> findMaterial(Long materialId) {
         return materials.stream()
-            .filter(m -> Objects.equals(m.getId(), materialId))
+            .filter(m -> m.hasTheSameId(materialId))
+            .findFirst();
+    }
+    public Optional<BulkBudgetItem> findItem(Long orderId) {
+        return items.stream()
+            .filter(m -> m.getBulkOrder().hasTheSameId(orderId))
             .findFirst();
     }
 

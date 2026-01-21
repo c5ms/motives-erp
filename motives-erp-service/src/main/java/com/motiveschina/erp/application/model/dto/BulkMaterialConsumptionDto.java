@@ -20,8 +20,7 @@ public class BulkMaterialConsumptionDto {
     @Schema(description = "成衣尺码")
     private String garmentSize;
 
-    @Size(max = 50, message = "物料用量长度不能超过50个字符")
-    @Schema(description = "物料用量")
-    private BigDecimal materialConsumption;
+    @Schema(description = "订料单耗")
+    private BigDecimal orderConsumption;
 }
 

@@ -1,6 +1,7 @@
 package com.motiveschina.erp.domain.purchase.contract;
 
 import com.motiveschina.erp.domain.common.material.Material;
+import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -36,6 +37,13 @@ public class PurchaseContractItem extends AbstractDomainRoot {
 
     @Column(name = "bulk_material_id")
     private Long bulkMaterialId;
+
+    @Column(name = "preparation_id")
+    private Long preparationId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id")
+    private Customer customer;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_id", nullable = false)

@@ -6,11 +6,13 @@ import com.motiveschina.erp.application.model.dto.BulkBudgetMaterialDto;
 import com.motiveschina.erp.application.model.query.BulkBudgetQuery;
 import com.motiveschina.erp.application.service.manager.MaterialPlanManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
 import com.motiveschina.erp.domain.bulk.bom.BulkPlanRepository;
 import com.motiveschina.erp.domain.bulk.budget.*;
-import com.motiveschina.erp.domain.bulk.order.*;
+import com.motiveschina.erp.domain.bulk.order.BulkOrder;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderBudgetStatus;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.shared.no.NoType;
@@ -25,7 +27,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -51,12 +52,15 @@ public class BulkBudgetService {
         budget.setCustomer(customer);
         budget.setStyleNo(dto.getStyleNo());
         budget.setRemark(dto.getRemark());
+        budget.setExchangeRate(dto.getExchangeRate());
+        budget.setTaxRate(dto.getTaxRate());
 
         if (budget.isNew()) {
             budget.setNo(ServiceUtils.nextNo(NoType.BULK_BUDGET));
             budget.setStatus(BulkBudgetStatus.DRAFT);
         }
 
+        budget.tidy();
         return bulkBudgetRepository.save(budget);
     }
 
@@ -96,31 +100,19 @@ public class BulkBudgetService {
 
         for (BudgetSaveCommand command : commands) {
             var itemDto = command.getItem();
-            var existingItem = bulkBudgetItemRepository.findByBudgetId(budgetId).stream()
-                .filter(item -> Objects.equals(item.getId(), itemDto.getId()))
-                .findFirst();
-
-            BulkBudgetItem item;
-            if (existingItem.isPresent()) {
-                item = existingItem.get();
-            } else {
-                var order = bulkOrderRepository.require(itemDto.getBulkOrderId());
-                item = new BulkBudgetItem();
-                item.setBudget(budget);
-                item.setBulkOrder(order);
-            }
-
-            item.setManagementFee(itemDto.getManagementFee());
-            item.setOtherFee(itemDto.getOtherFee());
-            item.setProcessingFee(itemDto.getProcessingFee());
-            item.setShippingFee(itemDto.getShippingFee());
-            item.setFabricFee(itemDto.getFabricFee());
-            item.setAccessoryFee(itemDto.getAccessoryFee());
-            item.setUnitPrice(item.getBulkOrder().getUnitPrice());
-            item.calculate();
-
-            bulkBudgetItemRepository.save(item);
+            budget.findItem(itemDto.getBulkOrderId()).ifPresent(item -> {
+                item.setManagementFee(itemDto.getManagementFee());
+                item.setOtherFee(itemDto.getOtherFee());
+                item.setProcessingFee(itemDto.getProcessingFee());
+                item.setShippingFee(itemDto.getShippingFee());
+                item.setCommission(itemDto.getCommission());
+                item.setTax(itemDto.getTax());
+                item.setUnitPrice(item.getBulkOrder().getUnitPrice());
+                item.tidy();
+            });
         }
+
+        budget.tidy();
         bulkBudgetRepository.save(budget);
     }
 
@@ -204,7 +196,6 @@ public class BulkBudgetService {
             var bulkBudgetMaterial = Optional.ofNullable(dto.getId())
                 .flatMap(budget::findMaterial)
                 .orElseGet(budget::createNewMaterial);
-            bulkBudgetMaterial.setStyleNo(budget.getStyleNo());
 
             bulkBudgetMaterial.setMaterial(null);
             if (dto.getMaterialId() != null) {
@@ -214,13 +205,19 @@ public class BulkBudgetService {
 
             bulkBudgetMaterial.setCategory(dto.getCategory());
             bulkBudgetMaterial.setPart(dto.getPart());
-            bulkBudgetMaterial.setType(dto.getType());
             bulkBudgetMaterial.setName(dto.getName());
             bulkBudgetMaterial.setRemark(dto.getRemark());
             bulkBudgetMaterial.setConsumption(dto.getConsumption());
-            bulkBudgetMaterial.setLossRate(dto.getLossRate());
-            bulkBudgetMaterial.setUnitPrice(dto.getUnitPrice());
-            bulkBudgetMaterial.setOrderIds(dto.getOrderIds() != null ? dto.getOrderIds() : new ArrayList<>());
+            bulkBudgetMaterial.setMaterialCode(dto.getMaterialCode());
+            bulkBudgetMaterial.setMaterialName(dto.getMaterialName());
+            bulkBudgetMaterial.setMaterialColor(dto.getMaterialColor());
+            bulkBudgetMaterial.setMaterialSpecification(dto.getMaterialSpecification());
+            bulkBudgetMaterial.setUseUnit(dto.getUseUnit());
+            bulkBudgetMaterial.setConversionRate(dto.getConversionRate());
+            bulkBudgetMaterial.setPurchasePrice(dto.getPurchasePrice());
+            bulkBudgetMaterial.setPurchaseCurrency(dto.getPurchaseCurrency());
+            bulkBudgetMaterial.setTaxRate(budget.getTaxRate());
+            bulkBudgetMaterial.setExchangeRate(budget.getExchangeRate());
 
             bulkBudgetMaterial.tidy();
             bulkBudgetMaterialRepository.save(bulkBudgetMaterial);
@@ -236,90 +233,30 @@ public class BulkBudgetService {
 
     @Transactional(rollbackFor = Exception.class)
     public void deleteMaterials(List<Long> materialIds) {
+        if (materialIds == null || materialIds.isEmpty()) {
+            return;
+        }
+
         var materials = bulkBudgetMaterialRepository.findAllById(materialIds);
-        BulkBudget budget = null;
-        for (BulkBudgetMaterial material : materials) {
-            budget = material.getBudget();
-            bulkBudgetMaterialRepository.delete(material);
-        }
-        if (budget != null) {
-            bulkBudgetMaterialRepository.flush();
-            // 更新预算的总面料费和辅料费
+        var budgetIds = materials.stream()
+            .map(m -> m.getBudget().getId())
+            .distinct()
+            .toList();
+
+        bulkBudgetMaterialRepository.deleteAll(materials);
+        bulkBudgetMaterialRepository.flush();
+
+        var budgets = bulkBudgetRepository.findAllById(budgetIds);
+        for (BulkBudget budget : budgets) {
             budget.tidy();
-            bulkBudgetRepository.save(budget);
         }
+        bulkBudgetRepository.saveAll(budgets);
     }
 
 
     @Transactional(rollbackFor = Exception.class)
     public List<BulkBudgetMaterial> importFromBom(Long budgetId) {
-        var budget = bulkBudgetRepository.require(budgetId);
-
-        var orders = bulkBudgetItemRepository.findByBudgetId(budgetId).stream()
-            .map(BulkBudgetItem::getBulkOrder)
-            .toList();
-
-        budget.getMaterials().clear();
-
-        var plans = bulkPlanRepository.findByOrdersIn(orders);
-        var planMaterials = bulkMaterialRepository.findByPlanIn(plans);
-        var saved = new ArrayList<BulkBudgetMaterial>();
-
-        for (BulkMaterial planMaterial : planMaterials) {
-            for (BulkOrder order : orders) {
-                for (BulkOrderItem item : order.getItems()) {
-                    materialPlanManager.getActuallyMaterial(planMaterial, item).map(am -> {
-                            var bulkBudgetMaterial = new BulkBudgetMaterial()
-                                .setMaterial(am.material())
-                                .setConsumption(am.consumption())
-                                .setLossRate(am.lossRate())
-                                .setName(planMaterial.getName())
-                                .setPart(planMaterial.getPart())
-                                .setCategory(planMaterial.getCategory())
-                                .setType(planMaterial.getType())
-                                .setStyleNo(budget.getStyleNo())
-                                .setRemark(planMaterial.getRemark())
-                                .setUnitPrice(am.material().getPurchasePrice());
-                            bulkBudgetMaterial.setBudget( budget);
-                            bulkBudgetMaterial.getOrderIds().add(order.getId());
-                            bulkBudgetMaterial.tidy();
-                            return bulkBudgetMaterial;
-                        })
-                        .ifPresent(saved::add);
-                }
-            }
-        }
-
-        // 对导入的预算物料，根据物料id和部位还有name，进行merge，避免重复，merge的时候主要是合并orderid
-        var itemGroup = saved.stream()
-            .collect(java.util.stream.Collectors.groupingBy(BulkBudgetMaterial::buildGroupKey));
-
-        var mergedMaterials = new ArrayList<BulkBudgetMaterial>();
-        for (var entry : itemGroup.entrySet()) {
-            var materials = entry.getValue();
-            if (materials.isEmpty()) {
-                continue;
-            }
-
-            // 使用第一个物料作为基础，合并其他物料
-            var merged = materials.get(0);
-            for (int i = 1; i < materials.size(); i++) {
-                merged.mergeFrom(materials.get(i));
-            }
-
-            merged.tidy();
-            mergedMaterials.add(merged);
-        }
-
-        // 清空之前的物料，添加合并后的物料
-        budget.getMaterials().clear();
-        budget.getMaterials().addAll(mergedMaterials);
-
-
-        budget.tidy();
-        bulkBudgetRepository.save(budget);
-
-        return mergedMaterials;
+        return new ArrayList<>();
     }
 
 }

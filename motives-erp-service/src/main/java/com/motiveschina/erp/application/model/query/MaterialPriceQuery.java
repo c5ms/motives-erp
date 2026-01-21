@@ -25,4 +25,16 @@ public class MaterialPriceQuery {
 
     @Schema(description = "状态")
     private MaterialPriceStatus status;
+
+    @Schema(description = "采购币种")
+    private String purchaseCurrency;
+
+    @Schema(description = "特价")
+    private Boolean specialPrice;
+
+    @Schema(description = "专享")
+    private Boolean exclusive;
+
+    @Schema(description = "开票品名")
+    private String invoiceName;
 }

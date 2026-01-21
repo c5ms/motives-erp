@@ -28,15 +28,15 @@
       <template #data>
         <el-table :data="fileGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column align="center" type="selection" width="55"/>
-          <el-table-column :formatter="appGridFormatter.link(handleViewFile)" label="文件名" min-width="200" prop="name"/>
-          <el-table-column label="原始文件" min-width="200" prop="originalName" show-overflow-tooltip/>
+          <el-table-column label="文件名" prop="name" min-width="200" :formatter="appGridFormatter.link(handleViewFile)"/>
+          <el-table-column label="原始文件" prop="originalName" min-width="200" show-overflow-tooltip/>
           <el-table-column label="目录" prop="directory" show-overflow-tooltip width="200"/>
-          <el-table-column align="center" label="扩展名" prop="extension" width="100"/>
-          <el-table-column v-slot="{row}" align="right" label="文件大小" prop="size" width="120">
+          <el-table-column label="扩展名" prop="extension" align="center" width="100"/>
+          <el-table-column label="文件大小" prop="size" v-slot="{row}" align="right" width="120">
             <span>{{ utils.formatter.fileSize(row.size) }}</span>
           </el-table-column>
-          <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="创建时间" prop="createAt" width="160"/>
-          <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="180">
+          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="180">
             <el-button-group>
               <el-button :icon="Download" @click="handleDownloadFile(row)">下载</el-button>
               <el-button :icon="Delete" @click="deleteFile(row)">删除</el-button>

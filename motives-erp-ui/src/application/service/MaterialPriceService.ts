@@ -9,6 +9,14 @@ function canSubmit(price: MaterialPriceDto) {
   ]);
 }
 
+function canDelete(price: MaterialPriceDto) {
+  return allTrue([
+    isExisting(price.id),
+    isStatusEqual(price.status, MaterialPriceStatus.DRAFT.name)
+  ]);
+}
+
 export default {
   canSubmit,
+  canDelete,
 };
