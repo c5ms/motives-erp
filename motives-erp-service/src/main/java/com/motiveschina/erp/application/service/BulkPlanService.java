@@ -21,7 +21,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -129,7 +131,10 @@ public class BulkPlanService {
     @Transactional(readOnly = true)
     public List<BulkOrder> listAvailableOrders(Long planId) {
         var plan = bulkPlanRepository.require(planId);
-        return bulkOrderRepository.findOrdersForCustomer(plan.getCustomer().getId(), plan.getStyleNo(), List.of(BulkOrderStatus.EFFECTIVE));
+        return bulkOrderRepository.findOrdersForCustomer(plan.getCustomer().getId(), plan.getStyleNo(), List.of(BulkOrderStatus.EFFECTIVE))
+            .stream()
+            .filter(bulkOrder -> Objects.isNull(bulkOrder.getBulkPlanId()))
+            .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)

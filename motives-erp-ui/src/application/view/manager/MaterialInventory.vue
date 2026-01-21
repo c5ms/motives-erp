@@ -43,8 +43,8 @@
 
       <template #data>
         <el-table :data="inventoryGrid.rows" border height="100%" highlight-current-row row-key="id">
-          <el-table-column align="center" label="ID" prop="id" width="60"/>
-          <el-table-column v-slot="{row}" label="库存信息" width="300">
+          <el-table-column label="ID" prop="id" align="center" width="60"/>
+          <el-table-column label="库存信息" v-slot="{row}" width="300">
             <div class="rich-cell-box">
               <div class="space-y-1 text-xs grid grid-cols-3">
                 <div class="flex items-center space-x-1">
@@ -77,13 +77,13 @@
               </div>
             </div>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="物料" min-width="280">
+          <el-table-column label="物料" v-slot="{row}" min-width="280">
             <material-cell v-if="row.material" :material="row.material" :columns="2" show-main border/>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="供应商" min-width="150">
+          <el-table-column label="供应商" v-slot="{row}" min-width="150">
             <supplier-cell v-if="row.supplier" :supplier="row.supplier" border/>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="位置" min-width="150">
+          <el-table-column label="位置" v-slot="{row}" min-width="150">
               <div v-if="row.locationType === 'FACTORY' && row.factory">
                 <factory-cell :factory="row.factory" show-biz-type border/>
               </div>
@@ -92,7 +92,7 @@
                 <supplier-cell :supplier="row.locationSupplier" border/>
             </div>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="数量信息" width="120">
+          <el-table-column label="数量信息" v-slot="{row}" width="120">
             <div class="rich-cell-box">
               <div class="space-y-1 text-xs">
                 <div class="flex justify-between">
@@ -106,7 +106,7 @@
               </div>
             </div>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="价值信息" width="150">
+          <el-table-column label="价值信息" v-slot="{row}" width="150">
             <div class="rich-cell-box">
               <div class="space-y-1 text-xs">
                 <div class="flex justify-between">
@@ -120,7 +120,7 @@
               </div>
             </div>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="出库入时间" width="180">
+          <el-table-column label="出库入时间" v-slot="{row}" width="180">
             <div class="rich-cell-box">
               <div class="space-y-1 text-xs">
                 <div class="flex items-center space-x-1">

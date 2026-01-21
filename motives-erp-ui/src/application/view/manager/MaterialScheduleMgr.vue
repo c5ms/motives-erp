@@ -38,11 +38,14 @@
                   highlight-current-row
                   row-key="id"
                   @current-change="(selection:MaterialScheduleDto)=>current=selection">
-          <el-table-column align="center" label="ID" prop="id" width="60"/>
-          <el-table-column v-slot="{row}" label="合同" min-width="200">
+          <el-table-column label="ID" prop="id" align="center" width="60"/>
+          <el-table-column label="合同" v-slot="{row}" min-width="200">
             <div class="rich-cell-box h-17">
               <purchase-contract-cell v-if="row.contract" :contract="row.contract"/>
-              <div v-else class="text-gray-500">未做合同</div>
+              <div v-else class="flex items-center space-x-2">
+                <span class="text-gray-500">未做合同</span>
+                <el-button :icon="FileText" link size="small" type="primary" @click="handleCreateContract(row)">做合同</el-button>
+              </div>
               <div class="text-xs text-orange-500">
                 <span>单价：</span>
                 {{ row.unitPrice ? formatMoney(row.unitPrice, row.currency) : '' }}
@@ -57,17 +60,17 @@
               </div>
             </div>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="客户" min-width="150">
+          <el-table-column label="客户" v-slot="{row}" min-width="150">
             <customer-cell :customer="row.customer" border/>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="业务" min-width="260">
+          <el-table-column label="业务" v-slot="{row}" min-width="260">
             <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
             <material-preparation-cell v-if="row.preparation" :preparation="row.preparation" border/>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="物料" min-width="300">
+          <el-table-column label="物料" v-slot="{row}" min-width="300">
             <material-cell :columns="2" :material="row.material" show-main border/>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="收料情况" width="200">
+          <el-table-column label="收料情况" v-slot="{row}" width="280">
             <div class="rich-cell-box">
               <div class="flex items-center space-x-1 justify-between">
                 <progress-line :total="row.scheduleQty || 0" :value="row.receivedQty || 0" warning-if-overflow/>
@@ -91,14 +94,14 @@
               </div>
             </div>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="供应商" min-width="150">
+          <el-table-column label="供应商" v-slot="{row}" min-width="150">
             <supplier-cell :supplier="row.supplier" border />
           </el-table-column>
-          <el-table-column v-slot="{row}" label="收料工厂" min-width="150">
+          <el-table-column label="收料工厂" v-slot="{row}" min-width="150">
             <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory" border/>
           </el-table-column>
           <el-table-column label="备注" prop="remark" show-overflow-tooltip class-name="rich-cell"/>
-          <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="80">
+          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="80">
             <el-button :disabled="!MaterialScheduleService.canDelete(row)" :icon="Delete" type="danger" @click="handleDelete(row)"/>
           </el-table-column>
         </el-table>
@@ -108,7 +111,7 @@
 </template>
 
 <script lang="ts" setup>
-import {Delete, Search, ShoppingCart, Undo} from "@icon-park/vue-next";
+import {Delete, FileText, Search, ShoppingCart, Undo} from "@icon-park/vue-next";
 import materialScheduleApi from '@/application/api/materialScheduleApi.ts';
 import type MaterialScheduleDto from '@/application/model/dto/MaterialScheduleDto.ts';
 import type {MaterialScheduleQuery} from '@/application/model/query/MaterialScheduleQuery';
@@ -135,10 +138,14 @@ import MaterialPreparationCell from "@/application/view/support/cell/MaterialPre
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
+import {useRouter} from "vue-router";
+import {SystemDefaults, SystemPages} from "@/application/common/const.ts";
+import {putQuickActions} from "@/framework/util/QuickActions.ts";
 
 const scheduleGrid = useDataGrid<MaterialScheduleDto>();
 const scheduleGridParams = useDataGridParams<MaterialScheduleQuery>({});
 const current = ref<MaterialScheduleDto>();
+const router = useRouter();
 
 const formatMoney = (amount?: number, currency?: string) => {
   if (amount == null) return '-';
@@ -169,6 +176,19 @@ const handleDelete = async (row: MaterialScheduleDto) => {
   } finally {
     scheduleGrid.finishLoading();
   }
+};
+
+const handleCreateContract = (schedule: MaterialScheduleDto) => {
+  putQuickActions(SystemDefaults.QUICK_ACTION_CREATE_PURCHASE_CONTRACT, {
+    supplierId: schedule.supplierId,
+    customerId: schedule.customer?.id,
+    currency: schedule.currency,
+    purpose: schedule.purpose,
+    materialCategory: schedule.material?.category,
+    materialSource: schedule.material?.source,
+    scheduleId: schedule.id
+  })
+  router.push({name: SystemPages.purchase_contract_mgr});
 };
 
 querySchedule()

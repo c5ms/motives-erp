@@ -24,15 +24,15 @@
 
       <template #data>
         <el-table :data="companyProfileGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column :formatter="appGridFormatter.link(handleEditCompanyProfile)" label="公司名称" prop="name"/>
+          <el-table-column label="公司名称" prop="name" :formatter="appGridFormatter.link(handleEditCompanyProfile)"/>
           <el-table-column label="英文名称" prop="nameEn"/>
           <el-table-column label="统一代码" prop="unifiedCode"/>
           <el-table-column label="电话" prop="phone" width="120"/>
           <el-table-column label="签约地" prop="signingLocation"/>
           <el-table-column label="银行名称" prop="bankName"/>
           <el-table-column label="联系人" prop="contactPerson" width="100"/>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.CompanyProfileStatus)" align="center" label="状态" prop="status" width="100"/>
-          <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="130">
+          <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.CompanyProfileStatus)"/>
+          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
             <el-button-group>
               <el-button v-if="CompanyProfileService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)"></el-button>
               <el-button v-if="CompanyProfileService.canEnable(row)" :icon="CheckOne" @click="handleEnable(row)"></el-button>

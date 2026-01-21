@@ -17,6 +17,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @Tag(name = "物料价格管理", description = "物料价格的管理接口")
 @RequiredArgsConstructor
@@ -53,5 +55,18 @@ public class MaterialPriceController {
         var result = materialPriceService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements())
             .map(materialPriceConverter::toDto);
+    }
+
+    @Operation(summary = "删除")
+    @PostMapping("materialPrice.delete")
+    public void delete(@Parameter(description = "ID") @RequestParam Long id) {
+        materialPriceService.delete(id);
+    }
+
+    @Operation(summary = "根据物料ID查询可用价格列表")
+    @GetMapping("materialPrice.listByMaterialId")
+    public List<MaterialPriceDto> listByMaterialId(@Parameter(description = "物料ID") @RequestParam Long materialId) {
+        var prices = materialPriceService.listByMaterialId(materialId);
+        return prices.stream().map(materialPriceConverter::toDto).toList();
     }
 }

@@ -43,7 +43,6 @@ public class MaterialConverter {
             .source(material.getSource())
             .purchaseUnit(material.getPurchaseUnit())
             .purchaseCurrency(material.getPurchaseCurrency())
-            .purchasePrice(material.getPurchasePrice())
             .baseUnit(material.getBaseUnit())
             .invoiceName(material.getInvoiceName())
             .customsName(material.getCustomsName())
@@ -54,7 +53,6 @@ public class MaterialConverter {
             .conversionRate(material.getConversionRate())
             .remark(material.getRemark())
             .color(material.getColor())
-            .specialPrice(material.getSpecialPrice())
             .status(material.getStatus())
             .supplier(supplierConverter.toVo(material.getSupplier()))
             .supplierId(material.getSupplier() != null ? material.getSupplier().getId() : null)
@@ -84,7 +82,6 @@ public class MaterialConverter {
             .internalMaterialNo(material.getInternalMaterialNo())
             .purchaseUnit(material.getPurchaseUnit())
             .purchaseCurrency(material.getPurchaseCurrency())
-            .purchasePrice(material.getPurchasePrice())
             .baseUnit(material.getBaseUnit())
             .invoiceName(material.getInvoiceName())
             .customsName(material.getCustomsName())
@@ -95,7 +92,6 @@ public class MaterialConverter {
             .conversionRate(material.getConversionRate())
             .remark(material.getRemark())
             .color(material.getColor())
-            .specialPrice(material.getSpecialPrice())
             .status(material.getStatus())
             .build();
     }

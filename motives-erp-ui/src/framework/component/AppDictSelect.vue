@@ -54,7 +54,7 @@ watch(() => props.modelValue, _ => {
 })
 
 const entries = computed(() => {
-  return props.dictionary.entries;
+  return props.dictionary?.entries??[];
 })
 
 const onSelect = (item: any) => {

@@ -89,10 +89,8 @@
       </app-panel>
 
       <el-tabs type="border-card">
-        <el-tab-pane label="采购计划">
-          <div class="space-y-1">
+        <el-tab-pane label="采购项目">
             <purchase-contract-items v-if="contractDetail.data" :contract="contractDetail.data" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :currency="contractDetail.data.currency" :items="contractDetail.data.items || []" :supplier-name="contractDetail.data.supplier?.shortName" @saved="loadContract"/>
-          </div>
         </el-tab-pane>
         <el-tab-pane label="合同汇总">
           <purchase-contract-entries v-if="contractDetail.data" :can-edit="permissions.edit()" :contract-id="contractDetail.data.id" :currency="contractDetail.data.currency" :entry-list="contractDetail.data.entries || []" :receive-factory-list="contractDetail.data.receiveFactories || []" @saved="loadContract"/>

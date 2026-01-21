@@ -34,17 +34,17 @@
 
       <template #data>
         <el-table :data="receiptGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column :formatter="appGridFormatter.link(handleOpenReceipt)" label="收料单编号" prop="no" width="140"/>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.MaterialReceiptType)" align="center" label="收料类型" prop="type" width="100"/>
+          <el-table-column label="收料单编号" prop="no" width="140" :formatter="appGridFormatter.link(handleOpenReceipt)"/>
+          <el-table-column label="收料类型" prop="type" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialReceiptType)"/>
           <el-table-column label="工厂" prop="factory.shortName" width="150"/>
           <el-table-column label="收料地址" prop="receiveAddress" width="200"/>
-          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="收料日期" prop="receiveDate" width="100"/>
+          <el-table-column label="收料日期" prop="receiveDate" align="center" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="收料人" prop="receiver" width="100"/>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.MaterialReceiptStatus)" align="center" label="状态" prop="status" width="100"/>
+          <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialReceiptStatus)"/>
           <el-table-column label="备注" prop="remark" min-width="200"/>
-          <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="创建时间" prop="createAt" width="160"/>
-          <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="更新时间" prop="updateAt" width="160"/>
-          <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="100">
+          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="100">
             <el-button-group>
               <el-button :disabled="!canDelete(row)" :icon="Delete" type="danger" @click="handleDeleteReceipt(row)"/>
             </el-button-group>

@@ -77,9 +77,6 @@ public class BulkOrderDto {
     @Schema(description = "预算毛利率")
     private BigDecimal budgetGp;
 
-    @Schema(description = "预算明细ID")
-    private Long bulkBudgetItemId;
-
     @NotNull(message = "成衣单价不能为空")
     @Schema(description = "成衣单价")
     private BigDecimal unitPrice;

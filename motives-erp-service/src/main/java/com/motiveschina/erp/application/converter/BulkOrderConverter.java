@@ -65,7 +65,6 @@ public class BulkOrderConverter {
             .quotationGp(bulkOrder.getQuotationGp())
             .budgetCost(bulkOrder.getBudgetCost())
             .budgetGp(bulkOrder.getBudgetGp())
-            .bulkBudgetItemId(bulkOrder.getBulkBudgetItemId())
             .scheduleStatus(bulkOrder.getScheduleStatus())
             .unitPrice(bulkOrder.getUnitPrice())
             .deliveryDate(bulkOrder.getDeliveryDate())

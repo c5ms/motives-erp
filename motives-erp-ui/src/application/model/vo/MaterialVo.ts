@@ -11,7 +11,6 @@ export default interface MaterialVo {
   customerMaterialNo?: string;
   customerId?: number;
   purchaseUnit?: string;
-  purchasePrice?: string;
   purchaseCurrency?: string;
   baseUnit?: string;
   invoiceName?: string;
@@ -23,7 +22,6 @@ export default interface MaterialVo {
   weight?: number;
   conversionRate?: number;
   remark?: string;
-  specialPrice?: boolean;
   status?: string;
 }
 

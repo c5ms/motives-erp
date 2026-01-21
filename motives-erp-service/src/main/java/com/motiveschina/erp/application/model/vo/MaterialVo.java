@@ -55,9 +55,6 @@ public class MaterialVo {
     @Schema(description = "采购币种")
     private String purchaseCurrency;
 
-    @Schema(description = "采购价格",accessMode = Schema.AccessMode.READ_ONLY)
-    private BigDecimal purchasePrice;
-
     @Schema(description = "基本单位")
     private String baseUnit;
 
@@ -88,9 +85,6 @@ public class MaterialVo {
     @Size(max = 100, message = "颜色长度不能超过100个字符")
     @Schema(description = "颜色")
     private String color;
-
-    @Schema(description = "特价")
-    private Boolean specialPrice;
 
     @Schema(description = "状态")
     private com.motiveschina.erp.domain.common.material.MaterialStatus status;

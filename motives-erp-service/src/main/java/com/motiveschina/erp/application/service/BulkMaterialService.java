@@ -51,10 +51,10 @@ public class BulkMaterialService {
                 bulkMaterial.setAcquireType(dto.getAcquireType());
                 bulkMaterial.setRemark(dto.getRemark());
                 bulkMaterial.setProgress(dto.getProgress());
-                bulkMaterial.setConsumption(dto.getConsumption());
+                bulkMaterial.setQuotationConsumption(dto.getQuotationConsumption());
+                bulkMaterial.setOrderConsumption(dto.getOrderConsumption());
                 bulkMaterial.setConsumptionSeparated(BooleanUtils.isTrue(dto.getIsConsumptionSeparated()));
                 bulkMaterial.setSkuBased(BooleanUtils.isTrue(dto.getIsSkuBased()));
-                bulkMaterial.setLossRate(dto.getLossRate());
 
                 if (bulkMaterial.isNew()) {
                     bulkMaterial.setCategory(dto.getCategory());
@@ -77,7 +77,6 @@ public class BulkMaterialService {
                     bulkMaterial.getSkuConfigs().clear();
                 } else {
                     var skus = plan.getSkus().stream().map(BulkPlanSku::getCode).collect(Collectors.toSet());
-                    bulkMaterial.setMaterial(null);
                     bulkMaterial.setSkuConfigs(
                         CollectionUtils.emptyIfNull(dto.getSkuConfigs())
                             .stream()
@@ -95,9 +94,7 @@ public class BulkMaterialService {
                 if (!bulkMaterial.isConsumptionSeparated()) {
                     bulkMaterial.getConsumptions().clear();
                 } else {
-
                     var sizes=plan.getSizes().stream().map(BulkPlanSize::getSize).collect(Collectors.toSet());
-                    bulkMaterial.setConsumption(BigDecimal.ZERO);
                     bulkMaterial.setConsumptions(
                         CollectionUtils.emptyIfNull(dto.getConsumptions())
                             .stream()
@@ -105,7 +102,7 @@ public class BulkMaterialService {
                             .map(consumptionDto -> {
                                 var consumption = new BulkMaterialConsumption();
                                 consumption.setGarmentSize(consumptionDto.getGarmentSize());
-                                consumption.setMaterialConsumption(consumptionDto.getMaterialConsumption());
+                                consumption.setOrderConsumption(consumptionDto.getOrderConsumption());
                                 return consumption;
                             })
                             .toList()

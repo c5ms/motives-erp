@@ -28,28 +28,28 @@
 
       <template #data>
         <el-table :data="planGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column :formatter="appGridFormatter.link(handleOpenPlan)" label="计划编号" prop="no" width="120"/>
-          <el-table-column label="计划名称" min-width="150" prop="name"/>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkPlanStatus)" align="center" label="状态" prop="status" width="100"/>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkPlanBudgetStatus)" align="center" label="预算" prop="budgetStatus" width="80"/>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkPlanMaterialStatus)" align="center" label="物料" prop="materialPlanStatus" width="80"/>
+          <el-table-column label="计划编号" prop="no" width="120" :formatter="appGridFormatter.link(handleOpenPlan)"/>
+          <el-table-column label="计划名称" prop="name" min-width="150"/>
+          <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.BulkPlanStatus)"/>
+          <el-table-column label="预算" prop="budgetStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.BulkPlanBudgetStatus)"/>
+          <el-table-column label="物料" prop="materialPlanStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.BulkPlanMaterialStatus)"/>
           <el-table-column label="客户" prop="customer.shortName" width="100"/>
           <el-table-column label="款号" prop="styleNo" width="100"/>
-          <el-table-column v-slot="{row}" label="客户订单" prop="customerOrderNos">
+          <el-table-column label="客户订单" prop="customerOrderNos" v-slot="{row}">
             <div class="flex flex-wrap gap-1">
               <app-tag v-for="(no) in row.customerOrderNos" :key="no.customerOrderNo">{{ no.customerOrderNo }}</app-tag>
             </div>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="颜色" prop="colors">
+          <el-table-column label="颜色" prop="colors" v-slot="{row}">
             <div class="flex  gap-1">
               <app-tag v-for="(color) in row.colors" :key="color.color">{{ color.color }}</app-tag>
             </div>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="采购进度" width="100">
+          <el-table-column label="采购进度" v-slot="{row}" width="100">
             <progress-line :total="row.materialDemandCount || 0" :value="row.materialCompletedCount || 0"/>
           </el-table-column>
           <el-table-column label="备注" prop="remark"/>
-          <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="120">
+          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="120">
             <el-button-group>
               <el-button :icon="Copy" @click="handleCopyPlan(row)"/>
               <el-button :disabled="!BulkPlanService.canDelete(row)" :icon="Delete" @click="deletePlan(row)"/>
@@ -151,7 +151,9 @@ const deletePlan = async (plan: BulkPlanDto) => {
 };
 
 const handleCreatePlan = async () => {
-  planCreator.edit({})
+  planCreator.edit({
+    sizes: [], colors: [], customerOrderNos: [], skus: []
+  })
 };
 
 const savePlan = async () => {

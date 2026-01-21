@@ -42,21 +42,21 @@
               <material-schedules :plan="row" @changed="handleRefreshSchedule(row)"/>
             </div>
           </el-table-column>
-          <el-table-column align="center" label="ID" prop="id" width="60"/>
-          <el-table-column v-slot="{row}" label="业务" min-width="260">
+          <el-table-column label="ID" prop="id" align="center" width="60"/>
+          <el-table-column label="业务" v-slot="{row}" min-width="260">
             <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
             <material-preparation-cell v-if="row.preparation" :preparation="row.preparation" border/>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="客户" min-width="200">
+          <el-table-column label="客户" v-slot="{row}" min-width="200">
             <customer-cell :customer="row.customer" border/>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="供应商" min-width="200">
+          <el-table-column label="供应商" v-slot="{row}" min-width="200">
             <supplier-cell :supplier="row.supplier" border />
           </el-table-column>
-          <el-table-column v-slot="{row}" label="物料" min-width="300">
+          <el-table-column label="物料" v-slot="{row}" min-width="300">
             <material-cell :columns="2" :material="row.material" show-main border/>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="采购情况" width="300">
+          <el-table-column label="采购情况" v-slot="{row}" width="300">
             <div class="space-y-2 rich-cell-box">
               <div class="flex items-center space-x-1 justify-between">
                 <div>
@@ -87,7 +87,7 @@
               </div>
             </div>
           </el-table-column>
-          <el-table-column v-slot="{row}" align="center" label="操作" width="140" class-name="rich-cell">
+          <el-table-column label="操作" v-slot="{row}" align="center" width="140" class-name="rich-cell">
             <el-button-group>
               <el-button :disabled="row.isCompleted" :icon="ShoppingCart" type="primary" @click="handlePurchase(row)">采购</el-button>
               <el-button :icon="Switch" disabled type="info">调拨</el-button>
@@ -115,16 +115,14 @@ import type MaterialPlanDto from "@/application/model/dto/MaterialPlanDto.ts";
 import type MaterialPlanQuery from "@/application/model/query/MaterialPlanQuery.ts";
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
-import MaterialSchedules from "@/application/view/domain/material/MaterialSchedules.vue";
+import MaterialSchedules from "@/application/view/domain/purchase/MaterialSchedules.vue";
 import AppTag from "@/framework/component/AppTag.vue";
 import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
 import CustomerCell from "@/application/view/support/cell/CustomerCell.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import MaterialPreparationCell from "@/application/view/support/cell/MaterialPreparationCell.vue";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
-import sysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import MaterialScheduleEditor from "@/application/view/domain/material/MaterialScheduleEditor.vue";
+import MaterialScheduleEditor from "@/application/view/domain/purchase/MaterialScheduleEditor.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import type MaterialScheduleDto from "@/application/model/dto/MaterialScheduleDto.ts";
 import {ref} from "vue";

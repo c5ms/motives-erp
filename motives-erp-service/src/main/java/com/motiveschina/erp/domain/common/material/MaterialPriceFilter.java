@@ -19,6 +19,10 @@ public final class MaterialPriceFilter implements DomainFilter<MaterialPrice> {
     private String internalMaterialNo;
     private Long supplierId;
     private MaterialPriceStatus status;
+    private String purchaseCurrency;
+    private Boolean specialPrice;
+    private Boolean exclusive;
+    private String invoiceName;
 
     public Specification<MaterialPrice> toSpec() {
         return Specifications.query(MaterialPrice.class)
@@ -28,6 +32,10 @@ public final class MaterialPriceFilter implements DomainFilter<MaterialPrice> {
             .and(StringUtils.isNotBlank(this.internalMaterialNo), (root, query, builder) -> builder.like(root.get("material").get("internalMaterialNo"), "%" + this.internalMaterialNo + "%"))
             .and(Objects.nonNull(this.supplierId), (root, query, builder) -> builder.equal(root.get("material").get("supplier").get("id"), this.supplierId))
             .and(Objects.nonNull(this.status), (root, query, builder) -> builder.equal(root.get("status"), this.status))
+            .and(StringUtils.isNotBlank(this.purchaseCurrency), (root, query, builder) -> builder.equal(root.get("material").get("purchaseCurrency"), this.purchaseCurrency))
+            .and(Objects.nonNull(this.specialPrice), (root, query, builder) -> builder.equal(root.get("specialPrice"), this.specialPrice))
+            .and(Objects.nonNull(this.exclusive), (root, query, builder) -> builder.equal(root.get("exclusive"), this.exclusive))
+            .and(StringUtils.isNotBlank(this.invoiceName), (root, query, builder) -> builder.like(root.get("material").get("invoiceName"), "%" + this.invoiceName + "%"))
             .getSpec();
     }
 }

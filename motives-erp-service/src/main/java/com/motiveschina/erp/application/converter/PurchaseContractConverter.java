@@ -78,9 +78,9 @@ public class PurchaseContractConverter {
             .contractTerm(contract.getContractTerm())
             .incoterms(contract.getIncoterms())
             .lightSource(contract.getLightSource())
-            .totalAmountWithTax(contract.getAmount() != null ? contract.getAmount().getTotalAmountWithTax() : null)
-            .totalAmount(contract.getAmount() != null ? contract.getAmount().getTotalAmount() : null)
-            .taxAmount(contract.getAmount() != null ? contract.getAmount().getTaxAmount() : null)
+            .totalAmountWithTax(contract.getAmount().getTotalAmountWithTax())
+            .totalAmount(contract.getAmount().getTotalAmount())
+            .taxAmount(contract.getAmount().getTaxAmount())
             .extraAmount(contract.getExtraAmount())
             .createAt(contract.getCreateAt())
             .updateAt(contract.getUpdateAt());

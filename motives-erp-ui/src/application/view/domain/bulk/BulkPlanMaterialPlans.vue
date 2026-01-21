@@ -20,8 +20,7 @@
               </div>
             </el-table-column>
             <el-table-column :formatter="appGridFormatter.number(2)" label="订单数量" prop="bulkOrderItem.totalQuantity" width="100"/>
-            <el-table-column :formatter="appGridFormatter.number(2)" label="单用量" prop="materialConsumption" width="60"/>
-            <el-table-column :formatter="appGridFormatter.suffix('%')" label="损耗率" prop="materialLossRate" width="60"/>
+            <el-table-column :formatter="appGridFormatter.number(2)" label="订料单耗" prop="materialConsumption" width="60"/>
             <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="需求数量" prop="demandQty" width="100"/>
           </el-table>
         </div>

@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 import org.apache.commons.lang3.Strings;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.lang.NonNull;
 
 import java.math.BigDecimal;
@@ -258,21 +259,29 @@ public class PurchaseContract extends AbstractDomainRoot {
             if (existingScheduleIds.contains(schedule.getId())) {
                 continue;
             }
-            var contractItem = new PurchaseContractItem();
-            contractItem.setPurchaseContract(this);
-            contractItem.setScheduleId(schedule.getId());
-            contractItem.setBulkOrderId(schedule.getBulkOrderId());
-            contractItem.setSupplier(schedule.getSupplier());
-            contractItem.setMaterial(schedule.getMaterial());
-            contractItem.setBulkOrderId(schedule.getBulkOrderId());
-            contractItem.setBulkMaterialId(schedule.getBulkMaterialId());
-            contractItem.setPurchaseAmount(schedule.getTotalAmount());
-            contractItem.tidy();
+            var contractItem = getPurchaseContractItem(schedule);
             newItems.add(contractItem);
         }
 
         this.items.addAll(newItems);
         this.tidy();
+    }
+
+    @NotNull
+    private PurchaseContractItem getPurchaseContractItem(MaterialSchedule schedule) {
+        var contractItem = new PurchaseContractItem();
+        contractItem.setPurchaseContract(this);
+        contractItem.setScheduleId(schedule.getId());
+        contractItem.setBulkOrderId(schedule.getBulkOrderId());
+        contractItem.setSupplier(schedule.getSupplier());
+        contractItem.setMaterial(schedule.getMaterial());
+        contractItem.setBulkOrderId(schedule.getBulkOrderId());
+        contractItem.setBulkMaterialId(schedule.getBulkMaterialId());
+        contractItem.setPurchaseAmount(schedule.getTotalAmount());
+        contractItem.setPreparationId(schedule.getPreparationId());
+        contractItem.setCustomer(schedule.getCustomer());
+        contractItem.tidy();
+        return contractItem;
     }
 
     public Optional<PurchaseContractItem> removeItem(Long itemId) {

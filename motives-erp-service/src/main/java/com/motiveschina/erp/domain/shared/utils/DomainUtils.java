@@ -26,6 +26,7 @@ public class DomainUtils {
         return size.replaceAll("\\s+", " ").trim();
     }
 
+    @Deprecated
     public static BigDecimal calculateDemandQuantity(Integer productQty, BigDecimal consumption, BigDecimal lossRate) {
         if (productQty == null || productQty <= 0) {
             return BigDecimal.ZERO;

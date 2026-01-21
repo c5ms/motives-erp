@@ -1,35 +1,58 @@
 <template>
   <div class="space-y-4">
     <app-panel :icon="List" title="采购条目">
-      <el-table :data="entryList" border cell-class-name="rich-cell" empty-text="暂无条目数据" row-key="id" show-overflow-tooltip>
-        <el-table-column v-slot="{row}" label="订单信息" min-width="160">
-          <bulk-order-cell :bulk-order="row.bulkOrder"/>
+      <el-table :data="entryList" border empty-text="暂无条目数据" row-key="id" show-overflow-tooltip>
+        <el-table-column v-slot="{row}" label="业务" min-width="200">
+          <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
+          <material-preparation-cell v-if="row.preparation" :preparation="row.preparation as any" border/>
         </el-table-column>
-        <el-table-column v-slot="{row}" label="物料信息" min-width="200">
-          <material-cell :columns="2" :material="row.material" show-color show-header show-spec/>
+        <el-table-column v-slot="{row}" label="物料信息" min-width="260">
+          <material-cell :columns="4" :material="row.material" show-main show-others border/>
         </el-table-column>
-        <el-table-column v-slot="{row}" align="right" label="采购数量" min-width="150">
-          <div v-if="row.quantity != null && row.unitPrice != null && row.material?.purchaseUnit" class="text-right">
-            <div class="font-semibold">
-              {{ utils.formatter.number(row.quantity, {digits: 2}) || '' }}
-              {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
-            </div>
-            <div class="text-xs text-gray-500">
-              {{ row.unitPrice ? formatMoney(row.unitPrice, props.currency) : '' }}
-              {{ BizDictionary.Currency.findLabel(props.currency || SystemDefaults.currency) || props.currency || SystemDefaults.currency }}
-              /
-              {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
-            </div>
-            <div class="text-xs text-orange-500">
-              <span>共计：</span>
-              {{ row.totalAmountWithTax ? formatMoney(row.totalAmountWithTax, props.currency) : '' }}
-              {{ BizDictionary.Currency.findLabel(props.currency || SystemDefaults.currency) || props.currency || SystemDefaults.currency }}
-            </div>
-            <div class="text-xs text-gray-500">
-              <span v-if="row.deliveryDate">交期：{{ utils.formatter.date(row.deliveryDate) }}</span>
+        <el-table-column v-slot="{row}" label="数量/交期" width="180">
+          <div class="rich-cell-box">
+            <div class="flex items-center justify-between ">
+              <div class="flex flex-col space-y-1">
+                <div class="flex items-center space-x-1">
+                  <span class="text-gray-500">数量：</span>
+                  <span class="text-gray-800 font-semibold">
+                  {{ utils.formatter.number(row.quantity, {digits: 2}) || '-' }}
+                  {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
+                </span>
+                </div>
+                <div class="flex items-center space-x-1">
+                  <span class="text-gray-500">交期：</span>
+                  <span class="text-gray-800">
+                  {{ row.deliveryDate ? utils.formatter.date(row.deliveryDate) : '-' }}
+                </span>
+                </div>
+              </div>
             </div>
           </div>
-          <span v-else class="text-gray-400">-</span>
+        </el-table-column>
+        <el-table-column v-slot="{row}" label="单价/总金额" width="180">
+          <div class="rich-cell-box">
+            <div class="flex items-center justify-between ">
+              <div class="flex flex-col space-y-1">
+                <div class="flex items-center  space-x-1">
+                  <span class="text-gray-500">单价：</span>
+                  <span class="text-gray-800 font-semibold">
+                  {{ formatMoney(row.unitPrice, props.currency) }}
+                  {{ BizDictionary.Currency.findLabel(props.currency || SystemDefaults.currency) || props.currency || SystemDefaults.currency }}
+                  /
+                  {{ BizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit) }}
+                </span>
+                </div>
+                <div class="flex items-center  space-x-1">
+                  <span class="text-gray-500">总额：</span>
+                  <span class="font-bold text-orange-600">
+                  {{ row.totalAmountWithTax ? formatMoney(row.totalAmountWithTax, props.currency) : '-' }}
+                  {{ BizDictionary.Currency.findLabel(props.currency || SystemDefaults.currency) || props.currency || SystemDefaults.currency }}
+                </span>
+                </div>
+              </div>
+            </div>
+          </div>
         </el-table-column>
         <el-table-column v-slot="{row}" label="收料工厂" min-width="120">
           <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory"/>
@@ -81,6 +104,7 @@ import {SystemDefaults} from "@/application/common/const.ts";
 import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
+import MaterialPreparationCell from "@/application/view/support/cell/MaterialPreparationCell.vue";
 import purchaseContractApi from "@/application/api/purchaseContractApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {ref} from "vue";

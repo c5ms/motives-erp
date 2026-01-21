@@ -107,7 +107,7 @@
 </template>
 
 <script lang="ts" setup>
-import {useTemplateRef} from "vue";
+import {onMounted, useTemplateRef} from "vue";
 import type {FormInstance} from "element-plus";
 import {Add, Save, Search, Undo} from "@icon-park/vue-next";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
@@ -136,6 +136,8 @@ import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import ClauseType from "@/application/model/enums/ClauseType.ts";
 import PurchaseContractCard from "@/application/view/domain/purchase/PurchaseContractCard.vue";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
+import {SystemDefaults} from "@/application/common/const.ts";
+import {onQuickAction} from "@/framework/util/QuickActions.ts";
 
 const contractGrid = useDataGrid<PurchaseContractDto>();
 const contractGridParams = useDataGridParams<PurchaseContractQuery>({})
@@ -174,6 +176,7 @@ const handleDeleteContract = async (contract: PurchaseContractDto) => {
 const handleCreateContract = async () => {
   contractCreator.edit({});
 };
+
 
 const handleClauseChange = (clause: ClauseDto) => {
   if (clause) {
@@ -243,6 +246,19 @@ const handleReviewContract = async (contract: PurchaseContractDto) => {
     contractGrid.finishLoading();
   }
 };
+
+onQuickAction(SystemDefaults.QUICK_ACTION_CREATE_PURCHASE_CONTRACT, async (contractData:any) => {
+  contractCreator.edit({
+    supplierId: contractData.supplierId,
+    customerId: contractData.customerId,
+    currency: contractData.currency,
+    purpose: contractData.purpose,
+    materialCategory: contractData.materialCategory,
+    materialSource: contractData.materialSource
+  });
+})
+
+
 
 onBackToList(() => queryContract())
 </script>

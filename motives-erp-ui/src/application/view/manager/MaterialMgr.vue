@@ -44,33 +44,26 @@
       <template #data>
         <el-table :data="materialGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="ID" prop="id" width="90"/>
-          <el-table-column label="分类" min-width="120" prop="path"/>
-          <el-table-column :formatter="appGridFormatter.link(handleEditMaterial)" label="供应商品号" min-width="130" prop="supplierMaterialNo"/>
-          <el-table-column label="我司品号" min-width="130" prop="internalMaterialNo"/>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.MaterialSource)" label="开发类型" prop="source" width="90"/>
+          <el-table-column label="分类" prop="path" min-width="120"/>
+          <el-table-column label="供应商品号" prop="supplierMaterialNo" min-width="130" :formatter="appGridFormatter.link(handleEditMaterial)"/>
+          <el-table-column label="我司品号" prop="internalMaterialNo" min-width="130"/>
+          <el-table-column label="登记来源" prop="source" width="90" :formatter="appGridFormatter.dict(SysDictionary.MaterialSource)"/>
           <el-table-column label="供应商" prop="supplier.shortName" width="120"/>
-          <el-table-column v-slot="{row}" label="单位" prop="purchaseUnit" width="140">
+          <el-table-column label="单位" prop="purchaseUnit" v-slot="{row}">
             <div class="justify-center items-center space-x-1">
               <span>1</span>
-              <app-dict-render :dictionary="bizDictionary.MaterialUnit" :value="row.purchaseUnit" plain/>
-              <span>=</span>
-              <span>{{ row.conversionRate }}</span>
-              <app-dict-render :dictionary="bizDictionary.MaterialUnit" :value="row.baseUnit" plain/>
+              <span>{{bizDictionary.MaterialUnit.findLabel(row.purchaseUnit)}}</span>
+              <span v-if="row.conversionRate!==1">=</span>
+              <span v-if="row.conversionRate!==1">{{ row.conversionRate }}</span>
+              <span v-if="row.conversionRate!==1">{{ bizDictionary.MaterialUnit.findLabel(row.baseUnit) }}</span>
             </div>
-          </el-table-column>
-          <el-table-column v-slot="{row}" align="right" label="价格" width="80">
-            <span>{{ utils.formatter.number(row.purchasePrice, {digits: 2}) }}</span>
-            <span>{{ bizDictionary.Currency.findLabel(row.purchaseCurrency) }}</span>
           </el-table-column>
           <el-table-column label="规格" prop="specification" width="100"/>
           <el-table-column label="成分" prop="composition"/>
           <el-table-column label="颜色" prop="color" width="140"/>
-          <el-table-column v-slot="{row}" align="center" label="特价" width="80">
-            <app-tag v-if="row.specialPrice" type="warning">特价</app-tag>
-          </el-table-column>
-          <el-table-column label="物料编码" min-width="200" prop="code"/>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.MaterialStatus)" align="center" fixed="right" label="状态" prop="status" width="80"/>
-          <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="100">
+          <el-table-column label="物料编码" prop="code" min-width="200"/>
+          <el-table-column label="状态" prop="status" align="center" fixed="right" width="80" :formatter="appGridFormatter.dict(SysDictionary.MaterialStatus)"/>
+          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="100">
             <el-button-group>
               <el-button v-if="MaterialService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)"></el-button>
               <el-button v-if="MaterialService.canEnable(row)" :icon="CheckOne" @click="handleEnable(row)"></el-button>
@@ -101,15 +94,9 @@
           <div class="p-2 h-full flex gap-4 divide-x divide-gray-300">
             <div class="flex-3 overflow-auto">
               <el-form ref="materialForm" :model="materialEditor.data" class="px-4" label-width="7em" @submit.prevent>
-                <div class="flex">
-                  <el-form-item :rules="[{required:true,message:'供应商必填'}]" class="grow" label="供应商" prop="supplierId">
-                    <supplier-select-v2 v-model="materialEditor.data.supplierId"/>
-                  </el-form-item>
-
-                  <el-form-item label="特价" label-width="4em" prop="specialPrice">
-                    <el-checkbox v-model="materialEditor.data.specialPrice"/>
-                  </el-form-item>
-                </div>
+                <el-form-item :rules="[{required:true,message:'供应商必填'}]" label="供应商" prop="supplierId">
+                  <supplier-select-v2 v-model="materialEditor.data.supplierId"/>
+                </el-form-item>
                 <el-form-item :rules="[{required:true,message:'品号必填'}]" label="品号" prop="supplierMaterialNo">
                   <el-input v-model.trim="materialEditor.data.supplierMaterialNo" clearable maxlength="100"/>
                 </el-form-item>
@@ -130,7 +117,7 @@
                                filterable
                                placeholder="请选择物料分类"/>
                 </el-form-item>
-                <el-form-item label="开发类型" prop="source">
+                <el-form-item label="登记来源" prop="source">
                   <app-dict-select v-model="materialEditor.data.source" :dictionary="SysDictionary.MaterialSource" placeholder="请选择物料来源"/>
                 </el-form-item>
                 <el-form-item label="我司品号" prop="internalMaterialNo">

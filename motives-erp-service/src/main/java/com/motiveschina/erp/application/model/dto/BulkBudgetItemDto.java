@@ -57,4 +57,16 @@ public class BulkBudgetItemDto {
 
     @Schema(description = "辅料费")
     private BigDecimal accessoryFee;
+
+    @Schema(description = "FOB成本（面料+辅料+加工）")
+    private BigDecimal fobCost;
+
+    @Schema(description = "佣金")
+    private BigDecimal commission;
+
+    @Schema(description = "税金")
+    private BigDecimal tax;
+
+    @Schema(description = "单件利润")
+    private BigDecimal unitProfit;
 }

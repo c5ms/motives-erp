@@ -28,8 +28,8 @@
               </el-table-column>
             </template>
             <el-table-column label="描述" prop="description"/>
-            <el-table-column v-slot="{row}" :formatter="appGridFormatter.dict(SysDictionary.BizDictStatus)" align="center" label="状态" prop="status" width="100"/>
-            <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="140">
+            <el-table-column label="状态" prop="status" v-slot="{row}" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.BizDictStatus)"/>
+            <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="140">
               <el-button-group>
                 <el-button v-if="BizDictService.canSubmit(row)" :icon="Check" @click="handleSubmit(row)">提交</el-button>
                 <el-button v-if="BizDictService.canEnable(row)" :icon="CheckOne" @click="handleEnable(row)">启用</el-button>

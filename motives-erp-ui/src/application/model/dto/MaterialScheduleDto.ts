@@ -12,6 +12,7 @@ export default interface MaterialScheduleDto {
   bulkOrderId?: number;
   supplierId?: number;
   materialId?: number;
+  materialPriceId?: number;
   supplier?: SupplierVo;
   material?: MaterialVo;
   bulkOrder?: BulkOrderVo;

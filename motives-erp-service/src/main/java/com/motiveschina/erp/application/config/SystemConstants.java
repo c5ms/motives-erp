@@ -27,4 +27,8 @@ public final class SystemConstants {
     //CacheStore
     public final static String CACHE_BIZ_DICTIONARY = "CACHE_BIZ_DICTIONARY";
 
+
+    // 美元
+    public final static String CURRENCY_USD = "USD";
+
 }

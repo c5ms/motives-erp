@@ -52,8 +52,6 @@ public class MaterialService {
         material.setConversionRate(dto.getConversionRate());
         material.setRemark(dto.getRemark());
         material.setColor(dto.getColor());
-        material.setSpecialPrice(BooleanUtils.isTrue(dto.getSpecialPrice()));
-        material.setPurchasePrice(dto.getPurchasePrice());
         material.setStatus(dto.getStatus());
 
         material.tidy();

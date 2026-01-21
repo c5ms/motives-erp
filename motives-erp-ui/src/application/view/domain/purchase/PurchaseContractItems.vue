@@ -8,28 +8,57 @@
     </template>
     <el-table :data="items" border empty-text="暂无合同项目" row-key="id" show-overflow-tooltip>
       <el-table-column align="right" label="计划编号" prop="scheduleId" width="80"/>
-      <el-table-column v-slot="{row}" label="订单编号" prop="bulkOrderId" width="120">
-        <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
+      <el-table-column v-slot="{row}" label="业务" min-width="260">
+        <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
+        <material-preparation-cell v-if="row.preparation" :preparation="row.preparation as any" border/>
       </el-table-column>
-      <el-table-column v-slot="{row}" label="客户单号" width="120">
-        <span>{{ row.bulkOrder?.customerOrderNo || '-' }}{{ row.bulkOrder?.customerOrderItemNo ? '-' + row.bulkOrder.customerOrderItemNo : '' }}</span>
+      <el-table-column v-slot="{row}" label="物料" min-width="300">
+        <material-cell :columns="2" :material="row.material" show-main border/>
       </el-table-column>
-      <el-table-column label="订单款号" prop="bulkOrder.styleNo" width="100"/>
-      <el-table-column v-slot="{row}" align="center" label="采购交期" width="100">
-        <span>{{ row.materialSchedule?.deliveryDate ? utils.formatter.date(row.materialSchedule.deliveryDate, SystemFormats.date) : '-' }}</span>
+      <el-table-column v-slot="{row}" label="数量/单价/交期" min-width="220">
+        <div class="rich-cell-box">
+          <div class="text-xs flex flex-col space-y-1">
+            <div class="flex items-center space-x-1">
+              <span class="text-gray-500">数量：</span>
+              <span class="text-gray-800 font-semibold">
+                {{ utils.formatter.number(row.materialSchedule?.scheduleQty, {digits: 2}) || '-' }}
+                {{ BizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit) }}
+              </span>
+            </div>
+            <div class="flex items-center space-x-1">
+              <span class="text-gray-500">单价：</span>
+              <span class="text-gray-800 font-semibold">
+                {{ row.materialSchedule?.unitPrice != null ? utils.formatter.money(row.materialSchedule.unitPrice, {currency: row.materialSchedule?.currency || props.currency}) : '-' }}
+              </span>
+            </div>
+            <div class="flex items-center space-x-1">
+              <span class="text-gray-500">交期：</span>
+              <span class="text-gray-800">
+                {{ row.materialSchedule?.deliveryDate ? utils.formatter.date(row.materialSchedule.deliveryDate, SystemFormats.date) : '-' }}
+              </span>
+            </div>
+          </div>
+        </div>
       </el-table-column>
-      <el-table-column v-slot="{row}" label="采购物料">
-        <span>{{ row.material?.name }}</span>
-      </el-table-column>
-      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="采购数量" prop="materialSchedule.scheduleQty" width="100"/>
-      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="采购单价" prop="materialSchedule.unitPrice" width="100"/>
-      <el-table-column v-slot="{row}" align="right" label="含税总额" prop="totalAmountWithTax" width="100">
-        <span>{{ row.totalAmountWithTax != null ? utils.formatter.money(row.totalAmountWithTax, {currency: props.currency}) : '-' }}</span>
-      </el-table-column>
-      <el-table-column v-slot="{row}" align="right" label="附加费用" prop="extraAmount" width="120">
-        <div class="flex items-center justify-end gap-2">
-          <span>{{ row.extraAmount != null ? utils.formatter.money(row.extraAmount, {currency: props.currency}) : '-' }}</span>
-          <el-button :icon="List" type="primary" @click="handleShowFeesWindow(row)"/>
+      <el-table-column v-slot="{row}" label="金额/费用" min-width="200">
+        <div class="rich-cell-box">
+          <div class="flex items-center justify-between">
+            <div class="flex flex-col space-y-1">
+              <div class="flex items-center space-x-1">
+                <span class="text-xs text-gray-500">附加费用：</span>
+                <span class="text-gray-800">
+                  {{ row.extraAmount != null ? utils.formatter.money(row.extraAmount, {currency: props.currency}) : '-' }}
+                </span>
+                <el-button link :icon="List" type="primary" @click="handleShowFeesWindow(row)"/>
+              </div>
+              <div class="flex items-center space-x-1">
+                <span class="text-xs text-gray-500">含税总额：</span>
+                <span class="font-bold text-orange-600">
+                  {{ row.totalAmountWithTax != null ? utils.formatter.money(row.totalAmountWithTax, {currency: props.currency}) : '-' }}
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
       </el-table-column>
       <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="100">
@@ -114,6 +143,10 @@ import PurchaseContractItemStatLine from "./PurchaseContractItemStatLine.vue";
 import PurchaseContractItemFees from "./PurchaseContractItemFees.vue";
 import type {PurchaseContractDto} from "@/application/model/dto/PurchaseContractDto.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
+import CustomerCell from "@/application/view/support/cell/CustomerCell.vue";
+import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
+import MaterialPreparationCell from "@/application/view/support/cell/MaterialPreparationCell.vue";
+import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 
 const props = defineProps<{
   items: PurchaseContractItemDto[];

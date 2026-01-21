@@ -21,24 +21,24 @@
         <el-table :data="scheduleGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="ID" prop="id" width="50"/>
           <el-table-column label="加工厂" prop="factory.shortName" width="120"/>
-          <el-table-column v-slot="{row}" label="订单编号" prop="bulkOrder.no" width="120">
+          <el-table-column label="订单编号" prop="bulkOrder.no" v-slot="{row}" width="120">
             <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="客户订单号" width="150">
+          <el-table-column label="客户订单号" v-slot="{row}" width="150">
             {{ row.bulkOrder?.customerOrderNo }}{{ row.bulkOrder?.customerOrderItemNo ? '-' + row.bulkOrder.customerOrderItemNo : '' }}
           </el-table-column>
           <el-table-column label="款号" prop="bulkOrder.styleNo" width="100"/>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.ProductionScheduleContractStatus)" align="center" label="合同状态" prop="contractStatus" width="100"/>
-          <el-table-column v-slot="{row}" label="合同编号" prop="contractNo" width="140">
+          <el-table-column label="合同状态" prop="contractStatus" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.ProductionScheduleContractStatus)"/>
+          <el-table-column label="合同编号" prop="contractNo" v-slot="{row}" width="140">
             <production-contract-link v-if="row.contractId" :contract-id="row.contractId" :contract-no="row.contractNo">
               {{ row.contractNo || '-' }}
             </production-contract-link>
             <span v-else class="text-gray-400">-</span>
           </el-table-column>
-          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="工厂交期" prop="deliveryDate" width="100"/>
-          <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="加工数量" prop="quantity" width="100"/>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.ProductionScheduleMaterialRemainderStatus)" align="center" label="核料状态" prop="materialRemainderStatus" width="100"/>
-          <el-table-column v-slot="{row}" label="生产进度" min-width="180">
+          <el-table-column label="工厂交期" prop="deliveryDate" align="center" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="加工数量" prop="quantity" align="right" width="100" :formatter="appGridFormatter.number(0)"/>
+          <el-table-column label="核料状态" prop="materialRemainderStatus" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.ProductionScheduleMaterialRemainderStatus)"/>
+          <el-table-column label="生产进度" v-slot="{row}" min-width="180">
             <div class="flex justify-center items-center space-x-1">
               <app-tag v-if="row.isCompleted" type="success">已完成</app-tag>
               <app-tag v-if="!row.isCompleted" type="primary">未完成</app-tag>

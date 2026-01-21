@@ -18,16 +18,21 @@ public class MaterialPriceConverter {
         }
         var materialConverter = SpringUtil.getBean(MaterialConverter.class);
         var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
+        var customerConverter = SpringUtil.getBean(CustomerConverter.class);
         var material = price.getMaterial();
         return MaterialPriceDto.builder()
             .id(price.getId())
             .materialId(material != null ? material.getId() : null)
             .price(price.getPrice())
+            .specialPrice(price.getSpecialPrice())
+            .exclusive(price.getExclusive())
+            .customerId(price.getCustomer() != null ? price.getCustomer().getId() : null)
             .status(price.getStatus())
             .enabledDate(price.getEnabledDate())
             .registerDate(price.getRegisterDate())
             .material(material != null ? materialConverter.toVo(material) : null)
             .supplier(material != null && material.getSupplier() != null ? supplierConverter.toVo(material.getSupplier()) : null)
+            .customer(price.getCustomer() != null ? customerConverter.toVo(price.getCustomer()) : null)
             .build();
     }
 }

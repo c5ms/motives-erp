@@ -18,9 +18,9 @@ public class BulkMaterialConsumption {
     private String garmentSize;
 
     /**
-     * 物料用量
+     * 订料单耗
      */
-    private BigDecimal materialConsumption;
+    private BigDecimal orderConsumption;
 
     public void setGarmentSize(String garmentSize) {
         this.garmentSize = DomainUtils.normalizeSize(garmentSize);

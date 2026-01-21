@@ -74,13 +74,8 @@ public class MaterialScheduleConverterV2 {
         }
 
         // 使用 ModelMapper 映射基础字段
-        MaterialScheduleVo vo = modelMapper.map(schedule, MaterialScheduleVo.class);
-        vo.setContract(Optional.ofNullable(schedule.getContractId())
-            .flatMap(purchaseContractRepository::findById)
-            .map((element) -> modelMapper.map(element, PurchaseContractVo.class))
-            .orElse(null));
 
-        return vo;
+        return modelMapper.map(schedule, MaterialScheduleVo.class);
     }
 
 }

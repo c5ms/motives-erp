@@ -7,7 +7,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
-import org.apache.commons.lang3.BooleanUtils;
 
 import java.math.BigDecimal;
 
@@ -60,9 +59,6 @@ public class Material extends AbstractDomainRoot {
     @Column(name = "purchase_currency", length = 20)
     private String purchaseCurrency;
 
-    @Column(name = "purchase_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal purchasePrice;
-
     @Column(name = "base_unit", length = 50)
     private String baseUnit;
 
@@ -93,9 +89,6 @@ public class Material extends AbstractDomainRoot {
     @Column(name = "color", length = 100)
     private String color;
 
-    @Column(name = "special_price", nullable = false)
-    private Boolean specialPrice = false;
-
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
     private MaterialStatus status = MaterialStatus.DRAFT;
@@ -103,12 +96,11 @@ public class Material extends AbstractDomainRoot {
     public void tidy() {
         if (this.schemaVersion== SCHEMA_V_2_0){
             this.code = String.format(
-                "%d-%s-%s-%s-%d",
+                "%d-%s-%s-%s",
                 this.category.getCode(),
                 this.supplier.getId(),
                 this.getSupplierMaterialNo(),
-                this.getPurchaseCurrency(),
-                BooleanUtils.isTrue(this.getSpecialPrice()) ? 1 : 0
+                this.getPurchaseCurrency()
             );
         }
     }

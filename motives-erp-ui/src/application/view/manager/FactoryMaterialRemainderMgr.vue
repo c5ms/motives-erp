@@ -92,9 +92,9 @@
             </template>
             <span v-else>{{ row.factoryDescription || '-' }}</span>
           </el-table-column>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.FactoryMaterialRemainderStatus)" align="center" label="状态" prop="status" width="100"/>
-          <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="创建时间" prop="createAt" width="160"/>
-          <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="更新时间" prop="updateAt" width="160"/>
+          <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.FactoryMaterialRemainderStatus)"/>
+          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
         </el-table>
       </template>
     </app-grid-view>

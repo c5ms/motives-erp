@@ -54,6 +54,12 @@ public class BulkBudgetDto {
     @Schema(description = "辅料费")
     private BigDecimal accessoryFee;
 
+    @Schema(description = "汇率")
+    private BigDecimal exchangeRate;
+
+    @Schema(description = "税率")
+    private BigDecimal taxRate;
+
     @Schema(description = "物料清单")
     private List<BulkBudgetMaterialDto> materials;
 

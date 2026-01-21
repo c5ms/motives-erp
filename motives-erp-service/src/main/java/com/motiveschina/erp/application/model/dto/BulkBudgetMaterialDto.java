@@ -9,7 +9,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 @Data
 @Builder
@@ -57,28 +56,49 @@ public class BulkBudgetMaterialDto {
     @Schema(description = "备注")
     private String remark;
 
-    @Schema(description = "物料分类")
-    private String type;
-
     @Schema(description = "物料描述")
     private String name;
 
-    @Schema(description = "单耗（每个订单单位需要的物料数量）")
+    @Schema(description = "单耗")
     private BigDecimal consumption;
 
-    @Schema(description = "损耗(%)")
-    private BigDecimal lossRate;
+    @Schema(description = "物料品号")
+    private String materialCode;
 
-    @Schema(description = "单价（物料的单价，默认从物料获取，可以修改）")
-    private BigDecimal unitPrice;
+    @Schema(description = "物料名称")
+    private String materialName;
 
-    @Schema(description = "排序")
-    private Integer sortNum;
+    @Schema(description = "物料颜色")
+    private String materialColor;
 
-    @Schema(description = "适用订单ID列表")
-    private List<Long> orderIds;
+    @Schema(description = "物料规格")
+    private String materialSpecification;
 
-    @Schema(description = "预算金额（根据单耗、单价和适用订单数量计算得出）")
-    private BigDecimal amount;
+    @Schema(description = "使用单位（业务字典）")
+    private String useUnit;
+
+    @Schema(description = "转换比率")
+    private BigDecimal conversionRate;
+
+    @Schema(description = "采购单价")
+    private BigDecimal purchasePrice;
+
+    @Schema(description = "采购币种")
+    private String purchaseCurrency;
+
+    @Schema(description = "去税金额")
+    private BigDecimal amountExcludingTax;
+
+    @Schema(description = "含税金额")
+    private BigDecimal amountIncludingTax;
+
+    @Schema(description = "美元去税金额")
+    private BigDecimal usdAmountExcludingTax;
+
+    @Schema(description = "美元含税金额")
+    private BigDecimal usdAmountIncludingTax;
+
+    @Schema(description = "税率")
+    private BigDecimal taxRate;
 }
 

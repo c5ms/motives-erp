@@ -30,10 +30,10 @@
           <el-table-column label="客户" prop="customer.shortName" width="150"/>
           <el-table-column label="款号" prop="styleNo" width="120"/>
           <el-table-column label="款式名称" prop="styleName" width="200"/>
-          <el-table-column label="款式描述" min-width="200" prop="styleDescription" show-overflow-tooltip/>
-          <el-table-column label="备注" min-width="200" prop="remark" show-overflow-tooltip/>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.StyleStatus)" align="center" label="状态" prop="status" width="100"/>
-          <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="150">
+          <el-table-column label="款式描述" prop="styleDescription" min-width="200" show-overflow-tooltip/>
+          <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
+          <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.StyleStatus)"/>
+          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="150">
             <el-button-group>
               <el-button :disabled="row.status === StyleStatus.ENABLED.name" :icon="CheckOne" @click="handleEnable(row)">启用</el-button>
               <el-button :disabled="row.status === StyleStatus.DISABLED.name" :icon="CloseOne" @click="handleDisable(row)">禁用</el-button>

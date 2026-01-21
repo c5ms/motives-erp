@@ -1,13 +1,13 @@
 <template>
   <div :class="{'rich-cell-box':border}">
-    <div class="font-semibold">
+    <div class="font-semibold space-x-1">
       <app-tag plain>备料单</app-tag>
       <span>{{ props.preparation?.no }}</span>
     </div>
     <div class="grid grid-cols-2">
-      <div class="text-xs text-gray-800 font-semibold">
+      <div class="text-xs text-gray-800 ">
         <span>原因：</span>
-        <app-dict-render :dictionary="SysDictionary.MaterialPreparationPurpose" :value="props.preparation?.purpose" plain/>
+        <span>{{ sysDictionary.MaterialPreparationPurpose.findLabel(props.preparation?.purpose!) || '-' }}</span>
       </div>
       <div class="text-xs text-gray-800 font-semibold">
         <span>类型：</span>

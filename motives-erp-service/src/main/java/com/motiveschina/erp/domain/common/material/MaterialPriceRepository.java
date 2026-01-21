@@ -6,13 +6,16 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.Optional;
+import java.util.List;
 
 @Repository
 public interface MaterialPriceRepository extends DomainRepository<MaterialPrice, Long> {
 
-    @Modifying
-    @Query("UPDATE MaterialPrice p SET p.status = :status WHERE p.material.id = :materialId")
-    void updateStatusByMaterialId(@Param("materialId") Long materialId, @Param("status") MaterialPriceStatus status);
+    /**
+     * 根据code查找相同组合的价格（排除指定ID的价格）
+     * 用于在提交时禁用相同组合的其他价格
+     */
+    @Query("SELECT p FROM MaterialPrice p WHERE p.code = :code AND p.id != :excludeId")
+    List<MaterialPrice> findByCodeAndIdNot(@Param("code") String code, @Param("excludeId") Long excludeId);
 }
 

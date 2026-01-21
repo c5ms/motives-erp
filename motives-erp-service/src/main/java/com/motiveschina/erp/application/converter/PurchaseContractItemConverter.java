@@ -25,6 +25,8 @@ public class PurchaseContractItemConverter {
         var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
         var materialScheduleConverter = SpringUtil.getBean(MaterialScheduleConverter.class);
         var materialConverter = SpringUtil.getBean(MaterialConverter.class);
+        var materialPreparationConverter = SpringUtil.getBean(MaterialPreparationConverter.class);
+        var customerConverter = SpringUtil.getBean(CustomerConverter.class);
         return PurchaseContractItemDto.builder()
             .id(item.getId())
             .version(item.getVersion())
@@ -34,6 +36,10 @@ public class PurchaseContractItemConverter {
             .material(item.getMaterial() != null ? materialConverter.toVo(item.getMaterial()) : null)
             .bulkOrderId(item.getBulkOrderId())
             .bulkOrder(bulkOrderConverter.toVo(item.getBulkOrderId()).orElse(null))
+            .preparationId(item.getPreparationId())
+            .preparation(materialPreparationConverter.toVo(item.getPreparationId()).orElse(null))
+            .customerId(item.getCustomer() != null ? item.getCustomer().getId() : null)
+            .customer(customerConverter.toVo(item.getCustomer() != null ? item.getCustomer().getId() : null).orElse(null))
             .totalAmountWithTax(item.getAmount() != null ? item.getAmount().getTotalAmountWithTax() : null)
             .totalAmount(item.getAmount() != null ? item.getAmount().getTotalAmount() : null)
             .taxAmount(item.getAmount() != null ? item.getAmount().getTaxAmount() : null)

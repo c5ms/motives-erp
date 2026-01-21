@@ -35,17 +35,17 @@
               {{ row.factory?.shortName || row.factory?.name || '-' }}
             </template>
           </el-table-column>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.SettlementStatus)" align="center" label="状态" prop="status" width="100"/>
-          <el-table-column v-slot="{row}" align="right" label="应付金额" prop="totalAmount" width="120">
+          <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.SettlementStatus)"/>
+          <el-table-column label="应付金额" prop="totalAmount" v-slot="{row}" align="right" width="120">
             <span>{{ utils.formatter.money(row.totalAmount!, {currency: row.currency}) }}</span>
           </el-table-column>
-          <el-table-column v-slot="{row}" align="right" label="结算总金额" prop="settlementAmount" width="120">
+          <el-table-column label="结算总金额" prop="settlementAmount" v-slot="{row}" align="right" width="120">
             <span>{{ utils.formatter.money(row.settlementAmount!, {currency: row.currency}) }}</span>
           </el-table-column>
-          <el-table-column v-slot="{row}" align="right" label="补款金额" prop="additionAmount" width="120">
+          <el-table-column label="补款金额" prop="additionAmount" v-slot="{row}" align="right" width="120">
             <span>{{ utils.formatter.money(row.additionAmount!, {currency: row.currency}) }}</span>
           </el-table-column>
-          <el-table-column v-slot="{row}" align="right" label="扣款金额" prop="deductionAmount" width="120">
+          <el-table-column label="扣款金额" prop="deductionAmount" v-slot="{row}" align="right" width="120">
             <span>{{ utils.formatter.money(row.deductionAmount!, {currency: row.currency}) }}</span>
           </el-table-column>
           <el-table-column v-slot="{row}" align="right" label="已付金额" prop="paidAmount" width="120">

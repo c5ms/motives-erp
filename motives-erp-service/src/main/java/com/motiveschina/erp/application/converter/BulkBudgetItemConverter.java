@@ -34,6 +34,10 @@ public class BulkBudgetItemConverter {
             .gp(item.getGp())
             .fabricFee(item.getFabricFee())
             .accessoryFee(item.getAccessoryFee())
+            .fobCost(item.getFobCost())
+            .commission(item.getCommission())
+            .tax(item.getTax())
+            .unitProfit(item.getUnitProfit())
             .build();
     }
 }

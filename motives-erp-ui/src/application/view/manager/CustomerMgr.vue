@@ -26,16 +26,16 @@
       <template #data>
         <el-table :data="customerGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="客户编码" prop="code" width="140"/>
-          <el-table-column :formatter="appGridFormatter.link(handleEditCustomer)" label="客户名称" min-width="240" prop="name"/>
+          <el-table-column label="客户名称" prop="name" min-width="240" :formatter="appGridFormatter.link(handleEditCustomer)"/>
           <el-table-column label="简称" prop="shortName" width="140"/>
-          <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Country)" label="所属国家" prop="country" width="140"/>
+          <el-table-column label="所属国家" prop="country" width="140" :formatter="appGridFormatter.dict(bizDictionary.Country)"/>
           <el-table-column label="联系电话" prop="phone" width="140"/>
-          <el-table-column :formatter="appGridFormatter.date('YYYY-MM-DD')" label="发展日期" prop="developmentDate" width="120"/>
-          <el-table-column :formatter="appGridFormatter.dict(bizDictionary.PaymentMethod)" label="支付方式" prop="paymentMethod" width="140"/>
-          <el-table-column :formatter="appGridFormatter.yesOrNo('是','否')" align="center" label="是否投保" prop="isInsured" width="100"/>
-          <el-table-column label="备注" min-width="200" prop="remark" show-overflow-tooltip/>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.PartnerStatus)" align="center" label="状态" prop="status" width="100"/>
-          <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="130">
+          <el-table-column label="发展日期" prop="developmentDate" width="120" :formatter="appGridFormatter.date('YYYY-MM-DD')"/>
+          <el-table-column label="支付方式" prop="paymentMethod" width="140" :formatter="appGridFormatter.dict(bizDictionary.PaymentMethod)"/>
+          <el-table-column label="是否投保" prop="isInsured" align="center" width="100" :formatter="appGridFormatter.yesOrNo('是','否')"/>
+          <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
+          <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.PartnerStatus)"/>
+          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
             <el-button-group>
               <el-button v-if="customerService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)"></el-button>
               <el-button v-if="customerService.canEnable(row)" :icon="CheckOne" @click="handleEnable(row)"></el-button>
@@ -158,22 +158,22 @@
                     <el-button :icon="Add" type="primary" @click="addContact">添加联系人</el-button>
                   </template>
                   <el-table :data="customerEditor.data.contacts" border stripe>
-                    <el-table-column v-slot="{row}" label="联系人姓名" prop="contactName" width="180">
+                    <el-table-column label="联系人姓名" prop="contactName" v-slot="{row}" width="180">
                       <el-input v-model.trim="row.contactName" clearable maxlength="100"/>
                     </el-table-column>
-                    <el-table-column v-slot="{row}" label="联系电话" prop="contactPhone" width="180">
+                    <el-table-column label="联系电话" prop="contactPhone" v-slot="{row}" width="180">
                       <el-input v-model.trim="row.contactPhone" clearable maxlength="50"/>
                     </el-table-column>
-                    <el-table-column v-slot="{row}" label="传真" prop="contactFax" width="180">
+                    <el-table-column label="传真" prop="contactFax" v-slot="{row}" width="180">
                       <el-input v-model.trim="row.contactFax" clearable maxlength="50"/>
                     </el-table-column>
-                    <el-table-column v-slot="{row}" label="邮箱" prop="contactEmail" width="180">
+                    <el-table-column label="邮箱" prop="contactEmail" v-slot="{row}" width="180">
                       <el-input v-model.trim="row.contactEmail" clearable maxlength="100"/>
                     </el-table-column>
-                    <el-table-column v-slot="{row}" label="备注" prop="remark">
+                    <el-table-column label="备注" prop="remark" v-slot="{row}">
                       <el-input v-model.trim="row.remark" clearable maxlength="100"/>
                     </el-table-column>
-                    <el-table-column v-slot="{row, $index}" align="center" fixed="right" label="操作" width="140">
+                    <el-table-column label="操作" v-slot="{row, $index}" align="center" fixed="right" width="140">
                       <el-button :icon="Delete" type="danger" @click="removeContact($index)">删除</el-button>
                     </el-table-column>
                   </el-table>

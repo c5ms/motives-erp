@@ -17,4 +17,13 @@ public class MaterialPriceSaveCommand {
     @NotNull(message = "价格不能为空")
     @Schema(description = "价格", requiredMode = Schema.RequiredMode.REQUIRED)
     private BigDecimal price;
+
+    @Schema(description = "特价")
+    private Boolean specialPrice = false;
+
+    @Schema(description = "客户独享标记")
+    private Boolean exclusive = false;
+
+    @Schema(description = "客户ID（当exclusive为true时必填）")
+    private Long customerId;
 }

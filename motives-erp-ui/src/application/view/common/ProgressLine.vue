@@ -86,7 +86,7 @@ const textColorClass = computed(() => {
     return 'text-gray-800';
   }
   if (pct >= 50) {
-    return 'text-gray-500';
+    return 'text-gray-100';
   }
   return 'text-gray-800';
 });

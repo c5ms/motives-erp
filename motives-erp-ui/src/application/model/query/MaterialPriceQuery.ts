@@ -5,4 +5,8 @@ export default interface MaterialPriceQuery {
   internalMaterialNo?: string;
   supplierId?: number;
   status?: string;
+  purchaseCurrency?: string;
+  specialPrice?: boolean;
+  exclusive?: boolean;
+  invoiceName?: string;
 }
