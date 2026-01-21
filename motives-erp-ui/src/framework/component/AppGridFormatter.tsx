@@ -67,6 +67,14 @@ export default {
     }
   },
 
+  onTrue(label:string,type: "primary" | "success" | "warning" | "danger" | "info"="info"){
+    return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
+      return (
+        !!cellValue ? <AppTag type={type}>{label}</AppTag>:null
+      )
+    }
+  },
+
   yesOrNo(yes: string = '是', no: string = '否', yesIsWarning: boolean = false) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       return (
