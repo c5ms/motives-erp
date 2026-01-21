@@ -173,7 +173,7 @@ public class Inventory {
      * 库存回退(无锁定库存版)
      */
     public void cancelQty(BigDecimal receiveQty) {
-//        AssertionUtils.must(this.status == InventoryStatus.EMPTY, "只有出清的库存单可以退回");
+        AssertionUtils.must(this.status != InventoryStatus.EMPTY, "只有出清的库存单可以退回");
         AssertionUtils.must(receiveQty != null && receiveQty.compareTo(BigDecimal.ZERO) > 0, INVALID_CONSUME_QTY);
         var availableQty = this.quantity.getAvailableQty();
         var newAvailableQty = availableQty.add(receiveQty);
