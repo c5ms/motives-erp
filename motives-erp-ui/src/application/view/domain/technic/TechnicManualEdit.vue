@@ -1,6 +1,14 @@
 <template>
   <app-page :is-loading="technicManualDetail.isLoading" use-scroll>
-
+<app-toolbar class="  shadow mb-1 ">
+  <el-button-group>
+    <el-button v-if="technicManualDetail.isEditing" :icon="Check" :loading="technicManualDetail.isWriting" type="success" @click="handleSaveTechnicManual()">保存</el-button>
+    <el-button v-if="!technicManualDetail.isEditing && TechnicManualService.canEdit(technicManualDetail.data!)" :icon="Edit" :loading="technicManualDetail.isWriting" type="primary" @click="technicManualDetail.startEdit()">编辑</el-button>
+    <el-button v-if="technicManualDetail.isEditing" :icon="Back" :loading="technicManualDetail.isWriting" type="primary" @click="technicManualDetail.cancelEdit()">取消</el-button>
+    <el-button :disabled="!TechnicManualService.canSubmit(technicManualDetail.data!)" :icon="Check" :loading="technicManualDetail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
+    <el-button :disabled="!TechnicManualService.canDelete(technicManualDetail.data!)" :icon="Delete" :loading="technicManualDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
+  </el-button-group>
+</app-toolbar>
     <div v-if="technicManualDetail.isReady" class="space-y-1">
       <app-panel :icon="FileText" :is-loading="technicManualDetail.isLoading" title="工艺书信息">
         <template #title>
