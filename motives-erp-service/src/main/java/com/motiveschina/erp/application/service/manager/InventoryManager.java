@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.service.manager;
 
 import com.motiveschina.erp.domain.inventory.*;
+import com.motiveschina.erp.domain.production.material.FactoryMaterialRemainderItem;
 import com.motiveschina.erp.domain.purchase.receipt.MaterialReceipt;
 import com.motiveschina.erp.domain.purchase.receipt.MaterialReceiptItem;
 import com.motiveschina.erp.domain.purchase.receipt.MaterialReceiptType;
@@ -59,8 +60,8 @@ public class InventoryManager {
         if (factoryMaterialRemain == null || CollectionUtils.isEmpty(factoryMaterialRemain.getItems())) {
             return;
         }
-
-        for (var item : factoryMaterialRemain.getItems()) {
+        var remainderItems = factoryMaterialRemain.getItems().stream().filter(item -> item.getActualBaseUnitQty().compareTo(BigDecimal.ZERO) > 0).toList();
+        for (var item : remainderItems) {
             var inventory = inventoryRepository.require(item.getInventoryId());
 
             BigDecimal availableQty = inventory.getQuantity().getAvailableQty();
@@ -118,7 +119,6 @@ public class InventoryManager {
     /**
      * 取消收料（通用）
      */
-    // todo 当前撤销采购入库单时,发现关联的库存存在核销数据,没有拦截住,导致可以撤销采购入库单
     public void cancelMaterialReceipt(MaterialReceipt materialReceipt) {
         if (materialReceipt == null) {
             return;

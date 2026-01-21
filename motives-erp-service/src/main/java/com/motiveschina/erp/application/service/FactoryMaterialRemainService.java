@@ -196,6 +196,7 @@ public class FactoryMaterialRemainService {
             updateSchedules.add(schedule);
         });
         productionScheduleRepository.saveAll(updateSchedules);
+        inventoryManager.forwardFactoryMaterial(remain);
         return factoryMaterialRemainRepository.save(remain);
     }
 
