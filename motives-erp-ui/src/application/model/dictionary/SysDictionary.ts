@@ -50,6 +50,7 @@ import MaterialReceiptStatus from "@/application/model/enums/MaterialReceiptStat
 import MaterialNature from "@/application/model/enums/MaterialNature.ts";
 import MaterialPriceStatus from "@/application/model/enums/MaterialPriceStatus.ts";
 import BulkBudgetStatus from "@/application/model/enums/BulkBudgetStatus.ts";
+import TechnicManualStatus from "@/application/model/enums/TechnicManualStatus.ts";
 
 export default {
   BizDictStatus: Dictionary.fromObject(BizDictStatus),
@@ -103,5 +104,6 @@ export default {
   MaterialReceiptStatus: Dictionary.fromObject(MaterialReceiptStatus),
   MaterialPriceStatus: Dictionary.fromObject(MaterialPriceStatus),
   BulkBudgetStatus: Dictionary.fromObject(BulkBudgetStatus),
+  TechnicManualStatus: Dictionary.fromObject(TechnicManualStatus),
 };
 

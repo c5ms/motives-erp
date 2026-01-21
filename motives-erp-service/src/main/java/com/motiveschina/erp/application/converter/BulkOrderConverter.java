@@ -8,6 +8,7 @@ import com.motiveschina.erp.application.model.vo.BulkOrderItemVo;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.BulkPlanVo;
 import com.motiveschina.erp.application.model.vo.QuotationItemVo;
+import com.motiveschina.erp.application.model.vo.TechnicManualVo;
 import com.motiveschina.erp.domain.bulk.budget.BulkBudgetRepository;
 import com.motiveschina.erp.domain.bulk.order.*;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationRepository;
@@ -33,6 +34,7 @@ public class BulkOrderConverter {
     private final BulkPlanRepository bulkPlanRepository;
     private final BulkBudgetRepository bulkBudgetRepository;
     private final CustomerConverter customerConverter;
+    private final TechnicManualConverter technicManualConverter;
 
     public Optional<BulkOrderDto> toDto(Long id) {
         if (id == null) {
@@ -79,6 +81,8 @@ public class BulkOrderConverter {
             .bulkPlan(toBulkPlanVo(bulkOrder.getBulkPlanId()))
             .bulkBudgetId(bulkOrder.getBulkBudgetId())
             .bulkBudget(toBulkBudgetVo(bulkOrder.getBulkBudgetId()))
+            .technicManualId(bulkOrder.getTechnicManualId())
+            .technicManual(toTechnicManualVo(bulkOrder.getTechnicManualId()))
             .productName(bulkOrder.getProductName())
             .currency(bulkOrder.getCurrency())
             .unit(bulkOrder.getUnit())
@@ -247,6 +251,13 @@ public class BulkOrderConverter {
                 .no(budget.getNo())
                 .build())
             .orElse(null);
+    }
+
+    private TechnicManualVo toTechnicManualVo(Long technicManualId) {
+        if (technicManualId == null) {
+            return null;
+        }
+        return technicManualConverter.toVo(technicManualId).orElse(null);
     }
 }
 
