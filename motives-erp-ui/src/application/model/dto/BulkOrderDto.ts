@@ -5,6 +5,7 @@ import type CustomerVo from "../vo/CustomerVo";
 import type BulkQuotationItemVo from "../vo/BulkQuotationItemVo.ts";
 import type BulkPlanVo from "@/application/model/vo/BulkPlanVo.ts";
 import type BulkBudgetVo from "@/application/model/vo/BulkBudgetVo.ts";
+import type TechnicManualVo from "@/application/model/vo/TechnicManualVo.ts";
 
 export default interface BulkOrderDto {
   id?: number;
@@ -19,6 +20,8 @@ export default interface BulkOrderDto {
   bulkPlan?: BulkPlanVo;
   bulkBudgetId?: number;
   bulkBudget?: BulkBudgetVo;
+  technicManualId?: number;
+  technicManual?: TechnicManualVo;
   quotationCost?: number | null;
   quotationPrice?: number | null;
   quotationGp?: number | null;
