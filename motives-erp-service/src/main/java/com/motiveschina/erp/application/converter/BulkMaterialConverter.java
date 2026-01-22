@@ -53,6 +53,8 @@ public class BulkMaterialConverter {
             .isSkuBased(material.isSkuBased())
             .skuConfigs(toSkuConfigDtos(material.getSkuConfigs()))
             .consumptions(toConsumptionDtos(material.getConsumptions()))
+            .customerMaterialCode(material.getCustomerMaterialCode())
+            .isCustomerSpecified(material.isCustomerSpecified())
             .build();
     }
 

@@ -38,7 +38,7 @@
       <template #data>
         <el-table :data="materialPlanGrid.rows" border height="100%" highlight-current-row row-key="id">
           <el-table-column v-slot="{row}" type="expand">
-            <div class="p-4 bg-blue-100" >
+            <div class="pb-6 pt-2 bg-blue-100 pl-32" >
               <material-schedules :plan="row" @changed="handleRefreshSchedule(row)"/>
             </div>
           </el-table-column>

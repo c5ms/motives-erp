@@ -46,7 +46,7 @@
     </app-grid-view>
 
     <app-editor-window :editor="companyProfileEditor" height="900px" title="公司抬头" width="1000px">
-      <app-editor-view :editor="companyProfileEditor" show-logs @save="saveCompanyProfile">
+      <app-editor-view :editor="companyProfileEditor" show-logs @save="saveCompanyProfile(companyProfileEditor.data)">
 
         <template #buttons>
           <el-button-group>

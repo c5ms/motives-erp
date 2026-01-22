@@ -113,6 +113,22 @@
           </div>
         </div>
       </el-table-column>
+      <el-table-column v-slot="{row}" fixed="left" label="客户物料" width="200">
+        <div class="rich-cell-box h-32 space-y-0.5 divide-y divide-gray-100">
+          <div class="flex space-x-1">
+            <div class="w-20 text-gray-500">客户品号</div>
+            <div class="grow">
+              <rich-cell-editor v-model="row.item.customerMaterialCode" :is-editing="row.isEditing" @change="markChanged(row)"/>
+            </div>
+          </div>
+          <div class="flex space-x-1">
+            <div class="w-20 text-gray-500">客户指定</div>
+            <div class="grow">
+              <el-checkbox v-model="row.item.isCustomerSpecified" :disabled="!row.isEditing" @change="markChanged(row)"/>
+            </div>
+          </div>
+        </div>
+      </el-table-column>
       <el-table-column v-slot="{row}" label="通用物料" width="200">
         <material-cell v-if="!row.item.isSkuBased"
                        v-model:material="row.item.material"

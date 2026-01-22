@@ -50,6 +50,8 @@ public class BulkMaterialService {
                 bulkMaterial.setSortNum(sortNum.intValue());
                 bulkMaterial.setAcquireType(dto.getAcquireType());
                 bulkMaterial.setRemark(dto.getRemark());
+                bulkMaterial.setCustomerMaterialCode(dto.getCustomerMaterialCode());
+                bulkMaterial.setCustomerSpecified(BooleanUtils.isTrue(dto.getIsCustomerSpecified()));
                 bulkMaterial.setProgress(dto.getProgress());
                 bulkMaterial.setQuotationConsumption(dto.getQuotationConsumption());
                 bulkMaterial.setOrderConsumption(dto.getOrderConsumption());
