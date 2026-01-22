@@ -75,7 +75,20 @@
               <div class="flex items-center space-x-1 justify-between">
                 <progress-line :total="row.scheduleQty || 0" :value="getReceivedQtyInPurchaseUnit(row)" warning-if-overflow/>
               </div>
-              <div class="text-xs text-gray-500">交期：{{ row.deliveryDate }}</div>
+              <div class=" text-xs grid grid-cols-2">
+                <div class="flex items-center space-x-1">
+                  <span class="text-gray-500">交期：{{ row.deliveryDate }}</span>
+                </div>
+                <div class="flex items-center space-x-1">
+                  <template v-if="row.material?.conversionRate && row.material.conversionRate > 1">
+                    <span class="text-gray-500">数量：</span>
+                    <span class=" text-gray-800 font-semibold">
+                        {{ utils.formatter.number((row.scheduleQty || 0) * row.material.conversionRate, {digits: 2}) }}
+                        {{ BizDictionary.MaterialUnit.findLabel(row.material.baseUnit) }}
+                    </span>
+                  </template>
+                </div>
+              </div>
               <div class=" text-xs grid grid-cols-2">
                 <div class="flex items-center space-x-1">
                   <span class="text-gray-500">采购：</span>
