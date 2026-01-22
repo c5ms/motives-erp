@@ -115,30 +115,6 @@
           </div>
         </div>
       </el-table-column>
-<!--      <el-table-column v-slot="{row}" label="单耗" width="140">
-        <div class="rich-cell-box h-32 space-y-1 divide-y divide-gray-100">
-          <div class="flex space-x-1">
-            <div class="w-16 text-gray-500">报价单耗</div>
-            <div class="grow">
-              <rich-cell-editor v-model="row.item.quotationConsumption"
-                             :is-editing="row.isEditing "
-                             :suffix="BizDictionary.MaterialUnit.findLabel(row.item.material?.baseUnit)!"
-                             type="number"
-                             @change="markChanged(row)"/>
-            </div>
-          </div>
-          <div class="flex space-x-1">
-            <div class="w-16 text-gray-500">订料单耗</div>
-            <div class="grow">
-              <rich-cell-editor v-model="row.item.orderConsumption"
-                             :is-editing="row.isEditing "
-                             :suffix="BizDictionary.MaterialUnit.findLabel(row.item.material?.baseUnit)!"
-                             type="number"
-                             @change="markChanged(row)"/>
-            </div>
-          </div>
-        </div>
-      </el-table-column>-->
       <el-table-column v-slot="{row}" label="通用物料" width="200">
         <material-cell v-if="!row.item.isSkuBased"
                        v-model:material="row.item.material"

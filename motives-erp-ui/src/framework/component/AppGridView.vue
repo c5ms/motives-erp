@@ -53,7 +53,6 @@ import {computed, provide, watch} from "vue";
 const props = withDefaults(defineProps<{
   title?: string
   grid: UseDataGrid<any>,
-  queryFormLabelWidth?: string
   showQueryForm?: boolean
   showToolbar?: boolean
   pagination?: boolean

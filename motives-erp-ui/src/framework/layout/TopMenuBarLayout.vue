@@ -51,39 +51,7 @@
     </div>
     <div class="top-menu-bar-body">
       <div class="top-menu-bar-view-container">
-        <div class="top-menu-bar-view-header">
-          <div class="flex justify-between items-center  px-1 py-1">
-            <div class="flex items-center">
-              <el-button link @click="handleBack">
-                <app-icon :icon="Back" class="text-blue-600"/>
-                <span class="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors duration-150">返回</span>
-              </el-button>
-
-              <el-button link>
-                <app-icon :icon="route.meta['icon'] || Home" class="text-blue-600"/>
-                <span class="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors duration-150">{{ route.meta['group'] || '首页' }}</span>
-              </el-button>
-
-              <div v-if="route.meta['group']" class="flex items-center ">
-                <app-icon :icon="Right" class="text-gray-400"/>
-              </div>
-
-              <el-button v-if="route.meta['group'] && route.meta['title']" link>
-                <app-icon :icon="Folder" class="text-blue-500"/>
-                <span class="text-sm font-medium text-gray-900 hover:text-blue-600 transition-colors duration-150">{{ route.meta['title'] }}</span>
-              </el-button>
-            </div>
-            <div class="flex items-center">
-              <el-button @click="handleOpenInNewTab" title="在浏览器新标签页中打开" link>
-                <app-icon  :icon="openInNewTab" class="group-hover:scale-110 transition-transform duration-200"/>
-              </el-button>
-
-              <el-button @click="handleRefresh" title="刷新" link :class="{'animate-spin': isRefreshing}">
-                <app-icon  :icon="Refresh" class="group-hover:scale-110 transition-transform duration-200"/>
-              </el-button>
-            </div>
-          </div>
-        </div>
+        <TopMenuNativeBar/>
         <div class="top-menu-bar-view-content">
           <div class="absolute h-full w-full" v-loading="isRefreshing">
             <router-view v-slot="{ Component }" v-if="!isRefreshing" :key="route.name">
@@ -104,8 +72,9 @@
 import {nextTick, ref} from "vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import {useRoute, useRouter} from "vue-router";
-import {Back, BrowserChrome as openInNewTab, Dot, Folder, Home, Refresh, Right, Share} from '@icon-park/vue-next';
+import {Dot, Share} from '@icon-park/vue-next';
 import type Menu from "@/framework/util/Menu.ts";
+import TopMenuNativeBar from "@/framework/layout/TopMenuNativeBar.vue";
 
 const router = useRouter();
 const route = useRoute();

@@ -40,7 +40,7 @@ public class TechnicManual extends AbstractDomainRoot {
     private String remark;
 
     @Lob
-    @Column(name = "description", columnDefinition = "text")
+    @Column(name = "description")
     private String description;
 
     @Convert(converter = LongListConverter.class)

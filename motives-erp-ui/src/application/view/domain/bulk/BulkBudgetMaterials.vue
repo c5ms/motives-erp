@@ -115,7 +115,7 @@
 </template>
 
 <script lang="ts" setup>
-import {List, Save, Back, Plus} from "@icon-park/vue-next";
+import {List, Save, Back, Plus, Check, Edit, Delete} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type BulkBudgetDto from "@/application/model/dto/BulkBudgetDto.ts";
 import type BulkBudgetMaterialDto from "@/application/model/dto/BulkBudgetMaterialDto.ts";
@@ -131,6 +131,8 @@ import BulkBudgetService from "@/application/service/BulkBudgetService.ts";
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 import XEUtils from "xe-utils";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
+import TechnicManualService from "@/application/service/TechnicManualService.ts";
+import AppToolbar from "@/framework/component/AppToolbar.vue";
 
 const props = defineProps<{
   budget: BulkBudgetDto

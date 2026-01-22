@@ -10,11 +10,11 @@ const props = defineProps<{
 
 <template>
   <div class="w-80" :class="{'block': props.newLine,'inline-block': !props.newLine}">
-    <div class="w-full flex justify-center items-center space-x-1 py-1 pr-4">
-      <div class="text-sm text-gray-700 text-right">
-        <div>{{ props.label }}</div>
+    <div class="w-full flex justify-center items-center">
+      <div class="text-sm text-gray-700 text-right" >
+        <div :style="{width: props.labelWidth}">{{ props.label }}</div>
       </div>
-      <div class="grow">
+      <div class="grow px-2">
         <slot name="default"/>
       </div>
     </div>

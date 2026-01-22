@@ -1,6 +1,6 @@
 <template>
   <app-page>
-    <app-grid-view :grid="scheduleGrid" pagination query-form-label-width="5em" show-query-form @query="querySchedule">
+    <app-grid-view :grid="scheduleGrid" pagination  show-query-form @query="querySchedule">
 
       <template #form>
         <app-grid-params-field label="供应商">
@@ -12,7 +12,7 @@
         <app-grid-params-field label="状态">
           <app-dict-select v-model="scheduleGridParams.query.status" :dictionary="SysDictionary.MaterialScheduleStatus" clearable placeholder="全部"/>
         </app-grid-params-field>
-        <app-grid-params-field label="采购交期">
+        <app-grid-params-field label="采购交期" label-width="4em">
           <app-date-range v-model:end="scheduleGridParams.query.deliveryDateTo"
                           v-model:start="scheduleGridParams.query.deliveryDateFrom"
                           picker-type="daterange"/>
