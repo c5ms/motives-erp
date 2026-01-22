@@ -267,9 +267,6 @@ const formatGroupLabel = (label: string | undefined): string => {
   }
 }
 
-.top-menu-bar-view-header {
-  @apply relative items-center  overflow-hidden bg-gray-200 border-b border-b-gray-300 shadow-lg;
-}
 
 .top-menu-bar-view-content {
   @apply grow relative overflow-auto;
