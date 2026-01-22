@@ -49,14 +49,8 @@ public class BulkMaterial extends AbstractDomainRoot {
      * 订单执行计划
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "plan_id", nullable = false)
-    private BulkPlan plan;
-
-    /**
-     * 款号
-     */
-    @Column(name = "style_no")
-    private String styleNo;
+    @JoinColumn(name = "bom_id", nullable = false)
+    private BulkBom bom;
 
     /**
      * 物料描述

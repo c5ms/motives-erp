@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.Objects;
 
 @Data
-public class BulkPlanSku {
+public class BulkBomSku {
 
     private String customerOrderNo;
 
@@ -29,7 +29,7 @@ public class BulkPlanSku {
         return StrUtil.join("-", parts);
     }
 
-    public BulkPlanSku merge(BulkPlanSku other) {
+    public BulkBomSku merge(BulkBomSku other) {
         if (other == null) {
             return this;
         }

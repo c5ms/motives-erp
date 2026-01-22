@@ -46,35 +46,13 @@ public class BulkPlan extends AbstractDomainRoot {
     @Column(name = "status",  length = 20)
     private BulkPlanStatus status = BulkPlanStatus.DRAFT;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "budget_status",  length = 20)
-    private BulkPlanBudgetStatus budgetStatus = BulkPlanBudgetStatus.PENDING;
-
+    // todo 考虑是否删除plan的物料状态属性
     @Enumerated(EnumType.STRING)
     @Column(name = "material_plan_status",  length = 20)
     private BulkPlanMaterialStatus materialPlanStatus = BulkPlanMaterialStatus.PENDING;
 
     @Column(name = "remark")
     private String remark;
-
-    @Convert(converter = BulkPlanSkuListConverter.class)
-    @Column(name = "skus", columnDefinition = "JSON")
-    private List<BulkPlanSku> skus = new ArrayList<>();
-
-    @Column(name = "config_by_order")
-    private boolean configByOrder;
-
-    @Column(name = "config_by_color")
-    private boolean configByColor;
-
-    @Column(name = "config_by_size")
-    private boolean configBySize;
-
-    /**
-     * 分用量
-     */
-    @Column(name = "is_consumption_separated")
-    private boolean isConsumptionSeparated = false;
 
     @Convert(converter = BulkPlanSizeListConverter.class)
     @Column(name = "sizes", columnDefinition = "JSON")
@@ -88,13 +66,13 @@ public class BulkPlan extends AbstractDomainRoot {
     @Column(name = "customer_order_nos", columnDefinition = "JSON")
     private List<BulkPlanCustomerOrderNo> customerOrderNos = new ArrayList<>();
 
-    @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL)
-    @OrderBy("sortNum")
-    private List<BulkMaterial> materials = new ArrayList<>();
-
     @JoinColumn(name = "bulk_plan_id")
     @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private List<BulkOrder> orders = new ArrayList<>();
+
+    @OneToMany(mappedBy = "bulkPlan", cascade = CascadeType.ALL)
+    @JoinColumn(name = "bulk_plan_id")
+    private List<BulkBom> boms= new ArrayList<>();
 
     public void submit() {
         this.status = BulkPlanStatus.EFFECTIVE;
@@ -114,19 +92,6 @@ public class BulkPlan extends AbstractDomainRoot {
 
     public void pendingMaterialsSubmission() {
         this.materialPlanStatus = BulkPlanMaterialStatus.PENDING;
-    }
-
-    public Optional<BulkMaterial> findMaterial(Long materialId) {
-        return materials.stream()
-            .filter(m -> m.hasTheSameId(materialId))
-            .findFirst();
-    }
-
-    public BulkMaterial createNewMaterial() {
-        var material = new BulkMaterial();
-        material.setPlan(this);
-        materials.add(material);
-        return material;
     }
 
     public void boundOrders(List<BulkOrder> orders) {
@@ -154,14 +119,18 @@ public class BulkPlan extends AbstractDomainRoot {
     public void tidy() {
         this.colors = summaryColors();
         this.sizes = summarySizes();
-        this.skus = summarySkus();
         this.customerOrderNos = calculateCustomerOrderNos();
 
         // sort evert lists
-        this.skus.sort(Comparator.comparing(BulkPlanSku::getCode));
         this.sizes.sort(Comparator.comparing(BulkPlanSize::getSize));
         this.colors.sort(Comparator.comparing(BulkPlanColor::getColor));
         this.customerOrderNos.sort(Comparator.comparing(BulkPlanCustomerOrderNo::getCustomerOrderNo));
+
+        // update bom sku
+        for (BulkBom bom : boms) {
+            bom.update(orders);
+        }
+
     }
 
     private List<BulkPlanColor> summaryColors() {
@@ -247,40 +216,6 @@ public class BulkPlan extends AbstractDomainRoot {
         return customerOrderNo;
     }
 
-    private List<BulkPlanSku> summarySkus() {
-        if (orders.isEmpty()) {
-            return new ArrayList<>();
-        }
-
-        return orders.stream()
-            .flatMap(order -> order.getItems().stream())
-            .map(this::createSku)
-            .filter(sku -> !sku.isEmpty())
-            .collect(Collectors.groupingBy(
-                BulkPlanSku::getCode,
-                Collectors.reducing(BulkPlanSku::merge)
-            ))
-            .values()
-            .stream()
-            .filter(Optional::isPresent)
-            .map(Optional::get)
-            .collect(Collectors.toList());
-    }
-
-    public BulkPlanSku createSku(BulkOrderItem item) {
-        var sku = new BulkPlanSku();
-        if (configByColor) {
-            sku.setGarmentColor(item.getColorCode() != null ? item.getColorCode() : item.getColor());
-        }
-        if (configBySize) {
-            sku.setGarmentSize(item.getSize());
-        }
-        if (configByOrder) {
-            sku.setCustomerOrderNo(item.getBulkOrder().getCustomerOrderNo());
-        }
-        sku.setTotalQuantity(item.getTotalQuantity());
-        return sku;
-    }
 
 
 }

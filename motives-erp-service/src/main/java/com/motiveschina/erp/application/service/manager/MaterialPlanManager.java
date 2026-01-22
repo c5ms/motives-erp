@@ -83,7 +83,7 @@ public class MaterialPlanManager {
 
     public void requestFor(BulkMaterial bulkMaterial, BulkOrder order) {
         var customer = bulkMaterial.getPlan().getCustomer();
-        var styleNo = bulkMaterial.getStyleNo();
+        var styleNo = bulkMaterial.getPlan().getStyleNo();
 
         var allItems = order.getItems()
             .stream()

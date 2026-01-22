@@ -51,7 +51,6 @@ public class BulkPlanConverter {
             .styleNo(plan.getStyleNo())
             .name(plan.getName())
             .status(plan.getStatus())
-            .budgetStatus(plan.getBudgetStatus())
             .materialPlanStatus(plan.getMaterialPlanStatus())
             .remark(plan.getRemark())
             .configByOrder(plan.isConfigByOrder())

@@ -13,7 +13,6 @@ import ClauseType from "@/application/model/enums/ClauseType.ts";
 import BulkPlanStatus from "@/application/model/enums/BulkPlanStatus.ts";
 import BulkOrderBudgetStatus from "@/application/model/enums/BulkOrderBudgetStatus.ts";
 import BulkOrderQuotationStatus from "@/application/model/enums/BulkOrderQuotationStatus.ts";
-import BulkPlanBudgetStatus from "@/application/model/enums/BulkPlanBudgetStatus.ts";
 import BulkMaterialStatus from "@/application/model/enums/BulkMaterialStatus.ts";
 import BulkMaterialAcquireType from "@/application/model/enums/BulkMaterialAcquireType.ts";
 import BulkMaterialProgress from "@/application/model/enums/BulkMaterialProgress.ts";
@@ -72,7 +71,6 @@ export default {
   MaterialSource: Dictionary.fromObject(MaterialSource),
   BulkOrderBudgetStatus: Dictionary.fromObject(BulkOrderBudgetStatus),
   BulkOrderQuotationStatus: Dictionary.fromObject(BulkOrderQuotationStatus),
-  BulkPlanBudgetStatus: Dictionary.fromObject(BulkPlanBudgetStatus),
   BulkPlanMaterialStatus: Dictionary.fromObject(BulkPlanMaterialStatus),
   BulkOrderScheduleStatus: Dictionary.fromObject(BulkOrderScheduleStatus),
   BulkMaterialStatus: Dictionary.fromObject(BulkMaterialStatus),

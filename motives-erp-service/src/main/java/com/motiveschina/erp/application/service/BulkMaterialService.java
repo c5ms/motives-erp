@@ -13,7 +13,6 @@ import org.apache.commons.lang3.BooleanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.LongAdder;
@@ -46,7 +45,6 @@ public class BulkMaterialService {
 
                 bulkMaterial.setName(dto.getName());
                 bulkMaterial.setPart(dto.getPart());
-                bulkMaterial.setStyleNo(plan.getStyleNo());
                 bulkMaterial.setSortNum(sortNum.intValue());
                 bulkMaterial.setAcquireType(dto.getAcquireType());
                 bulkMaterial.setRemark(dto.getRemark());
@@ -78,7 +76,7 @@ public class BulkMaterialService {
                 if (!bulkMaterial.isSkuBased()) {
                     bulkMaterial.getSkuConfigs().clear();
                 } else {
-                    var skus = plan.getSkus().stream().map(BulkPlanSku::getCode).collect(Collectors.toSet());
+                    var skus = plan.getSkus().stream().map(BulkBomSku::getCode).collect(Collectors.toSet());
                     bulkMaterial.setSkuConfigs(
                         CollectionUtils.emptyIfNull(dto.getSkuConfigs())
                             .stream()

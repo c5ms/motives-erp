@@ -1,7 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.domain.bulk.bom.BulkPlanBudgetStatus;
 import com.motiveschina.erp.domain.bulk.bom.BulkPlanMaterialStatus;
 import com.motiveschina.erp.domain.bulk.bom.BulkPlanStatus;
 import com.motiveschina.erp.domain.shared.no.No;
@@ -46,9 +45,6 @@ public class BulkPlanDto {
 
     @Schema(description = "订单状态")
     private BulkPlanStatus status;
-
-    @Schema(description = "预算状态", accessMode = Schema.AccessMode.READ_ONLY)
-    private BulkPlanBudgetStatus budgetStatus;
 
     @Schema(description = "物料计划状态", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkPlanMaterialStatus materialPlanStatus;

@@ -14,7 +14,6 @@ export default interface BulkPlanDto {
   styleNo?: string;
   name?: string;
   status?: string;
-  budgetStatus?: string;
   materialPlanStatus?: string;
   productionStatus?: string;
   remark?: string;

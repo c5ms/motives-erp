@@ -2,7 +2,6 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.domain.bulk.budget.BulkBudgetStatus;
-import com.motiveschina.erp.domain.bulk.bom.BulkPlanBudgetStatus;
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -41,9 +40,6 @@ public class BulkBudgetDto {
 
     @Schema(description = "订单状态")
     private BulkBudgetStatus status;
-
-    @Schema(description = "预算状态", accessMode = Schema.AccessMode.READ_ONLY)
-    private BulkPlanBudgetStatus budgetStatus;
 
     @Schema(description = "备注")
     private String remark;
