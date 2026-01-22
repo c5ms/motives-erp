@@ -85,15 +85,17 @@
           <span class="font-semibold text-blue-500">{{ row.supplier?.shortName || '-' }}</span>
         </el-table-column>
         <el-table-column v-slot="{row}" label="物料名称" min-width="130">
-          <span>{{ row.material?.name || '-' }}</span>
+          <span>{{ row.material?.invoiceName || row.material?.code || '-' }}</span>
         </el-table-column>
         <el-table-column v-slot="{row}" label="品号" width="100">
-          <span>{{ row.material?.supplierProductNo || '-' }}</span>
+          <span>{{ row.material?.supplierMaterialNo || '-' }}</span>
         </el-table-column>
         <el-table-column v-slot="{row}" align="center" label="采购单位" width="80">
           <app-dict-render :dictionary="BizDictionary.MaterialUnit" :value="row.material?.purchaseUnit" plain/>
         </el-table-column>
-        <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="采购数量" prop="quantity" width="80"/>
+        <el-table-column v-slot="{row}" align="right" label="采购数量" width="80">
+          <span>{{ utils.formatter.number(row.scheduleQty, {digits: 2}) || '-' }}</span>
+        </el-table-column>
         <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="采购交期" prop="deliveryDate" width="100"/>
         <el-table-column :formatter="appGridFormatter.dict(BizDictionary.Currency)" align="center" label="采购币种" prop="currency" width="80"/>
         <el-table-column v-slot="{row}" align="right" label="总金额" prop="totalAmount" width="100">

@@ -35,14 +35,20 @@ public class PurchaseContractEntryConverter {
         var factoryConverter = SpringUtil.getBean(FactoryConverter.class);
         var materialPreparationConverter = SpringUtil.getBean(MaterialPreparationConverter.class);
 
+        var materialVo = entry.getMaterial() != null ? materialConverter.toVo(entry.getMaterial()) : null;
+        String materialColor = materialVo != null ? materialVo.getColor() : null;
+        String materialSize = materialVo != null ? materialVo.getSpecification() : null;
+
         return PurchaseContractEntryDto.builder()
             .id(entry.getId())
             .version(entry.getVersion())
             .purchaseContractId(entry.getPurchaseContract() != null ? entry.getPurchaseContract().getId() : null)
             .materialId(entry.getMaterial() != null ? entry.getMaterial().getId() : null)
-            .material(entry.getMaterial() != null ? materialConverter.toVo(entry.getMaterial()) : null)
+            .material(materialVo)
             .supplierId(entry.getSupplier() != null ? entry.getSupplier().getId() : null)
             .supplier(entry.getSupplier() != null ? supplierConverter.toVo(entry.getSupplier().getId()).orElse(null) : null)
+            .materialColor(materialColor)
+            .materialSize(materialSize)
             .quantity(entry.getQuantity())
             .unitPrice(entry.getUnitPrice())
             .totalAmountWithTax(entry.getAmount() != null ? entry.getAmount().getTotalAmountWithTax() : null)

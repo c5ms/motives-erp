@@ -25,6 +25,11 @@
           <div class="font-semibold flex items-center space-x-1">
             <span>{{ utils.formatter.number(row.scheduleQty, {digits: 2}) || '' }}</span>
             <span>{{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}</span>
+            <template v-if="row.material?.conversionRate && row.material.conversionRate > 1">
+              <span class="text-gray-500">/</span>
+              <span>{{ utils.formatter.number((row.scheduleQty || 0) * row.material.conversionRate, {digits: 2}) }}</span>
+              <span>{{ BizDictionary.MaterialUnit.findLabel(row.material.baseUnit) }}</span>
+            </template>
           </div>
           <div class="text-xs text-orange-500">
             <span>单价：</span>
