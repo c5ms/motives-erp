@@ -1,8 +1,15 @@
 <template>
   <app-panel :icon="List">
     <template #title>
-      <div class="space-x-2">
+      <div class="space-x-4">
         <span>物料清单</span>
+        <span v-if="props.bom.isDefault" class="text-xs text-gray-500">(默认BOM)</span>
+        <div class="inline-flex items-center space-x-4 text-sm">
+          <el-checkbox v-model="props.bom.configByOrder" :disabled="BulkPlanService.isClosed(props.plan)" @change="handleSaveBomConfig">分订单</el-checkbox>
+          <el-checkbox v-model="props.bom.configByColor" :disabled="BulkPlanService.isClosed(props.plan)" @change="handleSaveBomConfig">分颜色</el-checkbox>
+          <el-checkbox v-model="props.bom.configBySize" :disabled="BulkPlanService.isClosed(props.plan)" @change="handleSaveBomConfig">分尺码</el-checkbox>
+          <el-checkbox v-model="props.bom.isConsumptionSeparated" :disabled="BulkPlanService.isClosed(props.plan)" @change="handleSaveBomConfig">分用量</el-checkbox>
+        </div>
       </div>
     </template>
     <template #buttons>
@@ -14,7 +21,10 @@
         <el-button-group>
           <el-button :disabled="BulkPlanService.isClosed(props.plan)" :icon="Plus" :loading="loading.isLoading" type="primary" @click="addFabric()">添加面料</el-button>
           <el-button :disabled="BulkPlanService.isClosed(props.plan)" :icon="Plus" :loading="loading.isLoading" type="primary" @click="addAccessory()">添加辅料</el-button>
-          <el-button :icon="ImportAndExport" :loading="loading.isLoading" disabled type="primary">同款导入</el-button>
+        </el-button-group>
+        <el-button-group>
+          <el-button v-if="props.bom.isDefault" :disabled="BulkPlanService.isClosed(props.plan)" :icon="Plus" :loading="loading.isLoading" type="primary" @click="handleCreateBom()">新建BOM</el-button>
+          <el-button v-if="!props.bom.isDefault" :disabled="BulkPlanService.isClosed(props.plan) || !props.bom.id" :icon="Delete" :loading="loading.isLoading" type="danger" @click="handleDeleteBom()">删除</el-button>
         </el-button-group>
       </div>
     </template>
@@ -50,7 +60,7 @@
                 <app-dict-render :dictionary="SysDictionary.BulkMaterialProgress" :value="row.item.progress"/>
               </div>
             </div>
-            <div v-if="!BulkPlanService.isClosed(props.plan)" class="border-gray-200 justify-between">
+            <div v-if="!BulkPlanService.isClosed(plan)" class="border-gray-200 justify-between">
               <el-button-group>
                 <el-button :disabled="!BulkMaterialService.canSubmit(row.item) || isAnyEditing" type="success" @click="handleConfirmMaterial(row)">确认</el-button>
                 <el-button :disabled="!BulkMaterialService.canRevoke(row.item) || isAnyEditing" type="warning" @click="handleRevokeMaterial(row)">撤销</el-button>
@@ -86,7 +96,7 @@
             <div class="w-12 text-gray-500">配置</div>
             <div class="grow grid grid-cols-2">
               <el-checkbox v-model="row.item.isSkuBased" :disabled="!row.isEditing" @change="markChanged(row)">分用料</el-checkbox>
-              <el-checkbox v-if="props.plan.isConsumptionSeparated" v-model="row.item.isConsumptionSeparated" :disabled="!row.isEditing" @change="markChanged(row)">分用量</el-checkbox>
+              <el-checkbox v-if="props.bom.isConsumptionSeparated" v-model="row.item.isConsumptionSeparated" :disabled="!row.isEditing" @change="markChanged(row)">分用量</el-checkbox>
             </div>
           </div>
           <div class="grid grid-cols-2 space-x-1 ">
@@ -141,7 +151,7 @@
                        show-id
                        @select="(mat: MaterialDto|null)=>handleSelectMat( row,mat)"/>
       </el-table-column>
-      <el-table-column v-for="(sku) in props.plan.skus" :key="sku.code" :label="sku.code" width="180">
+      <el-table-column v-for="(sku) in props.bom.skus" :key="sku.code" :label="sku.code" width="180">
         <template #header>
           <div class="text-xs rounded border border-gray-200 bg-sky-100 p-1">
             <div v-if="sku.customerOrderNo">订单：{{ sku.customerOrderNo }}</div>
@@ -163,7 +173,7 @@
                          @select="(mat: MaterialDto|null)=>handleSkuConfigChange( row,sku,mat)"/>
         </template>
       </el-table-column>
-      <el-table-column v-for="(size) in props.plan.sizes" v-if="props.plan.isConsumptionSeparated" :key="size.size" :label="size.size" width="140">
+      <el-table-column v-for="(size) in planSizes" v-if="props.bom.isConsumptionSeparated" :key="size.size" :label="size.size" width="140">
         <template #header>
           <div class="text-xs rounded border border-gray-200 bg-cyan-50 p-1">
             <div>尺码：{{ size.size }}</div>
@@ -180,7 +190,7 @@
               <div class="w-16  text-gray-500">订料单耗</div>
               <div class="grow">
                 <rich-cell-editor :display="readConfigConsumption(row, size.size)"
-                               :is-editing="row.isEditing && row.item.isConsumptionSeparated && props.plan.isConsumptionSeparated"
+                               :is-editing="row.isEditing && row.item.isConsumptionSeparated && props.bom.isConsumptionSeparated"
                                :precision="2"
                                border
                                class="bg-sky-100 p-1 border border-gray-200"
@@ -197,8 +207,10 @@
 </template>
 
 <script lang="ts" setup>
-import {Back, CheckOne, ImportAndExport, List, Plus, Save} from "@icon-park/vue-next";
+import {computed, watch} from "vue";
+import {Back, CheckOne, Delete, ImportAndExport, List, Plus, Save} from "@icon-park/vue-next";
 import type BulkPlanDto from "@/application/model/dto/BulkPlanDto.ts";
+import type BulkBomDto from "@/application/model/dto/BulkBomDto.ts";
 import type BulkMaterialDto from "@/application/model/dto/BulkMaterialDto.ts";
 import bulkMaterialApi from "@/application/api/bulkMaterialApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
@@ -221,14 +233,17 @@ import BulkPlanService from "@/application/service/BulkPlanService.ts";
 import bulkPlanApi from "@/application/api/bulkPlanApi.ts";
 import type BulkPlanSkuDto from "@/application/model/dto/BulkPlanSkuDto.ts";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
+import type MaterialVo from "@/application/model/vo/MaterialVo.ts";
 
 const props = defineProps<{
+  bom: BulkBomDto;
   plan: BulkPlanDto;
 }>()
 
 const loading = useLoading()
-const emits = defineEmits(['saved', 'submitted'])
+const emits = defineEmits(['saved', 'deleted', 'created'])
 
+const planSizes = computed(() => props.plan.sizes || [])
 
 const {
   markChanged,
@@ -241,11 +256,15 @@ const {
   getChangedItems,
   merge,
   restore,
+  initial,
   editableItems,
   isAnyEditing,
   isAnyChange
-} = useArrayEditor<BulkMaterialDto>(props.plan.materials!)
+} = useArrayEditor<BulkMaterialDto>(props.bom.materials || [])
 
+watch(() => props.bom.materials, (newMaterials) => {
+  initial(newMaterials || [])
+}, {deep: true})
 
 const cancelEdit = async () => {
   if (isAnyChange.value) {
@@ -266,7 +285,11 @@ const saveAll = async () => {
     }
 
     if (changed.length > 0) {
-      const savedMaterials = await bulkMaterialApi.saveMaterials(props.plan.id!, changed);
+      if (!props.bom.id) {
+        Notifier.messageError('无法确定BOM ID，请先保存BOM后再操作物料');
+        return;
+      }
+      const savedMaterials = await bulkMaterialApi.saveMaterials(props.bom.id, changed);
       XEUtils.merge(changed!, savedMaterials)
     }
 
@@ -277,7 +300,6 @@ const saveAll = async () => {
     loading.finishLoading();
   }
 }
-
 
 const handleConfirmMaterial = async (row: EditableItem<BulkMaterialDto>) => {
   if (!row.item.id) {
@@ -402,7 +424,7 @@ const handleSelectMat = (row: EditableItem<BulkMaterialDto>, mat: MaterialDto | 
     markChanged(row)
     return
   }
-  row.item.material = mat
+  row.item.material = mat as MaterialVo
   row.item.materialId = mat.id
   markChanged(row)
 }
@@ -417,7 +439,7 @@ const handleSkuConfigChange = (row: EditableItem<BulkMaterialDto>, sku: BulkPlan
     return
   }
 
-  config.material = mat
+  config.material = mat as MaterialVo
   config.materialId = mat.id
   markChanged(row)
 }
@@ -458,5 +480,53 @@ const readConfigConsumption = (row: EditableItem<BulkMaterialDto>, garmentSize: 
 
 const getRowClass = ({row}: { row: EditableItem<BulkMaterialDto> }) => {
   return row.isDeleted ? 'text-gray-300 line-through' : ''
+}
+
+const handleSaveBomConfig = async () => {
+  if (!props.bom.id) {
+    Notifier.messageWarning('BOM尚未保存，无法更新配置')
+    return
+  }
+  try {
+    loading.startLoading()
+    const savedBom = await bulkPlanApi.saveBom(props.bom)
+    Object.assign(props.bom, savedBom)
+    Notifier.messageSuccess('BOM配置已保存')
+  } catch (e) {
+    Notifier.messageError('保存BOM配置失败: ' + (e as Error).message)
+  } finally {
+    loading.finishLoading()
+  }
+}
+
+const handleDeleteBom = async () => {
+  if (!props.bom.id) {
+    Notifier.messageWarning('BOM尚未保存，无法删除')
+    return
+  }
+  try {
+    await Notifier.messageConfirm('确认删除该BOM吗？删除后将同时删除该BOM下的所有物料。')
+    loading.startLoading()
+    await bulkPlanApi.deleteBom(props.bom.id)
+    Notifier.messageSuccess('BOM删除成功')
+    emits('deleted')
+  } catch (e) {
+    Notifier.messageError('删除BOM失败: ' + (e as Error).message)
+  } finally {
+    loading.finishLoading()
+  }
+}
+
+const handleCreateBom = async () => {
+  try {
+    loading.startLoading()
+    await bulkPlanApi.createBom(props.plan.id!)
+    Notifier.messageSuccess('BOM创建成功')
+    emits('created')
+  } catch (e) {
+    Notifier.messageError('创建BOM失败: ' + (e as Error).message)
+  } finally {
+    loading.finishLoading()
+  }
 }
 </script>

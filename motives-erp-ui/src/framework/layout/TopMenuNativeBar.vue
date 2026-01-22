@@ -1,6 +1,6 @@
 <script setup lang="ts">
 
-import {ApplicationOne, Back, Home, Refresh, Right} from "@icon-park/vue-next";
+import {ApplicationOne, Back, Home, Refresh, Right, Share} from "@icon-park/vue-next";
 import {BrowserChrome as openInNewTab} from "@icon-park/vue-next/lib/map";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import {nextTick, ref} from "vue";
@@ -9,13 +9,6 @@ import {useRoute, useRouter} from "vue-router";
 const router = useRouter();
 const route = useRoute();
 const isRefreshing = ref(false);
-
-const handleRefresh = () => {
-  isRefreshing.value = true;
-  nextTick(() => {
-    isRefreshing.value = false;
-  });
-};
 
 const handleOpenInNewTab = () => {
   window.open(window.location.href, route.name?.toString());
@@ -46,8 +39,7 @@ const handleBack = () => {
         </el-button>
       </div>
       <div>
-        <el-button @click="handleOpenInNewTab" title="在浏览器新标签页中打开" link :icon="openInNewTab"/>
-        <el-button @click="handleRefresh" title="刷新" link :class="{'animate-spin': isRefreshing}" :icon="Refresh"/>
+        <el-button @click="handleOpenInNewTab" title="在浏览器新标签页中打开" link :icon="Share" type="primary"/>
       </div>
     </div>
   </div>

@@ -50,16 +50,12 @@ public class BulkBom  extends AbstractDomainRoot {
     @Column(name = "is_consumption_separated")
     private boolean isConsumptionSeparated = false;
 
-    @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL)
+    @Column(name = "is_default")
+    private boolean isDefault = false;
+
+    @OneToMany(mappedBy = "bom", cascade = CascadeType.ALL)
     @OrderBy("sortNum")
     private List<BulkMaterial> materials = new ArrayList<>();
-
-
-    public Optional<BulkMaterial> findMaterial(Long materialId) {
-        return materials.stream()
-            .filter(m -> m.hasTheSameId(materialId))
-            .findFirst();
-    }
 
     public BulkMaterial createNewMaterial() {
         var material = new BulkMaterial();

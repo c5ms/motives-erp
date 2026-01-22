@@ -4,6 +4,7 @@ import com.motiveschina.erp.domain.bulk.bom.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
+import com.motiveschina.erp.application.model.dto.BulkBomDto;
 import com.motiveschina.erp.application.model.dto.BulkPlanDto;
 import com.motiveschina.erp.application.model.query.BulkPlanQuery;
 import com.motiveschina.erp.application.service.manager.MaterialPlanManager;
@@ -32,6 +33,7 @@ public class BulkPlanService {
     private final CustomerRepository customerRepository;
     private final BulkOrderRepository bulkOrderRepository;
     private final BulkPlanRepository bulkPlanRepository;
+    private final BulkBomRepository bulkBomRepository;
     private final MaterialPlanRepository materialPlanRepository;
     private final MaterialScheduleRepository materialScheduleRepository;
 
@@ -47,15 +49,12 @@ public class BulkPlanService {
         plan.setCustomer(customer);
         plan.setName(dto.getName());
         plan.setRemark(dto.getRemark());
-        plan.setConfigByOrder(dto.getConfigByOrder() != null && dto.getConfigByOrder());
-        plan.setConfigByColor(dto.getConfigByColor() != null && dto.getConfigByColor());
-        plan.setConfigBySize(dto.getConfigBySize() != null && dto.getConfigBySize());
-        plan.setConsumptionSeparated(dto.getIsConsumptionSeparated() != null && dto.getIsConsumptionSeparated());
 
         if (plan.isNew()) {
             plan.setNo(ServiceUtils.nextNo(NoType.SALES_ORDER_PLAN));
             plan.setStyleNo(dto.getStyleNo());
             plan.setStatus(BulkPlanStatus.DRAFT);
+            plan.createBom(true);
         }
 
         plan.tidy();
@@ -143,14 +142,15 @@ public class BulkPlanService {
         return plan.getOrders();
     }
 
-
     @Transactional(rollbackFor = Exception.class)
     public void submitMaterials(Long planId) {
         var plan = bulkPlanRepository.require(planId);
 
-        for (BulkMaterial material : plan.getMaterials()) {
-            for (BulkOrder order : plan.getOrders()) {
-                materialPlanManager.requestFor(material, order);
+        for (BulkBom bom : plan.getBoms()) {
+            for (BulkMaterial material : bom.getMaterials()) {
+                for (BulkOrder order : plan.getOrders()) {
+                    materialPlanManager.requestFor(material, order);
+                }
             }
         }
 
@@ -161,7 +161,8 @@ public class BulkPlanService {
     @Transactional(readOnly = true)
     public List<MaterialPlan> listMaterialPlan(Long planId) {
         var plan = bulkPlanRepository.require(planId);
-        var materials = plan.getMaterials().stream()
+        var materials = plan.getBoms().stream()
+            .flatMap(bom -> bom.getMaterials().stream())
             .map(BulkMaterial::getId)
             .toList();
         if (materials.isEmpty()) {
@@ -170,6 +171,46 @@ public class BulkPlanService {
         return materialPlanRepository.findAll().stream()
             .filter(p -> materials.contains(p.getBulkMaterialId()))
             .toList();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkBom createBom(Long planId) {
+        var plan = bulkPlanRepository.require(planId);
+        var bom = plan.createBom();
+        plan.tidy();
+        bulkPlanRepository.save(plan);
+        return bom;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkBom saveBom(BulkBomDto dto) {
+        var plan = bulkPlanRepository.require(dto.getPlanId());
+        var bom = plan.getBoms().stream()
+            .filter(b -> b.hasTheSameId(dto.getId()))
+            .findFirst()
+            .orElseThrow(() -> new IllegalArgumentException("BOM不存在"));
+
+        bom.setConfigByOrder(dto.getConfigByOrder() != null && dto.getConfigByOrder());
+        bom.setConfigByColor(dto.getConfigByColor() != null && dto.getConfigByColor());
+        bom.setConfigBySize(dto.getConfigBySize() != null && dto.getConfigBySize());
+        bom.setConsumptionSeparated(dto.getIsConsumptionSeparated() != null && dto.getIsConsumptionSeparated());
+
+        plan.tidy();
+        bulkPlanRepository.save(plan);
+        return bom;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteBom(Long bomId) {
+        var bom = bulkBomRepository.require(bomId);
+        AssertionUtils.mustNot(bom.isDefault(), "默认BOM不允许删除");
+        
+        bulkBomRepository.delete(bom);
+        bulkBomRepository.flush();
+
+        var plan = bom.getBulkPlan();
+        plan.tidy();
+        bulkPlanRepository.save(plan);
     }
 
 }

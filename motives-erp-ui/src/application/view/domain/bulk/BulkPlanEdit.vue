@@ -40,24 +40,16 @@
                   <span v-if="!planDetail.data!.customerOrderNos || planDetail.data!.customerOrderNos.length === 0" class="text-gray-400">-</span>
                 </div>
               </el-form-item>
-              <el-form-item class="col-span-4" label="成衣尺码">
+              <el-form-item class="col-span-2" label="成衣尺码">
                 <div class="flex flex-wrap gap-1">
                   <app-tag v-for="(size, index) in planDetail.data?.sizes" :key="index" plain>{{ size.size }}</app-tag>
                   <span v-if="planDetail.data?.sizes?.length === 0" class="text-gray-400">-</span>
                 </div>
               </el-form-item>
-              <el-form-item class="col-span-4" label="成衣颜色">
+              <el-form-item class="col-span-2" label="成衣颜色">
                 <div class="flex flex-wrap gap-1">
                   <app-tag v-for="(color, index) in planDetail.data?.colors" :key="index" plain>{{ color.color }}</app-tag>
                   <span v-if="planDetail.data?.colors?.length === 0" class="text-gray-400">-</span>
-                </div>
-              </el-form-item>
-              <el-form-item class="col-span-4" label="分料模式">
-                <div class="flex gap-6">
-                  <el-checkbox v-model="planDetail.data.configByOrder" :disabled="!planDetail.isEditing">分订单</el-checkbox>
-                  <el-checkbox v-model="planDetail.data.configByColor" :disabled="!planDetail.isEditing">分颜色</el-checkbox>
-                  <el-checkbox v-model="planDetail.data.configBySize" :disabled="!planDetail.isEditing">分尺码</el-checkbox>
-                  <el-checkbox v-model="planDetail.data.isConsumptionSeparated" :disabled="!planDetail.isEditing">分用量</el-checkbox>
                 </div>
               </el-form-item>
             </div>
@@ -70,9 +62,16 @@
       </app-panel>
       <bulk-plan-orders v-model:orders="state.orders" :plan="planDetail.data!" @orders-changed="loadPlan"/>
 
-      <bulk-plan-materials :plan="planDetail.data!"
-                           @saved="loadPlan()"
-                           @submitted="loadMaterialPlans();loadPlan();"/>
+
+      <div class="space-y-1">
+        <template v-for="(bom, index) in planDetail.data!.boms" :key="bom.id || index">
+          <bulk-bom :bom="bom" :plan="planDetail.data!" @deleted="loadPlan()" @created="loadPlan()"/>
+        </template>
+      </div>
+
+<!--      <bulk-plan-materials :plan="planDetail.data!"-->
+<!--                           @saved="loadPlan()"-->
+<!--                           @submitted="loadMaterialPlans();loadPlan();"/>-->
       <bulk-plan-material-plans v-loading="materialPlansLoading.isLoading"
                                 :material-plans="state.mrpPlans"
                                 :plan="planDetail.data!"/>
@@ -81,8 +80,8 @@
 </template>
 
 <script lang="ts" setup>
-import {reactive, useTemplateRef} from "vue";
-import {Check, CircleCheck, CircleClose, Delete, Document, Edit, Odometer, VideoPlay} from "@element-plus/icons-vue"
+import {reactive, ref, useTemplateRef} from "vue";
+import {Check, CircleCheck, CircleClose, Delete, Document, Edit, List, Odometer, Plus, VideoPlay} from "@element-plus/icons-vue"
 import AppPage from "@/framework/component/AppPage.vue";
 import type BulkPlanDto from "@/application/model/dto/BulkPlanDto.ts";
 import bulkPlanApi from "@/application/api/bulkPlanApi.ts";
@@ -91,7 +90,7 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import BulkPlanOrders from "@/application/view/domain/bulk/BulkPlanOrders.vue";
 import type BulkOrderDto from "@/application/model/dto/BulkOrderDto.ts";
-import BulkPlanMaterials from "@/application/view/domain/bulk/BulkPlanMaterials.vue";
+import BulkBom from "@/application/view/domain/bulk/BulkBom.vue";
 import BulkPlanMaterialPlans from "@/application/view/domain/bulk/BulkPlanMaterialPlans.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppTag from "@/framework/component/AppTag.vue";
@@ -117,6 +116,20 @@ const state = reactive({
 })
 
 const materialPlansLoading = useLoading()
+const bomLoading = useLoading()
+
+const handleCreateBom = async () => {
+  try {
+    bomLoading.startLoading()
+    await bulkPlanApi.createBom(planDetail.data!.id!)
+    notifier.messageSuccess('BOM创建成功')
+    await loadPlan()
+  } catch (e) {
+    notifier.messageError('创建BOM失败: ' + (e as Error).message)
+  } finally {
+    bomLoading.finishLoading()
+  }
+}
 
 const loadMaterialPlans = async () => {
   if (!planDetail.data?.id) return

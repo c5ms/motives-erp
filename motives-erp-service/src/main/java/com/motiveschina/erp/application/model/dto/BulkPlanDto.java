@@ -52,18 +52,6 @@ public class BulkPlanDto {
     @Schema(description = "备注")
     private String remark;
 
-    @Schema(description = "按订单配置")
-    private Boolean configByOrder;
-
-    @Schema(description = "按颜色配置")
-    private Boolean configByColor;
-
-    @Schema(description = "按尺码配置")
-    private Boolean configBySize;
-
-    @Schema(description = "分用量")
-    private Boolean isConsumptionSeparated;
-
     @Schema(description = "尺码组", accessMode = Schema.AccessMode.READ_ONLY)
     private List<BulkPlanSizeDto> sizes;
 
@@ -73,19 +61,8 @@ public class BulkPlanDto {
     @Schema(description = "客户订单编号", accessMode = Schema.AccessMode.READ_ONLY)
     private List<BulkPlanCustomerOrderNoDto> customerOrderNos;
 
-    @Schema(description = "SKU列表", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<BulkPlanSkuDto> skus;
-
-    @Schema(description = "待处理物料数量", accessMode = Schema.AccessMode.READ_ONLY)
-    @Builder.Default
-    private Integer materialDemandCount = 0;
-
-    @Schema(description = "待完成物料数量", accessMode = Schema.AccessMode.READ_ONLY)
-    @Builder.Default
-    private Integer materialCompletedCount = 0;
-
-    @Schema(description = "物料清单")
-    private List<BulkMaterialDto> materials;
+    @Schema(description = "BOM列表", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<BulkBomDto> boms;
 
     @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime createAt;

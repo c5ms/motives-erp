@@ -2,7 +2,6 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.*;
-import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
 import com.motiveschina.erp.domain.bulk.bom.BulkPlan;
 import com.motiveschina.erp.domain.bulk.bom.BulkPlanRepository;
 import lombok.RequiredArgsConstructor;
@@ -40,7 +39,7 @@ public class BulkPlanConverter {
         }
 
         var customerConverter = SpringUtil.getBean(CustomerConverter.class);
-        var bulkMaterialConverter = SpringUtil.getBean(BulkMaterialConverter.class);
+        var bulkBomConverter = SpringUtil.getBean(BulkBomConverter.class);
 
         var planDto = BulkPlanDto.builder()
             .id(plan.getId())
@@ -53,12 +52,6 @@ public class BulkPlanConverter {
             .status(plan.getStatus())
             .materialPlanStatus(plan.getMaterialPlanStatus())
             .remark(plan.getRemark())
-            .configByOrder(plan.isConfigByOrder())
-            .configByColor(plan.isConfigByColor())
-            .configBySize(plan.isConfigBySize())
-            .isConsumptionSeparated(plan.isConsumptionSeparated())
-            .materialDemandCount(plan.getMaterials().size())
-            .materialCompletedCount((int) plan.getMaterials().stream().filter(BulkMaterial::isCompleted).count())
             .createAt(plan.getCreateAt())
             .updateAt(plan.getUpdateAt())
             .sizes(plan.getSizes() != null ? plan.getSizes().stream()
@@ -79,24 +72,10 @@ public class BulkPlanConverter {
                     .quantity(no.getQuantity())
                     .build())
                 .toList() : List.of())
-            .skus(plan.getSkus().stream()
-                .map(sku -> BulkPlanSkuDto.builder()
-                    .customerOrderNo(sku.getCustomerOrderNo())
-                    .garmentColor(sku.getGarmentColor())
-                    .garmentSize(sku.getGarmentSize())
-                    .code(sku.getCode())
-                    .totalQuantity(sku.getTotalQuantity())
-                    .build())
+            .boms(plan.getBoms().stream()
+                .map(bom -> bulkBomConverter.toDto(bom, withDetail))
                 .toList())
             .build();
-
-        if (withDetail) {
-            planDto.setMaterials(
-                plan.getMaterials().stream()
-                    .map(bulkMaterialConverter::toDto)
-                    .toList()
-            );
-        }
 
         return planDto;
     }

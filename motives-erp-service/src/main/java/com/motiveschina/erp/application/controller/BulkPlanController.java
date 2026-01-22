@@ -1,9 +1,10 @@
 package com.motiveschina.erp.application.controller;
 
+import com.motiveschina.erp.application.converter.BulkBomConverter;
 import com.motiveschina.erp.application.converter.BulkPlanConverter;
 import com.motiveschina.erp.application.converter.MaterialPlanConverter;
 import com.motiveschina.erp.application.converter.BulkOrderConverter;
-import com.motiveschina.erp.application.model.command.BudgetSaveCommand;
+import com.motiveschina.erp.application.model.dto.BulkBomDto;
 import com.motiveschina.erp.application.model.dto.BulkPlanDto;
 import com.motiveschina.erp.application.model.dto.MaterialPlanDto;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
@@ -33,6 +34,7 @@ public class BulkPlanController {
     private final BulkOrderConverter bulkOrderConverter;
     private final BulkPlanConverter bulkPlanConverter;
     private final MaterialPlanConverter materialPlanConverter;
+    private final BulkBomConverter bulkBomConverter;
 
     @Operation(summary = "保存")
     @PostMapping("bulkPlan.save")
@@ -117,7 +119,6 @@ public class BulkPlanController {
         return bulkPlanConverter.toDto(plan);
     }
 
-
     @Operation(summary = "提交物料需求")
     @PostMapping("bulkPlan.submitMaterials")
     public void submitMaterialPlan(@Parameter(description = "执行计划ID") @RequestParam Long planId) {
@@ -131,6 +132,26 @@ public class BulkPlanController {
             .stream()
             .map(materialPlanConverter::toDto)
             .toList();
+    }
+
+    @Operation(summary = "创建BOM")
+    @PostMapping("bulkPlan.createBom")
+    public BulkBomDto createBom(@Parameter(description = "执行计划ID") @RequestParam Long planId) {
+        var bom = bulkPlanService.createBom(planId);
+        return bulkBomConverter.toDto(bom);
+    }
+
+    @Operation(summary = "保存BOM")
+    @PostMapping("bulkPlan.saveBom")
+    public BulkBomDto saveBom(@Valid @RequestBody BulkBomDto dto) {
+        var bom = bulkPlanService.saveBom(dto);
+        return bulkBomConverter.toDto(bom);
+    }
+
+    @Operation(summary = "删除BOM")
+    @PostMapping("bulkPlan.deleteBom")
+    public void deleteBom(@Parameter(description = "BOM ID") @RequestParam Long bomId) {
+        bulkPlanService.deleteBom(bomId);
     }
 
 }

@@ -82,8 +82,9 @@ public class MaterialPlanManager {
     }
 
     public void requestFor(BulkMaterial bulkMaterial, BulkOrder order) {
-        var customer = bulkMaterial.getPlan().getCustomer();
-        var styleNo = bulkMaterial.getPlan().getStyleNo();
+        var bulkPlan = bulkMaterial.getBom().getBulkPlan();
+        var customer = bulkPlan.getCustomer();
+        var styleNo = bulkPlan.getStyleNo();
 
         var allItems = order.getItems()
             .stream()
@@ -249,11 +250,11 @@ public class MaterialPlanManager {
     }
 
     public Optional<ActuallyMaterial> getActuallyMaterial(BulkMaterial bulkMaterial, BulkOrderItem bulkOrderItem) {
-        var plan = bulkMaterial.getPlan();
+        var bom = bulkMaterial.getBom();
         Material material;
 
         if (bulkMaterial.isSkuBased()) {
-            var itemSku = plan.createSku(bulkOrderItem);
+            var itemSku = bom.createSku(bulkOrderItem);
             if (itemSku.isEmpty()) {
                 return Optional.empty();
             }

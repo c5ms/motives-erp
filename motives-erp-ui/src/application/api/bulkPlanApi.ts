@@ -3,6 +3,7 @@ import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 import type BulkOrderDto from "@/application/model/dto/BulkOrderDto.ts";
 import type BulkPlanQuery from "@/application/model/query/BulkPlanQuery.ts";
 import type BulkPlanDto from "@/application/model/dto/BulkPlanDto.ts";
+import type BulkBomDto from "@/application/model/dto/BulkBomDto.ts";
 import type BudgetSaveCommand from "@/application/model/command/BudgetSaveCommand";
 import type MaterialPlanDto from "@/application/model/dto/MaterialPlanDto.ts";
 
@@ -57,6 +58,18 @@ const bulkPlanApi = {
 
   listMaterialPlan(planId: number) {
     return http.get<MaterialPlanDto[]>(`bulkPlan.listMaterialPlanV2?planId=${planId}`);
+  },
+
+  createBom(planId: number) {
+    return http.post<BulkBomDto>(`bulkPlan.createBom?planId=${planId}`);
+  },
+
+  saveBom(dto: BulkBomDto) {
+    return http.post<BulkBomDto>('bulkPlan.saveBom', dto);
+  },
+
+  deleteBom(bomId: number) {
+    return http.post(`bulkPlan.deleteBom?bomId=${bomId}`);
   }
 };
 

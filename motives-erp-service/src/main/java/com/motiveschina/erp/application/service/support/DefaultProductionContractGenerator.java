@@ -150,13 +150,6 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
                         bulkPlan = bulkPlanMap.get(bulkOrder.getBulkPlanId());
                     }
 
-                    var fabricMaterial = bulkPlan != null && bulkPlan.getMaterials() != null
-                        ? bulkPlan.getMaterials().stream()
-                            .filter(m -> m.getCategory() == MaterialCategory.FABRIC && m.getMaterial() != null)
-                            .findFirst()
-                            .orElse(null)
-                        : null;
-
                     var unitPrice = item.getUnitPrice() != null ? item.getUnitPrice() : BigDecimal.ZERO;
                     var taxRate = contract.getTaxRate() != null ? contract.getTaxRate() : BigDecimal.ZERO;
                     var unitPriceWithoutTax = taxRate.compareTo(BigDecimal.ZERO) > 0
@@ -169,7 +162,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
                     totalAmountWithExtraSum = totalAmountWithExtraSum.add(totalAmountWithFee);
                     totalQuantitySum += item.getQuantity() != null ? item.getQuantity() : 0;
 
-                    itemViewList.add(new ItemViewModel(rowIndex++, item, schedule, plan, bulkOrder, bulkPlan, fabricMaterial,
+                    itemViewList.add(new ItemViewModel(rowIndex++, item, schedule, plan, bulkOrder, bulkPlan,
                         unitPrice, unitPriceWithoutTax, totalAmount, extraAmount, totalAmountWithFee, contract.getPaymentCurrency()));
                 }
             }
@@ -284,12 +277,10 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
         private final String customerOrderNo;
         private final String season;
         private final String productName;
-        private final String fabricNo;
-        private final String fabricComposition;
 
         public ItemViewModel(int rowNo, ProductionContractItem item, ProductionSchedule schedule,
                              ProductionPlan plan, BulkOrder bulkOrder,
-                             BulkPlan bulkPlan, BulkMaterial fabricMaterial,
+                             BulkPlan bulkPlan,
                              BigDecimal unitPrice, BigDecimal unitPriceWithoutTax, BigDecimal totalAmount,
                              BigDecimal extraAmount, BigDecimal totalAmountWithFee, String currency) {
             this.rowNo = rowNo;
@@ -312,8 +303,6 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
             this.customerOrderNo = bulkOrder != null ? bulkOrder.getCustomerOrderNo() : null;
             this.season = bulkOrder != null ? bulkOrder.getSeason() : null;
             this.productName = bulkOrder != null && StringUtils.isNotBlank(bulkOrder.getProductName()) ? bulkOrder.getProductName() : null;
-            this.fabricNo = fabricMaterial != null && fabricMaterial.getMaterial() != null ? fabricMaterial.getMaterial().getSupplierMaterialNo() : null;
-            this.fabricComposition = fabricMaterial != null && fabricMaterial.getMaterial() != null ? fabricMaterial.getMaterial().getComposition() : null;
         }
     }
 

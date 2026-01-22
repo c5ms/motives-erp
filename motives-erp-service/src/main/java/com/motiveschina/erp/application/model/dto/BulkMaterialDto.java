@@ -77,5 +77,8 @@ public class BulkMaterialDto {
 
     @Schema(description = "是否客户指定物料")
     private Boolean isCustomerSpecified;
+
+    @Schema(description = "BOM ID", accessMode = Schema.AccessMode.READ_ONLY)
+    private Long bomId;
 }
 

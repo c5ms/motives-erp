@@ -2,12 +2,10 @@ package com.motiveschina.erp.domain.bulk.bom;
 
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
-import com.motiveschina.erp.domain.bulk.order.BulkOrderBudgetStatus;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
 import com.motiveschina.erp.domain.bulk.bom.support.BulkPlanColorListConverter;
 import com.motiveschina.erp.domain.bulk.bom.support.BulkPlanCustomerOrderNoListConverter;
 import com.motiveschina.erp.domain.bulk.bom.support.BulkPlanSizeListConverter;
-import com.motiveschina.erp.domain.bulk.bom.support.BulkPlanSkuListConverter;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -71,7 +69,6 @@ public class BulkPlan extends AbstractDomainRoot {
     private List<BulkOrder> orders = new ArrayList<>();
 
     @OneToMany(mappedBy = "bulkPlan", cascade = CascadeType.ALL)
-    @JoinColumn(name = "bulk_plan_id")
     private List<BulkBom> boms= new ArrayList<>();
 
     public void submit() {
@@ -216,6 +213,26 @@ public class BulkPlan extends AbstractDomainRoot {
         return customerOrderNo;
     }
 
+    public BulkBom createBom() {
+        return createBom(false);
+    }
 
+    public BulkBom createBom(boolean isDefault) {
+        var bom = new BulkBom();
+        bom.setBulkPlan(this);
+        bom.setCustomer(this.customer);
+        bom.setStyleNo(this.styleNo);
+        bom.setConfigByOrder(false);
+        bom.setConfigByColor(false);
+        bom.setConfigBySize(false);
+        bom.setConsumptionSeparated(false);
+        bom.setDefault(isDefault);
+        this.boms.add(bom);
+        return bom;
+    }
+
+    public void removeBom(BulkBom bom) {
+        this.boms.removeIf(t->t.hasTheSameId( bom));
+    }
 
 }

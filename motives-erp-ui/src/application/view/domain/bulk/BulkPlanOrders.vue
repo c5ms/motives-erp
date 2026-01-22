@@ -2,34 +2,34 @@
   <app-panel :icon="List" :is-loading="loading.isLoading" title="">
     <template #title>
       <span>相关订单</span>
-      （<span>{{ editableOrders.length }}个</span>）
+      （<span>{{ orderGrid.rows.length }}个</span>）
     </template>
     <template #buttons>
       <el-button :disabled="BulkPlanService.isClosed(props.plan)" :icon="Plus" type="primary" @click="showOrderSelector = true">添加订单</el-button>
       <el-button :icon="Refresh" type="primary" @click="loadOrders()">刷新</el-button>
     </template>
 
-    <el-table :data="editableOrders" border empty-text="暂无相关订单" row-key="id" show-overflow-tooltip @row-dblclick="handleRowDblClick">
-      <el-table-column label="ID" prop="item.id" width="60"/>
-      <el-table-column v-slot="{row}" label="订单编号" prop="item.no" width="120">
-        <bulk-order-link v-if="row.item.no" :no="row.item.no"/>
+    <el-table :data="orderGrid.rows" border empty-text="暂无相关订单" row-key="id" show-overflow-tooltip>
+      <el-table-column label="ID" prop="id" width="60"/>
+      <el-table-column v-slot="{row}" label="订单编号" prop="no" width="120">
+        <bulk-order-link v-if="row.no" :no="row.no"/>
         <span v-else class="text-gray-400">待生成</span>
       </el-table-column>
-      <el-table-column v-slot="{row}" label="客户订单号" prop="item.customerOrderNo" width="120">
-        <span>{{ row.item.customerOrderNo + '' + (row.item.customerOrderItemNo ? '-' + row.item.customerOrderItemNo : '') }} </span>
+      <el-table-column v-slot="{row}" label="客户订单号" prop="customerOrderNo" width="120">
+        <span>{{ row.customerOrderNo + '' + (row.customerOrderItemNo ? '-' + row.customerOrderItemNo : '') }} </span>
       </el-table-column>
-      <el-table-column label="款号" prop="item.styleNo" width="100"/>
-      <el-table-column label="品名" prop="item.productName" width="100"/>
-      <el-table-column :formatter="appGridFormatter.number()" align="right" label="件数" prop="item.totalQuantity" width="60"/>
-      <el-table-column v-slot="{row}" align="right" label="单价" prop="item.unitPrice" width="80">
-        <span v-if="row.item.unitPrice">{{ Utils.formatter.money(row.item.unitPrice, {currency: row.item.currency}) }}</span>
+      <el-table-column label="款号" prop="styleNo" width="100"/>
+      <el-table-column label="品名" prop="productName" width="100"/>
+      <el-table-column :formatter="appGridFormatter.number()" align="right" label="件数" prop="totalQuantity" width="60"/>
+      <el-table-column v-slot="{row}" align="right" label="单价" prop="unitPrice" width="80">
+        <span v-if="row.unitPrice">{{ Utils.formatter.money(row.unitPrice, {currency: row.currency}) }}</span>
       </el-table-column>
-      <el-table-column :formatter="appGridFormatter.array()" label="颜色" prop="item.colors"/>
-      <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="交期" prop="item.deliveryDate" width="100"/>
-      <el-table-column label="备注" min-width="200" prop="item.remark"/>
+      <el-table-column :formatter="appGridFormatter.array()" label="颜色" prop="colors"/>
+      <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="交期" prop="deliveryDate" width="100"/>
+      <el-table-column label="备注" min-width="200" prop="remark"/>
       <el-table-column align="center" fixed="right" label="操作" width="100">
         <template #default="{row}">
-          <el-button :disabled="BulkPlanService.isClosed(props.plan)" :icon="Delete" type="danger" @click="handleUnbindOrder(row.item)">移除</el-button>
+          <el-button :disabled="BulkPlanService.isClosed(props.plan)" :icon="Delete" type="danger" @click="handleUnbindOrder(row)">移除</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -109,32 +109,11 @@ const loading = useLoading()
 const bulkOrderTable = useTemplateRef<TableInstance>('bulkOrderTable')
 const orderGrid = useDataGrid<BulkOrderDto>()
 
-const {
-  markChanged,
-  startEdit,
-  startEditAll,
-  getChangedItems,
-  merge,
-  initial,
-  restore,
-  editableItems: editableOrders,
-  isAnyEditing,
-  isAnyChange
-} = useArrayEditor<BulkOrderDto>([])
-
-const canEditBudgets = computed(() => {
-  return editableOrders.some(order => BulkPlanService.canEditBudget(order.item, props.plan))
-})
-
-const isBudgetEffective = (order: EditableItem<BulkOrderDto>) => {
-  return order.item.budgetStatus === BulkOrderBudgetStatus.COMPLETED.name
-}
-
 const loadOrders = async () => {
   try {
     loading.startLoading()
     const result = await bulkPlanApi.listBoundOrders(props.plan.id!)
-    initial(result)
+    orderGrid.updateRows( result)
   } finally {
     loading.finishLoading()
   }
@@ -190,15 +169,6 @@ const handleUnbindOrder = async (order: BulkOrderDto) => {
   await loadOrders()
   emits('orders-changed')
 }
-
-
-
-const handleRowDblClick = (row: EditableItem<BulkOrderDto>) => {
-  if (!isBudgetEffective(row) && !BulkPlanService.isClosed(props.plan)) {
-    startEdit(row)
-  }
-}
-
 
 loadOrders();
 </script>

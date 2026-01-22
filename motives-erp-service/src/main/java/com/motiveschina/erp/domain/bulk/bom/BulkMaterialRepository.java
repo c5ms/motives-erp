@@ -9,8 +9,6 @@ import java.util.List;
 @Repository
 public interface BulkMaterialRepository extends DomainRepository<BulkMaterial, Long> {
 
-    List<BulkMaterial> findByPlanIn(List<BulkPlan> plans);
-
 
 }
 

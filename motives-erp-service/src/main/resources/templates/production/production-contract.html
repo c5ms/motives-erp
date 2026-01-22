@@ -162,8 +162,6 @@
                 <th style="width: 11%;">订单号</th>
                 <th style="width: 12%;">成衣类别</th>
                 <th style="width: 10%;">款号</th>
-                <th style="width: 10%;">面料号</th>
-                <th style="width: 12%;">面料成分</th>
                 <th style="width: 10%;">数量</th>
                 <th style="width: 15%;">不含税单价</th>
                 <th style="width: 15%;">加工单价</th>
@@ -180,8 +178,6 @@
                     <td th:text="${itemView.orderNo != null ? itemView.orderNo : (itemView.customerOrderNo != null ? itemView.customerOrderNo : '-')}">-</td>
                     <td th:text="${itemView.productName != null ? itemView.productName : '-'}">-</td>
                     <td th:text="${itemView.styleNo != null ? itemView.styleNo : '-'}">-</td>
-                    <td th:text="${itemView.fabricNo != null ? itemView.fabricNo : '-'}">-</td>
-                    <td th:text="${itemView.fabricComposition != null ? itemView.fabricComposition : '-'}">-</td>
                     <td class="amount" th:text="${itemView.quantity != null ? #numbers.formatDecimal(itemView.quantity, 1, 'COMMA', 0, 'POINT') : '0'}">0</td>
                     <td class="amount" th:text="${itemView.unitPriceWithoutTax != null ? #numbers.formatDecimal(itemView.unitPriceWithoutTax, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>
                     <td class="amount" th:text="${itemView.unitPrice != null ? #numbers.formatDecimal(itemView.unitPrice, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>

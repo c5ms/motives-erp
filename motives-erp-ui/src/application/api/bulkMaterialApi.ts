@@ -2,8 +2,8 @@ import http from "@/application/common/http.ts";
 import type BulkMaterialDto from "@/application/model/dto/BulkMaterialDto.ts";
 
 const bulkMaterialApi = {
-  saveMaterials(planId: number, materials: BulkMaterialDto[]) {
-    return http.post<BulkMaterialDto[]>(`bulkMaterial.saveMaterials?planId=${planId}`, materials)
+  saveMaterials(bomId: number, materials: BulkMaterialDto[]) {
+    return http.post<BulkMaterialDto[]>(`bulkMaterial.saveMaterials?bomId=${bomId}`, materials)
   },
 
   deleteMaterials(materialIds: number[]) {
