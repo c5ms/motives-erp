@@ -3,7 +3,6 @@
     <template #title>
       <div class="space-x-2">
         <span>物料清单</span>
-        <app-dict-render :dictionary="SysDictionary.BulkPlanMaterialStatus" :value="props.plan.materialPlanStatus"/>
       </div>
     </template>
     <template #buttons>
@@ -17,7 +16,6 @@
           <el-button :disabled="BulkPlanService.isClosed(props.plan)" :icon="Plus" :loading="loading.isLoading" type="primary" @click="addAccessory()">添加辅料</el-button>
           <el-button :icon="ImportAndExport" :loading="loading.isLoading" disabled type="primary">同款导入</el-button>
         </el-button-group>
-        <el-button :disabled="BulkPlanService.isClosed(props.plan)" :icon="CheckOne" :loading="loading.isLoading" type="success" @click="handleSubmitMaterials">提交</el-button>
       </div>
     </template>
     <el-table key="item.id"

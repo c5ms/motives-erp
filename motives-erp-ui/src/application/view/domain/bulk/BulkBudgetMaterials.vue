@@ -31,91 +31,91 @@
       </el-table-column>
       <el-table-column v-slot="{row}" label="部位" width="100">
         <rich-cell-editor v-model="row.item.part"
-                         :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)"
-                         @change="markChanged(row)"/>
+                          :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)"
+                          @change="markChanged(row)"/>
       </el-table-column>
       <el-table-column v-slot="{row}" label="用料名称" width="150">
         <rich-cell-editor v-model="row.item.name"
-                         :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)"
-                         @change="markChanged(row)"/>
+                          :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)"
+                          @change="markChanged(row)"/>
       </el-table-column>
       <el-table-column v-slot="{row}" label="物料品号" width="150">
         <rich-cell-editor v-model="row.item.materialCode"
-                         :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)"
-                         @change="markChanged(row)"/>
+                          :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)"
+                          @change="markChanged(row)"/>
       </el-table-column>
       <el-table-column v-slot="{row}" label="物料品名" width="150">
         <rich-cell-editor v-model="row.item.materialName"
-                         :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)"
-                         @change="markChanged(row)"/>
+                          :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)"
+                          @change="markChanged(row)"/>
       </el-table-column>
       <el-table-column v-slot="{row}" label="物料颜色" width="100">
         <rich-cell-editor v-model="row.item.materialColor"
-                         :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)"
-                         @change="markChanged(row)"/>
+                          :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)"
+                          @change="markChanged(row)"/>
       </el-table-column>
       <el-table-column v-slot="{row}" label="物料规格" width="150">
         <rich-cell-editor v-model="row.item.materialSpecification"
-                         :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)"
-                         @change="markChanged(row)"/>
+                          :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)"
+                          @change="markChanged(row)"/>
       </el-table-column>
       <el-table-column v-slot="{row}" label="使用单位" width="80">
         <rich-cell-editor v-model="row.item.useUnit"
-                         :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)"
-                         @change="markChanged(row)"/>
+                          :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)"
+                          @change="markChanged(row)"/>
       </el-table-column>
       <el-table-column v-slot="{row}" label="预算单耗" width="80">
         <rich-cell-editor v-model="row.item.consumption"
-                         :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)"
-                         :precision="8"
-                         type="number"
-                         @change="markChanged(row)"/>
+                          :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)"
+                          :precision="8"
+                          type="number"
+                          @change="markChanged(row)"/>
       </el-table-column>
       <el-table-column v-slot="{row}" label="转换比率" width="80">
         <rich-cell-editor v-model="row.item.conversionRate"
-                         :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)"
-                         :precision="8"
-                         type="number"
-                         @change="markChanged(row)"/>
+                          :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)"
+                          :precision="8"
+                          type="number"
+                          @change="markChanged(row)"/>
       </el-table-column>
       <el-table-column v-slot="{row}" label="采购单价" width="80">
         <rich-cell-editor v-model="row.item.purchasePrice"
-                         :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)"
-                         :precision="8"
-                         type="number"
-                         @change="markChanged(row)"/>
+                          :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)"
+                          :precision="8"
+                          type="number"
+                          @change="markChanged(row)"/>
       </el-table-column>
       <el-table-column v-slot="{row}" label="采购币种" width="100">
         <rich-cell-editor v-model="row.item.purchaseCurrency"
-                         :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)"
-                         type="select"
-                         :options="[{label: '美元', value: 'USD'}, {label: '人民币', value: 'CNY'}]"
-                         @change="markChanged(row)"/>
+                          :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)"
+                          type="select"
+                          :options="[{label: '美元', value: 'USD'}, {label: '人民币', value: 'CNY'}]"
+                          @change="markChanged(row)"/>
       </el-table-column>
       <el-table-column v-slot="{row}" label="去税金额（人民币）" width="120">
-        <span class="font-semibold text-orange-600">{{ row.item.amountExcludingTax != null ? Utils.formatter.money(row.item.amountExcludingTax,{ digits:4}) : '-' }}</span>
+        <span class="font-semibold text-orange-600">{{ row.item.amountExcludingTax != null ? Utils.formatter.money(row.item.amountExcludingTax, {digits: 4}) : '-' }}</span>
       </el-table-column>
-<!--      <el-table-column v-slot="{row}" label="含税金额（RMB）" width="120">-->
-<!--        <span class="font-semibold text-green-600">{{ row.item.amountIncludingTax != null ? Utils.formatter.money(row.item.amountIncludingTax,{ digits:4}) : '-' }}</span>-->
-<!--      </el-table-column>-->
+      <!--      <el-table-column v-slot="{row}" label="含税金额（RMB）" width="120">-->
+      <!--        <span class="font-semibold text-green-600">{{ row.item.amountIncludingTax != null ? Utils.formatter.money(row.item.amountIncludingTax,{ digits:4}) : '-' }}</span>-->
+      <!--      </el-table-column>-->
       <el-table-column v-slot="{row}" label="去税金额（美元）" width="120">
-        <span class="font-semibold text-blue-600">{{ row.item.usdAmountExcludingTax != null ? Utils.formatter.money(row.item.usdAmountExcludingTax,{ digits:4}) : '-' }}</span>
+        <span class="font-semibold text-blue-600">{{ row.item.usdAmountExcludingTax != null ? Utils.formatter.money(row.item.usdAmountExcludingTax, {digits: 4}) : '-' }}</span>
       </el-table-column>
-<!--      <el-table-column v-slot="{row}" label="含税金额（USD）" width="120">-->
-<!--        <span class="font-semibold text-purple-600">{{ row.item.usdAmountIncludingTax != null ? Utils.formatter.money(row.item.usdAmountIncludingTax,{ digits:4}) : '-' }}</span>-->
-<!--      </el-table-column>-->
+      <!--      <el-table-column v-slot="{row}" label="含税金额（USD）" width="120">-->
+      <!--        <span class="font-semibold text-purple-600">{{ row.item.usdAmountIncludingTax != null ? Utils.formatter.money(row.item.usdAmountIncludingTax,{ digits:4}) : '-' }}</span>-->
+      <!--      </el-table-column>-->
       <el-table-column v-slot="{row}" label="备注" width="200">
         <rich-cell-editor v-model="row.item.remark"
-                         :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)"
-                         type="textarea"
-                         @change="markChanged(row)"/>
+                          :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)"
+                          type="text"
+                          @change="markChanged(row)"/>
       </el-table-column>
     </el-table>
   </app-panel>
 </template>
 
 <script lang="ts" setup>
-import {List, Save, Back, Plus, Check, Edit, Delete} from "@icon-park/vue-next";
+import {Back, List, Plus, Save} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type BulkBudgetDto from "@/application/model/dto/BulkBudgetDto.ts";
 import type BulkBudgetMaterialDto from "@/application/model/dto/BulkBudgetMaterialDto.ts";
@@ -131,8 +131,6 @@ import BulkBudgetService from "@/application/service/BulkBudgetService.ts";
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 import XEUtils from "xe-utils";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
-import TechnicManualService from "@/application/service/TechnicManualService.ts";
-import AppToolbar from "@/framework/component/AppToolbar.vue";
 
 const props = defineProps<{
   budget: BulkBudgetDto
@@ -162,7 +160,7 @@ watch(() => props.budget.materials, (newMaterials) => {
   }
 }, {deep: true})
 
-const getRowClass = ({row}: {row: EditableItem<BulkBudgetMaterialDto>}) => {
+const getRowClass = ({row}: { row: EditableItem<BulkBudgetMaterialDto> }) => {
   return row.isDeleted ? 'text-gray-300 line-through' : ''
 }
 
