@@ -16,9 +16,6 @@ const sysFileApi = {
     return http.get<SysFileDto[]>("sysFile.list", {...params, ...sort});
   },
 
-  listAll(sort?: any) {
-    return http.get<SysFileDto[]>("sysFile.listAll", sort);
-  },
 
   getById(id: number) {
     return http.get<SysFileDto>(`sysFile.getById?id=${id}`);
@@ -53,8 +50,12 @@ const sysFileApi = {
     return http.post(`sysFile.delete?id=${id}`);
   },
 
-  deleteBatch(fileIds: number[]) {
-    return http.post("sysFile.deleteBatch", fileIds);
+  deleteByIds(fileIds: number[]) {
+    return http.post("sysFile.deleteByIds", fileIds);
+  },
+
+  listByIds(ids: number[]): Promise<SysFileDto[]> {
+    return http.post<SysFileDto[]>("sysFile.listByIds", ids);
   }
 };
 

@@ -39,6 +39,7 @@ export const SystemPages = {
   bulk_plan_mgr:              'bulk.plan.manager',
   bulk_budget_mgr:            'bulk.budget.mgr',
   material_preparation_mgr:   'material.preparation.manager',
+  technic_manual_mgr:         'technic.manual.manager',
 
   // 生产管理
   production_plan_mgr:         'production.plan.manager',

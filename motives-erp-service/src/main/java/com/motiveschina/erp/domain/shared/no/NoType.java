@@ -19,7 +19,8 @@ public enum NoType {
     FACTORY_MATERIAL_RECEIPT("GCSL", "工厂收料单"),
     FACTORY_MATERIAL_RETURN("GCHL", "工厂核料单"),
     MATERIAL_RECEIPT("SL", "收料单"),
-    SETTLEMENT_ORDER("JS", "结算单");
+    SETTLEMENT_ORDER("JS", "结算单"),
+    TECHNIC_MANUAL("GYSC", "工艺书");
 
     private final String code;
     private final String label;

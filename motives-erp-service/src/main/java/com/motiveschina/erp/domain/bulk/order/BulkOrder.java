@@ -186,6 +186,12 @@ public class BulkOrder extends AbstractDomainRoot {
     private Long bulkPlanId;
 
     /**
+     * 工艺书ID
+     */
+    @Column(name = "technic_manual_id")
+    private Long technicManualId;
+
+    /**
      * 品名
      */
     @Column(name = "product_name", length = 50)

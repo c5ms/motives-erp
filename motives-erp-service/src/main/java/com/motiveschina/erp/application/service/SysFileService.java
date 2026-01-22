@@ -23,6 +23,7 @@ import java.io.InputStream;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
@@ -149,6 +150,14 @@ public class SysFileService {
     @Transactional(readOnly = true)
     public Page<SysFile> queryAll(Pageable pageable) {
         return sysFileRepository.findAll(pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public List<SysFile> listByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return sysFileRepository.findAllById(ids);
     }
 
     @Transactional(rollbackFor = Exception.class)

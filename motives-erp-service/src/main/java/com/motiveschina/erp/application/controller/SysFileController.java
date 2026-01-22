@@ -104,13 +104,6 @@ public class SysFileController {
             .map(sysFileConverter::toDto);
     }
 
-    @Operation(summary = "查询所有文件（列表）")
-    @GetMapping("sysFile.listAll")
-    public List<SysFileDto> listAll(@ParameterObject @SortDefault(sort = "id", direction = Direction.DESC) Sort sort) {
-        var files = sysFileService.listAll(sort);
-        return files.stream().map(sysFileConverter::toDto).collect(Collectors.toList());
-    }
-
     @Operation(summary = "删除")
     @PostMapping("sysFile.delete")
     public void delete(@Parameter(description = "ID") @RequestParam Long id) {
@@ -119,8 +112,15 @@ public class SysFileController {
     }
 
     @Operation(summary = "批量删除")
-    @PostMapping("sysFile.deleteBatch")
-    public void deleteBatch(@RequestBody List<Long> fileIds) {
+    @PostMapping("sysFile.deleteByIds")
+    public void deleteByIds(@RequestBody List<Long> fileIds) {
         sysFileService.delete(fileIds);
+    }
+
+    @Operation(summary = "根据ID列表查询")
+    @PostMapping("sysFile.listByIds")
+    public List<SysFileDto> listByIds(@RequestBody List<Long> ids) {
+        var files = sysFileService.listByIds(ids);
+        return files.stream().map(sysFileConverter::toDto).collect(Collectors.toList());
     }
 }

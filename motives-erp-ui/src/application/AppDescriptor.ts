@@ -41,6 +41,7 @@ import MaterialReceiptMgr from "@/application/view/manager/MaterialReceiptMgr.vu
 import MaterialSearch from "@/application/view/manager/MaterialSearch.vue";
 import MaterialTypeMgr from "@/application/view/manager/MaterialTypeMgr.vue";
 import MaterialPriceMgr from "@/application/view/manager/MaterialPriceMgr.vue";
+import TechnicManualMgr from "@/application/view/manager/TechnicManualMgr.vue";
 
 
 export default createApplication({
@@ -86,6 +87,7 @@ export default createApplication({
         {label: "大货预算", name: SystemPages.bulk_budget_mgr, path: "/BulkBudgetMgr", component: BulkBudgetMgr},
         {label: "大货计划", name: SystemPages.bulk_plan_mgr, path: "/BulkPlanMgr", component: BulkPlanMgr},
         {label: "备料单", name: SystemPages.material_preparation_mgr, path: "/MaterialPreparationMgr", component: MaterialPreparationMgr},
+        {label: "工艺书", name: SystemPages.technic_manual_mgr, path: "/TechnicManualMgr", component: TechnicManualMgr},
       ]
     },
     {

@@ -1,64 +1,62 @@
 <template>
-  <app-page v-show="!id">
-    <app-grid-view :grid="planGrid" pagination query-form-label-width="4em" show-query-form @query="queryPlan">
+  <app-grid-view v-show="!id" :grid="planGrid" pagination query-form-label-width="4em" show-query-form @query="queryPlan">
 
-      <template #form>
-        <app-grid-params-field label="计划名称">
-          <el-input v-model.trim="planGridQuery.query.name" clearable placeholder="请输入计划名称"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="客户">
-          <customer-select v-model="planGridQuery.query.customerId" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="款号">
-          <el-input v-model.trim="planGridQuery.query.styleNo" clearable placeholder="请输入款号"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="状态">
-          <app-dict-select v-model="planGridQuery.query.status" :dictionary="SysDictionary.BulkPlanStatus" clearable placeholder="全部"/>
-        </app-grid-params-field>
-      </template>
+    <template #form>
+      <app-grid-params-field label="计划名称">
+        <el-input v-model.trim="planGridQuery.query.name" clearable placeholder="请输入计划名称"/>
+      </app-grid-params-field>
+      <app-grid-params-field label="客户">
+        <customer-select v-model="planGridQuery.query.customerId" clearable placeholder="全部"/>
+      </app-grid-params-field>
+      <app-grid-params-field label="款号">
+        <el-input v-model.trim="planGridQuery.query.styleNo" clearable placeholder="请输入款号"/>
+      </app-grid-params-field>
+      <app-grid-params-field label="状态">
+        <app-dict-select v-model="planGridQuery.query.status" :dictionary="SysDictionary.BulkPlanStatus" clearable placeholder="全部"/>
+      </app-grid-params-field>
+    </template>
 
-      <template #title>
-        <el-button :icon="Add" type="primary" @click="handleCreatePlan()">新建</el-button>
-      </template>
+    <template #title>
+      <el-button :icon="Add" type="primary" @click="handleCreatePlan()">新建</el-button>
+    </template>
 
-      <template #buttons>
-        <el-button :icon="Search" type="primary" @click="queryPlan()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryPlan(true)">重置</el-button>
-      </template>
+    <template #buttons>
+      <el-button :icon="Search" type="primary" @click="queryPlan()">查询</el-button>
+      <el-button :icon="Undo" type="primary" @click="queryPlan(true)">重置</el-button>
+    </template>
 
-      <template #data>
-        <el-table :data="planGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column label="计划编号" prop="no" width="120" :formatter="appGridFormatter.link(handleOpenPlan)"/>
-          <el-table-column label="计划名称" prop="name" min-width="150"/>
-          <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.BulkPlanStatus)"/>
-          <el-table-column label="预算" prop="budgetStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.BulkPlanBudgetStatus)"/>
-          <el-table-column label="物料" prop="materialPlanStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.BulkPlanMaterialStatus)"/>
-          <el-table-column label="客户" prop="customer.shortName" width="100"/>
-          <el-table-column label="款号" prop="styleNo" width="100"/>
-          <el-table-column label="客户订单" prop="customerOrderNos" v-slot="{row}">
-            <div class="flex flex-wrap gap-1">
-              <app-tag v-for="(no) in row.customerOrderNos" :key="no.customerOrderNo">{{ no.customerOrderNo }}</app-tag>
-            </div>
-          </el-table-column>
-          <el-table-column label="颜色" prop="colors" v-slot="{row}">
-            <div class="flex  gap-1">
-              <app-tag v-for="(color) in row.colors" :key="color.color">{{ color.color }}</app-tag>
-            </div>
-          </el-table-column>
-          <el-table-column label="采购进度" v-slot="{row}" width="100">
-            <progress-line :total="row.materialDemandCount || 0" :value="row.materialCompletedCount || 0"/>
-          </el-table-column>
-          <el-table-column label="备注" prop="remark"/>
-          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="120">
-            <el-button-group>
-              <el-button :icon="Copy" @click="handleCopyPlan(row)"/>
-              <el-button :disabled="!BulkPlanService.canDelete(row)" :icon="Delete" @click="deletePlan(row)"/>
-            </el-button-group>
-          </el-table-column>
-        </el-table>
-      </template>
-    </app-grid-view>
-  </app-page>
+    <template #data>
+      <el-table :data="planGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
+        <el-table-column label="计划编号" prop="no" width="120" :formatter="appGridFormatter.link(handleOpenPlan)"/>
+        <el-table-column label="计划名称" prop="name" min-width="150"/>
+        <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.BulkPlanStatus)"/>
+        <el-table-column label="预算" prop="budgetStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.BulkPlanBudgetStatus)"/>
+        <el-table-column label="物料" prop="materialPlanStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.BulkPlanMaterialStatus)"/>
+        <el-table-column label="客户" prop="customer.shortName" width="100"/>
+        <el-table-column label="款号" prop="styleNo" width="100"/>
+        <el-table-column label="客户订单" prop="customerOrderNos" v-slot="{row}">
+          <div class="flex flex-wrap gap-1">
+            <app-tag v-for="(no) in row.customerOrderNos" :key="no.customerOrderNo">{{ no.customerOrderNo }}</app-tag>
+          </div>
+        </el-table-column>
+        <el-table-column label="颜色" prop="colors" v-slot="{row}">
+          <div class="flex  gap-1">
+            <app-tag v-for="(color) in row.colors" :key="color.color">{{ color.color }}</app-tag>
+          </div>
+        </el-table-column>
+        <el-table-column label="采购进度" v-slot="{row}" width="100">
+          <progress-line :total="row.materialDemandCount || 0" :value="row.materialCompletedCount || 0"/>
+        </el-table-column>
+        <el-table-column label="备注" prop="remark"/>
+        <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="120">
+          <el-button-group>
+            <el-button :icon="Copy" @click="handleCopyPlan(row)"/>
+            <el-button :disabled="!BulkPlanService.canDelete(row)" :icon="Delete" @click="deletePlan(row)"/>
+          </el-button-group>
+        </el-table-column>
+      </el-table>
+    </template>
+  </app-grid-view>
 
   <app-editor-window :editor="planCreator" height="500px" title="创建订单计划" width="600px">
     <app-editor-view :editor="planCreator" show-logs @save="savePlan">
@@ -101,7 +99,6 @@ import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
-import AppPage from "@/framework/component/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import BulkPlanEdit from "@/application/view/domain/bulk/BulkPlanEdit.vue";

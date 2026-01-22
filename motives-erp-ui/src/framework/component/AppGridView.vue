@@ -22,8 +22,7 @@
 
       <div class="app-grid__data" v-loading="props.grid.isLoading">
         <div class="app-grid__data-container">
-          <slot v-if="!props.grid.isEmpty" name="data"/>
-          <el-empty v-if="props.grid.isEmpty" description="暂无数据"/>
+          <slot  name="data"/>
         </div>
       </div>
 
@@ -54,7 +53,6 @@ import {computed, provide, watch} from "vue";
 const props = withDefaults(defineProps<{
   title?: string
   grid: UseDataGrid<any>,
-  queryFormLabelWidth?: string
   showQueryForm?: boolean
   showToolbar?: boolean
   pagination?: boolean

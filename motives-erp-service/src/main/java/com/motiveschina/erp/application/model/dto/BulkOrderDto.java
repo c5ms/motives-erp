@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.model.vo.BulkBudgetVo;
 import com.motiveschina.erp.application.model.vo.BulkPlanVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.QuotationItemVo;
+import com.motiveschina.erp.application.model.vo.TechnicManualVo;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderBudgetStatus;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderScheduleStatus;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderQuotationStatus;
@@ -119,6 +120,12 @@ public class BulkOrderDto {
 
     @Schema(description = "大货预算信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkBudgetVo bulkBudget;
+
+    @Schema(description = "工艺书ID")
+    private Long technicManualId;
+
+    @Schema(description = "工艺书信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private TechnicManualVo technicManual;
 
     @Size(max = 50, message = "品名长度不能超过50个字符")
     @Schema(description = "品名")

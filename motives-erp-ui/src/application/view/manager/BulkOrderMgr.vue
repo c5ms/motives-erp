@@ -71,6 +71,9 @@
           <el-table-column label="预算" prop="bulkBudget.no" width="120" v-slot="{row}">
             <bulk-budget-link v-if="row.bulkBudget?.id && row.bulkBudget?.no" :id="row.bulkBudget.id" :display="row.bulkBudget.no"/>
           </el-table-column>
+          <el-table-column label="工艺" prop="technicManual.no" width="120" v-slot="{row}">
+            <technic-manual-link v-if="row.technicManual?.id && row.technicManual?.no" :id="row.technicManual.id" :display="row.technicManual.no"/>
+          </el-table-column>
           <el-table-column label="来单日期" prop="orderDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="交货日期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="操作" align="center" fixed="right" width="120" v-slot="{row}">
@@ -160,6 +163,7 @@ import {useOpenById} from "@/framework/util/useOpenById.ts";
 import BulkOrderEdit from "@/application/view/domain/bulk/BulkOrderEdit.vue";
 import BulkPlanLink from "@/application/view/support/link/BulkPlanLink.vue";
 import BulkBudgetLink from "@/application/view/support/link/BulkBudgetLink.vue";
+import TechnicManualLink from "@/application/view/support/link/TechnicManualLink.vue";
 import {get} from "@vueuse/core";
 import BulkOrderStatus from "@/application/model/enums/BulkOrderStatus.ts";
 import {SystemFormats} from "@/application/common/const.ts";
