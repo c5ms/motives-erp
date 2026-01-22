@@ -92,6 +92,9 @@
                 <supplier-cell :supplier="row.locationSupplier" border/>
             </div>
           </el-table-column>
+          <el-table-column label="业务" v-slot="{row}" min-width="200">
+            <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
+          </el-table-column>
           <el-table-column label="数量信息" v-slot="{row}" width="120">
             <div class="rich-cell-box">
               <div class="space-y-1 text-xs">
@@ -159,6 +162,7 @@ import FactorySelect from "@/application/view/support/select/FactorySelect.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
+import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import {SystemFormats} from "@/application/common/const.ts";

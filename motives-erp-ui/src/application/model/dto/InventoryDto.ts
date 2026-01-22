@@ -1,6 +1,7 @@
 import type MaterialVo from "../vo/MaterialVo";
 import type SupplierVo from "../vo/SupplierVo";
 import type FactoryVo from "../vo/FactoryVo";
+import type BulkOrderVo from "../vo/BulkOrderVo";
 
 export default interface InventoryDto {
   id?: number;
@@ -26,5 +27,6 @@ export default interface InventoryDto {
   supplier?: SupplierVo;
   factory?: FactoryVo;
   locationSupplier?: SupplierVo;
+  bulkOrder?: BulkOrderVo;
 }
 

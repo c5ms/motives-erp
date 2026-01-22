@@ -31,15 +31,17 @@ public class InventoryConverter {
         var materialConverter = SpringUtil.getBean(MaterialConverter.class);
         var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
         var factoryConverter = SpringUtil.getBean(FactoryConverter.class);
+        var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
 
         var unit = inventory.getUnit();
         var location = inventory.getLocation();
         var quantity = inventory.getQuantity();
+        var ctx = inventory.getCtx();
 
         return InventoryDto.builder()
             .id(inventory.getId())
             .status(inventory.getStatus())
-            .source(inventory.getCtx() != null ? inventory.getCtx().getSource() : null)
+            .source(ctx != null ? ctx.getSource() : null)
             .type(unit != null ? unit.getType() : null)
             .materialId(unit != null && unit.getMaterial() != null ? unit.getMaterial().getId() : null)
             .supplierId(unit != null && unit.getSupplier() != null ? unit.getSupplier().getId() : null)
@@ -60,6 +62,7 @@ public class InventoryConverter {
             .supplier(unit != null && unit.getSupplier() != null ? supplierConverter.toVo(unit.getSupplier()) : null)
             .factory(location != null && location.getFactory() != null ? factoryConverter.toVo(location.getFactory()) : null)
             .locationSupplier(location != null && location.getSupplier() != null ? supplierConverter.toVo(location.getSupplier()) : null)
+            .bulkOrder(ctx != null && ctx.getBulkOrderId() != null ? bulkOrderConverter.toVo(ctx.getBulkOrderId()).orElse(null) : null)
             .build();
     }
 }
