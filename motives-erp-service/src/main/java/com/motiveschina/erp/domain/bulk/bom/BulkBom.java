@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-@Table(name = "bulk_plan")
+@Table(name = "bulk_bom")
 @Entity
 @Getter
 @Setter
