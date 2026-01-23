@@ -77,7 +77,7 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, ref, useTemplateRef, watch} from 'vue'
+import {ref, useTemplateRef, watch} from 'vue'
 import {Delete, List, Plus, Refresh} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
@@ -87,11 +87,8 @@ import bulkPlanApi from "@/application/api/bulkPlanApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import Utils from "@/framework/util/Utils.ts";
-import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
-import type BudgetSaveCommand from "@/application/model/command/BudgetSaveCommand.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import BulkOrderBudgetStatus from "@/application/model/enums/BulkOrderBudgetStatus.ts";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import type {TableInstance} from 'element-plus';
 import {get} from "@vueuse/core";
@@ -108,13 +105,12 @@ const showOrderSelector = ref(false)
 const loading = useLoading()
 const bulkOrderTable = useTemplateRef<TableInstance>('bulkOrderTable')
 const orderGrid = useDataGrid<BulkOrderDto>()
-let orders=ref<Array<BulkOrderDto>>()
+let orders = ref<Array<BulkOrderDto>>()
 
 const loadOrders = async () => {
   try {
     loading.startLoading()
-    const result = await bulkPlanApi.listBoundOrders(props.plan.id!)
-    orders.value=result
+    orders.value = await bulkPlanApi.listBoundOrders(props.plan.id!)
   } finally {
     loading.finishLoading()
   }

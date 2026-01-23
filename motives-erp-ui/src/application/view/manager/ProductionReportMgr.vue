@@ -9,7 +9,7 @@
         <app-grid-params-field label="款号">
           <el-input v-model.trim="reportGridParams.query.styleNo" clearable placeholder="请输入款号"/>
         </app-grid-params-field>
-        <app-grid-params-field label="日期">
+        <app-grid-params-field label="日期" label-width="2em">
           <app-date-range v-model:end="reportGridParams.query.reportDateTo" v-model:start="reportGridParams.query.reportDateFrom" picker-type="daterange"/>
         </app-grid-params-field>
       </template>
