@@ -1,36 +1,14 @@
 <template>
-  <app-panel :icon="List"  :isLoading="isLoading" title="采购计划">
+  <app-panel :icon="List" :isLoading="isLoading" title="采购计划">
     <template #buttons>
       <el-button :icon="Refresh" :loading="isLoading" type="primary" @click="querySchedules()"/>
     </template>
-    <el-table :data="schedules" border cell-class-name="rich-cell" highlight-current-row row-key="id" >
-      <el-table-column align="center" label="#" prop="id" width="60"/>
-      <el-table-column v-slot="{row}" label="合同" min-width="200">
+    <el-table :data="schedules" border  highlight-current-row row-key="id">
+      <el-table-column label="ID" prop="id" align="center" width="60"/>
+      <el-table-column label="合同" v-slot="{row}" min-width="200">
         <div class="rich-cell-box h-17">
           <purchase-contract-cell v-if="row.contract" :contract="row.contract"/>
           <div v-else class="text-gray-500">未做合同</div>
-        </div>
-      </el-table-column>
-      <el-table-column v-slot="{row}" label="物料" min-width="300">
-        <material-cell :columns="2" :material="row.material" show-main border/>
-      </el-table-column>
-      <el-table-column v-slot="{row}" label="供应商" min-width="150">
-        <supplier-cell :supplier="row.supplier" border />
-      </el-table-column>
-      <el-table-column v-slot="{row}" label="收料厂" min-width="150">
-        <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory" border/>
-      </el-table-column>
-      <el-table-column v-slot="{row}" label="数量" width="180">
-        <div class="rich-cell-box">
-          <div class="font-semibold flex items-center space-x-1">
-            <span>{{ utils.formatter.number(row.scheduleQty, {digits: 2}) || '' }}</span>
-            <span>{{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}</span>
-            <template v-if="row.material?.conversionRate && row.material.conversionRate > 1">
-              <span class="text-gray-500">/</span>
-              <span>{{ utils.formatter.number((row.scheduleQty || 0) * row.material.conversionRate, {digits: 2}) }}</span>
-              <span>{{ BizDictionary.MaterialUnit.findLabel(row.material.baseUnit) }}</span>
-            </template>
-          </div>
           <div class="text-xs text-orange-500">
             <span>单价：</span>
             {{ row.unitPrice ? formatMoney(row.unitPrice, row.currency) : '' }}
@@ -45,41 +23,59 @@
           </div>
         </div>
       </el-table-column>
-      <el-table-column v-slot="{row}" label="到料" width="220">
+      <el-table-column label="物料" v-slot="{row}" min-width="300">
+        <material-cell :columns="2" :material="row.material" show-main border/>
+      </el-table-column>
+      <el-table-column label="供应商" v-slot="{row}" min-width="150">
+        <supplier-cell :supplier="row.supplier" border/>
+      </el-table-column>
+      <el-table-column label="收料工厂" v-slot="{row}" min-width="150">
+        <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory" border/>
+      </el-table-column>
+      <el-table-column label="收料情况" v-slot="{row}" width="280">
         <div class="rich-cell-box">
           <div class="flex items-center space-x-1 justify-between">
             <progress-line :total="row.scheduleQty || 0" :value="getReceivedQtyInPurchaseUnit(row)" warning-if-overflow/>
           </div>
-          <div class="text-xs text-gray-500">交期：{{ row.deliveryDate }}</div>
+          <div class=" text-xs grid grid-cols-2">
+            <div class="flex items-center space-x-1">
+              <span class="text-gray-500">交期：{{ row.deliveryDate }}</span>
+            </div>
+            <div class="flex items-center space-x-1">
+              <template v-if="row.material?.conversionRate && row.material.conversionRate > 1">
+                <span class="text-gray-500">数量：</span>
+                <span class=" text-gray-800 font-semibold">
+                    {{ utils.formatter.number((row.scheduleQty || 0) * row.material.conversionRate, {digits: 2}) }}
+                    {{ BizDictionary.MaterialUnit.findLabel(row.material.baseUnit) }}
+                </span>
+              </template>
+            </div>
+          </div>
           <div class=" text-xs grid grid-cols-2">
             <div class="flex items-center space-x-1">
               <span class="text-gray-500">采购：</span>
-              <span class=" text-gray-800">
-                      {{ utils.formatter.number(row.scheduleQty, {digits: 2}) || '' }}
-                      {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
-                  </span>
+              <span class=" text-gray-800 font-semibold">
+                  {{ utils.formatter.number(row.scheduleQty, {digits: 2}) || '' }}
+                  {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
+              </span>
             </div>
             <div class="flex items-center space-x-1">
               <span class="text-gray-500">到料：</span>
               <span class=" text-orange-600">
-                    {{ utils.formatter.number(getReceivedQtyInPurchaseUnit(row), {digits: 2}) }}
-                     {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
-                  </span>
+                {{ utils.formatter.number(getReceivedQtyInPurchaseUnit(row), {digits: 2}) }}
+                 {{ BizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) }}
+              </span>
             </div>
           </div>
         </div>
       </el-table-column>
-      <el-table-column v-slot="{row}" align="left" label="备注" min-width="150" prop="remark">
-        <span class="text-gray-600">{{ row.remark || '-' }}</span>
-      </el-table-column>
-      <el-table-column align="center" fixed="right" label="操作" width="100">
-        <template #default="{row}">
-          <el-button-group>
-            <el-button v-if="!isContracted(row.status) && !plan.isCompleted" :disabled="isContracted(row.status) || plan.isCompleted" :icon="Edit" type="primary" @click="handleEdit(row)"/>
-            <el-button v-if="!plan.isCompleted" :disabled="plan.isCompleted" :icon="Copy" type="success" @click="handleCopy(row)"/>
-            <el-button v-if="!isContracted(row.status) && !plan.isCompleted" :disabled="isContracted(row.status) || plan.isCompleted" :icon="Delete" type="danger" @click="handleDelete(row)"/>
-          </el-button-group>
-        </template>
+      <el-table-column label="备注" prop="remark" show-overflow-tooltip class-name="rich-cell"/>
+      <el-table-column label="操作" align="center" fixed="right" width="80" v-slot="{row}">
+        <el-button-group>
+          <el-button v-if="!isContracted(row.status) && !plan.isCompleted" :disabled="isContracted(row.status) || plan.isCompleted" :icon="Edit" type="primary" @click="handleEdit(row)"/>
+          <el-button v-if="!plan.isCompleted" :disabled="plan.isCompleted" :icon="Copy" type="success" @click="handleCopy(row)"/>
+          <el-button v-if="!isContracted(row.status) && !plan.isCompleted" :disabled="isContracted(row.status) || plan.isCompleted" :icon="Delete" type="danger" @click="handleDelete(row)"/>
+        </el-button-group>
       </el-table-column>
     </el-table>
   </app-panel>

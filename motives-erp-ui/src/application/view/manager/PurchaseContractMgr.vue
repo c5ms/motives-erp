@@ -63,7 +63,7 @@
       <el-form ref="ContractCreateForm" :model="contractCreator.data" label-width="8em" @submit.prevent>
         <div class=" p-4 pr-8">
           <el-form-item :rules="[{required:true,message:'供应商必填'}]" label="供应商" prop="supplierId">
-            <supplier-select-v2 v-model="contractCreator.data.supplierId" :disabled="contractCreator.isEdit" placeholder="请选择供应商"/>
+            <supplier-select-v2 v-model="contractCreator.data.supplierId" :disabled="contractCreator.isEdit" placeholder="请选择供应商" @select="handleSupplierSelect"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'客户必填'}]" label="客户" prop="customerId">
             <customer-select v-model="contractCreator.data.customerId" :disabled="contractCreator.isEdit" placeholder="请选择客户"/>
@@ -138,6 +138,7 @@ import PurchaseContractCard from "@/application/view/domain/purchase/PurchaseCon
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 import {SystemDefaults} from "@/application/common/const.ts";
 import {onQuickAction} from "@/framework/util/QuickActions.ts";
+import type SupplierDto from "@/application/model/dto/SupplierDto.ts";
 
 const contractGrid = useDataGrid<PurchaseContractDto>();
 const contractGridParams = useDataGridParams<PurchaseContractQuery>({})
@@ -177,6 +178,20 @@ const handleCreateContract = async () => {
   contractCreator.edit({});
 };
 
+const handleSupplierSelect = (supplier: SupplierDto | null) => {
+  if (!supplier || contractCreator.data?.id) {
+    return;
+  }
+  if (supplier.paymentTerm && !contractCreator.data.contractTerm) {
+    contractCreator.data.contractTerm = supplier.paymentTerm;
+  }
+  if (supplier.paymentMethod && !contractCreator.data.paymentMethod) {
+    contractCreator.data.paymentMethod = supplier.paymentMethod;
+  }
+  if (supplier.settlementCurrency && !contractCreator.data.currency) {
+    contractCreator.data.currency = supplier.settlementCurrency;
+  }
+};
 
 const handleClauseChange = (clause: ClauseDto) => {
   if (clause) {

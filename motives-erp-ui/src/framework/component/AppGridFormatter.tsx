@@ -36,7 +36,7 @@ export default {
       if (!cellValue) {
         return <span>-</span>
       }
-      return (<AppDictRender dictionary={dict} value={cellValue}/>)
+      return (<AppDictRender dictionary={dict} value={cellValue} plain={plain}/>)
     }
   },
 
@@ -137,7 +137,7 @@ export default {
       return (
         <div class={'space-x-1'}>
           {cellValue.map((item: any, index: number) => (
-            <AppTag key={index}>{item}</AppTag>
+            <AppTag key={index} plain>{item}</AppTag>
           ))}
         </div>
       )

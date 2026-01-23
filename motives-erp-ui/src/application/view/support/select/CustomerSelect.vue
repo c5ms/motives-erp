@@ -1,26 +1,24 @@
 <template>
-  <el-select
-    v-model="input"
-    :disabled="disabled"
-    :empty-values="[null, undefined]"
-    :loading="loading"
-    :value-on-clear="null"
-    clearable
-    default-first-option
-    filterable
-    placeholder="请选择客户"
-    @change="onSelect"
-    @focus="load()">
+  <el-select v-model="input"
+             :disabled="disabled"
+             :empty-values="[null, undefined]"
+             :loading="loading"
+             :value-on-clear="null"
+             clearable
+             default-first-option
+             filterable
+             placeholder="请选择客户"
+             @change="onSelect"
+             @focus="load()">
     <template #header>
       <el-button :icon="Refresh" type="primary" @click="load(true)">刷新</el-button>
     </template>
-    <el-option
-      v-for="item in items"
-      :key="item.id"
-      :label="item.name"
-      :value="item.id">
+    <el-option v-for="item in items"
+               :key="item.id"
+               :label="item.shortName"
+               :value="item.id">
       <div class="flex justify-between">
-        <span>{{ item.name }}</span>
+        <span>{{ item.shortName }}</span>
         <span v-if="item.code" class="text-gray-400">({{ item.code }})</span>
       </div>
     </el-option>

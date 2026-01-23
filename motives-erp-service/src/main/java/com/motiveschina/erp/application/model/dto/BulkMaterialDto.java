@@ -71,5 +71,11 @@ public class BulkMaterialDto {
 
     @Schema(description = "物料分用量明细")
     private List<BulkMaterialConsumptionDto> consumptions;
+
+    @Schema(description = "客户物料编码")
+    private String customerMaterialCode;
+
+    @Schema(description = "是否客户指定物料")
+    private Boolean isCustomerSpecified;
 }
 

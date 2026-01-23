@@ -26,46 +26,6 @@
       </el-table-column>
       <el-table-column :formatter="appGridFormatter.array()" label="颜色" prop="item.colors"/>
       <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="交期" prop="item.deliveryDate" width="100"/>
-      <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkOrderBudgetStatus)" align="center" label="预算状态" prop="item.budgetStatus" width="80"/>
-      <!--      <el-table-column label="预算" align="center">-->
-      <!--        <template #header>-->
-      <!--          <el-button :loading="loading.isLoading" :icon="Check" @click="saveAll()" v-if="isAnyEditing" :disabled="!isAnyEditing || BulkPlanService.isClosed(props.plan)">保存预算</el-button>-->
-      <!--          <el-button :loading="loading.isLoading" :icon="Edit" @click="handleStartEditAll()" v-if="!isAnyEditing" :disabled="!canEditBudgets || BulkPlanService.isClosed(props.plan)">编辑预算</el-button>-->
-      <!--          <el-button :loading="loading.isLoading" :icon="Back" @click="cancelEdit()" v-if="isAnyEditing">取消编辑</el-button>-->
-      <!--          <el-button :loading="loading.isLoading" :icon="CheckOne" @click="submitBudgets()" :disabled="!canEditBudgets || BulkPlanService.isClosed(props.plan)">提交预算</el-button>-->
-      <!--        </template>-->
-      <!--        <el-table-column label="加工费" prop="item.budget.processingFee" width="80" v-slot="{row}" align="right">-->
-      <!--          <inline-editor v-model="row.item.budget.processingFee" type="number" :precision="2" :is-editing="row.isEditing && !BulkPlanService.isClosed(props.plan)" @change="() => markChanged(row)">-->
-      <!--            <span>{{ Utils.formatter.money(row.item.budget.processingFee, {currency: row.item.currency}) }}</span>-->
-      <!--          </inline-editor>-->
-      <!--        </el-table-column>-->
-      <!--        <el-table-column label="物料费" prop="item.budget.materialFee" width="80" v-slot="{row}" align="right">-->
-      <!--          <inline-editor v-model="row.item.budget!.materialFee" type="number" :precision="2" :is-editing="row.isEditing && !BulkPlanService.isClosed(props.plan)" @change="() => markChanged(row)">-->
-      <!--            <span>{{ Utils.formatter.money(row.item.budget.materialFee, {currency: row.item.currency}) }}</span>-->
-      <!--          </inline-editor>-->
-      <!--        </el-table-column>-->
-      <!--        <el-table-column label="运输费" prop="item.budget.shippingFee" width="80" v-slot="{row}" align="right">-->
-      <!--          <inline-editor v-model="row.item.budget!.shippingFee" type="number" :precision="2" :is-editing="row.isEditing && !BulkPlanService.isClosed(props.plan)" @change="() => markChanged(row)">-->
-      <!--            <span>{{ Utils.formatter.money(row.item.budget.shippingFee, {currency: row.item.currency}) }}</span>-->
-      <!--          </inline-editor>-->
-      <!--        </el-table-column>-->
-      <!--        <el-table-column label="管理费" prop="item.budget.managementFee" width="80" v-slot="{row}" align="right">-->
-      <!--          <inline-editor v-model="row.item.budget!.managementFee" type="number" :precision="2" :is-editing="row.isEditing && !BulkPlanService.isClosed(props.plan)" @change="() => markChanged(row)">-->
-      <!--            <span>{{ Utils.formatter.money(row.item.budget.managementFee, {currency: row.item.currency}) }}</span>-->
-      <!--          </inline-editor>-->
-      <!--        </el-table-column>-->
-      <!--        <el-table-column label="其他费" prop="item.budget.otherFee" width="80" v-slot="{row}" align="right">-->
-      <!--          <inline-editor v-model="row.item.budget!.otherFee" type="number" :precision="2" :is-editing="row.isEditing && !BulkPlanService.isClosed(props.plan)" @change="() => markChanged(row)">-->
-      <!--            <span>{{ Utils.formatter.money(row.item.budget.otherFee, {currency: row.item.currency}) }}</span>-->
-      <!--          </inline-editor>-->
-      <!--        </el-table-column>-->
-      <!--        <el-table-column label="总费用" prop="item.budget.totalFee" width="80" v-slot="{row}" align="right">-->
-      <!--          <span v-if="row.item.budget?.totalFee != null">{{ Utils.formatter.money(row.item.budget.totalFee, {currency: row.item.currency}) }}</span>-->
-      <!--        </el-table-column>-->
-      <!--        <el-table-column label="GP(%)" prop="item.budget.gp" width="60" v-slot="{row}" align="right">-->
-      <!--          <span>{{ row.item.budget?.gp != null ? Utils.formatter.number(row.item.budget.gp, {digits: 2}) + '%' : '-' }}</span>-->
-      <!--        </el-table-column>-->
-      <!--      </el-table-column>-->
       <el-table-column label="备注" min-width="200" prop="item.remark"/>
       <el-table-column align="center" fixed="right" label="操作" width="100">
         <template #default="{row}">

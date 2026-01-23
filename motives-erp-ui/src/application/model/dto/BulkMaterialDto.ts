@@ -20,5 +20,7 @@ export default interface BulkMaterialDto {
   skuConfigs?: BulkMaterialSkuConfigDto[];
   consumption?: number;
   consumptions?: BulkMaterialConsumptionDto[];
+  customerMaterialCode?: string;
+  isCustomerSpecified?: boolean;
 }
 

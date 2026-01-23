@@ -115,7 +115,7 @@ export default createApplication({
       label: "物流管理",
       icon: markRaw(Truck),
       children: [
-        {label: "出运计划", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", component: Todo},
+        {label: "出运计划", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", component: Todo, isDeveloping: true},
       ]
     },
 
@@ -139,7 +139,7 @@ export default createApplication({
 
 
     {
-      label: "财务管理",
+      label: "财务",
       icon: markRaw(BankCard),
       children: [
         {label: "采购结算", name: SystemPages.purchase_settlement_mgr, path: "/PurchaseSettlementMgr", component: PurchaseSettlementMgr},
@@ -163,7 +163,7 @@ export default createApplication({
     },
 
     {
-      label: "单据审批",
+      label: "审批",
       icon: markRaw(Audit),
       children: [
         {label: "采购审批", name: SystemPages.purchase_approval_mgr, path: "/PurchaseApprovalMgr", component: PurchaseApprovalMgr},

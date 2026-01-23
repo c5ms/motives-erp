@@ -46,12 +46,12 @@
                 <span v-if="row.conversionRate!==1">{{ bizDictionary.MaterialUnit.findLabel(row.baseUnit) }}</span>
               </div>
             </el-table-column>
-            <el-table-column label="币种" prop="purchaseCurrency" align="center" :formatter="appGridFormatter.dict(bizDictionary.Currency)"/>
+            <el-table-column label="币种" prop="purchaseCurrency" width="80" align="center" :formatter="appGridFormatter.dict(bizDictionary.Currency,true)"/>
             <el-table-column label="分类" prop="path"/>
-            <el-table-column label="登记来源" prop="source" :formatter="appGridFormatter.dict(SysDictionary.MaterialSource)"/>
+            <el-table-column label="登记来源" prop="source" width="80" :formatter="appGridFormatter.dict(SysDictionary.MaterialSource)"/>
             <el-table-column label="宽度" prop="width"/>
-            <el-table-column label="重量" prop="weight" align="right"/>
-            <el-table-column label="物料编码" prop="code"/>
+            <el-table-column label="克重" prop="weight" align="right"/>
+            <el-table-column label="编码" prop="code"/>
             <el-table-column label="备注" prop="remark" show-overflow-tooltip/>
           </el-table>
         </template>

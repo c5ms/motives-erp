@@ -78,7 +78,7 @@
 
 
     <app-editor-window :editor="materialEditor" height="890px" title="物料信息" width="1080px">
-      <app-editor-view :editor="materialEditor" show-logs @save="saveMaterial">
+      <app-editor-view :editor="materialEditor" show-logs @save="saveMaterial(materialEditor.data)">
 
         <template #buttons>
           <el-button-group>
@@ -196,11 +196,6 @@ import AppEditorView from "@/framework/component/AppEditorView.vue";
 import XEUtils from "xe-utils/ctor";
 import MaterialService from "@/application/service/MaterialService.ts";
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
-import MaterialStatus from "@/application/model/enums/MaterialStatus.ts";
-import MaterialSource from "@/application/model/enums/MaterialSource.ts";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
-import utils from "@/framework/util/Utils.ts";
-import AppTag from "@/framework/component/AppTag.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import {Money} from "@element-plus/icons-vue";
 import materialTypeApi from "@/application/api/materialTypeApi.ts";
@@ -285,11 +280,7 @@ const handleEditMaterial = async (material: MaterialDto) => {
 };
 
 const handleCreateMaterial = () => {
-  materialEditor.edit({
-    status: MaterialStatus.DRAFT.name,
-    nature: MaterialSource.SELF.name,
-    path: []
-  });
+  materialEditor.edit({});
 };
 
 

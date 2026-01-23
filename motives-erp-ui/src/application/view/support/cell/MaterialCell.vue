@@ -61,7 +61,7 @@
                 v-model.number="quickIdInput"
                 autofocus
                 class="mat-quick-elect"
-                :placeholder="material?.id+''"
+                :placeholder="material?.id??''+''"
                 tabindex="1"
                 @blur="handleQuickSet"
                 @keyup.enter="handleQuickSet"

@@ -32,9 +32,9 @@
               <app-dict-render :dictionary="SysDictionary.ProductionScheduleContractStatus" :value="schedule.contractStatus"/>
             </el-descriptions-item>
             <el-descriptions-item v-if="schedule.contractNo" label="合同编号">
-              <production-contract-detail-link v-if="schedule.contractId" :contract-id="schedule.contractId" :contract-no="schedule.contractNo">
+              <production-contract-link v-if="schedule.contractId" :contract-id="schedule.contractId" :contract-no="schedule.contractNo">
                 {{ schedule.contractNo }}
-              </production-contract-detail-link>
+              </production-contract-link>
               <span v-else>{{ schedule.contractNo }}</span>
             </el-descriptions-item>
             <el-descriptions-item v-if="!schedule.contractNo"></el-descriptions-item>
@@ -162,6 +162,7 @@ import type FactoryDto from "@/application/model/dto/FactoryDto.ts";
 import ProductionReportChart from "./ProductionReportChart.vue";
 import ProductionReportEditDialog from "./ProductionReportEditDialog.vue";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
+import ProductionContractLink from "@/application/view/support/link/ProductionContractLink.vue";
 
 const props = defineProps<{
   scheduleId: number;

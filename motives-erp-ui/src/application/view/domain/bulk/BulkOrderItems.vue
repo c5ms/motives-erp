@@ -9,6 +9,7 @@
     </template>
     <div class="relative">
       <el-table :data="editableItems" :row-class-name="getRowClass" border empty-text="暂无订单明细" @row-dblclick="handleRowDblClick">
+        <el-table-column  label="#" prop="item.id" width="120"/>
         <el-table-column v-slot="{row}" label="颜色" prop="item.color" width="120">
           <rich-cell-editor v-model="row.item.color" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="() => onItemChanged(row)"/>
         </el-table-column>

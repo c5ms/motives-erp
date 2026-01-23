@@ -96,14 +96,16 @@
         <template #default>
           <el-form ref="priceForm" :model="priceEditor.data" class="px-4" label-width="7em" @submit.prevent>
             <el-form-item :rules="[{required:true,message:'物料必填'}]" label="物料" prop="materialId">
-              <material-select-v2 v-model="priceEditor.data.materialId" clearable @select="handleMaterialSelect"/>
-              <material-cell :material="selectedMaterial"
-                             :materialId="priceEditor.data.materialId"
+<!--              <material-select-v2 v-model="priceEditor.data.materialId" clearable @select="handleMaterialSelect"/>-->
+              <material-cell v-model:material="selectedMaterial"
+                             v-model:materialId="priceEditor.data.materialId"
                              class="w-full mt-1"
+                             editable
                              border
                              :columns="2"
                              show-main
-                             show-others/>
+                             show-others
+                             @select="handleMaterialSelect"/>
             </el-form-item>
             <el-form-item :rules="[{required:true,message:'价格必填'}]" label="价格" prop="price">
               <el-input type="number" v-model="priceEditor.data.price" :controls="false" :min="0" :precision="2" style="width: 100%"/>

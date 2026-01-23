@@ -3,7 +3,6 @@
     <template #title>
       <div class="space-x-2">
         <span>物料清单</span>
-        <app-dict-render :dictionary="SysDictionary.BulkPlanMaterialStatus" :value="props.plan.materialPlanStatus"/>
       </div>
     </template>
     <template #buttons>
@@ -17,7 +16,6 @@
           <el-button :disabled="BulkPlanService.isClosed(props.plan)" :icon="Plus" :loading="loading.isLoading" type="primary" @click="addAccessory()">添加辅料</el-button>
           <el-button :icon="ImportAndExport" :loading="loading.isLoading" disabled type="primary">同款导入</el-button>
         </el-button-group>
-        <el-button :disabled="BulkPlanService.isClosed(props.plan)" :icon="CheckOne" :loading="loading.isLoading" type="success" @click="handleSubmitMaterials">提交</el-button>
       </div>
     </template>
     <el-table key="item.id"
@@ -111,6 +109,22 @@
                                   type="number"
                                   @change="markChanged(row)"/>
               </div>
+            </div>
+          </div>
+        </div>
+      </el-table-column>
+      <el-table-column v-slot="{row}" fixed="left" label="客户物料" width="200">
+        <div class="rich-cell-box h-32 space-y-0.5 divide-y divide-gray-100">
+          <div class="flex space-x-1">
+            <div class="w-20 text-gray-500">客户品号</div>
+            <div class="grow">
+              <rich-cell-editor v-model="row.item.customerMaterialCode" :is-editing="row.isEditing" @change="markChanged(row)"/>
+            </div>
+          </div>
+          <div class="flex space-x-1">
+            <div class="w-20 text-gray-500">客户指定</div>
+            <div class="grow">
+              <el-checkbox v-model="row.item.isCustomerSpecified" :disabled="!row.isEditing" @change="markChanged(row)"/>
             </div>
           </div>
         </div>

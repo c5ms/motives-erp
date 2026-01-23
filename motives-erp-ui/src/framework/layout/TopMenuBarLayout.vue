@@ -142,21 +142,6 @@ const handleMenuClick = (menu: Menu) => {
   hoveredGroupIndex.value = null;
 };
 
-const handleRefresh = () => {
-  isRefreshing.value = true;
-  nextTick(() => {
-    isRefreshing.value = false;
-  });
-};
-
-const handleOpenInNewTab = () => {
-  window.open(window.location.href, route.name?.toString());
-};
-
-const handleBack = () => {
-  router.back();
-};
-
 const handleOpenMenuInNewTab = (menu: Menu) => {
   if (menu.isDeveloping) return;
 

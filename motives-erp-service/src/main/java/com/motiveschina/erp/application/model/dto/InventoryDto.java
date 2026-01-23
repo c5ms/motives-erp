@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
@@ -91,5 +92,8 @@ public class InventoryDto {
 
     @Schema(description = "位置供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo locationSupplier;
+
+    @Schema(description = "大货订单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private BulkOrderVo bulkOrder;
 }
 

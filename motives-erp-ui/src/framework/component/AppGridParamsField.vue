@@ -10,7 +10,7 @@ const props = defineProps<{
 
 <template>
   <div class="w-80" :class="{'block': props.newLine,'inline-block': !props.newLine}">
-    <div class="w-full flex justify-center items-center">
+    <div class="w-full flex justify-center items-center mb-1">
       <div class="text-sm text-gray-700 text-right" >
         <div :style="{width: props.labelWidth}">{{ props.label }}</div>
       </div>

@@ -140,6 +140,18 @@ public class BulkMaterial extends AbstractDomainRoot {
     @Column(name = "status", length = 50)
     private BulkMaterialStatus status = BulkMaterialStatus.DRAFT;
 
+    /**
+     * 客户物料编码
+     */
+    @Column(name = "customer_material_code", length = 100)
+    private String customerMaterialCode;
+
+    /**
+     * 是否客户指定物料
+     */
+    @Column(name = "is_customer_specified")
+    private boolean isCustomerSpecified = false;
+
     public Optional<Long> getMaterialBySku(String skuCode) {
         if (!this.isSkuBased) {
             return Optional.ofNullable(this.material).map(Material::getId);
