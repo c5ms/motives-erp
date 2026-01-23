@@ -97,11 +97,11 @@
               <div class="space-y-1 text-xs">
                 <div class="flex justify-between">
                   <span class="text-gray-500">总数量:</span>
-                  <span>{{ row.totalQty }}</span>
+                  <span>{{ row.totalQty }}{{ row.material?.baseUnit ? bizDictionary.MaterialUnit.findLabel(row.material.baseUnit) : '' }}</span>
                 </div>
                 <div class="flex justify-between">
                   <span class="text-gray-500">可用数量:</span>
-                  <span>{{ row.availableQty }}</span>
+                  <span>{{ row.availableQty }}{{ row.material?.baseUnit ? bizDictionary.MaterialUnit.findLabel(row.material.baseUnit) : '' }}</span>
                 </div>
               </div>
             </div>
@@ -164,6 +164,7 @@ import utils from "@/framework/util/Utils.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 import MaterialSelectV2 from "@/application/view/support/select/MaterialSelectV2.vue";
+import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 
 const inventoryGrid = useDataGrid<InventoryDto>();
 const inventoryGridParams = useDataGridParams<InventoryQuery>({});

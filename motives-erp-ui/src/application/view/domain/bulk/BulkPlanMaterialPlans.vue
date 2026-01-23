@@ -11,8 +11,6 @@
           <el-table :data="row.items || []" border empty-text="该计划为空">
             <el-table-column v-slot="{row: item}" label="订单项" width="300">
               <div v-if="item.bulkOrderItem" class="space-x-1 flex flex-wrap">
-                <span class="text-blue-600">{{ item.bulkOrderItem.color || '-' }}</span>
-                <span>/</span>
                 <span class="text-green-600">{{ item.bulkOrderItem.size || '-' }}</span>
                 <span class="text-gray-400">×</span>
                 <span class="font-semibold">{{ item.bulkOrderItem.totalQuantity || 0 }}</span>

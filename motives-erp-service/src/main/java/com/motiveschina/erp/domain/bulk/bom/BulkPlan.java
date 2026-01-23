@@ -189,7 +189,11 @@ public class BulkPlan extends AbstractDomainRoot {
 
     private BulkPlanColor createColor(BulkOrderItem item) {
         var color = new BulkPlanColor();
-        color.setColor(item.getColorCode() != null ? item.getColorCode() : item.getColor());
+        // 颜色现在在订单级别，从订单的 color 字段获取
+        var orderColor = item.getBulkOrder().getColor();
+        if (orderColor != null && !orderColor.isEmpty()) {
+            color.setColor(orderColor);
+        }
         color.setQuantity(item.getTotalQuantity());
         return color;
     }
@@ -270,7 +274,11 @@ public class BulkPlan extends AbstractDomainRoot {
     public BulkPlanSku createSku(BulkOrderItem item) {
         var sku = new BulkPlanSku();
         if (configByColor) {
-            sku.setGarmentColor(item.getColorCode() != null ? item.getColorCode() : item.getColor());
+            // 颜色现在在订单级别，从订单的 color 字段获取
+            var orderColor = item.getBulkOrder().getColor();
+            if (orderColor != null && !orderColor.isEmpty()) {
+                sku.setGarmentColor(orderColor);
+            }
         }
         if (configBySize) {
             sku.setGarmentSize(item.getSize());

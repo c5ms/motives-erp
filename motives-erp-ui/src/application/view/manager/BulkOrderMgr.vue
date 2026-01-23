@@ -64,7 +64,7 @@
             <span v-else class="text-gray-400">-</span>
           </el-table-column>
           <el-table-column label="款描" prop="styleDescription"/>
-          <el-table-column label="颜色" prop="colors" :formatter="appGridFormatter.array()"/>
+          <el-table-column label="颜色" prop="color"/>
           <el-table-column label="计划" prop="bulkPlan.no" width="120" v-slot="{row}">
             <bulk-plan-link v-if="row.bulkPlan?.id && row.bulkPlan?.no" :id="row.bulkPlan.id" :display="row.bulkPlan.no"/>
           </el-table-column>

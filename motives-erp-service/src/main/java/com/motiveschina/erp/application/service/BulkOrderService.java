@@ -57,7 +57,7 @@ public class BulkOrderService {
         bulkOrder.setCurrency(dto.getCurrency());
         bulkOrder.setUnit(dto.getUnit());
         bulkOrder.setSizes(dto.getSizes());
-        bulkOrder.setColors(dto.getColors());
+        bulkOrder.setColor(dto.getColor());
         bulkOrder.setSeason(dto.getSeason());
         bulkOrder.setIncoterms(dto.getIncoterms());
         bulkOrder.setPaymentMethod(dto.getPaymentMethod());
@@ -75,9 +75,6 @@ public class BulkOrderService {
                 for (BulkOrderItemDto dt : dto.getItems()) {
                     var item = bulkOrder.createNewItem();
                     item.setType(BulkOrderItemType.PRODUCT);
-                    item.setColor(dt.getColor());
-                    item.setColorEn(dt.getColorEn());
-                    item.setColorCode(dt.getColorCode());
                     item.setSize(dt.getSize());
                     item.setOriginalQuantity(dt.getOriginalQuantity());
                     item.setCuttingQuantity(dt.getCuttingQuantity());
@@ -141,9 +138,6 @@ public class BulkOrderService {
                 .orElseGet(bulkOrder::createNewItem);
 
             item.setType(BulkOrderItemType.PRODUCT);
-            item.setColor(dto.getColor());
-            item.setColorEn(dto.getColorEn());
-            item.setColorCode(dto.getColorCode());
             item.setSize(dto.getSize());
             item.setOriginalQuantity(dto.getOriginalQuantity());
             item.setCuttingQuantity(dto.getCuttingQuantity());
@@ -190,7 +184,6 @@ public class BulkOrderService {
             item.setName(dto.getName());
             item.setDeliveryTime(dto.getDeliveryTime());
             item.setRemark(dto.getRemark());
-            item.setColor(dto.getColor());
             item.setSize(dto.getSize());
             item.setOriginalQuantity(dto.getOriginalQuantity());
             item.setIsCharge(dto.getIsCharge() == null ? Boolean.FALSE : dto.getIsCharge());

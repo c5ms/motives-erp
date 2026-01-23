@@ -24,7 +24,7 @@
       <el-table-column v-slot="{row}" align="right" label="单价" prop="item.unitPrice" width="80">
         <span v-if="row.item.unitPrice">{{ Utils.formatter.money(row.item.unitPrice, {currency: row.item.currency}) }}</span>
       </el-table-column>
-      <el-table-column :formatter="appGridFormatter.array()" label="颜色" prop="item.colors"/>
+      <el-table-column label="颜色" prop="item.color"/>
       <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="交期" prop="item.deliveryDate" width="100"/>
       <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkOrderBudgetStatus)" align="center" label="预算状态" prop="item.budgetStatus" width="80"/>
       <!--      <el-table-column label="预算" align="center">-->
@@ -93,7 +93,7 @@
         </el-table-column>
         <el-table-column label="款号" prop="styleNo" width="100"/>
         <el-table-column label="品名" prop="productName" width="100"/>
-        <el-table-column :formatter="appGridFormatter.array()" label="颜色" prop="colors" width="150"/>
+        <el-table-column label="颜色" prop="color" width="150"/>
         <!--        <el-table-column label="尺码" prop="sizes" width="120" :formatter="appGridFormatter.array()"/>-->
         <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkOrderStatus)" label="状态" prop="status" width="80"/>
         <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="交期" prop="deliveryDate" width="100"/>

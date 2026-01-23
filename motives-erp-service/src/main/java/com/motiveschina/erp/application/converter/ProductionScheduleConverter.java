@@ -2,10 +2,8 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
-import com.motiveschina.erp.application.model.dto.ProductionScheduleItemDto;
 import com.motiveschina.erp.application.model.vo.ProductionScheduleVo;
 import com.motiveschina.erp.domain.production.plan.ProductionSchedule;
-import com.motiveschina.erp.domain.production.plan.ProductionScheduleItem;
 import com.motiveschina.erp.domain.production.plan.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import lombok.RequiredArgsConstructor;
@@ -13,10 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collections;
-import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Component
@@ -68,33 +63,6 @@ public class ProductionScheduleConverter {
             .contractStatus(schedule.getContractStatus())
             .materialRemainderStatus(schedule.getMaterialRemainderStatus())
             .isCompleted(schedule.isCompleted())
-            .items(toItemDtos(schedule.getItems()))
-            .build();
-    }
-
-    private List<ProductionScheduleItemDto> toItemDtos(List<ProductionScheduleItem> items) {
-        if (items == null || items.isEmpty()) {
-            return Collections.emptyList();
-        }
-        return items.stream()
-            .map(this::toItemDto)
-            .collect(Collectors.toList());
-    }
-
-    public ProductionScheduleItemDto toItemDto(ProductionScheduleItem item) {
-        if (item == null) {
-            return null;
-        }
-        var productionPlanConverter = SpringUtil.getBean(ProductionPlanConverter.class);
-        var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
-        return ProductionScheduleItemDto.builder()
-            .id(item.getId())
-            .scheduleId(item.getSchedule() != null ? item.getSchedule().getId() : null)
-            .planItemId(item.getPlanItem() != null ? item.getPlanItem().getId() : null)
-            .planItem(productionPlanConverter.toPlanItemVo(item.getPlanItem()))
-            .bulkOrderItemId(item.getBulkOrderItemId())
-            .bulkOrderItem(bulkOrderConverter.toItemVo(item.getBulkOrderItemId()).orElse(null))
-            .quantity(item.getQuantity())
             .build();
     }
 

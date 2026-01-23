@@ -132,9 +132,11 @@ public class MaterialReceiptService {
 
     @Transactional(readOnly = true)
     public List<MaterialSchedule> queryAvailableSchedules(Long receiptId) {
-        var filter = MaterialScheduleFilter.builder()
-            .status(MaterialScheduleStatus.CONTRACT_EFFECTIVE)
-            .build();
+        var receipt = materialReceiptRepository.require(receiptId);
+        if (receipt.getType() == MaterialReceiptType.FACTORY && receipt.getFactory() != null) {
+            return materialScheduleRepository.findByReceiveFactoryIdAndStatus(receipt.getFactory().getId(), MaterialScheduleStatus.CONTRACT_EFFECTIVE);
+        }
+        var filter = MaterialScheduleFilter.builder().status(MaterialScheduleStatus.CONTRACT_EFFECTIVE).build();
         return materialScheduleRepository.query(filter, org.springframework.data.domain.Pageable.unpaged()).getContent();
     }
 

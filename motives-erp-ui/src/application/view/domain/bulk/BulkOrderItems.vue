@@ -9,15 +9,6 @@
     </template>
     <div class="relative">
       <el-table :data="editableItems" :row-class-name="getRowClass" border empty-text="暂无订单明细" @row-dblclick="handleRowDblClick">
-        <el-table-column v-slot="{row}" label="颜色" prop="item.color" width="120">
-          <rich-cell-editor v-model="row.item.color" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="() => onItemChanged(row)"/>
-        </el-table-column>
-        <el-table-column v-slot="{row}" label="外文颜色" prop="item.colorEn" width="120">
-          <rich-cell-editor v-model="row.item.colorEn" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="() => onItemChanged(row)"/>
-        </el-table-column>
-        <el-table-column v-slot="{row}" label="色号" prop="item.colorCode" width="120">
-          <rich-cell-editor v-model="row.item.colorCode" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="() => onItemChanged(row)"/>
-        </el-table-column>
         <el-table-column v-slot="{row}" label="尺码" prop="item.size" width="120">
           <rich-cell-editor v-model="row.item.size" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="() => onItemChanged(row)"/>
         </el-table-column>
@@ -120,10 +111,6 @@ const saveAll = async () => {
     const {deleted, changed} = getChangedItems()
     for (let i = 0; i < editableItems.length; i++) {
       const item = editableItems[i].item;
-      if (!item.color || item.color.trim() === '') {
-        Notifier.messageWarning(`第${i + 1}行：颜色不能为空`);
-        return;
-      }
       if (!item.size || item.size.trim() === '') {
         Notifier.messageWarning(`第${i + 1}行：尺码不能为空`);
         return;
