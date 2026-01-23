@@ -9,7 +9,7 @@
       <el-button :icon="Refresh" type="primary" @click="loadOrders()">刷新</el-button>
     </template>
 
-    <el-table :data="orderGrid.rows" border empty-text="暂无相关订单" row-key="id" show-overflow-tooltip>
+    <el-table :data="orders" border empty-text="暂无相关订单" row-key="id" show-overflow-tooltip>
       <el-table-column label="ID" prop="id" width="60"/>
       <el-table-column v-slot="{row}" label="订单编号" prop="no" width="120">
         <bulk-order-link v-if="row.no" :no="row.no"/>
@@ -108,12 +108,13 @@ const showOrderSelector = ref(false)
 const loading = useLoading()
 const bulkOrderTable = useTemplateRef<TableInstance>('bulkOrderTable')
 const orderGrid = useDataGrid<BulkOrderDto>()
+let orders=ref<Array<BulkOrderDto>>()
 
 const loadOrders = async () => {
   try {
     loading.startLoading()
     const result = await bulkPlanApi.listBoundOrders(props.plan.id!)
-    orderGrid.updateRows( result)
+    orders.value=result
   } finally {
     loading.finishLoading()
   }
