@@ -93,7 +93,7 @@ public class BulkBomGroup extends AbstractDomainRoot {
     public BulkBomSku createSku(BulkOrderItem item) {
         var sku = new BulkBomSku();
         if (configByColor) {
-            sku.setGarmentColor(item.getColorCode() != null ? item.getColorCode() : item.getColor());
+            sku.setGarmentColor(item.getBulkOrder().getColor());
         }
         if (configBySize) {
             sku.setGarmentSize(item.getSize());
