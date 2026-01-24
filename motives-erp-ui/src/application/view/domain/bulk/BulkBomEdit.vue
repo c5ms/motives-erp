@@ -21,7 +21,7 @@
         <div v-if="planDetail.isReady">
           <el-form ref="planForm" :model="planDetail.data" class="pr-8" label-width="6em">
             <div class="grid grid-cols-4 gap-x-12">
-              <el-form-item label="物料清单编号" prop="no">
+              <el-form-item label="清单编号" prop="no">
                 <span>{{ planDetail.data.no || '-' }}</span>
               </el-form-item>
               <el-form-item :rules="[{required:true,message:'物料清单名称不能为空'}]" label="物料清单名称" prop="name">
@@ -53,7 +53,7 @@
                 </div>
               </el-form-item>
             </div>
-            <el-form-item class="col-span-4" label="物料清单备注" prop="remark">
+            <el-form-item class="col-span-4" label="清单备注" prop="remark">
               <el-input v-if="planDetail.isEditing" v-model.trim="planDetail.data.remark" :rows="3" clearable maxlength="500" type="textarea"/>
               <span v-if="!planDetail.isEditing">{{ planDetail.data.remark || '-' }}</span>
             </el-form-item>

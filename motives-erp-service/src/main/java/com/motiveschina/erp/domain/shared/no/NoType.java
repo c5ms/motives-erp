@@ -9,7 +9,7 @@ public enum NoType {
     UNK("UNK", "未知"),
     SALES_ORDER("SO", "大货订单"),
     QUOTATION("BJD", "报价单"),
-    SALES_ORDER_PLAN("GD", "跟单计划"),
+    BULK_BOM("BOM", "物料清单"),
     BULK_BUDGET("YS", "大货预算"),
     PURCHASE_ORDER("CG", "采购单"),
     PURCHASE_DELIVERY("PDL", "送货通知单"),
