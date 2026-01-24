@@ -54,6 +54,10 @@ public class MaterialService {
         material.setColor(dto.getColor());
         material.setStatus(dto.getStatus());
 
+        if(material.isNew()){
+            material.setStatus(MaterialStatus.DRAFT);
+        }
+
         material.tidy();
         materialRepository.save(material);
         return material;

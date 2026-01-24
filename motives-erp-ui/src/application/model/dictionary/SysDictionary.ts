@@ -10,14 +10,12 @@ import MaterialStatus from "@/application/model/enums/MaterialStatus.ts";
 import MaterialSource from "@/application/model/enums/MaterialSource.ts";
 import SupplierType from "@/application/model/enums/SupplierType.ts";
 import ClauseType from "@/application/model/enums/ClauseType.ts";
-import BulkPlanStatus from "@/application/model/enums/BulkPlanStatus.ts";
+import BulkBomStatus from "@/application/model/enums/BulkBomStatus.ts";
 import BulkOrderBudgetStatus from "@/application/model/enums/BulkOrderBudgetStatus.ts";
 import BulkOrderQuotationStatus from "@/application/model/enums/BulkOrderQuotationStatus.ts";
-import BulkPlanBudgetStatus from "@/application/model/enums/BulkPlanBudgetStatus.ts";
 import BulkMaterialStatus from "@/application/model/enums/BulkMaterialStatus.ts";
 import BulkMaterialAcquireType from "@/application/model/enums/BulkMaterialAcquireType.ts";
 import BulkMaterialProgress from "@/application/model/enums/BulkMaterialProgress.ts";
-import BulkPlanMaterialStatus from "@/application/model/enums/BulkPlanMaterialStatus.ts";
 import BulkOrderScheduleStatus from "@/application/model/enums/BulkOrderScheduleStatus.ts";
 import ProductionPlanStatus from "@/application/model/enums/ProductionPlanStatus.ts";
 import ProductionPlanType from "@/application/model/enums/ProductionPlanType.ts";
@@ -61,7 +59,7 @@ export default {
   ClauseType: Dictionary.fromObject(ClauseType),
   ClauseStatus: Dictionary.fromObject(ClauseStatus),
   BulkQuotationStatus: Dictionary.fromObject(BulkQuotationStatus),
-  BulkPlanStatus: Dictionary.fromObject(BulkPlanStatus),
+  BulkBomStatus: Dictionary.fromObject(BulkBomStatus),
   MaterialCategory: Dictionary.fromObject(MaterialCategory),
   MaterialNature: Dictionary.fromObject(MaterialNature),
   ProductionScheduleContractStatus: Dictionary.fromObject(ProductionScheduleContractStatus),
@@ -72,8 +70,6 @@ export default {
   MaterialSource: Dictionary.fromObject(MaterialSource),
   BulkOrderBudgetStatus: Dictionary.fromObject(BulkOrderBudgetStatus),
   BulkOrderQuotationStatus: Dictionary.fromObject(BulkOrderQuotationStatus),
-  BulkPlanBudgetStatus: Dictionary.fromObject(BulkPlanBudgetStatus),
-  BulkPlanMaterialStatus: Dictionary.fromObject(BulkPlanMaterialStatus),
   BulkOrderScheduleStatus: Dictionary.fromObject(BulkOrderScheduleStatus),
   BulkMaterialStatus: Dictionary.fromObject(BulkMaterialStatus),
   BulkMaterialAcquireType: Dictionary.fromObject(BulkMaterialAcquireType),

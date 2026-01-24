@@ -13,9 +13,7 @@ import org.apache.commons.lang3.BooleanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.atomic.LongAdder;
 import java.util.stream.Collectors;
 
@@ -23,7 +21,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class BulkMaterialService {
 
-    private final BulkPlanRepository bulkPlanRepository;
+    private final BulkBomGroupRepository bulkBomGroupRepository;
     private final MaterialRepository materialRepository;
     private final BulkMaterialRepository bulkMaterialRepository;
     private final MaterialScheduleRepository materialScheduleRepository;
@@ -31,22 +29,27 @@ public class BulkMaterialService {
     private final MaterialPlanManager materialPlanManager;
 
     @Transactional(rollbackFor = Exception.class)
-    public List<BulkMaterial> saveMaterials(Long planId, List<BulkMaterialDto> materialDtos) {
-        var plan = bulkPlanRepository.require(planId);
+    public List<BulkMaterial> saveMaterials(Long groupId, List<BulkMaterialDto> materialDtos) {
+        var group = bulkBomGroupRepository.require(groupId);
+        var plan = group.getBulkBom();
         var sortNum = new LongAdder();
 
         var materials = materialDtos.stream().map(dto -> {
                 sortNum.increment();
 
-                var bulkMaterial = Optional.ofNullable(dto.getId())
-                    .flatMap(plan::findMaterial)
-                    .orElseGet(plan::createNewMaterial);
+                BulkMaterial bulkMaterial;
+
+                if (dto.getId() != null) {
+                    bulkMaterial = bulkMaterialRepository.require(dto.getId());
+                    AssertionUtils.must(bulkMaterial.getBom().hasTheSameId(groupId), "物料不属于该分组");
+                } else {
+                    bulkMaterial = group.createNewMaterial();
+                }
 
                 AssertionUtils.mustNot(bulkMaterial.isConformed(), "id=" + bulkMaterial.getId() + "的该物料已确认，不允许修改！");
 
                 bulkMaterial.setName(dto.getName());
                 bulkMaterial.setPart(dto.getPart());
-                bulkMaterial.setStyleNo(plan.getStyleNo());
                 bulkMaterial.setSortNum(sortNum.intValue());
                 bulkMaterial.setAcquireType(dto.getAcquireType());
                 bulkMaterial.setRemark(dto.getRemark());
@@ -61,10 +64,10 @@ public class BulkMaterialService {
                 if (bulkMaterial.isNew()) {
                     bulkMaterial.setCategory(dto.getCategory());
                 }
-                if (!plan.isConsumptionSeparated()) {
+                if (!group.isConsumptionSeparated()) {
                     bulkMaterial.setConsumptionSeparated(false);
                 }
-                if (CollectionUtils.isEmpty(plan.getSkus())) {
+                if (CollectionUtils.isEmpty(group.getSkus())) {
                     bulkMaterial.setSkuBased(false);
                 }
                 if (null != dto.getMaterialId()) {
@@ -78,7 +81,7 @@ public class BulkMaterialService {
                 if (!bulkMaterial.isSkuBased()) {
                     bulkMaterial.getSkuConfigs().clear();
                 } else {
-                    var skus = plan.getSkus().stream().map(BulkPlanSku::getCode).collect(Collectors.toSet());
+                    var skus = group.getSkus().stream().map(BulkBomSku::getCode).collect(Collectors.toSet());
                     bulkMaterial.setSkuConfigs(
                         CollectionUtils.emptyIfNull(dto.getSkuConfigs())
                             .stream()
@@ -96,7 +99,7 @@ public class BulkMaterialService {
                 if (!bulkMaterial.isConsumptionSeparated()) {
                     bulkMaterial.getConsumptions().clear();
                 } else {
-                    var sizes=plan.getSizes().stream().map(BulkPlanSize::getSize).collect(Collectors.toSet());
+                    var sizes=plan.getSizes().stream().map(BulkBomSize::getSize).collect(Collectors.toSet());
                     bulkMaterial.setConsumptions(
                         CollectionUtils.emptyIfNull(dto.getConsumptions())
                             .stream()
@@ -117,7 +120,7 @@ public class BulkMaterialService {
             .toList();
 
         bulkMaterialRepository.saveAll(materials);
-        bulkPlanRepository.save(plan);
+        bulkBomGroupRepository.save(group);
         return materials;
     }
 
@@ -141,7 +144,8 @@ public class BulkMaterialService {
         bulkMaterialRepository.save(material);
 
         // generate requirement for the material if the plan is effective
-        for (BulkOrder order : material.getPlan().getOrders()) {
+        var plan = material.getBom().getBulkBom();
+        for (BulkOrder order : plan.getOrders()) {
             if (order.isEffective()) {
                 materialPlanManager.requestFor(material, order);
             }

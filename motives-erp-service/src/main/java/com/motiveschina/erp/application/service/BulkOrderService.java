@@ -11,7 +11,7 @@ import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.common.style.Style;
 import com.motiveschina.erp.domain.bulk.order.*;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationRepository;
-import com.motiveschina.erp.domain.bulk.bom.BulkPlanRepository;
+import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +30,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class BulkOrderService {
 
-    private final BulkPlanRepository bulkPlanRepository;
+    private final BulkBomRepository bulkBomRepository;
     private final CustomerRepository customerRepository;
     private final BulkOrderRepository bulkOrderRepository;
     private final BulkQuotationRepository bulkQuotationRepository;
@@ -65,7 +65,7 @@ public class BulkOrderService {
         bulkOrder.setRemark(dto.getRemark());
         //新创建的订单初始化的属性
         if (bulkOrder.isNew()) {
-            bulkOrder.setNo(ServiceUtils.nextNo(NoType.SALES_ORDER));
+            bulkOrder.setNo(ServiceUtils.nextNo(NoType.BULK_ORDER));
             bulkOrder.setStatus(BulkOrderStatus.DRAFT);
             bulkOrder.setQuotationStatus(BulkOrderQuotationStatus.PENDING);
             bulkOrder.setBudgetStatus(BulkOrderBudgetStatus.PENDING);
@@ -224,25 +224,7 @@ public class BulkOrderService {
         adjustPlan(bulkOrder);
     }
 
-    /**
-     * 调整执行计划，响应订单明细变更
-     * <p>
-     * 设计思路：
-     * 1. 状态感知处理：
-     * - 物料需求已提交（SUBMITTED）：立即重新计算，保证数据实时性
-     * - 物料需求未提交：仅标记为待处理（pendingMaterialPlan），等待提交时统一计算
-     * <p>
-     * 2. 自动重算策略：
-     * - 仅对已确认的物料（isReadyForMrp）重新计算
-     * - 仅对有效的订单（isEffective）重新计算
-     * - 通过 createFor 实现增量更新，自动处理新增/修改/删除的订单项
-     * <p>
-     * 3. 排产计划联动：
-     * - 如果订单已申请排产，订单明细变更后也需要重新排产
-     * - 保持订单、物料计划、排产计划的一致性
-     *
-     * @param bulkOrder 大货订单
-     */
+
     private void adjustPlan(BulkOrder bulkOrder) {
         if (bulkOrder.isNew()) {
             return;
@@ -253,11 +235,10 @@ public class BulkOrderService {
             productionPlanManager.planFor(bulkOrder);
         }
 
-        Optional.ofNullable(bulkOrder.getBulkPlanId()).map(bulkPlanRepository::require).ifPresent(plan -> {
+        Optional.ofNullable(bulkOrder.getBulkPlanId()).map(bulkBomRepository::require).ifPresent(plan -> {
             log.info("订单已有执行计划，订单明细变更后标记物料需求为待处理：{}", bulkOrder.getId());
-            plan.pendingMaterialsSubmission();
             plan.tidy();
-            bulkPlanRepository.save(plan);
+            bulkBomRepository.save(plan);
         });
 
     }

@@ -9,13 +9,11 @@ import cn.hutool.extra.template.engine.thymeleaf.ThymeleafEngine;
 import com.motiveschina.erp.application.config.SystemConstants;
 import com.motiveschina.erp.application.service.infrastructure.FileManager;
 import com.motiveschina.erp.domain.common.file.SysFile;
-import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.bulk.bom.BulkPlan;
-import com.motiveschina.erp.domain.bulk.bom.BulkPlanRepository;
+import com.motiveschina.erp.domain.bulk.bom.BulkBom;
+import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
 import com.motiveschina.erp.domain.production.plan.ProductionSchedule;
 import com.motiveschina.erp.domain.production.plan.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.production.contract.ProductionContract;
@@ -51,7 +49,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
     private final ProductionScheduleRepository productionScheduleRepository;
     private final DictionaryReader dictionaryReader;
     private final BulkOrderRepository bulkOrderRepository;
-    private final BulkPlanRepository bulkPlanRepository;
+    private final BulkBomRepository bulkBomRepository;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -68,7 +66,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
         TemplateEngine engine = TemplateUtil.createEngine(config);
         Template template = engine.getTemplate("production/production-contract.html");
 
-        var viewModel = new ProductionContractViewModel(contract, dictionaryReader, productionScheduleRepository, bulkOrderRepository, bulkPlanRepository);
+        var viewModel = new ProductionContractViewModel(contract, dictionaryReader, productionScheduleRepository, bulkOrderRepository, bulkBomRepository);
         Map<String, Object> model = new HashMap<>();
         model.put("model", viewModel);
         return template.render(model);
@@ -90,14 +88,14 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
         public ProductionContractViewModel(ProductionContract contract, DictionaryReader dictionaryReader,
                                           ProductionScheduleRepository productionScheduleRepository,
                                           BulkOrderRepository bulkOrderRepository,
-                                          BulkPlanRepository bulkPlanRepository) {
+                                          BulkBomRepository bulkBomRepository) {
             this.contract = contract;
             this.dictionaryReader = dictionaryReader;
             this.today = LocalDate.now();
 
             Map<Long, ProductionSchedule> scheduleMap = new HashMap<>();
             Map<Long, BulkOrder> bulkOrderMap = new HashMap<>();
-            Map<Long, BulkPlan> bulkPlanMap = new HashMap<>();
+            Map<Long, BulkBom> bulkPlanMap = new HashMap<>();
 
             if (contract.getItems() != null && !contract.getItems().isEmpty()) {
                 var scheduleIds = contract.getItems().stream()
@@ -125,8 +123,8 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
                         .distinct()
                         .toList();
                     if (!bulkPlanIds.isEmpty()) {
-                        var bulkPlans = bulkPlanRepository.findAllById(bulkPlanIds);
-                        bulkPlanMap = bulkPlans.stream().collect(Collectors.toMap(BulkPlan::getId, p -> p));
+                        var bulkPlans = bulkBomRepository.findAllById(bulkPlanIds);
+                        bulkPlanMap = bulkPlans.stream().collect(Collectors.toMap(BulkBom::getId, p -> p));
                     }
                 }
             }
@@ -145,17 +143,10 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
                     var plan = schedule.getPlan();
                     var bulkOrder = bulkOrderMap.get(item.getBulkOrderId());
 
-                    BulkPlan bulkPlan = null;
+                    BulkBom bulkBom = null;
                     if (bulkOrder != null && bulkOrder.getBulkPlanId() != null) {
-                        bulkPlan = bulkPlanMap.get(bulkOrder.getBulkPlanId());
+                        bulkBom = bulkPlanMap.get(bulkOrder.getBulkPlanId());
                     }
-
-                    var fabricMaterial = bulkPlan != null && bulkPlan.getMaterials() != null
-                        ? bulkPlan.getMaterials().stream()
-                            .filter(m -> m.getCategory() == MaterialCategory.FABRIC && m.getMaterial() != null)
-                            .findFirst()
-                            .orElse(null)
-                        : null;
 
                     var unitPrice = item.getUnitPrice() != null ? item.getUnitPrice() : BigDecimal.ZERO;
                     var taxRate = contract.getTaxRate() != null ? contract.getTaxRate() : BigDecimal.ZERO;
@@ -169,7 +160,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
                     totalAmountWithExtraSum = totalAmountWithExtraSum.add(totalAmountWithFee);
                     totalQuantitySum += item.getQuantity() != null ? item.getQuantity() : 0;
 
-                    itemViewList.add(new ItemViewModel(rowIndex++, item, schedule, plan, bulkOrder, bulkPlan, fabricMaterial,
+                    itemViewList.add(new ItemViewModel(rowIndex++, item, schedule, plan, bulkOrder, bulkBom,
                         unitPrice, unitPriceWithoutTax, totalAmount, extraAmount, totalAmountWithFee, contract.getPaymentCurrency()));
                 }
             }
@@ -269,7 +260,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
         private final ProductionSchedule schedule;
         private final ProductionPlan plan;
         private final BulkOrder bulkOrder;
-        private final BulkPlan bulkPlan;
+        private final BulkBom bulkBom;
         private final String styleNo;
         private final Customer customer;
         private final LocalDate deliveryDate;
@@ -284,12 +275,10 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
         private final String customerOrderNo;
         private final String season;
         private final String productName;
-        private final String fabricNo;
-        private final String fabricComposition;
 
         public ItemViewModel(int rowNo, ProductionContractItem item, ProductionSchedule schedule,
                              ProductionPlan plan, BulkOrder bulkOrder,
-                             BulkPlan bulkPlan, BulkMaterial fabricMaterial,
+                             BulkBom bulkBom,
                              BigDecimal unitPrice, BigDecimal unitPriceWithoutTax, BigDecimal totalAmount,
                              BigDecimal extraAmount, BigDecimal totalAmountWithFee, String currency) {
             this.rowNo = rowNo;
@@ -297,7 +286,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
             this.schedule = schedule;
             this.plan = plan;
             this.bulkOrder = bulkOrder;
-            this.bulkPlan = bulkPlan;
+            this.bulkBom = bulkBom;
             this.styleNo = plan != null ? plan.getStyleNo() : null;
             this.customer = plan != null ? plan.getCustomer() : null;
             this.deliveryDate = schedule != null ? schedule.getDeliveryDate() : null;
@@ -312,8 +301,6 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
             this.customerOrderNo = bulkOrder != null ? bulkOrder.getCustomerOrderNo() : null;
             this.season = bulkOrder != null ? bulkOrder.getSeason() : null;
             this.productName = bulkOrder != null && StringUtils.isNotBlank(bulkOrder.getProductName()) ? bulkOrder.getProductName() : null;
-            this.fabricNo = fabricMaterial != null && fabricMaterial.getMaterial() != null ? fabricMaterial.getMaterial().getSupplierMaterialNo() : null;
-            this.fabricComposition = fabricMaterial != null && fabricMaterial.getMaterial() != null ? fabricMaterial.getMaterial().getComposition() : null;
         }
     }
 

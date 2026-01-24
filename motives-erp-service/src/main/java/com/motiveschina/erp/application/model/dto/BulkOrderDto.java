@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.BulkBudgetVo;
-import com.motiveschina.erp.application.model.vo.BulkPlanVo;
+import com.motiveschina.erp.application.model.vo.BulkBomVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.QuotationItemVo;
 import com.motiveschina.erp.application.model.vo.TechnicManualVo;
@@ -112,8 +112,8 @@ public class BulkOrderDto {
     @Schema(description = "大货规划ID")
     private Long bulkPlanId;
 
-    @Schema(description = "大货计划信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private BulkPlanVo bulkPlan;
+    @Schema(description = "大货物料清单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private BulkBomVo bulkPlan;
 
     @Schema(description = "大货预算ID")
     private Long bulkBudgetId;
