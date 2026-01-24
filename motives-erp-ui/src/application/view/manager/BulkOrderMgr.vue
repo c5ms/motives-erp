@@ -87,7 +87,7 @@
     </app-grid-view>
   </app-page>
 
-  <app-editor-window :editor="bulkOrderCreator" height="560px" title="创建销售订单" width="1000px">
+  <app-editor-window :editor="bulkOrderCreator" height="560px" title="创建销售订单" width="960px">
     <app-editor-view :editor="bulkOrderCreator" show-logs @save="saveBulkOrder">
       <el-form ref="bulkOrderCreateForm" :model="bulkOrderCreator.data" label-width="10em" @submit.prevent>
         <div class="grid grid-cols-2 p-8 pr-12">
