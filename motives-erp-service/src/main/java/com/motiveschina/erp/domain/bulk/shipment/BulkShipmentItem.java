@@ -1,6 +1,7 @@
 package com.motiveschina.erp.domain.bulk.shipment;
 
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItemType;
 import com.motiveschina.erp.domain.common.partner.Factory;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
