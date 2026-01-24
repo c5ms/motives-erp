@@ -66,7 +66,7 @@ public class BulkBomController {
 
     @Operation(summary = "添加订单")
     @PostMapping("bulkBom.addOrders")
-    public BulkBomDto addOrders(@Parameter(description = "执行计划ID") @RequestParam Long planId,
+    public BulkBomDto addOrders(@Parameter(description = "物料清单ID") @RequestParam Long planId,
                                 @RequestBody List<Long> orderIds) {
         var plan = bulkBomService.addOrders(planId, orderIds);
         return bulkBomConverter.toDto(plan);
@@ -74,7 +74,7 @@ public class BulkBomController {
 
     @Operation(summary = "移除订单")
     @PostMapping("bulkBom.removeOrders")
-    public BulkBomDto removeOrders(@Parameter(description = "执行计划ID") @RequestParam Long planId,
+    public BulkBomDto removeOrders(@Parameter(description = "物料清单ID") @RequestParam Long planId,
                                    @RequestBody List<Long> orderIds) {
         var plan = bulkBomService.removeOrders(planId, orderIds);
         return bulkBomConverter.toDto(plan);
@@ -82,7 +82,7 @@ public class BulkBomController {
 
     @Operation(summary = "列出可用订单")
     @GetMapping("bulkBom.listAvailableOrders")
-    public List<BulkOrderDto> listAvailableOrders(@Parameter(description = "执行计划ID") @RequestParam Long planId) {
+    public List<BulkOrderDto> listAvailableOrders(@Parameter(description = "物料清单ID") @RequestParam Long planId) {
         return bulkBomService.listAvailableOrders(planId)
             .stream()
             .map(bulkOrderConverter::toDto)
@@ -91,7 +91,7 @@ public class BulkBomController {
 
     @Operation(summary = "列出已绑定订单")
     @GetMapping("bulkBom.listBoundOrders")
-    public List<BulkOrderDto> listBoundOrders(@Parameter(description = "执行计划ID") @RequestParam Long planId) {
+    public List<BulkOrderDto> listBoundOrders(@Parameter(description = "物料清单ID") @RequestParam Long planId) {
         return bulkBomService.listBoundOrders(planId)
             .stream()
             .map(bulkOrderConverter::toDto)
@@ -100,28 +100,28 @@ public class BulkBomController {
 
     @Operation(summary = "提交")
     @PostMapping("bulkBom.submit")
-    public BulkBomDto submit(@Parameter(description = "执行计划ID") @RequestParam Long planId) {
+    public BulkBomDto submit(@Parameter(description = "物料清单ID") @RequestParam Long planId) {
         var plan = bulkBomService.submit(planId);
         return bulkBomConverter.toDto(plan);
     }
 
     @Operation(summary = "关闭")
     @PostMapping("bulkBom.close")
-    public BulkBomDto close(@Parameter(description = "执行计划ID") @RequestParam Long planId) {
+    public BulkBomDto close(@Parameter(description = "物料清单ID") @RequestParam Long planId) {
         var plan = bulkBomService.close(planId);
         return bulkBomConverter.toDto(plan);
     }
 
     @Operation(summary = "重新开启")
     @PostMapping("bulkBom.reopen")
-    public BulkBomDto reopen(@Parameter(description = "执行计划ID") @RequestParam Long planId) {
+    public BulkBomDto reopen(@Parameter(description = "物料清单ID") @RequestParam Long planId) {
         var plan = bulkBomService.reopen(planId);
         return bulkBomConverter.toDto(plan);
     }
 
-    @Operation(summary = "列出物料计划V2")
+    @Operation(summary = "列出物料需求V2")
     @GetMapping("bulkBom.listMaterialPlanV2")
-    public List<MaterialPlanDto> listMaterialPlanV2(@Parameter(description = "执行计划ID") @RequestParam Long planId) {
+    public List<MaterialPlanDto> listMaterialPlanV2(@Parameter(description = "物料清单ID") @RequestParam Long planId) {
         return bulkBomService.listMaterialPlan(planId)
             .stream()
             .map(materialPlanConverter::toDto)
@@ -130,7 +130,7 @@ public class BulkBomController {
 
     @Operation(summary = "创建BOM")
     @PostMapping("bulkBom.createBom")
-    public BulkBomGroupDto createBom(@Parameter(description = "执行计划ID") @RequestParam Long planId) {
+    public BulkBomGroupDto createBom(@Parameter(description = "物料清单ID") @RequestParam Long planId) {
         var bom = bulkBomService.createBom(planId);
         return bulkBomGroupConverter.toDto(bom);
     }

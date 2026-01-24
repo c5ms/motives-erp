@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "计划颜色")
+@Schema(description = "物料清单颜色")
 public class BulkBomColorDto {
 
     @Schema(description = "颜色")

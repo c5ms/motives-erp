@@ -17,7 +17,7 @@ public class BulkBomVo {
     @Schema(description = "ID")
     private Long id;
 
-    @Schema(description = "计划编号")
+    @Schema(description = "物料清单编号")
     private No no;
 }
 

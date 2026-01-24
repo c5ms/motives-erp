@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "计划尺码")
+@Schema(description = "物料清单尺码")
 public class BulkBomSizeDto {
 
     @Schema(description = "尺码")

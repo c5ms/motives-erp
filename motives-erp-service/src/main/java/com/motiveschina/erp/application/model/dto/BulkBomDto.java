@@ -26,7 +26,7 @@ public class BulkBomDto {
     @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
 
-    @Schema(description = "跟单计划编号", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "物料清单编号", accessMode = Schema.AccessMode.READ_ONLY)
     private No no;
 
     @Schema(description = "客户ID")

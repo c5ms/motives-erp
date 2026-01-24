@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "计划客户订单号")
+@Schema(description = "物料清单客户订单号")
 public class BulkBomCustomerOrderNoDto {
 
     @Schema(description = "客户订单号")

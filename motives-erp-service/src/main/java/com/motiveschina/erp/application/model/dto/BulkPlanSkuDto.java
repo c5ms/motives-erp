@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "计划SKU")
+@Schema(description = "物料清单SKU")
 public class BulkPlanSkuDto {
 
     @Schema(description = "客户订单号")
