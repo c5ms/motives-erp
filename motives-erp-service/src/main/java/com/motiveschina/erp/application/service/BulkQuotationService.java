@@ -37,7 +37,7 @@ public class BulkQuotationService {
             .orElseGet(BulkQuotation::new);
 
         if (quotation.isNew()) {
-            quotation.setNo(ServiceUtils.nextNo(NoType.QUOTATION));
+            quotation.setNo(ServiceUtils.nextNo(NoType.BULK_QUOTATION));
             quotation.setStatus(BulkQuotationStatus.DRAFT);
 
             for (var itemDto : CollectionUtils.emptyIfNull(dto.getItems())) {

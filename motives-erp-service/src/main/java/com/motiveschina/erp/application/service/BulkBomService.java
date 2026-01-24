@@ -51,7 +51,7 @@ public class BulkBomService {
         plan.setRemark(dto.getRemark());
 
         if (plan.isNew()) {
-            plan.setNo(ServiceUtils.nextNo(NoType.SALES_ORDER_PLAN));
+            plan.setNo(ServiceUtils.nextNo(NoType.BULK_BOM));
             plan.setStyleNo(dto.getStyleNo());
             plan.setStatus(BulkBomStatus.DRAFT);
             plan.createBom(true);

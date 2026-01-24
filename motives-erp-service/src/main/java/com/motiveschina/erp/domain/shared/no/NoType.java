@@ -7,12 +7,13 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum NoType {
     UNK("UNK", "未知"),
-    SALES_ORDER("SO", "大货订单"),
-    QUOTATION("BJD", "报价单"),
+
+    // 大货
+    BULK_ORDER("SO", "大货订单"),
+    BULK_QUOTATION("BJD", "大货报价单"),
     BULK_BOM("BOM", "物料清单"),
     BULK_BUDGET("YS", "大货预算"),
-    PURCHASE_ORDER("CG", "采购单"),
-    PURCHASE_DELIVERY("PDL", "送货通知单"),
+
     PURCHASE_CONTRACT("CGHT", "采购合同"),
     MATERIAL_PREPARATION("BL", "备料单"),
     PRODUCTION_CONTRACT("MQI", "加工合同"),
