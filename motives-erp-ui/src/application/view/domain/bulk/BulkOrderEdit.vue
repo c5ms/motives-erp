@@ -16,10 +16,10 @@
           </el-button-group>
         </template>
         <div v-if="bulkOrderDetail.isReady" class="border-b border-b-gray-300 w-full">
-          <el-form ref="bulkOrderForm" :model="bulkOrderDetail.data" class="pr-24" label-width="10em">
+          <el-form ref="bulkOrderForm" :model="bulkOrderDetail.data" class="pr-8" label-width="10em">
             <div class="grid grid-cols-4">
               <el-form-item :rules="[{required: true, message: '客户名称必填'}]" label="客户" prop="customerId" >
-                <span >{{ bulkOrderDetail.data.customer?.shortName }}</span>
+                <span>{{ bulkOrderDetail.data.customer?.shortName }}</span>
               </el-form-item>
               <el-form-item label="报价" prop="quotationItemId">
                 <div class="flex gap-2 items-center">
@@ -88,26 +88,26 @@
                 <el-input v-if="bulkOrderDetail.isEditing" v-model.trim="bulkOrderDetail.data.mainFabric" clearable maxlength="200"/>
                 <span v-if="!bulkOrderDetail.isEditing">{{ bulkOrderDetail.data.mainFabric || '-' }}</span>
               </el-form-item>
-              <el-form-item class="col-span-2" label="交货地址" prop="deliveryAddress">
-                <el-input v-if="bulkOrderDetail.isEditing" v-model.trim="bulkOrderDetail.data.deliveryAddress" clearable maxlength="500"/>
-                <span v-if="!bulkOrderDetail.isEditing">{{ bulkOrderDetail.data.deliveryAddress || '-' }}</span>
-              </el-form-item>
-              <el-form-item class="col-span-4" label="成衣尺码">
-                <div class="flex flex-wrap gap-1">
-                  <app-tag v-for="(size, index) in bulkOrderDetail.data!.sizes" :key="index">{{ size }}</app-tag>
-                </div>
-              </el-form-item>
-              <el-form-item class="col-span-4" label="成衣颜色">
+              <el-form-item class="col-span-2" label="成衣颜色">
                 <div class="flex flex-wrap gap-1">
                   <app-tag v-for="(color, index) in bulkOrderDetail.data!.colors" :key="index">{{ color }}</app-tag>
                 </div>
               </el-form-item>
+              <el-form-item class="col-span-2" label="成衣尺码">
+                <div class="flex flex-wrap gap-1">
+                  <app-tag v-for="(size, index) in bulkOrderDetail.data!.sizes" :key="index">{{ size }}</app-tag>
+                </div>
+              </el-form-item>
+              <el-form-item class="col-span-4" label="交货地址" prop="deliveryAddress">
+                <el-input v-if="bulkOrderDetail.isEditing" v-model.trim="bulkOrderDetail.data.deliveryAddress" clearable maxlength="500"/>
+                <span v-if="!bulkOrderDetail.isEditing">{{ bulkOrderDetail.data.deliveryAddress || '-' }}</span>
+              </el-form-item>
               <el-form-item class="col-span-4" label="款式描述" prop="styleDescription">
-                <el-input v-if="bulkOrderDetail.isEditing" v-model.trim="bulkOrderDetail.data.styleDescription" :rows="3" maxlength="500" show-word-limit type="textarea"/>
+                <el-input v-if="bulkOrderDetail.isEditing" v-model.trim="bulkOrderDetail.data.styleDescription" :rows="2" maxlength="500" show-word-limit type="textarea"/>
                 <span v-if="!bulkOrderDetail.isEditing">{{ bulkOrderDetail.data.styleDescription || '-' }}</span>
               </el-form-item>
               <el-form-item class="col-span-4" label="订单备注" prop="remark">
-                <el-input v-if="bulkOrderDetail.isEditing" v-model.trim="bulkOrderDetail.data.remark" :rows="3" maxlength="500" show-word-limit type="textarea"/>
+                <el-input v-if="bulkOrderDetail.isEditing" v-model.trim="bulkOrderDetail.data.remark" :rows="2" maxlength="500" show-word-limit type="textarea"/>
                 <span  v-if="!bulkOrderDetail.isEditing">{{ bulkOrderDetail.data.remark || '-' }}</span>
               </el-form-item>
 
