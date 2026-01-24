@@ -23,7 +23,7 @@ public class BulkOrderItem extends AbstractDomainRoot {
      * 订单主信息
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "sales_order_id", nullable = false)
+    @JoinColumn(name = "bulk_order_id", nullable = false)
     private BulkOrder bulkOrder;
 
     /**
