@@ -64,8 +64,8 @@
       <bulk-bom-orders v-model:orders="state.orders" :plan="planDetail.data!" @orders-changed="loadPlan"/>
 
       <div class="space-y-1">
-        <template v-for="(bom, index) in planDetail.data!.groups" :key="bom.id || index">
-          <bulk-bom :bom="bom" :plan="planDetail.data!" @deleted="loadPlan()" @created="loadPlan()"/>
+        <template v-for="(group, index) in planDetail.data!.groups" :key="group.id || index">
+          <bulk-bom-group :group="group" :plan="planDetail.data!" @deleted="loadPlan()" @created="loadPlan()" @saved="loadPlan()"/>
         </template>
       </div>
 
@@ -139,7 +139,7 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import BulkBomOrders from "@/application/view/domain/bulk/BulkBomOrders.vue";
 import type BulkOrderDto from "@/application/model/dto/BulkOrderDto.ts";
-import BulkBom from "@/application/view/domain/bulk/BulkBom.vue";
+import BulkBomGroup from "@/application/view/domain/bulk/BulkBomGroup.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 import type {FormInstance} from "element-plus";
@@ -168,20 +168,6 @@ const state = reactive({
 })
 
 const materialPlansLoading = useLoading()
-const bomLoading = useLoading()
-
-const handleCreateBom = async () => {
-  try {
-    bomLoading.startLoading()
-    await bulkBomApi.createBom(planDetail.data!.id!)
-    notifier.messageSuccess('BOM创建成功')
-    await loadPlan()
-  } catch (e) {
-    notifier.messageError('创建BOM失败: ' + (e as Error).message)
-  } finally {
-    bomLoading.finishLoading()
-  }
-}
 
 const loadMaterialPlans = async () => {
   if (!planDetail.data?.id) return

@@ -15,7 +15,7 @@
         <app-grid-params-field label="订单编号">
           <el-input v-model.trim="materialPlanGridParams.query.bulkOrderId" clearable placeholder="请输入订单ID"/>
         </app-grid-params-field>
-        <app-grid-params-field label="采购完成">
+        <app-grid-params-field label="完成">
           <el-select v-model="materialPlanGridParams.query.isCompleted" clearable placeholder="全部">
             <el-option :value="true" label="是"/>
             <el-option :value="false" label="否"/>
@@ -38,7 +38,7 @@
       <template #data>
         <el-table :data="materialPlanGrid.rows" border height="100%" highlight-current-row row-key="id">
           <el-table-column v-slot="{row}" type="expand">
-            <div class="pb-6 pt-2 bg-blue-100 pl-32" >
+            <div class="p-4 bg-blue-100" >
               <material-schedules :plan="row" @changed="handleRefreshSchedule(row)"/>
             </div>
           </el-table-column>

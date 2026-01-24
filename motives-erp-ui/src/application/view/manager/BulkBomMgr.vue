@@ -27,11 +27,9 @@
 
     <template #data>
       <el-table :data="planGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-        <el-table-column label="计划编号" prop="no" width="120" :formatter="appGridFormatter.link(handleOpenPlan)"/>
-        <el-table-column label="计划名称" prop="name" min-width="150"/>
+        <el-table-column label="清单编号" prop="no" width="120" :formatter="appGridFormatter.link(handleOpenPlan)"/>
+        <el-table-column label="清单名称" prop="name" min-width="150"/>
         <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.BulkBomStatus)"/>
-        <el-table-column label="预算" prop="budgetStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.BulkPlanBudgetStatus)"/>
-        <el-table-column label="物料" prop="materialPlanStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.BulkPlanMaterialStatus)"/>
         <el-table-column label="客户" prop="customer.shortName" width="100"/>
         <el-table-column label="款号" prop="styleNo" width="100"/>
         <el-table-column label="客户订单" prop="customerOrderNos" v-slot="{row}">

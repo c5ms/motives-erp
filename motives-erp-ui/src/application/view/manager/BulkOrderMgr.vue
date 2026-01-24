@@ -15,7 +15,7 @@
         <app-grid-params-field label="状态">
           <app-dict-select v-model="bulkOrderGridParams.query.status" :dictionary="SysDictionary.BulkOrderStatus" clearable placeholder="全部"/>
         </app-grid-params-field>
-        <app-grid-params-field label="客户订单号">
+        <app-grid-params-field label="客户订单">
           <el-input v-model="bulkOrderGridParams.query.customerOrderNo" clearable placeholder="请输入客户订单号"/>
         </app-grid-params-field>
       </template>
@@ -65,7 +65,7 @@
           </el-table-column>
           <el-table-column label="款描" prop="styleDescription"/>
           <el-table-column label="颜色" prop="colors" :formatter="appGridFormatter.array()"/>
-          <el-table-column label="计划" prop="bulkPlan.no" width="120" v-slot="{row}">
+          <el-table-column label="物料清单" prop="bulkPlan.no" width="120" v-slot="{row}">
             <bulk-bom-link v-if="row.bulkPlan?.id && row.bulkPlan?.no" :id="row.bulkPlan.id" :display="row.bulkPlan.no"/>
           </el-table-column>
           <el-table-column label="预算" prop="bulkBudget.no" width="120" v-slot="{row}">

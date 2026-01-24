@@ -15,11 +15,11 @@
             <el-button :disabled="!BulkOrderService.canDelete(bulkOrderDetail.data!)" :icon="Delete" :loading="bulkOrderDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
           </el-button-group>
         </template>
-        <div v-if="bulkOrderDetail.isReady">
+        <div v-if="bulkOrderDetail.isReady" class="border-b border-b-gray-300 w-full">
           <el-form ref="bulkOrderForm" :model="bulkOrderDetail.data" class="pr-24" label-width="10em">
             <div class="grid grid-cols-4">
-              <el-form-item :rules="[{required: true, message: '客户名称必填'}]" label="客户" prop="customerId">
-                {{ bulkOrderDetail.data.customer?.shortName }}
+              <el-form-item :rules="[{required: true, message: '客户名称必填'}]" label="客户" prop="customerId" >
+                <span >{{ bulkOrderDetail.data.customer?.shortName }}</span>
               </el-form-item>
               <el-form-item label="报价" prop="quotationItemId">
                 <div class="flex gap-2 items-center">
@@ -32,7 +32,7 @@
                   <bulk-quotation-selector v-if="bulkOrderDetail.isEditing" :customer-id="bulkOrderDetail.data.customerId!" :style-no="bulkOrderDetail.data.styleNo" @confirm="handleQuotationItemConfirm"/>
                 </div>
               </el-form-item>
-              <el-form-item label="计划" prop="bulkPlanId">
+              <el-form-item label="物料清单" prop="bulkPlanId">
                 <bulk-bom-link v-if="bulkOrderDetail.data.bulkPlan?.id && bulkOrderDetail.data.bulkPlan?.no" :id="bulkOrderDetail.data.bulkPlan.id" :no="bulkOrderDetail.data.bulkPlan.no"/>
                 <span v-else>-</span>
               </el-form-item>
@@ -108,7 +108,7 @@
               </el-form-item>
               <el-form-item class="col-span-4" label="订单备注" prop="remark">
                 <el-input v-if="bulkOrderDetail.isEditing" v-model.trim="bulkOrderDetail.data.remark" :rows="3" maxlength="500" show-word-limit type="textarea"/>
-                <span v-if="!bulkOrderDetail.isEditing">{{ bulkOrderDetail.data.remark || '-' }}</span>
+                <span  v-if="!bulkOrderDetail.isEditing">{{ bulkOrderDetail.data.remark || '-' }}</span>
               </el-form-item>
 
 
@@ -252,4 +252,3 @@ const handleQuotationItemConfirm = (items: Array<BulkQuotationItemDto>) => {
 
 loadBulkOrder()
 </script>
-
