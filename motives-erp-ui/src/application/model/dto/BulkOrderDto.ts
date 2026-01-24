@@ -42,7 +42,7 @@ export default interface BulkOrderDto {
   currency?: string;
   unit?: string;
   sizes?: string[];
-  colors?: string[];
+  color?: string;
   totalQuantity?: number | null;
   season?: string;
   incoterms?: string;

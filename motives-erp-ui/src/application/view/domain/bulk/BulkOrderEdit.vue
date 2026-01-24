@@ -10,7 +10,7 @@
           <el-button-group>
             <el-button v-if="bulkOrderDetail.isEditing" :icon="Check" :loading="bulkOrderDetail.isWriting" type="success" @click="handleSaveOrder()">保存</el-button>
             <el-button v-if="!bulkOrderDetail.isEditing && BulkOrderService.canEdit(bulkOrderDetail.data!)" :icon="Edit" :loading="bulkOrderDetail.isWriting" type="primary" @click="bulkOrderDetail.startEdit()">编辑</el-button>
-            <el-button v-if="bulkOrderDetail.isEditing" :icon="Back" :loading="bulkOrderDetail.isWriting" type="primary" @click="bulkOrderDetail.cancelEdit()">取消</el-button>
+            <el-button v-if="bulkOrderDetail.isEditing" :icon="Back" :loading="bulkOrderDetail.isWriting" type="primary" @click="handleCancelEdit()">取消</el-button>
             <el-button :disabled="!BulkOrderService.canSubmit(bulkOrderDetail.data!)" :icon="Check" :loading="bulkOrderDetail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
             <el-button :disabled="!BulkOrderService.canDelete(bulkOrderDetail.data!)" :icon="Delete" :loading="bulkOrderDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
           </el-button-group>
@@ -89,10 +89,18 @@
                 <span v-if="!bulkOrderDetail.isEditing">{{ bulkOrderDetail.data.mainFabric || '-' }}</span>
               </el-form-item>
               <el-form-item class="col-span-2" label="成衣颜色">
+              <el-form-item class="col-span-2" label="交货地址" prop="deliveryAddress">
+                <el-input v-if="bulkOrderDetail.isEditing" v-model.trim="bulkOrderDetail.data.deliveryAddress" clearable maxlength="500"/>
+                <span v-if="!bulkOrderDetail.isEditing">{{ bulkOrderDetail.data.deliveryAddress || '-' }}</span>
+              </el-form-item>
+              <el-form-item class="col-span-1" label="成衣尺码">
                 <div class="flex flex-wrap gap-1">
                   <app-tag v-for="(color, index) in bulkOrderDetail.data!.colors" :key="index">{{ color }}</app-tag>
                 </div>
               </el-form-item>
+              <el-form-item class="col-span-1" :rules="[{required: true, message: '成衣颜色必填'}]" label="成衣颜色" prop="color">
+                <el-input v-if="bulkOrderDetail.isEditing" v-model.trim="bulkOrderDetail.data.color" clearable maxlength="100" placeholder="请输入颜色"/>
+                <span v-if="!bulkOrderDetail.isEditing">{{ bulkOrderDetail.data.color || '-' }}</span>
               <el-form-item class="col-span-2" label="成衣尺码">
                 <div class="flex flex-wrap gap-1">
                   <app-tag v-for="(size, index) in bulkOrderDetail.data!.sizes" :key="index">{{ size }}</app-tag>
@@ -102,11 +110,11 @@
                 <el-input v-if="bulkOrderDetail.isEditing" v-model.trim="bulkOrderDetail.data.deliveryAddress" clearable maxlength="500"/>
                 <span v-if="!bulkOrderDetail.isEditing">{{ bulkOrderDetail.data.deliveryAddress || '-' }}</span>
               </el-form-item>
-              <el-form-item class="col-span-4" label="款式描述" prop="styleDescription">
+              <el-form-item class="col-span-2" label="款式描述" prop="styleDescription">
                 <el-input v-if="bulkOrderDetail.isEditing" v-model.trim="bulkOrderDetail.data.styleDescription" :rows="2" maxlength="500" show-word-limit type="textarea"/>
                 <span v-if="!bulkOrderDetail.isEditing">{{ bulkOrderDetail.data.styleDescription || '-' }}</span>
               </el-form-item>
-              <el-form-item class="col-span-4" label="订单备注" prop="remark">
+              <el-form-item class="col-span-2" label="订单备注" prop="remark">
                 <el-input v-if="bulkOrderDetail.isEditing" v-model.trim="bulkOrderDetail.data.remark" :rows="2" maxlength="500" show-word-limit type="textarea"/>
                 <span  v-if="!bulkOrderDetail.isEditing">{{ bulkOrderDetail.data.remark || '-' }}</span>
               </el-form-item>
@@ -192,6 +200,12 @@ const loadBulkOrder = async () => {
 };
 
 
+const handleCancelEdit = () => {
+  bulkOrderDetail.cancelEdit();
+  // 清除表单验证状态
+  get(bulkOrderForm)?.clearValidate();
+}
+
 const handleSaveOrder = async () => {
   try {
     await get(bulkOrderForm)?.validate();
@@ -199,11 +213,12 @@ const handleSaveOrder = async () => {
     const saved = await bulkOrderApi.save(bulkOrderDetail.data);
     bulkOrderDetail.merge(saved);
     bulkOrderDetail.endEdit()
+    // 清除表单验证状态
+    get(bulkOrderForm)?.clearValidate();
     Notifier.messageSuccess("订单信息已保存");
   } catch (e) {
     if (e !== 'cancel') {
       console.error('保存订单失败:', e);
-      Notifier.messageError("保存失败: " + (e as Error).message);
     }
   } finally {
     bulkOrderDetail.finishWriting();

@@ -34,24 +34,6 @@ public class BulkOrderItem extends AbstractDomainRoot {
     private BulkOrderItemType type;
 
     /**
-     *  颜色
-     */
-    @Column (name = "color",  length = 50)
-    private String color;
-
-    /**
-     * 外文颜色
-     */
-    @Column (name = "color_en", length = 50)
-    private String colorEn;
-
-    /**
-     * 色号
-     */
-    @Column (name = "color_code",length = 50)
-    private String colorCode;
-
-    /**
      * 尺码
      */
     @Column (name = "size",  length = 50)

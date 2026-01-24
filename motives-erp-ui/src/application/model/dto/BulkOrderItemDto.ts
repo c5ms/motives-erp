@@ -1,8 +1,5 @@
 export default interface BulkOrderItemDto {
   id?: number;
-  color?: string;
-  colorEn?: string;
-  colorCode?: string;
   size?: string;
   originalQuantity?: number;
   cuttingQuantity?: number;

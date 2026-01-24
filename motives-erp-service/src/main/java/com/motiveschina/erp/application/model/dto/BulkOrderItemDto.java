@@ -26,19 +26,6 @@ public class BulkOrderItemDto {
     @Schema(description = "产品类型")
     private BulkOrderItemType type;
 
-    @NotBlank(message = "大货颜色不能为空")
-    @Size(max = 50, message = "大货颜色长度不能超过50个字符")
-    @Schema(description = "大货颜色")
-    private String color;
-
-    @Size(max = 50, message = "外文颜色长度不能超过50个字符")
-    @Schema(description = "外文颜色")
-    private String colorEn;
-
-    @Size(max = 50, message = "色号长度不能超过50个字符")
-    @Schema(description = "色号")
-    private String colorCode;
-
     @NotBlank(message = "尺码不能为空")
     @Size(max = 50, message = "尺码长度不能超过50个字符")
     @Schema(description = "尺码")

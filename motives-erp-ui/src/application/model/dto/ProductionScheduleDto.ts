@@ -1,4 +1,3 @@
-import type ProductionScheduleItemDto from "@/application/model/dto/ProductionScheduleItemDto.ts";
 import type FactoryVo from "@/application/model/vo/FactoryVo.ts";
 import type BulkOrderVo from "@/application/model/vo/BulkOrderVo.ts";
 import type CustomerVo from "@/application/model/vo/CustomerVo.ts";
@@ -29,5 +28,4 @@ export default interface ProductionScheduleDto {
   contractStatus?: string;
   materialRemainderStatus?: string;
   isCompleted?: boolean;
-  items?: ProductionScheduleItemDto[];
 }

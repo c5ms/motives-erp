@@ -141,8 +141,9 @@ public class BulkOrderDto {
     @Schema(description = "尺码")
     private List<String> sizes;
 
+    @Size(max = 100, message = "成衣颜色长度不能超过100个字符")
     @Schema(description = "颜色")
-    private List<String> colors;
+    private String color;
 
     @Schema(description = "大货件数总数", accessMode = Schema.AccessMode.READ_ONLY)
     private Integer totalQuantity;

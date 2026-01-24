@@ -121,10 +121,6 @@ const saveAll = async () => {
     const {deleted, changed} = getChangedItems()
     for (let i = 0; i < editableItems.length; i++) {
       const item = editableItems[i].item;
-      if (!item.color || item.color.trim() === '') {
-        Notifier.messageWarning(`第${i + 1}行：颜色不能为空`);
-        return;
-      }
       if (!item.size || item.size.trim() === '') {
         Notifier.messageWarning(`第${i + 1}行：尺码不能为空`);
         return;

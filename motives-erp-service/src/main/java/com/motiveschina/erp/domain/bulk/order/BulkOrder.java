@@ -220,9 +220,8 @@ public class BulkOrder extends AbstractDomainRoot {
     /**
      * 颜色
      */
-    @Convert(converter = StringListConverter.class)
-    @Column(name = "colors", columnDefinition = "JSON")
-    private List<String> colors = new ArrayList<>();
+    @Column(name = "color", length = 100)
+    private String color;
 
     /**
      * 大货件数总数（自动合计分色用量）
@@ -292,14 +291,6 @@ public class BulkOrder extends AbstractDomainRoot {
             .sum();
     }
 
-    // 计算订单所有的颜色集合
-    public void summarizeColors() {
-        this.colors = this.items.stream()
-            .map(BulkOrderItem::getColorCode)
-            .distinct()
-            .toList();
-    }
-
     // 计算订单所有的尺码集合
     public void summarizeSizes() {
         this.sizes = this.items.stream()
@@ -310,7 +301,6 @@ public class BulkOrder extends AbstractDomainRoot {
 
     public void tidyState() {
         this.calculateTotalQuantity();
-        this.summarizeColors();
         this.summarizeSizes();
     }
 
