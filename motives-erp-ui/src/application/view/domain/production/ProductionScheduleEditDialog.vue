@@ -13,32 +13,10 @@
           <app-dict-select v-model="scheduleEditor.data.currency" :dictionary="bizDictionary.Currency" :disabled="scheduleEditor.isEdit || !canSchedule" placeholder="请选择币种"/>
         </el-form-item>
         <el-form-item label="加工费单价" prop="unitPrice">
-          <el-input type="number" v-model="scheduleEditor.data.unitPrice" :controls="false" :disabled="scheduleEditor.isEdit || !canSchedule" :min="0" :precision="2" placeholder="请输入单价" style="width: 100%"/>
+          <el-input-number v-model="scheduleEditor.data.unitPrice" :controls="false" :disabled="scheduleEditor.isEdit || !canSchedule" :min="0" :precision="2" placeholder="请输入单价" style="width: 100%"/>
         </el-form-item>
         <el-form-item :rules="[{required: true, message: '请输入排产数量', trigger: 'blur'}]" label="排产数量" prop="quantity">
           <el-input-number v-model="scheduleEditor.data.quantity" :controls="false" :disabled="scheduleEditor.isEdit || !canSchedule" :min="0" :precision="0" placeholder="请输入排产数量" style="width: 100%"/>
-        <el-form-item v-if="scheduleEditor.data.items && scheduleEditor.data.items.length > 0" label="排产项目">
-          <el-table :data="scheduleEditor.data.items" border stripe>
-            <el-table-column align="center" class-name="font-semibold" label="#" prop="bulkOrderItem.id" width="100"/>
-            <el-table-column align="center" class-name="font-semibold" label="颜色" prop="bulkOrderItem.color" width="100"/>
-            <el-table-column align="right" class-name="text-gray-600" label="订单数量" prop="bulkOrderItem.totalQuantity" width="80"/>
-            <el-table-column align="right" class-name="text-blue-500" label="已排数量" prop="planItem.scheduled" width="80"/>
-            <el-table-column v-slot="{row}" align="right" class-name="text-orange-600 font-semibold" label="待排数量" width="80">
-              {{ (row.planItem?.demand || 0) - (row.planItem?.scheduled || 0) }}
-            </el-table-column>
-            <el-table-column align="left" label="排产数量" min-width="80" prop="quantity">
-              <template #header>
-                <div class="flex justify-between">
-                  <span>排产数量</span>
-                  <el-button :disabled="!canSchedule" :icon="UpSquare" :loading="scheduleEditor.isWriting" text @click="handleMaxSchedule">全量排产</el-button>
-                </div>
-              </template>
-              <template #default="{row}">
-                <el-input v-model.number="row.quantity" :disabled="!canSchedule" placeholder="请输入排产数量" type="number"/>
-              </template>
-            </el-table-column>
-          </el-table>
-          <production-schedule-item-stat-line v-if="scheduleEditor.data.items && scheduleEditor.data.items.length > 0" :currency="scheduleEditor.data.currency" :items="scheduleEditor.data.items" :unit-price="scheduleEditor.data.unitPrice"/>
         </el-form-item>
       </el-form>
       <div class="flex justify-end space-x-2 pt-4">
