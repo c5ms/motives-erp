@@ -19,8 +19,6 @@ public enum BulkMaterialProgress implements DomainEnum {
     /** 不采购 */
     EXEMPT(false);
 
-
     private final boolean hasPurchased;
-
 
 }

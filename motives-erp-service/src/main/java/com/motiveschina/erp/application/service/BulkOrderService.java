@@ -11,7 +11,7 @@ import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.common.style.Style;
 import com.motiveschina.erp.domain.bulk.order.*;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationRepository;
-import com.motiveschina.erp.domain.bulk.bom.BulkPlanRepository;
+import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +30,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class BulkOrderService {
 
-    private final BulkPlanRepository bulkPlanRepository;
+    private final BulkBomRepository bulkBomRepository;
     private final CustomerRepository customerRepository;
     private final BulkOrderRepository bulkOrderRepository;
     private final BulkQuotationRepository bulkQuotationRepository;
@@ -235,11 +235,10 @@ public class BulkOrderService {
             productionPlanManager.planFor(bulkOrder);
         }
 
-        Optional.ofNullable(bulkOrder.getBulkPlanId()).map(bulkPlanRepository::require).ifPresent(plan -> {
+        Optional.ofNullable(bulkOrder.getBulkPlanId()).map(bulkBomRepository::require).ifPresent(plan -> {
             log.info("订单已有执行计划，订单明细变更后标记物料需求为待处理：{}", bulkOrder.getId());
-            plan.pendingMaterialsSubmission();
             plan.tidy();
-            bulkPlanRepository.save(plan);
+            bulkBomRepository.save(plan);
         });
 
     }

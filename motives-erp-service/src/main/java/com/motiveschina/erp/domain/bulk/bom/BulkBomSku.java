@@ -1,6 +1,7 @@
 package com.motiveschina.erp.domain.bulk.bom;
 
 import cn.hutool.core.util.StrUtil;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 
 import java.util.ArrayList;
@@ -17,10 +18,12 @@ public class BulkBomSku {
 
     private Integer totalQuantity;
 
+    @JsonIgnore
     public boolean isEmpty() {
         return this.getCode().equals("#-#-#");
     }
 
+    @JsonIgnore
     public String getCode() {
         var parts = new ArrayList<String>();
         parts.add(Objects.requireNonNullElse(customerOrderNo, "#"));

@@ -6,13 +6,13 @@ import com.motiveschina.erp.application.model.dto.BulkOrderSampleDto;
 import com.motiveschina.erp.application.model.vo.BulkBudgetVo;
 import com.motiveschina.erp.application.model.vo.BulkOrderItemVo;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
-import com.motiveschina.erp.application.model.vo.BulkPlanVo;
+import com.motiveschina.erp.application.model.vo.BulkBomVo;
 import com.motiveschina.erp.application.model.vo.QuotationItemVo;
 import com.motiveschina.erp.application.model.vo.TechnicManualVo;
 import com.motiveschina.erp.domain.bulk.budget.BulkBudgetRepository;
 import com.motiveschina.erp.domain.bulk.order.*;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationRepository;
-import com.motiveschina.erp.domain.bulk.bom.BulkPlanRepository;
+import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
 import com.motiveschina.erp.domain.shared.no.No;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -31,7 +31,7 @@ public class BulkOrderConverter {
     private final BulkOrderRepository bulkOrderRepository;
     private final BulkOrderItemRepository bulkOrderItemRepository;
     private final BulkQuotationRepository bulkQuotationRepository;
-    private final BulkPlanRepository bulkPlanRepository;
+    private final BulkBomRepository bulkBomRepository;
     private final BulkBudgetRepository bulkBudgetRepository;
     private final CustomerConverter customerConverter;
     private final TechnicManualConverter technicManualConverter;
@@ -229,12 +229,12 @@ public class BulkOrderConverter {
             .orElse(null);
     }
 
-    private BulkPlanVo toBulkPlanVo(Long bulkPlanId) {
+    private BulkBomVo toBulkPlanVo(Long bulkPlanId) {
         if (bulkPlanId == null) {
             return null;
         }
-        return bulkPlanRepository.findById(bulkPlanId)
-            .map(plan -> BulkPlanVo.builder()
+        return bulkBomRepository.findById(bulkPlanId)
+            .map(plan -> BulkBomVo.builder()
                 .id(plan.getId())
                 .no(plan.getNo())
                 .build())

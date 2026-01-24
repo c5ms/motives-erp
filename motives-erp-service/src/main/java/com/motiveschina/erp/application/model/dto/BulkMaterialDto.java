@@ -18,7 +18,7 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "订单执行计划物料")
+@Schema(description = "大货物料清单物料")
 public class BulkMaterialDto {
 
     @Schema(description = "ID")

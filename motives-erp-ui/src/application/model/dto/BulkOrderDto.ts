@@ -3,7 +3,7 @@ import type BulkOrderItemDto from "./BulkOrderItemDto.ts";
 import type BulkOrderSampleDto from "./BulkOrderSampleDto.ts";
 import type CustomerVo from "../vo/CustomerVo";
 import type BulkQuotationItemVo from "../vo/BulkQuotationItemVo.ts";
-import type BulkPlanVo from "@/application/model/vo/BulkPlanVo.ts";
+import type BulkBomVo from "@/application/model/vo/BulkBomVo.ts";
 import type BulkBudgetVo from "@/application/model/vo/BulkBudgetVo.ts";
 import type TechnicManualVo from "@/application/model/vo/TechnicManualVo.ts";
 
@@ -17,7 +17,7 @@ export default interface BulkOrderDto {
   customerOrderNo?: string;
   customerOrderItemNo?: string;
   budget?: BulkOrderBudget;
-  bulkPlan?: BulkPlanVo;
+  bulkPlan?: BulkBomVo;
   bulkBudgetId?: number;
   bulkBudget?: BulkBudgetVo;
   technicManualId?: number;

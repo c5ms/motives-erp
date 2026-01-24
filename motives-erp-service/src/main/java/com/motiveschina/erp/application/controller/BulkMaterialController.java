@@ -22,9 +22,9 @@ public class BulkMaterialController {
 
     @Operation(summary = "保存物料")
     @PostMapping("bulkMaterial.saveMaterials")
-    public List<BulkMaterialDto> saveMaterials(@Parameter(description = "BOM ID") @RequestParam Long bomId,
+    public List<BulkMaterialDto> saveMaterials(@Parameter(description = "groupId") @RequestParam Long groupId,
                                                @Valid @RequestBody List<BulkMaterialDto> materialDtos) {
-        var materials = bulkMaterialService.saveMaterials(bomId, materialDtos);
+        var materials = bulkMaterialService.saveMaterials(groupId, materialDtos);
         return materials.stream()
             .map(bulkMaterialConverter::toDto)
             .toList();

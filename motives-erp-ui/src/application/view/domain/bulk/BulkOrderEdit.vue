@@ -33,7 +33,7 @@
                 </div>
               </el-form-item>
               <el-form-item label="计划" prop="bulkPlanId">
-                <bulk-plan-link v-if="bulkOrderDetail.data.bulkPlan?.id && bulkOrderDetail.data.bulkPlan?.no" :id="bulkOrderDetail.data.bulkPlan.id" :no="bulkOrderDetail.data.bulkPlan.no"/>
+                <bulk-bom-link v-if="bulkOrderDetail.data.bulkPlan?.id && bulkOrderDetail.data.bulkPlan?.no" :id="bulkOrderDetail.data.bulkPlan.id" :no="bulkOrderDetail.data.bulkPlan.no"/>
                 <span v-else>-</span>
               </el-form-item>
               <el-form-item :rules="[{required: true, message: '订单款号必填'}]" label="订单款号" prop="styleNo">
@@ -159,7 +159,7 @@ import AppDictRender from "@/framework/component/AppDictRender.vue";
 import BulkOrderItems from "@/application/view/domain/bulk/BulkOrderItems.vue";
 import BulkOrderSamples from "@/application/view/domain/bulk/BulkOrderSamples.vue";
 import BulkQuotationSelector from "@/application/view/domain/bulk/BulkQuotationSelector.vue";
-import BulkPlanLink from "@/application/view/support/link/BulkPlanLink.vue";
+import BulkBomLink from "@/application/view/support/link/BulkBomLink.vue";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";

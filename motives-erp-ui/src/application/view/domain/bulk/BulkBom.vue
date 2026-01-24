@@ -209,8 +209,8 @@
 <script lang="ts" setup>
 import {computed, watch} from "vue";
 import {Back, CheckOne, Delete, ImportAndExport, List, Plus, Save} from "@icon-park/vue-next";
-import type BulkPlanDto from "@/application/model/dto/BulkPlanDto.ts";
 import type BulkBomDto from "@/application/model/dto/BulkBomDto.ts";
+import type BulkBomGroupDto from "@/application/model/dto/BulkBomGroupDto.ts";
 import type BulkMaterialDto from "@/application/model/dto/BulkMaterialDto.ts";
 import bulkMaterialApi from "@/application/api/bulkMaterialApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
@@ -229,15 +229,15 @@ import BulkMaterialStatus from "@/application/model/enums/BulkMaterialStatus.ts"
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import BulkPlanService from "@/application/service/BulkPlanService.ts";
-import bulkPlanApi from "@/application/api/bulkPlanApi.ts";
-import type BulkPlanSkuDto from "@/application/model/dto/BulkPlanSkuDto.ts";
+import BulkPlanService from "@/application/service/BulkBomService.ts";
+import bulkBomApi from "@/application/api/bulkBomApi.ts";
+import type BulkBomSkuDto from "@/application/model/dto/BulkBomSkuDto.ts";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import type MaterialVo from "@/application/model/vo/MaterialVo.ts";
 
 const props = defineProps<{
-  bom: BulkBomDto;
-  plan: BulkPlanDto;
+  bom: BulkBomGroupDto;
+  plan: BulkBomDto;
 }>()
 
 const loading = useLoading()
@@ -393,7 +393,7 @@ const handleSubmitMaterials = async () => {
   try {
     await Notifier.messageConfirm('确认提交物料需求吗？')
     loading.startLoading()
-    await bulkPlanApi.submitMaterials(props.plan.id!)
+    await bulkBomApi.submitMaterials(props.plan.id!)
     Notifier.messageSuccess('物料需求计算完成')
     emits('submitted')
   } finally {
@@ -401,7 +401,7 @@ const handleSubmitMaterials = async () => {
   }
 }
 
-const getSkuConfig = (row: EditableItem<BulkMaterialDto>, sku: BulkPlanSkuDto) => {
+const getSkuConfig = (row: EditableItem<BulkMaterialDto>, sku: BulkBomSkuDto) => {
   if (!sku.code) return undefined
   if (!row.item.skuConfigs) {
     row.item.skuConfigs = []
@@ -429,7 +429,7 @@ const handleSelectMat = (row: EditableItem<BulkMaterialDto>, mat: MaterialDto | 
   markChanged(row)
 }
 
-const handleSkuConfigChange = (row: EditableItem<BulkMaterialDto>, sku: BulkPlanSkuDto, mat: MaterialDto | null) => {
+const handleSkuConfigChange = (row: EditableItem<BulkMaterialDto>, sku: BulkBomSkuDto, mat: MaterialDto | null) => {
   const config = getSkuConfig(row, sku)!
 
   if (null == mat) {
@@ -489,7 +489,7 @@ const handleSaveBomConfig = async () => {
   }
   try {
     loading.startLoading()
-    const savedBom = await bulkPlanApi.saveBom(props.bom)
+    const savedBom = await bulkBomApi.saveBom(props.bom)
     Object.assign(props.bom, savedBom)
     Notifier.messageSuccess('BOM配置已保存')
   } catch (e) {
@@ -507,7 +507,7 @@ const handleDeleteBom = async () => {
   try {
     await Notifier.messageConfirm('确认删除该BOM吗？删除后将同时删除该BOM下的所有物料。')
     loading.startLoading()
-    await bulkPlanApi.deleteBom(props.bom.id)
+    await bulkBomApi.deleteBom(props.bom.id)
     Notifier.messageSuccess('BOM删除成功')
     emits('deleted')
   } catch (e) {
@@ -520,7 +520,7 @@ const handleDeleteBom = async () => {
 const handleCreateBom = async () => {
   try {
     loading.startLoading()
-    await bulkPlanApi.createBom(props.plan.id!)
+    await bulkBomApi.createBom(props.plan.id!)
     Notifier.messageSuccess('BOM创建成功')
     emits('created')
   } catch (e) {

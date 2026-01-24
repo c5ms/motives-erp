@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class BulkMaterialService {
 
-    private final BulkBomRepository bulkBomRepository;
+    private final BulkBomGroupRepository bulkBomGroupRepository;
     private final MaterialRepository materialRepository;
     private final BulkMaterialRepository bulkMaterialRepository;
     private final MaterialScheduleRepository materialScheduleRepository;
@@ -29,21 +29,21 @@ public class BulkMaterialService {
     private final MaterialPlanManager materialPlanManager;
 
     @Transactional(rollbackFor = Exception.class)
-    public List<BulkMaterial> saveMaterials(Long bomId, List<BulkMaterialDto> materialDtos) {
-        var bom = bulkBomRepository.require(bomId);
-        var plan = bom.getBulkPlan();
+    public List<BulkMaterial> saveMaterials(Long groupId, List<BulkMaterialDto> materialDtos) {
+        var group = bulkBomGroupRepository.require(groupId);
+        var plan = group.getBulkBom();
         var sortNum = new LongAdder();
 
         var materials = materialDtos.stream().map(dto -> {
                 sortNum.increment();
 
                 BulkMaterial bulkMaterial;
-                
+
                 if (dto.getId() != null) {
                     bulkMaterial = bulkMaterialRepository.require(dto.getId());
-                    AssertionUtils.must(bulkMaterial.getBom().hasTheSameId(bomId), "物料不属于该BOM");
+                    AssertionUtils.must(bulkMaterial.getBom().hasTheSameId(groupId), "物料不属于该分组");
                 } else {
-                    bulkMaterial = bom.createNewMaterial();
+                    bulkMaterial = group.createNewMaterial();
                 }
 
                 AssertionUtils.mustNot(bulkMaterial.isConformed(), "id=" + bulkMaterial.getId() + "的该物料已确认，不允许修改！");
@@ -64,10 +64,10 @@ public class BulkMaterialService {
                 if (bulkMaterial.isNew()) {
                     bulkMaterial.setCategory(dto.getCategory());
                 }
-                if (!bom.isConsumptionSeparated()) {
+                if (!group.isConsumptionSeparated()) {
                     bulkMaterial.setConsumptionSeparated(false);
                 }
-                if (CollectionUtils.isEmpty(bom.getSkus())) {
+                if (CollectionUtils.isEmpty(group.getSkus())) {
                     bulkMaterial.setSkuBased(false);
                 }
                 if (null != dto.getMaterialId()) {
@@ -81,7 +81,7 @@ public class BulkMaterialService {
                 if (!bulkMaterial.isSkuBased()) {
                     bulkMaterial.getSkuConfigs().clear();
                 } else {
-                    var skus = bom.getSkus().stream().map(BulkBomSku::getCode).collect(Collectors.toSet());
+                    var skus = group.getSkus().stream().map(BulkBomSku::getCode).collect(Collectors.toSet());
                     bulkMaterial.setSkuConfigs(
                         CollectionUtils.emptyIfNull(dto.getSkuConfigs())
                             .stream()
@@ -99,7 +99,7 @@ public class BulkMaterialService {
                 if (!bulkMaterial.isConsumptionSeparated()) {
                     bulkMaterial.getConsumptions().clear();
                 } else {
-                    var sizes=plan.getSizes().stream().map(BulkPlanSize::getSize).collect(Collectors.toSet());
+                    var sizes=plan.getSizes().stream().map(BulkBomSize::getSize).collect(Collectors.toSet());
                     bulkMaterial.setConsumptions(
                         CollectionUtils.emptyIfNull(dto.getConsumptions())
                             .stream()
@@ -120,7 +120,7 @@ public class BulkMaterialService {
             .toList();
 
         bulkMaterialRepository.saveAll(materials);
-        bulkBomRepository.save(bom);
+        bulkBomGroupRepository.save(group);
         return materials;
     }
 
@@ -144,7 +144,7 @@ public class BulkMaterialService {
         bulkMaterialRepository.save(material);
 
         // generate requirement for the material if the plan is effective
-        var plan = material.getBom().getBulkPlan();
+        var plan = material.getBom().getBulkBom();
         for (BulkOrder order : plan.getOrders()) {
             if (order.isEffective()) {
                 materialPlanManager.requestFor(material, order);

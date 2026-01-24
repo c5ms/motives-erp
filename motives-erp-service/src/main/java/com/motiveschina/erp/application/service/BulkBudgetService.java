@@ -7,7 +7,7 @@ import com.motiveschina.erp.application.model.query.BulkBudgetQuery;
 import com.motiveschina.erp.application.service.manager.MaterialPlanManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
-import com.motiveschina.erp.domain.bulk.bom.BulkPlanRepository;
+import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
 import com.motiveschina.erp.domain.bulk.budget.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderBudgetStatus;
@@ -38,9 +38,6 @@ public class BulkBudgetService {
     private final BulkOrderRepository bulkOrderRepository;
     private final CustomerRepository customerRepository;
     private final MaterialRepository materialRepository;
-    private final BulkPlanRepository bulkPlanRepository;
-    private final MaterialPlanManager materialPlanManager;
-    private final BulkMaterialRepository bulkMaterialRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public BulkBudget save(BulkBudgetDto dto) {

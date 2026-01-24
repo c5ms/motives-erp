@@ -32,7 +32,7 @@
         </el-descriptions-item>
         <el-descriptions-item label="客户">{{ bulkOrderDetail.data.customer?.shortName || bulkOrderDetail.data.customer?.name }}</el-descriptions-item>
         <el-descriptions-item label="计划">
-          <bulk-plan-link v-if="bulkOrderDetail.data.bulkPlan?.id && bulkOrderDetail.data.bulkPlan?.no" :id="bulkOrderDetail.data.bulkPlan.id" :no="bulkOrderDetail.data.bulkPlan.no"/>
+          <bulk-bom-link v-if="bulkOrderDetail.data.bulkPlan?.id && bulkOrderDetail.data.bulkPlan?.no" :id="bulkOrderDetail.data.bulkPlan.id" :no="bulkOrderDetail.data.bulkPlan.no"/>
           <span v-else>-</span>
         </el-descriptions-item>
         <el-descriptions-item label="客户单号">{{ bulkOrderDetail.data.customerOrderNo }}{{ bulkOrderDetail.data.customerOrderItemNo ? '-' + bulkOrderDetail.data.customerOrderItemNo : '' }}</el-descriptions-item>
@@ -146,7 +146,7 @@ import utils from "@/framework/util/Utils.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import {SystemFormats} from "@/application/common/const.ts";
 import AppWindow from "@/framework/component/AppWindow.vue";
-import BulkPlanLink from "@/application/view/support/link/BulkPlanLink.vue";
+import BulkBomLink from "@/application/view/support/link/BulkBomLink.vue";
 
 const props = defineProps<{
   no?: string;

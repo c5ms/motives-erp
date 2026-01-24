@@ -180,7 +180,7 @@ public class BulkOrder extends AbstractDomainRoot {
     private BulkOrderBudgetStatus budgetStatus = BulkOrderBudgetStatus.PENDING;
 
     /**
-     * 大货计划ID
+     * 大货物料清单ID
      */
     @Column(name = "bulk_plan_id")
     private Long bulkPlanId;

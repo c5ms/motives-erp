@@ -4,15 +4,15 @@ import cn.hutool.core.util.NumberUtil;
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
-import com.motiveschina.erp.domain.bulk.bom.support.BulkMaterialConsumptionListConverter;
-import com.motiveschina.erp.domain.bulk.bom.support.BulkMaterialSkuConfigListConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.Strings;
+import org.hibernate.annotations.Type;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -20,7 +20,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 @Entity
-@Table(name = "bulk_material")
+@Table(name = "bulk_bom_material")
 @Getter
 @Setter
 public class BulkMaterial extends AbstractDomainRoot {
@@ -46,11 +46,11 @@ public class BulkMaterial extends AbstractDomainRoot {
     private String type;
 
     /**
-     * 订单执行计划
+     * 大货物料清单
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bom_id", nullable = false)
-    private BulkBom bom;
+    private BulkBomGroup bom;
 
     /**
      * 物料描述
@@ -97,7 +97,7 @@ public class BulkMaterial extends AbstractDomainRoot {
     /**
      * SKU物料配置（当isSkuBased为true时使用）
      */
-    @Convert(converter = BulkMaterialSkuConfigListConverter.class)
+    @Type(JsonType.class)
     @Column(name = "sku_configs", columnDefinition = "JSON")
     private List<BulkMaterialSkuConfig> skuConfigs = Lists.newArrayList();
 
@@ -110,7 +110,7 @@ public class BulkMaterial extends AbstractDomainRoot {
     /**
      * 物料用量配置（按尺码）
      */
-    @Convert(converter = BulkMaterialConsumptionListConverter.class)
+    @Type(JsonType.class)
     @Column(name = "consumptions", columnDefinition = "JSON")
     private List<BulkMaterialConsumption> consumptions = Lists.newArrayList();
 
