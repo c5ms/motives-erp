@@ -65,7 +65,7 @@ public class BulkOrderService {
         bulkOrder.setRemark(dto.getRemark());
         //新创建的订单初始化的属性
         if (bulkOrder.isNew()) {
-            bulkOrder.setNo(ServiceUtils.nextNo(NoType.SALES_ORDER));
+            bulkOrder.setNo(ServiceUtils.nextNo(NoType.BULK_ORDER));
             bulkOrder.setStatus(BulkOrderStatus.DRAFT);
             bulkOrder.setQuotationStatus(BulkOrderQuotationStatus.PENDING);
             bulkOrder.setBudgetStatus(BulkOrderBudgetStatus.PENDING);
