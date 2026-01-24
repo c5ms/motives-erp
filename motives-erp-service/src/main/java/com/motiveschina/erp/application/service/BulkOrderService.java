@@ -12,6 +12,7 @@ import com.motiveschina.erp.domain.common.style.Style;
 import com.motiveschina.erp.domain.bulk.order.*;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationRepository;
 import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
+import com.motiveschina.erp.domain.shared.enums.IsCompleted;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -67,9 +68,9 @@ public class BulkOrderService {
         if (bulkOrder.isNew()) {
             bulkOrder.setNo(ServiceUtils.nextNo(NoType.BULK_ORDER));
             bulkOrder.setStatus(BulkOrderStatus.DRAFT);
-            bulkOrder.setQuotationStatus(BulkOrderQuotationStatus.PENDING);
-            bulkOrder.setBudgetStatus(BulkOrderBudgetStatus.PENDING);
-            bulkOrder.setScheduleStatus(BulkOrderScheduleStatus.PENDING);
+            bulkOrder.setQuotationStatus(IsCompleted.PENDING);
+            bulkOrder.setBudgetStatus(IsCompleted.PENDING);
+            bulkOrder.setScheduleStatus(IsCompleted.PENDING);
             //复制订单时item同步(样品不同步)
             if (!dto.getItems().isEmpty()) {
                 for (BulkOrderItemDto dt : dto.getItems()) {
@@ -230,7 +231,7 @@ public class BulkOrderService {
             return;
         }
 
-        if (bulkOrder.getScheduleStatus() != BulkOrderScheduleStatus.PENDING) {
+        if (bulkOrder.getScheduleStatus() != IsCompleted.PENDING) {
             log.info("订单已申请排产，订单明细变更后自动重新申请排产：{}", bulkOrder.getId());
             productionPlanManager.planFor(bulkOrder);
         }

@@ -5,7 +5,7 @@ import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.MaterialPreparationVo;
 import com.motiveschina.erp.application.model.vo.MaterialScheduleVo;
 import com.motiveschina.erp.application.model.vo.PurchaseContractVo;
-import com.motiveschina.erp.domain.bulk.material.MaterialPreparationRepository;
+import com.motiveschina.erp.domain.material.MaterialPreparationRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.purchase.contract.PurchaseContractRepository;
 import com.motiveschina.erp.domain.purchase.plan.MaterialSchedule;

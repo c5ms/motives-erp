@@ -10,8 +10,8 @@ import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
 import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
 import com.motiveschina.erp.domain.bulk.budget.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
-import com.motiveschina.erp.domain.bulk.order.BulkOrderBudgetStatus;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.shared.enums.IsCompleted;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
@@ -124,7 +124,7 @@ public class BulkBudgetService {
         for (BulkOrder order : addedOrders) {
             if (!existingOrderIds.contains(order.getId())) {
                 order.setBulkBudgetId(budgetId);
-                order.setBudgetStatus(BulkOrderBudgetStatus.DRAFT);
+                order.setBudgetStatus(IsCompleted.ONGOING);
                 bulkOrderRepository.save(order);
 
                 var item = new BulkBudgetItem();
@@ -145,7 +145,7 @@ public class BulkBudgetService {
             if (orderIds.contains(item.getBulkOrder().getId())) {
                 var order = item.getBulkOrder();
                 order.setBulkBudgetId(null);
-                order.setBudgetStatus(BulkOrderBudgetStatus.PENDING);
+                order.setBudgetStatus(IsCompleted.PENDING);
                 bulkOrderRepository.save(order);
                 bulkBudgetItemRepository.delete(item);
             }

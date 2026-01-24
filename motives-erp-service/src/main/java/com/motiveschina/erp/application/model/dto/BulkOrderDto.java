@@ -5,9 +5,7 @@ import com.motiveschina.erp.application.model.vo.BulkBomVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.QuotationItemVo;
 import com.motiveschina.erp.application.model.vo.TechnicManualVo;
-import com.motiveschina.erp.domain.bulk.order.BulkOrderBudgetStatus;
-import com.motiveschina.erp.domain.bulk.order.BulkOrderScheduleStatus;
-import com.motiveschina.erp.domain.bulk.order.BulkOrderQuotationStatus;
+import com.motiveschina.erp.domain.shared.enums.IsCompleted;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -183,15 +181,15 @@ public class BulkOrderDto {
 
     @Schema(description = "报价状态")
     @Builder.Default
-    private BulkOrderQuotationStatus quotationStatus = BulkOrderQuotationStatus.PENDING;
+    private IsCompleted quotationStatus = IsCompleted.PENDING;
 
     @Schema(description = "预算状态")
     @Builder.Default
-    private BulkOrderBudgetStatus budgetStatus = BulkOrderBudgetStatus.PENDING;
+    private IsCompleted budgetStatus = IsCompleted.PENDING;
 
     @Schema(description = "排产状态")
     @Builder.Default
-    private BulkOrderScheduleStatus scheduleStatus = BulkOrderScheduleStatus.PENDING;
+    private IsCompleted scheduleStatus = IsCompleted.PENDING;
 
     @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime createAt;

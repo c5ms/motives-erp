@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.bulk.budget;
 
-import com.motiveschina.erp.domain.bulk.order.BulkOrderBudgetStatus;
+import com.motiveschina.erp.domain.shared.enums.IsCompleted;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
@@ -85,7 +85,7 @@ public class BulkBudget extends AbstractDomainRoot {
             var order = item.getBulkOrder();
             order.setBudgetCost(item.getTotalFee());
             order.setBudgetGp(item.getGp());
-            order.setBudgetStatus(BulkOrderBudgetStatus.COMPLETED);
+            order.setBudgetStatus(IsCompleted.COMPLETED);
         }
         this.setStatus(BulkBudgetStatus.EFFECTIVE);
     }
@@ -94,7 +94,7 @@ public class BulkBudget extends AbstractDomainRoot {
         AssertionUtils.must(this.status == BulkBudgetStatus.EFFECTIVE, INVALID_STATUS);
         for (BulkBudgetItem item : items) {
             var order = item.getBulkOrder();
-            order.setBudgetStatus(BulkOrderBudgetStatus.DRAFT);
+            order.setBudgetStatus(IsCompleted.ONGOING);
         }
         this.setStatus(BulkBudgetStatus.REVOKED);
     }

@@ -2,8 +2,8 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
-import com.motiveschina.erp.domain.bulk.material.MaterialPreparationPurpose;
-import com.motiveschina.erp.domain.bulk.material.MaterialPreparationStatus;
+import com.motiveschina.erp.domain.material.MaterialPreparationPurpose;
+import com.motiveschina.erp.domain.material.MaterialPreparationStatus;
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;

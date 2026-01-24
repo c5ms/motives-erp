@@ -2,8 +2,8 @@ package com.motiveschina.erp.application.service.manager;
 
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
-import com.motiveschina.erp.domain.bulk.material.MaterialPreparation;
-import com.motiveschina.erp.domain.bulk.material.MaterialPreparationItem;
+import com.motiveschina.erp.domain.material.MaterialPreparation;
+import com.motiveschina.erp.domain.material.MaterialPreparationItem;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
 import com.motiveschina.erp.domain.common.material.Material;

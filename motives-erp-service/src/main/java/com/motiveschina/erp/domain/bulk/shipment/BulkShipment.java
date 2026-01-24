@@ -1,6 +1,7 @@
 package com.motiveschina.erp.domain.bulk.shipment;
 
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
+import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Factory;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.No;
@@ -42,6 +43,13 @@ public class BulkShipment extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bulk_order_id", nullable = false)
     private BulkOrder bulkOrder;
+
+    /**
+     * 客户信息
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id", nullable = false)
+    private Customer customer;
 
     /**
      * 加工厂

@@ -4,6 +4,7 @@ import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.style.Style;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationItem;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.enums.IsCompleted;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -150,7 +151,7 @@ public class BulkOrder extends AbstractDomainRoot {
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "quotation_status",  length = 20)
-    private BulkOrderQuotationStatus quotationStatus = BulkOrderQuotationStatus.PENDING;
+    private IsCompleted quotationStatus = IsCompleted.PENDING;
 
 
     /**
@@ -177,7 +178,7 @@ public class BulkOrder extends AbstractDomainRoot {
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "budget_status",  length = 20)
-    private BulkOrderBudgetStatus budgetStatus = BulkOrderBudgetStatus.PENDING;
+    private IsCompleted budgetStatus = IsCompleted.PENDING;
 
     /**
      * 大货物料清单ID
@@ -267,7 +268,7 @@ public class BulkOrder extends AbstractDomainRoot {
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "schedule_status",  length = 20)
-    private BulkOrderScheduleStatus scheduleStatus = BulkOrderScheduleStatus.PENDING;
+    private IsCompleted scheduleStatus = IsCompleted.PENDING;
 
     /**
      * 备注
@@ -350,21 +351,21 @@ public class BulkOrder extends AbstractDomainRoot {
         this.quotationCost = item.getUnitCost();
         this.quotationPrice = item.getUnitPrice();
         this.quotationGp = item.getGp();
-        this.quotationStatus = BulkOrderQuotationStatus.COMPLETED;
+        this.quotationStatus = IsCompleted.COMPLETED;
     }
 
     public void submit() {
         AssertionUtils.must(this.status == BulkOrderStatus.DRAFT, BulkOrder.INVALID_STATUS);
-        AssertionUtils.must(this.quotationStatus == BulkOrderQuotationStatus.COMPLETED, BulkOrder.ORDER_SUBMIT_ERROR_QUOTE_UNBOUND);
+        AssertionUtils.must(this.quotationStatus == IsCompleted.COMPLETED, BulkOrder.ORDER_SUBMIT_ERROR_QUOTE_UNBOUND);
         setStatus(BulkOrderStatus.EFFECTIVE);
     }
 
     public void completeSchedule() {
-        this.scheduleStatus = BulkOrderScheduleStatus.COMPLETED;
+        this.scheduleStatus = IsCompleted.COMPLETED;
     }
 
     public void pendingSchedule() {
-        this.scheduleStatus = BulkOrderScheduleStatus.IN_PROGRESS;
+        this.scheduleStatus = IsCompleted.ONGOING;
     }
 
 }
