@@ -16,6 +16,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 @Table(name = "bulk_shipment")
 @Entity
@@ -36,6 +38,12 @@ public class BulkShipment extends AbstractDomainRoot {
      */
     @Column(name = "shipment_date")
     private LocalDate shipmentDate;
+
+    /**
+     * 生产排产ID
+     */
+    @Column(name = "production_schedule_id")
+    private Long productionScheduleId;
 
     /**
      * 大货订单
@@ -97,6 +105,15 @@ public class BulkShipment extends AbstractDomainRoot {
     public void tidy() {
         this.totalQuantity = this.items.stream().mapToInt(BulkShipmentItem::getQuantity).sum();
         this.totalAmount = this.unitPrice.multiply(BigDecimal.valueOf(totalQuantity));
+    }
+
+    public Optional<BulkShipmentItem> findItem(Long itemId) {
+        if (itemId == null) {
+            return Optional.empty();
+        }
+        return this.items.stream()
+            .filter(item -> Objects.equals(item.getId(), itemId))
+            .findFirst();
     }
 
 }

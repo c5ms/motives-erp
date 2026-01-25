@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.BulkShipmentConverter;
+import com.motiveschina.erp.application.model.command.BulkShipmentCreateCommand;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.query.BulkShipmentQuery;
 import com.motiveschina.erp.application.service.BulkShipmentService;
@@ -62,5 +63,12 @@ public class BulkShipmentController {
         var result = bulkShipmentRepository.query(filter, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements())
             .map(bulkShipmentConverter::toDto);
+    }
+
+    @Operation(summary = "根据生产排产创建出货单")
+    @PostMapping("bulkShipment.create")
+    public BulkShipmentDto create(@Valid @RequestBody BulkShipmentCreateCommand command) {
+        var shipment = bulkShipmentService.create(command);
+        return bulkShipmentConverter.toDto(shipment);
     }
 }
