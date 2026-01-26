@@ -32,7 +32,7 @@
                   <bulk-quotation-selector v-if="bulkOrderDetail.isEditing" :customer-id="bulkOrderDetail.data.customerId!" :style-no="bulkOrderDetail.data.styleNo" @confirm="handleQuotationItemConfirm"/>
                 </div>
               </el-form-item>
-              <el-form-item label="计划" prop="bulkPlanId">
+              <el-form-item label="物料清单" prop="bulkPlanId">
                 <bulk-bom-link v-if="bulkOrderDetail.data.bulkPlan?.id && bulkOrderDetail.data.bulkPlan?.no" :id="bulkOrderDetail.data.bulkPlan.id" :no="bulkOrderDetail.data.bulkPlan.no"/>
                 <span v-else>-</span>
               </el-form-item>
