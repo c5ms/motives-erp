@@ -171,6 +171,7 @@ public class BulkOrderConverter {
             .customerOrderNo(bulkOrder.getCustomerOrderNo())
             .customerOrderItemNo(bulkOrder.getCustomerOrderItemNo())
             .styleNo(bulkOrder.getStyleNo())
+            .color(bulkOrder.getColor())
             .styleDescription(bulkOrder.getStyleDescription())
             .orderDate(bulkOrder.getOrderDate())
             .deliveryDate(bulkOrder.getDeliveryDate())

@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.model.vo;
 
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -30,6 +31,10 @@ public class BulkOrderVo {
 
     @Schema(description = "款号")
     private String styleNo;
+
+    @Size(max = 100, message = "成衣颜色长度不能超过100个字符")
+    @Schema(description = "颜色")
+    private String color;
 
     @Schema(description = "款号描述")
     private String styleDescription;

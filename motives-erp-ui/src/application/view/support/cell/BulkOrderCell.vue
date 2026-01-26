@@ -17,6 +17,8 @@
       <div class="text-xs text-gray-500">
         <span>款号：</span>
         <span>{{ props.bulkOrder?.styleNo }}</span>
+        <span>/</span>
+        <span>{{ props.bulkOrder?.color }}</span>
       </div>
 
       <div class="text-xs text-gray-500">
