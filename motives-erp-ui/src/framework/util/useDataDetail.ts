@@ -15,8 +15,9 @@ export class DataDetail<D> {
     if (!data) {
       return;
     }
-    this.original = data;
-    this.data = data
+    // 深拷贝数据，确保 original 和 data 是独立的对象
+    this.original = XEUtils.clone(data, true) as D;
+    this.data = XEUtils.clone(data, true) as D;
     this.isReady = true;
   }
 

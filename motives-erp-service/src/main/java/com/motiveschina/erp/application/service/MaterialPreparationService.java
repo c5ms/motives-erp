@@ -10,7 +10,7 @@ import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.common.partner.SupplierRepository;
-import com.motiveschina.erp.domain.bulk.material.*;
+import com.motiveschina.erp.domain.material.*;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;

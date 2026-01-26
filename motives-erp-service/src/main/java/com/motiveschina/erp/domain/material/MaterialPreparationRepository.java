@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.bulk.material;
+package com.motiveschina.erp.domain.material;
 
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.framework.core.DomainRepository;

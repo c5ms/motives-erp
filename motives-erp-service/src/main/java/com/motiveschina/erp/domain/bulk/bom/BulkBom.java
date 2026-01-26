@@ -135,7 +135,7 @@ public class BulkBom extends AbstractDomainRoot {
 
     private BulkBomColor createColor(BulkOrderItem item) {
         var color = new BulkBomColor();
-        color.setColor(item.getColorCode() != null ? item.getColorCode() : item.getColor());
+        color.setColor(item.getBulkOrder().getColor());
         color.setQuantity(item.getTotalQuantity());
         return color;
     }

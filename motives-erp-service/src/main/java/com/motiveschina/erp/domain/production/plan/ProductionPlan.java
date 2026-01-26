@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.production.plan;
 
-import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
@@ -13,11 +12,8 @@ import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
-import java.util.stream.Collectors;
 
 
 @Entity
@@ -38,12 +34,6 @@ public class ProductionPlan extends AbstractDomainRoot {
      */
     @Embedded
     private ProductionPlanQuantity quantity = ProductionPlanQuantity.empty();
-
-    /**
-     * 生产需求列表
-     */
-    @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<ProductionPlanItem> items = new ArrayList<>();
 
     /**
      * 客户
@@ -90,49 +80,6 @@ public class ProductionPlan extends AbstractDomainRoot {
         return this;
     }
 
-    public ProductionPlan mergeItems(List<ProductionPlanItem> newItems) {
-        var protectedItems = this.items.stream()
-            .filter(item -> !item.isPendingAll())
-            .collect(Collectors.toMap(ProductionPlanItem::key, item -> item));
-
-        var newItemsMap = newItems.stream()
-            .collect(Collectors.toMap(
-                ProductionPlanItem::key,
-                item -> item
-            ));
-
-        var mergedItems = new ArrayList<ProductionPlanItem>();
-
-        for (var entry : protectedItems.entrySet()) {
-            var key = entry.getKey();
-            var existingItem = entry.getValue();
-            var newItem = newItemsMap.get(key);
-
-            if (newItem != null) {
-                existingItem.updateFrom(newItem);
-            }
-            mergedItems.add(existingItem);
-        }
-
-        for (var entry : newItemsMap.entrySet()) {
-            if (!protectedItems.containsKey(entry.getKey())) {
-                mergedItems.add(entry.getValue());
-            }
-        }
-
-        this.items.clear();
-        this.items.addAll(mergedItems);
-        this.items.forEach(item -> item.setPlan(this));
-        this.tidyQty();
-        return this;
-    }
-
-    public Optional<ProductionPlanItem> findItem(Long itemId) {
-        return this.items.stream()
-            .filter(item -> item.getId() != null && item.getId().equals(itemId))
-            .findFirst();
-    }
-
     public void completeSchedule() {
         this.scheduleCompleted = true;
     }
@@ -150,100 +97,48 @@ public class ProductionPlan extends AbstractDomainRoot {
         this.productionCompleted = false;
     }
 
-    public void updateScheduleProgress(List<ProductionSchedule> schedules) {
+    public void updateScheduleProgress(List<ProductionSchedule> schedules, Integer totalDemand) {
         if (schedules == null) {
             schedules = List.of();
         }
 
-        for (var item : this.items) {
-            var scheduledQty = schedules.stream()
-                .flatMap(schedule -> schedule.getItems().stream())
-                .filter(scheduleItem -> scheduleItem.getPlanItem() != null && Objects.equals(scheduleItem.getPlanItem().getId(), item.getId()))
-                .mapToInt(ProductionScheduleItem::getQuantity)
-                .sum();
-            item.updateScheduled(scheduledQty);
-        }
+        // 直接从排产记录计算总排产数量
+        var totalScheduled = schedules.stream()
+            .mapToInt(schedule -> schedule.getQuantity() != null ? schedule.getQuantity() : 0)
+            .sum();
+
+        this.quantity = ProductionPlanQuantity.of(
+            totalDemand != null ? totalDemand : 0,
+            totalScheduled,
+            this.quantity.getProduced()
+        );
 
         var totalAmount = schedules.stream()
             .map(ProductionSchedule::getTotalAmount)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         this.totalAmount = totalAmount.setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-
-        this.tidyQty();
     }
 
-    // todo 性能可优化
-    public void updateProductionProgress(List<ProductionReport> reports) {
+    public void updateProductionProgress(List<ProductionReport> reports, Integer totalDemand) {
         if (reports == null || reports.isEmpty()) {
-            for (var item : this.items) {
-                item.updateProduced(0);
-            }
-            this.tidyQty();
+            this.quantity = ProductionPlanQuantity.of(
+                totalDemand != null ? totalDemand : 0,
+                this.quantity.getScheduled(),
+                0
+            );
             return;
         }
+        
         var totalOfflineQuantity = reports.stream()
-            .collect(java.util.stream.Collectors.groupingBy(
-                report -> report.getSchedule().getId(),
-                Collectors.summingInt(
-                    report -> report.getOfflineQuantity() != null ? report.getOfflineQuantity() : 0
-                )
-            ))
-            .values()
-            .stream()
-            .mapToInt(Integer::intValue)
+            .mapToInt(report -> report.getOfflineQuantity() != null ? report.getOfflineQuantity() : 0)
             .sum();
-        if (this.items.isEmpty()) {
-            this.tidyQty();
-            return;
-        }
-        var totalDemand = this.items.stream()
-            .mapToInt(item -> item.getQuantity().getDemand())
-            .sum();
-        if (totalDemand == 0) {
-            for (var item : this.items) {
-                item.updateProduced(0);
-            }
-            this.tidyQty();
-            return;
-        }
-        var totalProduced = 0;
-        var itemList = new ArrayList<>(this.items);
-        for (int i = 0; i < itemList.size(); i++) {
-            var planItem = itemList.get(i);
-            var itemDemand = planItem.getQuantity().getDemand();
-            int itemProduced;
-            if (i == itemList.size() - 1) {
-                itemProduced = totalOfflineQuantity - totalProduced;
-            } else {
-                itemProduced = totalDemand > 0 ? (int) Math.round((double) totalOfflineQuantity * itemDemand / totalDemand) : 0;
-                totalProduced += itemProduced;
-            }
-            planItem.updateProduced(itemProduced);
-        }
-        this.tidyQty();
-    }
 
-    private void tidyQty() {
-        var activeItems = this.items.stream()
-            .filter(ProductionPlanItem::isActive)
-            .toList();
-        var demand = activeItems.stream()
-            .map(ProductionPlanItem::getQuantity)
-            .map(ProductionPlanQuantity::getDemand)
-            .mapToInt(NumberUtil::nullToZero)
-            .sum();
-        var produced = activeItems.stream()
-            .map(ProductionPlanItem::getQuantity)
-            .map(ProductionPlanQuantity::getProduced)
-            .mapToInt(NumberUtil::nullToZero)
-            .sum();
-        var scheduled = activeItems.stream()
-            .map(ProductionPlanItem::getQuantity)
-            .map(ProductionPlanQuantity::getScheduled)
-            .mapToInt(NumberUtil::nullToZero)
-            .sum();
-        this.quantity = ProductionPlanQuantity.of(demand, scheduled, produced);
+        this.quantity = ProductionPlanQuantity.of(
+            totalDemand != null ? totalDemand : 0,
+            this.quantity.getScheduled(),
+            totalOfflineQuantity
+        );
     }
 
 }

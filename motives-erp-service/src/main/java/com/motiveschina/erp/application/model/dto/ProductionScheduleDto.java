@@ -6,7 +6,6 @@ import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.domain.production.plan.ProductionScheduleContractStatus;
 import com.motiveschina.erp.domain.production.plan.ProductionScheduleMaterialRemainStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,7 +13,6 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.List;
 
 @Data
 @Builder
@@ -97,8 +95,4 @@ public class ProductionScheduleDto {
 
     @Schema(description = "是否完成")
     private Boolean isCompleted;
-
-    @Valid
-    @Schema(description = "排产明细列表")
-    private List<ProductionScheduleItemDto> items;
 }

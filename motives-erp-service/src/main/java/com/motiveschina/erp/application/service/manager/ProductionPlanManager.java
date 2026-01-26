@@ -1,11 +1,8 @@
 package com.motiveschina.erp.application.service.manager;
 
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
-import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.production.plan.ProductionPlan;
-import com.motiveschina.erp.domain.production.plan.ProductionPlanItem;
-import com.motiveschina.erp.domain.production.plan.ProductionPlanItemType;
 import com.motiveschina.erp.domain.production.plan.ProductionPlanRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
@@ -14,8 +11,6 @@ import com.motiveschina.erp.domain.production.plan.ProductionScheduleRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-
-import java.util.ArrayList;
 
 /**
  * 生产计划管理器
@@ -41,34 +36,22 @@ public class ProductionPlanManager {
         if (!order.isEffective()) {
             return;
         }
-        var items = new ArrayList<ProductionPlanItem>();
-        for (BulkOrderItem orderItem : order.getItems()) {
-            var requirementType = switch (orderItem.getType()) {
-                case PRODUCT -> ProductionPlanItemType.BULK_PRODUCT;
-                case SAMPLE -> ProductionPlanItemType.BULK_SAMPLE;
-                case DEMO -> ProductionPlanItemType.DEVELOP_SAMPLE;
-            };
+        
+        // 计算订单总数量
+        var totalDemand = order.getItems().stream()
+            .mapToInt(item -> item.getTotalQuantity() != null ? item.getTotalQuantity() : 0)
+            .sum();
 
-            var orderQuantity = orderItem.getTotalQuantity();
-            if (orderQuantity == null || orderQuantity <= 0) {
-                continue;
-            }
-
-            var requirement = ProductionPlanItem.of(requirementType, orderQuantity)
-                .forBulkOrder(orderItem.getId());
-            items.add(requirement);
-        }
         var plan = productionPlanRepository.findByBulkOrderId(order.getId())
             .orElseGet(ProductionPlan::create)
             .forBulkOrder(order.getCustomer(), order.getStyleNo(), order.getId())
-            .mergeItems(items)
             .pendingSchedule();
 
         var allSchedules = productionScheduleRepository.findByPlanId(plan.getId());
-        plan.updateScheduleProgress(allSchedules);
+        plan.updateScheduleProgress(allSchedules, totalDemand);
 
         var allReports = productionReportRepository.findByPlanId(plan.getId());
-        plan.updateProductionProgress(allReports);
+        plan.updateProductionProgress(allReports, totalDemand);
 
         productionPlanRepository.save(plan);
 
@@ -132,8 +115,12 @@ public class ProductionPlanManager {
     public void schedule(ProductionSchedule schedule) {
         productionScheduleRepository.save(schedule);
         var plan = schedule.getPlan();
+        var order = bulkOrderRepository.require(plan.getBulkOrderId());
+        var totalDemand = order.getItems().stream()
+            .mapToInt(item -> item.getTotalQuantity() != null ? item.getTotalQuantity() : 0)
+            .sum();
         var allSchedules = productionScheduleRepository.findByPlanId(plan.getId());
-        plan.updateScheduleProgress(allSchedules);
+        plan.updateScheduleProgress(allSchedules, totalDemand);
         productionPlanRepository.save(plan);
     }
 
@@ -145,8 +132,12 @@ public class ProductionPlanManager {
     public void deleteSchedule(ProductionSchedule schedule) {
         var plan = schedule.getPlan();
         productionScheduleRepository.delete(schedule);
+        var order = bulkOrderRepository.require(plan.getBulkOrderId());
+        var totalDemand = order.getItems().stream()
+            .mapToInt(item -> item.getTotalQuantity() != null ? item.getTotalQuantity() : 0)
+            .sum();
         var allSchedules = productionScheduleRepository.findByPlanId(plan.getId());
-        plan.updateScheduleProgress(allSchedules);
+        plan.updateScheduleProgress(allSchedules, totalDemand);
         productionPlanRepository.save(plan);
     }
 
@@ -158,8 +149,12 @@ public class ProductionPlanManager {
     public void report(ProductionReport report) {
         productionReportRepository.save(report);
         var plan = report.getPlan();
+        var order = bulkOrderRepository.require(plan.getBulkOrderId());
+        var totalDemand = order.getItems().stream()
+            .mapToInt(item -> item.getTotalQuantity() != null ? item.getTotalQuantity() : 0)
+            .sum();
         var allReports = productionReportRepository.findByPlanId(plan.getId());
-        plan.updateProductionProgress(allReports);
+        plan.updateProductionProgress(allReports, totalDemand);
         productionPlanRepository.save(plan);
     }
 
@@ -171,8 +166,12 @@ public class ProductionPlanManager {
     public void deleteReport(ProductionReport report) {
         var plan = report.getPlan();
         productionReportRepository.delete(report);
+        var order = bulkOrderRepository.require(plan.getBulkOrderId());
+        var totalDemand = order.getItems().stream()
+            .mapToInt(item -> item.getTotalQuantity() != null ? item.getTotalQuantity() : 0)
+            .sum();
         var allReports = productionReportRepository.findByPlanId(plan.getId());
-        plan.updateProductionProgress(allReports);
+        plan.updateProductionProgress(allReports, totalDemand);
         productionPlanRepository.save(plan);
     }
 

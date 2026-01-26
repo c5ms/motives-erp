@@ -48,9 +48,7 @@
           </div>
         </el-descriptions-item>
         <el-descriptions-item label="成衣颜色">
-          <div class="flex flex-wrap gap-1">
-            <app-tag v-for="(color, index) in bulkOrderDetail.data.colors" :key="index">{{ color }}</app-tag>
-          </div>
+          <span>{{ bulkOrderDetail.data.color || '-' }}</span>
         </el-descriptions-item>
         <el-descriptions-item label="来单日期">{{ bulkOrderDetail.data.orderDate }}</el-descriptions-item>
         <el-descriptions-item label="大货交期">{{ bulkOrderDetail.data.deliveryDate }}</el-descriptions-item>
@@ -105,9 +103,6 @@
       <div v-if="bulkOrderDetail.data.items && bulkOrderDetail.data.items.length > 0">
         <div class="text-lg font-semibold mb-2  border-b border-b-gray-300">订单明细</div>
         <el-table :data="bulkOrderDetail.data.items" border>
-          <el-table-column label="颜色" prop="color" width="120"/>
-          <el-table-column label="外文颜色" prop="colorEn" width="120"/>
-          <el-table-column label="色号" prop="colorCode" width="120"/>
           <el-table-column label="尺码" prop="size" width="120"/>
           <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="订单数量" prop="originalQuantity" width="120"/>
           <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="加裁数量" prop="cuttingQuantity" width="120"/>

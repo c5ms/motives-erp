@@ -12,6 +12,7 @@ import com.motiveschina.erp.domain.common.style.Style;
 import com.motiveschina.erp.domain.bulk.order.*;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationRepository;
 import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
+import com.motiveschina.erp.domain.shared.enums.IsCompleted;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -57,7 +58,7 @@ public class BulkOrderService {
         bulkOrder.setCurrency(dto.getCurrency());
         bulkOrder.setUnit(dto.getUnit());
         bulkOrder.setSizes(dto.getSizes());
-        bulkOrder.setColors(dto.getColors());
+        bulkOrder.setColor(dto.getColor());
         bulkOrder.setSeason(dto.getSeason());
         bulkOrder.setIncoterms(dto.getIncoterms());
         bulkOrder.setPaymentMethod(dto.getPaymentMethod());
@@ -67,17 +68,14 @@ public class BulkOrderService {
         if (bulkOrder.isNew()) {
             bulkOrder.setNo(ServiceUtils.nextNo(NoType.BULK_ORDER));
             bulkOrder.setStatus(BulkOrderStatus.DRAFT);
-            bulkOrder.setQuotationStatus(BulkOrderQuotationStatus.PENDING);
-            bulkOrder.setBudgetStatus(BulkOrderBudgetStatus.PENDING);
-            bulkOrder.setScheduleStatus(BulkOrderScheduleStatus.PENDING);
+            bulkOrder.setQuotationStatus(IsCompleted.PENDING);
+            bulkOrder.setBudgetStatus(IsCompleted.PENDING);
+            bulkOrder.setScheduleStatus(IsCompleted.PENDING);
             //复制订单时item同步(样品不同步)
             if (!dto.getItems().isEmpty()) {
                 for (BulkOrderItemDto dt : dto.getItems()) {
                     var item = bulkOrder.createNewItem();
                     item.setType(BulkOrderItemType.PRODUCT);
-                    item.setColor(dt.getColor());
-                    item.setColorEn(dt.getColorEn());
-                    item.setColorCode(dt.getColorCode());
                     item.setSize(dt.getSize());
                     item.setOriginalQuantity(dt.getOriginalQuantity());
                     item.setCuttingQuantity(dt.getCuttingQuantity());
@@ -141,9 +139,6 @@ public class BulkOrderService {
                 .orElseGet(bulkOrder::createNewItem);
 
             item.setType(BulkOrderItemType.PRODUCT);
-            item.setColor(dto.getColor());
-            item.setColorEn(dto.getColorEn());
-            item.setColorCode(dto.getColorCode());
             item.setSize(dto.getSize());
             item.setOriginalQuantity(dto.getOriginalQuantity());
             item.setCuttingQuantity(dto.getCuttingQuantity());
@@ -190,7 +185,6 @@ public class BulkOrderService {
             item.setName(dto.getName());
             item.setDeliveryTime(dto.getDeliveryTime());
             item.setRemark(dto.getRemark());
-            item.setColor(dto.getColor());
             item.setSize(dto.getSize());
             item.setOriginalQuantity(dto.getOriginalQuantity());
             item.setIsCharge(dto.getIsCharge() == null ? Boolean.FALSE : dto.getIsCharge());
@@ -230,7 +224,7 @@ public class BulkOrderService {
             return;
         }
 
-        if (bulkOrder.getScheduleStatus() != BulkOrderScheduleStatus.PENDING) {
+        if (bulkOrder.getScheduleStatus() != IsCompleted.PENDING) {
             log.info("订单已申请排产，订单明细变更后自动重新申请排产：{}", bulkOrder.getId());
             productionPlanManager.planFor(bulkOrder);
         }

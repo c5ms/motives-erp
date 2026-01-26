@@ -15,7 +15,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -69,28 +68,8 @@ public class ProductionScheduleService {
             .withProductionStartDate(dto.getProductionStartDate())
             .withFirstWeekCapacity(dto.getFirstWeekCapacity())
             .withSecondWeekCapacity(dto.getSecondWeekCapacity())
-            .withUnitPrice(dto.getUnitPrice(), dto.getCurrency());
-
-        if (dto.getItems() != null && !dto.getItems().isEmpty()) {
-            var items = new ArrayList<ProductionScheduleItem>();
-            for (var itemDto : dto.getItems()) {
-                var item = Optional.ofNullable(itemDto.getId())
-                    .flatMap(schedule::findItem)
-                    .orElseGet(schedule::createNewItem);
-                var planItemId = itemDto.getPlanItemId();
-                if (planItemId == null) {
-                    continue;
-                }
-                var planItemOpt = plan.findItem(planItemId);
-                if (planItemOpt.isEmpty()) {
-                    continue;
-                }
-                planItemOpt.ifPresent(item::forPlanItem);
-                item.withQuantity(itemDto.getQuantity());
-                items.add(item);
-            }
-            schedule.setItems(items);
-        }
+            .withUnitPrice(dto.getUnitPrice(), dto.getCurrency())
+            .withQuantity(dto.getQuantity());
         productionPlanManager.schedule(schedule);
         return schedule;
     }

@@ -13,30 +13,10 @@
           <app-dict-select v-model="scheduleEditor.data.currency" :dictionary="bizDictionary.Currency" :disabled="scheduleEditor.isEdit || !canSchedule" placeholder="请选择币种"/>
         </el-form-item>
         <el-form-item label="加工费单价" prop="unitPrice">
-          <el-input type="number" v-model="scheduleEditor.data.unitPrice" :controls="false" :disabled="scheduleEditor.isEdit || !canSchedule" :min="0" :precision="2" placeholder="请输入单价" style="width: 100%"/>
+          <el-input-number v-model="scheduleEditor.data.unitPrice" :controls="false" :disabled="scheduleEditor.isEdit || !canSchedule" :min="0" :precision="2" placeholder="请输入单价" style="width: 100%"/>
         </el-form-item>
-        <el-form-item v-if="scheduleEditor.data.items && scheduleEditor.data.items.length > 0" label="排产项目">
-          <el-table :data="scheduleEditor.data.items" border stripe>
-            <el-table-column align="center" class-name="font-semibold" label="#" prop="bulkOrderItem.id" width="100"/>
-            <el-table-column align="center" class-name="font-semibold" label="颜色" prop="bulkOrderItem.color" width="100"/>
-            <el-table-column align="right" class-name="text-gray-600" label="订单数量" prop="bulkOrderItem.totalQuantity" width="80"/>
-            <el-table-column align="right" class-name="text-blue-500" label="已排数量" prop="planItem.scheduled" width="80"/>
-            <el-table-column v-slot="{row}" align="right" class-name="text-orange-600 font-semibold" label="待排数量" width="80">
-              {{ (row.planItem?.demand || 0) - (row.planItem?.scheduled || 0) }}
-            </el-table-column>
-            <el-table-column align="left" label="排产数量" min-width="80" prop="quantity">
-              <template #header>
-                <div class="flex justify-between">
-                  <span>排产数量</span>
-                  <el-button :disabled="!canSchedule" :icon="UpSquare" :loading="scheduleEditor.isWriting" text @click="handleMaxSchedule">全量排产</el-button>
-                </div>
-              </template>
-              <template #default="{row}">
-                <el-input v-model.number="row.quantity" :disabled="!canSchedule" placeholder="请输入排产数量" type="number"/>
-              </template>
-            </el-table-column>
-          </el-table>
-          <production-schedule-item-stat-line v-if="scheduleEditor.data.items && scheduleEditor.data.items.length > 0" :currency="scheduleEditor.data.currency" :items="scheduleEditor.data.items" :unit-price="scheduleEditor.data.unitPrice"/>
+        <el-form-item :rules="[{required: true, message: '请输入排产数量', trigger: 'blur'}]" label="排产数量" prop="quantity">
+          <el-input-number v-model="scheduleEditor.data.quantity" :controls="false" :disabled="scheduleEditor.isEdit || !canSchedule" :min="0" :precision="0" placeholder="请输入排产数量" style="width: 100%"/>
         </el-form-item>
       </el-form>
       <div class="flex justify-end space-x-2 pt-4">
@@ -50,7 +30,7 @@
 
 <script lang="ts" setup>
 import {computed, useTemplateRef, watch} from "vue";
-import {Delete, Save, UpSquare} from "@icon-park/vue-next";
+import {Delete, Save} from "@icon-park/vue-next";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import type {FormInstance} from "element-plus";
 import FactorySelect from "@/application/view/support/select/FactorySelect.vue";
@@ -59,12 +39,9 @@ import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import ProductionScheduleService from "@/application/service/ProductionScheduleService.ts";
 import ProductionPlanService from "@/application/service/ProductionPlanService.ts";
 import type ProductionScheduleDto from "@/application/model/dto/ProductionScheduleDto.ts";
-import type ProductionScheduleItemDto from "@/application/model/dto/ProductionScheduleItemDto.ts";
 import type ProductionPlanDto from "@/application/model/dto/ProductionPlanDto.ts";
-import type ProductionPlanItemDto from "@/application/model/dto/ProductionPlanItemDto.ts";
 import productionScheduleApi from "@/application/api/productionScheduleApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import ProductionScheduleItemStatLine from "./ProductionScheduleItemStatLine.vue";
 
 const props = defineProps<{
   plan: ProductionPlanDto;
@@ -100,87 +77,7 @@ const handleClose = () => {
   scheduleEditor.close();
 };
 
-const handleMaxSchedule = () => {
-  if (!canSchedule.value) {
-    Notifier.messageWarning('生产计划已排产完成，不允许修改排产');
-    return;
-  }
-  scheduleEditor.data.items?.forEach((item: ProductionScheduleItemDto) => {
-    const pendingQty = (item.planItem?.demand || 0) - (item.planItem?.scheduled || 0);
-    if (!!item.id) {
-      item.quantity = (item.quantity || 0) + Math.max(0, pendingQty);
-    } else {
-      item.quantity = Math.max(0, pendingQty);
-    }
-  });
-  Notifier.messageSuccess('已自动填充待排数量');
-};
 
-const mergeItemsByColor = (items: ProductionScheduleItemDto[]): (ProductionScheduleItemDto & { _mergedColor?: string; _mergedPlanItems?: ProductionPlanItemDto[]; _mergedItems?: ProductionScheduleItemDto[] })[] => {
-  if (!items || items.length === 0) {
-    return [];
-  }
-
-  const colorMap = new Map<string, {
-    planItems: ProductionPlanItemDto[];
-    totalQuantity: number;
-    totalScheduled: number;
-    totalDemand: number;
-    totalPending: number;
-    totalScheduleQty: number;
-    bulkOrderItem: any;
-    firstItem: ProductionScheduleItemDto;
-  }>();
-
-  items.forEach((item: ProductionScheduleItemDto) => {
-    const color = item.bulkOrderItem?.color || '';
-    const planItem = item.planItem;
-    if (!planItem) return;
-
-    const pendingQty = (planItem.demand || 0) - (planItem.scheduled || 0);
-
-    if (colorMap.has(color)) {
-      const existing = colorMap.get(color)!;
-      existing.planItems.push(planItem);
-      existing.totalQuantity += (item.bulkOrderItem?.totalQuantity || 0);
-      existing.totalScheduled += (planItem.scheduled || 0);
-      existing.totalDemand += (planItem.demand || 0);
-      existing.totalPending += pendingQty;
-      existing.totalScheduleQty += (item.quantity || 0);
-    } else {
-      colorMap.set(color, {
-        planItems: [planItem],
-        totalQuantity: item.bulkOrderItem?.totalQuantity || 0,
-        totalScheduled: planItem.scheduled || 0,
-        totalDemand: planItem.demand || 0,
-        totalPending: pendingQty,
-        totalScheduleQty: item.quantity || 0,
-        bulkOrderItem: item.bulkOrderItem,
-        firstItem: item
-      });
-    }
-  });
-
-  return Array.from(colorMap.entries()).map(([color, data]) => ({
-    id: data.firstItem.id,
-    planItemId: data.planItems[0].id!,
-    bulkOrderItemId: data.planItems[0].bulkOrderItemId!,
-    bulkOrderItem: {
-      ...data.bulkOrderItem,
-      color: color,
-      totalQuantity: data.totalQuantity
-    },
-    planItem: {
-      ...data.planItems[0],
-      scheduled: data.totalScheduled,
-      demand: data.totalDemand
-    },
-    quantity: data.totalScheduleQty,
-    _mergedColor: color,
-    _mergedPlanItems: data.planItems,
-    _mergedItems: items.filter(item => item.bulkOrderItem?.color === color)
-  } as ProductionScheduleItemDto & { _mergedColor?: string; _mergedPlanItems?: ProductionPlanItemDto[]; _mergedItems?: ProductionScheduleItemDto[] }));
-};
 
 const handleSave = async () => {
   if (!scheduleFormRef.value) return;
@@ -190,152 +87,23 @@ const handleSave = async () => {
   }
   try {
     await scheduleFormRef.value.validate();
-    if (!scheduleEditor.data.items || scheduleEditor.data.items.length === 0) {
-      Notifier.messageWarning('没有可排产的项目');
-      return;
-    }
-    const hasQuantity = scheduleEditor.data.items.some(item => (item.quantity || 0) > 0);
-    if (!hasQuantity) {
-      Notifier.messageWarning('请至少设置一条排产数量大于0的明细');
-      return;
-    }
     if (!props.plan?.id) {
       Notifier.messageError('生产计划ID不存在');
       return;
     }
-
-    const itemsToSave: ProductionScheduleItemDto[] = [];
-    scheduleEditor.data.items?.forEach((item: ProductionScheduleItemDto & { _mergedColor?: string; _mergedPlanItems?: ProductionPlanItemDto[]; _mergedItems?: ProductionScheduleItemDto[] }) => {
-      if ((item.quantity || 0) <= 0) {
-        return;
-      }
-
-      if (item._mergedItems && item._mergedItems.length > 0) {
-        if (item._mergedItems.length === 1) {
-          const originalItem = item._mergedItems[0];
-          itemsToSave.push({
-            id: originalItem.id,
-            planItemId: originalItem.planItemId,
-            bulkOrderItemId: originalItem.bulkOrderItemId,
-            bulkOrderItem: originalItem.bulkOrderItem,
-            planItem: originalItem.planItem,
-            quantity: item.quantity || 0
-          } as ProductionScheduleItemDto);
-        } else if (item._mergedPlanItems && item._mergedPlanItems.length > 1) {
-          const originalTotalQty = item._mergedItems.reduce((sum, oi) => sum + (oi.quantity || 0), 0);
-          const currentTotalQty = item.quantity || 0;
-          const isQuantityUnchanged = originalTotalQty === currentTotalQty;
-          const allOriginalItemsExist = item._mergedPlanItems.every(pi => item._mergedItems!.some(oi => oi.planItemId === pi.id));
-
-          if (isQuantityUnchanged && allOriginalItemsExist && scheduleEditor.isEdit) {
-            item._mergedItems.forEach(originalItem => {
-              itemsToSave.push({
-                id: originalItem.id,
-                planItemId: originalItem.planItemId,
-                bulkOrderItemId: originalItem.bulkOrderItemId,
-                bulkOrderItem: originalItem.bulkOrderItem,
-                planItem: originalItem.planItem,
-                quantity: originalItem.quantity || 0
-              } as ProductionScheduleItemDto);
-            });
-          } else {
-            const totalPending = item._mergedPlanItems.reduce((sum, pi) => sum + Math.max(0, (pi.demand || 0) - (pi.scheduled || 0)), 0);
-            if (totalPending > 0) {
-              let remainingQty = item.quantity || 0;
-              item._mergedPlanItems.forEach((planItem: ProductionPlanItemDto, index: number) => {
-                const planItemPending = Math.max(0, (planItem.demand || 0) - (planItem.scheduled || 0));
-                if (planItemPending > 0 && remainingQty > 0) {
-                  const ratio = planItemPending / totalPending;
-                  const allocatedQty = index === item._mergedPlanItems!.length - 1
-                    ? remainingQty
-                    : Math.floor((item.quantity || 0) * ratio);
-                  const originalItem = item._mergedItems!.find(oi => oi.planItemId === planItem.id);
-                  if (originalItem) {
-                    itemsToSave.push({
-                      id: originalItem.id,
-                      planItemId: originalItem.planItemId,
-                      bulkOrderItemId: originalItem.bulkOrderItemId,
-                      bulkOrderItem: originalItem.bulkOrderItem,
-                      planItem: originalItem.planItem,
-                      quantity: allocatedQty
-                    } as ProductionScheduleItemDto);
-                    remainingQty -= allocatedQty;
-                  } else if (allocatedQty > 0) {
-                    itemsToSave.push({
-                      planItemId: planItem.id,
-                      bulkOrderItemId: planItem.bulkOrderItemId,
-                      bulkOrderItem: planItem.bulkOrderItem,
-                      planItem: planItem,
-                      quantity: allocatedQty
-                    } as ProductionScheduleItemDto);
-                    remainingQty -= allocatedQty;
-                  }
-                }
-              });
-            }
-          }
-        }
-      } else if (item._mergedPlanItems && item._mergedPlanItems.length > 1) {
-        const totalPending = item._mergedPlanItems.reduce((sum, pi) => sum + Math.max(0, (pi.demand || 0) - (pi.scheduled || 0)), 0);
-        if (totalPending > 0) {
-          let remainingQty = item.quantity || 0;
-          item._mergedPlanItems.forEach((planItem: ProductionPlanItemDto, index: number) => {
-            const planItemPending = Math.max(0, (planItem.demand || 0) - (planItem.scheduled || 0));
-            if (planItemPending > 0 && remainingQty > 0) {
-              const ratio = planItemPending / totalPending;
-              const allocatedQty = index === item._mergedPlanItems!.length - 1
-                ? remainingQty
-                : Math.floor((item.quantity || 0) * ratio);
-              if (allocatedQty > 0) {
-                itemsToSave.push({
-                  planItemId: planItem.id,
-                  bulkOrderItemId: planItem.bulkOrderItemId,
-                  bulkOrderItem: planItem.bulkOrderItem,
-                  planItem: planItem,
-                  quantity: allocatedQty
-                } as ProductionScheduleItemDto);
-                remainingQty -= allocatedQty;
-              }
-            }
-          });
-        } else {
-          itemsToSave.push({
-            planItemId: item.planItemId,
-            bulkOrderItemId: item.bulkOrderItemId,
-            bulkOrderItem: item.bulkOrderItem,
-            planItem: item.planItem,
-            quantity: item.quantity
-          } as ProductionScheduleItemDto);
-        }
-      } else {
-        itemsToSave.push({
-          id: item.id,
-          planItemId: item.planItemId,
-          bulkOrderItemId: item.bulkOrderItemId,
-          bulkOrderItem: item.bulkOrderItem,
-          planItem: item.planItem,
-          quantity: item.quantity
-        } as ProductionScheduleItemDto);
-      }
-    });
+    if (!scheduleEditor.data.quantity || scheduleEditor.data.quantity <= 0) {
+      Notifier.messageWarning('请输入排产数量');
+      return;
+    }
 
     const scheduleDataToSave = {
       ...scheduleEditor.data,
-      items: itemsToSave
     };
 
     scheduleEditor.startWriting();
     const saved = await productionScheduleApi.saveSchedule(props.plan.id, scheduleDataToSave);
     if (saved) {
-      if (saved.items && saved.items.length > 0) {
-        const mergedItems = mergeItemsByColor(saved.items);
-        scheduleEditor.edit({
-          ...saved,
-          items: mergedItems
-        });
-      } else {
-        scheduleEditor.merge(saved);
-      }
+      scheduleEditor.merge(saved);
     }
     Notifier.messageSuccess(scheduleEditor.isEdit ? '排产记录已更新' : '排产记录已创建');
     handleClose();
@@ -361,75 +129,21 @@ const handleDelete = async () => {
 };
 
 const openNew = () => {
-  const colorMap = new Map<string, {
-    planItems: ProductionPlanItemDto[];
-    totalQuantity: number;
-    totalScheduled: number;
-    totalDemand: number;
-    totalPending: number;
-    bulkOrderItem: any;
-  }>();
-
-  props.plan.items?.forEach((planItem: ProductionPlanItemDto) => {
-    const color = planItem.bulkOrderItem?.color || '';
-    const pendingQty = (planItem.demand || 0) - (planItem.scheduled || 0);
-
-    if (colorMap.has(color)) {
-      const existing = colorMap.get(color)!;
-      existing.planItems.push(planItem);
-      existing.totalQuantity += (planItem.bulkOrderItem?.totalQuantity || 0);
-      existing.totalScheduled += (planItem.scheduled || 0);
-      existing.totalDemand += (planItem.demand || 0);
-      existing.totalPending += pendingQty;
-    } else {
-      colorMap.set(color, {
-        planItems: [planItem],
-        totalQuantity: planItem.bulkOrderItem?.totalQuantity || 0,
-        totalScheduled: planItem.scheduled || 0,
-        totalDemand: planItem.demand || 0,
-        totalPending: pendingQty,
-        bulkOrderItem: planItem.bulkOrderItem
-      });
-    }
-  });
-
-  const items = Array.from(colorMap.entries()).map(([color, data]) => ({
-    planItemId: data.planItems[0].id!,
-    bulkOrderItemId: data.planItems[0].bulkOrderItemId!,
-    bulkOrderItem: {
-      ...data.bulkOrderItem,
-      color: color,
-      totalQuantity: data.totalQuantity
-    },
-    planItem: {
-      ...data.planItems[0],
-      scheduled: data.totalScheduled,
-      demand: data.totalDemand
-    },
-    quantity: data.totalPending,
-    _mergedColor: color,
-    _mergedPlanItems: data.planItems
-  } as ProductionScheduleItemDto & { _mergedColor?: string; _mergedPlanItems?: ProductionPlanItemDto[] }));
+  const totalDemand = props.plan.demand || 0;
+  const totalScheduled = props.plan.scheduled || 0;
+  const pendingQty = Math.max(0, totalDemand - totalScheduled);
 
   scheduleEditor.edit({
     factoryId: undefined,
     currency: undefined,
     unitPrice: undefined,
-    items: items
+    quantity: pendingQty,
   } as ProductionScheduleDto);
   visible.value = true;
 };
 
 const openEdit = (schedule: ProductionScheduleDto) => {
-  if (schedule.items && schedule.items.length > 0) {
-    const mergedItems = mergeItemsByColor(schedule.items);
-    scheduleEditor.edit({
-      ...schedule,
-      items: mergedItems
-    });
-  } else {
-    scheduleEditor.edit(schedule);
-  }
+  scheduleEditor.edit(schedule);
   visible.value = true;
 };
 

@@ -3,13 +3,11 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.query.MaterialPlanQuery;
 import com.motiveschina.erp.application.service.manager.MaterialPlanManager;
 import com.motiveschina.erp.domain.common.partner.Factory;
+import com.motiveschina.erp.domain.production.plan.ProductionSchedule;
+import com.motiveschina.erp.domain.production.plan.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.purchase.plan.MaterialPlan;
 import com.motiveschina.erp.domain.purchase.plan.MaterialPlanFilter;
-import com.motiveschina.erp.domain.purchase.plan.MaterialPlanItem;
 import com.motiveschina.erp.domain.purchase.plan.MaterialPlanRepository;
-import com.motiveschina.erp.domain.production.plan.ProductionSchedule;
-import com.motiveschina.erp.domain.production.plan.ProductionScheduleItem;
-import com.motiveschina.erp.domain.production.plan.ProductionScheduleRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -63,17 +61,7 @@ public class MaterialPlanService {
         var schedules = productionScheduleRepository.findByBulkOrderId(plan.getBulkOrderId());
 
         // todo 判断下，是否需要根据工厂自动计算采购数量
-        for (ProductionSchedule schedule : schedules) {
-            for (ProductionScheduleItem scheduleItem : schedule.getItems()) {
-                for (MaterialPlanItem planItem : plan.getItems()) {
-                    if (planItem.getBulkOrderItemId().equals(scheduleItem.getBulkOrderItemId())) {
-                        System.out.println(schedule.getFactory().getName());
-                        System.out.println(scheduleItem.getBulkOrderItemId());
-                        System.out.println(planItem.getDemandQty());
-                    }
-                }
-            }
-        }
+        // 注意：已移除 ProductionScheduleItem，如需按订单明细计算，请直接从订单获取明细
 
         return schedules.stream()
             .map(ProductionSchedule::getFactory)

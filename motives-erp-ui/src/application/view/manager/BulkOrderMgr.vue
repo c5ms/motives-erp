@@ -15,7 +15,7 @@
         <app-grid-params-field label="状态">
           <app-dict-select v-model="bulkOrderGridParams.query.status" :dictionary="SysDictionary.BulkOrderStatus" clearable placeholder="全部"/>
         </app-grid-params-field>
-        <app-grid-params-field label="客户订单">
+        <app-grid-params-field label="客户订单号">
           <el-input v-model="bulkOrderGridParams.query.customerOrderNo" clearable placeholder="请输入客户订单号"/>
         </app-grid-params-field>
       </template>
@@ -33,9 +33,9 @@
         <el-table :data="bulkOrderGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="订单编号" prop="no" width="120" :formatter="appGridFormatter.link(handleOpenBulkOrder)"/>
           <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.BulkOrderStatus)"/>
-          <el-table-column label="报价" prop="quotationStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.BulkOrderQuotationStatus)"/>
-          <el-table-column label="预算" prop="budgetStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.BulkOrderBudgetStatus)"/>
-          <el-table-column label="生产" prop="scheduleStatus" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.BulkOrderScheduleStatus)"/>
+          <el-table-column label="报价" prop="quotationStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.IsCompleted)"/>
+          <el-table-column label="预算" prop="budgetStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.IsCompleted)"/>
+          <el-table-column label="生产" prop="scheduleStatus" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.IsCompleted)"/>
           <el-table-column label="客户" prop="customer.shortName" width="120"/>
           <el-table-column label="客户单号" prop="customerOrderNo" v-slot="{row}" width="140">
             <span>{{ row.customerOrderNo + '' + (row.customerOrderItemNo ? '-' + row.customerOrderItemNo : '') }} </span>
@@ -64,8 +64,8 @@
             <span v-else class="text-gray-400">-</span>
           </el-table-column>
           <el-table-column label="款描" prop="styleDescription"/>
-          <el-table-column label="颜色" prop="colors" :formatter="appGridFormatter.array()"/>
-          <el-table-column label="物料清单" prop="bulkPlan.no" width="120" v-slot="{row}">
+          <el-table-column label="颜色" prop="color"/>
+          <el-table-column label="计划" prop="bulkPlan.no" width="120" v-slot="{row}">
             <bulk-bom-link v-if="row.bulkPlan?.id && row.bulkPlan?.no" :id="row.bulkPlan.id" :display="row.bulkPlan.no"/>
           </el-table-column>
           <el-table-column label="预算" prop="bulkBudget.no" width="120" v-slot="{row}">
@@ -161,7 +161,6 @@ import BulkOrderService from "@/application/service/BulkOrderService.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import BulkOrderEdit from "@/application/view/domain/bulk/BulkOrderEdit.vue";
-import BulkBomLink from "@/application/view/support/link/BulkBomLink.vue";
 import BulkBudgetLink from "@/application/view/support/link/BulkBudgetLink.vue";
 import TechnicManualLink from "@/application/view/support/link/TechnicManualLink.vue";
 import {get} from "@vueuse/core";
@@ -169,6 +168,7 @@ import BulkOrderStatus from "@/application/model/enums/BulkOrderStatus.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import Utils from "@/framework/util/Utils.ts";
+import BulkBomLink from "@/application/view/support/link/BulkBomLink.vue";
 
 const bulkOrderCreateForm = useTemplateRef<FormInstance>("bulkOrderCreateForm");
 const bulkOrderCreator = useDataEditor<BulkOrderDto>();

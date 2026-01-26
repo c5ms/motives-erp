@@ -23,7 +23,7 @@ public class BulkOrderItem extends AbstractDomainRoot {
      * 订单主信息
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "sales_order_id", nullable = false)
+    @JoinColumn(name = "bulk_order_id", nullable = false)
     private BulkOrder bulkOrder;
 
     /**
@@ -32,24 +32,6 @@ public class BulkOrderItem extends AbstractDomainRoot {
     @Enumerated(EnumType.STRING)
     @Column(name = "type",  length = 20)
     private BulkOrderItemType type;
-
-    /**
-     *  颜色
-     */
-    @Column (name = "color",  length = 50)
-    private String color;
-
-    /**
-     * 外文颜色
-     */
-    @Column (name = "color_en", length = 50)
-    private String colorEn;
-
-    /**
-     * 色号
-     */
-    @Column (name = "color_code",length = 50)
-    private String colorCode;
 
     /**
      * 尺码

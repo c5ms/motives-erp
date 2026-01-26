@@ -1,0 +1,50 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+autonumber
+autoactivate on
+
+actor       工艺员
+actor       采购员
+participant   物料清单
+participant   物料档案
+participant   物料价格
+participant   采购大表
+participant   采购合同
+actor       管理员
+
+
+
+
+== 未来逻辑 ==
+
+采购员 -> 物料档案: 登记物料
+    物料档案 -> 管理员: 审核物料
+    return
+return
+
+工艺员 -> 物料清单: 设计BOM
+    物料清单 -> 采购大表 : 生成采购大表
+    return
+return
+
+
+采购员 -> 物料价格: 登记价格
+    物料价格 -> 管理员: 审核价格
+    return
+return
+
+
+采购员 -> 采购合同: 制作采购合同
+    采购合同 -> 管理员: 审核合同
+    return
+return
+
+
+note over 采购员, 管理员
+- 由物料清单直接确定采购的物料
+- 采购员可调整采购其他物料
+- 采购员通过采购计划直接生成合同
+end note
+
+@enduml

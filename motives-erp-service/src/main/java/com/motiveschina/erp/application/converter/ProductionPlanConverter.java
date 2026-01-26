@@ -2,20 +2,14 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.ProductionPlanDto;
-import com.motiveschina.erp.application.model.dto.ProductionPlanItemDto;
-import com.motiveschina.erp.application.model.vo.ProductionPlanItemVo;
 import com.motiveschina.erp.domain.production.plan.ProductionPlan;
-import com.motiveschina.erp.domain.production.plan.ProductionPlanItem;
 import com.motiveschina.erp.domain.production.plan.ProductionPlanRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collections;
-import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Component
@@ -54,47 +48,6 @@ public class ProductionPlanConverter {
             .scheduled(plan.getQuantity() != null ? plan.getQuantity().getScheduled() : null)
             .produced(plan.getQuantity() != null ? plan.getQuantity().getProduced() : null)
             .totalAmount(plan.getTotalAmount())
-            .items(toItemDtos(plan.getItems()))
-            .build();
-    }
-
-    private List<ProductionPlanItemDto> toItemDtos(List<ProductionPlanItem> items) {
-        if (items == null || items.isEmpty()) {
-            return Collections.emptyList();
-        }
-        return items.stream()
-            .map(this::toItemDto)
-            .collect(Collectors.toList());
-    }
-
-    public ProductionPlanItemDto toItemDto(ProductionPlanItem item) {
-        if (item == null) {
-            return null;
-        }
-        var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
-        return ProductionPlanItemDto.builder()
-            .id(item.getId())
-            .planId(item.getPlan() != null ? item.getPlan().getId() : null)
-            .type(item.getType())
-            .bulkOrderItemId(item.getBulkOrderItemId())
-            .bulkOrderItem(bulkOrderConverter.toItemVo(item.getBulkOrderItemId()).orElse(null))
-            .demand(item.getQuantity() != null ? item.getQuantity().getDemand() : null)
-            .scheduled(item.getQuantity() != null ? item.getQuantity().getScheduled() : null)
-            .produced(item.getQuantity() != null ? item.getQuantity().getProduced() : null)
-            .build();
-    }
-
-    public ProductionPlanItemVo toPlanItemVo(ProductionPlanItem item) {
-        if (item == null) {
-            return null;
-        }
-        return ProductionPlanItemVo.builder()
-            .id(item.getId())
-            .type(item.getType())
-            .bulkOrderItemId(item.getBulkOrderItemId())
-            .demand(item.getQuantity() != null ? item.getQuantity().getDemand() : null)
-            .scheduled(item.getQuantity() != null ? item.getQuantity().getScheduled() : null)
-            .produced(item.getQuantity() != null ? item.getQuantity().getProduced() : null)
             .build();
     }
 }

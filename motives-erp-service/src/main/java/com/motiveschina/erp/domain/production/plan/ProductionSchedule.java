@@ -11,10 +11,6 @@ import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
 
 
 @Entity
@@ -60,12 +56,6 @@ public class ProductionSchedule {
      */
     @Column(name = "schedule_qty",  precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private Integer quantity = 0;
-
-    /**
-     * 排产明细
-     */
-    @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<ProductionScheduleItem> items = new ArrayList<>();
 
     /**
      * 交期
@@ -174,29 +164,8 @@ public class ProductionSchedule {
         schedule.bulkOrderId = plan.getBulkOrderId();
         schedule.customer = plan.getCustomer();
         schedule.factory = factory;
-        schedule.setItems(new ArrayList<>());
+        schedule.quantity = 0;
         return schedule;
-    }
-
-    public ProductionSchedule setItems(List<ProductionScheduleItem> items) {
-        this.items.clear();
-        this.items.addAll(items);
-        this.items.forEach(item -> item.setSchedule(this));
-        this.tidy();
-        return this;
-    }
-
-    public Optional<ProductionScheduleItem> findItem(Long itemId) {
-        return this.items.stream()
-            .filter(item -> Objects.equals(item.getId(), itemId))
-            .findFirst();
-    }
-
-    public ProductionScheduleItem createNewItem() {
-        var item = new ProductionScheduleItem();
-        item.setSchedule(this);
-        this.items.add(item);
-        return item;
     }
 
     public ProductionSchedule withPlan(ProductionPlan plan) {
@@ -280,11 +249,14 @@ public class ProductionSchedule {
         return this;
     }
 
+    public ProductionSchedule withQuantity(Integer quantity) {
+        this.quantity = quantity != null ? quantity : 0;
+        this.tidy();
+        return this;
+    }
+
     private void tidy() {
-        this.quantity = this.items.stream()
-            .mapToInt(ProductionScheduleItem::getQuantity)
-            .sum();
-        if (this.unitPrice == null || this.quantity == 0) {
+        if (this.unitPrice == null || this.quantity == null || this.quantity == 0) {
             this.totalAmount = BigDecimal.ZERO;
             return;
         }

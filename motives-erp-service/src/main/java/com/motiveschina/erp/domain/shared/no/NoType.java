@@ -13,6 +13,7 @@ public enum NoType {
     BULK_QUOTATION("BJD", "大货报价单"),
     BULK_BOM("BOM", "物料清单"),
     BULK_BUDGET("YS", "大货预算"),
+    BULK_SHIPMENT("CY", "大货出运"),
 
     PURCHASE_CONTRACT("CGHT", "采购合同"),
     MATERIAL_PREPARATION("BL", "备料单"),

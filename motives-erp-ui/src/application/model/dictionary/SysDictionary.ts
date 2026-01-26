@@ -11,12 +11,10 @@ import MaterialSource from "@/application/model/enums/MaterialSource.ts";
 import SupplierType from "@/application/model/enums/SupplierType.ts";
 import ClauseType from "@/application/model/enums/ClauseType.ts";
 import BulkBomStatus from "@/application/model/enums/BulkBomStatus.ts";
-import BulkOrderBudgetStatus from "@/application/model/enums/BulkOrderBudgetStatus.ts";
-import BulkOrderQuotationStatus from "@/application/model/enums/BulkOrderQuotationStatus.ts";
 import BulkMaterialStatus from "@/application/model/enums/BulkMaterialStatus.ts";
+import IsCompleted from "@/application/model/enums/IsCompleted.ts";
 import BulkMaterialAcquireType from "@/application/model/enums/BulkMaterialAcquireType.ts";
 import BulkMaterialProgress from "@/application/model/enums/BulkMaterialProgress.ts";
-import BulkOrderScheduleStatus from "@/application/model/enums/BulkOrderScheduleStatus.ts";
 import ProductionPlanStatus from "@/application/model/enums/ProductionPlanStatus.ts";
 import ProductionPlanType from "@/application/model/enums/ProductionPlanType.ts";
 import ProductionRequirementType from "@/application/model/enums/ProductionRequirementType.ts";
@@ -52,6 +50,7 @@ import TechnicManualStatus from "@/application/model/enums/TechnicManualStatus.t
 
 export default {
   BizDictStatus: Dictionary.fromObject(BizDictStatus),
+  IsCompleted: Dictionary.fromObject(IsCompleted),
   BulkOrderStatus: Dictionary.fromObject(BulkOrderStatus),
   SupplierType: Dictionary.fromObject(SupplierType),
   PartnerStatus: Dictionary.fromObject(PartnerStatus),
@@ -68,9 +67,6 @@ export default {
   MaterialScheduleStatus: Dictionary.fromObject(MaterialScheduleStatus),
   MaterialStatus: Dictionary.fromObject(MaterialStatus),
   MaterialSource: Dictionary.fromObject(MaterialSource),
-  BulkOrderBudgetStatus: Dictionary.fromObject(BulkOrderBudgetStatus),
-  BulkOrderQuotationStatus: Dictionary.fromObject(BulkOrderQuotationStatus),
-  BulkOrderScheduleStatus: Dictionary.fromObject(BulkOrderScheduleStatus),
   BulkMaterialStatus: Dictionary.fromObject(BulkMaterialStatus),
   BulkMaterialAcquireType: Dictionary.fromObject(BulkMaterialAcquireType),
   BulkMaterialProgress: Dictionary.fromObject(BulkMaterialProgress),

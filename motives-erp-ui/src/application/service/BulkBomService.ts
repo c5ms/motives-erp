@@ -1,6 +1,6 @@
 import type BulkBomDto from "@/application/model/dto/BulkBomDto.ts";
 import SalesOrderPlanStatus from "@/application/model/enums/BulkBomStatus.ts";
-import SalesOrderBudgetStatus from "@/application/model/enums/BulkOrderBudgetStatus.ts";
+import IsCompleted from "@/application/model/enums/IsCompleted.ts";
 import type BulkOrderDto from "@/application/model/dto/BulkOrderDto.ts";
 import {allTrue, isExisting, isStatusEqual, not} from "@/framework/util/Checks.ts";
 
@@ -47,7 +47,7 @@ function canEditBudget(order: BulkOrderDto, plan?: BulkBomDto) {
   if (plan && isClosed(plan)) {
     return false;
   }
-  return not(isStatusEqual(order.budgetStatus, SalesOrderBudgetStatus.COMPLETED));
+  return not(isStatusEqual(order.budgetStatus, IsCompleted.COMPLETED.name));
 }
 
 export default {

@@ -23,7 +23,7 @@
       <el-table-column v-slot="{row}" align="right" label="单价" prop="unitPrice" width="80">
         <span v-if="row.unitPrice">{{ Utils.formatter.money(row.unitPrice, {currency: row.currency}) }}</span>
       </el-table-column>
-      <el-table-column :formatter="appGridFormatter.array()" label="颜色" prop="colors"/>
+      <el-table-column label="颜色" prop="color"/>
       <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="交期" prop="deliveryDate" width="100"/>
       <el-table-column label="备注" min-width="200" prop="remark"/>
       <el-table-column align="center" fixed="right" label="操作" width="100">
@@ -52,7 +52,7 @@
         </el-table-column>
         <el-table-column label="款号" prop="styleNo" width="100"/>
         <el-table-column label="品名" prop="productName" width="100"/>
-        <el-table-column :formatter="appGridFormatter.array()" label="颜色" prop="colors" width="150"/>
+        <el-table-column label="颜色" prop="color" width="150"/>
         <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkOrderStatus)" label="状态" prop="status" width="80"/>
         <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="交期" prop="deliveryDate" width="100"/>
         <el-table-column :formatter="appGridFormatter.number()" align="right" label="件数" prop="totalQuantity" width="60"/>

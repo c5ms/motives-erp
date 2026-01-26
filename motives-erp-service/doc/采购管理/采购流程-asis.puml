@@ -1,0 +1,48 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+autonumber
+autoactivate on
+
+actor       工艺员
+actor       采购员
+participant   物料清单
+participant   物料档案
+participant   物料价格
+participant   采购大表
+participant   采购合同
+actor       管理员
+
+
+== 现有逻辑 ==
+
+
+工艺员 -> 物料清单: 设计BOM
+    物料清单 -> 采购大表 : 生成采购大表
+    return
+return
+
+
+采购员 -> 物料档案: 登记物料及价格
+    物料档案 -> 管理员: 审核物料
+    return
+return
+
+采购员 -> 采购大表: 确定采购物料
+return
+
+
+采购员 -> 采购合同: 制作采购合同
+    采购合同 -> 管理员: 审核合同
+    return
+return
+
+
+note over 采购员, 管理员
+- 四部/五部在做物料清单的时候直接确定采购的物料
+- 三部的采购员在采购的时候确定最终采购的物料
+- 采购员通过采购合同完成采购计划
+- 前期款式开发的时候的物料信息登记到哪里去了？
+end note
+
+@enduml
