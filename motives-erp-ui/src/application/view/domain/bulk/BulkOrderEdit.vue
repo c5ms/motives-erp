@@ -88,13 +88,14 @@
                 <el-input v-if="bulkOrderDetail.isEditing" v-model.trim="bulkOrderDetail.data.mainFabric" clearable maxlength="200"/>
                 <span v-if="!bulkOrderDetail.isEditing">{{ bulkOrderDetail.data.mainFabric || '-' }}</span>
               </el-form-item>
+              <el-form-item class="col-span-1" :rules="[{required: true, message: '成衣颜色必填'}]" label="成衣颜色" prop="color">
+                <el-input v-if="bulkOrderDetail.isEditing" v-model.trim="bulkOrderDetail.data.color" clearable maxlength="100" placeholder="请输入颜色"/>
+                <span v-if="!bulkOrderDetail.isEditing">{{ bulkOrderDetail.data.color || '-' }}</span>
+              </el-form-item>
               <el-form-item class="col-span-2" label="交货地址" prop="deliveryAddress">
                 <el-input v-if="bulkOrderDetail.isEditing" v-model.trim="bulkOrderDetail.data.deliveryAddress" clearable maxlength="500"/>
                 <span v-if="!bulkOrderDetail.isEditing">{{ bulkOrderDetail.data.deliveryAddress || '-' }}</span>
               </el-form-item>
-              <el-form-item class="col-span-1" :rules="[{required: true, message: '成衣颜色必填'}]" label="成衣颜色" prop="color">
-                <el-input v-if="bulkOrderDetail.isEditing" v-model.trim="bulkOrderDetail.data.color" clearable maxlength="100" placeholder="请输入颜色"/>
-                <span v-if="!bulkOrderDetail.isEditing">{{ bulkOrderDetail.data.color || '-' }}</span>
               <el-form-item class="col-span-2" label="成衣尺码">
                 <div class="flex flex-wrap gap-1">
                   <app-tag v-for="(size, index) in bulkOrderDetail.data!.sizes" :key="index">{{ size }}</app-tag>
@@ -112,8 +113,6 @@
                 <el-input v-if="bulkOrderDetail.isEditing" v-model.trim="bulkOrderDetail.data.remark" :rows="2" maxlength="500" show-word-limit type="textarea"/>
                 <span v-if="!bulkOrderDetail.isEditing">{{ bulkOrderDetail.data.remark || '-' }}</span>
               </el-form-item>
-
-
               <el-form-item class="col-span-4" label="订单状态">
                 <div class="flex gap-3 items-center ">
                   <div class="flex items-center gap-1.5">

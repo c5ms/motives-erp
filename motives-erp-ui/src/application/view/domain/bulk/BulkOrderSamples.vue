@@ -22,9 +22,6 @@
                           value-format="YYYY-MM-DD"/>
           <span v-else>{{ row.item.deliveryTime }}</span>
         </el-table-column>
-        <el-table-column v-slot="{row}" header-align="center" label="颜色" prop="item.color" width="150">
-          <rich-cell-editor v-model="row.item.color" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="markChanged(row)"/>
-        </el-table-column>
         <el-table-column v-slot="{row}" header-align="center" label="尺码" prop="item.size" width="150">
           <rich-cell-editor v-model="row.item.size" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="markChanged(row)"/>
         </el-table-column>
