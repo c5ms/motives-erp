@@ -164,7 +164,7 @@ const loadAvailablePrices = async (materialId: number) => {
 const formatPriceLabel = (price: MaterialPriceDto) => {
   const parts: string[] = [];
   if (price.price != null) {
-    parts.push(utils.formatter.money(price.price, {currency: price.material?.purchaseCurrency}));
+    parts.push(`${price.price}`);
   }
   if (price.customer) {
     parts.push(`客户: ${price.customer.name}`);

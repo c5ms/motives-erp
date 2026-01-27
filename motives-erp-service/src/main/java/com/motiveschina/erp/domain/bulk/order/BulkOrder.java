@@ -157,8 +157,8 @@ public class BulkOrder extends AbstractDomainRoot {
     /**
      * 预算ID
      */
-    @Column(name = "bulk_budget_id")
-    private Long bulkBudgetId;
+    @Column(name = "budget_id")
+    private Long budgetId;
 
     /**
      * 预算成本
@@ -183,14 +183,14 @@ public class BulkOrder extends AbstractDomainRoot {
     /**
      * 大货物料清单ID
      */
-    @Column(name = "bulk_plan_id")
-    private Long bulkPlanId;
+    @Column(name = "bom_id")
+    private Long bomId;
 
     /**
      * 工艺书ID
      */
-    @Column(name = "technic_manual_id")
-    private Long technicManualId;
+    @Column(name = "technic_id")
+    private Long technicId;
 
     /**
      * 品名

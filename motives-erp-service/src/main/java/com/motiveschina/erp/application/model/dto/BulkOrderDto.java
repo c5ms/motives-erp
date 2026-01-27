@@ -108,22 +108,22 @@ public class BulkOrderDto {
     private QuotationItemVo quotation;
 
     @Schema(description = "大货规划ID")
-    private Long bulkPlanId;
+    private Long bomId;
 
     @Schema(description = "大货物料清单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private BulkBomVo bulkPlan;
+    private BulkBomVo bom;
 
     @Schema(description = "大货预算ID")
-    private Long bulkBudgetId;
+    private Long budgetId;
 
     @Schema(description = "大货预算信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private BulkBudgetVo bulkBudget;
+    private BulkBudgetVo budget;
 
     @Schema(description = "工艺书ID")
-    private Long technicManualId;
+    private Long technicId;
 
     @Schema(description = "工艺书信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private TechnicManualVo technicManual;
+    private TechnicManualVo technic;
 
     @Size(max = 50, message = "品名长度不能超过50个字符")
     @Schema(description = "品名")

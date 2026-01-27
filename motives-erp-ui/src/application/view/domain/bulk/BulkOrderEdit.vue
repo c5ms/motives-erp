@@ -33,7 +33,7 @@
                 </div>
               </el-form-item>
               <el-form-item label="物料清单" prop="bulkPlanId">
-                <bulk-bom-link v-if="bulkOrderDetail.data.bulkPlan?.id && bulkOrderDetail.data.bulkPlan?.no" :id="bulkOrderDetail.data.bulkPlan.id" :no="bulkOrderDetail.data.bulkPlan.no"/>
+                <bulk-bom-link v-if="bulkOrderDetail.data.bom?.id && bulkOrderDetail.data.bom?.no" :id="bulkOrderDetail.data.bom.id" :no="bulkOrderDetail.data.bom.no"/>
                 <span v-else>-</span>
               </el-form-item>
               <el-form-item :rules="[{required: true, message: '订单款号必填'}]" label="订单款号" prop="styleNo">

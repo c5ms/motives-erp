@@ -3,6 +3,7 @@ package com.motiveschina.erp.framework.file;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -108,7 +109,7 @@ public class LocalFileStore implements FileStore {
 	public InputStream load(Path path) throws IOException {
 		Path targetPath = resolvePath(path);
 		if (!Files.exists(targetPath)) {
-			return null;
+			return new ByteArrayInputStream(new byte[0]);
 		}
 		return Files.newInputStream(targetPath);
 	}

@@ -4,10 +4,7 @@ import com.motiveschina.erp.application.model.command.BudgetSaveCommand;
 import com.motiveschina.erp.application.model.dto.BulkBudgetDto;
 import com.motiveschina.erp.application.model.dto.BulkBudgetMaterialDto;
 import com.motiveschina.erp.application.model.query.BulkBudgetQuery;
-import com.motiveschina.erp.application.service.manager.MaterialPlanManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
-import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
 import com.motiveschina.erp.domain.bulk.budget.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
@@ -123,7 +120,7 @@ public class BulkBudgetService {
             .toList();
         for (BulkOrder order : addedOrders) {
             if (!existingOrderIds.contains(order.getId())) {
-                order.setBulkBudgetId(budgetId);
+                order.setBudgetId(budgetId);
                 order.setBudgetStatus(IsCompleted.ONGOING);
                 bulkOrderRepository.save(order);
 
@@ -144,7 +141,7 @@ public class BulkBudgetService {
         for (BulkBudgetItem item : items) {
             if (orderIds.contains(item.getBulkOrder().getId())) {
                 var order = item.getBulkOrder();
-                order.setBulkBudgetId(null);
+                order.setBudgetId(null);
                 order.setBudgetStatus(IsCompleted.PENDING);
                 bulkOrderRepository.save(order);
                 bulkBudgetItemRepository.delete(item);
@@ -158,7 +155,7 @@ public class BulkBudgetService {
         var budget = bulkBudgetRepository.require(budgetId);
         return bulkOrderRepository.findOrdersForCustomer(budget.getCustomer().getId(), budget.getStyleNo(), List.of(BulkOrderStatus.EFFECTIVE))
             .stream()
-            .filter(bulkOrder -> Objects.isNull(bulkOrder.getBulkBudgetId()))
+            .filter(bulkOrder -> Objects.isNull(bulkOrder.getBudgetId()))
             .toList();
     }
 

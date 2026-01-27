@@ -20,7 +20,6 @@ public class PurchaseContractManager {
     public PurchaseContract submit(Long id)throws Exception {
         var contract = purchaseContractRepository.require(id);
         contract.submit();
-        generateContractFileIfPossible(contract);
         purchaseContractRepository.save(contract);
         return contract;
     }

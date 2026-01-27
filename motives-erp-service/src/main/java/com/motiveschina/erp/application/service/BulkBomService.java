@@ -132,7 +132,7 @@ public class BulkBomService {
         var plan = bulkBomRepository.require(planId);
         return bulkOrderRepository.findOrdersForCustomer(plan.getCustomer().getId(), plan.getStyleNo(), List.of(BulkOrderStatus.EFFECTIVE))
             .stream()
-            .filter(bulkOrder -> Objects.isNull(bulkOrder.getBulkPlanId()))
+            .filter(bulkOrder -> Objects.isNull(bulkOrder.getBomId()))
             .collect(Collectors.toList());
     }
 

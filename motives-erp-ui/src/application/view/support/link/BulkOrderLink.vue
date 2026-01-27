@@ -16,23 +16,23 @@
             <span class="text-gray-300">|</span>
             <div class="flex items-center gap-1.5">
               <span class="text-gray-500 text-sm">报价</span>
-              <app-dict-render :dictionary="SysDictionary.BulkOrderQuotationStatus" :value="bulkOrderDetail.data.quotationStatus"/>
+              <app-dict-render :dictionary="SysDictionary.IsCompleted" :value="bulkOrderDetail.data.quotationStatus"/>
             </div>
             <span class="text-gray-300">|</span>
             <div class="flex items-center gap-1.5">
               <span class="text-gray-500 text-sm">预算</span>
-              <app-dict-render :dictionary="SysDictionary.BulkOrderBudgetStatus" :value="bulkOrderDetail.data.budgetStatus"/>
+              <app-dict-render :dictionary="SysDictionary.IsCompleted" :value="bulkOrderDetail.data.budgetStatus"/>
             </div>
             <span class="text-gray-300">|</span>
             <div class="flex items-center gap-1.5">
               <span class="text-gray-500 text-sm">排产</span>
-              <app-dict-render :dictionary="SysDictionary.BulkOrderScheduleStatus" :value="bulkOrderDetail.data.scheduleStatus"/>
+              <app-dict-render :dictionary="SysDictionary.IsCompleted" :value="bulkOrderDetail.data.scheduleStatus"/>
             </div>
           </div>
         </el-descriptions-item>
         <el-descriptions-item label="客户">{{ bulkOrderDetail.data.customer?.shortName || bulkOrderDetail.data.customer?.name }}</el-descriptions-item>
-        <el-descriptions-item label="计划">
-          <bulk-bom-link v-if="bulkOrderDetail.data.bulkPlan?.id && bulkOrderDetail.data.bulkPlan?.no" :id="bulkOrderDetail.data.bulkPlan.id" :no="bulkOrderDetail.data.bulkPlan.no"/>
+        <el-descriptions-item label="物料清单">
+          <bulk-bom-link v-if="bulkOrderDetail.data.bom?.id && bulkOrderDetail.data.bom?.no" :id="bulkOrderDetail.data.bom.id" :no="bulkOrderDetail.data.bom.no"/>
           <span v-else>-</span>
         </el-descriptions-item>
         <el-descriptions-item label="客户单号">{{ bulkOrderDetail.data.customerOrderNo }}{{ bulkOrderDetail.data.customerOrderItemNo ? '-' + bulkOrderDetail.data.customerOrderItemNo : '' }}</el-descriptions-item>
