@@ -52,7 +52,7 @@ export default createApplication({
   notFound: NotFound,
   menus: [
     {
-      label: "基础管理",
+      label: "基础",
       icon: markRaw(Setting),
       children: [
         {label: "用户管理", name: "user_mgr", path: "/UserMgr", component: UserMgr},
@@ -70,7 +70,7 @@ export default createApplication({
       ]
     },
     {
-      label: "物料管理",
+      label: "物料",
       icon: markRaw(Home),
       children: [
         {label: "物料分类", name: SystemPages.material_type_mgr, path: "/MaterialTypeMgr", component: MaterialTypeMgr},
@@ -79,19 +79,19 @@ export default createApplication({
       ]
     },
     {
-      label: "订单管理",
+      label: "大货",
       icon: markRaw(Order),
       children: [
         {label: "大货报价", name: SystemPages.bulk_quotation_mgr, path: "/BulkQuotationMgr", component: BulkQuotationMgr},
         {label: "大货订单", name: SystemPages.bulk_order_mgr, path: "/BulkOrderMgr", component: BulkOrderMgr},
         {label: "大货预算", name: SystemPages.bulk_budget_mgr, path: "/BulkBudgetMgr", component: BulkBudgetMgr},
         {label: "物料清单", name: SystemPages.bulk_plan_mgr, path: "/BulkBomMgr", component: BulkBomMgr},
-        {label: "备料单", name: SystemPages.material_preparation_mgr, path: "/MaterialPreparationMgr", component: MaterialPreparationMgr},
-        {label: "工艺书", name: SystemPages.technic_manual_mgr, path: "/TechnicManualMgr", component: TechnicManualMgr},
+        {label: "大货备料", name: SystemPages.material_preparation_mgr, path: "/MaterialPreparationMgr", component: MaterialPreparationMgr},
+        {label: "工艺档案", name: SystemPages.technic_manual_mgr, path: "/TechnicManualMgr", component: TechnicManualMgr},
       ]
     },
     {
-      label: "生产管理",
+      label: "生产",
       icon: markRaw(FactoryBuilding),
       children: [
         {label: "生产计划", name: SystemPages.production_plan_mgr, path: "/ProductionPlanMgr", component: ProductionPlanMgr},
@@ -102,7 +102,7 @@ export default createApplication({
       ]
     },
     {
-      label: "采购管理",
+      label: "采购",
       icon: markRaw(ShoppingCart),
       children: [
         {label: "采购计划", name: SystemPages.material_plan_mgr, path: "/MaterialPlanMgr", component: MaterialPlanMgr},
@@ -112,7 +112,7 @@ export default createApplication({
       ]
     },
     {
-      label: "物流管理",
+      label: "物流",
       icon: markRaw(Truck),
       children: [
         {label: "出运计划", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", component: Todo, isDeveloping: true},

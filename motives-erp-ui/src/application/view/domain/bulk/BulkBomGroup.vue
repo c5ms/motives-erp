@@ -76,7 +76,7 @@
         </div>
       </el-table-column>
       <el-table-column v-slot="{row}" fixed="left" label="描述" width="240">
-        <div class="rich-cell-box h-32 space-y-0.5 divide-y divide-gray-100">
+        <div class="rich-cell-box h-32 space-y-0.5  ">
           <div class="flex space-x-1">
             <div class="w-12 text-gray-500">描述</div>
             <div class="grow">
@@ -124,7 +124,7 @@
         </div>
       </el-table-column>
       <el-table-column v-slot="{row}" fixed="left" label="客户物料" width="200">
-        <div class="rich-cell-box h-32 space-y-0.5 divide-y divide-gray-100">
+        <div class="rich-cell-box h-32 space-y-0.5  ">
           <div class="flex space-x-1">
             <div class="w-20 text-gray-500">客户品号</div>
             <div class="grow">
