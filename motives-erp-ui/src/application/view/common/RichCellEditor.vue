@@ -117,7 +117,7 @@ const formattedDisplay = computed(() => {
                :step="step"
                :type="props.type"
                :value="props.display != null ? props.display : (props.modelValue != null ? String(props.modelValue) : '')"
-               class="app-inline-editor bg-yellow-50  focus:bg-yellow-200 border border-gray-200 outline-0  px-1 w-full h-full"
+               class="app-inline-editor bg-yellow-50  focus:bg-yellow-200 border border-gray-200 outline-0  px-1 w-full h-full rounded "
                @change="handleChange"
                @input="e=>{handleInput((e.target as HTMLInputElement)?.value!)}"/>
         <textarea v-if="props.type==='textarea' && !$slots.input"
@@ -132,7 +132,7 @@ const formattedDisplay = computed(() => {
                 ref="input"
                 :disabled="props.disabled"
                 :value="props.modelValue != null ? String(props.modelValue) : ''"
-                class="app-inline-editor bg-yellow-50 focus:bg-yellow-200 border border-gray-200 outline-0  px-1 w-full h-full"
+                class="app-inline-editor bg-yellow-50 focus:bg-yellow-200 border border-gray-200 outline-0  px-1 w-full h-full rounded"
                 @change="handleSelectChange">
           <option v-for="option in props.options" :key="String(option.value)" :value="String(option.value)">
             {{ option.label }}

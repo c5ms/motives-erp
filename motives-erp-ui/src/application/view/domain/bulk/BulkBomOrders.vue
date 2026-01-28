@@ -24,7 +24,7 @@
       <el-table-column v-slot="{row}" align="right" label="单价" prop="unitPrice" width="80">
         <span v-if="row.unitPrice">{{ Utils.formatter.money(row.unitPrice, {currency: row.currency}) }}</span>
       </el-table-column>
-      <el-table-column :formatter="appGridFormatter.array()" label="颜色" prop="colors"/>
+      <el-table-column label="颜色" prop="color" width="90"/>
       <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="交期" prop="deliveryDate" width="100"/>
       <el-table-column label="备注" min-width="200" prop="remark"/>
       <el-table-column align="center" fixed="right" label="操作" width="100">

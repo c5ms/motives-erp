@@ -37,8 +37,8 @@
             <app-tag v-for="(no) in row.customerOrderNos" :key="no.customerOrderNo">{{ no.customerOrderNo }}</app-tag>
           </div>
         </el-table-column>
-        <el-table-column label="颜色" prop="colors" v-slot="{row}">
-          <div class="flex  gap-1">
+        <el-table-column label="颜色" prop="color" v-slot="{row}">
+          <div class="flex gap-1">
             <app-tag v-for="(color) in row.colors" :key="color.color">{{ color.color }}</app-tag>
           </div>
         </el-table-column>
