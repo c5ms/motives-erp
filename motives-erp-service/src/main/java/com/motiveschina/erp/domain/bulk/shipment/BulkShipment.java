@@ -23,9 +23,6 @@ import java.util.List;
 @FieldNameConstants
 public class BulkShipment extends AbstractDomainRoot {
 
-    public static final String INVALID_STATUS = "大货出运单状态无效";
-    public static final String CANNOT_DELETE = "只有草稿状态的出运单可以删除";
-
     /**
      * 出运单编号
      */
@@ -280,13 +277,13 @@ public class BulkShipment extends AbstractDomainRoot {
     private BulkShipmentStatus status = BulkShipmentStatus.DRAFT;
 
     public void submit() {
-        AssertionUtils.must(this.status == BulkShipmentStatus.DRAFT, INVALID_STATUS);
+        AssertionUtils.must(this.status == BulkShipmentStatus.DRAFT, "大货出运单状态无效");
         AssertionUtils.must(isCompleted(), "出运单信息不完整，无法提交");
         this.status = BulkShipmentStatus.EFFECTIVE;
     }
 
     public void revoke() {
-        AssertionUtils.must(this.status == BulkShipmentStatus.EFFECTIVE, INVALID_STATUS);
+        AssertionUtils.must(this.status == BulkShipmentStatus.EFFECTIVE, "大货出运单状态无效");
         this.status = BulkShipmentStatus.DRAFT;
     }
 

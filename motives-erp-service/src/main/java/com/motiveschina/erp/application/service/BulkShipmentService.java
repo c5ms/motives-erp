@@ -139,6 +139,10 @@ public class BulkShipmentService {
             .no(query.getNo())
             .customerId(query.getCustomerId())
             .invoiceNo(query.getInvoiceNo())
+            .type(query.getType())
+            .destinationPort(query.getDestinationPort())
+            .createAtStart(query.getCreateAtStart())
+            .createAtEnd(query.getCreateAtEnd())
             .build();
         return bulkShipmentRepository.query(filter, pageable);
     }
@@ -309,7 +313,7 @@ public class BulkShipmentService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var shipment = bulkShipmentRepository.require(id);
-        AssertionUtils.must(shipment.canDelete(), BulkShipment.CANNOT_DELETE);
+        AssertionUtils.must(shipment.canDelete(), "只有草稿状态的出运单可以删除");
         bulkShipmentRepository.delete(shipment);
     }
 }

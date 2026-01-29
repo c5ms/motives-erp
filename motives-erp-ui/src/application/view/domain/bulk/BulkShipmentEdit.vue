@@ -36,10 +36,7 @@
                 <span v-else>{{ shipmentDetail.data.invoiceNo || '-' }}</span>
               </el-form-item>
               <el-form-item label="类别" prop="category">
-                <el-select v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.category" clearable placeholder="请选择">
-                  <el-option v-for="o in categoryOptions" :key="o.value" :label="o.label" :value="o.value"/>
-                </el-select>
-                <span v-else>{{ categoryLabel(shipmentDetail.data.category) }}</span>
+                <span>{{ categoryLabel(shipmentDetail.data.category) }}</span>
               </el-form-item>
               <template v-if="isBookingEntrustment">
                 <el-form-item label="目的港" prop="destinationPort">
@@ -115,8 +112,8 @@
                   <span v-else>{{ shipmentDetail.data.packingDate || '-' }}</span>
                 </el-form-item>
                 <el-form-item label="价格条款" prop="incoterms">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.incoterms" clearable maxlength="50"/>
-                  <span v-else>{{ shipmentDetail.data.incoterms || '-' }}</span>
+                  <app-dict-select v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.incoterms" :dictionary="BizDictionary.Incoterms" clearable placeholder="请选择"/>
+                  <app-dict-render v-if="!shipmentDetail.isEditing" :dictionary="BizDictionary.Incoterms" :value="shipmentDetail.data.incoterms"/>
                 </el-form-item>
                 <el-form-item label="集装箱规格" prop="packingType">
                   <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.packingType" clearable maxlength="100"/>
@@ -405,6 +402,7 @@ import {useTemplateRef} from "vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
+import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue";
 import bulkShipmentApi from "@/application/api/bulkShipmentApi.ts";
@@ -488,27 +486,10 @@ const {
   isAnyEditing
 } = useArrayEditor<BulkShipmentItemDto>(shipmentDetail.data?.items || [])
 
-function getOrderProductName(item: BulkShipmentItemDto): string {
-  const order = item.bulkOrder ?? item.productionSchedule?.bulkOrder;
-  if (!order) return '';
-  const name = (order.productName ?? order.styleNo ?? order.styleDescription ?? '').trim();
-  return name;
-}
-
 watch(
   () => shipmentDetail.data?.items,
   (newItems) => {
-    const items = newItems || [];
-    initial(items);
-
-    if (!shipmentDetail.data) return;
-    const names = items
-      .map(getOrderProductName)
-      .filter(n => n.length > 0);
-    if (names.length === 0) return;
-    const uniqueNames = Array.from(new Set(names));
-    const joined = uniqueNames.join('/');
-    shipmentDetail.data.productNameCn = joined;
+    initial(newItems || []);
   },
   {deep: true, immediate: true}
 );
