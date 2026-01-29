@@ -70,7 +70,7 @@ public class ProductionScheduleService {
             .withSecondWeekCapacity(dto.getSecondWeekCapacity())
             .withUnitPrice(dto.getUnitPrice(), dto.getCurrency())
             .withQuantity(dto.getQuantity());
-        productionPlanManager.schedule(schedule);
+        productionPlanManager.createSchedule(schedule);
         return schedule;
     }
 
