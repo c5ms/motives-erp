@@ -59,8 +59,9 @@
           <el-table-column label="备注" prop="remark" min-width="200"/>
           <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="100">
+          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="120">
             <el-button-group>
+              <el-button :icon="Copy" type="primary" @click="handleCopyShipment(row)"/>
               <el-button :icon="Delete" type="danger" @click="handleDeleteShipment(row)"/>
             </el-button-group>
           </el-table-column>
@@ -99,7 +100,7 @@
 <script lang="ts" setup>
 import {useTemplateRef} from "vue";
 import type {FormInstance} from "element-plus";
-import {Add, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Add, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import bulkShipmentApi from '@/application/api/bulkShipmentApi.ts';
 import type BulkShipmentDto from '@/application/model/dto/BulkShipmentDto.ts';
@@ -185,6 +186,21 @@ const saveShipment = async () => {
 const handleOpenShipment = (shipment: BulkShipmentDto) => {
   if (shipment?.id) {
     openById(shipment.id);
+  }
+};
+
+const handleCopyShipment = async (shipment: BulkShipmentDto) => {
+  try {
+    const fullShipment = await bulkShipmentApi.getById(shipment.id!);
+    shipmentCreator.edit({
+      type: fullShipment.type,
+      customerId: fullShipment.customerId,
+      invoiceNo: fullShipment.invoiceNo,
+      remark: fullShipment.remark,
+    } as BulkShipmentCreateCommand);
+  } catch (e) {
+    console.error('复制大货出运单失败:', e);
+    Notifier.messageError('复制大货出运单失败');
   }
 };
 
