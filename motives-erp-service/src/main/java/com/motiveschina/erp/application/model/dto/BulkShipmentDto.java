@@ -5,6 +5,7 @@ import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentCategory;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRole;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentTransportType;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentType;
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -34,6 +35,9 @@ public class BulkShipmentDto {
 
     @Schema(description = "出运单编号")
     private No no;
+
+    @Schema(description = "出运单类型")
+    private BulkShipmentType type;
 
     @NotNull(message = "客户ID不能为空")
     @Schema(description = "客户ID")

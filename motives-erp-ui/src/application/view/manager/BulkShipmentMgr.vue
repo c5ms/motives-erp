@@ -50,6 +50,9 @@
     <app-editor-view :editor="shipmentCreator" show-logs @save="saveShipment">
       <el-form ref="ShipmentCreateForm" :model="shipmentCreator.data" label-width="7em" @submit.prevent>
         <div class="grid grid-cols-2 gap-x-4 p-4 pr-8">
+          <el-form-item :rules="[{required:true,message:'类型必填'}]" label="类型" prop="type">
+            <app-dict-select v-model="shipmentCreator.data.type" :dictionary="SysDictionary.BulkShipmentType" :disabled="shipmentCreator.isEdit" clearable placeholder="请选择类型"/>
+          </el-form-item>
           <el-form-item :rules="[{required:true,message:'客户必填'}]" label="客户" prop="customerId">
             <customer-select v-model="shipmentCreator.data.customerId" :disabled="shipmentCreator.isEdit" placeholder="请选择客户"/>
           </el-form-item>
@@ -94,6 +97,7 @@ import AppEditorView from "@/framework/component/AppEditorView.vue";
 import {get} from "@vueuse/core";
 import {SystemFormats} from "@/application/common/const.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
+import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 
 const shipmentGrid = useDataGrid<BulkShipmentDto>();
@@ -130,6 +134,7 @@ const handleDeleteShipment = async (shipment: BulkShipmentDto) => {
 
 const handleCreateShipment = async () => {
   shipmentCreator.edit({
+    type: undefined as unknown as string,
     customerId: undefined as unknown as number,
     invoiceNo: "",
     remark: "",

@@ -27,11 +27,18 @@ public class BulkShipment extends AbstractDomainRoot {
     public static final String CANNOT_DELETE = "只有草稿状态的出运单可以删除";
 
     /**
-     * 出货单编号
+     * 出运单编号
      */
     @Convert(converter = NoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
     private No no;
+
+    /**
+     * 出运单类型
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "type", length = 20)
+    private BulkShipmentType type;
 
     /**
      * 客户信息

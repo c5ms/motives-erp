@@ -42,6 +42,7 @@ public class BulkShipmentService {
     public BulkShipment create(BulkShipmentCreateCommand command) {
         var shipment = new BulkShipment();
         shipment.setNo(ServiceUtils.nextNo(NoType.BULK_SHIPMENT));
+        shipment.setType(command.getType());
         shipment.setCustomer(customerRepository.require(command.getCustomerId()));
         shipment.setInvoiceNo(command.getInvoiceNo());
         shipment.setRemark(command.getRemark());
@@ -53,8 +54,11 @@ public class BulkShipmentService {
         var shipment = Optional.ofNullable(dto.getId()).map(bulkShipmentRepository::require).orElseGet(BulkShipment::new);
         if (shipment.isNew()) {
             shipment.setNo(ServiceUtils.nextNo(NoType.BULK_SHIPMENT));
+            AssertionUtils.must(dto.getType() != null, "出运单类型不能为空");
+            shipment.setType(dto.getType());
         } else {
             AssertionUtils.must(shipment.getStatus() == null || shipment.getStatus() == BulkShipmentStatus.DRAFT, "已生效的出运单不允许修改");
+            AssertionUtils.must(dto.getType() == null || dto.getType() == shipment.getType(), "出运单类型不可修改");
         }
         shipment.setCustomer(customerRepository.require(dto.getCustomerId()));
         shipment.setInvoiceNo(dto.getInvoiceNo());

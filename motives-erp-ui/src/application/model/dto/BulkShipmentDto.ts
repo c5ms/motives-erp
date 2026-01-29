@@ -7,6 +7,8 @@ export default interface BulkShipmentDto {
 
   no?: string; // 后端为 No 对象，这里用字符串展示即可
 
+  type?: string;
+
   customerId?: number;
   customer?: CustomerVo;
 
