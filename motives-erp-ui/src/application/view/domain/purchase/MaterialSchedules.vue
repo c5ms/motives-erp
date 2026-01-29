@@ -6,7 +6,6 @@
 
     <div class="space-y-6">
       <div>
-        <div class="text-sm font-medium text-gray-700 mb-2">采购计划列表</div>
         <el-table :data="schedules" border highlight-current-row row-key="id">
           <el-table-column label="ID" prop="id" align="center" width="60"/>
           <el-table-column label="合同" v-slot="{row}" min-width="200">
@@ -85,7 +84,6 @@
       </div>
 
       <div v-if="transfers.length > 0">
-        <div class="text-sm font-medium text-gray-700 mb-2">调拨计划列表</div>
         <el-table :data="transfers" border highlight-current-row row-key="id">
           <el-table-column label="ID" prop="id" align="center" width="60"/>
           <el-table-column label="调拨物料" v-slot="{row}" min-width="300">
@@ -333,7 +331,7 @@ onMounted(async () => {
   await queryTransfers();
 });
 
-watch(() => props.plan.pendingQty, async () => {
+watch(() => props.plan.version, async () => {
   await querySchedules();
   await queryTransfers();
 });

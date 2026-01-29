@@ -23,6 +23,9 @@ public class MaterialPlanDto {
     @Schema(description = "ID")
     private Long id;
 
+    @Schema(description = "版本")
+    private Long version;
+
     @Schema(description = "物料信息", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialVo material;
 
