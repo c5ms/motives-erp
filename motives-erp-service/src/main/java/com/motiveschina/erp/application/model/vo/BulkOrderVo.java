@@ -8,6 +8,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Data
@@ -22,6 +23,12 @@ public class BulkOrderVo {
 
     @Schema(description = "订单编号")
     private No no;
+
+    @Schema(description = "成衣单价")
+    private BigDecimal unitPrice;
+
+    @Schema(description = "币种")
+    private String currency;
 
     @Schema(description = "客户订单号")
     private String customerOrderNo;
