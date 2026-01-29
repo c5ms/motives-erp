@@ -12,6 +12,7 @@ export default interface ProductionScheduleDto {
   customer?: CustomerVo;
   bulkOrder?: BulkOrderVo;
   quantity?: number;
+  deliveredQty?: number;
   produced?: number;
   deliveryDate?: string;
   actualCuttingDate?: string;

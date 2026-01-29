@@ -95,6 +95,7 @@
               <el-form-item class="col-span-1" :rules="[{required: true, message: '成衣颜色必填'}]" label="成衣颜色" prop="color">
                 <el-input v-if="bulkOrderDetail.isEditing" v-model.trim="bulkOrderDetail.data.color" clearable maxlength="100" placeholder="请输入颜色"/>
                 <span v-if="!bulkOrderDetail.isEditing">{{ bulkOrderDetail.data.color || '-' }}</span>
+              </el-form-item>
               <el-form-item class="col-span-2" label="成衣尺码">
                 <div class="flex flex-wrap gap-1">
                   <app-tag v-for="(size, index) in bulkOrderDetail.data!.sizes" :key="index">{{ size }}</app-tag>

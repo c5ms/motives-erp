@@ -54,8 +54,14 @@ public class ProductionSchedule {
     /**
      * 总排产数量
      */
-    @Column(name = "schedule_qty",  precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    @Column(name = "schedule_qty")
     private Integer quantity = 0;
+
+    /**
+     * 已出运数量
+     */
+    @Column(name = "delivered_qty")
+    private Integer deliveredQty = 0;
 
     /**
      * 交期

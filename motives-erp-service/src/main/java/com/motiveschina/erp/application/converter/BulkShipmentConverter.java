@@ -13,7 +13,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -33,47 +32,87 @@ public class BulkShipmentConverter {
         if (shipment == null) {
             return null;
         }
+        var customerConverter = SpringUtil.getBean(CustomerConverter.class);
         var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
         var factoryConverter = SpringUtil.getBean(FactoryConverter.class);
+        var scheduleConverter = SpringUtil.getBean(ProductionScheduleConverter.class);
+
+        List<BulkShipmentItemDto> itemDtos = shipment.getItems() == null ? Collections.emptyList()
+            : shipment.getItems().stream().map(item -> toItemDto(item, bulkOrderConverter, factoryConverter, scheduleConverter)).toList();
 
         return BulkShipmentDto.builder()
             .id(shipment.getId())
             .version(shipment.getVersion())
             .no(shipment.getNo())
-            .shipmentDate(shipment.getShipmentDate())
-            .bulkOrderId(shipment.getBulkOrder() != null ? shipment.getBulkOrder().getId() : null)
-            .bulkOrder(bulkOrderConverter.toVo(shipment.getBulkOrder() != null ? shipment.getBulkOrder().getId() : null).orElse(null))
-            .factoryId(shipment.getFactory() != null ? shipment.getFactory().getId() : null)
-            .factory(factoryConverter.toVo(shipment.getFactory() != null ? shipment.getFactory().getId() : null).orElse(null))
-            .unitPrice(shipment.getUnitPrice())
-            .totalQuantity(shipment.getTotalQuantity())
+            .customerId(shipment.getCustomer() != null ? shipment.getCustomer().getId() : null)
+            .customer(customerConverter.toVo(shipment.getCustomer() != null ? shipment.getCustomer().getId() : null).orElse(null))
+            .invoiceNo(shipment.getInvoiceNo())
+            .category(shipment.getCategory())
+            .productNameCn(shipment.getProductNameCn())
+            .productNameEn(shipment.getProductNameEn())
+            .shipper(shipment.getShipper())
+            .shipperType(shipment.getShipperType())
+            .consignee(shipment.getConsignee())
+            .consigneeType(shipment.getConsigneeType())
+            .notifier(shipment.getNotifier())
+            .notifierType(shipment.getNotifierType())
+            .originPort(shipment.getOriginPort())
+            .destinationPort(shipment.getDestinationPort())
+            .quantity(shipment.getQuantity())
+            .grossWeight(shipment.getGrossWeight())
+            .arrivalDate(shipment.getArrivalDate())
+            .departureDate(shipment.getDepartureDate())
+            .totalBoxes(shipment.getTotalBoxes())
+            .volume(shipment.getVolume())
+            .paymentMethod(shipment.getPaymentMethod())
+            .transportType(shipment.getTransportType())
+            .incoterms(shipment.getIncoterms())
+            .isSplitDeclaration(shipment.getIsSplitDeclaration())
+            .isCombinedBill(shipment.getIsCombinedBill())
+            .packingDate(shipment.getPackingDate())
+            .packingType(shipment.getPackingType())
+            .packingQuantity(shipment.getPackingQuantity())
+            .packingMethod(shipment.getPackingMethod())
+            .packingPacking(shipment.getPackingPacking())
+            .loadingContact(shipment.getLoadingContact())
+            .loadingPhone(shipment.getLoadingPhone())
+            .costBearer(shipment.getCostBearer())
             .totalAmount(shipment.getTotalAmount())
             .currency(shipment.getCurrency())
             .remark(shipment.getRemark())
-            .items(toItemDtos(shipment.getItems()))
+            .status(shipment.getStatus())
+            .items(itemDtos)
             .createAt(shipment.getCreateAt())
             .updateAt(shipment.getUpdateAt())
             .build();
     }
 
-    private List<BulkShipmentItemDto> toItemDtos(List<BulkShipmentItem> items) {
-        if (items == null || items.isEmpty()) {
-            return Collections.emptyList();
-        }
-        return items.stream()
-            .map(this::toItemDto)
-            .collect(Collectors.toList());
-    }
-
-    public BulkShipmentItemDto toItemDto(BulkShipmentItem item) {
+    private BulkShipmentItemDto toItemDto(BulkShipmentItem item,
+                                          BulkOrderConverter bulkOrderConverter,
+                                          FactoryConverter factoryConverter,
+                                          ProductionScheduleConverter scheduleConverter) {
         if (item == null) {
             return null;
         }
         return BulkShipmentItemDto.builder()
             .id(item.getId())
             .version(item.getVersion())
-            .size(item.getSize())
+            .bulkShipmentId(item.getBulkShipment() != null ? item.getBulkShipment().getId() : null)
+            .productionScheduleId(item.getProductionScheduleId())
+            .productionSchedule(scheduleConverter.toVo(item.getProductionScheduleId()).orElse(null))
+            .bulkOrderId(item.getBulkOrder() != null ? item.getBulkOrder().getId() : null)
+            .bulkOrder(bulkOrderConverter.toVo(item.getBulkOrder() != null ? item.getBulkOrder().getId() : null).orElse(null))
+            .factoryId(item.getFactory() != null ? item.getFactory().getId() : null)
+            .factory(factoryConverter.toVo(item.getFactory() != null ? item.getFactory().getId() : null).orElse(null))
             .quantity(item.getQuantity())
+            .trademark(item.getTrademark())
+            .grossWeight(item.getGrossWeight())
+            .netWeight(item.getNetWeight())
+            .boxes(item.getBoxes())
+            .length(item.getLength())
+            .width(item.getWidth())
+            .height(item.getHeight())
+            .volume(item.getVolume())
             .remark(item.getRemark())
             .build();
     }

@@ -168,6 +168,8 @@ public class BulkOrderConverter {
         return BulkOrderVo.builder()
             .id(bulkOrder.getId())
             .no(bulkOrder.getNo())
+            .unitPrice(bulkOrder.getUnitPrice())
+            .currency(bulkOrder.getCurrency())
             .customerOrderNo(bulkOrder.getCustomerOrderNo())
             .customerOrderItemNo(bulkOrder.getCustomerOrderItemNo())
             .styleNo(bulkOrder.getStyleNo())

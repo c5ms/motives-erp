@@ -1,12 +1,11 @@
 package com.motiveschina.erp.domain.bulk.shipment;
 
-import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.common.partner.Factory;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -16,8 +15,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
 
 @Table(name = "bulk_shipment")
 @Entity
@@ -26,57 +23,223 @@ import java.util.Optional;
 @FieldNameConstants
 public class BulkShipment extends AbstractDomainRoot {
 
+    public static final String INVALID_STATUS = "大货出运单状态无效";
+    public static final String CANNOT_DELETE = "只有草稿状态的出运单可以删除";
+
     /**
      * 出货单编号
      */
     @Convert(converter = NoJpaConverter.class)
-    @Column(name = "shipment_no", unique = true, length = 50)
+    @Column(name = "no", unique = true, length = 50)
     private No no;
-
-    /**
-     * 出货日期
-     */
-    @Column(name = "shipment_date")
-    private LocalDate shipmentDate;
-
-    /**
-     * 生产排产ID
-     */
-    @Column(name = "production_schedule_id")
-    private Long productionScheduleId;
-
-    /**
-     * 大货订单
-     */
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "bulk_order_id", nullable = false)
-    private BulkOrder bulkOrder;
 
     /**
      * 客户信息
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id", nullable = false)
+    @JoinColumn(name = "customer_id")
     private Customer customer;
 
     /**
-     * 加工厂
+     * 发票号
      */
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "factory_id", nullable = false)
-    private Factory factory;
+    @Column(name = "invoice_no", length = 50)
+    private String invoiceNo;
 
     /**
-     * 单价
+     * 分类
      */
-    @Column(name = "unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal unitPrice;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "category", length = 20)
+    private BulkShipmentCategory category = BulkShipmentCategory.BULK;
 
     /**
-     * 总数量
+     * 品名（中文）
      */
-    @Column(name = "total_quantity", nullable = false)
-    private Integer totalQuantity = 0;
+    @Column(name = "product_name_cn", length = 100)
+    private String productNameCn;
+
+    /**
+     * 品名（英文）
+     */
+    @Column(name = "product_name_en", length = 200)
+    private String productNameEn;
+
+    // todo 明确每个角色是哪个方（我司、工厂、供应商、客户）
+    /**
+     * 发货人
+     */
+    @Column(name = "shipper", length = 200)
+    private String shipper;
+
+    /**
+     * 发货人类型
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "shipper_type", length = 30)
+    private BulkShipmentRole shipperType;
+
+    /**
+     * 收货人
+     */
+    @Column(name = "consignee", length = 200)
+    private String consignee;
+
+    /**
+     * 收货人类型
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "consignee_type", length = 30)
+    private BulkShipmentRole consigneeType;
+
+    /**
+     * 通知人
+     */
+    @Column(name = "notifier", length = 200)
+    private String notifier;
+
+    /**
+     * 通知人类型
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "notifier_type", length = 30)
+    private BulkShipmentRole notifierType;
+
+    /**
+     * 起运地
+     */
+    @Column(name = "origin_port", length = 100)
+    private String originPort;
+
+    /**
+     * 目的港
+     */
+
+    @Column(name = "destination_port", length = 100)
+    private String destinationPort;
+
+
+    /**
+     * 总件数
+     */
+    @Column(name = "quantity")
+    private Integer quantity;
+
+    /**
+     * 总毛重
+     */
+    @Column(name = "gross_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal grossWeight;
+
+    /**
+     * 抵运日期
+     */
+    @Column(name = "arrival_date")
+    private LocalDate arrivalDate;
+
+    /**
+     * 到仓日期
+     */
+    @Column(name = "departure_date")
+    private LocalDate departureDate;
+
+    /**
+     * 总箱数
+     */
+    @Column(name = "total_boxes")
+    private Integer totalBoxes;
+
+    /**
+     * 体积
+     */
+    @Column(name = "volume", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal volume;
+
+    /**
+     * 付款方式
+     */
+    // todo 是指成衣和客户的付款方式，一个出运单中涉及的多个订单的付款方式是统一的
+    @Column(name = "payment_method", length = 20)
+    private String paymentMethod;
+
+    /**
+     * 运输类型
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "transport_type", length = 30)
+    private BulkShipmentTransportType transportType;
+
+    /**
+     * 价格条款（如FOB、CIF）
+     */
+    @Column(name = "incoterms", length = 50)
+    private String incoterms;
+
+    /**
+     * 是否分票报关
+     */
+    // todo 主要含义是指我司是否需要和供应商/工厂 分开报关（一个出运单涉及的多个订单一起报关，不是分发票进行报关）
+    // todo 如果是合票报关 是谁发起 在哪里能确认
+    @Column(name = "is_split_declaration")
+    private Boolean isSplitDeclaration;
+
+    /**
+     * 是否合票出单
+     */
+    // todo 需要看业务对客户暴露的合法工厂来进行合票出单（例如一共5个工厂，业务只向客户暴露合法工厂3个，那剩下的两个工厂需要按那三个合法工厂合票暴露给客户）
+    // todo 这里的票是指什么
+    @Column(name = "is_combined_bill")
+    private Boolean isCombinedBill;
+
+    /**
+     * 装箱时间
+     */
+    @Column(name = "packing_date")
+    private LocalDate packingDate;
+
+    /**
+     * 集装箱规格
+     */
+    @Column(name = "packing_type", length = 100)
+    private String packingType;
+
+    /**
+     * 集装箱数量
+     */
+    @Column(name = "packing_quantity")
+    private Integer packingQuantity;
+
+    /**
+     * 货物装箱方式
+     */
+    @Column(name = "packing_method", length = 100)
+    private String packingMethod;
+
+    /**
+     * 货物包装方式
+     */
+    @Column(name = "packing_packing", length = 100)
+    private String packingPacking;
+
+
+    /**
+     * 装货联系人
+     */
+    @Column(name = "loading_contact", length = 100)
+    private String loadingContact;
+
+    /**
+     * 装货联系电话
+     */
+    @Column(name = "loading_phone", length = 20)
+    private String loadingPhone;
+
+    /**
+     * 费用承担方
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "cost_bearer", length = 50)
+    private BulkShipmentRole costBearer;
 
     /**
      * 总金额
@@ -99,21 +262,34 @@ public class BulkShipment extends AbstractDomainRoot {
     /**
      * 出运项目
      */
-    @OneToMany(mappedBy = "bulkShipment", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "bulkShipment", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<BulkShipmentItem> items = new ArrayList<>();
 
-    public void tidy() {
-        this.totalQuantity = this.items.stream().mapToInt(BulkShipmentItem::getQuantity).sum();
-        this.totalAmount = this.unitPrice.multiply(BigDecimal.valueOf(totalQuantity));
+    /**
+     * 状态
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 50)
+    private BulkShipmentStatus status = BulkShipmentStatus.DRAFT;
+
+    public void submit() {
+        AssertionUtils.must(this.status == BulkShipmentStatus.DRAFT, INVALID_STATUS);
+        AssertionUtils.must(isCompleted(), "出运单信息不完整，无法提交");
+        this.status = BulkShipmentStatus.EFFECTIVE;
     }
 
-    public Optional<BulkShipmentItem> findItem(Long itemId) {
-        if (itemId == null) {
-            return Optional.empty();
-        }
-        return this.items.stream()
-            .filter(item -> Objects.equals(item.getId(), itemId))
-            .findFirst();
+    public void revoke() {
+        AssertionUtils.must(this.status == BulkShipmentStatus.EFFECTIVE, INVALID_STATUS);
+        this.status = BulkShipmentStatus.DRAFT;
     }
+
+    public boolean isCompleted() {
+        return this.customer != null && this.items != null && !this.items.isEmpty();
+    }
+
+    public boolean canDelete() {
+        return this.status == BulkShipmentStatus.DRAFT;
+    }
+
 
 }
