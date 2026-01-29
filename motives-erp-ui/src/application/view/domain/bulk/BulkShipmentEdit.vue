@@ -119,7 +119,8 @@
                 <span>{{ shipmentDetail.data.totalAmount != null ? utils.formatter.money(shipmentDetail.data.totalAmount, {currency: shipmentDetail.data.currency}) : '-' }}</span>
               </el-form-item>
               <el-form-item label="币种" prop="currency">
-                <span>{{ shipmentDetail.data.currency || '-' }}</span>
+                <app-dict-render v-if="shipmentDetail.data?.currency" :dictionary="BizDictionary.Currency" :value="shipmentDetail.data.currency"/>
+                <span v-else>-</span>
               </el-form-item>
               <el-form-item label="付款方式" prop="paymentMethod">
                 <span>{{ shipmentDetail.data.paymentMethod || '-' }}</span>
@@ -346,18 +347,12 @@
             </template>
           </el-table-column>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="交期" prop="deliveryDate" width="100"/>
-          <el-table-column label="订单单价" width="120" align="right">
-            <template #default="{row}">
-              <span>{{ row.bulkOrder?.unitPrice != null ? utils.formatter.number(row.bulkOrder.unitPrice, {digits: 2}) : '-' }}</span>
-            </template>
-          </el-table-column>
           <el-table-column label="订单币种" width="90" align="center">
             <template #default="{row}">
               <app-dict-render v-if="row.bulkOrder?.currency" :dictionary="BizDictionary.Currency" :value="row.bulkOrder.currency"/>
               <span v-else>-</span>
             </template>
           </el-table-column>
-          <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总金额" prop="totalAmount" width="120"/>
           <el-table-column label="合同编号" prop="contractNo" width="160"/>
         </el-table>
         <template #footer>
