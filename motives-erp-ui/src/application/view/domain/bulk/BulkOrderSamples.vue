@@ -107,10 +107,6 @@ const saveAll = async () => {
         Notifier.messageWarning(`第${i + 1}行：样品类型不能为空`);
         return;
       }
-      if (!item.color || item.color.trim() === '') {
-        Notifier.messageWarning(`第${i + 1}行：颜色不能为空`);
-        return;
-      }
       if (!item.size || item.size.trim() === '') {
         Notifier.messageWarning(`第${i + 1}行：尺码不能为空`);
         return;

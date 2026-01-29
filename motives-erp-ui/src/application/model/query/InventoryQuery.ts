@@ -8,5 +8,6 @@ export default interface InventoryQuery {
   empty?: boolean;
   shared?: boolean;
   locked?: boolean;
+  materialName?: string;
 }
 

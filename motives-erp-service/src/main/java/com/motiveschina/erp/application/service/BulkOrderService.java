@@ -194,8 +194,6 @@ public class BulkOrderService {
             saved.add(item);
             bulkOrderItemRepository.save(item);
         }
-
-
         //更新色码用量汇总
         bulkOrder.tidyState();
 

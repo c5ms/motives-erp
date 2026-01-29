@@ -5,7 +5,6 @@ import com.motiveschina.erp.application.model.query.MaterialScheduleQuery;
 import com.motiveschina.erp.application.service.manager.MaterialPlanManager;
 import com.motiveschina.erp.domain.common.material.MaterialPrice;
 import com.motiveschina.erp.domain.common.material.MaterialPriceRepository;
-import com.motiveschina.erp.domain.common.material.MaterialPriceStatus;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.purchase.plan.*;

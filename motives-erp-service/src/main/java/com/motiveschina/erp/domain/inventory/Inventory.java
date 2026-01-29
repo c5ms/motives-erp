@@ -119,7 +119,7 @@ public class Inventory {
 
     public Inventory forwardInventory(BigDecimal availableQty) {
         //上游来源关联单据
-        InventoryCtx ctx = InventoryCtx.forward(this.ctx.getBulkOrderId());
+        InventoryCtx ctx = InventoryCtx.forward(this.ctx);
         //确认是什么东西
         var unit = this.unit;
         //确认在什么位置
@@ -167,6 +167,21 @@ public class Inventory {
         this.quantity.setLockedQty(newLockedQty);
         this.quantity.setTotalQty(this.quantity.getAvailableQty().add(this.quantity.getLockedQty()));
         this.locked = true;
+    }
+
+    /**
+     * 调拨退回数量(无锁定库存版本)
+     */
+    public void cancelQtyForTransfer(BigDecimal transferQty) {
+        AssertionUtils.must(!this.locked, INVENTORY_LOCKED);
+        AssertionUtils.must(transferQty != null && transferQty.compareTo(BigDecimal.ZERO) > 0, INVALID_CONSUME_QTY);
+        var availableQty = this.quantity.getAvailableQty();
+        var newAvailableQty = availableQty.add(transferQty);
+        this.quantity.setAvailableQty(newAvailableQty);
+        this.quantity.setTotalQty(newAvailableQty);
+        this.totalValue = this.unit.totalPriceOf(this.quantity);
+        this.empty = quantity.isEmpty();
+        this.status = InventoryStatus.NORMAL;
     }
 
     /**

@@ -1,20 +1,20 @@
 package com.motiveschina.erp.application.service.manager;
 
 import com.motiveschina.erp.domain.inventory.*;
-import com.motiveschina.erp.domain.production.material.FactoryMaterialRemainderItem;
+import com.motiveschina.erp.domain.purchase.plan.MaterialTransfer;
 import com.motiveschina.erp.domain.purchase.receipt.MaterialReceipt;
 import com.motiveschina.erp.domain.purchase.receipt.MaterialReceiptItem;
 import com.motiveschina.erp.domain.purchase.receipt.MaterialReceiptType;
 import com.motiveschina.erp.domain.purchase.plan.MaterialSchedule;
 import com.motiveschina.erp.domain.purchase.plan.MaterialScheduleRepository;
 import com.motiveschina.erp.domain.production.material.FactoryMaterialRemain;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 
 @Slf4j
@@ -119,6 +119,7 @@ public class InventoryManager {
     /**
      * 取消收料（通用）
      */
+    //todo 通过log查询 是否料被消耗过，如果消耗过就不能退回
     public void cancelMaterialReceipt(MaterialReceipt materialReceipt) {
         if (materialReceipt == null) {
             return;
@@ -131,6 +132,25 @@ public class InventoryManager {
         inventories.forEach(Inventory::validateCanCancel);
 
         inventoryRepository.deleteAll(inventories);
+    }
+
+    /**
+     * 调拨库存
+     */
+    public void deductInventoryForTransfer(Long inventoryId, BigDecimal transferQty) {
+        AssertionUtils.must(transferQty.compareTo(BigDecimal.ZERO)>0, "调拨数量不能小于0");
+        var inventory = inventoryRepository.require(inventoryId);
+        inventory.confirmQty(transferQty);
+        inventoryRepository.save(inventory);
+    }
+
+    /**
+     * 调拨退回库存
+     */
+    public void cancelInventoryForTransfer(MaterialTransfer materialTransfer) {
+        var inventory = inventoryRepository.require(materialTransfer.getInventoryId());
+        inventory.cancelQtyForTransfer(materialTransfer.getTransferQty());
+        inventoryRepository.save(inventory);
     }
 }
 

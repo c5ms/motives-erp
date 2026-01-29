@@ -5,6 +5,7 @@ import com.motiveschina.erp.framework.core.Specifications;
 import lombok.Builder;
 import lombok.Getter;
 import org.springframework.data.jpa.domain.Specification;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.Objects;
 
@@ -21,6 +22,7 @@ public final class InventoryFilter implements DomainFilter<Inventory> {
     private Boolean empty;
     private Boolean shared;
     private Boolean locked;
+    private String materialName;
 
     public Specification<Inventory> toSpec() {
         return Specifications.query(Inventory.class)
@@ -33,6 +35,11 @@ public final class InventoryFilter implements DomainFilter<Inventory> {
             .and(Objects.nonNull(this.empty), (root, query, builder) -> builder.equal(root.get("empty"), this.empty))
             .and(Objects.nonNull(this.shared), (root, query, builder) -> builder.equal(root.get("shared"), this.shared))
             .and(Objects.nonNull(this.locked), (root, query, builder) -> builder.equal(root.get("locked"), this.locked))
+            .and(StringUtils.isNotBlank(this.materialName),
+                (root, query, builder) -> builder.like(
+                    builder.lower(root.get("unit").get("material").get("invoiceName")),
+                    "%" + this.materialName.toLowerCase() + "%"
+                ))
             .getSpec();
     }
 }

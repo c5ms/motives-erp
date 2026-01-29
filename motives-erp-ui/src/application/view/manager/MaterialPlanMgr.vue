@@ -87,10 +87,10 @@
               </div>
             </div>
           </el-table-column>
-          <el-table-column label="操作" v-slot="{row}" align="center" width="140" class-name="rich-cell">
+          <el-table-column label="操作" v-slot="{row}" align="center" width="180" class-name="rich-cell">
             <el-button-group>
               <el-button :disabled="row.isCompleted" :icon="ShoppingCart" type="primary" @click="handlePurchase(row)">采购</el-button>
-              <el-button :icon="Switch" disabled type="info">调拨</el-button>
+              <el-button :disabled="row.isCompleted" :icon="Switch" type="warning" @click="handleTransfer(row)">调拨</el-button>
             </el-button-group>
           </el-table-column>
         </el-table>
@@ -98,6 +98,7 @@
     </app-grid-view>
 
     <material-schedule-editor v-if="currentPlan" :editor="scheduleEditor" :plan="currentPlan" @saved="() => handleScheduleSaved()"/>
+    <material-transfer-editor v-if="currentPlan" :editor="transferEditor" :plan="currentPlan" @saved="()=>handleTransferSaved()"/>
   </app-page>
 </template>
 
@@ -128,11 +129,13 @@ import type MaterialScheduleDto from "@/application/model/dto/MaterialScheduleDt
 import {ref} from "vue";
 import XEUtils from "xe-utils/ctor";
 import utils from "@/framework/util/Utils.ts";
+import MaterialTransferEditor from "@/application/view/domain/purchase/MaterialTransferEditor.vue";
 
 const materialPlanGrid = useDataGrid<MaterialPlanDto>();
 const materialPlanGridParams = useDataGridParams<MaterialPlanQuery>({});
 const scheduleEditor = useDataEditor<MaterialScheduleDto>();
 const currentPlan = ref<MaterialPlanDto | null>(null);
+const transferEditor = useDataEditor<any>();
 
 
 const queryMaterialPlan = async (reset: boolean = false) => {
@@ -202,6 +205,36 @@ const handlePurchase = (row: MaterialPlanDto) => {
 };
 
 const handleScheduleSaved = async () => {
+  if (!currentPlan.value) {
+    return;
+  }
+  const updated = await materialPlanApi.getById(currentPlan.value.id!);
+  Object.assign(currentPlan.value, updated);
+  await queryMaterialPlan();
+};
+
+const handleTransfer = (row: MaterialPlanDto) => {
+  if (row.isCompleted) {
+    Notifier.messageWarning('该物料计划已完成，不允许调拨');
+    return;
+  }
+  if (!row.material?.id) {
+    Notifier.messageWarning('当前物料计划没有物料信息，无法进行调拨');
+    return;
+  }
+  currentPlan.value = row;
+  transferEditor.edit({
+    id: undefined,
+    planId: row.id,
+    inventoryId: undefined,
+    transferQty: row.pendingQty || 0,
+    receiveFactoryId: undefined,
+    remark: undefined
+  });
+};
+
+const handleTransferSaved = async () => {
+
   if (!currentPlan.value) {
     return;
   }

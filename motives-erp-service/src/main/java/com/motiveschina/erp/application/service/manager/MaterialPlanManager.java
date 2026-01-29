@@ -29,6 +29,7 @@ public class MaterialPlanManager {
     private final BulkMaterialRepository bulkMaterialRepository;
     private final MaterialPlanRepository materialPlanRepository;
     private final MaterialScheduleRepository materialScheduleRepository;
+    private final MaterialTransferRepository materialTransferRepository;
     private final MaterialRepository materialRepository;
 
     public void requestFor(MaterialPreparation preparation) {
@@ -153,15 +154,13 @@ public class MaterialPlanManager {
     public void createSchedule(MaterialSchedule schedule) {
         var plan = schedule.getPlan();
         AssertionUtils.must(plan.isEffective(), "物料计划已作废，不允许创建采购计划");
-
+        //save位置只有放在这里,下面查询汇算物料计划才能包含在内
         materialScheduleRepository.save(schedule);
-
         var allSchedules = materialScheduleRepository.findByPlanId(plan.getId());
         plan.updateQuantity(allSchedules);
         materialPlanRepository.save(plan);
 
         this.pendingPurchase(plan);
-        materialScheduleRepository.save(schedule);
     }
 
     public void deleteSchedule(MaterialSchedule schedule) {
@@ -224,6 +223,33 @@ public class MaterialPlanManager {
             bulkMaterialRepository.save(bomMaterial);
         }
 
+    }
+
+    public void createTransfer(MaterialTransfer transfer) {
+        var plan = transfer.getPlan();
+        //必须先执行,否则下面的allTransfers查询不到
+         materialTransferRepository.save(transfer);
+        var allTransfers = materialTransferRepository.findByPlanId(plan.getId());
+        plan.updateTransferQuantity(allTransfers);
+        materialPlanRepository.save(plan);
+
+        this.pendingPurchase(plan);
+    }
+
+    public void deleteTransfer(MaterialTransfer transfer) {
+        var plan = transfer.getPlan();
+        materialTransferRepository.delete(transfer);
+
+        var allTransfers = materialTransferRepository.findByPlanId(plan.getId());
+        plan.updateTransferQuantity(allTransfers);
+        materialPlanRepository.save(plan);
+
+        if (plan.isEmpty()) {
+            removeInvalidMaterialPlan(plan);
+            return;
+        }
+
+        this.pendingPurchase(plan);
     }
 
     private Optional<MaterialPlanItem> createPlanItem(BulkMaterial bulkMaterial, BulkOrderItem bulkOrderItem) {

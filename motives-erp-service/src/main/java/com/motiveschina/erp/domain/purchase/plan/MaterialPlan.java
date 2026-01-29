@@ -164,7 +164,7 @@ public class MaterialPlan extends AbstractDomainRoot {
      */
     public void updateQuantity(List<MaterialSchedule> schedules) {
         if (schedules == null || schedules.isEmpty()) {
-            this.quantity = this.quantity.withPurchaseQty(BigDecimal.ZERO);
+            this.quantity = this.quantity.withPurchaseQty(BigDecimal.ZERO, this.quantity.getTransferQty());
             this.completable = false;
             return;
         }
@@ -174,12 +174,34 @@ public class MaterialPlan extends AbstractDomainRoot {
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        this.quantity = this.quantity.withPurchaseQty(totalPurchaseQty);
+        this.quantity = this.quantity.withPurchaseQty(totalPurchaseQty, this.quantity.getTransferQty());
 
         var allContractsSigned = schedules.stream()
             .allMatch(schedule -> schedule.getStatus() == MaterialScheduleStatus.CONTRACT_EFFECTIVE);
         this.completable = this.quantity.getObtainedPercentage().compareTo(MATERIAL_PLAN_MIN_COMPLETION_PERCENTAGE) >= 0
             && allContractsSigned;
+    }
+
+    /**
+     * 更新调拨数量
+     *
+     * @param transfers 已经安排的所有物料调拨
+     */
+    public void updateTransferQuantity(List<MaterialTransfer> transfers) {
+        if (transfers == null || transfers.isEmpty()) {
+            this.quantity = this.quantity.withPurchaseQty(this.quantity.getPurchaseQty(), BigDecimal.ZERO);
+            this.completable = false;
+            return;
+        }
+
+        var totalTransferQty = transfers.stream()
+            .map(MaterialTransfer::getEffectiveQty)
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        this.quantity = this.quantity.withPurchaseQty(this.quantity.getPurchaseQty(), totalTransferQty);
+
+        this.completable = this.quantity.getObtainedPercentage().compareTo(MATERIAL_PLAN_MIN_COMPLETION_PERCENTAGE) >= 0;
     }
 
 }
