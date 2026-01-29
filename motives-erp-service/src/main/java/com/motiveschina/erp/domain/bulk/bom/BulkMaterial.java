@@ -46,11 +46,18 @@ public class BulkMaterial extends AbstractDomainRoot {
     private String type;
 
     /**
-     * 大货物料清单
+     * 物料分组
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "group_id", nullable = false)
+    private BulkBomGroup group;
+
+    /**
+     * 物料清单
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bom_id", nullable = false)
-    private BulkBomGroup bom;
+    private BulkBom bom;
 
     /**
      * 物料描述

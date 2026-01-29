@@ -16,4 +16,6 @@ public interface MaterialPlanRepository extends DomainRepository<MaterialPlan, L
     List<MaterialPlan>  findByBulkOrderId(Long id);
 
     List<MaterialPlan>  findByBulkMaterialId(Long id);
+
+    boolean existsByBulkMaterialIdAndIsCompleted(Long bulkMaterialId, boolean isCompleted);
 }

@@ -55,7 +55,7 @@ public class BulkMaterialConverter {
             .consumptions(toConsumptionDtos(material.getConsumptions()))
             .customerMaterialCode(material.getCustomerMaterialCode())
             .isCustomerSpecified(material.isCustomerSpecified())
-            .bomId(material.getBom() != null ? material.getBom().getId() : null)
+            .bomId(material.getGroup() != null ? material.getGroup().getId() : null)
             .build();
     }
 

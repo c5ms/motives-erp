@@ -42,6 +42,7 @@ import MaterialSearch from "@/application/view/manager/MaterialSearch.vue";
 import MaterialTypeMgr from "@/application/view/manager/MaterialTypeMgr.vue";
 import MaterialPriceMgr from "@/application/view/manager/MaterialPriceMgr.vue";
 import TechnicManualMgr from "@/application/view/manager/TechnicManualMgr.vue";
+import BulkBomEdit from "@/application/view/domain/bulk/BulkBomEdit.vue";
 
 
 export default createApplication({

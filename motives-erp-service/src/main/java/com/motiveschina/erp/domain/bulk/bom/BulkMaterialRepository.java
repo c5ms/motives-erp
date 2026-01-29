@@ -9,6 +9,8 @@ import java.util.List;
 @Repository
 public interface BulkMaterialRepository extends DomainRepository<BulkMaterial, Long> {
 
+    @Query("select m from BulkMaterial m where m.bom.id = ?1")
+    List<BulkMaterial> findByBomId(Long bomId);
 
 }
 

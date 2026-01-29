@@ -44,6 +44,9 @@ public class MaterialPlan extends AbstractDomainRoot {
     @Column(name = "bulk_order_id")
     private Long bulkOrderId;
 
+    @Column(name = "bulk_bom_id")
+    private Long bulkBomId;
+
     @Column(name = "bulk_material_id")
     private Long bulkMaterialId;
 
@@ -82,9 +85,10 @@ public class MaterialPlan extends AbstractDomainRoot {
         return plan;
     }
 
-    public MaterialPlan forBulkOrder(Long bulkOrderId, Long bulkMaterialId) {
+    public MaterialPlan forBulkOrder(Long bulkOrderId, Long bulkBomId, Long bulkMaterialId) {
         this.bulkOrderId = bulkOrderId;
         this.bulkMaterialId = bulkMaterialId;
+        this.bulkBomId=bulkBomId;
         this.purpose = MaterialPlanPurpose.PURCHASE_FOR_BULK;
         return this;
     }

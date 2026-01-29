@@ -54,13 +54,13 @@ public class BulkBomGroup extends AbstractDomainRoot {
     @Column(name = "is_default")
     private boolean isDefault = false;
 
-    @OneToMany(mappedBy = "bom", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "group", cascade = CascadeType.ALL)
     @OrderBy("sortNum")
     private List<BulkMaterial> materials = new ArrayList<>();
 
     public BulkMaterial createNewMaterial() {
         var material = new BulkMaterial();
-        material.setBom(this);
+        material.setGroup(this);
         materials.add(material);
         return material;
     }
