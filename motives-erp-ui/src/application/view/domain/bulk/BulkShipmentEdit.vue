@@ -170,10 +170,10 @@
 
       <app-panel :icon="TableFile" title="出运明细">
         <template #buttons>
-          <el-button v-if="isAnyEditing" :icon="Check" :loading="isSavingItems" type="success" @click="handleSaveItems()">保存</el-button>
-          <el-button v-if="!isAnyEditing" :icon="Edit" :loading="isSavingItems" type="primary" @click="startEditAll()">编辑</el-button>
-          <el-button v-if="isAnyEditing" :icon="Back" :loading="isSavingItems" type="primary" @click="handleCancelEdit()">取消</el-button>
-          <el-button :icon="Add" type="primary" @click="openAddSchedules()">添加排产</el-button>
+          <el-button v-if="isAnyEditing && permissions.canEditItems()" :icon="Check" :loading="isSavingItems" type="success" @click="handleSaveItems()">保存</el-button>
+          <el-button v-if="!isAnyEditing && permissions.canEditItems()" :icon="Edit" :loading="isSavingItems" type="primary" @click="startEditAll()">编辑</el-button>
+          <el-button v-if="isAnyEditing && permissions.canEditItems()" :icon="Back" :loading="isSavingItems" type="primary" @click="handleCancelEdit()">取消</el-button>
+          <el-button v-if="permissions.canEditItems()" :icon="Add" type="primary" @click="openAddSchedules()">添加排产</el-button>
         </template>
 
         <el-table :data="editableItems.filter(item => !item.isDeleted)" border empty-text="暂无出运明细" row-key="item.id" show-overflow-tooltip @row-dblclick="handleRowDblClick">
@@ -288,7 +288,7 @@
               <span v-else>{{ row.item.remark || '-' }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="160" align="center" fixed="right">
+          <el-table-column v-if="permissions.canEditItems()" label="操作" width="160" align="center" fixed="right">
             <template #default="{row}">
               <el-button-group>
                 <el-button :disabled="row.isEditing" :icon="Edit" type="primary" @click="startEdit(row)"/>
@@ -395,6 +395,9 @@ const permissions = {
   canStartEdit() {
     return !shipmentDetail.isEditing && shipmentDetail.data?.status === BulkShipmentStatus.DRAFT.name;
   },
+  canEditItems() {
+    return shipmentDetail.data?.status === BulkShipmentStatus.DRAFT.name;
+  },
   submit() {
     return !!shipmentDetail.data?.id && shipmentDetail.data?.status === BulkShipmentStatus.DRAFT.name && !shipmentDetail.isEditing;
   },
@@ -467,7 +470,7 @@ function quantityRatio(row: BulkShipmentItemDto) {
 }
 
 const handleRowDblClick = (row: EditableItem<BulkShipmentItemDto>) => {
-  if (!row.isEditing) {
+  if (!row.isEditing && permissions.canEditItems()) {
     startEdit(row);
   }
 };
