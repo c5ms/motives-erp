@@ -22,6 +22,9 @@ public class ProductionScheduleVo {
     @Schema(description = "总排产数量")
     private Integer quantity;
 
+    @Schema(description = "已出运数量")
+    private Integer deliveredQty;
+
     @Schema(description = "交期")
     private LocalDate deliveryDate;
 

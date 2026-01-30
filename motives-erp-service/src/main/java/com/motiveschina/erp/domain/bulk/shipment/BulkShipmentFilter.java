@@ -14,20 +14,28 @@ import java.util.Objects;
 @Builder
 public final class BulkShipmentFilter implements DomainFilter<BulkShipment> {
 
-    private Long bulkOrderId;
-    private Long factoryId;
-    private LocalDate shipmentDateFrom;
-    private LocalDate shipmentDateTo;
     private String no;
+    private Long customerId;
+    private String invoiceNo;
+    private String destinationPort;
+    private LocalDate createAtStart;
+    private LocalDate createAtEnd;
 
     @Override
     public Specification<BulkShipment> toSpec() {
         return Specifications.query(BulkShipment.class)
-            .and(Objects.nonNull(bulkOrderId), (root, query, builder) -> builder.equal(root.get(BulkShipment.Fields.bulkOrder).get("id"), bulkOrderId))
-            .and(Objects.nonNull(factoryId), (root, query, builder) -> builder.equal(root.get(BulkShipment.Fields.factory).get("id"), factoryId))
-            .and(Objects.nonNull(shipmentDateFrom), (root, query, builder) -> builder.greaterThanOrEqualTo(root.get(BulkShipment.Fields.shipmentDate), shipmentDateFrom))
-            .and(Objects.nonNull(shipmentDateTo), (root, query, builder) -> builder.lessThanOrEqualTo(root.get(BulkShipment.Fields.shipmentDate), shipmentDateTo))
-            .and(StringUtils.isNotBlank(no), (root, query, builder) -> builder.like(root.get(BulkShipment.Fields.no).get("value"), "%" + no + "%"))
+            .and(StringUtils.isNotBlank(no),
+                (root, query, builder) -> builder.like(root.get("no").as(String.class), "%" + no.trim() + "%"))
+            .and(Objects.nonNull(customerId),
+                (root, query, builder) -> builder.equal(root.get("customer").get("id"), customerId))
+            .and(StringUtils.isNotBlank(invoiceNo),
+                (root, query, builder) -> builder.like(root.get("invoiceNo"), "%" + invoiceNo.trim() + "%"))
+            .and(StringUtils.isNotBlank(destinationPort),
+                (root, query, builder) -> builder.like(root.get("destinationPort"), "%" + destinationPort.trim() + "%"))
+            .and(Objects.nonNull(createAtStart),
+                (root, query, builder) -> builder.greaterThanOrEqualTo(root.get("createAt"), createAtStart.atStartOfDay()))
+            .and(Objects.nonNull(createAtEnd),
+                (root, query, builder) -> builder.lessThan(root.get("createAt"), createAtEnd.plusDays(1).atStartOfDay()))
             .getSpec();
     }
 }

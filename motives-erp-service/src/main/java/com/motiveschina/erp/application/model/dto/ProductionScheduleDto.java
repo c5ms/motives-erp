@@ -48,6 +48,9 @@ public class ProductionScheduleDto {
     @Schema(description = "总排产数量")
     private Integer quantity;
 
+    @Schema(description = "已出运数量")
+    private Integer deliveredQty;
+
     @Schema(description = "生产进度（已生产数量）", accessMode = Schema.AccessMode.READ_ONLY)
     private Integer produced;
 

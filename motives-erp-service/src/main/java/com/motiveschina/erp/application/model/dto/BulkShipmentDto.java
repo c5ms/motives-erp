@@ -1,7 +1,10 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.application.model.vo.BulkOrderVo;
-import com.motiveschina.erp.application.model.vo.FactoryVo;
+import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentCategory;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRole;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentTransportType;
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -20,7 +23,7 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "大货出运")
+@Schema(description = "大货出运单")
 public class BulkShipmentDto {
 
     @Schema(description = "ID")
@@ -29,33 +32,110 @@ public class BulkShipmentDto {
     @Schema(description = "版本号")
     private Long version;
 
-    @Schema(description = "出货单编号")
+    @Schema(description = "出运单编号")
     private No no;
 
-    @Schema(description = "出货日期")
-    private LocalDate shipmentDate;
+    @NotNull(message = "客户ID不能为空")
+    @Schema(description = "客户ID")
+    private Long customerId;
 
-    @NotNull
-    @Schema(description = "大货订单ID")
-    private Long bulkOrderId;
+    @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CustomerVo customer;
 
-    @Schema(description = "大货订单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private BulkOrderVo bulkOrder;
+    @Schema(description = "发票号")
+    private String invoiceNo;
 
-    @NotNull
-    @Schema(description = "加工厂ID")
-    private Long factoryId;
+    @Schema(description = "分类")
+    private BulkShipmentCategory category;
 
-    @Schema(description = "加工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private FactoryVo factory;
+    @Schema(description = "品名（中文）")
+    private String productNameCn;
 
-    @Schema(description = "单价")
-    private BigDecimal unitPrice;
+    @Schema(description = "品名（英文）")
+    private String productNameEn;
 
-    @Schema(description = "总数量", accessMode = Schema.AccessMode.READ_ONLY)
-    private Integer totalQuantity;
+    @Schema(description = "发货人")
+    private String shipper;
 
-    @Schema(description = "总金额", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "发货人类型")
+    private BulkShipmentRole shipperType;
+
+    @Schema(description = "收货人")
+    private String consignee;
+
+    @Schema(description = "收货人类型")
+    private BulkShipmentRole consigneeType;
+
+    @Schema(description = "通知人")
+    private String notifier;
+
+    @Schema(description = "通知人类型")
+    private BulkShipmentRole notifierType;
+
+    @Schema(description = "起运地")
+    private String originPort;
+
+    @Schema(description = "目的港")
+    private String destinationPort;
+
+    @Schema(description = "总件数")
+    private Integer quantity;
+
+    @Schema(description = "总毛重")
+    private BigDecimal grossWeight;
+
+    @Schema(description = "抵运日期")
+    private LocalDate arrivalDate;
+
+    @Schema(description = "到仓日期")
+    private LocalDate departureDate;
+
+    @Schema(description = "总箱数")
+    private Integer totalBoxes;
+
+    @Schema(description = "体积")
+    private BigDecimal volume;
+
+    @Schema(description = "付款方式")
+    private String paymentMethod;
+
+    @Schema(description = "运输类型")
+    private BulkShipmentTransportType transportType;
+
+    @Schema(description = "价格条款")
+    private String incoterms;
+
+    @Schema(description = "是否分票报关")
+    private Boolean isSplitDeclaration;
+
+    @Schema(description = "是否合票出单")
+    private Boolean isCombinedBill;
+
+    @Schema(description = "装箱时间")
+    private LocalDate packingDate;
+
+    @Schema(description = "集装箱规格")
+    private String packingType;
+
+    @Schema(description = "集装箱数量")
+    private Integer packingQuantity;
+
+    @Schema(description = "货物装箱方式")
+    private String packingMethod;
+
+    @Schema(description = "货物包装方式")
+    private String packingPacking;
+
+    @Schema(description = "装货联系人")
+    private String loadingContact;
+
+    @Schema(description = "装货联系电话")
+    private String loadingPhone;
+
+    @Schema(description = "费用承担方")
+    private BulkShipmentRole costBearer;
+
+    @Schema(description = "总金额")
     private BigDecimal totalAmount;
 
     @Schema(description = "币种")
@@ -64,8 +144,11 @@ public class BulkShipmentDto {
     @Schema(description = "备注")
     private String remark;
 
+    @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
+    private BulkShipmentStatus status;
+
     @Valid
-    @Schema(description = "出运项目列表")
+    @Schema(description = "出运明细")
     private List<BulkShipmentItemDto> items;
 
     @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
@@ -74,3 +157,4 @@ public class BulkShipmentDto {
     @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime updateAt;
 }
+

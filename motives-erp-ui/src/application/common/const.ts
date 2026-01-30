@@ -55,6 +55,7 @@ export const SystemPages = {
   factory_material_remainder_mgr:     'factory.material-remainder.manager',
 
   // 物流管理
+  bulk_shipment_mgr:           'bulk.shipment.manager',
   delivery_plan_mgr:           'delivery.plan.manager',
 
   // 物料库存

@@ -38,4 +38,10 @@ public interface ProductionScheduleRepository extends DomainRepository<Productio
                                                     @Param("factoryId") Long factoryId,
                                                     @Param("status") ProductionScheduleMaterialRemainStatus status,
                                                     @Param("excludeIds") List<Long> excludeIds);
+
+    @Query("SELECT s FROM ProductionSchedule s WHERE s.bulkOrderId IN :bulkOrderIds")
+    List<ProductionSchedule> findAllInBulkOrders(@Param("bulkOrderIds") List<Long> bulkOrderIds);
+
+    @Query("SELECT DISTINCT s FROM ProductionSchedule s LEFT JOIN FETCH s.plan LEFT JOIN FETCH s.factory LEFT JOIN FETCH s.customer WHERE s.bulkOrderId IN :bulkOrderIds")
+    List<ProductionSchedule> findAllInBulkOrdersWithDetails(@Param("bulkOrderIds") List<Long> bulkOrderIds);
 }

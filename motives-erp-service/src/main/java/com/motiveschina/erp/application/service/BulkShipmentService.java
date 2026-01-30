@@ -1,91 +1,318 @@
 package com.motiveschina.erp.application.service;
 
-import com.motiveschina.erp.application.model.command.BulkShipmentCreateCommand;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
+import com.motiveschina.erp.application.model.dto.BulkShipmentItemDto;
+import com.motiveschina.erp.application.model.command.BulkShipmentCreateCommand;
+import com.motiveschina.erp.application.model.query.BulkShipmentQuery;
+import com.motiveschina.erp.application.service.manager.BulkManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentFilter;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
+import com.motiveschina.erp.domain.common.partner.CustomerRepository;
+import com.motiveschina.erp.domain.production.plan.ProductionSchedule;
 import com.motiveschina.erp.domain.production.plan.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.shared.no.NoType;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
+import java.math.BigDecimal;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class BulkShipmentService {
 
     private final BulkShipmentRepository bulkShipmentRepository;
+    private final CustomerRepository customerRepository;
     private final BulkOrderRepository bulkOrderRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
+    private final BulkManager bulkManager;
 
     @Transactional(rollbackFor = Exception.class)
     public BulkShipment create(BulkShipmentCreateCommand command) {
-        var schedule = productionScheduleRepository.require(command.getProductionScheduleId());
-        var bulkOrder = bulkOrderRepository.require(schedule.getBulkOrderId());
-
         var shipment = new BulkShipment();
         shipment.setNo(ServiceUtils.nextNo(NoType.BULK_SHIPMENT));
-        shipment.setProductionScheduleId(schedule.getId());
-        shipment.setBulkOrder(bulkOrder);
-        shipment.setCustomer(schedule.getCustomer());
-        shipment.setFactory(schedule.getFactory());
-        shipment.setUnitPrice(schedule.getUnitPrice());
-        shipment.setCurrency(schedule.getCurrency());
-        shipment.setShipmentDate(LocalDate.now());
-
-        if (CollectionUtils.isNotEmpty(command.getItems())) {
-            for (var itemCommand : command.getItems()) {
-                var item = new BulkShipmentItem();
-                item.setBulkShipment(shipment);
-                item.setSize(itemCommand.getSize());
-                item.setQuantity(itemCommand.getQuantity());
-                item.setRemark(itemCommand.getRemark());
-                shipment.getItems().add(item);
-            }
-        }
-
-        shipment.tidy();
+        shipment.setCustomer(customerRepository.require(command.getCustomerId()));
+        shipment.setInvoiceNo(command.getInvoiceNo());
+        shipment.setRemark(command.getRemark());
         return bulkShipmentRepository.save(shipment);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public BulkShipment save(BulkShipmentDto dto) {
-        var shipment = bulkShipmentRepository.require(dto.getId());
+        var shipment = Optional.ofNullable(dto.getId()).map(bulkShipmentRepository::require).orElseGet(BulkShipment::new);
+        if (shipment.isNew()) {
+            shipment.setNo(ServiceUtils.nextNo(NoType.BULK_SHIPMENT));
+        } else {
+            AssertionUtils.must(shipment.getStatus() == null || shipment.getStatus() == BulkShipmentStatus.DRAFT, "已生效的出运单不允许修改");
+        }
+        shipment.setCustomer(customerRepository.require(dto.getCustomerId()));
+        shipment.setInvoiceNo(dto.getInvoiceNo());
+        shipment.setCategory(dto.getCategory());
+        shipment.setProductNameCn(dto.getProductNameCn());
+        shipment.setProductNameEn(dto.getProductNameEn());
+        shipment.setShipper(dto.getShipper());
+        shipment.setShipperType(dto.getShipperType());
+        shipment.setConsignee(dto.getConsignee());
+        shipment.setConsigneeType(dto.getConsigneeType());
+        shipment.setNotifier(dto.getNotifier());
+        shipment.setNotifierType(dto.getNotifierType());
+        shipment.setOriginPort(dto.getOriginPort());
+        shipment.setDestinationPort(dto.getDestinationPort());
+        shipment.setQuantity(dto.getQuantity());
+        shipment.setGrossWeight(dto.getGrossWeight());
+        shipment.setArrivalDate(dto.getArrivalDate());
+        shipment.setDepartureDate(dto.getDepartureDate());
+        shipment.setTotalBoxes(dto.getTotalBoxes());
+        shipment.setVolume(dto.getVolume());
+        shipment.setPaymentMethod(dto.getPaymentMethod());
+        shipment.setTransportType(dto.getTransportType());
+        shipment.setIncoterms(dto.getIncoterms());
+        shipment.setIsSplitDeclaration(dto.getIsSplitDeclaration());
+        shipment.setIsCombinedBill(dto.getIsCombinedBill());
+        shipment.setPackingDate(dto.getPackingDate());
+        shipment.setPackingType(dto.getPackingType());
+        shipment.setPackingQuantity(dto.getPackingQuantity());
+        shipment.setPackingMethod(dto.getPackingMethod());
+        shipment.setPackingPacking(dto.getPackingPacking());
+        shipment.setLoadingContact(dto.getLoadingContact());
+        shipment.setLoadingPhone(dto.getLoadingPhone());
+        shipment.setCostBearer(dto.getCostBearer());
         shipment.setRemark(dto.getRemark());
-        shipment.setCurrency(dto.getCurrency());
-        shipment.setUnitPrice(dto.getUnitPrice());
+        recalculateTotalAmountAndCurrency(shipment);
+        return bulkShipmentRepository.save(shipment);
+    }
 
-        if (CollectionUtils.isNotEmpty(dto.getItems())) {
-            for (var itemDto : dto.getItems()) {
-                shipment.findItem(itemDto.getId())
-                    .ifPresent(item -> {
-                        if (itemDto.getSize() != null) {
-                            item.setSize(itemDto.getSize());
-                        }
-                        if (itemDto.getQuantity() != null) {
-                            item.setQuantity(itemDto.getQuantity());
-                        }
-                        if (itemDto.getRemark() != null) {
-                            item.setRemark(itemDto.getRemark());
-                        }
-                    });
+    private void recalculateTotalAmountAndCurrency(BulkShipment shipment) {
+        if (CollectionUtils.isEmpty(shipment.getItems())) {
+            shipment.setTotalAmount(null);
+            shipment.setCurrency(null);
+            return;
+        }
+        BigDecimal total = BigDecimal.ZERO;
+        String currency = null;
+        for (var item : shipment.getItems()) {
+            var order = item.getBulkOrder();
+            if (order == null || order.getUnitPrice() == null || item.getQuantity() == null || item.getQuantity() <= 0) {
+                continue;
             }
+            AssertionUtils.must(currency == null || (order.getCurrency() != null && order.getCurrency().equals(currency)),
+                "出运明细中存在不同币种，无法计算总金额");
+            currency = order.getCurrency();
+            total = total.add(order.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity())));
+        }
+        shipment.setTotalAmount(total);
+        shipment.setCurrency(currency);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkShipment submit(Long id) {
+        var shipment = bulkShipmentRepository.require(id);
+        shipment.submit();
+        bulkManager.submitBulkShipment(shipment);
+        return bulkShipmentRepository.save(shipment);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkShipment revoke(Long id) {
+        var shipment = bulkShipmentRepository.require(id);
+        shipment.revoke();
+        bulkManager.revokeBulkShipment(shipment);
+        return bulkShipmentRepository.save(shipment);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<BulkShipment> query(BulkShipmentQuery query, Pageable pageable) {
+        var filter = BulkShipmentFilter.builder()
+            .no(query.getNo())
+            .customerId(query.getCustomerId())
+            .invoiceNo(query.getInvoiceNo())
+            .destinationPort(query.getDestinationPort())
+            .createAtStart(query.getCreateAtStart())
+            .createAtEnd(query.getCreateAtEnd())
+            .build();
+        return bulkShipmentRepository.query(filter, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<BulkShipment> getById(Long id) {
+        if (id == null) {
+            return Optional.empty();
+        }
+        return bulkShipmentRepository.findById(id);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductionSchedule> listAvailableSchedules(Long shipmentId) {
+        var shipmentOpt = getById(shipmentId);
+        if (shipmentOpt.isEmpty()) {
+            return List.of();
+        }
+        var shipment = shipmentOpt.get();
+        if (shipment.getCustomer() == null || shipment.getCustomer().getId() == null) {
+            return List.of();
         }
 
-        shipment.tidy();
+        var orders = bulkOrderRepository.findOrdersForCustomer(
+            shipment.getCustomer().getId(),
+            null,
+            List.of(BulkOrderStatus.EFFECTIVE)
+        );
+        var bulkOrderIds = orders.stream().map(BulkOrder::getId).filter(Objects::nonNull).toList();
+        if (bulkOrderIds.isEmpty()) {
+            return List.of();
+        }
+
+        var existingScheduleIds = CollectionUtils.emptyIfNull(shipment.getItems()).stream()
+            .map(BulkShipmentItem::getProductionScheduleId)
+            .filter(Objects::nonNull)
+            .collect(Collectors.toSet());
+
+        var productionSchedules = productionScheduleRepository.findAllInBulkOrdersWithDetails(bulkOrderIds);
+        var result = productionSchedules.stream()
+            .filter(schedule -> schedule != null && schedule.getId() != null)
+            .filter(ProductionSchedule::isCompleted)
+            .filter(schedule -> schedule.getCustomer() != null && Objects.equals(schedule.getCustomer().getId(), shipment.getCustomer().getId()))
+            .filter(schedule -> !existingScheduleIds.contains(schedule.getId()))
+            .collect(Collectors.toList());
+        if (shipment.getCurrency() != null && !result.isEmpty()) {
+            var scheduleOrderIds = result.stream().map(ProductionSchedule::getBulkOrderId).filter(Objects::nonNull).distinct().toList();
+            var ordersForCurrency = bulkOrderRepository.findAllById(scheduleOrderIds);
+            var orderCurrencyMap = ordersForCurrency.stream().collect(Collectors.toMap(BulkOrder::getId, BulkOrder::getCurrency, (a, b) -> a));
+            result = result.stream()
+                .filter(s -> shipment.getCurrency().equals(orderCurrencyMap.get(s.getBulkOrderId())))
+                .toList();
+        }
+        return result;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkShipment addProductionSchedules(Long shipmentId, List<Long> scheduleIds) {
+        var shipment = bulkShipmentRepository.require(shipmentId);
+        if (CollectionUtils.isEmpty(scheduleIds)) {
+            return shipment;
+        }
+
+        var existingScheduleIds = CollectionUtils.emptyIfNull(shipment.getItems()).stream()
+            .map(BulkShipmentItem::getProductionScheduleId)
+            .filter(Objects::nonNull)
+            .collect(Collectors.toSet());
+
+        var targetIds = scheduleIds.stream()
+            .filter(Objects::nonNull)
+            .filter(id -> !existingScheduleIds.contains(id))
+            .distinct()
+            .toList();
+        if (targetIds.isEmpty()) {
+            return shipment;
+        }
+
+        String requiredCurrency = shipment.getCurrency();
+        List<ProductionSchedule> schedules = productionScheduleRepository.findAllById(targetIds);
+        for (var schedule : schedules) {
+            if (schedule == null || schedule.getId() == null) {
+                continue;
+            }
+            AssertionUtils.must(schedule.isCompleted(), "排产未完成，不可添加");
+            AssertionUtils.must(schedule.getCustomer() != null && shipment.getCustomer() != null
+                    && Objects.equals(schedule.getCustomer().getId(), shipment.getCustomer().getId()),
+                "排产客户不匹配，不可添加");
+            AssertionUtils.must(schedule.getBulkOrderId() != null, "排产未关联大货订单，不可添加");
+            var order = bulkOrderRepository.require(schedule.getBulkOrderId());
+            AssertionUtils.must(requiredCurrency == null || (order.getCurrency() != null && order.getCurrency().equals(requiredCurrency)),
+                "添加的排产与出运单币种不一致，无法添加");
+            if (requiredCurrency == null) {
+                requiredCurrency = order.getCurrency();
+            }
+
+            var item = new BulkShipmentItem();
+            item.setBulkShipment(shipment);
+            item.setBulkOrder(order);
+            item.setFactory(schedule.getFactory());
+            item.setProductionScheduleId(schedule.getId());
+            // 出运数量初始值 = 排产数量 - 已出运数量
+            int scheduleQty = schedule.getQuantity() != null ? schedule.getQuantity() : 0;
+            int deliveredQty = schedule.getDeliveredQty() != null ? schedule.getDeliveredQty() : 0;
+            item.setQuantity(Math.max(0, scheduleQty - deliveredQty));
+            shipment.getItems().add(item);
+        }
+        recalculateTotalAmountAndCurrency(shipment);
+        return bulkShipmentRepository.save(shipment);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkShipment removeProductionSchedules(Long shipmentId, List<Long> scheduleIds) {
+        var shipment = bulkShipmentRepository.require(shipmentId);
+        if (CollectionUtils.isEmpty(scheduleIds) || CollectionUtils.isEmpty(shipment.getItems())) {
+            return shipment;
+        }
+        var removeIds = scheduleIds.stream()
+            .filter(Objects::nonNull)
+            .distinct()
+            .collect(Collectors.toSet());
+        if (removeIds.isEmpty()) {
+            return shipment;
+        }
+        shipment.getItems().removeIf(item ->
+            item != null && item.getProductionScheduleId() != null && removeIds.contains(item.getProductionScheduleId()));
+        recalculateTotalAmountAndCurrency(shipment);
+        return bulkShipmentRepository.save(shipment);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkShipment updateItems(Long shipmentId, List<BulkShipmentItemDto> itemDtos) {
+        var shipment = bulkShipmentRepository.require(shipmentId);
+        if (CollectionUtils.isEmpty(itemDtos) || CollectionUtils.isEmpty(shipment.getItems())) {
+            return shipment;
+        }
+        Map<Long, BulkShipmentItem> itemMap = shipment.getItems().stream()
+            .filter(i -> i.getId() != null)
+            .collect(Collectors.toMap(BulkShipmentItem::getId, i -> i, (a, b) -> a));
+        for (var dto : itemDtos) {
+            if (dto.getId() == null) {
+                continue;
+            }
+            var item = itemMap.get(dto.getId());
+            if (item == null) {
+                continue;
+            }
+            if (dto.getQuantity() != null) {
+                item.setQuantity(dto.getQuantity());
+            }
+            item.setTrademark(dto.getTrademark());
+            item.setGrossWeight(dto.getGrossWeight());
+            item.setNetWeight(dto.getNetWeight());
+            item.setBoxes(dto.getBoxes());
+            item.setLength(dto.getLength());
+            item.setWidth(dto.getWidth());
+            item.setHeight(dto.getHeight());
+            item.setVolume(dto.getVolume());
+            item.setRemark(dto.getRemark());
+        }
+        shipment.setTotalBoxes(shipment.getItems().stream().filter(i -> i.getBoxes() != null).mapToInt(BulkShipmentItem::getBoxes).sum());
+        shipment.setVolume(shipment.getItems().stream().map(BulkShipmentItem::getVolume).filter(Objects::nonNull).reduce(BigDecimal::add).orElse(BigDecimal.ZERO));
+        shipment.setQuantity(shipment.getItems().stream().filter(i -> i.getQuantity() != null).mapToInt(BulkShipmentItem::getQuantity).sum());
+        shipment.setGrossWeight(shipment.getItems().stream().map(BulkShipmentItem::getGrossWeight).filter(Objects::nonNull).reduce(BigDecimal::add).orElse(BigDecimal.ZERO));
+        recalculateTotalAmountAndCurrency(shipment);
         return bulkShipmentRepository.save(shipment);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
-        bulkShipmentRepository.deleteById(id);
+        var shipment = bulkShipmentRepository.require(id);
+        AssertionUtils.must(shipment.canDelete(), "只有草稿状态的出运单可以删除");
+        bulkShipmentRepository.delete(shipment);
     }
-
-
 }

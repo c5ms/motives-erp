@@ -4,6 +4,7 @@ import type BulkOrderVo from "./BulkOrderVo";
 export default interface ProductionScheduleVo {
   id?: number;
   quantity?: number;
+  deliveredQty?: number;
   status?: string;
   deliveryDate?: string;
   unitPrice?: number;

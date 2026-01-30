@@ -37,6 +37,7 @@ import MaterialPreparationMgr from "@/application/view/manager/MaterialPreparati
 import ProductionSettlementMgr from "@/application/view/manager/ProductionSettlementMgr.vue";
 import PurchaseApprovalMgr from "@/application/view/manager/PurchaseApprovalMgr.vue";
 import FactoryMaterialRemainderMgr from "@/application/view/manager/FactoryMaterialRemainderMgr.vue";
+import BulkShipmentMgr from "@/application/view/manager/BulkShipmentMgr.vue";
 import MaterialReceiptMgr from "@/application/view/manager/MaterialReceiptMgr.vue";
 import MaterialSearch from "@/application/view/manager/MaterialSearch.vue";
 import MaterialTypeMgr from "@/application/view/manager/MaterialTypeMgr.vue";
@@ -116,6 +117,7 @@ export default createApplication({
       label: "物流",
       icon: markRaw(Truck),
       children: [
+        {label: "大货出运", name: SystemPages.bulk_shipment_mgr, path: "/BulkShipmentMgr", component: BulkShipmentMgr},
         {label: "出运计划", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", component: Todo, isDeveloping: true},
       ]
     },
