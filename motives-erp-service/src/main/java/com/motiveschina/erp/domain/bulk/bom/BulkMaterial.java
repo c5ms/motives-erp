@@ -36,7 +36,7 @@ public class BulkMaterial extends AbstractDomainRoot {
      * 类型 面料、辅料
      */
     @Enumerated(EnumType.STRING)
-    @Column(name = "category", nullable = false)
+    @Column(name = "category")
     private MaterialCategory category;
 
     /**
@@ -49,14 +49,14 @@ public class BulkMaterial extends AbstractDomainRoot {
      * 物料分组
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "group_id", nullable = false)
+    @JoinColumn(name = "group_id")
     private BulkBomGroup group;
 
     /**
      * 物料清单
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "bom_id", nullable = false)
+    @JoinColumn(name = "bom_id")
     private BulkBom bom;
 
     /**

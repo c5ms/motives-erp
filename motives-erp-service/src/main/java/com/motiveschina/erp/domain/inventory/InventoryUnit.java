@@ -16,7 +16,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class InventoryUnit {
 
-    @Column(name = "unit_type", nullable = false)
+    @Column(name = "unit_type")
     @Enumerated(EnumType.STRING)
     private InventoryUnitType type;
 
@@ -29,7 +29,7 @@ public class InventoryUnit {
     private Supplier supplier;
 
     // 单件价值
-    @Column(name = "unit_price", nullable = false)
+    @Column(name = "unit_price")
     private BigDecimal unitPrice;
 
     public static InventoryUnit material(Material material,BigDecimal unitPrice) {

@@ -26,7 +26,7 @@ public class ProductionPlan extends AbstractDomainRoot {
     /**
      * 大货订单
      */
-    @Column(name = "bulk_order_id", nullable = false)
+    @Column(name = "bulk_order_id")
     private Long bulkOrderId;
 
     /**
@@ -39,7 +39,7 @@ public class ProductionPlan extends AbstractDomainRoot {
      * 客户
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id", nullable = false)
+    @JoinColumn(name = "customer_id")
     private Customer customer;
 
     /**
@@ -129,7 +129,7 @@ public class ProductionPlan extends AbstractDomainRoot {
             );
             return;
         }
-        
+
         var totalOfflineQuantity = reports.stream()
             .mapToInt(report -> report.getOfflineQuantity() != null ? report.getOfflineQuantity() : 0)
             .sum();

@@ -38,7 +38,7 @@ public class ProductionContract extends AbstractDomainRoot {
     public static final ErrorCode CURRENCY_MISMATCH = SimpleErrorCode.of("CURRENCY_MISMATCH", "无法添加与当前合同付款币种不一致的排产");
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "factory_id", nullable = false)
+    @JoinColumn(name = "factory_id")
     private Factory factory;
 
     @Convert(converter = NoJpaConverter.class)
@@ -74,7 +74,7 @@ public class ProductionContract extends AbstractDomainRoot {
     private Clause clause;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id", nullable = false)
+    @JoinColumn(name = "customer_id")
     private Customer customer;
 
     @Lob
@@ -103,7 +103,7 @@ public class ProductionContract extends AbstractDomainRoot {
     @Column(name = "payment_term", length = 100)
     private String paymentTerm;
 
-    @Column(name = "total_quantity", nullable = false)
+    @Column(name = "total_quantity")
     private Integer totalQuantity = 0;
 
     public void submit() {

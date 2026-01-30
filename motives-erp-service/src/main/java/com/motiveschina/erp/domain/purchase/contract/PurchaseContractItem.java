@@ -26,10 +26,10 @@ public class PurchaseContractItem extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "采购合同项状态无效");
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "purchase_contract_id", nullable = false)
+    @JoinColumn(name = "purchase_contract_id")
     private PurchaseContract purchaseContract;
 
-    @Column(name = "schedule_id", nullable = false)
+    @Column(name = "schedule_id")
     private Long scheduleId;
 
     @Column(name = "bulk_order_id")
@@ -46,11 +46,11 @@ public class PurchaseContractItem extends AbstractDomainRoot {
     private Customer customer;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "material_id", nullable = false)
+    @JoinColumn(name = "material_id")
     private Material material;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "supplier_id", nullable = false)
+    @JoinColumn(name = "supplier_id")
     private Supplier supplier;
 
     @OneToMany(mappedBy = "purchaseContractItem", cascade = CascadeType.ALL, orphanRemoval = true)

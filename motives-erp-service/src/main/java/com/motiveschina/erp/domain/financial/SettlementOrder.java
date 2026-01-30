@@ -43,7 +43,7 @@ public class SettlementOrder extends AbstractDomainRoot {
      * 待结算需求
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "settlement_id", nullable = false)
+    @JoinColumn(name = "settlement_id")
     private Settlement settlement;
 
     /**

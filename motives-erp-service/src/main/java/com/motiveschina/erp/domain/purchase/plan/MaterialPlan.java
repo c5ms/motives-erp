@@ -30,11 +30,11 @@ public class MaterialPlan extends AbstractDomainRoot {
     public static final BigDecimal MATERIAL_PLAN_MIN_COMPLETION_PERCENTAGE = new BigDecimal("97");
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "material_id", nullable = false)
+    @JoinColumn(name = "material_id")
     private Material material;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "supplier_id", nullable = false)
+    @JoinColumn(name = "supplier_id")
     private Supplier supplier;
 
     @Embedded

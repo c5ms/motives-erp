@@ -14,7 +14,7 @@ import lombok.Setter;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class InventoryLocation {
 
-    @Column(name = "location_type", nullable = false)
+    @Column(name = "location_type")
     @Enumerated(EnumType.STRING)
     private InventoryLocationType type;
 

@@ -25,11 +25,11 @@ import java.util.stream.Collectors;
 public class BulkBomGroup extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "bom_id", nullable = false)
+    @JoinColumn(name = "bom_id")
     private BulkBom bulkBom;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id", nullable = false)
+    @JoinColumn(name = "customer_id")
     private Customer customer;
 
     @Column(name = "style_no",  length = 50)

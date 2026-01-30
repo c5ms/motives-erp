@@ -20,16 +20,16 @@ import java.time.LocalDate;
 public class MaterialPrice extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "material_id", nullable = false)
+    @JoinColumn(name = "material_id")
     private Material material;
 
     @Column(name = "price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal price;
 
-    @Column(name = "special_price", nullable = false)
+    @Column(name = "special_price")
     private Boolean specialPrice = false;
 
-    @Column(name = "exclusive", nullable = false)
+    @Column(name = "exclusive")
     private Boolean exclusive = false;
 
     @ManyToOne(fetch = FetchType.LAZY)

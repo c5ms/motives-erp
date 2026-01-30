@@ -16,14 +16,14 @@ import lombok.experimental.FieldNameConstants;
 public class FactoryMaterialRemainder extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "factory_material_remain_id", nullable = false)
+    @JoinColumn(name = "factory_material_remain_id")
     private FactoryMaterialRemain factoryMaterialRemain;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "production_schedule_id", nullable = false)
+    @JoinColumn(name = "production_schedule_id")
     private ProductionSchedule productionSchedule;
 
-    @Column(name = "bulk_order_id", nullable = false)
+    @Column(name = "bulk_order_id")
     private Long bulkOrderId;
 
 }

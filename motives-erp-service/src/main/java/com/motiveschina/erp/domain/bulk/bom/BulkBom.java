@@ -29,7 +29,7 @@ public class BulkBom extends AbstractDomainRoot {
     private No no;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id", nullable = false)
+    @JoinColumn(name = "customer_id")
     private Customer customer;
 
     @Column(name = "style_no", length = 50)

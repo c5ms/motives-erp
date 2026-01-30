@@ -19,19 +19,19 @@ import java.util.List;
 @FieldNameConstants
 public class ProductionContractItem extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "contract_id", nullable = false)
+    @JoinColumn(name = "contract_id")
     private ProductionContract contract;
 
-    @Column(name = "schedule_id", nullable = false)
+    @Column(name = "schedule_id")
     private Long scheduleId;
 
-    @Column(name = "bulk_order_id", nullable = false)
+    @Column(name = "bulk_order_id")
     private Long bulkOrderId;
 
     @Column(name = "unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal unitPrice;
 
-    @Column(name = "quantity", nullable = false)
+    @Column(name = "quantity")
     private Integer quantity = 0;
 
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)

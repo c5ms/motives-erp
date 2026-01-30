@@ -23,7 +23,7 @@ public class Style extends AbstractDomainRoot {
     public static final ErrorCode DUPLICATED_STYLE = SimpleErrorCode.of("DUPLICATED_STYLE", "该客户下款号已存在");
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id", nullable = false)
+    @JoinColumn(name = "customer_id")
     private Customer customer;
 
     @Column(name = "style_no",  length = 50)

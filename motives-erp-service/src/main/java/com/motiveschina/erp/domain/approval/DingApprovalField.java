@@ -12,7 +12,7 @@ import lombok.Setter;
 public class DingApprovalField extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "ding_approval_id", nullable = false)
+    @JoinColumn(name = "ding_approval_id")
     private DingApproval dingApproval;
 
     @Column(name = "field_id")

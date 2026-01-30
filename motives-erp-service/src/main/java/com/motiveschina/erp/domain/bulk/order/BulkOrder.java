@@ -51,7 +51,7 @@ public class BulkOrder extends AbstractDomainRoot {
     /**
      * 订单日期
      */
-    @Column(name = "order_date", nullable = false)
+    @Column(name = "order_date")
     private LocalDate orderDate;
 
     /**
@@ -87,7 +87,7 @@ public class BulkOrder extends AbstractDomainRoot {
     /**
      * 大货交期日期
      */
-    @Column(name = "delivery_date", nullable = false)
+    @Column(name = "delivery_date")
     private LocalDate deliveryDate;
 
     /**
@@ -106,7 +106,7 @@ public class BulkOrder extends AbstractDomainRoot {
      * 客户信息
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id", nullable = false)
+    @JoinColumn(name = "customer_id")
     private Customer customer;
 
     /**

@@ -36,7 +36,7 @@ public class Inventory {
     @Column(name = "version")
     private Long version;
 
-    @Column(name = "status", nullable = false)
+    @Column(name = "status")
     @Enumerated(EnumType.STRING)
     private InventoryStatus status;
 
@@ -57,19 +57,19 @@ public class Inventory {
     private InventoryQty quantity;
 
     // 总价值
-    @Column(name = "total_value", nullable = false)
+    @Column(name = "total_value")
     private BigDecimal totalValue;
 
     // 是否为空
-    @Column(name = "is_empty", nullable = false)
+    @Column(name = "is_empty")
     private boolean empty = false;
 
     // 是否共享：所有部门可用，通常在进入金州仓库一个月之后，系统自动置为共享
-    @Column(name = "is_shared", nullable = false)
+    @Column(name = "is_shared")
     private boolean shared = false;
 
     // 是否锁定：处于某种原因，比如盘库，整个库存被锁定，“locked=true时，禁止所有库存变动
-    @Column(name = "is_locked", nullable = false)
+    @Column(name = "is_locked")
     private boolean locked = false;
 
     // (最后)入库时间

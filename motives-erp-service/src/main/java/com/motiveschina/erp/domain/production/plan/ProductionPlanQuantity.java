@@ -23,19 +23,19 @@ public class ProductionPlanQuantity {
     /**
      * 需求数量
      */
-    @Column(name = "demand_qty", nullable = false)
+    @Column(name = "demand_qty")
     private Integer demand = 0;
 
     /**
      * 已排产数量
      */
-    @Column(name = "scheduled_qty", nullable = false)
+    @Column(name = "scheduled_qty")
     private Integer scheduled = 0;
 
     /**
      * 已生产数量
      */
-    @Column(name = "produced_qty", nullable = false)
+    @Column(name = "produced_qty")
     private Integer produced = 0;
 
 

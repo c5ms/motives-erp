@@ -20,11 +20,11 @@ import java.math.RoundingMode;
 public class BulkBudgetItem extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "budget_id", nullable = false)
+    @JoinColumn(name = "budget_id")
     private BulkBudget budget;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "bulk_order_id", nullable = false)
+    @JoinColumn(name = "bulk_order_id")
     private BulkOrder bulkOrder;
 
     @Column(name = "gp", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)

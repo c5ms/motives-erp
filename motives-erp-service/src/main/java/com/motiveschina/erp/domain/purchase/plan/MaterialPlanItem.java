@@ -25,15 +25,15 @@ public class MaterialPlanItem {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "plan_id", nullable = false)
+    @JoinColumn(name = "plan_id")
     private MaterialPlan plan;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "material_id", nullable = false)
+    @JoinColumn(name = "material_id")
     private Material material;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "supplier_id", nullable = false)
+    @JoinColumn(name = "supplier_id")
     private Supplier supplier;
 
     @Column(name = "demand_qty",  precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
@@ -45,10 +45,10 @@ public class MaterialPlanItem {
     @Column(name = "bulk_order_id")
     private Long bulkOrderId;
 
-    @Column(name = "bulk_material_id", nullable = false)
+    @Column(name = "bulk_material_id")
     private Long bulkMaterialId;
 
-    @Column(name = "bulk_order_item_id", nullable = false)
+    @Column(name = "bulk_order_item_id")
     private Long bulkOrderItemId;
 
     @ManyToOne(fetch = FetchType.LAZY)

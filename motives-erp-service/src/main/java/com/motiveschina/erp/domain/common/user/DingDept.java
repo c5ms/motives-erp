@@ -15,7 +15,7 @@ public class DingDept {
     public static final Long SYSTEM_UDEPT_ID = -1L;
 
     @Id
-    @Column(name = "id", unique = true, nullable = false)
+    @Column(name = "id", unique = true)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 

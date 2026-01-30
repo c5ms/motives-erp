@@ -17,11 +17,11 @@ import lombok.experimental.FieldNameConstants;
 public class PurchaseContractReceiveFactory extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "purchase_contract_id", nullable = false)
+    @JoinColumn(name = "purchase_contract_id")
     private PurchaseContract purchaseContract;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "factory_id", nullable = false)
+    @JoinColumn(name = "factory_id")
     private Factory factory;
 
     @Column(name = "contact_name", length = 100)

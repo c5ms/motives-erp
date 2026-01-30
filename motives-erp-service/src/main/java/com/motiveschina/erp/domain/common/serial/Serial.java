@@ -15,7 +15,7 @@ import java.time.LocalDate;
 @FieldNameConstants
 public class Serial {
     @Id
-    @Column(name = "id", unique = true, nullable = false)
+    @Column(name = "id", unique = true)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
@@ -23,10 +23,10 @@ public class Serial {
     @Column(name = "order_type",  length = 20, columnDefinition = "varchar(50)")
     private NoType noType;
 
-    @Column(name = "date", nullable = false)
+    @Column(name = "date")
     private LocalDate date;
 
-    @Column(name = "current_sequence", nullable = false)
+    @Column(name = "current_sequence")
     private Integer currentSequence;
 
     @Column(name = "last_generated_time")

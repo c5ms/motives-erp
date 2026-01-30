@@ -39,7 +39,7 @@ public class BulkBudget extends AbstractDomainRoot {
 
     // 对应客户
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id", nullable = false)
+    @JoinColumn(name = "customer_id")
     private Customer customer;
 
     // 款号

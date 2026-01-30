@@ -17,7 +17,7 @@ public class BulkShipmentItem extends AbstractDomainRoot {
      * 大货出运
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "bulk_shipment_id", nullable = false)
+    @JoinColumn(name = "bulk_shipment_id")
     private BulkShipment bulkShipment;
 
     /**
@@ -29,7 +29,7 @@ public class BulkShipmentItem extends AbstractDomainRoot {
     /**
      * 总数量
      */
-    @Column (name = "quantity", nullable = false)
+    @Column (name = "quantity")
     private Integer quantity;
 
     /**

@@ -27,20 +27,20 @@ public class FactoryMaterialRemain extends AbstractDomainRoot {
      * 工厂
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "factory_id", nullable = false)
+    @JoinColumn(name = "factory_id")
     private Factory factory;
 
     /**
      * 客户
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id", nullable = false)
+    @JoinColumn(name = "customer_id")
     private Customer customer;
 
     /**
      * 款号
      */
-    @Column(name = "style_no", length = 50, nullable = false)
+    @Column(name = "style_no", length = 50)
     private String styleNo;
 
     /**
@@ -59,7 +59,7 @@ public class FactoryMaterialRemain extends AbstractDomainRoot {
     private List<FactoryMaterialRemainderItem> items = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false, length = 20)
+    @Column(name = "status", length = 20)
     private FactoryMaterialRemainStatus status = FactoryMaterialRemainStatus.PENDING;
 
     public static FactoryMaterialRemain create(Factory factory, Customer customer, String styleNo) {

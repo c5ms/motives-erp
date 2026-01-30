@@ -20,7 +20,7 @@ public class MaterialPreparationItem extends AbstractDomainRoot {
      * 单据主信息
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "order_id", nullable = false)
+    @JoinColumn(name = "order_id")
     private MaterialPreparation order;
 
     /**

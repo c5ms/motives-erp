@@ -49,21 +49,21 @@ public class BulkShipment extends AbstractDomainRoot {
      * 大货订单
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "bulk_order_id", nullable = false)
+    @JoinColumn(name = "bulk_order_id")
     private BulkOrder bulkOrder;
 
     /**
      * 客户信息
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id", nullable = false)
+    @JoinColumn(name = "customer_id")
     private Customer customer;
 
     /**
      * 加工厂
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "factory_id", nullable = false)
+    @JoinColumn(name = "factory_id")
     private Factory factory;
 
     /**
@@ -75,7 +75,7 @@ public class BulkShipment extends AbstractDomainRoot {
     /**
      * 总数量
      */
-    @Column(name = "total_quantity", nullable = false)
+    @Column(name = "total_quantity")
     private Integer totalQuantity = 0;
 
     /**

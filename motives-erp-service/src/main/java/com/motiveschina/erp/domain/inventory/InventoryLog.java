@@ -21,7 +21,7 @@ public class InventoryLog {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @JoinColumn(name = "inventory_id", nullable = false)
+    @JoinColumn(name = "inventory_id")
     @ManyToOne(fetch = FetchType.LAZY)
     private Inventory inventory;
 

@@ -19,7 +19,7 @@ import java.util.List;
 public class DingUser implements CurrentUser {
 
     @Id
-    @Column(name = "id", unique = true, nullable = false)
+    @Column(name = "id", unique = true)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
@@ -88,7 +88,7 @@ public class DingUser implements CurrentUser {
     /**
      * 是否启用
      */
-    @Column(name = "active", nullable = false)
+    @Column(name = "active")
     private Boolean active = true;
     /**
      * 最后登录时间

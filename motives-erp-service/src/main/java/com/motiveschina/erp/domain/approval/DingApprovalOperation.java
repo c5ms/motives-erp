@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 public class DingApprovalOperation extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "ding_approval_id", nullable = false)
+    @JoinColumn(name = "ding_approval_id")
     private DingApproval dingApproval;
 
     /**

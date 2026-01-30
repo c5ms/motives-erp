@@ -22,14 +22,14 @@ import java.util.List;
 public class Role extends AbstractDomainRoot {
 
 
-    @Column(name = "name", nullable = false, length = 100)
+    @Column(name = "name", length = 100)
     private String name;
 
-    @Column(name = "code", nullable = false, unique = true, length = 100)
+    @Column(name = "code", unique = true, length = 100)
     private String code;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false, length = 20)
+    @Column(name = "status", length = 20)
     private RoleStatus status = RoleStatus.DRAFT;
 
     @Column(name = "remark", length = 500)
@@ -40,7 +40,7 @@ public class Role extends AbstractDomainRoot {
     private List<Long> menuIds = Lists.newArrayList();
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "data_scope", nullable = false, length = 20)
+    @Column(name = "data_scope", length = 20)
     private DataScopeType dataScope = DataScopeType.ALL;
 
 }

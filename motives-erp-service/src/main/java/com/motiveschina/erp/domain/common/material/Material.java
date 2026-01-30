@@ -29,7 +29,7 @@ public class Material extends AbstractDomainRoot {
     @Column(name = "category", length = 20)
     private MaterialCategory category;
 
-    @Column(name = "type", nullable = false)
+    @Column(name = "type")
     private String type;
 
     @Column(name = "path", length = 500)

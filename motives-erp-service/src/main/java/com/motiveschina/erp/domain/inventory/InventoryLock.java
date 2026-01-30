@@ -31,7 +31,7 @@ public class InventoryLock {
     private No bizNo;
 
     // 库存
-    @JoinColumn(name = "inventory_id", nullable = false)
+    @JoinColumn(name = "inventory_id")
     @ManyToOne(fetch = FetchType.LAZY)
     private Inventory inventory;
 

@@ -19,7 +19,7 @@ public class FactoryMaterialRemainderQty {
     /**
      * 当前库存数量
      */
-    @Column(name = "receive_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE, nullable = false)
+    @Column(name = "receive_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal receiveQty = BigDecimal.ZERO;
 
     /**

@@ -17,11 +17,11 @@ import java.math.BigDecimal;
 @FieldNameConstants
 public class PurchaseContractItemFee extends AbstractDomainRoot {
 
-    @Column(name = "bulk_order_id", nullable = false)
+    @Column(name = "bulk_order_id")
     private Long bulkOrderId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "purchase_contract_item_id", nullable = false)
+    @JoinColumn(name = "purchase_contract_item_id")
     private PurchaseContractItem purchaseContractItem;
 
     /**

@@ -12,15 +12,15 @@ import java.math.BigDecimal;
 public class InventoryQty {
 
     // 总数量, 表示真实存在的数量
-    @Column(name = "total_qty", nullable = false)
+    @Column(name = "total_qty")
     private BigDecimal totalQty = BigDecimal.ZERO;
 
     // 可用数量 等于 总数量 - 锁定数量
-    @Column(name = "available_qty", nullable = false)
+    @Column(name = "available_qty")
     private BigDecimal availableQty = BigDecimal.ZERO;
 
     // 锁定数量，锁定数量不能超过总数量，
-    @Column(name = "locked_qty", nullable = false)
+    @Column(name = "locked_qty")
     private BigDecimal lockedQty = BigDecimal.ZERO;
 
     public static InventoryQty qty(BigDecimal qty) {

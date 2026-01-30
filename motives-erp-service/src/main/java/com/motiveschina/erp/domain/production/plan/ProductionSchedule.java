@@ -28,27 +28,27 @@ public class ProductionSchedule {
      * 生产需求
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "plan_id", nullable = false)
+    @JoinColumn(name = "plan_id")
     private ProductionPlan plan;
 
     /**
      * 大货订单ID
      */
-    @Column(name = "bulk_order_id", nullable = false)
+    @Column(name = "bulk_order_id")
     private Long bulkOrderId;
 
     /**
      * 排产工厂
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "factory_id", nullable = false)
+    @JoinColumn(name = "factory_id")
     private Factory factory;
 
     /**
      * 客户
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id", nullable = false)
+    @JoinColumn(name = "customer_id")
     private Customer customer;
 
     /**
@@ -134,7 +134,7 @@ public class ProductionSchedule {
      * 合同状态
      */
     @Enumerated(EnumType.STRING)
-    @Column(name = "contract_status", nullable = false)
+    @Column(name = "contract_status")
     private ProductionScheduleContractStatus contractStatus = ProductionScheduleContractStatus.PENDING;
 
     /**
@@ -142,13 +142,13 @@ public class ProductionSchedule {
      */
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "material_remainder_status", nullable = false)
+    @Column(name = "material_remainder_status")
     private ProductionScheduleMaterialRemainStatus materialRemainderStatus = ProductionScheduleMaterialRemainStatus.PENDING;
 
     /**
      * 是否完成
      */
-    @Column(name = "is_completed", nullable = false, columnDefinition = "boolean default false")
+    @Column(name = "is_completed", columnDefinition = "boolean default false")
     private boolean isCompleted = false;
 
     /**

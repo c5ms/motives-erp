@@ -23,17 +23,17 @@ import lombok.experimental.FieldNameConstants;
 public class Clause extends AbstractDomainRoot {
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "只有草稿状态可以删除");
 
-    @Column(name = "name", nullable = false)
+    @Column(name = "name")
     private String name;
 
-    @Column(name = "type", nullable = false)
+    @Column(name = "type")
     private ClauseType type;
 
     @Lob
     @Column(name = "content",  columnDefinition = "text")
     private String content;
 
-    @Column(name = "status", nullable = false)
+    @Column(name = "status")
     private ClauseStatus status = ClauseStatus.DRAFT;
 
     public void enable() {

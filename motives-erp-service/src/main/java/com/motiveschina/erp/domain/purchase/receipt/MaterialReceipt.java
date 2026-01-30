@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
 public class MaterialReceipt extends AbstractDomainRoot {
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "type", nullable = false, length = 20)
+    @Column(name = "type", length = 20)
     private MaterialReceiptType type;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -42,7 +42,7 @@ public class MaterialReceipt extends AbstractDomainRoot {
     @Column(name = "no", unique = true, length = 50)
     private No no;
 
-    @Column(name = "receive_date", nullable = false)
+    @Column(name = "receive_date")
     private LocalDate receiveDate;
 
     @Column(name = "receiver", length = 100)
@@ -52,7 +52,7 @@ public class MaterialReceipt extends AbstractDomainRoot {
     private String remark;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false, length = 20)
+    @Column(name = "status", length = 20)
     private MaterialReceiptStatus status = MaterialReceiptStatus.DRAFT;
 
     @OneToMany(mappedBy = "receipt", cascade = CascadeType.ALL, orphanRemoval = true)

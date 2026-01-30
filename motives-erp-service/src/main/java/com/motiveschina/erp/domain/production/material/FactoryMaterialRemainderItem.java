@@ -21,14 +21,14 @@ import java.math.RoundingMode;
 public class FactoryMaterialRemainderItem extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "factory_material_remain_id", nullable = false)
+    @JoinColumn(name = "factory_material_remain_id")
     private FactoryMaterialRemain factoryMaterialRemain;
 
-    @Column(name = "inventory_id", nullable = false)
+    @Column(name = "inventory_id")
     private Long inventoryId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "material_id", nullable = false)
+    @JoinColumn(name = "material_id")
     private Material material;
 
     @Embedded

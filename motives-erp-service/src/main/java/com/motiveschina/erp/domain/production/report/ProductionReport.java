@@ -29,27 +29,27 @@ public class ProductionReport extends AbstractDomainRoot {
     /**
      * 日报日期
      */
-    @Column(name = "report_date", nullable = false)
+    @Column(name = "report_date")
     private LocalDate reportDate;
 
     /**
      * 生产计划
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "plan_id", nullable = false)
+    @JoinColumn(name = "plan_id")
     private ProductionPlan plan;
 
     /**
      * 排产
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "schedule_id", nullable = false)
+    @JoinColumn(name = "schedule_id")
     private ProductionSchedule schedule;
 
     /**
      * 大货订单ID
      */
-    @Column(name = "bulk_order_id", nullable = false)
+    @Column(name = "bulk_order_id")
     private Long bulkOrderId;
 
     /**
@@ -62,14 +62,14 @@ public class ProductionReport extends AbstractDomainRoot {
      * 客户
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id", nullable = false)
+    @JoinColumn(name = "customer_id")
     private Customer customer;
 
     /**
      * 工厂（用于统计查询）
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "factory_id", nullable = false)
+    @JoinColumn(name = "factory_id")
     private Factory factory;
 
     /**

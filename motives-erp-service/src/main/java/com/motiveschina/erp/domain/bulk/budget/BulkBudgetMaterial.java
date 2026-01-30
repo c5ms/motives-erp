@@ -20,12 +20,12 @@ public class BulkBudgetMaterial extends AbstractDomainRoot {
 
     // 物料分类
     @Enumerated(EnumType.STRING)
-    @Column(name = "category", nullable = false)
+    @Column(name = "category")
     private MaterialCategory category;
 
     // 预算单
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "budget_id", nullable = false)
+    @JoinColumn(name = "budget_id")
     private BulkBudget budget;
 
     // 部位
