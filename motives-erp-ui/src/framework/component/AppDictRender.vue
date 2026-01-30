@@ -24,6 +24,12 @@ const props = withDefaults(defineProps<{
 })
 
 const entry = computed<DictionaryEntry>(() => {
+  if(!props.dictionary){
+    return {
+      code: '',
+      label: props.value,
+    } as DictionaryEntry;
+  }
   let entry = props.dictionary.findEntry(props.value!);
   if (!entry) {
     return {

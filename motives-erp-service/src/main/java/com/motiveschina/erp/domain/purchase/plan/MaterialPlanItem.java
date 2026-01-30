@@ -42,7 +42,7 @@ public class MaterialPlanItem {
     @Column(name = "material_consumption")
     private BigDecimal materialConsumption;
 
-    @Column(name = "bulk_order_id", nullable = false)
+    @Column(name = "bulk_order_id")
     private Long bulkOrderId;
 
     @Column(name = "bulk_material_id", nullable = false)

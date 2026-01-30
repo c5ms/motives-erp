@@ -69,7 +69,7 @@
           <el-table-column label="供应商" prop="supplier.shortName" />
           <el-table-column label="客户" prop="customer.name" />
           <el-table-column label="价格" prop="price" v-slot="{row}" align="right" width="90">
-            <span class="font-semibold">{{ utils.formatter.money(row.price,{currency:row.material.purchaseCurrency}) }}</span>
+            <span class="font-semibold">{{ row.price }}</span>
           </el-table-column>
           <el-table-column label="币种" prop="material.purchaseCurrency" align="center" width="60" :formatter="appGridFormatter.dict(bizDictionary.Currency)"/>
           <el-table-column label="特价" prop="specialPrice" align="center" width="60" :formatter="appGridFormatter.onTrue('特价','warning')"/>

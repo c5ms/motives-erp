@@ -3,7 +3,7 @@
     <template #title>
       <div class="space-x-4">
         <span>物料清单</span>
-        <span v-if="props.group.isDefault" class="text-xs text-gray-500">(默认BOM)</span>
+        <span v-if="props.group.isDefault" class="text-xs text-gray-500">(默认分组)</span>
         <div class="inline-flex items-center space-x-4 text-sm">
           <el-checkbox v-model="props.group.configByOrder" :disabled="BulkPlanService.isClosed(props.plan)" @change="handleSaveBomConfig">分订单</el-checkbox>
           <el-checkbox v-model="props.group.configByColor" :disabled="BulkPlanService.isClosed(props.plan)" @change="handleSaveBomConfig">分颜色</el-checkbox>
@@ -23,7 +23,7 @@
           <el-button :disabled="BulkPlanService.isClosed(props.plan)" :icon="Plus" :loading="loading.isLoading" type="primary" @click="addAccessory()">添加辅料</el-button>
         </el-button-group>
         <el-button-group>
-          <el-button v-if="props.group.isDefault" :disabled="BulkPlanService.isClosed(props.plan)" :icon="Plus" :loading="loading.isLoading" type="primary" @click="handleCreateBom()">新建BOM</el-button>
+          <el-button v-if="props.group.isDefault" :disabled="BulkPlanService.isClosed(props.plan)" :icon="Plus" :loading="loading.isLoading" type="primary" @click="handleCreateBom()">新建分组</el-button>
           <el-button v-if="!props.group.isDefault" :disabled="BulkPlanService.isClosed(props.plan) || !props.group.id" :icon="Delete" :loading="loading.isLoading" type="danger" @click="handleDeleteBom()">删除</el-button>
         </el-button-group>
       </div>
@@ -76,7 +76,7 @@
         </div>
       </el-table-column>
       <el-table-column v-slot="{row}" fixed="left" label="描述" width="240">
-        <div class="rich-cell-box h-32 space-y-0.5 divide-y divide-gray-100">
+        <div class="rich-cell-box h-32 space-y-0.5  ">
           <div class="flex space-x-1">
             <div class="w-12 text-gray-500">描述</div>
             <div class="grow">
@@ -124,7 +124,7 @@
         </div>
       </el-table-column>
       <el-table-column v-slot="{row}" fixed="left" label="客户物料" width="200">
-        <div class="rich-cell-box h-32 space-y-0.5 divide-y divide-gray-100">
+        <div class="rich-cell-box h-32 space-y-0.5  ">
           <div class="flex space-x-1">
             <div class="w-20 text-gray-500">客户品号</div>
             <div class="grow">

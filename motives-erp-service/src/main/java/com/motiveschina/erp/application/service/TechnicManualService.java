@@ -92,8 +92,8 @@ public class TechnicManualService {
         technicManualRepository.require(technicManualId);
         var addedOrders = bulkOrderRepository.findAllById(orderIds);
         for (BulkOrder order : addedOrders) {
-            if (Objects.isNull(order.getTechnicManualId())) {
-                order.setTechnicManualId(technicManualId);
+            if (Objects.isNull(order.getTechnicId())) {
+                order.setTechnicId(technicManualId);
                 bulkOrderRepository.save(order);
             }
         }
@@ -104,8 +104,8 @@ public class TechnicManualService {
     public TechnicManual removeOrders(Long technicManualId, List<Long> orderIds) {
         var orders = bulkOrderRepository.findAllById(orderIds);
         for (BulkOrder order : orders) {
-            if (Objects.equals(order.getTechnicManualId(), technicManualId)) {
-                order.setTechnicManualId(null);
+            if (Objects.equals(order.getTechnicId(), technicManualId)) {
+                order.setTechnicId(null);
                 bulkOrderRepository.save(order);
             }
         }
@@ -117,7 +117,7 @@ public class TechnicManualService {
         var technicManual = technicManualRepository.require(technicManualId);
         return bulkOrderRepository.findOrdersForCustomer(technicManual.getCustomer().getId(), technicManual.getStyleNo(), List.of(BulkOrderStatus.EFFECTIVE))
             .stream()
-            .filter(bulkOrder -> Objects.isNull(bulkOrder.getTechnicManualId()))
+            .filter(bulkOrder -> Objects.isNull(bulkOrder.getTechnicId()))
             .collect(Collectors.toList());
     }
 

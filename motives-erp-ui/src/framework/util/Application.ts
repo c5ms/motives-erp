@@ -59,6 +59,7 @@ export class Application {
         redirect: "",
         children: [
           {path: "", component: this.homePage, name: "home", meta: {title: "首页"}},
+          ...this.generateRoutesFromMenus(this.menus),
           {path: "/:pathMatch(.*)*", component: this.notFoundPage},
         ]
       },
@@ -66,8 +67,6 @@ export class Application {
     ]
 
     // 从菜单生成路由
-    const menuRoutes = this.generateRoutesFromMenus(this.menus)
-    routes[0].children = [...(routes[0].children || []), ...menuRoutes]
 
     const router = createRouter({
       history: createWebHashHistory(),

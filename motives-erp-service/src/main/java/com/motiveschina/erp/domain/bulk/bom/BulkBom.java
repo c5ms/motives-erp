@@ -58,7 +58,7 @@ public class BulkBom extends AbstractDomainRoot {
     @Column(name = "customer_order_nos", columnDefinition = "JSON")
     private List<BulkBomCustomerOrderNo> customerOrderNos = new ArrayList<>();
 
-    @JoinColumn(name = "bulk_plan_id")
+    @JoinColumn(name = "bom_id")
     @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private List<BulkOrder> orders = new ArrayList<>();
 
@@ -79,7 +79,7 @@ public class BulkBom extends AbstractDomainRoot {
 
     public void boundOrders(List<BulkOrder> orders) {
         for (BulkOrder addedOrder : orders) {
-            if (Objects.isNull(addedOrder.getBulkPlanId())) {
+            if (Objects.isNull(addedOrder.getBomId())) {
                 this.orders.add(addedOrder);
             }
         }

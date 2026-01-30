@@ -15,7 +15,7 @@
         <app-grid-params-field label="状态">
           <app-dict-select v-model="bulkOrderGridParams.query.status" :dictionary="SysDictionary.BulkOrderStatus" clearable placeholder="全部"/>
         </app-grid-params-field>
-        <app-grid-params-field label="客户订单号">
+        <app-grid-params-field label="客户单号">
           <el-input v-model="bulkOrderGridParams.query.customerOrderNo" clearable placeholder="请输入客户订单号"/>
         </app-grid-params-field>
       </template>
@@ -65,14 +65,14 @@
           </el-table-column>
           <el-table-column label="款描" prop="styleDescription"/>
           <el-table-column label="颜色" prop="color"/>
-          <el-table-column label="计划" prop="bulkPlan.no" width="120" v-slot="{row}">
-            <bulk-bom-link v-if="row.bulkPlan?.id && row.bulkPlan?.no" :id="row.bulkPlan.id" :display="row.bulkPlan.no"/>
+          <el-table-column label="计划" prop="bom.no" width="120" v-slot="{row}">
+            <bulk-bom-link v-if="row.bom?.id && row.bom?.no" :id="row.bom.id" :display="row.bom.no"/>
           </el-table-column>
           <el-table-column label="预算" prop="bulkBudget.no" width="120" v-slot="{row}">
-            <bulk-budget-link v-if="row.bulkBudget?.id && row.bulkBudget?.no" :id="row.bulkBudget.id" :display="row.bulkBudget.no"/>
+            <bulk-budget-link v-if="row.budget?.id && row.budget?.no" :id="row.budget.id" :display="row.budget.no"/>
           </el-table-column>
-          <el-table-column label="工艺" prop="technicManual.no" width="120" v-slot="{row}">
-            <technic-manual-link v-if="row.technicManual?.id && row.technicManual?.no" :id="row.technicManual.id" :display="row.technicManual.no"/>
+          <el-table-column label="工艺" prop="technic.no" width="120" v-slot="{row}">
+            <technic-manual-link v-if="row.technic?.id && row.technic?.no" :id="row.technic.id" :display="row.technic.no"/>
           </el-table-column>
           <el-table-column label="来单日期" prop="orderDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="交货日期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
@@ -87,7 +87,7 @@
     </app-grid-view>
   </app-page>
 
-  <app-editor-window :editor="bulkOrderCreator" height="560px" title="创建销售订单" width="960px">
+  <app-editor-window :editor="bulkOrderCreator" height="560px" title="创建销售订单" width="1000px">
     <app-editor-view :editor="bulkOrderCreator" show-logs @save="saveBulkOrder">
       <el-form ref="bulkOrderCreateForm" :model="bulkOrderCreator.data" label-width="10em" @submit.prevent>
         <div class="grid grid-cols-2 p-8 pr-12">

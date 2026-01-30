@@ -12,9 +12,9 @@
         </app-grid-params-field>
       </template>
 
-      <template #title>
-        <el-button :icon="Upload" type="warning" @click="handleImport()">导入用户</el-button>
-      </template>
+<!--      <template #title>-->
+<!--        <el-button :icon="Upload" type="warning" @click="handleImport()">导入用户</el-button>-->
+<!--      </template>-->
 
       <template #buttons>
         <el-button :icon="Search" type="primary" @click="queryUser()">查询</el-button>

@@ -1,0 +1,30 @@
+services:
+    app:
+        image: registry.cn-shanghai.aliyuncs.com/nocobase/nocobase:latest-full
+        restart: always
+        network_mode: host
+        environment:
+            # 应用的密钥，用于生成用户 token 等
+            # 如果 APP_KEY 修改了，旧的 token 也会随之失效
+            # 可以是任意随机字符串，并确保不对外泄露
+            - APP_KEY=your-secret-key
+            # 数据库类型，支持 postgres, mysql, mariadb
+            - DB_DIALECT=mysql
+            # 数据库主机，可以替换为已有的数据库服务器 IP
+            - DB_HOST=ross-pc
+            # Database port
+            - DB_PORT=3306
+            # 数据库名
+            - DB_DATABASE=nocobase
+            # 数据库用户
+            - DB_USER=root
+            # 数据库密码
+            - DB_PASSWORD=11111111
+            # 数据库表名、字段名是否转为 snake case 风格
+            - DB_UNDERSCORED=true
+            # 时区
+            - TZ=Asia/Shanghai
+        volumes:
+            - ./storage:/app/nocobase/storage
+        # init: true
+

@@ -2,12 +2,12 @@ package com.motiveschina.erp.application.service.manager;
 
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
-import com.motiveschina.erp.domain.material.MaterialPreparation;
-import com.motiveschina.erp.domain.material.MaterialPreparationItem;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
 import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
+import com.motiveschina.erp.domain.material.MaterialPreparation;
+import com.motiveschina.erp.domain.material.MaterialPreparationItem;
 import com.motiveschina.erp.domain.purchase.contract.PurchaseContract;
 import com.motiveschina.erp.domain.purchase.plan.*;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -29,6 +29,7 @@ public class MaterialPlanManager {
     private final BulkMaterialRepository bulkMaterialRepository;
     private final MaterialPlanRepository materialPlanRepository;
     private final MaterialScheduleRepository materialScheduleRepository;
+    private final MaterialTransferRepository materialTransferRepository;
     private final MaterialRepository materialRepository;
 
     public void requestFor(MaterialPreparation preparation) {
@@ -82,7 +83,7 @@ public class MaterialPlanManager {
     }
 
     public void requestFor(BulkMaterial bulkMaterial, BulkOrder order) {
-        var bulkPlan = bulkMaterial.getBom().getBulkBom();
+        var bulkPlan = bulkMaterial.getGroup().getBulkBom();
         var customer = bulkPlan.getCustomer();
         var styleNo = bulkPlan.getStyleNo();
 
@@ -114,7 +115,7 @@ public class MaterialPlanManager {
                 .filter(ep -> ep.getMaterial().hasTheSameId(planMaterial))
                 .findFirst()
                 .orElseGet(() -> MaterialPlan.create(planMaterial))
-                .forBulkOrder(order.getId(), bulkMaterial.getId())
+                .forBulkOrder(order.getId(),bulkMaterial.getBom().getId(), bulkMaterial.getId())
                 .setStyle(styleNo)
                 .setCustomer(customer)
                 .setItems(items);
@@ -153,15 +154,13 @@ public class MaterialPlanManager {
     public void createSchedule(MaterialSchedule schedule) {
         var plan = schedule.getPlan();
         AssertionUtils.must(plan.isEffective(), "物料计划已作废，不允许创建采购计划");
-
+        //save位置只有放在这里,下面查询汇算物料计划才能包含在内
         materialScheduleRepository.save(schedule);
-
         var allSchedules = materialScheduleRepository.findByPlanId(plan.getId());
         plan.updateQuantity(allSchedules);
         materialPlanRepository.save(plan);
 
         this.pendingPurchase(plan);
-        materialScheduleRepository.save(schedule);
     }
 
     public void deleteSchedule(MaterialSchedule schedule) {
@@ -202,10 +201,8 @@ public class MaterialPlanManager {
         materialPlanRepository.save(plan);
 
         if (null != plan.getBulkMaterialId()) {
-            var plans = materialPlanRepository.findByBulkMaterialId(plan.getBulkMaterialId());
-            var allCompleted = plans.stream().allMatch(MaterialPlan::isCompleted);
-
-            if (allCompleted) {
+            var hasUnCompleted = materialPlanRepository.existsByBulkMaterialIdAndIsCompleted(plan.getBulkMaterialId(), false);
+            if (!hasUnCompleted) {
                 var bomMaterial = bulkMaterialRepository.require(plan.getBulkMaterialId());
                 bomMaterial.completePurchase();
                 bulkMaterialRepository.save(bomMaterial);
@@ -219,11 +216,38 @@ public class MaterialPlanManager {
 
         if (null != plan.getBulkMaterialId()) {
             var bomMaterial = bulkMaterialRepository.require(plan.getBulkMaterialId());
-            var scheduleCount = materialScheduleRepository.countByBulkMaterialId(plan.getBulkMaterialId());
+            var scheduleCount = materialScheduleRepository.countByBulkMaterialId(bomMaterial.getId());
             bomMaterial.pendingPurchase(scheduleCount);
             bulkMaterialRepository.save(bomMaterial);
         }
 
+    }
+
+    public void createTransfer(MaterialTransfer transfer) {
+        var plan = transfer.getPlan();
+        //必须先执行,否则下面的allTransfers查询不到
+        materialTransferRepository.save(transfer);
+        var allTransfers = materialTransferRepository.findByPlanId(plan.getId());
+        plan.updateTransferQuantity(allTransfers);
+        materialPlanRepository.save(plan);
+
+        this.pendingPurchase(plan);
+    }
+
+    public void deleteTransfer(MaterialTransfer transfer) {
+        var plan = transfer.getPlan();
+        materialTransferRepository.delete(transfer);
+
+        var allTransfers = materialTransferRepository.findByPlanId(plan.getId());
+        plan.updateTransferQuantity(allTransfers);
+        materialPlanRepository.save(plan);
+
+        if (plan.isEmpty()) {
+            removeInvalidMaterialPlan(plan);
+            return;
+        }
+
+        this.pendingPurchase(plan);
     }
 
     private Optional<MaterialPlanItem> createPlanItem(BulkMaterial bulkMaterial, BulkOrderItem bulkOrderItem) {
@@ -250,7 +274,7 @@ public class MaterialPlanManager {
     }
 
     public Optional<ActuallyMaterial> getActuallyMaterial(BulkMaterial bulkMaterial, BulkOrderItem bulkOrderItem) {
-        var bom = bulkMaterial.getBom();
+        var bom = bulkMaterial.getGroup();
         Material material;
 
         if (bulkMaterial.isSkuBased()) {
@@ -267,7 +291,7 @@ public class MaterialPlanManager {
             material = bulkMaterial.getMaterial();
         }
 
-        if (material == null){
+        if (material == null) {
             return Optional.empty();
         }
 

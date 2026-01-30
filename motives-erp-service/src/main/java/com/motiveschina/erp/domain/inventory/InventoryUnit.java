@@ -20,7 +20,7 @@ public class InventoryUnit {
     @Enumerated(EnumType.STRING)
     private InventoryUnitType type;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "unit_material_id")
     private Material material;
 

@@ -237,10 +237,10 @@ import dingUserApi from "@/application/api/dingUserApi.ts";
 import CustomerCell from "@/application/view/support/cell/CustomerCell.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import utils from "@/framework/util/Utils.ts";
-import ApprovalDetailBasicInfo from "@/application/view/manager/approval/ApprovalDetailBasicInfo.vue";
-import ApprovalDetailContent from "@/application/view/manager/approval/ApprovalDetailContent.vue";
-import ApprovalDetailTasks from "@/application/view/manager/approval/ApprovalDetailTasks.vue";
-import ApprovalDetailOperations from "@/application/view/manager/approval/ApprovalDetailOperations.vue";
+import ApprovalDetailBasicInfo from "@/application/view/domain/approval/ApprovalDetailBasicInfo.vue";
+import ApprovalDetailContent from "@/application/view/domain/approval/ApprovalDetailContent.vue";
+import ApprovalDetailTasks from "@/application/view/domain/approval/ApprovalDetailTasks.vue";
+import ApprovalDetailOperations from "@/application/view/domain/approval/ApprovalDetailOperations.vue";
 import {useAuthentication} from "@/application/store/AuthStore.ts";
 
 const approvalGrid = useDataGrid<DingApprovalDto>();

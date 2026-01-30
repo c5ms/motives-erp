@@ -22,9 +22,6 @@
                           value-format="YYYY-MM-DD"/>
           <span v-else>{{ row.item.deliveryTime }}</span>
         </el-table-column>
-        <el-table-column v-slot="{row}" header-align="center" label="颜色" prop="item.color" width="150">
-          <rich-cell-editor v-model="row.item.color" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="markChanged(row)"/>
-        </el-table-column>
         <el-table-column v-slot="{row}" header-align="center" label="尺码" prop="item.size" width="150">
           <rich-cell-editor v-model="row.item.size" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="markChanged(row)"/>
         </el-table-column>
@@ -108,10 +105,6 @@ const saveAll = async () => {
       const item = editableSamples[i].item;
       if (!item.name || item.name.trim() === '') {
         Notifier.messageWarning(`第${i + 1}行：样品类型不能为空`);
-        return;
-      }
-      if (!item.color || item.color.trim() === '') {
-        Notifier.messageWarning(`第${i + 1}行：颜色不能为空`);
         return;
       }
       if (!item.size || item.size.trim() === '') {

@@ -31,7 +31,7 @@ public class DingDeptController {
     @Operation(summary = "查询部门")
     @GetMapping("dept.search")
     public List<DingDeptDto> searchDept(@ParameterObject DingDeptQuery qo,
-                                        @ParameterObject @SortDefault(sort = "deptId", direction = Direction.ASC) Sort sort) {
+                                        @ParameterObject @SortDefault(sort = "id", direction = Direction.ASC) Sort sort) {
         return dingDeptService.search(qo, sort)
             .stream()
             .map(dingDeptConvertor::toDto)

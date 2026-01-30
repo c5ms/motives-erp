@@ -112,14 +112,18 @@ public class PurchaseContractApprovalHandler implements ApprovalHandler {
                if (PurchaseContractStatus.REVIEW == contract.getStatus()) {
                    if (DingApprovalStatus.COMPLETED == approval.getStatus()) {
                        if (approval.getResult() == DingApprovalResult.agree) {
+
                            //合同提交生效
-                           contract = purchaseContractManager.submit(contract.getId());
+                           contract.submit();
+                           purchaseContractRepository.save(contract);
+
                            //物料计划
                            var schedules = materialScheduleRepository.findByContractId(contract.getId());
-                           PurchaseContract finalContract = contract;
-                           schedules.forEach(schedule -> materialPlanManager.signupContract(schedule, finalContract));
+                           schedules.forEach(schedule -> materialPlanManager.signupContract(schedule, contract));
+
                            //生成结算单
                            settlementManager.generatePurchaseSettlement(contract);
+
                        } else if (approval.getResult() == DingApprovalResult.refuse) {
                            contract.refuse();
                        }

@@ -36,8 +36,10 @@
           </div>
           <div v-if="showOthers" class="text-nowrap">
             <span class="text-gray-400">幅宽：</span>
-            <span>{{ material?.width }}</span>
-            <span>{{ bizDictionary.MaterialUnit.findLabel(material?.baseUnit!) }}</span>
+            <span v-if="material?.width">
+              {{ material.width }} 
+            </span>
+            <span v-else>-</span>
           </div>
           <div v-if="showOthers" class="text-nowrap">
             <span class="text-gray-400">克重：</span>

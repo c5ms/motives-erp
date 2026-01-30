@@ -16,6 +16,10 @@ const inventoryApi = {
     return http.get<InventoryDto[]>("inventory.listMaterial", {...params, ...sort});
   },
 
+  queryTransferMaterial(params: InventoryQuery, page: PageQuery) {
+    return http.get<PageResult<InventoryDto>>("inventory.queryTransferMaterial", {...params, ...page});
+  },
+
   queryGarment(params: InventoryQuery, page: PageQuery) {
     return http.get<PageResult<InventoryDto>>("inventory.queryGarment", {...params, ...page});
   },

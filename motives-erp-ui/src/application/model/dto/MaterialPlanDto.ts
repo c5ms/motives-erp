@@ -8,6 +8,7 @@ import type MaterialPlanItemDto from "./MaterialPlanItemDto";
 
 export default interface MaterialPlanDto {
   id?: number;
+  version: number;
   material?: MaterialVo;
   supplier?: SupplierVo;
   demandQty?: number;

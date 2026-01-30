@@ -53,6 +53,23 @@ public class InventoryService {
     }
 
     @Transactional(readOnly = true)
+    public Page<Inventory> queryTransferMaterial(InventoryQuery query, Pageable pageable) {
+        var filter = InventoryFilter.builder()
+            .status(query.getStatus())
+            .source(query.getSource())
+            .type(InventoryUnitType.MATERIAL)
+            .materialId(query.getMaterialId())
+            .supplierId(query.getSupplierId())
+            .factoryId(query.getFactoryId())
+            .empty(false)
+            .shared(query.getShared())
+            .locked(false)
+            .materialName(query.getMaterialName())
+            .build();
+        return inventoryRepository.query(filter, pageable);
+    }
+
+    @Transactional(readOnly = true)
     public Page<Inventory> queryGarment(InventoryQuery query, Pageable pageable) {
         var filter = InventoryFilter.builder()
             .status(query.getStatus())

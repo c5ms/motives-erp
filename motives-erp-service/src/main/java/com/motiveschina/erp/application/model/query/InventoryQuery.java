@@ -36,5 +36,8 @@ public class InventoryQuery {
 
     @Schema(description = "是否锁定")
     private Boolean locked;
+
+    @Schema(description = "物料品名")
+    private String materialName;
 }
 

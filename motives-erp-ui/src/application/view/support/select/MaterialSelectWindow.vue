@@ -14,7 +14,7 @@
           </app-grid-params-field>
           <br>
           <app-grid-params-field label="搜索">
-            <el-input v-model="materialGridParams.query.keyword" clearable placeholder="搜索供应商品号、我司品号" @input="handleKeywordInput"/>
+            <el-input v-model="materialGridParams.query.keyword" clearable placeholder="搜索品号、我司品号" @input="handleKeywordInput"/>
           </app-grid-params-field>
           <app-grid-params-field label="供应商">
             <supplier-select-v2 v-model="materialGridParams.query.supplierId" :disabled="!!props.supplierId" clearable/>
@@ -29,7 +29,7 @@
         <template #data>
           <el-table :data="materialGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip @row-click="handleSelectMaterial">
             <el-table-column label="ID" prop="id" width="60"/>
-            <el-table-column label="供应商品号" prop="supplierMaterialNo"/>
+            <el-table-column label="品号" prop="supplierMaterialNo"/>
             <el-table-column label="我司品号" prop="internalMaterialNo"/>
             <el-table-column label="开票品名" prop="invoiceName"/>
             <el-table-column label="报关品名" prop="customsName"/>

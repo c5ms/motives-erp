@@ -118,7 +118,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
                     bulkOrderMap = bulkOrders.stream().collect(Collectors.toMap(BulkOrder::getId, o -> o));
 
                     var bulkPlanIds = bulkOrders.stream()
-                        .map(BulkOrder::getBulkPlanId)
+                        .map(BulkOrder::getBomId)
                         .filter(Objects::nonNull)
                         .distinct()
                         .toList();
@@ -144,8 +144,8 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
                     var bulkOrder = bulkOrderMap.get(item.getBulkOrderId());
 
                     BulkBom bulkBom = null;
-                    if (bulkOrder != null && bulkOrder.getBulkPlanId() != null) {
-                        bulkBom = bulkPlanMap.get(bulkOrder.getBulkPlanId());
+                    if (bulkOrder != null && bulkOrder.getBomId() != null) {
+                        bulkBom = bulkPlanMap.get(bulkOrder.getBomId());
                     }
 
                     var unitPrice = item.getUnitPrice() != null ? item.getUnitPrice() : BigDecimal.ZERO;

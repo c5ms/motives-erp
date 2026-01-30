@@ -36,7 +36,7 @@ public class ProductionPlanManager {
         if (!order.isEffective()) {
             return;
         }
-        
+
         // 计算订单总数量
         var totalDemand = order.getItems().stream()
             .mapToInt(item -> item.getTotalQuantity() != null ? item.getTotalQuantity() : 0)
@@ -112,7 +112,7 @@ public class ProductionPlanManager {
      *
      * @param schedule 排产记录
      */
-    public void schedule(ProductionSchedule schedule) {
+    public void createSchedule(ProductionSchedule schedule) {
         productionScheduleRepository.save(schedule);
         var plan = schedule.getPlan();
         var order = bulkOrderRepository.require(plan.getBulkOrderId());

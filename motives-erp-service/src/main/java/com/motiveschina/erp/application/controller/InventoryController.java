@@ -42,6 +42,14 @@ public class InventoryController {
         return inventories.stream().map(inventoryConverter::toDto).toList();
     }
 
+    @Operation(summary = "调拨可用物料库存分页查询")
+    @GetMapping("inventory.queryTransferMaterial")
+    public PageResult<InventoryDto> queryTransferMaterial(@ParameterObject InventoryQuery query,
+                                                          @ParameterObject @PageableDefault(sort = {"id"}, direction = Sort.Direction.DESC) Pageable pageable) {
+        var result = inventoryService.queryTransferMaterial(query, pageable);
+        return PageResult.of(result.getContent(), result.getTotalElements()).map(inventoryConverter::toDto);
+    }
+
     @Operation(summary = "成衣库存分页查询")
     @GetMapping("inventory.queryGarment")
     public PageResult<InventoryDto> queryGarment(@ParameterObject InventoryQuery query,

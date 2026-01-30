@@ -123,7 +123,7 @@ public class BulkBudgetService {
             .toList();
         for (BulkOrder order : addedOrders) {
             if (!existingOrderIds.contains(order.getId())) {
-                order.setBulkBudgetId(budgetId);
+                order.setBudgetId(budgetId);
                 order.setBudgetStatus(IsCompleted.ONGOING);
                 bulkOrderRepository.save(order);
 
@@ -144,7 +144,7 @@ public class BulkBudgetService {
         for (BulkBudgetItem item : items) {
             if (orderIds.contains(item.getBulkOrder().getId())) {
                 var order = item.getBulkOrder();
-                order.setBulkBudgetId(null);
+                order.setBudgetId(null);
                 order.setBudgetStatus(IsCompleted.PENDING);
                 bulkOrderRepository.save(order);
                 bulkBudgetItemRepository.delete(item);
@@ -158,7 +158,7 @@ public class BulkBudgetService {
         var budget = bulkBudgetRepository.require(budgetId);
         return bulkOrderRepository.findOrdersForCustomer(budget.getCustomer().getId(), budget.getStyleNo(), List.of(BulkOrderStatus.EFFECTIVE))
             .stream()
-            .filter(bulkOrder -> Objects.isNull(bulkOrder.getBulkBudgetId()))
+            .filter(bulkOrder -> Objects.isNull(bulkOrder.getBudgetId()))
             .toList();
     }
 

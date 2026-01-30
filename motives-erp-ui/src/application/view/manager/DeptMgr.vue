@@ -268,11 +268,12 @@ const handleSyncUsersByDept = async () => {
   }
   try {
     isSyncingUsers.value = true;
+    await Notifier.messageConfirm('确定要按当前部门同步钉钉用户吗？');
     await dingUserApi.syncByDeptId(selectedDept.value.deptId);
     Notifier.messageSuccess('用户同步成功');
     await queryUser();
   } catch (error) {
-    Notifier.messageError('用户同步失败');
+    console.error('同步钉钉用户失败', error);
   } finally {
     isSyncingUsers.value = false;
   }
@@ -281,6 +282,7 @@ const handleSyncUsersByDept = async () => {
 const handleSyncDepartments = async () => {
   try {
     isSyncing.value = true;
+    await Notifier.messageConfirm('确定要同步钉钉组织架构吗？');
     const count = await dingDeptApi.sync();
     Notifier.messageSuccess(`成功同步 ${count} 个部门`);
     await loadDeptTree();
@@ -293,7 +295,7 @@ const handleSyncDepartments = async () => {
       }
     }
   } catch (error) {
-    Notifier.messageError('同步部门失败');
+    console.error('同步部门失败', error);
   } finally {
     isSyncing.value = false;
   }

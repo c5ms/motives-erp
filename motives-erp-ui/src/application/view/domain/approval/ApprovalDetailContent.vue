@@ -123,4 +123,3 @@ const getTableColumns = (data: any[]): string[] => {
   @apply transition-transform duration-200;
 }
 </style>
-

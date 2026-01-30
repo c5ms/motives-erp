@@ -18,6 +18,7 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 
 @Entity
@@ -142,6 +143,10 @@ public class MaterialSchedule extends AbstractDomainRoot {
         this.tidy();
         return this;
     }
+    public MaterialSchedule setReceivedQty(BigDecimal receivedQty) {
+        this.receivedQty = receivedQty != null ? receivedQty : BigDecimal.ZERO;
+        return this;
+    }
 
     public MaterialSchedule setCurrency(String currency) {
         this.currency = currency;
@@ -189,7 +194,7 @@ public class MaterialSchedule extends AbstractDomainRoot {
         }
 
         if (this.unitPrice != null && this.scheduleQty != null) {
-            this.totalAmount = this.unitPrice.multiply(this.scheduleQty).setScale(DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP);
+            this.totalAmount = this.unitPrice.multiply(this.scheduleQty).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         } else {
             this.totalAmount = BigDecimal.ZERO;
         }

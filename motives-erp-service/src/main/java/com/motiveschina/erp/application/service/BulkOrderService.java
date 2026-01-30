@@ -194,8 +194,6 @@ public class BulkOrderService {
             saved.add(item);
             bulkOrderItemRepository.save(item);
         }
-
-
         //更新色码用量汇总
         bulkOrder.tidyState();
 
@@ -229,10 +227,10 @@ public class BulkOrderService {
             productionPlanManager.planFor(bulkOrder);
         }
 
-        Optional.ofNullable(bulkOrder.getBulkPlanId()).map(bulkBomRepository::require).ifPresent(plan -> {
+        Optional.ofNullable(bulkOrder.getBomId()).map(bulkBomRepository::require).ifPresent(bom -> {
             log.info("订单已有执行计划，订单明细变更后标记物料需求为待处理：{}", bulkOrder.getId());
-            plan.tidy();
-            bulkBomRepository.save(plan);
+            bom.tidy();
+            bulkBomRepository.save(bom);
         });
 
     }

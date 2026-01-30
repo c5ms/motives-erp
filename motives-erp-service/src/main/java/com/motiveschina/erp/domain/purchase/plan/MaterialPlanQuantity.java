@@ -47,15 +47,15 @@ public class MaterialPlanQuantity {
      * @param newPurchaseQty 新的采购总量（不是增量）
      * @return 新的值对象，包含重新计算的待获取量
      */
-    public MaterialPlanQuantity withPurchaseQty(BigDecimal newPurchaseQty) {
+    public MaterialPlanQuantity withPurchaseQty(BigDecimal newPurchaseQty ,BigDecimal newTransferQty) {
         if (newPurchaseQty == null || newPurchaseQty.compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException("采购量不能为负数");
         }
-        var newPendingQty = this.demandQty.subtract(newPurchaseQty).subtract(this.transferQty);
+        var newPendingQty = this.demandQty.subtract(newPurchaseQty).subtract(newTransferQty);
         if (newPendingQty.compareTo(BigDecimal.ZERO) < 0) {
             newPendingQty = BigDecimal.ZERO;
         }
-        return of(this.demandQty, newPurchaseQty, this.transferQty, newPendingQty);
+        return of(this.demandQty, newPurchaseQty, newTransferQty, newPendingQty);
     }
 
     public MaterialPlanQuantity withDemandQty(BigDecimal newDemandQty) {

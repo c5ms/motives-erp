@@ -73,13 +73,15 @@ public class InventoryCtx {
         return ctx;
     }
 
-    public static InventoryCtx forward(Long bulkOrderId) {
-        var ctx = new InventoryCtx();
-        ctx.setSource(InventorySource.FORWARD);
-        ctx.setType(InventoryType.PRODUCTION_LEFTOVER);
-        ctx.setBulkOrderId(bulkOrderId);
-        //todo 考虑结转还需要复制什么过来业务ID数据？
-        return ctx;
+    public static InventoryCtx forward(InventoryCtx ctx) {
+        var newCtx = new InventoryCtx();
+        newCtx.setSource(InventorySource.FORWARD);
+        newCtx.setType(InventoryType.PRODUCTION_LEFTOVER);
+        newCtx.setBulkOrderId(ctx.getBulkOrderId());
+        newCtx.setMaterialScheduleId(ctx.getMaterialReceiptId());
+        newCtx.setMaterialReceiptId(ctx.getMaterialReceiptId());
+        newCtx.setMaterialReceiptItemId(ctx.getMaterialReceiptItemId());
+        return newCtx;
     }
 
 }

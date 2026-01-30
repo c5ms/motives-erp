@@ -41,7 +41,7 @@ public class BulkMaterialService {
 
                 if (dto.getId() != null) {
                     bulkMaterial = bulkMaterialRepository.require(dto.getId());
-                    AssertionUtils.must(bulkMaterial.getBom().hasTheSameId(groupId), "物料不属于该分组");
+                    AssertionUtils.must(bulkMaterial.getGroup().hasTheSameId(groupId), "物料不属于该分组");
                 } else {
                     bulkMaterial = group.createNewMaterial();
                 }
@@ -144,7 +144,7 @@ public class BulkMaterialService {
         bulkMaterialRepository.save(material);
 
         // generate requirement for the material if the plan is effective
-        var plan = material.getBom().getBulkBom();
+        var plan = material.getGroup().getBulkBom();
         for (BulkOrder order : plan.getOrders()) {
             if (order.isEffective()) {
                 materialPlanManager.requestFor(material, order);
