@@ -30,6 +30,7 @@ public class SupplierService {
         AssertionUtils.must(supplierRepository.findByIdNotEqualAndShortName(dto.getId(), dto.getShortName()).isEmpty(), Supplier.DUPLICATED_SUPPLIER_SHORT_NAME);
 
         supplier.setName(dto.getName());
+        supplier.setCode(dto.getCode());
         supplier.setNameEn(dto.getNameEn());
         supplier.setShortName(dto.getShortName());
         supplier.setDevelopmentChannel(dto.getDevelopmentChannel());

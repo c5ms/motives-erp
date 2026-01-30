@@ -27,6 +27,7 @@
         <el-table :data="supplierGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="名称" prop="name" width="200" :formatter="appGridFormatter.link(handleEditSupplier)"/>
           <el-table-column label="简称" prop="shortName" width="150"/>
+          <el-table-column label="代码" prop="code" width="100"/>
           <el-table-column label="国家" prop="country" width="100" :formatter="appGridFormatter.dict(bizDictionary.Country)"/>
           <el-table-column label="电话" prop="phone" width="120"/>
           <el-table-column label="大货" prop="isBulk" align="center" width="70" :formatter="appGridFormatter.onTrue('是','success')"/>
@@ -75,6 +76,9 @@
                 <div class="grid grid-cols-2">
                   <el-form-item :rules="[{required:true,message:'供应商全称必填'}]" label="全称" prop="name">
                     <el-input v-model.trim="supplierEditor.data.name" clearable maxlength="200"/>
+                  </el-form-item>
+                  <el-form-item :rules="[{required:true,message:'供应商代码必填'}]" label="代码" prop="code">
+                    <el-input v-model.trim="supplierEditor.data.code" clearable maxlength="50"/>
                   </el-form-item>
                   <el-form-item label="英文全称" prop="nameEn">
                     <el-input v-model.trim="supplierEditor.data.nameEn" clearable maxlength="200"/>
