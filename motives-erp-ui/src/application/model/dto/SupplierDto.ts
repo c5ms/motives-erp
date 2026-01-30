@@ -2,6 +2,7 @@ export default interface SupplierDto {
   id?: number;
   version?: number;
   name?: string;
+  code?: string;
   nameEn?: string;
   shortName?: string;
   developmentChannel?: string;

@@ -238,6 +238,12 @@ public class Supplier extends AbstractDomainRoot {
     @Column(name = "status", length = 20)
     private PartnerStatus status = PartnerStatus.DRAFT;
 
+    /**
+     * 供应商代码（真实合作方相同的供应商,有其他信息不同,但code是相同的。统计时使用code进行统计）
+     */
+    @Column(name = "code", length = 50)
+    private String code;
+
     public void enable() {
         this.status = PartnerStatus.ENABLED;
     }

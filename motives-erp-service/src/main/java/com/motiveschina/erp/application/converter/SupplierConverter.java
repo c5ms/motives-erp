@@ -34,6 +34,7 @@ public class SupplierConverter {
             .id(supplier.getId())
             .version(supplier.getVersion())
             .name(supplier.getName())
+            .code(supplier.getCode())
             .nameEn(supplier.getNameEn())
             .shortName(supplier.getShortName())
             .developmentChannel(supplier.getDevelopmentChannel())

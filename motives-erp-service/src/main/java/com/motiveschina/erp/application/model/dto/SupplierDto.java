@@ -29,6 +29,11 @@ public class SupplierDto {
     @Schema(description = "供应商全称")
     private String name;
 
+    @NotBlank(message = "供应商代码不能为空")
+    @Size(max = 50, message = "供应商代码长度不能超过50个字符")
+    @Schema(description = "供应商代码")
+    private String code;
+
     @Size(max = 200, message = "供应商英文全称长度不能超过200个字符")
     @Schema(description = "供应商英文全称")
     private String nameEn;
