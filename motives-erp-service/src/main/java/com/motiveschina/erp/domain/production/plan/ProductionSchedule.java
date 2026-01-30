@@ -261,6 +261,11 @@ public class ProductionSchedule {
         return this;
     }
 
+    public ProductionSchedule withDeliveredQty(Integer deliveredQty) {
+        this.deliveredQty = deliveredQty != null ? deliveredQty : 0;
+        return this;
+    }
+
     private void tidy() {
         if (this.unitPrice == null || this.quantity == null || this.quantity == 0) {
             this.totalAmount = BigDecimal.ZERO;

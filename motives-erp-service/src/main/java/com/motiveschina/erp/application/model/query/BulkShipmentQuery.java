@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.model.query;
 
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -18,9 +17,6 @@ public class BulkShipmentQuery {
 
     @Schema(description = "发票号")
     private String invoiceNo;
-
-    @Schema(description = "出运单类型")
-    private BulkShipmentType type;
 
     @Schema(description = "目的地")
     private String destinationPort;

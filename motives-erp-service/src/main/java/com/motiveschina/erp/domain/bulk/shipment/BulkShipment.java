@@ -31,13 +31,6 @@ public class BulkShipment extends AbstractDomainRoot {
     private No no;
 
     /**
-     * 出运单类型
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "type", length = 20)
-    private BulkShipmentType type;
-
-    /**
      * 客户信息
      */
     @ManyToOne(fetch = FetchType.LAZY)

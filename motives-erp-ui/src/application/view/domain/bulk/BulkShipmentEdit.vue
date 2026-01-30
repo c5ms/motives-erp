@@ -23,10 +23,6 @@
               <el-form-item label="出运单号" prop="no">
                 <span>{{ shipmentDetail.data.no || '-' }}</span>
               </el-form-item>
-              <el-form-item label="出运单类型" prop="type">
-                <app-dict-render v-if="shipmentDetail.data?.type" :dictionary="SysDictionary.BulkShipmentType" :value="shipmentDetail.data.type"/>
-                <span v-else>-</span>
-              </el-form-item>
               <el-form-item :rules="[{required:true,message:'客户必填'}]" label="客户" prop="customerId">
                 <customer-select v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.customerId" :disabled="true" placeholder="请选择客户"/>
                 <span v-else>{{ shipmentDetail.data.customer?.shortName || '-' }}</span>
@@ -38,170 +34,135 @@
               <el-form-item label="类别" prop="category">
                 <span>{{ categoryLabel(shipmentDetail.data.category) }}</span>
               </el-form-item>
-              <template v-if="isBookingEntrustment">
-                <el-form-item label="目的港" prop="destinationPort">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.destinationPort" clearable maxlength="100"/>
-                  <span v-else>{{ shipmentDetail.data.destinationPort || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="品名(中)" prop="productNameCn">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.productNameCn" clearable maxlength="100"/>
-                  <span v-else>{{ shipmentDetail.data.productNameCn || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="品名(英)" prop="productNameEn">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.productNameEn" clearable maxlength="200"/>
-                  <span v-else>{{ shipmentDetail.data.productNameEn || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="总箱数" prop="totalBoxes">
-                  <span>{{ shipmentDetail.data.totalBoxes ?? '-' }}</span>
-                </el-form-item>
-                <el-form-item label="体积" prop="volume">
-                  <span>{{ shipmentDetail.data.volume != null ? utils.formatter.number(shipmentDetail.data.volume) : '-' }}</span>
-                </el-form-item>
-                <el-form-item label="总件数" prop="quantity">
-                  <span>{{ shipmentDetail.data.quantity != null ? utils.formatter.number(shipmentDetail.data.quantity) : '-' }}</span>
-                </el-form-item>
-                <el-form-item label="总毛重" prop="grossWeight">
-                  <span>{{ shipmentDetail.data.grossWeight != null ? utils.formatter.number(shipmentDetail.data.grossWeight, {digits: 3}) : '-' }}</span>
-                </el-form-item>
-                <el-form-item label="发货人" prop="shipper">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.shipper" clearable maxlength="200"/>
-                  <span v-else>{{ shipmentDetail.data.shipper || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="发货人类型" prop="shipperType">
-                  <el-select v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.shipperType" clearable placeholder="请选择">
-                    <el-option v-for="o in roleOptions" :key="o.value" :label="o.label" :value="o.value"/>
-                  </el-select>
-                  <span v-else>{{ roleLabel(shipmentDetail.data.shipperType) }}</span>
-                </el-form-item>
-                <el-form-item label="收货人" prop="consignee">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.consignee" clearable maxlength="200"/>
-                  <span v-else>{{ shipmentDetail.data.consignee || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="收货人类型" prop="consigneeType">
-                  <el-select v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.consigneeType" clearable placeholder="请选择">
-                    <el-option v-for="o in roleOptions" :key="o.value" :label="o.label" :value="o.value"/>
-                  </el-select>
-                  <span v-else>{{ roleLabel(shipmentDetail.data.consigneeType) }}</span>
-                </el-form-item>
-                <el-form-item label="通知人" prop="notifier">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.notifier" clearable maxlength="200"/>
-                  <span v-else>{{ shipmentDetail.data.notifier || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="通知人类型" prop="notifierType">
-                  <el-select v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.notifierType" clearable placeholder="请选择">
-                    <el-option v-for="o in roleOptions" :key="o.value" :label="o.label" :value="o.value"/>
-                  </el-select>
-                  <span v-else>{{ roleLabel(shipmentDetail.data.notifierType) }}</span>
-                </el-form-item>
-                <el-form-item label="到仓日期" prop="departureDate">
-                  <el-date-picker v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.departureDate" style="width: 100%" type="date" value-format="YYYY-MM-DD"/>
-                  <span v-else>{{ shipmentDetail.data.departureDate || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="付费方式" prop="paymentMethod">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.paymentMethod" clearable maxlength="50"/>
-                  <span>{{ shipmentDetail.data.paymentMethod }}</span>
-                </el-form-item>
-                <el-form-item label="运输方式" prop="transportType">
-                  <el-select v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.transportType" clearable placeholder="请选择">
-                    <el-option v-for="o in transportOptions" :key="o.value" :label="o.label" :value="o.value"/>
-                  </el-select>
-                  <span v-else>{{ transportLabel(shipmentDetail.data.transportType) }}</span>
-                </el-form-item>
-                <el-form-item label="装箱日期" prop="packingDate">
-                  <el-date-picker v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.packingDate" style="width: 100%" type="date" value-format="YYYY-MM-DD"/>
-                  <span v-else>{{ shipmentDetail.data.packingDate || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="价格条款" prop="incoterms">
-                  <app-dict-select v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.incoterms" :dictionary="BizDictionary.Incoterms" clearable placeholder="请选择"/>
-                  <app-dict-render v-if="!shipmentDetail.isEditing" :dictionary="BizDictionary.Incoterms" :value="shipmentDetail.data.incoterms"/>
-                </el-form-item>
-                <el-form-item label="集装箱规格" prop="packingType">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.packingType" clearable maxlength="100"/>
-                  <span v-else>{{ shipmentDetail.data.packingType || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="集装箱数量" prop="packingQuantity">
-                  <el-input-number v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.packingQuantity" :controls="false" :min="0" :precision="0" style="width: 100%"/>
-                  <span v-else>{{ shipmentDetail.data.packingQuantity ?? '-' }}</span>
-                </el-form-item>
-                <el-form-item label="装箱方式" prop="packingMethod">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.packingMethod" clearable maxlength="100"/>
-                  <span v-else>{{ shipmentDetail.data.packingMethod || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="包装方式" prop="packingPacking">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.packingPacking" clearable maxlength="100"/>
-                  <span v-else>{{ shipmentDetail.data.packingPacking || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="是否分票报关" prop="isSplitDeclaration">
-                  <el-switch v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.isSplitDeclaration"/>
-                  <span v-else>{{ shipmentDetail.data.isSplitDeclaration ? '是' : '否' }}</span>
-                </el-form-item>
-                <el-form-item label="是否合票出单" prop="isCombinedBill">
-                  <el-switch v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.isCombinedBill"/>
-                  <span v-else>{{ shipmentDetail.data.isCombinedBill ? '是' : '否' }}</span>
-                </el-form-item>
-                <el-form-item class="col-span-2" label="备注" prop="remark">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.remark" :rows="2" clearable maxlength="1000" type="textarea"/>
-                  <span v-else>{{ shipmentDetail.data.remark || '-' }}</span>
-                </el-form-item>
-              </template>
-
-              <template v-else-if="isShipmentEntrustment">
-                <el-form-item label="货物名称" prop="productNameCn">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.productNameCn" clearable maxlength="100"/>
-                  <span v-else>{{ shipmentDetail.data.productNameCn || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="起运地" prop="originPort">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.originPort" clearable maxlength="100"/>
-                  <span v-else>{{ shipmentDetail.data.originPort || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="装箱日期" prop="packingDate">
-                  <el-date-picker v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.packingDate" style="width: 100%" type="date" value-format="YYYY-MM-DD"/>
-                  <span v-else>{{ shipmentDetail.data.packingDate || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="装货联系人" prop="loadingContact">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.loadingContact" clearable maxlength="100"/>
-                  <span v-else>{{ shipmentDetail.data.loadingContact || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="装货联系电话" prop="loadingPhone">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.loadingPhone" clearable maxlength="20"/>
-                  <span v-else>{{ shipmentDetail.data.loadingPhone || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="目的地" prop="destinationPort">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.destinationPort" clearable maxlength="100"/>
-                  <span v-else>{{ shipmentDetail.data.destinationPort || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="收货人" prop="consignee">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.consignee" clearable maxlength="200"/>
-                  <span v-else>{{ shipmentDetail.data.consignee || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="费用承担方" prop="costBearer">
-                  <el-select v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.costBearer" clearable placeholder="请选择">
-                    <el-option v-for="o in roleOptions" :key="o.value" :label="o.label" :value="o.value"/>
-                  </el-select>
-                  <span v-else>{{ roleLabel(shipmentDetail.data.costBearer) }}</span>
-                </el-form-item>
-                <el-form-item label="币种" prop="currency">
-                  <app-dict-render v-if="shipmentDetail.data?.currency" :dictionary="BizDictionary.Currency" :value="shipmentDetail.data.currency"/>
-                  <span v-else>-</span>
-                </el-form-item>
-                <el-form-item label="总金额" prop="totalAmount">
-                  <span>{{ shipmentDetail.data.totalAmount != null ? utils.formatter.money(shipmentDetail.data.totalAmount, {currency: shipmentDetail.data.currency}) : '-' }}</span>
-                </el-form-item>
-
-                <el-form-item label="总件数" prop="quantity">
-                  <span>{{ shipmentDetail.data.quantity != null ? utils.formatter.number(shipmentDetail.data.quantity) : '-' }}</span>
-                </el-form-item>
-                <el-form-item label="总毛重" prop="grossWeight">
-                  <span>{{ shipmentDetail.data.grossWeight != null ? utils.formatter.number(shipmentDetail.data.grossWeight, {digits: 3}) : '-' }}</span>
-                </el-form-item>
-                <el-form-item label="体积" prop="volume">
-                  <span>{{ shipmentDetail.data.volume != null ? utils.formatter.number(shipmentDetail.data.volume) : '-' }}</span>
-                </el-form-item>
-                <el-form-item class="col-span-2" label="备注" prop="remark">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.remark" :rows="2" clearable maxlength="1000" type="textarea"/>
-                  <span v-else>{{ shipmentDetail.data.remark || '-' }}</span>
-                </el-form-item>
-              </template>
+              <el-form-item label="起运地" prop="originPort">
+                <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.originPort" clearable maxlength="100"/>
+                <span v-else>{{ shipmentDetail.data.originPort || '-' }}</span>
+              </el-form-item>
+              <el-form-item label="目的地" prop="destinationPort">
+                <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.destinationPort" clearable maxlength="100"/>
+                <span v-else>{{ shipmentDetail.data.destinationPort || '-' }}</span>
+              </el-form-item>
+              <el-form-item label="品名(中)" prop="productNameCn">
+                <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.productNameCn" clearable maxlength="100"/>
+                <span v-else>{{ shipmentDetail.data.productNameCn || '-' }}</span>
+              </el-form-item>
+              <el-form-item label="品名(英)" prop="productNameEn">
+                <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.productNameEn" clearable maxlength="200"/>
+                <span v-else>{{ shipmentDetail.data.productNameEn || '-' }}</span>
+              </el-form-item>
+              <el-form-item label="发货人" prop="shipper">
+                <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.shipper" clearable maxlength="200"/>
+                <span v-else>{{ shipmentDetail.data.shipper || '-' }}</span>
+              </el-form-item>
+              <el-form-item label="发货人类型" prop="shipperType">
+                <el-select v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.shipperType" clearable placeholder="请选择">
+                  <el-option v-for="o in roleOptions" :key="o.value" :label="o.label" :value="o.value"/>
+                </el-select>
+                <span v-else>{{ roleLabel(shipmentDetail.data.shipperType) }}</span>
+              </el-form-item>
+              <el-form-item label="收货人" prop="consignee">
+                <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.consignee" clearable maxlength="200"/>
+                <span v-else>{{ shipmentDetail.data.consignee || '-' }}</span>
+              </el-form-item>
+              <el-form-item label="收货人类型" prop="consigneeType">
+                <el-select v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.consigneeType" clearable placeholder="请选择">
+                  <el-option v-for="o in roleOptions" :key="o.value" :label="o.label" :value="o.value"/>
+                </el-select>
+                <span v-else>{{ roleLabel(shipmentDetail.data.consigneeType) }}</span>
+              </el-form-item>
+              <el-form-item label="通知人" prop="notifier">
+                <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.notifier" clearable maxlength="200"/>
+                <span v-else>{{ shipmentDetail.data.notifier || '-' }}</span>
+              </el-form-item>
+              <el-form-item label="通知人类型" prop="notifierType">
+                <el-select v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.notifierType" clearable placeholder="请选择">
+                  <el-option v-for="o in roleOptions" :key="o.value" :label="o.label" :value="o.value"/>
+                </el-select>
+                <span v-else>{{ roleLabel(shipmentDetail.data.notifierType) }}</span>
+              </el-form-item>
+              <el-form-item label="装货联系人" prop="loadingContact">
+                <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.loadingContact" clearable maxlength="100"/>
+                <span v-else>{{ shipmentDetail.data.loadingContact || '-' }}</span>
+              </el-form-item>
+              <el-form-item label="装货联系电话" prop="loadingPhone">
+                <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.loadingPhone" clearable maxlength="20"/>
+                <span v-else>{{ shipmentDetail.data.loadingPhone || '-' }}</span>
+              </el-form-item>
+              <el-form-item label="费用承担方" prop="costBearer">
+                <el-select v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.costBearer" clearable placeholder="请选择">
+                  <el-option v-for="o in roleOptions" :key="o.value" :label="o.label" :value="o.value"/>
+                </el-select>
+                <span v-else>{{ roleLabel(shipmentDetail.data.costBearer) }}</span>
+              </el-form-item>
+              <el-form-item label="到仓日期" prop="departureDate">
+                <el-date-picker v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.departureDate" style="width: 100%" type="date" value-format="YYYY-MM-DD"/>
+                <span v-else>{{ shipmentDetail.data.departureDate || '-' }}</span>
+              </el-form-item>
+              <el-form-item label="装箱日期" prop="packingDate">
+                <el-date-picker v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.packingDate" style="width: 100%" type="date" value-format="YYYY-MM-DD"/>
+                <span v-else>{{ shipmentDetail.data.packingDate || '-' }}</span>
+              </el-form-item>
+              <el-form-item label="运输方式" prop="transportType">
+                <el-select v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.transportType" clearable placeholder="请选择">
+                  <el-option v-for="o in transportOptions" :key="o.value" :label="o.label" :value="o.value"/>
+                </el-select>
+                <span v-else>{{ transportLabel(shipmentDetail.data.transportType) }}</span>
+              </el-form-item>
+              <el-form-item label="付费方式" prop="paymentMethod">
+                <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.paymentMethod" clearable maxlength="50"/>
+                <span v-else>{{ shipmentDetail.data.paymentMethod || '-' }}</span>
+              </el-form-item>
+              <el-form-item label="价格条款" prop="incoterms">
+                <app-dict-select v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.incoterms" :dictionary="BizDictionary.Incoterms" clearable placeholder="请选择"/>
+                <app-dict-render v-else :dictionary="BizDictionary.Incoterms" :value="shipmentDetail.data.incoterms"/>
+              </el-form-item>
+              <el-form-item label="集装箱规格" prop="packingType">
+                <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.packingType" clearable maxlength="100"/>
+                <span v-else>{{ shipmentDetail.data.packingType || '-' }}</span>
+              </el-form-item>
+              <el-form-item label="集装箱数量" prop="packingQuantity">
+                <el-input-number v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.packingQuantity" :controls="false" :min="0" :precision="0" style="width: 100%"/>
+                <span v-else>{{ shipmentDetail.data.packingQuantity ?? '-' }}</span>
+              </el-form-item>
+              <el-form-item label="装箱方式" prop="packingMethod">
+                <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.packingMethod" clearable maxlength="100"/>
+                <span v-else>{{ shipmentDetail.data.packingMethod || '-' }}</span>
+              </el-form-item>
+              <el-form-item label="包装方式" prop="packingPacking">
+                <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.packingPacking" clearable maxlength="100"/>
+                <span v-else>{{ shipmentDetail.data.packingPacking || '-' }}</span>
+              </el-form-item>
+              <el-form-item label="是否分票报关" prop="isSplitDeclaration">
+                <el-switch v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.isSplitDeclaration"/>
+                <span v-else>{{ shipmentDetail.data.isSplitDeclaration ? '是' : '否' }}</span>
+              </el-form-item>
+              <el-form-item label="是否合票出单" prop="isCombinedBill">
+                <el-switch v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.isCombinedBill"/>
+                <span v-else>{{ shipmentDetail.data.isCombinedBill ? '是' : '否' }}</span>
+              </el-form-item>
+              <el-form-item label="币种" prop="currency">
+                <app-dict-render v-if="shipmentDetail.data?.currency" :dictionary="BizDictionary.Currency" :value="shipmentDetail.data.currency"/>
+                <span v-else>-</span>
+              </el-form-item>
+              <el-form-item label="总金额" prop="totalAmount">
+                <span>{{ shipmentDetail.data.totalAmount != null ? utils.formatter.money(shipmentDetail.data.totalAmount, {currency: shipmentDetail.data.currency}) : '-' }}</span>
+              </el-form-item>
+              <el-form-item label="总件数" prop="quantity">
+                <span>{{ shipmentDetail.data.quantity != null ? utils.formatter.number(shipmentDetail.data.quantity) : '-' }}</span>
+              </el-form-item>
+              <el-form-item label="总毛重" prop="grossWeight">
+                <span>{{ shipmentDetail.data.grossWeight != null ? utils.formatter.number(shipmentDetail.data.grossWeight, {digits: 3}) : '-' }}</span>
+              </el-form-item>
+              <el-form-item label="总箱数" prop="totalBoxes">
+                <span>{{ shipmentDetail.data.totalBoxes ?? '-' }}</span>
+              </el-form-item>
+              <el-form-item label="体积" prop="volume">
+                <span>{{ shipmentDetail.data.volume != null ? utils.formatter.number(shipmentDetail.data.volume) : '-' }}</span>
+              </el-form-item>
+              <el-form-item class="col-span-2" label="备注" prop="remark">
+                <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.remark" :rows="2" clearable maxlength="1000" type="textarea"/>
+                <span v-else>{{ shipmentDetail.data.remark || '-' }}</span>
+              </el-form-item>
             </div>
           </el-form>
         </div>
@@ -429,9 +390,6 @@ const emits = defineEmits(['saved', 'deleted', 'back'])
 
 const shipmentDetail = useDataDetail<BulkShipmentDto>()
 const shipmentForm = useTemplateRef<FormInstance>('shipmentForm')
-
-const isBookingEntrustment = computed(() => shipmentDetail.data?.type === 'BOOKING_ENTRUSTMENT');
-const isShipmentEntrustment = computed(() => shipmentDetail.data?.type === 'SHIPMENT_ENTRUSTMENT');
 
 const permissions = {
   canStartEdit() {

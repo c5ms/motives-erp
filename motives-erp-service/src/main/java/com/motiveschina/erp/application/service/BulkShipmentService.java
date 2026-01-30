@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentItemDto;
 import com.motiveschina.erp.application.model.command.BulkShipmentCreateCommand;
 import com.motiveschina.erp.application.model.query.BulkShipmentQuery;
+import com.motiveschina.erp.application.service.manager.BulkManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
@@ -37,12 +38,12 @@ public class BulkShipmentService {
     private final CustomerRepository customerRepository;
     private final BulkOrderRepository bulkOrderRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
+    private final BulkManager bulkManager;
 
     @Transactional(rollbackFor = Exception.class)
     public BulkShipment create(BulkShipmentCreateCommand command) {
         var shipment = new BulkShipment();
         shipment.setNo(ServiceUtils.nextNo(NoType.BULK_SHIPMENT));
-        shipment.setType(command.getType());
         shipment.setCustomer(customerRepository.require(command.getCustomerId()));
         shipment.setInvoiceNo(command.getInvoiceNo());
         shipment.setRemark(command.getRemark());
@@ -54,11 +55,8 @@ public class BulkShipmentService {
         var shipment = Optional.ofNullable(dto.getId()).map(bulkShipmentRepository::require).orElseGet(BulkShipment::new);
         if (shipment.isNew()) {
             shipment.setNo(ServiceUtils.nextNo(NoType.BULK_SHIPMENT));
-            AssertionUtils.must(dto.getType() != null, "出运单类型不能为空");
-            shipment.setType(dto.getType());
         } else {
             AssertionUtils.must(shipment.getStatus() == null || shipment.getStatus() == BulkShipmentStatus.DRAFT, "已生效的出运单不允许修改");
-            AssertionUtils.must(dto.getType() == null || dto.getType() == shipment.getType(), "出运单类型不可修改");
         }
         shipment.setCustomer(customerRepository.require(dto.getCustomerId()));
         shipment.setInvoiceNo(dto.getInvoiceNo());
@@ -123,6 +121,7 @@ public class BulkShipmentService {
     public BulkShipment submit(Long id) {
         var shipment = bulkShipmentRepository.require(id);
         shipment.submit();
+        bulkManager.submitBulkShipment(shipment);
         return bulkShipmentRepository.save(shipment);
     }
 
@@ -130,6 +129,7 @@ public class BulkShipmentService {
     public BulkShipment revoke(Long id) {
         var shipment = bulkShipmentRepository.require(id);
         shipment.revoke();
+        bulkManager.revokeBulkShipment(shipment);
         return bulkShipmentRepository.save(shipment);
     }
 
@@ -139,7 +139,6 @@ public class BulkShipmentService {
             .no(query.getNo())
             .customerId(query.getCustomerId())
             .invoiceNo(query.getInvoiceNo())
-            .type(query.getType())
             .destinationPort(query.getDestinationPort())
             .createAtStart(query.getCreateAtStart())
             .createAtEnd(query.getCreateAtEnd())

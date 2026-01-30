@@ -6,9 +6,6 @@
         <app-grid-params-field label="出运单号">
           <el-input v-model.trim="shipmentGridParams.query.no" clearable placeholder="请输入出运单号"/>
         </app-grid-params-field>
-        <app-grid-params-field label="出运单类型">
-          <app-dict-select v-model="shipmentGridParams.query.type" :dictionary="SysDictionary.BulkShipmentType" clearable placeholder="全部"/>
-        </app-grid-params-field>
         <app-grid-params-field label="客户">
           <customer-select v-model="shipmentGridParams.query.customerId" clearable placeholder="全部"/>
         </app-grid-params-field>
@@ -38,11 +35,6 @@
       <template #data>
         <el-table :data="shipmentGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column :formatter="appGridFormatter.link(handleOpenShipment)" label="出运单号" prop="no" width="160"/>
-          <el-table-column label="出运单类型" prop="type" width="110" align="center">
-            <template #default="{row}">
-              <app-dict-render :dictionary="SysDictionary.BulkShipmentType" :value="row.type"/>
-            </template>
-          </el-table-column>
           <el-table-column label="类别" prop="category" width="90" align="center">
             <template #default="{row}">
               {{ categoryLabel(row.category) }}
@@ -70,13 +62,10 @@
     </app-grid-view>
   </app-page>
 
-  <app-editor-window :editor="shipmentCreator" height="380px" title="创建大货出运单" width="720px">
+  <app-editor-window :editor="shipmentCreator" height="320px" title="创建大货出运单" width="720px">
     <app-editor-view :editor="shipmentCreator" show-logs @save="saveShipment">
       <el-form ref="ShipmentCreateForm" :model="shipmentCreator.data" label-width="7em" @submit.prevent>
         <div class="grid grid-cols-2 gap-x-4 p-4 pr-8">
-          <el-form-item :rules="[{required:true,message:'类型必填'}]" label="类型" prop="type">
-            <app-dict-select v-model="shipmentCreator.data.type" :dictionary="SysDictionary.BulkShipmentType" :disabled="shipmentCreator.isEdit" clearable placeholder="请选择类型"/>
-          </el-form-item>
           <el-form-item :rules="[{required:true,message:'客户必填'}]" label="客户" prop="customerId">
             <customer-select v-model="shipmentCreator.data.customerId" :disabled="shipmentCreator.isEdit" placeholder="请选择客户"/>
           </el-form-item>
@@ -121,7 +110,6 @@ import AppEditorView from "@/framework/component/AppEditorView.vue";
 import {get} from "@vueuse/core";
 import {SystemFormats} from "@/application/common/const.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 
 const shipmentGrid = useDataGrid<BulkShipmentDto>();
@@ -158,7 +146,6 @@ const handleDeleteShipment = async (shipment: BulkShipmentDto) => {
 
 const handleCreateShipment = async () => {
   shipmentCreator.edit({
-    type: undefined as unknown as string,
     customerId: undefined as unknown as number,
     invoiceNo: "",
     remark: "",
@@ -193,7 +180,6 @@ const handleCopyShipment = async (shipment: BulkShipmentDto) => {
   try {
     const fullShipment = await bulkShipmentApi.getById(shipment.id!);
     shipmentCreator.edit({
-      type: fullShipment.type,
       customerId: fullShipment.customerId,
       invoiceNo: fullShipment.invoiceNo,
       remark: fullShipment.remark,

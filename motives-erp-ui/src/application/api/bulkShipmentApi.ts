@@ -21,12 +21,7 @@ const bulkShipmentApi = {
   },
 
   query(query: BulkShipmentQuery, page: PageQuery) {
-    return http.get<PageResult<BulkShipmentDto>>("bulkShipment.query", {
-      params: {
-        ...query,
-        ...page,
-      },
-    });
+    return http.get<PageResult<BulkShipmentDto>>("bulkShipment.query", {...query, ...page});
   },
 
   listAvailableSchedules(shipmentId: number) {

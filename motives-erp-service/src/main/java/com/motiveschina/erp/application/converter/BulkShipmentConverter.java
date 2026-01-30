@@ -44,7 +44,6 @@ public class BulkShipmentConverter {
             .id(shipment.getId())
             .version(shipment.getVersion())
             .no(shipment.getNo())
-            .type(shipment.getType())
             .customerId(shipment.getCustomer() != null ? shipment.getCustomer().getId() : null)
             .customer(customerConverter.toVo(shipment.getCustomer() != null ? shipment.getCustomer().getId() : null).orElse(null))
             .invoiceNo(shipment.getInvoiceNo())
