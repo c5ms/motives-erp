@@ -1,13 +1,13 @@
 <template>
   <app-page>
-    <app-grid-view :grid="supplierGrid" pagination query-form-label-width="5em" show-query-form @query="querySupplier">
+    <app-grid-view :grid="supplierGrid" pagination  show-query-form @query="querySupplier">
       <template #form>
-        <app-grid-params-field label="供应商名称">
+        <app-grid-params-field label="名称" >
           <el-input v-model="supplierGridParams.query.name" clearable>
             <template #prepend>包含</template>
           </el-input>
         </app-grid-params-field>
-        <app-grid-params-field label="供应商简称">
+        <app-grid-params-field label="简称" >
           <el-input v-model="supplierGridParams.query.shortName" clearable>
             <template #prepend>包含</template>
           </el-input>

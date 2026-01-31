@@ -5,13 +5,11 @@ import com.motiveschina.erp.application.model.dto.BulkOrderItemDto;
 import com.motiveschina.erp.application.model.dto.BulkOrderSampleDto;
 import com.motiveschina.erp.application.model.query.BulkOrderQuery;
 import com.motiveschina.erp.application.service.manager.ProductionPlanManager;
-import com.motiveschina.erp.application.service.manager.StyleManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.common.partner.CustomerRepository;
-import com.motiveschina.erp.domain.common.style.Style;
+import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
 import com.motiveschina.erp.domain.bulk.order.*;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationRepository;
-import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
+import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.shared.enums.IsCompleted;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -37,7 +35,6 @@ public class BulkOrderService {
     private final BulkQuotationRepository bulkQuotationRepository;
     private final BulkOrderItemRepository bulkOrderItemRepository;
 
-    private final StyleManager styleManager;
     private final ProductionPlanManager productionPlanManager;
 
     @Transactional(rollbackFor = Exception.class)
@@ -93,9 +90,6 @@ public class BulkOrderService {
             }
         }
 
-        Style style = styleManager.registerStyle(bulkOrder.getCustomer(), bulkOrder.getStyleNo());
-
-        bulkOrder.setStyle(style);
         bulkOrder.tidyState();
         return bulkOrderRepository.save(bulkOrder);
     }

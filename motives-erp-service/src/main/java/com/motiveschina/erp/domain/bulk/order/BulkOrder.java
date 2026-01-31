@@ -1,7 +1,6 @@
 package com.motiveschina.erp.domain.bulk.order;
 
 import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.common.style.Style;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationItem;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.enums.IsCompleted;
@@ -32,8 +31,7 @@ import java.util.Optional;
 @FieldNameConstants
 @NamedEntityGraph(name = "BulkOrder.withDetails", attributeNodes = {
     @NamedAttributeNode("items"),
-    @NamedAttributeNode("customer"),
-    @NamedAttributeNode("style")
+    @NamedAttributeNode("customer")
 })
 public class BulkOrder extends AbstractDomainRoot {
     public static final String GRAPH_WITH_DETAILS="BulkOrder.withDetails";
@@ -108,13 +106,6 @@ public class BulkOrder extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;
-
-    /**
-     * 款式信息
-     */
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "style_id")
-    private Style style;
 
     /**
      * 报价单ID

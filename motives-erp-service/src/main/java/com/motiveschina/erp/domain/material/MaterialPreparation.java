@@ -10,14 +10,15 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Table(name = "material_preparation")
 @Entity
 @Getter
 @Setter
 @FieldNameConstants
 public class MaterialPreparation extends AbstractDomainRoot {
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
-    private java.util.List<MaterialPreparationItem> items = new java.util.ArrayList<>();
 
     @Convert(converter = NoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
@@ -47,6 +48,9 @@ public class MaterialPreparation extends AbstractDomainRoot {
 
     @Column(name = "remark", length = 500)
     private String remark;
+
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<MaterialPreparationItem> items = new ArrayList<>();
 
     public MaterialPreparationItem createNewItem() {
         var item = new MaterialPreparationItem();
