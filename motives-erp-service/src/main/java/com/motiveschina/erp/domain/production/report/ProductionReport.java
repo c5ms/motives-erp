@@ -2,8 +2,8 @@ package com.motiveschina.erp.domain.production.report;
 
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Factory;
-import com.motiveschina.erp.domain.production.plan.ProductionSchedule;
-import com.motiveschina.erp.domain.production.plan.ProductionPlan;
+import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
+import com.motiveschina.erp.domain.production.request.ProductionRequest;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -16,7 +16,7 @@ import java.time.LocalDate;
 /**
  * 生产日报
  * <p>
- * 记录每日的生产进度，用于跟踪生产计划的执行情况。
+ * 记录每日的生产进度，用于跟踪生产需求的执行情况。
  * 日报和排产不直接发生关系，但日报会记录对应的排产信息以便统计查询。
  */
 @Entity
@@ -33,11 +33,11 @@ public class ProductionReport extends AbstractDomainRoot {
     private LocalDate reportDate;
 
     /**
-     * 生产计划
+     * 生产需求
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "plan_id")
-    private ProductionPlan plan;
+    private ProductionRequest plan;
 
     /**
      * 排产
@@ -154,12 +154,12 @@ public class ProductionReport extends AbstractDomainRoot {
      * 创建生产日报
      *
      * @param reportDate 日报日期
-     * @param plan       生产计划
+     * @param plan       生产需求
      * @param factory    工厂
      * @param schedule
      * @return 生产日报
      */
-    public static ProductionReport create(LocalDate reportDate, ProductionPlan plan, Factory factory, ProductionSchedule schedule) {
+    public static ProductionReport create(LocalDate reportDate, ProductionRequest plan, Factory factory, ProductionSchedule schedule) {
         var report = new ProductionReport();
         report.reportDate = reportDate;
         report.plan = plan;

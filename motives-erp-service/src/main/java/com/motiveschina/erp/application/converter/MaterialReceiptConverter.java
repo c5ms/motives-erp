@@ -3,9 +3,9 @@ package com.motiveschina.erp.application.converter;
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.MaterialReceiptDto;
 import com.motiveschina.erp.application.model.dto.MaterialReceiptItemDto;
-import com.motiveschina.erp.domain.purchase.receipt.MaterialReceipt;
-import com.motiveschina.erp.domain.purchase.receipt.MaterialReceiptItem;
-import com.motiveschina.erp.domain.purchase.receipt.MaterialReceiptRepository;
+import com.motiveschina.erp.domain.material.receipt.MaterialReceipt;
+import com.motiveschina.erp.domain.material.receipt.MaterialReceiptItem;
+import com.motiveschina.erp.domain.material.receipt.MaterialReceiptRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -68,11 +68,11 @@ public class MaterialReceiptConverter {
         var materialConverter = SpringUtil.getBean(MaterialConverter.class);
         var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
         var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
-        var materialScheduleConverter = SpringUtil.getBean(MaterialScheduleConverter.class);
+        var materialScheduleConverter = SpringUtil.getBean(MaterialPurchaseConverter.class);
         return MaterialReceiptItemDto.builder()
             .id(item.getId())
             .version(item.getVersion())
-            .scheduleId(item.getScheduleId())
+            .purchaseId(item.getPurchaseId())
             .materialId(item.getMaterial() != null ? item.getMaterial().getId() : null)
             .material(materialConverter.toVo(item.getMaterial() != null ? item.getMaterial().getId() : null).orElse(null))
             .supplierId(item.getSupplier() != null ? item.getSupplier().getId() : null)
@@ -82,7 +82,7 @@ public class MaterialReceiptConverter {
             .bulkOrder(bulkOrderConverter.toVo(item.getBulkOrderId()).orElse(null))
             .bulkMaterialId(item.getBulkMaterialId())
             .remark(item.getRemark())
-            .schedule(materialScheduleConverter.toVo(item.getScheduleId()).orElse(null))
+            .purchase(materialScheduleConverter.toVo(item.getPurchaseId()).orElse(null))
             .build();
     }
 }

@@ -18,22 +18,21 @@ import BulkOrderMgr from "@/application/view/manager/BulkOrderMgr.vue";
 import BulkQuotationMgr from "@/application/view/manager/BulkQuotationMgr.vue";
 import BulkBomMgr from "@/application/view/manager/BulkBomMgr.vue";
 import BulkBudgetMgr from "@/application/view/manager/BulkBudgetMgr.vue";
-import ProductionPlanMgr from "@/application/view/manager/ProductionPlanMgr.vue";
-import StyleMgr from "@/application/view/manager/StyleMgr.vue";
+import ProductionRequestMgr from "@/application/view/manager/ProductionRequestMgr.vue";
 import SysFileMgr from "@/application/view/manager/SysFileMgr.vue";
 import PurchaseSettlementMgr from "@/application/view/manager/PurchaseSettlementMgr.vue";
 import NotFound from "@/application/page/NotFound.vue";
 import ProductionContractMgr from "@/application/view/manager/ProductionContractMgr.vue";
 import ProductionScheduleMgr from "@/application/view/manager/ProductionScheduleMgr.vue";
 import ProductionReportMgr from "@/application/view/manager/ProductionReportMgr.vue";
-import MaterialScheduleMgr from "@/application/view/manager/MaterialScheduleMgr.vue";
-import MaterialPlanMgr from "@/application/view/manager/MaterialPlanMgr.vue";
-import PurchaseContractMgr from "@/application/view/manager/PurchaseContractMgr.vue";
+import MaterialScheduleMgr from "@/application/view/manager/MaterialPurchaseMgr.vue";
+import MaterialRequestMgr from "@/application/view/manager/MaterialRequestMgr.vue";
+import MaterialPurchaseContractMgr from "@/application/view/manager/MaterialPurchaseContractMgr.vue";
 import UserMgr from "@/application/view/manager/UserMgr.vue";
 import DeptMgr from "@/application/view/manager/DeptMgr.vue";
 import MaterialInventory from "@/application/view/manager/MaterialInventory.vue";
 import GarmentInventory from "@/application/view/manager/GarmentInventory.vue";
-import MaterialPreparationMgr from "@/application/view/manager/MaterialPreparationMgr.vue";
+import MaterialPreparationMgr from "@/application/view/manager/MaterialPrepOrderMgr.vue";
 import ProductionSettlementMgr from "@/application/view/manager/ProductionSettlementMgr.vue";
 import PurchaseApprovalMgr from "@/application/view/manager/PurchaseApprovalMgr.vue";
 import FactoryMaterialRemainderMgr from "@/application/view/manager/FactoryMaterialRemainderMgr.vue";
@@ -41,6 +40,8 @@ import BulkShipmentMgr from "@/application/view/manager/BulkShipmentMgr.vue";
 import MaterialReceiptMgr from "@/application/view/manager/MaterialReceiptMgr.vue";
 import MaterialSearch from "@/application/view/manager/MaterialSearch.vue";
 import MaterialTypeMgr from "@/application/view/manager/MaterialTypeMgr.vue";
+import MaterialDevApplyMgr from "@/application/view/manager/MaterialDevApplyMgr.vue";
+import MaterialDevRequestMgr from "@/application/view/manager/MaterialDevRequestMgr.vue";
 import MaterialPriceMgr from "@/application/view/manager/MaterialPriceMgr.vue";
 import TechnicManualMgr from "@/application/view/manager/TechnicManualMgr.vue";
 import BulkBomEdit from "@/application/view/domain/bulk/BulkBomEdit.vue";
@@ -66,7 +67,6 @@ export default createApplication({
         {label: "三方公司", name: SystemPages.third_party_company_mgr, path: "/ThirdCompanyMgr", component: ThirdCompanyMgr},
         {label: "公司抬头", name: SystemPages.company_profile_mgr, path: "/CompanyProfileMgr", component: CompanyProfileMgr},
         {label: "条款", name: SystemPages.clause_mgr, path: "/ClauseMgr", component: ClauseMgr},
-        {label: "款式", name: SystemPages.style_mgr, path: "/StyleMgr", component: StyleMgr},
         {label: "业务字典", name: SystemPages.biz_dict_mgr, path: "/BizDictMgr", component: BizDictMgr},
         {label: "系统文件", name: SystemPages.system_file_mgr, path: "/SysFileMgr", component: SysFileMgr},
       ]
@@ -78,6 +78,8 @@ export default createApplication({
         {label: "物料分类", name: SystemPages.material_type_mgr, path: "/MaterialTypeMgr", component: MaterialTypeMgr},
         {label: "物料档案", name: SystemPages.material_mgr, path: "/MaterialMgr", component: MaterialMgr},
         {label: "物料价格", name: SystemPages.material_price_mgr, path: "/MaterialPriceMgr", component: MaterialPriceMgr},
+        {label: "开发申请", name: SystemPages.material_dev_apply_mgr, path: "/MaterialDevApplyMgr", component: MaterialDevApplyMgr},
+        {label: "开发办理", name: SystemPages.material_dev_request_mgr, path: "/MaterialDevRequestMgr", component: MaterialDevRequestMgr},
       ]
     },
     {
@@ -96,7 +98,7 @@ export default createApplication({
       label: "生产",
       icon: markRaw(FactoryBuilding),
       children: [
-        {label: "生产计划", name: SystemPages.production_plan_mgr, path: "/ProductionPlanMgr", component: ProductionPlanMgr},
+        {label: "生产计划", name: SystemPages.production_plan_mgr, path: "/ProductionRequestMgr", component: ProductionRequestMgr},
         {label: "生产跟踪", name: SystemPages.production_schedule_mgr, path: "/ProductionScheduleMgr", component: ProductionScheduleMgr},
         {label: "生产日报", name: SystemPages.production_report, path: "/ProductionReportMgr", component: ProductionReportMgr},
         {label: "加工合同", name: SystemPages.production_contract_mgr, path: "/ProductionContractMgr", component: ProductionContractMgr},
@@ -107,9 +109,9 @@ export default createApplication({
       label: "采购",
       icon: markRaw(ShoppingCart),
       children: [
-        {label: "采购计划", name: SystemPages.material_plan_mgr, path: "/MaterialPlanMgr", component: MaterialPlanMgr},
+        {label: "采购计划", name: SystemPages.material_plan_mgr, path: "/MaterialRequestMgr", component: MaterialRequestMgr},
         {label: "采购跟踪", name: SystemPages.material_schedule_mgr, path: "/MaterialScheduleMgr", component: MaterialScheduleMgr},
-        {label: "采购合同", name: SystemPages.purchase_contract_mgr, path: "/PurchaseContractMgr", component: PurchaseContractMgr},
+        {label: "采购合同", name: SystemPages.purchase_contract_mgr, path: "/MaterialPurchaseContractMgr", component: MaterialPurchaseContractMgr},
         {label: "采购入库", name: SystemPages.material_receipt_mgr, path: "/MaterialReceiptMgr", component: MaterialReceiptMgr},
       ]
     },

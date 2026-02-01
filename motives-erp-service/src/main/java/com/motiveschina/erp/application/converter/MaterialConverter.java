@@ -70,6 +70,7 @@ public class MaterialConverter {
         if (material == null) {
             return null;
         }
+        var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
         return MaterialVo.builder()
             .id(material.getId())
             .code(material.getCode())
@@ -78,6 +79,7 @@ public class MaterialConverter {
             .path(material.getPath())
             .source(material.getSource())
             .supplierId(material.getSupplier() != null ? material.getSupplier().getId() : null)
+            .supplier(material.getSupplier() != null ? supplierConverter.toVo(material.getSupplier()) : null)
             .supplierMaterialNo(material.getSupplierMaterialNo())
             .internalMaterialNo(material.getInternalMaterialNo())
             .purchaseUnit(material.getPurchaseUnit())

@@ -4,7 +4,7 @@ import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.dto.BulkOrderItemDto;
 import com.motiveschina.erp.application.model.dto.BulkOrderSampleDto;
 import com.motiveschina.erp.application.model.query.BulkOrderQuery;
-import com.motiveschina.erp.application.service.manager.ProductionPlanManager;
+import com.motiveschina.erp.application.service.manager.ProductionManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
 import com.motiveschina.erp.domain.bulk.order.*;
@@ -35,7 +35,7 @@ public class BulkOrderService {
     private final BulkQuotationRepository bulkQuotationRepository;
     private final BulkOrderItemRepository bulkOrderItemRepository;
 
-    private final ProductionPlanManager productionPlanManager;
+    private final ProductionManager productionManager;
 
     @Transactional(rollbackFor = Exception.class)
     public BulkOrder save(BulkOrderDto dto) {
@@ -117,7 +117,7 @@ public class BulkOrderService {
     public BulkOrder submit(Long id) {
         var bulkOrder = bulkOrderRepository.require(id);
         bulkOrder.submit();
-        productionPlanManager.planFor(bulkOrder);
+        productionManager.planFor(bulkOrder);
         bulkOrderRepository.save(bulkOrder);
         return bulkOrder;
     }
@@ -201,7 +201,6 @@ public class BulkOrderService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteSamples(Long orderId, List<Long> sampleIds) {
         var bulkOrder = bulkOrderRepository.require(orderId);
-        var removed = bulkOrder.removeItems(sampleIds);
         //更新色码用量汇总
         bulkOrder.tidyState();
         bulkOrderRepository.save(bulkOrder);
@@ -218,7 +217,7 @@ public class BulkOrderService {
 
         if (bulkOrder.getScheduleStatus() != IsCompleted.PENDING) {
             log.info("订单已申请排产，订单明细变更后自动重新申请排产：{}", bulkOrder.getId());
-            productionPlanManager.planFor(bulkOrder);
+            productionManager.planFor(bulkOrder);
         }
 
         Optional.ofNullable(bulkOrder.getBomId()).map(bulkBomRepository::require).ifPresent(bom -> {

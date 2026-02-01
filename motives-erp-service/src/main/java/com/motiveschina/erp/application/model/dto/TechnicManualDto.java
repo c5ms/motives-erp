@@ -1,8 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.SysFileVo;
-import com.motiveschina.erp.domain.technic.TechnicManualStatus;
+import com.motiveschina.erp.domain.production.technic.TechnicManualStatus;
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;

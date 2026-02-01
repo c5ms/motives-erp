@@ -101,10 +101,10 @@
             <el-input v-model.trim="bulkOrderCreator.data.season" clearable maxlength="50" placeholder="请输入款季"/>
           </el-form-item>
           <el-form-item :rules="[{required: true, message: '订单日期必填'}]" label="来单日期" prop="orderDate">
-            <el-date-picker v-model="bulkOrderCreator.data.orderDate" :format="SystemFormats.date" :value-format="SystemFormats.date" clearable placeholder="选择日期" style="width: 100%" type="date"/>
+            <el-date-picker v-model="bulkOrderCreator.data.orderDate" :format="SystemFormats.date" :value-format="SystemFormats.date" clearable placeholder="选择日期"  type="date"/>
           </el-form-item>
           <el-form-item :rules="[{required: true, message: '大货交期必填'}]" label="大货交期" prop="deliveryDate">
-            <el-date-picker v-model="bulkOrderCreator.data.deliveryDate" :format="SystemFormats.date" :value-format="SystemFormats.date" clearable placeholder="选择日期" style="width: 100%" type="date"/>
+            <el-date-picker v-model="bulkOrderCreator.data.deliveryDate" :format="SystemFormats.date" :value-format="SystemFormats.date" clearable placeholder="选择日期"  type="date"/>
           </el-form-item>
           <el-form-item :rules="[{required: true, message: '客户单号必填'}]" label="客户单号" prop="customerOrderNo">
             <el-input v-model.trim="bulkOrderCreator.data.customerOrderNo" clearable maxlength="50" placeholder="请输入客户单号"/>
@@ -113,7 +113,7 @@
             <el-input v-model.trim="bulkOrderCreator.data.customerOrderItemNo" clearable maxlength="50" placeholder="请输入客户子单号"/>
           </el-form-item>
           <el-form-item :rules="[{required: true, message: '成衣单价必填'}]" label="成衣单价" prop="unitPrice">
-            <el-input-number v-model="bulkOrderCreator.data.unitPrice" :controls="false" :min="0" :precision="2" :step="1" align="left" placeholder="单价" style="width: 100%"/>
+            <el-input-number v-model="bulkOrderCreator.data.unitPrice" :controls="false" :min="0" :precision="2" :step="1" align="left" placeholder="单价" />
           </el-form-item>
           <el-form-item :rules="[{required: true, message: '币种必填'}]" label="成交币种" prop="currency">
             <app-dict-select v-model="bulkOrderCreator.data.currency" :dictionary="bizDictionary.Currency" clearable placeholder="全部"/>

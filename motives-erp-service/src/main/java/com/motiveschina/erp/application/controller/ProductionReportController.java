@@ -51,9 +51,9 @@ public class ProductionReportController {
             .map(productionReportConverter::toDto);
     }
 
-    @Operation(summary = "根据生产计划ID查询日报列表")
+    @Operation(summary = "根据生产需求ID查询日报列表")
     @GetMapping("productionReport.listByPlanId")
-    public List<ProductionReportDto> listByPlanId(@Parameter(description = "生产计划ID") @RequestParam Long planId) {
+    public List<ProductionReportDto> listByPlanId(@Parameter(description = "生产需求ID") @RequestParam Long planId) {
         var reports = productionReportService.listByPlanId(planId);
         return reports.stream().map(productionReportConverter::toDto).collect(Collectors.toList());
     }
@@ -75,7 +75,7 @@ public class ProductionReportController {
 
     @Operation(summary = "获取可报工工厂列表")
     @GetMapping("productionReport.getAvailableFactories")
-    public List<FactoryDto> getAvailableFactories(@Parameter(description = "生产计划ID") @RequestParam Long planId) {
+    public List<FactoryDto> getAvailableFactories(@Parameter(description = "生产需求ID") @RequestParam Long planId) {
         var factories = productionReportService.getAvailableFactories(planId);
         return factories.stream().map(factoryConverter::toDto).collect(Collectors.toList());
     }

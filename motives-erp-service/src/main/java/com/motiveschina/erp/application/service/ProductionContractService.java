@@ -11,9 +11,9 @@ import com.motiveschina.erp.domain.common.clause.ClauseRepository;
 import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
-import com.motiveschina.erp.domain.production.plan.ProductionSchedule;
-import com.motiveschina.erp.domain.production.plan.ProductionScheduleContractStatus;
-import com.motiveschina.erp.domain.production.plan.ProductionScheduleRepository;
+import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleContractStatus;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.production.contract.*;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -228,7 +228,7 @@ public class ProductionContractService {
 
 
     private void adjustContractForSchedules(ProductionContract contract) {
-        // 撤销关联的所有计划，避免合同中已经删除掉某些排产计划
+        // 撤销关联的所有计划，避免合同中已经删除掉某些生产计划
         var schedules = productionScheduleRepository.findByContractId(contract.getId());
         schedules.forEach(ProductionSchedule::releaseContract);
 

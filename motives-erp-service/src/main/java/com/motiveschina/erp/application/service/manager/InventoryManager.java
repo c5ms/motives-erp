@@ -1,12 +1,12 @@
 package com.motiveschina.erp.application.service.manager;
 
 import com.motiveschina.erp.domain.inventory.*;
-import com.motiveschina.erp.domain.purchase.plan.MaterialTransfer;
-import com.motiveschina.erp.domain.purchase.receipt.MaterialReceipt;
-import com.motiveschina.erp.domain.purchase.receipt.MaterialReceiptItem;
-import com.motiveschina.erp.domain.purchase.receipt.MaterialReceiptType;
-import com.motiveschina.erp.domain.purchase.plan.MaterialSchedule;
-import com.motiveschina.erp.domain.purchase.plan.MaterialScheduleRepository;
+import com.motiveschina.erp.domain.material.transfer.MaterialTransfer;
+import com.motiveschina.erp.domain.material.receipt.MaterialReceipt;
+import com.motiveschina.erp.domain.material.receipt.MaterialReceiptItem;
+import com.motiveschina.erp.domain.material.receipt.MaterialReceiptType;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
 import com.motiveschina.erp.domain.production.material.FactoryMaterialRemain;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +23,7 @@ import java.util.Objects;
 public class InventoryManager {
 
     private final InventoryRepository inventoryRepository;
-    private final MaterialScheduleRepository materialScheduleRepository;
+    private final MaterialPurchaseRepository materialPurchaseRepository;
 
     /**
      * 工厂核料
@@ -84,8 +84,8 @@ public class InventoryManager {
         var inventories = new ArrayList<Inventory>();
 
         for (MaterialReceiptItem item : materialReceipt.getItems()) {
-            var schedule = materialScheduleRepository.findById(item.getScheduleId())
-                .orElseThrow(MaterialSchedule.MATERIAL_SCHEDULE_ERROR::toException);
+            var schedule = materialPurchaseRepository.findById(item.getPurchaseId())
+                .orElseThrow(MaterialPurchase.MATERIAL_SCHEDULE_ERROR::toException);
 
             var unitPrice = schedule.getUnitPrice() != null ? schedule.getUnitPrice() : BigDecimal.ZERO;
             var receiveQty = item.getReceiveQty() != null ? item.getReceiveQty() : BigDecimal.ZERO;

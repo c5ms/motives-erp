@@ -3,8 +3,8 @@ package com.motiveschina.erp.application.converter;
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.vo.ProductionScheduleVo;
-import com.motiveschina.erp.domain.production.plan.ProductionSchedule;
-import com.motiveschina.erp.domain.production.plan.ProductionScheduleRepository;
+import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -39,7 +39,7 @@ public class ProductionScheduleConverter {
         var produced = calculateProduced(schedule.getId());
         return ProductionScheduleDto.builder()
             .id(schedule.getId())
-            .planId(schedule.getPlan() != null ? schedule.getPlan().getId() : null)
+            .requestId(schedule.getRequest() != null ? schedule.getRequest().getId() : null)
             .bulkOrderId(schedule.getBulkOrderId())
             .factoryId(schedule.getFactory() != null ? schedule.getFactory().getId() : null)
             .factory(factoryConverter.toVo(schedule.getFactory() != null ? schedule.getFactory().getId() : null).orElse(null))

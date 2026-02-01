@@ -1,11 +1,12 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.BulkMaterialDto;
-import com.motiveschina.erp.application.service.manager.MaterialPlanManager;
+import com.motiveschina.erp.application.service.manager.MaterialManager;
 import com.motiveschina.erp.domain.bulk.bom.*;
-import com.motiveschina.erp.domain.common.material.MaterialRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
-import com.motiveschina.erp.domain.purchase.plan.MaterialScheduleRepository;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.common.material.MaterialRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
@@ -24,14 +25,15 @@ public class BulkMaterialService {
     private final BulkBomGroupRepository bulkBomGroupRepository;
     private final MaterialRepository materialRepository;
     private final BulkMaterialRepository bulkMaterialRepository;
-    private final MaterialScheduleRepository materialScheduleRepository;
+    private final MaterialPurchaseRepository materialPurchaseRepository;
 
-    private final MaterialPlanManager materialPlanManager;
+    private final MaterialManager materialManager;
+    private final BulkOrderRepository bulkOrderRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public List<BulkMaterial> saveMaterials(Long groupId, List<BulkMaterialDto> materialDtos) {
         var group = bulkBomGroupRepository.require(groupId);
-        var plan = group.getBulkBom();
+        var bom = group.getBom();
         var sortNum = new LongAdder();
 
         var materials = materialDtos.stream().map(dto -> {
@@ -60,6 +62,7 @@ public class BulkMaterialService {
                 bulkMaterial.setOrderConsumption(dto.getOrderConsumption());
                 bulkMaterial.setConsumptionSeparated(BooleanUtils.isTrue(dto.getIsConsumptionSeparated()));
                 bulkMaterial.setSkuBased(BooleanUtils.isTrue(dto.getIsSkuBased()));
+                bulkMaterial.setBom(bom);
 
                 if (bulkMaterial.isNew()) {
                     bulkMaterial.setCategory(dto.getCategory());
@@ -99,7 +102,7 @@ public class BulkMaterialService {
                 if (!bulkMaterial.isConsumptionSeparated()) {
                     bulkMaterial.getConsumptions().clear();
                 } else {
-                    var sizes=plan.getSizes().stream().map(BulkBomSize::getSize).collect(Collectors.toSet());
+                    var sizes = bom.getSizes().stream().map(BulkBomSize::getSize).collect(Collectors.toSet());
                     bulkMaterial.setConsumptions(
                         CollectionUtils.emptyIfNull(dto.getConsumptions())
                             .stream()
@@ -129,10 +132,10 @@ public class BulkMaterialService {
         var materials = bulkMaterialRepository.findAllById(materialIds);
 
         for (BulkMaterial material : materials) {
-            var hasAnyMaterialSchedule = materialScheduleRepository.existsByBulkMaterialId(material.getId());
+            var hasAnyMaterialSchedule = materialPurchaseRepository.existsByBulkMaterialId(material.getId());
             AssertionUtils.mustNot(hasAnyMaterialSchedule, "该物料下有物料采购计划，请取消这些计划后再删除物料！");
             bulkMaterialRepository.delete(material);
-            materialPlanManager.removeFor(material);
+            materialManager.removeFor(material);
         }
 
     }
@@ -143,27 +146,28 @@ public class BulkMaterialService {
         material.confirm();
         bulkMaterialRepository.save(material);
 
-        // generate requirement for the material if the plan is effective
-        var plan = material.getGroup().getBulkBom();
-        for (BulkOrder order : plan.getOrders()) {
+        var orders = bulkOrderRepository.findByBulkBomId(material.getBom().getId());
+
+        for (BulkOrder order : orders) {
             if (order.isEffective()) {
-                materialPlanManager.requestFor(material, order);
+                materialManager.requestFor(material, order);
             }
         }
+
 
         return material;
     }
 
     @Transactional(rollbackFor = Exception.class)
     public BulkMaterial revokeMaterial(Long materialId) {
-        var hasAnyMaterialSchedule = materialScheduleRepository.existsByBulkMaterialId(materialId);
+        var hasAnyMaterialSchedule = materialPurchaseRepository.existsByBulkMaterialId(materialId);
         AssertionUtils.mustNot(hasAnyMaterialSchedule, "该物料下有物料采购计划，请取消这些计划后再取消物料！");
 
         var material = bulkMaterialRepository.require(materialId);
         material.revoke();
         bulkMaterialRepository.save(material);
 
-        materialPlanManager.removeFor(material);
+        materialManager.removeFor(material);
         return material;
     }
 

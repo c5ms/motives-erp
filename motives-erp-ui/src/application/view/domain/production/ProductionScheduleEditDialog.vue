@@ -13,10 +13,10 @@
           <app-dict-select v-model="scheduleEditor.data.currency" :dictionary="bizDictionary.Currency" :disabled="scheduleEditor.isEdit || !canSchedule" placeholder="请选择币种"/>
         </el-form-item>
         <el-form-item label="加工费单价" prop="unitPrice">
-          <el-input-number v-model="scheduleEditor.data.unitPrice" :controls="false" :disabled="scheduleEditor.isEdit || !canSchedule" :min="0" :precision="2" placeholder="请输入单价" style="width: 100%"/>
+          <el-input-number v-model="scheduleEditor.data.unitPrice" :controls="false" :disabled="scheduleEditor.isEdit || !canSchedule" :min="0" :precision="2" placeholder="请输入单价" />
         </el-form-item>
         <el-form-item :rules="[{required: true, message: '请输入排产数量', trigger: 'blur'}]" label="排产数量" prop="quantity">
-          <el-input-number v-model="scheduleEditor.data.quantity" :controls="false" :disabled="scheduleEditor.isEdit || !canSchedule" :min="0" :precision="0" placeholder="请输入排产数量" style="width: 100%"/>
+          <el-input-number v-model="scheduleEditor.data.quantity" :controls="false" :disabled="scheduleEditor.isEdit || !canSchedule" :min="0" :precision="0" placeholder="请输入排产数量" />
         </el-form-item>
       </el-form>
       <div class="flex justify-end space-x-2 pt-4">
@@ -37,14 +37,14 @@ import FactorySelect from "@/application/view/support/select/FactorySelect.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import ProductionScheduleService from "@/application/service/ProductionScheduleService.ts";
-import ProductionPlanService from "@/application/service/ProductionPlanService.ts";
+import ProductionPlanService from "@/application/service/ProductionRequestService.ts";
 import type ProductionScheduleDto from "@/application/model/dto/ProductionScheduleDto.ts";
-import type ProductionPlanDto from "@/application/model/dto/ProductionPlanDto.ts";
+import type ProductionRequestDto from "@/application/model/dto/ProductionRequestDto.ts";
 import productionScheduleApi from "@/application/api/productionScheduleApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 
 const props = defineProps<{
-  plan: ProductionPlanDto;
+  plan: ProductionRequestDto;
   modelValue: boolean;
 }>();
 

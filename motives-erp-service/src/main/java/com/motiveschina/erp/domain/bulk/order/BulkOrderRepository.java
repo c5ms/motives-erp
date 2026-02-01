@@ -30,6 +30,9 @@ public interface BulkOrderRepository extends DomainRepository<BulkOrder, Long> {
     @Query("SELECT s FROM BulkOrder s WHERE s.budgetId = :budgetId")
     List<BulkOrder> findByBulkBudgetId(@Param("budgetId") Long budgetId);
 
+    @Query("SELECT s FROM BulkOrder s WHERE s.bomId = :bomId")
+    List<BulkOrder> findByBulkBomId(@Param("bomId") Long bomId);
+
     @Query("SELECT s FROM BulkOrder s WHERE s.technicId = :technicId")
     List<BulkOrder> findByTechnicManualId(@Param("technicId") Long technicId);
 

@@ -4,7 +4,7 @@ import type BulkMaterialDto from "./BulkMaterialDto.ts";
 export default interface BulkBomGroupDto {
   id?: number;
   version?: number;
-  planId?: number;
+  bomId?: number;
   customerId?: number;
   styleNo?: string;
   configByOrder?: boolean;

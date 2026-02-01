@@ -21,9 +21,9 @@ public class MaterialTransferController {
     private final MaterialTransferService materialTransferService;
     private final MaterialTransferConverter materialTransferConverter;
 
-    @Operation(summary = "根据物料需求计划ID查询调拨列表")
+    @Operation(summary = "根据物料需求ID查询调拨列表")
     @GetMapping("materialTransfer.listByPlanId")
-    public List<MaterialTransferDto> listByPlanId(@Parameter(description = "物料需求计划ID") @RequestParam Long planId) {
+    public List<MaterialTransferDto> listByPlanId(@Parameter(description = "物料需求ID") @RequestParam Long planId) {
         var transfers = materialTransferService.listByPlanId(planId);
         return transfers.stream().map(materialTransferConverter::toDto).toList();
     }
@@ -31,7 +31,7 @@ public class MaterialTransferController {
     @Operation(summary = "保存调拨计划")
     @PostMapping("materialTransfer.saveTransfer")
     @Transactional(rollbackFor = Exception.class)
-    public MaterialTransferDto saveTransfer(@Parameter(description = "物料需求计划ID") @RequestParam Long planId,
+    public MaterialTransferDto saveTransfer(@Parameter(description = "物料需求ID") @RequestParam Long planId,
                                            @Valid @RequestBody MaterialTransferDto dto) {
         var transfer = materialTransferService.saveTransfer(planId, dto);
         return materialTransferConverter.toDto(transfer);

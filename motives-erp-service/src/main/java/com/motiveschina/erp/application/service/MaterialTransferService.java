@@ -2,16 +2,16 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.MaterialTransferDto;
 import com.motiveschina.erp.application.service.manager.InventoryManager;
-import com.motiveschina.erp.application.service.manager.MaterialPlanManager;
+import com.motiveschina.erp.application.service.manager.MaterialManager;
 import com.motiveschina.erp.domain.inventory.InventoryRepository;
-import com.motiveschina.erp.domain.purchase.plan.*;
+import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
+import com.motiveschina.erp.domain.material.transfer.MaterialTransfer;
+import com.motiveschina.erp.domain.material.transfer.MaterialTransferRepository;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
-import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,21 +19,21 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class MaterialTransferService {
 
-    private final MaterialPlanRepository materialPlanRepository;
+    private final MaterialRequestRepository materialRequestRepository;
     private final MaterialTransferRepository materialTransferRepository;
-    private final MaterialPlanManager materialPlanManager;
+    private final MaterialManager materialManager;
     private final FactoryRepository factoryRepository;
     private final InventoryManager inventoryManager;
     private final InventoryRepository inventoryRepository;
 
     @Transactional(readOnly = true)
     public List<MaterialTransfer> listByPlanId(Long planId) {
-        return materialTransferRepository.findByPlanId(planId);
+        return materialTransferRepository.findByRequestId(planId);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public MaterialTransfer saveTransfer(Long planId, MaterialTransferDto dto) {
-        var plan = materialPlanRepository.require(planId);
+        var plan = materialRequestRepository.require(planId);
 
         var inventory = inventoryRepository.require(dto.getInventoryId());
         var material = inventory.getUnit().getMaterial();
@@ -55,7 +55,7 @@ public class MaterialTransferService {
 
         inventoryManager.deductInventoryForTransfer(inventory.getId(), dto.getTransferQty());
 
-        materialPlanManager.createTransfer(transfer);
+        materialManager.createTransfer(transfer);
         return transfer;
     }
 
@@ -65,7 +65,7 @@ public class MaterialTransferService {
 
         inventoryManager.cancelInventoryForTransfer(transfer);
 
-        materialPlanManager.deleteTransfer(transfer);
+        materialManager.deleteTransfer(transfer);
     }
 
 }

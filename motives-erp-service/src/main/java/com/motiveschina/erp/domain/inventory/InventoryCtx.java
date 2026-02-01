@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.inventory;
 
-import com.motiveschina.erp.domain.purchase.receipt.MaterialReceiptItem;
+import com.motiveschina.erp.domain.material.receipt.MaterialReceiptItem;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import lombok.AccessLevel;
@@ -20,8 +20,8 @@ public class InventoryCtx {
 
     // --------------------------- 采购场景  ------------------
     //物料采购计划
-    @Column(name = "rel_material_schedule_id")
-    private Long materialScheduleId;
+    @Column(name = "rel_material_purchase_id")
+    private Long materialPurchaseId;
 
     // 工厂收料单
     @Column(name = "rel_factory_material_receipt_id")
@@ -67,7 +67,7 @@ public class InventoryCtx {
         ctx.setSource(InventorySource.PURCHASE);
         ctx.setType(InventoryType.BULK_MATERIAL);
         ctx.setBulkOrderId(receiptItem.getBulkOrderId());
-        ctx.setMaterialScheduleId(receiptItem.getScheduleId());
+        ctx.setMaterialPurchaseId(receiptItem.getPurchaseId());
         ctx.setMaterialReceiptId(receiptItem.getReceipt().getId());
         ctx.setMaterialReceiptItemId(receiptItem.getId());
         return ctx;
@@ -78,7 +78,7 @@ public class InventoryCtx {
         newCtx.setSource(InventorySource.FORWARD);
         newCtx.setType(InventoryType.PRODUCTION_LEFTOVER);
         newCtx.setBulkOrderId(ctx.getBulkOrderId());
-        newCtx.setMaterialScheduleId(ctx.getMaterialReceiptId());
+        newCtx.setMaterialPurchaseId(ctx.getMaterialReceiptId());
         newCtx.setMaterialReceiptId(ctx.getMaterialReceiptId());
         newCtx.setMaterialReceiptItemId(ctx.getMaterialReceiptItemId());
         return newCtx;

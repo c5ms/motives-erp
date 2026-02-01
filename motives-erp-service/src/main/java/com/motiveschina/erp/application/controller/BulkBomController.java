@@ -2,11 +2,11 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.BulkBomGroupConverter;
 import com.motiveschina.erp.application.converter.BulkBomConverter;
-import com.motiveschina.erp.application.converter.MaterialPlanConverter;
+import com.motiveschina.erp.application.converter.MaterialRequestConverter;
 import com.motiveschina.erp.application.converter.BulkOrderConverter;
 import com.motiveschina.erp.application.model.dto.BulkBomGroupDto;
 import com.motiveschina.erp.application.model.dto.BulkBomDto;
-import com.motiveschina.erp.application.model.dto.MaterialPlanDto;
+import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.query.BulkBomQuery;
 import com.motiveschina.erp.application.service.BulkBomService;
@@ -33,7 +33,7 @@ public class BulkBomController {
     private final BulkBomService bulkBomService;
     private final BulkOrderConverter bulkOrderConverter;
     private final BulkBomConverter bulkBomConverter;
-    private final MaterialPlanConverter materialPlanConverter;
+    private final MaterialRequestConverter materialRequestConverter;
     private final BulkBomGroupConverter bulkBomGroupConverter;
 
     @Operation(summary = "保存")
@@ -120,11 +120,11 @@ public class BulkBomController {
     }
 
     @Operation(summary = "列出物料需求V2")
-    @GetMapping("bulkBom.listMaterialPlanV2")
-    public List<MaterialPlanDto> listMaterialPlanV2(@Parameter(description = "物料清单ID") @RequestParam Long planId) {
-        return bulkBomService.listMaterialPlan(planId)
+    @GetMapping("bulkBom.listMaterialRequest")
+    public List<MaterialRequestDto> listMaterialPlanV2(@Parameter(description = "物料清单ID") @RequestParam Long planId) {
+        return bulkBomService.listMaterialRequest(planId)
             .stream()
-            .map(materialPlanConverter::toDto)
+            .map(materialRequestConverter::toDto)
             .toList();
     }
 

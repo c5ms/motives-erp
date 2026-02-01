@@ -6,8 +6,8 @@ import com.motiveschina.erp.application.model.command.SettlementOrderFeeDetailsC
 import com.motiveschina.erp.application.model.command.SettlementOrderItemsCommand;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
 import com.motiveschina.erp.domain.financial.*;
-import com.motiveschina.erp.domain.purchase.contract.PurchaseContractItemFee;
-import com.motiveschina.erp.domain.purchase.contract.PurchaseContractRepository;
+import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractItemFee;
+import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -28,7 +28,7 @@ public class PurchaseSettlementService {
     private final SettlementRepository settlementRepository;
     private final SettlementOrderRepository settlementOrderRepository;
     private final SettlementOrderFeeDetailRepository settlementOrderFeeDetailRepository;
-    private final PurchaseContractRepository purchaseContractRepository;
+    private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
 
     @Transactional(readOnly = true)
     public Page<Settlement> query(PurchaseSettlementQuery query, Pageable pageable) {
@@ -179,9 +179,9 @@ public class PurchaseSettlementService {
     }
 
     @Transactional(readOnly = true)
-    public List<PurchaseContractItemFee> getOtherFees(Long settlementId) {
+    public List<MaterialPurchaseContractItemFee> getOtherFees(Long settlementId) {
         var settlement = settlementRepository.require(settlementId);
-        return purchaseContractRepository.findById(settlement.getPurchaseId())
+        return materialPurchaseContractRepository.findById(settlement.getPurchaseId())
             .stream()
             .flatMap(contract ->
                 Optional.ofNullable(contract.getItems()).stream().flatMap(List::stream))

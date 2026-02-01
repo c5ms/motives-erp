@@ -3,7 +3,7 @@ import type MaterialVo from "../vo/MaterialVo";
 
 export default interface MaterialTransferDto {
   id?: number;
-  planId?: number;
+  requestId?: number;
   materialId?: number;
   material?: MaterialVo;
   inventoryId?: number;

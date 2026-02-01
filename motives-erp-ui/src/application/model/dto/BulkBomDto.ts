@@ -11,11 +11,14 @@ export default interface BulkBomDto {
   customerId?: number;
   customer?: CustomerVo;
   styleNo?: string;
-  name?: string;
   status?: string;
   materialPlanStatus?: string;
   productionStatus?: string;
   remark?: string;
+  /** 需要采购的数量 */
+  demandQty?: number;
+  /** 已完成的数量 */
+  completedQty?: number;
   sizes: BulkBomSizeDto[];
   colors: BulkBomColorDto[];
   customerOrderNos: BulkBomCustomerOrderNoDto[];

@@ -2,8 +2,8 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.ProductionReportDto;
-import com.motiveschina.erp.application.model.vo.ProductionPlanVo;
-import com.motiveschina.erp.domain.production.plan.ProductionPlan;
+import com.motiveschina.erp.application.model.vo.ProductionRequestVo;
+import com.motiveschina.erp.domain.production.request.ProductionRequest;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import lombok.RequiredArgsConstructor;
@@ -66,11 +66,11 @@ public class ProductionReportConverter {
             .build();
     }
 
-    private ProductionPlanVo toPlanVo(ProductionPlan plan) {
+    private ProductionRequestVo toPlanVo(ProductionRequest plan) {
         if (plan == null) {
             return null;
         }
-        return ProductionPlanVo.builder()
+        return ProductionRequestVo.builder()
             .id(plan.getId())
             .bulkOrderId(plan.getBulkOrderId())
             .customerId(plan.getCustomer() != null ? plan.getCustomer().getId() : null)

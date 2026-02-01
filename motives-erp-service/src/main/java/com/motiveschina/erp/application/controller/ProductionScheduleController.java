@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Optional;
 
 @RestController
-@Tag(name = "排产计划管理", description = "排产计划的管理接口")
+@Tag(name = "生产计划管理", description = "生产计划的管理接口")
 @RequiredArgsConstructor
 public class ProductionScheduleController {
 
@@ -42,7 +42,7 @@ public class ProductionScheduleController {
     @Operation(summary = "保存排产记录")
     @PostMapping("productionSchedule.saveSchedule")
     @Transactional(rollbackFor = Exception.class)
-    public ProductionScheduleDto saveSchedule(@Parameter(description = "生产计划ID") @RequestParam Long planId,
+    public ProductionScheduleDto saveSchedule(@Parameter(description = "生产需求ID") @RequestParam Long planId,
                                               @Valid @RequestBody ProductionScheduleDto dto) {
         var schedule = productionScheduleService.saveSchedule(planId, dto);
         return productionScheduleConverter.toDto(schedule);
@@ -55,9 +55,9 @@ public class ProductionScheduleController {
         productionScheduleService.deleteSchedule(id);
     }
 
-    @Operation(summary = "根据生产计划ID查询排产列表")
+    @Operation(summary = "根据生产需求ID查询排产列表")
     @GetMapping("productionSchedule.listByPlanId")
-    public List<ProductionScheduleDto> listByPlanId(@Parameter(description = "生产计划ID") @RequestParam Long planId) {
+    public List<ProductionScheduleDto> listByPlanId(@Parameter(description = "生产需求ID") @RequestParam Long planId) {
         var schedules = productionScheduleService.listByPlanId(planId);
         return schedules.stream().map(productionScheduleConverter::toDto).toList();
     }

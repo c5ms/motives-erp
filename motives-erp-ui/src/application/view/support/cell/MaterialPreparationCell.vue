@@ -26,14 +26,14 @@
 </template>
 
 <script lang="ts" setup>
-import type MaterialPreparationDto from "@/application/model/dto/MaterialPreparationDto.ts";
+import type materialPrepOrderDto from "@/application/model/dto/MaterialPrepOrderDto.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import sysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 
 const props = defineProps<{
-  preparation?: MaterialPreparationDto;
+  preparation?: materialPrepOrderDto;
   showBizType?: boolean;
   border?: boolean;
 }>();

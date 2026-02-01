@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.query;
 
-import com.motiveschina.erp.domain.purchase.receipt.MaterialReceiptStatus;
-import com.motiveschina.erp.domain.purchase.receipt.MaterialReceiptType;
+import com.motiveschina.erp.domain.material.receipt.MaterialReceiptStatus;
+import com.motiveschina.erp.domain.material.receipt.MaterialReceiptType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

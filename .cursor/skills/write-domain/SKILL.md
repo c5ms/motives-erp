@@ -52,7 +52,7 @@ description: 根据用户提供的业务规则创建领域实体，遵循当前�
 
 ### 命名与可选增强
 
-- 常量：`ErrorCode` 用 `SimpleErrorCode.of("CODE", "描述")` 定义在实体类中，校验时用 `AssertionUtils.must(条件, ErrorCode)`。
+- **校验**：如果没有必要，领域实体可以不校验，例如状态控制交给 service 应用层校验。若在实体内做校验，直接用 `AssertionUtils.must(条件, "描述文案")`，例如：`AssertionUtils.must(this.status == MaterialDevelopmentStatus.DRAFT, "物料开发单状态不允许此操作");`，不使用 `SimpleErrorCode`。
 - 需要联查时：可为实体配置 `@NamedEntityGraph` / `@NamedAttributeNode`，与现有实体风格一致即可。
 
 ## DDD 与充血程度（不过分追求充血）
@@ -61,7 +61,7 @@ description: 根据用户提供的业务规则创建领域实体，遵循当前�
 - **适合放在实体里的逻辑**：
   - 仅依赖本实体自身字段的**状态变更**（如 `submit()`、`complete()`、`enable()`）。
   - 由本实体字段**推导出的值**（如从明细列表合计总量、汇总尺码）。
-  - **不变量校验**（如“只有草稿可提交”“必须先绑定报价”），用 `AssertionUtils.must(条件, ErrorCode)`。
+
   - **工厂方法**：无参构造不利于表达必填含义时，用 `static create(...)` 或 `createXxx()` 封装创建；链式配置可用 `withXxx(...)` 返回 this。
 - **不应塞进实体的逻辑**：
   - 跨多个聚合/实体的流程编排、事务边界划分。

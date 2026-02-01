@@ -7,12 +7,12 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.application.model.dto.BulkBomGroupDto;
 import com.motiveschina.erp.application.model.dto.BulkBomDto;
 import com.motiveschina.erp.application.model.query.BulkBomQuery;
-import com.motiveschina.erp.application.service.manager.MaterialPlanManager;
+import com.motiveschina.erp.application.service.manager.MaterialManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
-import com.motiveschina.erp.domain.purchase.plan.MaterialPlan;
-import com.motiveschina.erp.domain.purchase.plan.MaterialPlanRepository;
-import com.motiveschina.erp.domain.purchase.plan.MaterialScheduleRepository;
+import com.motiveschina.erp.domain.material.request.MaterialRequest;
+import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -34,10 +34,10 @@ public class BulkBomService {
     private final BulkOrderRepository bulkOrderRepository;
     private final BulkBomRepository bulkBomRepository;
     private final BulkBomGroupRepository bulkBomGroupRepository;
-    private final MaterialPlanRepository materialPlanRepository;
-    private final MaterialScheduleRepository materialScheduleRepository;
+    private final MaterialRequestRepository materialRequestRepository;
+    private final MaterialPurchaseRepository materialPurchaseRepository;
 
-    private final MaterialPlanManager materialPlanManager;
+    private final MaterialManager materialManager;
 
     @Transactional(rollbackFor = Exception.class)
     public BulkBom save(BulkBomDto dto) {
@@ -47,7 +47,6 @@ public class BulkBomService {
 
         var customer = customerRepository.require(dto.getCustomerId());
         plan.setCustomer(customer);
-        plan.setName(dto.getName());
         plan.setRemark(dto.getRemark());
 
         if (plan.isNew()) {
@@ -94,7 +93,6 @@ public class BulkBomService {
         var filter = BulkBomFilter.builder()
             .customerId(query.getCustomerId())
             .styleNo(query.getStyleNo())
-            .name(query.getName())
             .status(query.getStatus())
             .build();
         return bulkBomRepository.query(filter, pageable);
@@ -116,9 +114,9 @@ public class BulkBomService {
         var plan = bulkBomRepository.require(planId);
 
         for (BulkOrder order : orders) {
-            boolean hasAnyMaterialSchedule = materialScheduleRepository.existsByBulkOrderId(order.getId());
+            boolean hasAnyMaterialSchedule = materialPurchaseRepository.existsByBulkOrderId(order.getId());
             AssertionUtils.mustNot(hasAnyMaterialSchedule, "该订单已有物料正在采购，不可移除！");
-            materialPlanManager.removeFor(order);
+            materialManager.removeFor(order);
             plan.unboundOrder(order.getId());
         }
 
@@ -143,7 +141,7 @@ public class BulkBomService {
     }
 
     @Transactional(readOnly = true)
-    public List<MaterialPlan> listMaterialPlan(Long planId) {
+    public List<MaterialRequest> listMaterialRequest(Long planId) {
         var plan = bulkBomRepository.require(planId);
         var materials = plan.getGroups().stream()
             .flatMap(bom -> bom.getMaterials().stream())
@@ -152,7 +150,7 @@ public class BulkBomService {
         if (materials.isEmpty()) {
             return List.of();
         }
-        return materialPlanRepository.findAll().stream()
+        return materialRequestRepository.findAll().stream()
             .filter(p -> materials.contains(p.getBulkMaterialId()))
             .toList();
     }
@@ -168,7 +166,7 @@ public class BulkBomService {
 
     @Transactional(rollbackFor = Exception.class)
     public BulkBomGroup saveBom(BulkBomGroupDto dto) {
-        var plan = bulkBomRepository.require(dto.getPlanId());
+        var plan = bulkBomRepository.require(dto.getBomId());
         var bom = plan.getGroups().stream()
             .filter(b -> b.hasTheSameId(dto.getId()))
             .findFirst()
@@ -192,7 +190,7 @@ public class BulkBomService {
         bulkBomGroupRepository.delete(bom);
         bulkBomGroupRepository.flush();
 
-        var plan = bom.getBulkBom();
+        var plan = bom.getBom();
         plan.tidy();
         bulkBomRepository.save(plan);
     }

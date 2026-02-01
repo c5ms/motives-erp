@@ -4,12 +4,12 @@ import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.domain.bulk.bom.BulkBomStatus;
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -38,15 +38,17 @@ public class BulkBomDto {
     @Schema(description = "款号")
     private String styleNo;
 
-    @Schema(description = "名称")
-    @NotBlank
-    private String name;
-
     @Schema(description = "订单状态")
     private BulkBomStatus status;
 
     @Schema(description = "备注")
     private String remark;
+
+    @Schema(description = "需要采购的数量", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal demandQty;
+
+    @Schema(description = "已完成的数量", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal completedQty;
 
     @Schema(description = "尺码组", accessMode = Schema.AccessMode.READ_ONLY)
     private List<BulkBomSizeDto> sizes;

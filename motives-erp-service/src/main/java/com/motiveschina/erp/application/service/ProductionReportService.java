@@ -2,14 +2,14 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.ProductionReportDto;
 import com.motiveschina.erp.application.model.query.ProductionReportQuery;
-import com.motiveschina.erp.application.service.manager.ProductionPlanManager;
+import com.motiveschina.erp.application.service.manager.ProductionManager;
 import com.motiveschina.erp.domain.common.partner.Factory;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
-import com.motiveschina.erp.domain.production.plan.ProductionPlanRepository;
+import com.motiveschina.erp.domain.production.request.ProductionRequestRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.report.ProductionReportFilter;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
-import com.motiveschina.erp.domain.production.plan.ProductionScheduleRepository;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -26,10 +26,10 @@ import java.util.Optional;
 public class ProductionReportService {
 
     private final ProductionReportRepository productionReportRepository;
-    private final ProductionPlanRepository productionPlanRepository;
+    private final ProductionRequestRepository productionRequestRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
     private final FactoryRepository factoryRepository;
-    private final ProductionPlanManager productionPlanManager;
+    private final ProductionManager productionManager;
 
     @Transactional(readOnly = true)
     public Page<ProductionReport> query(ProductionReportQuery query, Pageable pageable) {
@@ -61,12 +61,12 @@ public class ProductionReportService {
 
     @Transactional(readOnly = true)
     public List<Factory> getAvailableFactories(Long planId) {
-        return productionScheduleRepository.findFactoryIdsByPlanId(planId);
+        return productionScheduleRepository.findFactoryIdsByRequestId(planId);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public ProductionReport save(ProductionReportDto dto) {
-        var plan = productionPlanRepository.require(dto.getPlanId());
+        var plan = productionRequestRepository.require(dto.getPlanId());
         var factory = factoryRepository.require(dto.getFactoryId());
         var schedule = productionScheduleRepository.require(dto.getScheduleId());
         ProductionReport report;
@@ -97,7 +97,7 @@ public class ProductionReportService {
             .withIroningQuantity(dto.getIroningQuantity())
             .withPackagingQuantity(dto.getPackagingQuantity());
 
-        productionPlanManager.report(report);
+        productionManager.report(report);
 
         return report;
     }
@@ -105,7 +105,7 @@ public class ProductionReportService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var report = productionReportRepository.require(id);
-        productionPlanManager.deleteReport(report);
+        productionManager.deleteReport(report);
     }
 
     @Transactional(readOnly = true)

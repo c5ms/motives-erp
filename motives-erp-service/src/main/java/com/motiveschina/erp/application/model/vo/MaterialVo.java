@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.model.vo;
 
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.material.MaterialSource;
+import com.motiveschina.erp.domain.common.material.MaterialStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -39,6 +40,9 @@ public class MaterialVo {
 
     @Schema(description = "供应商ID")
     private Long supplierId;
+
+    @Schema(description = "供应商")
+    private SupplierVo supplier;
 
     @NotBlank(message = "供应商品号不能为空")
     @Size(max = 100, message = "供应商品号长度不能超过100个字符")
@@ -87,7 +91,7 @@ public class MaterialVo {
     private String color;
 
     @Schema(description = "状态")
-    private com.motiveschina.erp.domain.common.material.MaterialStatus status;
+    private MaterialStatus status;
 
 }
 

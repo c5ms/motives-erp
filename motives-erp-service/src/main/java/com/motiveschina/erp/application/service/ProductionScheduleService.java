@@ -3,11 +3,12 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.command.UpdateScheduleProductionInfoCommand;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionScheduleQuery;
-import com.motiveschina.erp.application.service.manager.ProductionPlanManager;
+import com.motiveschina.erp.application.service.manager.ProductionManager;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
-import com.motiveschina.erp.domain.production.plan.*;
+import com.motiveschina.erp.domain.production.request.*;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
+import com.motiveschina.erp.domain.production.schedule.*;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -23,10 +24,10 @@ import java.util.Optional;
 public class ProductionScheduleService {
 
     private final FactoryRepository factoryRepository;
-    private final ProductionPlanRepository productionPlanRepository;
+    private final ProductionRequestRepository productionRequestRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
     private final ProductionReportRepository productionReportRepository;
-    private final ProductionPlanManager productionPlanManager;
+    private final ProductionManager productionManager;
 
     @Transactional(readOnly = true)
     public Page<ProductionSchedule> query(ProductionScheduleQuery query, Pageable pageable) {
@@ -42,7 +43,7 @@ public class ProductionScheduleService {
 
     @Transactional(rollbackFor = Exception.class)
     public ProductionSchedule saveSchedule(Long planId, ProductionScheduleDto dto) {
-        var plan = productionPlanRepository.require(planId);
+        var plan = productionRequestRepository.require(planId);
         var factory = factoryRepository.require(dto.getFactoryId());
 
         var isNew = dto.getId() == null;
@@ -52,14 +53,14 @@ public class ProductionScheduleService {
         }
         if (isNew) {
             var existingSchedules = productionScheduleRepository.findByPlanIdAndFactoryId(planId, factory.getId());
-            AssertionUtils.must(existingSchedules.isEmpty(), "该生产计划下已存在该工厂的排产记录，不能重复创建");
+            AssertionUtils.must(existingSchedules.isEmpty(), "该生产需求下已存在该工厂的排产记录，不能重复创建");
         }
 
         var schedule = Optional.ofNullable(dto.getId())
             .flatMap(productionScheduleRepository::findById)
             .orElseGet(() -> ProductionSchedule.create(plan, factory));
 
-        schedule.withPlan(plan)
+        schedule.withRequest(plan)
             .withFactory(factory)
             .withDeliveryDate(dto.getDeliveryDate())
             .withActualCuttingDate(dto.getActualCuttingDate())
@@ -70,7 +71,7 @@ public class ProductionScheduleService {
             .withSecondWeekCapacity(dto.getSecondWeekCapacity())
             .withUnitPrice(dto.getUnitPrice(), dto.getCurrency())
             .withQuantity(dto.getQuantity());
-        productionPlanManager.createSchedule(schedule);
+        productionManager.createSchedule(schedule);
         return schedule;
     }
 
@@ -80,12 +81,12 @@ public class ProductionScheduleService {
         AssertionUtils.must(schedule.getMaterialRemainderStatus() == ProductionScheduleMaterialRemainStatus.PENDING, "该排产已进入核料流程，不允许删除");
         List<ProductionReport> reports = productionReportRepository.findByScheduleId(id);
         AssertionUtils.must(schedule.getContractStatus() == ProductionScheduleContractStatus.PENDING && reports.isEmpty(), "已签合同或存在日报的排产记录不能删除");
-        productionPlanManager.deleteSchedule(schedule);
+        productionManager.deleteSchedule(schedule);
     }
 
     @Transactional(readOnly = true)
     public List<ProductionSchedule> listByPlanId(Long planId) {
-        return productionScheduleRepository.findByPlanId(planId);
+        return productionScheduleRepository.findByRequestId(planId);
     }
 
     @Transactional(readOnly = true)

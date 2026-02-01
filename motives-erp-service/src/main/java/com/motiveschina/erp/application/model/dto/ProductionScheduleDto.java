@@ -3,8 +3,8 @@ package com.motiveschina.erp.application.model.dto;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.domain.production.plan.ProductionScheduleContractStatus;
-import com.motiveschina.erp.domain.production.plan.ProductionScheduleMaterialRemainStatus;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleContractStatus;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleMaterialRemainStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -18,14 +18,14 @@ import java.time.LocalDate;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "排产记录")
+@Schema(description = "生产需求")
 public class ProductionScheduleDto {
 
     @Schema(description = "ID")
     private Long id;
 
-    @Schema(description = "生产计划ID")
-    private Long planId;
+    @Schema(description = "生产需求ID")
+    private Long requestId;
 
     @Schema(description = "大货订单ID")
     private Long bulkOrderId;

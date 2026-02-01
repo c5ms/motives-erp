@@ -8,7 +8,7 @@
             <el-table-column label="字段内容" prop="value" min-width="300">
               <template #default="{row}">
                 <div v-if="isMultiLineText(row.value) && parseTableData(row.value).length > 0">
-                  <el-table :data="parseTableData(row.value)" border size="small" style="width: 100%">
+                  <el-table :data="parseTableData(row.value)" border size="small" >
                     <el-table-column v-for="(col, index) in getTableColumns(parseTableData(row.value))" :key="index" :label="col" :prop="col" min-width="120">
                       <template #default="{row: tableRow}">
                         <span class="whitespace-pre-wrap break-words">{{ tableRow[col] || '' }}</span>

@@ -243,7 +243,7 @@ public class Settlement extends AbstractDomainRoot {
 
     public SettlementOrder createOrder() {
         var order = new SettlementOrder();
-        order.setNo(ServiceUtils.nextNo(NoType.SETTLEMENT_ORDER));
+
         order.setSettlement(this);
         order.setType(this.type);
         order.setCurrency(this.currency);
@@ -266,7 +266,7 @@ public class Settlement extends AbstractDomainRoot {
         AssertionUtils.must(this.status != SettlementStatus.COMPLETED, SettlementOrder.SETTLEMENT_COMPLETED);
 
         var order = this.createOrder();
-
+        order.setNo(ServiceUtils.nextNo(NoType.SETTLEMENT_ORDER));
         Optional.ofNullable(items)
             .ifPresent(s -> s.forEach((var item) -> {
                 if (this.type == SettlementBizType.FABRIC_SETTLEMENT || this.type == SettlementBizType.ACCESSORY_SETTLEMENT) {

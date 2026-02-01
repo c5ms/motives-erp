@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.application.model.vo.ProductionPlanVo;
+import com.motiveschina.erp.application.model.vo.ProductionRequestVo;
 import com.motiveschina.erp.application.model.vo.ProductionScheduleVo;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -28,12 +28,12 @@ public class ProductionReportDto {
     @NotNull(message = "日报日期不能为空")
     private LocalDate reportDate;
 
-    @Schema(description = "生产计划ID")
-    @NotNull(message = "生产计划ID不能为空")
+    @Schema(description = "生产需求ID")
+    @NotNull(message = "生产需求ID不能为空")
     private Long planId;
 
-    @Schema(description = "生产计划信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private ProductionPlanVo plan;
+    @Schema(description = "生产需求信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private ProductionRequestVo plan;
 
     @Schema(description = "排产ID")
     private Long scheduleId;

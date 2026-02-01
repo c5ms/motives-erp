@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.domain.purchase.receipt.MaterialReceiptStatus;
-import com.motiveschina.erp.domain.purchase.receipt.MaterialReceiptType;
+import com.motiveschina.erp.domain.material.receipt.MaterialReceiptStatus;
+import com.motiveschina.erp.domain.material.receipt.MaterialReceiptType;
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;

@@ -7,11 +7,11 @@ import com.motiveschina.erp.application.service.manager.InventoryManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.inventory.InventoryRepository;
-import com.motiveschina.erp.domain.purchase.plan.MaterialSchedule;
-import com.motiveschina.erp.domain.purchase.plan.MaterialScheduleFilter;
-import com.motiveschina.erp.domain.purchase.plan.MaterialScheduleRepository;
-import com.motiveschina.erp.domain.purchase.plan.MaterialScheduleStatus;
-import com.motiveschina.erp.domain.purchase.receipt.*;
+import com.motiveschina.erp.domain.material.receipt.*;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseFilter;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseStatus;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -32,7 +32,7 @@ public class MaterialReceiptService {
 
     private final MaterialReceiptRepository materialReceiptRepository;
     private final FactoryRepository factoryRepository;
-    private final MaterialScheduleRepository materialScheduleRepository;
+    private final MaterialPurchaseRepository materialPurchaseRepository;
     private final MaterialReceiptItemRepository materialReceiptItemRepository;
     private final InventoryManager inventoryManager;
     private final InventoryRepository inventoryRepository;
@@ -106,17 +106,17 @@ public class MaterialReceiptService {
             return;
         }
         var scheduleIds = receipt.getItems().stream()
-            .map(MaterialReceiptItem::getScheduleId)
+            .map(MaterialReceiptItem::getPurchaseId)
             .distinct()
             .toList();
-        var schedules = materialScheduleRepository.findAllById(scheduleIds);
+        var schedules = materialPurchaseRepository.findAllById(scheduleIds);
         for (var schedule : schedules) {
-            var effectiveItems = materialReceiptItemRepository.findEffectiveByScheduleId(schedule.getId());
+            var effectiveItems = materialReceiptItemRepository.findEffectiveByPurchaseId(schedule.getId());
             var totalReceivedQty = effectiveItems.stream()
                 .map(MaterialReceiptItem::getReceiveQty)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
             schedule.updateReceivedQty(totalReceivedQty);
-            materialScheduleRepository.save(schedule);
+            materialPurchaseRepository.save(schedule);
         }
     }
 
@@ -131,24 +131,24 @@ public class MaterialReceiptService {
     }
 
     @Transactional(readOnly = true)
-    public List<MaterialSchedule> queryAvailableSchedules(Long receiptId) {
+    public List<MaterialPurchase> queryAvailableSchedules(Long receiptId) {
         var receipt = materialReceiptRepository.require(receiptId);
         if (receipt.getType() == MaterialReceiptType.FACTORY && receipt.getFactory() != null) {
-            return materialScheduleRepository.findByReceiveFactoryIdAndStatus(receipt.getFactory().getId(), MaterialScheduleStatus.CONTRACT_EFFECTIVE);
+            return materialPurchaseRepository.findByReceiveFactoryIdAndStatus(receipt.getFactory().getId(), MaterialPurchaseStatus.CONTRACT_EFFECTIVE);
         }
-        var filter = MaterialScheduleFilter.builder().status(MaterialScheduleStatus.CONTRACT_EFFECTIVE).build();
-        return materialScheduleRepository.query(filter, org.springframework.data.domain.Pageable.unpaged()).getContent();
+        var filter = MaterialPurchaseFilter.builder().status(MaterialPurchaseStatus.CONTRACT_EFFECTIVE).build();
+        return materialPurchaseRepository.query(filter, org.springframework.data.domain.Pageable.unpaged()).getContent();
     }
 
     @Transactional(rollbackFor = Exception.class)
     public MaterialReceipt addItemsFromSchedules(Long receiptId, List<Long> scheduleIds) {
         var receipt = materialReceiptRepository.require(receiptId);
         var existedScheduleIds = CollectionUtils.emptyIfNull(receipt.getItems()).stream()
-            .map(MaterialReceiptItem::getScheduleId)
+            .map(MaterialReceiptItem::getPurchaseId)
             .filter(Objects::nonNull)
             .toList();
-        var schedules = materialScheduleRepository.findAllById(scheduleIds);
-        receipt.addItemsFromSchedules(schedules);
+        var schedules = materialPurchaseRepository.findAllById(scheduleIds);
+        receipt.addItems(schedules);
 
         for (var s : schedules) {
             if (s == null || s.getId() == null || existedScheduleIds.contains(s.getId())) {
@@ -161,7 +161,7 @@ public class MaterialReceiptService {
             }
             var baseReceiveQty = scheduleQty.multiply(rate);
             receipt.getItems().stream()
-                .filter(i -> Objects.equals(i.getScheduleId(), s.getId()))
+                .filter(i -> Objects.equals(i.getPurchaseId(), s.getId()))
                 .findFirst()
                 .ifPresent(i -> i.setReceiveQty(baseReceiveQty));
         }

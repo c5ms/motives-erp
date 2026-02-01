@@ -27,7 +27,7 @@
                 <span v-if="!quotationDetail.isEditing">{{ quotationDetail.data.customerName || '-' }}</span>
               </el-form-item>
               <el-form-item label="报价轮数" prop="quotationRound">
-                <el-input-number v-if="quotationDetail.isEditing" v-model="quotationDetail.data.quotationRound" :controls="false" :min="1" :precision="0" :step="1" align="left" style="width: 100%"/>
+                <el-input-number v-if="quotationDetail.isEditing" v-model="quotationDetail.data.quotationRound" :controls="false" :min="1" :precision="0" :step="1" align="left" />
                 <span v-if="!quotationDetail.isEditing">{{ quotationDetail.data.quotationRound || '-' }}</span>
               </el-form-item>
               <el-form-item :rules="[{required: true, message: '款号必填'}]" label="款号" prop="styleNo">

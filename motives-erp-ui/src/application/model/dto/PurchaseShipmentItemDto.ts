@@ -1,11 +1,11 @@
-import type PurchaseContractItemVo from "../vo/PurchaseContractItemVo";
+import type MaterialPurchaseContractItemVo from "../vo/MaterialPurchaseContractItemVo.ts";
 
 export interface PurchaseShipmentItemDto {
   id?: number;
   version?: number;
   purchaseShipmentId?: number;
   purchaseContractItemId?: number;
-  purchaseContractItem?: PurchaseContractItemVo;
+  purchaseContractItem?: MaterialPurchaseContractItemVo;
   qty?: number;
   remark?: string;
 }

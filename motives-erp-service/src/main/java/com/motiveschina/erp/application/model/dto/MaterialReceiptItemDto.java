@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
-import com.motiveschina.erp.application.model.vo.MaterialScheduleVo;
+import com.motiveschina.erp.application.model.vo.MaterialPurchaseVo;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -26,7 +26,7 @@ public class MaterialReceiptItemDto {
     private Long version;
 
     @Schema(description = "物料采购计划ID")
-    private Long scheduleId;
+    private Long purchaseId;
 
     @Schema(description = "物料ID")
     private Long materialId;
@@ -56,5 +56,5 @@ public class MaterialReceiptItemDto {
     private String remark;
 
     @Schema(description = "物料采购计划信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialScheduleVo schedule;
+    private MaterialPurchaseVo purchase;
 }

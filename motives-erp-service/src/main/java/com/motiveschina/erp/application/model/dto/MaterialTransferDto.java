@@ -21,8 +21,8 @@ public class MaterialTransferDto {
     @Schema(description = "ID")
     private Long id;
 
-    @Schema(description = "物料需求计划ID")
-    private Long planId;
+    @Schema(description = "物料需求ID")
+    private Long requestId;
 
     @Schema(description = "物料ID")
     private Long materialId;

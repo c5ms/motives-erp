@@ -59,14 +59,14 @@ import AppWindow from "@/framework/component/AppWindow.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import type {FormInstance} from "element-plus";
 import type ProductionReportDto from "@/application/model/dto/ProductionReportDto.ts";
-import type ProductionPlanDto from "@/application/model/dto/ProductionPlanDto.ts";
+import type ProductionRequestDto from "@/application/model/dto/ProductionRequestDto.ts";
 import type FactoryDto from "@/application/model/dto/FactoryDto.ts";
 import productionReportApi from "@/application/api/productionReportApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import dayjs from "dayjs";
 
 const props = defineProps<{
-  plan: ProductionPlanDto;
+  plan: ProductionRequestDto;
   availableFactories: FactoryDto[];
   scheduleId?: number;
   modelValue: boolean;

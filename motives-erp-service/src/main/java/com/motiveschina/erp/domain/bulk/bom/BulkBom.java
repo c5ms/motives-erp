@@ -3,17 +3,18 @@ package com.motiveschina.erp.domain.bulk.bom;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
 import com.motiveschina.erp.domain.common.partner.Customer;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 import org.hibernate.annotations.Type;
 
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -35,16 +36,18 @@ public class BulkBom extends AbstractDomainRoot {
     @Column(name = "style_no", length = 50)
     private String styleNo;
 
-    @NotBlank
-    @Column(name = "name", length = 50)
-    private String name;
-
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
     private BulkBomStatus status = BulkBomStatus.DRAFT;
 
     @Column(name = "remark")
     private String remark;
+
+    @Column(name = "demand_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal demandQty = BigDecimal.ZERO;
+
+    @Column(name = "completed_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal completedQty = BigDecimal.ZERO;
 
     @Type(JsonType.class)
     @Column(name = "sizes", columnDefinition = "JSON")
@@ -62,7 +65,7 @@ public class BulkBom extends AbstractDomainRoot {
     @OneToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private List<BulkOrder> orders = new ArrayList<>();
 
-    @OneToMany(mappedBy = "bulkBom", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "bom", cascade = CascadeType.ALL)
     private List<BulkBomGroup> groups = new ArrayList<>();
 
     public void submit() {
@@ -107,7 +110,6 @@ public class BulkBom extends AbstractDomainRoot {
         for (BulkBomGroup bom : groups) {
             bom.update(orders);
         }
-
     }
 
     private List<BulkBomColor> summaryColors() {
@@ -199,7 +201,7 @@ public class BulkBom extends AbstractDomainRoot {
 
     public BulkBomGroup createBom(boolean isDefault) {
         var bom = new BulkBomGroup();
-        bom.setBulkBom(this);
+        bom.setBom(this);
         bom.setCustomer(this.customer);
         bom.setStyleNo(this.styleNo);
         bom.setConfigByOrder(false);

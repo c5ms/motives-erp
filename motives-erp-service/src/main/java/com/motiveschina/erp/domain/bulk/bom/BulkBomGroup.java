@@ -26,7 +26,7 @@ public class BulkBomGroup extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bom_id")
-    private BulkBom bulkBom;
+    private BulkBom bom;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
@@ -61,6 +61,7 @@ public class BulkBomGroup extends AbstractDomainRoot {
     public BulkMaterial createNewMaterial() {
         var material = new BulkMaterial();
         material.setGroup(this);
+        material.setBom(bom);
         materials.add(material);
         return material;
     }

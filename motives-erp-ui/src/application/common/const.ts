@@ -28,6 +28,8 @@ export const SystemPages = {
   company_profile_mgr:         'company.profile.manager',
   material_mgr:                'material.manager',
   material_type_mgr:           'material.type.manager',
+  material_dev_apply_mgr:     'material.dev.apply.manager',
+  material_dev_request_mgr:   'material.dev.request.manager',
   material_price_mgr:          'material.price.manager',
   clause_mgr:                  'clause.manager',
   biz_dict_mgr:                'biz.dict.manager',

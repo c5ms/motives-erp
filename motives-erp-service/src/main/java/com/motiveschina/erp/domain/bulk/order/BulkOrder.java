@@ -79,7 +79,7 @@ public class BulkOrder extends AbstractDomainRoot {
     /**
      * 成衣单价
      */
-    @Column(name = "unit_price", precision = 18, scale = 8)
+    @Column(name = "unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal unitPrice;
 
     /**

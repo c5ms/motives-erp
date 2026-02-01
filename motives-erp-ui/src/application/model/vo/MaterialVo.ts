@@ -1,11 +1,15 @@
+import type SupplierVo from "@/application/model/vo/SupplierVo.ts";
+
 export default interface MaterialVo {
   id?: number;
   name?: string;
+  code?: string;
   category?: string;
   type?: string;
   path: string;
   source?: string;
   supplierId?: number;
+  supplier?: SupplierVo;
   supplierMaterialNo?: string;
   internalMaterialNo?: string;
   customerMaterialNo?: string;

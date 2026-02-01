@@ -25,8 +25,8 @@ public class ProductionContractItemDto {
     @Schema(description = "版本号")
     private Long version;
 
-    @NotNull(message = "排产计划ID不能为空")
-    @Schema(description = "排产计划ID")
+    @NotNull(message = "生产计划ID不能为空")
+    @Schema(description = "生产计划ID")
     private Long scheduleId;
 
     @Schema(description = "大货订单ID")
@@ -47,7 +47,7 @@ public class ProductionContractItemDto {
     @Schema(description = "订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;
 
-    @Schema(description = "排产计划信息", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "生产计划信息", accessMode = Schema.AccessMode.READ_ONLY)
     private ProductionScheduleVo schedule;
 
     @Schema(description = "附加费用", accessMode = Schema.AccessMode.READ_ONLY)

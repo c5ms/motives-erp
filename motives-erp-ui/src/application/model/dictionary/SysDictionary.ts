@@ -15,32 +15,30 @@ import BulkMaterialStatus from "@/application/model/enums/BulkMaterialStatus.ts"
 import IsCompleted from "@/application/model/enums/IsCompleted.ts";
 import BulkMaterialAcquireType from "@/application/model/enums/BulkMaterialAcquireType.ts";
 import BulkMaterialProgress from "@/application/model/enums/BulkMaterialProgress.ts";
-import ProductionPlanStatus from "@/application/model/enums/ProductionPlanStatus.ts";
-import ProductionPlanType from "@/application/model/enums/ProductionPlanType.ts";
-import ProductionRequirementType from "@/application/model/enums/ProductionRequirementType.ts";
-import ProductionStatus from "@/application/model/enums/ProductionStatus.ts";
-import StyleStatus from "@/application/model/enums/StyleStatus.ts";
+import ProductionRequestStatus from "@/application/model/enums/ProductionRequestStatus.ts";
+import ProductionRequestType from "@/application/model/enums/ProductionRequestType.ts";
 import PurchaseSettlementBizType from "@/application/model/enums/PurchaseSettlementBizType.ts";
 import SettlementBizType from "@/application/model/enums/SettlementBizType.ts";
 import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
-import ProductionMode from "@/application/model/enums/ProductionMode.ts";
 import ProductionContractStatus from "@/application/model/enums/ProductionContractStatus.ts";
 import BulkShipmentStatus from "@/application/model/enums/BulkShipmentStatus.ts";
-import PurchaseContractStatus from "@/application/model/enums/PurchaseContractStatus.ts";
-import PurchaseContractSettlementStatus from "@/application/model/enums/PurchaseContractSettlementStatus.ts";
+import MaterialPurchaseContractStatus from "@/application/model/enums/MaterialPurchaseContractStatus.ts";
+import MaterialPurchaseContractSettlementStatus from "@/application/model/enums/MaterialPurchaseContractSettlementStatus.ts";
 import SettlementOrderStatus from "@/application/model/enums/SettlementOrderStatus.ts";
 import SettlementOrderFeeDetailType from "@/application/model/enums/SettlementOrderFeeDetailType.ts";
 import ProductionScheduleContractStatus from "@/application/model/enums/ProductionScheduleContractStatus.ts";
 import ProductionScheduleMaterialRemainderStatus from "@/application/model/enums/ProductionScheduleMaterialRemainderStatus.ts";
-import MaterialScheduleStatus from "@/application/model/enums/MaterialScheduleStatus.ts";
+import MaterialPurchaseStatus from "@/application/model/enums/MaterialPurchaseStatus.ts";
 import PurchaseShipmentProgress from "@/application/model/enums/PurchaseShipmentProgress.ts";
 import PurchaseShipmentDestination from "@/application/model/enums/PurchaseShipmentDestination.ts";
 import InventoryType from "@/application/model/enums/InventoryType.ts";
 import InventoryStatus from "@/application/model/enums/InventoryStatus.ts";
 import InventorySource from "@/application/model/enums/InventorySource.ts";
-import MaterialPreparationStatus from "@/application/model/enums/MaterialPreparationStatus.ts";
-import MaterialPreparationPurpose from "@/application/model/enums/MaterialPreparationPurpose.ts";
-import MaterialPlanPurpose from "@/application/model/enums/MaterialPlanPurpose.ts";
+import MaterialPreparationStatus from "@/application/model/enums/MaterialPrepOrderStatus.ts";
+import MaterialPreparationPurpose from "@/application/model/enums/MaterialPrepOrderPurpose.ts";
+import MaterialDevApplyStatus from "@/application/model/enums/MaterialDevApplyStatus.ts";
+import MaterialDevRequestStatus from "@/application/model/enums/MaterialDevRequestStatus.ts";
+import MaterialRequestPurpose from "@/application/model/enums/MaterialRequestPurpose.ts";
 import FactoryMaterialRemainStatus from "@/application/model/enums/FactoryMaterialRemainStatus.ts";
 import MaterialReceiptType from "@/application/model/enums/MaterialReceiptType.ts";
 import MaterialReceiptStatus from "@/application/model/enums/MaterialReceiptStatus.ts";
@@ -64,26 +62,22 @@ export default {
   MaterialNature: Dictionary.fromObject(MaterialNature),
   ProductionScheduleContractStatus: Dictionary.fromObject(ProductionScheduleContractStatus),
   ProductionScheduleMaterialRemainderStatus: Dictionary.fromObject(ProductionScheduleMaterialRemainderStatus),
-  MaterialPlanPurpose: Dictionary.fromObject(MaterialPlanPurpose),
-  MaterialScheduleStatus: Dictionary.fromObject(MaterialScheduleStatus),
+  MaterialRequestPurpose: Dictionary.fromObject(MaterialRequestPurpose),
+  MaterialPurchaseStatus: Dictionary.fromObject(MaterialPurchaseStatus),
   MaterialStatus: Dictionary.fromObject(MaterialStatus),
   MaterialSource: Dictionary.fromObject(MaterialSource),
   BulkMaterialStatus: Dictionary.fromObject(BulkMaterialStatus),
   BulkMaterialAcquireType: Dictionary.fromObject(BulkMaterialAcquireType),
   BulkMaterialProgress: Dictionary.fromObject(BulkMaterialProgress),
-  ProductionPlanType: Dictionary.fromObject(ProductionPlanType),
-  ProductionRequirementType: Dictionary.fromObject(ProductionRequirementType),
-  ProductionPlanStatus: Dictionary.fromObject(ProductionPlanStatus),
-  ProductionStatus: Dictionary.fromObject(ProductionStatus),
-  StyleStatus: Dictionary.fromObject(StyleStatus),
+  ProductionRequestType: Dictionary.fromObject(ProductionRequestType),
+  ProductionRequestStatus: Dictionary.fromObject(ProductionRequestStatus),
   PurchaseSettlementBizType: Dictionary.fromObject(PurchaseSettlementBizType),
   SettlementBizType: Dictionary.fromObject(SettlementBizType),
   SettlementStatus: Dictionary.fromObject(SettlementStatus),
-  ProductionMode: Dictionary.fromObject(ProductionMode),
   ProductionContractStatus: Dictionary.fromObject(ProductionContractStatus),
   BulkShipmentStatus: Dictionary.fromObject(BulkShipmentStatus),
-  PurchaseContractStatus: Dictionary.fromObject(PurchaseContractStatus),
-  PurchaseContractSettlementStatus: Dictionary.fromObject(PurchaseContractSettlementStatus),
+  MaterialPurchaseContractStatus: Dictionary.fromObject(MaterialPurchaseContractStatus),
+  MaterialPurchaseContractSettlementStatus: Dictionary.fromObject(MaterialPurchaseContractSettlementStatus),
   SettlementOrderStatus: Dictionary.fromObject(SettlementOrderStatus),
   SettlementOrderFeeDetailType: Dictionary.fromObject(SettlementOrderFeeDetailType),
   PurchaseShipmentProgress: Dictionary.fromObject(PurchaseShipmentProgress),
@@ -93,6 +87,8 @@ export default {
   InventorySource: Dictionary.fromObject(InventorySource),
   MaterialPreparationStatus: Dictionary.fromObject(MaterialPreparationStatus),
   MaterialPreparationPurpose: Dictionary.fromObject(MaterialPreparationPurpose),
+  MaterialDevApplyStatus: Dictionary.fromObject(MaterialDevApplyStatus),
+  MaterialDevRequestStatus: Dictionary.fromObject(MaterialDevRequestStatus),
   FactoryMaterialRemainStatus: Dictionary.fromObject(FactoryMaterialRemainStatus),
   MaterialReceiptType: Dictionary.fromObject(MaterialReceiptType),
   MaterialReceiptStatus: Dictionary.fromObject(MaterialReceiptStatus),

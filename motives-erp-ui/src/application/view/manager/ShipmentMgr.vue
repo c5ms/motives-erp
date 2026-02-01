@@ -86,25 +86,25 @@
                 <el-divider content-position="left">基本信息</el-divider>
                 <div class="grid grid-cols-2">
                   <el-form-item :rules="[{required:true,message:'出货日期必填'}]" label="出货日期" prop="shipmentDate">
-                    <el-date-picker v-model="shipmentEditor.data.shipmentDate" clearable format="YYYY-MM-DD" placeholder="选择日期" style="width: 100%" type="date" value-format="YYYY-MM-DD"/>
+                    <el-date-picker v-model="shipmentEditor.data.shipmentDate" clearable format="YYYY-MM-DD" placeholder="选择日期"  type="date" value-format="YYYY-MM-DD"/>
                   </el-form-item>
                   <el-form-item :rules="[{required:true,message:'大货订单必填'}]" label="大货订单ID" prop="bulkOrderId">
-                    <el-input-number v-model="shipmentEditor.data.bulkOrderId" :controls="false" :min="1" placeholder="大货订单ID" style="width: 100%"/>
+                    <el-input-number v-model="shipmentEditor.data.bulkOrderId" :controls="false" :min="1" placeholder="大货订单ID" />
                   </el-form-item>
                   <el-form-item :rules="[{required:true,message:'加工厂必填'}]" label="加工厂" prop="factoryId">
                     <factory-select v-model="shipmentEditor.data.factoryId" clearable placeholder="请选择加工厂"/>
                   </el-form-item>
                   <el-form-item label="生产排产ID" prop="productionScheduleId">
-                    <el-input-number v-model="shipmentEditor.data.productionScheduleId" :controls="false" :min="1" placeholder="生产排产ID" style="width: 100%"/>
+                    <el-input-number v-model="shipmentEditor.data.productionScheduleId" :controls="false" :min="1" placeholder="生产排产ID" />
                   </el-form-item>
                   <el-form-item label="出货数量" prop="quantity">
-                    <el-input-number v-model="shipmentEditor.data.quantity" :controls="false" :min="0" placeholder="出货数量" style="width: 100%"/>
+                    <el-input-number v-model="shipmentEditor.data.quantity" :controls="false" :min="0" placeholder="出货数量" />
                   </el-form-item>
                   <el-form-item label="单价" prop="unitPrice">
-                    <el-input-number v-model="shipmentEditor.data.unitPrice" :controls="false" :min="0" :precision="2" :step="1" placeholder="单价" style="width: 100%"/>
+                    <el-input-number v-model="shipmentEditor.data.unitPrice" :controls="false" :min="0" :precision="2" :step="1" placeholder="单价" />
                   </el-form-item>
                   <el-form-item label="总金额" prop="totalAmount">
-                    <el-input-number v-model="shipmentEditor.data.totalAmount" :controls="false" :min="0" :precision="2" :step="1" placeholder="总金额" style="width: 100%"/>
+                    <el-input-number v-model="shipmentEditor.data.totalAmount" :controls="false" :min="0" :precision="2" :step="1" placeholder="总金额" />
                   </el-form-item>
                   <el-form-item label="币种" prop="currency">
                     <app-dict-select v-model="shipmentEditor.data.currency" :dictionary="bizDictionary.Currency" clearable placeholder="请选择币种"/>

@@ -14,13 +14,13 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.bom.BulkBom;
 import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
-import com.motiveschina.erp.domain.production.plan.ProductionSchedule;
-import com.motiveschina.erp.domain.production.plan.ProductionScheduleRepository;
+import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.production.contract.ProductionContract;
 import com.motiveschina.erp.domain.production.contract.ProductionContractGenerator;
 import com.motiveschina.erp.domain.production.contract.ProductionContractItem;
 import com.motiveschina.erp.domain.production.contract.ProductionContractItemFee;
-import com.motiveschina.erp.domain.production.plan.ProductionPlan;
+import com.motiveschina.erp.domain.production.request.ProductionRequest;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.dict.DictionaryReader;
 import lombok.Getter;
@@ -140,7 +140,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
                     if (schedule == null) {
                         continue;
                     }
-                    var plan = schedule.getPlan();
+                    var plan = schedule.getRequest();
                     var bulkOrder = bulkOrderMap.get(item.getBulkOrderId());
 
                     BulkBom bulkBom = null;
@@ -258,7 +258,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
         private final int rowNo;
         private final ProductionContractItem item;
         private final ProductionSchedule schedule;
-        private final ProductionPlan plan;
+        private final ProductionRequest plan;
         private final BulkOrder bulkOrder;
         private final BulkBom bulkBom;
         private final String styleNo;
@@ -277,7 +277,7 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
         private final String productName;
 
         public ItemViewModel(int rowNo, ProductionContractItem item, ProductionSchedule schedule,
-                             ProductionPlan plan, BulkOrder bulkOrder,
+                             ProductionRequest plan, BulkOrder bulkOrder,
                              BulkBom bulkBom,
                              BigDecimal unitPrice, BigDecimal unitPriceWithoutTax, BigDecimal totalAmount,
                              BigDecimal extraAmount, BigDecimal totalAmountWithFee, String currency) {

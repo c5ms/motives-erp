@@ -1,10 +1,10 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.MaterialReceiptConverter;
-import com.motiveschina.erp.application.converter.MaterialScheduleConverter;
+import com.motiveschina.erp.application.converter.MaterialPurchaseConverter;
 import com.motiveschina.erp.application.model.dto.MaterialReceiptDto;
 import com.motiveschina.erp.application.model.dto.MaterialReceiptItemDto;
-import com.motiveschina.erp.application.model.dto.MaterialScheduleDto;
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseDto;
 import com.motiveschina.erp.application.model.query.MaterialReceiptQuery;
 import com.motiveschina.erp.application.service.MaterialReceiptService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -30,7 +30,7 @@ public class MaterialReceiptController {
 
     private final MaterialReceiptService materialReceiptService;
     private final MaterialReceiptConverter materialReceiptConverter;
-    private final MaterialScheduleConverter materialScheduleConverter;
+    private final MaterialPurchaseConverter materialPurchaseConverter;
 
     @Operation(summary = "保存")
     @PostMapping("materialReceipt.save")
@@ -62,10 +62,10 @@ public class MaterialReceiptController {
 
     @Operation(summary = "查询可做收料单的物料采购计划")
     @GetMapping("materialReceipt.queryAvailableSchedules")
-    public List<MaterialScheduleDto> queryAvailableSchedules(@Parameter(description = "收料单ID") @RequestParam Long receiptId) {
+    public List<MaterialPurchaseDto> queryAvailableSchedules(@Parameter(description = "收料单ID") @RequestParam Long receiptId) {
         var result = materialReceiptService.queryAvailableSchedules(receiptId);
         return result.stream()
-            .map(materialScheduleConverter::toDto)
+            .map(materialPurchaseConverter::toDto)
             .collect(Collectors.toList());
     }
 

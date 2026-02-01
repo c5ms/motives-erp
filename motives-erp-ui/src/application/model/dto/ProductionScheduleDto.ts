@@ -4,7 +4,7 @@ import type CustomerVo from "@/application/model/vo/CustomerVo.ts";
 
 export default interface ProductionScheduleDto {
   id?: number;
-  planId?: number;
+  requestId?: number;
   bulkOrderId?: number;
   factoryId?: number;
   factory?: FactoryVo;

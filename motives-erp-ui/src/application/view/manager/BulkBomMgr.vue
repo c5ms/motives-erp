@@ -2,9 +2,6 @@
   <app-grid-view v-show="!id" :grid="planGrid" pagination query-form-label-width="4em" show-query-form @query="queryPlan">
 
     <template #form>
-      <app-grid-params-field label="计划名称">
-        <el-input v-model.trim="planGridQuery.query.name" clearable placeholder="请输入计划名称"/>
-      </app-grid-params-field>
       <app-grid-params-field label="客户">
         <customer-select v-model="planGridQuery.query.customerId" clearable placeholder="全部"/>
       </app-grid-params-field>
@@ -28,7 +25,6 @@
     <template #data>
       <el-table :data="planGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
         <el-table-column label="清单编号" prop="no" width="120" :formatter="appGridFormatter.link(handleOpenPlan)"/>
-        <el-table-column label="清单名称" prop="name" min-width="150"/>
         <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.BulkBomStatus)"/>
         <el-table-column label="客户" prop="customer.shortName" width="100"/>
         <el-table-column label="款号" prop="styleNo" width="100"/>
@@ -43,7 +39,7 @@
           </div>
         </el-table-column>
         <el-table-column label="采购进度" v-slot="{row}" width="100">
-          <progress-line :total="row.materialDemandCount || 0" :value="row.materialCompletedCount || 0"/>
+          <progress-line :total="row.demandQty ?? 0" :value="row.completedQty ?? 0"/>
         </el-table-column>
         <el-table-column label="备注" prop="remark"/>
         <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="120">
@@ -60,9 +56,6 @@
     <app-editor-view :editor="planCreator" show-logs @save="savePlan">
       <el-form ref="PlanCreateForm" :model="planCreator.data" label-width="8em" @submit.prevent>
         <div class="grid grid-cols-2 p-4 pr-8">
-          <el-form-item :rules="[{required:true,message:'计划名称不能为空'}]" class="col-span-2" label="计划名称" prop="name">
-            <el-input v-model.trim="planCreator.data.name" clearable maxlength="50" placeholder="请输入名称"/>
-          </el-form-item>
           <el-form-item :rules="[{required:true,message:'请选择客户'}]" label="客户" prop="customerId">
             <customer-select v-model="planCreator.data.customerId" :disabled="planCreator.isEdit" placeholder="请选择客户"/>
           </el-form-item>

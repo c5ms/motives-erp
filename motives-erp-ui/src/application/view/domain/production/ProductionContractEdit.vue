@@ -45,7 +45,7 @@
                 <span v-else>{{ contractDetail.data.signingPlace || '-' }}</span>
               </el-form-item>
               <el-form-item label="签订日期" prop="signingDate">
-                <el-date-picker v-if="contractDetail.isEditing" v-model="contractDetail.data.signingDate" style="width: 100%" type="date" value-format="YYYY-MM-DD"/>
+                <el-date-picker v-if="contractDetail.isEditing" v-model="contractDetail.data.signingDate"  type="date" value-format="YYYY-MM-DD"/>
                 <span v-else>{{ contractDetail.data.signingDate || '-' }}</span>
               </el-form-item>
               <el-form-item label="税率" prop="taxRate">

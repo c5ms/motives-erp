@@ -7,7 +7,7 @@ import com.motiveschina.erp.application.service.support.DingClient;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.approval.*;
 import com.motiveschina.erp.domain.common.user.DingUser;
-import com.motiveschina.erp.domain.purchase.contract.PurchaseContract;
+import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContract;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,7 +30,7 @@ public class ApprovalManager {
 
 
     @Transactional
-    public void startReview(PurchaseContract contract) {
+    public void startReview(MaterialPurchaseContract contract) {
         DingUser user = (DingUser) ServiceUtils.getCurrentUser();
         handlers.forEach(approvalHandler -> approvalHandler.startReview(contract,user)
             .ifPresent(this::refreshReview));

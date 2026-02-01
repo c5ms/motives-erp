@@ -32,8 +32,8 @@
                   <bulk-quotation-selector v-if="bulkOrderDetail.isEditing" :customer-id="bulkOrderDetail.data.customerId!" :style-no="bulkOrderDetail.data.styleNo" @confirm="handleQuotationItemConfirm"/>
                 </div>
               </el-form-item>
-              <el-form-item label="计划" prop="bulkPlanId">
-                <bulk-bom-link v-if="bulkOrderDetail.data.bulkPlan?.id && bulkOrderDetail.data.bulkPlan?.no" :id="bulkOrderDetail.data.bulkPlan.id" :no="bulkOrderDetail.data.bulkPlan.no"/>
+              <el-form-item label="物料清单" prop="bulkPlanId">
+                <bulk-bom-link v-if="bulkOrderDetail.data.bom?.id && bulkOrderDetail.data.bom?.no" :id="bulkOrderDetail.data.bom.id" :no="bulkOrderDetail.data.bom.no"/>
                 <span v-else>-</span>
               </el-form-item>
               <el-form-item :rules="[{required: true, message: '订单款号必填'}]" label="订单款号" prop="styleNo">
@@ -41,7 +41,7 @@
                 <span v-if="!bulkOrderDetail.isEditing">{{ bulkOrderDetail.data.styleNo || '-' }}</span>
               </el-form-item>
               <el-form-item :rules="[{required: true, message: '来单日期必填'}]" label="来单日期" prop="orderDate">
-                <el-date-picker v-if="bulkOrderDetail.isEditing" v-model="bulkOrderDetail.data.orderDate" clearable format="YYYY-MM-DD" placeholder="选择日期" style="width: 100%" type="date" value-format="YYYY-MM-DD"/>
+                <el-date-picker v-if="bulkOrderDetail.isEditing" v-model="bulkOrderDetail.data.orderDate" clearable format="YYYY-MM-DD" placeholder="选择日期"  type="date" value-format="YYYY-MM-DD"/>
                 <span v-if="!bulkOrderDetail.isEditing">{{ bulkOrderDetail.data.orderDate || '-' }}</span>
               </el-form-item>
               <el-form-item :rules="[{required: true, message: '客户单号必填'}]" label="客户单号" prop="customerOrderNo">
@@ -65,11 +65,11 @@
               </el-form-item>
 
               <el-form-item :rules="[{required: true, message: '大货交期必填'}]" label="大货交期" prop="deliveryDate">
-                <el-date-picker v-if="bulkOrderDetail.isEditing" v-model="bulkOrderDetail.data.deliveryDate" clearable format="YYYY-MM-DD" placeholder="选择日期" style="width: 100%" type="date" value-format="YYYY-MM-DD"/>
+                <el-date-picker v-if="bulkOrderDetail.isEditing" v-model="bulkOrderDetail.data.deliveryDate" clearable format="YYYY-MM-DD" placeholder="选择日期"  type="date" value-format="YYYY-MM-DD"/>
                 <span v-if="!bulkOrderDetail.isEditing">{{ bulkOrderDetail.data.deliveryDate || '-' }}</span>
               </el-form-item>
               <el-form-item :rules="[{required: true, message: '成衣单价必填'}]" label="成衣单价" prop="unitPrice">
-                <el-input-number v-if="bulkOrderDetail.isEditing" v-model="bulkOrderDetail.data.unitPrice" :controls="false" :min="0" :precision="2" :step="1" align="left" placeholder="单价" style="width: 100%"/>
+                <el-input-number v-if="bulkOrderDetail.isEditing" v-model="bulkOrderDetail.data.unitPrice" :controls="false" :min="0" :precision="2" :step="1" align="left" placeholder="单价" />
                 <span v-if="!bulkOrderDetail.isEditing">{{ utils.formatter.money(bulkOrderDetail.data.unitPrice!, {currency: bulkOrderDetail.data.currency}) || '-' }}</span>
               </el-form-item>
               <el-form-item :rules="[{required: true, message: '结算币种必填'}]" label="结算币种" prop="currency">

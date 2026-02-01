@@ -5,8 +5,8 @@ import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.production.contract.ProductionContract;
 import com.motiveschina.erp.domain.production.contract.ProductionContractItem;
-import com.motiveschina.erp.domain.purchase.contract.PurchaseContract;
-import com.motiveschina.erp.domain.purchase.contract.PurchaseContractEntry;
+import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContract;
+import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractEntry;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,7 +25,7 @@ public class SettlementManager {
     private final SettlementRepository settlementRepository;
 
 
-    public void generatePurchaseSettlement(PurchaseContract contract) {
+    public void generatePurchaseSettlement(MaterialPurchaseContract contract) {
         AssertionUtils.must(contract != null && contract.getId() != null, Settlement.SETTLEMENT_ERROR);
         //判断是否已经生成过结算需求
         var existed = settlementRepository.queryOne(SettlementFilter.builder()
@@ -54,7 +54,7 @@ public class SettlementManager {
     }
 
 
-    public void invalidatePurchaseSettlement(PurchaseContract contract) {
+    public void invalidatePurchaseSettlement(MaterialPurchaseContract contract) {
       var settlement = settlementRepository.findByPurchaseId(contract.getId());
            if(settlement.isPresent()) {
                var settle = settlement.get();
@@ -63,7 +63,7 @@ public class SettlementManager {
            }
     }
 
-    private Settlement buildPurchaseSettlement(PurchaseContract contract) {
+    private Settlement buildPurchaseSettlement(MaterialPurchaseContract contract) {
         //结算需求类型匹配
         var type = resolveType(contract.getMaterialCategory());
         AssertionUtils.must(type != null, Settlement.SETTLEMENT_TYPE_ERROR);
@@ -145,7 +145,7 @@ public class SettlementManager {
         }
     }
 
-    private SettlementItem buildPurchaseSettlementitem(Settlement settlement, PurchaseContractEntry item) {
+    private SettlementItem buildPurchaseSettlementitem(Settlement settlement, MaterialPurchaseContractEntry item) {
         SettlementItem settlementItem = new SettlementItem();
         settlementItem.setBulkOrderId(item.getBulkOrderId());
         settlementItem.setSettlement(settlement);

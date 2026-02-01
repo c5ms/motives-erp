@@ -9,7 +9,7 @@ import java.time.LocalDate;
 @Schema(description = "生产日报查询条件")
 public class ProductionReportQuery {
 
-    @Schema(description = "生产计划ID")
+    @Schema(description = "生产需求ID")
     private Long planId;
 
     @Schema(description = "大货订单ID")

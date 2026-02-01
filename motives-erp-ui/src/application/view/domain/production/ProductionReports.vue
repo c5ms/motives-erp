@@ -73,7 +73,7 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import productionReportApi from "@/application/api/productionReportApi.ts";
 import type ProductionReportDto from "@/application/model/dto/ProductionReportDto.ts";
 import {SystemFormats} from "@/application/common/const.ts";
-import type ProductionPlanDto from "@/application/model/dto/ProductionPlanDto.ts";
+import type ProductionRequestDto from "@/application/model/dto/ProductionRequestDto.ts";
 import type FactoryDto from "@/application/model/dto/FactoryDto.ts";
 import {computed, onMounted, ref, useTemplateRef, watch} from "vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
@@ -82,20 +82,20 @@ import type {FormInstance} from "element-plus";
 import ProductionReportChart from "./ProductionReportChart.vue";
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import AppTag from "@/framework/component/AppTag.vue";
-import productionPlanApi from "@/application/api/productionPlanApi.ts";
+import productionRequestApi from "@/application/api/productionRequestApi.ts";
 import dayjs from "dayjs";
 import {MagicStick} from "@element-plus/icons-vue";
 import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
 
 const props = defineProps<{
-  plan: ProductionPlanDto;
+  plan: ProductionRequestDto;
 }>();
 
 const emits = defineEmits<{
   changed: [];
 }>();
 
-const plan = ref<ProductionPlanDto>(props.plan);
+const plan = ref<ProductionRequestDto>(props.plan);
 
 const reports = ref<ProductionReportDto[]>([]);
 const isLoading = ref(false);
@@ -208,14 +208,14 @@ const handleDelete = async (report: ProductionReportDto) => {
 
 const handleCompleteProduction = async () => {
   await Notifier.messageConfirm('确认完成生产吗？完成后将标记该生产计划的生产状态为已完成。');
-  const updated = await productionPlanApi.completeProduction(plan.value.id!);
+  const updated = await productionRequestApi.completeProduction(plan.value.id!);
   Object.assign(plan.value, updated);
   emits('changed');
 };
 
 const handlePendingProduction = async () => {
   await Notifier.messageConfirm('确认继续生产吗？继续后将允许修改该生产计划的生产记录。');
-  const updated = await productionPlanApi.pendingProduction(plan.value.id!);
+  const updated = await productionRequestApi.pendingProduction(plan.value.id!);
   Object.assign(plan.value, updated);
   handleNew();
   emits('changed');

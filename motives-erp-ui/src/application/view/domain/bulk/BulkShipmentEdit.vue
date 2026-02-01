@@ -95,11 +95,11 @@
                 <span v-else>{{ roleLabel(shipmentDetail.data.costBearer) }}</span>
               </el-form-item>
               <el-form-item label="到仓日期" prop="departureDate">
-                <el-date-picker v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.departureDate" style="width: 100%" type="date" value-format="YYYY-MM-DD"/>
+                <el-date-picker v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.departureDate"  type="date" value-format="YYYY-MM-DD"/>
                 <span v-else>{{ shipmentDetail.data.departureDate || '-' }}</span>
               </el-form-item>
               <el-form-item label="装箱日期" prop="packingDate">
-                <el-date-picker v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.packingDate" style="width: 100%" type="date" value-format="YYYY-MM-DD"/>
+                <el-date-picker v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.packingDate"  type="date" value-format="YYYY-MM-DD"/>
                 <span v-else>{{ shipmentDetail.data.packingDate || '-' }}</span>
               </el-form-item>
               <el-form-item label="运输方式" prop="transportType">
@@ -121,7 +121,7 @@
                 <span v-else>{{ shipmentDetail.data.packingType || '-' }}</span>
               </el-form-item>
               <el-form-item label="集装箱数量" prop="packingQuantity">
-                <el-input-number v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.packingQuantity" :controls="false" :min="0" :precision="0" style="width: 100%"/>
+                <el-input-number v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.packingQuantity" :controls="false" :min="0" :precision="0" />
                 <span v-else>{{ shipmentDetail.data.packingQuantity ?? '-' }}</span>
               </el-form-item>
               <el-form-item label="装箱方式" prop="packingMethod">
@@ -223,7 +223,7 @@
           </el-table-column>
           <el-table-column label="出运数量" width="100" align="right">
             <template #default="{row}">
-              <el-input-number v-if="row.isEditing" v-model="row.item.quantity" :controls="false" :min="0" :precision="0" style="width: 100%" @change="markChanged(row)"/>
+              <el-input-number v-if="row.isEditing" v-model="row.item.quantity" :controls="false" :min="0" :precision="0"  @change="markChanged(row)"/>
               <span v-else>{{ row.item.quantity != null ? utils.formatter.number(row.item.quantity) : '-' }}</span>
             </template>
           </el-table-column>
@@ -242,43 +242,43 @@
           </el-table-column>
           <el-table-column label="毛重" width="110" align="right">
             <template #default="{row}">
-              <el-input-number v-if="row.isEditing" v-model="row.item.grossWeight" :controls="false" :min="0" :precision="3" style="width: 100%" @change="markChanged(row)"/>
+              <el-input-number v-if="row.isEditing" v-model="row.item.grossWeight" :controls="false" :min="0" :precision="3"  @change="markChanged(row)"/>
               <span v-else>{{ row.item.grossWeight != null ? utils.formatter.number(row.item.grossWeight, {digits: 3}) : '-' }}</span>
             </template>
           </el-table-column>
           <el-table-column label="净重" width="110" align="right">
             <template #default="{row}">
-              <el-input-number v-if="row.isEditing" v-model="row.item.netWeight" :controls="false" :min="0" :precision="3" style="width: 100%" @change="markChanged(row)"/>
+              <el-input-number v-if="row.isEditing" v-model="row.item.netWeight" :controls="false" :min="0" :precision="3"  @change="markChanged(row)"/>
               <span v-else>{{ row.item.netWeight != null ? utils.formatter.number(row.item.netWeight, {digits: 3}) : '-' }}</span>
             </template>
           </el-table-column>
           <el-table-column label="箱数" width="100" align="right">
             <template #default="{row}">
-              <el-input-number v-if="row.isEditing" v-model="row.item.boxes" :controls="false" :min="0" :precision="0" style="width: 100%" @change="markChanged(row)"/>
+              <el-input-number v-if="row.isEditing" v-model="row.item.boxes" :controls="false" :min="0" :precision="0"  @change="markChanged(row)"/>
               <span v-else>{{ row.item.boxes ?? '-' }}</span>
             </template>
           </el-table-column>
           <el-table-column label="长" width="100" align="right">
             <template #default="{row}">
-              <el-input-number v-if="row.isEditing" v-model="row.item.length" :controls="false" :min="0" :precision="3" style="width: 100%" @change="markChanged(row)"/>
+              <el-input-number v-if="row.isEditing" v-model="row.item.length" :controls="false" :min="0" :precision="3"  @change="markChanged(row)"/>
               <span v-else>{{ row.item.length != null ? utils.formatter.number(row.item.length, {digits: 3}) : '-' }}</span>
             </template>
           </el-table-column>
           <el-table-column label="宽" width="100" align="right">
             <template #default="{row}">
-              <el-input-number v-if="row.isEditing" v-model="row.item.width" :controls="false" :min="0" :precision="3" style="width: 100%" @change="markChanged(row)"/>
+              <el-input-number v-if="row.isEditing" v-model="row.item.width" :controls="false" :min="0" :precision="3"  @change="markChanged(row)"/>
               <span v-else>{{ row.item.width != null ? utils.formatter.number(row.item.width, {digits: 3}) : '-' }}</span>
             </template>
           </el-table-column>
           <el-table-column label="高" width="100" align="right">
             <template #default="{row}">
-              <el-input-number v-if="row.isEditing" v-model="row.item.height" :controls="false" :min="0" :precision="3" style="width: 100%" @change="markChanged(row)"/>
+              <el-input-number v-if="row.isEditing" v-model="row.item.height" :controls="false" :min="0" :precision="3"  @change="markChanged(row)"/>
               <span v-else>{{ row.item.height != null ? utils.formatter.number(row.item.height, {digits: 3}) : '-' }}</span>
             </template>
           </el-table-column>
           <el-table-column label="体积" width="110" align="right">
             <template #default="{row}">
-              <el-input-number v-if="row.isEditing" v-model="row.item.volume" :controls="false" :min="0" :precision="6" style="width: 100%" @change="markChanged(row)"/>
+              <el-input-number v-if="row.isEditing" v-model="row.item.volume" :controls="false" :min="0" :precision="6"  @change="markChanged(row)"/>
               <span v-else>{{ row.item.volume != null ? utils.formatter.number(row.item.volume, {digits: 6}) : '-' }}</span>
             </template>
           </el-table-column>

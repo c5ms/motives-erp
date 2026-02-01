@@ -10,11 +10,11 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderFilter;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.production.material.*;
-import com.motiveschina.erp.domain.production.plan.ProductionScheduleMaterialRemainStatus;
-import com.motiveschina.erp.domain.production.plan.ProductionSchedule;
-import com.motiveschina.erp.domain.production.plan.ProductionScheduleRepository;
-import com.motiveschina.erp.domain.purchase.plan.MaterialPlan;
-import com.motiveschina.erp.domain.purchase.plan.MaterialPlanRepository;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleMaterialRemainStatus;
+import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
+import com.motiveschina.erp.domain.material.request.MaterialRequest;
+import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.application.model.command.UpdateFactoryMaterialRemainMaterialActualCommand;
 import com.motiveschina.erp.application.service.manager.InventoryManager;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -38,7 +38,7 @@ public class FactoryMaterialRemainService {
     private final CustomerRepository customerRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
     private final InventoryRepository inventoryRepository;
-    private final MaterialPlanRepository materialPlanRepository;
+    private final MaterialRequestRepository materialRequestRepository;
     private final BulkOrderRepository bulkOrderRepository;
     private final InventoryManager inventoryManager;
 
@@ -272,11 +272,11 @@ public class FactoryMaterialRemainService {
         var totalConsumeByMaterialId = new HashMap<Long, BigDecimal>();
         for (var schedule : schedules) {
             var qty = BigDecimal.valueOf(schedule.getQuantity() != null ? schedule.getQuantity() : 0);
-            var plans = materialPlanRepository.findByBulkOrderId(schedule.getBulkOrderId());
+            var plans = materialRequestRepository.findByBulkOrderId(schedule.getBulkOrderId());
             if (plans == null || plans.isEmpty()) {
                 continue;
             }
-            for (MaterialPlan plan : plans) {
+            for (MaterialRequest plan : plans) {
                 if (plan.getMaterial() == null || plan.getMaterial().getId() == null) {
                     continue;
                 }

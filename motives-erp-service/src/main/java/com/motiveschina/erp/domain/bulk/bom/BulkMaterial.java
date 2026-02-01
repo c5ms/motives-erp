@@ -193,7 +193,7 @@ public class BulkMaterial extends AbstractDomainRoot {
     }
 
     public void revoke() {
-        if (this.progress.isHasPurchased()) {
+        if (this.progress.isPurchased()) {
             this.status = BulkMaterialStatus.CANCELED;
         } else {
             this.status = BulkMaterialStatus.DRAFT;
@@ -223,7 +223,7 @@ public class BulkMaterial extends AbstractDomainRoot {
         return this.status == BulkMaterialStatus.CONFIRMED;
     }
 
-    public boolean canGenerateMaterialPlan() {
+    public boolean canGenerateMaterialRequest() {
         return this.acquireType == BulkMaterialAcquireType.SELF_PURCHASE && this.status == BulkMaterialStatus.CONFIRMED;
     }
 

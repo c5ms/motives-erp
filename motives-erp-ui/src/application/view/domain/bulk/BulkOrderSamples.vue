@@ -17,7 +17,7 @@
                           clearable
                           format="YYYY-MM-DD"
                           placeholder="选择日期"
-                          style="width: 100%"
+
                           type="date"
                           value-format="YYYY-MM-DD"/>
           <span v-else>{{ row.item.deliveryTime }}</span>
@@ -29,7 +29,7 @@
           <rich-cell-editor v-model="row.item.originalQuantity" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" :precision="0" type="number" @change="markChanged(row)"/>
         </el-table-column>
         <el-table-column v-slot="{row}" align="center" header-align="center" label="是否收费" prop="item.isCharge" width="150">
-          <el-select v-if="row.isEditing && BulkOrderService.canEdit(bulkOrder)" v-model="row.item.isCharge" clearable style="width: 100%" @change="markChanged(row)">
+          <el-select v-if="row.isEditing && BulkOrderService.canEdit(bulkOrder)" v-model="row.item.isCharge" clearable  @change="markChanged(row)">
             <el-option :value="false" label="免费"/>
             <el-option :value="true" label="收费"/>
           </el-select>

@@ -7,7 +7,7 @@ import com.motiveschina.erp.domain.approval.DingApproval;
 import com.motiveschina.erp.domain.approval.DingApprovalRepository;
 import com.motiveschina.erp.domain.common.user.DingUser;
 import com.motiveschina.erp.domain.common.user.DingUserRepository;
-import com.motiveschina.erp.domain.purchase.contract.PurchaseContractRepository;
+import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,7 +26,7 @@ public class PurchaseApprovalConverter {
 
     private final DingApprovalRepository dingApprovalRepository;
     private final DingUserRepository dingUserRepository;
-    private final PurchaseContractRepository purchaseContractRepository;
+    private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
     private final CustomerConverter customerConverter;
     private final SupplierConverter supplierConverter;
 
@@ -83,7 +83,7 @@ public class PurchaseApprovalConverter {
         }
 
         if (dingApproval.getBasicInfo() != null && dingApproval.getBasicInfo().getId() != null) {
-            purchaseContractRepository.findById(dingApproval.getBasicInfo().getId())
+            materialPurchaseContractRepository.findById(dingApproval.getBasicInfo().getId())
                 .ifPresent(contract -> {
                     builder.contractNo(contract.getNo() != null ? contract.getNo().toString() : null);
                     if (contract.getSupplier() != null) {

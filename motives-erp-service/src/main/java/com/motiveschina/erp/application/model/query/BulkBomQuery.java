@@ -14,9 +14,6 @@ public class BulkBomQuery {
     @Schema(description = "款号")
     private String styleNo;
 
-    @Schema(description = "名称")
-    private String name;
-
     @Schema(description = "状态")
     private BulkBomStatus status;
 }

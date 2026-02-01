@@ -4,7 +4,6 @@
       <app-panel :icon="Odometer" :is-loading="planDetail.isLoading" title="物料清单信息">
         <template #title>
           <span v-if="planDetail.data!.no" class="ml-2">{{ planDetail.data!.no }}</span>
-          <span v-if="planDetail.data!.name" class="ml-2">{{ planDetail.data!.name }}</span>
           <app-dict-render :dictionary="SysDictionary.BulkBomStatus" :value="planDetail.data!.status" class="ml-2"/>
         </template>
         <template #buttons>
@@ -23,10 +22,6 @@
             <div class="grid grid-cols-4 gap-x-12">
               <el-form-item label="清单编号" prop="no">
                 <span>{{ planDetail.data.no || '-' }}</span>
-              </el-form-item>
-              <el-form-item :rules="[{required:true,message:'清单名称不能为空'}]" label="清单名称" prop="name">
-                <el-input v-if="planDetail.isEditing" v-model.trim="planDetail.data.name" clearable maxlength="50"/>
-                <span v-if="!planDetail.isEditing">{{ planDetail.data.name }}</span>
               </el-form-item>
               <el-form-item :rules="[{required: true, message: '客户必填'}]" label="客户" prop="customerId">
                 {{ planDetail.data.customer!.name }}
@@ -146,7 +141,7 @@ import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import BulkPlanService from "@/application/service/BulkBomService.ts";
-import type MaterialPlanDto from "@/application/model/dto/MaterialPlanDto.ts";
+import type MaterialRequestDto from "@/application/model/dto/MaterialRequestDto.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
@@ -164,7 +159,7 @@ const planForm = useTemplateRef<FormInstance>('planForm')
 
 const state = reactive({
   orders: [] as BulkOrderDto[],
-  mrpPlans: [] as MaterialPlanDto[],
+  mrpPlans: [] as MaterialRequestDto[],
 })
 
 const materialPlansLoading = useLoading()

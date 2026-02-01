@@ -71,7 +71,7 @@
             <el-input v-model.trim="contractCreator.data.signingPlace" :disabled="contractCreator.isEdit" clearable maxlength="50" placeholder="请输入签约地点"/>
           </el-form-item>
           <el-form-item label="签订日期" prop="signingDate">
-            <el-date-picker v-model="contractCreator.data.signingDate" :disabled="contractCreator.isEdit" format="YYYY-MM-DD" placeholder="请选择签订日期" style="width: 100%" type="date" value-format="YYYY-MM-DD"/>
+            <el-date-picker v-model="contractCreator.data.signingDate" :disabled="contractCreator.isEdit" format="YYYY-MM-DD" placeholder="请选择签订日期"  type="date" value-format="YYYY-MM-DD"/>
           </el-form-item>
           <el-form-item label="税率" prop="taxRate">
             <el-input-number v-model="contractCreator.data.taxRate" :controls="false" :disabled="contractCreator.isEdit" :max="100" :min="0" align="left" placeholder="请输入税率"/>

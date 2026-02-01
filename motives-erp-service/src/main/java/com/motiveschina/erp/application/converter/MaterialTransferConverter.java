@@ -2,8 +2,8 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.MaterialTransferDto;
-import com.motiveschina.erp.domain.purchase.plan.MaterialTransfer;
-import com.motiveschina.erp.domain.purchase.plan.MaterialTransferRepository;
+import com.motiveschina.erp.domain.material.transfer.MaterialTransfer;
+import com.motiveschina.erp.domain.material.transfer.MaterialTransferRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,7 +32,7 @@ public class MaterialTransferConverter {
         var factoryConverter = SpringUtil.getBean(FactoryConverter.class);
         return MaterialTransferDto.builder()
             .id(transfer.getId())
-            .planId(transfer.getPlan() != null ? transfer.getPlan().getId() : null)
+            .requestId(transfer.getRequest() != null ? transfer.getRequest().getId() : null)
             .materialId(transfer.getMaterial() != null ? transfer.getMaterial().getId() : null)
             .material(materialConverter.toVo(transfer.getMaterial() != null ? transfer.getMaterial().getId() : null).orElse(null))
             .inventoryId(transfer.getInventoryId())

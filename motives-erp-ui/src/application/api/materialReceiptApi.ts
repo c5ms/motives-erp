@@ -2,7 +2,7 @@ import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 import type {MaterialReceiptQuery} from "@/application/model/query/MaterialReceiptQuery";
 import type MaterialReceiptDto from "@/application/model/dto/MaterialReceiptDto.ts";
-import type MaterialScheduleDto from "@/application/model/dto/MaterialScheduleDto.ts";
+import type MaterialPurchaseDto from "@/application/model/dto/MaterialPurchaseDto.ts";
 import type MaterialReceiptItemDto from "@/application/model/dto/MaterialReceiptItemDto.ts";
 
 const materialReceiptApi = {
@@ -23,7 +23,7 @@ const materialReceiptApi = {
   },
 
   queryAvailableSchedules(receiptId: number) {
-    return http.get<MaterialScheduleDto[]>(`materialReceipt.queryAvailableSchedules?receiptId=${receiptId}`)
+    return http.get<MaterialPurchaseDto[]>(`materialReceipt.queryAvailableSchedules?receiptId=${receiptId}`)
   },
 
   addItemsFromSchedules(receiptId: number, scheduleIds: number[]) {

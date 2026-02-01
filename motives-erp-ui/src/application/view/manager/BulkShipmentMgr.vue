@@ -13,10 +13,10 @@
           <el-input v-model.trim="shipmentGridParams.query.invoiceNo" clearable placeholder="请输入发票号"/>
         </app-grid-params-field>
         <app-grid-params-field label="创建时间">
-          <el-date-picker v-model="shipmentGridParams.query.createAtStart" clearable placeholder="开始日期" style="width: 100%" type="date" value-format="YYYY-MM-DD"/>
+          <el-date-picker v-model="shipmentGridParams.query.createAtStart" clearable placeholder="开始日期"  type="date" value-format="YYYY-MM-DD"/>
         </app-grid-params-field>
         <app-grid-params-field label="至">
-          <el-date-picker v-model="shipmentGridParams.query.createAtEnd" clearable placeholder="结束日期" style="width: 100%" type="date" value-format="YYYY-MM-DD"/>
+          <el-date-picker v-model="shipmentGridParams.query.createAtEnd" clearable placeholder="结束日期"  type="date" value-format="YYYY-MM-DD"/>
         </app-grid-params-field>
         <app-grid-params-field label="目的地">
           <el-input v-model.trim="shipmentGridParams.query.destinationPort" clearable placeholder="请输入目的地"/>

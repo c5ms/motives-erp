@@ -4,9 +4,9 @@ import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.purchase.contract.PurchaseContractEntryRepository;
-import com.motiveschina.erp.domain.purchase.contract.PurchaseContractItemFee;
-import com.motiveschina.erp.domain.purchase.contract.PurchaseContractRepository;
+import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractEntryRepository;
+import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractItemFee;
+import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
@@ -30,8 +30,8 @@ public class PurchaseSettlementConverter {
     private final MaterialConverter materialConverter;
     private final BulkOrderConverter bulkOrderConverter;
     private final BulkOrderRepository bulkOrderRepository;
-    private final PurchaseContractRepository purchaseContractRepository;
-    private final PurchaseContractEntryRepository purchaseContractEntryRepository;
+    private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
+    private final MaterialPurchaseContractEntryRepository materialPurchaseContractEntryRepository;
 
     public Optional<PurchaseSettlementDto> toDto(Long id) {
         if (id == null) {
@@ -67,7 +67,7 @@ public class PurchaseSettlementConverter {
             .updateAt(settlement.getUpdateAt());
 
         if (settlement.getPurchaseId() != null) {
-            purchaseContractRepository.findById(settlement.getPurchaseId())
+            materialPurchaseContractRepository.findById(settlement.getPurchaseId())
                 .ifPresent(order -> builder
                     .supplier(supplierConverter.toVo(order.getSupplier() != null ? order.getSupplier().getId() : null).orElse(null)));
         }
@@ -102,7 +102,7 @@ public class PurchaseSettlementConverter {
         return settlement.getItems().stream()
             .map(item -> {
                 var entry = Optional.ofNullable(item.getPurchaseItemId())
-                    .flatMap(purchaseContractEntryRepository::findById)
+                    .flatMap(materialPurchaseContractEntryRepository::findById)
                     .orElse(null);
 
                 var builder = PurchaseSettlementItemDto.builder()
@@ -185,7 +185,7 @@ public class PurchaseSettlementConverter {
             .collect(Collectors.toList());
     }
 
-    public List<PurchaseSettlementOtherFeeDto> toOtherFeeDtos(List<PurchaseContractItemFee> otherFees, Long settlementId) {
+    public List<PurchaseSettlementOtherFeeDto> toOtherFeeDtos(List<MaterialPurchaseContractItemFee> otherFees, Long settlementId) {
         if (otherFees == null || otherFees.isEmpty()) {
             return Collections.emptyList();
         }

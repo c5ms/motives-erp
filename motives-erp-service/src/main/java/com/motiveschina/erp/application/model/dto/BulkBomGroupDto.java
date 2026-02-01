@@ -22,7 +22,7 @@ public class BulkBomGroupDto {
     private Long version;
 
     @Schema(description = "物料清单ID", accessMode = Schema.AccessMode.READ_ONLY)
-    private Long planId;
+    private Long bomId;
 
     @Schema(description = "客户ID", accessMode = Schema.AccessMode.READ_ONLY)
     private Long customerId;

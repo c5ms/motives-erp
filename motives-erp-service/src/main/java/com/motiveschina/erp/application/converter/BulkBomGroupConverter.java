@@ -4,12 +4,9 @@ import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.BulkBomGroupDto;
 import com.motiveschina.erp.application.model.dto.BulkPlanSkuDto;
 import com.motiveschina.erp.domain.bulk.bom.BulkBomGroup;
-import com.motiveschina.erp.domain.bulk.bom.BulkBomGroupRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
@@ -30,7 +27,7 @@ public class BulkBomGroupConverter {
         var bomDto = BulkBomGroupDto.builder()
             .id(bom.getId())
             .version(bom.getVersion())
-            .planId(bom.getBulkBom() != null ? bom.getBulkBom().getId() : null)
+            .bomId(bom.getBom() != null ? bom.getBom().getId() : null)
             .customerId(bom.getCustomer() != null ? bom.getCustomer().getId() : null)
             .styleNo(bom.getStyleNo())
             .configByOrder(bom.isConfigByOrder())

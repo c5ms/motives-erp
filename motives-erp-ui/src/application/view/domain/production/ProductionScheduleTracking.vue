@@ -146,8 +146,8 @@ import {MagicStick} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import productionScheduleApi from "@/application/api/productionScheduleApi.ts";
 import type ProductionScheduleDto from "@/application/model/dto/ProductionScheduleDto.ts";
-import productionPlanApi from "@/application/api/productionPlanApi.ts";
-import type ProductionPlanDto from "@/application/model/dto/ProductionPlanDto.ts";
+import productionRequestApi from "@/application/api/productionRequestApi.ts";
+import type ProductionRequestDto from "@/application/model/dto/ProductionRequestDto.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
@@ -173,7 +173,7 @@ const emits = defineEmits<{
 }>();
 
 const schedule = ref<ProductionScheduleDto | null>(null);
-const plan = ref<ProductionPlanDto | null>(null);
+const plan = ref<ProductionRequestDto | null>(null);
 const scheduleLoading = useLoading();
 const scheduleEditor = useDataEditor<ProductionScheduleDto & { actualCuttingDate?: string; materialReadyDate?: string; materialReleaseDate?: string; productionStartDate?: string; firstWeekCapacity?: number; secondWeekCapacity?: number }>();
 const reportLoading = useLoading();
@@ -204,8 +204,8 @@ const loadSchedule = async () => {
         firstWeekCapacity: scheduleData.firstWeekCapacity,
         secondWeekCapacity: scheduleData.secondWeekCapacity
       });
-      if (scheduleData.planId) {
-        const planData = await productionPlanApi.getById(scheduleData.planId);
+      if (scheduleData.requestId) {
+        const planData = await productionRequestApi.getById(scheduleData.requestId);
         if (planData) {
           plan.value = planData;
         }

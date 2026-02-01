@@ -16,10 +16,10 @@
           <app-dict-select v-model="receiptGridParams.query.status" :dictionary="SysDictionary.MaterialReceiptStatus" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="收料日期">
-          <el-date-picker v-model="receiptGridParams.query.receiveDateStart" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="开始日期" style="width: 100%"/>
+          <el-date-picker v-model="receiptGridParams.query.receiveDateStart" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="开始日期" />
         </app-grid-params-field>
         <app-grid-params-field label="至">
-          <el-date-picker v-model="receiptGridParams.query.receiveDateEnd" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="结束日期" style="width: 100%"/>
+          <el-date-picker v-model="receiptGridParams.query.receiveDateEnd" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="结束日期" />
         </app-grid-params-field>
       </template>
 
@@ -68,7 +68,7 @@
             <el-input v-model.trim="receiptCreator.data.receiveAddress" :disabled="receiptCreator.isEdit" maxlength="500" clearable placeholder="请输入收料地址"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'收料日期必填'}]" label="收料日期" prop="receiveDate">
-            <el-date-picker v-model="receiptCreator.data.receiveDate" :disabled="receiptCreator.isEdit" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" style="width: 100%" placeholder="请选择收料日期"/>
+            <el-date-picker v-model="receiptCreator.data.receiveDate" :disabled="receiptCreator.isEdit" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD"  placeholder="请选择收料日期"/>
           </el-form-item>
           <el-form-item label="收料人" prop="receiver">
             <el-input v-model.trim="receiptCreator.data.receiver" :disabled="receiptCreator.isEdit" maxlength="100" clearable placeholder="请输入收料人"/>
@@ -103,7 +103,7 @@ import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
-import MaterialReceiptEdit from "@/application/view/domain/purchase/MaterialReceiptEdit.vue";
+import MaterialReceiptEdit from "@/application/view/domain/material/MaterialReceiptEdit.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import FactorySelect from "@/application/view/support/select/FactorySelect.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";

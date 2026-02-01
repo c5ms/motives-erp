@@ -53,6 +53,7 @@ description: 根据 write-manager-page 与 view 目录结构，指导如何编�
   - `detail.startWriting()` / `finishWriting()`：写操作期间 loading；
   - `detail.startLoading()` / `finishLoading()`：拉取数据期间 loading。
 - **加载时机**：在 `onMounted` 或 `watch(props.id)` 中根据 `props.id` 调用 `xxxApi.getById(props.id)`，将结果 `detail.load(result)`；若有子数据（如物料需求、订单列表）需单独接口，则在同一次加载流程中请求并写入本地 state。
+- **通常不需要 watch**：采用 useDataDetail 时，父页面一般会用 **app-window** 包裹该 domain 组件；app-window 关闭时会自动销毁内部 UI，下次打开时组件会重新挂载。因此只需在 **onMounted** 里根据 `props.id` 加载一次即可，无需 `watch(props.id)`。仅当父页面不用 app-window（例如同一页内通过 v-if 切换详情）且 id 会变化时，才需要 watch id 并重新 load。
 
 ### 布局与子组件
 

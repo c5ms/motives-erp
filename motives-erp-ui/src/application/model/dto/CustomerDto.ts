@@ -1,4 +1,4 @@
-export default interface CustomerDto {
+export default interface CustomerDto  {
   id?: number;
   version?: number;
   code?: string;
@@ -33,4 +33,4 @@ export default interface CustomerDto {
   insuranceLimit?: number;
   remark?: string;
   status?: string;
-}
+} ;

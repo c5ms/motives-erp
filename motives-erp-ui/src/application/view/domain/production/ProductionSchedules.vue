@@ -48,17 +48,17 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import {SystemFormats} from "@/application/common/const.ts";
 import productionScheduleApi from "@/application/api/productionScheduleApi.ts";
 import type ProductionScheduleDto from "@/application/model/dto/ProductionScheduleDto.ts";
-import type ProductionPlanDto from "@/application/model/dto/ProductionPlanDto.ts";
+import type ProductionRequestDto from "@/application/model/dto/ProductionRequestDto.ts";
 import {computed, onMounted, ref, useTemplateRef} from "vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import ProductionScheduleService from "@/application/service/ProductionScheduleService.ts";
-import ProductionPlanService from "@/application/service/ProductionPlanService.ts";
+import ProductionPlanService from "@/application/service/ProductionRequestService.ts";
 import utils from "@/framework/util/Utils.ts";
 import ProductionScheduleEditDialog from "./ProductionScheduleEditDialog.vue";
 
 const props = defineProps<{
-  plan: ProductionPlanDto;
+  plan: ProductionRequestDto;
 }>();
 
 const emits = defineEmits<{

@@ -95,12 +95,10 @@ import MaterialSelectWindow from "@/application/view/support/select/MaterialSele
 import materialApi from "@/application/api/materialApi.ts";
 import {Clear, Search} from "@icon-park/vue-next";
 import notifier from "@/framework/util/Notifier.ts";
-import sysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import AppDictRender from "@/framework/component/AppDictRender.vue";
 
 const props = defineProps<{
   material?: MaterialVo | null;
-  materialId?: number;
+  materialId?: number|null;
   border?: boolean;
   showId?: boolean
   showMain?: boolean
@@ -176,8 +174,7 @@ const handleQuickSet = async () => {
   try {
     const materialDto = await materialApi.getById(id)
     if (materialDto) {
-      const materialVo = materialDto as MaterialVo
-      handleMaterialChange(materialVo)
+      handleMaterialChange(materialDto)
       notifier.messageSuccess(`物料 #${id} 设置成功`)
       triggerNextQuickSelect()
     } else {

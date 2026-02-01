@@ -5,7 +5,7 @@ import type BulkBomQuery from "@/application/model/query/BulkBomQuery.ts";
 import type BulkBomDto from "@/application/model/dto/BulkBomDto.ts";
 import type BulkBomGroupDto from "@/application/model/dto/BulkBomGroupDto.ts";
 import type BudgetSaveCommand from "@/application/model/command/BudgetSaveCommand";
-import type MaterialPlanDto from "@/application/model/dto/MaterialPlanDto.ts";
+import type MaterialRequestDto from "@/application/model/dto/MaterialRequestDto.ts";
 
 const bulkBomApi = {
   query(params: BulkBomQuery, page: PageQuery) {
@@ -57,7 +57,7 @@ const bulkBomApi = {
   },
 
   listMaterialPlan(planId: number) {
-    return http.get<MaterialPlanDto[]>(`bulkBom.listMaterialPlanV2?planId=${planId}`);
+    return http.get<MaterialRequestDto[]>(`bulkBom.listMaterialRequest?planId=${planId}`);
   },
 
   createBom(planId: number) {

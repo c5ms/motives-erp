@@ -108,7 +108,7 @@
                              @select="handleMaterialSelect"/>
             </el-form-item>
             <el-form-item :rules="[{required:true,message:'价格必填'}]" label="价格" prop="price">
-              <el-input type="number" v-model="priceEditor.data.price" :controls="false" :min="0" :precision="2" style="width: 100%"/>
+              <el-input type="number" v-model="priceEditor.data.price" :controls="false" :min="0" :precision="2" />
             </el-form-item>
             <el-form-item label="特价" prop="specialPrice">
               <el-checkbox v-model="priceEditor.data.specialPrice"/>

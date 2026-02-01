@@ -13,7 +13,7 @@ import java.time.LocalDate;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "排产计划简单信息")
+@Schema(description = "生产计划简单信息")
 public class ProductionScheduleVo {
 
     @Schema(description = "ID")
