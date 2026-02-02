@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.shared.enums;
+package com.motiveschina.erp.domain.shared.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;

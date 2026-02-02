@@ -8,7 +8,7 @@ import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.budget.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.shared.enums.IsCompleted;
+import com.motiveschina.erp.domain.shared.model.IsCompleted;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;

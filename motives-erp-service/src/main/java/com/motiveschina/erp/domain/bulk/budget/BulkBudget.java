@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.bulk.budget;
 
-import com.motiveschina.erp.domain.shared.enums.IsCompleted;
+import com.motiveschina.erp.domain.shared.model.IsCompleted;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
