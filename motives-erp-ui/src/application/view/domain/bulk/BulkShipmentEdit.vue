@@ -114,9 +114,9 @@
                   </el-select>
                   <span v-else>{{ transportLabel(shipmentDetail.data.transportType) }}</span>
                 </el-form-item>
-                <el-form-item label="付费方式" prop="paymentMethod">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.paymentMethod" clearable maxlength="50"/>
-                  <span v-else>{{ shipmentDetail.data.paymentMethod || '-' }}</span>
+                <el-form-item label="付款方式" prop="paymentMethod">
+                  <app-dict-select v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.paymentMethod" :dictionary="BizDictionary.PaymentMethod" clearable placeholder="请选择"/>
+                  <app-dict-render v-else :dictionary="BizDictionary.PaymentMethod" :value="shipmentDetail.data.paymentMethod"/>
                 </el-form-item>
                 <el-form-item label="价格条款" prop="incoterms">
                   <app-dict-select v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.incoterms" :dictionary="BizDictionary.Incoterms" clearable placeholder="请选择"/>
