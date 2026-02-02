@@ -5,7 +5,7 @@ import com.motiveschina.erp.application.model.vo.BulkBomVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.QuotationItemVo;
 import com.motiveschina.erp.application.model.vo.TechnicManualVo;
-import com.motiveschina.erp.domain.shared.enums.IsCompleted;
+import com.motiveschina.erp.domain.shared.model.IsCompleted;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;

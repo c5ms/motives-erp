@@ -3,7 +3,7 @@ package com.motiveschina.erp.domain.bulk.order;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationItem;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.enums.IsCompleted;
+import com.motiveschina.erp.domain.shared.model.IsCompleted;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
