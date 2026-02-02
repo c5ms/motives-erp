@@ -14,6 +14,7 @@ import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentFilter;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
+import com.motiveschina.erp.domain.shared.model.PartnerInfo;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
@@ -63,12 +64,9 @@ public class BulkShipmentService {
         shipment.setCategory(dto.getCategory());
         shipment.setProductNameCn(dto.getProductNameCn());
         shipment.setProductNameEn(dto.getProductNameEn());
-        shipment.setShipper(dto.getShipper());
-        shipment.setShipperType(dto.getShipperType());
-        shipment.setConsignee(dto.getConsignee());
-        shipment.setConsigneeType(dto.getConsigneeType());
-        shipment.setNotifier(dto.getNotifier());
-        shipment.setNotifierType(dto.getNotifierType());
+        shipment.setShipper(toPartnerInfo(dto.getShipper()));
+        shipment.setConsignee(toPartnerInfo(dto.getConsignee()));
+        shipment.setNotifier(toPartnerInfo(dto.getNotifier()));
         shipment.setOriginPort(dto.getOriginPort());
         shipment.setDestinationPort(dto.getDestinationPort());
         shipment.setQuantity(dto.getQuantity());
@@ -314,5 +312,18 @@ public class BulkShipmentService {
         var shipment = bulkShipmentRepository.require(id);
         AssertionUtils.must(shipment.canDelete(), "只有草稿状态的出运单可以删除");
         bulkShipmentRepository.delete(shipment);
+    }
+
+    private PartnerInfo toPartnerInfo(BulkShipmentDto.PartnerInfoDto dto) {
+        if (dto == null) {
+            return null;
+        }
+        var info = new PartnerInfo();
+        info.setType(dto.getType());
+        info.setId(dto.getId());
+        info.setName(dto.getName());
+        info.setPhone(dto.getPhone());
+        info.setAddress(dto.getAddress());
+        return info;
     }
 }

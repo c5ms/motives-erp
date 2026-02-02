@@ -1,6 +1,14 @@
 import type CustomerVo from "@/application/model/vo/CustomerVo.ts";
 import type BulkShipmentItemDto from "@/application/model/dto/BulkShipmentItemDto.ts";
 
+export interface PartnerInfo {
+  type?: string;
+  id?: number;
+  name?: string;
+  phone?: string;
+  address?: string;
+}
+
 export default interface BulkShipmentDto {
   id?: number;
   version?: number;
@@ -20,12 +28,9 @@ export default interface BulkShipmentDto {
   productNameEn?: string;
 
   // 收发货与通知
-  shipper?: string;
-  shipperType?: string;
-  consignee?: string;
-  consigneeType?: string;
-  notifier?: string;
-  notifierType?: string;
+  shipper?: PartnerInfo;
+  consignee?: PartnerInfo;
+  notifier?: PartnerInfo;
 
   // 港口与数量
   originPort?: string;

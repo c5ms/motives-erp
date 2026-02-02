@@ -6,6 +6,7 @@ import com.motiveschina.erp.application.model.dto.BulkShipmentItemDto;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
+import com.motiveschina.erp.domain.shared.model.PartnerInfo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,12 +51,9 @@ public class BulkShipmentConverter {
             .category(shipment.getCategory())
             .productNameCn(shipment.getProductNameCn())
             .productNameEn(shipment.getProductNameEn())
-            .shipper(shipment.getShipper())
-            .shipperType(shipment.getShipperType())
-            .consignee(shipment.getConsignee())
-            .consigneeType(shipment.getConsigneeType())
-            .notifier(shipment.getNotifier())
-            .notifierType(shipment.getNotifierType())
+            .shipper(toPartnerInfoDto(shipment.getShipper()))
+            .consignee(toPartnerInfoDto(shipment.getConsignee()))
+            .notifier(toPartnerInfoDto(shipment.getNotifier()))
             .originPort(shipment.getOriginPort())
             .destinationPort(shipment.getDestinationPort())
             .quantity(shipment.getQuantity())
@@ -114,6 +112,19 @@ public class BulkShipmentConverter {
             .height(item.getHeight())
             .volume(item.getVolume())
             .remark(item.getRemark())
+            .build();
+    }
+
+    private BulkShipmentDto.PartnerInfoDto toPartnerInfoDto(PartnerInfo info) {
+        if (info == null) {
+            return null;
+        }
+        return BulkShipmentDto.PartnerInfoDto.builder()
+            .type(info.getType())
+            .id(info.getId())
+            .name(info.getName())
+            .phone(info.getPhone())
+            .address(info.getAddress())
             .build();
     }
 }

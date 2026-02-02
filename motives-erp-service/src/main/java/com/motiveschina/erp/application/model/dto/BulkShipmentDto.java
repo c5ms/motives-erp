@@ -5,6 +5,7 @@ import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentCategory;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRole;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentTransportType;
+import com.motiveschina.erp.domain.shared.model.PartnerType;
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -55,22 +56,35 @@ public class BulkShipmentDto {
     private String productNameEn;
 
     @Schema(description = "发货人")
-    private String shipper;
-
-    @Schema(description = "发货人类型")
-    private BulkShipmentRole shipperType;
+    private PartnerInfoDto shipper;
 
     @Schema(description = "收货人")
-    private String consignee;
-
-    @Schema(description = "收货人类型")
-    private BulkShipmentRole consigneeType;
+    private PartnerInfoDto consignee;
 
     @Schema(description = "通知人")
-    private String notifier;
+    private PartnerInfoDto notifier;
 
-    @Schema(description = "通知人类型")
-    private BulkShipmentRole notifierType;
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "合作方信息")
+    public static class PartnerInfoDto {
+        @Schema(description = "类型")
+        private PartnerType type;
+
+        @Schema(description = "ID")
+        private Long id;
+
+        @Schema(description = "名称")
+        private String name;
+
+        @Schema(description = "电话")
+        private String phone;
+
+        @Schema(description = "地址")
+        private String address;
+    }
 
     @Schema(description = "起运地")
     private String originPort;

@@ -2,6 +2,7 @@ package com.motiveschina.erp.domain.bulk.shipment;
 
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.model.PartnerInfo;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -63,44 +64,41 @@ public class BulkShipment extends AbstractDomainRoot {
     private String productNameEn;
 
     // todo 明确每个角色是哪个方（我司、工厂、供应商、客户）
-    /**
-     * 发货人
-     */
-    @Column(name = "shipper", length = 200)
-    private String shipper;
-
-    /**
-     * 发货人类型
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "shipper_type", length = 30)
-    private BulkShipmentRole shipperType;
+    @Embedded
+    @AttributeOverrides({
+        @AttributeOverride(name="type", column=@Column(name = "shipper_type")),
+        @AttributeOverride(name="id", column=@Column(name = "shipper_id")),
+        @AttributeOverride(name="name", column=@Column(name = "shipper_name")),
+        @AttributeOverride(name="phone", column=@Column(name = "shipper_phone")),
+        @AttributeOverride(name="address", column=@Column(name = "shipper_address"))
+    })
+    private PartnerInfo shipper;
 
     /**
      * 收货人
      */
-    @Column(name = "consignee", length = 200)
-    private String consignee;
-
-    /**
-     * 收货人类型
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "consignee_type", length = 30)
-    private BulkShipmentRole consigneeType;
+    @Embedded
+    @AttributeOverrides({
+        @AttributeOverride(name="type", column=@Column(name = "consignee_type")),
+        @AttributeOverride(name="id", column=@Column(name = "consignee_id")),
+        @AttributeOverride(name="name", column=@Column(name = "consignee_name")),
+        @AttributeOverride(name="phone", column=@Column(name = "consignee_phone")),
+        @AttributeOverride(name="address", column=@Column(name = "consignee_address"))
+    })
+    private PartnerInfo consignee;
 
     /**
      * 通知人
      */
-    @Column(name = "notifier", length = 200)
-    private String notifier;
-
-    /**
-     * 通知人类型
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "notifier_type", length = 30)
-    private BulkShipmentRole notifierType;
+    @Embedded
+    @AttributeOverrides({
+        @AttributeOverride(name="type", column=@Column(name = "notifier_type")),
+        @AttributeOverride(name="id", column=@Column(name = "notifier_id")),
+        @AttributeOverride(name="name", column=@Column(name = "notifier_name")),
+        @AttributeOverride(name="phone", column=@Column(name = "notifier_phone")),
+        @AttributeOverride(name="address", column=@Column(name = "notifier_address"))
+    })
+    private PartnerInfo notifier;
 
     /**
      * 起运地
