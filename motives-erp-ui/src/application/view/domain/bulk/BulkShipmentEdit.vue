@@ -307,8 +307,8 @@
           </el-table-column>
           <el-table-column label="体积" width="110" align="right">
             <template #default="{row}">
-              <el-input-number v-if="row.isEditing" v-model="row.item.volume" :controls="false" :min="0" :precision="6"  @change="markChanged(row)"/>
-              <span v-else>{{ row.item.volume != null ? utils.formatter.number(row.item.volume, {digits: 6}) : '-' }}</span>
+              <el-input-number v-if="row.isEditing" v-model="row.item.volume" :controls="false" :min="0" :precision="3" @change="markChanged(row)"/>
+              <span v-else>{{ row.item.volume != null ? utils.formatter.number(row.item.volume, {digits: 3}) : '-' }}</span>
             </template>
           </el-table-column>
           <el-table-column label="备注" min-width="160">
