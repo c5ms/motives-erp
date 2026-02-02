@@ -247,11 +247,12 @@ public class BulkMaterial extends AbstractDomainRoot {
         this.progress = BulkMaterialProgress.COMPLETED;
     }
 
-    public void pendingPurchase(long scheduleCount) {
-        if (scheduleCount > 0) {
-            this.progress = BulkMaterialProgress.ONGOING;
-        } else {
-            this.progress = BulkMaterialProgress.PENDING;
-        }
+    public void toOngoing() {
+        this.progress = BulkMaterialProgress.ONGOING;
     }
+
+    public void toPending() {
+        this.progress = BulkMaterialProgress.PENDING;
+    }
+
 }

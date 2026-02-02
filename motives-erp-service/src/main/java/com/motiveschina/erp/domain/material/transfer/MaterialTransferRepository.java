@@ -10,4 +10,5 @@ public interface MaterialTransferRepository extends DomainRepository<MaterialTra
 
     List<MaterialTransfer> findByRequestId(Long planId);
 
+    long countByBulkMaterialId(Long bulkMaterialId);
 }

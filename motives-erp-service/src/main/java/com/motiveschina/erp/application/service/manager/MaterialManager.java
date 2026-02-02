@@ -8,14 +8,16 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
 import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
+import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.material.prepare.MaterialPrepOrder;
 import com.motiveschina.erp.domain.material.prepare.MaterialPrepOrderItem;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseStatus;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestItem;
 import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
-import com.motiveschina.erp.domain.material.purchase.*;
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.material.transfer.MaterialTransfer;
 import com.motiveschina.erp.domain.material.transfer.MaterialTransferRepository;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -126,7 +128,7 @@ public class MaterialManager {
                 .filter(ep -> ep.getMaterial().hasTheSameId(bomMaterial))
                 .findFirst()
                 .orElseGet(() -> MaterialRequest.create(bomMaterial))
-                .forBulkOrder(order.getId(),bulkMaterial.getBom().getId(), bulkMaterial.getId())
+                .forBulkOrder(order.getId(), bulkMaterial.getBom().getId(), bulkMaterial.getId())
                 .setStyle(styleNo)
                 .setCustomer(customer)
                 .setItems(items);
@@ -196,23 +198,6 @@ public class MaterialManager {
         this.pendingPurchase(request);
     }
 
-    public void signupContract(MaterialPurchase schedule, MaterialPurchaseContract contract) {
-        var scheduleStatus = switch (contract.getStatus()) {
-            case DRAFT, REVOKED, REVIEW, REFUSE -> MaterialPurchaseStatus.CONTRACT_DRAFT;
-            case EFFECTIVE -> MaterialPurchaseStatus.CONTRACT_EFFECTIVE;
-        };
-        schedule.signupContract(contract.getId());
-        schedule.setStatus(scheduleStatus);
-        materialPurchaseRepository.save(schedule);
-
-        var request = schedule.getRequest();
-
-        var allSchedules = materialPurchaseRepository.findByRequestId(request.getId());
-        request.updateQuantity(allSchedules);
-        materialRequestRepository.save(request);
-
-    }
-
     public void completePurchase(MaterialRequest request) {
         request.completePurchase();
         materialRequestRepository.save(request);
@@ -236,8 +221,13 @@ public class MaterialManager {
 
         if (null != request.getBulkMaterialId()) {
             var bomMaterial = bulkMaterialRepository.require(request.getBulkMaterialId());
-            var scheduleCount = materialPurchaseRepository.countByBulkMaterialId(bomMaterial.getId());
-            bomMaterial.pendingPurchase(scheduleCount);
+            var purchaseCount = materialPurchaseRepository.countByBulkMaterialId(bomMaterial.getId());
+            var transferCount = materialTransferRepository.countByBulkMaterialId(bomMaterial.getId());
+            if (purchaseCount > 0 || transferCount > 0) {
+                bomMaterial.toOngoing();
+            } else {
+                bomMaterial.toPending();
+            }
             bulkMaterialRepository.save(bomMaterial);
         }
         if (request.getBulkBomId() != null) {

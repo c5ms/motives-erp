@@ -112,14 +112,8 @@ public class MaterialPurchaseContractApprovalHandler implements ApprovalHandler 
                if (MaterialPurchaseContractStatus.REVIEW == contract.getStatus()) {
                    if (DingApprovalStatus.COMPLETED == approval.getStatus()) {
                        if (approval.getResult() == DingApprovalResult.agree) {
-
-                           //合同提交生效
-                           contract.submit();
-                           materialPurchaseContractRepository.save(contract);
-
-                           //物料采购计划
-                           var schedules = materialPurchaseRepository.findByContractId(contract.getId());
-                           schedules.forEach(schedule -> materialManager.signupContract(schedule, contract));
+                           // 合同生效
+                           purchaseManager.submitContract(contract);
 
                            //生成结算单
                            settlementManager.generatePurchaseSettlement(contract);

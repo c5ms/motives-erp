@@ -207,9 +207,6 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
         return this.status == MaterialPurchaseContractStatus.DRAFT || this.status == MaterialPurchaseContractStatus.REVOKED;
     }
 
-    public boolean canGenerate() {
-        return isCompleted();
-    }
 
     public void tidy() {
         for (MaterialPurchaseContractItem item : this.items) {

@@ -172,12 +172,7 @@ public class MaterialPurchaseContractService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseContract revoke(Long id) {
         var contract = materialPurchaseContractRepository.require(id);
-        contract.revoke();
-        materialPurchaseContractRepository.save(contract);
-
-        var schedules = materialPurchaseRepository.findByContractId(contract.getId());
-        schedules.forEach(schedule -> materialManager.signupContract(schedule, contract));
-
+        purchaseManager.revokeContract(contract);
         settlementManager.invalidatePurchaseSettlement(contract);
         return contract;
     }
@@ -205,17 +200,13 @@ public class MaterialPurchaseContractService {
             .stream()
             .filter(contract::isMatch)
             .toList();
-
         contract.addItems(schedules);
-
         for (MaterialPurchase schedule : schedules) {
-            materialManager.signupContract(schedule, contract);
+            purchaseManager.signupContract(schedule, contract);
         }
-
         contract.tidy();
         summary(contract);
         materialPurchaseContractRepository.save(contract);
-
         return contract;
     }
 
