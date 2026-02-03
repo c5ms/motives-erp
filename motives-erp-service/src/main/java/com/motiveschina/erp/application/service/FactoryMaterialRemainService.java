@@ -120,7 +120,7 @@ public class FactoryMaterialRemainService {
             updateSchedules.add(schedule);
         }
         productionScheduleRepository.saveAll(updateSchedules);
-        rebuildItems(remain);
+        factoryMaterialRemainItemRebuilder.rebuildItems(remain);
         return factoryMaterialRemainRepository.save(remain);
     }
 
@@ -155,7 +155,7 @@ public class FactoryMaterialRemainService {
         }
 
         remain.getRemainders().removeIf(r -> r != null && r.getProductionSchedule() != null && removeIds.contains(r.getProductionSchedule().getId()));
-        rebuildItems(remain);
+        factoryMaterialRemainItemRebuilder.rebuildItems(remain);
         return factoryMaterialRemainRepository.save(remain);
     }
 
@@ -234,10 +234,6 @@ public class FactoryMaterialRemainService {
         bulkManager.onMaterialRemainDeleted(remain.getBulkShipmentId());
     }
 
-    private void rebuildItems(FactoryMaterialRemain remain) {
-        factoryMaterialRemainItemRebuilder.rebuildItems(remain);
-    }
-
     private void applyMaterialActual(FactoryMaterialRemain remain, UpdateFactoryMaterialRemainMaterialActualCommand command) {
         if (command == null) {
             throw new IllegalArgumentException("参数不能为空");
@@ -250,7 +246,7 @@ public class FactoryMaterialRemainService {
             .sorted(Comparator.comparing(FactoryMaterialRemainderItem::getInventoryId))
             .toList();
         if (items.isEmpty()) {
-            rebuildItems(remain);
+            factoryMaterialRemainItemRebuilder.rebuildItems(remain);
             items = CollectionUtils.emptyIfNull(remain.getItems()).stream()
                 .filter(i -> i.getMaterial() != null && Objects.equals(i.getMaterial().getId(), materialId))
                 .sorted(Comparator.comparing(FactoryMaterialRemainderItem::getInventoryId))
