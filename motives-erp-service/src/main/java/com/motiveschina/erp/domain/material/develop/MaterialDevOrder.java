@@ -22,7 +22,7 @@ import java.util.Optional;
 @FieldNameConstants
 @NamedEntityGraph(name = MaterialDevOrder.GRAPH_WITH_DETAILS, attributeNodes = {
     @NamedAttributeNode("requirements"),
-    @NamedAttributeNode("plans"),
+    @NamedAttributeNode("records"),
     @NamedAttributeNode("customer")
 })
 public class MaterialDevOrder extends AbstractDomainRoot {
@@ -58,7 +58,7 @@ public class MaterialDevOrder extends AbstractDomainRoot {
     private List<MaterialDevRequirement> requirements = new ArrayList<>();
 
     @OneToMany(mappedBy = "materialDevOrder", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<MaterialDevPlan> plans = new ArrayList<>();
+    private List<MaterialDevRecord> records = new ArrayList<>();
 
     public MaterialDevRequirement createRequirement() {
         var req = new MaterialDevRequirement();
@@ -67,10 +67,10 @@ public class MaterialDevOrder extends AbstractDomainRoot {
         return req;
     }
 
-    public MaterialDevPlan createPlan() {
-        var plan = new MaterialDevPlan();
+    public MaterialDevRecord createPlan() {
+        var plan = new MaterialDevRecord();
         plan.setMaterialDevOrder(this);
-        this.plans.add(plan);
+        this.records.add(plan);
         return plan;
     }
 
@@ -83,11 +83,11 @@ public class MaterialDevOrder extends AbstractDomainRoot {
             .findFirst();
     }
 
-    public Optional<MaterialDevPlan> findPlan(Long planId) {
+    public Optional<MaterialDevRecord> findPlan(Long planId) {
         if (planId == null) {
             return Optional.empty();
         }
-        return plans.stream()
+        return records.stream()
             .filter(p -> Objects.equals(p.getId(), planId))
             .findFirst();
     }
@@ -100,11 +100,11 @@ public class MaterialDevOrder extends AbstractDomainRoot {
         return removed;
     }
 
-    public List<MaterialDevPlan> removePlans(List<Long> planIds) {
-        var removed = plans.stream()
+    public List<MaterialDevRecord> removePlans(List<Long> planIds) {
+        var removed = records.stream()
             .filter(p -> planIds != null && planIds.contains(p.getId()))
             .toList();
-        this.plans.removeAll(removed);
+        this.records.removeAll(removed);
         return removed;
     }
 
