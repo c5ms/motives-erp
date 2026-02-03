@@ -8,7 +8,7 @@
         <app-dict-select v-model="orderGridParams.query.category" :dictionary="SysDictionary.MaterialCategory" clearable placeholder="全部"/>
       </app-grid-params-field>
       <app-grid-params-field label="状态">
-        <app-dict-select v-model="orderGridParams.query.status" :dictionary="SysDictionary.MaterialDevOrderStatus" clearable placeholder="全部"/>
+        <app-dict-select v-model="orderGridParams.query.status" :dictionary="SysDictionary.MaterialSampleOrderStatus" clearable placeholder="全部"/>
       </app-grid-params-field>
     </template>
 
@@ -31,13 +31,13 @@
         <el-table-column label="金额" prop="amount" align="right" width="100" :formatter="appGridFormatter.money()"/>
         <el-table-column label="数量" prop="quantity" align="right" width="80" :formatter="appGridFormatter.number()"/>
         <el-table-column label="期望交期" prop="expectedDeliveryDate" width="110" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-        <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialDevOrderStatus)"/>
+        <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialSampleOrderStatus)"/>
         <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="280">
           <el-button-group>
-            <el-button :disabled="!MaterialDevOrderService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)">提交</el-button>
-            <el-button :disabled="!MaterialDevOrderService.canStart(row)" :icon="Play" @click="handleStartProcess(row)">开始</el-button>
-            <el-button :disabled="!MaterialDevOrderService.canComplete(row)" :icon="Check" @click="handleCompleteProcess(row)">完成</el-button>
-            <el-button :disabled="!MaterialDevOrderService.canDelete(row)" :icon="Delete" @click="deleteOrder(row)"/>
+            <el-button :disabled="!MaterialSampleOrderService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)">提交</el-button>
+            <el-button :disabled="!MaterialSampleOrderService.canStart(row)" :icon="Play" @click="handleStartProcess(row)">开始</el-button>
+            <el-button :disabled="!MaterialSampleOrderService.canComplete(row)" :icon="Check" @click="handleCompleteProcess(row)">完成</el-button>
+            <el-button :disabled="!MaterialSampleOrderService.canDelete(row)" :icon="Delete" @click="deleteOrder(row)"/>
           </el-button-group>
         </el-table-column>
       </el-table>
@@ -99,26 +99,26 @@ import Notifier from "@/framework/util/Notifier.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import { SystemFormats } from "@/application/common/const.ts";
-import type MaterialDevOrderDto from "@/application/model/dto/MaterialDevOrderDto.ts";
-import type MaterialDevOrderQuery from "@/application/model/query/MaterialDevOrderQuery.ts";
-import materialDevOrderApi from "@/application/api/materialDevOrderApi.ts";
-import MaterialDevOrderService from "@/application/service/MaterialDevOrderService.ts";
-import materialDevOrderStatus from "@/application/model/enums/MaterialDevOrderStatus.ts";
+import type MaterialSampleOrderDto from "@/application/model/dto/MaterialSampleOrderDto.ts";
+import type MaterialSampleOrderQuery from "@/application/model/query/MaterialSampleOrderQuery.ts";
+import materialSampleApi from "@/application/api/materialSampleApi.ts";
+import MaterialSampleOrderService from "@/application/service/MaterialSampleOrderService.ts";
+import MaterialSampleOrderStatus from "@/application/model/enums/MaterialSampleOrderStatus.ts";
 import { useOpenById } from "@/framework/util/useOpenById.ts";
-import MaterialDevOrderEdit from "@/application/view/domain/material/MaterialDevOrderEdit.vue";
+import MaterialDevOrderEdit from "@/application/view/domain/material/MaterialSampleOrderEdit.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
 const orderCreateFormRef = useTemplateRef<FormInstance>("orderCreateFormRef");
-const orderCreator = useDataEditor<MaterialDevOrderDto>();
-const orderGrid = useDataGrid<MaterialDevOrderDto>();
-const orderGridParams = useDataGridParams<MaterialDevOrderQuery>({});
+const orderCreator = useDataEditor<MaterialSampleOrderDto>();
+const orderGrid = useDataGrid<MaterialSampleOrderDto>();
+const orderGridParams = useDataGridParams<MaterialSampleOrderQuery>({});
 const { id, backToList, openById, onBackToList } = useOpenById();
 
 const queryOrder = async (reset = false) => {
   try {
     reset && orderGridParams.reset();
     orderGrid.startLoading();
-    const result = await materialDevOrderApi.query(orderGridParams.query, orderGrid.pagination);
+    const result = await materialSampleApi.query(orderGridParams.query, orderGrid.pagination);
     orderGrid.updatePage(result);
   } finally {
     orderGrid.finishLoading();
@@ -127,12 +127,12 @@ const queryOrder = async (reset = false) => {
 
 const handleCreate = () => {
   orderCreator.edit({
-    status: materialDevOrderStatus.DRAFT.name,
+    status: MaterialSampleOrderStatus.DRAFT.name,
     items: [],
   });
 };
 
-const handleOpenOrder = (row: MaterialDevOrderDto) => {
+const handleOpenOrder = (row: MaterialSampleOrderDto) => {
   openById(row.id!);
 };
 
@@ -140,7 +140,7 @@ const saveCreate = async () => {
   await orderCreateFormRef.value?.validate();
   try {
     orderCreator.startWriting();
-    const response = await materialDevOrderApi.save(orderCreator.data);
+    const response = await materialSampleApi.save(orderCreator.data);
     Notifier.messageSuccess("已创建，请填写明细");
     orderCreator.close();
     handleOpenOrder(response);
@@ -151,12 +151,12 @@ const saveCreate = async () => {
   }
 };
 
-const deleteOrder = async (row: MaterialDevOrderDto) => {
+const deleteOrder = async (row: MaterialSampleOrderDto) => {
   if (!row?.id) return;
   await Notifier.messageConfirm("确定要删除该物料开发单吗？");
   try {
     orderCreator.startWriting();
-    await materialDevOrderApi.delete(row.id);
+    await materialSampleApi.delete(row.id);
     await queryOrder();
     orderCreator.addWarning("已删除");
     orderCreator.close();
@@ -167,12 +167,12 @@ const deleteOrder = async (row: MaterialDevOrderDto) => {
   }
 };
 
-const handleSubmit = async (row: MaterialDevOrderDto) => {
+const handleSubmit = async (row: MaterialSampleOrderDto) => {
   if (!row?.id) return;
   await Notifier.messageConfirm("确定要提交该物料开发单吗？");
   try {
     orderCreator.startWriting();
-    await materialDevOrderApi.submit(row.id);
+    await materialSampleApi.submit(row.id);
     orderCreator.addSuccess("已提交");
     await queryOrder();
   } catch (e) {
@@ -182,12 +182,12 @@ const handleSubmit = async (row: MaterialDevOrderDto) => {
   }
 };
 
-const handleStartProcess = async (row: MaterialDevOrderDto) => {
+const handleStartProcess = async (row: MaterialSampleOrderDto) => {
   if (!row?.id) return;
   await Notifier.messageConfirm("确定要开始办理吗？");
   try {
     orderCreator.startWriting();
-    await materialDevOrderApi.startProcess(row.id);
+    await materialSampleApi.startProcess(row.id);
     orderCreator.addSuccess("已开始办理");
     await queryOrder();
   } catch (e) {
@@ -197,12 +197,12 @@ const handleStartProcess = async (row: MaterialDevOrderDto) => {
   }
 };
 
-const handleCompleteProcess = async (row: MaterialDevOrderDto) => {
+const handleCompleteProcess = async (row: MaterialSampleOrderDto) => {
   if (!row?.id) return;
   await Notifier.messageConfirm("确定要完成办理吗？");
   try {
     orderCreator.startWriting();
-    await materialDevOrderApi.completeProcess(row.id);
+    await materialSampleApi.completeProcess(row.id);
     orderCreator.addSuccess("已完成办理");
     await queryOrder();
   } catch (e) {

@@ -20,11 +20,11 @@ import java.time.LocalDate;
 @Getter
 @Setter
 @FieldNameConstants
-public class MaterialDevOrderItem extends AbstractDomainRoot {
+public class MaterialSampleOrderItem extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "order_id")
-    private MaterialDevOrder order;
+    private MaterialSampleOrder order;
 
     @Column(name = "dev_requirement", length = 1000)
     private String devRequirement;

@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.service;
 
-import com.motiveschina.erp.application.model.dto.MaterialDevOrderDto;
-import com.motiveschina.erp.application.model.dto.MaterialDevOrderItemDto;
-import com.motiveschina.erp.application.model.query.MaterialDevOrderQuery;
+import com.motiveschina.erp.application.model.dto.MaterialSampleOrderDto;
+import com.motiveschina.erp.application.model.dto.MaterialSampleOrderItemDto;
+import com.motiveschina.erp.application.model.query.MaterialSampleOrderQuery;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.common.partner.SupplierRepository;
@@ -22,18 +22,18 @@ import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
-public class MaterialDevOrderService {
+public class MaterialSampleOrderService {
 
     private final CustomerRepository customerRepository;
     private final SupplierRepository supplierRepository;
-    private final MaterialDevOrderRepository materialDevOrderRepository;
+    private final MaterialSampleOrderRepository materialSampleOrderRepository;
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialDevOrder save(MaterialDevOrderDto dto) {
+    public MaterialSampleOrder save(MaterialSampleOrderDto dto) {
         var order = Optional.ofNullable(dto.getId())
-            .map(materialDevOrderRepository::require)
-            .orElseGet(MaterialDevOrder::new);
-        AssertionUtils.must(order.getStatus() == null || order.getStatus() == MaterialDevOrderStatus.DRAFT, "非草稿不可编辑");
+            .map(materialSampleOrderRepository::require)
+            .orElseGet(MaterialSampleOrder::new);
+        AssertionUtils.must(order.getStatus() == null || order.getStatus() == MaterialSampleOrderStatus.DRAFT, "非草稿不可编辑");
 
         order.setCategory(dto.getCategory());
         order.setApplyCategory(dto.getApplyCategory());
@@ -47,67 +47,67 @@ public class MaterialDevOrderService {
 
         if (order.isNew()) {
             order.setNo(ServiceUtils.nextNo(NoType.MATERIAL_DEV_ORDER));
-            order.setStatus(MaterialDevOrderStatus.DRAFT);
+            order.setStatus(MaterialSampleOrderStatus.DRAFT);
         }
 
         order.tidy();
-        return materialDevOrderRepository.save(order);
+        return materialSampleOrderRepository.save(order);
     }
 
 
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
-        var order = materialDevOrderRepository.require(id);
+        var order = materialSampleOrderRepository.require(id);
         AssertionUtils.must(order.canDelete(), "非草稿不可删除");
-        materialDevOrderRepository.delete(order);
+        materialSampleOrderRepository.delete(order);
     }
 
     @Transactional(readOnly = true)
-    public Page<MaterialDevOrder> query(MaterialDevOrderQuery query, Pageable pageable) {
-        var filter = MaterialDevOrderFilter.builder()
+    public Page<MaterialSampleOrder> query(MaterialSampleOrderQuery query, Pageable pageable) {
+        var filter = MaterialSampleOrderFilter.builder()
             .customerId(query.getCustomerId())
             .category(query.getCategory())
             .status(query.getStatus())
             .statusIn(query.getStatusIn())
             .build();
-        return materialDevOrderRepository.query(filter, pageable);
+        return materialSampleOrderRepository.query(filter, pageable);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialDevOrder submit(Long id) {
-        var order = materialDevOrderRepository.require(id);
-        AssertionUtils.must(order.getStatus() == MaterialDevOrderStatus.DRAFT, "非草稿不可提交");
+    public MaterialSampleOrder submit(Long id) {
+        var order = materialSampleOrderRepository.require(id);
+        AssertionUtils.must(order.getStatus() == MaterialSampleOrderStatus.DRAFT, "非草稿不可提交");
         order.submit();
-        return materialDevOrderRepository.save(order);
+        return materialSampleOrderRepository.save(order);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialDevOrder start(Long id) {
-        var order = materialDevOrderRepository.require(id);
-        AssertionUtils.must(order.getStatus() == MaterialDevOrderStatus.PENDING, "仅已生效可开始办理");
+    public MaterialSampleOrder start(Long id) {
+        var order = materialSampleOrderRepository.require(id);
+        AssertionUtils.must(order.getStatus() == MaterialSampleOrderStatus.PENDING, "仅已生效可开始办理");
         order.startProcess();
-        return materialDevOrderRepository.save(order);
+        return materialSampleOrderRepository.save(order);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialDevOrder complete(Long id) {
-        var order = materialDevOrderRepository.require(id);
-        AssertionUtils.must(order.getStatus() == MaterialDevOrderStatus.DEVELOPING, "仅开发中可完成办理");
+    public MaterialSampleOrder complete(Long id) {
+        var order = materialSampleOrderRepository.require(id);
+        AssertionUtils.must(order.getStatus() == MaterialSampleOrderStatus.DEVELOPING, "仅开发中可完成办理");
         order.completeProcess();
-        return materialDevOrderRepository.save(order);
+        return materialSampleOrderRepository.save(order);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public List<MaterialDevOrderItem> saveItems(Long orderId, List<MaterialDevOrderItemDto> itemDtos) {
-        var order = materialDevOrderRepository.findByIdWithItems(orderId).orElseThrow(() -> NotFoundException.of("开发单不存在"));
-        AssertionUtils.must(order.getStatus() == MaterialDevOrderStatus.DRAFT || order.getStatus() == MaterialDevOrderStatus.DEVELOPING, "仅草稿或办理中可保存明细");
+    public List<MaterialSampleOrderItem> saveItems(Long orderId, List<MaterialSampleOrderItemDto> itemDtos) {
+        var order = materialSampleOrderRepository.findByIdWithItems(orderId).orElseThrow(() -> NotFoundException.of("开发单不存在"));
+        AssertionUtils.must(order.getStatus() == MaterialSampleOrderStatus.DRAFT || order.getStatus() == MaterialSampleOrderStatus.DEVELOPING, "仅草稿或办理中可保存明细");
         if (itemDtos == null) {
             itemDtos = new ArrayList<>();
         }
-        var saved = new ArrayList<MaterialDevOrderItem>();
-        boolean developing = order.getStatus() == MaterialDevOrderStatus.DEVELOPING;
+        var saved = new ArrayList<MaterialSampleOrderItem>();
+        boolean developing = order.getStatus() == MaterialSampleOrderStatus.DEVELOPING;
 
-        for (MaterialDevOrderItemDto dto : itemDtos) {
+        for (MaterialSampleOrderItemDto dto : itemDtos) {
             var item = Optional.ofNullable(dto.getId())
                 .flatMap(order::findItem)
                 .orElseGet(order::createItem);
@@ -140,18 +140,18 @@ public class MaterialDevOrderService {
 
         }
         order.tidy();
-        materialDevOrderRepository.save(order);
+        materialSampleOrderRepository.save(order);
         return saved;
     }
 
 
     @Transactional(rollbackFor = Exception.class)
     public void deleteItems(Long orderId, List<Long> itemIds) {
-        var order = materialDevOrderRepository.require(orderId);
-        AssertionUtils.must(order.getStatus() == MaterialDevOrderStatus.DRAFT, "非草稿不可删除明细");
+        var order = materialSampleOrderRepository.require(orderId);
+        AssertionUtils.must(order.getStatus() == MaterialSampleOrderStatus.DRAFT, "非草稿不可删除明细");
         order.removeItems(itemIds);
         order.tidy();
-        materialDevOrderRepository.save(order);
+        materialSampleOrderRepository.save(order);
     }
 
 }

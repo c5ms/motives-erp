@@ -19,17 +19,17 @@ import java.util.Objects;
 import java.util.Optional;
 
 @Entity
-@Table(name = "material_dev_order")
+@Table(name = "material_sample_order")
 @Getter
 @Setter
 @FieldNameConstants
-@NamedEntityGraph(name = MaterialDevOrder.GRAPH_WITH_ITEMS, attributeNodes = {
+@NamedEntityGraph(name = MaterialSampleOrder.GRAPH_WITH_ITEMS, attributeNodes = {
     @NamedAttributeNode("items"),
     @NamedAttributeNode("customer")
 })
-public class MaterialDevOrder extends AbstractDomainRoot {
+public class MaterialSampleOrder extends AbstractDomainRoot {
 
-    public static final String GRAPH_WITH_ITEMS = "MaterialDevOrder.withItems";
+    public static final String GRAPH_WITH_ITEMS = "MaterialSampleOrder.withItems";
 
     @Convert(converter = NoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
@@ -72,34 +72,34 @@ public class MaterialDevOrder extends AbstractDomainRoot {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
-    private MaterialDevOrderStatus status = MaterialDevOrderStatus.DRAFT;
+    private MaterialSampleOrderStatus status = MaterialSampleOrderStatus.DRAFT;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<MaterialDevOrderItem> items = new ArrayList<>();
+    private List<MaterialSampleOrderItem> items = new ArrayList<>();
 
     public void tidy() {
-        for (MaterialDevOrderItem item : this.items) {
+        for (MaterialSampleOrderItem item : this.items) {
             item.tidy();
         }
         this.amount = this.items.stream()
-            .map(MaterialDevOrderItem::getSampleFeeApplyAmount)
+            .map(MaterialSampleOrderItem::getSampleFeeApplyAmount)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         this.quantity = this.items.stream()
-            .map(MaterialDevOrderItem::getApplyQty)
+            .map(MaterialSampleOrderItem::getApplyQty)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    public MaterialDevOrderItem createItem() {
-        var item = new MaterialDevOrderItem();
+    public MaterialSampleOrderItem createItem() {
+        var item = new MaterialSampleOrderItem();
         item.setOrder(this);
         item.setCurrency(this.currency);
         this.items.add(item);
         return item;
     }
 
-    public Optional<MaterialDevOrderItem> findItem(Long itemId) {
+    public Optional<MaterialSampleOrderItem> findItem(Long itemId) {
         if (itemId == null) {
             return Optional.empty();
         }
@@ -108,7 +108,7 @@ public class MaterialDevOrder extends AbstractDomainRoot {
             .findFirst();
     }
 
-    public List<MaterialDevOrderItem> removeItems(List<Long> itemIds) {
+    public List<MaterialSampleOrderItem> removeItems(List<Long> itemIds) {
         var removed = itemIds.stream()
             .map(this::findItem)
             .filter(Optional::isPresent)
@@ -119,18 +119,18 @@ public class MaterialDevOrder extends AbstractDomainRoot {
     }
 
     public boolean canDelete() {
-        return status == MaterialDevOrderStatus.DRAFT;
+        return status == MaterialSampleOrderStatus.DRAFT;
     }
 
     public void submit() {
-        this.status = MaterialDevOrderStatus.PENDING;
+        this.status = MaterialSampleOrderStatus.PENDING;
     }
 
     public void startProcess() {
-        this.status = MaterialDevOrderStatus.DEVELOPING;
+        this.status = MaterialSampleOrderStatus.DEVELOPING;
     }
 
     public void completeProcess() {
-        this.status = MaterialDevOrderStatus.COMPLETED;
+        this.status = MaterialSampleOrderStatus.COMPLETED;
     }
 }

@@ -109,14 +109,14 @@
 import {computed} from "vue";
 import {Back, Check, Copy, Delete, Edit, Plus, TableFile} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import materialDevOrderApi from "@/application/api/materialDevOrderApi.ts";
-import type MaterialDevOrderDto from "@/application/model/dto/MaterialDevOrderDto.ts";
+import materialSampleApi from "@/application/api/materialSampleApi.ts";
+import type MaterialSampleOrderDto from "@/application/model/dto/MaterialSampleOrderDto.ts";
 import type MaterialDevOrderItemDto from "@/application/model/dto/MaterialDevOrderItemDto.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import XEUtils from "xe-utils/ctor";
-import MaterialDevOrderService from "@/application/service/MaterialDevOrderService.ts";
+import MaterialDevOrderService from "@/application/service/MaterialSampleOrderService.ts";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
@@ -129,7 +129,7 @@ import Utils from "@/framework/util/Utils.ts";
 import type SupplierDto from "@/application/model/dto/SupplierDto.ts";
 
 const props = defineProps<{
-  order: MaterialDevOrderDto;
+  order: MaterialSampleOrderDto;
 }>();
 
 const loading = useLoading();
@@ -191,11 +191,11 @@ const saveAll = async () => {
 
     if (deleted.length > 0) {
       const ids = deleted.map(item => item!.id!).filter(id => id != null);
-      await materialDevOrderApi.deleteItems(props.order.id!, ids);
+      await materialSampleApi.deleteItems(props.order.id!, ids);
     }
 
     if (changed.length > 0) {
-      const savedItems = await materialDevOrderApi.saveItems(props.order.id!, changed);
+      const savedItems = await materialSampleApi.saveItems(props.order.id!, changed);
       XEUtils.merge(changed!, savedItems);
     }
 

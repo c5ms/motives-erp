@@ -54,7 +54,7 @@
               <span>{{ orderDetail.data.currency || '-' }}</span>
             </el-form-item>
             <el-form-item label="状态" prop="status">
-              <app-dict-render :dictionary="SysDictionary.MaterialDevOrderStatus" :value="orderDetail.data.status"/>
+              <app-dict-render :dictionary="SysDictionary.MaterialSampleOrderStatus" :value="orderDetail.data.status"/>
             </el-form-item>
             <el-form-item class="col-span-4" label="业务备注" prop="businessRemark">
               <el-input v-if="orderDetail.isEditing" v-model.trim="orderDetail.data.businessRemark" :rows="3" maxlength="1000" show-word-limit type="textarea" placeholder="请输入业务备注"/>
@@ -75,15 +75,15 @@
 import {useTemplateRef} from "vue";
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
-import type MaterialDevOrderDto from "@/application/model/dto/MaterialDevOrderDto.ts";
-import materialDevOrderApi from "@/application/api/materialDevOrderApi.ts";
+import type MaterialSampleOrderDto from "@/application/model/dto/MaterialSampleOrderDto.ts";
+import materialSampleApi from "@/application/api/materialSampleApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {Back, Check, CheckOne, Delete, Edit, FileText, Play} from "@icon-park/vue-next";
-import MaterialDevOrderService from "@/application/service/MaterialDevOrderService.ts";
+import MaterialDevOrderService from "@/application/service/MaterialSampleOrderService.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import MaterialDevOrderItems from "@/application/view/domain/material/MaterialDevOrderItems.vue";
+import MaterialDevOrderItems from "@/application/view/domain/material/MaterialSampleOrderItems.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import Utils from "@/framework/util/Utils.ts";
 
@@ -93,13 +93,13 @@ const props = defineProps<{
 
 const emits = defineEmits(["saved", "deleted"]);
 
-const orderDetail = useDataDetail<MaterialDevOrderDto>();
+const orderDetail = useDataDetail<MaterialSampleOrderDto>();
 const orderForm = useTemplateRef<FormInstance>("orderForm");
 
 const loadOrder = async () => {
   try {
     orderDetail.startLoading();
-    const data = await materialDevOrderApi.getById(props.id);
+    const data = await materialSampleApi.getById(props.id);
     orderDetail.load(data);
   } finally {
     orderDetail.finishLoading();
@@ -115,7 +115,7 @@ const handleSaveOrder = async () => {
   try {
     await get(orderForm)?.validate();
     orderDetail.startWriting();
-    const saved = await materialDevOrderApi.save(orderDetail.data!);
+    const saved = await materialSampleApi.save(orderDetail.data!);
     orderDetail.merge(saved);
     orderDetail.endEdit();
     get(orderForm)?.clearValidate();
@@ -130,7 +130,7 @@ const handleSubmit = async () => {
   try {
     await Notifier.messageConfirm("确认提交该物料开发单吗？");
     orderDetail.startWriting();
-    const resp = await materialDevOrderApi.submit(orderDetail.data!.id!);
+    const resp = await materialSampleApi.submit(orderDetail.data!.id!);
     orderDetail.merge(resp);
     Notifier.messageSuccess("已提交");
     emits("saved");
@@ -143,7 +143,7 @@ const handleStartProcess = async () => {
   try {
     await Notifier.messageConfirm("确认开始办理吗？");
     orderDetail.startWriting();
-    const resp = await materialDevOrderApi.startProcess(orderDetail.data!.id!);
+    const resp = await materialSampleApi.startProcess(orderDetail.data!.id!);
     orderDetail.merge(resp);
     Notifier.messageSuccess("已开始办理");
     emits("saved");
@@ -156,7 +156,7 @@ const handleCompleteProcess = async () => {
   try {
     await Notifier.messageConfirm("确认完成办理吗？");
     orderDetail.startWriting();
-    const resp = await materialDevOrderApi.completeProcess(orderDetail.data!.id!);
+    const resp = await materialSampleApi.completeProcess(orderDetail.data!.id!);
     orderDetail.merge(resp);
     Notifier.messageSuccess("已完成办理");
     emits("saved");
@@ -169,7 +169,7 @@ const handleDelete = async () => {
   try {
     await Notifier.messageConfirm("确认删除该物料开发单吗？");
     orderDetail.startWriting();
-    await materialDevOrderApi.delete(orderDetail.data!.id!);
+    await materialSampleApi.delete(orderDetail.data!.id!);
     Notifier.messageSuccess("已删除");
     emits("deleted");
   } finally {

@@ -37,7 +37,7 @@ import InventoryStatus from "@/application/model/enums/InventoryStatus.ts";
 import InventorySource from "@/application/model/enums/InventorySource.ts";
 import MaterialPreparationStatus from "@/application/model/enums/MaterialPrepOrderStatus.ts";
 import MaterialPreparationPurpose from "@/application/model/enums/MaterialPrepOrderPurpose.ts";
-import MaterialDevOrderStatus from "@/application/model/enums/MaterialDevOrderStatus.ts";
+import MaterialSampleOrderStatus from "@/application/model/enums/MaterialSampleOrderStatus.ts";
 import SettlementMethod from "@/application/model/enums/SettlementMethod.ts";
 import InvoiceType from "@/application/model/enums/InvoiceType.ts";
 import MaterialRequestPurpose from "@/application/model/enums/MaterialRequestPurpose.ts";
@@ -90,7 +90,7 @@ export default {
   InventorySource: Dictionary.fromObject(InventorySource),
   MaterialPreparationStatus: Dictionary.fromObject(MaterialPreparationStatus),
   MaterialPreparationPurpose: Dictionary.fromObject(MaterialPreparationPurpose),
-  MaterialDevOrderStatus: Dictionary.fromObject(MaterialDevOrderStatus),
+  MaterialSampleOrderStatus: Dictionary.fromObject(MaterialSampleOrderStatus),
   SettlementMethod: Dictionary.fromObject(SettlementMethod),
   InvoiceType: Dictionary.fromObject(InvoiceType),
   FactoryMaterialRemainStatus: Dictionary.fromObject(FactoryMaterialRemainStatus),
