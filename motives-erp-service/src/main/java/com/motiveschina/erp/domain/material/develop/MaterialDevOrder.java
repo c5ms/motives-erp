@@ -10,6 +10,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -22,7 +23,6 @@ import java.util.Optional;
 @FieldNameConstants
 @NamedEntityGraph(name = MaterialDevOrder.GRAPH_WITH_DETAILS, attributeNodes = {
     @NamedAttributeNode("requirements"),
-    @NamedAttributeNode("records"),
     @NamedAttributeNode("customer")
 })
 public class MaterialDevOrder extends AbstractDomainRoot {
@@ -54,6 +54,12 @@ public class MaterialDevOrder extends AbstractDomainRoot {
     @Column(name = "status", length = 20)
     private MaterialDevOrderStatus status = MaterialDevOrderStatus.DRAFT;
 
+    @Column(name = "accepted_at")
+    private LocalDateTime acceptedAt;
+
+    @Column(name = "completed_at")
+    private LocalDateTime completedAt;
+
     @OneToMany(mappedBy = "materialDevOrder", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialDevRequirement> requirements = new ArrayList<>();
 
@@ -67,11 +73,11 @@ public class MaterialDevOrder extends AbstractDomainRoot {
         return req;
     }
 
-    public MaterialDevRecord createPlan() {
-        var plan = new MaterialDevRecord();
-        plan.setMaterialDevOrder(this);
-        this.records.add(plan);
-        return plan;
+    public MaterialDevRecord createRecord() {
+        var record = new MaterialDevRecord();
+        record.setMaterialDevOrder(this);
+        this.records.add(record);
+        return record;
     }
 
     public Optional<MaterialDevRequirement> findRequirement(Long requirementId) {
@@ -83,12 +89,12 @@ public class MaterialDevOrder extends AbstractDomainRoot {
             .findFirst();
     }
 
-    public Optional<MaterialDevRecord> findPlan(Long planId) {
-        if (planId == null) {
+    public Optional<MaterialDevRecord> findRecord(Long recordId) {
+        if (recordId == null) {
             return Optional.empty();
         }
         return records.stream()
-            .filter(p -> Objects.equals(p.getId(), planId))
+            .filter(r -> Objects.equals(r.getId(), recordId))
             .findFirst();
     }
 
@@ -100,9 +106,9 @@ public class MaterialDevOrder extends AbstractDomainRoot {
         return removed;
     }
 
-    public List<MaterialDevRecord> removePlans(List<Long> planIds) {
+    public List<MaterialDevRecord> removeRecords(List<Long> recordIds) {
         var removed = records.stream()
-            .filter(p -> planIds != null && planIds.contains(p.getId()))
+            .filter(r -> recordIds != null && recordIds.contains(r.getId()))
             .toList();
         this.records.removeAll(removed);
         return removed;
@@ -110,5 +116,19 @@ public class MaterialDevOrder extends AbstractDomainRoot {
 
     public boolean canDelete() {
         return status == MaterialDevOrderStatus.DRAFT;
+    }
+
+    public void submit() {
+        this.status = MaterialDevOrderStatus.PENDING;
+    }
+
+    public void startProcess(LocalDateTime acceptedAt) {
+        this.status = MaterialDevOrderStatus.ONGOING;
+        this.acceptedAt = acceptedAt;
+    }
+
+    public void completeProcess(LocalDateTime completedAt) {
+        this.status = MaterialDevOrderStatus.COMPLETED;
+        this.completedAt = completedAt;
     }
 }
