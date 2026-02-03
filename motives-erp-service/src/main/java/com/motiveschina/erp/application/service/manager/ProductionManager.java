@@ -230,14 +230,13 @@ public class ProductionManager {
             var remain = FactoryMaterialRemain.create(factory, customer, styleNo);
             remain.withBulkShipmentId(shipment.getId());
 
-            // 以出运明细为主：每条出运明细对应一条核料排产，记录出运数量
             var scheduleIds = items.stream()
                 .map(BulkShipmentItem::getProductionScheduleId)
                 .filter(Objects::nonNull)
                 .distinct()
                 .toList();
             var scheduleMap = productionScheduleRepository.findAllById(scheduleIds).stream()
-                .collect(Collectors.toMap(ProductionSchedule::getId, Function.identity(), (a, b) -> a));
+                .collect(Collectors.toMap(ProductionSchedule::getId, Function.identity()));
 
             for (BulkShipmentItem item : items) {
                 if (item.getProductionScheduleId() == null) {
@@ -263,7 +262,6 @@ public class ProductionManager {
         if (!updateSchedules.isEmpty()) {
             productionScheduleRepository.saveAll(updateSchedules);
         }
-
         return createdRemains;
     }
 }

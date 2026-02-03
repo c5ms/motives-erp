@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.service.support;
 
-import com.motiveschina.erp.domain.inventory.Inventory;
 import com.motiveschina.erp.domain.inventory.InventoryRepository;
 import com.motiveschina.erp.domain.inventory.InventoryStatus;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
@@ -8,6 +7,7 @@ import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.production.material.FactoryMaterialRemain;
 import com.motiveschina.erp.domain.production.material.FactoryMaterialRemainder;
 import com.motiveschina.erp.domain.production.material.FactoryMaterialRemainderItem;
+import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
@@ -44,10 +44,13 @@ public class FactoryMaterialRemainItemRebuilder {
             return;
         }
 
-        var inventories = new ArrayList<Inventory>();
-        for (var schedule : schedules) {
-            inventories.addAll(inventoryRepository.findBulkMaterial(schedule.getBulkOrderId(), remain.getFactory().getId(), InventoryStatus.NORMAL));
-        }
+        // 批量获取库存
+        var inventories = schedules.stream()
+            .flatMap(schedule ->
+                inventoryRepository.findBulkMaterial(schedule.getBulkOrderId(), remain.getFactory().getId(), InventoryStatus.NORMAL).stream())
+            .filter(inv -> inv != null && inv.getId() != null && inv.getUnit() != null && inv.getUnit().getMaterial() != null)
+            .toList();
+
         if (inventories.isEmpty()) {
             remain.resetItems(Collections.emptyList());
             return;
@@ -55,21 +58,42 @@ public class FactoryMaterialRemainItemRebuilder {
 
         var itemMap = new HashMap<Long, FactoryMaterialRemainderItem>();
         for (var inv : inventories) {
-            if (inv == null || inv.getId() == null || inv.getUnit() == null || inv.getUnit().getMaterial() == null) {
-                continue;
-            }
             var existed = existingByInventoryId.get(inv.getId());
             if (existed != null) {
                 existed.updateReceiveQty(inv.getQuantity().getTotalQty());
                 itemMap.put(inv.getId(), existed);
-                continue;
+            } else {
+                itemMap.put(inv.getId(), FactoryMaterialRemainderItem.create(remain, inv));
             }
-            itemMap.put(inv.getId(), FactoryMaterialRemainderItem.create(remain, inv));
         }
 
-        var items = itemMap.values().stream().sorted(Comparator.comparing(FactoryMaterialRemainderItem::getInventoryId)).toList();
+        var items = itemMap.values().stream()
+            .sorted(Comparator.comparing(FactoryMaterialRemainderItem::getInventoryId))
+            .toList();
 
-        // 理论消耗：以出运明细为主时用 remainder.shipmentQty，否则用排产数量
+        // 计算每个物料的总消耗量
+        var totalConsumeByMaterialId = calculateTotalConsumptionByMaterial(remain);
+
+        // 按物料分组分配消耗量
+        var itemsByMaterialId = items.stream()
+            .collect(Collectors.groupingBy(i -> i.getMaterial().getId()));
+
+        for (var entry : itemsByMaterialId.entrySet()) {
+            var materialId = entry.getKey();
+            var materialItems = entry.getValue().stream()
+                .sorted(Comparator.comparing(FactoryMaterialRemainderItem::getInventoryId))
+                .toList();
+            var remainingConsume = totalConsumeByMaterialId.getOrDefault(materialId, BigDecimal.ZERO);
+            allocateConsumptionToItems(materialItems, remainingConsume);
+        }
+
+        remain.resetItems(items);
+    }
+
+    /**
+     * 计算每个物料的总消耗量
+     */
+    private Map<Long, BigDecimal> calculateTotalConsumptionByMaterial(FactoryMaterialRemain remain) {
         var totalConsumeByMaterialId = new HashMap<Long, BigDecimal>();
         var remainders = CollectionUtils.emptyIfNull(remain.getRemainders());
         for (var remainder : remainders) {
@@ -77,42 +101,52 @@ public class FactoryMaterialRemainItemRebuilder {
             if (schedule == null) {
                 continue;
             }
-            int qtyInt = remainder.getShipmentQty() != null
-                ? remainder.getShipmentQty()
-                : (schedule.getQuantity() != null ? schedule.getQuantity() : 0);
-            var qty = BigDecimal.valueOf(qtyInt);
+
+            var qty = BigDecimal.valueOf(
+                Optional.ofNullable(remainder.getShipmentQty())
+                    .orElse(Optional.ofNullable(schedule.getQuantity()).orElse(0))
+            );
+
             var plans = materialRequestRepository.findByBulkOrderId(schedule.getBulkOrderId());
-            if (plans == null || plans.isEmpty()) {
+            if (CollectionUtils.isEmpty(plans)) {
                 continue;
             }
             for (MaterialRequest plan : plans) {
-                if (plan.getMaterial() == null || plan.getMaterial().getId() == null) {
+                var materialId = Optional.ofNullable(plan.getMaterial())
+                    .map(AbstractDomainRoot::getId)
+                    .orElse(null);
+
+                if (materialId == null) {
                     continue;
                 }
-                var materialId = plan.getMaterial().getId();
-                var consumption = plan.getItems() != null && !plan.getItems().isEmpty() && plan.getItems().get(0).getMaterialConsumption() != null
-                    ? plan.getItems().get(0).getMaterialConsumption()
-                    : BigDecimal.ZERO;
+
+                var consumption = Optional.ofNullable(plan.getItems())
+                    .filter(items -> !items.isEmpty())
+                    .map(items -> items.get(0).getMaterialConsumption())
+                    .orElse(BigDecimal.ZERO);
+
                 var consume = qty.multiply(consumption);
                 totalConsumeByMaterialId.merge(materialId, consume, BigDecimal::add);
             }
         }
 
-        var itemsByMaterialId = items.stream().collect(Collectors.groupingBy(i -> i.getMaterial().getId()));
-        for (var entry : itemsByMaterialId.entrySet()) {
-            var materialId = entry.getKey();
-            var materialItems = entry.getValue().stream().sorted(Comparator.comparing(FactoryMaterialRemainderItem::getInventoryId)).toList();
-            var remainingConsume = totalConsumeByMaterialId.getOrDefault(materialId, BigDecimal.ZERO);
-            for (var item : materialItems) {
-                var receiveQty = item.getReceiveQty() != null ? item.getReceiveQty() : BigDecimal.ZERO;
-                var consumeQty = remainingConsume.compareTo(BigDecimal.ZERO) > 0
-                    ? (receiveQty.compareTo(remainingConsume) <= 0 ? receiveQty : remainingConsume)
-                    : BigDecimal.ZERO;
-                item.updateConsumeQty(consumeQty);
-                remainingConsume = remainingConsume.subtract(consumeQty);
-            }
-        }
+        return totalConsumeByMaterialId;
+    }
 
-        remain.resetItems(items);
+    /**
+     * 将消耗量分配到指定物料的所有项目上
+     */
+    private void allocateConsumptionToItems(List<FactoryMaterialRemainderItem> materialItems, BigDecimal totalConsume) {
+        var remainingConsume = totalConsume;
+
+        for (var item : materialItems) {
+            var receiveQty = Optional.ofNullable(item.getReceiveQty()).orElse(BigDecimal.ZERO);
+            var consumeQty = remainingConsume.compareTo(BigDecimal.ZERO) > 0
+                ? (receiveQty.compareTo(remainingConsume) <= 0 ? receiveQty : remainingConsume)
+                : BigDecimal.ZERO;
+
+            item.updateConsumeQty(consumeQty);
+            remainingConsume = remainingConsume.subtract(consumeQty);
+        }
     }
 }
