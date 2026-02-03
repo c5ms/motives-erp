@@ -48,6 +48,11 @@
               <app-dict-render :dictionary="SysDictionary.BulkShipmentStatus" :value="row.status"/>
             </template>
           </el-table-column>
+          <el-table-column label="核料状态" prop="materialRemainStatus" width="100" align="center">
+            <template #default="{row}">
+              <app-dict-render :dictionary="SysDictionary.BulkShipmentMaterialRemainStatus" :value="row.materialRemainStatus"/>
+            </template>
+          </el-table-column>
           <el-table-column label="备注" prop="remark" min-width="200"/>
           <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>

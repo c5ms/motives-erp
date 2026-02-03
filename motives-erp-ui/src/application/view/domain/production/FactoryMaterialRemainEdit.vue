@@ -34,9 +34,6 @@
       </app-panel>
 
       <app-panel :icon="TableFile" title="核料排产">
-        <template #buttons>
-          <el-button :icon="Add" :loading="isLoading" type="primary" :disabled="!canOperateSchedules" @click="openAddSchedules">添加排产</el-button>
-        </template>
         <el-table :data="remain?.remainders || []" border row-key="id" show-overflow-tooltip>
             <el-table-column label="排产ID" prop="productionScheduleId" width="90"/>
             <el-table-column v-slot="{row}" label="订单编号" width="120">
@@ -58,11 +55,12 @@
             </el-table-column>
             <el-table-column :formatter="formatRemainScheduleDeliveryDate" align="center" label="交期" width="110"/>
             <el-table-column :formatter="formatRemainScheduleQty" align="right" label="排产数量" width="100"/>
-          <el-table-column label="操作" width="90" align="center" fixed="right">
-            <template #default="{row}">
-              <el-button link type="danger" :disabled="!canOperateSchedules" @click="handleRemoveSchedule(row)">删除</el-button>
-            </template>
-          </el-table-column>
+            <el-table-column align="right" label="本次出运数量" width="120">
+              <template #default="{row}">
+                <span v-if="row.shipmentQty != null">{{ utils.formatter.number(row.shipmentQty) }}</span>
+                <span v-else>-</span>
+              </template>
+            </el-table-column>
           </el-table>
       </app-panel>
 
@@ -131,75 +129,18 @@
         </el-table>
       </app-panel>
     </div>
-    <el-dialog v-model="addDialogVisible" title="选择排产" width="900px" :close-on-click-modal="false" :close-on-press-escape="false">
-      <div class="mb-4 flex justify-between items-center">
-        <el-button type="primary" :icon="Refresh" :loading="addScheduleGrid.isLoading" @click="loadAvailableSchedules">刷新</el-button>
-      </div>
-      <el-table
-        ref="addScheduleTable"
-        row-key="id"
-        border
-        height="280px"
-        :data="addScheduleGrid.rows"
-        show-overflow-tooltip
-        empty-text="暂无可选择的排产"
-        @selection-change="(selection: ProductionScheduleDto[])=>addScheduleGrid.select(selection)"
-        @row-click="handleAvailableScheduleRowClick"
-      >
-        <el-table-column type="selection" width="55" align="center"/>
-        <el-table-column label="排产ID" prop="id" width="90"/>
-        <el-table-column v-slot="{row}" label="订单编号" width="120">
-          <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
-          <span v-else-if="row.bulkOrderId">{{ row.bulkOrderId }}</span>
-          <span v-else>-</span>
-        </el-table-column>
-        <el-table-column v-slot="{row}" label="客户订单号" width="150">
-          <span v-if="row.bulkOrder?.customerOrderNo">
-            {{ row.bulkOrder.customerOrderNo }}{{ row.bulkOrder.customerOrderItemNo ? '-' + row.bulkOrder.customerOrderItemNo : '' }}
-          </span>
-          <span v-else>-</span>
-        </el-table-column>
-        <el-table-column v-slot="{row}" label="合同编号" width="140">
-          <production-contract-link v-if="row.contractId" :contract-id="row.contractId" :contract-no="row.contractNo">
-            {{ row.contractNo || '-' }}
-          </production-contract-link>
-          <span v-else class="text-gray-400">-</span>
-        </el-table-column>
-        <el-table-column :formatter="formatAvailableScheduleDeliveryDate" align="center" label="交期" width="110"/>
-        <el-table-column :formatter="formatAvailableScheduleQty" align="right" label="排产数量" width="100"/>
-        <el-table-column label="核料状态" prop="materialRemainderStatus" width="100" align="center">
-          <template #default="{row}">
-            <app-tag v-if="row.materialRemainderStatus" :type="SysDictionary.ProductionScheduleMaterialRemainderStatus.findEntry(row.materialRemainderStatus)?.type">
-              {{ SysDictionary.ProductionScheduleMaterialRemainderStatus.findLabel(row.materialRemainderStatus) }}
-            </app-tag>
-            <span v-else>-</span>
-          </template>
-        </el-table-column>
-      </el-table>
-      <template #footer>
-        <div class="flex justify-between items-center">
-          <span class="text-gray-600">已选择 {{ addScheduleGrid.selection.length }} 个排产</span>
-          <div class="flex gap-2">
-            <el-button @click="addDialogVisible = false">取消</el-button>
-            <el-button type="primary" :disabled="addScheduleGrid.selection.length === 0" @click="confirmAddSchedules">确定 ({{ addScheduleGrid.selection.length }})</el-button>
-          </div>
-        </div>
-      </template>
-    </el-dialog>
   </app-page>
 </template>
 
 <script setup lang="ts">
-import {computed, ref, useTemplateRef, watch} from "vue";
-import {Add, Back, Check, Delete, Edit, FileText, Refresh, TableFile, Undo} from "@icon-park/vue-next";
+import {computed, ref} from "vue";
+import {Back, Check, Delete, Edit, FileText, TableFile, Undo} from "@icon-park/vue-next";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import AppTag from "@/framework/component/AppTag.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import factoryMaterialRemainApi from "@/application/api/factoryMaterialRemainApi.ts";
 import type FactoryMaterialRemainDto from "@/application/model/dto/FactoryMaterialRemainDto.ts";
-import type ProductionScheduleDto from "@/application/model/dto/ProductionScheduleDto.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
@@ -210,8 +151,6 @@ import type UpdateFactoryMaterialRemainMaterialActualCommand from "@/application
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import ProductionContractLink from "@/application/view/support/link/ProductionContractLink.vue";
 import FactoryMaterialRemainService from "@/application/service/FactoryMaterialRemainService.ts";
-import useDataGrid from "@/framework/util/useDataGrid.ts";
-import {get} from "@vueuse/core";
 
 const props = defineProps<{ id: number }>()
 const emits = defineEmits<{ (e: 'back'): void; (e: 'saved'): void; (e: 'deleted'): void }>()
@@ -221,8 +160,6 @@ const remain = ref<FactoryMaterialRemainDto>()
 
 const formatRemainScheduleDeliveryDate = (row: any) => row?.productionSchedule?.deliveryDate ? utils.formatter.date(row.productionSchedule.deliveryDate) : '-'
 const formatRemainScheduleQty = (row: any) => row?.productionSchedule?.quantity != null ? utils.formatter.number(row.productionSchedule.quantity, {digits: 0}) : '-'
-const formatAvailableScheduleDeliveryDate = (row: any) => row?.deliveryDate ? utils.formatter.date(row.deliveryDate) : '-'
-const formatAvailableScheduleQty = (row: any) => row?.quantity != null ? utils.formatter.number(row.quantity, {digits: 0}) : '-'
 
 const permissions = {
   submit() {
@@ -235,10 +172,6 @@ const permissions = {
     return !!remain.value?.id && FactoryMaterialRemainService.canDelete(remain.value)
   }
 }
-
-const addDialogVisible = ref(false)
-const addScheduleGrid = useDataGrid<ProductionScheduleDto>()
-const addScheduleTable = useTemplateRef<{toggleRowSelection: (row: ProductionScheduleDto) => void}>('addScheduleTable')
 
 type MaterialMergedRow = {
   materialId: number;
@@ -366,67 +299,6 @@ const load = async () => {
   }
 }
 
-const loadAvailableSchedules = async () => {
-  try {
-    addScheduleGrid.startLoading()
-    const rows = await factoryMaterialRemainApi.listAvailableSchedules(props.id)
-    addScheduleGrid.updateRows(rows || [])
-  } finally {
-    addScheduleGrid.finishLoading()
-  }
-}
-
-const openAddSchedules = async () => {
-  if (!canOperateSchedules.value) {
-    Notifier.messageWarning('核料单已提交，不可操作核料计划')
-    return
-  }
-  addDialogVisible.value = true
-}
-
-const handleAvailableScheduleRowClick = (row: ProductionScheduleDto) => {
-  get(addScheduleTable)?.toggleRowSelection(row)
-}
-
-const confirmAddSchedules = async () => {
-  try {
-    const scheduleIds = addScheduleGrid.selection.map(s => s.id!).filter(id => id != null)
-    if (scheduleIds.length === 0) {
-      Notifier.messageWarning('请选择要添加的排产')
-      return
-    }
-    await Notifier.messageConfirm('确认添加所选排产到核料单吗？')
-    isLoading.value = true
-    remain.value = await factoryMaterialRemainApi.addSchedules(props.id, scheduleIds)
-    addDialogVisible.value = false
-    Notifier.messageSuccess('添加成功')
-  } catch (e) {
-    // 错误消息由全局错误处理统一显示
-  } finally {
-    isLoading.value = false
-  }
-}
-
-const handleRemoveSchedule = async (row: any) => {
-  try {
-    if (!row?.productionScheduleId) {
-      return
-    }
-    if (!canOperateSchedules.value) {
-      Notifier.messageWarning('核料单已提交，不可操作核料计划')
-      return
-    }
-    await Notifier.messageConfirm('确认删除该排产吗？删除后将恢复排产为未核料，并重建核料明细。')
-    isLoading.value = true
-    remain.value = await factoryMaterialRemainApi.removeSchedules(props.id, [row.productionScheduleId])
-    Notifier.messageSuccess('删除成功')
-  } catch (e) {
-    // Notifier.messageError((e as Error).message || '删除失败')
-  } finally {
-    isLoading.value = false
-  }
-}
-
 const handleSubmit = async () => {
   try {
     if (!remain.value?.id) {
@@ -528,13 +400,5 @@ const handleSaveChanged = async () => {
 }
 
 load()
-
-watch(() => addDialogVisible.value, (show) => {
-  if (show) {
-    loadAvailableSchedules()
-  } else {
-    addScheduleGrid.clear()
-  }
-})
 </script>
 

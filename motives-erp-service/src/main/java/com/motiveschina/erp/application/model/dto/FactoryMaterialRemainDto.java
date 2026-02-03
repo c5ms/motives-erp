@@ -60,6 +60,12 @@ public class FactoryMaterialRemainDto {
     @Schema(description = "核料明细(按库存)")
     private List<FactoryMaterialRemainderItemDto> items;
 
+    @Schema(description = "关联的大货出运单ID")
+    private Long bulkShipmentId;
+
+    @Schema(description = "关联的大货出运单号", accessMode = Schema.AccessMode.READ_ONLY)
+    private String bulkShipmentNo;
+
     @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime createAt;
 

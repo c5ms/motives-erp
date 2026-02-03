@@ -4,6 +4,7 @@ import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.FactoryMaterialRemainDto;
 import com.motiveschina.erp.application.model.dto.FactoryMaterialRemainderDto;
 import com.motiveschina.erp.application.model.dto.FactoryMaterialRemainderItemDto;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.production.material.FactoryMaterialRemain;
 import com.motiveschina.erp.domain.production.material.FactoryMaterialRemainRepository;
 import lombok.RequiredArgsConstructor;
@@ -36,8 +37,8 @@ public class FactoryMaterialRemainConverter {
         var customerConverter = SpringUtil.getBean(CustomerConverter.class);
         var scheduleConverter = SpringUtil.getBean(ProductionScheduleConverter.class);
         var materialConverter = SpringUtil.getBean(MaterialConverter.class);
-
         var bulkOrderConverter = SpringUtil.getBean(BulkOrderConverter.class);
+        var bulkShipmentRepository = SpringUtil.getBean(BulkShipmentRepository.class);
         var remainderDtos = remain.getRemainders() == null ? Collections.<FactoryMaterialRemainderDto>emptyList()
             : remain.getRemainders().stream().map(r -> FactoryMaterialRemainderDto.builder()
                 .id(r.getId())
@@ -46,6 +47,7 @@ public class FactoryMaterialRemainConverter {
                 .productionSchedule(scheduleConverter.toVo(r.getProductionSchedule() != null ? r.getProductionSchedule().getId() : null).orElse(null))
                 .bulkOrderId(r.getBulkOrderId())
                 .bulkOrder(bulkOrderConverter.toVo(r.getBulkOrderId()).orElse(null))
+                .shipmentQty(r.getShipmentQty())
                 .build()
             ).toList();
 
@@ -66,6 +68,14 @@ public class FactoryMaterialRemainConverter {
                 .build()
             ).toList();
 
+        // 获取关联的大货出运单号
+        String bulkShipmentNo = null;
+        if (remain.getBulkShipmentId() != null) {
+            bulkShipmentNo = bulkShipmentRepository.findById(remain.getBulkShipmentId())
+                .map(s -> s.getNo() != null ? s.getNo().toString() : null)
+                .orElse(null);
+        }
+
         return FactoryMaterialRemainDto.builder()
             .id(remain.getId())
             .version(remain.getVersion())
@@ -78,6 +88,8 @@ public class FactoryMaterialRemainConverter {
             .status(remain.getStatus())
             .remainders(remainderDtos)
             .items(itemDtos)
+            .bulkShipmentId(remain.getBulkShipmentId())
+            .bulkShipmentNo(bulkShipmentNo)
             .createAt(remain.getCreateAt())
             .updateAt(remain.getUpdateAt())
             .build();

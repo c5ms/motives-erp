@@ -16,6 +16,7 @@ public class FactoryMaterialRemainFilter implements DomainFilter<FactoryMaterial
     private Long customerId;
     private String styleNo;
     private FactoryMaterialRemainStatus status;
+    private Long bulkShipmentId;
 
     @Override
     public Specification<FactoryMaterialRemain> toSpec() {
@@ -24,6 +25,7 @@ public class FactoryMaterialRemainFilter implements DomainFilter<FactoryMaterial
             .and(Objects.nonNull(customerId), (root, query, builder) -> builder.equal(root.get(FactoryMaterialRemain.Fields.customer).get("id"), customerId))
             .and(styleNo != null && !styleNo.isBlank(), (root, query, builder) -> builder.like(root.get(FactoryMaterialRemain.Fields.styleNo), "%" + styleNo.trim() + "%"))
             .and(Objects.nonNull(status), (root, query, builder) -> builder.equal(root.get(FactoryMaterialRemain.Fields.status), status))
+            .and(Objects.nonNull(bulkShipmentId), (root, query, builder) -> builder.equal(root.get(FactoryMaterialRemain.Fields.bulkShipmentId), bulkShipmentId))
             .getSpec();
     }
 }

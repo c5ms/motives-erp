@@ -8,5 +8,7 @@ export default interface FactoryMaterialRemainderDto {
   productionSchedule?: ProductionScheduleVo;
   bulkOrderId?: number;
   bulkOrder?: BulkOrderVo;
+  /** 本次出运数量（来源于大货出运明细） */
+  shipmentQty?: number;
   status?: string;
 }

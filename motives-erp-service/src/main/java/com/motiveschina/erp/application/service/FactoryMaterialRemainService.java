@@ -1,22 +1,20 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.model.command.UpdateFactoryMaterialRemainMaterialActualCommand;
 import com.motiveschina.erp.application.model.dto.FactoryMaterialRemainDto;
 import com.motiveschina.erp.application.model.query.FactoryMaterialRemainQuery;
-import com.motiveschina.erp.domain.common.partner.CustomerRepository;
-import com.motiveschina.erp.domain.common.partner.FactoryRepository;
-import com.motiveschina.erp.domain.inventory.InventoryRepository;
-import com.motiveschina.erp.domain.inventory.InventoryStatus;
+import com.motiveschina.erp.application.service.manager.BulkManager;
+import com.motiveschina.erp.application.service.manager.InventoryManager;
+import com.motiveschina.erp.application.service.support.FactoryMaterialRemainItemRebuilder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderFilter;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.common.partner.CustomerRepository;
+import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.production.material.*;
-import com.motiveschina.erp.domain.production.schedule.ProductionScheduleMaterialRemainStatus;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleMaterialRemainStatus;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
-import com.motiveschina.erp.domain.material.request.MaterialRequest;
-import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
-import com.motiveschina.erp.application.model.command.UpdateFactoryMaterialRemainMaterialActualCommand;
-import com.motiveschina.erp.application.service.manager.InventoryManager;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
@@ -37,10 +35,10 @@ public class FactoryMaterialRemainService {
     private final FactoryRepository factoryRepository;
     private final CustomerRepository customerRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
-    private final InventoryRepository inventoryRepository;
-    private final MaterialRequestRepository materialRequestRepository;
     private final BulkOrderRepository bulkOrderRepository;
+    private final FactoryMaterialRemainItemRebuilder factoryMaterialRemainItemRebuilder;
     private final InventoryManager inventoryManager;
+    private final BulkManager bulkManager;
 
     @Transactional(rollbackFor = Exception.class)
     public FactoryMaterialRemain create(FactoryMaterialRemainDto dto) {
@@ -197,7 +195,10 @@ public class FactoryMaterialRemainService {
         });
         productionScheduleRepository.saveAll(updateSchedules);
         inventoryManager.forwardFactoryMaterial(remain);
-        return factoryMaterialRemainRepository.save(remain);
+        var savedRemain = factoryMaterialRemainRepository.save(remain);
+        // 检查关联的出运单是否所有核料单都已提交
+        bulkManager.updateBulkShipmentMaterialRemainStatus(savedRemain.getBulkShipmentId());
+        return savedRemain;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -212,7 +213,9 @@ public class FactoryMaterialRemainService {
             updateSchedules.add(schedule);
         });
         productionScheduleRepository.saveAll(updateSchedules);
-        return factoryMaterialRemainRepository.save(remain);
+        var savedRemain = factoryMaterialRemainRepository.save(remain);
+        bulkManager.onMaterialRemainRevoked(savedRemain.getBulkShipmentId());
+        return savedRemain;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -228,83 +231,11 @@ public class FactoryMaterialRemainService {
             productionScheduleRepository.saveAll(schedules);
         }
         factoryMaterialRemainRepository.delete(remain);
+        bulkManager.onMaterialRemainDeleted(remain.getBulkShipmentId());
     }
 
     private void rebuildItems(FactoryMaterialRemain remain) {
-        var existingByInventoryId = CollectionUtils.emptyIfNull(remain.getItems()).stream()
-            .filter(i -> i.getInventoryId() != null)
-            .collect(java.util.stream.Collectors.toMap(FactoryMaterialRemainderItem::getInventoryId, i -> i, (a, b) -> a));
-
-        var schedules = CollectionUtils.emptyIfNull(remain.getRemainders()).stream()
-            .map(FactoryMaterialRemainder::getProductionSchedule)
-            .filter(Objects::nonNull)
-            .toList();
-        if (schedules.isEmpty()) {
-            remain.resetItems(Collections.emptyList());
-            return;
-        }
-
-        var inventories = new ArrayList<com.motiveschina.erp.domain.inventory.Inventory>();
-        for (var schedule : schedules) {
-            inventories.addAll(inventoryRepository.findBulkMaterial(schedule.getBulkOrderId(), remain.getFactory().getId(), InventoryStatus.NORMAL));
-        }
-        if (inventories.isEmpty()) {
-            remain.resetItems(Collections.emptyList());
-            return;
-        }
-
-        var itemMap = new HashMap<Long, FactoryMaterialRemainderItem>();
-        for (var inv : inventories) {
-            if (inv == null || inv.getId() == null || inv.getUnit() == null || inv.getUnit().getMaterial() == null) {
-                continue;
-            }
-            var existed = existingByInventoryId.get(inv.getId());
-            if (existed != null) {
-                existed.updateReceiveQty(inv.getQuantity().getTotalQty());
-                itemMap.put(inv.getId(), existed);
-                continue;
-            }
-            itemMap.put(inv.getId(), FactoryMaterialRemainderItem.create(remain, inv));
-        }
-
-        var items = itemMap.values().stream().sorted(Comparator.comparing(FactoryMaterialRemainderItem::getInventoryId)).toList();
-
-        var totalConsumeByMaterialId = new HashMap<Long, BigDecimal>();
-        for (var schedule : schedules) {
-            var qty = BigDecimal.valueOf(schedule.getQuantity() != null ? schedule.getQuantity() : 0);
-            var plans = materialRequestRepository.findByBulkOrderId(schedule.getBulkOrderId());
-            if (plans == null || plans.isEmpty()) {
-                continue;
-            }
-            for (MaterialRequest plan : plans) {
-                if (plan.getMaterial() == null || plan.getMaterial().getId() == null) {
-                    continue;
-                }
-                var materialId = plan.getMaterial().getId();
-                var consumption = plan.getItems() != null && !plan.getItems().isEmpty() && plan.getItems().get(0).getMaterialConsumption() != null
-                    ? plan.getItems().get(0).getMaterialConsumption()
-                    : BigDecimal.ZERO;
-                var consume = qty.multiply(consumption);
-                totalConsumeByMaterialId.merge(materialId, consume, BigDecimal::add);
-            }
-        }
-
-        var itemsByMaterialId = items.stream().collect(Collectors.groupingBy(i -> i.getMaterial().getId()));
-        for (var entry : itemsByMaterialId.entrySet()) {
-            var materialId = entry.getKey();
-            var materialItems = entry.getValue().stream().sorted(Comparator.comparing(FactoryMaterialRemainderItem::getInventoryId)).toList();
-            var remainingConsume = totalConsumeByMaterialId.getOrDefault(materialId, BigDecimal.ZERO);
-            for (var item : materialItems) {
-                var receiveQty = item.getReceiveQty() != null ? item.getReceiveQty() : BigDecimal.ZERO;
-                var consumeQty = remainingConsume.compareTo(BigDecimal.ZERO) > 0
-                    ? (receiveQty.compareTo(remainingConsume) <= 0 ? receiveQty : remainingConsume)
-                    : BigDecimal.ZERO;
-                item.updateConsumeQty(consumeQty);
-                remainingConsume = remainingConsume.subtract(consumeQty);
-            }
-        }
-
-        remain.resetItems(items);
+        factoryMaterialRemainItemRebuilder.rebuildItems(remain);
     }
 
     private void applyMaterialActual(FactoryMaterialRemain remain, UpdateFactoryMaterialRemainMaterialActualCommand command) {

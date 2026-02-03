@@ -66,6 +66,7 @@ export default interface BulkShipmentDto {
   remark?: string;
 
   status?: string;
+  materialRemainStatus?: string;
 
   items?: BulkShipmentItemDto[];
 

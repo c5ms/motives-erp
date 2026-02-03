@@ -26,4 +26,16 @@ public class FactoryMaterialRemainder extends AbstractDomainRoot {
     @Column(name = "bulk_order_id")
     private Long bulkOrderId;
 
+    /**
+     * 出运数量（用于计算理论消耗数量，来源于大货出运明细）
+     */
+    @Column(name = "shipment_qty")
+    private Integer shipmentQty;
+
+    /**
+     * 大货出运单明细ID
+     */
+    @Column(name = "bulk_shipment_item_id")
+    private Long bulkShipmentItemId;
+
 }
