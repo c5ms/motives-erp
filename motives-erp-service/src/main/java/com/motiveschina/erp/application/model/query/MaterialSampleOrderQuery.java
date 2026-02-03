@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.query;
 
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
-import com.motiveschina.erp.domain.material.develop.MaterialDevOrderStatus;
+import com.motiveschina.erp.domain.material.develop.MaterialSampleOrderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -9,7 +9,7 @@ import java.util.List;
 
 @Data
 @Schema(description = "物料开发单查询条件")
-public class MaterialDevOrderQuery {
+public class MaterialSampleOrderQuery {
 
     @Schema(description = "客户ID")
     private Long customerId;
@@ -18,8 +18,8 @@ public class MaterialDevOrderQuery {
     private MaterialCategory category;
 
     @Schema(description = "状态")
-    private MaterialDevOrderStatus status;
+    private MaterialSampleOrderStatus status;
 
     @Schema(description = "状态列表（多选）")
-    private List<MaterialDevOrderStatus> statusIn;
+    private List<MaterialSampleOrderStatus> statusIn;
 }

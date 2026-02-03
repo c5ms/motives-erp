@@ -17,7 +17,7 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 @Schema(description = "物料开发单明细")
-public class MaterialDevOrderItemDto {
+public class MaterialSampleOrderItemDto {
 
     @Schema(description = "ID")
     private Long id;

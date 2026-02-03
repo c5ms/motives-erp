@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
-import com.motiveschina.erp.domain.material.develop.MaterialDevOrderStatus;
+import com.motiveschina.erp.domain.material.develop.MaterialSampleOrderStatus;
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -21,7 +21,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Schema(description = "物料开发单")
-public class MaterialDevOrderDto {
+public class MaterialSampleOrderDto {
 
     @Schema(description = "ID")
     private Long id;
@@ -69,7 +69,7 @@ public class MaterialDevOrderDto {
     private String devRemark;
 
     @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialDevOrderStatus status;
+    private MaterialSampleOrderStatus status;
 
     @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime createAt;
@@ -79,5 +79,5 @@ public class MaterialDevOrderDto {
 
     @Valid
     @Schema(description = "明细列表")
-    private List<MaterialDevOrderItemDto> items;
+    private List<MaterialSampleOrderItemDto> items;
 }

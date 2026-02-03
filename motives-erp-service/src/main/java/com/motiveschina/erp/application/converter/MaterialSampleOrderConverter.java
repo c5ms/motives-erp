@@ -1,10 +1,10 @@
 package com.motiveschina.erp.application.converter;
 
-import com.motiveschina.erp.application.model.dto.MaterialDevOrderDto;
-import com.motiveschina.erp.application.model.dto.MaterialDevOrderItemDto;
-import com.motiveschina.erp.domain.material.develop.MaterialDevOrder;
-import com.motiveschina.erp.domain.material.develop.MaterialDevOrderItem;
-import com.motiveschina.erp.domain.material.develop.MaterialDevOrderRepository;
+import com.motiveschina.erp.application.model.dto.MaterialSampleOrderDto;
+import com.motiveschina.erp.application.model.dto.MaterialSampleOrderItemDto;
+import com.motiveschina.erp.domain.material.develop.MaterialSampleOrder;
+import com.motiveschina.erp.domain.material.develop.MaterialSampleOrderItem;
+import com.motiveschina.erp.domain.material.develop.MaterialSampleOrderRepository;
 import com.motiveschina.erp.domain.shared.no.No;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -18,28 +18,28 @@ import java.util.stream.Collectors;
 @Component
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class MaterialDevOrderConverter {
+public class MaterialSampleOrderConverter {
 
-    private final MaterialDevOrderRepository materialDevOrderRepository;
+    private final MaterialSampleOrderRepository materialSampleOrderRepository;
     private final CustomerConverter customerConverter;
     private final SupplierConverter supplierConverter;
 
-    public Optional<MaterialDevOrderDto> toDto(Long id) {
+    public Optional<MaterialSampleOrderDto> toDto(Long id) {
         if (id == null) {
             return Optional.empty();
         }
-        return materialDevOrderRepository.findByIdWithItems(id).map(this::toDto);
+        return materialSampleOrderRepository.findByIdWithItems(id).map(this::toDto);
     }
 
-    public Optional<MaterialDevOrderDto> toDtoByNo(No no) {
-        return materialDevOrderRepository.findByNo(no).map(this::toDto);
+    public Optional<MaterialSampleOrderDto> toDtoByNo(No no) {
+        return materialSampleOrderRepository.findByNo(no).map(this::toDto);
     }
 
-    public MaterialDevOrderDto toDto(MaterialDevOrder order) {
+    public MaterialSampleOrderDto toDto(MaterialSampleOrder order) {
         if (order == null) {
             return null;
         }
-        var dto = MaterialDevOrderDto.builder()
+        var dto = MaterialSampleOrderDto.builder()
             .id(order.getId())
             .version(order.getVersion())
             .no(order.getNo())
@@ -63,11 +63,11 @@ public class MaterialDevOrderConverter {
         return dto;
     }
 
-    public MaterialDevOrderDto toSimpleDto(MaterialDevOrder order) {
+    public MaterialSampleOrderDto toSimpleDto(MaterialSampleOrder order) {
         if (order == null) {
             return null;
         }
-        return MaterialDevOrderDto.builder()
+        return MaterialSampleOrderDto.builder()
             .id(order.getId())
             .version(order.getVersion())
             .no(order.getNo())
@@ -89,18 +89,18 @@ public class MaterialDevOrderConverter {
             .build();
     }
 
-    private List<MaterialDevOrderItemDto> toItemDtos(List<MaterialDevOrderItem> items) {
+    private List<MaterialSampleOrderItemDto> toItemDtos(List<MaterialSampleOrderItem> items) {
         if (items == null || items.isEmpty()) {
             return Collections.emptyList();
         }
         return items.stream().map(this::toItemDto).collect(Collectors.toList());
     }
 
-    public MaterialDevOrderItemDto toItemDto(MaterialDevOrderItem item) {
+    public MaterialSampleOrderItemDto toItemDto(MaterialSampleOrderItem item) {
         if (item == null) {
             return null;
         }
-        return MaterialDevOrderItemDto.builder()
+        return MaterialSampleOrderItemDto.builder()
             .id(item.getId())
             .devRequirement(item.getDevRequirement())
             .color(item.getColor())
