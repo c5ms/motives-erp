@@ -208,7 +208,7 @@ public class BulkShipmentService {
         var productionSchedules = productionScheduleRepository.findAllInBulkOrdersWithDetails(bulkOrderIds);
         var result = productionSchedules.stream()
             .filter(schedule -> schedule != null && schedule.getId() != null)
-            .filter(ProductionSchedule::isCompleted)
+            .filter(schedule -> !schedule.isCompleted())
             .filter(schedule -> schedule.getCustomer() != null && Objects.equals(schedule.getCustomer().getId(), shipment.getCustomer().getId()))
             .filter(schedule -> !existingScheduleIds.contains(schedule.getId()))
             .collect(Collectors.toList());
