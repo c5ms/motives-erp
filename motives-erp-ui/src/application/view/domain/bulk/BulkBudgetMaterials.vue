@@ -89,7 +89,7 @@
         <rich-cell-editor v-model="row.item.purchaseCurrency"
                           :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)"
                           type="select"
-                          :options="[{label: '美元', value: 'USD'}, {label: '人民币', value: 'CNY'}]"
+                          :options="BizDictionary.Currency.entries"
                           @change="markChanged(row)"/>
       </el-table-column>
       <el-table-column v-slot="{row}" label="去税金额（人民币）" width="120">
@@ -131,6 +131,7 @@ import BulkBudgetService from "@/application/service/BulkBudgetService.ts";
 import MaterialCategory from "@/application/model/enums/MaterialCategory.ts";
 import XEUtils from "xe-utils";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
+import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 
 const props = defineProps<{
   budget: BulkBudgetDto

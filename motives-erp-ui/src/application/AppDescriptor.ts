@@ -40,8 +40,7 @@ import BulkShipmentMgr from "@/application/view/manager/BulkShipmentMgr.vue";
 import MaterialReceiptMgr from "@/application/view/manager/MaterialReceiptMgr.vue";
 import MaterialSearch from "@/application/view/manager/MaterialSearch.vue";
 import MaterialTypeMgr from "@/application/view/manager/MaterialTypeMgr.vue";
-import MaterialDevApplyMgr from "@/application/view/manager/MaterialDevApplyMgr.vue";
-import MaterialDevRequestMgr from "@/application/view/manager/MaterialDevRequestMgr.vue";
+import MaterialDevOrderMgr from "@/application/view/manager/MaterialDevOrderMgr.vue";
 import MaterialPriceMgr from "@/application/view/manager/MaterialPriceMgr.vue";
 import TechnicManualMgr from "@/application/view/manager/TechnicManualMgr.vue";
 import BulkBomEdit from "@/application/view/domain/bulk/BulkBomEdit.vue";
@@ -78,8 +77,7 @@ export default createApplication({
         {label: "物料分类", name: SystemPages.material_type_mgr, path: "/MaterialTypeMgr", component: MaterialTypeMgr},
         {label: "物料档案", name: SystemPages.material_mgr, path: "/MaterialMgr", component: MaterialMgr},
         {label: "物料价格", name: SystemPages.material_price_mgr, path: "/MaterialPriceMgr", component: MaterialPriceMgr},
-        {label: "开发申请", name: SystemPages.material_dev_apply_mgr, path: "/MaterialDevApplyMgr", component: MaterialDevApplyMgr},
-        {label: "开发办理", name: SystemPages.material_dev_request_mgr, path: "/MaterialDevRequestMgr", component: MaterialDevRequestMgr},
+        {label: "物料开发", name: SystemPages.material_dev_order_mgr, path: "/MaterialDevOrderMgr", component: MaterialDevOrderMgr},
       ]
     },
     {

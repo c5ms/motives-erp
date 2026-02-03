@@ -4,7 +4,7 @@
 
       <template #form>
         <app-grid-params-field label="客户">
-          <customer-select v-model="budgetGridQuery.query.customerId" clearable placeholder="全部"/>
+          <customer-select-v2 v-model="budgetGridQuery.query.customerId" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="款号">
           <el-input v-model.trim="budgetGridQuery.query.styleNo" clearable placeholder="请输入款号"/>
@@ -64,7 +64,7 @@
       <el-form ref="BudgetCreateForm" :model="budgetCreator.data" label-width="8em" @submit.prevent>
         <div class="grid grid-cols-2 p-4 pr-8">
           <el-form-item :rules="[{required:true,message:'请选择客户'}]" label="客户" prop="customerId">
-            <customer-select v-model="budgetCreator.data.customerId" :disabled="budgetCreator.isEdit" placeholder="请选择客户"/>
+            <customer-select-v2 v-model="budgetCreator.data.customerId" :disabled="budgetCreator.isEdit" placeholder="请选择客户"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'请输入款号'}]" label="款号" prop="styleNo">
             <el-input v-model.trim="budgetCreator.data.styleNo" :disabled="budgetCreator.isEdit" clearable maxlength="50" placeholder="请输入款号"/>
@@ -122,6 +122,7 @@ import {get} from "@vueuse/core";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import BulkBudgetService from "@/application/service/BulkBudgetService.ts";
 import {SystemFormats} from "@/application/common/const.ts";
+import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
 const budgetGrid = useDataGrid<BulkBudgetDto>();
 const budgetGridQuery = useDataGridParams<BulkBudgetQuery>()

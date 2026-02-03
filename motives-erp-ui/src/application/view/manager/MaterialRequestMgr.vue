@@ -4,7 +4,7 @@
 
       <template #form>
         <app-grid-params-field label="客户">
-          <customer-select v-model="materialPlanGridParams.query.customerId" clearable placeholder="全部"/>
+          <customer-select-v2 v-model="materialPlanGridParams.query.customerId" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="款号">
           <el-input v-model.trim="materialPlanGridParams.query.styleNo" clearable placeholder="请输入款号"/>
@@ -130,6 +130,7 @@ import {ref} from "vue";
 import XEUtils from "xe-utils/ctor";
 import utils from "@/framework/util/Utils.ts";
 import MaterialTransferEditor from "@/application/view/domain/material/MaterialTransferEditor.vue";
+import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
 const materialPlanGrid = useDataGrid<MaterialRequestDto>();
 const materialPlanGridParams = useDataGridParams<MaterialRequestQuery>({});

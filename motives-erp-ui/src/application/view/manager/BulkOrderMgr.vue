@@ -1,13 +1,12 @@
 <template>
-  <app-page v-show="!id">
-    <app-grid-view :grid="bulkOrderGrid" pagination query-form-label-width="5em" show-query-form @query="queryBulkOrder">
+    <app-grid-view v-show="!id" :grid="bulkOrderGrid" pagination query-form-label-width="5em" show-query-form @query="queryBulkOrder">
 
       <template #form>
         <app-grid-params-field label="订单编号">
           <el-input v-model="bulkOrderGridParams.query.no" clearable placeholder="请输入订单编号"/>
         </app-grid-params-field>
         <app-grid-params-field label="客户">
-          <customer-select v-model="bulkOrderGridParams.query.customerId" clearable placeholder="全部"/>
+          <customer-select-v2 v-model="bulkOrderGridParams.query.customerId" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="款号">
           <el-input v-model="bulkOrderGridParams.query.styleNo" clearable placeholder="请输入款号"/>
@@ -85,14 +84,13 @@
         </el-table>
       </template>
     </app-grid-view>
-  </app-page>
 
   <app-editor-window :editor="bulkOrderCreator" height="560px" title="创建销售订单" width="1000px">
     <app-editor-view :editor="bulkOrderCreator" show-logs @save="saveBulkOrder">
       <el-form ref="bulkOrderCreateForm" :model="bulkOrderCreator.data" label-width="10em" @submit.prevent>
         <div class="grid grid-cols-2 p-8 pr-12">
           <el-form-item :rules="[{required: true, message: '客户必填'}]" label="客户名称" prop="customerId">
-            <customer-select v-model="bulkOrderCreator.data.customerId"/>
+            <customer-select-v2 v-model="bulkOrderCreator.data.customerId"/>
           </el-form-item>
           <el-form-item :rules="[{required: true, message: '款号必填'}]" label="订单款号" prop="styleNo">
             <el-input v-model.trim="bulkOrderCreator.data.styleNo" clearable maxlength="50" placeholder="请输入款号"/>
@@ -169,6 +167,7 @@ import {SystemFormats} from "@/application/common/const.ts";
 import utils from "@/framework/util/Utils.ts";
 import Utils from "@/framework/util/Utils.ts";
 import BulkBomLink from "@/application/view/support/link/BulkBomLink.vue";
+import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
 const bulkOrderCreateForm = useTemplateRef<FormInstance>("bulkOrderCreateForm");
 const bulkOrderCreator = useDataEditor<BulkOrderDto>();

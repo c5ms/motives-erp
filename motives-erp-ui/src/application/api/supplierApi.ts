@@ -32,9 +32,10 @@ const supplierApi = {
     return http.post<SupplierDto>(`supplier.submit?id=${id}`)
   },
 
-  list(params: SupplierQuery) {
-    return http.get<SupplierDto[]>('supplier.list', params)
-  }
+  search(keyword: string) {
+    return http.get<PageResult<SupplierDto>>('supplier.search', { keyword: keyword || '' })
+  },
+
 };
 
 export default supplierApi;

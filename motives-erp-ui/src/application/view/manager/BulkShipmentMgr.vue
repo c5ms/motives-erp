@@ -7,7 +7,7 @@
           <el-input v-model.trim="shipmentGridParams.query.no" clearable placeholder="请输入出运单号"/>
         </app-grid-params-field>
         <app-grid-params-field label="客户">
-          <customer-select v-model="shipmentGridParams.query.customerId" clearable placeholder="全部"/>
+          <customer-select-v2 v-model="shipmentGridParams.query.customerId" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="发票号">
           <el-input v-model.trim="shipmentGridParams.query.invoiceNo" clearable placeholder="请输入发票号"/>
@@ -67,7 +67,7 @@
       <el-form ref="ShipmentCreateForm" :model="shipmentCreator.data" label-width="7em" @submit.prevent>
         <div class="grid grid-cols-2 gap-x-4 p-4 pr-8">
           <el-form-item :rules="[{required:true,message:'客户必填'}]" label="客户" prop="customerId">
-            <customer-select v-model="shipmentCreator.data.customerId" :disabled="shipmentCreator.isEdit" placeholder="请选择客户"/>
+            <customer-select-v2 v-model="shipmentCreator.data.customerId" :disabled="shipmentCreator.isEdit" placeholder="请选择客户"/>
           </el-form-item>
           <el-form-item label="发票号" prop="invoiceNo">
             <el-input v-model.trim="shipmentCreator.data.invoiceNo" :disabled="shipmentCreator.isEdit" clearable maxlength="100"/>
@@ -111,6 +111,7 @@ import {get} from "@vueuse/core";
 import {SystemFormats} from "@/application/common/const.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
 const shipmentGrid = useDataGrid<BulkShipmentDto>();
 const shipmentGridParams = useDataGridParams<BulkShipmentQuery>({})

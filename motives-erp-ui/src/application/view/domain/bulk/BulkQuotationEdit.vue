@@ -23,7 +23,7 @@
           <el-form ref="quotationForm" :model="quotationDetail.data" class="px-4" label-width="10em">
             <div class="grid grid-cols-4 ">
               <el-form-item :rules="[{required:true,message:'客户名称必填'}]" label="客户名称" prop="customerId">
-                <customer-select v-if="quotationDetail.isEditing" v-model="quotationDetail.data.customerId"/>
+                <customer-select-v2 v-if="quotationDetail.isEditing" v-model="quotationDetail.data.customerId"/>
                 <span v-if="!quotationDetail.isEditing">{{ quotationDetail.data.customerName || '-' }}</span>
               </el-form-item>
               <el-form-item label="报价轮数" prop="quotationRound">
@@ -72,6 +72,7 @@ import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
+import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
 const props = defineProps<{
   id: number;

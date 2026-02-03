@@ -4,10 +4,10 @@
 
       <template #form>
         <app-grid-params-field label="工厂">
-          <factory-select v-model="remainGridParams.query.factoryId" clearable placeholder="全部"/>
+          <factory-select-v2 v-model="remainGridParams.query.factoryId" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="客户">
-          <customer-select v-model="remainGridParams.query.customerId" clearable placeholder="全部"/>
+          <customer-select-v2 v-model="remainGridParams.query.customerId" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="款号">
           <el-input v-model.trim="remainGridParams.query.styleNo" clearable placeholder="请输入款号"/>
@@ -43,10 +43,10 @@
       <el-form ref="remainCreatorFormRef" :model="remainCreator.data" label-width="8em" @submit.prevent>
         <div class="grid grid-cols-2 p-4 pr-8">
           <el-form-item :rules="[{required:true,message:'请选择工厂'}]" label="工厂" prop="factoryId">
-            <factory-select v-model="remainCreator.data.factoryId" placeholder="请选择工厂"/>
+            <factory-select-v2 v-model="remainCreator.data.factoryId" placeholder="请选择工厂"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'请选择客户'}]" label="客户" prop="customerId">
-            <customer-select v-model="remainCreator.data.customerId" placeholder="请选择客户"/>
+            <customer-select-v2 v-model="remainCreator.data.customerId" placeholder="请选择客户"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'请输入款号'}]" class="col-span-2" label="款号" prop="styleNo">
             <el-input v-model.trim="remainCreator.data.styleNo" clearable maxlength="50" placeholder="请输入款号"/>
@@ -89,6 +89,8 @@ import AppEditorView from "@/framework/component/AppEditorView.vue";
 import FactoryMaterialRemainEdit from "@/application/view/domain/production/FactoryMaterialRemainEdit.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import type {FormInstance} from "element-plus";
+import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
+import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
 const remainGrid = useDataGrid<FactoryMaterialRemainDto>();
 const remainGridParams = useDataGridParams<FactoryMaterialRemainQuery>({})

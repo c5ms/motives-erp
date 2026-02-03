@@ -51,6 +51,13 @@ public class CustomerController {
             .map(customerConverter::toDto);
     }
 
+    @Operation(summary = "搜索")
+    @GetMapping("customer.search")
+    public PageResult<CustomerDto> search(@ParameterObject String keyword) {
+        var result = customerService.search(keyword, Pageable.ofSize(20));
+        return PageResult.of(result.getContent(), result.getTotalElements()).map(customerConverter::toDto);
+    }
+
     @Operation(summary = "列表查询")
     @GetMapping("customer.list")
     public List<CustomerDto> list(@ParameterObject CustomerQuery query,

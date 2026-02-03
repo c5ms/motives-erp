@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Objects;
 
 @Entity
-@Table(name = "material_plan")
+@Table(name = "material_request")
 @Getter
 @Setter(AccessLevel.PROTECTED)
 @FieldNameConstants

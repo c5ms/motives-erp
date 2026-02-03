@@ -19,7 +19,7 @@ const emits = defineEmits<{
 
 interface SelectOption {
   label: string;
-  value: string | number;
+  code: string | number;
 }
 
 const props = withDefaults(
@@ -93,7 +93,7 @@ const showInput = computed(() => {
 const formattedDisplay = computed(() => {
   const value = props.display || props.modelValue
   if (props.type === 'select' && props.options.length > 0) {
-    const option = props.options.find(opt => opt.value === value)
+    const option = props.options.find(opt => opt.code === value)
     return option ? option.label : value
   }
   if (props.type === 'number' && props.precision !== undefined && value !== null && value !== undefined && value !== '') {
@@ -134,7 +134,7 @@ const formattedDisplay = computed(() => {
                 :value="props.modelValue != null ? String(props.modelValue) : ''"
                 class="app-inline-editor bg-yellow-50 focus:bg-yellow-200 border border-gray-200 outline-0  px-1 w-full h-full rounded"
                 @change="handleSelectChange">
-          <option v-for="option in props.options" :key="String(option.value)" :value="String(option.value)">
+          <option v-for="option in props.options" :key="String(option.code)" :value="String(option.code)">
             {{ option.label }}
           </option>
         </select>

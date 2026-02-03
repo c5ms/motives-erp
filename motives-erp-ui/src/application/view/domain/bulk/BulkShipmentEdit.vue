@@ -26,7 +26,7 @@
                   <span>{{ shipmentDetail.data.no || '-' }}</span>
                 </el-form-item>
                 <el-form-item :rules="[{required:true,message:'客户必填'}]" label="客户" prop="customerId">
-                  <customer-select v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.customerId" :disabled="true" placeholder="请选择客户"/>
+                  <customer-select-v2 v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.customerId" :disabled="true" placeholder="请选择客户"/>
                   <span v-else>{{ shipmentDetail.data.customer?.shortName || '-' }}</span>
                 </el-form-item>
                 <el-form-item label="发票号" prop="invoiceNo">
@@ -480,6 +480,7 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import {SystemFormats} from "@/application/common/const.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import BulkShipmentStatus from "@/application/model/enums/BulkShipmentStatus.ts";
+import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
 const props = defineProps<{
   id: number;

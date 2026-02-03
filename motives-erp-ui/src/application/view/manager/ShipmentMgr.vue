@@ -9,7 +9,7 @@
           <el-input-number v-model="shipmentGridParams.query.bulkOrderId" :controls="false" clearable placeholder="大货订单ID"/>
         </app-grid-params-field>
         <app-grid-params-field label="加工厂">
-          <factory-select v-model="shipmentGridParams.query.factoryId" clearable placeholder="全部"/>
+          <factory-select-v2 v-model="shipmentGridParams.query.factoryId" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="状态">
           <app-dict-select v-model="shipmentGridParams.query.status" :dictionary="SysDictionary.ShipmentStatus" clearable placeholder="全部"/>
@@ -92,7 +92,7 @@
                     <el-input-number v-model="shipmentEditor.data.bulkOrderId" :controls="false" :min="1" placeholder="大货订单ID" />
                   </el-form-item>
                   <el-form-item :rules="[{required:true,message:'加工厂必填'}]" label="加工厂" prop="factoryId">
-                    <factory-select v-model="shipmentEditor.data.factoryId" clearable placeholder="请选择加工厂"/>
+                    <factory-select-v2 v-model="shipmentEditor.data.factoryId" clearable placeholder="请选择加工厂"/>
                   </el-form-item>
                   <el-form-item label="生产排产ID" prop="productionScheduleId">
                     <el-input-number v-model="shipmentEditor.data.productionScheduleId" :controls="false" :min="1" placeholder="生产排产ID" />
@@ -150,6 +150,7 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import FactorySelect from "@/application/view/support/select/FactorySelect.vue";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
+import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 
 const shipmentForm = useTemplateRef<FormInstance>('shipmentForm')
 const shipmentEditor = useDataEditor<ShipmentDto>();

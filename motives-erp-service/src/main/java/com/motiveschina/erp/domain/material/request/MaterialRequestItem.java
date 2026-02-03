@@ -14,7 +14,7 @@ import lombok.experimental.FieldNameConstants;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "material_plan_item")
+@Table(name = "material_request_item")
 @Getter
 @Setter(AccessLevel.PROTECTED)
 @FieldNameConstants

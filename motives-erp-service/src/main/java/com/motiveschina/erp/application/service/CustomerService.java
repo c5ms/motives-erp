@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.dto.CustomerDto;
 import com.motiveschina.erp.application.model.query.CustomerQuery;
 import com.motiveschina.erp.domain.common.partner.*;
+import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -99,6 +100,17 @@ public class CustomerService {
             .status(query.getStatus())
             .build();
         return customerRepository.query(filter, sort);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Customer> search(String keyword, Pageable pageable) {
+        Specifications<Customer> spec = Specifications.query(Customer.class)
+            .and((root, query, criteriaBuilder) -> criteriaBuilder.or(
+                criteriaBuilder.like(root.get(Customer.Fields.name), "%" + keyword + "%"),
+                criteriaBuilder.like(root.get(Customer.Fields.shortName), "%" + keyword + "%"),
+                criteriaBuilder.like(root.get(Customer.Fields.code), "%" + keyword + "%")
+            ));
+        return customerRepository.findAll(spec.getSpec(), pageable);
     }
 
     @Transactional(rollbackFor = Exception.class)

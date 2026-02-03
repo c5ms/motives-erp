@@ -7,7 +7,7 @@
           <supplier-select-v2 v-model="contractGridParams.query.supplierId" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="客户">
-          <customer-select v-model="contractGridParams.query.customerId" clearable placeholder="全部"/>
+          <customer-select-v2 v-model="contractGridParams.query.customerId" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="物料大类">
           <app-dict-select v-model="contractGridParams.query.materialCategory" :dictionary="SysDictionary.MaterialCategory" clearable placeholder="全部"/>
@@ -66,7 +66,7 @@
             <supplier-select-v2 v-model="contractCreator.data.supplierId" :disabled="contractCreator.isEdit" placeholder="请选择供应商" @select="handleSupplierSelect"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'客户必填'}]" label="客户" prop="customerId">
-            <customer-select v-model="contractCreator.data.customerId" :disabled="contractCreator.isEdit" placeholder="请选择客户"/>
+            <customer-select-v2 v-model="contractCreator.data.customerId" :disabled="contractCreator.isEdit" placeholder="请选择客户"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'公司抬头必填'}]" label="公司抬头" prop="companyProfileId">
             <company-profile-select v-model="contractCreator.data.companyProfileId" :disabled="contractCreator.isEdit" placeholder="请选择公司抬头"/>
@@ -139,6 +139,7 @@ import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2
 import {SystemDefaults} from "@/application/common/const.ts";
 import {onQuickAction} from "@/framework/util/QuickActions.ts";
 import type SupplierDto from "@/application/model/dto/SupplierDto.ts";
+import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
 const contractGrid = useDataGrid<MaterialPurchaseContractDto>();
 const contractGridParams = useDataGridParams<MaterialPurchaseContractQuery>({})

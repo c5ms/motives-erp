@@ -36,8 +36,9 @@ import InventoryStatus from "@/application/model/enums/InventoryStatus.ts";
 import InventorySource from "@/application/model/enums/InventorySource.ts";
 import MaterialPreparationStatus from "@/application/model/enums/MaterialPrepOrderStatus.ts";
 import MaterialPreparationPurpose from "@/application/model/enums/MaterialPrepOrderPurpose.ts";
-import MaterialDevApplyStatus from "@/application/model/enums/MaterialDevApplyStatus.ts";
-import MaterialDevRequestStatus from "@/application/model/enums/MaterialDevRequestStatus.ts";
+import MaterialDevOrderStatus from "@/application/model/enums/MaterialDevOrderStatus.ts";
+import SettlementMethod from "@/application/model/enums/SettlementMethod.ts";
+import InvoiceType from "@/application/model/enums/InvoiceType.ts";
 import MaterialRequestPurpose from "@/application/model/enums/MaterialRequestPurpose.ts";
 import FactoryMaterialRemainStatus from "@/application/model/enums/FactoryMaterialRemainStatus.ts";
 import MaterialReceiptType from "@/application/model/enums/MaterialReceiptType.ts";
@@ -87,8 +88,9 @@ export default {
   InventorySource: Dictionary.fromObject(InventorySource),
   MaterialPreparationStatus: Dictionary.fromObject(MaterialPreparationStatus),
   MaterialPreparationPurpose: Dictionary.fromObject(MaterialPreparationPurpose),
-  MaterialDevApplyStatus: Dictionary.fromObject(MaterialDevApplyStatus),
-  MaterialDevRequestStatus: Dictionary.fromObject(MaterialDevRequestStatus),
+  MaterialDevOrderStatus: Dictionary.fromObject(MaterialDevOrderStatus),
+  SettlementMethod: Dictionary.fromObject(SettlementMethod),
+  InvoiceType: Dictionary.fromObject(InvoiceType),
   FactoryMaterialRemainStatus: Dictionary.fromObject(FactoryMaterialRemainStatus),
   MaterialReceiptType: Dictionary.fromObject(MaterialReceiptType),
   MaterialReceiptStatus: Dictionary.fromObject(MaterialReceiptStatus),

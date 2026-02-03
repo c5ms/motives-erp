@@ -12,6 +12,10 @@ const customerApi = {
     return http.get<CustomerDto>(`customer.getById?id=${id}`);
   },
 
+  search(keyword: string) {
+    return http.get<PageResult<CustomerDto>>("customer.search", { keyword: keyword || "" });
+  },
+
   save(customer: CustomerDto) {
     return http.post<CustomerDto>("customer.save", customer);
   },

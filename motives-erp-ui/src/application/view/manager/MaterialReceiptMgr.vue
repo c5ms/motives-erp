@@ -7,7 +7,7 @@
           <app-dict-select v-model="receiptGridParams.query.type" :dictionary="SysDictionary.MaterialReceiptType" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="工厂">
-          <factory-select v-model="receiptGridParams.query.factoryId" clearable placeholder="全部"/>
+          <factory-select-v2 v-model="receiptGridParams.query.factoryId" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="收料单编号">
           <el-input v-model.trim="receiptGridParams.query.no" clearable placeholder="请输入收料单编号"/>
@@ -62,7 +62,7 @@
             <app-dict-select v-model="receiptCreator.data.type" :disabled="receiptCreator.isEdit" :dictionary="SysDictionary.MaterialReceiptType" placeholder="请选择收料类型"/>
           </el-form-item>
           <el-form-item v-if="receiptCreator.data.type === 'FACTORY'" :rules="[{required:true,message:'工厂必填'}]" label="工厂" prop="factoryId">
-            <factory-select v-model="receiptCreator.data.factoryId" :disabled="receiptCreator.isEdit" placeholder="请选择工厂"/>
+            <factory-select-v2 v-model="receiptCreator.data.factoryId" :disabled="receiptCreator.isEdit" placeholder="请选择工厂"/>
           </el-form-item>
           <el-form-item v-if="receiptCreator.data.type === 'WAREHOUSE'" label="收料地址" prop="receiveAddress">
             <el-input v-model.trim="receiptCreator.data.receiveAddress" :disabled="receiptCreator.isEdit" maxlength="500" clearable placeholder="请输入收料地址"/>
@@ -112,6 +112,7 @@ import {get} from "@vueuse/core";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import MaterialReceiptService from "@/application/service/MaterialReceiptService.ts";
+import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 
 const receiptGrid = useDataGrid<MaterialReceiptDto>();
 const receiptGridParams = useDataGridParams<MaterialReceiptQuery>({})

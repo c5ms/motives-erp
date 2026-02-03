@@ -15,9 +15,9 @@ public enum NoType {
     BULK_BUDGET("YS", "大货预算"),
     BULK_SHIPMENT("CY", "大货出运"),
 
-    PURCHASE_CONTRACT("CGHT", "采购合同"),
+    MATERIAL_PURCHASE_CONTRACT("CGHT", "采购合同"),
     MATERIAL_PREPARATION("BL", "备料单"),
-    MATERIAL_DEVELOPMENT_REQUEST("KF", "开发申请单"),
+    MATERIAL_DEV_ORDER("MKF", "物料开发单"),
     PRODUCTION_CONTRACT("MQI", "加工合同"),
     FACTORY_MATERIAL_RECEIPT("GCSL", "工厂收料单"),
     FACTORY_MATERIAL_RETURN("GCHL", "工厂核料单"),

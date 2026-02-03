@@ -3,7 +3,7 @@
     <div v-if="scheduleEditor.data" class="h-full flex flex-col p-4">
       <el-form ref="scheduleFormRef" :model="scheduleEditor.data" class="flex-1 overflow-y-auto space-y-4" label-width="7em" @submit.prevent>
         <el-form-item :rules="[{required: true, message: '请选择工厂', trigger: 'change'}]" label="生产工厂" prop="factoryId">
-          <factory-select v-if="scheduleEditor.isCreate" v-model="scheduleEditor.data.factoryId" :disabled="scheduleEditor.isEdit || !canSchedule" placeholder="请选择工厂"/>
+          <factory-select-v2 v-if="scheduleEditor.isCreate" v-model="scheduleEditor.data.factoryId" :disabled="scheduleEditor.isEdit || !canSchedule" placeholder="请选择工厂"/>
           <span v-else>{{ scheduleEditor.data.factory?.shortName || '-' }}</span>
         </el-form-item>
         <el-form-item :rules="[{required: true, message: '请选择工厂交期', trigger: 'change'}]" label="工厂交期" prop="deliveryDate">
@@ -42,6 +42,7 @@ import type ProductionScheduleDto from "@/application/model/dto/ProductionSchedu
 import type ProductionRequestDto from "@/application/model/dto/ProductionRequestDto.ts";
 import productionScheduleApi from "@/application/api/productionScheduleApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
+import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 
 const props = defineProps<{
   plan: ProductionRequestDto;

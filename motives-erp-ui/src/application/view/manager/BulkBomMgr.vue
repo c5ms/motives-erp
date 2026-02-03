@@ -3,7 +3,7 @@
 
     <template #form>
       <app-grid-params-field label="客户">
-        <customer-select v-model="planGridQuery.query.customerId" clearable placeholder="全部"/>
+        <customer-select-v2 v-model="planGridQuery.query.customerId" clearable placeholder="全部"/>
       </app-grid-params-field>
       <app-grid-params-field label="款号">
         <el-input v-model.trim="planGridQuery.query.styleNo" clearable placeholder="请输入款号"/>
@@ -57,7 +57,7 @@
       <el-form ref="PlanCreateForm" :model="planCreator.data" label-width="8em" @submit.prevent>
         <div class="grid grid-cols-2 p-4 pr-8">
           <el-form-item :rules="[{required:true,message:'请选择客户'}]" label="客户" prop="customerId">
-            <customer-select v-model="planCreator.data.customerId" :disabled="planCreator.isEdit" placeholder="请选择客户"/>
+            <customer-select-v2 v-model="planCreator.data.customerId" :disabled="planCreator.isEdit" placeholder="请选择客户"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'请输入款号'}]" label="款号" prop="styleNo">
             <el-input v-model.trim="planCreator.data.styleNo" :disabled="planCreator.isEdit" clearable maxlength="50" placeholder="请输入款号"/>
@@ -104,6 +104,7 @@ import BulkPlanStatus from "@/application/model/enums/BulkBomStatus.ts";
 import type BulkMaterialDto from "@/application/model/dto/BulkMaterialDto.ts";
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import AppTag from "@/framework/component/AppTag.vue";
+import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
 const planGrid = useDataGrid<BulkBomDto>();
 const planGridQuery = useDataGridParams<BulkBomQuery>()
