@@ -35,8 +35,8 @@
         <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="280">
           <el-button-group>
             <el-button :disabled="!MaterialDevOrderService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)">提交</el-button>
-            <el-button :disabled="!MaterialDevOrderService.canStartProcess(row)" :icon="Play" @click="handleStartProcess(row)">开始</el-button>
-            <el-button :disabled="!MaterialDevOrderService.canCompleteProcess(row)" :icon="Check" @click="handleCompleteProcess(row)">完成</el-button>
+            <el-button :disabled="!MaterialDevOrderService.canStart(row)" :icon="Play" @click="handleStartProcess(row)">开始</el-button>
+            <el-button :disabled="!MaterialDevOrderService.canComplete(row)" :icon="Check" @click="handleCompleteProcess(row)">完成</el-button>
             <el-button :disabled="!MaterialDevOrderService.canDelete(row)" :icon="Delete" @click="deleteOrder(row)"/>
           </el-button-group>
         </el-table-column>

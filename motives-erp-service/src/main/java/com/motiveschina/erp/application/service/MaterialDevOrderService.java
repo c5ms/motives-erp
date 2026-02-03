@@ -84,7 +84,7 @@ public class MaterialDevOrderService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialDevOrder start(Long id) {
         var order = materialDevOrderRepository.require(id);
-        AssertionUtils.must(order.getStatus() == MaterialDevOrderStatus.EFFECTIVE, "仅已生效可开始办理");
+        AssertionUtils.must(order.getStatus() == MaterialDevOrderStatus.PENDING, "仅已生效可开始办理");
         order.startProcess();
         return materialDevOrderRepository.save(order);
     }

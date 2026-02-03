@@ -4,7 +4,7 @@ import com.motiveschina.erp.framework.core.DomainEnum;
 
 public enum MaterialDevOrderStatus implements DomainEnum {
     DRAFT,
-    EFFECTIVE,
+    PENDING,
     DEVELOPING,
     COMPLETED
 }

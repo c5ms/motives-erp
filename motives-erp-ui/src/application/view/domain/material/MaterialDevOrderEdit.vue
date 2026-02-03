@@ -11,8 +11,8 @@
           <el-button v-if="!orderDetail.isEditing && MaterialDevOrderService.canEdit(orderDetail.data!)" :icon="Edit" :loading="orderDetail.isWriting" type="primary" @click="orderDetail.startEdit()">编辑</el-button>
           <el-button v-if="orderDetail.isEditing" :icon="Back" :loading="orderDetail.isWriting" type="primary" @click="handleCancelEdit">取消</el-button>
           <el-button :disabled="!MaterialDevOrderService.canSubmit(orderDetail.data!)" :icon="CheckOne" :loading="orderDetail.isWriting" type="primary" @click="handleSubmit">提交</el-button>
-          <el-button :disabled="!MaterialDevOrderService.canStartProcess(orderDetail.data!)" :icon="Play" :loading="orderDetail.isWriting" type="primary" @click="handleStartProcess">开始办理</el-button>
-          <el-button :disabled="!MaterialDevOrderService.canCompleteProcess(orderDetail.data!)" :icon="Check" :loading="orderDetail.isWriting" type="primary" @click="handleCompleteProcess">完成办理</el-button>
+          <el-button :disabled="!MaterialDevOrderService.canStart(orderDetail.data!)" :icon="Play" :loading="orderDetail.isWriting" type="primary" @click="handleStartProcess">开始办理</el-button>
+          <el-button :disabled="!MaterialDevOrderService.canComplete(orderDetail.data!)" :icon="Check" :loading="orderDetail.isWriting" type="primary" @click="handleCompleteProcess">完成办理</el-button>
           <el-button :disabled="!MaterialDevOrderService.canDelete(orderDetail.data!)" :icon="Delete" :loading="orderDetail.isWriting" type="primary" @click="handleDelete">删除</el-button>
         </el-button-group>
       </template>
