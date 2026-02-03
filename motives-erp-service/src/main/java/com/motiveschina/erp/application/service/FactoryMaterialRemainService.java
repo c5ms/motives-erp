@@ -194,7 +194,7 @@ public class FactoryMaterialRemainService {
             updateSchedules.add(schedule);
         });
         productionScheduleRepository.saveAll(updateSchedules);
-        inventoryManager.forwardFactoryMaterial(remain);
+//        inventoryManager.forwardFactoryMaterial(remain);
         var savedRemain = factoryMaterialRemainRepository.save(remain);
         // 检查关联的出运单是否所有核料单都已提交
         bulkManager.updateBulkShipmentMaterialRemainStatus(savedRemain.getBulkShipmentId());
