@@ -1,0 +1,43 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+autonumber
+autoactivate on
+
+actor      客户
+actor      业务
+actor      采购
+actor      姜姐
+actor      供应商
+participant   小地球
+participant   勤哲
+
+== 自主开发物料==
+
+客户 o->  业务: 样衣开发
+    业务 -> 采购:提交物料开发申请
+        采购-> 供应商: 沟通询价
+        return 邮寄样品
+        采购 -> 小地球: 登记开发记录
+        return : 生成公司品号，打印标签
+    return
+    业务 -> 采购: 调放样申请
+           采购 -> 小地球: 查找物料记录
+           return
+           采购-> 供应商: 联系调放样
+           return 邮寄样品
+    return 反馈给客户
+return
+
+客户 o-> 业务: 生成大货
+    业务 -> 采购 : <color red>线下沟通大货物料</color>
+        采购 -> 姜姐 :<color red>线下纸质面辅料价格审批单</color>
+        return 姜姐审批通过
+        采购 -> 勤哲 :提交物料档案 <color red>扫描并上传线下纸质面辅料价格审批单</color>
+        return
+    return <color red>线下反馈给业务</color>
+    业务 -> 勤哲:做采购合同
+    return ... 审批等操作
+return
+
+@enduml
