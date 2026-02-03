@@ -16,7 +16,7 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "material_dev_order_item")
+@Table(name = "material_sample_order_item")
 @Getter
 @Setter
 @FieldNameConstants
