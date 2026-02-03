@@ -1,0 +1,114 @@
+package com.motiveschina.erp.domain.material.develop;
+
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.domain.common.partner.Customer;
+import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
+import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.FieldNameConstants;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+@Entity
+@Table(name = "material_dev_order")
+@Getter
+@Setter
+@FieldNameConstants
+@NamedEntityGraph(name = MaterialDevOrder.GRAPH_WITH_DETAILS, attributeNodes = {
+    @NamedAttributeNode("requirements"),
+    @NamedAttributeNode("plans"),
+    @NamedAttributeNode("customer")
+})
+public class MaterialDevOrder extends AbstractDomainRoot {
+
+    public static final String GRAPH_WITH_DETAILS = "MaterialDevOrder.withDetails";
+
+    @Convert(converter = NoJpaConverter.class)
+    @Column(name = "no", unique = true, length = 50)
+    private No no;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "category", length = 20)
+    private MaterialCategory category;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id")
+    private Customer customer;
+
+    @Column(name = "style_no", length = 100)
+    private String styleNo;
+
+    @Column(name = "season", length = 50)
+    private String season;
+
+    @Column(name = "remark", length = 1000)
+    private String remark;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 20)
+    private MaterialDevOrderStatus status = MaterialDevOrderStatus.DRAFT;
+
+    @OneToMany(mappedBy = "materialDevOrder", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<MaterialDevRequirement> requirements = new ArrayList<>();
+
+    @OneToMany(mappedBy = "materialDevOrder", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<MaterialDevPlan> plans = new ArrayList<>();
+
+    public MaterialDevRequirement createRequirement() {
+        var req = new MaterialDevRequirement();
+        req.setMaterialDevOrder(this);
+        this.requirements.add(req);
+        return req;
+    }
+
+    public MaterialDevPlan createPlan() {
+        var plan = new MaterialDevPlan();
+        plan.setMaterialDevOrder(this);
+        this.plans.add(plan);
+        return plan;
+    }
+
+    public Optional<MaterialDevRequirement> findRequirement(Long requirementId) {
+        if (requirementId == null) {
+            return Optional.empty();
+        }
+        return requirements.stream()
+            .filter(r -> Objects.equals(r.getId(), requirementId))
+            .findFirst();
+    }
+
+    public Optional<MaterialDevPlan> findPlan(Long planId) {
+        if (planId == null) {
+            return Optional.empty();
+        }
+        return plans.stream()
+            .filter(p -> Objects.equals(p.getId(), planId))
+            .findFirst();
+    }
+
+    public List<MaterialDevRequirement> removeRequirements(List<Long> requirementIds) {
+        var removed = requirements.stream()
+            .filter(r -> requirementIds != null && requirementIds.contains(r.getId()))
+            .toList();
+        this.requirements.removeAll(removed);
+        return removed;
+    }
+
+    public List<MaterialDevPlan> removePlans(List<Long> planIds) {
+        var removed = plans.stream()
+            .filter(p -> planIds != null && planIds.contains(p.getId()))
+            .toList();
+        this.plans.removeAll(removed);
+        return removed;
+    }
+
+    public boolean canDelete() {
+        return status == MaterialDevOrderStatus.DRAFT;
+    }
+}

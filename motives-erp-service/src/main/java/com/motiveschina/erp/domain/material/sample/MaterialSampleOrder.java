@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.material.develop;
+package com.motiveschina.erp.domain.material.sample;
 
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.partner.Customer;
@@ -127,7 +127,7 @@ public class MaterialSampleOrder extends AbstractDomainRoot {
     }
 
     public void startProcess() {
-        this.status = MaterialSampleOrderStatus.DEVELOPING;
+        this.status = MaterialSampleOrderStatus.ONGOING;
     }
 
     public void completeProcess() {

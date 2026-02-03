@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.material.develop;
+package com.motiveschina.erp.domain.material.sample;
 
 import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
