@@ -33,4 +33,7 @@ public class FactoryMaterialRemainderDto {
     @Schema(description = "大货订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;
 
+    @Schema(description = "本次出运数量（来源于大货出运明细）")
+    private Integer shipmentQty;
+
 }

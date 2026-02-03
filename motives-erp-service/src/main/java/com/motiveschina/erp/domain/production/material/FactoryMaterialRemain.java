@@ -50,6 +50,11 @@ public class FactoryMaterialRemain extends AbstractDomainRoot {
     private String remark;
 
     /**
+     * 大货出运单
+     */
+    @Column(name = "bulk_shipment_id")
+    private Long bulkShipmentId;
+    /**
      * 核料单子项(待核料的排产项)
      */
     @OneToMany(mappedBy = "factoryMaterialRemain", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -75,6 +80,10 @@ public class FactoryMaterialRemain extends AbstractDomainRoot {
         return this;
     }
 
+    public void withBulkShipmentId(Long bulkShipmentId) {
+        this.bulkShipmentId = bulkShipmentId;
+    }
+
     public boolean hasProductionSchedule(Long productionScheduleId) {
         if (productionScheduleId == null || CollectionUtils.isEmpty(this.remainders)) {
             return false;
@@ -87,6 +96,20 @@ public class FactoryMaterialRemain extends AbstractDomainRoot {
         remainder.setFactoryMaterialRemain(this);
         remainder.setProductionSchedule(schedule);
         remainder.setBulkOrderId(schedule.getBulkOrderId());
+        this.remainders.add(remainder);
+        return remainder;
+    }
+
+    /**
+     * 以出运明细为主添加核料排产（记录出运数量，用于按出运数量计算理论消耗）
+     */
+    public FactoryMaterialRemainder addProductionScheduleWithShipment(ProductionSchedule schedule, Long bulkShipmentItemId, Integer shipmentQty) {
+        var remainder = new FactoryMaterialRemainder();
+        remainder.setFactoryMaterialRemain(this);
+        remainder.setProductionSchedule(schedule);
+        remainder.setBulkOrderId(schedule.getBulkOrderId());
+        remainder.setBulkShipmentItemId(bulkShipmentItemId);
+        remainder.setShipmentQty(shipmentQty);
         this.remainders.add(remainder);
         return remainder;
     }

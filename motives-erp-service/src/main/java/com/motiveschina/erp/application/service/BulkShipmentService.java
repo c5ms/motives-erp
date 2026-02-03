@@ -1,23 +1,23 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.application.model.command.BulkShipmentCreateCommand;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentItemDto;
-import com.motiveschina.erp.application.model.command.BulkShipmentCreateCommand;
 import com.motiveschina.erp.application.model.query.BulkShipmentQuery;
 import com.motiveschina.erp.application.service.manager.BulkManager;
+import com.motiveschina.erp.application.service.manager.ProductionManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentFilter;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
-import com.motiveschina.erp.domain.shared.model.PartnerInfo;
+import com.motiveschina.erp.domain.bulk.shipment.*;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
+import com.motiveschina.erp.domain.common.partner.FactoryRepository;
+import com.motiveschina.erp.domain.production.material.FactoryMaterialRemain;
+import com.motiveschina.erp.domain.production.material.FactoryMaterialRemainRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
+import com.motiveschina.erp.domain.shared.model.PartnerInfo;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +28,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.*;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -37,9 +40,12 @@ public class BulkShipmentService {
 
     private final BulkShipmentRepository bulkShipmentRepository;
     private final CustomerRepository customerRepository;
+    private final FactoryRepository factoryRepository;
     private final BulkOrderRepository bulkOrderRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
+    private final FactoryMaterialRemainRepository factoryMaterialRemainRepository;
     private final BulkManager bulkManager;
+    private final ProductionManager productionManager;
 
     @Transactional(rollbackFor = Exception.class)
     public BulkShipment create(BulkShipmentCreateCommand command) {
@@ -93,6 +99,24 @@ public class BulkShipmentService {
         return bulkShipmentRepository.save(shipment);
     }
 
+    /**
+     * 根据出运明细汇总：总件数、总箱数、体积、毛重。
+     * 凡变更出运明细（增/删/改）后应调用此方法，保证主单汇总与明细一致。
+     */
+    private void recalculateAggregatesFromItems(BulkShipment shipment) {
+        if (CollectionUtils.isEmpty(shipment.getItems())) {
+            shipment.setQuantity(0);
+            shipment.setTotalBoxes(0);
+            shipment.setVolume(BigDecimal.ZERO);
+            shipment.setGrossWeight(BigDecimal.ZERO);
+            return;
+        }
+        shipment.setTotalBoxes(shipment.getItems().stream().filter(i -> i.getBoxes() != null).mapToInt(BulkShipmentItem::getBoxes).sum());
+        shipment.setVolume(shipment.getItems().stream().map(BulkShipmentItem::getVolume).filter(Objects::nonNull).reduce(BigDecimal::add).orElse(BigDecimal.ZERO));
+        shipment.setQuantity(shipment.getItems().stream().filter(i -> i.getQuantity() != null).mapToInt(BulkShipmentItem::getQuantity).sum());
+        shipment.setGrossWeight(shipment.getItems().stream().map(BulkShipmentItem::getGrossWeight).filter(Objects::nonNull).reduce(BigDecimal::add).orElse(BigDecimal.ZERO));
+    }
+
     private void recalculateTotalAmountAndCurrency(BulkShipment shipment) {
         if (CollectionUtils.isEmpty(shipment.getItems())) {
             shipment.setTotalAmount(null);
@@ -126,6 +150,9 @@ public class BulkShipmentService {
     @Transactional(rollbackFor = Exception.class)
     public BulkShipment revoke(Long id) {
         var shipment = bulkShipmentRepository.require(id);
+        AssertionUtils.must(
+            shipment.getMaterialRemainStatus() == null || shipment.getMaterialRemainStatus() == BulkShipmentMaterialRemainStatus.PENDING,
+            "大货出运单处于核料中或核料完成，不可撤销");
         shipment.revoke();
         bulkManager.revokeBulkShipment(shipment);
         return bulkShipmentRepository.save(shipment);
@@ -246,6 +273,7 @@ public class BulkShipmentService {
             item.setQuantity(Math.max(0, scheduleQty - deliveredQty));
             shipment.getItems().add(item);
         }
+        recalculateAggregatesFromItems(shipment);
         recalculateTotalAmountAndCurrency(shipment);
         return bulkShipmentRepository.save(shipment);
     }
@@ -265,6 +293,7 @@ public class BulkShipmentService {
         }
         shipment.getItems().removeIf(item ->
             item != null && item.getProductionScheduleId() != null && removeIds.contains(item.getProductionScheduleId()));
+        recalculateAggregatesFromItems(shipment);
         recalculateTotalAmountAndCurrency(shipment);
         return bulkShipmentRepository.save(shipment);
     }
@@ -299,10 +328,7 @@ public class BulkShipmentService {
             item.setVolume(dto.getVolume());
             item.setRemark(dto.getRemark());
         }
-        shipment.setTotalBoxes(shipment.getItems().stream().filter(i -> i.getBoxes() != null).mapToInt(BulkShipmentItem::getBoxes).sum());
-        shipment.setVolume(shipment.getItems().stream().map(BulkShipmentItem::getVolume).filter(Objects::nonNull).reduce(BigDecimal::add).orElse(BigDecimal.ZERO));
-        shipment.setQuantity(shipment.getItems().stream().filter(i -> i.getQuantity() != null).mapToInt(BulkShipmentItem::getQuantity).sum());
-        shipment.setGrossWeight(shipment.getItems().stream().map(BulkShipmentItem::getGrossWeight).filter(Objects::nonNull).reduce(BigDecimal::add).orElse(BigDecimal.ZERO));
+        recalculateAggregatesFromItems(shipment);
         recalculateTotalAmountAndCurrency(shipment);
         return bulkShipmentRepository.save(shipment);
     }
@@ -312,6 +338,21 @@ public class BulkShipmentService {
         var shipment = bulkShipmentRepository.require(id);
         AssertionUtils.must(shipment.canDelete(), "只有草稿状态的出运单可以删除");
         bulkShipmentRepository.delete(shipment);
+    }
+
+    /**
+     * 从出运单创建生产核料单（委托 ProductionManager.generateMaterialRemains）
+     * 按客户+工厂+款号分组，相同客户+工厂+款号的出运明细合并为一个核料单；核料排产以出运明细为主，理论消耗按出运数量计算。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public List<FactoryMaterialRemain> createMaterialRemains(Long shipmentId) {
+        var shipment = bulkShipmentRepository.require(shipmentId);
+        AssertionUtils.must(shipment.getMaterialRemainStatus() == BulkShipmentMaterialRemainStatus.PENDING,
+            "出运单已创建核料单，不可重复创建");
+        List<FactoryMaterialRemain> createdRemains = productionManager.generateMaterialRemains(shipment);
+        shipment.setMaterialRemainStatus(BulkShipmentMaterialRemainStatus.PROCESSING);
+        bulkShipmentRepository.save(shipment);
+        return createdRemains;
     }
 
     private PartnerInfo toPartnerInfo(BulkShipmentDto.PartnerInfoDto dto) {

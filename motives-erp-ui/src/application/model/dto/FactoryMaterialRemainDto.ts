@@ -15,6 +15,8 @@ export default interface FactoryMaterialRemainDto {
   status?: string;
   remainders?: FactoryMaterialRemainderDto[];
   items?: FactoryMaterialRemainderItemDto[];
+  bulkShipmentId?: number;
+  bulkShipmentNo?: string;
   createAt?: string;
   updateAt?: string;
 }

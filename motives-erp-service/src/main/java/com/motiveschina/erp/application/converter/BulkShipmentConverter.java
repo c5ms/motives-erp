@@ -79,6 +79,7 @@ public class BulkShipmentConverter {
             .currency(shipment.getCurrency())
             .remark(shipment.getRemark())
             .status(shipment.getStatus())
+            .materialRemainStatus(shipment.getMaterialRemainStatus())
             .items(itemDtos)
             .createAt(shipment.getCreateAt())
             .updateAt(shipment.getUpdateAt())

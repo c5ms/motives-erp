@@ -14,6 +14,7 @@
             <el-button v-if="shipmentDetail.isEditing" :icon="Back" :loading="shipmentDetail.isWriting" type="primary" @click="shipmentDetail.cancelEdit()">取消</el-button>
             <el-button v-if="permissions.submit()" :icon="Check" :loading="shipmentDetail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
             <el-button v-if="permissions.revoke()" :icon="Close" :loading="shipmentDetail.isWriting" type="warning" @click="handleRevoke()">撤销</el-button>
+            <el-button v-if="permissions.canCreateMaterialRemain()" :icon="Notes" :loading="isCreatingMaterialRemain" type="success" @click="handleCreateMaterialRemains()">核料</el-button>
             <el-button v-if="permissions.delete()" :icon="Delete" :loading="shipmentDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
           </el-button-group>
         </template>
@@ -452,7 +453,7 @@
 <script lang="ts" setup>
 import {computed, ref, watch} from "vue";
 import {get} from "@vueuse/core";
-import {Add, Back, Check, Close, Delete, Edit, FileText, Refresh, TableFile} from "@icon-park/vue-next";
+import {Add, Back, Check, Close, Delete, Edit, FileText, Notes, Refresh, TableFile} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import {useTemplateRef} from "vue";
 import AppPage from "@/framework/component/AppPage.vue";
@@ -506,6 +507,15 @@ const permissions = {
   },
   delete() {
     return !!shipmentDetail.data?.id && shipmentDetail.data?.status === BulkShipmentStatus.DRAFT.name;
+  },
+  canCreateMaterialRemain() {
+    // 仅提交后、且核料状态为待核料时才能创建核料单
+    return !!shipmentDetail.data?.id
+      && !shipmentDetail.isEditing
+      && shipmentDetail.data?.status === BulkShipmentStatus.EFFECTIVE.name
+      && shipmentDetail.data?.materialRemainStatus === 'PENDING'
+      && shipmentDetail.data?.items
+      && shipmentDetail.data.items.length > 0;
   }
 }
 
@@ -609,6 +619,7 @@ function handleBack() {
 
 const isSavingItems = ref(false);
 const isAddingSchedules = ref(false);
+const isCreatingMaterialRemain = ref(false);
 const addDialogVisible = ref(false);
 const scheduleGrid = useDataGrid<ProductionScheduleDto>();
 
@@ -713,6 +724,23 @@ const handleRevoke = async () => {
     emits('saved');
   } finally {
     shipmentDetail.finishWriting();
+  }
+};
+
+const handleCreateMaterialRemains = async () => {
+  if (!shipmentDetail.data?.id) return;
+  try {
+    await notifier.messageConfirm('确认为该出运单创建生产核料单吗？将按照工厂+款号分组创建核料单。');
+    isCreatingMaterialRemain.value = true;
+    const remains = await bulkShipmentApi.createMaterialRemains(shipmentDetail.data.id);
+    notifier.messageSuccess(`已成功创建 ${remains.length} 个核料单`);
+    // 重新加载出运单数据以更新核料状态
+    await loadShipment();
+    emits('saved');
+  } catch (e) {
+    // 错误由全局处理
+  } finally {
+    isCreatingMaterialRemain.value = false;
   }
 };
 

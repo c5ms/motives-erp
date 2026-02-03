@@ -1,16 +1,30 @@
 package com.motiveschina.erp.application.service.manager;
 
+import com.motiveschina.erp.application.service.support.FactoryMaterialRemainItemRebuilder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.production.request.ProductionRequest;
-import com.motiveschina.erp.domain.production.request.ProductionRequestRepository;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
+import com.motiveschina.erp.domain.common.partner.FactoryRepository;
+import com.motiveschina.erp.domain.production.material.FactoryMaterialRemain;
+import com.motiveschina.erp.domain.production.material.FactoryMaterialRemainRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
+import com.motiveschina.erp.domain.production.request.ProductionRequest;
+import com.motiveschina.erp.domain.production.request.ProductionRequestRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleMaterialRemainStatus;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * 生产需求管理器
@@ -26,6 +40,9 @@ public class ProductionManager {
     private final ProductionScheduleRepository productionScheduleRepository;
     private final ProductionReportRepository productionReportRepository;
     private final BulkOrderRepository bulkOrderRepository;
+    private final FactoryRepository factoryRepository;
+    private final FactoryMaterialRemainRepository factoryMaterialRemainRepository;
+    private final FactoryMaterialRemainItemRebuilder factoryMaterialRemainItemRebuilder;
 
     /**
      * 为大货订单生产生产计划
@@ -175,4 +192,78 @@ public class ProductionManager {
         productionRequestRepository.save(plan);
     }
 
+
+    /**
+     * 从大货出运单生成生产核料单。
+     * 按客户+工厂+款号分组，相同客户+工厂+款号的出运明细合并到一个核料单；
+     * 核料排产以出运明细为主，每条出运明细对应一条核料排产（含出运数量），理论消耗按出运数量计算。
+     */
+    public List<FactoryMaterialRemain> generateMaterialRemains(BulkShipment shipment) {
+        var customer = shipment.getCustomer();
+        if (customer == null || customer.getId() == null) {
+            return List.of();
+        }
+
+        // 按 客户+工厂+款号 分组出运明细（同一客户+工厂+款号合并为一个核料单）
+        String customerId = String.valueOf(customer.getId());
+        var groupedItems = shipment.getItems().stream()
+            .filter(item -> item.getFactory() != null && item.getBulkOrder() != null)
+            .filter(item -> item.getBulkOrder().getStyleNo() != null && !item.getBulkOrder().getStyleNo().isBlank())
+            .collect(Collectors.groupingBy(
+                item -> customerId + "_" + item.getFactory().getId() + "_" + item.getBulkOrder().getStyleNo(),
+                LinkedHashMap::new,
+                Collectors.toList()
+            ));
+
+        List<FactoryMaterialRemain> createdRemains = new ArrayList<>();
+        List<ProductionSchedule> updateSchedules = new ArrayList<>();
+
+        for (var entry : groupedItems.entrySet()) {
+            var items = entry.getValue();
+            if (items.isEmpty()) {
+                continue;
+            }
+            var firstItem = items.get(0);
+            var factory = factoryRepository.require(firstItem.getFactory().getId());
+            var styleNo = firstItem.getBulkOrder().getStyleNo();
+
+            var remain = FactoryMaterialRemain.create(factory, customer, styleNo);
+            remain.withBulkShipmentId(shipment.getId());
+
+            // 以出运明细为主：每条出运明细对应一条核料排产，记录出运数量
+            var scheduleIds = items.stream()
+                .map(BulkShipmentItem::getProductionScheduleId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+            var scheduleMap = productionScheduleRepository.findAllById(scheduleIds).stream()
+                .collect(Collectors.toMap(ProductionSchedule::getId, Function.identity(), (a, b) -> a));
+
+            for (BulkShipmentItem item : items) {
+                if (item.getProductionScheduleId() == null) {
+                    continue;
+                }
+                var schedule = scheduleMap.get(item.getProductionScheduleId());
+                if (schedule == null) {
+                    continue;
+                }
+                remain.addProductionScheduleWithShipment(schedule, item.getId(), item.getQuantity());
+                if (schedule.getMaterialRemainderStatus() == ProductionScheduleMaterialRemainStatus.PENDING) {
+                    schedule.withMaterialRemainderStatus(ProductionScheduleMaterialRemainStatus.DRAFT);
+                    updateSchedules.add(schedule);
+                }
+            }
+
+            remain = factoryMaterialRemainRepository.save(remain);
+            factoryMaterialRemainItemRebuilder.rebuildItems(remain);
+            remain = factoryMaterialRemainRepository.save(remain);
+            createdRemains.add(remain);
+        }
+
+        if (!updateSchedules.isEmpty()) {
+            productionScheduleRepository.saveAll(updateSchedules);
+        }
+
+        return createdRemains;
+    }
 }
