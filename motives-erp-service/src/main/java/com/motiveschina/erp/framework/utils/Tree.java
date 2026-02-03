@@ -1,6 +1,7 @@
 package com.motiveschina.erp.framework.utils;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.io.Serializable;
 import java.util.*;
@@ -107,7 +108,7 @@ public class Tree<T extends Tree.TreeNode> extends AbstractCollection<T> {
 			if (null == check) {
 				return this.getParentId() == null;
 			}
-			return StringUtils.equals(this.getParentId(), check.getId());
+			return Strings.CS.equals(this.getParentId(), check.getId());
 		}
 
 		/**
@@ -116,7 +117,7 @@ public class Tree<T extends Tree.TreeNode> extends AbstractCollection<T> {
 		 * @param check 要检查的节点
 		 */
 		default boolean isParentOf(TreeNode check) {
-			return StringUtils.equals(this.getId(), check.getParentId());
+			return Strings.CS.equals(this.getId(), check.getParentId());
 		}
 	}
 }

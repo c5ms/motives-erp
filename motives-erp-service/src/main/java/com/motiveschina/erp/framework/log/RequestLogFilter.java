@@ -16,6 +16,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -101,7 +102,7 @@ public class RequestLogFilter extends OncePerRequestFilter {
         requestLog.getRequest().setMethod(request.getMethod().toUpperCase(Locale.ROOT));
         requestLog.getRequest().setContentType(request.getContentType());
         requestLog.getRequest().setParameter(request.getQueryString());
-        requestLog.getRequest().setUpload(StringUtils.contains(request.getContentType(), MediaType.MULTIPART_FORM_DATA_VALUE));
+        requestLog.getRequest().setUpload(Strings.CS.contains(request.getContentType(), MediaType.MULTIPART_FORM_DATA_VALUE));
 
         // 用户
         Subject subject = SecurityUtils.getCurrentSubject();

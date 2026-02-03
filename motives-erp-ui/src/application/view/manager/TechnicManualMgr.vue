@@ -7,7 +7,7 @@
           <el-input v-model="technicManualGridParams.query.no" clearable placeholder="请输入编号"/>
         </app-grid-params-field>
         <app-grid-params-field label="客户">
-          <customer-select v-model="technicManualGridParams.query.customerId" clearable placeholder="全部"/>
+          <customer-select-v2 v-model="technicManualGridParams.query.customerId" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="款号">
           <el-input v-model="technicManualGridParams.query.styleNo" clearable placeholder="请输入款号"/>
@@ -50,7 +50,7 @@
       <el-form ref="technicManualCreateForm" :model="technicManualCreator.data" label-width="10em" @submit.prevent>
         <div class="grid grid-cols-2 p-8 pr-12">
           <el-form-item :rules="[{required: true, message: '客户必填'}]" label="客户名称" prop="customerId">
-            <customer-select v-model="technicManualCreator.data.customerId"/>
+            <customer-select-v2 v-model="technicManualCreator.data.customerId"/>
           </el-form-item>
           <el-form-item :rules="[{required: true, message: '款号必填'}]" label="款号" prop="styleNo">
             <el-input v-model.trim="technicManualCreator.data.styleNo" clearable maxlength="50" placeholder="请输入款号"/>
@@ -95,6 +95,7 @@ import TechnicManualEdit from "@/application/view/domain/technic/TechnicManualEd
 import {get} from "@vueuse/core";
 import TechnicManualStatus from "@/application/model/enums/TechnicManualStatus.ts";
 import {SystemFormats} from "@/application/common/const.ts";
+import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
 const technicManualCreateForm = useTemplateRef<FormInstance>("technicManualCreateForm");
 const technicManualCreator = useDataEditor<TechnicManualDto>();

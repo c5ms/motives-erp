@@ -23,11 +23,11 @@
                 <span>{{ contractDetail.data.no || '-' }}</span>
               </el-form-item>
               <el-form-item :rules="[{required:true,message:'加工厂必填'}]" label="加工厂" prop="factoryId">
-                <factory-select v-if="contractDetail.isEditing" v-model="contractDetail.data.factoryId" :disabled="true" placeholder="请选择加工厂"/>
+                <factory-select-v2 v-if="contractDetail.isEditing" v-model="contractDetail.data.factoryId" :disabled="true" placeholder="请选择加工厂"/>
                 <span v-else>{{ contractDetail.data.factory?.shortName || '-' }}</span>
               </el-form-item>
               <el-form-item :rules="[{required:true,message:'客户必填'}]" label="客户" prop="customerId">
-                <customer-select v-if="contractDetail.isEditing" v-model="contractDetail.data.customerId" :disabled="true" placeholder="请选择客户"/>
+                <customer-select-v2 v-if="contractDetail.isEditing" v-model="contractDetail.data.customerId" :disabled="true" placeholder="请选择客户"/>
                 <span v-else>{{ contractDetail.data.customer?.shortName || '-' }}</span>
               </el-form-item>
               <el-form-item label="总金额" prop="totalAmount">
@@ -57,7 +57,7 @@
                 <app-dict-render v-else :dictionary="bizDictionary.PaymentMethod" :value="contractDetail.data.paymentMethod"/>
               </el-form-item>
               <el-form-item label="收款工厂" prop="receivingFactoryId">
-                <factory-select v-if="contractDetail.isEditing" v-model="contractDetail.data.receivingFactoryId" clearable placeholder="请选择收款工厂" @change="handleReceivingFactoryChange"/>
+                <factory-select-v2 v-if="contractDetail.isEditing" v-model="contractDetail.data.receivingFactoryId" clearable placeholder="请选择收款工厂" @change="handleReceivingFactoryChange"/>
                 <span v-else>{{ contractDetail.data.receivingFactory?.name || '-' }}</span>
               </el-form-item>
               <el-form-item label="付款币种" prop="paymentCurrency">
@@ -112,6 +112,8 @@ import type CompanyProfileDto from "@/application/model/dto/CompanyProfileDto.ts
 import type FactoryDto from "@/application/model/dto/FactoryDto.ts";
 import ProductionContractItems from "@/application/view/domain/production/ProductionContractItems.vue";
 import ProductionContractFile from "@/application/view/domain/production/ProductionContractFile.vue";
+import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
+import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
 const props = defineProps<{
   id: number;

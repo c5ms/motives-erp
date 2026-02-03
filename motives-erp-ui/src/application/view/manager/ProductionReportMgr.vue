@@ -4,7 +4,7 @@
 
       <template #form>
         <app-grid-params-field label="客户">
-          <customer-select v-model="reportGridParams.query.customerId" clearable placeholder="全部"/>
+          <customer-select-v2 v-model="reportGridParams.query.customerId" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="款号">
           <el-input v-model.trim="reportGridParams.query.styleNo" clearable placeholder="请输入款号"/>
@@ -91,6 +91,7 @@ import AppIcon from "@/framework/component/AppIcon.vue";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import AppDateRange from "@/framework/component/AppDateRange.vue";
 import utils from "@/framework/util/Utils.ts";
+import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
 const reportGrid = useDataGrid<ProductionReportDto>();
 const reportGridParams = useDataGridParams<ProductionReportQuery>({})

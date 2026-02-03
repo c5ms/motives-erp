@@ -26,7 +26,7 @@
                 <app-dict-render :dictionary="SysDictionary.MaterialReceiptType" :value="receiptDetail.data.type"/>
               </el-form-item>
               <el-form-item v-if="receiptDetail.data.type === 'FACTORY'" label="工厂" prop="factoryId" :rules="[{required:true,message:'工厂必填'}]">
-                <factory-select v-if="receiptDetail.isEditing" v-model="receiptDetail.data.factoryId" placeholder="请选择工厂" :disabled="true"/>
+                <factory-select-v2 v-if="receiptDetail.isEditing" v-model="receiptDetail.data.factoryId" placeholder="请选择工厂" :disabled="true"/>
                 <span v-else>{{ receiptDetail.data.factory?.shortName || '-' }}</span>
               </el-form-item>
               <el-form-item v-if="receiptDetail.data.type === 'WAREHOUSE'" label="收料地址" prop="receiveAddress">
@@ -73,6 +73,7 @@ import MaterialReceiptItems from "@/application/view/domain/material/MaterialRec
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import MaterialReceiptService from "@/application/service/MaterialReceiptService.ts";
+import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 
 const props = defineProps<{
   id: number;

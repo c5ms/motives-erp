@@ -24,10 +24,10 @@
         </template>
 
         <template #data>
-          <el-table :data="factoryGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip @row-click="handleSelectFactory">
+          <el-table :data="factoryGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip @row-dblclick="handleSelectFactory">
             <el-table-column label="#" prop="id" width="60"/>
-            <el-table-column label="加工厂名称" prop="name"/>
-            <el-table-column label="加工厂简称" prop="shortName"/>
+            <el-table-column label="名称" prop="name" width="200" :formatter="appGridFormatter.link(handleSelectFactory)"/>
+            <el-table-column label="简称" prop="shortName" width="150"/>
             <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Country)" label="所属国家" prop="country" width="100"/>
             <el-table-column label="所属地区" prop="region" width="100"/>
             <el-table-column label="加工厂类别" prop="type" width="120"/>

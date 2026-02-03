@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.dto.FactoryDto;
 import com.motiveschina.erp.application.model.query.FactoryQuery;
 import com.motiveschina.erp.domain.common.partner.*;
+import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -125,5 +126,15 @@ public class FactoryService {
             .status(query.getStatus())
             .build();
         return factoryRepository.query(filter, sort);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Factory> search(String keyword, Pageable pageable) {
+        Specifications<Factory> spec = Specifications.query(Factory.class)
+            .and((root, query, criteriaBuilder) -> criteriaBuilder.or(
+                criteriaBuilder.like(root.get(Factory.Fields.name), "%" + keyword + "%"),
+                criteriaBuilder.like(root.get(Factory.Fields.shortName), "%" + keyword + "%")
+            ));
+        return factoryRepository.findAll(spec.getSpec(), pageable);
     }
 }

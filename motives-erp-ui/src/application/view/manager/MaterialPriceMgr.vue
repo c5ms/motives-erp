@@ -120,7 +120,7 @@
               :rules="priceEditor.data.exclusive ? [{required:true,message:'客户独享时必须选择客户'}] : []"
               label="客户"
               prop="customerId">
-              <customer-select v-model="priceEditor.data.customerId" :disabled="!priceEditor.data.exclusive"/>
+              <customer-select-v2 v-model="priceEditor.data.customerId" :disabled="!priceEditor.data.exclusive"/>
             </el-form-item>
           </el-form>
         </template>
@@ -164,6 +164,7 @@ import MaterialSelectV2 from "@/application/view/support/select/MaterialSelectV2
 import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue";
 import AppTag from "@/framework/component/AppTag.vue";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
+import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
 const priceForm = useTemplateRef<FormInstance>("priceForm");
 const priceEditor = useDataEditor<MaterialPriceSaveCommand>();

@@ -12,6 +12,10 @@ const factoryApi = {
     return http.get<FactoryDto>(`factory.getById?id=${id}`)
   },
 
+  search(keyword: string) {
+    return http.get<PageResult<FactoryDto>>('factory.search', { keyword: keyword || '' })
+  },
+
   save(factory: FactoryDto) {
     return http.post<FactoryDto>('factory.save', factory)
   },

@@ -4,7 +4,7 @@
 
       <template #form>
         <app-grid-params-field label="加工厂">
-          <factory-select v-model="scheduleGridParams.query.factoryId" clearable placeholder="全部"/>
+          <factory-select-v2 v-model="scheduleGridParams.query.factoryId" clearable placeholder="全部"/>
         </app-grid-params-field>
       </template>
 
@@ -83,6 +83,7 @@ import ProductionScheduleTracking from "@/application/view/domain/production/Pro
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import AppTag from "@/framework/component/AppTag.vue";
+import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 
 const scheduleGrid = useDataGrid<ProductionScheduleDto>();
 const trackingEditor = useDataEditor<ProductionScheduleDto>();

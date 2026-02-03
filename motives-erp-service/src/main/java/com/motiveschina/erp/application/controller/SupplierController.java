@@ -72,17 +72,17 @@ public class SupplierController {
     @Operation(summary = "分页查询")
     @GetMapping("supplier.query")
     public PageResult<SupplierDto> query(@ParameterObject SupplierQuery query,
-                                        @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+                                         @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = supplierService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements()).map(supplierConverter::toDto);
     }
 
-    @Operation(summary = "列表查询")
-    @GetMapping("supplier.list")
-    public List<SupplierDto> list(@ParameterObject SupplierQuery query,
-                                  @ParameterObject @SortDefault(sort = "id", direction = Direction.DESC) Sort sort) {
-        var suppliers = supplierService.list(query, sort);
-        return suppliers.stream().map(supplierConverter::toDto).toList();
+    @Operation(summary = "搜索")
+    @GetMapping("supplier.search")
+    public PageResult<SupplierDto> search(@ParameterObject String keyword) {
+        var result = supplierService.search(keyword,Pageable.ofSize(20));
+        return PageResult.of(result.getContent(), result.getTotalElements()).map(supplierConverter::toDto);
     }
+
 }
 

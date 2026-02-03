@@ -6,7 +6,7 @@
           <el-input v-model="quotationGridQuery.query.no" clearable placeholder="请输入编号"/>
         </app-grid-params-field>
         <app-grid-params-field label="客户">
-          <customer-select v-model="quotationGridQuery.query.customerId"/>
+          <customer-select-v2 v-model="quotationGridQuery.query.customerId"/>
         </app-grid-params-field>
         <app-grid-params-field label="款号">
           <el-input v-model="quotationGridQuery.query.styleNo" clearable placeholder="请输入款号"/>
@@ -54,7 +54,7 @@
       <el-form ref="quotationCreateForm" :model="quotationCreator.data" label-width="8em" @submit.prevent>
         <div class="grid grid-cols-2 p-4 pr-8">
           <el-form-item :rules="[{required:true,message:'请选择客户'}]" label="客户" prop="customerId">
-            <customer-select v-model="quotationCreator.data.customerId" :disabled="quotationCreator.isEdit"/>
+            <customer-select-v2 v-model="quotationCreator.data.customerId" :disabled="quotationCreator.isEdit"/>
           </el-form-item>
           <el-form-item label="款季" prop="season">
             <el-input v-model.trim="quotationCreator.data.season" clearable maxlength="50" placeholder="请输入款季"/>
@@ -107,6 +107,7 @@ import BulkQuotationEdit from "@/application/view/domain/bulk/BulkQuotationEdit.
 import XEUtils from "xe-utils/ctor";
 import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue";
 import {SystemFormats} from "@/application/common/const.ts";
+import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
 const quotationGrid = useDataGrid<BulkQuotationDto>();
 const quotationGridQuery = useDataGridParams<BulkQuotationQuery>()

@@ -77,6 +77,13 @@ public class FactoryController {
         return PageResult.of(result.getContent(), result.getTotalElements()).map(factoryConverter::toDto);
     }
 
+    @Operation(summary = "搜索")
+    @GetMapping("factory.search")
+    public PageResult<FactoryDto> search(@ParameterObject String keyword) {
+        var result = factoryService.search(keyword, Pageable.ofSize(20));
+        return PageResult.of(result.getContent(), result.getTotalElements()).map(factoryConverter::toDto);
+    }
+
     @Operation(summary = "列表查询")
     @GetMapping("factory.list")
     public List<FactoryDto> list(@ParameterObject FactoryQuery query,

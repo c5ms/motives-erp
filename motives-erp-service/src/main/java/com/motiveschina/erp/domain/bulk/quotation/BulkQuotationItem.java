@@ -9,6 +9,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 
 @Getter
@@ -57,7 +58,7 @@ public class BulkQuotationItem extends AbstractDomainRoot {
     public void calculateGp (){
         if (this.unitPrice != null && this.unitCost != null && this.unitPrice.compareTo(BigDecimal.ZERO) > 0){
             var subtract = this.unitPrice.subtract(this.unitCost);
-            this.gp = subtract.divide(this.unitPrice, DomainConstants.DECIMAL_SCALE, BigDecimal.ROUND_HALF_UP).multiply(BigDecimal.valueOf(100));
+            this.gp = subtract.divide(this.unitPrice, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP ).multiply(BigDecimal.valueOf(100));
         }else{
             this.gp = BigDecimal.ZERO;
         }

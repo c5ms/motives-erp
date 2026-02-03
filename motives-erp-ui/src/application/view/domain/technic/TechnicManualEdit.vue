@@ -28,7 +28,7 @@
           <el-form ref="technicManualForm" :model="technicManualDetail.data" class="pr-24" label-width="10em">
             <div class="grid grid-cols-4">
               <el-form-item :rules="[{required: true, message: '客户名称必填'}]" label="客户" prop="customerId">
-                <customer-select v-if="technicManualDetail.isEditing" v-model="technicManualDetail.data.customerId"/>
+                <customer-select-v2 v-if="technicManualDetail.isEditing" v-model="technicManualDetail.data.customerId"/>
                 <span v-if="!technicManualDetail.isEditing">{{ technicManualDetail.data.customer?.shortName || '-' }}</span>
               </el-form-item>
               <el-form-item :rules="[{required: true, message: '款号必填'}]" label="款号" prop="styleNo">
@@ -91,6 +91,7 @@ import FileListPanel from "@/application/view/domain/file/FileListPanel.vue";
 import RichTextEditorV2 from "@/application/view/common/RichTextEditorV2.vue";
 import AppHtmlRender from "@/framework/component/AppHtmlRender.vue";
 import AppToolbar from "@/framework/component/AppToolbar.vue";
+import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
 const props = defineProps<{
   id: number;

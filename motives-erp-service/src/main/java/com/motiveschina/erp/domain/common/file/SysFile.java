@@ -12,6 +12,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -81,20 +82,20 @@ public class SysFile extends AbstractDomainRoot {
         } else {
             this.root = "/";
         }
-        if (!StringUtils.startsWith(this.directory, "/")) {
+        if (!Strings.CS.startsWith(this.directory, "/")) {
             this.directory = "/" + this.directory;
         }
     }
 
     public void setStorePath(String storePath) {
         this.storePath = storePath;
-        if (!StringUtils.startsWith(this.storePath, "/")) {
+        if (!Strings.CS.startsWith(this.storePath, "/")) {
             this.storePath = "/" + this.storePath;
         }
     }
 
     public String getPath() {
-        return this.getDirectory() + "/" + StringUtils.removeStart(this.getName(), "/");
+        return this.getDirectory() + "/" + Strings.CS.removeStart(this.getName(), "/");
     }
 
 }

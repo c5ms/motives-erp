@@ -5,6 +5,7 @@ import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.util.HashMap;
 import java.util.List;
@@ -44,7 +45,7 @@ public class Dictionary {
     }
 
     protected boolean isCode(String code) {
-        return StringUtils.equals(this.code, code);
+        return Strings.CS.equals(this.code, code);
     }
 
 }

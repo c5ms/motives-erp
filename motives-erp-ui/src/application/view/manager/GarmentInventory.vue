@@ -13,7 +13,7 @@
           <supplier-select-v2 v-model="inventoryGridParams.query.supplierId" placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="工厂">
-          <factory-select v-model="inventoryGridParams.query.factoryId" clearable placeholder="全部"/>
+          <factory-select-v2 v-model="inventoryGridParams.query.factoryId" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="是否锁定">
           <el-select v-model="inventoryGridParams.query.locked" clearable placeholder="全部">
@@ -132,6 +132,7 @@ import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import {SystemFormats} from "@/application/common/const.ts";
+import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 
 const inventoryGrid = useDataGrid<InventoryDto>();
 const inventoryGridParams = useDataGridParams<InventoryQuery>({});

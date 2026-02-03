@@ -27,7 +27,7 @@
                 <span v-else>{{ contractDetail.data.supplier?.shortName || '-' }}</span>
               </el-form-item>
               <el-form-item :rules="[{required:true,message:'客户必填'}]" label="客户" prop="customerId">
-                <customer-select v-if="contractDetail.isEditing" v-model="contractDetail.data.customerId" :disabled="!!contractDetail.data?.id || permissions.isReviewStatus()" placeholder="请选择客户"/>
+                <customer-select-v2 v-if="contractDetail.isEditing" v-model="contractDetail.data.customerId" :disabled="!!contractDetail.data?.id || permissions.isReviewStatus()" placeholder="请选择客户"/>
                 <span v-else>{{ contractDetail.data.customer?.shortName || '-' }}</span>
               </el-form-item>
               <el-form-item label="状态" prop="status">
@@ -132,6 +132,7 @@ import PurchaseContractFile from "@/application/view/domain/material/MaterialPur
 import PurchaseContractEntries from "@/application/view/domain/material/MaterialPurchaseContractEntries.vue";
 import PurchaseContractClause from "@/application/view/domain/material/MaterialPurchaseContractClause.vue";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
+import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
 const props = defineProps<{
   id: number;

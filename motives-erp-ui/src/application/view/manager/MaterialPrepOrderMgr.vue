@@ -3,7 +3,7 @@
     <app-grid-view :grid="grid" pagination query-form-label-width="4em" show-query-form @query="queryList">
       <template #form>
         <app-grid-params-field label="客户">
-          <customer-select v-model="gridQuery.query.customerId" clearable placeholder="全部"/>
+          <customer-select-v2 v-model="gridQuery.query.customerId" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="款号">
           <el-input v-model.trim="gridQuery.query.styleNo" clearable placeholder="请输入款号"/>
@@ -47,7 +47,7 @@
       <el-form ref="FormRef" :model="editor.data" label-width="6em" @submit.prevent>
         <div class="grid grid-cols-2 gap-4 p-4">
           <el-form-item :rules="[{required:true,message:'请选择客户'}]" label="客户" prop="customerId">
-            <customer-select v-model="editor.data.customerId" placeholder="请选择客户"/>
+            <customer-select-v2 v-model="editor.data.customerId" placeholder="请选择客户"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'请输入款号'}]" label="款号" prop="styleNo">
             <el-input v-model.trim="editor.data.styleNo" clearable maxlength="50" placeholder="请输入款号"/>
@@ -96,6 +96,7 @@ import MaterialPreparationService from "@/application/service/MaterialPreparatio
 import Notifier from "@/framework/util/Notifier.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import MaterialPreparationEdit from "@/application/view/domain/material/MaterialPrepOrderEdit.vue";
+import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
 const grid = useDataGrid<materialPrepOrderDto>();
 const gridQuery = useDataGridParams<MaterialPrepOrderQuery>();

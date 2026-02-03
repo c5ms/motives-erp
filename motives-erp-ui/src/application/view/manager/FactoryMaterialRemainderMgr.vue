@@ -4,10 +4,10 @@
 
       <template #form>
         <app-grid-params-field label="工厂">
-          <factory-select v-model="remainGridParams.query.factoryId" clearable placeholder="全部"/>
+          <factory-select-v2 v-model="remainGridParams.query.factoryId" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="客户">
-          <customer-select v-model="remainGridParams.query.customerId" clearable placeholder="全部"/>
+          <customer-select-v2 v-model="remainGridParams.query.customerId" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="款号">
           <el-input v-model.trim="remainGridParams.query.styleNo" clearable placeholder="请输入款号"/>
@@ -61,11 +61,11 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import {SystemFormats, SystemPages} from "@/application/common/const.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import FactorySelect from "@/application/view/support/select/FactorySelect.vue";
 import type FactoryMaterialRemainQuery from "@/application/model/query/FactoryMaterialRemainQuery.ts";
-import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue";
 import FactoryMaterialRemainEdit from "@/application/view/domain/production/FactoryMaterialRemainEdit.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
+import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
+import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
 const router = useRouter();
 const remainGrid = useDataGrid<FactoryMaterialRemainDto>();

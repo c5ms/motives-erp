@@ -4,10 +4,10 @@
 
       <template #form>
         <app-grid-params-field label="加工厂">
-          <factory-select v-model="contractGridParams.query.factoryId" clearable placeholder="全部"/>
+          <factory-select-v2 v-model="contractGridParams.query.factoryId" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="客户">
-          <customer-select v-model="contractGridParams.query.customerId" clearable placeholder="全部"/>
+          <customer-select-v2 v-model="contractGridParams.query.customerId" clearable placeholder="全部"/>
         </app-grid-params-field>
         <app-grid-params-field label="状态">
           <app-dict-select v-model="contractGridParams.query.status" :dictionary="SysDictionary.ProductionContractStatus" clearable placeholder="全部"/>
@@ -62,10 +62,10 @@
             <company-profile-select v-model="contractCreator.data.companyProfileId" :disabled="contractCreator.isEdit" placeholder="请选择公司抬头"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'加工厂必填'}]" label="加工厂" prop="factoryId">
-            <factory-select v-model="contractCreator.data.factoryId" :disabled="contractCreator.isEdit" placeholder="请选择加工厂"/>
+            <factory-select-v2 v-model="contractCreator.data.factoryId" :disabled="contractCreator.isEdit" placeholder="请选择加工厂"/>
           </el-form-item>
           <el-form-item :rules="[{required:true,message:'客户必填'}]" label="客户" prop="customerId">
-            <customer-select v-model="contractCreator.data.customerId" :disabled="contractCreator.isEdit" placeholder="请选择客户"/>
+            <customer-select-v2 v-model="contractCreator.data.customerId" :disabled="contractCreator.isEdit" placeholder="请选择客户"/>
           </el-form-item>
           <el-form-item label="签约地点" prop="signingPlace">
             <el-input v-model.trim="contractCreator.data.signingPlace" :disabled="contractCreator.isEdit" clearable maxlength="50" placeholder="请输入签约地点"/>
@@ -80,7 +80,7 @@
             <app-dict-select v-model="contractCreator.data.paymentMethod" :dictionary="BizDictionary.PaymentMethod" :disabled="contractCreator.isEdit" clearable placeholder="请选择付款方式"/>
           </el-form-item>
           <el-form-item label="收款工厂" prop="receivingFactoryId">
-            <factory-select v-model="contractCreator.data.receivingFactoryId" :disabled="contractCreator.isEdit" clearable placeholder="请选择收款工厂"/>
+            <factory-select-v2 v-model="contractCreator.data.receivingFactoryId" :disabled="contractCreator.isEdit" clearable placeholder="请选择收款工厂"/>
           </el-form-item>
           <el-form-item label="付款币种" prop="paymentCurrency">
             <app-dict-select v-model="contractCreator.data.paymentCurrency" :dictionary="BizDictionary.Currency" :disabled="contractCreator.isEdit" clearable placeholder="请选择付款币种"/>
@@ -135,6 +135,8 @@ import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import ProductionContractStatus from "@/application/model/enums/ProductionContractStatus.ts";
 import ClauseType from "@/application/model/enums/ClauseType.ts";
 import utils from "@/framework/util/Utils.ts";
+import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
+import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
 const contractGrid = useDataGrid<ProductionContractDto>();
 const contractGridParams = useDataGridParams<ProductionContractQuery>({})

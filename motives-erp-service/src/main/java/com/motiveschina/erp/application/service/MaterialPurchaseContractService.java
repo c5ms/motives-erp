@@ -80,7 +80,7 @@ public class MaterialPurchaseContractService {
                 var customer = customerRepository.require(dto.getCustomerId());
                 contract.setCustomer(customer);
             }
-            contract.setNo(ServiceUtils.nextNo(NoType.PURCHASE_CONTRACT));
+            contract.setNo(ServiceUtils.nextNo(NoType.MATERIAL_PURCHASE_CONTRACT));
         } else {
             if (dto.getCustomerId() != null) {
                 var customer = customerRepository.require(dto.getCustomerId());

@@ -1,8 +1,13 @@
 package com.motiveschina.erp.application.service;
 
+import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.application.model.dto.SupplierDto;
 import com.motiveschina.erp.application.model.query.SupplierQuery;
-import com.motiveschina.erp.domain.common.partner.*;
+import com.motiveschina.erp.domain.common.partner.PartnerStatus;
+import com.motiveschina.erp.domain.common.partner.Supplier;
+import com.motiveschina.erp.domain.common.partner.SupplierFilter;
+import com.motiveschina.erp.domain.common.partner.SupplierRepository;
+import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -116,12 +121,14 @@ public class SupplierService {
     }
 
     @Transactional(readOnly = true)
-    public List<Supplier> list(SupplierQuery query, Sort sort) {
-        var filter = SupplierFilter.builder()
-            .name(query.getName())
-            .shortName(query.getShortName())
-            .status(query.getStatus())
-            .build();
-        return supplierRepository.query(filter, sort);
+    public Page<Supplier> search(String keyword, Pageable pageable) {
+        Specifications<Supplier> spec = Specifications.query(Supplier.class)
+            .and((root, query, criteriaBuilder) -> criteriaBuilder.or(
+                criteriaBuilder.like(root.get(Supplier.Fields.name), "%" + keyword + "%"),
+                criteriaBuilder.like(root.get(Supplier.Fields.shortName), "%" + keyword + "%"),
+                criteriaBuilder.like(root.get(Supplier.Fields.code), "%" + keyword + "%")
+            ));
+        return supplierRepository.findAll(spec.getSpec(), pageable);
     }
+
 }
