@@ -46,7 +46,7 @@ public class MaterialSampleOrderService {
         order.setDevRemark(dto.getDevRemark());
 
         if (order.isNew()) {
-            order.setNo(ServiceUtils.nextNo(NoType.MATERIAL_DEV_ORDER));
+            order.setNo(ServiceUtils.nextNo(NoType.MATERIAL_SAMPLE_ORDER));
             order.setStatus(MaterialSampleOrderStatus.DRAFT);
         }
 
