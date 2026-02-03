@@ -12,7 +12,7 @@ import lombok.experimental.FieldNameConstants;
 @Getter
 @Setter
 @FieldNameConstants
-public class MaterialDevPlan extends AbstractDomainRoot {
+public class MaterialDevRecord extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_dev_order_id")
