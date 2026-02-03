@@ -123,7 +123,7 @@ public class MaterialDevOrder extends AbstractDomainRoot {
     }
 
     public void submit() {
-        this.status = MaterialDevOrderStatus.EFFECTIVE;
+        this.status = MaterialDevOrderStatus.PENDING;
     }
 
     public void startProcess() {

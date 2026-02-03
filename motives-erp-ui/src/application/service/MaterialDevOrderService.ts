@@ -17,11 +17,11 @@ function canSubmit(row: MaterialDevOrderDto) {
   return allTrue([isExisting(row?.id), isStatusEqual(row?.status, materialDevOrderStatus.DRAFT)]);
 }
 
-function canStartProcess(row: MaterialDevOrderDto) {
+function canStart(row: MaterialDevOrderDto) {
   return allTrue([isExisting(row?.id), isStatusEqual(row?.status, materialDevOrderStatus.PENDING)]);
 }
 
-function canCompleteProcess(row: MaterialDevOrderDto) {
+function canComplete(row: MaterialDevOrderDto) {
   return allTrue([isExisting(row?.id), isStatusEqual(row?.status, materialDevOrderStatus.DEVELOPING)]);
 }
 
@@ -33,7 +33,7 @@ export default {
   canEdit,
   canDelete,
   canSubmit,
-  canStartProcess,
-  canCompleteProcess,
+  canStart,
+  canComplete,
   canHandle ,
 };
