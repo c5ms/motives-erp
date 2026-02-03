@@ -1,16 +1,10 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.command.UpdateFactoryMaterialRemainMaterialActualCommand;
-import com.motiveschina.erp.application.model.dto.FactoryMaterialRemainDto;
 import com.motiveschina.erp.application.model.query.FactoryMaterialRemainQuery;
 import com.motiveschina.erp.application.service.manager.BulkManager;
 import com.motiveschina.erp.application.service.manager.InventoryManager;
 import com.motiveschina.erp.application.service.support.FactoryMaterialRemainItemRebuilder;
-import com.motiveschina.erp.domain.bulk.order.BulkOrder;
-import com.motiveschina.erp.domain.bulk.order.BulkOrderFilter;
-import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.common.partner.CustomerRepository;
-import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.production.material.*;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleMaterialRemainStatus;
@@ -25,28 +19,16 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class FactoryMaterialRemainService {
 
     private final FactoryMaterialRemainRepository factoryMaterialRemainRepository;
-    private final FactoryRepository factoryRepository;
-    private final CustomerRepository customerRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
-    private final BulkOrderRepository bulkOrderRepository;
     private final FactoryMaterialRemainItemRebuilder factoryMaterialRemainItemRebuilder;
     private final InventoryManager inventoryManager;
     private final BulkManager bulkManager;
-
-    @Transactional(rollbackFor = Exception.class)
-    public FactoryMaterialRemain create(FactoryMaterialRemainDto dto) {
-        var factory = factoryRepository.require(dto.getFactoryId());
-        var customer = customerRepository.require(dto.getCustomerId());
-        var remain = FactoryMaterialRemain.create(factory, customer, dto.getStyleNo()).withRemark(dto.getRemark());
-        return factoryMaterialRemainRepository.save(remain);
-    }
 
     @Transactional(readOnly = true)
     public Page<FactoryMaterialRemain> query(FactoryMaterialRemainQuery query, Pageable pageable) {
@@ -65,106 +47,6 @@ public class FactoryMaterialRemainService {
             return Optional.empty();
         }
         return factoryMaterialRemainRepository.findById(id);
-    }
-
-    @Transactional(readOnly = true)
-    public List<ProductionSchedule> listAvailableSchedules(Long remainId) {
-        var remainOpt = getById(remainId);
-        if (remainOpt.isEmpty()) {
-            return List.of();
-        }
-        var remain = remainOpt.get();
-
-        var bulkOrderFilter = BulkOrderFilter.builder()
-            .styleNo(remain.getStyleNo())
-            .customerId(remain.getCustomer() != null ? remain.getCustomer().getId() : null)
-            .build();
-        var orders = bulkOrderRepository.query(bulkOrderFilter);
-        var bulkOrderIds = orders.stream().map(BulkOrder::getId).filter(Objects::nonNull).toList();
-        if (bulkOrderIds.isEmpty() || remain.getFactory() == null) {
-            return List.of();
-        }
-
-        var excludeIds = CollectionUtils.emptyIfNull(remain.getRemainders()).stream()
-            .map(FactoryMaterialRemainder::getProductionSchedule)
-            .filter(Objects::nonNull)
-            .map(ProductionSchedule::getId)
-            .filter(Objects::nonNull)
-            .toList();
-
-        return productionScheduleRepository.findAvailableForRemain(
-            bulkOrderIds,
-            remain.getFactory().getId(),
-            ProductionScheduleMaterialRemainStatus.PENDING,
-            excludeIds.isEmpty() ? null : excludeIds
-        );
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public FactoryMaterialRemain addProductionSchedules(Long remainId, List<Long> scheduleIds) {
-        var remain = factoryMaterialRemainRepository.require(remainId);
-        AssertionUtils.must(remain.getStatus() == FactoryMaterialRemainStatus.PENDING || remain.getStatus() == FactoryMaterialRemainStatus.REVOKED, "核料单已提交，不可操作");
-        if (CollectionUtils.isEmpty(scheduleIds)) {
-            return remain;
-        }
-        scheduleIds = scheduleIds.stream().filter(Objects::nonNull).filter(scheduleId-> !remain.hasProductionSchedule(scheduleId)).toList();
-        List<ProductionSchedule> schedules = productionScheduleRepository.findAllById(scheduleIds);
-        List<ProductionSchedule> updateSchedules = new ArrayList<>();
-        for (ProductionSchedule schedule : schedules) {
-            AssertionUtils.must(schedule.isCompleted(), "排产未完成，不可添加");
-            AssertionUtils.must(schedule.getMaterialRemainderStatus() == ProductionScheduleMaterialRemainStatus.PENDING, "排产已核料或核料中，不可添加");
-            AssertionUtils.must(Objects.equals(schedule.getFactory().getId(), remain.getFactory().getId()), "排产工厂不匹配，不可添加");
-            AssertionUtils.must(Objects.equals(schedule.getCustomer().getId(), remain.getCustomer().getId()), "排产客户不匹配，不可添加");
-            remain.addProductionSchedule(schedule);
-            schedule.withMaterialRemainderStatus(ProductionScheduleMaterialRemainStatus.DRAFT);
-            updateSchedules.add(schedule);
-        }
-        productionScheduleRepository.saveAll(updateSchedules);
-        factoryMaterialRemainItemRebuilder.rebuildItems(remain);
-        return factoryMaterialRemainRepository.save(remain);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public FactoryMaterialRemain removeProductionSchedules(Long remainId, List<Long> scheduleIds) {
-        var remain = factoryMaterialRemainRepository.require(remainId);
-        AssertionUtils.must(remain.getStatus() == FactoryMaterialRemainStatus.PENDING || remain.getStatus() == FactoryMaterialRemainStatus.REVOKED, "核料单已提交，不可操作");
-        if (CollectionUtils.isEmpty(scheduleIds) || CollectionUtils.isEmpty(remain.getRemainders())) {
-            return remain;
-        }
-
-        var existScheduleIds = CollectionUtils.emptyIfNull(remain.getRemainders()).stream()
-            .map(FactoryMaterialRemainder::getProductionSchedule)
-            .filter(Objects::nonNull)
-            .map(ProductionSchedule::getId)
-            .filter(Objects::nonNull)
-            .collect(Collectors.toSet());
-
-        var removeIds = scheduleIds.stream().filter(Objects::nonNull).filter(existScheduleIds::contains).distinct().toList();
-        if (removeIds.isEmpty()) {
-            return remain;
-        }
-
-        var schedules = productionScheduleRepository.findAllById(removeIds);
-        var updateSchedules = new ArrayList<ProductionSchedule>();
-        for (var schedule : schedules) {
-            schedule.withMaterialRemainderStatus(ProductionScheduleMaterialRemainStatus.PENDING);
-            updateSchedules.add(schedule);
-        }
-        if (!updateSchedules.isEmpty()) {
-            productionScheduleRepository.saveAll(updateSchedules);
-        }
-
-        remain.getRemainders().removeIf(r -> r != null && r.getProductionSchedule() != null && removeIds.contains(r.getProductionSchedule().getId()));
-        factoryMaterialRemainItemRebuilder.rebuildItems(remain);
-        return factoryMaterialRemainRepository.save(remain);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public FactoryMaterialRemain updateMaterialActual(Long remainId, UpdateFactoryMaterialRemainMaterialActualCommand command) {
-        var remain = factoryMaterialRemainRepository.require(remainId);
-        AssertionUtils.must(remain.getStatus() == FactoryMaterialRemainStatus.PENDING || remain.getStatus() == FactoryMaterialRemainStatus.REVOKED, "核料单状态无效");
-        applyMaterialActual(remain, command);
-        return factoryMaterialRemainRepository.save(remain);
     }
 
     @Transactional(rollbackFor = Exception.class)

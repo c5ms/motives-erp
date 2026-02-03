@@ -31,13 +31,6 @@ public class FactoryMaterialRemainderController {
     private final FactoryMaterialRemainConverter factoryMaterialRemainConverter;
     private final ProductionScheduleConverter productionScheduleConverter;
 
-    @Operation(summary = "创建核料单")
-    @PostMapping("factoryMaterialRemain.create")
-    public FactoryMaterialRemainDto create(@Valid @RequestBody FactoryMaterialRemainDto dto) {
-        var remain = factoryMaterialRemainService.create(dto);
-        return factoryMaterialRemainConverter.toDto(remain);
-    }
-
     @Operation(summary = "根据ID获取核料单详情")
     @GetMapping("factoryMaterialRemain.getById")
     public Optional<FactoryMaterialRemainDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
@@ -50,36 +43,6 @@ public class FactoryMaterialRemainderController {
                                                       @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = factoryMaterialRemainService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements()).map(factoryMaterialRemainConverter::toDto);
-    }
-
-    @Operation(summary = "查询可添加的排产列表（已完成+未核料+未添加）")
-    @GetMapping("factoryMaterialRemain.listAvailableSchedules")
-    public List<ProductionScheduleDto> listAvailableSchedules(@Parameter(description = "核料单ID") @RequestParam Long remainId) {
-        return factoryMaterialRemainService.listAvailableSchedules(remainId).stream()
-            .map(productionScheduleConverter::toDto)
-            .toList();
-    }
-
-    @Operation(summary = "添加排产到核料单（并锁定排产）")
-    @PostMapping("factoryMaterialRemain.addSchedules")
-    public FactoryMaterialRemainDto addSchedules(@Parameter(description = "核料单ID") @RequestParam Long remainId, @RequestBody List<Long> scheduleIds) {
-        var remain = factoryMaterialRemainService.addProductionSchedules(remainId, scheduleIds);
-        return factoryMaterialRemainConverter.toDto(remain);
-    }
-
-    @Operation(summary = "从核料单移除排产（并恢复排产为未核料）")
-    @PostMapping("factoryMaterialRemain.removeSchedules")
-    public FactoryMaterialRemainDto removeSchedules(@Parameter(description = "核料单ID") @RequestParam Long remainId, @RequestBody List<Long> scheduleIds) {
-        var remain = factoryMaterialRemainService.removeProductionSchedules(remainId, scheduleIds);
-        return factoryMaterialRemainConverter.toDto(remain);
-    }
-
-    @Operation(summary = "更新物料实际库存（物料汇总录入，按inventoryId顺序分摊）")
-    @PostMapping("factoryMaterialRemain.updateMaterialActual")
-    public FactoryMaterialRemainDto updateMaterialActual(@Parameter(description = "核料单ID") @RequestParam Long remainId,
-                                                         @Valid @RequestBody UpdateFactoryMaterialRemainMaterialActualCommand command) {
-        var remain = factoryMaterialRemainService.updateMaterialActual(remainId, command);
-        return factoryMaterialRemainConverter.toDto(remain);
     }
 
     @Operation(summary = "批量更新物料实际库存（物料汇总录入，按inventoryId顺序分摊）")
