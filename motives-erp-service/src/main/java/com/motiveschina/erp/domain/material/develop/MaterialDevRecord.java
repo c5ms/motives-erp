@@ -8,7 +8,7 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 @Entity
-@Table(name = "material_dev_plan")
+@Table(name = "material_dev_record")
 @Getter
 @Setter
 @FieldNameConstants
