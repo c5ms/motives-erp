@@ -6,7 +6,7 @@ import com.motiveschina.erp.application.model.query.MaterialSampleOrderQuery;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.common.partner.SupplierRepository;
-import com.motiveschina.erp.domain.material.develop.*;
+import com.motiveschina.erp.domain.material.sample.*;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.core.NotFoundException;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -92,7 +92,7 @@ public class MaterialSampleOrderService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialSampleOrder complete(Long id) {
         var order = materialSampleOrderRepository.require(id);
-        AssertionUtils.must(order.getStatus() == MaterialSampleOrderStatus.DEVELOPING, "仅开发中可完成办理");
+        AssertionUtils.must(order.getStatus() == MaterialSampleOrderStatus.ONGOING, "仅开发中可完成办理");
         order.completeProcess();
         return materialSampleOrderRepository.save(order);
     }
@@ -100,12 +100,12 @@ public class MaterialSampleOrderService {
     @Transactional(rollbackFor = Exception.class)
     public List<MaterialSampleOrderItem> saveItems(Long orderId, List<MaterialSampleOrderItemDto> itemDtos) {
         var order = materialSampleOrderRepository.findByIdWithItems(orderId).orElseThrow(() -> NotFoundException.of("开发单不存在"));
-        AssertionUtils.must(order.getStatus() == MaterialSampleOrderStatus.DRAFT || order.getStatus() == MaterialSampleOrderStatus.DEVELOPING, "仅草稿或办理中可保存明细");
+        AssertionUtils.must(order.getStatus() == MaterialSampleOrderStatus.DRAFT || order.getStatus() == MaterialSampleOrderStatus.ONGOING, "仅草稿或办理中可保存明细");
         if (itemDtos == null) {
             itemDtos = new ArrayList<>();
         }
         var saved = new ArrayList<MaterialSampleOrderItem>();
-        boolean developing = order.getStatus() == MaterialSampleOrderStatus.DEVELOPING;
+        boolean developing = order.getStatus() == MaterialSampleOrderStatus.ONGOING;
 
         for (MaterialSampleOrderItemDto dto : itemDtos) {
             var item = Optional.ofNullable(dto.getId())

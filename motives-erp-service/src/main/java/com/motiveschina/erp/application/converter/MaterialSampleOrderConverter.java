@@ -2,9 +2,9 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.MaterialSampleOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialSampleOrderItemDto;
-import com.motiveschina.erp.domain.material.develop.MaterialSampleOrder;
-import com.motiveschina.erp.domain.material.develop.MaterialSampleOrderItem;
-import com.motiveschina.erp.domain.material.develop.MaterialSampleOrderRepository;
+import com.motiveschina.erp.domain.material.sample.MaterialSampleOrder;
+import com.motiveschina.erp.domain.material.sample.MaterialSampleOrderItem;
+import com.motiveschina.erp.domain.material.sample.MaterialSampleOrderRepository;
 import com.motiveschina.erp.domain.shared.no.No;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
