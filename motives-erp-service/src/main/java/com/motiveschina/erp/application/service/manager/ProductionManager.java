@@ -229,7 +229,6 @@ public class ProductionManager {
 
             var remain = FactoryMaterialRemain.create(factory, customer, styleNo);
             remain.withBulkShipmentId(shipment.getId());
-            remain.withRemark("从出运单[" + (shipment.getNo() != null ? shipment.getNo().toString() : shipment.getId()) + "]创建");
 
             // 以出运明细为主：每条出运明细对应一条核料排产，记录出运数量
             var scheduleIds = items.stream()

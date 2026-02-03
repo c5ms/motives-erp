@@ -508,9 +508,10 @@ const permissions = {
     return !!shipmentDetail.data?.id && shipmentDetail.data?.status === BulkShipmentStatus.DRAFT.name;
   },
   canCreateMaterialRemain() {
-    // 核料状态为待核料时才能创建核料单
+    // 仅提交后、且核料状态为待核料时才能创建核料单
     return !!shipmentDetail.data?.id
       && !shipmentDetail.isEditing
+      && shipmentDetail.data?.status === BulkShipmentStatus.EFFECTIVE.name
       && shipmentDetail.data?.materialRemainStatus === 'PENDING'
       && shipmentDetail.data?.items
       && shipmentDetail.data.items.length > 0;
