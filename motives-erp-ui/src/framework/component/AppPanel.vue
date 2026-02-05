@@ -138,11 +138,11 @@ watch(() => props.collapsed, (newValue) => {
 }
 
 .app-panel-header {
-  @apply flex justify-between items-center border-b border-b-gray-100 min-h-10;
+  @apply flex justify-between items-center border-b border-b-gray-100  bg-gray-50;
 }
 
 .app-panel-title {
-  @apply flex space-x-1 items-center p-3 text-sm;
+  @apply flex space-x-1 items-center p-1 px-2 text-sm font-semibold;
 }
 
 .app-panel-buttons {
@@ -150,7 +150,7 @@ watch(() => props.collapsed, (newValue) => {
 }
 
 .app-panel-body {
-  @apply p-3 transition-all duration-300 ease-in-out flex-1 overflow-auto;
+  @apply p-2 transition-all duration-300 ease-in-out flex-1 overflow-auto;
 }
 
 .app-panel-footer {

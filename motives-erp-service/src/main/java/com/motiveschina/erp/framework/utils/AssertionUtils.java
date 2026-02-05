@@ -9,23 +9,46 @@ import java.util.function.Supplier;
 
 @UtilityClass
 public class AssertionUtils {
-
+    /**
+     * 断言失败时抛出业务异常
+     *
+     * @deprecated use  {@link AssertionUtils#mustNot(boolean, String)}
+     */
+    @Deprecated
     public static void must(boolean check, Supplier<RuntimeException> e) {
         if (BooleanUtils.isFalse(check)) {
             throw e.get();
         }
     }
 
+    /**
+     * 断言失败时抛出业务异常
+     *
+     * @deprecated use {@link AssertionUtils#mustNot(boolean, String)}
+     */
+    @Deprecated
     public static void must(boolean check, ErrorCode error) throws BusinessException {
         must(check, error::toException);
     }
 
+    /**
+     * 断言失败时抛出业务异常
+     *
+     * @deprecated use {@link AssertionUtils#mustNot(boolean, String)}
+     */
+    @Deprecated
     public static void mustNot(boolean check, Supplier<RuntimeException> e) {
         if (BooleanUtils.isTrue(check)) {
             throw e.get();
         }
     }
 
+    /**
+     * 断言失败时抛出业务异常
+     *
+     * @deprecated use  {@link AssertionUtils#mustNot(boolean, String)}
+     */
+    @Deprecated
     public static void mustNot(boolean check, ErrorCode error) throws BusinessException {
         mustNot(check, error::toException);
     }

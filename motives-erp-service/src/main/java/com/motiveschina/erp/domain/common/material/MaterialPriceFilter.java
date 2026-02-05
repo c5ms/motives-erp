@@ -16,7 +16,7 @@ public final class MaterialPriceFilter implements DomainFilter<MaterialPrice> {
     private Long materialId;
     private String type;
     private String supplierProductNo;
-    private String internalMaterialNo;
+    private String internalArticle;
     private Long supplierId;
     private MaterialPriceStatus status;
     private String purchaseCurrency;
@@ -28,8 +28,8 @@ public final class MaterialPriceFilter implements DomainFilter<MaterialPrice> {
         return Specifications.query(MaterialPrice.class)
             .and(Objects.nonNull(this.materialId), (root, query, builder) -> builder.equal(root.get("material").get("id"), this.materialId))
             .and(Objects.nonNull(this.type), (root, query, builder) -> builder.equal(root.get("material").get("type"), this.type))
-            .and(StringUtils.isNotBlank(this.supplierProductNo), (root, query, builder) -> builder.like(root.get("material").get("supplierMaterialNo"), "%" + this.supplierProductNo + "%"))
-            .and(StringUtils.isNotBlank(this.internalMaterialNo), (root, query, builder) -> builder.like(root.get("material").get("internalMaterialNo"), "%" + this.internalMaterialNo + "%"))
+            .and(StringUtils.isNotBlank(this.supplierProductNo), (root, query, builder) -> builder.like(root.get("material").get("supplierArticle"), "%" + this.supplierProductNo + "%"))
+            .and(StringUtils.isNotBlank(this.internalArticle), (root, query, builder) -> builder.like(root.get("material").get("internalArticle"), "%" + this.internalArticle + "%"))
             .and(Objects.nonNull(this.supplierId), (root, query, builder) -> builder.equal(root.get("material").get("supplier").get("id"), this.supplierId))
             .and(Objects.nonNull(this.status), (root, query, builder) -> builder.equal(root.get("status"), this.status))
             .and(StringUtils.isNotBlank(this.purchaseCurrency), (root, query, builder) -> builder.equal(root.get("material").get("purchaseCurrency"), this.purchaseCurrency))

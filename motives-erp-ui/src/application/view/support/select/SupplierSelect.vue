@@ -1,6 +1,6 @@
 <template>
   <el-select v-model="input"
-             :disabled="disabled"
+             :disabled="disabled===true?true:undefined"
              :empty-values="[null, undefined]"
              :loading="loading"
              :value-on-clear="null"

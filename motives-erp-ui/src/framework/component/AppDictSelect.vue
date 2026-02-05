@@ -7,7 +7,7 @@
                :clearable="clearable"
                filterable
                :placeholder="placeholder"
-               :disabled="disabled"
+               :disabled="disabled===true?true:undefined"
                default-first-option
                :empty-values="[null, undefined]"
                :value-on-clear="null"

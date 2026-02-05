@@ -19,6 +19,8 @@ public enum NoType {
     MATERIAL_PREPARATION("BL", "备料单"),
     MATERIAL_DEV_ORDER("MKF", "物料开发单"),
     MATERIAL_SAMPLE_ORDER("DFY", "物料掉放样"),
+    MATERIAL_REGISTER_ORDER("WLDJ", "物料登记单"),
+    MATERIAL_CHANGE_ORDER("WLBG", "物料变更单"),
     PRODUCTION_CONTRACT("MQI", "加工合同"),
     FACTORY_MATERIAL_RECEIPT("GCSL", "工厂收料单"),
     FACTORY_MATERIAL_RETURN("GCHL", "工厂核料单"),

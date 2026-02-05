@@ -43,8 +43,8 @@
         <el-table-column v-slot="{row}" fixed="left" label="颜色" prop="item.supplierMaterial.color" width="130">
           <span>{{ row.item.supplierMaterial?.color || '-' }}</span>
         </el-table-column>
-        <el-table-column v-slot="{row}" label="规格说明" prop="item.supplierMaterial.specification" width="160">
-          <span>{{ row.item.supplierMaterial?.specification || '-' }}</span>
+        <el-table-column v-slot="{row}" label="纱织/密度" prop="item.supplierMaterial.construction" width="160">
+          <span>{{ [row.item.supplierMaterial?.construction, row.item.supplierMaterial?.density].filter(Boolean).join(' / ') || '-' }}</span>
         </el-table-column>
         <el-table-column v-slot="{row}" align="right" label="已结数量" prop="item.settledQuantity" width="100">
           <span>{{ row.item.settledQuantity ?? 0 }}</span>

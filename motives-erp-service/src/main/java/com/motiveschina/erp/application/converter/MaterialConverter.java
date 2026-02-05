@@ -31,6 +31,7 @@ public class MaterialConverter {
             return null;
         }
         var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
+        var customerConverter = SpringUtil.getBean(CustomerConverter.class);
         return MaterialDto.builder()
             .id(material.getId())
             .code(material.getCode())
@@ -38,24 +39,36 @@ public class MaterialConverter {
             .type(material.getType())
             .path(material.getPath())
             .nature(material.getNature())
-            .supplierMaterialNo(material.getSupplierMaterialNo())
-            .internalMaterialNo(material.getInternalMaterialNo())
+            .supplierArticle(material.getSupplierArticle())
+            .internalArticle(material.getInternalArticle())
+            .customerArticle(material.getCustomerArticle())
             .source(material.getSource())
             .purchaseUnit(material.getPurchaseUnit())
             .purchaseCurrency(material.getPurchaseCurrency())
             .baseUnit(material.getBaseUnit())
             .invoiceName(material.getInvoiceName())
-            .customsName(material.getCustomsName())
-            .specification(material.getSpecification())
+            .invoiceNameEn(material.getInvoiceNameEn())
+            .technique(material.getTechnique())
+            .construction(material.getConstruction())
+            .density(material.getDensity())
             .composition(material.getComposition())
-            .width(material.getWidth())
+            .compositionEn(material.getCompositionEn())
+            .specification(material.getSpecification())
             .weight(material.getWeight())
             .conversionRate(material.getConversionRate())
+            .minimumOrderQuantity(material.getMinimumOrderQuantity())
+            .productionCycleDays(material.getProductionCycleDays())
             .remark(material.getRemark())
             .color(material.getColor())
+            .colorEn(material.getColorEn())
+            .price(material.getPrice())
+            .specialPrice(material.getSpecialPrice())
+            .exclusivePrice(material.getExclusivePrice())
             .status(material.getStatus())
             .supplier(supplierConverter.toVo(material.getSupplier()))
             .supplierId(material.getSupplier() != null ? material.getSupplier().getId() : null)
+            .customer(customerConverter.toVo(material.getCustomer()))
+            .customerId(material.getCustomer() != null ? material.getCustomer().getId() : null)
             .build();
     }
 
@@ -67,10 +80,8 @@ public class MaterialConverter {
     }
 
     public MaterialVo toVo(Material material) {
-        if (material == null) {
-            return null;
-        }
         var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
+        var customerConverter = SpringUtil.getBean(CustomerConverter.class);
         return MaterialVo.builder()
             .id(material.getId())
             .code(material.getCode())
@@ -78,23 +89,36 @@ public class MaterialConverter {
             .type(material.getType())
             .path(material.getPath())
             .source(material.getSource())
-            .supplierId(material.getSupplier() != null ? material.getSupplier().getId() : null)
-            .supplier(material.getSupplier() != null ? supplierConverter.toVo(material.getSupplier()) : null)
-            .supplierMaterialNo(material.getSupplierMaterialNo())
-            .internalMaterialNo(material.getInternalMaterialNo())
+            .supplierId(material.getSupplier().getId())
+            .supplier(supplierConverter.toVo(material.getSupplier()))
+            .customerId(material.getCustomer().getId())
+            .customer(customerConverter.toVo(material.getCustomer()))
+            .supplierArticle(material.getSupplierArticle())
+            .internalArticle(material.getInternalArticle())
+            .customerArticle(material.getCustomerArticle())
             .purchaseUnit(material.getPurchaseUnit())
             .purchaseCurrency(material.getPurchaseCurrency())
             .baseUnit(material.getBaseUnit())
             .invoiceName(material.getInvoiceName())
-            .customsName(material.getCustomsName())
-            .specification(material.getSpecification())
+            .invoiceNameEn(material.getInvoiceNameEn())
+            .technique(material.getTechnique())
+            .construction(material.getConstruction())
+            .density(material.getDensity())
             .composition(material.getComposition())
-            .width(material.getWidth())
+            .compositionEn(material.getCompositionEn())
+            .specification(material.getSpecification())
             .weight(material.getWeight())
             .conversionRate(material.getConversionRate())
+            .minimumOrderQuantity(material.getMinimumOrderQuantity())
+            .productionCycleDays(material.getProductionCycleDays())
             .remark(material.getRemark())
             .color(material.getColor())
+            .colorEn(material.getColorEn())
+            .price(material.getPrice())
+            .specialPrice(material.getSpecialPrice())
+            .exclusivePrice(material.getExclusivePrice())
             .status(material.getStatus())
             .build();
     }
+
 }

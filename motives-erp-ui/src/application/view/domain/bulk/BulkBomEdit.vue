@@ -103,7 +103,8 @@
               <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="row.material?.category" plain/>
               <span class="font-semibold">{{ row.material?.name }}</span>
               <span v-if="row.material?.color" class="text-xs text-gray-500">颜色: {{ row.material.color }}</span>
-              <span v-if="row.material?.specification" class="text-xs text-gray-500">规格: {{ row.material.specification }}</span>
+              <span v-if="row.material?.construction" class="text-xs text-gray-500">纱织: {{ row.material.construction }}</span>
+              <span v-if="row.material?.density" class="text-xs text-gray-500">密度: {{ row.material.density }}</span>
             </div>
           </el-table-column>
           <el-table-column v-slot="{row}" :formatter="appGridFormatter.number(2)" align="right" label="采购进度" prop="acquiredQty" width="160">

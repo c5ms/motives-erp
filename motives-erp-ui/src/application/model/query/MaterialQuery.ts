@@ -4,9 +4,9 @@ export default interface MaterialQuery {
   type?: string;
   supplierId?: number;
   customerId?: number;
-  supplierProductNo?: string;
-  internalMaterialNo?: string;
-  customerMaterialNo?: string;
+  supplierArticle?: string;
+  internalArticle?: string;
+  customerArticle?: string;
   keyword?: string;
   status?: string;
 }

@@ -1,6 +1,8 @@
 <template>
   <div class="flex items-center gap-2 w-full">
-    <el-input v-model="displayText" :disabled="disabled" class="flex-1" clearable placeholder="请选择物料" readonly @dblclick.stop.prevent="showSelectWindow = true">
+    <el-input v-model="displayText"
+              :disabled="disabled===true?true:undefined"
+              class="flex-1" clearable placeholder="请选择物料" readonly @dblclick.stop.prevent="showSelectWindow = true">
       <template #suffix>
         <el-icon v-if="loading" class="is-loading">
           <Loading/>
@@ -58,7 +60,7 @@ const loadMaterial = async (id: number | null) => {
     const material = await materialApi.getById(id)
     if (material) {
       currentMaterial.value = material
-      displayText.value = material.internalMaterialNo || material.supplierMaterialNo || material.code || ''
+      displayText.value = material.internalArticle || material.supplierArticle || material.code || ''
       emits('select', material)
     } else {
       displayText.value = ''
@@ -80,7 +82,7 @@ const handleSelectMaterial = (material: MaterialDto | null) => {
   if (material?.id) {
     modelValue.value = material.id
     currentMaterial.value = material
-    displayText.value = material.supplierMaterialNo  ||material.internalMaterialNo || ''
+    displayText.value = material.supplierArticle || material.internalArticle || ''
       emits('select', material)
   } else {
     handleClear()

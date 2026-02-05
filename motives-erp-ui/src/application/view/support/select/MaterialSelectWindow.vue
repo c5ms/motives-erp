@@ -29,12 +29,13 @@
         <template #data>
           <el-table :data="materialGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip @row-click="handleSelectMaterial">
             <el-table-column label="ID" prop="id" width="60"/>
-            <el-table-column label="品号" prop="supplierMaterialNo"/>
-            <el-table-column label="我司品号" prop="internalMaterialNo"/>
+            <el-table-column label="品号" prop="supplierArticle"/>
+            <el-table-column label="我司品号" prop="internalArticle"/>
             <el-table-column label="开票品名" prop="invoiceName"/>
-            <el-table-column label="报关品名" prop="customsName"/>
+            <el-table-column label="加工方式" prop="technique"/>
             <el-table-column label="供应商" prop="supplier.shortName"/>
-            <el-table-column label="规格" prop="specification"/>
+            <el-table-column label="纱织" prop="construction"/>
+            <el-table-column label="密度" prop="density"/>
             <el-table-column label="颜色" prop="color"/>
             <el-table-column label="成分" prop="composition"/>
             <el-table-column label="单位" prop="purchaseUnit" v-slot="{row}">

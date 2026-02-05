@@ -3,9 +3,20 @@ import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 import type MaterialQuery from "@/application/model/query/MaterialQuery";
 import type MaterialDto from "@/application/model/dto/MaterialDto";
 
+export interface MaterialSimilarQuery {
+  supplierId?: number;
+  supplierArticle?: string;
+  customerArticle?: string;
+  internalArticle?: string;
+}
+
 const materialApi = {
   query(params: MaterialQuery, page: PageQuery) {
     return http.get<PageResult<MaterialDto>>("material.query", {...params, ...page});
+  },
+
+  listSimilar(params: MaterialSimilarQuery) {
+    return http.get<MaterialDto[]>("material.listSimilar", params);
   },
 
   getById(id: number) {

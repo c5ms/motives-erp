@@ -17,7 +17,7 @@
           </el-input>
         </app-grid-params-field>
         <app-grid-params-field label="我司品号">
-          <el-input v-model="priceGridParams.query.internalMaterialNo" clearable>
+          <el-input v-model="priceGridParams.query.internalArticle" clearable>
             <template #prepend>包含</template>
           </el-input>
         </app-grid-params-field>
@@ -61,9 +61,10 @@
       <template #data>
         <el-table :data="priceGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="ID" prop="id" width="80"/>
-          <el-table-column label="品号" prop="material.supplierMaterialNo" min-width="130"/>
+          <el-table-column label="品号" prop="material.supplierArticle" min-width="130"/>
           <el-table-column label="开票品名" prop="material.invoiceName" min-width="150"/>
-          <el-table-column label="规格" prop="material.specification" />
+          <el-table-column label="纱织" prop="material.construction"/>
+          <el-table-column label="密度" prop="material.density"/>
           <el-table-column label="颜色" prop="material.color" />
 <!--          <el-table-column label="成分" prop="material.composition" min-width="150"/>-->
           <el-table-column label="供应商" prop="supplier.shortName" />

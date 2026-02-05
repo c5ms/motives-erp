@@ -74,7 +74,7 @@ public class MaterialPriceService {
             .materialId(query.getMaterialId())
             .type(query.getType())
             .supplierProductNo(query.getSupplierProductNo())
-            .internalMaterialNo(query.getInternalMaterialNo())
+            .internalArticle(query.getInternalArticle())
             .supplierId(query.getSupplierId())
             .status(query.getStatus())
             .purchaseCurrency(query.getPurchaseCurrency())

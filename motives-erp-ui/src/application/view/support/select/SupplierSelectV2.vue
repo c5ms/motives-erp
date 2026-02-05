@@ -1,7 +1,7 @@
 <template>
     <el-autocomplete v-model="display"
                      :debounce="300"
-                     :disabled="disabled"
+                     :disabled="disabled===true?true:undefined"
                      :fetch-suggestions="search"
                      :trigger-on-focus="false"
                      :append-to="body"

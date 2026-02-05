@@ -2,7 +2,7 @@ export default interface MaterialPriceQuery {
   materialId?: number;
   type?: string;
   supplierProductNo?: string;
-  internalMaterialNo?: string;
+  internalArticle?: string;
   supplierId?: number;
   status?: string;
   purchaseCurrency?: string;

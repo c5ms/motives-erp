@@ -1,6 +1,6 @@
 ---
 name: create-domain-entity
-description: 根据用户提供的业务规则创建领域实体，遵循当前项目 domain 包的设计约束与 DDD/充血模型原则。在用户要求创建领域实体、entity、聚合根、值对象或根据业务规则建模时使用。
+description: 根据用户提供的业务规则创建领域实体，遵循当前项目 domain 包的设计约束与 DDD/充血模型原则。
 ---
 
 # 创建领域实体

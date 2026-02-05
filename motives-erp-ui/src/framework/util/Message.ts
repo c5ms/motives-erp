@@ -50,8 +50,6 @@ export default class Message {
       log.type = "warning";
       if (error.httpResponse.error === "validate_failed" && error.httpResponse.fields) {
         log.validationErrors = (error.httpResponse.fields as any[]).map(field => field.message);
-      } else {
-        log.validationErrors = [error.httpResponse.message];
       }
     }
 
