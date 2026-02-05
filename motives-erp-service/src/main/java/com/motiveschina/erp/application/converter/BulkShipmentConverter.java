@@ -6,7 +6,6 @@ import com.motiveschina.erp.application.model.dto.BulkShipmentItemDto;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
-import com.motiveschina.erp.domain.shared.model.PartnerInfo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,33 +47,15 @@ public class BulkShipmentConverter {
             .customerId(shipment.getCustomer() != null ? shipment.getCustomer().getId() : null)
             .customer(customerConverter.toVo(shipment.getCustomer() != null ? shipment.getCustomer().getId() : null).orElse(null))
             .invoiceNo(shipment.getInvoiceNo())
-            .category(shipment.getCategory())
-            .productNameCn(shipment.getProductNameCn())
-            .productNameEn(shipment.getProductNameEn())
-            .shipper(toPartnerInfoDto(shipment.getShipper()))
-            .consignee(toPartnerInfoDto(shipment.getConsignee()))
-            .notifier(toPartnerInfoDto(shipment.getNotifier()))
-            .originPort(shipment.getOriginPort())
-            .destinationPort(shipment.getDestinationPort())
+            .productNames(shipment.getProductNames())
+            .styleNos(shipment.getStyleNos())
             .quantity(shipment.getQuantity())
             .grossWeight(shipment.getGrossWeight())
-            .arrivalDate(shipment.getArrivalDate())
-            .departureDate(shipment.getDepartureDate())
-            .totalBoxes(shipment.getTotalBoxes())
-            .volume(shipment.getVolume())
+            .netWeight(shipment.getNetWeight())
+            .actualShipDate(shipment.getActualShipDate())
             .paymentMethod(shipment.getPaymentMethod())
             .transportType(shipment.getTransportType())
             .incoterms(shipment.getIncoterms())
-            .isSplitDeclaration(shipment.getIsSplitDeclaration())
-            .isCombinedBill(shipment.getIsCombinedBill())
-            .packingDate(shipment.getPackingDate())
-            .packingType(shipment.getPackingType())
-            .packingQuantity(shipment.getPackingQuantity())
-            .packingMethod(shipment.getPackingMethod())
-            .packingPacking(shipment.getPackingPacking())
-            .loadingContact(shipment.getLoadingContact())
-            .loadingPhone(shipment.getLoadingPhone())
-            .costBearer(shipment.getCostBearer())
             .totalAmount(shipment.getTotalAmount())
             .currency(shipment.getCurrency())
             .remark(shipment.getRemark())
@@ -103,29 +84,12 @@ public class BulkShipmentConverter {
             .bulkOrder(bulkOrderConverter.toVo(item.getBulkOrder() != null ? item.getBulkOrder().getId() : null).orElse(null))
             .factoryId(item.getFactory() != null ? item.getFactory().getId() : null)
             .factory(factoryConverter.toVo(item.getFactory() != null ? item.getFactory().getId() : null).orElse(null))
+            .customerShipDate(item.getCustomerShipDate())
             .quantity(item.getQuantity())
-            .trademark(item.getTrademark())
             .grossWeight(item.getGrossWeight())
             .netWeight(item.getNetWeight())
-            .boxes(item.getBoxes())
-            .length(item.getLength())
-            .width(item.getWidth())
-            .height(item.getHeight())
-            .volume(item.getVolume())
+            .packingPacking(item.getPackingPacking())
             .remark(item.getRemark())
-            .build();
-    }
-
-    private BulkShipmentDto.PartnerInfoDto toPartnerInfoDto(PartnerInfo info) {
-        if (info == null) {
-            return null;
-        }
-        return BulkShipmentDto.PartnerInfoDto.builder()
-            .type(info.getType())
-            .id(info.getId())
-            .name(info.getName())
-            .phone(info.getPhone())
-            .address(info.getAddress())
             .build();
     }
 }

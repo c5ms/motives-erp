@@ -16,19 +16,12 @@ export default interface BulkShipmentItemDto {
   factoryId?: number;
   factory?: FactoryVo;
 
-  // readonly fields (from schedule / order)
-  quantity?: number;
-  deliveryDate?: string;
+  /** 客户走货船期 */
+  customerShipDate?: string;
 
-  // editable fields
-  trademark?: string;
+  quantity?: number;
   grossWeight?: number;
   netWeight?: number;
-  boxes?: number;
-  length?: number;
-  width?: number;
-  height?: number;
-  volume?: number;
+  packingPacking?: string;
   remark?: string;
 }
-

@@ -11,12 +11,13 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "大货出运明细")
+@Schema(description = "大货走货明细")
 public class BulkShipmentItemDto {
 
     @Schema(description = "ID")
@@ -47,11 +48,11 @@ public class BulkShipmentItemDto {
     @Schema(description = "工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
     private FactoryVo factory;
 
-    @Schema(description = "数量")
-    private Integer quantity;
+    @Schema(description = "客户走货船期")
+    private LocalDate customerShipDate;
 
-    @Schema(description = "商标")
-    private String trademark;
+    @Schema(description = "走货数量")
+    private Integer quantity;
 
     @Schema(description = "毛重")
     private BigDecimal grossWeight;
@@ -59,22 +60,9 @@ public class BulkShipmentItemDto {
     @Schema(description = "净重")
     private BigDecimal netWeight;
 
-    @Schema(description = "箱数")
-    private Integer boxes;
-
-    @Schema(description = "长")
-    private BigDecimal length;
-
-    @Schema(description = "宽")
-    private BigDecimal width;
-
-    @Schema(description = "高")
-    private BigDecimal height;
-
-    @Schema(description = "体积")
-    private BigDecimal volume;
+    @Schema(description = "包装方式")
+    private String packingPacking;
 
     @Schema(description = "备注")
     private String remark;
 }
-

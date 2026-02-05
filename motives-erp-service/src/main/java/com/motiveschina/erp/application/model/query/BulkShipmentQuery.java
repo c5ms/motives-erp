@@ -18,9 +18,6 @@ public class BulkShipmentQuery {
     @Schema(description = "发票号")
     private String invoiceNo;
 
-    @Schema(description = "目的地")
-    private String destinationPort;
-
     @Schema(description = "创建时间开始")
     private LocalDate createAtStart;
 

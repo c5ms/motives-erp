@@ -17,7 +17,6 @@ public final class BulkShipmentFilter implements DomainFilter<BulkShipment> {
     private String no;
     private Long customerId;
     private String invoiceNo;
-    private String destinationPort;
     private LocalDate createAtStart;
     private LocalDate createAtEnd;
 
@@ -30,8 +29,6 @@ public final class BulkShipmentFilter implements DomainFilter<BulkShipment> {
                 (root, query, builder) -> builder.equal(root.get("customer").get("id"), customerId))
             .and(StringUtils.isNotBlank(invoiceNo),
                 (root, query, builder) -> builder.like(root.get("invoiceNo"), "%" + invoiceNo.trim() + "%"))
-            .and(StringUtils.isNotBlank(destinationPort),
-                (root, query, builder) -> builder.like(root.get("destinationPort"), "%" + destinationPort.trim() + "%"))
             .and(Objects.nonNull(createAtStart),
                 (root, query, builder) -> builder.greaterThanOrEqualTo(root.get("createAt"), createAtStart.atStartOfDay()))
             .and(Objects.nonNull(createAtEnd),

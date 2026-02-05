@@ -17,7 +17,6 @@ import com.motiveschina.erp.domain.production.material.FactoryMaterialRemain;
 import com.motiveschina.erp.domain.production.material.FactoryMaterialRemainRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
-import com.motiveschina.erp.domain.shared.model.PartnerInfo;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +27,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -67,54 +68,62 @@ public class BulkShipmentService {
         }
         shipment.setCustomer(customerRepository.require(dto.getCustomerId()));
         shipment.setInvoiceNo(dto.getInvoiceNo());
-        shipment.setCategory(dto.getCategory());
-        shipment.setProductNameCn(dto.getProductNameCn());
-        shipment.setProductNameEn(dto.getProductNameEn());
-        shipment.setShipper(toPartnerInfo(dto.getShipper()));
-        shipment.setConsignee(toPartnerInfo(dto.getConsignee()));
-        shipment.setNotifier(toPartnerInfo(dto.getNotifier()));
-        shipment.setOriginPort(dto.getOriginPort());
-        shipment.setDestinationPort(dto.getDestinationPort());
+        shipment.setProductNames(dto.getProductNames());
+        shipment.setStyleNos(dto.getStyleNos());
         shipment.setQuantity(dto.getQuantity());
         shipment.setGrossWeight(dto.getGrossWeight());
-        shipment.setArrivalDate(dto.getArrivalDate());
-        shipment.setDepartureDate(dto.getDepartureDate());
-        shipment.setTotalBoxes(dto.getTotalBoxes());
-        shipment.setVolume(dto.getVolume());
+        shipment.setNetWeight(dto.getNetWeight());
+        shipment.setActualShipDate(dto.getActualShipDate());
         shipment.setPaymentMethod(dto.getPaymentMethod());
         shipment.setTransportType(dto.getTransportType());
         shipment.setIncoterms(dto.getIncoterms());
-        shipment.setIsSplitDeclaration(dto.getIsSplitDeclaration());
-        shipment.setIsCombinedBill(dto.getIsCombinedBill());
-        shipment.setPackingDate(dto.getPackingDate());
-        shipment.setPackingType(dto.getPackingType());
-        shipment.setPackingQuantity(dto.getPackingQuantity());
-        shipment.setPackingMethod(dto.getPackingMethod());
-        shipment.setPackingPacking(dto.getPackingPacking());
-        shipment.setLoadingContact(dto.getLoadingContact());
-        shipment.setLoadingPhone(dto.getLoadingPhone());
-        shipment.setCostBearer(dto.getCostBearer());
         shipment.setRemark(dto.getRemark());
         recalculateTotalAmountAndCurrency(shipment);
         return bulkShipmentRepository.save(shipment);
     }
 
     /**
-     * 根据出运明细汇总：总件数、总箱数、体积、毛重。
-     * 凡变更出运明细（增/删/改）后应调用此方法，保证主单汇总与明细一致。
+     * 根据走货明细汇总：总件数、总毛重、总净重。
+     * 凡变更走货明细（增/删/改）后应调用此方法，保证主单汇总与明细一致。
      */
     private void recalculateAggregatesFromItems(BulkShipment shipment) {
         if (CollectionUtils.isEmpty(shipment.getItems())) {
             shipment.setQuantity(0);
-            shipment.setTotalBoxes(0);
-            shipment.setVolume(BigDecimal.ZERO);
             shipment.setGrossWeight(BigDecimal.ZERO);
+            shipment.setNetWeight(BigDecimal.ZERO);
             return;
         }
-        shipment.setTotalBoxes(shipment.getItems().stream().filter(i -> i.getBoxes() != null).mapToInt(BulkShipmentItem::getBoxes).sum());
-        shipment.setVolume(shipment.getItems().stream().map(BulkShipmentItem::getVolume).filter(Objects::nonNull).reduce(BigDecimal::add).orElse(BigDecimal.ZERO));
         shipment.setQuantity(shipment.getItems().stream().filter(i -> i.getQuantity() != null).mapToInt(BulkShipmentItem::getQuantity).sum());
         shipment.setGrossWeight(shipment.getItems().stream().map(BulkShipmentItem::getGrossWeight).filter(Objects::nonNull).reduce(BigDecimal::add).orElse(BigDecimal.ZERO));
+        shipment.setNetWeight(shipment.getItems().stream().map(BulkShipmentItem::getNetWeight).filter(Objects::nonNull).reduce(BigDecimal::add).orElse(BigDecimal.ZERO));
+    }
+
+    /**
+     * 根据走货明细中的 bulkOrder 汇总品名、款号到主单的 productNames、styleNos（去重，保持顺序）。
+     * 在添加/移除排产（走货明细变更）后调用。
+     */
+    private void recalculateProductNamesAndStyleNosFromItems(BulkShipment shipment) {
+        if (CollectionUtils.isEmpty(shipment.getItems())) {
+            shipment.setProductNames(new ArrayList<>());
+            shipment.setStyleNos(new ArrayList<>());
+            return;
+        }
+        var productNameSet = new LinkedHashSet<String>();
+        var styleNoSet = new LinkedHashSet<String>();
+        for (var item : shipment.getItems()) {
+            var order = item.getBulkOrder();
+            if (order == null) {
+                continue;
+            }
+            if (order.getProductName() != null && !order.getProductName().isBlank()) {
+                productNameSet.add(order.getProductName().trim());
+            }
+            if (order.getStyleNo() != null && !order.getStyleNo().isBlank()) {
+                styleNoSet.add(order.getStyleNo().trim());
+            }
+        }
+        shipment.setProductNames(new ArrayList<>(productNameSet));
+        shipment.setStyleNos(new ArrayList<>(styleNoSet));
     }
 
     private void recalculateTotalAmountAndCurrency(BulkShipment shipment) {
@@ -164,7 +173,6 @@ public class BulkShipmentService {
             .no(query.getNo())
             .customerId(query.getCustomerId())
             .invoiceNo(query.getInvoiceNo())
-            .destinationPort(query.getDestinationPort())
             .createAtStart(query.getCreateAtStart())
             .createAtEnd(query.getCreateAtEnd())
             .build();
@@ -250,7 +258,6 @@ public class BulkShipmentService {
             if (schedule == null || schedule.getId() == null) {
                 continue;
             }
-            AssertionUtils.must(schedule.isCompleted(), "排产未完成，不可添加");
             AssertionUtils.must(schedule.getCustomer() != null && shipment.getCustomer() != null
                     && Objects.equals(schedule.getCustomer().getId(), shipment.getCustomer().getId()),
                 "排产客户不匹配，不可添加");
@@ -274,6 +281,7 @@ public class BulkShipmentService {
             shipment.getItems().add(item);
         }
         recalculateAggregatesFromItems(shipment);
+        recalculateProductNamesAndStyleNosFromItems(shipment);
         recalculateTotalAmountAndCurrency(shipment);
         return bulkShipmentRepository.save(shipment);
     }
@@ -286,7 +294,6 @@ public class BulkShipmentService {
         }
         var removeIds = scheduleIds.stream()
             .filter(Objects::nonNull)
-            .distinct()
             .collect(Collectors.toSet());
         if (removeIds.isEmpty()) {
             return shipment;
@@ -294,6 +301,7 @@ public class BulkShipmentService {
         shipment.getItems().removeIf(item ->
             item != null && item.getProductionScheduleId() != null && removeIds.contains(item.getProductionScheduleId()));
         recalculateAggregatesFromItems(shipment);
+        recalculateProductNamesAndStyleNosFromItems(shipment);
         recalculateTotalAmountAndCurrency(shipment);
         return bulkShipmentRepository.save(shipment);
     }
@@ -318,14 +326,10 @@ public class BulkShipmentService {
             if (dto.getQuantity() != null) {
                 item.setQuantity(dto.getQuantity());
             }
-            item.setTrademark(dto.getTrademark());
+            item.setCustomerShipDate(dto.getCustomerShipDate());
             item.setGrossWeight(dto.getGrossWeight());
             item.setNetWeight(dto.getNetWeight());
-            item.setBoxes(dto.getBoxes());
-            item.setLength(dto.getLength());
-            item.setWidth(dto.getWidth());
-            item.setHeight(dto.getHeight());
-            item.setVolume(dto.getVolume());
+            item.setPackingPacking(dto.getPackingPacking());
             item.setRemark(dto.getRemark());
         }
         recalculateAggregatesFromItems(shipment);
@@ -355,16 +359,4 @@ public class BulkShipmentService {
         return createdRemains;
     }
 
-    private PartnerInfo toPartnerInfo(BulkShipmentDto.PartnerInfoDto dto) {
-        if (dto == null) {
-            return null;
-        }
-        var info = new PartnerInfo();
-        info.setType(dto.getType());
-        info.setId(dto.getId());
-        info.setName(dto.getName());
-        info.setPhone(dto.getPhone());
-        info.setAddress(dto.getAddress());
-        return info;
-    }
 }

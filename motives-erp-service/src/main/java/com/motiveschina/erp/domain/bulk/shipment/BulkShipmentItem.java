@@ -10,6 +10,7 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 @Table(name = "bulk_shipment_item")
 @Entity
@@ -33,6 +34,12 @@ public class BulkShipmentItem extends AbstractDomainRoot {
     private BulkOrder bulkOrder;
 
     /**
+     * 客户走货船期
+     */
+    @Column (name = "customer_ship_date")
+    private LocalDate customerShipDate;
+
+    /**
      * 加工厂
      */
     @ManyToOne(fetch = FetchType.LAZY)
@@ -45,19 +52,12 @@ public class BulkShipmentItem extends AbstractDomainRoot {
     @Column(name = "production_schedule_id")
     private Long productionScheduleId;
 
-    // todo 贸易方式需要归拢到报关业务
-
     /**
-     * 数量
+     * 走货数量
      */
     @Column (name = "quantity")
     private Integer quantity;
 
-    /**
-     * 商标
-     */
-    @Column (name = "trademark", length = 50)
-    private String trademark;
 
     /**
      * 毛重
@@ -73,34 +73,10 @@ public class BulkShipmentItem extends AbstractDomainRoot {
     private BigDecimal netWeight;
 
     /**
-     * 箱数
+     * 包装方式
      */
-    @Column (name = "boxes")
-    private Integer boxes;
-
-    /**
-     * 长
-     */
-    @Column (name = "length", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal length;
-
-    /**
-     * 宽
-     */
-    @Column (name = "width", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal width;
-
-    /**
-     * 高
-     */
-    @Column (name = "height", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal height;
-
-    /**
-     * 体积
-     */
-    @Column (name = "volume", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal volume;
+    @Column(name = "packing_packing", length = 100)
+    private String packingPacking;
 
     /**
      * 备注

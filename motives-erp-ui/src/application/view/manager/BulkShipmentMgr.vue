@@ -18,9 +18,6 @@
         <app-grid-params-field label="至">
           <el-date-picker v-model="shipmentGridParams.query.createAtEnd" clearable placeholder="结束日期"  type="date" value-format="YYYY-MM-DD"/>
         </app-grid-params-field>
-        <app-grid-params-field label="目的地">
-          <el-input v-model.trim="shipmentGridParams.query.destinationPort" clearable placeholder="请输入目的地"/>
-        </app-grid-params-field>
       </template>
 
       <template #title>
@@ -35,12 +32,6 @@
       <template #data>
         <el-table :data="shipmentGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column :formatter="appGridFormatter.link(handleOpenShipment)" label="出运单号" prop="no" width="160"/>
-          <el-table-column label="类别" prop="category" width="90" align="center">
-            <template #default="{row}">
-              {{ categoryLabel(row.category) }}
-            </template>
-          </el-table-column>
-          <el-table-column label="目的地" prop="destinationPort" width="140" show-overflow-tooltip/>
           <el-table-column label="客户" prop="customer.shortName" width="150"/>
           <el-table-column label="发票号" prop="invoiceNo" width="160"/>
           <el-table-column label="状态" prop="status" width="110" align="center">
@@ -195,14 +186,6 @@ const handleCopyShipment = async (shipment: BulkShipmentDto) => {
     Notifier.messageError('复制大货出运单失败');
   }
 };
-
-const categoryOptions = [
-  {label: "大货", value: "BULK"},
-  {label: "物料", value: "MATERIAL"},
-];
-function categoryLabel(v?: string) {
-  return categoryOptions.find(o => o.value === v)?.label ?? (v ?? "-");
-}
 
 onBackToList(() => queryShipment())
 </script>

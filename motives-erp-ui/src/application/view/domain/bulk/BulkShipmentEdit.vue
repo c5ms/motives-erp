@@ -22,7 +22,7 @@
           <el-form ref="shipmentForm" :model="shipmentDetail.data" label-width="8em" @submit.prevent>
             <div class="pr-24">
               <el-divider class="!mt-1 !mb-3" content-position="left">基本信息</el-divider>
-              <div class="grid grid-cols-4 gap-x-4">
+              <div class="grid grid-cols-6 gap-x-4">
                 <el-form-item label="出运单号" prop="no">
                   <span>{{ shipmentDetail.data.no || '-' }}</span>
                 </el-form-item>
@@ -34,147 +34,22 @@
                   <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.invoiceNo" clearable maxlength="100"/>
                   <span v-else>{{ shipmentDetail.data.invoiceNo || '-' }}</span>
                 </el-form-item>
-                <el-form-item label="类别" prop="category">
-                  <span>{{ categoryLabel(shipmentDetail.data.category) }}</span>
+                <el-form-item label="品名" prop="productNames">
+                  <span v-if="!(shipmentDetail.data.productNames?.length)">-</span>
+                  <el-tag v-else v-for="(name, idx) in shipmentDetail.data.productNames" :key="idx" class="mr-1 mb-1" size="small">{{ name }}</el-tag>
+                </el-form-item>
+                <el-form-item label="款号" prop="styleNos">
+                  <span v-if="!(shipmentDetail.data.styleNos?.length)">-</span>
+                  <el-tag v-else v-for="(no, idx) in shipmentDetail.data.styleNos" :key="idx" class="mr-1 mb-1" size="small">{{ no }}</el-tag>
                 </el-form-item>
               </div>
 
-              <el-divider class="!mt-4 !mb-3" content-position="left">货物信息</el-divider>
-              <div class="grid grid-cols-4 gap-x-4">
-                <el-form-item label="品名(中)" prop="productNameCn">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.productNameCn" clearable maxlength="100"/>
-                  <span v-else>{{ shipmentDetail.data.productNameCn || '-' }}</span>
+              <el-divider class="!mt-4 !mb-3" content-position="left">运输与条款</el-divider>
+              <div class="grid grid-cols-6 gap-x-4">
+                <el-form-item label="实际走货船期" prop="actualShipDate">
+                  <el-date-picker v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.actualShipDate" style="width: 100%" type="date" value-format="YYYY-MM-DD"/>
+                  <span v-else>{{ shipmentDetail.data.actualShipDate || '-' }}</span>
                 </el-form-item>
-                <el-form-item label="品名(英)" prop="productNameEn">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.productNameEn" clearable maxlength="200"/>
-                  <span v-else>{{ shipmentDetail.data.productNameEn || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="起运地" prop="originPort">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.originPort" clearable maxlength="100"/>
-                  <span v-else>{{ shipmentDetail.data.originPort || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="目的地" prop="destinationPort">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.destinationPort" clearable maxlength="100"/>
-                  <span v-else>{{ shipmentDetail.data.destinationPort || '-' }}</span>
-                </el-form-item>
-              </div>
-
-              <el-divider class="!mt-4 !mb-3" content-position="left">发货人信息</el-divider>
-              <div class="grid grid-cols-4 gap-x-4">
-                <el-form-item label="发货人类型" prop="shipper.type">
-                  <el-select v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.shipper!.type" clearable placeholder="请选择" @change="onShipperTypeChange">
-                    <el-option v-for="o in partnerTypeOptions" :key="o.value" :label="o.label" :value="o.value"/>
-                  </el-select>
-                  <span v-else>{{ partnerTypeLabel(shipmentDetail.data.shipper?.type) }}</span>
-                </el-form-item>
-                <el-form-item label="发货人" prop="shipper.id">
-                  <template v-if="shipmentDetail.isEditing">
-                    <company-profile-select v-if="shipmentDetail.data.shipper?.type === 'SELF'" v-model="shipmentDetail.data.shipper!.id" @change="onShipperSelect"/>
-                    <supplier-select v-else-if="shipmentDetail.data.shipper?.type === 'SUPPLIER'" v-model="shipmentDetail.data.shipper!.id" @change="onShipperSelect"/>
-                    <factory-select v-else-if="shipmentDetail.data.shipper?.type === 'FACTORY'" v-model="shipmentDetail.data.shipper!.id" @change="onShipperSelect"/>
-                    <customer-select v-else-if="shipmentDetail.data.shipper?.type === 'CUSTOMER'" v-model="shipmentDetail.data.shipper!.id" @change="onShipperSelect"/>
-                    <el-input v-else disabled placeholder="请先选择发货人类型"/>
-                  </template>
-                  <span v-else>{{ getPartnerDisplayName(shipmentDetail.data.shipper) }}</span>
-                </el-form-item>
-                <el-form-item label="发货人姓名" prop="shipper.name">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.shipper!.name" clearable maxlength="100"/>
-                  <span v-else>{{ shipmentDetail.data.shipper?.name || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="发货人电话" prop="shipper.phone">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.shipper!.phone" clearable maxlength="50"/>
-                  <span v-else>{{ shipmentDetail.data.shipper?.phone || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="发货人地址" prop="shipper.address" class="col-span-2">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.shipper!.address" type="textarea" :rows="2" maxlength="500"/>
-                  <span v-else class="whitespace-pre-wrap">{{ shipmentDetail.data.shipper?.address || '-' }}</span>
-                </el-form-item>
-              </div>
-
-              <el-divider class="!mt-4 !mb-3" content-position="left">收货人信息</el-divider>
-              <div class="grid grid-cols-4 gap-x-4">
-                <el-form-item label="收货人类型" prop="consignee.type">
-                  <el-select v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.consignee!.type" clearable placeholder="请选择" @change="onConsigneeTypeChange">
-                    <el-option v-for="o in partnerTypeOptions" :key="o.value" :label="o.label" :value="o.value"/>
-                  </el-select>
-                  <span v-else>{{ partnerTypeLabel(shipmentDetail.data.consignee?.type) }}</span>
-                </el-form-item>
-                <el-form-item label="收货人" prop="consignee.id">
-                  <template v-if="shipmentDetail.isEditing">
-                    <company-profile-select v-if="shipmentDetail.data.consignee?.type === 'SELF'" v-model="shipmentDetail.data.consignee!.id" @change="onConsigneeSelect"/>
-                    <supplier-select v-else-if="shipmentDetail.data.consignee?.type === 'SUPPLIER'" v-model="shipmentDetail.data.consignee!.id" @change="onConsigneeSelect"/>
-                    <factory-select v-else-if="shipmentDetail.data.consignee?.type === 'FACTORY'" v-model="shipmentDetail.data.consignee!.id" @change="onConsigneeSelect"/>
-                    <customer-select v-else-if="shipmentDetail.data.consignee?.type === 'CUSTOMER'" v-model="shipmentDetail.data.consignee!.id" @change="onConsigneeSelect"/>
-                    <el-input v-else disabled placeholder="请先选择收货人类型"/>
-                  </template>
-                  <span v-else>{{ getPartnerDisplayName(shipmentDetail.data.consignee) }}</span>
-                </el-form-item>
-                <el-form-item label="收货人姓名" prop="consignee.name">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.consignee!.name" clearable maxlength="100"/>
-                  <span v-else>{{ shipmentDetail.data.consignee?.name || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="收货人电话" prop="consignee.phone">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.consignee!.phone" clearable maxlength="50"/>
-                  <span v-else>{{ shipmentDetail.data.consignee?.phone || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="收货人地址" prop="consignee.address" class="col-span-2">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.consignee!.address" type="textarea" :rows="2" maxlength="500"/>
-                  <span v-else class="whitespace-pre-wrap">{{ shipmentDetail.data.consignee?.address || '-' }}</span>
-                </el-form-item>
-              </div>
-
-              <el-divider class="!mt-4 !mb-3" content-position="left">通知人信息</el-divider>
-              <div class="grid grid-cols-4 gap-x-4">
-                <el-form-item label="通知人类型" prop="notifier.type">
-                  <el-select v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.notifier!.type" clearable placeholder="请选择" @change="onNotifierTypeChange">
-                    <el-option v-for="o in partnerTypeOptions" :key="o.value" :label="o.label" :value="o.value"/>
-                  </el-select>
-                  <span v-else>{{ partnerTypeLabel(shipmentDetail.data.notifier?.type) }}</span>
-                </el-form-item>
-                <el-form-item label="通知人" prop="notifier.id">
-                  <template v-if="shipmentDetail.isEditing">
-                    <company-profile-select v-if="shipmentDetail.data.notifier?.type === 'SELF'" v-model="shipmentDetail.data.notifier!.id" @change="onNotifierSelect"/>
-                    <supplier-select v-else-if="shipmentDetail.data.notifier?.type === 'SUPPLIER'" v-model="shipmentDetail.data.notifier!.id" @change="onNotifierSelect"/>
-                    <factory-select v-else-if="shipmentDetail.data.notifier?.type === 'FACTORY'" v-model="shipmentDetail.data.notifier!.id" @change="onNotifierSelect"/>
-                    <customer-select v-else-if="shipmentDetail.data.notifier?.type === 'CUSTOMER'" v-model="shipmentDetail.data.notifier!.id" @change="onNotifierSelect"/>
-                    <el-input v-else disabled placeholder="请先选择通知人类型"/>
-                  </template>
-                  <span v-else>{{ getPartnerDisplayName(shipmentDetail.data.notifier) }}</span>
-                </el-form-item>
-                <el-form-item label="通知人姓名" prop="notifier.name">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.notifier!.name" clearable maxlength="100"/>
-                  <span v-else>{{ shipmentDetail.data.notifier?.name || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="通知人电话" prop="notifier.phone">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.notifier!.phone" clearable maxlength="50"/>
-                  <span v-else>{{ shipmentDetail.data.notifier?.phone || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="通知人地址" prop="notifier.address" class="col-span-2">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.notifier!.address" type="textarea" :rows="2" maxlength="500"/>
-                  <span v-else class="whitespace-pre-wrap">{{ shipmentDetail.data.notifier?.address || '-' }}</span>
-                </el-form-item>
-              </div>
-
-              <el-divider class="!mt-4 !mb-3" content-position="left">其他信息</el-divider>
-              <div class="grid grid-cols-4 gap-x-4">
-                <el-form-item label="装货联系人" prop="loadingContact">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.loadingContact" clearable maxlength="100"/>
-                  <span v-else>{{ shipmentDetail.data.loadingContact || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="装货联系电话" prop="loadingPhone">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.loadingPhone" clearable maxlength="50"/>
-                  <span v-else>{{ shipmentDetail.data.loadingPhone || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="费用承担方" prop="costBearer">
-                  <el-select v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.costBearer" clearable placeholder="请选择">
-                    <el-option v-for="o in roleOptions" :key="o.value" :label="o.label" :value="o.value"/>
-                  </el-select>
-                  <span v-else>{{ roleLabel(shipmentDetail.data.costBearer) }}</span>
-                </el-form-item>
-              </div>
-
-              <el-divider class="!mt-4 !mb-3" content-position="left">运输信息</el-divider>
-              <div class="grid grid-cols-4 gap-x-4">
                 <el-form-item label="运输方式" prop="transportType">
                   <el-select v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.transportType" clearable placeholder="请选择">
                     <el-option v-for="o in transportOptions" :key="o.value" :label="o.label" :value="o.value"/>
@@ -189,50 +64,10 @@
                   <app-dict-select v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.incoterms" :dictionary="BizDictionary.Incoterms" clearable placeholder="请选择"/>
                   <app-dict-render v-else :dictionary="BizDictionary.Incoterms" :value="shipmentDetail.data.incoterms"/>
                 </el-form-item>
-                <el-form-item label="到仓日期" prop="departureDate">
-                  <el-date-picker v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.departureDate" style="width: 100%" type="date" value-format="YYYY-MM-DD"/>
-                  <span v-else>{{ shipmentDetail.data.departureDate || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="装箱日期" prop="packingDate">
-                  <el-date-picker v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.packingDate" style="width: 100%" type="date" value-format="YYYY-MM-DD"/>
-                  <span v-else>{{ shipmentDetail.data.packingDate || '-' }}</span>
-                </el-form-item>
-              </div>
-
-              <el-divider class="!mt-4 !mb-3" content-position="left">集装箱信息</el-divider>
-              <div class="grid grid-cols-4 gap-x-4">
-                <el-form-item label="集装箱规格" prop="packingType">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.packingType" clearable maxlength="100"/>
-                  <span v-else>{{ shipmentDetail.data.packingType || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="集装箱数量" prop="packingQuantity">
-                  <el-input-number v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.packingQuantity" :controls="false" :min="0" :precision="0" style="width: 100%"/>
-                  <span v-else>{{ shipmentDetail.data.packingQuantity ?? '-' }}</span>
-                </el-form-item>
-                <el-form-item label="装箱方式" prop="packingMethod">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.packingMethod" clearable maxlength="100"/>
-                  <span v-else>{{ shipmentDetail.data.packingMethod || '-' }}</span>
-                </el-form-item>
-                <el-form-item label="包装方式" prop="packingPacking">
-                  <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.packingPacking" clearable maxlength="100"/>
-                  <span v-else>{{ shipmentDetail.data.packingPacking || '-' }}</span>
-                </el-form-item>
-              </div>
-
-              <el-divider class="!mt-4 !mb-3" content-position="left">报关信息</el-divider>
-              <div class="grid grid-cols-4 gap-x-4">
-                <el-form-item label="是否分票报关" prop="isSplitDeclaration">
-                  <el-checkbox v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.isSplitDeclaration">是</el-checkbox>
-                  <span v-else>{{ shipmentDetail.data.isSplitDeclaration ? '是' : '否' }}</span>
-                </el-form-item>
-                <el-form-item label="是否合票出单" prop="isCombinedBill">
-                  <el-checkbox v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.isCombinedBill">是</el-checkbox>
-                  <span v-else>{{ shipmentDetail.data.isCombinedBill ? '是' : '否' }}</span>
-                </el-form-item>
               </div>
 
               <el-divider class="!mt-4 !mb-3" content-position="left">汇总信息</el-divider>
-              <div class="grid grid-cols-4 gap-x-4">
+              <div class="grid grid-cols-6 gap-x-4">
                 <el-form-item label="币种" prop="currency">
                   <app-dict-render v-if="shipmentDetail.data?.currency" :dictionary="BizDictionary.Currency" :value="shipmentDetail.data.currency"/>
                   <span v-else>-</span>
@@ -246,15 +81,12 @@
                 <el-form-item label="总毛重" prop="grossWeight">
                   <span>{{ shipmentDetail.data.grossWeight != null ? utils.formatter.number(shipmentDetail.data.grossWeight, {digits: 3}) : '-' }}</span>
                 </el-form-item>
-                <el-form-item label="总箱数" prop="totalBoxes">
-                  <span>{{ shipmentDetail.data.totalBoxes ?? '-' }}</span>
-                </el-form-item>
-                <el-form-item label="体积" prop="volume">
-                  <span>{{ shipmentDetail.data.volume != null ? utils.formatter.number(shipmentDetail.data.volume) : '-' }}</span>
+                <el-form-item label="总净重" prop="netWeight">
+                  <span>{{ shipmentDetail.data.netWeight != null ? utils.formatter.number(shipmentDetail.data.netWeight, {digits: 3}) : '-' }}</span>
                 </el-form-item>
               </div>
 
-              <el-divider class="!mt-4 !mb-3" content-position="left">其他信息</el-divider>
+              <el-divider class="!mt-4 !mb-3" content-position="left">备注</el-divider>
               <el-form-item label="备注" prop="remark">
                 <el-input v-if="shipmentDetail.isEditing" v-model.trim="shipmentDetail.data.remark" :rows="4" clearable maxlength="1000" type="textarea"/>
                 <span v-else>{{ shipmentDetail.data.remark || '-' }}</span>
@@ -289,7 +121,7 @@
               <span v-else>-</span>
             </template>
           </el-table-column>
-          <el-table-column label="合同编号" width="160">
+          <el-table-column label="加工合同编号" width="160">
             <template #default="{row}">
               <production-contract-link v-if="row.item.productionSchedule?.contractId" :contract-id="row.item.productionSchedule.contractId" :contract-no="row.item.productionSchedule.contractNo">
                 {{ row.item.productionSchedule.contractNo || '-' }}
@@ -302,7 +134,12 @@
               <span>{{ row.item.factory?.shortName || row.item.factory?.name || '-' }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="交期" width="110" align="center">
+          <el-table-column label="大货交期" width="110" align="center">
+            <template #default="{row}">
+              <span>{{ row.item.bulkOrder?.deliveryDate ? utils.formatter.date(row.item.bulkOrder.deliveryDate) : '-' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="工厂交期" width="110" align="center">
             <template #default="{row}">
               <span>{{ row.item.deliveryDate || row.item.productionSchedule?.deliveryDate || '-' }}</span>
             </template>
@@ -329,13 +166,13 @@
               <span v-else class="text-gray-400">-</span>
             </template>
           </el-table-column>
-
-          <el-table-column label="商标" min-width="120">
+          <el-table-column label="客户走货船期" width="120" align="center">
             <template #default="{row}">
-              <el-input v-if="row.isEditing" v-model.trim="row.item.trademark" clearable @change="markChanged(row)"/>
-              <span v-else>{{ row.item.trademark || '-' }}</span>
+              <el-date-picker v-if="row.isEditing" v-model="row.item.customerShipDate" style="width: 100%" type="date" value-format="YYYY-MM-DD" @change="markChanged(row)"/>
+              <span v-else>{{ row.item.customerShipDate ? utils.formatter.date(row.item.customerShipDate) : '-' }}</span>
             </template>
           </el-table-column>
+
           <el-table-column label="毛重" width="110" align="right">
             <template #default="{row}">
               <el-input-number v-if="row.isEditing" v-model="row.item.grossWeight" :controls="false" :min="0" :precision="3"  @change="markChanged(row)"/>
@@ -348,34 +185,10 @@
               <span v-else>{{ row.item.netWeight != null ? utils.formatter.number(row.item.netWeight, {digits: 3}) : '-' }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="箱数" width="100" align="right">
+          <el-table-column label="包装方式" min-width="120">
             <template #default="{row}">
-              <el-input-number v-if="row.isEditing" v-model="row.item.boxes" :controls="false" :min="0" :precision="0"  @change="markChanged(row)"/>
-              <span v-else>{{ row.item.boxes ?? '-' }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column label="长" width="100" align="right">
-            <template #default="{row}">
-              <el-input-number v-if="row.isEditing" v-model="row.item.length" :controls="false" :min="0" :precision="3"  @change="markChanged(row)"/>
-              <span v-else>{{ row.item.length != null ? utils.formatter.number(row.item.length, {digits: 3}) : '-' }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column label="宽" width="100" align="right">
-            <template #default="{row}">
-              <el-input-number v-if="row.isEditing" v-model="row.item.width" :controls="false" :min="0" :precision="3"  @change="markChanged(row)"/>
-              <span v-else>{{ row.item.width != null ? utils.formatter.number(row.item.width, {digits: 3}) : '-' }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column label="高" width="100" align="right">
-            <template #default="{row}">
-              <el-input-number v-if="row.isEditing" v-model="row.item.height" :controls="false" :min="0" :precision="3"  @change="markChanged(row)"/>
-              <span v-else>{{ row.item.height != null ? utils.formatter.number(row.item.height, {digits: 3}) : '-' }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column label="体积" width="110" align="right">
-            <template #default="{row}">
-              <el-input-number v-if="row.isEditing" v-model="row.item.volume" :controls="false" :min="0" :precision="3" @change="markChanged(row)"/>
-              <span v-else>{{ row.item.volume != null ? utils.formatter.number(row.item.volume, {digits: 3}) : '-' }}</span>
+              <el-input v-if="row.isEditing" v-model.trim="row.item.packingPacking" clearable @change="markChanged(row)"/>
+              <span v-else>{{ row.item.packingPacking || '-' }}</span>
             </template>
           </el-table-column>
           <el-table-column label="备注" min-width="160">
@@ -421,20 +234,20 @@
           </el-table-column>
           <el-table-column label="款号" prop="bulkOrder.styleNo" width="100"/>
           <el-table-column label="工厂" prop="factory.shortName" width="140"/>
-          <el-table-column align="right" label="数量" prop="quantity" width="100"/>
-          <el-table-column align="right" label="已出运" prop="deliveredQty" width="90">
+          <el-table-column align="right" label="排产数量" prop="quantity" width="100"/>
+          <el-table-column align="right" label="已出运数量" prop="deliveredQty" width="90">
             <template #default="{row}">
               <span>{{ row.deliveredQty != null ? utils.formatter.number(row.deliveredQty) : '-' }}</span>
             </template>
           </el-table-column>
-          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="交期" prop="deliveryDate" width="100"/>
+          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="工厂交期" prop="deliveryDate" width="100"/>
           <el-table-column label="订单币种" width="90" align="center">
             <template #default="{row}">
               <app-dict-render v-if="row.bulkOrder?.currency" :dictionary="BizDictionary.Currency" :value="row.bulkOrder.currency"/>
               <span v-else>-</span>
             </template>
           </el-table-column>
-          <el-table-column label="合同编号" prop="contractNo" width="160"/>
+          <el-table-column label="加工合同编号" prop="contractNo" width="160"/>
         </el-table>
         <template #footer>
           <div class="flex justify-between items-center">
@@ -461,12 +274,7 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue";
-import SupplierSelect from "@/application/view/support/select/SupplierSelect.vue";
-import FactorySelect from "@/application/view/support/select/FactorySelect.vue";
-import CompanyProfileSelect from "@/application/view/support/select/CompanyProfileSelect.vue";
 import bulkShipmentApi from "@/application/api/bulkShipmentApi.ts";
-import type {PartnerInfo} from "@/application/model/dto/BulkShipmentDto.ts";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import notifier from "@/framework/util/Notifier.ts";
 import utils from "@/framework/util/Utils.ts";
@@ -519,89 +327,11 @@ const permissions = {
   }
 }
 
-const ensurePartnerInfo = (data: BulkShipmentDto) => {
-  if (!data.shipper) data.shipper = {};
-  if (!data.consignee) data.consignee = {};
-  if (!data.notifier) data.notifier = {};
-};
-
-// Partner selection handlers
-const clearPartnerFields = (partner: PartnerInfo) => {
-  partner.id = undefined;
-  partner.name = undefined;
-  partner.phone = undefined;
-  partner.address = undefined;
-};
-
-const fillPartnerFromSelected = (partner: PartnerInfo, selected: any) => {
-  if (!selected) return;
-  const type = partner.type;
-  if (type === 'SELF') {
-    // CompanyProfile: contactPerson, phone, address
-    partner.name = selected.contactPerson || '';
-    partner.phone = selected.phone || '';
-    partner.address = selected.address || '';
-  } else if (type === 'SUPPLIER') {
-    // Supplier: contactName, contactPhone, address
-    partner.name = selected.contactName || '';
-    partner.phone = selected.contactPhone || '';
-    partner.address = selected.address || '';
-  } else if (type === 'FACTORY') {
-    // Factory: productionContact, productionContactPhone, address
-    partner.name = selected.productionContact || '';
-    partner.phone = selected.productionContactPhone || '';
-    partner.address = selected.address || '';
-  } else if (type === 'CUSTOMER') {
-    // Customer: contactName, contactPhone, address
-    partner.name = selected.contactName || '';
-    partner.phone = selected.contactPhone || '';
-    partner.address = selected.address || '';
-  }
-};
-
-const onShipperTypeChange = () => {
-  if (shipmentDetail.data?.shipper) {
-    clearPartnerFields(shipmentDetail.data.shipper);
-  }
-};
-const onConsigneeTypeChange = () => {
-  if (shipmentDetail.data?.consignee) {
-    clearPartnerFields(shipmentDetail.data.consignee);
-  }
-};
-const onNotifierTypeChange = () => {
-  if (shipmentDetail.data?.notifier) {
-    clearPartnerFields(shipmentDetail.data.notifier);
-  }
-};
-
-const onShipperSelect = (selected: any) => {
-  if (shipmentDetail.data?.shipper) {
-    fillPartnerFromSelected(shipmentDetail.data.shipper, selected);
-  }
-};
-const onConsigneeSelect = (selected: any) => {
-  if (shipmentDetail.data?.consignee) {
-    fillPartnerFromSelected(shipmentDetail.data.consignee, selected);
-  }
-};
-const onNotifierSelect = (selected: any) => {
-  if (shipmentDetail.data?.notifier) {
-    fillPartnerFromSelected(shipmentDetail.data.notifier, selected);
-  }
-};
-
-const getPartnerDisplayName = (partner?: PartnerInfo) => {
-  if (!partner || !partner.id) return '-';
-  return partner.name || `ID: ${partner.id}`;
-};
-
 const loadShipment = async () => {
   try {
     shipmentDetail.startLoading();
     const shipment = await bulkShipmentApi.getById(props.id);
     if (shipment) {
-      ensurePartnerInfo(shipment);
       shipmentDetail.load(shipment);
     } else {
       notifier.messageError('大货出运单不存在');
@@ -769,14 +499,10 @@ async function handleSaveItems() {
         id: i.id,
         productionScheduleId: i.productionScheduleId,
         quantity: i.quantity,
-        trademark: i.trademark,
+        customerShipDate: i.customerShipDate,
         grossWeight: i.grossWeight,
         netWeight: i.netWeight,
-        boxes: i.boxes,
-        length: i.length,
-        width: i.width,
-        height: i.height,
-        volume: i.volume,
+        packingPacking: i.packingPacking,
         remark: i.remark,
       })) as BulkShipmentItemDto[];
       await bulkShipmentApi.updateItems(shipmentDetail.data.id, payload);
@@ -877,23 +603,6 @@ async function handleConfirmAddSchedules() {
   }
 }
 
-const roleOptions = [
-  {label: "我司", value: "OUR_SELF"},
-  {label: "供应商", value: "SUPPLIER"},
-  {label: "加工厂", value: "FACTORY"},
-  {label: "客户", value: "CUSTOMER"},
-  {label: "银行", value: "BANK"},
-];
-const partnerTypeOptions = [
-  {label: "我司", value: "SELF"},
-  {label: "供应商", value: "SUPPLIER"},
-  {label: "加工厂", value: "FACTORY"},
-  {label: "客户", value: "CUSTOMER"},
-];
-const categoryOptions = [
-  {label: "大货", value: "BULK"},
-  {label: "物料", value: "MATERIAL"},
-];
 const transportOptions = [
   {label: "快递", value: "EXPRESS"},
   {label: "国内陆运", value: "DOMESTIC_LAND"},
@@ -902,15 +611,6 @@ const transportOptions = [
   {label: "海运", value: "SEA_FREIGHT"},
 ];
 
-function roleLabel(v?: string) {
-  return roleOptions.find(o => o.value === v)?.label || (v || "-");
-}
-function partnerTypeLabel(v?: string) {
-  return partnerTypeOptions.find(o => o.value === v)?.label || (v || "-");
-}
-function categoryLabel(v?: string) {
-  return categoryOptions.find(o => o.value === v)?.label || (v || "-");
-}
 function transportLabel(v?: string) {
   return transportOptions.find(o => o.value === v)?.label || (v || "-");
 }
