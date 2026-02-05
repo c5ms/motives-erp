@@ -29,22 +29,24 @@
               <el-form-item :rules="[{required: true, message: '订单款号必填'}]" label="款号" prop="styleNo">
                 <span>{{ planDetail.data.styleNo || '-' }}</span>
               </el-form-item>
-              <el-form-item class="col-span-4" label="客户订单">
+            </div>
+            <div class="grid grid-cols-4">
+              <el-form-item class="col-span-1" label="客户订单">
                 <div class="flex flex-wrap gap-1">
                   <app-tag v-for="(no, index) in planDetail.data!.customerOrderNos" :key="index" plain>{{ no.customerOrderNo }}</app-tag>
                   <span v-if="!planDetail.data!.customerOrderNos || planDetail.data!.customerOrderNos.length === 0" class="text-gray-400">-</span>
+                </div>
+              </el-form-item>
+              <el-form-item class="col-span-1" label="成衣颜色">
+                <div class="flex flex-wrap gap-1">
+                  <app-tag v-for="(color, index) in planDetail.data?.colors" :key="index" plain>{{ color.color }}</app-tag>
+                  <span v-if="planDetail.data?.colors?.length === 0" class="text-gray-400">-</span>
                 </div>
               </el-form-item>
               <el-form-item class="col-span-2" label="成衣尺码">
                 <div class="flex flex-wrap gap-1">
                   <app-tag v-for="(size, index) in planDetail.data?.sizes" :key="index" plain>{{ size.size }}</app-tag>
                   <span v-if="planDetail.data?.sizes?.length === 0" class="text-gray-400">-</span>
-                </div>
-              </el-form-item>
-              <el-form-item class="col-span-2" label="成衣颜色">
-                <div class="flex flex-wrap gap-1">
-                  <app-tag v-for="(color, index) in planDetail.data?.colors" :key="index" plain>{{ color.color }}</app-tag>
-                  <span v-if="planDetail.data?.colors?.length === 0" class="text-gray-400">-</span>
                 </div>
               </el-form-item>
             </div>

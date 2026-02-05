@@ -5,8 +5,8 @@ import com.motiveschina.erp.application.model.dto.MaterialDto;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
+import com.motiveschina.erp.domain.common.partner.Customer;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -80,6 +80,9 @@ public class MaterialConverter {
     }
 
     public MaterialVo toVo(Material material) {
+        if(null==material){
+            return null;
+        }
         var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
         var customerConverter = SpringUtil.getBean(CustomerConverter.class);
         return MaterialVo.builder()
@@ -91,7 +94,7 @@ public class MaterialConverter {
             .source(material.getSource())
             .supplierId(material.getSupplier().getId())
             .supplier(supplierConverter.toVo(material.getSupplier()))
-            .customerId(material.getCustomer().getId())
+            .customerId(Optional.ofNullable(material.getCustomer()).map(Customer::getId).orElse(null))
             .customer(customerConverter.toVo(material.getCustomer()))
             .supplierArticle(material.getSupplierArticle())
             .internalArticle(material.getInternalArticle())
