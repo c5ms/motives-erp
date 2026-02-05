@@ -23,6 +23,9 @@ import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
 import ProductionContractStatus from "@/application/model/enums/ProductionContractStatus.ts";
 import BulkShipmentStatus from "@/application/model/enums/BulkShipmentStatus.ts";
 import BulkShipmentMaterialRemainStatus from "@/application/model/enums/BulkShipmentMaterialRemainStatus.ts";
+import ShipmentOrderStatus from "@/application/model/enums/ShipmentOrderStatus.ts";
+import ShipmentOrderCategory from "@/application/model/enums/ShipmentOrderCategory.ts";
+import ShipmentOrderRole from "@/application/model/enums/ShipmentOrderRole.ts";
 import MaterialPurchaseContractStatus from "@/application/model/enums/MaterialPurchaseContractStatus.ts";
 import MaterialPurchaseContractSettlementStatus from "@/application/model/enums/MaterialPurchaseContractSettlementStatus.ts";
 import SettlementOrderStatus from "@/application/model/enums/SettlementOrderStatus.ts";
@@ -49,6 +52,7 @@ import MaterialNature from "@/application/model/enums/MaterialNature.ts";
 import MaterialPriceStatus from "@/application/model/enums/MaterialPriceStatus.ts";
 import BulkBudgetStatus from "@/application/model/enums/BulkBudgetStatus.ts";
 import TechnicManualStatus from "@/application/model/enums/TechnicManualStatus.ts";
+import TransportType from "@/application/model/enums/TransportType.ts";
 
 export default {
   BizDictStatus: Dictionary.fromObject(BizDictStatus),
@@ -80,6 +84,9 @@ export default {
   ProductionContractStatus: Dictionary.fromObject(ProductionContractStatus),
   BulkShipmentStatus: Dictionary.fromObject(BulkShipmentStatus),
   BulkShipmentMaterialRemainStatus: Dictionary.fromObject(BulkShipmentMaterialRemainStatus),
+  ShipmentOrderStatus: Dictionary.fromObject(ShipmentOrderStatus),
+  ShipmentOrderCategory: Dictionary.fromObject(ShipmentOrderCategory),
+  ShipmentOrderRole: Dictionary.fromObject(ShipmentOrderRole),
   MaterialPurchaseContractStatus: Dictionary.fromObject(MaterialPurchaseContractStatus),
   MaterialPurchaseContractSettlementStatus: Dictionary.fromObject(MaterialPurchaseContractSettlementStatus),
   SettlementOrderStatus: Dictionary.fromObject(SettlementOrderStatus),
@@ -101,5 +108,6 @@ export default {
   MaterialPriceStatus: Dictionary.fromObject(MaterialPriceStatus),
   BulkBudgetStatus: Dictionary.fromObject(BulkBudgetStatus),
   TechnicManualStatus: Dictionary.fromObject(TechnicManualStatus),
+  TransportType: Dictionary.fromObject(TransportType),
 };
 

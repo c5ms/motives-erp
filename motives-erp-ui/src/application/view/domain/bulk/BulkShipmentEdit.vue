@@ -51,10 +51,8 @@
                   <span v-else>{{ shipmentDetail.data.actualShipDate || '-' }}</span>
                 </el-form-item>
                 <el-form-item label="运输方式" prop="transportType">
-                  <el-select v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.transportType" clearable placeholder="请选择">
-                    <el-option v-for="o in transportOptions" :key="o.value" :label="o.label" :value="o.value"/>
-                  </el-select>
-                  <span v-else>{{ transportLabel(shipmentDetail.data.transportType) }}</span>
+                  <app-dict-select v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.transportType" :dictionary="SysDictionary.TransportType" clearable placeholder="请选择"/>
+                  <app-dict-render v-else :dictionary="SysDictionary.TransportType" :value="shipmentDetail.data.transportType"/>
                 </el-form-item>
                 <el-form-item label="付款方式" prop="paymentMethod">
                   <app-dict-select v-if="shipmentDetail.isEditing" v-model="shipmentDetail.data.paymentMethod" :dictionary="BizDictionary.PaymentMethod" clearable placeholder="请选择"/>
@@ -601,18 +599,6 @@ async function handleConfirmAddSchedules() {
   } finally {
     isAddingSchedules.value = false;
   }
-}
-
-const transportOptions = [
-  {label: "快递", value: "EXPRESS"},
-  {label: "国内陆运", value: "DOMESTIC_LAND"},
-  {label: "国际陆运", value: "INTERNATIONAL_LAND"},
-  {label: "空运", value: "AIR_FREIGHT"},
-  {label: "海运", value: "SEA_FREIGHT"},
-];
-
-function transportLabel(v?: string) {
-  return transportOptions.find(o => o.value === v)?.label || (v || "-");
 }
 
 loadShipment();

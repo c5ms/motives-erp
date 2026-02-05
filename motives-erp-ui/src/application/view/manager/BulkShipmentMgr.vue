@@ -33,7 +33,33 @@
         <el-table :data="shipmentGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column :formatter="appGridFormatter.link(handleOpenShipment)" label="出运单号" prop="no" width="160"/>
           <el-table-column label="客户" prop="customer.shortName" width="150"/>
-          <el-table-column label="发票号" prop="invoiceNo" width="160"/>
+          <el-table-column label="发票号" prop="invoiceNo" width="140"/>
+          <el-table-column label="款号" width="160" show-overflow-tooltip>
+            <template #default="{row}">
+              <span>{{ formatStyleNos(row.styleNos) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="总件数" prop="quantity" width="90" align="right">
+            <template #default="{row}">
+              <span>{{ row.quantity != null ? utils.formatter.number(row.quantity) : '-' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="总毛重" width="100" align="right">
+            <template #default="{row}">
+              <span>{{ row.grossWeight != null ? utils.formatter.number(row.grossWeight, {digits: 2}) : '-' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="实际走货船期" prop="actualShipDate" width="120" align="center">
+            <template #default="{row}">
+              <span>{{ row.actualShipDate ? utils.formatter.date(row.actualShipDate) : '-' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="运输方式" prop="transportType" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.TransportType)"/>
+          <el-table-column label="总金额" width="120" align="right">
+            <template #default="{row}">
+              <span>{{ row.totalAmount != null ? utils.formatter.money(row.totalAmount, {currency: row.currency}) : '-' }}</span>
+            </template>
+          </el-table-column>
           <el-table-column label="状态" prop="status" width="110" align="center">
             <template #default="{row}">
               <app-dict-render :dictionary="SysDictionary.BulkShipmentStatus" :value="row.status"/>
@@ -44,9 +70,9 @@
               <app-dict-render :dictionary="SysDictionary.BulkShipmentMaterialRemainStatus" :value="row.materialRemainStatus"/>
             </template>
           </el-table-column>
-          <el-table-column label="备注" prop="remark" min-width="200"/>
-          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
+          <el-table-column label="备注" prop="remark" min-width="120" show-overflow-tooltip/>
+          <el-table-column label="创建时间" prop="createAt" width="140" :formatter="appGridFormatter.date(SystemFormats.datetime)" align="center"/>
+          <el-table-column label="更新时间" prop="updateAt" width="140" :formatter="appGridFormatter.date(SystemFormats.datetime)" align="center"/>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="120">
             <el-button-group>
               <el-button :icon="Copy" type="primary" @click="handleCopyShipment(row)"/>
@@ -101,13 +127,18 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import BulkShipmentEdit from "@/application/view/domain/bulk/BulkShipmentEdit.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
-import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import {get} from "@vueuse/core";
 import {SystemFormats} from "@/application/common/const.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
+import utils from "@/framework/util/Utils.ts";
+
+function formatStyleNos(arr?: string[]) {
+  if (!arr?.length) return "-";
+  return arr.join("、");
+}
 
 const shipmentGrid = useDataGrid<BulkShipmentDto>();
 const shipmentGridParams = useDataGridParams<BulkShipmentQuery>({})

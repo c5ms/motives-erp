@@ -14,6 +14,7 @@ public enum NoType {
     BULK_BOM("BOM", "物料清单"),
     BULK_BUDGET("YS", "大货预算"),
     BULK_SHIPMENT("CY", "大货出运"),
+    SHIPMENT_ORDER("CO", "出运委托"),
 
     MATERIAL_PURCHASE_CONTRACT("CGHT", "采购合同"),
     MATERIAL_PREPARATION("BL", "备料单"),

@@ -42,6 +42,7 @@ export const SystemPages = {
   bulk_budget_mgr:            'bulk.budget.mgr',
   material_preparation_mgr:   'material.preparation.manager',
   technic_manual_mgr:         'technic.manual.manager',
+  bulk_shipment_mgr:           'bulk.shipment.manager',
 
   // 生产管理
   production_plan_mgr:         'production.plan.manager',
@@ -57,7 +58,7 @@ export const SystemPages = {
   factory_material_remainder_mgr:     'factory.material-remainder.manager',
 
   // 物流管理
-  bulk_shipment_mgr:           'bulk.shipment.manager',
+  shipment_order_mgr:          'shipment.order.manager',
   delivery_plan_mgr:           'delivery.plan.manager',
 
   // 物料库存
