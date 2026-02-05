@@ -92,6 +92,7 @@ export default createApplication({
         {label: "物料清单", name: SystemPages.bulk_plan_mgr, path: "/BulkBomMgr", component: BulkBomMgr},
         {label: "大货备料", name: SystemPages.material_preparation_mgr, path: "/MaterialPreparationMgr", component: MaterialPreparationMgr},
         {label: "工艺档案", name: SystemPages.technic_manual_mgr, path: "/TechnicManualMgr", component: TechnicManualMgr},
+        {label: "大货出运", name: SystemPages.bulk_shipment_mgr, path: "/BulkShipmentMgr", component: BulkShipmentMgr},
       ]
     },
     {
@@ -119,7 +120,6 @@ export default createApplication({
       label: "物流",
       icon: markRaw(Truck),
       children: [
-        {label: "大货出运", name: SystemPages.bulk_shipment_mgr, path: "/BulkShipmentMgr", component: BulkShipmentMgr},
         {label: "出运计划", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", component: Todo, isDeveloping: true},
       ]
     },
