@@ -103,7 +103,7 @@
         </template>
 
         <template #default>
-          <el-descriptions :column="2" border label-align="right" title="物料信息">
+          <el-descriptions :column="2" border label-align="right" class="p-2">
             <el-descriptions-item label="物料分类">
               <span>{{ materialEditor.data.path || materialEditor.data.type || '-' }}</span>
             </el-descriptions-item>
