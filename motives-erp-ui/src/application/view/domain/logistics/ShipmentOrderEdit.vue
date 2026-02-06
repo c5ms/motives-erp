@@ -21,7 +21,7 @@
           <el-form ref="orderForm" :model="orderDetail.data" label-width="8em" @submit.prevent>
             <div class="pr-24">
               <el-divider class="!mt-1 !mb-3" content-position="left">基本信息</el-divider>
-              <div class="grid grid-cols-6 gap-x-4">
+              <div class="grid grid-cols-4 gap-x-4">
                 <el-form-item label="出运委托号" prop="no">
                   <span>{{ displayNo(orderDetail.data.no) || '-' }}</span>
                 </el-form-item>
@@ -56,7 +56,7 @@
               </div>
 
               <el-divider class="!mt-4 !mb-3" content-position="left">运输与条款</el-divider>
-              <div class="grid grid-cols-6 gap-x-4">
+              <div class="grid grid-cols-4 gap-x-4">
                 <el-form-item label="运输方式" prop="transportType">
                   <app-dict-select v-if="orderDetail.isEditing" v-model="orderDetail.data.transportType" :dictionary="SysDictionary.TransportType" clearable placeholder="请选择" style="width:100%"/>
                   <app-dict-render v-else :dictionary="SysDictionary.TransportType" :value="orderDetail.data.transportType"/>
@@ -72,7 +72,7 @@
               </div>
 
               <el-divider class="!mt-4 !mb-3" content-position="left">发货人/收货人/通知人</el-divider>
-              <div class="grid grid-cols-6 gap-x-4">
+              <div class="grid grid-cols-4 gap-x-4">
                 <el-form-item label="发货人" prop="shipper">
                   <span>{{ orderDetail.data.shipper?.name || '-' }}</span>
                 </el-form-item>
@@ -85,7 +85,7 @@
               </div>
 
               <el-divider class="!mt-4 !mb-3" content-position="left">日期与装箱</el-divider>
-              <div class="grid grid-cols-6 gap-x-4">
+              <div class="grid grid-cols-4 gap-x-4">
                 <el-form-item label="抵运日期" prop="arrivalDate">
                   <el-date-picker v-if="orderDetail.isEditing" v-model="orderDetail.data.arrivalDate" style="width:100%" type="date" value-format="YYYY-MM-DD"/>
                   <span v-else>{{ orderDetail.data.arrivalDate || '-' }}</span>
@@ -125,7 +125,7 @@
               </div>
 
               <el-divider class="!mt-4 !mb-3" content-position="left">费用与金额</el-divider>
-              <div class="grid grid-cols-6 gap-x-4">
+              <div class="grid grid-cols-4 gap-x-4">
                 <el-form-item label="费用承担方" prop="costBearer">
                   <app-dict-render v-if="orderDetail.data?.costBearer" :dictionary="SysDictionary.ShipmentOrderRole" :value="orderDetail.data.costBearer"/>
                   <span v-else>-</span>
@@ -148,7 +148,7 @@
               </div>
 
               <el-divider class="!mt-4 !mb-3" content-position="left">汇总信息</el-divider>
-              <div class="grid grid-cols-6 gap-x-4">
+              <div class="grid grid-cols-4 gap-x-4">
                 <el-form-item label="总件数" prop="quantity">
                   <span>{{ orderDetail.data.quantity != null ? utils.formatter.number(orderDetail.data.quantity) : '-' }}</span>
                 </el-form-item>
