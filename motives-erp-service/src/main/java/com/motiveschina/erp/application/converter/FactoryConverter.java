@@ -35,6 +35,7 @@ public class FactoryConverter {
             .name(factory.getName())
             .nameEn(factory.getNameEn())
             .shortName(factory.getShortName())
+            .code(factory.getCode())
             .address(factory.getAddress())
             .addressEn(factory.getAddressEn())
             .paymentTerm(factory.getPaymentTerm())

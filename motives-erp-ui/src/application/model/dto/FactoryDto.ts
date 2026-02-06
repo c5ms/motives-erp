@@ -4,6 +4,7 @@ export default interface FactoryDto {
   name?: string;
   nameEn?: string;
   shortName?: string;
+  code?: string;
   address?: string;
   addressEn?: string;
   paymentTerm?: string;

@@ -37,6 +37,11 @@ public class FactoryDto {
     @Schema(description = "工厂简称")
     private String shortName;
 
+    @NotBlank(message = "工厂代码不能为空")
+    @Size(max = 50, message = "工厂代码长度不能超过50个字符")
+    @Schema(description = "工厂代码")
+    private String code;
+
     @Size(max = 500, message = "工厂地址长度不能超过500个字符")
     @Schema(description = "工厂地址")
     private String address;

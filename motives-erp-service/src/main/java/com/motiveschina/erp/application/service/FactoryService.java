@@ -33,6 +33,7 @@ public class FactoryService {
         factory.setName(dto.getName());
         factory.setNameEn(dto.getNameEn());
         factory.setShortName(dto.getShortName());
+        factory.setCode(dto.getCode());
         factory.setAddress(dto.getAddress());
         factory.setAddressEn(dto.getAddressEn());
         factory.setPaymentTerm(dto.getPaymentTerm());
@@ -133,7 +134,8 @@ public class FactoryService {
         Specifications<Factory> spec = Specifications.query(Factory.class)
             .and((root, query, criteriaBuilder) -> criteriaBuilder.or(
                 criteriaBuilder.like(root.get(Factory.Fields.name), "%" + keyword + "%"),
-                criteriaBuilder.like(root.get(Factory.Fields.shortName), "%" + keyword + "%")
+                criteriaBuilder.like(root.get(Factory.Fields.shortName), "%" + keyword + "%"),
+                criteriaBuilder.like(root.get(Factory.Fields.code), "%" + keyword + "%")
             ));
         return factoryRepository.findAll(spec.getSpec(), pageable);
     }

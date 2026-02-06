@@ -27,6 +27,7 @@
         <el-table :data="factoryGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="名称" prop="name" width="200" :formatter="appGridFormatter.link(handleEditFactory)"/>
           <el-table-column label="简称" prop="shortName" width="150"/>
+          <el-table-column label="代码" prop="code" width="100"/>
           <el-table-column label="国家" prop="country" width="100" :formatter="appGridFormatter.dict(bizDictionary.Country)"/>
           <el-table-column label="电话" prop="phone" width="120"/>
           <el-table-column label="人数" prop="employeeNumber" align="right" width="80"/>
@@ -81,14 +82,21 @@
                   <el-form-item :rules="[{required:true,message:'工厂简称必填'}]" label="简称" prop="shortName">
                     <el-input v-model.trim="factoryEditor.data.shortName" clearable maxlength="100"/>
                   </el-form-item>
-                  <el-form-item :rules="[{required:true,message:'国家必填'}]" label="国家" prop="country">
-                    <app-dict-select v-model="factoryEditor.data.country" :dictionary="bizDictionary.Country" clearable placeholder="请选择"/>
+                  <el-form-item :rules="[{required:true,message:'工厂代码必填'}]" label="代码" prop="code">
+                    <el-input v-model.trim="factoryEditor.data.code" clearable maxlength="50"/>
                   </el-form-item>
+                </div>
+                <div class="grid grid-cols-2">
+                  <div class="grid grid-cols-2">
+                    <el-form-item :rules="[{required:true,message:'国家必填'}]" label="国家" prop="country">
+                      <app-dict-select v-model="factoryEditor.data.country" :dictionary="bizDictionary.Country" clearable placeholder="请选择"/>
+                    </el-form-item>
+                    <el-form-item label="海外" prop="isOversea">
+                      <el-checkbox v-model="factoryEditor.data.isOversea"/>
+                    </el-form-item>
+                  </div>
                   <el-form-item label="电话" prop="phone">
                     <el-input v-model.trim="factoryEditor.data.phone" clearable maxlength="50"/>
-                  </el-form-item>
-                  <el-form-item label="海外" prop="isOversea">
-                    <el-checkbox v-model="factoryEditor.data.isOversea"/>
                   </el-form-item>
                 </div>
                 <el-form-item label="地址" prop="address">
