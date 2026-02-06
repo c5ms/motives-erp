@@ -18,10 +18,13 @@ public class MaterialQuery {
     private Long customerId;
 
     @Schema(description = "供应商品号")
-    private String supplierProductNo;
+    private String supplierArticle;
+
+    @Schema(description = "客户品号")
+    private String customerArticle;
 
     @Schema(description = "我司品号")
-    private String internalMaterialNo;
+    private String internalArticle;
 
     @Schema(description = "关键字（搜索供应商品号和我司品号）")
     private String keyword;

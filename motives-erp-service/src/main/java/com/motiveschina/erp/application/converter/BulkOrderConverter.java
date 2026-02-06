@@ -7,6 +7,7 @@ import com.motiveschina.erp.application.model.vo.BulkBudgetVo;
 import com.motiveschina.erp.application.model.vo.BulkOrderItemVo;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.BulkBomVo;
+import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.QuotationItemVo;
 import com.motiveschina.erp.application.model.vo.TechnicManualVo;
 import com.motiveschina.erp.domain.bulk.budget.BulkBudgetRepository;
@@ -35,6 +36,7 @@ public class BulkOrderConverter {
     private final BulkBudgetRepository bulkBudgetRepository;
     private final CustomerConverter customerConverter;
     private final TechnicManualConverter technicManualConverter;
+    private final FactoryConverter factoryConverter;
 
     public Optional<BulkOrderDto> toDto(Long id) {
         if (id == null) {
@@ -93,6 +95,9 @@ public class BulkOrderConverter {
             .incoterms(bulkOrder.getIncoterms())
             .paymentMethod(bulkOrder.getPaymentMethod())
             .mainFabric(bulkOrder.getMainFabric())
+            .mainComposition(bulkOrder.getMainComposition())
+            .factoryId(bulkOrder.getFactory() != null ? bulkOrder.getFactory().getId() : null)
+            .factory(bulkOrder.getFactory() != null ? factoryConverter.toVo(bulkOrder.getFactory().getId()).orElse(null) : null)
             .status(bulkOrder.getStatus())
             .remark(bulkOrder.getRemark())
             .items(toItemDtos(bulkOrder.getItems()))

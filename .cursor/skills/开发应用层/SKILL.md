@@ -1,9 +1,17 @@
 ---
 name: write-service-manager
-description: 根据当前项目应用层代码分析，指导如何开发 Service 与 Manager。在用户要求编写/新增 Service、Manager、应用层编排、跨聚合流程或询问 service 与 manager 职责划分时使用。
+description: 根据当前项目应用层代码分析，指导如何开发 Service 与 Manager。
 ---
 
 # Service 与 Manager 应用层开发
+
+## 何时使用此技能
+
+- 用户要求编写/新增 **Service**、**Manager** 时
+- 用户要求做应用层编排、跨聚合流程、或询问 service 与 manager 职责划分时
+- 需要实现用例入口（Controller 调用的 Service）或可复用的跨聚合编排（Manager）时
+
+---
 
 本技能基于 motives-erp-service 现有 `application/service` 与 `application/service/manager` 的实现归纳，用于指导应用层开发。
 

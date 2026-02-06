@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.model.vo.BulkBudgetVo;
 import com.motiveschina.erp.application.model.vo.BulkBomVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.QuotationItemVo;
+import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.TechnicManualVo;
 import com.motiveschina.erp.domain.shared.model.IsCompleted;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
@@ -163,6 +164,16 @@ public class BulkOrderDto {
     @Size(max = 200, message = "主面料长度不能超过200个字符")
     @Schema(description = "主面料")
     private String mainFabric;
+
+    @Size(max = 200, message = "主面料成分长度不能超过200个字符")
+    @Schema(description = "主面料成分")
+    private String mainComposition;
+
+    @Schema(description = "对外工厂ID")
+    private Long factoryId;
+
+    @Schema(description = "对外工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private FactoryVo factory;
 
     @Schema(description = "订单状态")
     @Builder.Default

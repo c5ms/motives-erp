@@ -30,6 +30,7 @@ export const SystemPages = {
   material_type_mgr:           'material.type.manager',
   material_sample_order_mgr:   'material.sample.order.manager',
   material_dev_order_mgr:      'material.dev.order.manager',
+  material_register_order_mgr: 'material.register.order.manager',
   material_price_mgr:          'material.price.manager',
   clause_mgr:                  'clause.manager',
   biz_dict_mgr:                'biz.dict.manager',

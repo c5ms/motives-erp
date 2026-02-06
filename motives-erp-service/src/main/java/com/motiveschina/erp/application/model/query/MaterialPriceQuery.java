@@ -18,7 +18,7 @@ public class MaterialPriceQuery {
     private String supplierProductNo;
 
     @Schema(description = "我司品号")
-    private String internalMaterialNo;
+    private String internalArticle;
 
     @Schema(description = "供应商ID")
     private Long supplierId;

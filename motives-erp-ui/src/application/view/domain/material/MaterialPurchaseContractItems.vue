@@ -88,7 +88,7 @@
           <span>{{ row.material?.invoiceName || row.material?.code || '-' }}</span>
         </el-table-column>
         <el-table-column v-slot="{row}" label="品号" width="100">
-          <span>{{ row.material?.supplierMaterialNo || '-' }}</span>
+          <span>{{ row.material?.supplierArticle || '-' }}</span>
         </el-table-column>
         <el-table-column v-slot="{row}" align="center" label="采购单位" width="80">
           <app-dict-render :dictionary="BizDictionary.MaterialUnit" :value="row.material?.purchaseUnit" plain/>

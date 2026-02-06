@@ -48,6 +48,7 @@ import MaterialRequestPurpose from "@/application/model/enums/MaterialRequestPur
 import FactoryMaterialRemainStatus from "@/application/model/enums/FactoryMaterialRemainStatus.ts";
 import MaterialReceiptType from "@/application/model/enums/MaterialReceiptType.ts";
 import MaterialReceiptStatus from "@/application/model/enums/MaterialReceiptStatus.ts";
+import MaterialRegisterOrderStatus from "@/application/model/enums/MaterialRegisterOrderStatus.ts";
 import MaterialNature from "@/application/model/enums/MaterialNature.ts";
 import MaterialPriceStatus from "@/application/model/enums/MaterialPriceStatus.ts";
 import BulkBudgetStatus from "@/application/model/enums/BulkBudgetStatus.ts";
@@ -105,6 +106,7 @@ export default {
   FactoryMaterialRemainStatus: Dictionary.fromObject(FactoryMaterialRemainStatus),
   MaterialReceiptType: Dictionary.fromObject(MaterialReceiptType),
   MaterialReceiptStatus: Dictionary.fromObject(MaterialReceiptStatus),
+  MaterialRegisterOrderStatus: Dictionary.fromObject(MaterialRegisterOrderStatus),
   MaterialPriceStatus: Dictionary.fromObject(MaterialPriceStatus),
   BulkBudgetStatus: Dictionary.fromObject(BulkBudgetStatus),
   TechnicManualStatus: Dictionary.fromObject(TechnicManualStatus),

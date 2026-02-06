@@ -56,13 +56,17 @@
               <span class="abstract-label">开票品名：</span>
               <span class="abstract-text" v-html="getHighlightText(hit, 'invoiceName')"></span>
             </template>
-            <template v-else-if="getHighlightText(hit, 'customsName')">
-              <span class="abstract-label">报关品名：</span>
-              <span class="abstract-text" v-html="getHighlightText(hit, 'customsName')"></span>
+            <template v-else-if="getHighlightText(hit, 'technique')">
+              <span class="abstract-label">加工方式：</span>
+              <span class="abstract-text" v-html="getHighlightText(hit, 'technique')"></span>
             </template>
-            <template v-else-if="getHighlightText(hit, 'specification')">
-              <span class="abstract-label">规格：</span>
-              <span class="abstract-text" v-html="getHighlightText(hit, 'specification')"></span>
+            <template v-else-if="getHighlightText(hit, 'construction')">
+              <span class="abstract-label">纱织：</span>
+              <span class="abstract-text" v-html="getHighlightText(hit, 'construction')"></span>
+            </template>
+            <template v-else-if="getHighlightText(hit, 'density')">
+              <span class="abstract-label">密度：</span>
+              <span class="abstract-text" v-html="getHighlightText(hit, 'density')"></span>
             </template>
             <template v-else-if="getHighlightText(hit, 'composition')">
               <span class="abstract-label">成分：</span>
@@ -75,15 +79,20 @@
 
           <!-- 详细信息 -->
           <div class="result-info">
-            <span v-if="hit._source.supplierMaterialNo" class="info-item">
+            <span v-if="hit._source.supplierArticle" class="info-item">
               <span class="info-label">品号：</span>
-              <span v-if="getHighlightText(hit, 'supplierMaterialNo')" v-html="getHighlightText(hit, 'supplierMaterialNo')"></span>
-              <span v-else>{{ hit._source.supplierMaterialNo }}</span>
+              <span v-if="getHighlightText(hit, 'supplierArticle')" v-html="getHighlightText(hit, 'supplierArticle')"></span>
+              <span v-else>{{ hit._source.supplierArticle }}</span>
             </span>
-            <span v-if="hit._source.internalMaterialNo" class="info-item">
+            <span v-if="hit._source.internalArticle" class="info-item">
               <span class="info-label">我司品号：</span>
-              <span v-if="getHighlightText(hit, 'internalMaterialNo')" v-html="getHighlightText(hit, 'internalMaterialNo')"></span>
-              <span v-else>{{ hit._source.internalMaterialNo }}</span>
+              <span v-if="getHighlightText(hit, 'internalArticle')" v-html="getHighlightText(hit, 'internalArticle')"></span>
+              <span v-else>{{ hit._source.internalArticle }}</span>
+            </span>
+            <span v-if="hit._source.customerArticle" class="info-item">
+              <span class="info-label">客户品号：</span>
+              <span v-if="getHighlightText(hit, 'customerArticle')" v-html="getHighlightText(hit, 'customerArticle')"></span>
+              <span v-else>{{ hit._source.customerArticle }}</span>
             </span>
             <span v-if="hit._source.type" class="info-item">
               <span class="info-label">分类：</span>
@@ -113,16 +122,16 @@
           </div>
 
           <!-- 额外信息 -->
-          <div v-if="hit._source.color || hit._source.width || hit._source.weight" class="result-extra">
+          <div v-if="hit._source.color || hit._source.specification || hit._source.weight" class="result-extra">
             <span v-if="hit._source.color" class="extra-item">
               <span class="extra-label">颜色：</span>
               <span v-if="getHighlightText(hit, 'color')" v-html="getHighlightText(hit, 'color')"></span>
               <span v-else>{{ hit._source.color }}</span>
             </span>
-            <span v-if="hit._source.width" class="extra-item">
-              <span class="extra-label">幅宽：</span>
-              <span v-if="getHighlightText(hit, 'width')" v-html="getHighlightText(hit, 'width')"></span>
-              <span v-else>{{ hit._source.width }}</span>
+            <span v-if="hit._source.specification" class="extra-item">
+              <span class="extra-label">规格：</span>
+              <span v-if="getHighlightText(hit, 'specification')" v-html="getHighlightText(hit, 'specification')"></span>
+              <span v-else>{{ hit._source.specification }}</span>
             </span>
             <span v-if="hit._source.weight" class="extra-item">
               <span class="extra-label">克重：</span>
@@ -209,8 +218,9 @@ const getHighlightText = (hit: MaterialSearchHit, field: string): string | null 
 const getMaterialSummary = (source: MaterialDto): string => {
   const parts: string[] = [];
   if (source.invoiceName) parts.push(`开票品名：${source.invoiceName}`);
-  if (source.customsName) parts.push(`报关品名：${source.customsName}`);
-  if (source.specification) parts.push(`规格：${source.specification}`);
+  if (source.technique) parts.push(`加工方式：${source.technique}`);
+  if (source.construction) parts.push(`纱织：${source.construction}`);
+  if (source.density) parts.push(`密度：${source.density}`);
   if (source.composition) parts.push(`成分：${source.composition}`);
   return parts.join(' | ') || '暂无描述';
 };

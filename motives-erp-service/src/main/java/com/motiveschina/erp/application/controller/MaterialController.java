@@ -77,5 +77,16 @@ public class MaterialController {
         return PageResult.of(result.getContent(), result.getTotalElements()).map(materialConverter::toDto);
     }
 
+    @Operation(summary = "相似物料列表（登记单防重复，不分页）")
+    @GetMapping("material.listSimilar")
+    public List<MaterialDto> listSimilar(
+        @Parameter(description = "供应商ID") @RequestParam(required = false) Long supplierId,
+        @Parameter(description = "供应商品号，支持模糊") @RequestParam(required = false) String supplierArticle,
+        @Parameter(description = "客户品号，支持模糊") @RequestParam(required = false) String customerArticle,
+        @Parameter(description = "我司品号，支持模糊") @RequestParam(required = false) String internalArticle) {
+        var list = materialService.listSimilar(supplierId, supplierArticle, customerArticle, internalArticle);
+        return list.stream().map(materialConverter::toDto).toList();
+    }
+
 }
 

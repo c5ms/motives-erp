@@ -3,12 +3,13 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.dto.MaterialDto;
 import com.motiveschina.erp.application.model.query.MaterialQuery;
 import com.motiveschina.erp.domain.common.material.*;
+import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.common.partner.SupplierRepository;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.BooleanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +22,7 @@ public class MaterialService {
     private final MaterialRepository materialRepository;
     private final MaterialTypeRepository materialTypeRepository;
     private final SupplierRepository supplierRepository;
+    private final CustomerRepository customerRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public Material save(MaterialDto dto) {
@@ -37,28 +39,39 @@ public class MaterialService {
         material.setCategory(materialType.getCategory());
         material.setNature(materialType.getNature());
         material.setSupplier(supplier);
-        material.setSupplierMaterialNo(dto.getSupplierMaterialNo());
-        material.setInternalMaterialNo(dto.getInternalMaterialNo());
+        material.setCustomer(Optional.ofNullable(dto.getCustomerId()).map(customerRepository::require).orElse(null));
+        material.setSupplierArticle(dto.getSupplierArticle());
+        material.setInternalArticle(dto.getInternalArticle());
+        material.setCustomerArticle(dto.getCustomerArticle());
         material.setSource(dto.getSource());
         material.setPurchaseUnit(dto.getPurchaseUnit());
         material.setPurchaseCurrency(dto.getPurchaseCurrency());
         material.setBaseUnit(dto.getBaseUnit());
         material.setInvoiceName(dto.getInvoiceName());
-        material.setCustomsName(dto.getCustomsName());
-        material.setSpecification(dto.getSpecification());
+        material.setTechnique(dto.getTechnique());
+        material.setConstruction(dto.getConstruction());
+        material.setDensity(dto.getDensity());
         material.setComposition(dto.getComposition());
-        material.setWidth(dto.getWidth());
+        material.setCompositionEn(dto.getCompositionEn());
+        material.setInvoiceNameEn(dto.getInvoiceNameEn());
+        material.setSpecification(dto.getSpecification());
         material.setWeight(dto.getWeight());
         material.setConversionRate(dto.getConversionRate());
+        material.setMinimumOrderQuantity(dto.getMinimumOrderQuantity());
+        material.setProductionCycleDays(dto.getProductionCycleDays());
         material.setRemark(dto.getRemark());
         material.setColor(dto.getColor());
+        material.setColorEn(dto.getColorEn());
+        material.setPrice(dto.getPrice());
+        material.setSpecialPrice(dto.getSpecialPrice());
+        material.setExclusivePrice(dto.getExclusivePrice());
+
         material.setStatus(dto.getStatus());
 
-        if(material.isNew()){
+        if (material.isNew()) {
             material.setStatus(MaterialStatus.DRAFT);
         }
 
-        material.tidy();
         materialRepository.save(material);
         return material;
     }
@@ -66,7 +79,7 @@ public class MaterialService {
     @Transactional(rollbackFor = Exception.class)
     public Material submit(Long id) {
         var material = materialRepository.require(id);
-        material.submit();
+        material.enable();
         materialRepository.save(material);
         return material;
     }
@@ -90,7 +103,6 @@ public class MaterialService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var material = materialRepository.require(id);
-        AssertionUtils.must(material.getStatus() == MaterialStatus.DRAFT, "物料已提交，不可删除");
         materialRepository.delete(material);
     }
 
@@ -100,12 +112,26 @@ public class MaterialService {
             .type(query.getType())
             .supplierId(query.getSupplierId())
             .customerId(query.getCustomerId())
-            .supplierProductNo(query.getSupplierProductNo())
-            .internalMaterialNo(query.getInternalMaterialNo())
+            .supplierArticle(query.getSupplierArticle())
+            .customerArticle(query.getCustomerArticle())
+            .internalArticle(query.getInternalArticle())
             .keyword(query.getKeyword())
             .status(query.getStatus())
             .build();
         return materialRepository.query(filter, pageable);
+    }
+
+    /** 相似物料列表（不分页）：按供应商、供应商品号、客户品号、我司品号查询，用于登记单防重复 */
+    @Transactional(readOnly = true)
+    public java.util.List<Material> listSimilar(Long supplierId, String supplierArticle, String customerArticle, String internalArticle) {
+        var filter = MaterialFilter.builder()
+            .supplierId(supplierId)
+            .supplierArticle(supplierArticle != null && !supplierArticle.isBlank() ? supplierArticle.trim() : null)
+            .customerArticle(customerArticle != null && !customerArticle.isBlank() ? customerArticle.trim() : null)
+            .internalArticle(internalArticle != null && !internalArticle.isBlank() ? internalArticle.trim() : null)
+            .build();
+        var page = materialRepository.query(filter, PageRequest.of(0, Integer.MAX_VALUE));
+        return page.getContent();
     }
 
 }

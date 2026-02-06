@@ -1,9 +1,17 @@
 ---
 name: write-manager-page
-description: 基于 motives-erp-ui 现有 manager 页面分析，指导如何开发「列表+管理」入口页。涵盖简单模式（客户、工厂等单表 CRUD）与复杂模式（BOM 等主从+独立详情页）。在用户要求开发管理页、列表+编辑页、XxxMgr 或询问前端 manager 页面结构时使用。
+description: 基于 motives-erp-ui 现有 manager 页面分析，指导如何开发「列表+管理」入口页。涵盖简单模式与复杂模式。
 ---
 
 # 前端 Manager 列表+管理页开发
+
+## 何时使用此技能
+
+- 用户要求开发 **管理页**、**列表+编辑页**、**XxxMgr** 时
+- 用户询问前端 manager 页面结构、简单模式与复杂模式区别、或如何做「列表+详情」时
+- 需要新增「列表+管理」类入口页（客户/工厂/供应商等单表，或 BOM/收料等主从+独立详情）时
+
+---
 
 本技能基于 motives-erp-ui 中 `view/manager` 与 `view/domain` 的现有实现归纳，用于开发「列表+管理」类入口页面。
 
@@ -75,7 +83,7 @@ description: 基于 motives-erp-ui 现有 manager 页面分析，指导如何开
 ### 详情/编辑页（domain）
 
 - **文件**：`src/application/view/domain/xxx/XxxEdit.vue`（与业务域一致，如 `domain/bulk/BulkBomEdit.vue`）。
-- **编写规范**：详情页、子面板、弹窗选择器等 domain 组件的具体约定见 **write-domain-component** 技能。
+- **编写规范**：详情页、子面板、弹窗选择器等 domain 组件的具体约定见 **「开发前端组件」** 技能。
 - **入参**：通过父组件传入 `id`（即 route query 的 id），如 `defineProps<{ id: number }>()`。
 - **数据**：**`useDataDetail<XxxDto>()`**（非 useDataEditor）：`load(data)` 展示、`startEdit()`/`cancelEdit()`/`endEdit()` 切换编辑态，保存时 `api.save(detail.data)` 后 `detail.load(saved)`、`detail.endEdit()`。
 - **加载**：在 onMounted 或 watch(id) 中根据 `props.id` 调用 `xxxApi.getById(props.id)`，将结果 `planDetail.load(plan)`；若有子数据（如物料需求），再单独请求并写入本地 state。
@@ -91,10 +99,38 @@ description: 基于 motives-erp-ui 现有 manager 页面分析，指导如何开
 
 ## 表格列规范
 
-- **列属性顺序**：`label` 写在最前，其次 `prop`，再写 `width`（或 `min-width`），最后如需插槽再写 `v-slot="{row}"`。例如：`<el-table-column label="状态" prop="status" width="100" :formatter="..."/>`。
-- **能不用 slot 就不用**：优先用 **formatter** 渲染单元格，避免在列上写 `v-slot`。框架已提供 `appGridFormatter`：`link(handler)`、`dict(dictionary)`、`date(format)`、`number(digits)`、`money(currency, digits)`、`onTrue(label, type)`、`yesOrNo`、`array()` 等，能满足大部分展示需求。
-- **必须用 slot 时**：若只有操作列或少数列需要自定义内容，直接在该列上写 `v-slot="{row}"`，不要为单列再包一层 template。例如操作列：`<el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">`。
+- **列属性顺序**：`label` 写在最前，其次 `prop`，再写 `width`（或 `min-width`），最后如需插槽再写 `v-slot:default="{row}"`。
+- **能不用 slot 就不用**：优先用 **formatter** 渲染单元格。框架已提供 `appGridFormatter`，见下「格式化示例」。
+- **必须用 slot 时**：列定义采用**单行模式**——属性与 `v-slot:default="{row}"` 写在同一行，不要为单列再包一层 template。例如：`<el-table-column label="颜色" prop="color" width="80" v-slot:default="{row}">`，下一行起写单元格内容，最后 `</el-table-column>`。
 - **日期格式**：使用 `application/common/const.ts` 中的 `SystemFormats.date`、`SystemFormats.datetime`，不要手写 `'YYYY-MM-DD'` 等魔法值。
+
+### 格式化示例（AppGridFormatter 全覆盖）
+
+引入：`import appGridFormatter from '@/framework/component/AppGridFormatter.tsx'`。列优先用 formatter 单行写完；需要自定义内容时用 `v-slot:default="{row}"` 单行模式。
+
+| 用途 | 写法（优先 formatter） | 说明 |
+|------|------------------------|------|
+| 链接可点 | `<el-table-column label="编号" prop="no" min-width="120" :formatter="appGridFormatter.link((row) => openById(row.id))"/>` | 空值显示 `-`，点击执行 handler(row) |
+| 字典 | `<el-table-column label="状态" prop="status" width="100" :formatter="appGridFormatter.dict(StatusDict)"/>` | 可选第二参 `plain: true` 纯文本 |
+| 空值占位 | `<el-table-column label="备注" prop="remark" min-width="100" :formatter="appGridFormatter.onEmpty('未填')"/>` | 空时显示标签，有值时显示 cellValue |
+| 日期 | `<el-table-column label="交期" prop="deliveryDate" width="110" :formatter="appGridFormatter.date(SystemFormats.date)"/>` | 格式用 SystemFormats.date / SystemFormats.datetime |
+| 日期时间 | `<el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>` | 同上 |
+| 相对时间 | `<el-table-column label="更新时间" prop="updateAt" width="100" :formatter="appGridFormatter.timeAge()"/>` | 如「3 分钟前」 |
+| 为真时标签 | `<el-table-column label="默认" prop="isDefault" width="80" :formatter="appGridFormatter.onTrue('默认', 'primary')"/>` | 第二参 type：primary/success/warning/danger/info |
+| 是/否 | `<el-table-column label="启用" prop="enabled" width="80" :formatter="appGridFormatter.yesOrNo()"/>` | 可选 `yesOrNo('是','否', true)` 第三参为 true 时「是」用 warning |
+| 后缀 | `<el-table-column label="数量" prop="qty" width="90" :formatter="appGridFormatter.suffix(' 件')"/>` | 空显示 `-`，否则 `cellValue + suffix` |
+| 前缀 | `<el-table-column label="金额" prop="amount" width="100" :formatter="appGridFormatter.prefix('¥ ')"/>` | 空显示 `-`，否则 `prefix + cellValue` |
+| 数字 | `<el-table-column label="数量" prop="qty" width="100" :formatter="appGridFormatter.number(2)"/>` | 小数位数，默认 2；0 会正常显示 |
+| 金额 | `<el-table-column label="金额" prop="amount" width="120" :formatter="appGridFormatter.money(SystemDefaults.currency, 2)"/>` | 币种固定时用 formatter，空显示 `-` |
+| 金额（按行币种） | `<el-table-column label="单价" prop="unitPrice" width="110" v-slot:default="{row}">` 内写 `<span>{{ row.unitPrice != null ? utils.formatter.money(row.unitPrice, {currency: row.currency}) : '-' }}</span>` `</el-table-column>` | 币种来自 `row.currency` 或上下文时用 **slot + utils**，引入 `import utils from '@/framework/util/Utils.ts'`；`utils.formatter.money(value, {currency: row.currency, digits: 2})` |
+| 数组 Tag | `<el-table-column label="尺码" prop="sizes" min-width="120" :formatter="appGridFormatter.array()"/>` | 数组项用 AppTag 平铺，空或非数组显示空 |
+| 搜索高亮 | `<el-table-column label="名称" prop="name" min-width="140" :formatter="appGridFormatter.highlight(gridParams.filter)"/>` | 需传入当前 grid 的 filter（如 gridParams.filter） |
+| 操作列（slot） | `<el-table-column label="操作" prop="" align="center" fixed="right" width="130" v-slot:default="{row}">` 内写按钮组 `</el-table-column>` | 操作列必须用 slot，列头单行写 v-slot:default="{row}" |
+| 自定义单元格（slot） | `<el-table-column label="颜色" prop="color" width="80" v-slot:default="{row}">` 内写 `{{ row.color }}` 或自定义组件 `</el-table-column>` | formatter 无法满足时用 slot，列头单行模式 |
+
+- **formatter 列**：整列单行结束，如 `... :formatter="appGridFormatter.dict(StatusDict)"/>`。
+- **slot 列**：开标签单行写齐属性与 `v-slot:default="{row}"`，换行写内容，再 `</el-table-column>`。
+- **金额与币种**：整表统一币种时用 `appGridFormatter.money(currency, digits)`；**每行/每笔金额对应不同币种**（如 `row.currency`、`settlement.currency`、`props.currency`）时，用 slot + `utils.formatter.money(value, {currency: row.currency, digits: 2})`，引入 `utils from '@/framework/util/Utils.ts'`。
 
 ## Framework 组件与常量
 

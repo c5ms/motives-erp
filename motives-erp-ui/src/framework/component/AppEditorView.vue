@@ -15,9 +15,9 @@
     <div class="grow">
       <el-skeleton :rows="6" :loading="props.editor.isReading" :throttle="150">
         <app-block @vue:mounted="onMountedForm" v-if="!props.editor.isReading">
-          <el-scrollbar>
+          <div class="relative size-full overflow-auto">
             <slot name="default"/>
-          </el-scrollbar>
+          </div>
         </app-block>
       </el-skeleton>
     </div>
@@ -58,7 +58,7 @@ const onMountedForm = (node: VNode) => {
     const inputs = node.el?.querySelectorAll(".el-input__inner, .el-select__input") as Array<HTMLInputElement>;
     for (let input of inputs) {
       if (!input.disabled) {
-        // input?.focus();
+        input?.focus();
         break
       }
     }

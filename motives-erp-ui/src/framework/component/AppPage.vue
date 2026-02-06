@@ -36,33 +36,6 @@ const props = defineProps({
 
 .app-pager {
   @apply size-full relative overflow-auto ;
-
-  /* 设置滚动条的宽度 */
-
-  &::-webkit-scrollbar {
-    width: 10px;
-    border-left: 1px solid gray;
-  }
-
-  /* 设置滚动条滑块的样式 */
-
-  &::-webkit-scrollbar-thumb {
-    background: #918888; /* 滑块颜色 */
-  }
-
-  /* 设置滚动条滑块的hover效果 */
-
-  &::-webkit-scrollbar-thumb:hover {
-    background: #af9b9b; /* 滑块颜色 */
-  }
-
-  /* 设置滚动条轨道的样式 */
-
-  &::-webkit-scrollbar-track {
-    border-radius: 10px; /* 轨道圆角 */
-  }
-
-
 }
 
 </style>

@@ -29,22 +29,24 @@
               <el-form-item :rules="[{required: true, message: '订单款号必填'}]" label="款号" prop="styleNo">
                 <span>{{ planDetail.data.styleNo || '-' }}</span>
               </el-form-item>
-              <el-form-item class="col-span-4" label="客户订单">
+            </div>
+            <div class="grid grid-cols-4">
+              <el-form-item class="col-span-1" label="客户订单">
                 <div class="flex flex-wrap gap-1">
                   <app-tag v-for="(no, index) in planDetail.data!.customerOrderNos" :key="index" plain>{{ no.customerOrderNo }}</app-tag>
                   <span v-if="!planDetail.data!.customerOrderNos || planDetail.data!.customerOrderNos.length === 0" class="text-gray-400">-</span>
+                </div>
+              </el-form-item>
+              <el-form-item class="col-span-1" label="成衣颜色">
+                <div class="flex flex-wrap gap-1">
+                  <app-tag v-for="(color, index) in planDetail.data?.colors" :key="index" plain>{{ color.color }}</app-tag>
+                  <span v-if="planDetail.data?.colors?.length === 0" class="text-gray-400">-</span>
                 </div>
               </el-form-item>
               <el-form-item class="col-span-2" label="成衣尺码">
                 <div class="flex flex-wrap gap-1">
                   <app-tag v-for="(size, index) in planDetail.data?.sizes" :key="index" plain>{{ size.size }}</app-tag>
                   <span v-if="planDetail.data?.sizes?.length === 0" class="text-gray-400">-</span>
-                </div>
-              </el-form-item>
-              <el-form-item class="col-span-2" label="成衣颜色">
-                <div class="flex flex-wrap gap-1">
-                  <app-tag v-for="(color, index) in planDetail.data?.colors" :key="index" plain>{{ color.color }}</app-tag>
-                  <span v-if="planDetail.data?.colors?.length === 0" class="text-gray-400">-</span>
                 </div>
               </el-form-item>
             </div>
@@ -103,7 +105,8 @@
               <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="row.material?.category" plain/>
               <span class="font-semibold">{{ row.material?.name }}</span>
               <span v-if="row.material?.color" class="text-xs text-gray-500">颜色: {{ row.material.color }}</span>
-              <span v-if="row.material?.specification" class="text-xs text-gray-500">规格: {{ row.material.specification }}</span>
+              <span v-if="row.material?.construction" class="text-xs text-gray-500">纱织: {{ row.material.construction }}</span>
+              <span v-if="row.material?.density" class="text-xs text-gray-500">密度: {{ row.material.density }}</span>
             </div>
           </el-table-column>
           <el-table-column v-slot="{row}" :formatter="appGridFormatter.number(2)" align="right" label="采购进度" prop="acquiredQty" width="160">

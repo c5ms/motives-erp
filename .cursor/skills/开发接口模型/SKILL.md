@@ -1,9 +1,17 @@
 ---
 name: write-converter-dto
-description: 总结并遵循项目中 Converter 与 DTO/VO 的设计模式。VO 用于输出基本信息，DTO 用于输出带有关联关系的信息，关联对象一律以 VO 形式输出。在编写或新增 Converter、DTO、VO、应用层模型转换时使用。
+description: 总结并遵循项目中 Converter 与 DTO/VO 的设计模式。VO 用于输出基本信息，DTO 用于输出带有关联关系的信息，关联对象一律以 VO 形式输出。
 ---
 
 # Converter 与 DTO/VO 设计模式
+
+## 何时使用此技能
+
+- 用户要求编写或新增 **Converter**、**DTO**、**VO** 时
+- 用户询问应用层模型转换、关联对象用 DTO 还是 VO、或 DTO/VO 设计规范时
+- 新增接口需要定义输出模型（详情/列表/下拉）或做实体与 DTO/VO 转换时
+
+---
 
 ## 核心约定
 

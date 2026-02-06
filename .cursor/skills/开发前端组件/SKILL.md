@@ -1,11 +1,19 @@
 ---
 name: write-domain-component
-description: 根据 write-manager-page 与 view 目录结构，指导如何编写 domain 组件以支撑 manager 页面。在用户要求开发 domain 详情页、子面板、弹窗选择器或询问 domain 与 manager 如何配合时使用。
+description: 根据「开发前端页面」技能与 view 目录结构，指导如何编写 domain 组件以支撑 manager 页面。
 ---
 
 # Domain 组件开发（支撑 Manager 页面）
 
-本技能基于 **write-manager-page** 与 `view/manager`、`view/domain` 的现有实现，说明如何编写 **domain 组件**，使复杂模式的 manager 页面（列表 + 独立详情）能正确工作，并尽量满足 manager 相关约定。
+## 何时使用此技能
+
+- 用户要求开发 **domain 详情页**、**子面板**、**弹窗选择器/导入** 时
+- 用户询问 domain 与 manager 如何配合、或如何写 XxxEdit/子组件/选择器时
+- 复杂模式 manager 页需要独立详情页（view/domain 下 XxxEdit）或子模块、弹窗时
+
+---
+
+本技能基于 **「开发前端页面」** 与 `view/manager`、`view/domain` 的现有实现，说明如何编写 **domain 组件**，使复杂模式的 manager 页面（列表 + 独立详情）能正确工作，并尽量满足 manager 相关约定。
 
 ## 与 Manager 的关系
 
@@ -37,7 +45,7 @@ description: 根据 write-manager-page 与 view 目录结构，指导如何编�
 
 ## 详情页组件（XxxEdit.vue）
 
-用于复杂模式下的**独立详情编辑页**，对应 write-manager-page 中的「详情/编辑页（domain）」约定。
+用于复杂模式下的**独立详情编辑页**，对应「开发前端页面」中的「详情/编辑页（domain）」约定。
 
 ### 文件与入参
 
@@ -66,7 +74,7 @@ description: 根据 write-manager-page 与 view 目录结构，指导如何编�
 - **保存**：表单 `validate` → `xxxApi.save(detail.data)` → `detail.load(saved)` 或 `detail.merge(saved)`，再 `detail.endEdit()`；成功后如需通知 manager 刷新列表可 `emit('saved')`（按需）。
 - **删除**：确认后调用 `xxxApi.delete(detail.data.id)`，成功后 **`emit('deleted')`**，manager 收到后执行 `backToList()` 并刷新列表。
 - **提交/撤销/关闭等**：调用对应 api，更新后 `detail.merge(resp)` 或 `detail.load(resp)`，必要时 `emit('saved')` 或 `emit('submit')`。
-- **写操作**：包在 `detail.startWriting()` / `finishWriting()` 中；错误处理遵循 write-manager-page：不在无意义处 catch，仅在需向编辑器/用户反馈时 catch 并做最小处理。
+- **写操作**：包在 `detail.startWriting()` / `finishWriting()` 中；错误处理遵循「开发前端页面」：不在无意义处 catch，仅在需向编辑器/用户反馈时 catch 并做最小处理。
 
 ### 权限与按钮
 
@@ -120,7 +128,7 @@ description: 根据 write-manager-page 与 view 目录结构，指导如何编�
 
 ## 与 Manager 规则的对齐
 
-为尽量满足 **write-manager-page** 的 manager 规则，domain 组件应做到：
+为尽量满足 **「开发前端页面」** 的 manager 规则，domain 组件应做到：
 
 1. **数据**：详情页统一用 **useDataDetail**；加载用 `api.getById(id)` + `detail.load(data)`；子数据单独接口时在同流程内请求并更新 state。
 2. **布局**：使用 **AppPage、AppPanel**；表格列优先 **formatter**，必要时再用 slot；日期用 **SystemFormats.date/datetime**。
@@ -139,4 +147,4 @@ description: 根据 write-manager-page 与 view 目录结构，指导如何编�
 | 子面板/子模块 | 同域下子组件 | props 主实体+子数据，内部 state 可选 | 父 Edit 在 `@saved`/`@deleted` 中重新 load 详情 |
 | 弹窗/选择/导入 | 同域或公共 | 内部 grid/表单 | Manager 或 Edit 挂载，监听 `@imported`/`@confirm` 等刷新 |
 
-按上述约定编写 domain 组件，即可支撑复杂模式下的 manager 页面，并与 write-manager-page 的列表、openById、详情切换、刷新规则保持一致。
+按上述约定编写 domain 组件，即可支撑复杂模式下的 manager 页面，并与「开发前端页面」的列表、openById、详情切换、刷新规则保持一致。

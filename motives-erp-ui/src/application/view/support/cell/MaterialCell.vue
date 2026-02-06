@@ -6,7 +6,7 @@
           <div class="space-x-1 w-full flex items-center">
             <div>#{{ material?.id }}</div>
             <div class="truncate text-ellipsis ">
-              <span>{{ material?.supplierMaterialNo }}</span>
+              <span>{{ material?.supplierArticle }}</span>
             </div>
           </div>
         </div>
@@ -22,7 +22,18 @@
           </div>
           <div v-if="showMain" class="text-nowrap">
             <span class="text-gray-400">规格：</span>
-            <span>{{ material?.specification || '-' }}</span>
+            <span v-if="material?.specification">
+              {{ material.specification }}
+            </span>
+            <span v-else>-</span>
+          </div>
+          <div v-if="showOthers" class="text-nowrap">
+            <span class="text-gray-400">纱织：</span>
+            <span>{{ material?.construction || '-' }}</span>
+          </div>
+          <div v-if="showOthers" class="text-nowrap">
+            <span class="text-gray-400">密度：</span>
+            <span>{{ material?.density || '-' }}</span>
           </div>
           <div v-if="showOthers" class="text-nowrap">
             <div class=" space-x-0.5">
@@ -33,13 +44,6 @@
               <span>{{ material?.conversionRate }}</span>
               <span>{{ bizDictionary.MaterialUnit.findLabel(material?.baseUnit!) }}</span>
             </div>
-          </div>
-          <div v-if="showOthers" class="text-nowrap">
-            <span class="text-gray-400">幅宽：</span>
-            <span v-if="material?.width">
-              {{ material.width }} 
-            </span>
-            <span v-else>-</span>
           </div>
           <div v-if="showOthers" class="text-nowrap">
             <span class="text-gray-400">克重：</span>

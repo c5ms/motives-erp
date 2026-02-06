@@ -1,6 +1,7 @@
 package com.motiveschina.erp.domain.bulk.order;
 
 import com.motiveschina.erp.domain.common.partner.Customer;
+import com.motiveschina.erp.domain.common.partner.Factory;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationItem;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.IsCompleted;
@@ -243,6 +244,19 @@ public class BulkOrder extends AbstractDomainRoot {
      */
     @Column(name = "main_fabric", length = 200)
     private String mainFabric;
+
+    /**
+     * 主面料成分（用户随意录入）
+     */
+    @Column(name = "main_composition", length = 200)
+    private String mainComposition;
+
+    /**
+     * 对外工厂
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "factory_id")
+    private Factory factory;
 
     /**
      * 订单状态

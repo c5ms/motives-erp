@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.common.material;
 
+import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -16,20 +17,25 @@ import java.math.BigDecimal;
 @Setter
 @FieldNameConstants
 public class Material extends AbstractDomainRoot {
-    public final static int SCHEMA_V_1_0 = 1;
-    public final static int SCHEMA_V_2_0 = 2;
+
+    public static final int SCHEMA_V_1_0 = 1;
+    public static final int SCHEMA_V_2_0 = 2;
 
     @Column(name = "schema_version")
     private int schemaVersion = SCHEMA_V_2_0;
 
-    @Column(name = "code", length = 200, unique = true)
-    private String code;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 20)
+    private MaterialStatus status = MaterialStatus.DRAFT;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "category", length = 20)
     private MaterialCategory category;
 
-    @Column(name = "type")
+    @Column(name = "code", length = 200, unique = true)
+    private String code;
+
+    @Column(name = "type", length = 500)
     private String type;
 
     @Column(name = "path", length = 500)
@@ -43,11 +49,18 @@ public class Material extends AbstractDomainRoot {
     @JoinColumn(name = "supplier_id")
     private Supplier supplier;
 
-    @Column(name = "supplier_material_no", length = 100)
-    private String supplierMaterialNo;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id")
+    private Customer customer;
 
-    @Column(name = "internal_material_no", length = 100)
-    private String internalMaterialNo;
+    @Column(name = "supplier_article", length = 100)
+    private String supplierArticle;
+
+    @Column(name = "internal_article", length = 100)
+    private String internalArticle;
+
+    @Column(name = "customer_article", length = 100)
+    private String customerArticle;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "source", length = 20)
@@ -65,17 +78,26 @@ public class Material extends AbstractDomainRoot {
     @Column(name = "invoice_name", length = 200)
     private String invoiceName;
 
-    @Column(name = "customs_name", length = 200)
-    private String customsName;
+    @Column(name = "technique", length = 200)
+    private String technique;
 
-    @Column(name = "specification", length = 200)
-    private String specification;
+    @Column(name = "construction", length = 100)
+    private String construction;
+
+    @Column(name = "density", length = 100)
+    private String density;
 
     @Column(name = "composition", length = 100)
     private String composition;
 
-    @Column(name = "width", length = 100)
-    private String width;
+    @Column(name = "composition_en", length = 200)
+    private String compositionEn;
+
+    @Column(name = "invoice_name_en", length = 300)
+    private String invoiceNameEn;
+
+    @Column(name = "specification", length = 100)
+    private String specification;
 
     @Column(name = "weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal weight;
@@ -83,27 +105,29 @@ public class Material extends AbstractDomainRoot {
     @Column(name = "conversion_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal conversionRate = BigDecimal.ONE;
 
+    @Column(name = "minimum_order_quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal minimumOrderQuantity;
+
+    @Column(name = "production_cycle_days")
+    private Integer productionCycleDays;
+
     @Column(name = "remark")
     private String remark;
 
     @Column(name = "color", length = 100)
     private String color;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "status", length = 20)
-    private MaterialStatus status = MaterialStatus.DRAFT;
+    @Column(name = "color_en", length = 100)
+    private String colorEn;
 
-    public void tidy() {
-        if (this.schemaVersion== SCHEMA_V_2_0){
-            this.code = String.format(
-                "%d-%s-%s-%s",
-                this.category.getCode(),
-                this.supplier.getId(),
-                this.getSupplierMaterialNo(),
-                this.getPurchaseCurrency()
-            );
-        }
-    }
+    @Column(name = "price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal price;
+
+    @Column(name = "special_price")
+    private Boolean specialPrice = false;
+
+    @Column(name = "exclusive_price")
+    private Boolean exclusivePrice = false;
 
     public void enable() {
         this.status = MaterialStatus.ENABLED;
@@ -113,7 +137,4 @@ public class Material extends AbstractDomainRoot {
         this.status = MaterialStatus.DISABLED;
     }
 
-    public void submit() {
-        this.status = MaterialStatus.ENABLED;
-    }
 }
