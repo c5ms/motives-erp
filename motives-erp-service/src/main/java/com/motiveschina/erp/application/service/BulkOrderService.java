@@ -161,7 +161,7 @@ public class BulkOrderService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteItems(Long orderId, List<Long> itemIds) {
         var bulkOrder = bulkOrderRepository.require(orderId);
-        var removed = bulkOrder.removeItems(itemIds);
+        bulkOrder.removeItems(itemIds);
         bulkOrder.tidyState();
         bulkOrderRepository.save(bulkOrder);
 
@@ -205,6 +205,7 @@ public class BulkOrderService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteSamples(Long orderId, List<Long> sampleIds) {
         var bulkOrder = bulkOrderRepository.require(orderId);
+        bulkOrder.removeItems(sampleIds);
         //更新色码用量汇总
         bulkOrder.tidyState();
         bulkOrderRepository.save(bulkOrder);

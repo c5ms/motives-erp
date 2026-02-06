@@ -23,10 +23,6 @@ public class InventoryLocation {
     @JoinColumn(name = "location_factory_id")
     private Factory factory;
 
-    // 供应商id，采购订单上的供应商
-    @JoinColumn(name = "location_supplier_id")
-    @ManyToOne(fetch = FetchType.LAZY)
-    private Supplier supplier;
 
     public static InventoryLocation factory(Factory factory) {
         var inventoryLocation = new InventoryLocation();

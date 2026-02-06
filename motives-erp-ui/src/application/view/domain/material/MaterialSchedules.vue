@@ -6,12 +6,16 @@
 
     <div class="space-y-6">
       <div>
+        <div class="text-sm font-semibold text-gray-700 mb-2">采购计划</div>
         <el-table :data="schedules" border highlight-current-row row-key="id">
           <el-table-column label="ID" prop="id" align="center" width="60"/>
-          <el-table-column label="合同" v-slot="{row}" min-width="200">
+          <el-table-column label="合同" v-slot="{row}" width="200">
             <div class="rich-cell-box h-17">
               <purchase-contract-cell v-if="row.contract" :contract="row.contract"/>
-              <div v-else class="text-gray-500">未做合同</div>
+              <div v-else class="flex items-center space-x-2">
+                <span class="text-gray-500">未做合同</span>
+                <el-button v-if="!plan.isCompleted" :icon="FileText" link size="small" type="primary" @click="handleCreateContract(row)">做合同</el-button>
+              </div>
               <div class="text-xs text-orange-500">
                 <span>单价：</span>
                 {{ row.unitPrice ? formatMoney(row.unitPrice, row.currency) : '' }}
@@ -26,13 +30,13 @@
               </div>
             </div>
           </el-table-column>
-          <el-table-column label="物料" v-slot="{row}" min-width="300">
+          <el-table-column label="采购物料" v-slot="{row}" width="300">
             <material-cell :columns="2" :material="row.material" show-main border/>
           </el-table-column>
-          <el-table-column label="供应商" v-slot="{row}" min-width="150">
+          <el-table-column label="供应商" v-slot="{row}" width="150">
             <supplier-cell :supplier="row.supplier" border/>
           </el-table-column>
-          <el-table-column label="收料工厂" v-slot="{row}" min-width="150">
+          <el-table-column label="收料工厂" v-slot="{row}" width="150">
             <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory" border/>
           </el-table-column>
           <el-table-column label="收料情况" v-slot="{row}" width="280">
@@ -72,7 +76,7 @@
               </div>
             </div>
           </el-table-column>
-          <el-table-column label="备注" prop="remark" show-overflow-tooltip class-name="rich-cell"/>
+          <el-table-column label="备注" prop="remark" show-overflow-tooltip class-name="rich-cell" width="150"/>
           <el-table-column label="操作" align="center" fixed="right" width="120" v-slot="{row}">
             <el-button-group>
               <el-button v-if="!isContracted(row.status) && !plan.isCompleted" :disabled="isContracted(row.status) || plan.isCompleted" :icon="Edit" type="primary" @click="handleEdit(row)"/>
@@ -84,17 +88,53 @@
       </div>
 
       <div v-if="transfers.length > 0">
+        <div class="text-sm font-semibold text-gray-700 mb-2">调拨计划</div>
         <el-table :data="transfers" border highlight-current-row row-key="id">
           <el-table-column label="ID" prop="id" align="center" width="60"/>
-          <el-table-column label="调拨物料" v-slot="{row}" min-width="300">
+          <el-table-column label="单据" v-slot="{row}" width="200">
+            <div class="rich-cell-box h-17">
+              <div v-if="row.inventoryTransferOrderNo" class="font-semibold space-x-2">
+                <inventory-transfer-order-link :transfer-id="row.inventoryTransferOrderId" :transfer-no="row.inventoryTransferOrderNo"/>
+                <app-dict-render v-if="row.inventoryTransferOrderStatus" :dictionary="SysDictionary.InventoryTransferOrderStatus" :value="row.inventoryTransferOrderStatus"/>
+              </div>
+              <div v-else class="flex items-center space-x-2">
+                <span class="text-gray-500">未做调拨</span>
+                <el-button v-if="!plan.isCompleted" :icon="Switch" link size="small" type="primary" @click="handleCreateTransfer(row)">做调拨</el-button>
+              </div>
+              <div v-if="row.unitPrice" class="text-xs text-orange-500">
+                <span>单价：</span>
+                {{ formatMoney(row.unitPrice, row.currency) }}
+                {{ BizDictionary.Currency.findLabel(row.currency) || row.currency || '' }}
+                /
+                {{ BizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit) }}
+              </div>
+              <div v-if="row.unitPrice && row.transferQty" class="text-xs text-orange-500">
+                <span>共计：</span>
+                {{ formatMoney((row.unitPrice || 0) * (row.transferQty || 0), row.currency) }}
+                {{ BizDictionary.Currency.findLabel(row.currency) || row.currency || '' }}
+              </div>
+            </div>
+          </el-table-column>
+          <el-table-column label="调拨物料" v-slot="{row}" width="300">
             <material-cell :columns="2" :material="row.material" show-main border/>
           </el-table-column>
-          <el-table-column label="调拨原工厂" v-slot="{row}" min-width="150">
-            <factory-cell v-if="row.originalFactory" :factory="row.originalFactory" border/>
+          <el-table-column label="调拨位置" v-slot="{row}" width="150">
+            <div v-if="row.locationType === InventoryLocationType.FACTORY.name && row.inventorySourceFactory">
+              <factory-cell :factory="row.inventorySourceFactory" show-biz-type border/>
+            </div>
+            <div v-else-if="row.originalFactory">
+              <factory-cell :factory="row.originalFactory" show-biz-type border/>
+            </div>
             <span v-else class="text-gray-500">-</span>
           </el-table-column>
-          <el-table-column label="收料工厂" v-slot="{row}" min-width="150">
-            <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory" border/>
+          <el-table-column label="收料位置" v-slot="{row}" width="150">
+            <div v-if="row.targetLocationType === InventoryLocationType.FACTORY.name && row.inventoryTargetFactory">
+              <factory-cell :factory="row.inventoryTargetFactory" show-biz-type border/>
+            </div>
+            <div v-else-if="row.receiveFactory">
+              <factory-cell :factory="row.receiveFactory" show-biz-type border/>
+            </div>
+            <span v-else class="text-gray-500">-</span>
           </el-table-column>
           <el-table-column label="收料情况" v-slot="{row}" width="280">
             <div class="rich-cell-box">
@@ -133,8 +173,8 @@
               </div>
             </div>
           </el-table-column>
-          <el-table-column label="备注" prop="remark" show-overflow-tooltip class-name="rich-cell"/>
-          <el-table-column label="操作" align="center" fixed="right" width="80" v-slot="{row}">
+          <el-table-column label="备注" prop="remark" show-overflow-tooltip class-name="rich-cell" width="150"/>
+          <el-table-column label="操作" align="center" fixed="right" width="120" v-slot="{row}">
             <el-button-group>
               <el-button
                 v-if="!plan.isCompleted"
@@ -154,7 +194,7 @@
 </template>
 
 <script lang="ts" setup>
-import {Copy, Delete, Edit, List, Refresh} from "@icon-park/vue-next";
+import {Add, Copy, Delete, Edit, FileText, List, Refresh, Switch} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import materialPurchaseApi from "@/application/api/materialPurchaseApi.ts";
 import type MaterialPurchaseDto from "@/application/model/dto/MaterialPurchaseDto.ts";
@@ -174,6 +214,13 @@ import PurchaseContractCell from "@/application/view/support/cell/MaterialPurcha
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import materialTransferApi from "@/application/api/materialTransferApi.ts";
 import type MaterialTransferDto from "@/application/model/dto/MaterialTransferDto.ts";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
+import {putQuickActions} from "@/framework/util/QuickActions.ts";
+import {SystemDefaults, SystemPages} from "@/application/common/const.ts";
+import {useRouter} from "vue-router";
+import InventoryTransferOrderLink from "@/application/view/support/link/InventoryTransferOrderLink.vue";
+import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
 
 const props = defineProps<{
   plan: MaterialRequestDto;
@@ -182,6 +229,8 @@ const props = defineProps<{
 const emits = defineEmits<{
   changed: [];
 }>();
+
+const router = useRouter();
 
 const isContracted = (contractStatus?: string) => {
   if (!contractStatus) {
@@ -201,7 +250,7 @@ const formatMoney = (amount: number, currency?: string) => {
   return utils.formatter.money(amount, {currency: currency || 'CNY'});
 };
 
-const getReceivedQtyInPurchaseUnit = (row: MaterialPurchaseDto) => {
+const getReceivedQtyInPurchaseUnit = (row: MaterialPurchaseDto | MaterialTransferDto) => {
   if (!row.receivedQty || !row.material?.conversionRate || row.material.conversionRate <= 0) {
     return 0;
   }
@@ -324,6 +373,46 @@ const refreshPlan = async () => {
   } catch (e) {
     console.error('刷新物料计划失败:', e);
   }
+};
+
+const handleCreateContract = (schedule: MaterialPurchaseDto) => {
+  if (props.plan.isCompleted) {
+    Notifier.messageWarning('该物料计划已完成，不允许创建合同');
+    return;
+  }
+  putQuickActions(SystemDefaults.QUICK_ACTION_CREATE_PURCHASE_CONTRACT, {
+    supplierId: schedule.supplierId,
+    customerId: schedule.customer?.id,
+    currency: schedule.currency,
+    purpose: schedule.purpose,
+    materialCategory: schedule.material?.category,
+    materialSource: schedule.material?.source,
+    scheduleId: schedule.id
+  });
+  router.push({name: SystemPages.purchase_contract_mgr});
+};
+
+const handleCreateTransfer = (row: MaterialTransferDto) => {
+  if (props.plan.isCompleted) {
+    Notifier.messageWarning('该物料计划已完成，不允许创建调拨');
+    return;
+  }
+  const targetFactoryId = row.receiveFactoryId;
+  // 获取调出工厂ID：优先使用 inventorySourceFactory，否则使用 originalFactory
+  const sourceFactoryId = row.inventorySourceFactory?.id || row.originalFactory?.id;
+
+  const quickActionData: any = {};
+  if (targetFactoryId) {
+    quickActionData.targetFactoryId = targetFactoryId;
+  }
+  if (sourceFactoryId) {
+    quickActionData.sourceFactoryId = sourceFactoryId;
+  }
+
+  if (Object.keys(quickActionData).length > 0) {
+    putQuickActions(SystemDefaults.QUICK_ACTION_CREATE_INVENTORY_TRANSFER_ORDER, quickActionData);
+  }
+  router.push({name: SystemPages.inventory_transfer_order});
 };
 
 onMounted(async () => {

@@ -27,7 +27,6 @@
       </template>
 
       <template #buttons>
-        <el-button :disabled="!current || !MaterialPurchaseService.canDelete(current)" :icon="Delete" type="danger" @click="handleDelete(current!)"/>
         <el-button :icon="Search" type="primary" @click="querySchedule()">查询</el-button>
         <el-button :icon="Undo" type="primary" @click="querySchedule(true)">重置</el-button>
       </template>
@@ -67,7 +66,7 @@
             <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
             <material-preparation-cell v-if="row.preparation" :preparation="row.preparation" border/>
           </el-table-column>
-          <el-table-column label="物料" v-slot="{row}" min-width="300">
+          <el-table-column label="采购物料" v-slot="{row}" min-width="300">
             <material-cell :columns="2" :material="row.material" show-main border/>
           </el-table-column>
           <el-table-column label="收料情况" v-slot="{row}" width="280">

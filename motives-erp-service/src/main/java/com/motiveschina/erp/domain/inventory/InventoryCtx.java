@@ -57,16 +57,21 @@ public class InventoryCtx {
     @Column(name = "rel_bulk_order_id")
     private Long bulkOrderId;
 
+    // 大货款号
+    @Column(name = "style_no")
+    private String styleNo;
+
     // 备料业务
     @Column(name = "rel_preparation_id")
     private Long preparationId;
 
 
-    public static InventoryCtx materialReceiptCtx(MaterialReceiptItem receiptItem) {
+    public static InventoryCtx materialReceiptCtx(MaterialReceiptItem receiptItem,String styleNo) {
         var ctx = new InventoryCtx();
         ctx.setSource(InventorySource.PURCHASE);
         ctx.setType(InventoryType.BULK_MATERIAL);
         ctx.setBulkOrderId(receiptItem.getBulkOrderId());
+        ctx.setStyleNo(styleNo);
         ctx.setMaterialPurchaseId(receiptItem.getPurchaseId());
         ctx.setMaterialReceiptId(receiptItem.getReceipt().getId());
         ctx.setMaterialReceiptItemId(receiptItem.getId());
@@ -78,10 +83,23 @@ public class InventoryCtx {
         newCtx.setSource(InventorySource.FORWARD);
         newCtx.setType(InventoryType.PRODUCTION_LEFTOVER);
         newCtx.setBulkOrderId(ctx.getBulkOrderId());
+        newCtx.setStyleNo(ctx.getStyleNo());
         newCtx.setMaterialPurchaseId(ctx.getMaterialReceiptId());
         newCtx.setMaterialReceiptId(ctx.getMaterialReceiptId());
         newCtx.setMaterialReceiptItemId(ctx.getMaterialReceiptItemId());
         return newCtx;
+    }
+
+
+    public static InventoryCtx materialTransferCtx(InventoryTransferOrderItem receiptItem) {
+        var ctx = new InventoryCtx();
+        ctx.setSource(InventorySource.TRANSFER);
+        ctx.setType(InventoryType.BULK_MATERIAL);
+        ctx.setStyleNo(receiptItem.getStyleNo());
+        ctx.setBulkOrderId(receiptItem.getBulkOrderId());
+        ctx.setPreparationId(receiptItem.getPreparationId());
+        ctx.setTransferOrderId(receiptItem.getTransfer().getId());
+        return ctx;
     }
 
 }

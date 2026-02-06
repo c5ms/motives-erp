@@ -46,10 +46,10 @@
             </el-table-column>
             <el-table-column label="位置" min-width="160">
               <template #default="{row}">
-                <div v-if="row.locationType === 'FACTORY' && row.factory">
+                <div v-if="row.locationType === InventoryLocationType.FACTORY.name && row.factory">
                   <factory-cell :factory="row.factory" show-biz-type border />
                 </div>
-                <div v-else-if="row.locationType === 'SUPPLIER' && row.locationSupplier">
+                <div v-else-if="row.locationType === InventoryLocationType.WAREHOUSE.name && row.locationSupplier">
                   <span class="text-gray-500">供应商:</span>
                   <supplier-cell :supplier="row.locationSupplier" border />
                 </div>
@@ -95,6 +95,7 @@ import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
+import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
 
 const props = defineProps<{
   materialId?: number | null;

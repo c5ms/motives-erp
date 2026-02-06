@@ -98,7 +98,7 @@
     </app-grid-view>
 
     <material-schedule-editor v-if="currentPlan" :editor="scheduleEditor" :plan="currentPlan" @saved="() => handleScheduleSaved()"/>
-    <material-transfer-editor v-if="currentPlan" :editor="transferEditor" :plan="currentPlan" @saved="()=>handleTransferSaved()"/>
+    <material-transfer-editor v-if="currentTransferPlan" :editor="transferEditor" :plan="currentTransferPlan" @saved="handleTransferSaved"/>
   </app-page>
 </template>
 
@@ -108,7 +108,6 @@ import Notifier from "@/framework/util/Notifier.ts";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
-import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import materialRequestApi from "@/application/api/materialRequestApi.ts";
@@ -126,6 +125,7 @@ import MaterialPreparationCell from "@/application/view/support/cell/MaterialPre
 import MaterialScheduleEditor from "@/application/view/domain/material/MaterialPurchaseEditor.vue";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import type MaterialPurchaseDto from "@/application/model/dto/MaterialPurchaseDto.ts";
+import type MaterialTransferDto from "@/application/model/dto/MaterialTransferDto.ts";
 import {ref} from "vue";
 import XEUtils from "xe-utils/ctor";
 import utils from "@/framework/util/Utils.ts";
@@ -135,8 +135,9 @@ import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2
 const materialPlanGrid = useDataGrid<MaterialRequestDto>();
 const materialPlanGridParams = useDataGridParams<MaterialRequestQuery>({});
 const scheduleEditor = useDataEditor<MaterialPurchaseDto>();
+const transferEditor = useDataEditor<MaterialTransferDto>();
 const currentPlan = ref<MaterialRequestDto | null>(null);
-const transferEditor = useDataEditor<any>();
+const currentTransferPlan = ref<MaterialRequestDto | null>(null);
 
 
 const queryMaterialPlan = async (reset: boolean = false) => {
@@ -219,28 +220,24 @@ const handleTransfer = (row: MaterialRequestDto) => {
     Notifier.messageWarning('该物料计划已完成，不允许调拨');
     return;
   }
-  if (!row.material?.id) {
-    Notifier.messageWarning('当前物料计划没有物料信息，无法进行调拨');
-    return;
-  }
-  currentPlan.value = row;
+  currentTransferPlan.value = row;
   transferEditor.edit({
-    id: undefined,
-    planId: row.id,
+    requestId: row.id,
+    materialId: row.material?.id,
     inventoryId: undefined,
-    transferQty: row.pendingQty || 0,
+    transferQty: undefined,
+    deliveryDate: undefined,
     receiveFactoryId: undefined,
     remark: undefined
   });
 };
 
 const handleTransferSaved = async () => {
-
-  if (!currentPlan.value) {
+  if (!currentTransferPlan.value) {
     return;
   }
-  const updated = await materialRequestApi.getById(currentPlan.value.id!);
-  Object.assign(currentPlan.value, updated);
+  const updated = await materialRequestApi.getById(currentTransferPlan.value.id!);
+  Object.assign(currentTransferPlan.value, updated);
   await queryMaterialPlan();
 };
 

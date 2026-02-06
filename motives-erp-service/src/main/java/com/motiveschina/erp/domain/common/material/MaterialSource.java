@@ -4,7 +4,7 @@ import com.motiveschina.erp.framework.core.DomainEnum;
 
 public enum MaterialSource implements DomainEnum {
     /**
-     * 客户制定
+     * 客户指定
      */
     CUSTOMER,
     /**

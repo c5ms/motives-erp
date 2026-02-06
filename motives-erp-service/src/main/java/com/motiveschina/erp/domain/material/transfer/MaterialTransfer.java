@@ -17,6 +17,7 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 
 @Entity
@@ -75,11 +76,17 @@ public class MaterialTransfer extends AbstractDomainRoot {
     @Column(name = "received_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal receivedQty = BigDecimal.ZERO;
 
+    @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalAmount = BigDecimal.ZERO;
+
     @Column(name = "material_category")
     private MaterialCategory materialCategory;
 
     @Column(name = "material_source")
     private MaterialSource materialSource;
+
+    @Column(name = "inventory_transfer_order_id")
+    private Long inventoryTransferOrderId;
 
     @Column(name = "inventory_id")
     private Long inventoryId;
@@ -99,13 +106,13 @@ public class MaterialTransfer extends AbstractDomainRoot {
     @JoinColumn(name = "receive_factory_id")
     private Factory receiveFactory;
 
-
     @Column(name = "remark", length = 500)
     private String remark;
 
-    public static MaterialTransfer create(MaterialRequest plan, LocalDate deliveryDate) {
+    public static MaterialTransfer create(MaterialRequest plan, BigDecimal unitPrice , LocalDate deliveryDate) {
         var transfer = new MaterialTransfer();
         transfer.request = plan;
+        transfer.unitPrice = unitPrice;
         transfer.bulkOrderId = plan.getBulkOrderId();
         transfer.bulkMaterialId = plan.getBulkMaterialId();
         transfer.preparationId = plan.getPreparationId();
@@ -154,6 +161,10 @@ public class MaterialTransfer extends AbstractDomainRoot {
         return this;
     }
 
+    public MaterialTransfer setInventoryTransferOrderId(Long inventoryTransferOrderId) {
+        this.inventoryTransferOrderId = inventoryTransferOrderId;
+        return this;
+    }
     public MaterialTransfer setInventoryId(Long inventoryId) {
         this.inventoryId = inventoryId;
         return this;
@@ -163,6 +174,12 @@ public class MaterialTransfer extends AbstractDomainRoot {
     private void tidy() {
         if (null != this.transferQty && null != this.material) {
             this.effectiveQty = this.transferQty.multiply(this.material.getConversionRate());
+        }
+
+        if (this.unitPrice != null && this.transferQty != null) {
+            this.totalAmount = this.unitPrice.multiply(this.transferQty).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        } else {
+            this.totalAmount = BigDecimal.ZERO;
         }
     }
 

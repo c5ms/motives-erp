@@ -3,14 +3,8 @@
     <app-grid-view :grid="inventoryGrid" pagination query-form-label-width="5em" show-query-form @query="queryInventory">
 
       <template #form>
-        <app-grid-params-field label="库存类型">
-          <app-dict-select v-model="inventoryGridParams.query.type" :dictionary="SysDictionary.InventoryType" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="库存状态">
-          <app-dict-select v-model="inventoryGridParams.query.status" :dictionary="SysDictionary.InventoryStatus" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="库存来源">
-          <app-dict-select v-model="inventoryGridParams.query.source" :dictionary="SysDictionary.InventorySource" clearable placeholder="全部"/>
+        <app-grid-params-field label="款号">
+          <el-input v-model.trim="inventoryGridParams.query.styleNo" clearable placeholder="请输入款号"/>
         </app-grid-params-field>
         <app-grid-params-field label="物料">
           <material-select-v2 v-model="inventoryGridParams.query.materialId" clearable placeholder="全部"/>
@@ -21,11 +15,17 @@
         <app-grid-params-field label="工厂">
           <factory-select-v2 v-model="inventoryGridParams.query.factoryId" clearable placeholder="全部"/>
         </app-grid-params-field>
+        <app-grid-params-field label="库存状态">
+          <app-dict-select v-model="inventoryGridParams.query.status" :dictionary="SysDictionary.InventoryStatus" clearable placeholder="全部"/>
+        </app-grid-params-field>
         <app-grid-params-field label="是否锁定">
           <el-select v-model="inventoryGridParams.query.locked" clearable placeholder="全部">
             <el-option :value="true" label="是"/>
             <el-option :value="false" label="否"/>
           </el-select>
+        </app-grid-params-field>
+        <app-grid-params-field label="库存来源">
+          <app-dict-select v-model="inventoryGridParams.query.source" :dictionary="SysDictionary.InventorySource" clearable placeholder="全部"/>
         </app-grid-params-field>
       </template>
 
@@ -78,34 +78,46 @@
             </div>
           </el-table-column>
           <el-table-column label="物料" v-slot="{row}" min-width="280">
-            <material-cell v-if="row.material" :material="row.material" :columns="2" show-main border/>
+            <material-cell v-if="row.material" :material="row.material" :columns="2" show-main show-others border/>
           </el-table-column>
           <el-table-column label="供应商" v-slot="{row}" min-width="150">
             <supplier-cell v-if="row.supplier" :supplier="row.supplier" border/>
           </el-table-column>
           <el-table-column label="位置" v-slot="{row}" min-width="150">
-              <div v-if="row.locationType === 'FACTORY' && row.factory">
+              <div v-if="row.locationType === InventoryLocationType.FACTORY.name && row.factory">
                 <factory-cell :factory="row.factory" show-biz-type border/>
               </div>
-              <div v-if="row.locationType === 'SUPPLIER' && row.locationSupplier">
-                <span class="text-gray-500">供应商:</span>
-                <supplier-cell :supplier="row.locationSupplier" border/>
-            </div>
           </el-table-column>
           <el-table-column label="业务" v-slot="{row}" min-width="200">
             <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
           </el-table-column>
-          <el-table-column label="数量信息" v-slot="{row}" width="120">
+          <el-table-column label="数量信息" v-slot="{row}" width="200">
             <div class="rich-cell-box">
               <div class="space-y-1 text-xs">
                 <div class="flex justify-between">
                   <span class="text-gray-500">总数量:</span>
-                  <span>{{ row.totalQty }}{{ row.material?.baseUnit ? bizDictionary.MaterialUnit.findLabel(row.material.baseUnit) : '' }}</span>
+                  <span>{{ formatNumber(row.totalQty) }}{{ row.material?.baseUnit ? bizDictionary.MaterialUnit.findLabel(row.material.baseUnit) : '' }}</span>
                 </div>
                 <div class="flex justify-between">
                   <span class="text-gray-500">可用数量:</span>
-                  <span>{{ row.availableQty }}{{ row.material?.baseUnit ? bizDictionary.MaterialUnit.findLabel(row.material.baseUnit) : '' }}</span>
+                  <span>{{ formatNumber(row.availableQty) }}{{ row.material?.baseUnit ? bizDictionary.MaterialUnit.findLabel(row.material.baseUnit) : '' }}</span>
                 </div>
+                <template v-if="row.material?.conversionRate && row.material.conversionRate >=1">
+                  <div class="flex justify-between pt-1 border-t border-gray-200">
+                    <span class="text-gray-500">总数量:</span>
+                    <span class="text-orange-600 font-semibold">
+                      {{ formatNumber((row.totalQty || 0) / row.material.conversionRate) }}
+                      {{ row.material?.purchaseUnit ? bizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) : '' }}
+                    </span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-gray-500">可用数量:</span>
+                    <span class="text-orange-600 font-semibold">
+                      {{ formatNumber((row.availableQty || 0) / row.material.conversionRate) }}
+                      {{ row.material?.purchaseUnit ? bizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) : '' }}
+                    </span>
+                  </div>
+                </template>
               </div>
             </div>
           </el-table-column>
@@ -169,14 +181,25 @@ import {SystemFormats} from "@/application/common/const.ts";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 import MaterialSelectV2 from "@/application/view/support/select/MaterialSelectV2.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
 
 const inventoryGrid = useDataGrid<InventoryDto>();
-const inventoryGridParams = useDataGridParams<InventoryQuery>({});
+const inventoryGridParams = useDataGridParams<InventoryQuery>({
+  status: 'NORMAL',
+  locked: false
+});
 
 const formatMoney = (amount?: number | null) => {
   if (amount == null) return '-';
   return utils.formatter.money(amount, {currency: 'CNY', digits: 2});
+};
+
+const formatNumber = (value?: number | null) => {
+  if (value == null) {
+    return "-";
+  }
+  return utils.formatter.number(value, {digits: 2});
 };
 
 const queryInventory = async (reset: boolean = false) => {

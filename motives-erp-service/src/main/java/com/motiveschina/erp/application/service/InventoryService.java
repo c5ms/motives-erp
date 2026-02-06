@@ -32,6 +32,8 @@ public class InventoryService {
             .empty(query.getEmpty())
             .shared(query.getShared())
             .locked(query.getLocked())
+            .materialName(query.getMaterialName())
+            .styleNo(query.getStyleNo())
             .build();
         return inventoryRepository.query(filter, pageable);
     }
@@ -48,6 +50,8 @@ public class InventoryService {
             .empty(query.getEmpty())
             .shared(query.getShared())
             .locked(query.getLocked())
+            .materialName(query.getMaterialName())
+            .styleNo(query.getStyleNo())
             .build();
         return inventoryRepository.query(filter, sort);
     }
@@ -65,6 +69,7 @@ public class InventoryService {
             .shared(query.getShared())
             .locked(false)
             .materialName(query.getMaterialName())
+            .styleNo(query.getStyleNo())
             .build();
         return inventoryRepository.query(filter, pageable);
     }
@@ -81,6 +86,8 @@ public class InventoryService {
             .empty(query.getEmpty())
             .shared(query.getShared())
             .locked(query.getLocked())
+            .materialName(query.getMaterialName())
+            .styleNo(query.getStyleNo())
             .build();
         return inventoryRepository.query(filter, pageable);
     }
@@ -97,6 +104,8 @@ public class InventoryService {
             .empty(query.getEmpty())
             .shared(query.getShared())
             .locked(query.getLocked())
+            .materialName(query.getMaterialName())
+            .styleNo(query.getStyleNo())
             .build();
         return inventoryRepository.query(filter, sort);
     }

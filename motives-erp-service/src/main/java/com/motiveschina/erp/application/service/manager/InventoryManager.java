@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service.manager;
 
+import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.inventory.*;
 import com.motiveschina.erp.domain.material.transfer.MaterialTransfer;
 import com.motiveschina.erp.domain.material.receipt.MaterialReceipt;
@@ -24,6 +25,8 @@ public class InventoryManager {
 
     private final InventoryRepository inventoryRepository;
     private final MaterialPurchaseRepository materialPurchaseRepository;
+    private final BulkOrderRepository bulkOrderRepository;
+
 
     /**
      * 工厂核料
@@ -93,8 +96,9 @@ public class InventoryManager {
             if (receiveQty.compareTo(BigDecimal.ZERO) <= 0) {
                 continue;
             }
+            var burkOrder = bulkOrderRepository.require(item.getBulkOrderId());
             //上游来源关联单据
-            InventoryCtx ctx = InventoryCtx.materialReceiptCtx(item);
+            InventoryCtx ctx = InventoryCtx.materialReceiptCtx(item,burkOrder.getStyleNo());
             //确认是什么东西
             var unit = InventoryUnit.material(item.getMaterial(), unitPrice);
             //确认在什么位置
@@ -135,22 +139,68 @@ public class InventoryManager {
     }
 
     /**
-     * 调拨库存
+     * 采购调拨库存
      */
     public void deductInventoryForTransfer(Long inventoryId, BigDecimal transferQty) {
         AssertionUtils.must(transferQty.compareTo(BigDecimal.ZERO)>0, "调拨数量不能小于0");
         var inventory = inventoryRepository.require(inventoryId);
         inventory.confirmQty(transferQty);
         inventoryRepository.save(inventory);
+        //todo 需要记录logo
     }
 
     /**
-     * 调拨退回库存
+     *  采购调拨退回库存
      */
     public void cancelInventoryForTransfer(MaterialTransfer materialTransfer) {
         var inventory = inventoryRepository.require(materialTransfer.getInventoryId());
         inventory.cancelQtyForTransfer(materialTransfer.getTransferQty());
         inventoryRepository.save(inventory);
+        //todo 需要记录logo
+    }
+
+    /**
+     * 完成库存调拨，在目标工厂创建新库存
+     */
+    public void completeInventoryForTransfer(InventoryTransferOrder transferOrder) {
+        if (transferOrder == null || transferOrder.getItem() == null || transferOrder.getItem().isEmpty()) {
+            return;
+        }
+        var newInventories = new ArrayList<Inventory>();
+
+        for (InventoryTransferOrderItem item : transferOrder.getItem()) {
+            if (item.getSourceInventoryId() == null || item.getQuantity() == null
+                || item.getQuantity().compareTo(BigDecimal.ZERO) <= 0) {
+                continue;
+            }
+
+            var targetLocation = transferOrder.getTargetLocation();
+            var unitPrice = item.getUnitPrice();
+            var quantity = item.getQuantity();
+
+            //上游来源关联单据
+            InventoryCtx ctx = InventoryCtx.materialTransferCtx(item);
+            //确认是什么东西
+            var unit = InventoryUnit.material(item.getMaterial(), unitPrice);
+            //确认在什么位置
+            InventoryLocation location;
+            if (targetLocation.getType() == InventoryLocationType.FACTORY) {
+                location = InventoryLocation.factory(targetLocation.getFactory());
+            } else {
+                // 仓库，暂时使用工厂位置类型，后续可以扩展
+                location = InventoryLocation.factory(null);
+            }
+            //确认数量多少
+            var qty = InventoryQty.qty(quantity);
+            var inventory = Inventory.create(ctx, unit, location, qty);
+
+            newInventories.add(inventory);
+        }
+        // 批量保存新创建的库存
+        if (CollectionUtils.isNotEmpty(newInventories)) {
+            inventoryRepository.saveAll(newInventories);
+        }
+        //todo 需要log
     }
 }
 

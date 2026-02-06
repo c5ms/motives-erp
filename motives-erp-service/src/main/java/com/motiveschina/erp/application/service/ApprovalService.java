@@ -29,6 +29,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.lang.reflect.Method;
 import java.sql.Timestamp;
 import java.util.*;
 
@@ -82,7 +84,7 @@ public class ApprovalService {
         if (approval == null) {
             return null;
         }
-
+        //表单字段
         Map<String, String> formComponentValues = new TreeMap<>();
         if (approval.getFields() != null) {
             for (DingApprovalField field : approval.getFields()) {
@@ -91,7 +93,7 @@ public class ApprovalService {
                 }
             }
         }
-
+        //审批人列表
         List<DingApprovalDetailDto.TaskDto> tasks = new ArrayList<>();
         if (approval.getTasks() != null) {
             for (DingApprovalTask task : approval.getTasks()) {
@@ -102,10 +104,10 @@ public class ApprovalService {
                     .userId(task.getUserId())
                     .build();
                 if (task.getCreateAt() != null) {
-                    dto.setCreateTime(java.sql.Timestamp.valueOf(task.getCreateAt()).getTime());
+                    dto.setCreateTime(Timestamp.valueOf(task.getCreateAt()).getTime());
                 }
                 if (task.getFinishTime() != null) {
-                    dto.setFinishTime(java.sql.Timestamp.valueOf(task.getFinishTime()).getTime());
+                    dto.setFinishTime(Timestamp.valueOf(task.getFinishTime()).getTime());
                 }
                 if (StringUtils.isNotBlank(task.getUserId())) {
                     dingUserRepository.findByUserId(task.getUserId())
@@ -137,6 +139,7 @@ public class ApprovalService {
             DingApprovalOperationType.REDIRECT_TASK,
             DingApprovalOperationType.TERMINATE_PROCESS_INSTANCE
         );
+        //操作人列表
         if (approval.getOperations() != null) {
             for (DingApprovalOperation record : approval.getOperations()) {
                 if (record.getType() != null && allowedOperationTypes.contains(record.getType())) {
@@ -168,7 +171,7 @@ public class ApprovalService {
         operationRecords = operationRecords.stream()
             .sorted(Comparator.comparing((DingApprovalDetailDto.OperationRecordDto r) -> r.getDate() != null ? r.getDate() : 0L))
             .toList();
-
+        //抄送人列表
         List<DingApprovalDetailDto.CcUserDto> ccUsers = new ArrayList<>();
         if (approval.getCcUserIds() != null) {
             for (String userId : approval.getCcUserIds()) {
@@ -196,10 +199,10 @@ public class ApprovalService {
             .ccUsers(ccUsers);
 
         if (approval.getCreateAt() != null) {
-            builder.createTime(java.sql.Timestamp.valueOf(approval.getCreateAt()).getTime());
+            builder.createTime(Timestamp.valueOf(approval.getCreateAt()).getTime());
         }
         if (approval.getFinishTime() != null) {
-            builder.finishTime(java.sql.Timestamp.valueOf(approval.getFinishTime()).getTime());
+            builder.finishTime(Timestamp.valueOf(approval.getFinishTime()).getTime());
         }
         if (approval.getOriginatorUserId() != null) {
             builder.originatorUserId(approval.getOriginatorUserId());
@@ -212,7 +215,6 @@ public class ApprovalService {
         if (StringUtils.isNotBlank(approval.getBusinessId())) {
             builder.businessId(approval.getBusinessId());
         }
-
         return builder.build();
     }
 
@@ -222,7 +224,7 @@ public class ApprovalService {
             for (OapiProcessinstanceGetResponse.TaskTopVo task : processInstance.getTasks()) {
                 if (task != null && "RUNNING".equals(task.getTaskStatus())) {
                     try {
-                        java.lang.reflect.Method getTaskIdMethod = task.getClass().getMethod("getTaskId");
+                        Method getTaskIdMethod = task.getClass().getMethod("getTaskId");
                         Object taskIdObj = getTaskIdMethod.invoke(task);
                         if (taskIdObj != null) {
                             if (taskIdObj instanceof Long) {
@@ -235,7 +237,7 @@ public class ApprovalService {
                         }
                     } catch (Exception e) {
                         try {
-                            java.lang.reflect.Method getTaskidMethod = task.getClass().getMethod("getTaskid");
+                            Method getTaskidMethod = task.getClass().getMethod("getTaskid");
                             Object taskIdObj = getTaskidMethod.invoke(task);
                             if (taskIdObj != null) {
                                 if (taskIdObj instanceof Long) {

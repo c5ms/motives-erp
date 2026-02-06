@@ -12,7 +12,7 @@
           <div v-else class="text-center py-8 text-gray-400">加载中...</div>
         </div>
       </div>
-      <div v-else-if="contractDetail.data.contractFileId" class="text-center py-8 text-gray-400 border border-gray-200 rounded">
+      <div v-else class="text-center py-8 text-gray-400 border border-gray-200 rounded">
         <el-empty description="当前尚未生成正式采购合同文件"/>
       </div>
     </div>

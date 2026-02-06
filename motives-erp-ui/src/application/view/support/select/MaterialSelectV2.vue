@@ -1,6 +1,6 @@
 <template>
   <div class="flex items-center gap-2 w-full">
-    <el-input v-model="displayText"
+    <el-input :model-value="displayText"
               :disabled="disabled===true?true:undefined"
               class="flex-1" clearable placeholder="请选择物料" readonly @dblclick.stop.prevent="showSelectWindow = true">
       <template #suffix>
@@ -17,18 +17,19 @@
 </template>
 
 <script lang="ts" setup>
-import {ref, watch} from "vue";
+import {ref, watch, computed} from "vue";
 import {Clear, Loading, Search} from "@icon-park/vue-next";
 import MaterialSelectWindow from "@/application/view/support/select/MaterialSelectWindow.vue";
 import materialApi from "@/application/api/materialApi.ts";
 import type MaterialDto from "@/application/model/dto/MaterialDto";
 import {useDebounceFn} from "@vueuse/core";
 
-defineProps<{
+const props = defineProps<{
   disabled?: boolean
   category?: string
   supplierId?: number
   customerId?: number
+  showDetail?: boolean
 }>()
 
 const emits = defineEmits<{
@@ -38,14 +39,24 @@ const emits = defineEmits<{
 
 const modelValue = defineModel<number | null>()
 
-const displayText = ref('')
 const loading = ref(false)
 const showSelectWindow = ref(false)
 const currentMaterial = ref<MaterialDto | null>(null)
 
+const displayText = computed(() => {
+  if (!currentMaterial.value) return ''
+  if (props.showDetail && currentMaterial.value.invoiceName) {
+    const code = currentMaterial.value.internalMaterialNo || currentMaterial.value.supplierMaterialNo || currentMaterial.value.customerMaterialNo || ''
+    if (code) {
+      return `${currentMaterial.value.invoiceName} - ${code}`
+    }
+    return currentMaterial.value.invoiceName
+  }
+  return currentMaterial.value.internalMaterialNo || currentMaterial.value.supplierMaterialNo || currentMaterial.value.customerMaterialNo || ''
+})
+
 const loadMaterial = async (id: number | null) => {
   if (!id) {
-    displayText.value = ''
     currentMaterial.value = null
     emits('select', null)
     return
@@ -63,12 +74,10 @@ const loadMaterial = async (id: number | null) => {
       displayText.value = material.internalArticle || material.supplierArticle || material.code || ''
       emits('select', material)
     } else {
-      displayText.value = ''
       currentMaterial.value = null
       emits('select', null)
     }
   } catch (e) {
-    displayText.value = ''
     currentMaterial.value = null
     emits('select', null)
   } finally {
@@ -91,7 +100,6 @@ const handleSelectMaterial = (material: MaterialDto | null) => {
 
 const handleClear = () => {
   modelValue.value = null
-  displayText.value = ''
   currentMaterial.value = null
   emits('select', null)
 }

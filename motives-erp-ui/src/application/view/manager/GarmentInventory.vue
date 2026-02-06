@@ -49,12 +49,12 @@
           </el-table-column>
           <el-table-column v-slot="{row}" label="位置" min-width="150">
             <div class="space-y-1">
-              <div v-if="row.locationType === 'FACTORY' && row.factory">
+              <div v-if="row.locationType === InventoryLocationType.FACTORY.name && row.factory">
                 <span class="text-gray-500">工厂:</span>
                 <factory-cell :factory="row.factory"/>
               </div>
-              <div v-if="row.locationType === 'SUPPLIER' && row.locationSupplier">
-                <span class="text-gray-500">供应商:</span>
+              <div v-if="row.locationType === InventoryLocationType.WAREHOUSE.name && row.locationSupplier">
+                <span class="text-gray-500">仓库:</span>
                 <supplier-cell :supplier="row.locationSupplier"/>
               </div>
             </div>
@@ -133,6 +133,7 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import {SystemFormats} from "@/application/common/const.ts";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
+import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
 
 const inventoryGrid = useDataGrid<InventoryDto>();
 const inventoryGridParams = useDataGridParams<InventoryQuery>({});

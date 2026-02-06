@@ -1,11 +1,23 @@
 import type FactoryVo from "../vo/FactoryVo";
 import type MaterialVo from "../vo/MaterialVo";
+import type SupplierVo from "../vo/SupplierVo";
+import type CustomerVo from "../vo/CustomerVo";
+import type BulkOrderVo from "../vo/BulkOrderVo";
+import type MaterialPrepOrderVo from "../vo/MaterialPrepOrderVo";
 
 export default interface MaterialTransferDto {
   id?: number;
   requestId?: number;
   materialId?: number;
   material?: MaterialVo;
+  supplierId?: number;
+  supplier?: SupplierVo;
+  customerId?: number;
+  customer?: CustomerVo;
+  bulkOrderId?: number;
+  bulkOrder?: BulkOrderVo;
+  preparationId?: number;
+  preparation?: MaterialPrepOrderVo;
   inventoryId?: number;
   transferQty?: number;
   effectiveQty?: number;
@@ -15,5 +27,14 @@ export default interface MaterialTransferDto {
   originalFactory?: FactoryVo;
   receiveFactoryId?: number;
   receiveFactory?: FactoryVo;
+  inventoryTransferOrderId?: number;
+  inventoryTransferOrderNo?: string;
+  inventoryTransferOrderStatus?: string;
+  inventorySourceFactory?: FactoryVo | null;
+  inventoryTargetFactory?: FactoryVo | null;
+  locationType?: string;
+  targetLocationType?: string;
+  currency?: string;
+  unitPrice?: number;
   remark?: string;
 }

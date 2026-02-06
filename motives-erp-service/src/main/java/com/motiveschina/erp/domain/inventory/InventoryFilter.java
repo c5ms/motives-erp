@@ -23,6 +23,7 @@ public final class InventoryFilter implements DomainFilter<Inventory> {
     private Boolean shared;
     private Boolean locked;
     private String materialName;
+    private String styleNo;
 
     public Specification<Inventory> toSpec() {
         return Specifications.query(Inventory.class)
@@ -39,6 +40,11 @@ public final class InventoryFilter implements DomainFilter<Inventory> {
                 (root, query, builder) -> builder.like(
                     builder.lower(root.get("unit").get("material").get("invoiceName")),
                     "%" + this.materialName.toLowerCase() + "%"
+                ))
+            .and(StringUtils.isNotBlank(this.styleNo),
+                (root, query, builder) -> builder.like(
+                    builder.lower(root.get("ctx").get("styleNo")),
+                    "%" + this.styleNo.toLowerCase() + "%"
                 ))
             .getSpec();
     }

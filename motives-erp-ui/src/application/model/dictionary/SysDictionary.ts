@@ -54,6 +54,10 @@ import MaterialPriceStatus from "@/application/model/enums/MaterialPriceStatus.t
 import BulkBudgetStatus from "@/application/model/enums/BulkBudgetStatus.ts";
 import TechnicManualStatus from "@/application/model/enums/TechnicManualStatus.ts";
 import TransportType from "@/application/model/enums/TransportType.ts";
+import InventoryTransferOrderStatus from "@/application/model/enums/InventoryTransferOrderStatus.ts";
+import InventoryTransferOrderBusinessType from "@/application/model/enums/InventoryTransferOrderBusinessType.ts";
+import InventoryTransferOrderType from "@/application/model/enums/InventoryTransferOrderType.ts";
+import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
 
 export default {
   BizDictStatus: Dictionary.fromObject(BizDictStatus),
@@ -111,5 +115,9 @@ export default {
   BulkBudgetStatus: Dictionary.fromObject(BulkBudgetStatus),
   TechnicManualStatus: Dictionary.fromObject(TechnicManualStatus),
   TransportType: Dictionary.fromObject(TransportType),
+  InventoryTransferOrderStatus: Dictionary.fromObject(InventoryTransferOrderStatus),
+  InventoryTransferOrderBusinessType: Dictionary.fromObject(InventoryTransferOrderBusinessType),
+  InventoryTransferOrderType: Dictionary.fromObject(InventoryTransferOrderType),
+  InventoryLocationType: Dictionary.fromObject(InventoryLocationType),
 };
 

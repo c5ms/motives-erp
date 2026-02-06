@@ -69,7 +69,7 @@
         </div>
       </el-form-item>
 
-      <el-form-item label="收料工厂">
+      <el-form-item label="收料工厂" required>
         <el-select
           v-model="editor.data.receiveFactoryId"
           :disabled="!plan?.id"
@@ -227,6 +227,10 @@ const handleSave = async () => {
   }
   if (!props.editor.data.transferQty || props.editor.data.transferQty <= 0) {
     Notifier.messageWarning("请输入调拨数量");
+    return;
+  }
+  if (!props.editor.data.receiveFactoryId) {
+    Notifier.messageWarning("请选择收料工厂");
     return;
   }
   if (currentInventory.value && props.editor.data.transferQty > (currentInventory.value.availableQty || 0)) {

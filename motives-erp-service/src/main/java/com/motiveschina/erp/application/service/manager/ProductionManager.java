@@ -58,7 +58,7 @@ public class ProductionManager {
         var totalDemand = order.getItems().stream()
             .mapToInt(item -> item.getTotalQuantity() != null ? item.getTotalQuantity() : 0)
             .sum();
-
+        //todo 样品订单 是否也要计算进去？
         var plan = productionRequestRepository.findByBulkOrderId(order.getId())
             .orElseGet(ProductionRequest::create)
             .forBulkOrder(order.getCustomer(), order.getStyleNo(), order.getId())

@@ -39,5 +39,8 @@ public class InventoryQuery {
 
     @Schema(description = "物料品名")
     private String materialName;
+
+    @Schema(description = "款号")
+    private String styleNo;
 }
 

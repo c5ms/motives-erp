@@ -7,5 +7,6 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum InventoryLocationType implements DomainEnum {
-    FACTORY;
+    FACTORY,
+    WAREHOUSE;
 }

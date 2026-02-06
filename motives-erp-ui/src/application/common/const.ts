@@ -7,7 +7,8 @@ export const SystemDefaults={
   currency:'USD',
   BUDGET_CURRENCY:'USD',
 
-  QUICK_ACTION_CREATE_PURCHASE_CONTRACT:'quick-action-create-purchase-contract'
+  QUICK_ACTION_CREATE_PURCHASE_CONTRACT:'quick-action-create-purchase-contract',
+  QUICK_ACTION_CREATE_INVENTORY_TRANSFER_ORDER:'quick-action-create-inventory-transfer-order'
 }
 
 export const SystemPages = {
@@ -53,7 +54,8 @@ export const SystemPages = {
 
   // 采购管理
   material_plan_mgr:           'material.plan.manager',
-  material_schedule_mgr:        'material.schedule.manager',
+  material_purchase_mgr:        'material.purchase.manager',
+  material_transfer_mgr:        'material.transfer.manager',
   purchase_contract_mgr:       'purchase.contract.manager',
   material_receipt_mgr:         'material.receipt.manager',
   factory_material_remainder_mgr:     'factory.material-remainder.manager',
@@ -71,7 +73,7 @@ export const SystemPages = {
   garment_outbound:             'garment.outbound',
   surplus_recovery:             'surplus.recovery',
   surplus_offset:               'surplus.offset',
-  inventory_transfer:           'inventory.transfer',
+  inventory_transfer_order:     'inventory.transfer.order',
   inventory_check:              'inventory.check',
   warehouse_sorting:            'warehouse.sorting',
 

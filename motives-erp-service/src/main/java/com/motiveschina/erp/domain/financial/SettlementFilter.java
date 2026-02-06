@@ -23,6 +23,8 @@ public class SettlementFilter implements DomainFilter<Settlement> {
 
     private String productionContractNo;
 
+    private Long deliveryId;
+
     private List<SettlementBizType> type;
 
     private SettlementStatus status;
@@ -34,6 +36,7 @@ public class SettlementFilter implements DomainFilter<Settlement> {
             .and(StringUtils.isNotBlank(purchaseContractNo), (root, query, builder) -> builder.like(root.get(Settlement.Fields.purchaseContractNo), "%" + purchaseContractNo + "%"))
             .and(Objects.nonNull(productionId), (root, query, builder) -> builder.equal(root.get(Settlement.Fields.productionId), productionId))
             .and(StringUtils.isNotBlank(productionContractNo), (root, query, builder) -> builder.like(root.get(Settlement.Fields.productionContractNo), "%" + productionContractNo + "%"))
+            .and(Objects.nonNull(deliveryId), (root, query, builder) -> builder.equal(root.get(Settlement.Fields.deliveryId), deliveryId))
             .and(CollectionUtils.isNotEmpty(type), (root, query, builder) -> root.get(Settlement.Fields.type).in(type))
             .and(Objects.nonNull(status), (root, query, builder) -> builder.equal(root.get(Settlement.Fields.status), status))
             .getSpec();

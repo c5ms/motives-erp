@@ -48,7 +48,6 @@ public class InventoryConverter {
             .unitPrice(unit != null ? unit.getUnitPrice() : null)
             .locationType(location != null ? location.getType() : null)
             .factoryId(location != null && location.getFactory() != null ? location.getFactory().getId() : null)
-            .locationSupplierId(location != null && location.getSupplier() != null ? location.getSupplier().getId() : null)
             .totalQty(quantity != null ? quantity.getTotalQty() : null)
             .availableQty(quantity != null ? quantity.getAvailableQty() : null)
             .lockedQty(quantity != null ? quantity.getLockedQty() : null)
@@ -61,7 +60,6 @@ public class InventoryConverter {
             .material(unit != null && unit.getMaterial() != null ? materialConverter.toVo(unit.getMaterial()) : null)
             .supplier(unit != null && unit.getSupplier() != null ? supplierConverter.toVo(unit.getSupplier()) : null)
             .factory(location != null && location.getFactory() != null ? factoryConverter.toVo(location.getFactory()) : null)
-            .locationSupplier(location != null && location.getSupplier() != null ? supplierConverter.toVo(location.getSupplier()) : null)
             .bulkOrder(ctx != null && ctx.getBulkOrderId() != null ? bulkOrderConverter.toVo(ctx.getBulkOrderId()).orElse(null) : null)
             .build();
     }
