@@ -293,9 +293,7 @@
           </div>
         </el-tab-pane>
         <el-tab-pane label="预计费用">
-          <div class="py-8">
-            <el-empty description="暂无预计费用"/>
-          </div>
+          <delivery-order-budgets v-if="orderDetail.data" :order="orderDetail.data" @saved="loadOrder"/>
         </el-tab-pane>
         <el-tab-pane label="发票">
           <div class="py-8">
@@ -381,6 +379,7 @@ import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import DeliveryOrderStatus from "@/application/model/enums/DeliveryOrderStatus.ts";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
+import DeliveryOrderBudgets from "@/application/view/domain/logistics/DeliveryOrderBudgets.vue";
 
 const props = defineProps<{
   id: number;
@@ -761,16 +760,3 @@ async function handleRemoveItem(row: EditableItem<DeliveryOrderItemDto>) {
 
 loadOrder();
 </script>
-
-<style scoped>
-.compact-form :deep(.el-form-item) {
-  margin-bottom: 14px;
-}
-.compact-form :deep(.el-form-item__label) {
-  padding-right: 8px;
-}
-.compact-form :deep(.el-divider__text) {
-  font-weight: 600;
-  color: #409eff;
-}
-</style>

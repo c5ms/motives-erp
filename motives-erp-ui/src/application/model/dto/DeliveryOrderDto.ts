@@ -1,5 +1,6 @@
 import type CustomerVo from "@/application/model/vo/CustomerVo.ts";
 import type DeliveryOrderItemDto from "@/application/model/dto/DeliveryOrderItemDto.ts";
+import type DeliveryOrderBudgetDto from "@/application/model/dto/DeliveryOrderBudgetDto.ts";
 
 export interface PartnerInfoDto {
   type?: string;
@@ -48,6 +49,7 @@ export default interface DeliveryOrderDto {
   remark?: string;
   status?: string;
   items?: DeliveryOrderItemDto[];
+  budgets?: DeliveryOrderBudgetDto[];
   createAt?: string;
   updateAt?: string;
 }

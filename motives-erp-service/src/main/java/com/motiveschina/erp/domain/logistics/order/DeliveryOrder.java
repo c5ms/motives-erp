@@ -15,6 +15,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+import org.apache.commons.collections4.CollectionUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -257,6 +258,13 @@ public class DeliveryOrder extends AbstractDomainRoot {
     @OneToMany(mappedBy = "deliveryOrder", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<DeliveryOrderItem> items = new ArrayList<>();
 
+    /**
+     * 预计费用
+     */
+    @OneToMany(mappedBy = "deliveryOrder", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<DeliveryOrderBudget> budgets = new ArrayList<>();
+
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 50)
     private DeliveryOrderStatus status = DeliveryOrderStatus.DRAFT;
@@ -265,11 +273,21 @@ public class DeliveryOrder extends AbstractDomainRoot {
         AssertionUtils.must(this.status == DeliveryOrderStatus.DRAFT, "货运单状态无效");
         AssertionUtils.must(isCompleted(), "货运单信息不完整，无法提交");
         this.status = DeliveryOrderStatus.EFFECTIVE;
+        if (CollectionUtils.isNotEmpty(this.budgets)){
+            for (DeliveryOrderBudget budget : this.budgets) {
+                budget.submit();
+            }
+        }
     }
 
     public void revoke() {
         AssertionUtils.must(this.status == DeliveryOrderStatus.EFFECTIVE, "货运单状态无效");
         this.status = DeliveryOrderStatus.DRAFT;
+        if (CollectionUtils.isNotEmpty(this.budgets)){
+            for (DeliveryOrderBudget budget : this.budgets) {
+                budget.revoke();
+            }
+        }
     }
 
     public void markBooked() {

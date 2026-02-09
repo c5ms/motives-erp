@@ -1,10 +1,12 @@
 package com.motiveschina.erp.application.converter;
 
+import com.motiveschina.erp.application.model.dto.DeliveryOrderBudgetDto;
 import com.motiveschina.erp.application.model.dto.DeliveryOrderDto;
 import com.motiveschina.erp.application.model.dto.DeliveryOrderItemDto;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.common.shipment.TransportType;
 import com.motiveschina.erp.domain.logistics.order.DeliveryOrder;
+import com.motiveschina.erp.domain.logistics.order.DeliveryOrderBudget;
 import com.motiveschina.erp.domain.logistics.order.DeliveryOrderItem;
 import com.motiveschina.erp.domain.logistics.order.DeliveryOrderRepository;
 import com.motiveschina.erp.domain.logistics.request.DeliveryRequestRepository;
@@ -81,6 +83,7 @@ public class DeliveryOrderConverter {
             .remark(order.getRemark())
             .status(order.getStatus())
             .items(itemDtos)
+            .budgets(toBudgetDtos(order.getBudgets()))
             .createAt(order.getCreateAt())
             .updateAt(order.getUpdateAt())
             .build();
@@ -137,6 +140,29 @@ public class DeliveryOrderConverter {
             .height(item.getHeight())
             .volume(item.getVolume())
             .remark(item.getRemark())
+            .build();
+    }
+
+    private List<DeliveryOrderBudgetDto> toBudgetDtos(List<DeliveryOrderBudget> budgets) {
+        if (budgets == null || budgets.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return budgets.stream().map(this::toBudgetDto).toList();
+    }
+
+    private DeliveryOrderBudgetDto toBudgetDto(DeliveryOrderBudget b) {
+        if (b == null) {
+            return null;
+        }
+        return DeliveryOrderBudgetDto.builder()
+            .id(b.getId())
+            .version(b.getVersion())
+            .deliveryOrderId(b.getDeliveryOrder() != null ? b.getDeliveryOrder().getId() : null)
+            .feeType(b.getFeeType())
+            .currency(b.getCurrency())
+            .expectedAmount(b.getExpectedAmount())
+            .remark(b.getRemark())
+            .status(b.getStatus())
             .build();
     }
 

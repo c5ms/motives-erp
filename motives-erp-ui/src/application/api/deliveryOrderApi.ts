@@ -3,6 +3,7 @@ import type DeliveryOrderDto from "@/application/model/dto/DeliveryOrderDto.ts";
 import type DeliveryOrderQuery from "@/application/model/query/DeliveryOrderQuery.ts";
 import type DeliveryOrderCreateCommand from "@/application/model/command/DeliveryOrderCreateCommand.ts";
 import type DeliveryOrderItemDto from "@/application/model/dto/DeliveryOrderItemDto.ts";
+import type DeliveryOrderBudgetDto from "@/application/model/dto/DeliveryOrderBudgetDto.ts";
 import type BulkShipmentDto from "@/application/model/dto/BulkShipmentDto.ts";
 import type DeliveryRequestDto from "@/application/model/dto/DeliveryRequestDto.ts";
 import type PageQuery from "@/framework/model/PageQuery.ts";
@@ -75,6 +76,10 @@ const deliveryOrderApi = {
 
   updateItems(orderId: number, itemDtos: DeliveryOrderItemDto[]) {
     return http.post<DeliveryOrderDto>(`deliveryOrder.updateItems?orderId=${orderId}`, itemDtos);
+  },
+
+  updateBudgets(orderId: number, budgetDtos: DeliveryOrderBudgetDto[]) {
+    return http.post<DeliveryOrderDto>(`deliveryOrder.updateBudgets?orderId=${orderId}`, budgetDtos);
   },
 
   delete(id: number) {

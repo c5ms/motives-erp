@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.command.DeliveryOrderCreateCommand;
+import com.motiveschina.erp.application.model.dto.DeliveryOrderBudgetDto;
 import com.motiveschina.erp.application.model.dto.DeliveryOrderDto;
 import com.motiveschina.erp.application.model.dto.DeliveryOrderItemDto;
 import com.motiveschina.erp.application.model.query.DeliveryOrderQuery;
@@ -351,6 +352,34 @@ public class DeliveryOrderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
+    public DeliveryOrder updateBudgets(Long orderId, List<DeliveryOrderBudgetDto> budgetDtos) {
+        var order = deliveryOrderRepository.require(orderId);
+        AssertionUtils.must(order.getStatus() == DeliveryOrderStatus.DRAFT, "只有草稿状态可维护预计费用");
+        if (CollectionUtils.isEmpty(budgetDtos)) {
+            order.getBudgets().clear();
+            return deliveryOrderRepository.save(order);
+        }
+        var existingMap = CollectionUtils.emptyIfNull(order.getBudgets()).stream()
+            .filter(b -> b.getId() != null)
+            .collect(Collectors.toMap(DeliveryOrderBudget::getId, b -> b, (a, b) -> a));
+        order.getBudgets().clear();
+        for (var dto : budgetDtos) {
+            var budget = dto.getId() != null ? existingMap.get(dto.getId()) : null;
+            if (budget == null) {
+                budget = new DeliveryOrderBudget();
+                budget.setDeliveryOrder(order);
+                budget.setStatus(DeliveryOrderBudgetStatus.DRAFT);
+            }
+            budget.setFeeType(dto.getFeeType());
+            budget.setCurrency(dto.getCurrency());
+            budget.setExpectedAmount(dto.getExpectedAmount());
+            budget.setRemark(dto.getRemark());
+            order.getBudgets().add(budget);
+        }
+        return deliveryOrderRepository.save(order);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var order = deliveryOrderRepository.require(id);
         AssertionUtils.must(order.canDelete(), "只有草稿状态的货运单可以删除");
@@ -388,7 +417,7 @@ public class DeliveryOrderService {
         Long customerId = first.getCustomer().getId();
         TransportType transportType = first.getTransportType();
         for (var s : shipments) {
-            AssertionUtils.must(s.getCustomer() != null && s.getCustomer().getId().equals(customerId), "所选出运申请须为同一客户");
+            AssertionUtils.must(s.getCustomer() != null && Objects.equals(s.getCustomer().getId(), customerId), "所选出运申请须为同一客户");
             AssertionUtils.must(Objects.equals(s.getTransportType(), transportType), "所选出运申请须为同一运输方式");
         }
         var order = new DeliveryOrder();

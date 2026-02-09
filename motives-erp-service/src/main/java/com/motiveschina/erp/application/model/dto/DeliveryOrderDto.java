@@ -115,6 +115,9 @@ public class DeliveryOrderDto {
     @Valid
     @Schema(description = "出运明细")
     private List<DeliveryOrderItemDto> items;
+    @Valid
+    @Schema(description = "预计费用")
+    private List<DeliveryOrderBudgetDto> budgets;
     @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime createAt;
     @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)

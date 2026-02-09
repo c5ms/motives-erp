@@ -5,6 +5,7 @@ import com.motiveschina.erp.application.converter.DeliveryOrderConverter;
 import com.motiveschina.erp.application.converter.DeliveryRequestConverter;
 import com.motiveschina.erp.application.model.command.DeliveryOrderCreateCommand;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
+import com.motiveschina.erp.application.model.dto.DeliveryOrderBudgetDto;
 import com.motiveschina.erp.application.model.dto.DeliveryOrderDto;
 import com.motiveschina.erp.application.model.dto.DeliveryOrderItemDto;
 import com.motiveschina.erp.application.model.dto.DeliveryRequestDto;
@@ -156,6 +157,14 @@ public class DeliveryOrderController {
     public DeliveryOrderDto updateItems(@Parameter(description = "货运单ID") @RequestParam Long orderId,
                                         @Valid @RequestBody List<DeliveryOrderItemDto> itemDtos) {
         var order = deliveryOrderService.updateItems(orderId, itemDtos);
+        return deliveryOrderConverter.toDto(order);
+    }
+
+    @Operation(summary = "批量更新预计费用")
+    @PostMapping("deliveryOrder.updateBudgets")
+    public DeliveryOrderDto updateBudgets(@Parameter(description = "货运单ID") @RequestParam Long orderId,
+                                         @Valid @RequestBody List<DeliveryOrderBudgetDto> budgetDtos) {
+        var order = deliveryOrderService.updateBudgets(orderId, budgetDtos);
         return deliveryOrderConverter.toDto(order);
     }
 
