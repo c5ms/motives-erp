@@ -50,7 +50,7 @@ public class InventoryTransferOrder extends AbstractDomainRoot {
      */
     @Embedded
     //todo这个字段可能从仓库调拨出来
-    private InventoryLocation sourceLocation;
+    private InventorySourceLocation sourceLocation;
 
     /**
      * 调入到的位置

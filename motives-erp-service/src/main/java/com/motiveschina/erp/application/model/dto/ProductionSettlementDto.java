@@ -1,8 +1,9 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.domain.financial.SettlementBizType;
-import com.motiveschina.erp.domain.financial.SettlementStatus;
+import com.motiveschina.erp.domain.financial.SettlementRequestBizType;
+import com.motiveschina.erp.domain.financial.SettlementRequestStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -41,8 +42,11 @@ public class ProductionSettlementDto {
     @Schema(description = "工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
     private FactoryVo factory;
 
+    @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CustomerVo customer;
+
     @Schema(description = "结算业务类型")
-    private SettlementBizType type;
+    private SettlementRequestBizType type;
 
     @Schema(description = "合同金额")
     private BigDecimal contractAmount;
@@ -66,7 +70,7 @@ public class ProductionSettlementDto {
     private BigDecimal paidAmount;
 
     @Schema(description = "结算状态")
-    private SettlementStatus status;
+    private SettlementRequestStatus status;
 
     @Schema(description = "付款币种")
     @Size(max = 20, message = "付款币种长度不能超过20个字符")
@@ -86,6 +90,6 @@ public class ProductionSettlementDto {
     private LocalDateTime updateAt;
 
     @Schema(description = "结算单列表", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<SettlementOrderDto> orders;
+    private List<SettlementRequestOrderDto> orders;
 }
 

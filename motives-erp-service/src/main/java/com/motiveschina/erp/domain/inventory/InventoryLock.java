@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Entity
+@Deprecated
 @Table(name = "inventory_lock")
 public class InventoryLock {
 

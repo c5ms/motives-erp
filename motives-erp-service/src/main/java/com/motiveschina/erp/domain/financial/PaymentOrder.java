@@ -35,13 +35,13 @@ public class PaymentOrder extends AbstractDomainRoot {
      * 付款人信息
      */
     @Embedded
-    private SettlementOrderPayer payerInfo;
+    private SettlementRequestOrderPayer payerInfo;
 
     /**
      * 收款人信息
      */
     @Embedded
-    private SettlementOrderPayee payeeInfo;
+    private SettlementRequestOrderPayee payeeInfo;
 
     /**
      * 金额
@@ -66,7 +66,7 @@ public class PaymentOrder extends AbstractDomainRoot {
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
-    private SettlementOrderPaymentStatus status;
+    private SettlementRequestOrderPaymentStatus status;
 
     /**
      * 备注

@@ -144,7 +144,6 @@ import {ref} from "vue";
 import {useRouter} from "vue-router";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import AppDateRange from "@/framework/component/AppDateRange.vue";
 import materialTransferApi from "@/application/api/materialTransferApi.ts";
@@ -169,6 +168,7 @@ import InventoryTransferOrderLink from "@/application/view/support/link/Inventor
 import {SystemDefaults, SystemPages} from "@/application/common/const.ts";
 import {putQuickActions} from "@/framework/util/QuickActions.ts";
 import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 
 const transferGrid = useDataGrid<MaterialTransferDto>();
 const transferGridParams = useDataGridParams<MaterialTransferQuery>({});

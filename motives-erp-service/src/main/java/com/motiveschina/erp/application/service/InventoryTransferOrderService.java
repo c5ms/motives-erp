@@ -52,7 +52,7 @@ public class InventoryTransferOrderService {
 
         if (InventoryLocationType.FACTORY == dto.getSourceLocationType()) {
             var sourceFactory = factoryRepository.require(dto.getSourceFactoryId());
-            transfer.setSourceLocation(InventoryLocation.factory(sourceFactory));
+            transfer.setSourceLocation(InventorySourceLocation.factory(sourceFactory));
         }
 
         var targetFactory = factoryRepository.require(dto.getTargetFactoryId());

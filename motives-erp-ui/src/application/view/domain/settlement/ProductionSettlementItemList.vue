@@ -19,11 +19,11 @@
           <span>{{ utils.formatter.money(row.deductionAmount || 0, {currency: row.currency || currency}) }}</span>
         </el-table-column>
         <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Currency)" align="center" label="结算币种" prop="currency" width="80"/>
-        <el-table-column :formatter="appGridFormatter.dict(SysDictionary.SettlementOrderStatus)" align="center" label="结算状态" prop="status" width="100"/>
+        <el-table-column :formatter="appGridFormatter.dict(SysDictionary.SettlementRequestOrderStatus)" align="center" label="结算状态" prop="status" width="100"/>
         <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="结算时间" prop="createAt" width="160"/>
         <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="150">
-          <el-button :disabled="row.status !== SettlementOrderStatus.UNSETTLED.name || settlementStatus === SettlementStatus.COMPLETED.name || settlementStatus === SettlementStatus.CANCEL.name" :icon="Check" :loading="loading.isLoading" type="success" @click="handleSubmit(row)">提交</el-button>
-          <el-button :disabled="settlementStatus === SettlementStatus.COMPLETED.name || settlementStatus === SettlementStatus.CANCEL.name" :icon="Delete" :loading="loading.isLoading" type="danger" @click="handleDelete(row)">删除</el-button>
+          <el-button :disabled="row.status !== SettlementRequestOrderStatus.UNSETTLED.name || settlementStatus === SettlementRequestStatus.COMPLETED.name || settlementStatus === SettlementRequestStatus.CANCEL.name" :icon="Check" :loading="loading.isLoading" type="success" @click="handleSubmit(row)">提交</el-button>
+          <el-button :disabled="settlementStatus === SettlementRequestStatus.COMPLETED.name || settlementStatus === SettlementRequestStatus.CANCEL.name" :icon="Delete" :loading="loading.isLoading" type="danger" @click="handleDelete(row)">删除</el-button>
         </el-table-column>
       </el-table>
     </div>
@@ -33,7 +33,7 @@
 <script lang="ts" setup>
 import {Check, Delete, List} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type SettlementOrderDto from "@/application/model/dto/SettlementOrderDto";
+import type SettlementRequestOrderDto from "@/application/model/dto/SettlementRequestOrderDto";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
@@ -42,11 +42,11 @@ import {SystemFormats} from "@/application/common/const.ts";
 import productionSettlementApi from "@/application/api/productionSettlementApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
-import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
-import SettlementOrderStatus from "@/application/model/enums/SettlementOrderStatus.ts";
+import SettlementRequestStatus from "@/application/model/enums/SettlementRequestStatus.ts";
+import SettlementRequestOrderStatus from "@/application/model/enums/SettlementRequestOrderStatus.ts";
 
 const props = defineProps<{
-  orders: SettlementOrderDto[];
+  orders: SettlementRequestOrderDto[];
   settlementStatus?: string;
   currency?: string;
   highlightOrderId?: number;
@@ -57,14 +57,14 @@ const emits = defineEmits(['saved', 'viewOrder'])
 
 const loading = useLoading()
 
-const getRowClassName = ({row}: { row: SettlementOrderDto }) => {
+const getRowClassName = ({row}: { row: SettlementRequestOrderDto }) => {
   if (props.highlightOrderId && row.id === props.highlightOrderId) {
     return 'highlight-row';
   }
   return '';
 }
 
-const handleSubmit = async (row: SettlementOrderDto) => {
+const handleSubmit = async (row: SettlementRequestOrderDto) => {
   if (!row.id) {
     return
   }
@@ -82,7 +82,7 @@ const handleSubmit = async (row: SettlementOrderDto) => {
   }
 }
 
-const handleDelete = async (row: SettlementOrderDto) => {
+const handleDelete = async (row: SettlementRequestOrderDto) => {
   if (!row.id || !props.settlementId) {
     return
   }
@@ -100,7 +100,7 @@ const handleDelete = async (row: SettlementOrderDto) => {
   }
 }
 
-const handleViewOrder = (row: SettlementOrderDto) => {
+const handleViewOrder = (row: SettlementRequestOrderDto) => {
   if (!row.id || !props.settlementId) {
     return
   }

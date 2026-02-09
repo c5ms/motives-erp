@@ -5,7 +5,7 @@
         <template #title>
           <span>结算单</span>
           <span v-if="orderNo" class="ml-2">{{ orderNo }}</span>
-          <app-dict-render :dictionary="SysDictionary.SettlementOrderStatus" :value="currentOrder?.status" class="ml-2"/>
+          <app-dict-render :dictionary="SysDictionary.SettlementRequestOrderStatus" :value="currentOrder?.status" class="ml-2"/>
         </template>
         <template #buttons>
           <el-button :disabled="!canSubmit" :icon="Check" :loading="submitLoading.isLoading" type="success" @click="handleSubmit">提交</el-button>
@@ -21,6 +21,9 @@
               </el-form-item>
               <el-form-item label="工厂">
                 <span>{{ productionSettlementDetail?.factory?.shortName || productionSettlementDetail?.factory?.name || '-' }}</span>
+              </el-form-item>
+              <el-form-item label="客户">
+                <span>{{ productionSettlementDetail?.customer?.shortName || productionSettlementDetail?.customer?.name || '-' }}</span>
               </el-form-item>
               <el-form-item label="生成时间">
                 <span>{{ productionSettlementDetail?.createAt || '-' }}</span>
@@ -144,8 +147,8 @@ import AppDictRender from "@/framework/component/AppDictRender.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
-import SettlementOrderStatus from "@/application/model/enums/SettlementOrderStatus.ts";
-import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
+import SettlementRequestOrderStatus from "@/application/model/enums/SettlementRequestOrderStatus.ts";
+import SettlementRequestStatus from "@/application/model/enums/SettlementRequestStatus.ts";
 import type ProductionSettlementOtherFeeDto from "@/application/model/dto/ProductionSettlementOtherFeeDto";
 import ProductionSettlementItems from "@/application/view/domain/settlement/ProductionSettlementItems.vue";
 import ProductionSettlementFeeDetails from "@/application/view/domain/settlement/ProductionSettlementFeeDetails.vue";
@@ -177,7 +180,7 @@ const currentOrder = computed(() => {
 });
 
 const canSubmit = computed(() => {
-  return currentOrder.value?.status === SettlementOrderStatus.UNSETTLED.name && productionSettlementDetail.value?.status !== SettlementStatus.COMPLETED.name && productionSettlementDetail.value?.status !== SettlementStatus.CANCEL.name;
+  return currentOrder.value?.status === SettlementRequestOrderStatus.UNSETTLED.name && productionSettlementDetail.value?.status !== SettlementRequestStatus.COMPLETED.name && productionSettlementDetail.value?.status !== SettlementRequestStatus.CANCEL.name;
 });
 
 const isOtherFeeSettled = computed({
@@ -212,7 +215,7 @@ const handleOtherFeeSettledClick = async (event: Event) => {
   if (!orderId.value || !productionSettlementDetail.value?.id) {
     return;
   }
-  if (currentOrder.value?.status !== SettlementOrderStatus.UNSETTLED.name || productionSettlementDetail.value?.status === SettlementStatus.COMPLETED.name || productionSettlementDetail.value?.status === SettlementStatus.CANCEL.name) {
+  if (currentOrder.value?.status !== SettlementRequestOrderStatus.UNSETTLED.name || productionSettlementDetail.value?.status === SettlementRequestStatus.COMPLETED.name || productionSettlementDetail.value?.status === SettlementRequestStatus.CANCEL.name) {
     return;
   }
   const currentValue = isOtherFeeSettled.value;

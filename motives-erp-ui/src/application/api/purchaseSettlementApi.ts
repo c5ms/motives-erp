@@ -3,10 +3,10 @@ import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
 import type PurchaseSettlementQuery from "@/application/model/query/PurchaseSettlementQuery";
 import type PurchaseSettlementDto from "@/application/model/dto/PurchaseSettlementDto";
 import type PurchaseSettlementItemDto from "@/application/model/dto/PurchaseSettlementItemDto";
-import type SettlementOrderDto from "@/application/model/dto/SettlementOrderDto";
-import type SettlementOrderItemsCommand from "@/application/model/command/SettlementOrderItemsCommand";
-import type SettlementOrderFeeDetailDto from "@/application/model/dto/SettlementOrderFeeDetailDto";
-import type SettlementOrderFeeDetailsCommand from "@/application/model/command/SettlementOrderFeeDetailsCommand";
+import type SettlementRequestOrderDto from "@/application/model/dto/SettlementRequestOrderDto";
+import type SettlementRequestOrderItemsCommand from "@/application/model/command/SettlementRequestOrderItemsCommand";
+import type SettlementRequestOrderFeeDetailDto from "@/application/model/dto/SettlementRequestOrderFeeDetailDto";
+import type SettlementRequestOrderFeeDetailsCommand from "@/application/model/command/SettlementRequestOrderFeeDetailsCommand";
 import type BulkOrderVo from "@/application/model/vo/BulkOrderVo.ts";
 import type PurchaseSettlementOtherFeeDto from "@/application/model/dto/PurchaseSettlementOtherFeeDto";
 
@@ -28,11 +28,11 @@ const purchaseSettlementApi = {
   },
 
   createOrder(command: {settlementId: number; amount?: number | null; currency?: string; paymentMethod?: string; remark?: string | null}) {
-    return http.post<SettlementOrderDto>("purchaseSettlement.createOrder", command);
+    return http.post<SettlementRequestOrderDto>("purchaseSettlement.createOrder", command);
   },
 
   submitOrder(orderId: number) {
-    return http.post<SettlementOrderDto>(`purchaseSettlement.submitOrder?orderId=${orderId}`);
+    return http.post<SettlementRequestOrderDto>(`purchaseSettlement.submitOrder?orderId=${orderId}`);
   },
 
   deleteOrder(orderId: number, settlementId: number) {
@@ -47,7 +47,7 @@ const purchaseSettlementApi = {
     return http.post<PurchaseSettlementDto>(`purchaseSettlement.rollback?settlementId=${settlementId}`);
   },
 
-  saveOrderItems(command: SettlementOrderItemsCommand) {
+  saveOrderItems(command: SettlementRequestOrderItemsCommand) {
     return http.post<void>("purchaseSettlement.saveOrderItems", command);
   },
 
@@ -56,10 +56,10 @@ const purchaseSettlementApi = {
   },
 
   feeDetails(settlementOrderId: number) {
-    return http.get<SettlementOrderFeeDetailDto[]>("purchaseSettlement.feeDetails", {settlementOrderId});
+    return http.get<SettlementRequestOrderFeeDetailDto[]>("purchaseSettlement.feeDetails", {settlementOrderId});
   },
 
-  saveOrderFeeDetails(command: SettlementOrderFeeDetailsCommand) {
+  saveOrderFeeDetails(command: SettlementRequestOrderFeeDetailsCommand) {
     return http.post<void>("purchaseSettlement.saveOrderFeeDetails", command);
   },
 

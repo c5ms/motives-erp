@@ -1,5 +1,6 @@
 import type FactoryVo from "../vo/FactoryVo";
-import type SettlementOrderDto from "./SettlementOrderDto";
+import type CustomerVo from "../vo/CustomerVo";
+import type SettlementRequestOrderDto from "./SettlementRequestOrderDto";
 
 export default interface ProductionSettlementDto {
   id?: number;
@@ -8,6 +9,7 @@ export default interface ProductionSettlementDto {
   productionContractNo?: string;
   productionCustomContractNo?: string;
   factory?: FactoryVo | null;
+  customer?: CustomerVo | null;
   type?: string;
   contractAmount?: number | null;
   totalAmount?: number | null;
@@ -22,6 +24,6 @@ export default interface ProductionSettlementDto {
   otherFeeSettled?: boolean | null;
   createAt?: string;
   updateAt?: string;
-  orders?: SettlementOrderDto[];
+  orders?: SettlementRequestOrderDto[];
 }
 

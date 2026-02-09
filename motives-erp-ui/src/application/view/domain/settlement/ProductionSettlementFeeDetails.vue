@@ -14,9 +14,9 @@
           <app-dict-render :dictionary="SysDictionary.SettlementOrderFeeDetailType" :value="row.type"/>
         </el-table-column>
         <el-table-column v-slot="{row}" align="right" label="费用" prop="fee" width="200">
-          <span :style="{color: row.type === SettlementOrderFeeDetailType.DEDUCTION.name ? 'red' : row.type === SettlementOrderFeeDetailType.ADDITION.name ? 'green' : 'blue'}">
-            <span v-if="row.type === SettlementOrderFeeDetailType.DEDUCTION.name">-</span>
-            <span v-else-if="row.type === SettlementOrderFeeDetailType.ADDITION.name">+</span>
+          <span :style="{color: row.type === SettlementRequestOrderFeeDetailType.DEDUCTION.name ? 'red' : row.type === SettlementRequestOrderFeeDetailType.ADDITION.name ? 'green' : 'blue'}">
+            <span v-if="row.type === SettlementRequestOrderFeeDetailType.DEDUCTION.name">-</span>
+            <span v-else-if="row.type === SettlementRequestOrderFeeDetailType.ADDITION.name">+</span>
             {{ row.fee != null ? utils.formatter.money(Math.abs(row.fee || 0), {currency: settlement.currency}) : '-' }}
           </span>
         </el-table-column>
@@ -33,13 +33,13 @@ import {ref, toRefs, watch} from "vue";
 import {TableFile} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type ProductionSettlementDto from "@/application/model/dto/ProductionSettlementDto";
-import type SettlementOrderFeeDetailDto from "@/application/model/dto/SettlementOrderFeeDetailDto";
+import type SettlementRequestOrderFeeDetailDto from "@/application/model/dto/SettlementRequestOrderFeeDetailDto";
 import productionSettlementApi from "@/application/api/productionSettlementApi.ts";
 import utils from "@/framework/util/Utils.ts";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import SettlementOrderFeeDetailType from "@/application/model/enums/SettlementOrderFeeDetailType.ts";
+import SettlementRequestOrderFeeDetailType from "@/application/model/enums/SettlementRequestOrderFeeDetailType.ts";
 import type BulkOrderVo from "@/application/model/vo/BulkOrderVo.ts";
 
 const props = defineProps<{
@@ -49,7 +49,7 @@ const props = defineProps<{
 
 const {settlement} = toRefs(props)
 
-const items = ref<SettlementOrderFeeDetailDto[]>([])
+const items = ref<SettlementRequestOrderFeeDetailDto[]>([])
 const bulkOrders = ref<BulkOrderVo[]>([])
 
 const loadItems = async () => {
@@ -96,7 +96,7 @@ const formatMoney = (amount?: number | null) => {
   return utils.formatter.money(amount || 0, {currency})
 }
 
-const summaryMethod = ({columns, data}: { columns: any[]; data: SettlementOrderFeeDetailDto[] }) => {
+const summaryMethod = ({columns, data}: { columns: any[]; data: SettlementRequestOrderFeeDetailDto[] }) => {
   const sums: (string | number)[] = []
   columns.forEach((column, index) => {
     if (index === 0) {
@@ -107,7 +107,7 @@ const summaryMethod = ({columns, data}: { columns: any[]; data: SettlementOrderF
     if (columnLabel === '费用') {
       const totalAmount = data.reduce((sum, row) => {
         const fee = row.fee || 0
-        if (row.type === SettlementOrderFeeDetailType.DEDUCTION.name) {
+        if (row.type === SettlementRequestOrderFeeDetailType.DEDUCTION.name) {
           return sum - fee
         } else {
           return sum + fee
