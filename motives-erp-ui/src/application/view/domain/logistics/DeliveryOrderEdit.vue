@@ -177,15 +177,16 @@
         </div>
       </app-panel>
 
-      <app-panel :icon="TableFile" title="出运明细">
-        <template #buttons>
-          <el-button v-if="isAnyEditing && permissions.canEditItems()" :icon="Check" :loading="isSavingItems" type="success" @click="handleSaveItems()">保存</el-button>
-          <el-button v-if="!isAnyEditing && permissions.canEditItems()" :icon="Edit" :loading="isSavingItems" type="primary" @click="startEditAll()">编辑</el-button>
-          <el-button v-if="isAnyEditing && permissions.canEditItems()" :icon="Back" :loading="isSavingItems" type="primary" @click="handleCancelEdit()">取消</el-button>
-          <el-button v-if="permissions.canEditItems()" type="primary" @click="openAddDeliveryRequests()">添加出运申请</el-button>
-        </template>
-
-        <el-table :data="editableItems.filter(item => !item.isDeleted)" border empty-text="暂无出运明细" row-key="item.id" show-overflow-tooltip @row-dblclick="handleRowDblClick">
+      <el-tabs type="border-card">
+        <el-tab-pane label="出运明细">
+          <div class="flex flex-col gap-2">
+            <div class="flex justify-end gap-2">
+              <el-button v-if="isAnyEditing && permissions.canEditItems()" :icon="Check" :loading="isSavingItems" type="success" @click="handleSaveItems()">保存</el-button>
+              <el-button v-if="!isAnyEditing && permissions.canEditItems()" :icon="Edit" :loading="isSavingItems" type="primary" @click="startEditAll()">编辑</el-button>
+              <el-button v-if="isAnyEditing && permissions.canEditItems()" :icon="Back" :loading="isSavingItems" type="primary" @click="handleCancelEdit()">取消</el-button>
+              <el-button v-if="permissions.canEditItems()" type="primary" @click="openAddDeliveryRequests()">添加出运申请</el-button>
+            </div>
+            <el-table :data="editableItems.filter(item => !item.isDeleted)" border empty-text="暂无出运明细" row-key="item.id" show-overflow-tooltip @row-dblclick="handleRowDblClick">
           <el-table-column label="出运申请" width="120">
             <template #default="{row}">
               <span>{{ row.item.deliveryRequestNo || '-' }}</span>
@@ -288,8 +289,30 @@
               </el-button-group>
             </template>
           </el-table-column>
-        </el-table>
-      </app-panel>
+            </el-table>
+          </div>
+        </el-tab-pane>
+        <el-tab-pane label="发票">
+          <div class="py-8">
+            <el-empty description="暂无发票"/>
+          </div>
+        </el-tab-pane>
+        <el-tab-pane label="箱单">
+          <div class="py-8">
+            <el-empty description="暂无箱单"/>
+          </div>
+        </el-tab-pane>
+        <el-tab-pane label="合同">
+          <div class="py-8">
+            <el-empty description="暂无合同"/>
+          </div>
+        </el-tab-pane>
+        <el-tab-pane label="报关单">
+          <div class="py-8">
+            <el-empty description="暂无报关单"/>
+          </div>
+        </el-tab-pane>
+      </el-tabs>
 
       <el-dialog v-model="addDeliveryRequestDialogVisible" :close-on-click-modal="false" title="选择出运申请" width="900px">
         <div class="mb-4 flex items-center justify-between gap-4">
@@ -331,12 +354,11 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, ref, watch} from "vue";
+import {computed, ref, useTemplateRef, watch} from "vue";
 import {useRouter} from "vue-router";
 import {get} from "@vueuse/core";
-import {Add, Back, Check, Close, Delete, Edit, FileText, Refresh, TableFile} from "@icon-park/vue-next";
+import {Back, Check, Close, Delete, Edit, FileText, Refresh} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
-import {useTemplateRef} from "vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
