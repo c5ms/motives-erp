@@ -13,6 +13,7 @@ import com.motiveschina.erp.domain.production.material.ProductionStockOrderRepos
 import com.motiveschina.erp.domain.production.material.ProductionStockOrderStatus;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -56,13 +57,7 @@ public class BulkManager {
             }
         }
         productionScheduleRepository.saveAll(updateList);
-        if (deliveryRequestRepository.findByBulkShipmentId(bulkShipment.getId()).isEmpty()) {
-            var request = new DeliveryRequest();
-            request.setDeliveryType(DeliveryType.BULK);
-            request.setBulkShipmentId(bulkShipment.getId());
-            request.setStatus(DeliveryRequestStatus.PENDING);
-            deliveryRequestRepository.save(request);
-        }
+        generateDeliveryRequest(bulkShipment);
     }
 
     /**
@@ -82,7 +77,7 @@ public class BulkManager {
             }
         }
         productionScheduleRepository.saveAll(updateList);
-        deliveryRequestRepository.findByBulkShipmentId(bulkShipment.getId()).ifPresent(deliveryRequestRepository::delete);
+        revokeDeliveryRequest(bulkShipment);
     }
 
 
@@ -159,5 +154,29 @@ public class BulkManager {
             shipment.setMaterialRemainStatus(BulkShipmentMaterialRemainStatus.PENDING);
             bulkShipmentRepository.save(shipment);
         }
+    }
+
+    /**
+     * 当大货出运单提交后，自动生成出运受理单
+     */
+    public void generateDeliveryRequest(BulkShipment shipment) {
+        if (deliveryRequestRepository.findByBulkShipmentId(shipment.getId()).isPresent()) {
+            return;
+        }
+        var request = new DeliveryRequest();
+        request.setDeliveryType(DeliveryType.BULK);
+        request.setBulkShipmentId(shipment.getId());
+        request.setStatus(DeliveryRequestStatus.PENDING);
+        deliveryRequestRepository.save(request);
+    }
+
+    /**
+     * 当大货出运单撤销时，撤销关联的出运申请
+     */
+    public void revokeDeliveryRequest(BulkShipment shipment) {
+        deliveryRequestRepository.findByBulkShipmentId(shipment.getId()).ifPresent(request -> {
+            AssertionUtils.must(request.getStatus() == DeliveryRequestStatus.PENDING, "出运申请已处理，不能撤销");
+            deliveryRequestRepository.delete(request);
+        });
     }
 }

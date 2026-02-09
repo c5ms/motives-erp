@@ -12,9 +12,7 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.domain.bulk.shipment.*;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
-import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.production.material.ProductionStockOrder;
-import com.motiveschina.erp.domain.production.material.ProductionStockOrderRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.shared.no.NoType;
@@ -36,10 +34,8 @@ public class BulkShipmentService {
 
     private final BulkShipmentRepository bulkShipmentRepository;
     private final CustomerRepository customerRepository;
-    private final FactoryRepository factoryRepository;
     private final BulkOrderRepository bulkOrderRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
-    private final ProductionStockOrderRepository productionStockOrderRepository;
     private final BulkManager bulkManager;
     private final ProductionManager productionManager;
 
