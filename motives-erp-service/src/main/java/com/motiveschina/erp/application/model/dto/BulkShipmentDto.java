@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentDeliveryStatus;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentMaterialRemainStatus;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.common.shipment.TransportType;
@@ -82,6 +83,9 @@ public class BulkShipmentDto {
 
     @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkShipmentStatus status;
+
+    @Schema(description = "出运状态", accessMode = Schema.AccessMode.READ_ONLY)
+    private BulkShipmentDeliveryStatus deliveryStatus;
 
     @Schema(description = "核料状态", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkShipmentMaterialRemainStatus materialRemainStatus;

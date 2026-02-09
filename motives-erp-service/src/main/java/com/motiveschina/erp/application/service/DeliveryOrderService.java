@@ -6,11 +6,9 @@ import com.motiveschina.erp.application.model.dto.DeliveryOrderDto;
 import com.motiveschina.erp.application.model.dto.DeliveryOrderItemDto;
 import com.motiveschina.erp.application.model.query.DeliveryOrderQuery;
 import com.motiveschina.erp.application.service.manager.LogisticsManager;
+import com.motiveschina.erp.application.service.manager.ProductionManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentFilter;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
+import com.motiveschina.erp.domain.bulk.shipment.*;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.common.shipment.TransportType;
 import com.motiveschina.erp.domain.logistics.core.DeliveryType;
@@ -46,6 +44,7 @@ public class DeliveryOrderService {
     private final BulkShipmentRepository bulkShipmentRepository;
     private final LogisticsManager logisticsManager;
     private final DeliveryRequestRepository deliveryRequestRepository;
+    private final ProductionManager productionManager;
 
     @Transactional(rollbackFor = Exception.class)
     public DeliveryOrder create(DeliveryOrderCreateCommand command) {
@@ -189,6 +188,7 @@ public class DeliveryOrderService {
     public DeliveryOrder markBooked(Long id) {
         var order = deliveryOrderRepository.require(id);
         order.markBooked();
+        productionManager.updateShipmentDeliveryStatus(order, BulkShipmentDeliveryStatus.BOOKED);
         return deliveryOrderRepository.save(order);
     }
 
@@ -196,6 +196,7 @@ public class DeliveryOrderService {
     public DeliveryOrder markCargoReady(Long id) {
         var order = deliveryOrderRepository.require(id);
         order.markCargoReady();
+        productionManager.updateShipmentDeliveryStatus(order, BulkShipmentDeliveryStatus.CARGO_READY);
         return deliveryOrderRepository.save(order);
     }
 
@@ -203,6 +204,7 @@ public class DeliveryOrderService {
     public DeliveryOrder markShipped(Long id) {
         var order = deliveryOrderRepository.require(id);
         order.markShipped();
+        productionManager.updateShipmentDeliveryStatus(order, BulkShipmentDeliveryStatus.SHIPPED);
         return deliveryOrderRepository.save(order);
     }
 
@@ -210,6 +212,7 @@ public class DeliveryOrderService {
     public DeliveryOrder markDelivered(Long id) {
         var order = deliveryOrderRepository.require(id);
         order.markDelivered();
+        productionManager.updateShipmentDeliveryStatus(order, BulkShipmentDeliveryStatus.DELIVERED);
         return deliveryOrderRepository.save(order);
     }
 

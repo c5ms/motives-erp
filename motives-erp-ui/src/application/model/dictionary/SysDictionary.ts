@@ -22,6 +22,7 @@ import SettlementBizType from "@/application/model/enums/SettlementBizType.ts";
 import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
 import ProductionContractStatus from "@/application/model/enums/ProductionContractStatus.ts";
 import BulkShipmentStatus from "@/application/model/enums/BulkShipmentStatus.ts";
+import BulkShipmentDeliveryStatus from "@/application/model/enums/BulkShipmentDeliveryStatus.ts";
 import BulkShipmentMaterialRemainStatus from "@/application/model/enums/BulkShipmentMaterialRemainStatus.ts";
 import DeliveryOrderStatus from "@/application/model/enums/DeliveryOrderStatus.ts";
 import DeliveryRequestStatus from "@/application/model/enums/DeliveryRequestStatus.ts";
@@ -89,6 +90,7 @@ export default {
   SettlementStatus: Dictionary.fromObject(SettlementStatus),
   ProductionContractStatus: Dictionary.fromObject(ProductionContractStatus),
   BulkShipmentStatus: Dictionary.fromObject(BulkShipmentStatus),
+  BulkShipmentDeliveryStatus: Dictionary.fromObject(BulkShipmentDeliveryStatus),
   BulkShipmentMaterialRemainStatus: Dictionary.fromObject(BulkShipmentMaterialRemainStatus),
   DeliveryOrderStatus: Dictionary.fromObject(DeliveryOrderStatus),
   DeliveryRequestStatus: Dictionary.fromObject(DeliveryRequestStatus),

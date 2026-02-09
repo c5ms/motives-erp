@@ -65,6 +65,11 @@
               <app-dict-render :dictionary="SysDictionary.BulkShipmentStatus" :value="row.status"/>
             </template>
           </el-table-column>
+          <el-table-column label="出运状态" prop="deliveryStatus" width="100" align="center">
+            <template #default="{row}">
+              <app-dict-render :dictionary="SysDictionary.BulkShipmentDeliveryStatus" :value="row.deliveryStatus"/>
+            </template>
+          </el-table-column>
           <el-table-column label="核料状态" prop="materialRemainStatus" width="100" align="center">
             <template #default="{row}">
               <app-dict-render :dictionary="SysDictionary.BulkShipmentMaterialRemainStatus" :value="row.materialRemainStatus"/>

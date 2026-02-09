@@ -1,11 +1,10 @@
 package com.motiveschina.erp.application.service.manager;
 
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentDeliveryStatus;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.logistics.order.DeliveryOrder;
 import com.motiveschina.erp.domain.logistics.order.DeliveryOrderItem;
 import com.motiveschina.erp.domain.logistics.order.DeliveryOrderStatus;
-import com.motiveschina.erp.domain.logistics.request.DeliveryRequest;
 import com.motiveschina.erp.domain.logistics.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.logistics.request.DeliveryRequestStatus;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -16,7 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -73,6 +71,7 @@ public class LogisticsManager {
             order.getItems().add(item);
             request.assignTo(order.getId());
             shipment.setDeliveryOrderId(order.getId());
+            shipment.setDeliveryStatus(BulkShipmentDeliveryStatus.ONGOING);
             deliveryRequestRepository.save(request);
             bulkShipmentRepository.save(shipment);
             existingBulkShipmentIds.add(shipment.getId());
@@ -95,6 +94,7 @@ public class LogisticsManager {
         if (item.getBulkShipmentId() != null) {
             bulkShipmentRepository.findById(item.getBulkShipmentId()).ifPresent(ship -> {
                 ship.setDeliveryOrderId(null);
+                ship.setDeliveryStatus(BulkShipmentDeliveryStatus.PENDING);
                 bulkShipmentRepository.save(ship);
             });
         }
@@ -115,6 +115,7 @@ public class LogisticsManager {
             if (req.getBulkShipmentId() != null) {
                 bulkShipmentRepository.findById(req.getBulkShipmentId()).ifPresent(ship -> {
                     ship.setDeliveryOrderId(null);
+                    ship.setDeliveryStatus(BulkShipmentDeliveryStatus.PENDING);
                     bulkShipmentRepository.save(ship);
                 });
             }

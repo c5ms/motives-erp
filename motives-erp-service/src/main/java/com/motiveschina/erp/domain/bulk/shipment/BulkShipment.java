@@ -144,6 +144,13 @@ public class BulkShipment extends AbstractDomainRoot {
     private BulkShipmentMaterialRemainStatus materialRemainStatus = BulkShipmentMaterialRemainStatus.PENDING;
 
     /**
+     * 货运状态
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "delivery_status", length = 50)
+    private BulkShipmentDeliveryStatus deliveryStatus = BulkShipmentDeliveryStatus.PENDING;
+
+    /**
      * 货运单ID（受理后由物流协调写入）
      */
     @Column(name = "delivery_order_id")

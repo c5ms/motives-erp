@@ -4,8 +4,12 @@ import com.motiveschina.erp.application.service.support.ProductionStockOrderItem
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentDeliveryStatus;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
+import com.motiveschina.erp.domain.logistics.order.DeliveryOrder;
+import com.motiveschina.erp.domain.logistics.order.DeliveryOrderItem;
 import com.motiveschina.erp.domain.production.material.ProductionStockOrder;
 import com.motiveschina.erp.domain.production.material.ProductionStockOrderRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
@@ -43,6 +47,8 @@ public class ProductionManager {
     private final FactoryRepository factoryRepository;
     private final ProductionStockOrderRepository productionStockOrderRepository;
     private final ProductionStockOrderItemRebuilder productionStockOrderItemRebuilder;
+    private final BulkShipmentRepository bulkShipmentRepository;
+
 
     /**
      * 为大货订单生产生产计划
@@ -263,5 +269,17 @@ public class ProductionManager {
             productionScheduleRepository.saveAll(updateSchedules);
         }
         return createdOrders;
+    }
+
+    /**
+     * 更新大货出运单走货状态
+     */
+    public void updateShipmentDeliveryStatus(DeliveryOrder deliveryOrder, BulkShipmentDeliveryStatus status) {
+        var bulkShipmentIds = deliveryOrder.getItems().stream().map(DeliveryOrderItem::getBulkShipmentId).toList();
+        var bulkShipments = bulkShipmentRepository.findAllById(bulkShipmentIds);
+        bulkShipments.forEach(shipment -> {
+            shipment.setDeliveryStatus(status);
+        });
+        bulkShipmentRepository.saveAll(bulkShipments);
     }
 }
