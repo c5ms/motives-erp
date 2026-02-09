@@ -1,7 +1,7 @@
 package com.motiveschina.erp.domain.inventory;
 
-import com.motiveschina.erp.domain.shared.no.No;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
  * 库存记录
  */
 @Getter
-@Setter
+@Setter(AccessLevel.PROTECTED)
 @Entity
 @Table(name = "inventory_log")
 public class InventoryLog {
@@ -25,30 +25,38 @@ public class InventoryLog {
     @ManyToOne(fetch = FetchType.LAZY)
     private Inventory inventory;
 
-    // 入库类型，入库、出库
+    @Column(name = "way")
+    @Enumerated(EnumType.ORDINAL)
+    private InventoryLogWay way;
+
     @Column(name = "operation")
     @Enumerated(EnumType.ORDINAL)
-    private InventoryOperation operation;
-
-    // 业务单据
-    @Embedded
-    private No bizNo;
-
-    // 业务时间
-    @Column(name = "oper_time")
-    private LocalDateTime operTime;
+    private InventoryLogOperation operation;
 
     // 操作时间
     @Column(name = "log_time")
     private LocalDateTime logTime;
 
-    @Column(name = "from_qty")
-    private BigDecimal fromQty;
-
     @Column(name = "change_qty")
     private BigDecimal changeQty;
 
-    @Column(name = "final_qty")
-    private BigDecimal finalQty;
+    //todo 应该存操作人
 
+    /**
+     * 创建库存日志记录
+     * @param inventory 库存实体
+     * @param way 出库入库方式
+     * @param operation 操作类型
+     * @param changeQty 变化数量（增加为正数，扣除为负数）
+     * @return 库存日志记录
+     */
+    public static InventoryLog create(Inventory inventory,InventoryLogWay way, InventoryLogOperation operation, BigDecimal changeQty) {
+        var log = new InventoryLog();
+        log.inventory = inventory;
+        log.way = way;
+        log.operation = operation;
+        log.changeQty = changeQty;
+        log.logTime = LocalDateTime.now();
+        return log;
+    }
 }

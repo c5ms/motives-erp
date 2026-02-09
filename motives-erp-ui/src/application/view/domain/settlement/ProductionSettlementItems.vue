@@ -98,9 +98,9 @@ import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import productionSettlementApi from "@/application/api/productionSettlementApi.ts";
 import utils from "@/framework/util/Utils.ts";
-import type SettlementOrderItemsCommand from "@/application/model/command/SettlementOrderItemsCommand.ts";
-import SettlementOrderStatus from "@/application/model/enums/SettlementOrderStatus.ts";
-import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
+import type SettlementRequestOrderItemsCommand from "@/application/model/command/SettlementRequestOrderItemsCommand.ts";
+import SettlementRequestOrderStatus from "@/application/model/enums/SettlementRequestOrderStatus.ts";
+import SettlementRequestStatus from "@/application/model/enums/SettlementRequestStatus.ts";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 import ProductionSettlementItemFeeDetails from "@/application/view/domain/settlement/ProductionSettlementItemFeeDetails.vue";
 
@@ -123,7 +123,7 @@ const currentOrder = computed(() => {
 });
 
 const canEdit = computed(() => {
-  return currentOrder.value?.status === SettlementOrderStatus.UNSETTLED.name && settlement.value?.status !== SettlementStatus.COMPLETED.name && settlement.value?.status !== SettlementStatus.CANCEL.name;
+  return currentOrder.value?.status === SettlementRequestOrderStatus.UNSETTLED.name && settlement.value?.status !== SettlementRequestStatus.COMPLETED.name && settlement.value?.status !== SettlementRequestStatus.CANCEL.name;
 });
 
 const formatMoney = (amount?: number | null) => {
@@ -259,7 +259,7 @@ const saveAll = async () => {
       return
     }
 
-    const command: SettlementOrderItemsCommand = {
+    const command: SettlementRequestOrderItemsCommand = {
       settlementId: settlement.value.id,
       settlementOrderId: props.settlementOrderId,
       items: validItems.map((item: ProductionSettlementItemDto) => ({

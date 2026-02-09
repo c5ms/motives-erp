@@ -35,7 +35,7 @@ import MaterialInventory from "@/application/view/manager/MaterialInventory.vue"
 import GarmentInventory from "@/application/view/manager/GarmentInventory.vue";
 import MaterialPreparationMgr from "@/application/view/manager/MaterialPrepOrderMgr.vue";
 import ProductionSettlementMgr from "@/application/view/manager/ProductionSettlementMgr.vue";
-import ShippingSettlementMgr from "@/application/view/manager/ShippingSettlementMgr.vue";
+import DeliverySettlementMgr from "@/application/view/manager/DeliverySettlementMgr.vue";
 import PurchaseApprovalMgr from "@/application/view/manager/PurchaseApprovalMgr.vue";
 import ProductionStockOrderMgr from "@/application/view/manager/ProductionStockOrderMgr.vue";
 import BulkShipmentMgr from "@/application/view/manager/BulkShipmentMgr.vue";
@@ -164,7 +164,7 @@ export default createApplication({
       children: [
         {label: "采购结算", name: SystemPages.purchase_settlement_mgr, path: "/PurchaseSettlementMgr", component: PurchaseSettlementMgr},
         {label: "生产结算", name: SystemPages.production_settlement_mgr, path: "/ProductionSettlementMgr", component: ProductionSettlementMgr},
-        {label: "出运结算", name: SystemPages.payment_delivery_mgr, path: "/ShippingSettlementMgr", component: ShippingSettlementMgr},
+        {label: "出运结算", name: SystemPages.payment_delivery_mgr, path: "/DeliverySettlementMgr", component: DeliverySettlementMgr},
         {label: "费用登记", name: SystemPages.payment_register_mgr, path: "/PaymentRegister", component: Todo, isDeveloping: true},
         {label: "付款申请", name: SystemPages.payment_application_mgr, path: "/PaymentApplication", component: Todo, isDeveloping: true},
         {label: "付款执行", name: SystemPages.payment_execution_mgr, path: "/PaymentExecution", component: Todo, isDeveloping: true},

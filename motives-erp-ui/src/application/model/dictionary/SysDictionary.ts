@@ -18,8 +18,8 @@ import BulkMaterialProgress from "@/application/model/enums/BulkMaterialProgress
 import ProductionRequestStatus from "@/application/model/enums/ProductionRequestStatus.ts";
 import ProductionRequestType from "@/application/model/enums/ProductionRequestType.ts";
 import PurchaseSettlementBizType from "@/application/model/enums/PurchaseSettlementBizType.ts";
-import SettlementBizType from "@/application/model/enums/SettlementBizType.ts";
-import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
+import SettlementRequestBizType from "@/application/model/enums/SettlementRequestBizType.ts";
+import SettlementRequestStatus from "@/application/model/enums/SettlementRequestStatus.ts";
 import ProductionContractStatus from "@/application/model/enums/ProductionContractStatus.ts";
 import BulkShipmentStatus from "@/application/model/enums/BulkShipmentStatus.ts";
 import BulkShipmentMaterialRemainStatus from "@/application/model/enums/BulkShipmentMaterialRemainStatus.ts";
@@ -29,8 +29,8 @@ import DeliveryType from "@/application/model/enums/DeliveryType.ts";
 import PartnerType from "@/application/model/enums/PartnerType.ts";
 import MaterialPurchaseContractStatus from "@/application/model/enums/MaterialPurchaseContractStatus.ts";
 import MaterialPurchaseContractSettlementStatus from "@/application/model/enums/MaterialPurchaseContractSettlementStatus.ts";
-import SettlementOrderStatus from "@/application/model/enums/SettlementOrderStatus.ts";
-import SettlementOrderFeeDetailType from "@/application/model/enums/SettlementOrderFeeDetailType.ts";
+import SettlementRequestOrderStatus from "@/application/model/enums/SettlementRequestOrderStatus.ts";
+import SettlementRequestOrderFeeDetailType from "@/application/model/enums/SettlementRequestOrderFeeDetailType.ts";
 import ProductionScheduleContractStatus from "@/application/model/enums/ProductionScheduleContractStatus.ts";
 import ProductionScheduleMaterialRemainderStatus from "@/application/model/enums/ProductionScheduleMaterialRemainderStatus.ts";
 import MaterialPurchaseStatus from "@/application/model/enums/MaterialPurchaseStatus.ts";
@@ -85,8 +85,8 @@ export default {
   ProductionRequestType: Dictionary.fromObject(ProductionRequestType),
   ProductionRequestStatus: Dictionary.fromObject(ProductionRequestStatus),
   PurchaseSettlementBizType: Dictionary.fromObject(PurchaseSettlementBizType),
-  SettlementBizType: Dictionary.fromObject(SettlementBizType),
-  SettlementStatus: Dictionary.fromObject(SettlementStatus),
+  SettlementBizType: Dictionary.fromObject(SettlementRequestBizType),
+  SettlementRequestStatus: Dictionary.fromObject(SettlementRequestStatus),
   ProductionContractStatus: Dictionary.fromObject(ProductionContractStatus),
   BulkShipmentStatus: Dictionary.fromObject(BulkShipmentStatus),
   BulkShipmentMaterialRemainStatus: Dictionary.fromObject(BulkShipmentMaterialRemainStatus),
@@ -96,8 +96,8 @@ export default {
   PartnerType: Dictionary.fromObject(PartnerType),
   MaterialPurchaseContractStatus: Dictionary.fromObject(MaterialPurchaseContractStatus),
   MaterialPurchaseContractSettlementStatus: Dictionary.fromObject(MaterialPurchaseContractSettlementStatus),
-  SettlementOrderStatus: Dictionary.fromObject(SettlementOrderStatus),
-  SettlementOrderFeeDetailType: Dictionary.fromObject(SettlementOrderFeeDetailType),
+  SettlementRequestOrderStatus: Dictionary.fromObject(SettlementRequestOrderStatus),
+  SettlementRequestOrderFeeDetailType: Dictionary.fromObject(SettlementRequestOrderFeeDetailType),
   PurchaseShipmentProgress: Dictionary.fromObject(PurchaseShipmentProgress),
   PurchaseShipmentDestination: Dictionary.fromObject(PurchaseShipmentDestination),
   InventoryType: Dictionary.fromObject(InventoryType),

@@ -15,14 +15,14 @@
         <app-dict-render v-else :dictionary="bizDictionary.FeeType" :value="row.item.name"/>
       </el-table-column>
       <el-table-column v-slot="{row}" align="center" label="扣补款类型" width="120">
-        <app-dict-select v-if="row.isEditing && canEdit" v-model="row.item.type" :dictionary="SysDictionary.SettlementOrderFeeDetailType" @change="markChanged(row)"/>
-        <app-dict-render v-else :dictionary="SysDictionary.SettlementOrderFeeDetailType" :value="row.item.type"/>
+        <app-dict-select v-if="row.isEditing && canEdit" v-model="row.item.type" :dictionary="SysDictionary.SettlementRequestOrderFeeDetailType" @change="markChanged(row)"/>
+        <app-dict-render v-else :dictionary="SysDictionary.SettlementRequestOrderFeeDetailType" :value="row.item.type"/>
       </el-table-column>
       <el-table-column v-slot="{row}" align="right" label="费用" width="150">
         <rich-cell-editor v-if="row.isEditing && canEdit" v-model="row.item.fee" :is-editing="row.isEditing" :precision="2" type="number" @change="markChanged(row)"/>
-        <span v-else :style="{color: row.item.type === SettlementOrderFeeDetailType.DEDUCTION.name ? 'red' : row.item.type === SettlementOrderFeeDetailType.ADDITION.name ? 'green' : 'blue'}">
-          <span v-if="row.item.type === SettlementOrderFeeDetailType.DEDUCTION.name">-</span>
-          <span v-else-if="row.item.type === SettlementOrderFeeDetailType.ADDITION.name">+</span>
+        <span v-else :style="{color: row.item.type === SettlementRequestOrderFeeDetailType.DEDUCTION.name ? 'red' : row.item.type === SettlementRequestOrderFeeDetailType.ADDITION.name ? 'green' : 'blue'}">
+          <span v-if="row.item.type === SettlementRequestOrderFeeDetailType.DEDUCTION.name">-</span>
+          <span v-else-if="row.item.type === SettlementRequestOrderFeeDetailType.ADDITION.name">+</span>
           {{ row.item.fee != null ? utils.formatter.money(Math.abs(row.item.fee || 0), {currency: currency}) : '-' }}
         </span>
       </el-table-column>
@@ -44,7 +44,7 @@
 import {computed, ref, watch} from "vue";
 import {Back, Check, Delete, Edit, FileText, Plus} from "@icon-park/vue-next";
 import AppPanel from "@/framework/component/AppPanel.vue";
-import type SettlementOrderFeeDetailDto from "@/application/model/dto/SettlementOrderFeeDetailDto";
+import type SettlementRequestOrderFeeDetailDto from "@/application/model/dto/SettlementRequestOrderFeeDetailDto";
 import productionSettlementApi from "@/application/api/productionSettlementApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
@@ -57,10 +57,10 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";
 import type ProductionSettlementDto from "@/application/model/dto/ProductionSettlementDto";
-import SettlementOrderFeeDetailType from "@/application/model/enums/SettlementOrderFeeDetailType.ts";
-import SettlementOrderStatus from "@/application/model/enums/SettlementOrderStatus.ts";
-import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
-import type SettlementOrderFeeDetailsCommand from "@/application/model/command/SettlementOrderFeeDetailsCommand.ts";
+import SettlementRequestOrderFeeDetailType from "@/application/model/enums/SettlementRequestOrderFeeDetailType.ts";
+import SettlementRequestOrderStatus from "@/application/model/enums/SettlementRequestOrderStatus.ts";
+import SettlementRequestStatus from "@/application/model/enums/SettlementRequestStatus.ts";
+import type SettlementRequestOrderFeeDetailsCommand from "@/application/model/command/SettlementRequestOrderFeeDetailsCommand.ts";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 
 const props = defineProps<{
@@ -72,7 +72,7 @@ const props = defineProps<{
 
 const loading = useLoading()
 const emits = defineEmits(['saved'])
-const items = ref<SettlementOrderFeeDetailDto[]>([])
+const items = ref<SettlementRequestOrderFeeDetailDto[]>([])
 
 const currentOrder = computed(() => {
   if (!props.settlementOrderId || !props.settlement?.orders) {
@@ -82,7 +82,7 @@ const currentOrder = computed(() => {
 });
 
 const canEdit = computed(() => {
-  return currentOrder.value?.status === SettlementOrderStatus.UNSETTLED.name && props.settlement?.status !== SettlementStatus.COMPLETED.name && props.settlement?.status !== SettlementStatus.CANCEL.name;
+  return currentOrder.value?.status === SettlementRequestOrderStatus.UNSETTLED.name && props.settlement?.status !== SettlementRequestStatus.COMPLETED.name && props.settlement?.status !== SettlementRequestStatus.CANCEL.name;
 });
 
 const currency = computed(() => props.settlement?.currency || 'CNY')
@@ -99,7 +99,7 @@ const {
   editableItems,
   isAnyEditing,
   isAnyChange
-} = useArrayEditor<SettlementOrderFeeDetailDto>([])
+} = useArrayEditor<SettlementRequestOrderFeeDetailDto>([])
 
 const loadFeeDetails = async () => {
   if (!props.settlementOrderId) {
@@ -131,22 +131,22 @@ const cancelEdit = async () => {
   restore()
 }
 
-const handleStartEdit = (row: EditableItem<SettlementOrderFeeDetailDto>) => {
+const handleStartEdit = (row: EditableItem<SettlementRequestOrderFeeDetailDto>) => {
   startEdit(row)
 }
 
-const handleRowDblClick = (row: EditableItem<SettlementOrderFeeDetailDto>) => {
+const handleRowDblClick = (row: EditableItem<SettlementRequestOrderFeeDetailDto>) => {
   if (!row.isEditing && canEdit.value) {
     handleStartEdit(row)
   }
 }
 
-const getRowClass = ({row}: { row: EditableItem<SettlementOrderFeeDetailDto> }) => {
+const getRowClass = ({row}: { row: EditableItem<SettlementRequestOrderFeeDetailDto> }) => {
   return row.isDeleted ? 'text-gray-300 line-through' : ''
 }
 
 const handleAdd = () => {
-  const newItem: SettlementOrderFeeDetailDto = {
+  const newItem: SettlementRequestOrderFeeDetailDto = {
     settlementOrderId: props.settlementOrderId,
     settlementOrderItemId: props.settlementOrderItemId,
     bulkOrderId: props.bulkOrderId,
@@ -187,7 +187,7 @@ const saveAll = async () => {
       }
     }
 
-    const command: SettlementOrderFeeDetailsCommand = {
+    const command: SettlementRequestOrderFeeDetailsCommand = {
       settlementId: props.settlement.id,
       settlementOrderId: props.settlementOrderId,
       items: editableItems

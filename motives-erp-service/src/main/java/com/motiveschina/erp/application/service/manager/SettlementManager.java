@@ -24,13 +24,13 @@ import java.util.List;
 public class SettlementManager {
 
 
-    private final SettlementRepository settlementRepository;
+    private final SettlementRequestRepository settlementRequestRepository;
 
 
     public void generatePurchaseSettlement(MaterialPurchaseContract contract) {
-        AssertionUtils.must(contract != null && contract.getId() != null, Settlement.SETTLEMENT_ERROR);
+        AssertionUtils.must(contract != null && contract.getId() != null, SettlementRequest.SETTLEMENT_ERROR);
         //判断是否已经生成过结算需求
-        var existed = settlementRepository.queryOne(SettlementFilter.builder()
+        var existed = settlementRequestRepository.queryOne(SettlementRequestFilter.builder()
             .purchaseId(contract.getId())
             .build());
         //如果已经生成,幂等跳出
@@ -38,13 +38,13 @@ public class SettlementManager {
             return;
         }
         var settlement = buildPurchaseSettlement(contract);
-        settlementRepository.save(settlement);
+        settlementRequestRepository.save(settlement);
     }
 
     public void generateProductionSettlement(ProductionContract contract) {
-        AssertionUtils.must(contract != null && contract.getId() != null, Settlement.SETTLEMENT_ERROR);
+        AssertionUtils.must(contract != null && contract.getId() != null, SettlementRequest.SETTLEMENT_ERROR);
         //判断是否已经生成过结算需求
-        var existed = settlementRepository.queryOne(SettlementFilter.builder()
+        var existed = settlementRequestRepository.queryOne(SettlementRequestFilter.builder()
             .purchaseId(contract.getId())
             .build());
         //如果已经生成,幂等跳出
@@ -52,39 +52,40 @@ public class SettlementManager {
             return;
         }
         var settlement = buildProductionSettlement(contract);
-        settlementRepository.save(settlement);
+        settlementRequestRepository.save(settlement);
     }
 
-    public void generateShippingSettlement(ProductionContract contract) {
-        AssertionUtils.must(contract != null && contract.getId() != null, Settlement.SETTLEMENT_ERROR);
+    public void generateDeliverySettlement(ProductionContract contract) {
+        AssertionUtils.must(contract != null && contract.getId() != null, SettlementRequest.SETTLEMENT_ERROR);
         //判断是否已经生成过结算需求
-        var existed = settlementRepository.queryOne(SettlementFilter.builder()
+        var existed = settlementRequestRepository.queryOne(SettlementRequestFilter.builder()
             .deliveryId(contract.getId())
             .build());
         //如果已经生成,幂等跳出
         if (existed.isPresent()) {
             return;
         }
-        var settlement = buildShippingSettlement(contract);
-        settlementRepository.save(settlement);
+        var settlement = buildDeliverySettlement(contract);
+        settlementRequestRepository.save(settlement);
     }
 
 
     public void invalidatePurchaseSettlement(MaterialPurchaseContract contract) {
-        var settlement = settlementRepository.findByPurchaseId(contract.getId());
+        var settlement = settlementRequestRepository.findByPurchaseId(contract.getId());
         if (settlement.isPresent()) {
             var settle = settlement.get();
-            AssertionUtils.must(CollectionUtils.isEmpty(settle.getOrders()), Settlement.SETTLEMENT_HAS_ORDER);
-            settlementRepository.delete(settle);
+            AssertionUtils.must(CollectionUtils.isEmpty(settle.getOrders()), SettlementRequest.SETTLEMENT_HAS_ORDER);
+            settlementRequestRepository.delete(settle);
         }
     }
 
-    private Settlement buildPurchaseSettlement(MaterialPurchaseContract contract) {
+    private SettlementRequest buildPurchaseSettlement(MaterialPurchaseContract contract) {
         //结算需求类型匹配
         var type = resolveType(contract.getMaterialCategory());
-        AssertionUtils.must(type != null, Settlement.SETTLEMENT_TYPE_ERROR);
+        AssertionUtils.must(type != null, SettlementRequest.SETTLEMENT_TYPE_ERROR);
 
-        var settlement = new Settlement();
+        var settlement = new SettlementRequest();
+        settlement.setCustomer(contract.getCustomer());
         settlement.setPurchaseId(contract.getId());
         settlement.setPurchaseContractNo(contract.getNo().toString());
         settlement.setPurchaseCustomContractNo("1");
@@ -106,9 +107,9 @@ public class SettlementManager {
         settlement.setType(type);
         settlement.setCurrency(contract.getCurrency());
         settlement.setPaymentMethod(contract.getPaymentMethod());
-        settlement.setStatus(SettlementStatus.PENDING);
+        settlement.setStatus(SettlementRequestStatus.PENDING);
         if (CollectionUtils.isNotEmpty(contract.getEntries())) {
-            List<SettlementItem> allSettlementItems = Lists.newArrayList();
+            List<SettlementRequestItem> allSettlementItems = Lists.newArrayList();
             contract.getEntries().forEach(item -> {
                 allSettlementItems.add(buildPurchaseSettlementitem(settlement, item));
             });
@@ -117,27 +118,28 @@ public class SettlementManager {
         return settlement;
     }
     public void invalidateProductionSettlement(ProductionContract contract) {
-        var settlement = settlementRepository.findByPurchaseId(contract.getId());
+        var settlement = settlementRequestRepository.findByPurchaseId(contract.getId());
         if(settlement.isPresent()) {
             var settle = settlement.get();
-            AssertionUtils.must(CollectionUtils.isEmpty(settle.getOrders()), Settlement.SETTLEMENT_HAS_ORDER);
-            settlementRepository.delete(settle);
+            AssertionUtils.must(CollectionUtils.isEmpty(settle.getOrders()), SettlementRequest.SETTLEMENT_HAS_ORDER);
+            settlementRequestRepository.delete(settle);
         }
     }
 
-    public void invalidateShippingSettlement(ProductionContract contract) {
-        var settlement = settlementRepository.findByDeliveryId(contract.getId());
+    public void invalidateDeliverySettlement(ProductionContract contract) {
+        var settlement = settlementRequestRepository.findByDeliveryId(contract.getId());
         if(settlement.isPresent()) {
             var settle = settlement.get();
-            AssertionUtils.must(CollectionUtils.isEmpty(settle.getOrders()), Settlement.SETTLEMENT_HAS_ORDER);
-            settlementRepository.delete(settle);
+            AssertionUtils.must(CollectionUtils.isEmpty(settle.getOrders()), SettlementRequest.SETTLEMENT_HAS_ORDER);
+            settlementRequestRepository.delete(settle);
         }
     }
 
-    private Settlement buildProductionSettlement(ProductionContract contract) {
+    private SettlementRequest buildProductionSettlement(ProductionContract contract) {
         //结算需求类型匹配
-        var type = SettlementBizType.PRODUCTION_SETTLEMENT;
-        var settlement = new Settlement();
+        var type = SettlementRequestBizType.PRODUCTION_SETTLEMENT;
+        var settlement = new SettlementRequest();
+        settlement.setCustomer(contract.getCustomer());
         settlement.setProductionId(contract.getId());
         settlement.setProductionContractNo(contract.getNo().toString());
         var fee = settlement.getFee();
@@ -158,9 +160,9 @@ public class SettlementManager {
         settlement.setType(type);
         settlement.setCurrency(contract.getPaymentCurrency());
         settlement.setPaymentMethod(contract.getPaymentMethod());
-        settlement.setStatus(SettlementStatus.PENDING);
+        settlement.setStatus(SettlementRequestStatus.PENDING);
         if (CollectionUtils.isNotEmpty(contract.getItems())) {
-            List<SettlementItem> allSettlementItems = Lists.newArrayList();
+            List<SettlementRequestItem> allSettlementItems = Lists.newArrayList();
             contract.getItems().forEach(item -> {
                 allSettlementItems.add(buildProductionSettlementItem(settlement, item));
             });
@@ -169,11 +171,12 @@ public class SettlementManager {
         return settlement;
     }
 
-    private Settlement buildShippingSettlement(ProductionContract contract) {
+    private SettlementRequest buildDeliverySettlement(ProductionContract contract) {
         //结算需求类型匹配
-        var type = SettlementBizType.SHIPPING_SETTLEMENT;
-        var settlement = new Settlement();
-        settlement.setProductionId(contract.getId());
+        var type = SettlementRequestBizType.DELIVERY_SETTLEMENT;
+        var settlement = new SettlementRequest();
+        settlement.setCustomer(contract.getCustomer());
+        settlement.setDeliveryId(contract.getId());
         settlement.setProductionContractNo(contract.getNo().toString());
         var fee = settlement.getFee();
         fee.setContractAmount(contract.getAmount().getTotalAmountWithTax());
@@ -193,48 +196,48 @@ public class SettlementManager {
         settlement.setType(type);
         settlement.setCurrency(contract.getPaymentCurrency());
         settlement.setPaymentMethod(contract.getPaymentMethod());
-        settlement.setStatus(SettlementStatus.PENDING);
+        settlement.setStatus(SettlementRequestStatus.PENDING);
         if (CollectionUtils.isNotEmpty(contract.getItems())) {
-            List<SettlementItem> allSettlementItems = Lists.newArrayList();
+            List<SettlementRequestItem> allSettlementItems = Lists.newArrayList();
             contract.getItems().forEach(item -> {
-                allSettlementItems.add(buildShippingSettlementItem(settlement, item));
+                allSettlementItems.add(buildDeliverySettlementItem(settlement, item));
             });
             settlement.setItems(allSettlementItems);
         }
         return settlement;
     }
 
-    private SettlementItem buildPurchaseSettlementitem(Settlement settlement, MaterialPurchaseContractEntry item) {
-        SettlementItem settlementItem = new SettlementItem();
+    private SettlementRequestItem buildPurchaseSettlementitem(SettlementRequest settlement, MaterialPurchaseContractEntry item) {
+        SettlementRequestItem settlementItem = new SettlementRequestItem();
         settlementItem.setBulkOrderId(item.getBulkOrderId());
-        settlementItem.setSettlement(settlement);
+        settlementItem.setSettlementRequest(settlement);
         settlementItem.setPurchaseItemId(item.getId());
         settlementItem.setSettledQuantity(BigDecimal.ZERO);
         return settlementItem;
     }
 
-    private SettlementItem buildProductionSettlementItem(Settlement settlement, ProductionContractItem item) {
-        SettlementItem settlementItem = new SettlementItem();
+    private SettlementRequestItem buildProductionSettlementItem(SettlementRequest settlement, ProductionContractItem item) {
+        SettlementRequestItem settlementItem = new SettlementRequestItem();
         settlementItem.setBulkOrderId(item.getBulkOrderId());
-        settlementItem.setSettlement(settlement);
+        settlementItem.setSettlementRequest(settlement);
         settlementItem.setProductionItemId(item.getId());
         settlementItem.setSettledQuantity(BigDecimal.ZERO);
         return settlementItem;
     }
 
-    private SettlementItem buildShippingSettlementItem(Settlement settlement, ProductionContractItem item) {
-        SettlementItem settlementItem = new SettlementItem();
+    private SettlementRequestItem buildDeliverySettlementItem(SettlementRequest settlement, ProductionContractItem item) {
+        SettlementRequestItem settlementItem = new SettlementRequestItem();
         settlementItem.setBulkOrderId(item.getBulkOrderId());
-        settlementItem.setSettlement(settlement);
+        settlementItem.setSettlementRequest(settlement);
         settlementItem.setProductionItemId(item.getId());
         settlementItem.setSettledQuantity(BigDecimal.ZERO);
         return settlementItem;
     }
 
-    private SettlementBizType resolveType(MaterialCategory category) {
+    private SettlementRequestBizType resolveType(MaterialCategory category) {
         return switch (category) {
-            case FABRIC -> SettlementBizType.FABRIC_SETTLEMENT;
-            case ACCESSORY -> SettlementBizType.ACCESSORY_SETTLEMENT;
+            case FABRIC -> SettlementRequestBizType.FABRIC_SETTLEMENT;
+            case ACCESSORY -> SettlementRequestBizType.ACCESSORY_SETTLEMENT;
         };
     }
 

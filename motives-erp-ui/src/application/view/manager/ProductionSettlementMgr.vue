@@ -7,7 +7,7 @@
           <el-input v-model="productionSettlementGridParams.query.productionContractNo" clearable placeholder="请输入加工合同号"/>
         </app-grid-param>
         <app-grid-param label="状态">
-          <app-dict-select v-model="productionSettlementGridParams.query.status" :dictionary="SysDictionary.SettlementStatus" clearable placeholder="全部"/>
+          <app-dict-select v-model="productionSettlementGridParams.query.status" :dictionary="SysDictionary.SettlementRequestStatus" clearable placeholder="全部"/>
         </app-grid-param>
       </template>
 
@@ -30,12 +30,17 @@
             </div>
           </el-table-column>
           <el-table-column label="加工合同号" prop="productionContractNo" width="140"/>
+          <el-table-column label="客户" width="140">
+            <template #default="{row}">
+              {{ row.customer?.shortName || row.customer?.name || '-' }}
+            </template>
+          </el-table-column>
           <el-table-column label="工厂" width="140">
             <template #default="{row}">
               {{ row.factory?.shortName || row.factory?.name || '-' }}
             </template>
           </el-table-column>
-          <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.SettlementStatus)"/>
+          <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.SettlementRequestStatus)"/>
           <el-table-column label="应付金额" prop="totalAmount" v-slot="{row}" align="right" width="120">
             <span>{{ utils.formatter.money(row.totalAmount!, {currency: row.currency}) }}</span>
           </el-table-column>
@@ -55,9 +60,9 @@
           <el-table-column :formatter="appGridFormatter.dict(bizDictionary.PaymentMethod)" label="结汇方式" prop="paymentMethod" width="120"/>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="结算生成时间" prop="createAt" width="160"/>
           <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="180">
-            <el-button v-if="row.status === SettlementStatus.PENDING.name" :icon="CheckOne" type="primary" @click="handleSettlement(row)">结算</el-button>
-            <el-button v-if="row.status === SettlementStatus.PENDING.name" :icon="CheckOne" type="success" @click="handleComplete(row)">完结</el-button>
-            <el-button v-if="row.status === SettlementStatus.COMPLETED.name" :icon="Back" type="warning" @click="handleRollback(row)">回退</el-button>
+            <el-button v-if="row.status === SettlementRequestStatus.PENDING.name" :icon="CheckOne" type="primary" @click="handleSettlement(row)">结算</el-button>
+            <el-button v-if="row.status === SettlementRequestStatus.PENDING.name" :icon="CheckOne" type="success" @click="handleComplete(row)">完结</el-button>
+            <el-button v-if="row.status === SettlementRequestStatus.COMPLETED.name" :icon="Back" type="warning" @click="handleRollback(row)">回退</el-button>
           </el-table-column>
         </el-table>
       </template>
@@ -87,7 +92,7 @@ import {SystemFormats} from "@/application/common/const.ts";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import utils from "@/framework/util/Utils.ts";
 import Notifier from "@/framework/util/Notifier.ts";
-import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
+import SettlementRequestStatus from "@/application/model/enums/SettlementRequestStatus.ts";
 import ProductionSettlementEdit from "@/application/view/domain/settlement/ProductionSettlementEdit.vue";
 import ProductionSettlementItemList from "@/application/view/domain/settlement/ProductionSettlementItemList.vue";
 
