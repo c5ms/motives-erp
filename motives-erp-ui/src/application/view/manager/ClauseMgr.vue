@@ -3,17 +3,17 @@
     <app-grid-view :grid="clauseGrid" pagination query-form-label-width="5em" show-query-form @query="queryClause">
 
       <template #form>
-        <app-grid-params-field label="名称">
+        <app-grid-param label="名称">
           <el-input v-model="clauseGridParams.query.name" clearable>
             <template #prepend>包含</template>
           </el-input>
-        </app-grid-params-field>
-        <app-grid-params-field label="类型">
+        </app-grid-param>
+        <app-grid-param label="类型">
           <app-dict-select v-model="clauseGridParams.query.type" :dictionary="SysDictionary.ClauseType" placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="状态">
+        </app-grid-param>
+        <app-grid-param label="状态">
           <app-dict-select v-model="clauseGridParams.query.status" :dictionary="SysDictionary.ClauseStatus" placeholder="全部"/>
-        </app-grid-params-field>
+        </app-grid-param>
       </template>
 
       <template #title>
@@ -93,7 +93,7 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import XEUtils from "xe-utils/ctor";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";

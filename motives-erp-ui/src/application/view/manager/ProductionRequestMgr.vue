@@ -3,24 +3,24 @@
     <app-grid-view :grid="productionPlanGrid" pagination query-form-label-width="4em" show-query-form @query="queryProductionPlan">
 
       <template #form>
-        <app-grid-params-field label="客户">
+        <app-grid-param label="客户">
           <customer-select-v2 v-model="productionPlanGridParams.query.customerId" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="款号">
+        </app-grid-param>
+        <app-grid-param label="款号">
           <el-input v-model.trim="productionPlanGridParams.query.styleNo" clearable placeholder="请输入款号"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="排产完成">
+        </app-grid-param>
+        <app-grid-param label="排产完成">
           <el-select v-model="productionPlanGridParams.query.scheduleCompleted" clearable placeholder="全部">
             <el-option :value="true" label="是"/>
             <el-option :value="false" label="否"/>
           </el-select>
-        </app-grid-params-field>
-        <app-grid-params-field label="生产完成">
+        </app-grid-param>
+        <app-grid-param label="生产完成">
           <el-select v-model="productionPlanGridParams.query.productionCompleted" clearable placeholder="全部">
             <el-option :value="true" label="是"/>
             <el-option :value="false" label="否"/>
           </el-select>
-        </app-grid-params-field>
+        </app-grid-param>
       </template>
 
       <template #title>
@@ -91,7 +91,7 @@ import {Calendar, CheckOne, Play, Search, Undo} from "@icon-park/vue-next";
 import Notifier from "@/framework/util/Notifier.ts";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";

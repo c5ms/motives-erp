@@ -4,7 +4,7 @@
       <div class="space-x-4">
         <span>物料清单</span>
         <span v-if="props.group.isDefault" class="text-xs text-gray-500">(默认分组)</span>
-        <div class="inline-flex items-center space-x-4 text-sm">
+        <div class="inline">
           <el-checkbox v-model="props.group.configByOrder" :disabled="BulkPlanService.isClosed(props.plan)" @change="handleSaveBomConfig">分订单</el-checkbox>
           <el-checkbox v-model="props.group.configByColor" :disabled="BulkPlanService.isClosed(props.plan)" @change="handleSaveBomConfig">分颜色</el-checkbox>
           <el-checkbox v-model="props.group.configBySize" :disabled="BulkPlanService.isClosed(props.plan)" @change="handleSaveBomConfig">分尺码</el-checkbox>

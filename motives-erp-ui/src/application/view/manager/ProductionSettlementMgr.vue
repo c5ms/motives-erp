@@ -3,12 +3,12 @@
     <app-grid-view :grid="productionSettlementGrid" pagination query-form-label-width="5em" show-query-form @query="queryProductionSettlement">
 
       <template #form>
-        <app-grid-params-field label="加工合同号">
+        <app-grid-param label="加工合同号">
           <el-input v-model="productionSettlementGridParams.query.productionContractNo" clearable placeholder="请输入加工合同号"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="状态">
+        </app-grid-param>
+        <app-grid-param label="状态">
           <app-dict-select v-model="productionSettlementGridParams.query.status" :dictionary="SysDictionary.SettlementStatus" clearable placeholder="全部"/>
-        </app-grid-params-field>
+        </app-grid-param>
       </template>
 
       <template #buttons>
@@ -73,7 +73,7 @@ import {useRouter} from "vue-router";
 import {Back, CheckOne, Search, Undo} from "@icon-park/vue-next";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";

@@ -3,20 +3,20 @@
     <app-grid-view :grid="scheduleGrid" pagination  show-query-form @query="querySchedule">
 
       <template #form>
-        <app-grid-params-field label="供应商">
+        <app-grid-param label="供应商">
           <supplier-select-v2 v-model="scheduleGridParams.query.supplierId" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="订单编号">
+        </app-grid-param>
+        <app-grid-param label="订单编号">
           <el-input v-model.trim="scheduleGridParams.query.bulkOrderNo" clearable placeholder="请输入订单编号"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="状态">
+        </app-grid-param>
+        <app-grid-param label="状态">
           <app-dict-select v-model="scheduleGridParams.query.status" :dictionary="SysDictionary.MaterialPurchaseStatus" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="采购交期" label-width="4em">
+        </app-grid-param>
+        <app-grid-param label="采购交期" label-width="4em">
           <app-date-range v-model:end="scheduleGridParams.query.deliveryDateTo"
                           v-model:start="scheduleGridParams.query.deliveryDateFrom"
                           picker-type="daterange"/>
-        </app-grid-params-field>
+        </app-grid-param>
       </template>
 
       <template #title>
@@ -129,7 +129,7 @@ import type MaterialPurchaseDto from '@/application/model/dto/MaterialPurchaseDt
 import type {MaterialPurchaseQuery} from '@/application/model/query/MaterialPurchaseQuery.ts';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";

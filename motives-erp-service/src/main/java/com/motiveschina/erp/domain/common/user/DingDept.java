@@ -22,7 +22,7 @@ public class DingDept {
     /**
      * 部门名称
      */
-    @Column(name = "name",  length = 100)
+    @Column(name = "name", length = 100)
     private String name;
 
     /**

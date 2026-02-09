@@ -2,18 +2,19 @@ package com.motiveschina.erp.application.service.manager;
 
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.inventory.*;
-import com.motiveschina.erp.domain.material.transfer.MaterialTransfer;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
 import com.motiveschina.erp.domain.material.receipt.MaterialReceipt;
 import com.motiveschina.erp.domain.material.receipt.MaterialReceiptItem;
 import com.motiveschina.erp.domain.material.receipt.MaterialReceiptType;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
-import com.motiveschina.erp.domain.production.material.FactoryMaterialRemain;
+import com.motiveschina.erp.domain.material.transfer.MaterialTransfer;
+import com.motiveschina.erp.domain.production.material.ProductionStockOrder;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Objects;
@@ -31,11 +32,11 @@ public class InventoryManager {
     /**
      * 工厂核料
      */
-    public void initiateFactoryMaterialRemain(FactoryMaterialRemain factoryMaterialRemain) {
-        if (Objects.isNull(factoryMaterialRemain) || CollectionUtils.isEmpty(factoryMaterialRemain.getItems())) {
+    public void initiateProductionStockOrder(ProductionStockOrder order) {
+        if (Objects.isNull(order) || CollectionUtils.isEmpty(order.getItems())) {
             return;
         }
-        for (var item : factoryMaterialRemain.getItems()) {
+        for (var item : order.getItems()) {
             var inventory = inventoryRepository.require(item.getInventoryId());
             inventory.confirmQty(item.getReceiveQty().subtract(item.getActualBaseUnitQty()));
             inventoryRepository.save(inventory);
@@ -43,13 +44,13 @@ public class InventoryManager {
     }
 
     /**
-     *  工厂核料退回
+     * 工厂核料退回
      */
-    public void cancelFactoryMaterialRemain(FactoryMaterialRemain factoryMaterialRemain) {
-        if (Objects.isNull(factoryMaterialRemain) || CollectionUtils.isEmpty(factoryMaterialRemain.getItems())) {
+    public void cancelProductionStockOrder(ProductionStockOrder order) {
+        if (Objects.isNull(order) || CollectionUtils.isEmpty(order.getItems())) {
             return;
         }
-        for (var item : factoryMaterialRemain.getItems()) {
+        for (var item : order.getItems()) {
             var inventory = inventoryRepository.require(item.getInventoryId());
             inventory.cancelQty(item.getReceiveQty().subtract(item.getActualBaseUnitQty()));
             inventoryRepository.save(inventory);
@@ -59,11 +60,11 @@ public class InventoryManager {
     /**
      * 工厂核料结转
      */
-    public void forwardFactoryMaterial(FactoryMaterialRemain factoryMaterialRemain) {
-        if (factoryMaterialRemain == null || CollectionUtils.isEmpty(factoryMaterialRemain.getItems())) {
+    public void forwardProductionStockOrder(ProductionStockOrder order) {
+        if (order == null || CollectionUtils.isEmpty(order.getItems())) {
             return;
         }
-        var remainderItems = factoryMaterialRemain.getItems().stream().filter(item -> item.getActualBaseUnitQty().compareTo(BigDecimal.ZERO) > 0).toList();
+        var remainderItems = order.getItems().stream().filter(item -> item.getActualBaseUnitQty().compareTo(BigDecimal.ZERO) > 0).toList();
         for (var item : remainderItems) {
             var inventory = inventoryRepository.require(item.getInventoryId());
 
@@ -142,7 +143,7 @@ public class InventoryManager {
      * 采购调拨库存
      */
     public void deductInventoryForTransfer(Long inventoryId, BigDecimal transferQty) {
-        AssertionUtils.must(transferQty.compareTo(BigDecimal.ZERO)>0, "调拨数量不能小于0");
+        AssertionUtils.must(transferQty.compareTo(BigDecimal.ZERO) > 0, "调拨数量不能小于0");
         var inventory = inventoryRepository.require(inventoryId);
         inventory.confirmQty(transferQty);
         inventoryRepository.save(inventory);

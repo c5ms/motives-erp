@@ -3,24 +3,24 @@
     <app-grid-view :grid="receiptGrid" pagination query-form-label-width="6em" show-query-form @query="queryReceipt">
 
       <template #form>
-        <app-grid-params-field label="收料类型">
+        <app-grid-param label="收料类型">
           <app-dict-select v-model="receiptGridParams.query.type" :dictionary="SysDictionary.MaterialReceiptType" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="工厂">
+        </app-grid-param>
+        <app-grid-param label="工厂">
           <factory-select-v2 v-model="receiptGridParams.query.factoryId" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="收料单编号">
+        </app-grid-param>
+        <app-grid-param label="收料单编号">
           <el-input v-model.trim="receiptGridParams.query.no" clearable placeholder="请输入收料单编号"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="状态">
+        </app-grid-param>
+        <app-grid-param label="状态">
           <app-dict-select v-model="receiptGridParams.query.status" :dictionary="SysDictionary.MaterialReceiptStatus" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="收料日期">
+        </app-grid-param>
+        <app-grid-param label="收料日期">
           <el-date-picker v-model="receiptGridParams.query.receiveDateStart" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="开始日期" />
-        </app-grid-params-field>
-        <app-grid-params-field label="至">
+        </app-grid-param>
+        <app-grid-param label="至">
           <el-date-picker v-model="receiptGridParams.query.receiveDateEnd" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="结束日期" />
-        </app-grid-params-field>
+        </app-grid-param>
       </template>
 
       <template #title>
@@ -99,7 +99,7 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";

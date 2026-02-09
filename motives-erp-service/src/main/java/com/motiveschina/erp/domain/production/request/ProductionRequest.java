@@ -46,7 +46,7 @@ public class ProductionRequest extends AbstractDomainRoot {
     /**
      * 款号
      */
-    @Column(name = "style_no",  length = 50)
+    @Column(name = "style_no", length = 50)
     private String styleNo;
 
     /**

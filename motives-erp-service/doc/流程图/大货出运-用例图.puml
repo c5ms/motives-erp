@@ -1,0 +1,60 @@
+@startuml
+'大货出运 - 用例图（由时序图反推）
+
+left to right direction
+skinparam guillemet false
+
+actor 业务
+actor 船务部
+
+rectangle "大货出运" {
+
+  rectangle "大货出运单（业务）" as 出运单域 {
+    usecase "创建大货出运单" as UC1
+    usecase "登记出运发票号、客户、装运仓库" as UC1a
+    usecase "根据排产添加出运项目" as UC1b
+    usecase "系统生成出运单号" as UC1c
+
+  }
+
+  rectangle "出运委托单（船务）" as 委托单域 {
+    usecase "提交出运委托" as UC2
+    usecase "受理出运委托" as UC3
+    usecase "登记预计费用" as UC4
+    usecase "制作报关资料(发票/箱单/合同/报关单)" as UC5
+    usecase "下载报关资料" as UC5a
+    usecase "标记货物到仓情况" as UC6
+    usecase "标记已开船" as UC7
+    usecase "标记已送达" as UC8
+    usecase "生产送仓通知单" as UC9
+  }
+
+  usecase "系统回写大货出运单状态\n(已受理/已到仓/已完成)" as UC_SYNC
+}
+
+' 业务
+业务 --> UC1
+UC1 ..> UC1a : 包含
+UC1 ..> UC1b : 包含
+UC1 ..> UC1c : 包含
+
+业务 --> UC9
+业务 --> UC2
+
+' 船务部
+船务部 --> UC3
+船务部 --> UC4
+船务部 --> UC5
+船务部 --> UC5a
+船务部 --> UC6
+船务部 --> UC7
+船务部 --> UC8
+
+
+' 系统回写（船务操作触发，include）
+UC3 ..> UC_SYNC : 系统后台触发
+UC6 ..> UC_SYNC : 系统后台触发
+UC7 ..> UC_SYNC : 系统后台触发
+UC8 ..> UC_SYNC : 系统后台触发
+
+@enduml

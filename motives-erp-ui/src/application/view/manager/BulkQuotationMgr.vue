@@ -2,18 +2,18 @@
   <app-page v-show="!id">
     <app-grid-view :grid="quotationGrid" pagination query-form-label-width="4em" show-query-form @query="queryQuotation">
       <template #form>
-        <app-grid-params-field label="编号">
+        <app-grid-param label="编号">
           <el-input v-model="quotationGridQuery.query.no" clearable placeholder="请输入编号"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="客户">
+        </app-grid-param>
+        <app-grid-param label="客户">
           <customer-select-v2 v-model="quotationGridQuery.query.customerId"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="款号">
+        </app-grid-param>
+        <app-grid-param label="款号">
           <el-input v-model="quotationGridQuery.query.styleNo" clearable placeholder="请输入款号"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="状态">
+        </app-grid-param>
+        <app-grid-param label="状态">
           <app-dict-select v-model="quotationGridQuery.query.status" :dictionary="SysDictionary.BulkQuotationStatus" clearable placeholder="全部"/>
-        </app-grid-params-field>
+        </app-grid-param>
       </template>
 
       <template #title>
@@ -92,7 +92,7 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import QuotationStatus from "@/application/model/enums/BulkQuotationStatus.ts";

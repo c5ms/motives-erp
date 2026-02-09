@@ -1,6 +1,5 @@
 package com.motiveschina.erp.framework.log;
 
-import com.fasterxml.jackson.core.JsonGenerator;
 import com.motiveschina.erp.framework.security.SecurityUtils;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
@@ -10,8 +9,6 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
-
-import java.io.IOException;
 
 @Component
 @RequiredArgsConstructor

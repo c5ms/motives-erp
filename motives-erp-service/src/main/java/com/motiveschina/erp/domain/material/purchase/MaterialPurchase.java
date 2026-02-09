@@ -74,7 +74,7 @@ public class MaterialPurchase extends AbstractDomainRoot {
     private MaterialPrice materialPrice;
 
     @Column(name = "unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal unitPrice= BigDecimal.ZERO;
+    private BigDecimal unitPrice = BigDecimal.ZERO;
 
     @Column(name = "schedule_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal scheduleQty = BigDecimal.ZERO;
@@ -145,6 +145,7 @@ public class MaterialPurchase extends AbstractDomainRoot {
         this.tidy();
         return this;
     }
+
     public MaterialPurchase setReceivedQty(BigDecimal receivedQty) {
         this.receivedQty = receivedQty != null ? receivedQty : BigDecimal.ZERO;
         return this;

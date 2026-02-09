@@ -3,18 +3,18 @@
     <app-grid-view :grid="contractGrid" pagination query-form-label-width="5em" show-query-form @query="queryContract">
 
       <template #form>
-        <app-grid-params-field label="加工厂">
+        <app-grid-param label="加工厂">
           <factory-select-v2 v-model="contractGridParams.query.factoryId" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="客户">
+        </app-grid-param>
+        <app-grid-param label="客户">
           <customer-select-v2 v-model="contractGridParams.query.customerId" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="状态">
+        </app-grid-param>
+        <app-grid-param label="状态">
           <app-dict-select v-model="contractGridParams.query.status" :dictionary="SysDictionary.ProductionContractStatus" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="合同编号">
+        </app-grid-param>
+        <app-grid-param label="合同编号">
           <el-input v-model.trim="contractGridParams.query.no" clearable placeholder="请输入合同编号"/>
-        </app-grid-params-field>
+        </app-grid-param>
       </template>
 
       <template #title>
@@ -114,7 +114,7 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";

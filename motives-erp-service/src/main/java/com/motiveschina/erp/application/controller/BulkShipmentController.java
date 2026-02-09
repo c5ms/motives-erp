@@ -1,12 +1,12 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.BulkShipmentConverter;
-import com.motiveschina.erp.application.converter.FactoryMaterialRemainConverter;
+import com.motiveschina.erp.application.converter.ProductionStockOrderConverter;
 import com.motiveschina.erp.application.converter.ProductionScheduleConverter;
 import com.motiveschina.erp.application.model.command.BulkShipmentCreateCommand;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentItemDto;
-import com.motiveschina.erp.application.model.dto.FactoryMaterialRemainDto;
+import com.motiveschina.erp.application.model.dto.ProductionStockOrderDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.BulkShipmentQuery;
 import com.motiveschina.erp.application.service.BulkShipmentService;
@@ -34,7 +34,7 @@ public class BulkShipmentController {
     private final BulkShipmentService bulkShipmentService;
     private final BulkShipmentConverter bulkShipmentConverter;
     private final ProductionScheduleConverter productionScheduleConverter;
-    private final FactoryMaterialRemainConverter factoryMaterialRemainConverter;
+    private final ProductionStockOrderConverter productionStockOrderConverter;
 
     @Operation(summary = "创建大货出运单")
     @PostMapping("bulkShipment.create")
@@ -118,8 +118,8 @@ public class BulkShipmentController {
 
     @Operation(summary = "从出运单创建生产核料单（按工厂+款号分组）")
     @PostMapping("bulkShipment.createMaterialRemains")
-    public List<FactoryMaterialRemainDto> createMaterialRemains(@Parameter(description = "出运单ID") @RequestParam Long shipmentId) {
-        var remains = bulkShipmentService.createMaterialRemains(shipmentId);
-        return remains.stream().map(factoryMaterialRemainConverter::toDto).toList();
+    public List<ProductionStockOrderDto> createMaterialRemains(@Parameter(description = "出运单ID") @RequestParam Long shipmentId) {
+        var orders = bulkShipmentService.createMaterialRemains(shipmentId);
+        return orders.stream().map(productionStockOrderConverter::toDto).toList();
     }
 }

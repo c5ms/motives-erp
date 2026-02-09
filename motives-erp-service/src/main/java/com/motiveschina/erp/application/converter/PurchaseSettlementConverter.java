@@ -2,8 +2,8 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
-import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractEntryRepository;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractItemFee;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;

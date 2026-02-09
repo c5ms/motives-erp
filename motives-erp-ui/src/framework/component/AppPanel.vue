@@ -5,7 +5,6 @@
         <div class="app-panel-title">
           <app-icon color="var(--el-color-primary)" v-if="props.icon" :icon="props.icon"/>
           <span v-if="props.title && !slots.title">{{ props.title }}</span>
-          <span v-if="props.description && !slots.title" class="text-xs">{{ props.description }}</span>
           <slot v-if="slots.title" name="title"/>
         </div>
         <div class="app-panel-buttons" @dblclick.prevent.stop>
@@ -50,7 +49,6 @@ const slots = defineSlots<{
 const props = defineProps({
   maximizable: {type: Boolean, default: false},
   title: {type: String},
-  description: {type: String},
   allowMaximize: {type: Boolean, default: true},
   allowCollapse: {type: Boolean, default: false},
   collapsed: {type: Boolean, default: false},
@@ -142,7 +140,7 @@ watch(() => props.collapsed, (newValue) => {
 }
 
 .app-panel-title {
-  @apply flex space-x-1 items-center p-1 px-2 text-sm font-semibold;
+  @apply flex space-x-1 items-center  px-2 text-sm font-semibold;
 }
 
 .app-panel-buttons {

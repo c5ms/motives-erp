@@ -1,13 +1,13 @@
 package com.motiveschina.erp.application.service.manager;
 
-import com.motiveschina.erp.application.service.support.FactoryMaterialRemainItemRebuilder;
+import com.motiveschina.erp.application.service.support.ProductionStockOrderItemRebuilder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
-import com.motiveschina.erp.domain.production.material.FactoryMaterialRemain;
-import com.motiveschina.erp.domain.production.material.FactoryMaterialRemainRepository;
+import com.motiveschina.erp.domain.production.material.ProductionStockOrder;
+import com.motiveschina.erp.domain.production.material.ProductionStockOrderRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.domain.production.request.ProductionRequest;
@@ -41,8 +41,8 @@ public class ProductionManager {
     private final ProductionReportRepository productionReportRepository;
     private final BulkOrderRepository bulkOrderRepository;
     private final FactoryRepository factoryRepository;
-    private final FactoryMaterialRemainRepository factoryMaterialRemainRepository;
-    private final FactoryMaterialRemainItemRebuilder factoryMaterialRemainItemRebuilder;
+    private final ProductionStockOrderRepository productionStockOrderRepository;
+    private final ProductionStockOrderItemRebuilder productionStockOrderItemRebuilder;
 
     /**
      * 为大货订单生产生产计划
@@ -198,7 +198,7 @@ public class ProductionManager {
      * 按客户+工厂+款号分组，相同客户+工厂+款号的出运明细合并到一个核料单；
      * 核料排产以出运明细为主，每条出运明细对应一条核料排产（含出运数量），理论消耗按出运数量计算。
      */
-    public List<FactoryMaterialRemain> generateMaterialRemains(BulkShipment shipment) {
+    public List<ProductionStockOrder> generateMaterialRemains(BulkShipment shipment) {
         var customer = shipment.getCustomer();
         if (customer == null || customer.getId() == null) {
             return List.of();
@@ -215,7 +215,7 @@ public class ProductionManager {
                 Collectors.toList()
             ));
 
-        List<FactoryMaterialRemain> createdRemains = new ArrayList<>();
+        List<ProductionStockOrder> createdOrders = new ArrayList<>();
         List<ProductionSchedule> updateSchedules = new ArrayList<>();
 
         for (var entry : groupedItems.entrySet()) {
@@ -227,7 +227,7 @@ public class ProductionManager {
             var factory = factoryRepository.require(firstItem.getFactory().getId());
             var styleNo = firstItem.getBulkOrder().getStyleNo();
 
-            var remain = FactoryMaterialRemain.create(factory, customer, styleNo);
+            var remain = ProductionStockOrder.create(factory, customer, styleNo);
             remain.withBulkShipmentId(shipment.getId());
 
             var scheduleIds = items.stream()
@@ -253,15 +253,15 @@ public class ProductionManager {
                 }
             }
 
-            remain = factoryMaterialRemainRepository.save(remain);
-            factoryMaterialRemainItemRebuilder.rebuildItems(remain);
-            remain = factoryMaterialRemainRepository.save(remain);
-            createdRemains.add(remain);
+            remain = productionStockOrderRepository.save(remain);
+            productionStockOrderItemRebuilder.rebuildItems(remain);
+            remain = productionStockOrderRepository.save(remain);
+            createdOrders.add(remain);
         }
 
         if (!updateSchedules.isEmpty()) {
             productionScheduleRepository.saveAll(updateSchedules);
         }
-        return createdRemains;
+        return createdOrders;
     }
 }

@@ -1,23 +1,21 @@
 package com.motiveschina.erp.application.service.support;
 
-import com.aliyun.dingtalkoauth2_1_0.models.*;
 import com.aliyun.dingtalkstorage_2_0.Client;
 import com.aliyun.dingtalkstorage_2_0.models.*;
 import com.aliyun.tea.TeaException;
 import com.aliyun.teaopenapi.models.Config;
 import com.aliyun.teautil.Common;
 import com.aliyun.teautil.models.RuntimeOptions;
-import com.dingtalk.api.request.*;
-import com.dingtalk.api.response.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+
 import java.io.FileInputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.util.*;
+import java.util.Map;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -31,6 +29,7 @@ public class DingUploadClient {
 
     /**
      * 上传文件(使用OSS的header加签方式上传文件)
+     *
      * @param unionId
      * @param filePath
      * @return
@@ -46,7 +45,7 @@ public class DingUploadClient {
         // 从接口返回信息中拿到headers
         Map<String, String> headers = response.getHeaderSignatureInfo().getHeaders();
         URL url = new URL(resourceUrl);
-        HttpURLConnection connection = (HttpURLConnection)url.openConnection();
+        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
         if (headers != null) {
             for (Map.Entry<String, String> entry : headers.entrySet()) {
                 connection.setRequestProperty(entry.getKey(), entry.getValue());
@@ -60,18 +59,18 @@ public class DingUploadClient {
         connection.connect();
         OutputStream out = connection.getOutputStream();
         InputStream is = new FileInputStream(filePath);
-        byte[] b =new byte[1024];
+        byte[] b = new byte[1024];
         int temp;
-        while ((temp=is.read(b))!=-1){
-            out.write(b,0,temp);
+        while ((temp = is.read(b)) != -1) {
+            out.write(b, 0, temp);
         }
         out.flush();
         out.close();
         int responseCode = connection.getResponseCode();
         connection.disconnect();
         if (responseCode == 200) {
-             log.info("上传成功");
-            return uploadFileToDingTalk(unionId,response.getUploadKey(),fileName);
+            log.info("上传成功");
+            return uploadFileToDingTalk(unionId, response.getUploadKey(), fileName);
         } else {
             log.info("上传失败");
         }
@@ -80,10 +79,11 @@ public class DingUploadClient {
 
     /**
      * 获取钉钉文件上传信息
+     *
      * @param unionId
      * @return
      */
-    public GetFileUploadInfoResponseBody getUploadInfo(String unionId)  {
+    public GetFileUploadInfoResponseBody getUploadInfo(String unionId) {
         try {
             Client client = createClient();
             GetFileUploadInfoHeaders getFileUploadInfoHeaders = new GetFileUploadInfoHeaders();
@@ -117,21 +117,22 @@ public class DingUploadClient {
 
     /**
      * 提交文件
+     *
      * @param unionId
      * @param uploadKey
      * @param fileName
      * @return
      */
     public CommitFileResponseBody uploadFileToDingTalk(String unionId, String uploadKey, String fileName) {
-     try {
-        Client client = createClient();
-        CommitFileHeaders commitFileHeaders = new CommitFileHeaders();
-        commitFileHeaders.xAcsDingtalkAccessToken = dingClient.getAccessToken();
-          CommitFileRequest commitFileRequest = new CommitFileRequest()
-              .setUnionId(unionId)
-              .setUploadKey(uploadKey)
-              .setName(fileName);
-           CommitFileResponse response = client.commitFileWithOptions(parentDentryUuid, commitFileRequest, commitFileHeaders, new RuntimeOptions());
+        try {
+            Client client = createClient();
+            CommitFileHeaders commitFileHeaders = new CommitFileHeaders();
+            commitFileHeaders.xAcsDingtalkAccessToken = dingClient.getAccessToken();
+            CommitFileRequest commitFileRequest = new CommitFileRequest()
+                .setUnionId(unionId)
+                .setUploadKey(uploadKey)
+                .setName(fileName);
+            CommitFileResponse response = client.commitFileWithOptions(parentDentryUuid, commitFileRequest, commitFileHeaders, new RuntimeOptions());
             return response.getBody();
         } catch (TeaException err) {
             if (!Common.empty(err.code) && !Common.empty(err.message)) {
@@ -145,27 +146,28 @@ public class DingUploadClient {
                 log.error(err.code, err.message);
             }
         }
-        return  null;
+        return null;
     }
 
     /**
      * 搜索文件
+     *
      * @param operatorId
      * @param keyword
      */
-    public SearchDentriesResponseBody searchFile(String operatorId , String keyword)  {
-    try {
-        operatorId = "JXksPmtt8oI0vGPkYyphtAiEiE";
-        keyword = "信息中心测试";
-        Client client = createClient();
-        SearchDentriesHeaders searchDentriesHeaders = new SearchDentriesHeaders();
-        searchDentriesHeaders.xAcsDingtalkAccessToken = dingClient.getAccessToken();
-          SearchDentriesRequest searchDentriesRequest = new SearchDentriesRequest()
-            .setOperatorId(operatorId)
-            .setKeyword(keyword);
+    public SearchDentriesResponseBody searchFile(String operatorId, String keyword) {
+        try {
+            operatorId = "JXksPmtt8oI0vGPkYyphtAiEiE";
+            keyword = "信息中心测试";
+            Client client = createClient();
+            SearchDentriesHeaders searchDentriesHeaders = new SearchDentriesHeaders();
+            searchDentriesHeaders.xAcsDingtalkAccessToken = dingClient.getAccessToken();
+            SearchDentriesRequest searchDentriesRequest = new SearchDentriesRequest()
+                .setOperatorId(operatorId)
+                .setKeyword(keyword);
 
-       SearchDentriesResponse response = client.searchDentriesWithOptions(searchDentriesRequest, searchDentriesHeaders, new RuntimeOptions());
-        return response.getBody();
+            SearchDentriesResponse response = client.searchDentriesWithOptions(searchDentriesRequest, searchDentriesHeaders, new RuntimeOptions());
+            return response.getBody();
         } catch (TeaException err) {
             if (!Common.empty(err.code) && !Common.empty(err.message)) {
                 // err 中含有 code 和 message 属性，可帮助开发定位问题
@@ -178,7 +180,7 @@ public class DingUploadClient {
                 log.error(err.code, err.message);
             }
         }
-       return null;
+        return null;
     }
 
     public Client createClient() throws Exception {

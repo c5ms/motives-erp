@@ -20,7 +20,7 @@ public class DingJob {
     private final ApprovalManager approvalManager;
 
 
-   // @Scheduled(fixedRate = 1000*60*5)
+    // @Scheduled(fixedRate = 1000*60*5)
     public void refreshApproval() {
         log.info("开始刷新钉钉审批");
         try {

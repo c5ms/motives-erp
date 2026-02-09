@@ -32,7 +32,7 @@ public class ProductionScheduleController {
     @Operation(summary = "分页查询")
     @GetMapping("productionSchedule.query")
     public PageResult<ProductionScheduleDto> query(@ParameterObject ProductionScheduleQuery query,
-                                                    @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+                                                   @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = productionScheduleService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements())
             .map(productionScheduleConverter::toDto);
@@ -72,7 +72,7 @@ public class ProductionScheduleController {
     @PostMapping("productionSchedule.updateScheduleProductionInfo")
     @Transactional(rollbackFor = Exception.class)
     public ProductionScheduleDto updateScheduleProductionInfo(@Parameter(description = "排产记录ID") @RequestParam Long id,
-                                                               @Valid @RequestBody UpdateScheduleProductionInfoCommand command) {
+                                                              @Valid @RequestBody UpdateScheduleProductionInfoCommand command) {
         var schedule = productionScheduleService.updateScheduleProductionInfo(id, command);
         return productionScheduleConverter.toDto(schedule);
     }

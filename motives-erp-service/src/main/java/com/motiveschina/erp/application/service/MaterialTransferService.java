@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.model.dto.MaterialTransferDto;
 import com.motiveschina.erp.application.model.query.MaterialTransferQuery;
 import com.motiveschina.erp.application.service.manager.InventoryManager;
 import com.motiveschina.erp.application.service.manager.MaterialManager;
+import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.inventory.InventoryRepository;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.material.transfer.MaterialTransfer;
@@ -68,6 +69,7 @@ public class MaterialTransferService {
             .setTransferQty(dto.getTransferQty())
             .setInventoryId(dto.getInventoryId())
             .setOriginalFactory(inventory.getLocation().getFactory());
+        transfer.setReceivedQty(transfer.getEffectiveQty());
 
         if (null != dto.getReceiveFactoryId()) {
             var factory = factoryRepository.require(dto.getReceiveFactoryId());

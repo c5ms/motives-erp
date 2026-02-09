@@ -46,7 +46,6 @@ public class InventoryCtx {
     private Long transferOrderId;
 
 
-
     // --------------------------- 上面是来源，下面是目的 ------------------
 
     //目的类型

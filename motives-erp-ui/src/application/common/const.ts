@@ -58,10 +58,11 @@ export const SystemPages = {
   material_transfer_mgr:        'material.transfer.manager',
   purchase_contract_mgr:       'purchase.contract.manager',
   material_receipt_mgr:         'material.receipt.manager',
-  factory_material_remainder_mgr:     'factory.material-remainder.manager',
+  production_stock_order_mgr:         'production.stock-order.manager',
 
   // 物流管理
-  shipment_order_mgr:          'shipment.order.manager',
+  delivery_order_mgr:          'delivery.order.manager',
+  delivery_request_mgr:        'delivery.request.manager',
   delivery_plan_mgr:           'delivery.plan.manager',
 
   // 物料库存
@@ -90,6 +91,12 @@ export const SystemPages = {
   // 经营分析
   shipping_insurance_mgr:       'shipping.insurance.manager',
   business_analysis:            'business.analysis.query',
+  order_tracking_overview:      'order.tracking.overview',
+  procurement_overview:         'procurement.overview',
+  production_overview:          'production.overview',
+  shipment_overview:            'shipment.overview',
+  cost_overview:                'cost.overview',
+  material_search_center:       'material.search.center',
   business_report:              'business.report',
 
   // 单据审批

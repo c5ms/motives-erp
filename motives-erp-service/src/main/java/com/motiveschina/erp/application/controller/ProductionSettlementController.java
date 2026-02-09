@@ -6,8 +6,8 @@ import com.motiveschina.erp.application.model.command.SettlementOrderCommand;
 import com.motiveschina.erp.application.model.command.SettlementOrderFeeDetailsCommand;
 import com.motiveschina.erp.application.model.command.SettlementOrderItemsCommand;
 import com.motiveschina.erp.application.model.dto.*;
-import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.query.ProductionSettlementQuery;
+import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.service.ProductionSettlementService;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
@@ -19,11 +19,7 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Collections;
 import java.util.List;
@@ -78,7 +74,7 @@ public class ProductionSettlementController {
     @Operation(summary = "删除结算单")
     @PostMapping("productionSettlement.deleteOrder")
     public void deleteOrder(@Parameter(description = "结算需求ID") @RequestParam Long settlementId,
-                           @Parameter(description = "结算单ID") @RequestParam Long orderId) {
+                            @Parameter(description = "结算单ID") @RequestParam Long orderId) {
         productionSettlementService.deleteOrder(settlementId, orderId);
     }
 
@@ -126,8 +122,8 @@ public class ProductionSettlementController {
     @Operation(summary = "删除结算单扣补款明细")
     @PostMapping("productionSettlement.deleteOrderFeeDetails")
     public void deleteOrderFeeDetails(@Parameter(description = "结算需求ID") @RequestParam Long settlementId,
-                                     @Parameter(description = "结算单ID") @RequestParam Long settlementOrderId,
-                                     @RequestBody List<Long> detailIds) {
+                                      @Parameter(description = "结算单ID") @RequestParam Long settlementOrderId,
+                                      @RequestBody List<Long> detailIds) {
         productionSettlementService.deleteOrderFeeDetails(settlementId, settlementOrderId, detailIds);
     }
 

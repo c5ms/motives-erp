@@ -36,7 +36,7 @@ public class MaterialRequestItem {
     @JoinColumn(name = "supplier_id")
     private Supplier supplier;
 
-    @Column(name = "demand_qty",  precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    @Column(name = "demand_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal demandQty = BigDecimal.ZERO;
 
     @Column(name = "material_consumption")
@@ -96,7 +96,7 @@ public class MaterialRequestItem {
 
     @Getter
     @EqualsAndHashCode(of = "value")
-    public static class GroupKey{
+    public static class GroupKey {
         private final Long materialId;
 
         private final String value;

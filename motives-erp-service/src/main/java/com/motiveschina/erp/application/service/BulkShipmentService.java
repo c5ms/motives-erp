@@ -13,8 +13,8 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.domain.bulk.shipment.*;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
-import com.motiveschina.erp.domain.production.material.FactoryMaterialRemain;
-import com.motiveschina.erp.domain.production.material.FactoryMaterialRemainRepository;
+import com.motiveschina.erp.domain.production.material.ProductionStockOrder;
+import com.motiveschina.erp.domain.production.material.ProductionStockOrderRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.shared.no.NoType;
@@ -27,12 +27,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -44,7 +39,7 @@ public class BulkShipmentService {
     private final FactoryRepository factoryRepository;
     private final BulkOrderRepository bulkOrderRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
-    private final FactoryMaterialRemainRepository factoryMaterialRemainRepository;
+    private final ProductionStockOrderRepository productionStockOrderRepository;
     private final BulkManager bulkManager;
     private final ProductionManager productionManager;
 
@@ -259,7 +254,7 @@ public class BulkShipmentService {
                 continue;
             }
             AssertionUtils.must(schedule.getCustomer() != null && shipment.getCustomer() != null
-                    && Objects.equals(schedule.getCustomer().getId(), shipment.getCustomer().getId()),
+                                && Objects.equals(schedule.getCustomer().getId(), shipment.getCustomer().getId()),
                 "排产客户不匹配，不可添加");
             AssertionUtils.must(schedule.getBulkOrderId() != null, "排产未关联大货订单，不可添加");
             var order = bulkOrderRepository.require(schedule.getBulkOrderId());
@@ -349,14 +344,14 @@ public class BulkShipmentService {
      * 按客户+工厂+款号分组，相同客户+工厂+款号的出运明细合并为一个核料单；核料排产以出运明细为主，理论消耗按出运数量计算。
      */
     @Transactional(rollbackFor = Exception.class)
-    public List<FactoryMaterialRemain> createMaterialRemains(Long shipmentId) {
+    public List<ProductionStockOrder> createMaterialRemains(Long shipmentId) {
         var shipment = bulkShipmentRepository.require(shipmentId);
         AssertionUtils.must(shipment.getMaterialRemainStatus() == BulkShipmentMaterialRemainStatus.PENDING,
             "出运单已创建核料单，不可重复创建");
-        List<FactoryMaterialRemain> createdRemains = productionManager.generateMaterialRemains(shipment);
+        List<ProductionStockOrder> createdOrders = productionManager.generateMaterialRemains(shipment);
         shipment.setMaterialRemainStatus(BulkShipmentMaterialRemainStatus.PROCESSING);
         bulkShipmentRepository.save(shipment);
-        return createdRemains;
+        return createdOrders;
     }
 
 }

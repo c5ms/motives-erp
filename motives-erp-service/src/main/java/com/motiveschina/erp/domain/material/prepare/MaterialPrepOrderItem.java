@@ -27,7 +27,7 @@ public class MaterialPrepOrderItem extends AbstractDomainRoot {
      * 物料类型
      */
     @Enumerated(EnumType.STRING)
-    @Column(name = "category",  length = 20)
+    @Column(name = "category", length = 20)
     private MaterialCategory category;
 
     /**
@@ -47,7 +47,7 @@ public class MaterialPrepOrderItem extends AbstractDomainRoot {
     /**
      * 数量
      */
-    @Column(name = "quantity",  precision = 18, scale = 8)
+    @Column(name = "quantity", precision = 18, scale = 8)
     private java.math.BigDecimal quantity;
 
     /**

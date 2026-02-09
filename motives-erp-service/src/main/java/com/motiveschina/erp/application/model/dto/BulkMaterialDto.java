@@ -1,10 +1,10 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialAcquireType;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialProgress;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialStatus;
-import com.motiveschina.erp.application.model.vo.MaterialVo;
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

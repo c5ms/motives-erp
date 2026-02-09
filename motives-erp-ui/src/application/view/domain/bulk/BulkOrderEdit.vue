@@ -43,7 +43,7 @@
                 <el-date-picker v-model="bulkOrderDetail.data.orderDate" clearable format="YYYY-MM-DD" placeholder="选择日期" type="date" value-format="YYYY-MM-DD"/>
               </el-form-item>
               <el-form-item :rules="[{required: true, message: '客户单号必填'}]" label="客户单号" prop="customerOrderNo">
-                <div class="flex gap-2">
+                <div class="grid grid-cols-2 gap-1 w-full">
                   <el-input v-model.trim="bulkOrderDetail.data.customerOrderNo" clearable maxlength="50" style="flex: 1"/>
                   <el-input v-model.trim="bulkOrderDetail.data.customerOrderItemNo" clearable maxlength="50" placeholder="子单号" style="flex: 1"/>
                 </div>

@@ -37,18 +37,23 @@ import MaterialPreparationMgr from "@/application/view/manager/MaterialPrepOrder
 import ProductionSettlementMgr from "@/application/view/manager/ProductionSettlementMgr.vue";
 import ShippingSettlementMgr from "@/application/view/manager/ShippingSettlementMgr.vue";
 import PurchaseApprovalMgr from "@/application/view/manager/PurchaseApprovalMgr.vue";
-import FactoryMaterialRemainderMgr from "@/application/view/manager/FactoryMaterialRemainderMgr.vue";
+import ProductionStockOrderMgr from "@/application/view/manager/ProductionStockOrderMgr.vue";
 import BulkShipmentMgr from "@/application/view/manager/BulkShipmentMgr.vue";
-import ShipmentOrderMgr from "@/application/view/manager/ShipmentOrderMgr.vue";
+import DeliveryOrderMgr from "@/application/view/manager/DeliveryOrderMgr.vue";
+import DeliveryRequestMgr from "@/application/view/manager/DeliveryRequestMgr.vue";
 import MaterialReceiptMgr from "@/application/view/manager/MaterialReceiptMgr.vue";
-import MaterialSearch from "@/application/view/manager/MaterialSearch.vue";
 import MaterialTypeMgr from "@/application/view/manager/MaterialTypeMgr.vue";
 import MaterialSampleOrderMgr from "@/application/view/manager/MaterialSampleOrderMgr.vue";
 import MaterialDevOrderMgr from "@/application/view/manager/MaterialDevOrderMgr.vue";
 import MaterialRegisterOrderMgr from "@/application/view/manager/MaterialRegisterOrderMgr.vue";
 import MaterialPriceMgr from "@/application/view/manager/MaterialPriceMgr.vue";
 import TechnicManualMgr from "@/application/view/manager/TechnicManualMgr.vue";
-import BulkBomEdit from "@/application/view/domain/bulk/BulkBomEdit.vue";
+import OrderTrackingOverview from "@/application/view/analysis/OrderTrackingOverview.vue";
+import ProcurementOverview from "@/application/view/analysis/ProcurementOverview.vue";
+import ProductionOverview from "@/application/view/analysis/ProductionOverview.vue";
+import ShipmentOverview from "@/application/view/analysis/ShipmentOverview.vue";
+import CostOverview from "@/application/view/analysis/CostOverview.vue";
+import MaterialSearchCenter from "@/application/view/analysis/MaterialSearchCenter.vue";
 import InventoryTransferOrderMgr from "@/application/view/manager/InventoryTransferOrderMgr.vue";
 
 
@@ -68,7 +73,7 @@ export default createApplication({
         {label: "客户", name: SystemPages.customer_mgr, path: "/CustomerMgr", component: CustomerMgr},
         {label: "供应商", name: SystemPages.supplier_mgr, path: "/SupplierMgr", component: SupplierMgr},
         {label: "加工厂", name: SystemPages.factory_mgr, path: "/FactoryMgr", component: FactoryMgr},
-        {label: "物流公司", name: SystemPages.logistics_company_mgr, path: "/LogisticsCompanyMgr", component: LogisticsCompanyMgr},
+        {label: "货代公司", name: SystemPages.logistics_company_mgr, path: "/LogisticsCompanyMgr", component: LogisticsCompanyMgr},
         {label: "三方公司", name: SystemPages.third_party_company_mgr, path: "/ThirdCompanyMgr", component: ThirdCompanyMgr},
         {label: "公司抬头", name: SystemPages.company_profile_mgr, path: "/CompanyProfileMgr", component: CompanyProfileMgr},
         {label: "条款", name: SystemPages.clause_mgr, path: "/ClauseMgr", component: ClauseMgr},
@@ -110,7 +115,7 @@ export default createApplication({
         {label: "生产跟踪", name: SystemPages.production_schedule_mgr, path: "/ProductionScheduleMgr", component: ProductionScheduleMgr},
         {label: "生产日报", name: SystemPages.production_report, path: "/ProductionReportMgr", component: ProductionReportMgr},
         {label: "加工合同", name: SystemPages.production_contract_mgr, path: "/ProductionContractMgr", component: ProductionContractMgr},
-        {label: "生产核料", name: SystemPages.factory_material_remainder_mgr, path: "/FactoryMaterialRemainderMgr", component: FactoryMaterialRemainderMgr},
+        {label: "生产核料", name: SystemPages.production_stock_order_mgr, path: "/ProductionStockOrderMgr", component: ProductionStockOrderMgr},
       ]
     },
     {
@@ -128,7 +133,8 @@ export default createApplication({
       label: "物流",
       icon: markRaw(Truck),
       children: [
-        {label: "出运委托", name: SystemPages.shipment_order_mgr, path: "/ShipmentOrderMgr", component: ShipmentOrderMgr},
+        {label: "出运受理", name: SystemPages.delivery_request_mgr, path: "/DeliveryRequestMgr", component: DeliveryRequestMgr},
+        {label: "物流跟踪", name: SystemPages.delivery_order_mgr, path: "/DeliveryOrderMgr", component: DeliveryOrderMgr},
         {label: "出运计划", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", component: Todo, isDeveloping: true},
       ]
     },
@@ -171,7 +177,6 @@ export default createApplication({
       icon: markRaw(ChartLine),
       children: [
         {label: "出运险管理", name: SystemPages.shipping_insurance_mgr, path: "/ShippingInsurance", component: Todo, isDeveloping: true},
-        {label: "经营分析", name: SystemPages.business_analysis, path: "/BusinessAnalysis", component: Analysis},
         {label: "经营报表", name: SystemPages.business_report, path: "/BusinessReport", component: Todo, isDeveloping: true},
       ]
     },
@@ -188,7 +193,13 @@ export default createApplication({
       label: "实验功能",
       icon: markRaw(Label),
       children: [
-        {label: "物料查询", name: "MaterialSearch", path: "/materialSearch", component: MaterialSearch},
+        {label: "经营分析", name: SystemPages.business_analysis, path: "/BusinessAnalysis", component: Analysis},
+        {label: "在手跟单一览", name: SystemPages.order_tracking_overview, path: "/OrderTrackingOverview", component: OrderTrackingOverview},
+        {label: "在手采购一览", name: SystemPages.procurement_overview, path: "/ProcurementOverview", component: ProcurementOverview},
+        {label: "在手生产一览", name: SystemPages.production_overview, path: "/ProductionOverview", component: ProductionOverview},
+        {label: "在手出运一览", name: SystemPages.shipment_overview, path: "/ShipmentOverview", component: ShipmentOverview},
+        {label: "费用情况一览", name: SystemPages.cost_overview, path: "/CostOverview", component: CostOverview},
+        {label: "物料档案查询", name: SystemPages.material_search_center, path: "/MaterialSearchCenter", component: MaterialSearchCenter},
       ]
     },
 

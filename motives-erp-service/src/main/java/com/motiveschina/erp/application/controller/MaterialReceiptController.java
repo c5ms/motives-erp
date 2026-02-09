@@ -1,10 +1,10 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.converter.MaterialReceiptConverter;
 import com.motiveschina.erp.application.converter.MaterialPurchaseConverter;
+import com.motiveschina.erp.application.converter.MaterialReceiptConverter;
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseDto;
 import com.motiveschina.erp.application.model.dto.MaterialReceiptDto;
 import com.motiveschina.erp.application.model.dto.MaterialReceiptItemDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseDto;
 import com.motiveschina.erp.application.model.query.MaterialReceiptQuery;
 import com.motiveschina.erp.application.service.MaterialReceiptService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -54,7 +54,7 @@ public class MaterialReceiptController {
     @Operation(summary = "分页查询")
     @GetMapping("materialReceipt.query")
     public PageResult<MaterialReceiptDto> query(@ParameterObject MaterialReceiptQuery query,
-                                                 @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+                                                @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = materialReceiptService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements())
             .map(materialReceiptConverter::toDto);
@@ -88,7 +88,7 @@ public class MaterialReceiptController {
     @Operation(summary = "批量更新收料单条目")
     @PostMapping("materialReceipt.updateItems")
     public MaterialReceiptDto updateItems(@Parameter(description = "收料单ID") @RequestParam Long receiptId,
-                                         @Valid @RequestBody List<MaterialReceiptItemDto> itemDtos) {
+                                          @Valid @RequestBody List<MaterialReceiptItemDto> itemDtos) {
         var receipt = materialReceiptService.updateItems(receiptId, itemDtos);
         return materialReceiptConverter.toDto(receipt);
     }

@@ -36,7 +36,7 @@ public class BulkShipmentItem extends AbstractDomainRoot {
     /**
      * 客户走货船期
      */
-    @Column (name = "customer_ship_date")
+    @Column(name = "customer_ship_date")
     private LocalDate customerShipDate;
 
     /**
@@ -55,21 +55,21 @@ public class BulkShipmentItem extends AbstractDomainRoot {
     /**
      * 走货数量
      */
-    @Column (name = "quantity")
+    @Column(name = "quantity")
     private Integer quantity;
 
 
     /**
      * 毛重
      */
-    @Column (name = "gross_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    @Column(name = "gross_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal grossWeight;
 
 
     /**
      * 净重
      */
-    @Column (name = "net_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    @Column(name = "net_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal netWeight;
 
     /**
@@ -81,7 +81,7 @@ public class BulkShipmentItem extends AbstractDomainRoot {
     /**
      * 备注
      */
-    @Column (name = "remark", length = 100)
+    @Column(name = "remark", length = 100)
     private String remark;
 
 }

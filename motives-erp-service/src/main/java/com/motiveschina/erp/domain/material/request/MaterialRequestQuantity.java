@@ -16,16 +16,16 @@ import java.math.BigDecimal;
 @EqualsAndHashCode
 public class MaterialRequestQuantity {
 
-    @Column(name = "demand_qty",  precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    @Column(name = "demand_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal demandQty = BigDecimal.ZERO;
 
-    @Column(name = "purchase_qty",  precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    @Column(name = "purchase_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal purchaseQty = BigDecimal.ZERO;
 
-    @Column(name = "transfer_qty",  precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    @Column(name = "transfer_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal transferQty = BigDecimal.ZERO;
 
-    @Column(name = "pending_qty",  precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    @Column(name = "pending_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal pendingQty = BigDecimal.ZERO;
 
     public static MaterialRequestQuantity empty() {
@@ -47,7 +47,7 @@ public class MaterialRequestQuantity {
      * @param newPurchaseQty 新的采购总量（不是增量）
      * @return 新的值对象，包含重新计算的待获取量
      */
-    public MaterialRequestQuantity withPurchaseQty(BigDecimal newPurchaseQty , BigDecimal newTransferQty) {
+    public MaterialRequestQuantity withPurchaseQty(BigDecimal newPurchaseQty, BigDecimal newTransferQty) {
         if (newPurchaseQty == null || newPurchaseQty.compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException("采购量不能为负数");
         }

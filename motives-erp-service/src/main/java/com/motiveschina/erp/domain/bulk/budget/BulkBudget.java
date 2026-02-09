@@ -1,9 +1,9 @@
 package com.motiveschina.erp.domain.bulk.budget;
 
-import com.motiveschina.erp.domain.shared.model.IsCompleted;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.model.IsCompleted;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -100,22 +100,22 @@ public class BulkBudget extends AbstractDomainRoot {
     }
 
     public void tidy() {
-            var fabricFee = BigDecimal.ZERO;
-            var accessoryFee = BigDecimal.ZERO;
+        var fabricFee = BigDecimal.ZERO;
+        var accessoryFee = BigDecimal.ZERO;
 
-            for (BulkBudgetMaterial material : this.getMaterials()) {
-                if (material.getAmountExcludingTax() == null) {
-                    continue;
-                }
-                if (material.getCategory() == MaterialCategory.FABRIC) {
-                    fabricFee = fabricFee.add(material.getAmountExcludingTax());
-                } else if (material.getCategory() == MaterialCategory.ACCESSORY) {
-                    accessoryFee = accessoryFee.add(material.getAmountExcludingTax());
-                }
+        for (BulkBudgetMaterial material : this.getMaterials()) {
+            if (material.getAmountExcludingTax() == null) {
+                continue;
             }
+            if (material.getCategory() == MaterialCategory.FABRIC) {
+                fabricFee = fabricFee.add(material.getAmountExcludingTax());
+            } else if (material.getCategory() == MaterialCategory.ACCESSORY) {
+                accessoryFee = accessoryFee.add(material.getAmountExcludingTax());
+            }
+        }
 
-            this.setFabricFee(fabricFee);
-            this.setAccessoryFee(accessoryFee);
+        this.setFabricFee(fabricFee);
+        this.setAccessoryFee(accessoryFee);
 
 
         for (var item : items) {
@@ -131,6 +131,7 @@ public class BulkBudget extends AbstractDomainRoot {
             .filter(m -> m.hasTheSameId(materialId))
             .findFirst();
     }
+
     public Optional<BulkBudgetItem> findItem(Long orderId) {
         return items.stream()
             .filter(m -> m.getBulkOrder().hasTheSameId(orderId))

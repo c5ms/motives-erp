@@ -102,7 +102,7 @@
           <el-button v-if="permissions.canEditItems()" :icon="Add" type="primary" @click="openAddSchedules()">添加排产</el-button>
         </template>
 
-        <el-table :data="editableItems.filter(item => !item.isDeleted)" border empty-text="暂无出运明细" row-key="item.id" show-overflow-tooltip @row-dblclick="handleRowDblClick">
+        <el-table height="400px" :data="editableItems.filter(item => !item.isDeleted)" border empty-text="暂无出运明细" row-key="item.id" show-overflow-tooltip @row-dblclick="handleRowDblClick">
           <el-table-column label="排产ID" prop="item.productionScheduleId" width="90"/>
           <el-table-column label="订单编号" width="140">
             <template #default="{row}">
@@ -154,7 +154,7 @@
           </el-table-column>
           <el-table-column label="出运数量" width="100" align="right">
             <template #default="{row}">
-              <el-input-number v-if="row.isEditing" v-model="row.item.quantity" :controls="false" :min="0" :precision="0"  @change="markChanged(row)"/>
+              <el-input-number v-if="row.isEditing" v-model="row.item.quantity" :controls="false" :min="0" :precision="0" @change="markChanged(row)"/>
               <span v-else>{{ row.item.quantity != null ? utils.formatter.number(row.item.quantity) : '-' }}</span>
             </template>
           </el-table-column>
@@ -173,13 +173,13 @@
 
           <el-table-column label="毛重" width="110" align="right">
             <template #default="{row}">
-              <el-input-number v-if="row.isEditing" v-model="row.item.grossWeight" :controls="false" :min="0" :precision="3"  @change="markChanged(row)"/>
+              <el-input-number v-if="row.isEditing" v-model="row.item.grossWeight" :controls="false" :min="0" :precision="3" @change="markChanged(row)"/>
               <span v-else>{{ row.item.grossWeight != null ? utils.formatter.number(row.item.grossWeight, {digits: 3}) : '-' }}</span>
             </template>
           </el-table-column>
           <el-table-column label="净重" width="110" align="right">
             <template #default="{row}">
-              <el-input-number v-if="row.isEditing" v-model="row.item.netWeight" :controls="false" :min="0" :precision="3"  @change="markChanged(row)"/>
+              <el-input-number v-if="row.isEditing" v-model="row.item.netWeight" :controls="false" :min="0" :precision="3" @change="markChanged(row)"/>
               <span v-else>{{ row.item.netWeight != null ? utils.formatter.number(row.item.netWeight, {digits: 3}) : '-' }}</span>
             </template>
           </el-table-column>
@@ -262,11 +262,10 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, ref, watch} from "vue";
+import {computed, ref, useTemplateRef, watch} from "vue";
 import {get} from "@vueuse/core";
 import {Add, Back, Check, Close, Delete, Edit, FileText, Notes, Refresh, TableFile} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
-import {useTemplateRef} from "vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
@@ -460,8 +459,8 @@ const handleCreateMaterialRemains = async () => {
   try {
     await notifier.messageConfirm('确认为该出运单创建生产核料单吗？将按照工厂+款号分组创建核料单。');
     isCreatingMaterialRemain.value = true;
-    const remains = await bulkShipmentApi.createMaterialRemains(shipmentDetail.data.id);
-    notifier.messageSuccess(`已成功创建 ${remains.length} 个核料单`);
+    const orders = await bulkShipmentApi.createMaterialRemains(shipmentDetail.data.id);
+    notifier.messageSuccess(`已成功创建 ${orders.length} 个核料单`);
     // 重新加载出运单数据以更新核料状态
     await loadShipment();
     emits('saved');
@@ -608,9 +607,11 @@ loadShipment();
 .compact-form :deep(.el-form-item) {
   margin-bottom: 14px;
 }
+
 .compact-form :deep(.el-form-item__label) {
   padding-right: 8px;
 }
+
 .compact-form :deep(.el-divider__text) {
   font-weight: 600;
   color: #409eff;

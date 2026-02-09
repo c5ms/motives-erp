@@ -33,7 +33,7 @@ public class MaterialRequestDto {
     private SupplierVo supplier;
 
     @Schema(description = "需求数量")
-    private MaterialRequestQuantity quantity ;
+    private MaterialRequestQuantity quantity;
 
     @Schema(description = "需求数量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal demandQty;

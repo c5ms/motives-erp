@@ -6,7 +6,7 @@ import type BulkShipmentItemDto from "@/application/model/dto/BulkShipmentItemDt
 import type PageQuery from "@/framework/model/PageQuery.ts";
 import type PageResult from "@/framework/model/PageResult.ts";
 import type ProductionScheduleDto from "@/application/model/dto/ProductionScheduleDto.ts";
-import type FactoryMaterialRemainDto from "@/application/model/dto/FactoryMaterialRemainDto.ts";
+import type ProductionStockOrderDto from "@/application/model/dto/ProductionStockOrderDto.ts";
 
 const bulkShipmentApi = {
   create(command: BulkShipmentCreateCommand) {
@@ -54,7 +54,7 @@ const bulkShipmentApi = {
   },
 
   createMaterialRemains(shipmentId: number) {
-    return http.post<FactoryMaterialRemainDto[]>(`bulkShipment.createMaterialRemains?shipmentId=${shipmentId}`);
+    return http.post<ProductionStockOrderDto[]>(`bulkShipment.createMaterialRemains?shipmentId=${shipmentId}`);
   },
 };
 

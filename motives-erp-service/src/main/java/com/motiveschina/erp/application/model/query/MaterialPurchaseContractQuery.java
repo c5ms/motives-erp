@@ -2,9 +2,9 @@ package com.motiveschina.erp.application.model.query;
 
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.material.MaterialSource;
-import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractSettlementStatus;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractStatus;
+import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

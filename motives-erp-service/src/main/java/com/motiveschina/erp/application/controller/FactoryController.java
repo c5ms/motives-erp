@@ -72,7 +72,7 @@ public class FactoryController {
     @Operation(summary = "分页查询")
     @GetMapping("factory.query")
     public PageResult<FactoryDto> query(@ParameterObject FactoryQuery query,
-                                       @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+                                        @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = factoryService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements()).map(factoryConverter::toDto);
     }

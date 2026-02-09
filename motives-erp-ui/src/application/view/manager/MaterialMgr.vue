@@ -3,7 +3,7 @@
 
     <app-grid-view :grid="materialGrid" pagination query-form-label-width="5em" show-query-form @query="queryMaterial">
       <template #form>
-        <app-grid-params-field  label="分类">
+        <app-grid-param  label="分类">
           <el-cascader v-model="materialGridParams.query.type"
                        :options="materialTypeCascaderOptions"
                        :props="{ value: 'code', label: 'name', children: 'children', checkStrictly: false,emitPath:false }"
@@ -11,26 +11,26 @@
                        clearable
                        filterable
                        placeholder="请选择物料分类"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="状态">
+        </app-grid-param>
+        <app-grid-param label="状态">
           <app-dict-select v-model="materialGridParams.query.status" :dictionary="SysDictionary.MaterialStatus" placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="供应商品号">
+        </app-grid-param>
+        <app-grid-param label="供应商品号">
           <el-input v-model="materialGridParams.query.supplierArticle" clearable>
             <template #prepend>包含</template>
           </el-input>
-        </app-grid-params-field>
-        <app-grid-params-field label="我司品号">
+        </app-grid-param>
+        <app-grid-param label="我司品号">
           <el-input v-model="materialGridParams.query.internalArticle" clearable>
             <template #prepend>包含</template>
           </el-input>
-        </app-grid-params-field>
-        <app-grid-params-field label="供应商">
+        </app-grid-param>
+        <app-grid-param label="供应商">
           <supplier-select-v2 v-model="materialGridParams.query.supplierId" clearable/>
-        </app-grid-params-field>
-        <app-grid-params-field label="客户">
+        </app-grid-param>
+        <app-grid-param label="客户">
           <customer-select-v2 v-model="materialGridParams.query.customerId" clearable/>
-        </app-grid-params-field>
+        </app-grid-param>
       </template>
 
       <template #title>
@@ -132,10 +132,10 @@
               <span>{{ materialEditor.data.invoiceNameEn || '-' }}</span>
             </el-descriptions-item>
             <el-descriptions-item label="采购单位">
-              <span>{{ bizDictionary.MaterialUnit.findLabel(materialEditor.data.purchaseUnit) || materialEditor.data.purchaseUnit || '-' }}</span>
+              <span>{{ bizDictionary.MaterialUnit.findLabel(materialEditor.data.purchaseUnit!) || materialEditor.data.purchaseUnit || '-' }}</span>
             </el-descriptions-item>
             <el-descriptions-item label="使用单位">
-              <span>{{ bizDictionary.MaterialUnit.findLabel(materialEditor.data.baseUnit) || materialEditor.data.baseUnit || '-' }}</span>
+              <span>{{ bizDictionary.MaterialUnit.findLabel(materialEditor.data.baseUnit!) || materialEditor.data.baseUnit || '-' }}</span>
             </el-descriptions-item>
             <el-descriptions-item label="采购币种">
               <app-dict-render :dictionary="bizDictionary.Currency" :value="materialEditor.data.purchaseCurrency"/>
@@ -326,7 +326,7 @@ import {Add, CheckOne, CloseOne, Copy, Delete, Save, Search, Undo} from "@icon-p
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
@@ -347,11 +347,9 @@ import materialTypeApi from "@/application/api/materialTypeApi.ts";
 import type MaterialTypeDto from "@/application/model/dto/MaterialTypeDto";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
-import AppFieldSet from "@/framework/component/AppFieldSet.vue";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import Utils from "@/framework/util/Utils.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-
 
 const materialForm = useTemplateRef<FormInstance>("materialForm");
 const materialEditor = useDataEditor<MaterialDto>();

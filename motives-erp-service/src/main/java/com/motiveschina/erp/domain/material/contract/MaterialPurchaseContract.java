@@ -231,11 +231,11 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
 
     public boolean isMatch(MaterialPurchase purchase) {
         return this.supplier.hasTheSameId(purchase.getSupplier())
-            && this.customer.hasTheSameId(purchase.getCustomer())
-            && this.purpose == purchase.getPurpose()
-            && Strings.CS.equals(this.currency, purchase.getCurrency())
-            && this.materialCategory == purchase.getMaterial().getCategory()
-            && this.materialSource == purchase.getMaterial().getSource();
+               && this.customer.hasTheSameId(purchase.getCustomer())
+               && this.purpose == purchase.getPurpose()
+               && Strings.CS.equals(this.currency, purchase.getCurrency())
+               && this.materialCategory == purchase.getMaterial().getCategory()
+               && this.materialSource == purchase.getMaterial().getSource();
     }
 
     public void addItems(List<MaterialPurchase> purchases) {

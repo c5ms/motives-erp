@@ -18,7 +18,10 @@ import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.SecurityContextRepository;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequiredArgsConstructor
@@ -31,7 +34,7 @@ public class AuthController {
     private final DingUserConvertor dingUserConvertor;
 
     @GetMapping("auth.getDingLoginSetting")
-    public DIngLoginSettingDto getDingLoginSetting( @RequestParam("redirect") String redirect) {
+    public DIngLoginSettingDto getDingLoginSetting(@RequestParam("redirect") String redirect) {
         var dto = new DIngLoginSettingDto();
         var id = IdUtil.fastUUID();
         dto.setId(id);

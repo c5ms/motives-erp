@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.financial.SettlementBizType;
 import com.motiveschina.erp.domain.financial.SettlementStatus;

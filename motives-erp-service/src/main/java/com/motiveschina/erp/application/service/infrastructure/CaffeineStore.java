@@ -1,19 +1,27 @@
 package com.motiveschina.erp.application.service.infrastructure;
+
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+
 import java.util.concurrent.TimeUnit;
 
 @Component
 @RequiredArgsConstructor
 public class CaffeineStore {
 // ======================== 公共默认配置 (就是你指定的配置，统一维护) ========================
-    /** 写入后过期时间：10秒 */
+    /**
+     * 写入后过期时间：10秒
+     */
     private static final long DEFAULT_EXPIRE_SECONDS = 10;
-    /** 缓存最大容量 */
+    /**
+     * 缓存最大容量
+     */
     private static final int DEFAULT_MAX_SIZE = 100;
-    /** 缓存初始化容量 */
+    /**
+     * 缓存初始化容量
+     */
     private static final int DEFAULT_INIT_CAPACITY = 10;
 
     // 构建你指定的默认公共配置

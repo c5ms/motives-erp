@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleContractStatus;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleMaterialRemainStatus;
 import io.swagger.v3.oas.annotations.media.Schema;

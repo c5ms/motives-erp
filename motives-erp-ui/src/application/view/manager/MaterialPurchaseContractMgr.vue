@@ -3,33 +3,33 @@
     <app-grid-view :grid="contractGrid" pagination query-form-label-width="5em" show-query-form @query="queryContract">
 
       <template #form>
-        <app-grid-params-field label="供应商">
+        <app-grid-param label="供应商">
           <supplier-select-v2 v-model="contractGridParams.query.supplierId" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="客户">
+        </app-grid-param>
+        <app-grid-param label="客户">
           <customer-select-v2 v-model="contractGridParams.query.customerId" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="物料大类">
+        </app-grid-param>
+        <app-grid-param label="物料大类">
           <app-dict-select v-model="contractGridParams.query.materialCategory" :dictionary="SysDictionary.MaterialCategory" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="物料类型">
+        </app-grid-param>
+        <app-grid-param label="物料类型">
           <app-dict-select v-model="contractGridParams.query.materialSource" :dictionary="SysDictionary.MaterialSource" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="采购原因">
+        </app-grid-param>
+        <app-grid-param label="采购原因">
           <app-dict-select v-model="contractGridParams.query.purpose" :dictionary="SysDictionary.MaterialRequestPurpose" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="往来账户">
+        </app-grid-param>
+        <app-grid-param label="往来账户">
           <company-profile-select v-model="contractGridParams.query.companyProfileId" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="合同状态">
+        </app-grid-param>
+        <app-grid-param label="合同状态">
           <app-dict-select v-model="contractGridParams.query.status" :dictionary="SysDictionary.MaterialPurchaseContractStatus" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="结算状态">
+        </app-grid-param>
+        <app-grid-param label="结算状态">
           <app-dict-select v-model="contractGridParams.query.settlementStatus" :dictionary="SysDictionary.MaterialPurchaseContractSettlementStatus" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="合同编号">
+        </app-grid-param>
+        <app-grid-param label="合同编号">
           <el-input v-model.trim="contractGridParams.query.no" clearable placeholder="请输入合同编号"/>
-        </app-grid-params-field>
+        </app-grid-param>
       </template>
 
       <template #title>
@@ -117,7 +117,7 @@ import type {MaterialPurchaseContractQuery} from '@/application/model/query/Mate
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";

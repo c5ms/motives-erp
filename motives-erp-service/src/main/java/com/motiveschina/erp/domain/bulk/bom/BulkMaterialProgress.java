@@ -10,13 +10,21 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum BulkMaterialProgress implements DomainEnum {
-    /** 待采购 */
+    /**
+     * 待采购
+     */
     PENDING(false),
-    /** 采购中 */
+    /**
+     * 采购中
+     */
     ONGOING(true),
-    /** 已完成 */
+    /**
+     * 已完成
+     */
     COMPLETED(true),
-    /** 不采购 */
+    /**
+     * 不采购
+     */
     EXEMPT(false);
 
     private final boolean purchased;

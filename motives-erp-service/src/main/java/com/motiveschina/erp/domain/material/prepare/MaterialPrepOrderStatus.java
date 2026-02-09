@@ -4,8 +4,12 @@ import com.motiveschina.erp.framework.core.DomainEnum;
 
 
 public enum MaterialPrepOrderStatus implements DomainEnum {
-    /** 草稿 */
+    /**
+     * 草稿
+     */
     DRAFT,
-    /** 已生效 */
+    /**
+     * 已生效
+     */
     EFFECTIVE;
 }

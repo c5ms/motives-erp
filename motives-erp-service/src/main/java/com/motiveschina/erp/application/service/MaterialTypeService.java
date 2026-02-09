@@ -33,10 +33,10 @@ public class MaterialTypeService {
         if (materialType.getParentId() != null) {
             var parent = materialTypeRepository.require(materialType.getParentId());
             materialType.setCode(parent.getCode() + "-" + materialType.getId());
-            materialType.setPath(parent.getPath()+"/"+materialType.getName());
+            materialType.setPath(parent.getPath() + "/" + materialType.getName());
         } else {
             materialType.setCode(dto.getCategory().getCode() + "-" + materialType.getId());
-            materialType.setPath(dto.getCategory().getLabel()+"/"+materialType.getName());
+            materialType.setPath(dto.getCategory().getLabel() + "/" + materialType.getName());
         }
 
         materialTypeRepository.save(materialType);

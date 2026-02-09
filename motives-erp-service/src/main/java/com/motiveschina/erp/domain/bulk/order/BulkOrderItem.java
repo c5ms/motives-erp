@@ -27,64 +27,64 @@ public class BulkOrderItem extends AbstractDomainRoot {
     private BulkOrder bulkOrder;
 
     /**
-     *  产品类型
+     * 产品类型
      */
     @Enumerated(EnumType.STRING)
-    @Column(name = "type",  length = 20)
+    @Column(name = "type", length = 20)
     private BulkOrderItemType type;
 
     /**
      * 尺码
      */
-    @Column (name = "size",  length = 50)
+    @Column(name = "size", length = 50)
     private String size;
 
     /**
      * 总数量
      */
-    @Column (name = "total_quantity")
+    @Column(name = "total_quantity")
     private Integer totalQuantity;
 
     /**
      * 订单数量
      */
-    @Column (name = "original_quantity")
+    @Column(name = "original_quantity")
     private Integer originalQuantity;
 
     /**
      * 加裁数量（存在负值）
      */
-    @Column (name = "cuttingQuantity")
+    @Column(name = "cuttingQuantity")
     private Integer cuttingQuantity;
 
     /**
      * 加裁率
      */
-    @Column (name = "cutting_rate")
+    @Column(name = "cutting_rate")
     private BigDecimal cuttingRate = BigDecimal.ZERO;
 
     /**
      * 样品类型名称
      */
-    @Column (name = "name", length = 50)
+    @Column(name = "name", length = 50)
     private String name;
 
     /**
      * 是否收费
      */
-    @Column (name = "is_charge")
+    @Column(name = "is_charge")
     private Boolean isCharge = true;
 
     /**
      * 交付时间
      */
-    @Column (name = "delivery_time", length = 50)
+    @Column(name = "delivery_time", length = 50)
     private LocalDate deliveryTime;
 
     /**
      * 备注
      */
-    @Column (name = "remark", length = 100)
+    @Column(name = "remark", length = 100)
     private String remark;
 
     public void calculateQuantityAndRate() {

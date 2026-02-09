@@ -3,15 +3,15 @@
     <app-grid-view :grid="purchaseSettlementGrid" pagination query-form-label-width="5em" show-query-form @query="queryPurchaseSettlement">
 
       <template #form>
-        <app-grid-params-field label="采购合同号">
+        <app-grid-param label="采购合同号">
           <el-input v-model="purchaseSettlementGridParams.query.purchaseContractNo" clearable placeholder="请输入采购合同号"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="类型">
+        </app-grid-param>
+        <app-grid-param label="类型">
           <app-dict-select v-model="purchaseSettlementGridParams.query.type" :dictionary="SysDictionary.PurchaseSettlementBizType" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="状态">
+        </app-grid-param>
+        <app-grid-param label="状态">
           <app-dict-select v-model="purchaseSettlementGridParams.query.status" :dictionary="SysDictionary.SettlementStatus" clearable placeholder="全部"/>
-        </app-grid-params-field>
+        </app-grid-param>
       </template>
 
       <template #buttons>
@@ -77,7 +77,7 @@ import {useRouter} from "vue-router";
 import {Back, CheckOne, Search, Undo} from "@icon-park/vue-next";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";

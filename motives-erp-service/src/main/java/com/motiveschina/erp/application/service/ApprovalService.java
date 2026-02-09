@@ -10,14 +10,7 @@ import com.motiveschina.erp.application.model.query.DingApprovalQuery;
 import com.motiveschina.erp.application.service.manager.ApprovalManager;
 import com.motiveschina.erp.application.service.support.DingClient;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.approval.DingApproval;
-import com.motiveschina.erp.domain.approval.DingApprovalField;
-import com.motiveschina.erp.domain.approval.DingApprovalFilter;
-import com.motiveschina.erp.domain.approval.DingApprovalOperation;
-import com.motiveschina.erp.domain.approval.DingApprovalOperationType;
-import com.motiveschina.erp.domain.approval.DingApprovalTabType;
-import com.motiveschina.erp.domain.approval.DingApprovalTask;
-import com.motiveschina.erp.domain.approval.DingApprovalRepository;
+import com.motiveschina.erp.domain.approval.*;
 import com.motiveschina.erp.domain.common.user.DingDeptRepository;
 import com.motiveschina.erp.domain.common.user.DingUser;
 import com.motiveschina.erp.domain.common.user.DingUserRepository;
@@ -31,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.reflect.Method;
+
 import java.sql.Timestamp;
 import java.util.*;
 
@@ -64,13 +58,13 @@ public class ApprovalService {
             DingApprovalTabType tabType = query.getTabType();
             if (DingApprovalTabType.ALL == tabType) {
                 filterBuilder.allExecutedUserIds(currentUserId);
-            }else if (DingApprovalTabType.PENDING == tabType) {
+            } else if (DingApprovalTabType.PENDING == tabType) {
                 filterBuilder.waitExecutorUserIds(currentUserId);
-            }else if (DingApprovalTabType.PROCESSED == tabType) {
+            } else if (DingApprovalTabType.PROCESSED == tabType) {
                 filterBuilder.executedUserIds(currentUserId);
             } else if (DingApprovalTabType.MY_INITIATED == tabType) {
                 filterBuilder.originatorUserId(currentUserId);
-            }else if (DingApprovalTabType.CC_TO_ME == tabType) {
+            } else if (DingApprovalTabType.CC_TO_ME == tabType) {
                 filterBuilder.ccUserId(currentUserId);
             }
         }

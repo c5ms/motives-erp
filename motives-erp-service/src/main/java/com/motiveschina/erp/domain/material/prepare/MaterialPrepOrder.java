@@ -30,22 +30,22 @@ public class MaterialPrepOrder extends AbstractDomainRoot {
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
-    @Column(name = "style_no",  length = 50)
+    @Column(name = "style_no", length = 50)
     private String styleNo;
 
     @Column(name = "season", length = 50)
     private String season;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "category",  length = 20)
+    @Column(name = "category", length = 20)
     private MaterialCategory category;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "status",  length = 20)
+    @Column(name = "status", length = 20)
     private MaterialPrepOrderStatus status = MaterialPrepOrderStatus.DRAFT;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "purpose",  length = 20)
+    @Column(name = "purpose", length = 20)
     private MaterialPrepOrderPurpose purpose;
 
     @Column(name = "remark", length = 500)

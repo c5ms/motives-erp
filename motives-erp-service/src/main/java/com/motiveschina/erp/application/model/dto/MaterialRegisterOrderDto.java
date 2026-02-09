@@ -30,7 +30,7 @@ public class MaterialRegisterOrderDto {
     private Long id;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @Schema(description = "版本号",accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "版本号", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
 
     @Schema(description = "登记单号", accessMode = Schema.AccessMode.READ_ONLY)
@@ -39,7 +39,7 @@ public class MaterialRegisterOrderDto {
     @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialRegisterOrderStatus status;
 
-    @Schema(description = "物料类型",accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "物料类型", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialCategory category;
 
     @NotNull(message = "物料分类不能为空")

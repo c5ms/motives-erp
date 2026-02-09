@@ -3,7 +3,7 @@
     <div class="p-2 size-full h-[680px] ">
       <app-grid-view :grid="materialGrid" pagination query-form-label-width="5em" show-query-form @query="queryMaterial">
         <template #form>
-          <app-grid-params-field class="w-[40em]" label="物料类型">
+          <app-grid-param class="w-[40em]" label="物料类型">
             <el-cascader v-model="materialGridParams.query.type"
                          :options="materialTypeCascaderOptions"
                          :props="{ value: 'code', label: 'name', children: 'children', checkStrictly: false,emitPath:false }"
@@ -11,14 +11,14 @@
                          clearable
                          filterable
                          placeholder="请选择物料分类"/>
-          </app-grid-params-field>
+          </app-grid-param>
           <br>
-          <app-grid-params-field label="搜索">
+          <app-grid-param label="搜索">
             <el-input v-model="materialGridParams.query.keyword" clearable placeholder="搜索品号、我司品号" @input="handleKeywordInput"/>
-          </app-grid-params-field>
-          <app-grid-params-field label="供应商">
+          </app-grid-param>
+          <app-grid-param label="供应商">
             <supplier-select-v2 v-model="materialGridParams.query.supplierId" :disabled="!!props.supplierId" clearable/>
-          </app-grid-params-field>
+          </app-grid-param>
         </template>
 
         <template #buttons>
@@ -66,7 +66,7 @@ import {onMounted, ref, watch} from "vue";
 import {Search, Undo} from "@icon-park/vue-next";
 import {useDebounceFn} from "@vueuse/core";
 import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import useDataGrid from "@/framework/util/useDataGrid.ts";

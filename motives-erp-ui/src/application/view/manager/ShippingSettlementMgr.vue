@@ -3,12 +3,12 @@
     <app-grid-view :grid="shippingSettlementGrid" pagination query-form-label-width="5em" show-query-form @query="queryShippingSettlement">
 
       <template #form>
-        <app-grid-params-field label="出运单号">
+        <app-grid-param label="出运单号">
           <el-input v-model="shippingSettlementGridParams.query.deliveryNo" clearable placeholder="请输入出运单号"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="状态">
+        </app-grid-param>
+        <app-grid-param label="状态">
           <app-dict-select v-model="shippingSettlementGridParams.query.status" :dictionary="SysDictionary.SettlementStatus" clearable placeholder="全部"/>
-        </app-grid-params-field>
+        </app-grid-param>
       </template>
 
       <template #buttons>

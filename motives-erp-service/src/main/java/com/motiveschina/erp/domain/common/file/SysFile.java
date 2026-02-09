@@ -24,18 +24,18 @@ import java.nio.file.Paths;
 @Schema(description = "系统文件")
 @Table(name = "sys_file")
 public class SysFile extends AbstractDomainRoot {
-    public  static ErrorCode DIRECTORY_IS_BLANK= SimpleErrorCode.of("DIRECTORY_IS_BLANK","文件存储目录不能为空");
+    public static ErrorCode DIRECTORY_IS_BLANK = SimpleErrorCode.of("DIRECTORY_IS_BLANK", "文件存储目录不能为空");
 
     @Schema(description = "文件名")
-    @Column(name = "name",  length = 500)
+    @Column(name = "name", length = 500)
     private String name;
 
     @Schema(description = "文件大小")
-    @Column(name = "size",  precision = 3)
+    @Column(name = "size", precision = 3)
     private Long size;
 
     @Schema(description = "扩展名")
-    @Column(name = "extension",  length = 50)
+    @Column(name = "extension", length = 50)
     private String extension;
 
     @Schema(description = "文件根路径")
@@ -55,7 +55,7 @@ public class SysFile extends AbstractDomainRoot {
     private String type;
 
     @Schema(description = "存储路径")
-    @Column(name = "store_path",  length = 1024)
+    @Column(name = "store_path", length = 1024)
     private String storePath;
 
     @Schema(description = "文件哈希值（MD5）")

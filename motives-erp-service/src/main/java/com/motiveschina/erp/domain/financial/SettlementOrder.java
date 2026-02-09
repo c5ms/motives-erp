@@ -14,6 +14,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 import org.apache.commons.collections4.CollectionUtils;
+
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
@@ -103,7 +104,6 @@ public class SettlementOrder extends AbstractDomainRoot {
     private List<SettlementOrderItem> items = Lists.newArrayList();
 
 
-
     public void submit() {
         AssertionUtils.must(this.status == SettlementOrderStatus.UNSETTLED, INVALID_STATUS);
         AssertionUtils.must(this.settlement != null && this.settlement.getStatus() != SettlementStatus.COMPLETED, SETTLEMENT_COMPLETED);
@@ -180,13 +180,13 @@ public class SettlementOrder extends AbstractDomainRoot {
     }
 
 
-    public void createItem(Long bulkOrderId,Long itemId) {
+    public void createItem(Long bulkOrderId, Long itemId) {
         var item = new SettlementOrderItem();
         item.setSettlementOrder(this);
-        if(this.settlement.getType() == SettlementBizType.FABRIC_SETTLEMENT
-            || this.settlement.getType() == SettlementBizType.ACCESSORY_SETTLEMENT){
+        if (this.settlement.getType() == SettlementBizType.FABRIC_SETTLEMENT
+            || this.settlement.getType() == SettlementBizType.ACCESSORY_SETTLEMENT) {
             item.setPurchaseItemId(itemId);
-        }  else if (this.settlement.getType() == SettlementBizType.PRODUCTION_SETTLEMENT) {
+        } else if (this.settlement.getType() == SettlementBizType.PRODUCTION_SETTLEMENT) {
             item.setProductionItemId(itemId);
         } else if (this.settlement.getType() == SettlementBizType.SHIPPING_SETTLEMENT) {
             item.setDeliveryItemId(itemId);

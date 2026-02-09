@@ -3,24 +3,24 @@
     <app-grid-view :grid="inventoryGrid" pagination query-form-label-width="5em" show-query-form @query="queryInventory">
 
       <template #form>
-        <app-grid-params-field label="库存状态">
+        <app-grid-param label="库存状态">
           <app-dict-select v-model="inventoryGridParams.query.status" :dictionary="SysDictionary.InventoryStatus" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="库存来源">
+        </app-grid-param>
+        <app-grid-param label="库存来源">
           <app-dict-select v-model="inventoryGridParams.query.source" :dictionary="SysDictionary.InventorySource" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="供应商">
+        </app-grid-param>
+        <app-grid-param label="供应商">
           <supplier-select-v2 v-model="inventoryGridParams.query.supplierId" placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="工厂">
+        </app-grid-param>
+        <app-grid-param label="工厂">
           <factory-select-v2 v-model="inventoryGridParams.query.factoryId" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="是否锁定">
+        </app-grid-param>
+        <app-grid-param label="是否锁定">
           <el-select v-model="inventoryGridParams.query.locked" clearable placeholder="全部">
             <el-option :value="true" label="是"/>
             <el-option :value="false" label="否"/>
           </el-select>
-        </app-grid-params-field>
+        </app-grid-param>
       </template>
 
       <template #title>
@@ -115,7 +115,7 @@ import {Search, Undo, Warehousing} from "@icon-park/vue-next";
 import Notifier from "@/framework/util/Notifier.ts";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import inventoryApi from "@/application/api/inventoryApi.ts";

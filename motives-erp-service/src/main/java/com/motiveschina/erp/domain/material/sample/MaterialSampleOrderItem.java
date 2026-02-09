@@ -110,9 +110,9 @@ public class MaterialSampleOrderItem extends AbstractDomainRoot {
             this.sampleFee = sampleUnitPrice.multiply(applyQty).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         }
         var sample = Objects.firstNonNull(sampleFee, BigDecimal.ZERO);
-        var pilot =  Objects.firstNonNull(pilotRunFee, BigDecimal.ZERO);
-        var plate =  Objects.firstNonNull(plateFee, BigDecimal.ZERO);
-        var other =  Objects.firstNonNull(otherFee, BigDecimal.ZERO);
+        var pilot = Objects.firstNonNull(pilotRunFee, BigDecimal.ZERO);
+        var plate = Objects.firstNonNull(plateFee, BigDecimal.ZERO);
+        var other = Objects.firstNonNull(otherFee, BigDecimal.ZERO);
         this.sampleFeeTotal = sample.add(pilot).add(plate).add(other).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         var saved = Objects.firstNonNull(savedAmount, BigDecimal.ZERO);
         this.sampleFeeApplyAmount = this.sampleFeeTotal.subtract(saved).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);

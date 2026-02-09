@@ -2,15 +2,15 @@
   <app-page v-show="!id">
     <app-grid-view :grid="grid" pagination query-form-label-width="4em" show-query-form @query="queryList">
       <template #form>
-        <app-grid-params-field label="客户">
+        <app-grid-param label="客户">
           <customer-select-v2 v-model="gridQuery.query.customerId" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="款号">
+        </app-grid-param>
+        <app-grid-param label="款号">
           <el-input v-model.trim="gridQuery.query.styleNo" clearable placeholder="请输入款号"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="状态">
+        </app-grid-param>
+        <app-grid-param label="状态">
           <app-dict-select v-model="gridQuery.query.status" :dictionary="SysDictionary.MaterialPreparationStatus" clearable placeholder="全部"/>
-        </app-grid-params-field>
+        </app-grid-param>
       </template>
 
       <template #title>
@@ -82,7 +82,7 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";

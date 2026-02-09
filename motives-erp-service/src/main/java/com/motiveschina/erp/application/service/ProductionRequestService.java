@@ -23,7 +23,7 @@ public class ProductionRequestService {
 
     @Transactional(readOnly = true)
     public Page<ProductionRequest> query(ProductionRequestQuery query, Pageable pageable) {
-      var spec=  Specifications.query(ProductionRequest.class)
+        var spec = Specifications.query(ProductionRequest.class)
             .and(Objects.nonNull(query.getBulkOrderId()), (root, qr, builder) -> builder.equal(root.get(ProductionRequest.Fields.bulkOrderId), query.getBulkOrderId()))
             .and(Objects.nonNull(query.getCustomerId()), (root, qr, builder) -> builder.equal(root.get(ProductionRequest.Fields.customer).get("id"), query.getCustomerId()))
             .and(StringUtils.isNotBlank(query.getStyleNo()), (root, qr, builder) -> builder.like(root.get(ProductionRequest.Fields.styleNo), "%" + query.getStyleNo() + "%"))

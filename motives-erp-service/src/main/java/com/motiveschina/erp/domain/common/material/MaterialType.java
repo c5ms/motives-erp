@@ -13,26 +13,20 @@ import lombok.experimental.FieldNameConstants;
 @FieldNameConstants
 public class MaterialType extends AbstractDomainRoot {
 
+    @Column(name = "path", length = 500)
+    public String path;
     @Column(name = "parent_id")
     private Long parentId;
-
     @Enumerated(EnumType.STRING)
-    @Column(name = "category",  length = 20)
+    @Column(name = "category", length = 20)
     private MaterialCategory category;
-
-    @Column(name = "name",  length = 200)
+    @Column(name = "name", length = 200)
     private String name;
-
     @Enumerated(EnumType.STRING)
     @Column(name = "nature", length = 20)
     private MaterialNature nature;
-
     @Column(name = "description", length = 500)
     private String description;
-
     @Column(name = "code", length = 500)
     private String code;
-
-    @Column(name = "path", length = 500)
-    public String path;
 }

@@ -2,7 +2,6 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.domain.common.partner.PartnerStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;

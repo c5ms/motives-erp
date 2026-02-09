@@ -22,6 +22,6 @@ public interface Authenticator {
      * @return 认证后的概要信息
      * @throws AccessDeniedException -
      */
-    Subject authenticate(Principal principal) ;
+    Subject authenticate(Principal principal);
 
 }

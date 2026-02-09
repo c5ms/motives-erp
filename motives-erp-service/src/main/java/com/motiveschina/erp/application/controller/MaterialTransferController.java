@@ -47,7 +47,7 @@ public class MaterialTransferController {
     @PostMapping("materialTransfer.saveTransfer")
     @Transactional(rollbackFor = Exception.class)
     public MaterialTransferDto saveTransfer(@Parameter(description = "物料需求ID") @RequestParam Long planId,
-                                           @Valid @RequestBody MaterialTransferDto dto) {
+                                            @Valid @RequestBody MaterialTransferDto dto) {
         var transfer = materialTransferService.saveTransfer(planId, dto);
         return materialTransferConverter.toDto(transfer);
     }

@@ -2,19 +2,19 @@
   <app-page>
     <app-grid-view :grid="logisticsCompanyGrid" pagination query-form-label-width="5em" show-query-form @query="queryLogisticsCompany">
       <template #form>
-        <app-grid-params-field label="公司名称">
+        <app-grid-param label="公司名称">
           <el-input v-model="logisticsCompanyGridParams.query.name" clearable>
             <template #prepend>包含</template>
           </el-input>
-        </app-grid-params-field>
-        <app-grid-params-field label="公司简称">
+        </app-grid-param>
+        <app-grid-param label="公司简称">
           <el-input v-model="logisticsCompanyGridParams.query.shortName" clearable>
             <template #prepend>包含</template>
           </el-input>
-        </app-grid-params-field>
-        <app-grid-params-field label="状态">
+        </app-grid-param>
+        <app-grid-param label="状态">
           <app-dict-select v-model="logisticsCompanyGridParams.query.status" :dictionary="SysDictionary.PartnerStatus" placeholder="全部"/>
-        </app-grid-params-field>
+        </app-grid-param>
       </template>
       <template #title>
         <el-button :icon="Add" type="primary" @click="handleCreateLogisticsCompany()">新建</el-button>
@@ -168,7 +168,7 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import XEUtils from "xe-utils/ctor";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";

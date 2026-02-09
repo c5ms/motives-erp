@@ -51,7 +51,7 @@ public class MaterialPriceController {
     @Operation(summary = "分页查询")
     @GetMapping("materialPrice.query")
     public PageResult<MaterialPriceDto> query(@ParameterObject MaterialPriceQuery query,
-                                               @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+                                              @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = materialPriceService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements())
             .map(materialPriceConverter::toDto);

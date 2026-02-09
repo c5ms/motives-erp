@@ -32,7 +32,7 @@ public class BulkBomGroup extends AbstractDomainRoot {
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
-    @Column(name = "style_no",  length = 50)
+    @Column(name = "style_no", length = 50)
     private String styleNo;
 
     @Type(value = JsonType.class)

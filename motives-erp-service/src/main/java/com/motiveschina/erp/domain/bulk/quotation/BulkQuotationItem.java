@@ -55,15 +55,14 @@ public class BulkQuotationItem extends AbstractDomainRoot {
     private String remark;// 备注
 
     // 计算GP
-    public void calculateGp (){
-        if (this.unitPrice != null && this.unitCost != null && this.unitPrice.compareTo(BigDecimal.ZERO) > 0){
+    public void calculateGp() {
+        if (this.unitPrice != null && this.unitCost != null && this.unitPrice.compareTo(BigDecimal.ZERO) > 0) {
             var subtract = this.unitPrice.subtract(this.unitCost);
-            this.gp = subtract.divide(this.unitPrice, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP ).multiply(BigDecimal.valueOf(100));
-        }else{
+            this.gp = subtract.divide(this.unitPrice, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(100));
+        } else {
             this.gp = BigDecimal.ZERO;
         }
     }
-
 
 
 }

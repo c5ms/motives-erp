@@ -13,9 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.data.web.SortDefault;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -72,7 +70,7 @@ public class MaterialController {
     @Operation(summary = "分页查询")
     @GetMapping("material.query")
     public PageResult<MaterialDto> query(@ParameterObject MaterialQuery query,
-                                         @ParameterObject @PageableDefault(sort = { "id"}, direction = Sort.Direction.DESC) Pageable pageable) {
+                                         @ParameterObject @PageableDefault(sort = {"id"}, direction = Sort.Direction.DESC) Pageable pageable) {
         var result = materialService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements()).map(materialConverter::toDto);
     }

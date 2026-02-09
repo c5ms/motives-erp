@@ -9,14 +9,14 @@
         @query="queryInventories"
       >
         <template #form>
-          <app-grid-params-field label="物料品名">
+          <app-grid-param label="物料品名">
             <el-input
               v-model="inventoryGridParams.query.materialName"
               clearable
               placeholder="按物料名称筛选"
               @keyup.enter="queryInventories(true)"
             />
-          </app-grid-params-field>
+          </app-grid-param>
         </template>
 
         <template #buttons>
@@ -92,7 +92,7 @@ import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";

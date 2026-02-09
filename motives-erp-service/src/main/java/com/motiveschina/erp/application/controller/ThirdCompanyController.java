@@ -69,7 +69,7 @@ public class ThirdCompanyController {
     @Operation(summary = "分页查询")
     @GetMapping("thirdCompany.query")
     public PageResult<ThirdCompanyDto> query(@ParameterObject ThirdCompanyQuery query,
-                                                  @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+                                             @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = thirdCompanyService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements()).map(thirdCompanyConverter::toDto);
     }

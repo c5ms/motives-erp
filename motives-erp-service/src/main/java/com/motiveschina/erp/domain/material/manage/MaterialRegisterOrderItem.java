@@ -7,7 +7,6 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.Strings;
 
 import java.math.BigDecimal;
 
@@ -46,11 +45,13 @@ public class MaterialRegisterOrderItem extends AbstractDomainRoot {
     @Column(name = "material_id")
     private Long materialId;
 
-    /** 规格、颜色、单价均填写时视为生效 */
+    /**
+     * 规格、颜色、单价均填写时视为生效
+     */
     public boolean isEffective() {
         return StringUtils.isNotBlank(specification)
-            &&  StringUtils.isNotBlank(color)
-            && price != null;
+               && StringUtils.isNotBlank(color)
+               && price != null;
     }
 
 }

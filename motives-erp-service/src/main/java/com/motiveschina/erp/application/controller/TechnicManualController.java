@@ -2,7 +2,6 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.BulkOrderConverter;
 import com.motiveschina.erp.application.converter.TechnicManualConverter;
-import com.motiveschina.erp.application.model.command.TechnicManualDescriptionCommand;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.dto.TechnicManualDto;
 import com.motiveschina.erp.application.model.query.TechnicManualQuery;
@@ -83,7 +82,7 @@ public class TechnicManualController {
     @Operation(summary = "移除订单")
     @PostMapping("technicManual.removeOrders")
     public TechnicManualDto removeOrders(@Parameter(description = "工艺书ID") @RequestParam Long technicManualId,
-                                          @RequestBody List<Long> orderIds) {
+                                         @RequestBody List<Long> orderIds) {
         var technicManual = technicManualService.removeOrders(technicManualId, orderIds);
         return technicManualConverter.toDto(technicManual);
     }

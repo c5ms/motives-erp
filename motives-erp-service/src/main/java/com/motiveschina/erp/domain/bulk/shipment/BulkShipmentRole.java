@@ -16,7 +16,7 @@ public enum BulkShipmentRole implements DomainEnum {
      */
     FACTORY,
     /**
-     *  客户
+     * 客户
      */
     CUSTOMER,
     /**

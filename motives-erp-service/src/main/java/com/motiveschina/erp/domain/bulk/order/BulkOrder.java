@@ -1,8 +1,8 @@
 package com.motiveschina.erp.domain.bulk.order;
 
+import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationItem;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Factory;
-import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationItem;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.IsCompleted;
 import com.motiveschina.erp.domain.shared.no.No;
@@ -35,7 +35,7 @@ import java.util.Optional;
     @NamedAttributeNode("customer")
 })
 public class BulkOrder extends AbstractDomainRoot {
-    public static final String GRAPH_WITH_DETAILS="BulkOrder.withDetails";
+    public static final String GRAPH_WITH_DETAILS = "BulkOrder.withDetails";
 
     public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "订单状态无效");
     public static final ErrorCode ORDER_SUBMIT_ERROR_QUOTE_UNBOUND = SimpleErrorCode.of("ORDER_SUBMIT_ERROR_QUOTE_UNBOUND", "订单需要绑定报价才能提交");
@@ -56,7 +56,7 @@ public class BulkOrder extends AbstractDomainRoot {
     /**
      * 款号
      */
-    @Column(name = "style_no",  length = 50)
+    @Column(name = "style_no", length = 50)
     private String styleNo;
 
     /**
@@ -68,7 +68,7 @@ public class BulkOrder extends AbstractDomainRoot {
     /**
      * 客户单号
      */
-    @Column(name = "customer_order_no",  length = 50)
+    @Column(name = "customer_order_no", length = 50)
     private String customerOrderNo;
 
     /**
@@ -142,7 +142,7 @@ public class BulkOrder extends AbstractDomainRoot {
      * 报价状态
      */
     @Enumerated(EnumType.STRING)
-    @Column(name = "quotation_status",  length = 20)
+    @Column(name = "quotation_status", length = 20)
     private IsCompleted quotationStatus = IsCompleted.PENDING;
 
 
@@ -169,7 +169,7 @@ public class BulkOrder extends AbstractDomainRoot {
      * 预算状态
      */
     @Enumerated(EnumType.STRING)
-    @Column(name = "budget_status",  length = 20)
+    @Column(name = "budget_status", length = 20)
     private IsCompleted budgetStatus = IsCompleted.PENDING;
 
     /**
@@ -193,7 +193,7 @@ public class BulkOrder extends AbstractDomainRoot {
     /**
      * 币种 (人民币、美元等)
      */
-    @Column(name = "currency",  length = 20)
+    @Column(name = "currency", length = 20)
     private String currency;
 
     /**
@@ -262,16 +262,15 @@ public class BulkOrder extends AbstractDomainRoot {
      * 订单状态
      */
     @Enumerated(EnumType.STRING)
-    @Column(name = "status",  length = 20)
+    @Column(name = "status", length = 20)
     private BulkOrderStatus status = BulkOrderStatus.DRAFT;
-
 
 
     /**
      * 排产状态
      */
     @Enumerated(EnumType.STRING)
-    @Column(name = "schedule_status",  length = 20)
+    @Column(name = "schedule_status", length = 20)
     private IsCompleted scheduleStatus = IsCompleted.PENDING;
 
     /**

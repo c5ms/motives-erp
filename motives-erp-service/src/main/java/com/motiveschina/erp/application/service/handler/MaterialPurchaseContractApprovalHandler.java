@@ -23,6 +23,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Optional;
@@ -33,6 +34,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class MaterialPurchaseContractApprovalHandler implements ApprovalHandler {
 
+    public final static String PURCHASE_CONTRACT = "采购合同";
     private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
     private final PurchaseManager purchaseManager;
     private final SettlementManager settlementManager;
@@ -41,17 +43,15 @@ public class MaterialPurchaseContractApprovalHandler implements ApprovalHandler 
     private final DingProperties dingProperties;
     private final DingClient dingClient;
 
-    public final static String PURCHASE_CONTRACT = "采购合同";
-
     @Override
     public Optional<DingApproval> startReview(AbstractDomainRoot domain, DingUser user) {
         if (domain instanceof MaterialPurchaseContract contract) {
             var formComponentValues = new ArrayList<OapiProcessinstanceCreateRequest.FormComponentValueVo>();
             var processCode = dingProperties.getCode().getPurchase();
-            String title ="客户"+ contract.getCustomer().getShortName() +
-                "&" +
-                contract.getSupplier().getShortName() +
-                "的采购合同";
+            String title = "客户" + contract.getCustomer().getShortName() +
+                           "&" +
+                           contract.getSupplier().getShortName() +
+                           "的采购合同";
             formComponentValues.add(DingClient.buildTextComponent(title, "标题"));
             formComponentValues.add(DingClient.buildTextComponent(contract.getNo() != null ? contract.getNo().toString() : "", "合同编号"));
             formComponentValues.add(DingClient.buildTextComponent(contract.getAmount().getTotalAmountWithTax() != null
@@ -74,9 +74,10 @@ public class MaterialPurchaseContractApprovalHandler implements ApprovalHandler 
             String processInstanceId = dingClient.startProcessInstance(processCode, user.getUserId(), user.getDeptId(), formComponentValues);
             dingApproval.setProcessInstanceId(processInstanceId);
             return Optional.of(dingApproval);
-      }
+        }
         return Optional.empty();
     }
+
     private String buildPurchaseDetailText(MaterialPurchaseContract contract) {
         if (CollectionUtils.isEmpty(contract.getEntries())) {
             return "";
@@ -86,7 +87,7 @@ public class MaterialPurchaseContractApprovalHandler implements ApprovalHandler 
         for (var entry : contract.getEntries()) {
             var materialName = entry.getMaterial() != null ?
                 (StringUtils.isNotBlank(entry.getMaterial().getInvoiceName()) ? entry.getMaterial().getInvoiceName() : entry.getMaterial().getCode()) : "";
-            var materialColor = entry.getMaterial().getColor() != null ? entry.getMaterial().getColor()  : "";
+            var materialColor = entry.getMaterial().getColor() != null ? entry.getMaterial().getColor() : "";
             var materialSize = entry.getMaterial().getSpecification() != null ? entry.getMaterial().getSpecification() : "";
             var quantity = entry.getQuantity() != null ? entry.getQuantity().setScale(2, RoundingMode.HALF_UP).toString() : "0";
             var unitPrice = entry.getUnitPrice() != null ? entry.getUnitPrice().setScale(2, RoundingMode.HALF_UP).toString() : "0.00";
@@ -102,35 +103,35 @@ public class MaterialPurchaseContractApprovalHandler implements ApprovalHandler 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void approvalResult(DingApproval approval) {
-       if(PURCHASE_CONTRACT.equals(approval.getBasicInfo().getName())){
-           try {
-               MaterialPurchaseContract contract = materialPurchaseContractRepository.require(approval.getBasicInfo().getId());
-               if (contract == null) {
-                   log.info("采购合同审批结果处理失败，未找到合同, contractNo: {}, approvalId: {}", approval.getBasicInfo().getId(), approval.getId());
-                   return;
-               }
-               if (MaterialPurchaseContractStatus.REVIEW == contract.getStatus()) {
-                   if (DingApprovalStatus.COMPLETED == approval.getStatus()) {
-                       if (approval.getResult() == DingApprovalResult.agree) {
-                           // 合同生效
-                           purchaseManager.submitContract(contract);
+        if (PURCHASE_CONTRACT.equals(approval.getBasicInfo().getName())) {
+            try {
+                MaterialPurchaseContract contract = materialPurchaseContractRepository.require(approval.getBasicInfo().getId());
+                if (contract == null) {
+                    log.info("采购合同审批结果处理失败，未找到合同, contractNo: {}, approvalId: {}", approval.getBasicInfo().getId(), approval.getId());
+                    return;
+                }
+                if (MaterialPurchaseContractStatus.REVIEW == contract.getStatus()) {
+                    if (DingApprovalStatus.COMPLETED == approval.getStatus()) {
+                        if (approval.getResult() == DingApprovalResult.agree) {
+                            // 合同生效
+                            purchaseManager.submitContract(contract);
 
-                           //生成结算单
-                           settlementManager.generatePurchaseSettlement(contract);
+                            //生成结算单
+                            settlementManager.generatePurchaseSettlement(contract);
 
-                       } else if (approval.getResult() == DingApprovalResult.refuse) {
-                           contract.refuse();
-                       }
-                   } else if (DingApprovalStatus.TERMINATED == approval.getStatus()) {
-                       contract.refuse();
-                   }
-                   materialPurchaseContractRepository.save(contract);
-               }
-           } catch (Exception e) {
-               //todo 钉钉机器人通知错误
-               log.error("采购合同审批结果处理失败, approvalId: {}", approval.getId(), e);
-           }
-       }
+                        } else if (approval.getResult() == DingApprovalResult.refuse) {
+                            contract.refuse();
+                        }
+                    } else if (DingApprovalStatus.TERMINATED == approval.getStatus()) {
+                        contract.refuse();
+                    }
+                    materialPurchaseContractRepository.save(contract);
+                }
+            } catch (Exception e) {
+                //todo 钉钉机器人通知错误
+                log.error("采购合同审批结果处理失败, approvalId: {}", approval.getId(), e);
+            }
+        }
     }
 }
 

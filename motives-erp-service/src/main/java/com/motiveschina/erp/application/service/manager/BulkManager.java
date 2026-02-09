@@ -5,8 +5,12 @@ import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentMaterialRemainStatus;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
-import com.motiveschina.erp.domain.production.material.FactoryMaterialRemainRepository;
-import com.motiveschina.erp.domain.production.material.FactoryMaterialRemainStatus;
+import com.motiveschina.erp.domain.logistics.core.DeliveryType;
+import com.motiveschina.erp.domain.logistics.request.DeliveryRequest;
+import com.motiveschina.erp.domain.logistics.request.DeliveryRequestRepository;
+import com.motiveschina.erp.domain.logistics.request.DeliveryRequestStatus;
+import com.motiveschina.erp.domain.production.material.ProductionStockOrderRepository;
+import com.motiveschina.erp.domain.production.material.ProductionStockOrderStatus;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import lombok.RequiredArgsConstructor;
@@ -31,7 +35,8 @@ public class BulkManager {
 
     private final ProductionScheduleRepository productionScheduleRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
-    private final FactoryMaterialRemainRepository factoryMaterialRemainRepository;
+    private final ProductionStockOrderRepository productionStockOrderRepository;
+    private final DeliveryRequestRepository deliveryRequestRepository;
 
 
     /**
@@ -43,14 +48,21 @@ public class BulkManager {
         Map<Long, BulkShipmentItem> productionScheduleIdMap = bulkShipment.getItems().stream().collect(toMap(BulkShipmentItem::getProductionScheduleId, Function.identity()));
         List<ProductionSchedule> schedules = productionScheduleRepository.findAllById(productionScheduleIdMap.keySet());
         List<ProductionSchedule> updateList = Lists.newArrayList();
-        for(ProductionSchedule schedule : schedules){
-            if (productionScheduleIdMap.containsKey(schedule.getId())){
+        for (ProductionSchedule schedule : schedules) {
+            if (productionScheduleIdMap.containsKey(schedule.getId())) {
                 BulkShipmentItem bulkShipmentItem = productionScheduleIdMap.get(schedule.getId());
-                schedule.withDeliveredQty(Objects.nonNull(schedule.getDeliveredQty()) ? schedule.getDeliveredQty() + bulkShipmentItem.getQuantity() : bulkShipmentItem.getQuantity()) ;
+                schedule.withDeliveredQty(Objects.nonNull(schedule.getDeliveredQty()) ? schedule.getDeliveredQty() + bulkShipmentItem.getQuantity() : bulkShipmentItem.getQuantity());
                 updateList.add(schedule);
             }
         }
         productionScheduleRepository.saveAll(updateList);
+        if (deliveryRequestRepository.findByBulkShipmentId(bulkShipment.getId()).isEmpty()) {
+            var request = new DeliveryRequest();
+            request.setDeliveryType(DeliveryType.BULK);
+            request.setBulkShipmentId(bulkShipment.getId());
+            request.setStatus(DeliveryRequestStatus.PENDING);
+            deliveryRequestRepository.save(request);
+        }
     }
 
     /**
@@ -62,14 +74,15 @@ public class BulkManager {
         Map<Long, BulkShipmentItem> productionScheduleIdMap = bulkShipment.getItems().stream().collect(toMap(BulkShipmentItem::getProductionScheduleId, Function.identity()));
         List<ProductionSchedule> schedules = productionScheduleRepository.findAllById(productionScheduleIdMap.keySet());
         List<ProductionSchedule> updateList = Lists.newArrayList();
-        for(ProductionSchedule schedule : schedules){
-            if (productionScheduleIdMap.containsKey(schedule.getId())){
+        for (ProductionSchedule schedule : schedules) {
+            if (productionScheduleIdMap.containsKey(schedule.getId())) {
                 BulkShipmentItem bulkShipmentItem = productionScheduleIdMap.get(schedule.getId());
-                schedule.withDeliveredQty(Objects.nonNull(schedule.getDeliveredQty()) ? schedule.getDeliveredQty() - bulkShipmentItem.getQuantity() : 0) ;
+                schedule.withDeliveredQty(Objects.nonNull(schedule.getDeliveredQty()) ? schedule.getDeliveredQty() - bulkShipmentItem.getQuantity() : 0);
                 updateList.add(schedule);
             }
         }
         productionScheduleRepository.saveAll(updateList);
+        deliveryRequestRepository.findByBulkShipmentId(bulkShipment.getId()).ifPresent(deliveryRequestRepository::delete);
     }
 
 
@@ -91,13 +104,12 @@ public class BulkManager {
             return;
         }
         // 查询该出运单下所有核料单
-        var allRemains = factoryMaterialRemainRepository.findAllByBulkShipmentId(bulkShipmentId);
-        if (allRemains.isEmpty()) {
+        var allOrders = productionStockOrderRepository.findAllByBulkShipmentId(bulkShipmentId);
+        if (allOrders.isEmpty()) {
             return;
         }
-        // 检查是否所有核料单都已提交（状态为COMPLETED）
-        boolean allCompleted = allRemains.stream()
-            .allMatch(r -> r.getStatus() == FactoryMaterialRemainStatus.COMPLETED);
+        boolean allCompleted = allOrders.stream()
+            .allMatch(r -> r.getStatus() == ProductionStockOrderStatus.COMPLETED);
         if (allCompleted) {
             shipment.setMaterialRemainStatus(BulkShipmentMaterialRemainStatus.COMPLETED);
             bulkShipmentRepository.save(shipment);
@@ -133,8 +145,8 @@ public class BulkManager {
         if (bulkShipmentId == null) {
             return;
         }
-        var remains = factoryMaterialRemainRepository.findAllByBulkShipmentId(bulkShipmentId);
-        if (!remains.isEmpty()) {
+        var orders = productionStockOrderRepository.findAllByBulkShipmentId(bulkShipmentId);
+        if (!orders.isEmpty()) {
             return;
         }
         var shipmentOpt = bulkShipmentRepository.findById(bulkShipmentId);

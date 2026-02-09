@@ -82,13 +82,13 @@ public class MaterialRegisterOrderService {
             var item = Optional.ofNullable(itemDto.getId())
                 .flatMap(order::findItem)
                 .orElseGet(order::createItem);
-                item.setSpecification(itemDto.getSpecification());
-                item.setColor(itemDto.getColor());
-                item.setColorEn(itemDto.getColorEn());
-                item.setPrice(itemDto.getPrice());
-                item.setSpecialPrice(itemDto.getSpecialPrice());
-                item.setExclusivePrice(itemDto.getExclusivePrice());
-                item.setInternalArticle(itemDto.getInternalArticle());
+            item.setSpecification(itemDto.getSpecification());
+            item.setColor(itemDto.getColor());
+            item.setColorEn(itemDto.getColorEn());
+            item.setPrice(itemDto.getPrice());
+            item.setSpecialPrice(itemDto.getSpecialPrice());
+            item.setExclusivePrice(itemDto.getExclusivePrice());
+            item.setInternalArticle(itemDto.getInternalArticle());
         }
 
         return materialRegisterOrderRepository.save(order);

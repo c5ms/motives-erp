@@ -3,18 +3,18 @@
     <app-grid-view :grid="technicManualGrid" pagination query-form-label-width="5em" show-query-form @query="queryTechnicManual">
 
       <template #form>
-        <app-grid-params-field label="编号">
+        <app-grid-param label="编号">
           <el-input v-model="technicManualGridParams.query.no" clearable placeholder="请输入编号"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="客户">
+        </app-grid-param>
+        <app-grid-param label="客户">
           <customer-select-v2 v-model="technicManualGridParams.query.customerId" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="款号">
+        </app-grid-param>
+        <app-grid-param label="款号">
           <el-input v-model="technicManualGridParams.query.styleNo" clearable placeholder="请输入款号"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="状态">
+        </app-grid-param>
+        <app-grid-param label="状态">
           <app-dict-select v-model="technicManualGridParams.query.status" :dictionary="SysDictionary.TechnicManualStatus" clearable placeholder="全部"/>
-        </app-grid-params-field>
+        </app-grid-param>
       </template>
 
       <template #title>
@@ -75,7 +75,7 @@ import {Add, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";

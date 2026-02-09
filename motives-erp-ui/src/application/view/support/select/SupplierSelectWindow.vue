@@ -3,19 +3,19 @@
     <div class="p-2 size-full h-[70vh]">
       <app-grid-view :grid="supplierGrid" pagination query-form-label-width="5em" show-query-form @query="querySupplier">
         <template #form>
-          <app-grid-params-field label="供应商名称">
+          <app-grid-param label="供应商名称">
             <el-input v-model="supplierGridParams.query.name" clearable>
               <template #prepend>包含</template>
             </el-input>
-          </app-grid-params-field>
-          <app-grid-params-field label="供应商简称">
+          </app-grid-param>
+          <app-grid-param label="供应商简称">
             <el-input v-model="supplierGridParams.query.shortName" clearable>
               <template #prepend>包含</template>
             </el-input>
-          </app-grid-params-field>
-          <app-grid-params-field label="状态">
+          </app-grid-param>
+          <app-grid-param label="状态">
             <app-dict-select v-model="supplierGridParams.query.status" :dictionary="SysDictionary.PartnerStatus" placeholder="全部"/>
-          </app-grid-params-field>
+          </app-grid-param>
         </template>
 
         <template #buttons>
@@ -57,7 +57,7 @@
 import {watch} from "vue";
 import {Search, Undo} from "@icon-park/vue-next";
 import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppTag from "@/framework/component/AppTag.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";

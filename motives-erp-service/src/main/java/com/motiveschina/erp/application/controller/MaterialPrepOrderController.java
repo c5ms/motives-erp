@@ -86,7 +86,7 @@ public class MaterialPrepOrderController {
     @Operation(summary = "删除明细")
     @PostMapping("materialPrepOrder.deleteItem")
     public void deleteItem(@Parameter(description = "备料单ID") @RequestParam Long orderId,
-                          @Parameter(description = "明细ID") @RequestParam Long itemId) {
+                           @Parameter(description = "明细ID") @RequestParam Long itemId) {
         materialPrepOrderService.deleteItem(orderId, itemId);
     }
 }

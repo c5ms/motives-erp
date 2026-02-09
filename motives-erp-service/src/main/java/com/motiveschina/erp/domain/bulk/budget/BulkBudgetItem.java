@@ -1,9 +1,9 @@
 package com.motiveschina.erp.domain.bulk.budget;
 
+import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import cn.hutool.core.util.NumberUtil;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;

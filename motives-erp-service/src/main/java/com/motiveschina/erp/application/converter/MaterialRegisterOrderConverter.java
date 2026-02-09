@@ -50,8 +50,8 @@ public class MaterialRegisterOrderConverter {
     }
 
     private MaterialRegisterOrderDto buildDto(MaterialRegisterOrder order,
-        SupplierConverter supplierConverter, CustomerConverter customerConverter,
-        List<MaterialRegisterOrderItemDto> items) {
+                                              SupplierConverter supplierConverter, CustomerConverter customerConverter,
+                                              List<MaterialRegisterOrderItemDto> items) {
         return MaterialRegisterOrderDto.builder()
             .id(order.getId())
             .version(order.getVersion())

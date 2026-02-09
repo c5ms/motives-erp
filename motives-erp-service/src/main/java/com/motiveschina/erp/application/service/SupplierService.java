@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.service;
 
-import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.application.model.dto.SupplierDto;
 import com.motiveschina.erp.application.model.query.SupplierQuery;
 import com.motiveschina.erp.domain.common.partner.PartnerStatus;
@@ -12,11 +11,9 @@ import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Optional;
 
 @Service

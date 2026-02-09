@@ -30,10 +30,6 @@ public class No {
         return new No(type, date, no, 0);
     }
 
-    public No withSub(long sub) {
-        return new No(type, date, no, sub);
-    }
-
     @JsonCreator
     public static No parse(String str) {
         Assert.notBlank(str, "Invalid order no, the str is blank : " + str);
@@ -57,16 +53,6 @@ public class No {
         return new No(type, date, seq, subNo);
     }
 
-    @JsonValue
-    @Override
-    public String toString() {
-        String orderTypeCode = type.getCode();
-        String dateStr = date.format(DateTimeFormatter.ofPattern(DATE_FORMAT));
-        String sequenceStr = String.format("%05d", no);
-        var main = orderTypeCode + dateStr + sequenceStr;
-        return sub == 0 ? main : main + "-" + sub;
-    }
-
     private static NoType getOrderType(String orderNo) {
         NoType type = null;
         for (NoType value : NoType.values()) {
@@ -75,5 +61,19 @@ public class No {
             }
         }
         return type;
+    }
+
+    public No withSub(long sub) {
+        return new No(type, date, no, sub);
+    }
+
+    @JsonValue
+    @Override
+    public String toString() {
+        String orderTypeCode = type.getCode();
+        String dateStr = date.format(DateTimeFormatter.ofPattern(DATE_FORMAT));
+        String sequenceStr = String.format("%05d", no);
+        var main = orderTypeCode + dateStr + sequenceStr;
+        return sub == 0 ? main : main + "-" + sub;
     }
 }

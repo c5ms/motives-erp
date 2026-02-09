@@ -2,7 +2,10 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.CustomerDto;
 import com.motiveschina.erp.application.model.query.CustomerQuery;
-import com.motiveschina.erp.domain.common.partner.*;
+import com.motiveschina.erp.domain.common.partner.Customer;
+import com.motiveschina.erp.domain.common.partner.CustomerFilter;
+import com.motiveschina.erp.domain.common.partner.CustomerRepository;
+import com.motiveschina.erp.domain.common.partner.PartnerStatus;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;

@@ -23,9 +23,10 @@ import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
 import ProductionContractStatus from "@/application/model/enums/ProductionContractStatus.ts";
 import BulkShipmentStatus from "@/application/model/enums/BulkShipmentStatus.ts";
 import BulkShipmentMaterialRemainStatus from "@/application/model/enums/BulkShipmentMaterialRemainStatus.ts";
-import ShipmentOrderStatus from "@/application/model/enums/ShipmentOrderStatus.ts";
-import ShipmentOrderCategory from "@/application/model/enums/ShipmentOrderCategory.ts";
-import ShipmentOrderRole from "@/application/model/enums/ShipmentOrderRole.ts";
+import DeliveryOrderStatus from "@/application/model/enums/DeliveryOrderStatus.ts";
+import DeliveryRequestStatus from "@/application/model/enums/DeliveryRequestStatus.ts";
+import DeliveryType from "@/application/model/enums/DeliveryType.ts";
+import PartnerType from "@/application/model/enums/PartnerType.ts";
 import MaterialPurchaseContractStatus from "@/application/model/enums/MaterialPurchaseContractStatus.ts";
 import MaterialPurchaseContractSettlementStatus from "@/application/model/enums/MaterialPurchaseContractSettlementStatus.ts";
 import SettlementOrderStatus from "@/application/model/enums/SettlementOrderStatus.ts";
@@ -45,7 +46,7 @@ import MaterialDevOrderStatus from "@/application/model/enums/MaterialDevOrderSt
 import SettlementMethod from "@/application/model/enums/SettlementMethod.ts";
 import InvoiceType from "@/application/model/enums/InvoiceType.ts";
 import MaterialRequestPurpose from "@/application/model/enums/MaterialRequestPurpose.ts";
-import FactoryMaterialRemainStatus from "@/application/model/enums/FactoryMaterialRemainStatus.ts";
+import ProductionStockOrderStatus from "@/application/model/enums/ProductionStockOrderStatus.ts";
 import MaterialReceiptType from "@/application/model/enums/MaterialReceiptType.ts";
 import MaterialReceiptStatus from "@/application/model/enums/MaterialReceiptStatus.ts";
 import MaterialRegisterOrderStatus from "@/application/model/enums/MaterialRegisterOrderStatus.ts";
@@ -89,9 +90,10 @@ export default {
   ProductionContractStatus: Dictionary.fromObject(ProductionContractStatus),
   BulkShipmentStatus: Dictionary.fromObject(BulkShipmentStatus),
   BulkShipmentMaterialRemainStatus: Dictionary.fromObject(BulkShipmentMaterialRemainStatus),
-  ShipmentOrderStatus: Dictionary.fromObject(ShipmentOrderStatus),
-  ShipmentOrderCategory: Dictionary.fromObject(ShipmentOrderCategory),
-  ShipmentOrderRole: Dictionary.fromObject(ShipmentOrderRole),
+  DeliveryOrderStatus: Dictionary.fromObject(DeliveryOrderStatus),
+  DeliveryRequestStatus: Dictionary.fromObject(DeliveryRequestStatus),
+  DeliveryType: Dictionary.fromObject(DeliveryType),
+  PartnerType: Dictionary.fromObject(PartnerType),
   MaterialPurchaseContractStatus: Dictionary.fromObject(MaterialPurchaseContractStatus),
   MaterialPurchaseContractSettlementStatus: Dictionary.fromObject(MaterialPurchaseContractSettlementStatus),
   SettlementOrderStatus: Dictionary.fromObject(SettlementOrderStatus),
@@ -107,7 +109,7 @@ export default {
   MaterialDevOrderStatus: Dictionary.fromObject(MaterialDevOrderStatus),
   SettlementMethod: Dictionary.fromObject(SettlementMethod),
   InvoiceType: Dictionary.fromObject(InvoiceType),
-  FactoryMaterialRemainStatus: Dictionary.fromObject(FactoryMaterialRemainStatus),
+  ProductionStockOrderStatus: Dictionary.fromObject(ProductionStockOrderStatus),
   MaterialReceiptType: Dictionary.fromObject(MaterialReceiptType),
   MaterialReceiptStatus: Dictionary.fromObject(MaterialReceiptStatus),
   MaterialRegisterOrderStatus: Dictionary.fromObject(MaterialRegisterOrderStatus),

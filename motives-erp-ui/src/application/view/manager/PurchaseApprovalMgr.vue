@@ -48,20 +48,20 @@
       </template>
 
       <template #form>
-        <app-grid-params-field label="钉钉审批号">
+        <app-grid-param label="钉钉审批号">
           <el-input v-model="approvalGridParams.query.businessId" clearable placeholder="请输入钉钉审批号"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="合同号">
+        </app-grid-param>
+        <app-grid-param label="合同号">
           <el-input v-model="approvalGridParams.query.contractNo" clearable placeholder="请输入合同号"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="审批标题">
+        </app-grid-param>
+        <app-grid-param label="审批标题">
           <el-input v-model="approvalGridParams.query.title" clearable placeholder="请输入标题"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="当前状态">
+        </app-grid-param>
+        <app-grid-param label="当前状态">
           <el-select v-model="approvalGridParams.query.status" clearable placeholder="全部" class="w-full">
             <el-option v-for="(value, key) in DingApprovalStatus" :key="key" :label="value.label" :value="key"/>
           </el-select>
-        </app-grid-params-field>
+        </app-grid-param>
       </template>
 
       <template #buttons>
@@ -215,7 +215,7 @@ import {Search, Undo, List, Checklist, Check, Send, Share} from "@icon-park/vue-
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";

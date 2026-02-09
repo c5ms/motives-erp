@@ -67,7 +67,7 @@ public class Subject implements Serializable {
     public Subject(Long userId, String nick, String avatar, Principal principal, Set<String> authorities) {
         this.userId = userId;
         this.nick = nick;
-        this.avatar=avatar;
+        this.avatar = avatar;
         this.principal = principal;
         this.authorities = authorities;
     }

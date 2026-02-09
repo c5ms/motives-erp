@@ -14,11 +14,11 @@
         <el-empty v-if="!selectedDept" description="请选择部门以查看用户"/>
         <app-grid-view v-if="selectedDept" :grid="userGrid" pagination query-form-label-width="4em" show-query-form @query="queryUser">
           <template #form>
-            <app-grid-params-field label="姓名">
+            <app-grid-param label="姓名">
               <el-input v-model="userGridQuery.query.name" clearable>
                 <template #prepend>包含</template>
               </el-input>
-            </app-grid-params-field>
+            </app-grid-param>
           </template>
 
           <template #title>
@@ -131,7 +131,7 @@ import {Folder, Refresh, Search, Undo} from "@icon-park/vue-next";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import AppTag from "@/framework/component/AppTag.vue";

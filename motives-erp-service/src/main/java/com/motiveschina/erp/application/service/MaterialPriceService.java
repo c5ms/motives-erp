@@ -2,11 +2,7 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.command.MaterialPriceSaveCommand;
 import com.motiveschina.erp.application.model.query.MaterialPriceQuery;
-import com.motiveschina.erp.domain.common.material.MaterialPrice;
-import com.motiveschina.erp.domain.common.material.MaterialPriceFilter;
-import com.motiveschina.erp.domain.common.material.MaterialPriceRepository;
-import com.motiveschina.erp.domain.common.material.MaterialPriceStatus;
-import com.motiveschina.erp.domain.common.material.MaterialRepository;
+import com.motiveschina.erp.domain.common.material.*;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;

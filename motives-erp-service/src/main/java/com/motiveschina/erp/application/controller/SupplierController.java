@@ -13,12 +13,9 @@ import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.data.web.SortDefault;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.Optional;
 
 @RestController
@@ -80,7 +77,7 @@ public class SupplierController {
     @Operation(summary = "搜索")
     @GetMapping("supplier.search")
     public PageResult<SupplierDto> search(@ParameterObject String keyword) {
-        var result = supplierService.search(keyword,Pageable.ofSize(20));
+        var result = supplierService.search(keyword, Pageable.ofSize(20));
         return PageResult.of(result.getContent(), result.getTotalElements()).map(supplierConverter::toDto);
     }
 

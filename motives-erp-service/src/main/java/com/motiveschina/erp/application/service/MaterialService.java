@@ -5,11 +5,10 @@ import com.motiveschina.erp.application.model.query.MaterialQuery;
 import com.motiveschina.erp.domain.common.material.*;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.common.partner.SupplierRepository;
-import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -121,7 +120,9 @@ public class MaterialService {
         return materialRepository.query(filter, pageable);
     }
 
-    /** 相似物料列表（不分页）：按供应商、供应商品号、客户品号、我司品号查询，用于登记单防重复 */
+    /**
+     * 相似物料列表（不分页）：按供应商、供应商品号、客户品号、我司品号查询，用于登记单防重复
+     */
     @Transactional(readOnly = true)
     public java.util.List<Material> listSimilar(Long supplierId, String supplierArticle, String customerArticle, String internalArticle) {
         var filter = MaterialFilter.builder()

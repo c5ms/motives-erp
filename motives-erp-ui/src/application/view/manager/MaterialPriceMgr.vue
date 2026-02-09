@@ -2,7 +2,7 @@
   <app-page class="material-price-mgr">
     <app-grid-view :grid="priceGrid" pagination query-form-label-width="5em" show-query-form @query="queryPrice">
       <template #form>
-        <app-grid-params-field class="w-[40em]" label="物料类型" newLine>
+        <app-grid-param class="w-[40em]" label="物料类型" newLine>
           <el-cascader v-model="priceGridParams.query.type"
                        :options="materialTypeCascaderOptions"
                        :props="{ value: 'id', label: 'name', children: 'children', checkStrictly: false,emitPath:false }"
@@ -10,43 +10,43 @@
                        clearable
                        filterable
                        placeholder="请选择物料分类"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="品号">
+        </app-grid-param>
+        <app-grid-param label="品号">
           <el-input v-model="priceGridParams.query.supplierProductNo" clearable>
             <template #prepend>包含</template>
           </el-input>
-        </app-grid-params-field>
-        <app-grid-params-field label="我司品号">
+        </app-grid-param>
+        <app-grid-param label="我司品号">
           <el-input v-model="priceGridParams.query.internalArticle" clearable>
             <template #prepend>包含</template>
           </el-input>
-        </app-grid-params-field>
-        <app-grid-params-field label="供应商">
+        </app-grid-param>
+        <app-grid-param label="供应商">
           <supplier-select-v2 v-model="priceGridParams.query.supplierId" clearable/>
-        </app-grid-params-field>
-        <app-grid-params-field label="品名">
+        </app-grid-param>
+        <app-grid-param label="品名">
           <el-input v-model="priceGridParams.query.invoiceName" clearable>
             <template #prepend>包含</template>
           </el-input>
-        </app-grid-params-field>
-        <app-grid-params-field label="币种">
+        </app-grid-param>
+        <app-grid-param label="币种">
           <app-dict-select v-model="priceGridParams.query.purchaseCurrency" :dictionary="bizDictionary.Currency" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="特价">
+        </app-grid-param>
+        <app-grid-param label="特价">
           <el-select v-model="priceGridParams.query.specialPrice" clearable placeholder="全部">
             <el-option :value="true" label="是"/>
             <el-option :value="false" label="否"/>
           </el-select>
-        </app-grid-params-field>
-        <app-grid-params-field label="专享">
+        </app-grid-param>
+        <app-grid-param label="专享">
           <el-select v-model="priceGridParams.query.exclusive" clearable placeholder="全部">
             <el-option :value="true" label="是"/>
             <el-option :value="false" label="否"/>
           </el-select>
-        </app-grid-params-field>
-        <app-grid-params-field label="状态">
+        </app-grid-param>
+        <app-grid-param label="状态">
           <app-dict-select v-model="priceGridParams.query.status" :dictionary="SysDictionary.MaterialPriceStatus" clearable placeholder="全部"/>
-        </app-grid-params-field>
+        </app-grid-param>
       </template>
 
       <template #title>
@@ -136,7 +136,7 @@ import {Add, CheckOne, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-ne
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";

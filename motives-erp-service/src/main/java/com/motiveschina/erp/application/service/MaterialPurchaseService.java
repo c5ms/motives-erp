@@ -7,10 +7,10 @@ import com.motiveschina.erp.domain.common.material.MaterialPrice;
 import com.motiveschina.erp.domain.common.material.MaterialPriceRepository;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
-import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseFilter;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseStatus;
+import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -55,7 +55,7 @@ public class MaterialPurchaseService {
         MaterialPrice materialPrice = null;
         if (dto.getMaterialPriceId() != null) {
             materialPrice = materialPriceRepository.require(dto.getMaterialPriceId());
-            AssertionUtils.must(materialPrice.getMaterial().hasTheSameId( material), "物料价格与所选物料不匹配");
+            AssertionUtils.must(materialPrice.getMaterial().hasTheSameId(material), "物料价格与所选物料不匹配");
         }
 
         var schedule = Optional.ofNullable(dto.getId())

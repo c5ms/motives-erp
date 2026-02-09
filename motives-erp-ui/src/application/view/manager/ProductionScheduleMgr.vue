@@ -3,9 +3,9 @@
     <app-grid-view :grid="scheduleGrid" pagination query-form-label-width="5em" show-query-form @query="querySchedule">
 
       <template #form>
-        <app-grid-params-field label="加工厂">
+        <app-grid-param label="加工厂">
           <factory-select-v2 v-model="scheduleGridParams.query.factoryId" clearable placeholder="全部"/>
-        </app-grid-params-field>
+        </app-grid-param>
       </template>
 
       <template #title>
@@ -68,7 +68,7 @@ import type {ProductionScheduleQuery} from '@/application/model/query/Production
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import FactorySelect from "@/application/view/support/select/FactorySelect.vue";

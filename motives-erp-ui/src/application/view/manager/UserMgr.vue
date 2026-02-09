@@ -2,14 +2,14 @@
   <app-page>
     <app-grid-view :grid="userGrid" pagination query-form-label-width="4em" show-query-form use-auto-height @query="queryUser()">
       <template #form>
-        <app-grid-params-field label="部门">
+        <app-grid-param label="部门">
           <dept-select v-model="userGridQuery.query.deptId"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="姓名">
+        </app-grid-param>
+        <app-grid-param label="姓名">
           <el-input v-model="userGridQuery.query.name" clearable>
             <template #prepend>包含</template>
           </el-input>
-        </app-grid-params-field>
+        </app-grid-param>
       </template>
 
 <!--      <template #title>-->
@@ -186,7 +186,7 @@ import useDataEditor from "@/framework/util/useDataEditor.ts";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import AppTag from "@/framework/component/AppTag.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";

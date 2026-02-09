@@ -142,7 +142,9 @@ public class MaterialRegisterOrder extends AbstractDomainRoot {
         return status == MaterialRegisterOrderStatus.DRAFT;
     }
 
-    /** 所有表体均生效（规格、颜色、单价均填写）时，订单才视为生效 */
+    /**
+     * 所有表体均生效（规格、颜色、单价均填写）时，订单才视为生效
+     */
     public boolean isEffective() {
         if (items == null || items.isEmpty()) {
             return false;

@@ -3,19 +3,19 @@
     <app-grid-view :grid="transferGrid" pagination show-query-form @query="queryTransfer">
 
       <template #form>
-        <app-grid-params-field label="供应商">
+        <app-grid-param label="供应商">
           <supplier-select-v2 v-model="transferGridParams.query.supplierId" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="订单编号">
+        </app-grid-param>
+        <app-grid-param label="订单编号">
           <el-input v-model.trim="transferGridParams.query.bulkOrderNo" clearable placeholder="请输入订单编号"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="调拨交期" label-width="4em">
+        </app-grid-param>
+        <app-grid-param label="调拨交期" label-width="4em">
           <app-date-range
             v-model:start="transferGridParams.query.deliveryDateFrom"
             v-model:end="transferGridParams.query.deliveryDateTo"
             picker-type="daterange"
           />
-        </app-grid-params-field>
+        </app-grid-param>
       </template>
 
       <template #title>

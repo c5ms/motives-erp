@@ -50,7 +50,7 @@ public class ProductionContract extends AbstractDomainRoot {
     private SysFile contractFile;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "status",  length = 20)
+    @Column(name = "status", length = 20)
     private ProductionContractStatus status = ProductionContractStatus.DRAFT;
 
     @Embedded

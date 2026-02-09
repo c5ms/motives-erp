@@ -1,13 +1,13 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.BulkBudgetConverter;
-import com.motiveschina.erp.application.converter.BulkBudgetMaterialConverter;
 import com.motiveschina.erp.application.converter.BulkBudgetItemConverter;
+import com.motiveschina.erp.application.converter.BulkBudgetMaterialConverter;
 import com.motiveschina.erp.application.converter.BulkOrderConverter;
 import com.motiveschina.erp.application.model.command.BudgetSaveCommand;
 import com.motiveschina.erp.application.model.dto.BulkBudgetDto;
-import com.motiveschina.erp.application.model.dto.BulkBudgetMaterialDto;
 import com.motiveschina.erp.application.model.dto.BulkBudgetItemDto;
+import com.motiveschina.erp.application.model.dto.BulkBudgetMaterialDto;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.query.BulkBudgetQuery;
 import com.motiveschina.erp.application.service.BulkBudgetService;
@@ -59,7 +59,7 @@ public class BulkBudgetController {
     @Operation(summary = "分页查询")
     @GetMapping("bulkBudget.query")
     public PageResult<BulkBudgetDto> query(@ParameterObject BulkBudgetQuery query,
-                                         @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+                                           @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = bulkBudgetService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements())
             .map(bulkBudgetConverter::toSimpleDto);
@@ -123,7 +123,7 @@ public class BulkBudgetController {
     @Operation(summary = "保存物料")
     @PostMapping("bulkBudget.saveMaterials")
     public List<BulkBudgetMaterialDto> saveMaterials(@Parameter(description = "预算ID") @RequestParam Long budgetId,
-                                                       @Valid @RequestBody List<BulkBudgetMaterialDto> materialDtos) {
+                                                     @Valid @RequestBody List<BulkBudgetMaterialDto> materialDtos) {
         return bulkBudgetService.saveMaterials(budgetId, materialDtos)
             .stream()
             .map(bulkBudgetMaterialConverter::toDto)

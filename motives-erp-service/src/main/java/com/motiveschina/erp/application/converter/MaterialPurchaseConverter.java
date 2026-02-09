@@ -2,11 +2,11 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseDto;
-import com.motiveschina.erp.application.model.vo.MaterialPurchaseVo;
 import com.motiveschina.erp.application.model.vo.MaterialPurchaseContractVo;
+import com.motiveschina.erp.application.model.vo.MaterialPurchaseVo;
+import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
-import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,13 +40,13 @@ public class MaterialPurchaseConverter {
         var factoryConverter = SpringUtil.getBean(FactoryConverter.class);
         var contract = schedule.getContractId() != null
             ? materialPurchaseContractRepository.findById(schedule.getContractId())
-                .map(c -> MaterialPurchaseContractVo.builder()
-                    .id(c.getId())
-                    .no(c.getNo())
-                    .status(c.getStatus())
-                    .totalAmountWithTax(c.getAmount().getTotalAmountWithTax())
-                    .build())
-                .orElse(null)
+            .map(c -> MaterialPurchaseContractVo.builder()
+                .id(c.getId())
+                .no(c.getNo())
+                .status(c.getStatus())
+                .totalAmountWithTax(c.getAmount().getTotalAmountWithTax())
+                .build())
+            .orElse(null)
             : null;
         return MaterialPurchaseDto.builder()
             .id(schedule.getId())
@@ -92,13 +92,13 @@ public class MaterialPurchaseConverter {
         }
         var contract = schedule.getContractId() != null
             ? materialPurchaseContractRepository.findById(schedule.getContractId())
-                .map(c -> MaterialPurchaseContractVo.builder()
-                    .id(c.getId())
-                    .no(c.getNo())
-                    .status(c.getStatus())
-                    .totalAmountWithTax(c.getAmount().getTotalAmountWithTax())
-                    .build())
-                .orElse(null)
+            .map(c -> MaterialPurchaseContractVo.builder()
+                .id(c.getId())
+                .no(c.getNo())
+                .status(c.getStatus())
+                .totalAmountWithTax(c.getAmount().getTotalAmountWithTax())
+                .build())
+            .orElse(null)
             : null;
         var customerConverter = SpringUtil.getBean(CustomerConverter.class);
         return MaterialPurchaseVo.builder()

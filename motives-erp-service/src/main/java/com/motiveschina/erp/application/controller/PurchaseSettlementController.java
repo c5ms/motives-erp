@@ -2,13 +2,13 @@ package com.motiveschina.erp.application.controller;
 
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.application.converter.PurchaseSettlementConverter;
-import com.motiveschina.erp.application.model.command.SettlementOrderCommand;
-import com.motiveschina.erp.application.model.command.SettlementOrderItemsCommand;
-import com.motiveschina.erp.application.model.command.SettlementOrderFeeDetailsCommand;
 import com.motiveschina.erp.application.model.command.OtherFeeSettledCommand;
+import com.motiveschina.erp.application.model.command.SettlementOrderCommand;
+import com.motiveschina.erp.application.model.command.SettlementOrderFeeDetailsCommand;
+import com.motiveschina.erp.application.model.command.SettlementOrderItemsCommand;
 import com.motiveschina.erp.application.model.dto.*;
-import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
+import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.service.PurchaseSettlementService;
 import com.motiveschina.erp.domain.financial.SettlementBizType;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -21,13 +21,8 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -51,7 +46,7 @@ public class PurchaseSettlementController {
     @GetMapping("purchaseSettlement.query")
     public PageResult<PurchaseSettlementDto> query(@ParameterObject PurchaseSettlementQuery query,
                                                    @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
-        query.setType(Lists.newArrayList(SettlementBizType.FABRIC_SETTLEMENT,SettlementBizType.ACCESSORY_SETTLEMENT));
+        query.setType(Lists.newArrayList(SettlementBizType.FABRIC_SETTLEMENT, SettlementBizType.ACCESSORY_SETTLEMENT));
         var result = purchaseSettlementService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements())
             .map(purchaseSettlementConverter::toDto);

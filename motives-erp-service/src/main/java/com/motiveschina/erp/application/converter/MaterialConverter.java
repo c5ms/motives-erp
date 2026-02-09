@@ -80,7 +80,7 @@ public class MaterialConverter {
     }
 
     public MaterialVo toVo(Material material) {
-        if(null==material){
+        if (null == material) {
             return null;
         }
         var supplierConverter = SpringUtil.getBean(SupplierConverter.class);

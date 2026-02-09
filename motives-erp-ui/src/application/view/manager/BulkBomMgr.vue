@@ -2,15 +2,15 @@
   <app-grid-view v-show="!id" :grid="planGrid" pagination query-form-label-width="4em" show-query-form @query="queryPlan">
 
     <template #form>
-      <app-grid-params-field label="客户">
+      <app-grid-param label="客户">
         <customer-select-v2 v-model="planGridQuery.query.customerId" clearable placeholder="全部"/>
-      </app-grid-params-field>
-      <app-grid-params-field label="款号">
+      </app-grid-param>
+      <app-grid-param label="款号">
         <el-input v-model.trim="planGridQuery.query.styleNo" clearable placeholder="请输入款号"/>
-      </app-grid-params-field>
-      <app-grid-params-field label="状态">
+      </app-grid-param>
+      <app-grid-param label="状态">
         <app-dict-select v-model="planGridQuery.query.status" :dictionary="SysDictionary.BulkBomStatus" clearable placeholder="全部"/>
-      </app-grid-params-field>
+      </app-grid-param>
     </template>
 
     <template #title>
@@ -89,7 +89,7 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import BulkBomEdit from "@/application/view/domain/bulk/BulkBomEdit.vue";

@@ -2,8 +2,8 @@ package com.motiveschina.erp.domain.production.report;
 
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Factory;
-import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.request.ProductionRequest;
+import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -75,7 +75,7 @@ public class ProductionReport extends AbstractDomainRoot {
     /**
      * 款号
      */
-    @Column(name = "style_no",  length = 50)
+    @Column(name = "style_no", length = 50)
     private String styleNo;
 
     /**

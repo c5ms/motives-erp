@@ -2,7 +2,10 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.dto.ThirdCompanyDto;
 import com.motiveschina.erp.application.model.query.ThirdCompanyQuery;
-import com.motiveschina.erp.domain.common.partner.*;
+import com.motiveschina.erp.domain.common.partner.PartnerStatus;
+import com.motiveschina.erp.domain.common.partner.ThirdCompany;
+import com.motiveschina.erp.domain.common.partner.ThirdCompanyFilter;
+import com.motiveschina.erp.domain.common.partner.ThirdCompanyRepository;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;

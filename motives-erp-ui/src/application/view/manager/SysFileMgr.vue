@@ -2,18 +2,18 @@
   <app-page>
     <app-grid-view :grid="fileGrid" pagination query-form-label-width="6em" show-query-form @query="queryFile">
       <template #form>
-        <app-grid-params-field label="目录">
+        <app-grid-param label="目录">
           <el-input v-model="fileGridParams.query.directory" clearable placeholder="请输入目录"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="文件名">
+        </app-grid-param>
+        <app-grid-param label="文件名">
           <el-input v-model="fileGridParams.query.name" clearable placeholder="请输入文件名"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="扩展名">
+        </app-grid-param>
+        <app-grid-param label="扩展名">
           <el-input v-model="fileGridParams.query.extension" clearable placeholder="请输入扩展名"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="业务类型">
+        </app-grid-param>
+        <app-grid-param label="业务类型">
           <el-input v-model="fileGridParams.query.bizType" clearable placeholder="请输入业务类型"/>
-        </app-grid-params-field>
+        </app-grid-param>
       </template>
 
       <template #title>
@@ -98,7 +98,7 @@ import {Delete, Download, Search, Undo, Upload, UploadWeb} from "@icon-park/vue-
 import type {FormInstance, UploadFile, UploadInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import Notifier from "@/framework/util/Notifier.ts";

@@ -3,19 +3,19 @@
     <div class="p-2 size-full h-[70vh]">
       <app-grid-view :grid="factoryGrid" pagination query-form-label-width="5em" show-query-form @query="queryFactory">
         <template #form>
-          <app-grid-params-field label="加工厂名称">
+          <app-grid-param label="加工厂名称">
             <el-input v-model="factoryGridParams.query.name" clearable>
               <template #prepend>包含</template>
             </el-input>
-          </app-grid-params-field>
-          <app-grid-params-field label="加工厂简称">
+          </app-grid-param>
+          <app-grid-param label="加工厂简称">
             <el-input v-model="factoryGridParams.query.shortName" clearable>
               <template #prepend>包含</template>
             </el-input>
-          </app-grid-params-field>
-          <app-grid-params-field label="状态">
+          </app-grid-param>
+          <app-grid-param label="状态">
             <app-dict-select v-model="factoryGridParams.query.status" :dictionary="SysDictionary.PartnerStatus" placeholder="全部"/>
-          </app-grid-params-field>
+          </app-grid-param>
         </template>
 
         <template #buttons>
@@ -49,7 +49,7 @@
 import {watch} from "vue";
 import {Search, Undo} from "@icon-park/vue-next";
 import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import useDataGrid from "@/framework/util/useDataGrid.ts";

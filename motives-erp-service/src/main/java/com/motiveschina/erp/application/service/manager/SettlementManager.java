@@ -5,10 +5,10 @@ import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.financial.*;
-import com.motiveschina.erp.domain.production.contract.ProductionContract;
-import com.motiveschina.erp.domain.production.contract.ProductionContractItem;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractEntry;
+import com.motiveschina.erp.domain.production.contract.ProductionContract;
+import com.motiveschina.erp.domain.production.contract.ProductionContractItem;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -71,12 +71,12 @@ public class SettlementManager {
 
 
     public void invalidatePurchaseSettlement(MaterialPurchaseContract contract) {
-      var settlement = settlementRepository.findByPurchaseId(contract.getId());
-           if(settlement.isPresent()) {
-               var settle = settlement.get();
-               AssertionUtils.must(CollectionUtils.isEmpty(settle.getOrders()), Settlement.SETTLEMENT_HAS_ORDER);
-               settlementRepository.delete(settle);
-           }
+        var settlement = settlementRepository.findByPurchaseId(contract.getId());
+        if (settlement.isPresent()) {
+            var settle = settlement.get();
+            AssertionUtils.must(CollectionUtils.isEmpty(settle.getOrders()), Settlement.SETTLEMENT_HAS_ORDER);
+            settlementRepository.delete(settle);
+        }
     }
 
     private Settlement buildPurchaseSettlement(MaterialPurchaseContract contract) {

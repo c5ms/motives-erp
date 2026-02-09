@@ -2,7 +2,9 @@ package com.motiveschina.erp.application.controller;
 
 
 import com.motiveschina.erp.application.converter.DingUserConvertor;
-import com.motiveschina.erp.application.model.dto.*;
+import com.motiveschina.erp.application.model.dto.DingUserDto;
+import com.motiveschina.erp.application.model.dto.DingUserImportResult;
+import com.motiveschina.erp.application.model.dto.DingUserQuery;
 import com.motiveschina.erp.application.service.DingUserService;
 import com.motiveschina.erp.domain.common.user.DingUser;
 import com.motiveschina.erp.domain.common.user.DingUserRepository;
@@ -14,13 +16,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springdoc.core.annotations.ParameterObject;
-import org.springframework.data.domain.Sort;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.InputStream;

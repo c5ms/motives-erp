@@ -2,28 +2,28 @@
   <app-page class="material-register-order-mgr">
     <app-grid-view :grid="orderGrid" pagination query-form-label-width="5em" show-query-form @query="queryOrder">
       <template #form>
-        <app-grid-params-field label="&nbsp;&nbsp;&nbsp;分类">
+        <app-grid-param label="&nbsp;&nbsp;&nbsp;分类">
           <material-type-select v-model="orderGridParams.query.type" clearable/>
-        </app-grid-params-field>
-        <app-grid-params-field label="状态">
+        </app-grid-param>
+        <app-grid-param label="状态">
           <app-dict-select v-model="orderGridParams.query.status" :dictionary="SysDictionary.MaterialRegisterOrderStatus" placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="供应商品号">
+        </app-grid-param>
+        <app-grid-param label="供应商品号">
           <el-input v-model="orderGridParams.query.supplierArticle" clearable>
             <template #prepend>包含</template>
           </el-input>
-        </app-grid-params-field>
-        <app-grid-params-field label="我司品号">
+        </app-grid-param>
+        <app-grid-param label="我司品号">
           <el-input v-model="orderGridParams.query.internalArticle" clearable>
             <template #prepend>包含</template>
           </el-input>
-        </app-grid-params-field>
-        <app-grid-params-field label="供应商">
+        </app-grid-param>
+        <app-grid-param label="供应商">
           <supplier-select-v2 v-model="orderGridParams.query.supplierId" clearable/>
-        </app-grid-params-field>
-        <app-grid-params-field label="客户">
+        </app-grid-param>
+        <app-grid-param label="客户">
           <customer-select-v2 v-model="orderGridParams.query.customerId" clearable/>
-        </app-grid-params-field>
+        </app-grid-param>
       </template>
 
       <template #title>
@@ -240,7 +240,7 @@ import {Add, CheckOne, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-ne
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";

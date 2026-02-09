@@ -2,11 +2,11 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
-import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.financial.*;
+import com.motiveschina.erp.domain.production.contract.ProductionContractItem;
 import com.motiveschina.erp.domain.production.contract.ProductionContractItemFee;
 import com.motiveschina.erp.domain.production.contract.ProductionContractRepository;
-import com.motiveschina.erp.domain.production.contract.ProductionContractItem;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;

@@ -7,6 +7,7 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -23,7 +24,7 @@ public class Inventory {
     public static final ErrorCode CANNOT_CANCEL_LOCKED = SimpleErrorCode.of("CANNOT_CANCEL_LOCKED", "存在锁定数量的库存不能退回");
     public static final ErrorCode INSUFFICIENT_AVAILABLE_QTY = SimpleErrorCode.of("INSUFFICIENT_AVAILABLE_QTY", "可用数量不足");
     public static final ErrorCode INVALID_CONSUME_QTY = SimpleErrorCode.of("INVALID_CONSUME_QTY", "操作数量必须大于0");
-    public static final ErrorCode INVENTORY_LOCKED =  SimpleErrorCode.of("INVENTORY_LOCKED", "库存已被锁定，无法操作");
+    public static final ErrorCode INVENTORY_LOCKED = SimpleErrorCode.of("INVENTORY_LOCKED", "库存已被锁定，无法操作");
     public static final ErrorCode CANNOT_FORWARD_HAS_LOCKED_QTY = SimpleErrorCode.of("CANNOT_FORWARD_HAS_LOCKED_QTY", "存在锁定数量的库存不能结转");
     public static final ErrorCode CANNOT_FORWARD_INVALID_STATUS = SimpleErrorCode.of("CANNOT_FORWARD_INVALID_STATUS", "只有正常状态的库存才能结转");
     public static final ErrorCode CANNOT_FORWARD_NO_AVAILABLE_QTY = SimpleErrorCode.of("CANNOT_FORWARD_NO_AVAILABLE_QTY", "可用数量必须大于0才能结转");
@@ -80,7 +81,7 @@ public class Inventory {
     @Column(name = "stock_out_time")
     private LocalDateTime stockOutTime;
 
-    public static Inventory create(InventoryCtx ctx ,InventoryUnit unit,
+    public static Inventory create(InventoryCtx ctx, InventoryUnit unit,
                                    InventoryLocation location,
                                    InventoryQty quantity) {
         var inventory = new Inventory();

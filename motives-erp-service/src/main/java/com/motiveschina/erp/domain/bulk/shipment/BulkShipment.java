@@ -143,6 +143,12 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "material_remain_status", length = 50)
     private BulkShipmentMaterialRemainStatus materialRemainStatus = BulkShipmentMaterialRemainStatus.PENDING;
 
+    /**
+     * 货运单ID（受理后由物流协调写入）
+     */
+    @Column(name = "delivery_order_id")
+    private Long deliveryOrderId;
+
     public void submit() {
         AssertionUtils.must(this.status == BulkShipmentStatus.DRAFT, "大货出运单状态无效");
         AssertionUtils.must(isCompleted(), "出运单信息不完整，无法提交");

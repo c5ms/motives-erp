@@ -3,30 +3,39 @@
     <app-grid-view :grid="inventoryGrid" pagination query-form-label-width="5em" show-query-form @query="queryInventory">
 
       <template #form>
-        <app-grid-params-field label="款号">
+        <app-grid-param label="款号">
           <el-input v-model.trim="inventoryGridParams.query.styleNo" clearable placeholder="请输入款号"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="物料">
-          <material-select-v2 v-model="inventoryGridParams.query.materialId" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="供应商">
-          <supplier-select-v2 v-model="inventoryGridParams.query.supplierId" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="工厂">
-          <factory-select-v2 v-model="inventoryGridParams.query.factoryId" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="库存状态">
+        </app-grid-param>
+        <app-grid-param label="库存类型">
+          <app-dict-select v-model="inventoryGridParams.query.type" :dictionary="SysDictionary.InventoryType" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="库存状态">
           <app-dict-select v-model="inventoryGridParams.query.status" :dictionary="SysDictionary.InventoryStatus" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="是否锁定">
+        </app-grid-param>
+        <app-grid-param label="库存来源">
+          <app-dict-select v-model="inventoryGridParams.query.source" :dictionary="SysDictionary.InventorySource" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="物料">
+          <material-select-v2 v-model="inventoryGridParams.query.materialId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="供应商">
+          <supplier-select-v2 v-model="inventoryGridParams.query.supplierId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="工厂">
+          <factory-select-v2 v-model="inventoryGridParams.query.factoryId" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="库存状态">
+          <app-dict-select v-model="inventoryGridParams.query.status" :dictionary="SysDictionary.InventoryStatus" clearable placeholder="全部"/>
+        </app-grid-param>
+        <app-grid-param label="是否锁定">
           <el-select v-model="inventoryGridParams.query.locked" clearable placeholder="全部">
             <el-option :value="true" label="是"/>
             <el-option :value="false" label="否"/>
           </el-select>
-        </app-grid-params-field>
-        <app-grid-params-field label="库存来源">
+        </app-grid-param>
+        <app-grid-param label="库存来源">
           <app-dict-select v-model="inventoryGridParams.query.source" :dictionary="SysDictionary.InventorySource" clearable placeholder="全部"/>
-        </app-grid-params-field>
+        </app-grid-param>
       </template>
 
       <template #title>
@@ -49,30 +58,30 @@
               <div class="space-y-1 text-xs grid grid-cols-3">
                 <div class="flex items-center space-x-1">
                   <span class="text-gray-500">状态:</span>
-                  <app-dict-render :dictionary="SysDictionary.InventoryStatus" :value="row.status" />
+                  <app-dict-render :dictionary="SysDictionary.InventoryStatus" :value="row.status"/>
                 </div>
                 <div class="flex items-center space-x-1">
                   <span class="text-gray-500">类型:</span>
-                  <app-dict-render :dictionary="SysDictionary.InventoryType" :value="row.type" />
+                  <app-dict-render :dictionary="SysDictionary.InventoryType" :value="row.type"/>
                 </div>
                 <div class="flex items-center space-x-1">
                   <span class="text-gray-500">来源:</span>
-                  <app-dict-render :dictionary="SysDictionary.InventorySource" :value="row.source" />
+                  <app-dict-render :dictionary="SysDictionary.InventorySource" :value="row.source"/>
                 </div>
                 <div class="flex items-center space-x-1">
                   <span class="text-gray-500">锁定:</span>
-                  <app-tag v-if="row.locked" type="warning" >已锁定</app-tag>
-                  <app-tag v-else type="warning" >未锁定</app-tag>
+                  <app-tag v-if="row.locked" type="warning">已锁定</app-tag>
+                  <app-tag v-else type="warning">未锁定</app-tag>
                 </div>
                 <div class="flex items-center space-x-1">
                   <span class="text-gray-500">共享:</span>
-                  <app-tag v-if="row.shared" type="success" >共享</app-tag>
+                  <app-tag v-if="row.shared" type="success">共享</app-tag>
                   <app-tag v-else type="warning">不共享</app-tag>
                 </div>
                 <div class="flex items-center space-x-1">
                   <span class="text-gray-500">出清:</span>
-                  <app-tag v-if="row.empty" type="warning" >已出清</app-tag>
-                  <app-tag v-if="!row.empty" type="success" >未出清</app-tag>
+                  <app-tag v-if="row.empty" type="warning">已出清</app-tag>
+                  <app-tag v-if="!row.empty" type="success">未出清</app-tag>
                 </div>
               </div>
             </div>
@@ -84,9 +93,9 @@
             <supplier-cell v-if="row.supplier" :supplier="row.supplier" border/>
           </el-table-column>
           <el-table-column label="位置" v-slot="{row}" min-width="150">
-              <div v-if="row.locationType === InventoryLocationType.FACTORY.name && row.factory">
-                <factory-cell :factory="row.factory" show-biz-type border/>
-              </div>
+            <div v-if="row.locationType === InventoryLocationType.FACTORY.name && row.factory">
+              <factory-cell :factory="row.factory" show-biz-type border/>
+            </div>
           </el-table-column>
           <el-table-column label="业务" v-slot="{row}" min-width="200">
             <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border/>
@@ -160,7 +169,7 @@ import {Search, Undo, Warehousing} from "@icon-park/vue-next";
 import Notifier from "@/framework/util/Notifier.ts";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import inventoryApi from "@/application/api/inventoryApi.ts";
@@ -170,7 +179,6 @@ import AppIcon from "@/framework/component/AppIcon.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import AppTag from "@/framework/component/AppTag.vue";
-import FactorySelect from "@/application/view/support/select/FactorySelect.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";
 import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";

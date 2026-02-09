@@ -13,7 +13,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageConversionException;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.core.MethodParameter;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.ObjectError;
@@ -60,8 +59,7 @@ public class MotivesExceptionHandler {
                 }
             }
             return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(problem);
-        }
-        else if (e instanceof BindException ex) {
+        } else if (e instanceof BindException ex) {
             var problem = ValidationProblem.empty();
             ex.getAllErrors()
                 .stream()
@@ -74,7 +72,7 @@ public class MotivesExceptionHandler {
 
         // 403
         else if (e instanceof AccessDeniedException) {
-            var problem = Problem.forbidden( e.getMessage());
+            var problem = Problem.forbidden(e.getMessage());
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(problem);
         }
 

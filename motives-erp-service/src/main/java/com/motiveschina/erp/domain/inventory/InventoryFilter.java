@@ -4,8 +4,8 @@ import com.motiveschina.erp.framework.core.DomainFilter;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.Builder;
 import lombok.Getter;
-import org.springframework.data.jpa.domain.Specification;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.data.jpa.domain.Specification;
 
 import java.util.Objects;
 

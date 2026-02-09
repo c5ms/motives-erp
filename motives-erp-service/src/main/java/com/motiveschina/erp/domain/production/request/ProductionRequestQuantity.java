@@ -39,7 +39,6 @@ public class ProductionRequestQuantity {
     private Integer produced = 0;
 
 
-
     protected ProductionRequestQuantity() {
     }
 

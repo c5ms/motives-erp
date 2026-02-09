@@ -64,20 +64,20 @@ public class MaterialRequest extends AbstractDomainRoot {
     private String styleNo;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "status",  length = 20)
+    @Column(name = "status", length = 20)
     private MaterialRequestStatus status = MaterialRequestStatus.EFFECTIVE;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "purpose",  length = 20)
+    @Column(name = "purpose", length = 20)
     private MaterialRequestPurpose purpose;
 
     @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialRequestItem> items = new ArrayList<>();
 
-    @Column(name = "is_completable",  columnDefinition = "boolean default false")
+    @Column(name = "is_completable", columnDefinition = "boolean default false")
     private boolean completable = false;
 
-    @Column(name = "is_completed",  columnDefinition = "boolean default false")
+    @Column(name = "is_completed", columnDefinition = "boolean default false")
     private boolean isCompleted = false;
 
     public static MaterialRequest create(Material material) {
@@ -91,7 +91,7 @@ public class MaterialRequest extends AbstractDomainRoot {
     public MaterialRequest forBulkOrder(Long bulkOrderId, Long bulkBomId, Long bulkMaterialId) {
         this.bulkOrderId = bulkOrderId;
         this.bulkMaterialId = bulkMaterialId;
-        this.bulkBomId=bulkBomId;
+        this.bulkBomId = bulkBomId;
         this.purpose = MaterialRequestPurpose.PURCHASE_FOR_BULK;
         return this;
     }
@@ -187,7 +187,7 @@ public class MaterialRequest extends AbstractDomainRoot {
         var allContractsSigned = purchases.stream()
             .allMatch(purchase -> purchase.getStatus() == MaterialPurchaseStatus.CONTRACT_EFFECTIVE);
         this.completable = this.quantity.getObtainedPercentage().compareTo(MATERIAL_PLAN_MIN_COMPLETION_PERCENTAGE) >= 0
-            && allContractsSigned;
+                           && allContractsSigned;
     }
 
     /**

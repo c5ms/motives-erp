@@ -69,7 +69,7 @@ public class LogisticsCompanyController {
     @Operation(summary = "分页查询")
     @GetMapping("logisticsCompany.query")
     public PageResult<LogisticsCompanyDto> query(@ParameterObject LogisticsCompanyQuery query,
-                                                  @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+                                                 @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = logisticsCompanyService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements()).map(logisticsCompanyConverter::toDto);
     }

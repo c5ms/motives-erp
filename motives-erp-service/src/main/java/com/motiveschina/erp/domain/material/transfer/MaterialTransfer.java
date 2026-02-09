@@ -65,7 +65,7 @@ public class MaterialTransfer extends AbstractDomainRoot {
     private String currency;
 
     @Column(name = "unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal unitPrice= BigDecimal.ZERO;
+    private BigDecimal unitPrice = BigDecimal.ZERO;
 
     @Column(name = "transfer_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal transferQty = BigDecimal.ZERO;

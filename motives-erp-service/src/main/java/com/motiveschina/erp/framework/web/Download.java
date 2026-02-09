@@ -16,10 +16,6 @@ public class Download {
     private Handler handler;
     private String contentType = MediaType.APPLICATION_OCTET_STREAM_VALUE;
 
-    public boolean isStream() {
-        return MediaType.APPLICATION_OCTET_STREAM_VALUE.equals(contentType);
-    }
-
     public static Download of(String filename, InputStream inputStream) {
         return new Download()
             .setFilename(filename)
@@ -30,6 +26,10 @@ public class Download {
         return new Download()
             .setFilename(filename)
             .setHandler(handler);
+    }
+
+    public boolean isStream() {
+        return MediaType.APPLICATION_OCTET_STREAM_VALUE.equals(contentType);
     }
 
     @FunctionalInterface

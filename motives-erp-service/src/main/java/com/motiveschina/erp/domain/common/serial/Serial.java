@@ -20,7 +20,7 @@ public class Serial {
     private Long id;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "order_type",  length = 20, columnDefinition = "varchar(50)")
+    @Column(name = "order_type", length = 20, columnDefinition = "varchar(50)")
     private NoType noType;
 
     @Column(name = "date")

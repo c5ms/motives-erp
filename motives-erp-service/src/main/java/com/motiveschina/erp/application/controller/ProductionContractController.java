@@ -120,7 +120,7 @@ public class ProductionContractController {
     @Operation(summary = "保存附加费用")
     @PostMapping("productionContract.saveItemFee")
     public ProductionContractItemFeeDto saveItemFee(@Parameter(description = "合同ID") @RequestParam Long contractId,
-                                                     @Valid @RequestBody ProductionContractItemFeeDto dto) {
+                                                    @Valid @RequestBody ProductionContractItemFeeDto dto) {
         var fee = productionContractService.saveItemFee(contractId, dto);
         return productionContractItemConverter.toDto(fee);
     }

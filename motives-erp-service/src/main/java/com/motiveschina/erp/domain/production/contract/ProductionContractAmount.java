@@ -16,13 +16,13 @@ import java.math.RoundingMode;
 @EqualsAndHashCode
 public class ProductionContractAmount {
 
-    @Column(name = "total_amount_with_tax",  precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    @Column(name = "total_amount_with_tax", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmountWithTax = BigDecimal.ZERO;
 
-    @Column(name = "total_amount",  precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount = BigDecimal.ZERO;
 
-    @Column(name = "tax_amount",  precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    @Column(name = "tax_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal taxAmount = BigDecimal.ZERO;
 
     public static ProductionContractAmount empty() {

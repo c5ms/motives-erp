@@ -1,14 +1,8 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.application.model.vo.BulkOrderVo;
-import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.application.model.vo.MaterialVo;
-import com.motiveschina.erp.application.model.vo.MaterialPrepOrderVo;
-import com.motiveschina.erp.application.model.vo.MaterialPurchaseContractVo;
-import com.motiveschina.erp.application.model.vo.SupplierVo;
-import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
+import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseStatus;
+import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -70,7 +64,7 @@ public class MaterialPurchaseDto {
     @Schema(description = "采购单价")
     private BigDecimal unitPrice;
 
-    @Schema(description = "采购币种",accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "采购币种", accessMode = Schema.AccessMode.READ_ONLY)
     private String currency;
 
     @Schema(description = "交期")

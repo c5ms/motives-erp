@@ -3,21 +3,21 @@
     <app-grid-view :grid="shipmentGrid" pagination query-form-label-width="5em" show-query-form @query="queryShipment">
 
       <template #form>
-        <app-grid-params-field label="出运单号">
+        <app-grid-param label="出运单号">
           <el-input v-model.trim="shipmentGridParams.query.no" clearable placeholder="请输入出运单号"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="客户">
+        </app-grid-param>
+        <app-grid-param label="客户">
           <customer-select-v2 v-model="shipmentGridParams.query.customerId" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="发票号">
+        </app-grid-param>
+        <app-grid-param label="发票号">
           <el-input v-model.trim="shipmentGridParams.query.invoiceNo" clearable placeholder="请输入发票号"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="创建时间">
+        </app-grid-param>
+        <app-grid-param label="创建时间">
           <el-date-picker v-model="shipmentGridParams.query.createAtStart" clearable placeholder="开始日期"  type="date" value-format="YYYY-MM-DD"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="至">
+        </app-grid-param>
+        <app-grid-param label="至">
           <el-date-picker v-model="shipmentGridParams.query.createAtEnd" clearable placeholder="结束日期"  type="date" value-format="YYYY-MM-DD"/>
-        </app-grid-params-field>
+        </app-grid-param>
       </template>
 
       <template #title>
@@ -121,7 +121,7 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";

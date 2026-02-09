@@ -28,10 +28,6 @@ public class BizData {
     public BizData() {
     }
 
-    public BizData copy() {
-        return new BizData(type, id);
-    }
-
     public static BizData of(String bizType, Long bizId) {
         return new BizData(bizType, bizId);
     }
@@ -44,9 +40,13 @@ public class BizData {
         return BizData.of(entity).equals(bizData);
     }
 
+    public BizData copy() {
+        return new BizData(type, id);
+    }
+
     @JsonValue
     @Override
     public String toString() {
-        return String.format("%s#%d", type,id);
+        return String.format("%s#%d", type, id);
     }
 }

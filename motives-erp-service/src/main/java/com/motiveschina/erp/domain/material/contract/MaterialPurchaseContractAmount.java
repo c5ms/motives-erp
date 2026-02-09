@@ -19,26 +19,26 @@ public class MaterialPurchaseContractAmount {
     /**
      * 含税总金额
      */
-    @Column(name = "total_amount_with_tax",  precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    @Column(name = "total_amount_with_tax", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmountWithTax = BigDecimal.ZERO;
 
     /**
      * 不含税总金额
      */
-    @Column(name = "total_amount",  precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount = BigDecimal.ZERO;
 
     /**
      * 税额
      */
-    @Column(name = "tax_amount",  precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    @Column(name = "tax_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal taxAmount = BigDecimal.ZERO;
 
     public static MaterialPurchaseContractAmount empty() {
         return new MaterialPurchaseContractAmount();
     }
 
-    public static MaterialPurchaseContractAmount create(BigDecimal totalAmountWithTax, BigDecimal taxRate){
+    public static MaterialPurchaseContractAmount create(BigDecimal totalAmountWithTax, BigDecimal taxRate) {
         MaterialPurchaseContractAmount amount = new MaterialPurchaseContractAmount();
         amount.totalAmountWithTax = totalAmountWithTax;
         if (taxRate != null && taxRate.compareTo(BigDecimal.ZERO) > 0) {

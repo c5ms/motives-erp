@@ -21,15 +21,15 @@ public class FileStoreProperties {
      */
     private MinIo minIo;
 
+    public enum StoreType {
+        local,
+    }
+
     @Data
     public static class MinIo {
         private String bucket;
         private String endpoint;
         private String accessKey;
         private String secretKey;
-    }
-
-    public enum StoreType {
-        local,
     }
 }

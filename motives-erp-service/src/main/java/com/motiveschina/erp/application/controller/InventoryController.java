@@ -14,7 +14,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.data.web.SortDefault;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
@@ -29,7 +30,7 @@ public class InventoryController {
     @Operation(summary = "物料库存分页查询")
     @GetMapping("inventory.queryMaterial")
     public PageResult<InventoryDto> queryMaterial(@ParameterObject InventoryQuery query,
-                                                   @ParameterObject @PageableDefault(sort = {"id"}, direction = Sort.Direction.DESC) Pageable pageable) {
+                                                  @ParameterObject @PageableDefault(sort = {"id"}, direction = Sort.Direction.DESC) Pageable pageable) {
         var result = inventoryService.queryMaterial(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements()).map(inventoryConverter::toDto);
     }
@@ -53,7 +54,7 @@ public class InventoryController {
     @Operation(summary = "成衣库存分页查询")
     @GetMapping("inventory.queryGarment")
     public PageResult<InventoryDto> queryGarment(@ParameterObject InventoryQuery query,
-                                                  @ParameterObject @PageableDefault(sort = {"id"}, direction = Sort.Direction.DESC) Pageable pageable) {
+                                                 @ParameterObject @PageableDefault(sort = {"id"}, direction = Sort.Direction.DESC) Pageable pageable) {
         var result = inventoryService.queryGarment(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements()).map(inventoryConverter::toDto);
     }

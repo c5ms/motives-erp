@@ -2,19 +2,19 @@
   <app-page>
     <app-grid-view :grid="shipmentGrid" pagination query-form-label-width="5em" show-query-form @query="queryShipment">
       <template #form>
-        <app-grid-params-field label="出货编号">
+        <app-grid-param label="出货编号">
           <el-input v-model="shipmentGridParams.query.no" clearable placeholder="请输入出货编号"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="大货订单ID">
+        </app-grid-param>
+        <app-grid-param label="大货订单ID">
           <el-input-number v-model="shipmentGridParams.query.bulkOrderId" :controls="false" clearable placeholder="大货订单ID"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="加工厂">
+        </app-grid-param>
+        <app-grid-param label="加工厂">
           <factory-select-v2 v-model="shipmentGridParams.query.factoryId" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="状态">
+        </app-grid-param>
+        <app-grid-param label="状态">
           <app-dict-select v-model="shipmentGridParams.query.status" :dictionary="SysDictionary.ShipmentStatus" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="出货日期" label-width="4em">
+        </app-grid-param>
+        <app-grid-param label="出货日期" label-width="4em">
           <el-date-picker
             v-model="shipmentDateRange"
             type="daterange"
@@ -24,7 +24,7 @@
             value-format="YYYY-MM-DD"
             @change="handleShipmentDateRangeChange"
           />
-        </app-grid-params-field>
+        </app-grid-param>
       </template>
       
       <template #title>
@@ -138,7 +138,7 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import XEUtils from "xe-utils/ctor";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";

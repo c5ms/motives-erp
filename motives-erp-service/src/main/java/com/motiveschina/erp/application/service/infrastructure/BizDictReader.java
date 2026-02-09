@@ -56,10 +56,10 @@ public class BizDictReader implements DictionaryReader {
     @Override
     public List<BizDict> getDictionaries() {
         List<BizDict> allBizDicts = Lists.newArrayList();
-        if(CaffeineStore.getCache(SystemConstants.CACHE_BIZ_DICTIONARY)==null) {
+        if (CaffeineStore.getCache(SystemConstants.CACHE_BIZ_DICTIONARY) == null) {
             allBizDicts = bizDictRepository.findAll().stream()
                 .filter(bizDict -> bizDict.getStatus() == BizDictStatus.ENABLED).toList();
-            CaffeineStore.setCache(SystemConstants.CACHE_BIZ_DICTIONARY,allBizDicts);
+            CaffeineStore.setCache(SystemConstants.CACHE_BIZ_DICTIONARY, allBizDicts);
         }
         return allBizDicts;
     }

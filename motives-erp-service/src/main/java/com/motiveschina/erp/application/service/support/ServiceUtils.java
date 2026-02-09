@@ -43,7 +43,7 @@ public class ServiceUtils {
         recordOperation(user, entity, description, Map.<String, String>of());
 
 
-        DingUser dingUser= (DingUser)getCurrentUser();
+        DingUser dingUser = (DingUser) getCurrentUser();
 
     }
 

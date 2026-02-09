@@ -32,7 +32,7 @@ public class ApprovalManager {
     @Transactional
     public void startReview(MaterialPurchaseContract contract) {
         DingUser user = (DingUser) ServiceUtils.getCurrentUser();
-        handlers.forEach(approvalHandler -> approvalHandler.startReview(contract,user)
+        handlers.forEach(approvalHandler -> approvalHandler.startReview(contract, user)
             .ifPresent(this::refreshReview));
     }
 
@@ -42,7 +42,7 @@ public class ApprovalManager {
         applyProcessInstanceToApproval(approval, processInstance);
         dingApprovalRepository.save(approval);
         //直接返回成功审批结果,测试环境跳过审批
-            if(dingProperties.isSkip()) {
+        if (dingProperties.isSkip()) {
             approval.setStatus(DingApprovalStatus.COMPLETED);
             approval.setResult(DingApprovalResult.agree);
         }
@@ -105,7 +105,7 @@ public class ApprovalManager {
         approval.setTasks(tasks);
 
         //审批流程节点人保存
-        List <String> executorUserIds = Lists.newArrayList();
+        List<String> executorUserIds = Lists.newArrayList();
         executorUserIds.add(processInstance.getOriginatorUserid());
         executorUserIds.addAll(tasks.stream().map(DingApprovalTask::getUserId).distinct().toList());
         approval.setAllExecutedUserIds(executorUserIds);
@@ -121,7 +121,7 @@ public class ApprovalManager {
             .distinct().toList());
 
         List<DingApprovalOperation> operationRecords = new ArrayList<>();
-        if(processInstance.getOperationRecords()!=null){
+        if (processInstance.getOperationRecords() != null) {
             for (OapiProcessinstanceGetResponse.OperationRecordsVo record : processInstance.getOperationRecords()) {
                 DingApprovalOperation operationRecord = approval.createOperationRecord();
                 operationRecord.setUserId(record.getUserid());

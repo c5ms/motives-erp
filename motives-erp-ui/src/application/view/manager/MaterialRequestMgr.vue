@@ -3,24 +3,24 @@
     <app-grid-view :grid="materialPlanGrid" pagination query-form-label-width="4em" show-query-form @query="queryMaterialPlan">
 
       <template #form>
-        <app-grid-params-field label="客户">
+        <app-grid-param label="客户">
           <customer-select-v2 v-model="materialPlanGridParams.query.customerId" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="款号">
+        </app-grid-param>
+        <app-grid-param label="款号">
           <el-input v-model.trim="materialPlanGridParams.query.styleNo" clearable placeholder="请输入款号"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="物料名称">
+        </app-grid-param>
+        <app-grid-param label="物料名称">
           <el-input v-model.trim="materialPlanGridParams.query.materialName" clearable placeholder="请输入物料名称"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="订单编号">
+        </app-grid-param>
+        <app-grid-param label="订单编号">
           <el-input v-model.trim="materialPlanGridParams.query.bulkOrderId" clearable placeholder="请输入订单ID"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="完成">
+        </app-grid-param>
+        <app-grid-param label="完成">
           <el-select v-model="materialPlanGridParams.query.isCompleted" clearable placeholder="全部">
             <el-option :value="true" label="是"/>
             <el-option :value="false" label="否"/>
           </el-select>
-        </app-grid-params-field>
+        </app-grid-param>
       </template>
 
       <template #title>
@@ -107,7 +107,7 @@ import {CheckOne, Play, Search, ShoppingCart, Switch, Undo} from "@icon-park/vue
 import Notifier from "@/framework/util/Notifier.ts";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import materialRequestApi from "@/application/api/materialRequestApi.ts";

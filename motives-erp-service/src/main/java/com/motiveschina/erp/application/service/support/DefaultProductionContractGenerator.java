@@ -8,19 +8,19 @@ import cn.hutool.extra.template.TemplateUtil;
 import cn.hutool.extra.template.engine.thymeleaf.ThymeleafEngine;
 import com.motiveschina.erp.application.config.SystemConstants;
 import com.motiveschina.erp.application.service.infrastructure.FileManager;
-import com.motiveschina.erp.domain.common.file.SysFile;
-import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.bulk.order.BulkOrder;
-import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.bom.BulkBom;
 import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
-import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
-import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
+import com.motiveschina.erp.domain.bulk.order.BulkOrder;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.common.file.SysFile;
+import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.production.contract.ProductionContract;
 import com.motiveschina.erp.domain.production.contract.ProductionContractGenerator;
 import com.motiveschina.erp.domain.production.contract.ProductionContractItem;
 import com.motiveschina.erp.domain.production.contract.ProductionContractItemFee;
 import com.motiveschina.erp.domain.production.request.ProductionRequest;
+import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.dict.DictionaryReader;
 import lombok.Getter;
@@ -34,11 +34,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Component
@@ -86,9 +82,9 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
         private final BigDecimal totalAmountWithTax;
 
         public ProductionContractViewModel(ProductionContract contract, DictionaryReader dictionaryReader,
-                                          ProductionScheduleRepository productionScheduleRepository,
-                                          BulkOrderRepository bulkOrderRepository,
-                                          BulkBomRepository bulkBomRepository) {
+                                           ProductionScheduleRepository productionScheduleRepository,
+                                           BulkOrderRepository bulkOrderRepository,
+                                           BulkBomRepository bulkBomRepository) {
             this.contract = contract;
             this.dictionaryReader = dictionaryReader;
             this.today = LocalDate.now();
@@ -192,31 +188,31 @@ public class DefaultProductionContractGenerator implements ProductionContractGen
 
             this.itemFees = contract.getItems() != null
                 ? contract.getItems().stream()
-                    .flatMap(item -> item.getFees() != null ? item.getFees().stream() : java.util.stream.Stream.empty())
-                    .collect(Collectors.groupingBy(
-                        fee -> fee.getFeeType() != null ? fee.getFeeType() : "",
-                        Collectors.collectingAndThen(
-                            Collectors.toList(),
-                            fees -> {
-                                BigDecimal totalAmount = fees.stream()
-                                    .map(fee -> fee.getAmount() != null ? fee.getAmount() : BigDecimal.ZERO)
-                                    .reduce(BigDecimal.ZERO, BigDecimal::add)
-                                    .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-                                String remark = fees.stream()
-                                    .map(ProductionContractItemFee::getRemark)
-                                    .filter(StringUtils::isNotBlank)
-                                    .findFirst()
-                                    .orElse(null);
-                                Map<String, Object> feeMap = new HashMap<>();
-                                feeMap.put("amount", totalAmount);
-                                feeMap.put("remark", remark);
-                                return feeMap;
-                            }
-                        )
-                    ))
-                    .entrySet().stream()
-                    .map(entry -> new ItemFeeViewModel(entry.getKey(), entry.getValue(), dictionaryReader))
-                    .toList()
+                .flatMap(item -> item.getFees() != null ? item.getFees().stream() : java.util.stream.Stream.empty())
+                .collect(Collectors.groupingBy(
+                    fee -> fee.getFeeType() != null ? fee.getFeeType() : "",
+                    Collectors.collectingAndThen(
+                        Collectors.toList(),
+                        fees -> {
+                            BigDecimal totalAmount = fees.stream()
+                                .map(fee -> fee.getAmount() != null ? fee.getAmount() : BigDecimal.ZERO)
+                                .reduce(BigDecimal.ZERO, BigDecimal::add)
+                                .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                            String remark = fees.stream()
+                                .map(ProductionContractItemFee::getRemark)
+                                .filter(StringUtils::isNotBlank)
+                                .findFirst()
+                                .orElse(null);
+                            Map<String, Object> feeMap = new HashMap<>();
+                            feeMap.put("amount", totalAmount);
+                            feeMap.put("remark", remark);
+                            return feeMap;
+                        }
+                    )
+                ))
+                .entrySet().stream()
+                .map(entry -> new ItemFeeViewModel(entry.getKey(), entry.getValue(), dictionaryReader))
+                .toList()
                 : java.util.Collections.emptyList();
         }
 

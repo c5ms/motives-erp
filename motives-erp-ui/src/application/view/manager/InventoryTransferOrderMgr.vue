@@ -3,24 +3,24 @@
     <app-grid-view :grid="transferGrid" pagination show-query-form @query="queryTransfer">
 
       <template #form>
-        <app-grid-params-field label="调拨单号">
+        <app-grid-param label="调拨单号">
           <el-input v-model.trim="transferGridParams.query.no" clearable placeholder="请输入调拨单号"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="款号">
+        </app-grid-param>
+        <app-grid-param label="款号">
           <el-input v-model.trim="transferGridParams.query.styleNo" clearable placeholder="请输入款号"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="业务类型">
+        </app-grid-param>
+        <app-grid-param label="业务类型">
           <app-dict-select v-model="transferGridParams.query.type" :dictionary="SysDictionary.InventoryTransferOrderType" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="调出工厂">
+        </app-grid-param>
+        <app-grid-param label="调出工厂">
           <factory-select-v2 v-model="transferGridParams.query.sourceFactoryId" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="调入工厂">
+        </app-grid-param>
+        <app-grid-param label="调入工厂">
           <factory-select-v2 v-model="transferGridParams.query.targetFactoryId" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="状态">
+        </app-grid-param>
+        <app-grid-param label="状态">
           <app-dict-select v-model="transferGridParams.query.status" :dictionary="SysDictionary.InventoryTransferOrderStatus" clearable placeholder="全部"/>
-        </app-grid-params-field>
+        </app-grid-param>
       </template>
 
       <template #title>

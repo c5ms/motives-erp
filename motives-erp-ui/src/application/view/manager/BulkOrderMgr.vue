@@ -1,89 +1,85 @@
 <template>
-    <app-grid-view v-show="!id" :grid="bulkOrderGrid" pagination query-form-label-width="5em" show-query-form @query="queryBulkOrder">
+  <app-grid-view v-show="!id" :grid="bulkOrderGrid" pagination query-form-label-width="5em" show-query-form @query="queryBulkOrder">
 
-      <template #form>
-        <app-grid-params-field label="订单编号">
-          <el-input v-model="bulkOrderGridParams.query.no" clearable placeholder="请输入订单编号"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="客户">
-          <customer-select-v2 v-model="bulkOrderGridParams.query.customerId" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="款号">
-          <el-input v-model="bulkOrderGridParams.query.styleNo" clearable placeholder="请输入款号"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="状态">
-          <app-dict-select v-model="bulkOrderGridParams.query.status" :dictionary="SysDictionary.BulkOrderStatus" clearable placeholder="全部"/>
-        </app-grid-params-field>
-        <app-grid-params-field label="客户单号">
-          <el-input v-model="bulkOrderGridParams.query.customerOrderNo" clearable placeholder="请输入客户订单号"/>
-        </app-grid-params-field>
-      </template>
+    <template #form>
+      <app-grid-param label="订单编号">
+        <el-input  v-model="bulkOrderGridParams.query.no" clearable placeholder="请输入订单编号"/>
+      </app-grid-param>
+      <app-grid-param label="客户">
+        <customer-select-v2 v-model="bulkOrderGridParams.query.customerId" clearable placeholder="全部"/>
+      </app-grid-param>
+      <app-grid-param label="款号">
+        <el-input v-model="bulkOrderGridParams.query.styleNo" clearable placeholder="请输入款号"/>
+      </app-grid-param>
+      <app-grid-param label="状态">
+        <app-dict-select v-model="bulkOrderGridParams.query.status" :dictionary="SysDictionary.BulkOrderStatus" clearable placeholder="全部"/>
+      </app-grid-param>
+      <app-grid-param label="客户单号">
+        <el-input v-model="bulkOrderGridParams.query.customerOrderNo" clearable placeholder="请输入客户订单号"/>
+      </app-grid-param>
+    </template>
 
-      <template #title>
-        <el-button :icon="Add" type="primary" @click="handleCreateBulkOrder">新建</el-button>
-      </template>
+    <template #title>
+      <el-button :icon="Add" type="primary" @click="handleCreateBulkOrder">新建</el-button>
+    </template>
 
-      <template #buttons>
-        <el-button :icon="Search" type="primary" @click="queryBulkOrder()">查询</el-button>
-        <el-button :icon="Undo" type="primary" @click="queryBulkOrder(true)">重置</el-button>
-      </template>
+    <template #buttons>
+      <el-button :icon="Search" type="primary" @click="queryBulkOrder()">查询</el-button>
+      <el-button :icon="Undo" type="primary" @click="queryBulkOrder(true)">重置</el-button>
+    </template>
 
-      <template #data>
-        <el-table :data="bulkOrderGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column label="订单编号" prop="no" width="120" :formatter="appGridFormatter.link(handleOpenBulkOrder)"/>
-          <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.BulkOrderStatus)"/>
-          <el-table-column label="报价" prop="quotationStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.IsCompleted)"/>
-          <el-table-column label="预算" prop="budgetStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.IsCompleted)"/>
-          <el-table-column label="生产" prop="scheduleStatus" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.IsCompleted)"/>
-          <el-table-column label="客户" prop="customer.shortName" width="120"/>
-          <el-table-column label="客户单号" prop="customerOrderNo" v-slot="{row}" width="140">
-            <span>{{ row.customerOrderNo + '' + (row.customerOrderItemNo ? '-' + row.customerOrderItemNo : '') }} </span>
-          </el-table-column>
-          <el-table-column label="款号" prop="styleNo" width="100"/>
-          <el-table-column label="品名" prop="productName" width="100"/>
-          <el-table-column label="主面料" prop="mainFabric" width="150"/>
-          <el-table-column label="件数" prop="totalQuantity" align="right" width="60" :formatter="appGridFormatter.number()"/>
-          <el-table-column label="成交单价" prop="unitPrice" v-slot="{row}" align="right" width="100">
-            <span>{{ Utils.formatter.money(row.unitPrice, {currency: row.currency}) }}</span>
-          </el-table-column>
-          <el-table-column label="报价成本" prop="quotationCost" v-slot="{row}" align="right" width="100">
-            <span v-if="row.quotationCost != null">{{ Utils.formatter.money(row.quotationCost, {currency: row.currency}) }}</span>
-            <span v-else class="text-gray-400">-</span>
-          </el-table-column>
-          <el-table-column label="报价GP" prop="quotationGp" v-slot="{row}" align="right" width="80">
-            <span v-if="row.quotationGp != null">{{ Utils.formatter.number(row.quotationGp, {digits: 2}) }}%</span>
-            <span v-else class="text-gray-400">-</span>
-          </el-table-column>
-          <el-table-column label="预算成本" prop="budgetCost" v-slot="{row}" align="right" width="100">
-            <span v-if="row.budgetCost != null">{{ Utils.formatter.money(row.budgetCost, {currency: row.currency}) }}</span>
-            <span v-else class="text-gray-400">-</span>
-          </el-table-column>
-          <el-table-column label="预算GP" prop="budgetGp" v-slot="{row}" align="right" width="80">
-            <span v-if="row.budgetGp != null">{{ Utils.formatter.number(row.budgetGp, {digits: 2}) }}%</span>
-            <span v-else class="text-gray-400">-</span>
-          </el-table-column>
-          <el-table-column label="款描" prop="styleDescription"/>
-          <el-table-column label="颜色" prop="color"/>
-          <el-table-column label="计划" prop="bom.no" width="120" v-slot="{row}">
-            <bulk-bom-link v-if="row.bom?.id && row.bom?.no" :id="row.bom.id" :display="row.bom.no"/>
-          </el-table-column>
-          <el-table-column label="预算" prop="bulkBudget.no" width="120" v-slot="{row}">
-            <bulk-budget-link v-if="row.budget?.id && row.budget?.no" :id="row.budget.id" :display="row.budget.no"/>
-          </el-table-column>
-          <el-table-column label="工艺" prop="technic.no" width="120" v-slot="{row}">
-            <technic-manual-link v-if="row.technic?.id && row.technic?.no" :id="row.technic.id" :display="row.technic.no"/>
-          </el-table-column>
-          <el-table-column label="来单日期" prop="orderDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-          <el-table-column label="交货日期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-          <el-table-column label="操作" align="center" fixed="right" width="120" v-slot="{row}">
-            <el-button-group>
-              <el-button :icon="Copy" @click="handleCopyBulkOrder(row)"/>
-              <el-button :disabled="!BulkOrderService.canDelete(row)" :icon="Delete" @click="deleteBulkOrder(row)"/>
-            </el-button-group>
-          </el-table-column>
-        </el-table>
-      </template>
-    </app-grid-view>
+    <template #data>
+      <el-table :data="bulkOrderGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip native-scrollbar>
+        <el-table-column label="订单编号" prop="no" width="120" :formatter="appGridFormatter.link(handleOpenBulkOrder)"/>
+        <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.BulkOrderStatus)"/>
+        <el-table-column label="报价" prop="quotationStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.IsCompleted)"/>
+        <el-table-column label="预算" prop="budgetStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.IsCompleted)"/>
+        <el-table-column label="生产" prop="scheduleStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.IsCompleted)"/>
+        <el-table-column label="客户" prop="customer.shortName" width="120"/>
+        <el-table-column label="客户单号" prop="customerOrderNo" v-slot="{row}" width="140">
+          <span>{{ row.customerOrderNo + '' + (row.customerOrderItemNo ? '-' + row.customerOrderItemNo : '') }} </span>
+        </el-table-column>
+        <el-table-column label="款号" prop="styleNo" width="100"/>
+        <el-table-column label="品名" prop="productName" width="100"/>
+        <el-table-column label="主面料" prop="mainFabric" width="150"/>
+        <el-table-column label="颜色" prop="color"/>
+        <el-table-column label="件数" prop="totalQuantity" align="right" width="60" :formatter="appGridFormatter.number()"/>
+        <el-table-column label="成交单价" prop="unitPrice" v-slot="{row}" align="right" width="100">
+          <span>{{ Utils.formatter.money(row.unitPrice, {currency: row.currency}) }}</span>
+        </el-table-column>
+        <el-table-column label="报价成本" prop="quotationCost" v-slot="{row}" align="right" width="100">
+          <span>{{ Utils.formatter.money(row.quotationCost, {currency: row.currency}) }}</span>
+        </el-table-column>
+        <el-table-column label="报价GP" prop="quotationGp" v-slot="{row}" align="right" width="80">
+          <span>{{ Utils.formatter.number(row.quotationGp, {digits: 2}) }}%</span>
+        </el-table-column>
+        <el-table-column label="预算成本" prop="budgetCost" v-slot="{row}" align="right" width="100">
+          <span>{{ Utils.formatter.money(row.budgetCost, {currency: row.currency}) }}</span>
+        </el-table-column>
+        <el-table-column label="预算GP" prop="budgetGp" v-slot="{row}" align="right" width="80">
+          <span>{{ Utils.formatter.number(row.budgetGp, {digits: 2}) }}%</span>
+        </el-table-column>
+        <el-table-column label="款描" prop="styleDescription"/>
+        <el-table-column label="物料清单" prop="bom.no" width="120" v-slot="{row}">
+          <bulk-bom-link v-if="row.bom?.id && row.bom?.no" :id="row.bom.id" :display="row.bom.no"/>
+        </el-table-column>
+        <el-table-column label="预算单" prop="bulkBudget.no" width="120" v-slot="{row}">
+          <bulk-budget-link v-if="row.budget?.id && row.budget?.no" :id="row.budget.id" :display="row.budget.no"/>
+        </el-table-column>
+        <el-table-column label="工艺档案" prop="technic.no" width="120" v-slot="{row}">
+          <technic-manual-link v-if="row.technic?.id && row.technic?.no" :id="row.technic.id" :display="row.technic.no"/>
+        </el-table-column>
+        <el-table-column label="来单日期" prop="orderDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+        <el-table-column label="交货日期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+        <el-table-column label="操作" align="center" fixed="right" width="120" v-slot="{row}">
+          <el-button-group>
+            <el-button :icon="Copy" @click="handleCopyBulkOrder(row)"/>
+            <el-button :disabled="!BulkOrderService.canDelete(row)" :icon="Delete" @click="deleteBulkOrder(row)"/>
+          </el-button-group>
+        </el-table-column>
+      </el-table>
+    </template>
+  </app-grid-view>
 
   <app-editor-window :editor="bulkOrderCreator" height="560px" title="创建销售订单" width="1000px">
     <app-editor-view :editor="bulkOrderCreator" show-logs @save="saveBulkOrder">
@@ -99,10 +95,10 @@
             <el-input v-model.trim="bulkOrderCreator.data.season" clearable maxlength="50" placeholder="请输入款季"/>
           </el-form-item>
           <el-form-item :rules="[{required: true, message: '订单日期必填'}]" label="来单日期" prop="orderDate">
-            <el-date-picker v-model="bulkOrderCreator.data.orderDate" :format="SystemFormats.date" :value-format="SystemFormats.date" clearable placeholder="选择日期"  type="date"/>
+            <el-date-picker v-model="bulkOrderCreator.data.orderDate" :format="SystemFormats.date" :value-format="SystemFormats.date" clearable placeholder="选择日期" type="date"/>
           </el-form-item>
           <el-form-item :rules="[{required: true, message: '大货交期必填'}]" label="大货交期" prop="deliveryDate">
-            <el-date-picker v-model="bulkOrderCreator.data.deliveryDate" :format="SystemFormats.date" :value-format="SystemFormats.date" clearable placeholder="选择日期"  type="date"/>
+            <el-date-picker v-model="bulkOrderCreator.data.deliveryDate" :format="SystemFormats.date" :value-format="SystemFormats.date" clearable placeholder="选择日期" type="date"/>
           </el-form-item>
           <el-form-item :rules="[{required: true, message: '客户单号必填'}]" label="客户单号" prop="customerOrderNo">
             <el-input v-model.trim="bulkOrderCreator.data.customerOrderNo" clearable maxlength="50" placeholder="请输入客户单号"/>
@@ -111,7 +107,7 @@
             <el-input v-model.trim="bulkOrderCreator.data.customerOrderItemNo" clearable maxlength="50" placeholder="请输入客户子单号"/>
           </el-form-item>
           <el-form-item :rules="[{required: true, message: '成衣单价必填'}]" label="成衣单价" prop="unitPrice">
-            <el-input-number v-model="bulkOrderCreator.data.unitPrice" :controls="false" :min="0" :precision="2" :step="1" align="left" placeholder="单价" />
+            <el-input-number v-model="bulkOrderCreator.data.unitPrice" :controls="false" :min="0" :precision="2" :step="1" align="left" placeholder="单价"/>
           </el-form-item>
           <el-form-item :rules="[{required: true, message: '币种必填'}]" label="成交币种" prop="currency">
             <app-dict-select v-model="bulkOrderCreator.data.currency" :dictionary="bizDictionary.Currency" clearable placeholder="全部"/>
@@ -137,13 +133,11 @@
 import {onMounted, useTemplateRef} from "vue";
 import {Add, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import type {FormInstance} from "element-plus";
-import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
-import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
@@ -208,7 +202,6 @@ const handleCreateBulkOrder = () => {
   bulkOrderCreator.edit({
     status: BulkOrderStatus.DRAFT.name,
     sizes: [],
-    colors: [],
     items: [],
     orderDate: utils.formatter.date(new Date(), SystemFormats.date)
   });

@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.vo;
 
-import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialStatus;
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -36,7 +36,7 @@ public class BulkMaterialVo {
     private BulkMaterialStatus status;
 
     @Schema(description = "物料ID")
-    private Long  materialId;
+    private Long materialId;
 
     @Schema(description = "报价单耗")
     private BigDecimal quotationConsumption;

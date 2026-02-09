@@ -55,7 +55,7 @@ public class MaterialRequestConverter {
             .transferQty(plan.getQuantity().getTransferQty())
             .pendingQty(plan.getQuantity().getPendingQty())
 //            .bulkMaterialId(plan.getBulkMaterialId())
-            .bulkMaterial(bulkMaterialConverter.toVo(plan.getBulkMaterialId()).orElse( null))
+            .bulkMaterial(bulkMaterialConverter.toVo(plan.getBulkMaterialId()).orElse(null))
 //            .customerId(plan.getCustomer() != null ? plan.getCustomer().getId() : null)
             .customer(customerConverter.toVo(plan.getCustomer() != null ? plan.getCustomer().getId() : null).orElse(null))
             .styleNo(plan.getStyleNo())
