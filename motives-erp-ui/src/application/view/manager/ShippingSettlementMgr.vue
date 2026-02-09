@@ -73,7 +73,6 @@ import {useRouter} from "vue-router";
 import {Back, CheckOne, Search, Undo} from "@icon-park/vue-next";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
@@ -90,6 +89,7 @@ import Notifier from "@/framework/util/Notifier.ts";
 import SettlementStatus from "@/application/model/enums/SettlementStatus.ts";
 import ShippingSettlementEdit from "@/application/view/domain/settlement/ShippingSettlementEdit.vue";
 import ShippingSettlementItemList from "@/application/view/domain/settlement/ShippingSettlementItemList.vue";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 
 const shippingSettlementGrid = useDataGrid<ShippingSettlementDto>();
 const shippingSettlementGridParams = useDataGridParams<ShippingSettlementQuery>({});

@@ -43,7 +43,7 @@
     </app-grid-view>
   </app-page>
 
-  <factory-material-remain-edit v-if="id" :id="id" readonly @back="handleBackFromEdit"/>
+  <ProductionStockOrderEdit v-if="id" :id="id" readonly @back="handleBackFromEdit"/>
 </template>
 
 <script lang="ts" setup>

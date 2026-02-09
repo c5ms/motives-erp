@@ -112,7 +112,6 @@ import {Add, CheckOne, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import {ref, useTemplateRef} from "vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
-import AppGridParamsField from "@/framework/component/AppGridParamsField.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
@@ -137,6 +136,7 @@ import {watch} from "vue";
 import {SystemDefaults, SystemFormats} from "@/application/common/const.ts";
 import {onQuickAction} from "@/framework/util/QuickActions.ts";
 import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
+import AppGridParam from "@/framework/component/AppGridParam.vue";
 
 const transferGrid = useDataGrid<InventoryTransferOrderDto>();
 const transferGridParams = useDataGridParams<InventoryTransferOrderQuery>({});
