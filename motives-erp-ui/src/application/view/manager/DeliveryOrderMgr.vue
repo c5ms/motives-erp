@@ -85,7 +85,7 @@
           <el-form-item :rules="[{required:true,message:'客户必填'}]" label="客户" prop="customerId">
             <customer-select-v2 v-model="orderCreator.data.customerId" :disabled="orderCreator.isEdit" placeholder="请选择客户"/>
           </el-form-item>
-          <el-form-item label="分类" prop="category">
+          <el-form-item label="分类" prop="deliveryType">
             <app-dict-select v-model="orderCreator.data.deliveryType" :dictionary="SysDictionary.DeliveryType" clearable placeholder="请选择分类" style="width:100%"/>
           </el-form-item>
           <el-form-item class="col-span-2" label="备注" prop="remark">
@@ -175,7 +175,7 @@ const handleDeleteOrder = async (order: DeliveryOrderDto) => {
 const handleCreateOrder = async () => {
   orderCreator.edit({
     customerId: undefined as unknown as number,
-    category: undefined,
+    deliveryType: undefined,
     remark: '',
   } as DeliveryOrderCreateCommand);
 };

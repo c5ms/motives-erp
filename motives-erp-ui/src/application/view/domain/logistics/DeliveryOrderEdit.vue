@@ -37,8 +37,8 @@
                   <span v-if="!(orderDetail.data.invoiceNos?.length)">-</span>
                   <el-tag v-else v-for="(no, idx) in orderDetail.data.invoiceNos" :key="idx" class="mr-1 mb-1" size="small">{{ no }}</el-tag>
                 </el-form-item>
-                <el-form-item label="分类" prop="category">
-                  <app-dict-render v-if="orderDetail.data?.deliveryType" :dictionary="SysDictionary.DeliveryType" :value="orderDetail.data.category"/>
+                <el-form-item label="分类" prop="deliveryType">
+                  <app-dict-render v-if="orderDetail.data?.deliveryType" :dictionary="SysDictionary.DeliveryType" :value="orderDetail.data.deliveryType"/>
                   <span v-else>-</span>
                 </el-form-item>
                 <el-form-item label="品名(中文)" prop="productNameCn">
@@ -290,6 +290,11 @@
             </template>
           </el-table-column>
             </el-table>
+          </div>
+        </el-tab-pane>
+        <el-tab-pane label="预计费用">
+          <div class="py-8">
+            <el-empty description="暂无预计费用"/>
           </div>
         </el-tab-pane>
         <el-tab-pane label="发票">
