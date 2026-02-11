@@ -2,7 +2,6 @@ package com.motiveschina.erp.domain.customs.export;
 
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Supplier;
-import com.motiveschina.erp.domain.customs.export.ExportRequest;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
@@ -13,15 +12,15 @@ import lombok.experimental.FieldNameConstants;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "export_request_good")
+@Table(name = "cus_exp_request_good")
 @Getter
 @Setter
 @FieldNameConstants
-public class ExportRequestGood extends AbstractDomainRoot {
+public class CusExpRequestGood extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "export_request_id")
-    private ExportRequest exportRequest;
+    private CusExpRequest cusExpRequest;
 
     @Column(name = "element_seq")
     private Integer elementSeq;

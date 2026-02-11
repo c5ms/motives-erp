@@ -13,11 +13,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "export_request")
+@Table(name = "cus_exp_request")
 @Getter
 @Setter
 @FieldNameConstants
-public class ExportRequest extends AbstractDomainRoot {
+public class CusExpRequest extends AbstractDomainRoot {
 
     @Column(name = "invoice_no", length = 100)
     private String invoiceNo;
@@ -29,6 +29,6 @@ public class ExportRequest extends AbstractDomainRoot {
     @Column(name = "exchange_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal exchangeRate;
 
-    @OneToMany(mappedBy = "exportRequest", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<ExportRequestGood> goods = new ArrayList<>();
+    @OneToMany(mappedBy = "cusExpRequest", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CusExpRequestGood> goods = new ArrayList<>();
 }
