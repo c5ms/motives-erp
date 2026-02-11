@@ -9,7 +9,7 @@ import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
 
-@Table(name = "delivery_order_budget")
+@Table(name = "delivery_order_fee")
 @Entity
 @Getter
 @Setter
