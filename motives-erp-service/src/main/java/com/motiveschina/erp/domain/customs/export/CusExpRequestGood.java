@@ -11,6 +11,7 @@ import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
 
+// 出口报关货物信息
 @Entity
 @Table(name = "cus_exp_request_good")
 @Getter

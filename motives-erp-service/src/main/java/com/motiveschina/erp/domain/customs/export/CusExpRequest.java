@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-// 报关申请
+// 出口报关申请
 @Entity
 @Table(name = "cus_exp_request")
 @Getter
@@ -31,8 +31,8 @@ public class CusExpRequest extends AbstractDomainRoot {
     private BigDecimal exchangeRate;
 
     // 报关单（草稿）ID
-    @Column(name = "cus_exp_declaration_id")
-    private Long cusExpDeclarationId;
+    @Column(name = "cus_exp_dec_id")
+    private Long cusExpDecId;
 
     @OneToMany(mappedBy = "cusExpRequest", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CusExpRequestGood> goods = new ArrayList<>();
