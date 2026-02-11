@@ -2,7 +2,10 @@ package com.motiveschina.erp.domain.customs.export;
 
 import com.motiveschina.erp.domain.common.company.CompanyProfile;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.core.jpa.StringListConverter;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -20,8 +23,14 @@ import java.util.List;
 @FieldNameConstants
 public class CusExpRequest extends AbstractDomainRoot {
 
-    @Column(name = "invoice_no", length = 100)
-    private String invoiceNo;
+    @Convert(converter = NoJpaConverter.class)
+    @Column(name = "no", unique = true, length = 50)
+    private No no;
+
+    // 相关发票
+    @Convert(converter = StringListConverter.class)
+    @Column(name = "invoice_nos", columnDefinition = "JSON")
+    private List<String> invoiceNos = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "company_profile_id")
