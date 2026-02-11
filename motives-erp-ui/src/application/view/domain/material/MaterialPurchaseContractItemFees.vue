@@ -21,7 +21,7 @@
         <rich-cell-editor v-if="row.isEditing && canEdit" v-model="row.item.remark" :is-editing="row.isEditing" type="text" @change="markChanged(row)"/>
         <span v-else>{{ row.item.remark || '-' }}</span>
       </el-table-column>
-      <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="120">
+      <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="130">
         <el-button-group>
           <el-button :disabled="row.isEditing || !canEdit" :icon="Edit" type="primary" @click="handleStartEdit(row)"/>
           <el-button :disabled="!canEdit" :icon="Delete" type="danger" @click="markDeleted(row)"/>

@@ -40,7 +40,7 @@
         <el-table-column label="GP%" prop="item.gp" width="80"/>
         <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Currency)" label="币种" prop="item.currency" width="80"/>
         <el-table-column :formatter="appGridFormatter.yesOrNo('是','否')" label="是否返单" prop="item.isReturn" width="80"/>
-        <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Incoterms)" label="价格条款" prop="item.incoterms" width="120"/>
+        <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Incoterms)" label="价格条款" prop="item.incoterms" width="130"/>
         <el-table-column label="备注" prop="item.remark"/>
       </el-table>
 

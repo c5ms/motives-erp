@@ -3,10 +3,9 @@ package com.motiveschina.erp.application.converter;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.financial.*;
-import com.motiveschina.erp.domain.logistics.order.DeliveryOrderRepository;
+import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
 import com.motiveschina.erp.domain.production.contract.ProductionContractItemFee;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
@@ -34,7 +33,7 @@ public class DeliverySettlementRequestConverter {
     private final BulkOrderConverter bulkOrderConverter;
     private final BulkOrderRepository bulkOrderRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
-    private final DeliveryOrderRepository deliveryOrderRepository;
+    private final DeliveryBookingRepository deliveryBookingRepository;
 
     public Optional<DeliverySettlementDto> toDto(Long id) {
         if (id == null) {
@@ -68,21 +67,15 @@ public class DeliverySettlementRequestConverter {
             .updateAt(settlement.getUpdateAt());
 
         if (settlement.getDeliveryId() != null) {
-            deliveryOrderRepository.findById(settlement.getDeliveryId()).ifPresent(deliveryOrder -> {
-                builder.deliveryOrderNo(deliveryOrder.getNo() != null ? deliveryOrder.getNo().toString() : null);
-                builder.invoiceNos(deliveryOrder.getInvoiceNos() != null ? deliveryOrder.getInvoiceNos() : Collections.emptyList());
-                builder.destinationPort(deliveryOrder.getDestinationPort());
+            deliveryBookingRepository.findById(settlement.getDeliveryId()).ifPresent(deliveryBooking -> {
+                builder.deliveryOrderNo(deliveryBooking.getNo() != null ? deliveryBooking.getNo().toString() : null);
+                builder.invoiceNos(Collections.emptyList());
+                builder.destinationPort(null);
             });
             bulkShipmentRepository.findById(settlement.getDeliveryId()).ifPresent(shipment -> {
                 builder.deliveryNo(shipment.getNo() != null ? shipment.getNo().toString() : null);
-                if (CollectionUtils.isNotEmpty(shipment.getItems())) {
-                    var firstFactoryId = shipment.getItems().stream()
-                        .map(BulkShipmentItem::getFactory)
-                        .filter(f -> f != null && f.getId() != null)
-                        .findFirst()
-                        .map(f -> f.getId())
-                        .orElse(null);
-                    builder.factory(factoryConverter.toVo(firstFactoryId).orElse(null));
+                if (shipment.getBulkOrder() != null && shipment.getBulkOrder().getFactory() != null && shipment.getBulkOrder().getFactory().getId() != null) {
+                    builder.factory(factoryConverter.toVo(shipment.getBulkOrder().getFactory().getId()).orElse(null));
                 }
             });
         }
@@ -119,19 +112,14 @@ public class DeliverySettlementRequestConverter {
         }
 
         var shipment = settlement.getDeliveryId() != null ? bulkShipmentRepository.findById(settlement.getDeliveryId()).orElse(null) : null;
-        var itemsMap = shipment != null && CollectionUtils.isNotEmpty(shipment.getItems())
-            ? shipment.getItems().stream().collect(Collectors.toMap(BulkShipmentItem::getId, item -> item))
-            : Collections.<Long, BulkShipmentItem>emptyMap();
-
         return settlement.getItems().stream()
             .map(item -> {
-                var shipmentItem = Optional.ofNullable(item.getDeliveryItemId())
-                    .map(itemsMap::get)
-                    .orElse(null);
-                var quantity = shipmentItem != null && shipmentItem.getQuantity() != null
-                    ? BigDecimal.valueOf(shipmentItem.getQuantity()) : null;
-                var price = shipmentItem != null && shipmentItem.getBulkOrder() != null && shipmentItem.getBulkOrder().getUnitPrice() != null
-                    ? shipmentItem.getBulkOrder().getUnitPrice() : null;
+                BigDecimal quantity = null;
+                BigDecimal price = null;
+                if (shipment != null && item.getBulkOrderId() != null && item.getBulkOrderId().equals(shipment.getBulkOrder() != null ? shipment.getBulkOrder().getId() : null)) {
+                    quantity = shipment.getQuantity() != null ? BigDecimal.valueOf(shipment.getQuantity()) : null;
+                    price = shipment.getBulkOrder() != null && shipment.getBulkOrder().getUnitPrice() != null ? shipment.getBulkOrder().getUnitPrice() : null;
+                }
 
                 var builder = DeliverySettlementItemDto.builder()
                     .id(item.getId())

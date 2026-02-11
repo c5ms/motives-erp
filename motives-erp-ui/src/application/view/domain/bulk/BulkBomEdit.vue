@@ -93,10 +93,10 @@
             </div>
           </el-table-column>
           <el-table-column label="#" prop="id" width="60"/>
-          <el-table-column v-slot="{row}" label="订单编号" width="120">
+          <el-table-column v-slot="{row}" label="订单编号" width="130">
             <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="客户订单号" prop="bulkOrder.customerOrderNo" width="120">
+          <el-table-column v-slot="{row}" label="客户订单号" prop="bulkOrder.customerOrderNo" width="130">
             <span>{{ row.bulkOrder?.customerOrderNo }}{{ row.bulkOrder?.customerOrderItemNo ? '-' + row.bulkOrder.customerOrderItemNo : '' }}</span>
           </el-table-column>
           <el-table-column :formatter="appGridFormatter.number(2)" label="订单数量" prop="bulkOrder.totalQuantity" width="90"/>

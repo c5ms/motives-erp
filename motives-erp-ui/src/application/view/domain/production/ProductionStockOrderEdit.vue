@@ -36,7 +36,7 @@
       <app-panel :icon="TableFile" title="核料排产">
         <el-table :data="remain?.remainders || []" border row-key="id" show-overflow-tooltip>
             <el-table-column label="排产ID" prop="productionScheduleId" width="90"/>
-            <el-table-column v-slot="{row}" label="订单编号" width="120">
+            <el-table-column v-slot="{row}" label="订单编号" width="130">
               <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
               <span v-else-if="row.bulkOrderId">{{ row.bulkOrderId }}</span>
               <span v-else>-</span>
@@ -55,7 +55,7 @@
             </el-table-column>
             <el-table-column :formatter="formatRemainScheduleDeliveryDate" align="center" label="交期" width="110"/>
             <el-table-column :formatter="formatRemainScheduleQty" align="right" label="排产数量" width="100"/>
-            <el-table-column align="right" label="本次出运数量" width="120">
+            <el-table-column align="right" label="本次出运数量" width="130">
               <template #default="{row}">
                 <span v-if="row.shipmentQty != null">{{ utils.formatter.number(row.shipmentQty) }}</span>
                 <span v-else>-</span>

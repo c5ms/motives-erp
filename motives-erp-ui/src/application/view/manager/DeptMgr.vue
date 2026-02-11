@@ -12,7 +12,7 @@
 
       <div class="grow">
         <el-empty v-if="!selectedDept" description="请选择部门以查看用户"/>
-        <app-grid-view v-if="selectedDept" :grid="userGrid" pagination query-form-label-width="4em" show-query-form @query="queryUser">
+        <app-grid-view v-if="selectedDept" :grid="userGrid" pagination  show-query-form @query="queryUser">
           <template #form>
             <app-grid-param label="姓名">
               <el-input v-model="userGridQuery.query.name" clearable>
@@ -52,16 +52,16 @@
               <el-table-column :formatter="appGridFormatter.link(handleEdit)" align="left" label="姓名" prop="name" width="100"/>
               <el-table-column align="left" label="工号" prop="jobNumber" width="150"/>
               <el-table-column align="left" label="邮箱" prop="email" width="180"/>
-              <el-table-column align="left" label="手机" prop="mobile" width="120"/>
+              <el-table-column align="left" label="手机" prop="mobile" width="130"/>
               <el-table-column align="left" label="部门" prop="departmentName" width="160"/>
               <el-table-column align="left" label="职位" prop="position" width="140"/>
               <el-table-column v-slot="{row}" align="center" label="状态" width="80">
                 <app-tag v-if="row.active" type="success">启用</app-tag>
                 <app-tag v-else type="warning">禁用</app-tag>
               </el-table-column>
-              <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="入职日期" prop="hiredDate" width="120"/>
+              <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="入职日期" prop="hiredDate" width="130"/>
               <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" align="center" label="最后登录" prop="lastLoginTime" width="150"/>
-              <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="120">
+              <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="130">
                 <el-button :icon="Refresh" type="success" @click="handleSync(row)"/>
               </el-table-column>
             </el-table>

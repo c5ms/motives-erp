@@ -1,6 +1,6 @@
 <template>
   <app-page v-show="!id">
-    <app-grid-view :grid="grid" pagination query-form-label-width="4em" show-query-form @query="queryList">
+    <app-grid-view :grid="grid" pagination  show-query-form @query="queryList">
       <template #form>
         <app-grid-param label="客户">
           <customer-select-v2 v-model="gridQuery.query.customerId" clearable placeholder="全部"/>
@@ -24,15 +24,15 @@
 
       <template #data>
         <el-table :data="grid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column :formatter="appGridFormatter.link(handleOpen)" label="单号" prop="no" width="120"/>
-          <el-table-column label="客户" prop="customer.shortName" width="120"/>
-          <el-table-column label="款号" prop="styleNo" width="120"/>
+          <el-table-column :formatter="appGridFormatter.link(handleOpen)" label="单号" prop="no" width="130"/>
+          <el-table-column label="客户" prop="customer.shortName" width="130"/>
+          <el-table-column label="款号" prop="styleNo" width="130"/>
           <el-table-column label="物料类型" prop="category" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
-          <el-table-column label="备料原因" prop="purpose" align="center" width="120" :formatter="appGridFormatter.dict(SysDictionary.MaterialPreparationPurpose)"/>
-          <el-table-column label="季节" prop="season" width="120"/>
+          <el-table-column label="备料原因" prop="purpose" align="center" width="130" :formatter="appGridFormatter.dict(SysDictionary.MaterialPreparationPurpose)"/>
+          <el-table-column label="季节" prop="season" width="130"/>
           <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialPreparationStatus)"/>
           <el-table-column label="创建时间" prop="createAt" width="160"/>
-          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="120">
+          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
             <el-button-group>
               <el-button :disabled="!MaterialPreparationService.canDelete(row)" :icon="Delete" @click="handleDelete(row)"/>
             </el-button-group>

@@ -54,7 +54,6 @@ const load = async (id: number | null) => {
   if (!id) {
     display.value = ''
     selected.value = null
-    emits('select', null)
     return
   }
 

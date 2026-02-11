@@ -13,8 +13,8 @@
                   show-overflow-tooltip>
           <el-table-column :formatter="appGridFormatter.link(handleEditMaterialType)" label="分类名称" min-width="200" prop="name"/>
           <el-table-column label="路径" prop="path" width="200"/>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)" label="物料类型" prop="category" width="120"/>
-          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.MaterialNature)" label="性质" prop="nature" width="120"/>
+          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)" label="物料类型" prop="category" width="130"/>
+          <el-table-column :formatter="appGridFormatter.dict(SysDictionary.MaterialNature)" label="性质" prop="nature" width="130"/>
           <el-table-column label="描述" prop="description" show-overflow-tooltip width="200"/>
           <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="180">
             <el-button-group>

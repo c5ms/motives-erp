@@ -14,7 +14,7 @@
         <app-dict-select v-if="row.isEditing && canEdit" v-model="row.item.name" :dictionary="bizDictionary.FeeType" clearable placeholder="请选择费用类型" @change="markChanged(row)"/>
         <app-dict-render v-else :dictionary="bizDictionary.FeeType" :value="row.item.name"/>
       </el-table-column>
-      <el-table-column v-slot="{row}" align="center" label="扣补款类型" width="120">
+      <el-table-column v-slot="{row}" align="center" label="扣补款类型" width="130">
         <app-dict-select v-if="row.isEditing && canEdit" v-model="row.item.type" :dictionary="SysDictionary.SettlementRequestOrderFeeDetailType" @change="markChanged(row)"/>
         <app-dict-render v-else :dictionary="SysDictionary.SettlementRequestOrderFeeDetailType" :value="row.item.type"/>
       </el-table-column>
@@ -30,7 +30,7 @@
         <rich-cell-editor v-if="row.isEditing && canEdit" v-model="row.item.remark" :is-editing="row.isEditing" type="text" @change="markChanged(row)"/>
         <span v-else>{{ row.item.remark || '-' }}</span>
       </el-table-column>
-      <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="120">
+      <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="130">
         <el-button-group>
           <el-button :disabled="row.isEditing || !canEdit" :icon="Edit" type="primary" @click="handleStartEdit(row)"/>
           <el-button :disabled="!canEdit" :icon="Delete" type="danger" @click="markDeleted(row)"/>

@@ -34,12 +34,12 @@
         <material-cell v-if="row.item.material" :columns="2" :material="row.item.material" show-main border/>
         <span v-else class="text-gray-400">-</span>
       </el-table-column>
-      <el-table-column v-slot="{row}" label="调拨数量" width="120" align="right">
+      <el-table-column v-slot="{row}" label="调拨数量" width="130" align="right">
         <div class="text-orange-600 font-semibold">
           <span>{{ formatNumber(row.item.quantity) }}</span>
         </div>
       </el-table-column>
-      <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="120">
+      <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="130">
         <el-button-group v-if="!isAnyEditing">
           <el-button :disabled="!InventoryTransferOrderService.canEdit(transfer) || row.isEditing" :icon="Delete" type="warning" @click="handleDeleteItem(row)"/>
         </el-button-group>
@@ -86,7 +86,7 @@
             <span v-else>-</span>
           </template>
         </el-table-column>
-        <el-table-column label="调拨数量" width="120" v-slot="{row}" align="right">
+        <el-table-column label="调拨数量" width="130" v-slot="{row}" align="right">
           <span class="text-orange-600 font-semibold">{{ formatNumber(row.transferQty) }}{{ row.material?.baseUnit ? ' ' + unitLabel(row.material.baseUnit) : '' }}</span>
         </el-table-column>
         <el-table-column label="调出位置" v-slot="{row}" min-width="150">

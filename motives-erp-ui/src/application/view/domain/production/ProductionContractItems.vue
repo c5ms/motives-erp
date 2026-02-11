@@ -11,7 +11,7 @@
     </template>
     <el-table :data="editableItems" border empty-text="暂无合同项目" row-key="item.id" show-overflow-tooltip @row-dblclick="handleRowDblClick">
       <el-table-column align="right" label="排产ID" prop="item.scheduleId" width="100"/>
-      <el-table-column v-slot="{row}" label="订单编号" prop="item.bulkOrder.no" width="120">
+      <el-table-column v-slot="{row}" label="订单编号" prop="item.bulkOrder.no" width="130">
         <bulk-order-link v-if="row.item.bulkOrder?.no" :no="row.item.bulkOrder.no"/>
       </el-table-column>
       <el-table-column v-slot="{row}" label="客户订单号" width="150">
@@ -31,11 +31,11 @@
         <span v-else>-</span>
       </el-table-column>
       <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="加工数量" prop="item.quantity" width="100"/>
-      <el-table-column v-slot="{row}" align="right" label="加工费总金额" width="120">
+      <el-table-column v-slot="{row}" align="right" label="加工费总金额" width="130">
         <span v-if="row.item.totalAmount != null && props.paymentCurrency">{{ utils.formatter.money(row.item.totalAmount, {currency: props.paymentCurrency}) }}</span>
         <span v-else>-</span>
       </el-table-column>
-      <el-table-column v-slot="{row}" align="right" label="附加费用" width="120">
+      <el-table-column v-slot="{row}" align="right" label="附加费用" width="130">
         <div class="flex items-center justify-end gap-2">
           <span>{{ getExtraAmount(row.item) != null ? utils.formatter.money(getExtraAmount(row.item)!, {currency: props.paymentCurrency}) : '-' }}</span>
           <el-button :icon="List" type="primary" @click="handleShowFeesWindow(row)"/>
@@ -80,7 +80,7 @@
       <el-table ref="scheduleTable" :data="scheduleGrid.rows" border empty-text="暂无可选择的排产" row-key="id" show-overflow-tooltip @selection-change="(selection: ProductionScheduleDto[])=>scheduleGrid.select(selection)" @row-click="handleScheduleRowClick">
         <el-table-column align="center" type="selection" width="55"/>
         <el-table-column label="ID" prop="id" width="80"/>
-        <el-table-column v-slot="{row}" label="订单编号" prop="bulkOrder.no" width="120">
+        <el-table-column v-slot="{row}" label="订单编号" prop="bulkOrder.no" width="130">
           <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
         </el-table-column>
         <el-table-column v-slot="{row}" label="客户订单号" width="150">
@@ -89,9 +89,9 @@
         <el-table-column label="款号" prop="bulkOrder.styleNo" width="100"/>
         <el-table-column align="right" label="数量" prop="quantity" width="100"/>
         <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="交期" prop="deliveryDate" width="100"/>
-        <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="单价" prop="unitPrice" width="120"/>
+        <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="单价" prop="unitPrice" width="130"/>
         <el-table-column :formatter="appGridFormatter.dict(BizDictionary.Currency)" align="center" label="币种" prop="currency" width="80"/>
-        <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总金额" prop="totalAmount" width="120"/>
+        <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总金额" prop="totalAmount" width="130"/>
       </el-table>
       <template #footer>
         <div class="flex justify-between items-center">

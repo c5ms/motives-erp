@@ -77,7 +77,7 @@
             </div>
           </el-table-column>
           <el-table-column label="备注" prop="remark" show-overflow-tooltip class-name="rich-cell" width="150"/>
-          <el-table-column label="操作" align="center" fixed="right" width="120" v-slot="{row}">
+          <el-table-column label="操作" align="center" fixed="right" width="130" v-slot="{row}">
             <el-button-group>
               <el-button v-if="!isContracted(row.status) && !plan.isCompleted" :disabled="isContracted(row.status) || plan.isCompleted" :icon="Edit" type="primary" @click="handleEdit(row)"/>
               <el-button v-if="!plan.isCompleted" :disabled="plan.isCompleted" :icon="Copy" type="success" @click="handleCopy(row)"/>
@@ -174,7 +174,7 @@
             </div>
           </el-table-column>
           <el-table-column label="备注" prop="remark" show-overflow-tooltip class-name="rich-cell" width="150"/>
-          <el-table-column label="操作" align="center" fixed="right" width="120" v-slot="{row}">
+          <el-table-column label="操作" align="center" fixed="right" width="130" v-slot="{row}">
             <el-button-group>
               <el-button
                 v-if="!plan.isCompleted"

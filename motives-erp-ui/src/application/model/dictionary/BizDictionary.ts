@@ -40,7 +40,12 @@ const BizDictionary = {
     code: 'SupplierNature',
     label: '供应商性质',
     extension: [],
-  })
+  }),
+  Port: Dictionary.fromSchema({
+    code: 'Port',
+    label: '口岸',
+    extension: [],
+  }),
 }
 
 export default BizDictionary;

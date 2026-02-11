@@ -30,13 +30,13 @@
             <el-table-column label="简称" prop="shortName" width="150"/>
             <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Country)" label="所属国家" prop="country" width="100"/>
             <el-table-column label="所属地区" prop="region" width="100"/>
-            <el-table-column label="加工厂类别" prop="type" width="120"/>
-            <el-table-column label="电话" prop="phone" width="120"/>
+            <el-table-column label="加工厂类别" prop="type" width="130"/>
+            <el-table-column label="电话" prop="phone" width="130"/>
             <el-table-column label="邮箱" prop="email" width="160"/>
             <el-table-column :formatter="appGridFormatter.yesOrNo('是','否')" align="center" label="是否海外" prop="isOversea" width="90"/>
             <el-table-column :formatter="appGridFormatter.yesOrNo('是','否')" align="center" label="进出口权" prop="importExportRight" width="90"/>
             <el-table-column align="right" label="付款账期" prop="paymentTerm" width="100"/>
-            <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="合作日期" prop="cooperationDate" width="120"/>
+            <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="合作日期" prop="cooperationDate" width="130"/>
             <el-table-column :formatter="appGridFormatter.dict(SysDictionary.PartnerStatus)" align="center" fixed="right" label="状态" prop="status" width="90"></el-table-column>
           </el-table>
         </template>

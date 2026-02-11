@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.production.schedule;
 
+import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Factory;
 import com.motiveschina.erp.framework.core.DomainRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -42,6 +43,5 @@ public interface ProductionScheduleRepository extends DomainRepository<Productio
     @Query("SELECT s FROM ProductionSchedule s WHERE s.bulkOrderId IN :bulkOrderIds")
     List<ProductionSchedule> findAllInBulkOrders(@Param("bulkOrderIds") List<Long> bulkOrderIds);
 
-    @Query("SELECT DISTINCT s FROM ProductionSchedule s LEFT JOIN FETCH s.request LEFT JOIN FETCH s.factory LEFT JOIN FETCH s.customer WHERE s.bulkOrderId IN :bulkOrderIds")
-    List<ProductionSchedule> findAllInBulkOrdersWithDetails(@Param("bulkOrderIds") List<Long> bulkOrderIds);
+    List<ProductionSchedule> findByCustomer(Customer customer);
 }

@@ -19,12 +19,12 @@
             </template>
           </el-table-column>
           <el-table-column label="部门" prop="deptName" width="150"/>
-          <el-table-column label="任务状态" width="120">
+          <el-table-column label="任务状态" width="130">
             <template #default="{row}">
               {{ DingApprovalTaskStatus[row.taskStatus as keyof typeof DingApprovalTaskStatus]?.label || row.taskStatus }}
             </template>
           </el-table-column>
-          <el-table-column label="任务结果" width="120">
+          <el-table-column label="任务结果" width="130">
             <template #default="{row}">
               {{ DingApprovalTaskResult[row.taskResult as keyof typeof DingApprovalTaskResult]?.label || row.taskResult }}
             </template>

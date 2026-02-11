@@ -43,7 +43,7 @@
             <el-button type="primary" link @click="go('/BulkBudgetMgr')">大货预算</el-button>
           </div>
           <el-table :data="costList" size="small" stripe class="overview-table">
-            <el-table-column label="订单号" prop="orderNo" min-width="120" />
+            <el-table-column label="订单号" prop="orderNo" min-width="130" />
             <el-table-column label="款号" prop="styleNo" width="100" />
             <el-table-column label="费用项" prop="name" width="100" />
             <el-table-column label="预算" prop="budget" width="110" align="right" />
@@ -59,7 +59,7 @@
                 <el-tag v-else type="success" size="small" effect="plain">正常</el-tag>
               </template>
             </el-table-column>
-            <el-table-column label="备注" prop="remark" min-width="120" show-overflow-tooltip />
+            <el-table-column label="备注" prop="remark" min-width="130" show-overflow-tooltip />
           </el-table>
         </div>
       </div>

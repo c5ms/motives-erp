@@ -30,12 +30,12 @@
 
     <template #data>
       <el-table :data="bulkOrderGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip native-scrollbar>
-        <el-table-column label="订单编号" prop="no" width="120" :formatter="appGridFormatter.link(handleOpenBulkOrder)"/>
+        <el-table-column label="订单编号" prop="no" width="130" :formatter="appGridFormatter.link(handleOpenBulkOrder)"/>
         <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.BulkOrderStatus)"/>
         <el-table-column label="报价" prop="quotationStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.IsCompleted)"/>
         <el-table-column label="预算" prop="budgetStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.IsCompleted)"/>
         <el-table-column label="生产" prop="scheduleStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.IsCompleted)"/>
-        <el-table-column label="客户" prop="customer.shortName" width="120"/>
+        <el-table-column label="客户" prop="customer.shortName" width="130"/>
         <el-table-column label="客户单号" prop="customerOrderNo" v-slot="{row}" width="140">
           <span>{{ row.customerOrderNo + '' + (row.customerOrderItemNo ? '-' + row.customerOrderItemNo : '') }} </span>
         </el-table-column>
@@ -60,18 +60,18 @@
           <span>{{ Utils.formatter.number(row.budgetGp, {digits: 2}) }}%</span>
         </el-table-column>
         <el-table-column label="款描" prop="styleDescription"/>
-        <el-table-column label="物料清单" prop="bom.no" width="120" v-slot="{row}">
+        <el-table-column label="物料清单" prop="bom.no" width="130" v-slot="{row}">
           <bulk-bom-link v-if="row.bom?.id && row.bom?.no" :id="row.bom.id" :display="row.bom.no"/>
         </el-table-column>
-        <el-table-column label="预算单" prop="bulkBudget.no" width="120" v-slot="{row}">
+        <el-table-column label="预算单" prop="bulkBudget.no" width="130" v-slot="{row}">
           <bulk-budget-link v-if="row.budget?.id && row.budget?.no" :id="row.budget.id" :display="row.budget.no"/>
         </el-table-column>
-        <el-table-column label="工艺档案" prop="technic.no" width="120" v-slot="{row}">
+        <el-table-column label="工艺档案" prop="technic.no" width="130" v-slot="{row}">
           <technic-manual-link v-if="row.technic?.id && row.technic?.no" :id="row.technic.id" :display="row.technic.no"/>
         </el-table-column>
         <el-table-column label="来单日期" prop="orderDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
         <el-table-column label="交货日期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-        <el-table-column label="操作" align="center" fixed="right" width="120" v-slot="{row}">
+        <el-table-column label="操作" align="center" fixed="right" width="130" v-slot="{row}">
           <el-button-group>
             <el-button :icon="Copy" @click="handleCopyBulkOrder(row)"/>
             <el-button :disabled="!BulkOrderService.canDelete(row)" :icon="Delete" @click="deleteBulkOrder(row)"/>
@@ -107,7 +107,7 @@
             <el-input v-model.trim="bulkOrderCreator.data.customerOrderItemNo" clearable maxlength="50" placeholder="请输入客户子单号"/>
           </el-form-item>
           <el-form-item :rules="[{required: true, message: '成衣单价必填'}]" label="成衣单价" prop="unitPrice">
-            <el-input-number v-model="bulkOrderCreator.data.unitPrice" :controls="false" :min="0" :precision="2" :step="1" align="left" placeholder="单价"/>
+            <el-input  type="number" v-model="bulkOrderCreator.data.unitPrice" :controls="false" :min="0" :precision="2" :step="1" align="left" placeholder="单价"/>
           </el-form-item>
           <el-form-item :rules="[{required: true, message: '币种必填'}]" label="成交币种" prop="currency">
             <app-dict-select v-model="bulkOrderCreator.data.currency" :dictionary="bizDictionary.Currency" clearable placeholder="全部"/>

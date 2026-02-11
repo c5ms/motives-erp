@@ -85,23 +85,23 @@ end note
 return
 
 
-业务 -> 出运单 #lightblue : 补充报关数据
-note left of 出运单
-  可以拆分出运条目和报关单的对应关系
-end note
-return
-
-船务部 -> 出运单 #lightblue: 生成箱单，合同，发票，报关单（手写联）
-note right of 出运单
-  可以拆分出运条目和报关单的对应关系
-end note
-return
+'业务 -> 出运单 #lightblue : 补充报关数据
+'note left of 出运单
+'  可以拆分出运条目和报关单的对应关系
+'end note
+'return
+'
+'船务部 -> 出运单 #lightblue: 生成箱单，合同，发票，报关单（手写联）
+'note right of 出运单
+'  可以拆分出运条目和报关单的对应关系
+'end note
+'return
 
 船务部 -> 保险公司: 货物投保
 return 保单 PDF
 
-船务部 -> 报关代理: 联系代理报关
-return 报关单PDF
+'船务部 -> 报关代理: 联系代理报关
+'return 报关单PDF
 
 船务部 -> 出运单 #lightblue: 标记已齐货，状态+日期
     出运单->系统后台

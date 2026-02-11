@@ -1,5 +1,5 @@
 import {markRaw} from "vue";
-import {Audit, BankCard, ChartLine, FactoryBuilding, Home, Label, Order, Setting, ShoppingCart, Truck, Warehousing} from "@icon-park/vue-next";
+import {Audit, BankCard, ChartLine, FactoryBuilding, Home, Label, Order, Setting, ShoppingCart, Truck,Ship, Warehousing} from "@icon-park/vue-next";
 import Analysis from "@/application/view/analysis/Analysis.vue";
 import Todo from "@/application/page/Todo.vue";
 import {createApplication} from "@/framework/util/Application.ts";
@@ -13,7 +13,7 @@ import ClauseMgr from "@/application/view/manager/ClauseMgr.vue";
 import BizDictMgr from "@/application/view/manager/BizDictMgr.vue";
 import FactoryMgr from "@/application/view/manager/FactoryMgr.vue";
 import ThirdCompanyMgr from "@/application/view/manager/ThirdCompanyMgr.vue";
-import LogisticsCompanyMgr from "@/application/view/manager/LogisticsCompanyMgr.vue";
+import ForwarderMgr from "@/application/view/manager/ForwarderMgr.vue";
 import BulkOrderMgr from "@/application/view/manager/BulkOrderMgr.vue";
 import BulkQuotationMgr from "@/application/view/manager/BulkQuotationMgr.vue";
 import BulkBomMgr from "@/application/view/manager/BulkBomMgr.vue";
@@ -39,7 +39,7 @@ import DeliverySettlementMgr from "@/application/view/manager/DeliverySettlement
 import PurchaseApprovalMgr from "@/application/view/manager/PurchaseApprovalMgr.vue";
 import ProductionStockOrderMgr from "@/application/view/manager/ProductionStockOrderMgr.vue";
 import BulkShipmentMgr from "@/application/view/manager/BulkShipmentMgr.vue";
-import DeliveryOrderMgr from "@/application/view/manager/DeliveryOrderMgr.vue";
+import DeliveryBookingMgr from "@/application/view/manager/DeliveryBookingMgr.vue";
 import DeliveryRequestMgr from "@/application/view/manager/DeliveryRequestMgr.vue";
 import MaterialReceiptMgr from "@/application/view/manager/MaterialReceiptMgr.vue";
 import MaterialTypeMgr from "@/application/view/manager/MaterialTypeMgr.vue";
@@ -73,7 +73,7 @@ export default createApplication({
         {label: "客户", name: SystemPages.customer_mgr, path: "/CustomerMgr", component: CustomerMgr},
         {label: "供应商", name: SystemPages.supplier_mgr, path: "/SupplierMgr", component: SupplierMgr},
         {label: "加工厂", name: SystemPages.factory_mgr, path: "/FactoryMgr", component: FactoryMgr},
-        {label: "货代公司", name: SystemPages.logistics_company_mgr, path: "/LogisticsCompanyMgr", component: LogisticsCompanyMgr},
+        {label: "货代公司", name: SystemPages.forwarder_mgr, path: "/ForwarderMgr", component: ForwarderMgr},
         {label: "三方公司", name: SystemPages.third_party_company_mgr, path: "/ThirdCompanyMgr", component: ThirdCompanyMgr},
         {label: "公司抬头", name: SystemPages.company_profile_mgr, path: "/CompanyProfileMgr", component: CompanyProfileMgr},
         {label: "条款", name: SystemPages.clause_mgr, path: "/ClauseMgr", component: ClauseMgr},
@@ -104,7 +104,7 @@ export default createApplication({
         {label: "物料清单", name: SystemPages.bulk_plan_mgr, path: "/BulkBomMgr", component: BulkBomMgr},
         {label: "大货备料", name: SystemPages.material_preparation_mgr, path: "/MaterialPreparationMgr", component: MaterialPreparationMgr},
         {label: "工艺档案", name: SystemPages.technic_manual_mgr, path: "/TechnicManualMgr", component: TechnicManualMgr},
-        {label: "大货出运", name: SystemPages.bulk_shipment_mgr, path: "/BulkShipmentMgr", component: BulkShipmentMgr},
+        {label: "走货计划", name: SystemPages.bulk_shipment_mgr, path: "/BulkShipmentMgr", component: BulkShipmentMgr},
       ]
     },
     {
@@ -130,15 +130,23 @@ export default createApplication({
       ]
     },
     {
-      label: "物流",
+      label: "出运",
       icon: markRaw(Truck),
       children: [
-        {label: "出运受理", name: SystemPages.delivery_request_mgr, path: "/DeliveryRequestMgr", component: DeliveryRequestMgr},
-        {label: "物流跟踪", name: SystemPages.delivery_order_mgr, path: "/DeliveryOrderMgr", component: DeliveryOrderMgr},
-        {label: "出运计划", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", component: Todo, isDeveloping: true},
+        {label: "出运委托", name: SystemPages.delivery_request_mgr, path: "/DeliveryRequestMgr", component: DeliveryRequestMgr},
+        {label: "出运订舱", name: SystemPages.delivery_booking_mgr, path: "/DeliveryBookingMgr", component: DeliveryBookingMgr},
       ]
     },
-
+    {
+      label: "关务",
+      icon: markRaw(Ship),
+      children: [
+        {label: "报关委托", name: SystemPages.delivery_plan_mgr, path: "/CustomsDeclarationMgr", component: Todo, isDeveloping: true},
+        {label: "清关委托", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", component: Todo, isDeveloping: true},
+        {label: "加贸手册", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", component: Todo, isDeveloping: true},
+        {label: "核注清单", name: SystemPages.delivery_plan_mgr, path: "/DeliveryPlanMgr", component: Todo, isDeveloping: true},
+      ]
+    },
     {
       label: "库存",
       icon: markRaw(Warehousing),
@@ -173,7 +181,7 @@ export default createApplication({
     },
 
     {
-      label: "经营分析",
+      label: "经营",
       icon: markRaw(ChartLine),
       children: [
         {label: "出运险管理", name: SystemPages.shipping_insurance_mgr, path: "/ShippingInsurance", component: Todo, isDeveloping: true},

@@ -28,7 +28,7 @@
       <template #data>
         <el-table :data="clauseGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="名称" prop="name" :formatter="appGridFormatter.link(handleEditClause)"/>
-          <el-table-column label="类型" prop="type" align="center" width="120" :formatter="appGridFormatter.dict(SysDictionary.ClauseType)"/>
+          <el-table-column label="类型" prop="type" align="center" width="130" :formatter="appGridFormatter.dict(SysDictionary.ClauseType)"/>
           <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.ClauseStatus)"/>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
             <el-button-group>

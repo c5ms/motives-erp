@@ -24,6 +24,9 @@ public interface BulkOrderRepository extends DomainRepository<BulkOrder, Long> {
     @Query("SELECT s FROM BulkOrder s WHERE  s.customer.id = :customerId AND s.status IN :statuses AND (:styleNo IS NULL OR s.styleNo = :styleNo)")
     List<BulkOrder> findOrdersForCustomer(@Param("customerId") Long customerId, @Param("styleNo") String styleNo, @Param("statuses") List<BulkOrderStatus> statuses);
 
+    @Query("SELECT s FROM BulkOrder s WHERE s.status IN :statuses")
+    List<BulkOrder> findByStatusIn(@Param("statuses") List<BulkOrderStatus> statuses);
+
     @Query("SELECT s FROM BulkOrder s WHERE s.no = :no")
     java.util.Optional<BulkOrder> findByNo(@Param("no") No no);
 

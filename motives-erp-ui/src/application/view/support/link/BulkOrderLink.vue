@@ -103,11 +103,11 @@
       <div v-if="bulkOrderDetail.data.items && bulkOrderDetail.data.items.length > 0">
         <div class="text-lg font-semibold mb-2  border-b border-b-gray-300">订单明细</div>
         <el-table :data="bulkOrderDetail.data.items" border>
-          <el-table-column label="尺码" prop="size" width="120"/>
-          <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="订单数量" prop="originalQuantity" width="120"/>
-          <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="加裁数量" prop="cuttingQuantity" width="120"/>
-          <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="总数量" prop="totalQuantity" width="120"/>
-          <el-table-column :formatter="appGridFormatter.suffix('%')" align="right" label="加裁率(%)" prop="cuttingRate" width="120"/>
+          <el-table-column label="尺码" prop="size" width="130"/>
+          <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="订单数量" prop="originalQuantity" width="130"/>
+          <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="加裁数量" prop="cuttingQuantity" width="130"/>
+          <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="总数量" prop="totalQuantity" width="130"/>
+          <el-table-column :formatter="appGridFormatter.suffix('%')" align="right" label="加裁率(%)" prop="cuttingRate" width="130"/>
           <el-table-column label="备注" min-width="200" prop="remark"/>
         </el-table>
       </div>

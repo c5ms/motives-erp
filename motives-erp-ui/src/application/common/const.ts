@@ -24,7 +24,7 @@ export const SystemPages = {
   customer_mgr:                'customer.manager',
   supplier_mgr:                'supplier.manager',
   factory_mgr:                 'factory.manager',
-  logistics_company_mgr:       'logistics.company.manager',
+  forwarder_mgr:               'forwarder.manager',
   third_party_company_mgr:     'third.party.company.manager',
   company_profile_mgr:         'company.profile.manager',
   material_mgr:                'material.manager',
@@ -61,7 +61,7 @@ export const SystemPages = {
   production_stock_order_mgr:         'production.stock-order.manager',
 
   // 物流管理
-  delivery_order_mgr:          'delivery.order.manager',
+  delivery_booking_mgr:        'delivery.booking.manager',
   delivery_request_mgr:        'delivery.request.manager',
   delivery_plan_mgr:           'delivery.plan.manager',
 

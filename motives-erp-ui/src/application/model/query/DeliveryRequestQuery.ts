@@ -1,5 +1,10 @@
 export default interface DeliveryRequestQuery {
   no?: string;
-  bulkShipmentId?: number;
+  invoiceNo?: string;
+  customerId?: number;
+  portOfLoading?: string;
+  portOfDestination?: string;
+  shipDateFrom?: string;
+  shipDateTo?: string;
   status?: string;
 }

@@ -24,9 +24,10 @@ import ProductionContractStatus from "@/application/model/enums/ProductionContra
 import BulkShipmentStatus from "@/application/model/enums/BulkShipmentStatus.ts";
 import BulkShipmentDeliveryStatus from "@/application/model/enums/BulkShipmentDeliveryStatus.ts";
 import BulkShipmentMaterialRemainStatus from "@/application/model/enums/BulkShipmentMaterialRemainStatus.ts";
-import DeliveryOrderStatus from "@/application/model/enums/DeliveryOrderStatus.ts";
+import DeliveryBookingStatus from "@/application/model/enums/DeliveryBookingStatus.ts";
 import DeliveryRequestStatus from "@/application/model/enums/DeliveryRequestStatus.ts";
 import DeliveryType from "@/application/model/enums/DeliveryType.ts";
+import FeeAllocationMethod from "@/application/model/enums/FeeAllocationMethod.ts";
 import PartnerType from "@/application/model/enums/PartnerType.ts";
 import MaterialPurchaseContractStatus from "@/application/model/enums/MaterialPurchaseContractStatus.ts";
 import MaterialPurchaseContractSettlementStatus from "@/application/model/enums/MaterialPurchaseContractSettlementStatus.ts";
@@ -92,9 +93,10 @@ export default {
   BulkShipmentStatus: Dictionary.fromObject(BulkShipmentStatus),
   BulkShipmentDeliveryStatus: Dictionary.fromObject(BulkShipmentDeliveryStatus),
   BulkShipmentMaterialRemainStatus: Dictionary.fromObject(BulkShipmentMaterialRemainStatus),
-  DeliveryOrderStatus: Dictionary.fromObject(DeliveryOrderStatus),
+  DeliveryBookingStatus: Dictionary.fromObject(DeliveryBookingStatus),
   DeliveryRequestStatus: Dictionary.fromObject(DeliveryRequestStatus),
   DeliveryType: Dictionary.fromObject(DeliveryType),
+  FeeAllocationMethod: Dictionary.fromObject(FeeAllocationMethod),
   PartnerType: Dictionary.fromObject(PartnerType),
   MaterialPurchaseContractStatus: Dictionary.fromObject(MaterialPurchaseContractStatus),
   MaterialPurchaseContractSettlementStatus: Dictionary.fromObject(MaterialPurchaseContractSettlementStatus),

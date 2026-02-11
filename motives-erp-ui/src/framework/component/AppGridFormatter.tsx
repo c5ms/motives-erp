@@ -129,7 +129,18 @@ export default {
     }
   },
 
-  array() {
+  array(splitter:string='') {
+    if(splitter){
+      return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
+        if (!cellValue) {
+          return <span>-</span>
+        }
+        return (
+          <span> {(cellValue as Array<any>).join(splitter)}</span>
+        )
+      }
+    }
+
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue || !Array.isArray(cellValue) || cellValue.length === 0) {
         return '';

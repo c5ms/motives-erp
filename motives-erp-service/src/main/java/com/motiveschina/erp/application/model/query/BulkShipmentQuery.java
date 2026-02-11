@@ -6,10 +6,10 @@ import lombok.Data;
 import java.time.LocalDate;
 
 @Data
-@Schema(description = "大货出运查询条件")
+@Schema(description = "走货计划查询条件")
 public class BulkShipmentQuery {
 
-    @Schema(description = "出运单编号")
+    @Schema(description = "计划编号")
     private String no;
 
     @Schema(description = "客户ID")
@@ -17,6 +17,9 @@ public class BulkShipmentQuery {
 
     @Schema(description = "发票号")
     private String invoiceNo;
+
+    @Schema(description = "状态")
+    private com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus status;
 
     @Schema(description = "创建时间开始")
     private LocalDate createAtStart;

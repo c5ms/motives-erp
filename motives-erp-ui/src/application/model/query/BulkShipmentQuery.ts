@@ -2,7 +2,7 @@ export default interface BulkShipmentQuery {
   no?: string;
   customerId?: number;
   invoiceNo?: string;
-  type?: string;
+  status?: string;
   createAtStart?: string;
   createAtEnd?: string;
 }

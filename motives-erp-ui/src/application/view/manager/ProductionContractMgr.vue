@@ -34,12 +34,12 @@
           <el-table-column label="公司抬头" prop="companyProfile.name" width="150"/>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="签订日期" prop="signingDate" width="100"/>
           <el-table-column :formatter="appGridFormatter.number()" align="right" label="总加工数量" prop="totalQuantity" width="100"/>
-          <el-table-column v-slot="{row}" align="right" label="总金额" prop="totalAmount" width="120">
+          <el-table-column v-slot="{row}" align="right" label="总金额" prop="totalAmount" width="130">
             <span>{{ row.totalAmountWithTax != null ? formatMoney(row.totalAmountWithTax, row.paymentCurrency) : (row.totalAmount != null ? formatMoney(row.totalAmount, row.paymentCurrency) : '-') }}</span>
           </el-table-column>
           <el-table-column label="付款方式" prop="paymentMethod" align="center" width="100" :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)"/>
           <el-table-column label="付款币种" prop="paymentCurrency" align="center" width="100" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
-          <el-table-column label="收款工厂" prop="receivingFactory.name" width="120"/>
+          <el-table-column label="收款工厂" prop="receivingFactory.name" width="130"/>
           <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.ProductionContractStatus)"/>
           <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
@@ -74,7 +74,7 @@
             <el-date-picker v-model="contractCreator.data.signingDate" :disabled="contractCreator.isEdit" format="YYYY-MM-DD" placeholder="请选择签订日期"  type="date" value-format="YYYY-MM-DD"/>
           </el-form-item>
           <el-form-item label="税率" prop="taxRate">
-            <el-input-number v-model="contractCreator.data.taxRate" :controls="false" :disabled="contractCreator.isEdit" :max="100" :min="0" align="left" placeholder="请输入税率"/>
+            <el-input  type="number" v-model="contractCreator.data.taxRate" :controls="false" :disabled="contractCreator.isEdit" :max="100" :min="0" align="left" placeholder="请输入税率"/>
           </el-form-item>
           <el-form-item label="付款方式" prop="paymentMethod">
             <app-dict-select v-model="contractCreator.data.paymentMethod" :dictionary="BizDictionary.PaymentMethod" :disabled="contractCreator.isEdit" clearable placeholder="请选择付款方式"/>

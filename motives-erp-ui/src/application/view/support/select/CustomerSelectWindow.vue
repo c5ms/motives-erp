@@ -30,14 +30,14 @@
             <el-table-column label="简称" prop="shortName" width="150"/>
             <el-table-column label="编码" prop="code" width="100"/>
             <el-table-column label="国家" prop="country" width="100" :formatter="appGridFormatter.dict(bizDictionary.Country)"/>
-            <el-table-column label="电话" prop="phone" width="120"/>
+            <el-table-column label="电话" prop="phone" width="130"/>
             <el-table-column label="自营品牌" prop="hasOwnBrand" align="center" width="80" :formatter="appGridFormatter.onTrue('有','success')"/>
             <el-table-column label="公司类型" prop="companyType" width="100"/>
             <el-table-column label="价格条款" prop="incoterms" width="100" :formatter="appGridFormatter.dict(bizDictionary.Incoterms)"/>
             <el-table-column label="付款方式" prop="paymentMethod" width="100" :formatter="appGridFormatter.dict(bizDictionary.PaymentMethod)"/>
             <el-table-column label="结算币种" prop="settlementCurrency" width="100" :formatter="appGridFormatter.dict(bizDictionary.Currency)"/>
             <el-table-column label="收款银行" prop="bank" width="150" show-overflow-tooltip/>
-            <el-table-column label="帐号" prop="bankAccount" width="120" show-overflow-tooltip/>
+            <el-table-column label="帐号" prop="bankAccount" width="130" show-overflow-tooltip/>
             <el-table-column label="Swift Code" prop="swiftCode" width="100" show-overflow-tooltip/>
             <el-table-column label="是否投保" prop="isInsured" align="center" width="80" :formatter="appGridFormatter.onTrue('是','success')"/>
             <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>

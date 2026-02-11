@@ -46,7 +46,7 @@
               </div>
             </template>
           </el-table-column>
-          <el-table-column label="大小" prop="size" width="120">
+          <el-table-column label="大小" prop="size" width="130">
             <template #default="{row}">
               <span v-if="row.size">{{ formatFileSize(row.size) }}</span>
               <span v-else class="text-gray-400">-</span>

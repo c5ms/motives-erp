@@ -38,14 +38,14 @@
       <template #data>
         <el-table :data="orderGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="ID" prop="id" width="90"/>
-          <el-table-column label="登记单号" prop="no" min-width="120" :formatter="appGridFormatter.link(handleEdit)"/>
+          <el-table-column label="登记单号" prop="no" min-width="130" :formatter="appGridFormatter.link(handleEdit)"/>
           <el-table-column label="状态" prop="status" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialRegisterOrderStatus)"/>
-          <el-table-column label="分类" prop="path" min-width="120"/>
+          <el-table-column label="分类" prop="path" min-width="130"/>
           <el-table-column label="供应商品号" prop="supplierArticle" min-width="130"/>
           <el-table-column label="客户品号" prop="customerArticle" min-width="130"/>
           <el-table-column label="登记来源" prop="source" width="90" :formatter="appGridFormatter.dict(SysDictionary.MaterialSource)"/>
-          <el-table-column label="供应商" prop="supplier.shortName" width="120"/>
-          <el-table-column label="客户" prop="customer.shortName" width="120"/>
+          <el-table-column label="供应商" prop="supplier.shortName" width="130"/>
+          <el-table-column label="客户" prop="customer.shortName" width="130"/>
           <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="100">
             <el-button-group>
               <el-button v-if="MaterialRegisterOrderService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)"/>
@@ -203,7 +203,7 @@
                       <el-checkbox v-model="row.exclusivePrice">独享</el-checkbox>
                     </template>
                   </el-table-column>
-                  <el-table-column label="公司品号" min-width="120">
+                  <el-table-column label="公司品号" min-width="130">
                     <template #default="{ row }">
                       <el-input v-model.trim="row.internalArticle" clearable maxlength="100"/>
                     </template>

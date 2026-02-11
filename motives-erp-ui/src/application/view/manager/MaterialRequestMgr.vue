@@ -1,6 +1,6 @@
 <template>
   <app-page>
-    <app-grid-view :grid="materialPlanGrid" pagination query-form-label-width="4em" show-query-form @query="queryMaterialPlan">
+    <app-grid-view :grid="materialPlanGrid" pagination  show-query-form @query="queryMaterialPlan">
 
       <template #form>
         <app-grid-param label="客户">

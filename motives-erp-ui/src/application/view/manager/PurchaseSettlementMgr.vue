@@ -43,25 +43,25 @@
               {{ row.supplier?.shortName || row.supplier?.name || '-' }}
             </template>
           </el-table-column>
-          <el-table-column label="类型" prop="type" align="center" width="120" :formatter="appGridFormatter.dict(SysDictionary.PurchaseSettlementBizType)"/>
+          <el-table-column label="类型" prop="type" align="center" width="130" :formatter="appGridFormatter.dict(SysDictionary.PurchaseSettlementBizType)"/>
           <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.SettlementRequestStatus)"/>
-          <el-table-column label="应付金额" prop="totalAmount" v-slot="{row}" align="right" width="120">
+          <el-table-column label="应付金额" prop="totalAmount" v-slot="{row}" align="right" width="130">
             <span>{{ utils.formatter.money(row.totalAmount!, {currency: row.currency}) }}</span>
           </el-table-column>
-          <el-table-column label="结算总金额" prop="settlementAmount" v-slot="{row}" align="right" width="120">
+          <el-table-column label="结算总金额" prop="settlementAmount" v-slot="{row}" align="right" width="130">
             <span>{{ utils.formatter.money(row.settlementAmount!, {currency: row.currency}) }}</span>
           </el-table-column>
-          <el-table-column label="补款金额" prop="additionAmount" v-slot="{row}" align="right" width="120">
+          <el-table-column label="补款金额" prop="additionAmount" v-slot="{row}" align="right" width="130">
             <span>{{ utils.formatter.money(row.additionAmount!, {currency: row.currency}) }}</span>
           </el-table-column>
-          <el-table-column v-slot="{row}" align="right" label="扣款金额" prop="deductionAmount" width="120">
+          <el-table-column v-slot="{row}" align="right" label="扣款金额" prop="deductionAmount" width="130">
             <span>{{ utils.formatter.money(row.deductionAmount!, {currency: row.currency}) }}</span>
           </el-table-column>
-          <el-table-column v-slot="{row}" align="right" label="已付金额" prop="paidAmount" width="120">
+          <el-table-column v-slot="{row}" align="right" label="已付金额" prop="paidAmount" width="130">
             <span>{{ utils.formatter.money(row.paidAmount!, {currency: row.currency}) }}</span>
           </el-table-column>
           <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Currency)" align="center" label="币种" prop="currency" width="80"/>
-          <el-table-column :formatter="appGridFormatter.dict(bizDictionary.PaymentMethod)" label="结汇方式" prop="paymentMethod" width="120"/>
+          <el-table-column :formatter="appGridFormatter.dict(bizDictionary.PaymentMethod)" label="结汇方式" prop="paymentMethod" width="130"/>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" label="结算生成时间" prop="createAt" width="160"/>
           <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="180">
             <el-button v-if="row.status === SettlementRequestStatus.PENDING.name" :icon="CheckOne" type="primary" @click="handleSettlement(row)">结算</el-button>

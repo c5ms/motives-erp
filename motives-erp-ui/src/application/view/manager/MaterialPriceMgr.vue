@@ -76,8 +76,8 @@
           <el-table-column label="特价" prop="specialPrice" align="center" width="60" :formatter="appGridFormatter.onTrue('特价','warning')"/>
           <el-table-column label="专享" prop="exclusive" align="center" width="60" :formatter="appGridFormatter.onTrue('专享','warning')"/>
           <el-table-column label="状态" prop="status" align="center" width="60" :formatter="appGridFormatter.dict(SysDictionary.MaterialPriceStatus)"/>
-          <el-table-column label="生效日期" prop="enabledDate" align="center" width="120" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="120">
+          <el-table-column label="生效日期" prop="enabledDate" align="center" width="130" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
             <el-button-group>
               <el-button :disabled="!MaterialPriceService.canSubmit(row)" :icon="CheckOne" @click="handleSubmit(row)"></el-button>
               <el-button :disabled="!MaterialPriceService.canDelete(row)" :icon="Delete" @click="handleDelete(row)"></el-button>

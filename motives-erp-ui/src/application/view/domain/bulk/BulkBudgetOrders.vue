@@ -15,11 +15,11 @@
 
     <el-table :data="editableItems" border empty-text="暂无相关订单" row-key="id" show-overflow-tooltip @row-dblclick="handleRowDblClick">
       <el-table-column label="ID" prop="item.id" width="60"/>
-      <el-table-column v-slot="{row}" label="订单编号" prop="item.bulkOrder.no" width="120">
+      <el-table-column v-slot="{row}" label="订单编号" prop="item.bulkOrder.no" width="130">
         <bulk-order-link v-if="row.item.bulkOrder?.no" :no="row.item.bulkOrder.no"/>
         <span v-else class="text-gray-400">待生成</span>
       </el-table-column>
-      <el-table-column v-slot="{row}" label="客户订单号" prop="item.bulkOrder.customerOrderNo" width="120">
+      <el-table-column v-slot="{row}" label="客户订单号" prop="item.bulkOrder.customerOrderNo" width="130">
         <span>{{ row.item.bulkOrder?.customerOrderNo + '' + (row.item.bulkOrder?.customerOrderItemNo ? '-' + row.item.bulkOrder.customerOrderItemNo : '') }} </span>
       </el-table-column>
       <el-table-column label="款号" prop="item.bulkOrder.styleNo" width="100"/>
@@ -106,7 +106,7 @@
         <el-table-column v-slot="{row}" label="订单编号" prop="no" width="140">
           <bulk-order-link v-if="row.no" :no="row.no"/>
         </el-table-column>
-        <el-table-column v-slot="{row}" label="客户单号" width="120">
+        <el-table-column v-slot="{row}" label="客户单号" width="130">
           <span>{{ row.customerOrderNo + '' + (row.customerOrderItemNo ? '-' + row.customerOrderItemNo : '') }} </span>
         </el-table-column>
         <el-table-column label="款号" prop="styleNo" width="100"/>

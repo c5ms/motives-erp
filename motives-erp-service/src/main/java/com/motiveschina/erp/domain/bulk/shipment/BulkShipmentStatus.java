@@ -3,12 +3,16 @@ package com.motiveschina.erp.domain.bulk.shipment;
 import com.motiveschina.erp.framework.core.DomainEnum;
 
 public enum BulkShipmentStatus implements DomainEnum {
-    /**
-     * 草稿
-     */
+    /** 计划中（创建后默认） */
     DRAFT,
-    /**
-     * 已生效
-     */
-    EFFECTIVE;
+    /** 已委托（加入出运委托后） */
+    REQUESTED,
+    /** 已订舱 */
+    BOOKED,
+    /** 已齐货 */
+    CARGO_READY,
+    /** 已出运 */
+    SHIPPED,
+    /** 已送达 */
+    COMPLETED
 }

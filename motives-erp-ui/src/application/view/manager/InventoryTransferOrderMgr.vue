@@ -42,8 +42,8 @@
         >
           <el-table-column label="ID" prop="id" align="center" width="60"/>
           <el-table-column :formatter="appGridFormatter.link(handleOpen)" label="调拨单号" prop="no" width="140"/>
-          <el-table-column label="款号" prop="styleNo" width="120" show-overflow-tooltip/>
-          <el-table-column label="业务类型" v-slot="{row}" width="120" align="center">
+          <el-table-column label="款号" prop="styleNo" width="130" show-overflow-tooltip/>
+          <el-table-column label="业务类型" v-slot="{row}" width="130" align="center">
             <app-dict-render :dictionary="SysDictionary.InventoryTransferOrderType" :value="row.type"/>
           </el-table-column>
           <el-table-column label="调出位置" v-slot="{row}" min-width="150">
@@ -63,7 +63,7 @@
           </el-table-column>
           <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="备注" prop="remark" show-overflow-tooltip class-name="rich-cell"/>
-          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="120">
+          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
             <el-button-group>
               <el-button v-if="InventoryTransferOrderService.shouldShowCompleted(row)" :icon="CheckOne" type="success" @click="handleCompleted(row)">完成</el-button>
               <el-button :disabled="!InventoryTransferOrderService.canDelete(row)" :icon="Delete" type="danger" @click="handleDelete(row)"/>

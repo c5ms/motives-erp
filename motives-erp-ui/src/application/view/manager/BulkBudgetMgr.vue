@@ -1,6 +1,6 @@
 <template>
   <app-page v-show="!id">
-    <app-grid-view :grid="budgetGrid" pagination query-form-label-width="4em" show-query-form @query="queryBudget">
+    <app-grid-view :grid="budgetGrid" pagination  show-query-form @query="queryBudget">
 
       <template #form>
         <app-grid-param label="客户">
@@ -25,9 +25,9 @@
 
       <template #data>
         <el-table :data="budgetGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column label="预算编号" prop="no" width="120" :formatter="appGridFormatter.link(handleOpenBudget)"/>
+          <el-table-column label="预算编号" prop="no" width="130" :formatter="appGridFormatter.link(handleOpenBudget)"/>
           <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.BulkBudgetStatus)"/>
-          <el-table-column label="客户" prop="customer.shortName" width="120"/>
+          <el-table-column label="客户" prop="customer.shortName" width="130"/>
           <el-table-column label="款号" prop="styleNo" width="100"/>
           <el-table-column label="面料费" prop="fabricFee" align="right" width="100">
             <template #default="{row}">
@@ -49,7 +49,7 @@
               {{ row.taxRate != null ? row.taxRate.toFixed(2) + '%' : '-' }}
             </template>
           </el-table-column>
-          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="120">
+          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
             <el-button-group>
               <el-button :disabled="!BulkBudgetService.canDelete(row)" :icon="Delete" @click="deleteBudget(row)"/>
             </el-button-group>
@@ -70,14 +70,14 @@
             <el-input v-model.trim="budgetCreator.data.styleNo" :disabled="budgetCreator.isEdit" clearable maxlength="50" placeholder="请输入款号"/>
           </el-form-item>
           <el-form-item label="汇率" prop="exchangeRate">
-            <el-input-number v-model="budgetCreator.data.exchangeRate"
+            <el-input  type="number" v-model="budgetCreator.data.exchangeRate"
                              :precision="8"
                              :step="0.0001"
                              class="w-full"
                              placeholder="请输入汇率"/>
           </el-form-item>
           <el-form-item label="税率" prop="taxRate">
-            <el-input-number v-model="budgetCreator.data.taxRate"
+            <el-input  type="number" v-model="budgetCreator.data.taxRate"
                              :precision="8"
                              :step="0.0001"
                              class="w-full"

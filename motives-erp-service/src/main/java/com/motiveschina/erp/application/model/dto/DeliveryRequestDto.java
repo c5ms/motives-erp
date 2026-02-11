@@ -1,20 +1,26 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.domain.logistics.core.DeliveryType;
-import com.motiveschina.erp.domain.logistics.request.DeliveryRequestStatus;
+import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.DeliveryBookingVo;
+import com.motiveschina.erp.domain.shared.model.TransportType;
+import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
+import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "出运申请")
+@Schema(description = "出运委托")
 public class DeliveryRequestDto {
 
     @Schema(description = "ID")
@@ -24,19 +30,88 @@ public class DeliveryRequestDto {
     private Long version;
 
     @Schema(description = "出运类型")
-    private DeliveryType deliveryType;
+    private DeliveryGoodType deliveryType;
 
-    @Schema(description = "大货出运单ID")
+    @Schema(description = "客户ID")
+    private Long customerId;
+
+    @Schema(description = "客户", accessMode = Schema.AccessMode.READ_ONLY)
+    private CustomerVo customerVo;
+
+    @Schema(description = "船期")
+    private LocalDate shipDate;
+
+    @Schema(description = "启运港（口岸编码）")
+    private String portOfLoading;
+
+    @Schema(description = "目的港（口岸编码）")
+    private String portOfDestination;
+
+    @Schema(description = "委托编号", accessMode = Schema.AccessMode.READ_ONLY)
+    private String no;
+
+    @Schema(description = "发货人")
+    private String shipper;
+
+    @Schema(description = "收货人")
+    private String consignee;
+
+    @Schema(description = "通知人")
+    private String notifier;
+
+    @Schema(description = "装货联系人")
+    private String loadingContact;
+
+    @Schema(description = "总数量")
+    private Integer totalQuantity;
+
+    @Schema(description = "总毛重")
+    private BigDecimal totalGrossWeight;
+
+    @Schema(description = "总净重")
+    private BigDecimal totalNetWeight;
+
+    @Schema(description = "总箱数")
+    private Integer totalCarton;
+
+    @Schema(description = "总体积")
+    private BigDecimal totalVolume;
+
+    @Schema(description = "总价值")
+    private BigDecimal totalValue;
+
+    @Schema(description = "运输方式")
+    private TransportType transportType;
+
+    @Schema(description = "集装箱规格")
+    private String containerType;
+
+    @Schema(description = "集装箱数量")
+    private Integer containerQuantity;
+
+    @Schema(description = "装箱方式")
+    private String packingDescription;
+
+    @Schema(description = "备注")
+    private String remark;
+
+    @Schema(description = "发票号汇总（来自所有走货计划）", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<String> invoiceNos;
+
+    @Schema(description = "大货出运单ID（首条，兼容）", accessMode = Schema.AccessMode.READ_ONLY)
     private Long bulkShipmentId;
 
-    @Schema(description = "大货出运单编号", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "大货出运单编号（首条，兼容）", accessMode = Schema.AccessMode.READ_ONLY)
     private String bulkShipmentNo;
 
-    @Schema(description = "走货发票号（来自大货出运单）", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "走货发票号（首条，兼容）", accessMode = Schema.AccessMode.READ_ONLY)
     private String invoiceNo;
 
     @Schema(description = "货运单ID（受理后）", accessMode = Schema.AccessMode.READ_ONLY)
     private Long deliveryOrderId;
+
+    @Schema(description = "订舱信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private DeliveryBookingVo deliveryBookingVo;
 
     @Schema(description = "状态")
     private DeliveryRequestStatus status;

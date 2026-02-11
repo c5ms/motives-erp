@@ -92,16 +92,16 @@
                           :options="BizDictionary.Currency.entries"
                           @change="markChanged(row)"/>
       </el-table-column>
-      <el-table-column v-slot="{row}" label="去税金额（人民币）" width="120">
+      <el-table-column v-slot="{row}" label="去税金额（人民币）" width="130">
         <span class="font-semibold text-orange-600">{{ row.item.amountExcludingTax != null ? Utils.formatter.money(row.item.amountExcludingTax, {digits: 4}) : '-' }}</span>
       </el-table-column>
-      <!--      <el-table-column v-slot="{row}" label="含税金额（RMB）" width="120">-->
+      <!--      <el-table-column v-slot="{row}" label="含税金额（RMB）" width="130">-->
       <!--        <span class="font-semibold text-green-600">{{ row.item.amountIncludingTax != null ? Utils.formatter.money(row.item.amountIncludingTax,{ digits:4}) : '-' }}</span>-->
       <!--      </el-table-column>-->
-      <el-table-column v-slot="{row}" label="去税金额（美元）" width="120">
+      <el-table-column v-slot="{row}" label="去税金额（美元）" width="130">
         <span class="font-semibold text-blue-600">{{ row.item.usdAmountExcludingTax != null ? Utils.formatter.money(row.item.usdAmountExcludingTax, {digits: 4}) : '-' }}</span>
       </el-table-column>
-      <!--      <el-table-column v-slot="{row}" label="含税金额（USD）" width="120">-->
+      <!--      <el-table-column v-slot="{row}" label="含税金额（USD）" width="130">-->
       <!--        <span class="font-semibold text-purple-600">{{ row.item.usdAmountIncludingTax != null ? Utils.formatter.money(row.item.usdAmountIncludingTax,{ digits:4}) : '-' }}</span>-->
       <!--      </el-table-column>-->
       <el-table-column v-slot="{row}" label="备注" width="200">

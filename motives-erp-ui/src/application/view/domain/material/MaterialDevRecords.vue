@@ -17,7 +17,7 @@
       <el-table-column label="情况说明" prop="item.situationRemark" min-width="180" v-slot="{ row }">
         <rich-cell-editor v-model="row.item.situationRemark" :is-editing="row.isEditing && canHandle" @change="() => onItemChanged(row)"/>
       </el-table-column>
-      <el-table-column align="center" fixed="right" label="操作" width="120" v-slot="{ row }">
+      <el-table-column align="center" fixed="right" label="操作" width="130" v-slot="{ row }">
         <app-array-editor-state :item="row"/>
         <el-button-group>
           <el-button :disabled="!MaterialDevOrderService.canHandle(order)" :icon="Copy" type="primary" @click="copyOne(row)"/>

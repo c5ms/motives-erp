@@ -11,11 +11,11 @@
 
     <el-table :data="orders" border empty-text="暂无相关订单" row-key="id" show-overflow-tooltip>
       <el-table-column label="ID" prop="id" width="60"/>
-      <el-table-column v-slot="{row}" label="订单编号" prop="no" width="120">
+      <el-table-column v-slot="{row}" label="订单编号" prop="no" width="130">
         <bulk-order-link v-if="row.no" :no="row.no"/>
         <span v-else class="text-gray-400">待生成</span>
       </el-table-column>
-      <el-table-column v-slot="{row}" label="客户订单号" prop="customerOrderNo" width="120">
+      <el-table-column v-slot="{row}" label="客户订单号" prop="customerOrderNo" width="130">
         <span>{{ row.customerOrderNo + '' + (row.customerOrderItemNo ? '-' + row.customerOrderItemNo : '') }} </span>
       </el-table-column>
       <el-table-column label="款号" prop="styleNo" width="100"/>
@@ -48,13 +48,13 @@
         <el-table-column v-slot="{row}" label="订单编号" prop="no" width="140">
           <bulk-order-link v-if="row.no" :no="row.no"/>
         </el-table-column>
-        <el-table-column v-slot="{row}" label="客户单号" width="120">
+        <el-table-column v-slot="{row}" label="客户单号" width="130">
           <span>{{ row.customerOrderNo + '' + (row.customerOrderItemNo ? '-' + row.customerOrderItemNo : '') }} </span>
         </el-table-column>
         <el-table-column label="款号" prop="styleNo" width="100"/>
         <el-table-column label="品名" prop="productName" width="100"/>
         <el-table-column :formatter="appGridFormatter.array()" label="颜色" prop="colors" width="150"/>
-        <!--        <el-table-column label="尺码" prop="sizes" width="120" :formatter="appGridFormatter.array()"/>-->
+        <!--        <el-table-column label="尺码" prop="sizes" width="130" :formatter="appGridFormatter.array()"/>-->
         <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkOrderStatus)" label="状态" prop="status" width="80"/>
         <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="交期" prop="deliveryDate" width="100"/>
         <el-table-column :formatter="appGridFormatter.number()" align="right" label="件数" prop="totalQuantity" width="60"/>

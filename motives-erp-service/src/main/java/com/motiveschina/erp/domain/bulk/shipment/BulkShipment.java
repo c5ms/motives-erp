@@ -1,12 +1,13 @@
 package com.motiveschina.erp.domain.bulk.shipment;
 
+import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.common.shipment.TransportType;
+import com.motiveschina.erp.domain.common.partner.Factory;
+import com.motiveschina.erp.domain.shared.model.TransportType;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.jpa.StringListConverter;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -15,8 +16,6 @@ import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 
 @Table(name = "bulk_shipment")
 @Entity
@@ -25,155 +24,146 @@ import java.util.List;
 @FieldNameConstants
 public class BulkShipment extends AbstractDomainRoot {
 
-    /**
-     * 编号
-     */
+    // 编号
     @Convert(converter = NoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
     private No no;
 
-    /**
-     * 客户信息
-     */
+    // 客户
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
-    /**
-     * 发票号
-     */
+    // 订单
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bulk_order_id")
+    private BulkOrder bulkOrder;
+
+    // 工厂
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "factory_id")
+    private Factory factory;
+
+    // 发票号
     @Column(name = "invoice_no", length = 50)
     private String invoiceNo;
 
-    /**
-     * 品名
-     */
-    @Convert(converter = StringListConverter.class)
-    @Column(name = "product_names", columnDefinition = "JSON")
-    private List<String> productNames = new ArrayList<>();
+    // 走货日期
+    @Column(name = "ship_date")
+    private LocalDate shipDate;
 
-    /**
-     * 款号
-     */
-    @Convert(converter = StringListConverter.class)
-    @Column(name = "style_nos", columnDefinition = "JSON")
-    private List<String> styleNos = new ArrayList<>();
-
-
-    /**
-     * 总件数
-     */
-    @Column(name = "quantity")
-    private Integer quantity;
-
-    /**
-     * 总毛重
-     */
-    @Column(name = "gross_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal grossWeight;
-
-    /**
-     * 总净重
-     */
-    @Column(name = "net_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal netWeight;
-
-    /**
-     * 实际走货船期
-     */
-    @Column(name = "actual_ship_date")
-    private LocalDate actualShipDate;
-
-    /**
-     * 付款方式
-     */
-    // todo 是指成衣和客户的付款方式，一个出运单中涉及的多个订单的付款方式是统一的
+    // 付款方式
     @Column(name = "payment_method", length = 20)
     private String paymentMethod;
 
-    /**
-     * 运输类型
-     */
+    // 运输类型
     @Enumerated(EnumType.STRING)
     @Column(name = "transport_type", length = 30)
     private TransportType transportType;
 
-    /**
-     * 价格条款（如FOB、CIF）
-     */
+    // 价格条款（如FOB、CIF）
     @Column(name = "incoterms", length = 50)
     private String incoterms;
 
+    // 生产排产ID
+    @Column(name = "production_schedule_id")
+    private Long productionScheduleId;
 
-    /**
-     * 总金额
-     */
+    // 出运委托ID（关联 delivery_request）
+    @Column(name = "delivery_request_id")
+    private Long deliveryRequestId;
+
+    // 订舱ID（关联 delivery_booking）
+    @Column(name = "delivery_booking_id")
+    private Long deliveryBookingId;
+
+    // 走货数量
+    @Column(name = "quantity")
+    private Integer quantity;
+
+    // 单件毛重
+    @Column(name = "gross_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal grossWeight;
+
+    // 单件净重
+    @Column(name = "net_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal netWeight;
+
+    // 总毛重（单件毛重×数量，tidy 自动计算）
+    @Column(name = "total_gross_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalGrossWeight;
+
+    // 总净重（单件净重×数量，tidy 自动计算）
+    @Column(name = "total_net_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalNetWeight;
+
+    // 总体积
+    @Column(name = "total_volume", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalVolume;
+
+    // 挂法
+    @Column(name = "hanging_method", length = 100)
+    private String hangingMethod;
+
+    // 纸箱箱型
+    @Column(name = "carton_type", length = 100)
+    private String cartonType;
+
+    // 纸箱数量
+    @Column(name = "carton_quantity")
+    private Integer cartonQuantity;
+
+    // 总价（订单单价×数量，tidy 自动计算）
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount;
 
-    /**
-     * 币种
-     */
-    @Column(name = "currency", length = 20)
-    private String currency;
+    // 包装方式
+    @Column(name = "packing_packing", length = 100)
+    private String packing;
 
-    /**
-     * 备注
-     */
+    // 备注
     @Column(name = "remark", length = 1000)
     private String remark;
 
-    /**
-     * 走货项目
-     */
-    @OneToMany(mappedBy = "bulkShipment", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<BulkShipmentItem> items = new ArrayList<>();
-
-    /**
-     * 状态
-     */
+    // 状态
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 50)
     private BulkShipmentStatus status = BulkShipmentStatus.DRAFT;
 
-    /**
-     * 核料状态
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "material_remain_status", length = 50)
-    private BulkShipmentMaterialRemainStatus materialRemainStatus = BulkShipmentMaterialRemainStatus.PENDING;
-
-    /**
-     * 货运状态
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "delivery_status", length = 50)
-    private BulkShipmentDeliveryStatus deliveryStatus = BulkShipmentDeliveryStatus.PENDING;
-
-    /**
-     * 货运单ID（受理后由物流协调写入）
-     */
-    @Column(name = "delivery_order_id")
-    private Long deliveryOrderId;
-
-    public void submit() {
-        AssertionUtils.must(this.status == BulkShipmentStatus.DRAFT, "大货出运单状态无效");
-        AssertionUtils.must(isCompleted(), "出运单信息不完整，无法提交");
-        this.status = BulkShipmentStatus.EFFECTIVE;
-    }
-
-    public void revoke() {
-        AssertionUtils.must(this.status == BulkShipmentStatus.EFFECTIVE, "大货出运单状态无效");
-        this.status = BulkShipmentStatus.DRAFT;
-    }
-
     public boolean isCompleted() {
-        return this.customer != null && this.items != null && !this.items.isEmpty();
+        return this.customer != null && this.bulkOrder != null;
     }
 
     public boolean canDelete() {
         return this.status == BulkShipmentStatus.DRAFT;
     }
 
+    public void requestDelivery(Long requestId) {
+        AssertionUtils.must(this.status == BulkShipmentStatus.DRAFT, "仅草稿状态可申请出运");
+        this.deliveryRequestId = requestId;
+        this.status = BulkShipmentStatus.REQUESTED;
+    }
+
+    public void cancelDelivery() {
+        this.deliveryRequestId = null;
+        this.deliveryBookingId = null;
+        this.status = BulkShipmentStatus.DRAFT;
+    }
+
+    // 根据单件毛重/净重与数量、订单单价，自动计算总毛重、总净重、总价
+    public void tidy() {
+        if (quantity != null && quantity > 0) {
+            var qty = BigDecimal.valueOf(quantity);
+            if (grossWeight != null) {
+                totalGrossWeight = grossWeight.multiply(qty);
+            }
+            if (netWeight != null) {
+                totalNetWeight = netWeight.multiply(qty);
+            }
+        }
+        if (bulkOrder != null && bulkOrder.getUnitPrice() != null && quantity != null && quantity > 0) {
+            totalAmount = bulkOrder.getUnitPrice().multiply(BigDecimal.valueOf(quantity));
+        }
+    }
 
 }

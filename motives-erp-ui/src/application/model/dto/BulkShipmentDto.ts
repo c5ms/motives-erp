@@ -1,40 +1,42 @@
 import type CustomerVo from "@/application/model/vo/CustomerVo.ts";
-import type BulkShipmentItemDto from "@/application/model/dto/BulkShipmentItemDto.ts";
+import type BulkOrderVo from "@/application/model/vo/BulkOrderVo.ts";
+import type FactoryVo from "@/application/model/vo/FactoryVo.ts";
+import type DeliveryRequestVo from "@/application/model/vo/DeliveryRequestVo.ts";
+import type ProductionScheduleVo from "@/application/model/vo/ProductionScheduleVo.ts";
 
 export default interface BulkShipmentDto {
   id?: number;
   version?: number;
-
   no?: string;
-
   customerId?: number;
   customer?: CustomerVo;
-
+  bulkOrderId?: number;
+  bulkOrder?: BulkOrderVo;
+  factoryId?: number;
+  factory?: FactoryVo;
   invoiceNo?: string;
-
-  productNames?: string[];
-  styleNos?: string[];
-
-  quantity?: number;
-  grossWeight?: number;
-  netWeight?: number;
-  actualShipDate?: string;
-
+  shipDate?: string;
   paymentMethod?: string;
   transportType?: string;
   incoterms?: string;
-
+  productionScheduleId?: number;
+  deliveryRequestId?: number;
+  deliveryRequest?: DeliveryRequestVo;
+  deliveryOrderId?: number;
+  productionSchedule?: ProductionScheduleVo;
+  quantity?: number;
+  grossWeight?: number;
+  netWeight?: number;
+  totalGrossWeight?: number;
+  totalNetWeight?: number;
+  totalVolume?: number;
+  hangingMethod?: string;
+  cartonType?: string;
+  cartonQuantity?: number;
   totalAmount?: number;
-  currency?: string;
-
+  packing?: string;
   remark?: string;
-
   status?: string;
-  deliveryStatus?: string;
-  materialRemainStatus?: string;
-
-  items?: BulkShipmentItemDto[];
-
   createAt?: string;
   updateAt?: string;
 }

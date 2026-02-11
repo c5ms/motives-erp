@@ -9,13 +9,13 @@
         <el-table-column v-slot="{row}" align="right" label="结算总金额" prop="totalAmount" width="140">
           <span>{{ utils.formatter.money(row.totalAmount || 0, {currency: row.currency || currency}) }}</span>
         </el-table-column>
-        <el-table-column v-slot="{row}" align="right" label="物料金额" prop="amount" width="120">
+        <el-table-column v-slot="{row}" align="right" label="物料金额" prop="amount" width="130">
           <span>{{ utils.formatter.money(row.amount || 0, {currency: row.currency || currency}) }}</span>
         </el-table-column>
-        <el-table-column v-slot="{row}" align="right" label="补款金额" prop="additionAmount" width="120">
+        <el-table-column v-slot="{row}" align="right" label="补款金额" prop="additionAmount" width="130">
           <span>{{ utils.formatter.money(row.additionAmount || 0, {currency: row.currency || currency}) }}</span>
         </el-table-column>
-        <el-table-column v-slot="{row}" align="right" label="扣款金额" prop="deductionAmount" width="120">
+        <el-table-column v-slot="{row}" align="right" label="扣款金额" prop="deductionAmount" width="130">
           <span>{{ utils.formatter.money(row.deductionAmount || 0, {currency: row.currency || currency}) }}</span>
         </el-table-column>
         <el-table-column :formatter="appGridFormatter.dict(bizDictionary.Currency)" align="center" label="结算币种" prop="currency" width="80"/>

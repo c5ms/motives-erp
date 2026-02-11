@@ -62,12 +62,12 @@
                 {{ row.material?.baseUnit ? bizDictionary.MaterialUnit.findLabel(row.material.baseUnit) : '' }}
               </template>
             </el-table-column>
-            <el-table-column label="单价" width="120">
+            <el-table-column label="单价" width="130">
               <template #default="{row}">
                 {{ formatMoney(row.unitPrice) }}
               </template>
             </el-table-column>
-            <el-table-column label="总价值" width="120">
+            <el-table-column label="总价值" width="130">
               <template #default="{row}">
                 {{ formatMoney((row.availableQty || 0) * (row.unitPrice || 0)) }}
               </template>

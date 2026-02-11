@@ -9,20 +9,20 @@
     </template>
     <div class="relative">
       <el-table :data="editableItems" :row-class-name="getRowClass" border empty-text="暂无订单明细" @row-dblclick="handleRowDblClick">
-        <el-table-column  label="#" prop="item.id" width="120"/>
-        <el-table-column v-slot="{row}" label="尺码" prop="item.size" width="120">
+        <el-table-column  label="#" prop="item.id" width="130"/>
+        <el-table-column v-slot="{row}" label="尺码" prop="item.size" width="130">
           <rich-cell-editor v-model="row.item.size" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" @change="() => onItemChanged(row)"/>
         </el-table-column>
-        <el-table-column v-slot="{row}" align="right" label="订单数量" prop="item.originalQuantity" width="120">
+        <el-table-column v-slot="{row}" align="right" label="订单数量" prop="item.originalQuantity" width="130">
           <rich-cell-editor v-model="row.item.originalQuantity" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" :precision="0" type="number" @change="() => onItemChanged(row)"/>
         </el-table-column>
-        <el-table-column v-slot="{row}" align="right" label="加裁数量" prop="item.cuttingQuantity" width="120">
+        <el-table-column v-slot="{row}" align="right" label="加裁数量" prop="item.cuttingQuantity" width="130">
           <rich-cell-editor v-model="row.item.cuttingQuantity" :is-editing="row.isEditing && BulkOrderService.canEdit(bulkOrder)" :precision="0" type="number" @change="() => onItemChanged(row)"/>
         </el-table-column>
-        <el-table-column v-slot="{row}" align="right" label="总数量" prop="item.totalQuantity" width="120">
+        <el-table-column v-slot="{row}" align="right" label="总数量" prop="item.totalQuantity" width="130">
           <span>{{ row.item.totalQuantity ?? '-' }}</span>
         </el-table-column>
-        <el-table-column v-slot="{row}" align="right" label="加裁率(%)" prop="item.cuttingRate" width="120">
+        <el-table-column v-slot="{row}" align="right" label="加裁率(%)" prop="item.cuttingRate" width="130">
           <span>{{ row.item.cuttingRate ?? '-' }}%</span>
         </el-table-column>
         <el-table-column v-slot="{row}" label="备注" prop="item.remark" width="245">

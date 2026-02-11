@@ -104,7 +104,7 @@
             </div>
             <span v-else class="text-gray-500">-</span>
           </el-table-column>
-          <el-table-column label="当前状态" prop="status" width="120">
+          <el-table-column label="当前状态" prop="status" width="130">
             <template #default="{row}">
               {{ DingApprovalStatus[row.status as keyof typeof DingApprovalStatus]?.label || row.status || '-' }}
             </template>

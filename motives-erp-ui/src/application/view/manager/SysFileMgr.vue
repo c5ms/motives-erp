@@ -32,7 +32,7 @@
           <el-table-column label="原始文件" prop="originalName" min-width="200" show-overflow-tooltip/>
           <el-table-column label="目录" prop="directory" show-overflow-tooltip width="200"/>
           <el-table-column label="扩展名" prop="extension" align="center" width="100"/>
-          <el-table-column label="文件大小" prop="size" v-slot="{row}" align="right" width="120">
+          <el-table-column label="文件大小" prop="size" v-slot="{row}" align="right" width="130">
             <span>{{ utils.formatter.fileSize(row.size) }}</span>
           </el-table-column>
           <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>

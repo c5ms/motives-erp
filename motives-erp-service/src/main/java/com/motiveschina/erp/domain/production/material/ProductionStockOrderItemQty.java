@@ -37,7 +37,7 @@ public class ProductionStockOrderItemQty {
     /**
      * 实际库存基本单位数量
      */
-    @Column(name = "actua_base_unit_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    @Column(name = "actual_base_unit_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal actualBaseUnitQty = BigDecimal.ZERO;
 
     /**

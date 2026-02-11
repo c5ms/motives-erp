@@ -2,7 +2,6 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.model.command.UpdateProductionStockOrderMaterialActualCommand;
 import com.motiveschina.erp.application.model.query.ProductionStockOrderQuery;
-import com.motiveschina.erp.application.service.manager.BulkManager;
 import com.motiveschina.erp.application.service.manager.InventoryManager;
 import com.motiveschina.erp.application.service.support.ProductionStockOrderItemRebuilder;
 import com.motiveschina.erp.domain.production.material.*;
@@ -28,7 +27,7 @@ public class ProductionStockOrderService {
     private final ProductionScheduleRepository productionScheduleRepository;
     private final ProductionStockOrderItemRebuilder productionStockOrderItemRebuilder;
     private final InventoryManager inventoryManager;
-    private final BulkManager bulkManager;
+//    private final BulkOrderManager bulkOrderManager;
 
     @Transactional(readOnly = true)
     public Page<ProductionStockOrder> query(ProductionStockOrderQuery query, Pageable pageable) {
@@ -79,7 +78,7 @@ public class ProductionStockOrderService {
 //        inventoryManager.forwardFactoryMaterial(remain);
         var savedRemain = productionStockOrderRepository.save(remain);
         // 检查关联的出运单是否所有核料单都已提交
-        bulkManager.updateBulkShipmentMaterialRemainStatus(savedRemain.getBulkShipmentId());
+//        bulkOrderManager.updateBulkShipmentMaterialRemainStatus(savedRemain.getBulkShipmentId());
         return savedRemain;
     }
 
@@ -96,7 +95,7 @@ public class ProductionStockOrderService {
         });
         productionScheduleRepository.saveAll(updateSchedules);
         var savedRemain = productionStockOrderRepository.save(remain);
-        bulkManager.onMaterialRemainRevoked(savedRemain.getBulkShipmentId());
+//        bulkOrderManager.onMaterialRemainRevoked(savedRemain.getBulkShipmentId());
         return savedRemain;
     }
 
@@ -113,7 +112,7 @@ public class ProductionStockOrderService {
             productionScheduleRepository.saveAll(schedules);
         }
         productionStockOrderRepository.delete(remain);
-        bulkManager.onMaterialRemainDeleted(remain.getBulkShipmentId());
+//        bulkOrderManager.onMaterialRemainDeleted(remain.getBulkShipmentId());
     }
 
     private void applyMaterialActual(ProductionStockOrder remain, UpdateProductionStockOrderMaterialActualCommand command) {

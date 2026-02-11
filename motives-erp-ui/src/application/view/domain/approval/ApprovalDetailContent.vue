@@ -9,7 +9,7 @@
               <template #default="{row}">
                 <div v-if="isMultiLineText(row.value) && parseTableData(row.value).length > 0">
                   <el-table :data="parseTableData(row.value)" border size="small" >
-                    <el-table-column v-for="(col, index) in getTableColumns(parseTableData(row.value))" :key="index" :label="col" :prop="col" min-width="120">
+                    <el-table-column v-for="(col, index) in getTableColumns(parseTableData(row.value))" :key="index" :label="col" :prop="col" min-width="130">
                       <template #default="{row: tableRow}">
                         <span class="whitespace-pre-wrap break-words">{{ tableRow[col] || '' }}</span>
                       </template>

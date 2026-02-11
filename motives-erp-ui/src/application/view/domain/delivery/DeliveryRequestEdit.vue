@@ -1,0 +1,223 @@
+<template>
+  <app-page :is-loading="detail.isLoading" use-scroll>
+    <div v-if="detail.isReady" class="space-y-1">
+      <app-panel :icon="FileText" :is-loading="detail.isLoading" title="出运委托信息">
+        <template #title>
+          <span v-if="detail.data?.no" class="ml-2">{{ detail.data.no }}</span>
+          <app-dict-render v-if="detail.data?.status" :dictionary="SysDictionary.DeliveryRequestStatus" :value="detail.data.status" class="ml-2"/>
+        </template>
+        <template #buttons>
+          <el-button-group>
+            <el-button :disabled="!detail.isEditing" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSaveOrder">保存</el-button>
+            <el-button :disabled="detail.isEditing || !canEdit" :icon="Edit" :loading="detail.isWriting" type="primary" @click="detail.startEdit()">编辑</el-button>
+            <el-button :disabled="!detail.isEditing" :icon="Back" :loading="detail.isWriting" type="primary" @click="handleCancelEdit">取消</el-button>
+            <el-button :disabled="detail.isEditing || !canSubmit" :icon="Upload" :loading="isSubmitting" type="primary" @click="handleSubmit">提交</el-button>
+            <el-button :disabled="detail.isEditing || !canRevoke" :icon="Undo" :loading="isRevoking" @click="handleRevoke">撤销</el-button>
+            <el-button :disabled="!canDelete" :icon="Delete" :loading="isDeleting" type="danger" @click="handleDelete">删除</el-button>
+          </el-button-group>
+        </template>
+        <div class="px-2 py-2">
+          <el-form ref="requestFormRef" :model="detail.data" :disabled="formDisabled" label-width="8em" class="grid grid-cols-4 gap-x-4 gap-y-2 pr-24">
+            <el-form-item label="出运委托号"><span>{{ detail.data?.no }}</span></el-form-item>
+            <el-form-item label="货物类型">
+              <app-dict-render v-if="detail.data?.deliveryType" :dictionary="SysDictionary.DeliveryType" :value="detail.data.deliveryType"/>
+              <span v-else>-</span>
+            </el-form-item>
+            <el-form-item label="客户"><span>{{ detail.data?.customerVo?.shortName ?? detail.data?.customerVo?.name ?? detail.data?.customerId }}</span></el-form-item>
+            <el-form-item class="col-span-4" label="发票号汇总">
+              <div>{{ invoiceNosList.join("/") }}</div>
+            </el-form-item>
+            <el-form-item label="启运港" prop="portOfLoading">
+              <app-dict-select v-model="detail.data!.portOfLoading" :dictionary="bizDictionary.Port" clearable/>
+            </el-form-item>
+            <el-form-item label="目的港" prop="portOfDestination">
+              <app-dict-select v-model="detail.data!.portOfDestination" :dictionary="bizDictionary.Port" clearable/>
+            </el-form-item>
+            <el-form-item label="船期" prop="shipDate">
+              <el-date-picker v-model="detail.data!.shipDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD"/>
+            </el-form-item>
+            <el-form-item label="发货人" prop="shipper">
+              <el-input v-model="detail.data!.shipper" clearable maxlength="100"/>
+            </el-form-item>
+            <el-form-item label="收货人" prop="consignee">
+              <el-input v-model="detail.data!.consignee" clearable maxlength="100"/>
+            </el-form-item>
+            <el-form-item label="通知人" prop="notifier">
+              <el-input v-model="detail.data!.notifier" clearable maxlength="100"/>
+            </el-form-item>
+            <el-form-item label="装货联系人" prop="loadingContact">
+              <el-input v-model="detail.data!.loadingContact" clearable maxlength="100"/>
+            </el-form-item>
+            <el-form-item label="运输方式" prop="transportType">
+              <app-dict-select v-model="detail.data!.transportType" :dictionary="SysDictionary.TransportType" clearable/>
+            </el-form-item>
+            <el-form-item label="集装箱规格" prop="containerType">
+              <el-input v-model="detail.data!.containerType" clearable maxlength="100"/>
+            </el-form-item>
+            <el-form-item label="集装箱数量" prop="containerQuantity">
+              <el-input type="number" v-model="detail.data!.containerQuantity" :controls="false" :min="0"/>
+            </el-form-item>
+            <el-form-item label="装箱方式" prop="packingDescription">
+              <el-input v-model="detail.data!.packingDescription" clearable maxlength="100"/>
+            </el-form-item>
+            <el-form-item class="col-span-4" label="备注" prop="remark">
+              <el-input v-model="detail.data!.remark" type="textarea" :rows="2"/>
+            </el-form-item>
+
+            <div class="col-span-4">
+              <el-divider>汇总</el-divider>
+              <div class="grid grid-cols-6">
+                <el-form-item label="总数量" prop="totalQuantity">
+                  <el-input type="number" v-model="detail.data!.totalQuantity" :controls="false" :min="0"/>
+                </el-form-item>
+                <el-form-item label="总毛重" prop="totalGrossWeight">
+                  <el-input type="number" v-model="detail.data!.totalGrossWeight" :controls="false" :min="0" :precision="3"/>
+                </el-form-item>
+                <el-form-item label="总净重" prop="totalNetWeight">
+                  <el-input type="number" v-model="detail.data!.totalNetWeight" :controls="false" :min="0" :precision="3"/>
+                </el-form-item>
+                <el-form-item label="总纸箱" prop="totalCarton">
+                  <el-input type="number" v-model="detail.data!.totalCarton" :controls="false" :min="0"/>
+                </el-form-item>
+                <el-form-item label="总体积" prop="totalVolume">
+                  <el-input type="number" v-model="detail.data!.totalVolume" :controls="false" :min="0" :precision="3"/>
+                </el-form-item>
+                <el-form-item label="总价值" prop="totalValue">
+                  <el-input type="number" v-model="detail.data!.totalValue" :controls="false" :min="0" :precision="2" readonly/>
+                </el-form-item>
+              </div>
+            </div>
+          </el-form>
+        </div>
+      </app-panel>
+
+      <delivery-request-bulks v-if="detail.data?.id && detail.data?.deliveryType === 'BULK'"
+                              :request-id="detail.data.id"
+                              :can-edit="canEdit"
+                              @updated="(dto) => detail.merge(dto)"/>
+    </div>
+  </app-page>
+</template>
+
+<script lang="ts" setup>
+import {computed, onMounted, ref, useTemplateRef} from "vue";
+import {Back, Check, Delete, Edit, FileText, Undo, Upload} from "@icon-park/vue-next";
+import {get} from "@vueuse/core";
+import type {FormInstance} from "element-plus";
+import AppPage from "@/framework/component/AppPage.vue";
+import AppPanel from "@/framework/component/AppPanel.vue";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
+import AppDictSelect from "@/framework/component/AppDictSelect.vue";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
+import deliveryRequestApi from "@/application/api/deliveryRequestApi.ts";
+import type DeliveryRequestDto from "@/application/model/dto/DeliveryRequestDto.ts";
+import useDataDetail from "@/framework/util/useDataDetail.ts";
+import notifier from "@/framework/util/Notifier.ts";
+import DeliveryRequestService from "@/application/service/DeliveryRequestService.ts";
+import DeliveryRequestBulks from "@/application/view/domain/delivery/DeliveryRequestBulks.vue";
+
+const props = defineProps<{ id: number }>();
+const emits = defineEmits<{ (e: "deleted"): void; (e: "back"): void }>();
+
+const detail = useDataDetail<DeliveryRequestDto>();
+const requestFormRef = useTemplateRef<FormInstance>('requestFormRef');
+const isSubmitting = ref(false);
+const isRevoking = ref(false);
+const isDeleting = ref(false);
+
+const formDisabled = computed(() => !detail.isEditing);
+
+const invoiceNosList = computed(() => {
+  const nos = detail.data?.invoiceNos;
+  return Array.isArray(nos) ? nos : [];
+});
+
+const canEdit = computed(() => DeliveryRequestService.canEdit(detail.data));
+const canDelete = computed(() => DeliveryRequestService.canDelete(detail.data));
+const canSubmit = computed(() => DeliveryRequestService.canSubmit(detail.data));
+const canRevoke = computed(() => DeliveryRequestService.canRevoke(detail.data));
+
+async function load() {
+  if (!props.id) return;
+  try {
+    detail.startLoading();
+    const data = await deliveryRequestApi.getById(props.id);
+    detail.load(data);
+  } finally {
+    detail.finishLoading();
+  }
+}
+
+function handleBack() {
+  emits("back");
+}
+
+function handleCancelEdit() {
+  detail.cancelEdit();
+  get(requestFormRef)?.clearValidate();
+}
+
+async function handleSaveOrder() {
+  try {
+    await get(requestFormRef)?.validate();
+    detail.startWriting();
+    const dto = {...detail.data};
+    delete (dto as Record<string, unknown>).bulks;
+    const saved = await deliveryRequestApi.save(dto);
+    detail.merge(saved);
+    detail.endEdit();
+    get(requestFormRef)?.clearValidate();
+    notifier.messageSuccess('已保存');
+  } finally {
+    detail.finishWriting();
+  }
+}
+
+async function handleSubmit() {
+  if (!props.id || !DeliveryRequestService.canSubmit(detail.data)) return;
+  try {
+    await notifier.messageConfirm('确认提交该出运委托？提交后将变为待受理状态。');
+    isSubmitting.value = true;
+    const saved = await deliveryRequestApi.submit(props.id);
+    detail.merge(saved);
+    notifier.messageSuccess('已提交');
+  } catch (e) {
+    notifier.messageError((e as Error)?.message || '提交失败');
+  } finally {
+    isSubmitting.value = false;
+  }
+}
+
+async function handleRevoke() {
+  if (!props.id || !DeliveryRequestService.canRevoke(detail.data)) return;
+  try {
+    await notifier.messageConfirm('确认撤销该出运委托？撤销后变为草稿可继续编辑。');
+    isRevoking.value = true;
+    const saved = await deliveryRequestApi.revoke(props.id);
+    detail.merge(saved);
+    notifier.messageSuccess('已撤销');
+  } catch (e) {
+    notifier.messageError((e as Error)?.message || '撤销失败');
+  } finally {
+    isRevoking.value = false;
+  }
+}
+
+async function handleDelete() {
+  if (!props.id || !DeliveryRequestService.canDelete(detail.data)) return;
+  try {
+    await notifier.messageConfirm('确认删除该出运委托？删除后不可恢复。');
+    isDeleting.value = true;
+    await deliveryRequestApi.delete(props.id);
+    notifier.messageSuccess('已删除');
+    emits('deleted');
+  } catch (e) {
+    notifier.messageError((e as Error)?.message || '删除失败');
+  } finally {
+    isDeleting.value = false;
+  }
+}
+
+onMounted(load);
+</script>

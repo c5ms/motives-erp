@@ -49,7 +49,7 @@
                 <span v-else>{{ contractDetail.data.signingDate || '-' }}</span>
               </el-form-item>
               <el-form-item label="税率" prop="taxRate">
-                <el-input-number v-if="contractDetail.isEditing" v-model="contractDetail.data.taxRate" :controls="false" :max="100" :min="0" align="left"/>
+                <el-input  type="number" v-if="contractDetail.isEditing" v-model="contractDetail.data.taxRate" :controls="false" :max="100" :min="0" align="left"/>
                 <span v-else>{{ contractDetail.data.taxRate != null ? contractDetail.data.taxRate + '%' : '-' }}</span>
               </el-form-item>
               <el-form-item label="付款方式" prop="paymentMethod">

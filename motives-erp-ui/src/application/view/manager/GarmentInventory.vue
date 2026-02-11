@@ -80,12 +80,12 @@
               {{ formatMoney(row.unitPrice) }}
             </template>
           </el-table-column>
-          <el-table-column label="总价值" prop="totalValue" width="120" align="right">
+          <el-table-column label="总价值" prop="totalValue" width="130" align="right">
             <template #default="{row}">
               {{ formatMoney(row.totalValue) }}
             </template>
           </el-table-column>
-          <el-table-column label="状态" width="120" v-slot="{row}">
+          <el-table-column label="状态" width="130" v-slot="{row}">
             <div class="space-y-1">
               <app-tag v-if="row.locked" type="warning">已锁定</app-tag>
               <app-tag v-else type="warning" >未锁定</app-tag>

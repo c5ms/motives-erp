@@ -2,12 +2,12 @@
   <app-page>
     <app-grid-view :grid="factoryGrid" pagination query-form-label-width="5em" show-query-form @query="queryFactory">
       <template #form>
-        <app-grid-param label="加工厂名称">
+        <app-grid-param label="名称">
           <el-input v-model="factoryGridParams.query.name" clearable>
             <template #prepend>包含</template>
           </el-input>
         </app-grid-param>
-        <app-grid-param label="加工厂简称">
+        <app-grid-param label="简称">
           <el-input v-model="factoryGridParams.query.shortName" clearable>
             <template #prepend>包含</template>
           </el-input>
@@ -29,7 +29,7 @@
           <el-table-column label="简称" prop="shortName" width="150"/>
           <el-table-column label="代码" prop="code" width="100"/>
           <el-table-column label="国家" prop="country" width="100" :formatter="appGridFormatter.dict(bizDictionary.Country)"/>
-          <el-table-column label="电话" prop="phone" width="120"/>
+          <el-table-column label="电话" prop="phone" width="130"/>
           <el-table-column label="人数" prop="employeeNumber" align="right" width="80"/>
           <el-table-column label="海外" prop="isOversea" align="center" width="70" :formatter="appGridFormatter.onTrue('是','success')"/>
           <el-table-column label="进出口权" prop="hasImportExportRight" align="center" width="80" :formatter="appGridFormatter.onTrue('有','success')"/>
@@ -40,7 +40,7 @@
           <el-table-column label="付款账期" prop="paymentTerm" width="100" show-overflow-tooltip/>
           <el-table-column label="结算币种" prop="settlementCurrency" width="100" :formatter="appGridFormatter.dict(bizDictionary.Currency)"/>
           <el-table-column label="收款银行" prop="bank" width="150" show-overflow-tooltip/>
-          <el-table-column label="帐号" prop="bankAccount" width="120" show-overflow-tooltip/>
+          <el-table-column label="帐号" prop="bankAccount" width="130" show-overflow-tooltip/>
           <el-table-column label="Swift Code" prop="swiftCode" width="100" show-overflow-tooltip/>
           <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
           <el-table-column label="状态" prop="status" align="center" fixed="right" width="90" :formatter="appGridFormatter.dict(SysDictionary.PartnerStatus)"></el-table-column>
@@ -112,17 +112,17 @@
                     </el-input>
                   </el-form-item>
                   <el-form-item label="员工人数" prop="employeeNumber">
-                    <el-input-number v-model="factoryEditor.data.employeeNumber" :controls="false" :min="0" align="left">
+                    <el-input  type="number" v-model="factoryEditor.data.employeeNumber" :controls="false" :min="0" align="left">
                       <template #suffix>人</template>
-                    </el-input-number>
+                    </el-input>
                   </el-form-item>
                   <el-form-item label="厂房" prop="factoryType">
                     <el-input v-model.trim="factoryEditor.data.factoryType" clearable maxlength="50"/>
                   </el-form-item>
                   <el-form-item label="面积" prop="factoryArea">
-                    <el-input-number v-model="factoryEditor.data.factoryArea" :controls="false" :min="0" :precision="2" align="left">
+                    <el-input  type="number" v-model="factoryEditor.data.factoryArea" :controls="false" :min="0" :precision="2" align="left">
                       <template #suffix>平方米</template>
-                    </el-input-number>
+                    </el-input>
                   </el-form-item>
                 </div>
                 <div class="grid grid-cols-4">

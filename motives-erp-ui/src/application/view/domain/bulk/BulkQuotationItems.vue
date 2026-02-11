@@ -10,7 +10,7 @@
       <el-table-column v-slot="{row}" fixed="left" label="报价编号" prop="item.no" width="150">
         <span>{{ row.item.no || '-' }}</span>
       </el-table-column>
-      <el-table-column v-slot="{row}" fixed="left" label="颜色" prop="item.color" width="120">
+      <el-table-column v-slot="{row}" fixed="left" label="颜色" prop="item.color" width="130">
         <rich-cell-editor v-model="row.item.color" :is-editing="row.isEditing && BulkQuotationService.canEdit(quotation)" @change="markChanged(row)"/>
       </el-table-column>
       <el-table-column v-slot="{row}" :formatter="appGridFormatter.number()" align="right" label="数量" prop="item.qty" width="80">

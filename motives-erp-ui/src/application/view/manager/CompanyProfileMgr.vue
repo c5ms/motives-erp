@@ -27,7 +27,7 @@
           <el-table-column label="公司名称" prop="name" :formatter="appGridFormatter.link(handleEditCompanyProfile)"/>
           <el-table-column label="英文名称" prop="nameEn"/>
           <el-table-column label="统一代码" prop="unifiedCode"/>
-          <el-table-column label="电话" prop="phone" width="120"/>
+          <el-table-column label="电话" prop="phone" width="130"/>
           <el-table-column label="签约地" prop="signingLocation"/>
           <el-table-column label="银行名称" prop="bankName"/>
           <el-table-column label="联系人" prop="contactPerson" width="100"/>

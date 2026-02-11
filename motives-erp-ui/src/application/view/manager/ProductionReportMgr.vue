@@ -28,7 +28,7 @@
           <el-table-column label="ID" prop="id" width="80"/>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="日期" prop="reportDate" width="110"/>
           <el-table-column label="工厂" prop="factory.shortName"/>
-          <el-table-column label="订单编号" prop="bulkOrder.no" v-slot="{row}" width="120">
+          <el-table-column label="订单编号" prop="bulkOrder.no" v-slot="{row}" width="130">
             <bulk-order-link :no="row.bulkOrder.no"/>
           </el-table-column>
           <el-table-column label="客户订单号" v-slot="{row}" width="150">

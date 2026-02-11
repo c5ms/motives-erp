@@ -30,7 +30,7 @@
             <el-table-column label="简称" prop="shortName" width="150"/>
             <el-table-column label="代码" prop="code" width="100"/>
             <el-table-column label="国家" prop="country" width="100" :formatter="appGridFormatter.dict(bizDictionary.Country)"/>
-            <el-table-column label="电话" prop="phone" width="120"/>
+            <el-table-column label="电话" prop="phone" width="130"/>
             <el-table-column label="大货" prop="isBulk" align="center" width="70" :formatter="appGridFormatter.onTrue('是','success')"/>
             <el-table-column label="样品" prop="isSample" align="center" width="70" :formatter="appGridFormatter.onTrue('是','success')"/>
             <el-table-column label="海外" prop="isOversea" align="center" width="70" :formatter="appGridFormatter.onTrue('是','success')"/>
@@ -42,7 +42,7 @@
             <el-table-column label="付款账期" prop="paymentTerm" width="100" show-overflow-tooltip/>
             <el-table-column label="结算币种" prop="settlementCurrency" width="100" :formatter="appGridFormatter.dict(bizDictionary.Currency)"/>
             <el-table-column label="收款银行" prop="bank" width="150" show-overflow-tooltip/>
-            <el-table-column label="帐号" prop="bankAccount" width="120" show-overflow-tooltip/>
+            <el-table-column label="帐号" prop="bankAccount" width="130" show-overflow-tooltip/>
             <el-table-column label="Swift Code" prop="swiftCode" width="100" show-overflow-tooltip/>
             <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip/>
             <el-table-column label="状态" prop="status" align="center" fixed="right" width="90" :formatter="appGridFormatter.dict(SysDictionary.PartnerStatus)"></el-table-column>

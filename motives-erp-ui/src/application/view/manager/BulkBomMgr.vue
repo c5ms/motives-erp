@@ -1,5 +1,5 @@
 <template>
-  <app-grid-view v-show="!id" :grid="planGrid" pagination query-form-label-width="4em" show-query-form @query="queryPlan">
+  <app-grid-view v-show="!id" :grid="planGrid" pagination  show-query-form @query="queryPlan">
 
     <template #form>
       <app-grid-param label="客户">
@@ -24,7 +24,7 @@
 
     <template #data>
       <el-table :data="planGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-        <el-table-column label="清单编号" prop="no" width="120" :formatter="appGridFormatter.link(handleOpenPlan)"/>
+        <el-table-column label="清单编号" prop="no" width="130" :formatter="appGridFormatter.link(handleOpenPlan)"/>
         <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.BulkBomStatus)"/>
         <el-table-column label="客户" prop="customer.shortName" width="100"/>
         <el-table-column label="款号" prop="styleNo" width="100"/>
@@ -42,7 +42,7 @@
           <progress-line :total="row.demandQty ?? 0" :value="row.completedQty ?? 0"/>
         </el-table-column>
         <el-table-column label="备注" prop="remark"/>
-        <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="120">
+        <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
           <el-button-group>
             <el-button :icon="Copy" @click="handleCopyPlan(row)"/>
             <el-button :disabled="!BulkPlanService.canDelete(row)" :icon="Delete" @click="deletePlan(row)"/>

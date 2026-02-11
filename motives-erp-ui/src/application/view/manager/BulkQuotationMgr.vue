@@ -1,6 +1,6 @@
 <template>
   <app-page v-show="!id">
-    <app-grid-view :grid="quotationGrid" pagination query-form-label-width="4em" show-query-form @query="queryQuotation">
+    <app-grid-view :grid="quotationGrid" pagination  show-query-form @query="queryQuotation">
       <template #form>
         <app-grid-param label="编号">
           <el-input v-model="quotationGridQuery.query.no" clearable placeholder="请输入编号"/>
@@ -27,17 +27,17 @@
 
       <template #data>
         <el-table :data="quotationGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column label="报价单编号" prop="no" width="120" :formatter="appGridFormatter.link(handleOpenQuotation)"/>
+          <el-table-column label="报价单编号" prop="no" width="130" :formatter="appGridFormatter.link(handleOpenQuotation)"/>
           <el-table-column label="状态" prop="status" align="center" header-align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.BulkQuotationStatus)"/>
           <el-table-column label="客户" prop="customerName" header-align="center" width="150"/>
           <el-table-column label="款季" prop="season" header-align="center" width="100"/>
-          <el-table-column label="款号" prop="styleNo" header-align="center" width="120"/>
+          <el-table-column label="款号" prop="styleNo" header-align="center" width="130"/>
           <el-table-column label="品名" prop="productName" header-align="center" width="150"/>
           <el-table-column label="报价轮数" prop="quotationRound" align="right" header-align="center" width="100"/>
           <el-table-column label="备注" prop="remark" header-align="center" min-width="200"/>
           <el-table-column label="创建时间" prop="createAt" header-align="center" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="更新时间" prop="updateAt" header-align="center" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" header-align="center" width="120">
+          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" header-align="center" width="130">
             <el-button-group>
               <el-button :icon="Copy" type="primary" @click="handleCopyQuotation(row)"/>
               <el-button :disabled="!quotationUtils.canDelete(row)" :icon="Delete" type="warning" @click="deleteQuotation(row)"/>

@@ -38,7 +38,7 @@
             <el-button type="primary" link @click="go('/ProductionScheduleMgr')">生产跟踪</el-button>
           </div>
           <el-table :data="productionList" size="small" stripe class="overview-table">
-            <el-table-column label="订单号" prop="orderNo" min-width="120" />
+            <el-table-column label="订单号" prop="orderNo" min-width="130" />
             <el-table-column label="款号" prop="styleNo" width="100" />
             <el-table-column label="工厂" prop="factory" min-width="110" />
             <el-table-column label="排产数量" prop="qty" width="100" align="right">

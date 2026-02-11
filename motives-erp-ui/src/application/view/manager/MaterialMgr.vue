@@ -45,14 +45,14 @@
       <template #data>
         <el-table :data="materialGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="ID" prop="id" width="90"/>
-          <el-table-column label="分类" prop="path" min-width="120"/>
-          <el-table-column label="供应商" prop="supplier.shortName" width="120"/>
+          <el-table-column label="分类" prop="path" min-width="130"/>
+          <el-table-column label="供应商" prop="supplier.shortName" width="130"/>
           <el-table-column label="供应商品号" prop="supplierArticle"  :formatter="appGridFormatter.link(handleEditMaterial)"/>
           <el-table-column label="客户品号" prop="customerArticle" />
           <el-table-column label="我司品号" prop="internalArticle" />
           <el-table-column label="开票品名" prop="invoiceName"/>
           <el-table-column label="开票品名-英" prop="invoiceNameEn"/>
-          <el-table-column label="登记客户" prop="customer.shortName" width="120"/>
+          <el-table-column label="登记客户" prop="customer.shortName" width="130"/>
           <el-table-column label="登记来源" prop="source" width="70" :formatter="appGridFormatter.dict(SysDictionary.MaterialSource)"/>
           <el-table-column label="单位/转换率" prop="purchaseUnit" width="140" v-slot="{row}">
             <span>1 {{ bizDictionary.MaterialUnit.findLabel(row.purchaseUnit) }}</span>
@@ -74,7 +74,7 @@
           <el-table-column label="生产周期-天" prop="productionCycleDays"  align="center"/>
           <el-table-column label="加工方式" prop="technique" min-width="100"/>
           <el-table-column label="物料编码" prop="code" min-width="180"/>
-          <el-table-column label="备注" prop="remark" min-width="120"/>
+          <el-table-column label="备注" prop="remark" min-width="130"/>
           <el-table-column label="状态" prop="status" align="center" fixed="right" width="80" :formatter="appGridFormatter.dict(SysDictionary.MaterialStatus)"/>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="100">
             <el-button-group>

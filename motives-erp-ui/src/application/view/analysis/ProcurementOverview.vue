@@ -38,9 +38,9 @@
             <el-button type="primary" link @click="go('/MaterialRequestMgr')">采购计划</el-button>
           </div>
           <el-table :data="procurementList" size="small" stripe class="overview-table">
-            <el-table-column label="订单号" prop="orderNo" min-width="120" />
+            <el-table-column label="订单号" prop="orderNo" min-width="130" />
             <el-table-column label="款号" prop="styleNo" width="100" />
-            <el-table-column label="物料/品类" prop="material" min-width="120" />
+            <el-table-column label="物料/品类" prop="material" min-width="130" />
             <el-table-column label="供应商" prop="supplier" width="100" />
             <el-table-column label="需求数量" prop="requiredQty" width="100" align="right">
               <template #default="{ row }">{{ row.requiredQty?.toLocaleString() }}</template>

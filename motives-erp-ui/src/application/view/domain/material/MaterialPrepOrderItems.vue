@@ -47,7 +47,7 @@
                           @change="markChanged(row)"/>
         </div>
       </el-table-column>
-      <el-table-column v-if="MaterialPreparationService.canEdit(preparation)" v-slot="{row}" align="center" fixed="right" label="操作" width="120">
+      <el-table-column v-if="MaterialPreparationService.canEdit(preparation)" v-slot="{row}" align="center" fixed="right" label="操作" width="130">
         <app-array-editor-state :item="row"/>
         <div>&nbsp;</div>
         <el-button-group v-if="!isAnyEditing">

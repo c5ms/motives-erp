@@ -39,8 +39,8 @@
           </div>
           <el-table :data="shipmentList" size="small" stripe class="overview-table">
             <el-table-column label="出运单号" prop="no" min-width="130" />
-            <el-table-column label="客户" prop="customer" width="120" />
-            <el-table-column label="款号" prop="styleNos" width="120" />
+            <el-table-column label="客户" prop="customer" width="130" />
+            <el-table-column label="款号" prop="styleNos" width="130" />
             <el-table-column label="数量（件）" prop="qty" width="100" align="right">
               <template #default="{ row }">{{ row.qty?.toLocaleString() }}</template>
             </el-table-column>

@@ -12,7 +12,7 @@
           <el-table-column v-slot="{row}" label="工厂" prop="factory.shortName" width="130">
             <span class="font-semibold text-blue-500">{{ row.factory?.shortName || '-' }}</span>
           </el-table-column>
-          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="工厂交期" prop="deliveryDate" width="120"/>
+          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="工厂交期" prop="deliveryDate" width="130"/>
           <el-table-column v-slot="{row}" align="right" label="排产数量" prop="quantity" width="110">
             <span class="font-semibold text-orange-600">{{ utils.formatter.number(row.quantity || 0) }}</span>
           </el-table-column>

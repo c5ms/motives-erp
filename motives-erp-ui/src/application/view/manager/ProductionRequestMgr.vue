@@ -1,6 +1,6 @@
 <template>
   <app-page>
-    <app-grid-view :grid="productionPlanGrid" pagination query-form-label-width="4em" show-query-form @query="queryProductionPlan">
+    <app-grid-view :grid="productionPlanGrid" pagination  show-query-form @query="queryProductionPlan">
 
       <template #form>
         <app-grid-param label="客户">
@@ -43,13 +43,13 @@
             </div>
           </el-table-column>
           <el-table-column label="ID" prop="id" width="60"/>
-          <el-table-column label="订单编号" prop="bulkOrder.no" v-slot="{row}" width="120">
+          <el-table-column label="订单编号" prop="bulkOrder.no" v-slot="{row}" width="130">
             <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
           </el-table-column>
           <el-table-column label="客户订单号" prop="bulkOrder.customerOrderNo" v-slot="{row}" width="150">
             <span>{{ row.bulkOrder?.customerOrderNo }}{{ row.bulkOrder?.customerOrderItemNo ? '-' + row.bulkOrder.customerOrderItemNo : '' }}</span>
           </el-table-column>
-          <el-table-column label="客户" prop="customer.shortName" width="120"/>
+          <el-table-column label="客户" prop="customer.shortName" width="130"/>
           <el-table-column v-slot="{row}" label="款号" prop="styleNo" width="100"/>
           <el-table-column label="订单交期" prop="bulkOrder.deliveryDate" width="100"/>
           <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="订单件数" prop="bulkOrder.totalQuantity" width="90"/>

@@ -7,10 +7,10 @@
       <el-button v-if="MaterialDevOrderService.canEdit(order)" :icon="Plus" :loading="loading.isLoading" type="primary" @click="addNew">添加</el-button>
     </template>
     <el-table :data="editableItems" :row-class-name="getRowClass" border empty-text="暂无开发明细" show-overflow-tooltip @row-dblclick="handleRowDblClick">
-      <el-table-column label="需求" prop="item.devRequirement" min-width="120" v-slot="{ row }">
+      <el-table-column label="需求" prop="item.devRequirement" min-width="130" v-slot="{ row }">
         <rich-cell-editor v-model="row.item.devRequirement" :is-editing="row.isEditing && canEdit" @change="() => onItemChanged(row)"/>
       </el-table-column>
-      <el-table-column label="品号" prop="item.materialCode" width="120" v-slot="{ row }">
+      <el-table-column label="品号" prop="item.materialCode" width="130" v-slot="{ row }">
         <rich-cell-editor v-model="row.item.materialCode" :is-editing="row.isEditing && canEdit" @change="() => onItemChanged(row)"/>
       </el-table-column>
       <el-table-column label="颜色" prop="item.color" width="80" v-slot="{ row }">
@@ -34,7 +34,7 @@
       <el-table-column label="样品类别" prop="item.sampleCategory" width="90" v-slot="{ row }">
         <rich-cell-editor v-model="row.item.sampleCategory" :is-editing="row.isEditing && canEdit" @change="() => onItemChanged(row)"/>
       </el-table-column>
-      <el-table-column label="供应商" prop="item.supplier" width="120" v-slot="{ row }">
+      <el-table-column label="供应商" prop="item.supplier" width="130" v-slot="{ row }">
         <supplier-select-v2 v-if="row.isEditing && canHandle" v-model="row.item.supplierId" class="w-full" @select="(s) => onSupplierSelect(row, s)"/>
         <span v-else>{{ row.item.supplier?.shortName || '-' }}</span>
       </el-table-column>

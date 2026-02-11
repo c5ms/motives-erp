@@ -54,7 +54,7 @@
             </div>
           </div>
         </el-table-column>
-        <el-table-column v-slot="{row}" label="收料工厂" min-width="120">
+        <el-table-column v-slot="{row}" label="收料工厂" min-width="130">
           <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory"/>
         </el-table-column>
       </el-table>
@@ -71,11 +71,11 @@
           <factory-cell v-if="row.factory" :factory="row.factory"/>
           <span v-else class="text-gray-400">-</span>
         </el-table-column>
-        <el-table-column v-slot="{row, $index}" label="联系人" min-width="120">
+        <el-table-column v-slot="{row, $index}" label="联系人" min-width="130">
           <el-input v-if="isEditing" v-model.trim="editingData[$index].contactName" clearable maxlength="100" size="small"/>
           <span v-else>{{ row.contactName || '-' }}</span>
         </el-table-column>
-        <el-table-column v-slot="{row, $index}" label="联系电话" min-width="120">
+        <el-table-column v-slot="{row, $index}" label="联系电话" min-width="130">
           <el-input v-if="isEditing" v-model.trim="editingData[$index].contactPhone" clearable maxlength="50" size="small"/>
           <span v-else>{{ row.contactPhone || '-' }}</span>
         </el-table-column>

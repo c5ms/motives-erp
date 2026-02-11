@@ -26,10 +26,10 @@
               @saved="handleFeeDetailsSaved"/>
           </div>
         </el-table-column>
-        <el-table-column v-slot="{row}" fixed="left" label="订单编号" prop="item.bulkOrder.no" width="120">
+        <el-table-column v-slot="{row}" fixed="left" label="订单编号" prop="item.bulkOrder.no" width="130">
           <span>{{ row.item.bulkOrder?.no || '-' }}</span>
         </el-table-column>
-        <el-table-column v-slot="{row}" fixed="left" label="款号" prop="item.bulkOrder.styleNo" width="120">
+        <el-table-column v-slot="{row}" fixed="left" label="款号" prop="item.bulkOrder.styleNo" width="130">
           <span>{{ row.item.bulkOrder?.styleNo || '-' }}</span>
         </el-table-column>
         <el-table-column v-slot="{row}" fixed="left" label="客户订单号" prop="item.bulkOrder.customerOrderNo" width="160">
@@ -84,7 +84,7 @@
           </span>
           <span v-else></span>
         </el-table-column>
-        <el-table-column v-slot="{row}" align="center" header-align="center" label="操作" width="120">
+        <el-table-column v-slot="{row}" align="center" header-align="center" label="操作" width="130">
           <app-array-editor-state :item="row"/>
           <el-button-group>
             <el-button :disabled="row.isEditing || !canEdit" :icon="Edit" type="primary" @click="handleStartEdit(row)"/>

@@ -1,7 +1,7 @@
 import http from "@/application/common/http.ts";
 import type DeliveryRequestDto from "@/application/model/dto/DeliveryRequestDto.ts";
 import type DeliveryRequestQuery from "@/application/model/query/DeliveryRequestQuery.ts";
-import type DeliveryOrderDto from "@/application/model/dto/DeliveryOrderDto.ts";
+import type BulkShipmentDto from "@/application/model/dto/BulkShipmentDto.ts";
 import type PageQuery from "@/framework/model/PageQuery.ts";
 import type PageResult from "@/framework/model/PageResult.ts";
 
@@ -14,8 +14,36 @@ const deliveryRequestApi = {
     return http.get<PageResult<DeliveryRequestDto>>("deliveryRequest.query", {...query, ...page});
   },
 
-  acceptBatch(deliveryRequestIds: number[]) {
-    return http.post<DeliveryOrderDto>("deliveryRequest.acceptBatch", deliveryRequestIds);
+  save(dto: DeliveryRequestDto) {
+    return http.post<DeliveryRequestDto>("deliveryRequest.save", dto);
+  },
+
+  addBulks(requestId: number, bulkShipmentIds: number[]) {
+    return http.post<DeliveryRequestDto>(`deliveryRequest.addBulks?requestId=${requestId}`, bulkShipmentIds);
+  },
+
+  removeBulk(requestId: number, bulkShipmentId: number) {
+    return http.post<DeliveryRequestDto>(`deliveryRequest.removeBulk?requestId=${requestId}&bulkShipmentId=${bulkShipmentId}`);
+  },
+
+  listBulks(requestId: number) {
+    return http.get<BulkShipmentDto[]>(`deliveryRequest.listBulks?requestId=${requestId}`);
+  },
+
+  listAvailableBulkShipments(requestId: number) {
+    return http.get<BulkShipmentDto[]>(`deliveryRequest.listAvailableBulkShipments?requestId=${requestId}`);
+  },
+
+  submit(requestId: number) {
+    return http.post<DeliveryRequestDto>(`deliveryRequest.submit?requestId=${requestId}`);
+  },
+
+  delete(requestId: number) {
+    return http.post<void>(`deliveryRequest.delete?requestId=${requestId}`);
+  },
+
+  revoke(requestId: number) {
+    return http.post<DeliveryRequestDto>(`deliveryRequest.revoke?requestId=${requestId}`);
   },
 };
 

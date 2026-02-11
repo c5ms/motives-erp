@@ -74,7 +74,7 @@
       <el-table ref="scheduleTable" :data="scheduleGrid.rows" border empty-text="暂无可选择的物料计划" row-key="id" show-overflow-tooltip @selection-change="(selection: MaterialPurchaseDto[])=>scheduleGrid.select(selection)" @row-click="handleScheduleRowClick">
         <el-table-column align="center" type="selection" width="55"/>
         <el-table-column label="采购编号" prop="id" width="80"/>
-        <el-table-column v-slot="{row}" label="订单编号" prop="bulkOrder.no" width="120">
+        <el-table-column v-slot="{row}" label="订单编号" prop="bulkOrder.no" width="130">
           <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
         </el-table-column>
         <el-table-column v-slot="{row}" label="客户单号" width="140">

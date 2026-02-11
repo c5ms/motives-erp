@@ -28,14 +28,14 @@
 
       <template #data>
         <el-table :data="technicManualGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column label="编号" prop="no" width="120" :formatter="appGridFormatter.link(handleOpenTechnicManual)"/>
+          <el-table-column label="编号" prop="no" width="130" :formatter="appGridFormatter.link(handleOpenTechnicManual)"/>
           <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.TechnicManualStatus)"/>
-          <el-table-column label="客户" prop="customer.shortName" width="120"/>
+          <el-table-column label="客户" prop="customer.shortName" width="130"/>
           <el-table-column label="款号" prop="styleNo" width="100"/>
           <el-table-column label="备注" prop="remark" min-width="200"/>
           <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="操作" align="center" fixed="right" width="120" v-slot="{row}">
+          <el-table-column label="操作" align="center" fixed="right" width="130" v-slot="{row}">
             <el-button-group>
               <el-button :disabled="!TechnicManualService.canDelete(row)" :icon="Delete" @click="deleteTechnicManual(row)"/>
             </el-button-group>

@@ -1,6 +1,6 @@
 <template>
   <app-page>
-    <app-grid-view :grid="userGrid" pagination query-form-label-width="4em" show-query-form use-auto-height @query="queryUser()">
+    <app-grid-view :grid="userGrid" pagination  show-query-form use-auto-height @query="queryUser()">
       <template #form>
         <app-grid-param label="部门">
           <dept-select v-model="userGridQuery.query.deptId"/>
@@ -40,16 +40,16 @@
           <el-table-column label="姓名" prop="name" align="left" width="100" :formatter="appGridFormatter.link(handleEdit)"/>
           <el-table-column label="工号" prop="jobNumber" align="left" width="150"/>
           <el-table-column label="邮箱" prop="email" align="left" width="180"/>
-          <el-table-column label="手机" prop="mobile" align="left" width="120"/>
+          <el-table-column label="手机" prop="mobile" align="left" width="130"/>
           <el-table-column label="部门" prop="departmentName" align="left" width="160"/>
           <el-table-column label="职位" prop="position" align="left" width="140"/>
           <el-table-column label="状态" v-slot="{row}" align="center" width="80">
             <app-tag v-if="row.active" type="success">启用</app-tag>
             <app-tag v-else type="warning">禁用</app-tag>
           </el-table-column>
-          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="入职日期" prop="hiredDate" width="120"/>
+          <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" align="center" label="入职日期" prop="hiredDate" width="130"/>
           <el-table-column :formatter="appGridFormatter.date(SystemFormats.datetime)" align="center" label="最后登录" prop="lastLoginTime" width="150"/>
-          <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="120">
+          <el-table-column v-slot="{row}" align="center" fixed="right" label="操作" width="130">
             <el-button :icon="Refresh" type="success" @click="handleSync(row)"/>
           </el-table-column>
         </el-table>

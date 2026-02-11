@@ -13,7 +13,7 @@
       <el-table-column label="使用部位" prop="item.usePart" width="100" v-slot="{ row }">
         <rich-cell-editor v-model="row.item.usePart" :is-editing="row.isEditing && canEdit" @change="() => onItemChanged(row)"/>
       </el-table-column>
-      <el-table-column label="服装厂国家/地区" prop="item.factoryCountryRegion" width="120" v-slot="{ row }">
+      <el-table-column label="服装厂国家/地区" prop="item.factoryCountryRegion" width="130" v-slot="{ row }">
         <rich-cell-editor v-model="row.item.factoryCountryRegion" :is-editing="row.isEditing && canEdit" @change="() => onItemChanged(row)"/>
       </el-table-column>
       <el-table-column label="品质要求" prop="item.qualityRequirement" min-width="100" v-slot="{ row }">
@@ -43,7 +43,7 @@
       <el-table-column label="其他要求" prop="item.otherRequirement" min-width="100" v-slot="{ row }">
         <rich-cell-editor v-model="row.item.otherRequirement" :is-editing="row.isEditing && canEdit" @change="() => onItemChanged(row)"/>
       </el-table-column>
-      <el-table-column align="center" fixed="right" label="操作" width="120" v-slot="{ row }">
+      <el-table-column align="center" fixed="right" label="操作" width="130" v-slot="{ row }">
         <app-array-editor-state :item="row"/>
         <el-button-group>
           <el-button :disabled="!MaterialDevOrderService.canEdit(order)" :icon="Copy" type="primary" @click="copyOne(row)"/>

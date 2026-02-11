@@ -76,7 +76,7 @@
       <el-table row-key="id" ref="scheduleTable" border :data="scheduleGrid.rows" show-overflow-tooltip empty-text="暂无可选择的物料采购计划" @selection-change="(selection: MaterialPurchaseDto[])=>scheduleGrid.select(selection)" @row-click="handleScheduleRowClick">
         <el-table-column type="selection" width="55" align="center"/>
         <el-table-column label="ID" prop="id" width="80" />
-        <el-table-column label="订单编号" prop="bulkOrder.no" width="120" v-slot="{row}">
+        <el-table-column label="订单编号" prop="bulkOrder.no" width="130" v-slot="{row}">
           <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
         </el-table-column>
         <el-table-column label="客户订单号" width="150" v-slot="{row}">
@@ -94,7 +94,7 @@
         <el-table-column label="物料规格" prop="materialSize" width="100"/>
         <el-table-column label="供应商" prop="supplier.shortName" width="150"/>
         <el-table-column label="交期" prop="deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-        <el-table-column label="计划数量" width="120" v-slot="{row}" align="right">
+        <el-table-column label="计划数量" width="130" v-slot="{row}" align="right">
           <span>{{ formatSchedulePlanQtyInBaseUnit(row) }}</span>
         </el-table-column>
       </el-table>

@@ -110,7 +110,7 @@
                     <el-progress :percentage="procurementSummary.percent" :stroke-width="8" class="summary-progress" />
                   </div>
                   <el-table :data="selectedOrderProcurement" size="small" stripe class="detail-table">
-                    <el-table-column label="物料/品类" prop="material" min-width="120" />
+                    <el-table-column label="物料/品类" prop="material" min-width="130" />
                     <el-table-column label="需求数量" prop="requiredQty" width="100" align="right">
                       <template #default="{ row }">{{ row.requiredQty?.toLocaleString() }}</template>
                     </el-table-column>
@@ -179,7 +179,7 @@
                     <el-table-column label="费用项" prop="name" min-width="100" />
                     <el-table-column label="预算" prop="budget" width="110" align="right" />
                     <el-table-column label="已发生" prop="actual" width="110" align="right" />
-                    <el-table-column label="备注" prop="remark" min-width="120" show-overflow-tooltip />
+                    <el-table-column label="备注" prop="remark" min-width="130" show-overflow-tooltip />
                   </el-table>
                 </template>
               </div>
