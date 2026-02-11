@@ -9,7 +9,7 @@ import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
 
-@Table(name = "delivery_order_fee")
+@Table(name = "delivery_booking_fee")
 @Entity
 @Getter
 @Setter
@@ -17,7 +17,7 @@ import java.math.BigDecimal;
 public class DeliveryBookingFee extends AbstractDomainRoot {
 
     @ManyToOne
-    @JoinColumn(name = "delivery_order_id")
+    @JoinColumn(name = "delivery_booking_id")
     private DeliveryBooking deliveryBooking;
 
     @Column(name = "fee_type")
