@@ -1,5 +1,5 @@
 ---
-name: write-domain-component
+name: 开发前端组件
 description: 根据「开发前端页面」技能与 view 目录结构，指导如何编写 domain 组件以支撑 manager 页面。
 ---
 

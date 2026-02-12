@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.inventory;
 
-import com.motiveschina.erp.domain.material.receipt.MaterialReceiptItem;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialReceiptItem;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import lombok.AccessLevel;
@@ -32,12 +32,12 @@ public class InventoryCtx {
     private Long factoryMaterialReceiptItemId;
 
     // 收料单（通用）
-    @Column(name = "rel_material_receipt_id")
-    private Long materialReceiptId;
+    @Column(name = "rel_production_material_receipt_id")
+    private Long productionMaterialReceiptId;
 
     // 收料单item（通用）
-    @Column(name = "rel_material_receipt_item_id")
-    private Long materialReceiptItemId;
+    @Column(name = "rel_production_material_receipt_item_id")
+    private Long productionMaterialReceiptItemId;
 
 
     // ---------------------------  调拨场景  ------------------
@@ -65,15 +65,15 @@ public class InventoryCtx {
     private Long preparationId;
 
 
-    public static InventoryCtx materialReceiptCtx(MaterialReceiptItem receiptItem,String styleNo) {
+    public static InventoryCtx productionMaterialReceiptCtx(ProductionMaterialReceiptItem receiptItem, String styleNo) {
         var ctx = new InventoryCtx();
         ctx.setSource(InventorySource.PURCHASE);
         ctx.setType(InventoryType.BULK_MATERIAL);
         ctx.setBulkOrderId(receiptItem.getBulkOrderId());
         ctx.setStyleNo(styleNo);
         ctx.setMaterialPurchaseId(receiptItem.getPurchaseId());
-        ctx.setMaterialReceiptId(receiptItem.getReceipt().getId());
-        ctx.setMaterialReceiptItemId(receiptItem.getId());
+        ctx.setProductionMaterialReceiptId(receiptItem.getReceipt().getId());
+        ctx.setProductionMaterialReceiptItemId(receiptItem.getId());
         return ctx;
     }
 
@@ -83,9 +83,9 @@ public class InventoryCtx {
         newCtx.setType(InventoryType.PRODUCTION_LEFTOVER);
         newCtx.setBulkOrderId(ctx.getBulkOrderId());
         newCtx.setStyleNo(ctx.getStyleNo());
-        newCtx.setMaterialPurchaseId(ctx.getMaterialReceiptId());
-        newCtx.setMaterialReceiptId(ctx.getMaterialReceiptId());
-        newCtx.setMaterialReceiptItemId(ctx.getMaterialReceiptItemId());
+        newCtx.setMaterialPurchaseId(ctx.getProductionMaterialReceiptId());
+        newCtx.setProductionMaterialReceiptId(ctx.getProductionMaterialReceiptId());
+        newCtx.setProductionMaterialReceiptItemId(ctx.getProductionMaterialReceiptItemId());
         return newCtx;
     }
 

@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.production.schedule;
 
+import com.motiveschina.erp.domain.shared.model.IsCompleted;
 import com.motiveschina.erp.framework.core.DomainFilter;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.Builder;
@@ -14,7 +15,7 @@ public final class ProductionScheduleFilter implements DomainFilter<ProductionSc
 
     private Long factoryId;
     private Long bulkOrderId;
-    private ProductionScheduleContractStatus contractStatus;
+    private IsCompleted contractStatus;
     private Long contractId;
 
     @Override

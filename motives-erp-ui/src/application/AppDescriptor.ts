@@ -25,6 +25,7 @@ import NotFound from "@/application/page/NotFound.vue";
 import ProductionContractMgr from "@/application/view/manager/ProductionContractMgr.vue";
 import ProductionScheduleMgr from "@/application/view/manager/ProductionScheduleMgr.vue";
 import ProductionReportMgr from "@/application/view/manager/ProductionReportMgr.vue";
+import ProductionMaterialReturnMgr from "@/application/view/manager/ProductionMaterialReturnMgr.vue";
 import MaterialPurchaseMgr from "@/application/view/manager/MaterialPurchaseMgr.vue";
 import MaterialTransferMgr from "@/application/view/manager/MaterialTransferMgr.vue";
 import MaterialRequestMgr from "@/application/view/manager/MaterialRequestMgr.vue";
@@ -37,11 +38,10 @@ import MaterialPreparationMgr from "@/application/view/manager/MaterialPrepOrder
 import ProductionSettlementMgr from "@/application/view/manager/ProductionSettlementMgr.vue";
 import DeliverySettlementMgr from "@/application/view/manager/DeliverySettlementMgr.vue";
 import PurchaseApprovalMgr from "@/application/view/manager/PurchaseApprovalMgr.vue";
-import ProductionStockOrderMgr from "@/application/view/manager/ProductionStockOrderMgr.vue";
 import BulkShipmentMgr from "@/application/view/manager/BulkShipmentMgr.vue";
 import DeliveryBookingMgr from "@/application/view/manager/DeliveryBookingMgr.vue";
 import DeliveryRequestMgr from "@/application/view/manager/DeliveryRequestMgr.vue";
-import MaterialReceiptMgr from "@/application/view/manager/MaterialReceiptMgr.vue";
+import ProductionMaterialReceiptMgr from "@/application/view/manager/ProductionMaterialReceiptMgr.vue";
 import MaterialTypeMgr from "@/application/view/manager/MaterialTypeMgr.vue";
 import MaterialSampleOrderMgr from "@/application/view/manager/MaterialSampleOrderMgr.vue";
 import MaterialDevOrderMgr from "@/application/view/manager/MaterialDevOrderMgr.vue";
@@ -115,7 +115,8 @@ export default createApplication({
         {label: "生产跟踪", name: SystemPages.production_schedule_mgr, path: "/ProductionScheduleMgr", component: ProductionScheduleMgr},
         {label: "生产日报", name: SystemPages.production_report, path: "/ProductionReportMgr", component: ProductionReportMgr},
         {label: "加工合同", name: SystemPages.production_contract_mgr, path: "/ProductionContractMgr", component: ProductionContractMgr},
-        {label: "生产核料", name: SystemPages.production_stock_order_mgr, path: "/ProductionStockOrderMgr", component: ProductionStockOrderMgr},
+        {label: "生产收料", name: SystemPages.material_receipt_mgr, path: "/ProductionMaterialReceiptMgr", component: ProductionMaterialReceiptMgr},
+        {label: "生产核料", name: SystemPages.production_material_return_mgr, path: "/ProductionMaterialReturnMgr", component: ProductionMaterialReturnMgr},
       ]
     },
     {
@@ -126,7 +127,6 @@ export default createApplication({
         {label: "采购跟踪", name: SystemPages.material_purchase_mgr, path: "/MaterialPurchaseMgr", component: MaterialPurchaseMgr},
         {label: "调拨跟踪", name: SystemPages.material_transfer_mgr, path: "/MaterialTransferMgr", component: MaterialTransferMgr},
         {label: "采购合同", name: SystemPages.purchase_contract_mgr, path: "/MaterialPurchaseContractMgr", component: MaterialPurchaseContractMgr},
-        {label: "采购入库", name: SystemPages.material_receipt_mgr, path: "/MaterialReceiptMgr", component: MaterialReceiptMgr},
       ]
     },
     {

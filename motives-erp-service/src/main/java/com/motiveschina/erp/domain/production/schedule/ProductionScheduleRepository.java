@@ -2,6 +2,7 @@ package com.motiveschina.erp.domain.production.schedule;
 
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Factory;
+import com.motiveschina.erp.domain.shared.model.IsCompleted;
 import com.motiveschina.erp.framework.core.DomainRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -13,7 +14,7 @@ import java.util.List;
 public interface ProductionScheduleRepository extends DomainRepository<ProductionSchedule, Long> {
 
     @Query("SELECT s FROM ProductionSchedule s WHERE s.factory.id = :factoryId AND s.contractStatus = :contractStatus AND s.customer.id = :customerId")
-    List<ProductionSchedule> findByFactoryIdAndContractStatusAndCustomerId(@Param("factoryId") Long factoryId, @Param("contractStatus") ProductionScheduleContractStatus contractStatus, @Param("customerId") Long customerId);
+    List<ProductionSchedule> findByFactoryIdAndContractStatusAndCustomerId(@Param("factoryId") Long factoryId, @Param("contractStatus") IsCompleted contractStatus, @Param("customerId") Long customerId);
 
     List<ProductionSchedule> findByRequestId(@Param("planId") Long planId);
 
@@ -27,21 +28,7 @@ public interface ProductionScheduleRepository extends DomainRepository<Productio
     @Query("SELECT s FROM ProductionSchedule s WHERE s.request.id = :planId AND s.factory.id = :factoryId")
     List<ProductionSchedule> findByPlanIdAndFactoryId(@Param("planId") Long planId, @Param("factoryId") Long factoryId);
 
-    @Query("""
-        SELECT s FROM ProductionSchedule s
-        WHERE s.bulkOrderId IN :bulkOrderIds
-          AND s.factory.id = :factoryId
-          AND s.isCompleted = true
-          AND s.materialRemainderStatus = :status
-          AND (:excludeIds IS NULL OR s.id NOT IN :excludeIds)
-        """)
-    List<ProductionSchedule> findAvailableForRemain(@Param("bulkOrderIds") List<Long> bulkOrderIds,
-                                                    @Param("factoryId") Long factoryId,
-                                                    @Param("status") ProductionScheduleMaterialRemainStatus status,
-                                                    @Param("excludeIds") List<Long> excludeIds);
-
-    @Query("SELECT s FROM ProductionSchedule s WHERE s.bulkOrderId IN :bulkOrderIds")
-    List<ProductionSchedule> findAllInBulkOrders(@Param("bulkOrderIds") List<Long> bulkOrderIds);
-
     List<ProductionSchedule> findByCustomer(Customer customer);
+
+    List<ProductionSchedule> findByCustomerAndIsDelivered(Customer customer, boolean isDelivered);
 }

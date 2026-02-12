@@ -3,14 +3,11 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.query.BulkShipmentQuery;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentFilter;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
-import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
@@ -25,9 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -75,6 +70,7 @@ public class BulkShipmentService {
         shipment.setCartonQuantity(dto.getCartonQuantity());
         shipment.setPacking(dto.getPacking());
         shipment.setRemark(dto.getRemark());
+        shipment.setFinal(dto.getIsFinal() != null && dto.getIsFinal());
         shipment.tidy();
         return bulkShipmentRepository.save(shipment);
     }
@@ -93,29 +89,16 @@ public class BulkShipmentService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<BulkShipment> getById(Long id) {
-        if (id == null) {
-            return Optional.empty();
-        }
-        return bulkShipmentRepository.findById(id);
-    }
-
-    @Transactional(readOnly = true)
     public List<ProductionSchedule> listSchedulesForCreate(Long customerId) {
-        if (customerId == null) {
-            return new ArrayList<>();
-        }
-        Customer customer = customerRepository.require(customerId);
-        List<ProductionSchedule> schedules = productionScheduleRepository.findByCustomer(customer);
-        return schedules.stream()
-            .filter(s -> !s.isCompleted())
-            .collect(Collectors.toList());
+        var customer = customerRepository.require(customerId);
+        var schedules = productionScheduleRepository.findByCustomerAndIsDelivered(customer, false);
+        return new ArrayList<>(schedules);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         BulkShipment shipment = bulkShipmentRepository.require(id);
-        AssertionUtils.must(shipment.canDelete(), "仅计划中的走货计划可删除");
+        AssertionUtils.must(shipment.getStatus() == BulkShipmentStatus.DRAFT, "仅计划中的走货计划可删除");
         bulkShipmentRepository.delete(shipment);
     }
 }

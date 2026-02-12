@@ -13,8 +13,8 @@ import com.motiveschina.erp.domain.common.partner.CustomerRepository;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.production.contract.*;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
-import com.motiveschina.erp.domain.production.schedule.ProductionScheduleContractStatus;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
+import com.motiveschina.erp.domain.shared.model.IsCompleted;
 import com.motiveschina.erp.domain.shared.no.NoType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -143,7 +143,7 @@ public class ProductionContractService {
         var contract = productionContractRepository.require(contractId);
         return productionScheduleRepository.findByFactoryIdAndContractStatusAndCustomerId(
             contract.getFactory().getId(),
-            ProductionScheduleContractStatus.PENDING,
+            IsCompleted.PENDING,
             contract.getCustomer().getId()
         );
     }
@@ -215,13 +215,13 @@ public class ProductionContractService {
 
     private void applySchedule(ProductionSchedule schedule, ProductionContract contract) {
         if (contract.getStatus() == ProductionContractStatus.EFFECTIVE) {
-            schedule.signupContract(contract.getId(), contract.getNo().toString(), ProductionScheduleContractStatus.EFFECTIVE);
+            schedule.signupContract(contract.getId(), contract.getNo().toString(), IsCompleted.COMPLETED);
         }
         if (contract.getStatus() == ProductionContractStatus.DRAFT) {
-            schedule.signupContract(contract.getId(), contract.getNo().toString(), ProductionScheduleContractStatus.DRAFT);
+            schedule.signupContract(contract.getId(), contract.getNo().toString(), IsCompleted.ONGOING);
         }
         if (contract.getStatus() == ProductionContractStatus.REVOKED) {
-            schedule.signupContract(contract.getId(), contract.getNo().toString(), ProductionScheduleContractStatus.DRAFT);
+            schedule.signupContract(contract.getId(), contract.getNo().toString(), IsCompleted.ONGOING);
         }
         productionScheduleRepository.save(schedule);
     }

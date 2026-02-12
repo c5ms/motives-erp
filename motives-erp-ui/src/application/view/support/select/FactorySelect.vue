@@ -18,7 +18,7 @@
                :label="item.name"
                :value="item.id">
       <div class="flex justify-between">
-        <span>{{ item.name }}</span>
+        <span>{{ item.shortName }}</span>
         <span v-if="item.shortName" class="text-gray-400">({{ item.shortName }})</span>
       </div>
     </el-option>

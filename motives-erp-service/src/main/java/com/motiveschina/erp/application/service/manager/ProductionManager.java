@@ -1,20 +1,31 @@
 package com.motiveschina.erp.application.service.manager;
 
-import com.motiveschina.erp.application.service.support.ProductionStockOrderItemRebuilder;
+import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
-import com.motiveschina.erp.domain.production.material.ProductionStockOrderRepository;
+import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
+import com.motiveschina.erp.domain.inventory.Inventory;
+import com.motiveschina.erp.domain.inventory.InventoryRepository;
+import com.motiveschina.erp.domain.inventory.InventoryStatus;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.domain.production.request.ProductionRequest;
 import com.motiveschina.erp.domain.production.request.ProductionRequestRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
+import com.motiveschina.erp.domain.shared.model.IsCompleted;
+import com.motiveschina.erp.domain.shared.no.NoType;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+
+import java.math.BigDecimal;
 
 /**
  * 生产需求管理器
@@ -31,9 +42,9 @@ public class ProductionManager {
     private final ProductionReportRepository productionReportRepository;
     private final BulkOrderRepository bulkOrderRepository;
     private final FactoryRepository factoryRepository;
-    private final ProductionStockOrderRepository productionStockOrderRepository;
-    private final ProductionStockOrderItemRebuilder productionStockOrderItemRebuilder;
     private final BulkShipmentRepository bulkShipmentRepository;
+    private final InventoryRepository inventoryRepository;
+    private final ProductionMaterialReturnRepository productionMaterialReturnRepository;
 
 
     /**
@@ -184,88 +195,27 @@ public class ProductionManager {
         productionRequestRepository.save(plan);
     }
 
+    public void delivery(DeliveryBooking booking) {
+        for (BulkShipment bulkShipment : bulkShipmentRepository.findByDeliveryBookingId(booking.getId())) {
+            var schedule = productionScheduleRepository.require(bulkShipment.getProductionScheduleId());
 
-    /**
-     * 从大货出运单生成生产核料单。
-     * 按客户+工厂+款号分组，相同客户+工厂+款号的出运明细合并到一个核料单；
-     * 核料排产以出运明细为主，每条出运明细对应一条核料排产（含出运数量），理论消耗按出运数量计算。
-     */
-//    public List<ProductionStockOrder> generateMaterialRemains(BulkShipment shipment) {
-//        var customer = shipment.getCustomer();
-//        if (customer == null || customer.getId() == null) {
-//            return List.of();
-//        }
-//
-//        // 按 客户+工厂+款号 分组出运明细（同一客户+工厂+款号合并为一个核料单）
-//        String customerId = String.valueOf(customer.getId());
-//        var groupedItems = shipment.getItems().stream()
-//            .filter(item -> item.getFactory() != null && item.getBulkOrder() != null)
-//            .filter(item -> item.getBulkOrder().getStyleNo() != null && !item.getBulkOrder().getStyleNo().isBlank())
-//            .collect(Collectors.groupingBy(
-//                item -> customerId + "_" + item.getFactory().getId() + "_" + item.getBulkOrder().getStyleNo(),
-//                LinkedHashMap::new,
-//                Collectors.toList()
-//            ));
-//
-//        List<ProductionStockOrder> createdOrders = new ArrayList<>();
-//        List<ProductionSchedule> updateSchedules = new ArrayList<>();
-//
-//        for (var entry : groupedItems.entrySet()) {
-//            var items = entry.getValue();
-//            if (items.isEmpty()) {
-//                continue;
-//            }
-//            var firstItem = items.get(0);
-//            var factory = factoryRepository.require(firstItem.getFactory().getId());
-//            var styleNo = firstItem.getBulkOrder().getStyleNo();
-//
-//            var remain = ProductionStockOrder.create(factory, customer, styleNo);
-//            remain.withBulkShipmentId(shipment.getId());
-//
-//            var scheduleIds = items.stream()
-//                .map(BulkShipmentItem::getProductionScheduleId)
-//                .filter(Objects::nonNull)
-//                .distinct()
-//                .toList();
-//            var scheduleMap = productionScheduleRepository.findAllById(scheduleIds).stream()
-//                .collect(Collectors.toMap(ProductionSchedule::getId, Function.identity()));
-//
-//            for (BulkShipmentItem item : items) {
-//                if (item.getProductionScheduleId() == null) {
-//                    continue;
-//                }
-//                var schedule = scheduleMap.get(item.getProductionScheduleId());
-//                if (schedule == null) {
-//                    continue;
-//                }
-//                remain.addProductionScheduleWithShipment(schedule, item.getId(), item.getQuantity());
-//                if (schedule.getMaterialRemainderStatus() == ProductionScheduleMaterialRemainStatus.PENDING) {
-//                    schedule.withMaterialRemainderStatus(ProductionScheduleMaterialRemainStatus.DRAFT);
-//                    updateSchedules.add(schedule);
-//                }
-//            }
-//
-//            remain = productionStockOrderRepository.save(remain);
-//            productionStockOrderItemRebuilder.rebuildItems(remain);
-//            remain = productionStockOrderRepository.save(remain);
-//            createdOrders.add(remain);
-//        }
-//
-//        if (!updateSchedules.isEmpty()) {
-//            productionScheduleRepository.saveAll(updateSchedules);
-//        }
-//        return createdOrders;
-//    }
-//
-//    /**
-//     * 更新大货出运单走货状态
-//     */
-//    public void updateShipmentDeliveryStatus(DeliveryBooking deliveryBooking, BulkShipmentDeliveryStatus status) {
-//        var bulkShipmentIds = deliveryBooking.getItems().stream().map(DeliveryBookingItem::getBulkShipmentId).toList();
-//        var bulkShipments = bulkShipmentRepository.findAllById(bulkShipmentIds);
-//        bulkShipments.forEach(shipment -> {
-//            shipment.setDeliveryStatus(status);
-//        });
-//        bulkShipmentRepository.saveAll(bulkShipments);
-//    }
+            var totalDelivered = bulkShipmentRepository.sumQuantityByProductionScheduleIdAndStatus(schedule.getId(), BulkShipmentStatus.COMPLETED);
+            schedule.withDeliveredQty(totalDelivered);
+
+            var isFinished=bulkShipmentRepository.existsByProductionScheduleIdAndStatus(schedule.getId(), BulkShipmentStatus.COMPLETED);
+            if (isFinished) {
+                schedule.markDelivered();
+            }
+            productionScheduleRepository.save(schedule);
+        }
+    }
+
+
+    public void deleteMaterialReturn(ProductionMaterialReturn returnDoc) {
+        var scheduleId = returnDoc.getProductionScheduleId();
+        productionMaterialReturnRepository.delete(returnDoc);
+        var schedule = productionScheduleRepository.require(scheduleId);
+        schedule.withStockStatus(IsCompleted.ONGOING);
+        productionScheduleRepository.save(schedule);
+    }
 }

@@ -51,38 +51,30 @@
           </el-table-column>
           <el-table-column label="客户" prop="customer.shortName" width="130"/>
           <el-table-column v-slot="{row}" label="款号" prop="styleNo" width="100"/>
+          <el-table-column label="成衣颜色" prop="bulkOrder.color" width="100" :formatter="appGridFormatter.onEmpty('-')"/>
           <el-table-column label="订单交期" prop="bulkOrder.deliveryDate" width="100"/>
           <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="订单件数" prop="bulkOrder.totalQuantity" width="90"/>
-          <el-table-column v-slot="{row}" label="排产进度" min-width="280">
+          <el-table-column v-slot="{row}" label="排产情况" min-width="280">
             <div class="flex justify-center items-center space-x-1">
               <app-tag v-if="row.scheduleCompleted" type="success">已完成</app-tag>
               <app-tag v-if="!row.scheduleCompleted" type="primary">未完成</app-tag>
               <progress-line :total="row.demand || 0" :value="row.scheduled || 0" warning-if-overflow/>
               <el-button v-if="!row.scheduleCompleted" :icon="CheckOne" type="success" @click="handleCompleteSchedule(row)">完成</el-button>
               <el-button v-if="row.scheduleCompleted" :icon="Play" type="primary" @click="handlePendingSchedule(row)">继续</el-button>
-              <!--              <el-button type="primary" :icon="Schedule"  @click="handleOpenSchedules(row)">排产</el-button>-->
             </div>
           </el-table-column>
-          <el-table-column v-slot="{row}" label="生产进度" min-width="380">
+          <el-table-column v-slot="{row}" label="生产情况" min-width="380">
             <div class="flex justify-center items-center space-x-1">
               <app-tag v-if="row.productionCompleted" type="success">已完成</app-tag>
               <app-tag v-if="!row.productionCompleted" type="primary">未完成</app-tag>
               <progress-line :total="row.demand || 0" :value="row.produced || 0" warning-if-overflow/>
               <el-button v-if="!row.productionCompleted" :icon="CheckOne" type="success" @click="handleCompleteProduction(row)">完成</el-button>
               <el-button v-if="row.productionCompleted" :icon="Play" type="primary" @click="handlePendingProduction(row)">继续</el-button>
-              <!--              <el-button type="primary" :icon="List"  @click="handleOpenReports(row)" >日报</el-button>-->
             </div>
           </el-table-column>
         </el-table>
       </template>
     </app-grid-view>
-    <!--    <app-window v-model="reportsWindow.isVisible" width="1400px" height="90%" :title="`生产日报 - ${reportsWindow.data.bulkOrder?.no }`" :icon="List" @close="reportsWindow.close()">-->
-    <!--      <production-reports :plan="reportsWindow.data!" @changed="handleRefreshRepoerts(reportsWindow.data)"/>-->
-    <!--    </app-window>-->
-    <!--    <app-window v-model="schedulesWindow.isVisible" width="1400px" height="90%" :title="`排产管理 - ${schedulesWindow.data.bulkOrder?.no }`" :icon="Schedule" @close="schedulesWindow.close()">-->
-    <!--      <production-schedules :plan="schedulesWindow.data!" @changed="handleRefreshSchedule(schedulesWindow.data)"/>-->
-    <!--    </app-window>-->
-
   </app-page>
 </template>
 

@@ -64,7 +64,7 @@ public class TechnicManualService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var technicManual = technicManualRepository.require(id);
-        AssertionUtils.must(technicManual.getStatus() == TechnicManualStatus.DRAFT, TechnicManual.INVALID_STATUS);
+        AssertionUtils.must(technicManual.getStatus() == TechnicManualStatus.DRAFT, "状态无效");
         technicManualRepository.delete(technicManual);
     }
 
@@ -82,7 +82,8 @@ public class TechnicManualService {
     @Transactional(rollbackFor = Exception.class)
     public TechnicManual submit(Long id) {
         var technicManual = technicManualRepository.require(id);
-        technicManual.submit();
+        AssertionUtils.must(technicManual.getStatus() == TechnicManualStatus.DRAFT, "状态无效");
+        technicManual.setStatus(TechnicManualStatus.EFFECTIVE);
         technicManualRepository.save(technicManual);
         return technicManual;
     }

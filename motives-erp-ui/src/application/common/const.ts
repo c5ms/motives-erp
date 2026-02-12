@@ -51,6 +51,7 @@ export const SystemPages = {
   production_schedule_mgr:      'production.schedule.manager',
   production_report:            'production.report',
   production_contract_mgr:      'production.contract.manager',
+  production_material_return_mgr: 'production.material.return.manager',
 
   // 采购管理
   material_plan_mgr:           'material.plan.manager',
@@ -58,8 +59,6 @@ export const SystemPages = {
   material_transfer_mgr:        'material.transfer.manager',
   purchase_contract_mgr:       'purchase.contract.manager',
   material_receipt_mgr:         'material.receipt.manager',
-  production_stock_order_mgr:         'production.stock-order.manager',
-
   // 物流管理
   delivery_booking_mgr:        'delivery.booking.manager',
   delivery_request_mgr:        'delivery.request.manager',

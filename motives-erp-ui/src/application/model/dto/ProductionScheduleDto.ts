@@ -27,6 +27,7 @@ export default interface ProductionScheduleDto {
   contractId?: number;
   contractNo?: string;
   contractStatus?: string;
-  materialRemainderStatus?: string;
+  stockStatus?: string;
   isCompleted?: boolean;
+  isDelivered?: boolean;
 }

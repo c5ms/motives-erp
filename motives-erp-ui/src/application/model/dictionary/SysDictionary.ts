@@ -33,8 +33,6 @@ import MaterialPurchaseContractStatus from "@/application/model/enums/MaterialPu
 import MaterialPurchaseContractSettlementStatus from "@/application/model/enums/MaterialPurchaseContractSettlementStatus.ts";
 import SettlementRequestOrderStatus from "@/application/model/enums/SettlementRequestOrderStatus.ts";
 import SettlementRequestOrderFeeDetailType from "@/application/model/enums/SettlementRequestOrderFeeDetailType.ts";
-import ProductionScheduleContractStatus from "@/application/model/enums/ProductionScheduleContractStatus.ts";
-import ProductionScheduleMaterialRemainderStatus from "@/application/model/enums/ProductionScheduleMaterialRemainderStatus.ts";
 import MaterialPurchaseStatus from "@/application/model/enums/MaterialPurchaseStatus.ts";
 import PurchaseShipmentProgress from "@/application/model/enums/PurchaseShipmentProgress.ts";
 import PurchaseShipmentDestination from "@/application/model/enums/PurchaseShipmentDestination.ts";
@@ -48,9 +46,7 @@ import MaterialDevOrderStatus from "@/application/model/enums/MaterialDevOrderSt
 import SettlementMethod from "@/application/model/enums/SettlementMethod.ts";
 import InvoiceType from "@/application/model/enums/InvoiceType.ts";
 import MaterialRequestPurpose from "@/application/model/enums/MaterialRequestPurpose.ts";
-import ProductionStockOrderStatus from "@/application/model/enums/ProductionStockOrderStatus.ts";
-import MaterialReceiptType from "@/application/model/enums/MaterialReceiptType.ts";
-import MaterialReceiptStatus from "@/application/model/enums/MaterialReceiptStatus.ts";
+import ProductionMaterialReceiptStatus from "@/application/model/enums/ProductionMaterialReceiptStatus.ts";
 import MaterialRegisterOrderStatus from "@/application/model/enums/MaterialRegisterOrderStatus.ts";
 import MaterialNature from "@/application/model/enums/MaterialNature.ts";
 import MaterialPriceStatus from "@/application/model/enums/MaterialPriceStatus.ts";
@@ -61,6 +57,7 @@ import InventoryTransferOrderStatus from "@/application/model/enums/InventoryTra
 import InventoryTransferOrderBusinessType from "@/application/model/enums/InventoryTransferOrderBusinessType.ts";
 import InventoryTransferOrderType from "@/application/model/enums/InventoryTransferOrderType.ts";
 import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
+import ProductionMaterialReturnStatus from "@/application/model/enums/ProductionMaterialReturnStatus.ts";
 
 export default {
   BizDictStatus: Dictionary.fromObject(BizDictStatus),
@@ -75,8 +72,6 @@ export default {
   BulkBomStatus: Dictionary.fromObject(BulkBomStatus),
   MaterialCategory: Dictionary.fromObject(MaterialCategory),
   MaterialNature: Dictionary.fromObject(MaterialNature),
-  ProductionScheduleContractStatus: Dictionary.fromObject(ProductionScheduleContractStatus),
-  ProductionScheduleMaterialRemainderStatus: Dictionary.fromObject(ProductionScheduleMaterialRemainderStatus),
   MaterialRequestPurpose: Dictionary.fromObject(MaterialRequestPurpose),
   MaterialPurchaseStatus: Dictionary.fromObject(MaterialPurchaseStatus),
   MaterialStatus: Dictionary.fromObject(MaterialStatus),
@@ -113,9 +108,7 @@ export default {
   MaterialDevOrderStatus: Dictionary.fromObject(MaterialDevOrderStatus),
   SettlementMethod: Dictionary.fromObject(SettlementMethod),
   InvoiceType: Dictionary.fromObject(InvoiceType),
-  ProductionStockOrderStatus: Dictionary.fromObject(ProductionStockOrderStatus),
-  MaterialReceiptType: Dictionary.fromObject(MaterialReceiptType),
-  MaterialReceiptStatus: Dictionary.fromObject(MaterialReceiptStatus),
+  ProductionMaterialReceiptStatus: Dictionary.fromObject(ProductionMaterialReceiptStatus),
   MaterialRegisterOrderStatus: Dictionary.fromObject(MaterialRegisterOrderStatus),
   MaterialPriceStatus: Dictionary.fromObject(MaterialPriceStatus),
   BulkBudgetStatus: Dictionary.fromObject(BulkBudgetStatus),
@@ -125,5 +118,6 @@ export default {
   InventoryTransferOrderBusinessType: Dictionary.fromObject(InventoryTransferOrderBusinessType),
   InventoryTransferOrderType: Dictionary.fromObject(InventoryTransferOrderType),
   InventoryLocationType: Dictionary.fromObject(InventoryLocationType),
+  ProductionMaterialReturnStatus: Dictionary.fromObject(ProductionMaterialReturnStatus),
 };
 

@@ -37,6 +37,7 @@ export default interface BulkShipmentDto {
   packing?: string;
   remark?: string;
   status?: string;
+  isFinal?: boolean;
   createAt?: string;
   updateAt?: string;
 }

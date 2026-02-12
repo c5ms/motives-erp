@@ -4,10 +4,7 @@ import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.ErrorCode;
-import com.motiveschina.erp.framework.core.SimpleErrorCode;
 import com.motiveschina.erp.framework.core.jpa.LongListConverter;
-import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -23,7 +20,6 @@ import java.util.List;
 @FieldNameConstants
 public class TechnicManual extends AbstractDomainRoot {
 
-    public static final ErrorCode INVALID_STATUS = SimpleErrorCode.of("INVALID_STATUS", "状态无效");
 
     @Convert(converter = NoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
@@ -50,10 +46,4 @@ public class TechnicManual extends AbstractDomainRoot {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
     private TechnicManualStatus status = TechnicManualStatus.DRAFT;
-
-    public void submit() {
-        AssertionUtils.must(this.status == TechnicManualStatus.DRAFT, INVALID_STATUS);
-        this.status = TechnicManualStatus.EFFECTIVE;
-    }
-
 }

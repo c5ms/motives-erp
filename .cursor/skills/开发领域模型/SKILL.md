@@ -1,5 +1,5 @@
 ---
-name: create-domain-entity
+name: 开发领域模型
 description: 根据用户提供的业务规则创建领域实体，遵循当前项目 domain 包的设计约束与 DDD/充血模型原则。
 ---
 

@@ -1,5 +1,5 @@
 ---
-name: write-manager-page
+name: 开发前端页面
 description: 基于 motives-erp-ui 现有 manager 页面分析，指导如何开发「列表+管理」入口页。涵盖简单模式与复杂模式。
 ---
 

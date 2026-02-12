@@ -1,5 +1,5 @@
 ---
-name: write-service-manager
+name: 开发应用层
 description: 根据当前项目应用层代码分析，指导如何开发 Service 与 Manager。
 ---
 

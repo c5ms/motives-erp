@@ -4,6 +4,7 @@ import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Factory;
 import com.motiveschina.erp.domain.production.request.ProductionRequest;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.model.IsCompleted;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -142,21 +143,26 @@ public class ProductionSchedule {
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "contract_status")
-    private ProductionScheduleContractStatus contractStatus = ProductionScheduleContractStatus.PENDING;
+    private IsCompleted contractStatus = IsCompleted.PENDING;
 
     /**
      * 核料状态
      */
-
     @Enumerated(EnumType.STRING)
-    @Column(name = "material_remainder_status")
-    private ProductionScheduleMaterialRemainStatus materialRemainderStatus = ProductionScheduleMaterialRemainStatus.PENDING;
+    @Column(name = "stock_status")
+    private IsCompleted stockStatus = IsCompleted.PENDING;
 
     /**
      * 是否完成
      */
     @Column(name = "is_completed", columnDefinition = "boolean default false")
     private boolean isCompleted = false;
+
+    /**
+     * 出运完成
+     */
+    @Column(name = "is_delivered", columnDefinition = "boolean default false")
+    private boolean isDelivered = false;
 
     /**
      * 创建排产记录
@@ -229,7 +235,12 @@ public class ProductionSchedule {
         return this;
     }
 
-    public void signupContract(Long contractId, String contractNo, ProductionScheduleContractStatus status) {
+    public ProductionSchedule withStockStatus(IsCompleted stockStatus){
+        this.stockStatus = stockStatus;
+        return this;
+    }
+
+    public void signupContract(Long contractId, String contractNo, IsCompleted status) {
         this.contractId = contractId;
         this.contractNo = contractNo;
         this.contractStatus = status;
@@ -238,22 +249,15 @@ public class ProductionSchedule {
     public void releaseContract() {
         this.contractId = null;
         this.contractNo = null;
-        this.contractStatus = ProductionScheduleContractStatus.PENDING;
+        this.contractStatus = IsCompleted.PENDING;
     }
 
     public void completeProduction() {
         this.isCompleted = true;
-        this.materialRemainderStatus = ProductionScheduleMaterialRemainStatus.PENDING;
     }
 
     public void pendingProduction() {
         this.isCompleted = false;
-        this.materialRemainderStatus = ProductionScheduleMaterialRemainStatus.PENDING;
-    }
-
-    public ProductionSchedule withMaterialRemainderStatus(ProductionScheduleMaterialRemainStatus materialRemainderStatus) {
-        this.materialRemainderStatus = materialRemainderStatus != null ? materialRemainderStatus : ProductionScheduleMaterialRemainStatus.PENDING;
-        return this;
     }
 
     public ProductionSchedule withQuantity(Integer quantity) {
@@ -264,7 +268,12 @@ public class ProductionSchedule {
 
     public ProductionSchedule withDeliveredQty(Integer deliveredQty) {
         this.deliveredQty = deliveredQty != null ? deliveredQty : 0;
+        this.isDelivered = this.quantity != null && this.quantity > 0 && this.deliveredQty >= this.quantity;
         return this;
+    }
+
+    public void markDelivered() {
+        this.isDelivered = true;
     }
 
     private void tidy() {

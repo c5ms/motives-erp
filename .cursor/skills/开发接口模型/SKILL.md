@@ -1,5 +1,5 @@
 ---
-name: write-converter-dto
+name: 开发接口模型
 description: 总结并遵循项目中 Converter 与 DTO/VO 的设计模式。VO 用于输出基本信息，DTO 用于输出带有关联关系的信息，关联对象一律以 VO 形式输出。
 ---
 

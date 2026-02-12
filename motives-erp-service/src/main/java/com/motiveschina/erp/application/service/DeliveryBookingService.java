@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.model.command.*;
 import com.motiveschina.erp.application.model.dto.DeliveryBookingDto;
 import com.motiveschina.erp.application.model.dto.DeliveryBookingFeeDto;
 import com.motiveschina.erp.application.model.query.DeliveryBookingQuery;
+import com.motiveschina.erp.application.service.manager.ProductionManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
@@ -39,6 +40,7 @@ public class DeliveryBookingService {
     private final ForwarderRepository forwarderRepository;
     private final DeliveryRequestRepository deliveryRequestRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
+    private final ProductionManager productionManager;
 
     @Transactional(rollbackFor = Exception.class)
     public DeliveryBooking create(DeliveryBookingCreateCommand command) {
@@ -278,6 +280,7 @@ public class DeliveryBookingService {
         deliveryBookingRepository.save(booking);
         bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.COMPLETED);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.DELIVERED);
+        productionManager.delivery(booking);
         return booking;
     }
 
@@ -337,6 +340,7 @@ public class DeliveryBookingService {
         deliveryBookingRepository.save(booking);
         bulkShipmentRepository.updateStatusByDeliveryBookingId(booking.getId(), BulkShipmentStatus.SHIPPED);
         deliveryRequestRepository.updateStatusByDeliveryBookingId(booking.getId(), DeliveryRequestStatus.SHIPPED);
+        productionManager.delivery(booking);
         return booking;
     }
 }

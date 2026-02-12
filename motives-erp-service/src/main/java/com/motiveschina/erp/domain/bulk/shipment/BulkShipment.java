@@ -3,8 +3,8 @@ package com.motiveschina.erp.domain.bulk.shipment;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.common.partner.Factory;
-import com.motiveschina.erp.domain.shared.model.TransportType;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.model.TransportType;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -130,13 +130,9 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "status", length = 50)
     private BulkShipmentStatus status = BulkShipmentStatus.DRAFT;
 
-    public boolean isCompleted() {
-        return this.customer != null && this.bulkOrder != null;
-    }
-
-    public boolean canDelete() {
-        return this.status == BulkShipmentStatus.DRAFT;
-    }
+    // 是否最后一票走货（该产线最后一次走货）
+    @Column(name = "is_final", columnDefinition = "boolean default false")
+    private boolean isFinal = false;
 
     public void requestDelivery(Long requestId) {
         AssertionUtils.must(this.status == BulkShipmentStatus.DRAFT, "仅草稿状态可申请出运");
@@ -150,7 +146,6 @@ public class BulkShipment extends AbstractDomainRoot {
         this.status = BulkShipmentStatus.DRAFT;
     }
 
-    // 根据单件毛重/净重与数量、订单单价，自动计算总毛重、总净重、总价
     public void tidy() {
         if (quantity != null && quantity > 0) {
             var qty = BigDecimal.valueOf(quantity);

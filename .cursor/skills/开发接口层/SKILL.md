@@ -1,5 +1,5 @@
 ---
-name: write-controller
+name: 开发接口层
 description: 根据当前项目 controller 包的设计模式编写或新增 Controller。在用户要求编写/新增 Controller、REST 接口或按现有风格实现 API 时使用。
 ---
 

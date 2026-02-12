@@ -4,11 +4,9 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.inventory.*;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
-import com.motiveschina.erp.domain.material.receipt.MaterialReceipt;
-import com.motiveschina.erp.domain.material.receipt.MaterialReceiptItem;
-import com.motiveschina.erp.domain.material.receipt.MaterialReceiptType;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialReceipt;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialReceiptItem;
 import com.motiveschina.erp.domain.material.transfer.MaterialTransfer;
-import com.motiveschina.erp.domain.production.material.ProductionStockOrder;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,7 +15,6 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Objects;
 
 @Slf4j
 @Component
@@ -42,74 +39,15 @@ public class InventoryManager {
     }
 
     /**
-     * 工厂核料
-     */
-    public void initiateProductionStockOrder(ProductionStockOrder order) {
-        if (Objects.isNull(order) || CollectionUtils.isEmpty(order.getItems())) {
-            return;
-        }
-        for (var item : order.getItems()) {
-            var inventory = inventoryRepository.require(item.getInventoryId());
-            var changeQty = item.getReceiveQty().subtract(item.getActualBaseUnitQty());
-            inventory.confirmQty(changeQty);
-            inventoryRepository.save(inventory);
-            // 记录出库日志（扣除库存，数量为负数）
-            recordInventoryLog(inventory,InventoryLogWay.OUT, InventoryLogOperation.FACTORY_MATERIAL_REMAIN, changeQty.negate());
-        }
-    }
-
-    /**
-     * 工厂核料退回
-     */
-    public void cancelProductionStockOrder(ProductionStockOrder order) {
-        if (Objects.isNull(order) || CollectionUtils.isEmpty(order.getItems())) {
-            return;
-        }
-        for (var item : order.getItems()) {
-            var inventory = inventoryRepository.require(item.getInventoryId());
-            var changeQty = item.getReceiveQty().subtract(item.getActualBaseUnitQty());
-            inventory.cancelQty(changeQty);
-            inventoryRepository.save(inventory);
-            // 记录入库日志（退回库存，数量为正数）
-            recordInventoryLog(inventory,InventoryLogWay.IN, InventoryLogOperation.FACTORY_MATERIAL_REMAIN_CANCEL, changeQty);
-        }
-    }
-
-    /**
-     * 工厂核料结转
-     */
-    public void forwardProductionStockOrder(ProductionStockOrder order) {
-        if (order == null || CollectionUtils.isEmpty(order.getItems())) {
-            return;
-        }
-        var remainderItems = order.getItems().stream().filter(item -> item.getActualBaseUnitQty().compareTo(BigDecimal.ZERO) > 0).toList();
-        for (var item : remainderItems) {
-            var inventory = inventoryRepository.require(item.getInventoryId());
-
-            BigDecimal availableQty = inventory.getQuantity().getAvailableQty();
-
-            inventory.completeInventory();
-            inventoryRepository.save(inventory);
-            // 记录出库日志（原库存完成，数量为负数）
-            recordInventoryLog(inventory,InventoryLogWay.OUT, InventoryLogOperation.OUT_FACTORY_MATERIAL_FORWARD, availableQty.negate());
-
-            var newInventory = inventory.forwardInventory(availableQty);
-            inventoryRepository.save(newInventory);
-            // 记录入库日志（新库存创建，数量为正数）
-            recordInventoryLog(newInventory, InventoryLogWay.IN, InventoryLogOperation.IN_FACTORY_MATERIAL_FORWARD, availableQty);
-        }
-    }
-
-    /**
      * 确认收料（通用，支持工厂收料和仓库收料）
      */
-    public void confirmMaterialReceipt(MaterialReceipt materialReceipt) {
-        if (materialReceipt == null || CollectionUtils.isEmpty(materialReceipt.getItems())) {
+    public void confirmProductionMaterialReceipt(ProductionMaterialReceipt productionMaterialReceipt) {
+        if (productionMaterialReceipt == null || CollectionUtils.isEmpty(productionMaterialReceipt.getItems())) {
             return;
         }
         var inventories = new ArrayList<Inventory>();
 
-        for (MaterialReceiptItem item : materialReceipt.getItems()) {
+        for (ProductionMaterialReceiptItem item : productionMaterialReceipt.getItems()) {
             var schedule = materialPurchaseRepository.findById(item.getPurchaseId())
                 .orElseThrow(MaterialPurchase.MATERIAL_SCHEDULE_ERROR::toException);
 
@@ -121,17 +59,11 @@ public class InventoryManager {
             }
             var burkOrder = bulkOrderRepository.require(item.getBulkOrderId());
             //上游来源关联单据
-            InventoryCtx ctx = InventoryCtx.materialReceiptCtx(item,burkOrder.getStyleNo());
+            InventoryCtx ctx = InventoryCtx.productionMaterialReceiptCtx(item, burkOrder.getStyleNo());
             //确认是什么东西
             var unit = InventoryUnit.material(item.getMaterial(), unitPrice);
-            //确认在什么位置
-            InventoryLocation location;
-            if (materialReceipt.getType() == MaterialReceiptType.FACTORY) {
-                location = InventoryLocation.factory(materialReceipt.getFactory());
-            } else {
-                // 仓库收料，暂时使用工厂位置类型，后续可以扩展
-                location = InventoryLocation.factory(null);
-            }
+            //确认在什么位置（生产收料仅支持工厂）
+            var location = InventoryLocation.factory(productionMaterialReceipt.getFactory());
             //确认数量多少
             var qty = InventoryQty.qty(receiveQty);
             var inventory = Inventory.create(ctx, unit, location, qty);
@@ -150,11 +82,11 @@ public class InventoryManager {
     /**
      * 取消收料（通用）
      */
-    public void cancelMaterialReceipt(MaterialReceipt materialReceipt) {
-        if (materialReceipt == null) {
+    public void cancelProductionMaterialReceipt(ProductionMaterialReceipt productionMaterialReceipt) {
+        if (productionMaterialReceipt == null) {
             return;
         }
-        var inventories = inventoryRepository.findByMaterialReceiptInventory(InventorySource.PURCHASE, InventoryType.BULK_MATERIAL, materialReceipt.getId());
+        var inventories = inventoryRepository.findByProductionMaterialReceiptInventory(InventorySource.PURCHASE, InventoryType.BULK_MATERIAL, productionMaterialReceipt.getId());
         if (CollectionUtils.isEmpty(inventories)) {
             return;
         }
