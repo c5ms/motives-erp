@@ -10,6 +10,8 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Objects;
 
 /**
  * 物料库存实体类
@@ -82,15 +84,11 @@ public class Inventory {
     private LocalDateTime stockOutTime;
 
     public static Inventory create(InventoryCtx ctx, InventoryUnit unit,
-                                   InventoryLocation location,
-                                   InventoryQty quantity) {
+                                   InventoryLocation location) {
         var inventory = new Inventory();
         inventory.ctx = ctx;
         inventory.unit = unit;
         inventory.location = location;
-        inventory.quantity = quantity;
-        inventory.totalValue = unit.totalPriceOf(quantity);
-        inventory.empty = quantity.isEmpty();
         inventory.shared = false;
         inventory.locked = false;
         inventory.stockInTime = LocalDateTime.now();
@@ -118,133 +116,26 @@ public class Inventory {
 
     }
 
-    public Inventory forwardInventory(BigDecimal availableQty) {
+    public Inventory forwardInventory() {
         //上游来源关联单据
         InventoryCtx ctx = InventoryCtx.forward(this.ctx);
         //确认是什么东西
         var unit = this.unit;
         //确认在什么位置
         var location = this.location;
-        //确认数量多少
-        var qty = InventoryQty.qty(availableQty);
-
-        return Inventory.create(ctx, unit, location, qty);
+        return Inventory.create(ctx, unit, location);
 
     }
 
-    /**
-     * 确认库存使用(无锁定库存版)
-     */
-    public void confirmQty(BigDecimal receiveQty) {
-        AssertionUtils.must(!this.locked, INVENTORY_LOCKED);
-        AssertionUtils.must(this.quantity.getAvailableQty().compareTo(receiveQty) >= 0, INSUFFICIENT_AVAILABLE_QTY);
-
-        var availableQty = this.quantity.getAvailableQty();
-        var newAvailableQty = availableQty.subtract(receiveQty);
-
-        this.quantity.setAvailableQty(newAvailableQty);
-        this.quantity.setTotalQty(newAvailableQty);
-        this.totalValue = this.unit.totalPriceOf(this.quantity);
-        this.empty = quantity.isEmpty();
-        if (this.empty) {
-            this.status = InventoryStatus.EMPTY;
-        }
-    }
-
-    /**
-     * 锁定库存
-     */
-    public void lockAvailableQty(BigDecimal receiveQty) {
-        AssertionUtils.must(receiveQty != null && receiveQty.compareTo(BigDecimal.ZERO) > 0, INVALID_CONSUME_QTY);
-        AssertionUtils.must(!this.locked, INVENTORY_LOCKED);
-        AssertionUtils.must(this.quantity.getAvailableQty().compareTo(receiveQty) >= 0, INSUFFICIENT_AVAILABLE_QTY);
-
-        var availableQty = this.quantity.getAvailableQty();
-        var lockedQty = this.quantity.getLockedQty();
-        var newAvailableQty = availableQty.subtract(receiveQty);
-        var newLockedQty = lockedQty.add(receiveQty);
-
-        this.quantity.setAvailableQty(newAvailableQty);
-        this.quantity.setLockedQty(newLockedQty);
-        this.quantity.setTotalQty(this.quantity.getAvailableQty().add(this.quantity.getLockedQty()));
-        this.locked = true;
-    }
-
-    /**
-     * 调拨退回数量(无锁定库存版本)
-     */
-    public void cancelQtyForTransfer(BigDecimal transferQty) {
-        AssertionUtils.must(!this.locked, INVENTORY_LOCKED);
-        AssertionUtils.must(transferQty != null && transferQty.compareTo(BigDecimal.ZERO) > 0, INVALID_CONSUME_QTY);
-        var availableQty = this.quantity.getAvailableQty();
-        var newAvailableQty = availableQty.add(transferQty);
-        this.quantity.setAvailableQty(newAvailableQty);
-        this.quantity.setTotalQty(newAvailableQty);
-        this.totalValue = this.unit.totalPriceOf(this.quantity);
-        this.empty = quantity.isEmpty();
-        this.status = InventoryStatus.NORMAL;
-    }
-
-    /**
-     * 库存回退(无锁定库存版)
-     */
-    public void cancelQty(BigDecimal receiveQty) {
-//        AssertionUtils.must(this.status != InventoryStatus.EMPTY, "只有出清的库存单可以退回");
-        AssertionUtils.must(receiveQty != null && receiveQty.compareTo(BigDecimal.ZERO) > 0, INVALID_CONSUME_QTY);
-        var availableQty = this.quantity.getAvailableQty();
-        var newAvailableQty = availableQty.add(receiveQty);
-
-        this.quantity.setAvailableQty(newAvailableQty);
-        this.quantity.setTotalQty(newAvailableQty);
-        this.totalValue = this.unit.totalPriceOf(this.quantity);
-        this.status = InventoryStatus.NORMAL;
-        this.empty = quantity.isEmpty();
-    }
-
-    /**
-     * 确认库存使用(锁定库存版)
-     */
-    public void unlockConfirmQty() {
-        AssertionUtils.must(this.locked, "当前库存未发起核料,不能进行确认");
-        AssertionUtils.must(this.quantity.getLockedQty().compareTo(BigDecimal.ZERO) <= 0, "未存在库存锁定核料数量,不能进行确认");
-        var availableQty = this.quantity.getAvailableQty();
-        var newLockedQty = BigDecimal.ZERO;
-        var newAvailableQty = availableQty.add(newLockedQty);
-
-        this.quantity.setLockedQty(newLockedQty);
-        this.quantity.setAvailableQty(newAvailableQty);
-        this.quantity.setTotalQty(newAvailableQty.add(newLockedQty));
-        this.totalValue = this.unit.totalPriceOf(this.quantity);
-        this.empty = quantity.isEmpty();
-        if (newLockedQty.compareTo(BigDecimal.ZERO) <= 0) {
-            this.locked = false;
-        }
-        if (this.empty) {
-            this.status = InventoryStatus.EMPTY;
-        }
-    }
-
-    /**
-     * 库存回退(锁定库存版)
-     */
-    public void unlockCancelQty() {
-        AssertionUtils.must(this.locked, "当前库存未发起核料,不能进行退回");
-        var lockedQty = this.quantity.getLockedQty();
-        AssertionUtils.must(lockedQty.compareTo(BigDecimal.ZERO) > 0, "未存在库存锁定核料数量,不能进行退回");
-
-        var availableQty = this.quantity.getAvailableQty();
-        var newLockedQty = BigDecimal.ZERO;
-        var newAvailableQty = availableQty.add(lockedQty);
-
-        this.quantity.setLockedQty(newLockedQty);
-        this.quantity.setAvailableQty(newAvailableQty);
-        this.quantity.setTotalQty(newAvailableQty.add(newLockedQty));
-        this.totalValue = this.unit.totalPriceOf(this.quantity);
-        this.locked = false;
-        this.empty = quantity.isEmpty();
-        if (this.empty) {
-            this.status = InventoryStatus.EMPTY;
-        }
+    public void calculateQuantity(BigDecimal totalQty) {
+            this.quantity = InventoryQty.qty(totalQty != null ? totalQty : BigDecimal.ZERO);
+            this.totalValue = this.unit.totalPriceOf(this.quantity);
+            this.empty = quantity.isEmpty();
+            if (this.empty) {
+                this.status = InventoryStatus.EMPTY;
+            } else {
+                this.status = InventoryStatus.NORMAL;
+            }
     }
 
 }

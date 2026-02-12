@@ -23,22 +23,6 @@ public class InventoryCtx {
     @Column(name = "rel_material_purchase_id")
     private Long materialPurchaseId;
 
-    // 工厂收料单
-    @Column(name = "rel_factory_material_receipt_id")
-    private Long factoryMaterialReceiptId;
-
-    // 工厂收料单item
-    @Column(name = "rel_factory_material_receipt_item_id")
-    private Long factoryMaterialReceiptItemId;
-
-    // 收料单（通用）
-    @Column(name = "rel_production_material_receipt_id")
-    private Long productionMaterialReceiptId;
-
-    // 收料单item（通用）
-    @Column(name = "rel_production_material_receipt_item_id")
-    private Long productionMaterialReceiptItemId;
-
 
     // ---------------------------  调拨场景  ------------------
     // 调拨场景
@@ -72,8 +56,6 @@ public class InventoryCtx {
         ctx.setBulkOrderId(receiptItem.getBulkOrderId());
         ctx.setStyleNo(styleNo);
         ctx.setMaterialPurchaseId(receiptItem.getPurchaseId());
-        ctx.setProductionMaterialReceiptId(receiptItem.getReceipt().getId());
-        ctx.setProductionMaterialReceiptItemId(receiptItem.getId());
         return ctx;
     }
 
@@ -83,9 +65,7 @@ public class InventoryCtx {
         newCtx.setType(InventoryType.PRODUCTION_LEFTOVER);
         newCtx.setBulkOrderId(ctx.getBulkOrderId());
         newCtx.setStyleNo(ctx.getStyleNo());
-        newCtx.setMaterialPurchaseId(ctx.getProductionMaterialReceiptId());
-        newCtx.setProductionMaterialReceiptId(ctx.getProductionMaterialReceiptId());
-        newCtx.setProductionMaterialReceiptItemId(ctx.getProductionMaterialReceiptItemId());
+        newCtx.setMaterialPurchaseId(ctx.getMaterialPurchaseId());
         return newCtx;
     }
 
