@@ -20,7 +20,7 @@ import java.math.BigDecimal;
 public class CusExpRequestGood extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "export_request_id")
+    @JoinColumn(name = "cus_exp_request_id")
     private CusExpRequest cusExpRequest;
 
     @Column(name = "bulk_shipment_id")
@@ -81,6 +81,10 @@ public class CusExpRequestGood extends AbstractDomainRoot {
     // 计量单位
     @Column(name = "unit", length = 50)
     private String unit;
+
+    // HS编码
+    @Column(name = "hs_code", length = 100)
+    private String hsCode;
 
     // 报关产品名称
     @Column(name = "customs_product_name", length = 500)

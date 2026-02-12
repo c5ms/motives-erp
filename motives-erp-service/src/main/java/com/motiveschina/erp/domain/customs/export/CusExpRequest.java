@@ -11,9 +11,12 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 // 出口报关申请
 @Entity
@@ -45,4 +48,20 @@ public class CusExpRequest extends AbstractDomainRoot {
 
     @OneToMany(mappedBy = "cusExpRequest", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CusExpRequestGood> goods = new ArrayList<>();
+
+    /** 根据走货计划汇总更新发票号（走货计划来自关联的 CusExpRequestGood.bulkShipmentId） */
+    public void updateInvoiceNosFromBulks(Stream<BulkShipment> bulkShipments) {
+        if (bulkShipments == null) {
+            this.invoiceNos = new ArrayList<>();
+            return;
+        }
+        List<String> list = bulkShipments
+            .map(BulkShipment::getInvoiceNo)
+            .filter(java.util.Objects::nonNull)
+            .filter(s -> !s.isBlank())
+            .distinct()
+            .sorted()
+            .toList();
+        this.invoiceNos = list != null ? new ArrayList<>(list) : new ArrayList<>();
+    }
 }
