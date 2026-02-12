@@ -112,7 +112,7 @@ public class SettlementManager {
         if (CollectionUtils.isNotEmpty(contract.getEntries())) {
             List<SettlementRequestItem> allSettlementItems = Lists.newArrayList();
             contract.getEntries().forEach(item -> {
-                allSettlementItems.add(buildPurchaseSettlementitem(settlement, item));
+                allSettlementItems.add(buildPurchaseSettlementItem(settlement, item));
             });
             settlement.setItems(allSettlementItems);
         }
@@ -127,8 +127,8 @@ public class SettlementManager {
         }
     }
 
-    public void invalidateDeliverySettlement(ProductionContract contract) {
-        var settlement = settlementRequestRepository.findByDeliveryId(contract.getId());
+    public void invalidateDeliverySettlement(DeliveryBooking booking) {
+        var settlement = settlementRequestRepository.findByDeliveryId(booking.getId());
         if(settlement.isPresent()) {
             var settle = settlement.get();
             AssertionUtils.must(CollectionUtils.isEmpty(settle.getOrders()), SettlementRequest.SETTLEMENT_HAS_ORDER);
@@ -194,8 +194,8 @@ public class SettlementManager {
         }
         settlement.setOtherFeeSettled(Boolean.FALSE);
         settlement.setType(type);
-//        settlement.setCurrency(booking.getPaymentCurrency());
-//        settlement.setPaymentMethod(booking.getPaymentMethod());
+        settlement.setCurrency(booking.getCurrency());
+//      settlement.setPaymentMethod(booking.getPaymentMethod());
         settlement.setStatus(SettlementRequestStatus.PENDING);
         if (CollectionUtils.isNotEmpty(booking.getFees())) {
             List<SettlementRequestItem> allSettlementItems = Lists.newArrayList();
@@ -207,7 +207,7 @@ public class SettlementManager {
         return settlement;
     }
 
-    private SettlementRequestItem buildPurchaseSettlementitem(SettlementRequest settlement, MaterialPurchaseContractEntry item) {
+    private SettlementRequestItem buildPurchaseSettlementItem(SettlementRequest settlement, MaterialPurchaseContractEntry item) {
         SettlementRequestItem settlementItem = new SettlementRequestItem();
         settlementItem.setBulkOrderId(item.getBulkOrderId());
         settlementItem.setSettlementRequest(settlement);
