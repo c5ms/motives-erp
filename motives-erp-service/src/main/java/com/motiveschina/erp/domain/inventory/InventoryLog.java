@@ -26,11 +26,11 @@ public class InventoryLog {
     private Inventory inventory;
 
     @Column(name = "way")
-    @Enumerated(EnumType.ORDINAL)
+    @Enumerated(EnumType.STRING)
     private InventoryLogWay way;
 
     @Column(name = "operation")
-    @Enumerated(EnumType.ORDINAL)
+    @Enumerated(EnumType.STRING)
     private InventoryLogOperation operation;
 
     // 操作时间
@@ -58,7 +58,11 @@ public class InventoryLog {
         log.inventory = inventory;
         log.way = way;
         log.operation = operation;
-        log.changeQty = changeQty;
+        if(way==InventoryLogWay.OUT){
+            log.changeQty = changeQty.abs().negate();
+        }else {
+            log.changeQty = changeQty.abs();
+        }
         log.logTime = LocalDateTime.now();
         if (ctxLog != null) {
             log.materialPurchaseId = ctxLog.materialPurchaseId;

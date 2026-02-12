@@ -7,6 +7,7 @@ import com.motiveschina.erp.domain.common.material.MaterialPrice;
 import com.motiveschina.erp.domain.common.material.MaterialPriceRepository;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseFilter;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseStatus;
@@ -25,12 +26,13 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class MaterialPurchaseService {
 
-    private final MaterialRequestRepository materialRequestRepository;
-    private final MaterialPurchaseRepository materialPurchaseRepository;
     private final MaterialManager materialManager;
+
     private final FactoryRepository factoryRepository;
     private final MaterialRepository materialRepository;
     private final MaterialPriceRepository materialPriceRepository;
+    private final MaterialRequestRepository materialRequestRepository;
+    private final MaterialPurchaseRepository materialPurchaseRepository;
 
     @Transactional(readOnly = true)
     public Page<com.motiveschina.erp.domain.material.purchase.MaterialPurchase> query(MaterialPurchaseQuery query, Pageable pageable) {
@@ -46,7 +48,7 @@ public class MaterialPurchaseService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public com.motiveschina.erp.domain.material.purchase.MaterialPurchase saveSchedule(Long planId, MaterialPurchaseDto dto) {
+    public MaterialPurchase saveSchedule(Long planId, MaterialPurchaseDto dto) {
         var plan = materialRequestRepository.require(planId);
         AssertionUtils.must(plan.isEffective(), "物料采购计划已作废，不允许创建或修改采购计划");
 
@@ -60,7 +62,7 @@ public class MaterialPurchaseService {
 
         var schedule = Optional.ofNullable(dto.getId())
             .flatMap(materialPurchaseRepository::findById)
-            .orElseGet(() -> com.motiveschina.erp.domain.material.purchase.MaterialPurchase.create(plan, dto.getDeliveryDate()))
+            .orElseGet(() -> MaterialPurchase.create(plan, dto.getDeliveryDate()))
             .setMaterial(material, materialPrice)
             .setRemark(dto.getRemark())
             .setScheduleQty(dto.getScheduleQty());

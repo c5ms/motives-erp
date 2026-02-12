@@ -24,6 +24,10 @@ const productionMaterialReturnApi = {
   submit(id: number) {
     return http.post<ProductionMaterialReturnDto>(`productionMaterialReturn.submit?id=${id}`);
   },
+
+  revoke(id: number) {
+    return http.post<ProductionMaterialReturnDto>(`productionMaterialReturn.revoke?id=${id}`);
+  },
 };
 
 export default productionMaterialReturnApi;

@@ -2,12 +2,12 @@ package com.motiveschina.erp.application.service.manager;
 
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.inventory.*;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
+import com.motiveschina.erp.domain.material.transfer.MaterialTransfer;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReceipt;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReceiptItem;
-import com.motiveschina.erp.domain.material.transfer.MaterialTransfer;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnItem;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,7 +15,6 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -32,13 +31,14 @@ public class InventoryManager {
 
     /**
      * 记录库存日志
+     *
      * @param inventory 库存实体
-     * @param way 出库入库方式
+     * @param way       出库入库方式
      * @param operation 操作类型
      * @param changeQty 变化数量（增加为正数，扣除为负数）
      */
     private void recordInventoryLog(Inventory inventory, InventoryLogWay way, InventoryLogOperation operation, BigDecimal changeQty, InventoryLog tempLog) {
-        var log = InventoryLog.create(inventory, way, operation, changeQty,tempLog);
+        var log = InventoryLog.create(inventory, way, operation, changeQty, tempLog);
         inventoryLogRepository.save(log);
         BigDecimal totalQty = inventoryLogRepository.sumChangeQtyByInventoryId(inventory.getId());
         inventory.calculateQuantity(totalQty);
@@ -48,7 +48,7 @@ public class InventoryManager {
     /**
      * 工厂核料
      */
-        public void initiateProductionStockReturn(ProductionMaterialReturn materialReturn) {
+    public void initiateProductionStockReturn(ProductionMaterialReturn materialReturn) {
         if (Objects.isNull(materialReturn) || CollectionUtils.isEmpty(materialReturn.getItems())) {
             return;
         }
@@ -58,7 +58,7 @@ public class InventoryManager {
             AssertionUtils.must(!inventory.isLocked(), Inventory.INVENTORY_LOCKED);
             AssertionUtils.must(inventory.getQuantity().getAvailableQty().compareTo(item.getActualConsumeQty()) >= 0, Inventory.INSUFFICIENT_AVAILABLE_QTY);
 
-            recordInventoryLog(inventory, InventoryLogWay.OUT, InventoryLogOperation.FACTORY_MATERIAL_REMAIN, item.getActualConsumeQty().negate(),null);
+            recordInventoryLog(inventory, InventoryLogWay.OUT, InventoryLogOperation.FACTORY_MATERIAL_REMAIN, item.getActualConsumeQty(), null);
         }
     }
 
@@ -71,7 +71,7 @@ public class InventoryManager {
         }
         for (var item : materialReturn.getItems()) {
             var inventory = inventoryRepository.require(item.getInventoryId());
-            recordInventoryLog(inventory, InventoryLogWay.IN, InventoryLogOperation.FACTORY_MATERIAL_REMAIN_CANCEL, item.getActualConsumeQty(),null);
+            recordInventoryLog(inventory, InventoryLogWay.IN, InventoryLogOperation.FACTORY_MATERIAL_REMAIN_CANCEL, item.getActualConsumeQty(), null);
         }
     }
 
@@ -88,10 +88,10 @@ public class InventoryManager {
             BigDecimal availableQty = inventory.getQuantity().getAvailableQty();
             AssertionUtils.must(availableQty.compareTo(BigDecimal.ZERO) > 0, Inventory.CANNOT_FORWARD_NO_AVAILABLE_QTY);
             //结转
-            recordInventoryLog(inventory, InventoryLogWay.OUT, InventoryLogOperation.OUT_FACTORY_MATERIAL_FORWARD, availableQty.negate(),null);
+            recordInventoryLog(inventory, InventoryLogWay.OUT, InventoryLogOperation.OUT_FACTORY_MATERIAL_FORWARD, availableQty, null);
             //产生新库存
             var newInventory = inventory.forwardInventory();
-            recordInventoryLog(newInventory, InventoryLogWay.IN, InventoryLogOperation.IN_FACTORY_MATERIAL_FORWARD, availableQty,null);
+            recordInventoryLog(newInventory, InventoryLogWay.IN, InventoryLogOperation.IN_FACTORY_MATERIAL_FORWARD, availableQty, null);
         }
     }
 
@@ -106,8 +106,7 @@ public class InventoryManager {
         Long factoryId = productionMaterialReceipt.getFactory() != null ? productionMaterialReceipt.getFactory().getId() : null;
 
         for (ProductionMaterialReceiptItem item : productionMaterialReceipt.getItems()) {
-            var schedule = materialPurchaseRepository.findById(item.getPurchaseId())
-                .orElseThrow(MaterialPurchase.MATERIAL_SCHEDULE_ERROR::toException);
+            var schedule = materialPurchaseRepository.require(item.getPurchaseId());
 
             var unitPrice = schedule.getUnitPrice() != null ? schedule.getUnitPrice() : BigDecimal.ZERO;
             var receiveQty = item.getReceiveQty() != null ? item.getReceiveQty() : BigDecimal.ZERO;
@@ -156,9 +155,9 @@ public class InventoryManager {
             return;
         }
         var logs = inventoryLogRepository.findByWayAndOperationAndProductionMaterialReceiptId(
-                InventoryLogWay.IN, InventoryLogOperation.FACTORY_MATERIAL_RECEIPT, productionMaterialReceipt.getId());
+            InventoryLogWay.IN, InventoryLogOperation.FACTORY_MATERIAL_RECEIPT, productionMaterialReceipt.getId());
 
-            AssertionUtils.mustNot(CollectionUtils.isEmpty(logs), "未查询到对应的收料记录，不能取消收料");
+        AssertionUtils.mustNot(CollectionUtils.isEmpty(logs), "未查询到对应的收料记录，不能取消收料");
 
         for (InventoryLog log : logs) {
             var inventory = inventoryRepository.require(log.getInventory().getId());
@@ -189,18 +188,18 @@ public class InventoryManager {
         var inventory = inventoryRepository.require(inventoryId);
         AssertionUtils.must(!inventory.isLocked(), Inventory.INVENTORY_LOCKED);
         AssertionUtils.must(inventory.getQuantity().getAvailableQty().compareTo(transferQty) >= 0, Inventory.INSUFFICIENT_AVAILABLE_QTY);
-        recordInventoryLog(inventory, InventoryLogWay.OUT, InventoryLogOperation.OUT_PURCHASE_TRANSFER, transferQty.negate(),null);
+        recordInventoryLog(inventory, InventoryLogWay.OUT, InventoryLogOperation.OUT_PURCHASE_TRANSFER, transferQty, null);
     }
 
     /**
-     *  采购调拨退回库存
+     * 采购调拨退回库存
      */
     public void cancelInventoryForTransfer(MaterialTransfer materialTransfer) {
         var inventory = inventoryRepository.require(materialTransfer.getInventoryId());
         AssertionUtils.must(!inventory.isLocked(), Inventory.INVENTORY_LOCKED);
         AssertionUtils.must(materialTransfer.getTransferQty() != null && materialTransfer.getTransferQty().compareTo(BigDecimal.ZERO) > 0, Inventory.INVALID_CONSUME_QTY);
 
-        recordInventoryLog(inventory, InventoryLogWay.IN, InventoryLogOperation.OUT_PURCHASE_TRANSFER_CANCEL, materialTransfer.getTransferQty(),null);
+        recordInventoryLog(inventory, InventoryLogWay.IN, InventoryLogOperation.OUT_PURCHASE_TRANSFER_CANCEL, materialTransfer.getTransferQty(), null);
     }
 
     /**
@@ -236,12 +235,9 @@ public class InventoryManager {
             //确认数量多少
             var inventory = Inventory.create(ctx, unit, location);
 
-            recordInventoryLog(inventory, InventoryLogWay.IN, InventoryLogOperation.IN_PURCHASE_TRANSFER, quantity,null);
+            recordInventoryLog(inventory, InventoryLogWay.IN, InventoryLogOperation.IN_PURCHASE_TRANSFER, quantity, null);
         }
     }
 
-    public void confirmProductionMaterialReturn(ProductionMaterialReturn returnDoc) {
-        // todo 根据核料单扣减库存
-    }
 }
 

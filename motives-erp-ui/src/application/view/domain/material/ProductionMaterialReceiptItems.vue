@@ -141,13 +141,13 @@ const props = defineProps<{
 
 const permissions = {
   add() {
-    return (props.receipt?.status === ProductionMaterialReceiptStatus.DRAFT.name || props.receipt?.status === ProductionMaterialReceiptStatus.REVOKED.name) && !!props.receiptId;
+    return (props.receipt?.status === ProductionMaterialReceiptStatus.DRAFT.name || props.receipt?.status === ProductionMaterialReceiptStatus.CANCELED.name) && !!props.receiptId;
   },
   edit() {
-    return props.receipt?.status === ProductionMaterialReceiptStatus.DRAFT.name || props.receipt?.status === ProductionMaterialReceiptStatus.REVOKED.name;
+    return props.receipt?.status === ProductionMaterialReceiptStatus.DRAFT.name || props.receipt?.status === ProductionMaterialReceiptStatus.CANCELED.name;
   },
   delete(item: ProductionMaterialReceiptItemDto) {
-    return (props.receipt?.status === ProductionMaterialReceiptStatus.DRAFT.name || props.receipt?.status === ProductionMaterialReceiptStatus.REVOKED.name) && !!item.id;
+    return (props.receipt?.status === ProductionMaterialReceiptStatus.DRAFT.name || props.receipt?.status === ProductionMaterialReceiptStatus.CANCELED.name) && !!item.id;
   }
 }
 

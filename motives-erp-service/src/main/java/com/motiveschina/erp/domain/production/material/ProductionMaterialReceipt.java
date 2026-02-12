@@ -97,7 +97,7 @@ public class ProductionMaterialReceipt extends AbstractDomainRoot {
     }
 
     public void submit() {
-        AssertionUtils.must(this.status == ProductionMaterialReceiptStatus.DRAFT || this.status == ProductionMaterialReceiptStatus.REVOKED, "收料单状态无效");
+        AssertionUtils.must(this.status == ProductionMaterialReceiptStatus.DRAFT || this.status == ProductionMaterialReceiptStatus.CANCELED, "收料单状态无效");
         AssertionUtils.must(isCompleted(), "收料单信息不完整");
         this.status = ProductionMaterialReceiptStatus.EFFECTIVE;
     }
@@ -111,15 +111,15 @@ public class ProductionMaterialReceipt extends AbstractDomainRoot {
 
     public void revoke() {
         AssertionUtils.must(this.status == ProductionMaterialReceiptStatus.EFFECTIVE, "收料单状态无效");
-        this.status = ProductionMaterialReceiptStatus.REVOKED;
+        this.status = ProductionMaterialReceiptStatus.CANCELED;
     }
 
     public boolean canDelete() {
-        return this.status == ProductionMaterialReceiptStatus.DRAFT || this.status == ProductionMaterialReceiptStatus.REVOKED;
+        return this.status == ProductionMaterialReceiptStatus.DRAFT || this.status == ProductionMaterialReceiptStatus.CANCELED;
     }
 
     public void addItems(List<MaterialPurchase> purchases) {
-        AssertionUtils.must(this.status == ProductionMaterialReceiptStatus.DRAFT || this.status == ProductionMaterialReceiptStatus.REVOKED, "收料单状态无效");
+        AssertionUtils.must(this.status == ProductionMaterialReceiptStatus.DRAFT || this.status == ProductionMaterialReceiptStatus.CANCELED, "收料单状态无效");
         if (CollectionUtils.isEmpty(purchases)) {
             return;
         }
@@ -147,7 +147,7 @@ public class ProductionMaterialReceipt extends AbstractDomainRoot {
     }
 
     public void removeItem(Long itemId) {
-        AssertionUtils.must(this.status == ProductionMaterialReceiptStatus.DRAFT || this.status == ProductionMaterialReceiptStatus.REVOKED, "收料单状态无效");
+        AssertionUtils.must(this.status == ProductionMaterialReceiptStatus.DRAFT || this.status == ProductionMaterialReceiptStatus.CANCELED, "收料单状态无效");
         this.items.stream()
             .filter(i -> Objects.equals(i.getId(), itemId))
             .findFirst()

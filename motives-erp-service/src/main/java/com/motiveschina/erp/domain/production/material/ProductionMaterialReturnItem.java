@@ -62,7 +62,7 @@ public class ProductionMaterialReturnItem extends AbstractDomainRoot {
     @Column(name = "factory_remark", length = 500)
     private String factoryRemark;
 
-    public void tidyActualConsume() {
+    public void tidy() {
         BigDecimal remain = actualRemainQty != null ? actualRemainQty : BigDecimal.ZERO;
         this.actualConsumeQty = getReceivedQty().subtract(remain);
     }

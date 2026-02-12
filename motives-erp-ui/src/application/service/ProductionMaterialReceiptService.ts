@@ -2,26 +2,26 @@ import {allTrue, isExisting, isStatusEqual, isStatusIn} from "@/framework/util/C
 import type ProductionMaterialReceiptDto from "@/application/model/dto/ProductionMaterialReceiptDto.ts";
 import ProductionMaterialReceiptStatus from "@/application/model/enums/ProductionMaterialReceiptStatus.ts";
 
-const DRAFT_OR_REVOKED = [ProductionMaterialReceiptStatus.DRAFT, ProductionMaterialReceiptStatus.REVOKED];
+const DRAFT_OR_CANCELED = [ProductionMaterialReceiptStatus.DRAFT, ProductionMaterialReceiptStatus.CANCELED];
 
 function canEdit(receipt: ProductionMaterialReceiptDto) {
   return allTrue([
     isExisting(receipt.id),
-    isStatusIn(receipt.status, DRAFT_OR_REVOKED)
+    isStatusIn(receipt.status, DRAFT_OR_CANCELED)
   ]);
 }
 
 function canDelete(receipt: ProductionMaterialReceiptDto) {
   return allTrue([
     isExisting(receipt.id),
-    isStatusIn(receipt.status, DRAFT_OR_REVOKED)
+    isStatusIn(receipt.status, DRAFT_OR_CANCELED)
   ]);
 }
 
 function canSubmit(receipt: ProductionMaterialReceiptDto) {
   return allTrue([
     isExisting(receipt.id),
-    isStatusIn(receipt.status, DRAFT_OR_REVOKED)
+    isStatusIn(receipt.status, DRAFT_OR_CANCELED)
   ]);
 }
 

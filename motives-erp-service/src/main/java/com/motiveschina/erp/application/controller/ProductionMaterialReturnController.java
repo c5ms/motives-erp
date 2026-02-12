@@ -76,4 +76,12 @@ public class ProductionMaterialReturnController {
         var returnDoc = productionMaterialReturnService.submit(id);
         return productionMaterialReturnConverter.toDto(returnDoc);
     }
+
+    @Operation(summary = "撤销和料单")
+    @PostMapping("productionMaterialReturn.revoke")
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionMaterialReturnDto revoke(@Parameter(description = "和料单ID") @RequestParam Long id) {
+        var returnDoc = productionMaterialReturnService.revoke(id);
+        return productionMaterialReturnConverter.toDto(returnDoc);
+    }
 }

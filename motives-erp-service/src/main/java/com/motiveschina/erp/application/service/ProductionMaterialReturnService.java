@@ -10,11 +10,6 @@ import com.motiveschina.erp.domain.inventory.Inventory;
 import com.motiveschina.erp.domain.inventory.InventoryRepository;
 import com.motiveschina.erp.domain.inventory.InventoryStatus;
 import com.motiveschina.erp.domain.production.material.*;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnFilter;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnItem;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnRepository;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnStatus;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.shared.model.IsCompleted;
 import com.motiveschina.erp.domain.shared.no.NoType;
@@ -102,7 +97,7 @@ public class ProductionMaterialReturnService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionMaterialReturn updateItems(Long id, List<ProductionMaterialReturnItemDto> itemDtos) {
         var returnDoc = productionMaterialReturnRepository.require(id);
-        AssertionUtils.must(returnDoc.getStatus() == ProductionMaterialReturnStatus.PENDING, "只有待完成状态的和料单可修改明细");
+        AssertionUtils.must(returnDoc.getStatus() == ProductionMaterialReturnStatus.PENDING || returnDoc.getStatus() == ProductionMaterialReturnStatus.CANCELED, "只有待完成或已撤销状态的核料单可修改明细");
         if (CollectionUtils.isEmpty(itemDtos)) {
             return returnDoc;
         }
@@ -123,7 +118,7 @@ public class ProductionMaterialReturnService {
                     if (dto.getFactoryRemark() != null) {
                         item.setFactoryRemark(dto.getFactoryRemark());
                     }
-                    item.tidyActualConsume();
+                    item.tidy();
                 });
         }
         return productionMaterialReturnRepository.save(returnDoc);
@@ -131,22 +126,30 @@ public class ProductionMaterialReturnService {
 
     @Transactional(rollbackFor = Exception.class)
     public ProductionMaterialReturn submit(Long id) {
-        // todo 处理退料撤销
         var returnDoc = productionMaterialReturnRepository.require(id);
-        returnDoc.submit();
-        for (ProductionMaterialReturnItem item : returnDoc.getItems()) {
-            if (item.getActualConsumeQty() == null || item.getActualConsumeQty().compareTo(BigDecimal.ZERO) <= 0) {
-                continue;
-            }
-            var inventory = inventoryRepository.require(item.getInventoryId());
-            inventoryRepository.save(inventory);
-        }
+        AssertionUtils.must(returnDoc.getStatus() == ProductionMaterialReturnStatus.PENDING || returnDoc.getStatus() == ProductionMaterialReturnStatus.CANCELED, "只有待完成或已撤销状态的核料单可提交");
+        returnDoc.setStatus(ProductionMaterialReturnStatus.COMPLETED);
         productionMaterialReturnRepository.save(returnDoc);
 
-        inventoryManager.confirmProductionMaterialReturn(returnDoc);
+        inventoryManager.initiateProductionStockReturn(returnDoc);
 
         var schedule = productionScheduleRepository.require(returnDoc.getProductionScheduleId());
         schedule.withStockStatus(IsCompleted.COMPLETED);
+        productionScheduleRepository.save(schedule);
+
+        return returnDoc;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ProductionMaterialReturn revoke(Long id) {
+        var returnDoc = productionMaterialReturnRepository.require(id);
+        returnDoc.setStatus(ProductionMaterialReturnStatus.CANCELED);
+        productionMaterialReturnRepository.save(returnDoc);
+
+        inventoryManager.cancelProductionStockReturn(returnDoc);
+
+        var schedule = productionScheduleRepository.require(returnDoc.getProductionScheduleId());
+        schedule.withStockStatus(IsCompleted.ONGOING);
         productionScheduleRepository.save(schedule);
 
         return returnDoc;

@@ -7,9 +7,10 @@
           <app-dict-render :dictionary="SysDictionary.ProductionMaterialReturnStatus" :value="orderDetail.data!.status" class="ml-2"/>
         </template>
         <template #buttons>
-          <el-button v-if="isPending" :loading="orderDetail.isWriting" :icon="Check" type="success" @click="handleSaveItems">保存明细</el-button>
-          <el-button v-if="isPending" :loading="orderDetail.isWriting" :icon="Check" type="primary" @click="handleSubmit">提交</el-button>
-          <el-button :icon="Delete" type="danger" @click="handleDelete">删除</el-button>
+          <el-button v-if="canEditAndSubmit" :loading="orderDetail.isWriting" :icon="Check" type="success" @click="handleSaveItems">保存明细</el-button>
+          <el-button v-if="canEditAndSubmit" :loading="orderDetail.isWriting" :icon="Check" type="primary" @click="handleSubmit">提交</el-button>
+          <el-button v-if="isCompleted" :loading="orderDetail.isWriting" :icon="Close" type="warning" @click="handleRevoke">撤销</el-button>
+          <el-button v-if="canEditAndSubmit" :icon="Delete" type="danger" @click="handleDelete">删除</el-button>
         </template>
         <div v-if="orderDetail.isReady" class="grid grid-cols-4 gap-x-8 gap-y-2">
           <el-form-item label="加工厂">
@@ -35,20 +36,20 @@
           <el-table-column label="理论余料" prop="expectedRemainQty" align="right" width="100" :formatter="appGridFormatter.number(2)"/>
           <el-table-column label="实际余料" align="right" width="120">
             <template v-slot="{row}">
-              <el-input-number v-if="isPending" v-model="row.actualRemainQty" :min="0" :precision="2" :controls="false" size="small" class="w-full"/>
+              <el-input-number v-if="canEditAndSubmit" v-model="row.actualRemainQty" :min="0" :precision="2" :controls="false" size="small" class="w-full"/>
               <span v-else>{{ formatQty(row.actualRemainQty) }}</span>
             </template>
           </el-table-column>
           <el-table-column label="实际消耗" prop="actualConsumeQty" align="right" width="100" :formatter="appGridFormatter.number(2)"/>
           <el-table-column label="业务备注" min-width="120">
             <template v-slot="{row}">
-              <el-input v-if="isPending" v-model="row.businessRemark" type="textarea" :autosize="{minRows:1,maxRows:3}" size="small"/>
+              <el-input v-if="canEditAndSubmit" v-model="row.businessRemark" type="textarea" :autosize="{minRows:1,maxRows:3}" size="small"/>
               <span v-else>{{ row.businessRemark }}</span>
             </template>
           </el-table-column>
           <el-table-column label="工厂备注" min-width="120">
             <template v-slot="{row}">
-              <el-input v-if="isPending" v-model="row.factoryRemark" type="textarea" :autosize="{minRows:1,maxRows:3}" size="small"/>
+              <el-input v-if="canEditAndSubmit" v-model="row.factoryRemark" type="textarea" :autosize="{minRows:1,maxRows:3}" size="small"/>
               <span v-else>{{ row.factoryRemark }}</span>
             </template>
           </el-table-column>
@@ -60,7 +61,7 @@
 
 <script lang="ts" setup>
 import {computed} from "vue";
-import {Delete, ChartStock, Check, List} from "@icon-park/vue-next";
+import {ChartStock, Check, Close, Delete, List} from "@icon-park/vue-next";
 import AppPage from "@/framework/component/AppPage.vue";
 import type ProductionMaterialReturnDto from "@/application/model/dto/ProductionMaterialReturnDto.ts";
 import productionMaterialReturnApi from "@/application/api/productionMaterialReturnApi.ts";
@@ -81,6 +82,9 @@ const emits = defineEmits(['deleted', 'saved']);
 
 const orderDetail = useDataDetail<ProductionMaterialReturnDto>();
 const isPending = computed(() => orderDetail.data?.status === 'PENDING');
+const isCompleted = computed(() => orderDetail.data?.status === 'COMPLETED');
+const isCanceled = computed(() => orderDetail.data?.status === 'CANCELED');
+const canEditAndSubmit = computed(() => isPending.value || isCanceled.value);
 
 const formatQty = (val?: number | null) => (val != null ? utils.formatter.number(val, {digits: 2}) : '-');
 
@@ -124,6 +128,19 @@ const handleSubmit = async () => {
     const saved = await productionMaterialReturnApi.submit(props.id);
     orderDetail.merge(saved);
     Notifier.messageSuccess('核料单已提交');
+    emits('saved');
+  } finally {
+    orderDetail.finishWriting();
+  }
+};
+
+const handleRevoke = async () => {
+  await Notifier.messageConfirm('确认撤销该核料单吗？撤销后将恢复为待完成状态。');
+  try {
+    orderDetail.startWriting();
+    const saved = await productionMaterialReturnApi.revoke(props.id);
+    orderDetail.merge(saved);
+    Notifier.messageSuccess('核料单已撤销');
     emits('saved');
   } finally {
     orderDetail.finishWriting();
