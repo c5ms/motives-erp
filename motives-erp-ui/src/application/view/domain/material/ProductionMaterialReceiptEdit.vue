@@ -23,12 +23,13 @@
                 <span>{{ receiptDetail.data.no || '-' }}</span>
               </el-form-item>
               <el-form-item label="工厂" prop="factoryId" :rules="[{required:true,message:'工厂必填'}]">
-                <factory-select-v2 v-if="receiptDetail.isEditing" v-model="receiptDetail.data.factoryId" placeholder="请选择工厂" :disabled="true"/>
-                <span v-else>{{ receiptDetail.data.factory?.shortName || '-' }}</span>
+                <span>{{ receiptDetail.data.factory?.shortName }}</span>
               </el-form-item>
-              <el-form-item label="收料地址" prop="receiveAddress">
-                <el-input v-if="receiptDetail.isEditing" v-model.trim="receiptDetail.data.receiveAddress" maxlength="500" clearable/>
-                <span v-else>{{ receiptDetail.data.receiveAddress || '-' }}</span>
+              <el-form-item label="供应商" prop="supplierId" :rules="[{required:true,message:'供应商必填'}]">
+                <span >{{ receiptDetail.data.supplier?.shortName }}</span>
+              </el-form-item>
+              <el-form-item label="物料类型" prop="materialCategory" :rules="[{required:true,message:'物料类型必填'}]">
+                <app-dict-render  :dictionary="SysDictionary.MaterialCategory" :value="receiptDetail.data.materialCategory"/>
               </el-form-item>
               <el-form-item label="收料日期" prop="receiveDate" :rules="[{required:true,message:'收料日期必填'}]">
                 <el-date-picker v-if="receiptDetail.isEditing" v-model="receiptDetail.data.receiveDate" type="date" value-format="YYYY-MM-DD" />
@@ -37,9 +38,6 @@
               <el-form-item label="收料人" prop="receiver">
                 <el-input v-if="receiptDetail.isEditing" v-model.trim="receiptDetail.data.receiver" maxlength="100" clearable/>
                 <span v-else>{{ receiptDetail.data.receiver || '-' }}</span>
-              </el-form-item>
-              <el-form-item label="状态" prop="status">
-                <app-dict-render :dictionary="SysDictionary.ProductionMaterialReceiptStatus" :value="receiptDetail.data.status"/>
               </el-form-item>
               <el-form-item label="备注" prop="remark" class="col-span-4">
                 <el-input v-if="receiptDetail.isEditing" v-model.trim="receiptDetail.data.remark" type="textarea" :rows="3" maxlength="500" clearable/>
@@ -71,6 +69,8 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import ProductionMaterialReceiptService from "@/application/service/ProductionMaterialReceiptService.ts";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
+import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
+import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 
 const props = defineProps<{
   id: number;

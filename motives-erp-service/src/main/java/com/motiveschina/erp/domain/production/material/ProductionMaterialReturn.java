@@ -87,4 +87,10 @@ public class ProductionMaterialReturn extends AbstractDomainRoot {
         }
         this.status = ProductionMaterialReturnStatus.COMPLETED;
     }
+
+    public void addItem(ProductionMaterialReturnItem item) {
+        this.items.add(item);
+        item.setProductionMaterialReturn(this);
+        item.tidyActualConsume();
+    }
 }

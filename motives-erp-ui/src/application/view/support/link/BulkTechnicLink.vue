@@ -1,5 +1,5 @@
 <template>
-  <el-link type="primary" @click="handleOpenTechnicManual">
+  <el-link type="primary" @click="handleOpenBulkTechnic">
     <slot>{{ display || no }}</slot>
   </el-link>
 </template>
@@ -16,10 +16,10 @@ const props = defineProps<{
 
 const router = useRouter();
 
-const handleOpenTechnicManual = () => {
+const handleOpenBulkTechnic = () => {
   if (props.id) {
     router.push({
-      name: SystemPages.technic_manual_mgr,
+      name: SystemPages.bulk_technic_mgr,
       query: {id: props.id}
     });
   }

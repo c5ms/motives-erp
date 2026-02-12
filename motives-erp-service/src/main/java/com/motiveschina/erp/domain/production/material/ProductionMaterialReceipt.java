@@ -1,6 +1,8 @@
 package com.motiveschina.erp.domain.production.material;
 
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.common.partner.Factory;
+import com.motiveschina.erp.domain.common.partner.Supplier;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseStatus;
 import com.motiveschina.erp.domain.shared.no.No;
@@ -30,8 +32,13 @@ public class ProductionMaterialReceipt extends AbstractDomainRoot {
     @JoinColumn(name = "factory_id")
     private Factory factory;
 
-    @Column(name = "receive_address", length = 500)
-    private String receiveAddress;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "supplier_id")
+    private Supplier supplier;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "material_category", length = 20)
+    private MaterialCategory materialCategory;
 
     @Convert(converter = NoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
@@ -69,8 +76,13 @@ public class ProductionMaterialReceipt extends AbstractDomainRoot {
         return this;
     }
 
-    public ProductionMaterialReceipt setReceiveAddress(String receiveAddress) {
-        this.receiveAddress = receiveAddress;
+    public ProductionMaterialReceipt setSupplier(Supplier supplier) {
+        this.supplier = supplier;
+        return this;
+    }
+
+    public ProductionMaterialReceipt setMaterialCategory(MaterialCategory materialCategory) {
+        this.materialCategory = materialCategory;
         return this;
     }
 
@@ -94,7 +106,7 @@ public class ProductionMaterialReceipt extends AbstractDomainRoot {
         if (this.factory == null || this.receiveDate == null) {
             return false;
         }
-        return this.items != null && !this.items.isEmpty();
+        return this.supplier != null && this.materialCategory != null && this.items != null && !this.items.isEmpty();
     }
 
     public void revoke() {
@@ -124,6 +136,8 @@ public class ProductionMaterialReceipt extends AbstractDomainRoot {
 
             AssertionUtils.must(purchase.getStatus() == MaterialPurchaseStatus.CONTRACT_EFFECTIVE, "只有签了合同的物料采购计划才可以收料");
             AssertionUtils.must(purchase.getReceiveFactory() != null && Objects.equals(purchase.getReceiveFactory().getId(), this.factory.getId()), "物料采购计划的接收工厂与收料单工厂不一致");
+            AssertionUtils.must(this.supplier != null && purchase.getSupplier() != null && Objects.equals(purchase.getSupplier().getId(), this.supplier.getId()), "物料采购计划的供应商与收料单供应商不一致");
+            AssertionUtils.must(this.materialCategory != null && purchase.getMaterialCategory() == this.materialCategory, "物料采购计划的物料类型与收料单物料类型不一致");
 
             var item = ProductionMaterialReceiptItem.create(this, purchase);
             newItems.add(item);

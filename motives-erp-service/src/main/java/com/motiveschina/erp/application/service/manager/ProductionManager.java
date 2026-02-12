@@ -210,7 +210,6 @@ public class ProductionManager {
         }
     }
 
-
     public void deleteMaterialReturn(ProductionMaterialReturn returnDoc) {
         var scheduleId = returnDoc.getProductionScheduleId();
         productionMaterialReturnRepository.delete(returnDoc);
@@ -218,4 +217,5 @@ public class ProductionManager {
         schedule.withStockStatus(IsCompleted.ONGOING);
         productionScheduleRepository.save(schedule);
     }
+
 }

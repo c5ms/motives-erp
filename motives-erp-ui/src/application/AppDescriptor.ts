@@ -47,7 +47,7 @@ import MaterialSampleOrderMgr from "@/application/view/manager/MaterialSampleOrd
 import MaterialDevOrderMgr from "@/application/view/manager/MaterialDevOrderMgr.vue";
 import MaterialRegisterOrderMgr from "@/application/view/manager/MaterialRegisterOrderMgr.vue";
 import MaterialPriceMgr from "@/application/view/manager/MaterialPriceMgr.vue";
-import TechnicManualMgr from "@/application/view/manager/TechnicManualMgr.vue";
+import BulkTechnicMgr from "@/application/view/manager/BulkTechnicMgr.vue";
 import OrderTrackingOverview from "@/application/view/analysis/OrderTrackingOverview.vue";
 import ProcurementOverview from "@/application/view/analysis/ProcurementOverview.vue";
 import ProductionOverview from "@/application/view/analysis/ProductionOverview.vue";
@@ -103,7 +103,7 @@ export default createApplication({
         {label: "大货预算", name: SystemPages.bulk_budget_mgr, path: "/BulkBudgetMgr", component: BulkBudgetMgr},
         {label: "物料清单", name: SystemPages.bulk_plan_mgr, path: "/BulkBomMgr", component: BulkBomMgr},
         {label: "大货备料", name: SystemPages.material_preparation_mgr, path: "/MaterialPreparationMgr", component: MaterialPreparationMgr},
-        {label: "工艺档案", name: SystemPages.technic_manual_mgr, path: "/TechnicManualMgr", component: TechnicManualMgr},
+        {label: "大货工艺", name: SystemPages.bulk_technic_mgr, path: "/BulkTechnicMgr", component: BulkTechnicMgr},
         {label: "走货计划", name: SystemPages.bulk_shipment_mgr, path: "/BulkShipmentMgr", component: BulkShipmentMgr},
       ]
     },

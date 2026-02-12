@@ -1,6 +1,8 @@
 package com.motiveschina.erp.domain.material.purchase;
 
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.framework.core.DomainRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
@@ -21,5 +23,12 @@ public interface MaterialPurchaseRepository extends DomainRepository<MaterialPur
 
     List<MaterialPurchase> findByContractId(Long contractId);
 
-    List<MaterialPurchase> findByReceiveFactoryIdAndStatus(@Param("receiveFactoryId") Long receiveFactoryId, @Param("status") MaterialPurchaseStatus status);
+    @Query("SELECT mp FROM MaterialPurchase mp WHERE mp.status = :status " +
+        "AND (:receiveFactoryId IS NULL OR mp.receiveFactory.id = :receiveFactoryId) " +
+        "AND (:supplierId IS NULL OR mp.supplier.id = :supplierId) " +
+        "AND (:materialCategory IS NULL OR mp.materialCategory = :materialCategory)")
+    List<MaterialPurchase> findAvailableForReceipt(@Param("receiveFactoryId") Long receiveFactoryId,
+                                                  @Param("supplierId") Long supplierId,
+                                                  @Param("materialCategory") MaterialCategory materialCategory,
+                                                  @Param("status") MaterialPurchaseStatus status);
 }

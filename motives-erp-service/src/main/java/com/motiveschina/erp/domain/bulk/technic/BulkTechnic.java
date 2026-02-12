@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.production.technic;
+package com.motiveschina.erp.domain.bulk.technic;
 
 import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.shared.no.No;
@@ -18,7 +18,7 @@ import java.util.List;
 @Entity
 @Table(name = "technic_manual")
 @FieldNameConstants
-public class TechnicManual extends AbstractDomainRoot {
+public class BulkTechnic extends AbstractDomainRoot {
 
 
     @Convert(converter = NoJpaConverter.class)
@@ -45,5 +45,5 @@ public class TechnicManual extends AbstractDomainRoot {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
-    private TechnicManualStatus status = TechnicManualStatus.DRAFT;
+    private BulkTechnicStatus status = BulkTechnicStatus.DRAFT;
 }

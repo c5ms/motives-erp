@@ -44,7 +44,7 @@ public class ProductionScheduleService {
 
     @Transactional(rollbackFor = Exception.class)
     public ProductionSchedule saveSchedule(Long planId, ProductionScheduleDto dto) {
-        var plan = productionRequestRepository.require(planId);
+        var request = productionRequestRepository.require(planId);
         var factory = factoryRepository.require(dto.getFactoryId());
 
         var isNew = dto.getId() == null;
@@ -59,9 +59,9 @@ public class ProductionScheduleService {
 
         var schedule = Optional.ofNullable(dto.getId())
             .flatMap(productionScheduleRepository::findById)
-            .orElseGet(() -> ProductionSchedule.create(plan, factory));
+            .orElseGet(() -> ProductionSchedule.create(request, factory));
 
-        schedule.withRequest(plan)
+        schedule.withRequest(request)
             .withFactory(factory)
             .withDeliveryDate(dto.getDeliveryDate())
             .withActualCuttingDate(dto.getActualCuttingDate())

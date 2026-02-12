@@ -34,12 +34,15 @@ public class ProductionMaterialReceiptConverter {
             return null;
         }
         var factoryConverter = SpringUtil.getBean(FactoryConverter.class);
+        var supplierConverter = SpringUtil.getBean(SupplierConverter.class);
         return ProductionMaterialReceiptDto.builder()
             .id(receipt.getId())
             .version(receipt.getVersion())
             .factoryId(receipt.getFactory() != null ? receipt.getFactory().getId() : null)
             .factory(factoryConverter.toVo(receipt.getFactory() != null ? receipt.getFactory().getId() : null).orElse(null))
-            .receiveAddress(receipt.getReceiveAddress())
+            .supplierId(receipt.getSupplier() != null ? receipt.getSupplier().getId() : null)
+            .supplier(supplierConverter.toVo(receipt.getSupplier() != null ? receipt.getSupplier().getId() : null).orElse(null))
+            .materialCategory(receipt.getMaterialCategory())
             .no(receipt.getNo())
             .receiveDate(receipt.getReceiveDate())
             .receiver(receipt.getReceiver())

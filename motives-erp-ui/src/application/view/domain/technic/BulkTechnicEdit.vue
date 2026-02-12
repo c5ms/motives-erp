@@ -3,25 +3,25 @@
     <app-toolbar class="  shadow mb-1 ">
       <el-button-group>
         <el-button v-if="technicManualDetail.isEditing" :icon="Check" :loading="technicManualDetail.isWriting" type="success" @click="handleSaveTechnicManual()">保存</el-button>
-        <el-button v-if="!technicManualDetail.isEditing && TechnicManualService.canEdit(technicManualDetail.data!)" :icon="Edit" :loading="technicManualDetail.isWriting" type="primary" @click="technicManualDetail.startEdit()">编辑</el-button>
+        <el-button v-if="!technicManualDetail.isEditing && BulkTechnicService.canEdit(technicManualDetail.data!)" :icon="Edit" :loading="technicManualDetail.isWriting" type="primary" @click="technicManualDetail.startEdit()">编辑</el-button>
         <el-button v-if="technicManualDetail.isEditing" :icon="Back" :loading="technicManualDetail.isWriting" type="primary" @click="technicManualDetail.cancelEdit()">取消</el-button>
-        <el-button :disabled="!TechnicManualService.canSubmit(technicManualDetail.data!)" :icon="Check" :loading="technicManualDetail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
-        <el-button :disabled="!TechnicManualService.canDelete(technicManualDetail.data!)" :icon="Delete" :loading="technicManualDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
+        <el-button :disabled="!BulkTechnicService.canSubmit(technicManualDetail.data!)" :icon="Check" :loading="technicManualDetail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
+        <el-button :disabled="!BulkTechnicService.canDelete(technicManualDetail.data!)" :icon="Delete" :loading="technicManualDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
       </el-button-group>
     </app-toolbar>
     <div v-if="technicManualDetail.isReady" class="space-y-1">
-      <app-panel :icon="FileText" :is-loading="technicManualDetail.isLoading" title="工艺书信息">
+      <app-panel :icon="FileText" :is-loading="technicManualDetail.isLoading" title="大货工艺书信息">
         <template #title>
-          <span>工艺书</span>
+          <span>大货工艺书</span>
           <span v-if="technicManualDetail.data!.no" class="ml-2">{{ technicManualDetail.data!.no }}</span>
         </template>
         <!--        <template #buttons>
                   <el-button-group>
                     <el-button v-if="technicManualDetail.isEditing" :icon="Check" :loading="technicManualDetail.isWriting" type="success" @click="handleSaveTechnicManual()">保存</el-button>
-                    <el-button v-if="!technicManualDetail.isEditing && TechnicManualService.canEdit(technicManualDetail.data!)" :icon="Edit" :loading="technicManualDetail.isWriting" type="primary" @click="technicManualDetail.startEdit()">编辑</el-button>
+                    <el-button v-if="!technicManualDetail.isEditing && BulkTechnicService.canEdit(technicManualDetail.data!)" :icon="Edit" :loading="technicManualDetail.isWriting" type="primary" @click="technicManualDetail.startEdit()">编辑</el-button>
                     <el-button v-if="technicManualDetail.isEditing" :icon="Back" :loading="technicManualDetail.isWriting" type="primary" @click="technicManualDetail.cancelEdit()">取消</el-button>
-                    <el-button :disabled="!TechnicManualService.canSubmit(technicManualDetail.data!)" :icon="Check" :loading="technicManualDetail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
-                    <el-button :disabled="!TechnicManualService.canDelete(technicManualDetail.data!)" :icon="Delete" :loading="technicManualDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
+                    <el-button :disabled="!BulkTechnicService.canSubmit(technicManualDetail.data!)" :icon="Check" :loading="technicManualDetail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
+                    <el-button :disabled="!BulkTechnicService.canDelete(technicManualDetail.data!)" :icon="Delete" :loading="technicManualDetail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
                   </el-button-group>
                 </template>-->
         <div v-if="technicManualDetail.isReady">
@@ -41,13 +41,13 @@
               </el-form-item>
 
               <el-form-item class="col-span-4" label="状态">
-                <app-dict-render :dictionary="SysDictionary.TechnicManualStatus" :value="technicManualDetail.data!.status"/>
+                <app-dict-render :dictionary="SysDictionary.BulkTechnicStatus" :value="technicManualDetail.data!.status"/>
               </el-form-item>
             </div>
           </el-form>
         </div>
       </app-panel>
-      <technic-manual-orders :technic-manual="technicManualDetail.data!" @orders-changed="loadTechnicManual()"/>
+      <bulk-technic-orders :bulk-technic="technicManualDetail.data!" @orders-changed="loadTechnicManual()"/>
 
       <el-tabs type="border-card">
         <el-tab-pane label="工艺文件">
@@ -74,11 +74,11 @@
 <script lang="ts" setup>
 import {ref, useTemplateRef, watch} from "vue";
 import AppPage from "@/framework/component/AppPage.vue";
-import type TechnicManualDto from "@/application/model/dto/TechnicManualDto.ts";
+import type BulkTechnicDto from "@/application/model/dto/BulkTechnicDto.ts";
 import technicManualApi from "@/application/api/technicManualApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {Back, Check, Delete, Edit, FileText} from "@icon-park/vue-next";
-import TechnicManualService from "@/application/service/TechnicManualService.ts";
+import BulkTechnicService from "@/application/service/BulkTechnicService.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
@@ -86,7 +86,7 @@ import CustomerSelect from "@/application/view/support/select/CustomerSelect.vue
 import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
-import TechnicManualOrders from "@/application/view/domain/technic/TechnicManualOrders.vue";
+import BulkTechnicOrders from "@/application/view/domain/technic/BulkTechnicOrders.vue";
 import FileListPanel from "@/application/view/domain/file/FileListPanel.vue";
 import RichTextEditorV2 from "@/application/view/common/RichTextEditorV2.vue";
 import AppHtmlRender from "@/framework/component/AppHtmlRender.vue";
@@ -99,7 +99,7 @@ const props = defineProps<{
 
 const emits = defineEmits(['saved', 'submit', 'deleted'])
 
-const technicManualDetail = useDataDetail<TechnicManualDto>()
+const technicManualDetail = useDataDetail<BulkTechnicDto>()
 const technicManualForm = useTemplateRef<FormInstance>('technicManualForm')
 const descriptionContent = ref<string>('')
 
@@ -110,8 +110,8 @@ const loadTechnicManual = async () => {
     technicManualDetail.load(technicManual)
     descriptionContent.value = technicManual.description || ''
   } catch (error) {
-    console.error('加载工艺书失败:', error);
-    Notifier.messageError('加载工艺书失败');
+    console.error('加载大货工艺书失败:', error);
+    Notifier.messageError('加载大货工艺书失败');
   } finally {
     technicManualDetail.finishLoading();
   }
@@ -147,10 +147,10 @@ const handleSaveTechnicManual = async () => {
     technicManualDetail.merge(saved);
     descriptionContent.value = saved.description || ''
     technicManualDetail.endEdit()
-    Notifier.messageSuccess("工艺书信息已保存");
+    Notifier.messageSuccess("大货工艺书信息已保存");
   } catch (e) {
     if (e !== 'cancel') {
-      console.error('保存工艺书失败:', e);
+      console.error('保存大货工艺书失败:', e);
       Notifier.messageError("保存失败: " + (e as Error).message);
     }
   } finally {
@@ -160,15 +160,15 @@ const handleSaveTechnicManual = async () => {
 
 const handleSubmit = async () => {
   try {
-    await Notifier.messageConfirm('确认提交该工艺书吗？');
+    await Notifier.messageConfirm('确认提交该大货工艺书吗？');
     technicManualDetail.startWriting();
     const resp = await technicManualApi.submit(technicManualDetail.data!.id!);
     technicManualDetail.merge(resp)
     technicManualDetail.endEdit()
-    Notifier.messageSuccess('工艺书提交成功');
+    Notifier.messageSuccess('大货工艺书提交成功');
     emits('submit');
   } catch (error) {
-    console.error('提交工艺书失败:', error);
+    console.error('提交大货工艺书失败:', error);
   } finally {
     technicManualDetail.finishWriting();
   }
@@ -176,13 +176,13 @@ const handleSubmit = async () => {
 
 const handleDelete = async () => {
   try {
-    await Notifier.messageConfirm('确认删除该工艺书吗？');
+    await Notifier.messageConfirm('确认删除该大货工艺书吗？');
     technicManualDetail.startWriting();
     await technicManualApi.delete(technicManualDetail.data!.id!);
-    Notifier.messageSuccess('工艺书删除成功');
+    Notifier.messageSuccess('大货工艺书删除成功');
     emits('deleted');
   } catch (error) {
-    console.error('删除工艺书失败:', error);
+    console.error('删除大货工艺书失败:', error);
   } finally {
     technicManualDetail.finishWriting();
   }

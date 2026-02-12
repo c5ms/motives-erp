@@ -1,4 +1,5 @@
 import type FactoryVo from "../vo/FactoryVo";
+import type SupplierVo from "../vo/SupplierVo";
 import type ProductionMaterialReceiptItemDto from "./ProductionMaterialReceiptItemDto";
 
 export default interface ProductionMaterialReceiptDto {
@@ -6,7 +7,9 @@ export default interface ProductionMaterialReceiptDto {
   version?: number;
   factoryId?: number;
   factory?: FactoryVo;
-  receiveAddress?: string;
+  supplierId?: number;
+  supplier?: SupplierVo;
+  materialCategory?: string;
   no?: string;
   receiveDate?: string;
   receiver?: string;

@@ -3,11 +3,13 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.command.CreateProductionMaterialReturnCommand;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialReturnItemDto;
 import com.motiveschina.erp.application.model.query.ProductionMaterialReturnQuery;
+import com.motiveschina.erp.application.service.manager.InventoryManager;
 import com.motiveschina.erp.application.service.manager.ProductionManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.inventory.Inventory;
 import com.motiveschina.erp.domain.inventory.InventoryRepository;
 import com.motiveschina.erp.domain.inventory.InventoryStatus;
+import com.motiveschina.erp.domain.production.material.*;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnFilter;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnItem;
@@ -36,6 +38,7 @@ public class ProductionMaterialReturnService {
     private final ProductionScheduleRepository productionScheduleRepository;
     private final ProductionManager productionManager;
     private final InventoryRepository inventoryRepository;
+    private final InventoryManager inventoryManager;
 
     @Transactional(rollbackFor = Exception.class)
     public ProductionMaterialReturn create(CreateProductionMaterialReturnCommand command) {
@@ -57,13 +60,16 @@ public class ProductionMaterialReturnService {
         AssertionUtils.mustNot(inventories.isEmpty(), "该排产未登记任何收料，无法做和料");
 
         for (Inventory inventory : inventories) {
-            returnDoc.createItem(
-                inventory.getId(),
-                inventory.getUnit().getMaterial(),
-                inventory.getQuantity().getTotalQty(),
-                BigDecimal.ZERO
-            );
+            var item = new ProductionMaterialReturnItem();
+            item.setMaterial(inventory.getUnit().getMaterial());
+            item.setInventoryId(inventory.getId());
+            item.setReceivedQty(inventory.getQuantity().getTotalQty());
+            item.setExpectedConsumeQty(BigDecimal.ZERO);
+            returnDoc.addItem(item);
+            // todo 根据物料合并核料项目
         }
+
+
         productionMaterialReturnRepository.save(returnDoc);
 
         schedule.withStockStatus(IsCompleted.ONGOING);
@@ -86,7 +92,7 @@ public class ProductionMaterialReturnService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var returnDoc = productionMaterialReturnRepository.require(id);
-        productionManager.deleteMaterialReturn(returnDoc);
+        productionMaterialReturnRepository.delete(returnDoc);
 
         var schedule = productionScheduleRepository.require(returnDoc.getProductionScheduleId());
         schedule.withStockStatus(IsCompleted.PENDING);
@@ -125,6 +131,7 @@ public class ProductionMaterialReturnService {
 
     @Transactional(rollbackFor = Exception.class)
     public ProductionMaterialReturn submit(Long id) {
+        // todo 处理退料撤销
         var returnDoc = productionMaterialReturnRepository.require(id);
         returnDoc.submit();
         for (ProductionMaterialReturnItem item : returnDoc.getItems()) {
@@ -132,13 +139,16 @@ public class ProductionMaterialReturnService {
                 continue;
             }
             var inventory = inventoryRepository.require(item.getInventoryId());
-            inventory.confirmQty(item.getActualConsumeQty());
             inventoryRepository.save(inventory);
         }
         productionMaterialReturnRepository.save(returnDoc);
+
+        inventoryManager.confirmProductionMaterialReturn(returnDoc);
+
         var schedule = productionScheduleRepository.require(returnDoc.getProductionScheduleId());
         schedule.withStockStatus(IsCompleted.COMPLETED);
         productionScheduleRepository.save(schedule);
+
         return returnDoc;
     }
 }

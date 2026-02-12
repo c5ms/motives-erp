@@ -39,7 +39,7 @@
           <el-table-column label="核料状态" prop="stockStatus" align="center" width="130" :formatter="appGridFormatter.dict(SysDictionary.IsCompleted)" v-slot="{row}">
             <div class="flex justify-center items-center space-x-2">
               <app-dict-render :dictionary="SysDictionary.IsCompleted" :value="row.stockStatus"/>
-              <el-button :disabled="row.stockStatus !== 'PENDING'" :icon="Play" type="primary" @click="handleCreateMaterialReturn(row)">发起和料</el-button>
+              <el-button :disabled="row.stockStatus !== 'PENDING'" :icon="Play" type="primary" @click="handleCreateMaterialReturn(row)">发起核料</el-button>
             </div>
           </el-table-column>
           <el-table-column label="生产情况" v-slot="{row}" min-width="180">
@@ -148,7 +148,7 @@ const handleCreateMaterialReturn = async (row: ProductionScheduleDto) => {
     scheduleGrid.startLoading();
     const returnDoc = await productionMaterialReturnApi.create({productionScheduleId: row.id!});
     await querySchedule();
-    Notifier.messageSuccess('和料单已创建');
+    Notifier.messageSuccess('核料单已创建');
     await router.push({name: SystemPages.production_material_return_mgr, query: {id: returnDoc.id}});
   } finally {
     scheduleGrid.finishLoading();

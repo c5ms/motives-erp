@@ -1,12 +1,12 @@
 package com.motiveschina.erp.application.model.query;
 
-import com.motiveschina.erp.domain.production.technic.TechnicManualStatus;
+import com.motiveschina.erp.domain.bulk.technic.BulkTechnicStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 @Data
-@Schema(description = "工艺书查询条件")
-public class TechnicManualQuery {
+@Schema(description = "大货工艺书查询条件")
+public class BulkTechnicQuery {
 
     @Schema(description = "编号")
     private String no;
@@ -18,6 +18,6 @@ public class TechnicManualQuery {
     private Long customerId;
 
     @Schema(description = "状态")
-    private TechnicManualStatus status;
+    private BulkTechnicStatus status;
 
 }

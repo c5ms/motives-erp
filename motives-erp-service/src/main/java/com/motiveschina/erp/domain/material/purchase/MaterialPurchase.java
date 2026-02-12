@@ -88,9 +88,11 @@ public class MaterialPurchase extends AbstractDomainRoot {
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount = BigDecimal.ZERO;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "material_category")
     private MaterialCategory materialCategory;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "material_source")
     private MaterialSource materialSource;
 

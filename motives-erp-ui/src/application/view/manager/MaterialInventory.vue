@@ -87,7 +87,7 @@
             </div>
           </el-table-column>
           <el-table-column label="物料" v-slot="{row}" min-width="280">
-            <material-cell v-if="row.material" :material="row.material" :columns="2" show-main show-others border/>
+            <material-cell v-if="row.material" :material="row.material" :columns="2" show-main border/>
           </el-table-column>
           <el-table-column label="供应商" v-slot="{row}" min-width="150">
             <supplier-cell v-if="row.supplier" :supplier="row.supplier" border/>
@@ -103,15 +103,8 @@
           <el-table-column label="数量信息" v-slot="{row}" width="200">
             <div class="rich-cell-box">
               <div class="space-y-1 text-xs">
-                <div class="flex justify-between">
-                  <span class="text-gray-500">总数量:</span>
-                  <span>{{ formatNumber(row.totalQty) }}{{ row.material?.baseUnit ? bizDictionary.MaterialUnit.findLabel(row.material.baseUnit) : '' }}</span>
-                </div>
-                <div class="flex justify-between">
-                  <span class="text-gray-500">可用数量:</span>
-                  <span>{{ formatNumber(row.availableQty) }}{{ row.material?.baseUnit ? bizDictionary.MaterialUnit.findLabel(row.material.baseUnit) : '' }}</span>
-                </div>
-                <template v-if="row.material?.conversionRate && row.material.conversionRate >=1">
+
+                <template v-if="row.material?.conversionRate && row.material.conversionRate >1">
                   <div class="flex justify-between pt-1 border-t border-gray-200">
                     <span class="text-gray-500">总数量:</span>
                     <span class="text-orange-600 font-semibold">
@@ -125,6 +118,16 @@
                       {{ formatNumber((row.availableQty || 0) / row.material.conversionRate) }}
                       {{ row.material?.purchaseUnit ? bizDictionary.MaterialUnit.findLabel(row.material.purchaseUnit) : '' }}
                     </span>
+                  </div>
+                </template>
+                <template v-else>
+                  <div class="flex justify-between">
+                    <span class="text-gray-500">总数量:</span>
+                    <span>{{ formatNumber(row.totalQty) }}{{ row.material?.baseUnit ? bizDictionary.MaterialUnit.findLabel(row.material.baseUnit) : '' }}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-gray-500">可用数量:</span>
+                    <span>{{ formatNumber(row.availableQty) }}{{ row.material?.baseUnit ? bizDictionary.MaterialUnit.findLabel(row.material.baseUnit) : '' }}</span>
                   </div>
                 </template>
               </div>

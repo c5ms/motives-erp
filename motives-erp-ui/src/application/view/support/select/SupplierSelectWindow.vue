@@ -3,12 +3,12 @@
     <div class="p-2 size-full h-[70vh]">
       <app-grid-view :grid="supplierGrid" pagination query-form-label-width="5em" show-query-form @query="querySupplier">
         <template #form>
-          <app-grid-param label="供应商名称">
+          <app-grid-param label="名称">
             <el-input v-model="supplierGridParams.query.name" clearable>
               <template #prepend>包含</template>
             </el-input>
           </app-grid-param>
-          <app-grid-param label="供应商简称">
+          <app-grid-param label="简称">
             <el-input v-model="supplierGridParams.query.shortName" clearable>
               <template #prepend>包含</template>
             </el-input>
@@ -83,7 +83,7 @@ const supplierGridParams = useDataGridParams<SupplierQuery>({})
 const querySupplier = async (reset: boolean = false) => {
   try {
     reset && supplierGridParams.reset()
-    supplierGridParams.query.status = PartnerStatus.ENABLED.name
+    // supplierGridParams.query.status = PartnerStatus.ENABLED.name
     supplierGrid.startLoading()
     const result = await supplierApi.query(supplierGridParams.query, supplierGrid.pagination)
     supplierGrid.updatePage(result)

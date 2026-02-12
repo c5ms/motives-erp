@@ -118,8 +118,8 @@ public class BulkOrderDto {
     @Schema(description = "工艺书ID")
     private Long technicId;
 
-    @Schema(description = "工艺书信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private TechnicManualVo technic;
+    @Schema(description = "大货工艺书信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private BulkTechnicVo technic;
 
     @Size(max = 50, message = "品名长度不能超过50个字符")
     @Schema(description = "品名")

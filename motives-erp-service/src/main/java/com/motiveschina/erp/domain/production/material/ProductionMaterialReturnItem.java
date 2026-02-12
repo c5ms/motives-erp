@@ -14,7 +14,7 @@ import java.math.BigDecimal;
 @Entity
 @Table(name = "production_material_return_item")
 @Getter
-@Setter(AccessLevel.PROTECTED)
+@Setter
 @FieldNameConstants
 public class ProductionMaterialReturnItem extends AbstractDomainRoot {
 

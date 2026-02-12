@@ -61,19 +61,19 @@ public class ProductionMaterialReceiptController {
     }
 
     @Operation(summary = "查询可做收料单的物料采购计划")
-    @GetMapping("productionMaterialReceipt.queryAvailableSchedules")
-    public List<MaterialPurchaseDto> queryAvailableSchedules(@Parameter(description = "收料单ID") @RequestParam Long receiptId) {
-        var result = productionMaterialReceiptService.queryAvailableSchedules(receiptId);
+    @GetMapping("productionMaterialReceipt.listAvailablePurchase")
+    public List<MaterialPurchaseDto> listAvailablePurchase(@Parameter(description = "收料单ID") @RequestParam Long receiptId) {
+        var result = productionMaterialReceiptService.listAvailablePurchase(receiptId);
         return result.stream()
             .map(materialPurchaseConverter::toDto)
             .collect(Collectors.toList());
     }
 
     @Operation(summary = "从物料采购计划添加收料单条目")
-    @PostMapping("productionMaterialReceipt.addItemsFromSchedules")
-    public ProductionMaterialReceiptDto addItemsFromSchedules(@Parameter(description = "收料单ID") @RequestParam Long receiptId,
-                                                    @RequestBody List<Long> scheduleIds) {
-        var receipt = productionMaterialReceiptService.addItemsFromSchedules(receiptId, scheduleIds);
+    @PostMapping("productionMaterialReceipt.addItemsFromPurchases")
+    public ProductionMaterialReceiptDto addItemsFromPurchases(@Parameter(description = "收料单ID") @RequestParam Long receiptId,
+                                                    @RequestBody List<Long> purchaseIds) {
+        var receipt = productionMaterialReceiptService.addItemsFromPurchases(receiptId, purchaseIds);
         return productionMaterialReceiptConverter.toDto(receipt);
     }
 

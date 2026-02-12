@@ -1,6 +1,7 @@
 package com.motiveschina.erp.domain.material.purchase;
 
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.framework.core.DomainFilter;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.Builder;
@@ -16,6 +17,8 @@ import java.util.Objects;
 public final class MaterialPurchaseFilter implements DomainFilter<MaterialPurchase> {
 
     private Long supplierId;
+    private Long receiveFactoryId;
+    private MaterialCategory materialCategory;
     private Long bulkOrderId;
     private String bulkOrderNo;
     private MaterialPurchaseStatus status;
@@ -26,6 +29,8 @@ public final class MaterialPurchaseFilter implements DomainFilter<MaterialPurcha
     public Specification<MaterialPurchase> toSpec() {
         return Specifications.query(MaterialPurchase.class)
             .and(Objects.nonNull(supplierId), (root, query, builder) -> builder.equal(root.get(MaterialPurchase.Fields.supplier).get("id"), supplierId))
+            .and(Objects.nonNull(receiveFactoryId), (root, query, builder) -> builder.equal(root.get(MaterialPurchase.Fields.receiveFactory).get("id"), receiveFactoryId))
+            .and(Objects.nonNull(materialCategory), (root, query, builder) -> builder.equal(root.get(MaterialPurchase.Fields.materialCategory), materialCategory))
             .and(Objects.nonNull(bulkOrderId), (root, query, builder) -> builder.equal(root.get(MaterialPurchase.Fields.bulkOrderId), bulkOrderId))
             .and(StringUtils.isNotBlank(bulkOrderNo), (root, query, builder) -> {
                 var bulkOrderSubquery = query.subquery(String.class);

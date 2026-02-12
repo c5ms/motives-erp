@@ -9,13 +9,13 @@
       <el-button type="primary" :loading="loading.isLoading" :icon="Back" @click="handleCancelEdit" v-if="isAnyEditing">取消</el-button>
       <el-button type="primary" :loading="loading.isLoading" :icon="Plan" @click="handleAddSchedule()" :disabled="!permissions.add()">添加物料采购计划</el-button>
     </template>
-    <el-table :data="editableItems" border empty-text="暂无收料单条目"  row-key="item.id" show-overflow-tooltip @row-dblclick="handleRowDblClick">
-      <el-table-column align="center" label="ID" prop="item.scheduleId" width="80"/>
+    <el-table :data="editableItems" border empty-text="暂无收料单条目" row-key="item.id" show-overflow-tooltip @row-dblclick="handleRowDblClick">
+      <el-table-column align="center" label="ID" prop="item.id" width="80"/>
       <el-table-column v-slot="{row}" label="业务" min-width="260">
         <bulk-order-cell v-if="row.item.bulkOrder" :bulk-order="row.item.bulkOrder" show-biz-type border/>
       </el-table-column>
       <el-table-column v-slot="{row}" label="物料" min-width="300">
-          <material-cell v-if="row.item.material" :material="row.item.material" :columns="2" show-main border/>
+        <material-cell v-if="row.item.material" :material="row.item.material" :columns="2" show-main border/>
       </el-table-column>
       <el-table-column v-slot="{row}" label="供应商" min-width="150">
         <supplier-cell v-if="row.item.supplier" :supplier="row.item.supplier" border/>
@@ -25,15 +25,7 @@
           <div class="space-y-1 ">
             <div class="flex justify-between">
               <span class="text-gray-500">采购数量:</span>
-              <span class="font-semibold">
-                <template v-if="row.item.schedule?.scheduleQty != null">
-                  {{ formatScheduleQtyInBaseUnit(row.item.schedule.scheduleQty, row.item.material) }}
-                </template>
-                <template v-else-if="row.item.receiveQty != null">
-                  {{ utils.formatter.number(row.item.receiveQty, {digits: 2}) }}{{ row.item.material?.baseUnit ? ' ' + unitLabel(row.item.material.baseUnit) : '' }}
-                </template>
-                <template v-else>-</template>
-              </span>
+              <span class="font-semibold">{{ formatScheduleQtyInBaseUnit(row.item.purchase.scheduleQty, row.item.material) }}</span>
             </div>
             <div class="flex justify-between">
               <span class="text-gray-500">收料数量:</span>
@@ -55,10 +47,11 @@
           </div>
         </div>
       </el-table-column>
-      <el-table-column label="备注" prop="item.remark" min-width="200" class-name="rich-cell">
+      <el-table-column label="备注" prop="item.remark" min-width="200">
         <template v-slot="{row}">
-          <rich-cell-editor v-if="row.isEditing && permissions.edit()" type="textarea"  v-model="row.item.remark"  :is-editing="row.isEditing && permissions.edit()" @change="markChanged(row)"/>
-          <span v-else>{{ row.item.remark || '-' }}</span>
+          <div class="h-16">
+            <rich-cell-editor type="textarea" v-model="row.item.remark" :is-editing="row.isEditing && permissions.edit()" @change="markChanged(row)"/>
+          </div>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="160" fixed="right" align="center" v-slot="{row}">
@@ -69,13 +62,13 @@
       </el-table-column>
     </el-table>
 
-    <el-dialog v-model="showScheduleSelector" title="选择物料采购计划" width="1200px" :close-on-click-modal="false" :close-on-press-escape="false">
+    <el-dialog v-model="showScheduleSelector" title="选择物料采购" width="1200px" :close-on-click-modal="false" :close-on-press-escape="false">
       <div class="mb-4">
         <el-button type="primary" :icon="Refresh" @click="loadSchedulesForSelector" :loading="scheduleGrid.isLoading">刷新</el-button>
       </div>
       <el-table row-key="id" ref="scheduleTable" border :data="scheduleGrid.rows" show-overflow-tooltip empty-text="暂无可选择的物料采购计划" @selection-change="(selection: MaterialPurchaseDto[])=>scheduleGrid.select(selection)" @row-click="handleScheduleRowClick">
         <el-table-column type="selection" width="55" align="center"/>
-        <el-table-column label="ID" prop="id" width="80" />
+        <el-table-column label="ID" prop="id" width="80"/>
         <el-table-column label="订单编号" prop="bulkOrder.no" width="130" v-slot="{row}">
           <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no"/>
         </el-table-column>
@@ -83,18 +76,14 @@
           {{ row.bulkOrder?.customerOrderNo }}{{ row.bulkOrder?.customerOrderItemNo ? '-' + row.bulkOrder.customerOrderItemNo : '' }}
         </el-table-column>
         <el-table-column label="款号" prop="bulkOrder.styleNo" width="100"/>
-        <el-table-column label="订单交期" prop="bulkOrder.deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-        <el-table-column label="物料" min-width="240">
+        <el-table-column label="物料" min-width="260">
           <template #default="{row}">
-            <material-cell v-if="row.material" :material="row.material" show-main border/>
-            <span v-else>-</span>
+            <material-cell v-if="row.material" :material="row.material" show-main border :columns="2"/>
           </template>
         </el-table-column>
-        <el-table-column label="物料颜色" prop="materialColor" width="100"/>
-        <el-table-column label="物料规格" prop="materialSize" width="100"/>
         <el-table-column label="供应商" prop="supplier.shortName" width="150"/>
         <el-table-column label="交期" prop="deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
-        <el-table-column label="计划数量" width="130" v-slot="{row}" align="right">
+        <el-table-column label="采购数量" width="130" v-slot="{row}" align="right">
           <span>{{ formatSchedulePlanQtyInBaseUnit(row) }}</span>
         </el-table-column>
       </el-table>
@@ -240,7 +229,7 @@ const emits = defineEmits(['saved'])
 const loading = useLoading()
 const showScheduleSelector = ref(false)
 const scheduleGrid = useDataGrid<MaterialPurchaseDto>()
-const scheduleTable = useTemplateRef<{toggleRowSelection: (row: MaterialPurchaseDto) => void}>('scheduleTable')
+const scheduleTable = useTemplateRef<{ toggleRowSelection: (row: MaterialPurchaseDto) => void }>('scheduleTable')
 
 const handleAddSchedule = () => {
   if (!permissions.add()) {
@@ -261,7 +250,7 @@ const loadSchedulesForSelector = async () => {
   }
   try {
     scheduleGrid.startLoading()
-    const rows = await productionMaterialReceiptApi.queryAvailableSchedules(props.receiptId)
+    const rows = await productionMaterialReceiptApi.listAvailablePurchase(props.receiptId)
     const existingScheduleIds = new Set(
       (props.items || [])
         .map((item: ProductionMaterialReceiptItemDto) => item.purchaseId)
@@ -317,12 +306,12 @@ const handleConfirmScheduleSelect = async () => {
 
   try {
     loading.startLoading()
-    const scheduleIds = selectedSchedules.map(schedule => schedule.id!).filter(id => id != null)
-    await productionMaterialReceiptApi.addItemsFromSchedules(props.receiptId, scheduleIds)
+    const purchaseIds = selectedSchedules.map(schedule => schedule.id!).filter(id => id != null)
+    await productionMaterialReceiptApi.addItemsFromPurchases(props.receiptId, purchaseIds)
     Notifier.messageSuccess('添加成功')
     showScheduleSelector.value = false
     emits('saved')
-  }  finally {
+  } finally {
     loading.finishLoading()
   }
 }
@@ -341,7 +330,7 @@ const handleDeleteItem = async (row: ProductionMaterialReceiptItemDto) => {
     await productionMaterialReceiptApi.removeItem(props.receiptId, row.id)
     Notifier.messageSuccess('删除成功')
     emits('saved')
-  }  finally {
+  } finally {
     loading.finishLoading()
   }
 }

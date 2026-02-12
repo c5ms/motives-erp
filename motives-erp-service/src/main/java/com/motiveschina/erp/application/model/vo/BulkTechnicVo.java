@@ -11,8 +11,8 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "工艺书简单信息")
-public class TechnicManualVo {
+@Schema(description = "大货工艺书简单信息")
+public class BulkTechnicVo {
 
     @Schema(description = "ID")
     private Long id;

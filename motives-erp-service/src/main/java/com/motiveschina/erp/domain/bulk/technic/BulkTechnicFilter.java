@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.production.technic;
+package com.motiveschina.erp.domain.bulk.technic;
 
 import com.motiveschina.erp.framework.core.DomainFilter;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -11,16 +11,16 @@ import java.util.Objects;
 
 @Getter
 @Builder
-public final class TechnicManualFilter implements DomainFilter<TechnicManual> {
+public final class BulkTechnicFilter implements DomainFilter<BulkTechnic> {
 
     private String no;
     private String styleNo;
     private Long customerId;
-    private TechnicManualStatus status;
+    private BulkTechnicStatus status;
 
     @Override
-    public Specification<TechnicManual> toSpec() {
-        return Specifications.query(TechnicManual.class)
+    public Specification<BulkTechnic> toSpec() {
+        return Specifications.query(BulkTechnic.class)
             .and(StringUtils.isNotBlank(no),
                 (root, query, builder) -> builder.like(root.get("no").as(String.class), "%" + no + "%"))
             .and(StringUtils.isNotBlank(styleNo),

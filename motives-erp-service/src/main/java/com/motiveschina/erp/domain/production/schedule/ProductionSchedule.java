@@ -6,7 +6,6 @@ import com.motiveschina.erp.domain.production.request.ProductionRequest;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.IsCompleted;
 import jakarta.persistence.*;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
@@ -18,7 +17,7 @@ import java.time.LocalDate;
 @Entity
 @Table(name = "production_schedule")
 @Getter
-@Setter(AccessLevel.PROTECTED)
+@Setter
 @FieldNameConstants
 public class ProductionSchedule {
 
@@ -153,16 +152,17 @@ public class ProductionSchedule {
     private IsCompleted stockStatus = IsCompleted.PENDING;
 
     /**
-     * 是否完成
+     * 是否 生产完成
      */
     @Column(name = "is_completed", columnDefinition = "boolean default false")
     private boolean isCompleted = false;
 
     /**
-     * 出运完成
+     * 是否 出运完成
      */
     @Column(name = "is_delivered", columnDefinition = "boolean default false")
     private boolean isDelivered = false;
+
 
     /**
      * 创建排产记录

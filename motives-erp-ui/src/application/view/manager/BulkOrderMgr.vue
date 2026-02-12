@@ -67,7 +67,7 @@
           <bulk-budget-link v-if="row.budget?.id && row.budget?.no" :id="row.budget.id" :display="row.budget.no"/>
         </el-table-column>
         <el-table-column label="工艺档案" prop="technic.no" width="130" v-slot="{row}">
-          <technic-manual-link v-if="row.technic?.id && row.technic?.no" :id="row.technic.id" :display="row.technic.no"/>
+          <bulk-technic-link v-if="row.technic?.id && row.technic?.no" :id="row.technic.id" :display="row.technic.no"/>
         </el-table-column>
         <el-table-column label="来单日期" prop="orderDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
         <el-table-column label="交货日期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
@@ -154,7 +154,7 @@ import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
 import BulkOrderEdit from "@/application/view/domain/bulk/BulkOrderEdit.vue";
 import BulkBudgetLink from "@/application/view/support/link/BulkBudgetLink.vue";
-import TechnicManualLink from "@/application/view/support/link/TechnicManualLink.vue";
+import BulkTechnicLink from "@/application/view/support/link/BulkTechnicLink.vue";
 import {get} from "@vueuse/core";
 import BulkOrderStatus from "@/application/model/enums/BulkOrderStatus.ts";
 import {SystemFormats} from "@/application/common/const.ts";

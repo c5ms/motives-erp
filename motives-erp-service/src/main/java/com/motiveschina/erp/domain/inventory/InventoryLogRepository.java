@@ -11,8 +11,6 @@ public interface InventoryLogRepository extends DomainRepository<InventoryLog, L
 
     List<InventoryLog> findByInventoryIdAndWay(Long id, InventoryLogWay inventoryLogWay);
 
-    List<InventoryLog> findByInventoryId(Long inventoryId);
-
     List<InventoryLog> findByWayAndOperationAndProductionMaterialReceiptId(InventoryLogWay way, InventoryLogOperation operation, Long productionMaterialReceiptId);
 
     long countByInventoryIdAndWayAndOperation(Long inventoryId, InventoryLogWay way, InventoryLogOperation operation);
@@ -20,5 +18,4 @@ public interface InventoryLogRepository extends DomainRepository<InventoryLog, L
     @Query("SELECT COALESCE(SUM(l.changeQty), 0) FROM InventoryLog l WHERE l.inventory.id = :inventoryId")
     BigDecimal sumChangeQtyByInventoryId(@Param("inventoryId") Long inventoryId);
 
-    void deleteAllByInventoryId(List<Inventory> inventories);
 }

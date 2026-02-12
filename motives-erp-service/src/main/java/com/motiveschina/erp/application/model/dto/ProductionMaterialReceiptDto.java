@@ -1,6 +1,8 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.FactoryVo;
+import com.motiveschina.erp.application.model.vo.SupplierVo;
+import com.motiveschina.erp.domain.common.material.MaterialCategory;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReceiptStatus;
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -33,8 +35,14 @@ public class ProductionMaterialReceiptDto {
     @Schema(description = "工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
     private FactoryVo factory;
 
-    @Schema(description = "收料地址")
-    private String receiveAddress;
+    @Schema(description = "供应商ID")
+    private Long supplierId;
+
+    @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private SupplierVo supplier;
+
+    @Schema(description = "物料类型")
+    private MaterialCategory materialCategory;
 
     @Schema(description = "收料单编号")
     private No no;

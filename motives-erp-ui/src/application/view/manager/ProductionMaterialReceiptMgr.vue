@@ -13,10 +13,10 @@
           <app-dict-select v-model="receiptGridParams.query.status" :dictionary="SysDictionary.ProductionMaterialReceiptStatus" clearable placeholder="全部"/>
         </app-grid-param>
         <app-grid-param label="收料日期">
-          <el-date-picker v-model="receiptGridParams.query.receiveDateStart" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="开始日期" />
+          <el-date-picker v-model="receiptGridParams.query.receiveDateStart" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="开始日期"/>
         </app-grid-param>
         <app-grid-param label="至">
-          <el-date-picker v-model="receiptGridParams.query.receiveDateEnd" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="结束日期" />
+          <el-date-picker v-model="receiptGridParams.query.receiveDateEnd" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="结束日期"/>
         </app-grid-param>
       </template>
 
@@ -33,15 +33,17 @@
         <el-table :data="receiptGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="收料单编号" prop="no" width="140" :formatter="appGridFormatter.link(handleOpenReceipt)"/>
           <el-table-column label="工厂" prop="factory.shortName" width="150"/>
-          <el-table-column label="收料地址" prop="receiveAddress" width="200"/>
+          <el-table-column label="供应商" prop="supplier.shortName" width="150"/>
+          <el-table-column label="物料类型" prop="materialCategory" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)"/>
           <el-table-column label="收料日期" prop="receiveDate" align="center" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="收料人" prop="receiver" width="100"/>
           <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.ProductionMaterialReceiptStatus)"/>
           <el-table-column label="备注" prop="remark" min-width="200"/>
           <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
           <el-table-column label="更新时间" prop="updateAt" width="160" :formatter="appGridFormatter.date(SystemFormats.datetime)"/>
-          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="100">
+          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
             <el-button-group>
+              <el-button :icon="Copy" title="复制" type="primary" @click="handleCopyReceipt(row)"/>
               <el-button :disabled="!canDelete(row)" :icon="Delete" type="danger" @click="handleDeleteReceipt(row)"/>
             </el-button-group>
           </el-table-column>
@@ -52,24 +54,25 @@
 
   <app-editor-window :editor="receiptCreator" height="600px" title="创建生产收料单" width="700px">
     <app-editor-view :editor="receiptCreator" show-logs @save="saveReceipt">
-      <el-form ref="ReceiptCreateForm" :model="receiptCreator.data" label-width="8em" @submit.prevent>
-        <div class=" p-4 pr-8">
-          <el-form-item :rules="[{required:true,message:'工厂必填'}]" label="工厂" prop="factoryId">
-            <factory-select-v2 v-model="receiptCreator.data.factoryId" :disabled="receiptCreator.isEdit" placeholder="请选择工厂"/>
-          </el-form-item>
-          <el-form-item label="收料地址" prop="receiveAddress">
-            <el-input v-model.trim="receiptCreator.data.receiveAddress" :disabled="receiptCreator.isEdit" maxlength="500" clearable placeholder="请输入收料地址"/>
-          </el-form-item>
-          <el-form-item :rules="[{required:true,message:'收料日期必填'}]" label="收料日期" prop="receiveDate">
-            <el-date-picker v-model="receiptCreator.data.receiveDate" :disabled="receiptCreator.isEdit" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD"  placeholder="请选择收料日期"/>
-          </el-form-item>
-          <el-form-item label="收料人" prop="receiver">
-            <el-input v-model.trim="receiptCreator.data.receiver" :disabled="receiptCreator.isEdit" maxlength="100" clearable placeholder="请输入收料人"/>
-          </el-form-item>
-          <el-form-item label="备注" prop="remark">
-            <el-input v-model.trim="receiptCreator.data.remark" :disabled="receiptCreator.isEdit" type="textarea" :rows="3" maxlength="500" clearable placeholder="请输入备注"/>
-          </el-form-item>
-        </div>
+      <el-form ref="ReceiptCreateForm" :model="receiptCreator.data" label-width="8em" @submit.prevent class="p-4 pr-8">
+        <el-form-item :rules="[{required:true,message:'供应商必填'}]" label="供应商" prop="supplierId">
+          <supplier-select-v2 v-model="receiptCreator.data.supplierId" :disabled="receiptCreator.isEdit" placeholder="请选择供应商"/>
+        </el-form-item>
+        <el-form-item :rules="[{required:true,message:'工厂必填'}]" label="工厂" prop="factoryId">
+          <factory-select-v2 v-model="receiptCreator.data.factoryId" :disabled="receiptCreator.isEdit" placeholder="请选择工厂"/>
+        </el-form-item>
+        <el-form-item :rules="[{required:true,message:'物料类型必填'}]" label="物料类型" prop="materialCategory">
+          <app-dict-select v-model="receiptCreator.data.materialCategory" :dictionary="SysDictionary.MaterialCategory" :disabled="receiptCreator.isEdit" placeholder="请选择物料类型"/>
+        </el-form-item>
+        <el-form-item :rules="[{required:true,message:'收料日期必填'}]" label="收料日期" prop="receiveDate">
+          <el-date-picker v-model="receiptCreator.data.receiveDate" :disabled="receiptCreator.isEdit" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="请选择收料日期"/>
+        </el-form-item>
+        <el-form-item label="收料人" prop="receiver">
+          <el-input v-model.trim="receiptCreator.data.receiver" :disabled="receiptCreator.isEdit" maxlength="100" clearable placeholder="请输入收料人"/>
+        </el-form-item>
+        <el-form-item label="备注" prop="remark">
+          <el-input v-model.trim="receiptCreator.data.remark" :disabled="receiptCreator.isEdit" type="textarea" :rows="3" maxlength="500" clearable placeholder="请输入备注"/>
+        </el-form-item>
       </el-form>
       <div class="text-center">
         <el-button :icon="Save" :loading="receiptCreator.isLoading" size="default" type="primary" @click="saveReceipt">创建</el-button>
@@ -77,13 +80,13 @@
     </app-editor-view>
   </app-editor-window>
 
-    <production-material-receipt-edit v-if="!!id"  :id="id" @deleted="backToList"/>
+  <production-material-receipt-edit v-if="!!id" :id="id" @deleted="backToList"/>
 </template>
 
 <script lang="ts" setup>
 import {useTemplateRef} from "vue";
 import type {FormInstance} from "element-plus";
-import {Add, Delete, Save, Search, Undo} from "@icon-park/vue-next";
+import {Add, Copy, Delete, Save, Search, Undo} from "@icon-park/vue-next";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
 import productionMaterialReceiptApi from '@/application/api/productionMaterialReceiptApi.ts';
 import type ProductionMaterialReceiptDto from '@/application/model/dto/ProductionMaterialReceiptDto';
@@ -98,7 +101,6 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import ProductionMaterialReceiptEdit from "@/application/view/domain/material/ProductionMaterialReceiptEdit.vue";
 import {useOpenById} from "@/framework/util/useOpenById.ts";
-import FactorySelect from "@/application/view/support/select/FactorySelect.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import {SystemFormats} from "@/application/common/const.ts";
 import {get} from "@vueuse/core";
@@ -106,6 +108,7 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import ProductionMaterialReceiptService from "@/application/service/ProductionMaterialReceiptService.ts";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
+import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 
 const receiptGrid = useDataGrid<ProductionMaterialReceiptDto>();
 const receiptGridParams = useDataGridParams<ProductionMaterialReceiptQuery>({})
@@ -127,6 +130,17 @@ const queryReceipt = async (reset: boolean = false) => {
 
 const canDelete = (receipt: ProductionMaterialReceiptDto) => {
   return !!receipt?.id && ProductionMaterialReceiptService.canDelete(receipt);
+};
+
+const handleCopyReceipt = (receipt: ProductionMaterialReceiptDto) => {
+  receiptCreator.edit({
+    factoryId: receipt.factoryId,
+    supplierId: receipt.supplierId,
+    materialCategory: receipt.materialCategory,
+    receiveDate: receipt.receiveDate,
+    receiver: receipt.receiver,
+    remark: receipt.remark
+  });
 };
 
 const handleDeleteReceipt = async (receipt: ProductionMaterialReceiptDto) => {

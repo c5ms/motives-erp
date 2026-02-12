@@ -16,6 +16,7 @@
 
     <template #title>
       <app-icon :icon="List"/>
+      <span>核料单</span>
     </template>
 
     <template #buttons>
@@ -25,7 +26,7 @@
 
     <template #data>
       <el-table :data="orderGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-        <el-table-column label="和料单号" prop="no" min-width="130" :formatter="appGridFormatter.link(handleOpenOrder)"/>
+        <el-table-column label="核料单号" prop="no" min-width="130" :formatter="appGridFormatter.link(handleOpenOrder)"/>
         <el-table-column label="加工厂" prop="factory.shortName" width="120"/>
         <el-table-column label="客户" prop="customer.shortName" width="120"/>
         <el-table-column label="订单编号" prop="bulkOrder.no" v-slot="{row}" width="130">

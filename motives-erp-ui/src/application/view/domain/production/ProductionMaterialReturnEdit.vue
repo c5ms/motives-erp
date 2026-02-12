@@ -1,7 +1,7 @@
 <template>
   <app-page :is-loading="orderDetail.isLoading" use-scroll>
     <div v-if="orderDetail.isReady" class="space-y-1">
-      <app-panel :icon="ChartStock" :is-loading="orderDetail.isLoading" title="和料单信息">
+      <app-panel :icon="ChartStock" :is-loading="orderDetail.isLoading" title="核料单信息">
         <template #title>
           <span v-if="orderDetail.data!.no" class="ml-2">{{ orderDetail.data!.no }}</span>
           <app-dict-render :dictionary="SysDictionary.ProductionMaterialReturnStatus" :value="orderDetail.data!.status" class="ml-2"/>
@@ -25,8 +25,8 @@
         </div>
       </app-panel>
 
-      <app-panel :icon="List" title="和料明细">
-        <el-table :data="orderDetail.data!.items || []" border empty-text="暂无和料明细" row-key="id" show-overflow-tooltip>
+      <app-panel :icon="List" title="核料明细">
+        <el-table :data="orderDetail.data!.items || []" border empty-text="暂无核料明细" row-key="id" show-overflow-tooltip>
           <el-table-column label="物料" min-width="200" v-slot="{row}">
             <span>{{ row.material?.name || row.material?.internalArticle || '-' }}</span>
           </el-table-column>
@@ -97,7 +97,7 @@ const loadOrder = async () => {
 const handleSaveItems = async () => {
   const items = orderDetail.data?.items;
   if (!items?.length) {
-    Notifier.messageWarning('暂无和料明细');
+    Notifier.messageWarning('暂无核料明细');
     return;
   }
   const payload = items.map(i => ({
@@ -118,12 +118,12 @@ const handleSaveItems = async () => {
 };
 
 const handleSubmit = async () => {
-  await Notifier.messageConfirm('确认提交和料单吗？提交后将按实际余量计算消耗并扣减库存。');
+  await Notifier.messageConfirm('确认提交核料单吗？提交后将按实际余量计算消耗并扣减库存。');
   try {
     orderDetail.startWriting();
     const saved = await productionMaterialReturnApi.submit(props.id);
     orderDetail.merge(saved);
-    Notifier.messageSuccess('和料单已提交');
+    Notifier.messageSuccess('核料单已提交');
     emits('saved');
   } finally {
     orderDetail.finishWriting();
@@ -131,11 +131,11 @@ const handleSubmit = async () => {
 };
 
 const handleDelete = async () => {
-  await Notifier.messageConfirm('确认删除该和料单吗？删除后将恢复排产的和料状态。');
+  await Notifier.messageConfirm('确认删除该核料单吗？删除后将恢复排产的核料状态。');
   try {
     orderDetail.startWriting();
     await productionMaterialReturnApi.delete(props.id);
-    Notifier.messageSuccess('和料单已删除');
+    Notifier.messageSuccess('核料单已删除');
     emits('deleted');
   } finally {
     orderDetail.finishWriting();

@@ -132,6 +132,7 @@ public class InventoryManager {
             ctxLog.setProductionMaterialReceiptItemId(item.getId());
             ctxLog.setMaterialPurchaseId(item.getPurchaseId());
 
+
             if (sameUnique.isPresent()) {
                 recordInventoryLog(sameUnique.get(), InventoryLogWay.IN, InventoryLogOperation.FACTORY_MATERIAL_RECEIPT, receiveQty, ctxLog);
             } else {
@@ -140,9 +141,11 @@ public class InventoryManager {
                 var unit = InventoryUnit.material(item.getMaterial(), unitPrice);
                 var location = InventoryLocation.factory(productionMaterialReceipt.getFactory());
                 var inventory = Inventory.create(ctx, unit, location);
+                inventoryRepository.save(inventory);
                 recordInventoryLog(inventory, InventoryLogWay.IN, InventoryLogOperation.FACTORY_MATERIAL_RECEIPT, receiveQty, ctxLog);
             }
         }
+
     }
 
     /**
@@ -155,7 +158,7 @@ public class InventoryManager {
         var logs = inventoryLogRepository.findByWayAndOperationAndProductionMaterialReceiptId(
                 InventoryLogWay.IN, InventoryLogOperation.FACTORY_MATERIAL_RECEIPT, productionMaterialReceipt.getId());
 
-            AssertionUtils.must(CollectionUtils.isEmpty(logs), "未查询到对应的收料记录，不能取消收料");
+            AssertionUtils.mustNot(CollectionUtils.isEmpty(logs), "未查询到对应的收料记录，不能取消收料");
 
         for (InventoryLog log : logs) {
             var inventory = inventoryRepository.require(log.getInventory().getId());
@@ -235,6 +238,10 @@ public class InventoryManager {
 
             recordInventoryLog(inventory, InventoryLogWay.IN, InventoryLogOperation.IN_PURCHASE_TRANSFER, quantity,null);
         }
+    }
+
+    public void confirmProductionMaterialReturn(ProductionMaterialReturn returnDoc) {
+        // todo 根据核料单扣减库存
     }
 }
 

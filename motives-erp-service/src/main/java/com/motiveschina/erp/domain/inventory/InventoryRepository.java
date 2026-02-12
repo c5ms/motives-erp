@@ -18,9 +18,6 @@ public interface InventoryRepository extends DomainRepository<Inventory, Long> {
                                      @Param("factoryId") Long factoryId,
                                      @Param("status") InventoryStatus status);
 
-    @Query("SELECT i FROM Inventory i WHERE i.ctx.source = :source AND i.ctx.type = :type AND i.ctx.productionMaterialReceiptId = :receiptId")
-    List<Inventory> findByProductionMaterialReceiptInventory(@Param("source") InventorySource source, @Param("type") InventoryType type, @Param("receiptId") Long receiptId);
-
     @Query("SELECT i FROM Inventory i WHERE i.ctx.materialPurchaseId = :purchaseId AND i.ctx.source = :source AND i.ctx.type = :type")
     List<Inventory> findByPurchaseIdAndSourceAndType(@Param("purchaseId") Long purchaseId, @Param("source") InventorySource source, @Param("type") InventoryType type);
 }

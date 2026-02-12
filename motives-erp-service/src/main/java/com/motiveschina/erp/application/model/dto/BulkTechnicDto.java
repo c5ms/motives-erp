@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.domain.production.technic.TechnicManualStatus;
+import com.motiveschina.erp.domain.bulk.technic.BulkTechnicStatus;
 import com.motiveschina.erp.domain.shared.no.No;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -19,8 +19,8 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "工艺书")
-public class TechnicManualDto {
+@Schema(description = "大货工艺书")
+public class BulkTechnicDto {
 
     @Schema(description = "ID")
     private Long id;
@@ -55,7 +55,7 @@ public class TechnicManualDto {
 
     @Schema(description = "状态")
     @Builder.Default
-    private TechnicManualStatus status = TechnicManualStatus.DRAFT;
+    private BulkTechnicStatus status = BulkTechnicStatus.DRAFT;
 
     @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime createAt;

@@ -5,7 +5,7 @@
       （<span>{{ boundOrders.length }}个</span>）
     </template>
     <template #buttons>
-      <el-button :disabled="TechnicManualService.canEdit(props.technicManual) === false" :icon="Plus" type="primary" @click="showOrderSelector = true">添加订单</el-button>
+      <el-button :disabled="BulkTechnicService.canEdit(props.bulkTechnic) === false" :icon="Plus" type="primary" @click="showOrderSelector = true">添加订单</el-button>
       <el-button :icon="Refresh" type="primary" @click="loadOrders()">刷新</el-button>
     </template>
 
@@ -28,7 +28,7 @@
       <el-table-column label="备注" min-width="200" prop="remark"/>
       <el-table-column align="center" fixed="right" label="操作" width="100">
         <template #default="{row}">
-          <el-button :disabled="TechnicManualService.canEdit(props.technicManual) === false" :icon="Delete" type="danger" @click="handleUnbindOrder(row)">移除</el-button>
+          <el-button :disabled="BulkTechnicService.canEdit(props.bulkTechnic) === false" :icon="Delete" type="danger" @click="handleUnbindOrder(row)">移除</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -80,7 +80,7 @@ import {Delete, List, Plus, Refresh} from "@icon-park/vue-next";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type BulkOrderDto from "@/application/model/dto/BulkOrderDto.ts";
-import type TechnicManualDto from "@/application/model/dto/TechnicManualDto.ts";
+import type BulkTechnicDto from "@/application/model/dto/BulkTechnicDto.ts";
 import technicManualApi from "@/application/api/technicManualApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {SystemFormats} from "@/application/common/const.ts";
@@ -90,11 +90,11 @@ import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import type {TableInstance} from 'element-plus';
 import {get} from "@vueuse/core";
-import TechnicManualService from "@/application/service/TechnicManualService.ts";
+import BulkTechnicService from "@/application/service/BulkTechnicService.ts";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 
 const props = defineProps<{
-  technicManual: TechnicManualDto
+  bulkTechnic: BulkTechnicDto
 }>()
 
 const emits = defineEmits(['orders-changed'])
@@ -108,7 +108,7 @@ const boundOrders = ref<BulkOrderDto[]>([])
 const loadOrders = async () => {
   try {
     loading.startLoading()
-    boundOrders.value = await technicManualApi.listBoundOrders(props.technicManual.id!)
+    boundOrders.value = await technicManualApi.listBoundOrders(props.bulkTechnic.id!)
   } finally {
     loading.finishLoading()
   }
@@ -117,7 +117,7 @@ const loadOrders = async () => {
 const loadUnboundOrdersForSelector = async () => {
   try {
     orderGrid.startLoading()
-    const rows = await technicManualApi.listAvailableOrders(props.technicManual.id!)
+    const rows = await technicManualApi.listAvailableOrders(props.bulkTechnic.id!)
     orderGrid.updateRows(rows)
   } catch (error) {
     console.error('加载订单失败:', error)
@@ -138,7 +138,7 @@ const handleConfirmSelect = async () => {
   }
 
   try {
-    await technicManualApi.addOrders(props.technicManual.id!, selectedOrders.map(order => order.id!))
+    await technicManualApi.addOrders(props.bulkTechnic.id!, selectedOrders.map(order => order.id!))
     Notifier.messageSuccess('绑定成功')
     showOrderSelector.value = false
     await loadOrders()
@@ -159,7 +159,7 @@ watch(showOrderSelector, (newVal) => {
 
 const handleUnbindOrder = async (order: BulkOrderDto) => {
   await Notifier.messageConfirm(`确定要移除订单 ${order.no} 的绑定关系吗？`)
-  await technicManualApi.removeOrders(props.technicManual.id!, [order.id!])
+  await technicManualApi.removeOrders(props.bulkTechnic.id!, [order.id!])
   Notifier.messageSuccess('移除成功')
   await loadOrders()
   emits('orders-changed')

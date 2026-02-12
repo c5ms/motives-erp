@@ -22,12 +22,12 @@ const productionMaterialReceiptApi = {
     return http.post(`productionMaterialReceipt.delete?id=${id}`)
   },
 
-  queryAvailableSchedules(receiptId: number) {
-    return http.get<MaterialPurchaseDto[]>(`productionMaterialReceipt.queryAvailableSchedules?receiptId=${receiptId}`)
+  listAvailablePurchase(receiptId: number) {
+    return http.get<MaterialPurchaseDto[]>(`productionMaterialReceipt.listAvailablePurchase?receiptId=${receiptId}`)
   },
 
-  addItemsFromSchedules(receiptId: number, scheduleIds: number[]) {
-    return http.post<ProductionMaterialReceiptDto>(`productionMaterialReceipt.addItemsFromSchedules?receiptId=${receiptId}`, scheduleIds)
+  addItemsFromPurchases(receiptId: number, purchaseIds: number[]) {
+    return http.post<ProductionMaterialReceiptDto>(`productionMaterialReceipt.addItemsFromPurchases?receiptId=${receiptId}`, purchaseIds)
   },
 
   removeItem(receiptId: number, itemId: number) {

@@ -4,11 +4,11 @@ import com.motiveschina.erp.application.model.dto.ProductionMaterialReceiptDto;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialReceiptItemDto;
 import com.motiveschina.erp.application.model.query.ProductionMaterialReceiptQuery;
 import com.motiveschina.erp.application.service.manager.InventoryManager;
+import com.motiveschina.erp.application.service.manager.MaterialManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
-import com.motiveschina.erp.domain.inventory.InventoryRepository;
+import com.motiveschina.erp.domain.common.partner.SupplierRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseFilter;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseStatus;
 import com.motiveschina.erp.domain.production.material.*;
@@ -30,12 +30,13 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class ProductionMaterialReceiptService {
 
-    private final ProductionMaterialReceiptRepository productionMaterialReceiptRepository;
     private final FactoryRepository factoryRepository;
+    private final SupplierRepository supplierRepository;
     private final MaterialPurchaseRepository materialPurchaseRepository;
-    private final ProductionMaterialReceiptItemRepository productionMaterialReceiptItemRepository;
+    private final ProductionMaterialReceiptRepository productionMaterialReceiptRepository;
+
     private final InventoryManager inventoryManager;
-    private final InventoryRepository inventoryRepository;
+    private final MaterialManager materialManager;
 
     @Transactional(readOnly = true)
     public Page<ProductionMaterialReceipt> query(ProductionMaterialReceiptQuery query, Pageable pageable) {
@@ -59,6 +60,12 @@ public class ProductionMaterialReceiptService {
                 if (dto.getFactoryId() != null) {
                     newReceipt.setFactory(factoryRepository.require(dto.getFactoryId()));
                 }
+                if (dto.getSupplierId() != null) {
+                    newReceipt.setSupplier(supplierRepository.require(dto.getSupplierId()));
+                }
+                if (dto.getMaterialCategory() != null) {
+                    newReceipt.setMaterialCategory(dto.getMaterialCategory());
+                }
                 return newReceipt;
             });
 
@@ -66,8 +73,12 @@ public class ProductionMaterialReceiptService {
             receipt.setFactory(factoryRepository.require(dto.getFactoryId()));
         }
 
-        if (dto.getReceiveAddress() != null) {
-            receipt.setReceiveAddress(dto.getReceiveAddress());
+        if (dto.getSupplierId() != null) {
+            receipt.setSupplier(supplierRepository.require(dto.getSupplierId()));
+        }
+
+        if (dto.getMaterialCategory() != null) {
+            receipt.setMaterialCategory(dto.getMaterialCategory());
         }
 
         if (dto.getReceiver() != null) {
@@ -93,61 +104,43 @@ public class ProductionMaterialReceiptService {
         var receipt = productionMaterialReceiptRepository.require(id);
         receipt.submit();
         inventoryManager.confirmProductionMaterialReceipt(receipt);
-        updateScheduleReceivedQty(receipt);
+        materialManager.receive(receipt);
         return productionMaterialReceiptRepository.save(receipt);
-    }
-
-    private void updateScheduleReceivedQty(ProductionMaterialReceipt receipt) {
-        if (CollectionUtils.isEmpty(receipt.getItems())) {
-            return;
-        }
-        var scheduleIds = receipt.getItems().stream()
-            .map(ProductionMaterialReceiptItem::getPurchaseId)
-            .distinct()
-            .toList();
-        var schedules = materialPurchaseRepository.findAllById(scheduleIds);
-        for (var schedule : schedules) {
-            var effectiveItems = productionMaterialReceiptItemRepository.findEffectiveByPurchaseId(schedule.getId());
-            var totalReceivedQty = effectiveItems.stream()
-                .map(ProductionMaterialReceiptItem::getReceiveQty)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-            schedule.updateReceivedQty(totalReceivedQty);
-            materialPurchaseRepository.save(schedule);
-        }
     }
 
     @Transactional(rollbackFor = Exception.class)
     public ProductionMaterialReceipt revoke(Long id) {
         var receipt = productionMaterialReceiptRepository.require(id);
         receipt.revoke();
-        var inventoryList = inventoryRepository.findByProductionMaterialReceiptInventory(com.motiveschina.erp.domain.inventory.InventorySource.PURCHASE, com.motiveschina.erp.domain.inventory.InventoryType.BULK_MATERIAL, receipt.getId());
-        inventoryList.forEach(inventory -> inventoryManager.cancelProductionMaterialReceipt(receipt));
-        updateScheduleReceivedQty(receipt);
-        return productionMaterialReceiptRepository.save(receipt);
+        productionMaterialReceiptRepository.save(receipt);
+
+        inventoryManager.cancelProductionMaterialReceipt(receipt);
+        materialManager.receive(receipt);
+
+        return receipt;
     }
 
     @Transactional(readOnly = true)
-    public List<MaterialPurchase> queryAvailableSchedules(Long receiptId) {
+    public List<MaterialPurchase> listAvailablePurchase(Long receiptId) {
         var receipt = productionMaterialReceiptRepository.require(receiptId);
-        if (receipt.getFactory() != null) {
-            return materialPurchaseRepository.findByReceiveFactoryIdAndStatus(receipt.getFactory().getId(), MaterialPurchaseStatus.CONTRACT_EFFECTIVE);
-        }
-        var filter = MaterialPurchaseFilter.builder().status(MaterialPurchaseStatus.CONTRACT_EFFECTIVE).build();
-        return materialPurchaseRepository.query(filter, org.springframework.data.domain.Pageable.unpaged()).getContent();
+        var receiveFactoryId = receipt.getFactory() != null ? receipt.getFactory().getId() : null;
+        var supplierId = receipt.getSupplier() != null ? receipt.getSupplier().getId() : null;
+        var materialCategory = receipt.getMaterialCategory();
+        return materialPurchaseRepository.findAvailableForReceipt(receiveFactoryId, supplierId, materialCategory, MaterialPurchaseStatus.CONTRACT_EFFECTIVE);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionMaterialReceipt addItemsFromSchedules(Long receiptId, List<Long> scheduleIds) {
+    public ProductionMaterialReceipt addItemsFromPurchases(Long receiptId, List<Long> purchaseIds) {
         var receipt = productionMaterialReceiptRepository.require(receiptId);
-        var existedScheduleIds = CollectionUtils.emptyIfNull(receipt.getItems()).stream()
+        var existedPurchaseIds = CollectionUtils.emptyIfNull(receipt.getItems()).stream()
             .map(ProductionMaterialReceiptItem::getPurchaseId)
             .filter(Objects::nonNull)
             .toList();
-        var schedules = materialPurchaseRepository.findAllById(scheduleIds);
-        receipt.addItems(schedules);
+        var purchases = materialPurchaseRepository.findAllById(purchaseIds);
+        receipt.addItems(purchases);
 
-        for (var s : schedules) {
-            if (s == null || s.getId() == null || existedScheduleIds.contains(s.getId())) {
+        for (var s : purchases) {
+            if (s == null || s.getId() == null || existedPurchaseIds.contains(s.getId())) {
                 continue;
             }
             var scheduleQty = s.getScheduleQty() != null ? s.getScheduleQty() : BigDecimal.ZERO;
@@ -170,6 +163,7 @@ public class ProductionMaterialReceiptService {
         receipt.removeItem(itemId);
         return productionMaterialReceiptRepository.save(receipt);
     }
+
 
     @Transactional(rollbackFor = Exception.class)
     public ProductionMaterialReceipt updateItems(Long receiptId, List<ProductionMaterialReceiptItemDto> itemDtos) {
