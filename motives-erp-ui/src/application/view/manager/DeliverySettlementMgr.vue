@@ -3,9 +3,6 @@
     <app-grid-view :grid="deliverySettlementGrid" pagination query-form-label-width="5em" show-query-form @query="queryDeliverySettlement">
 
       <template #form>
-        <app-grid-param label="出运单号">
-          <el-input v-model="deliverySettlementGridParams.query.deliveryNo" clearable placeholder="请输入出运单号"/>
-        </app-grid-param>
         <app-grid-param label="状态">
           <app-dict-select v-model="deliverySettlementGridParams.query.status" :dictionary="SysDictionary.SettlementRequestStatus" clearable placeholder="全部"/>
         </app-grid-param>
@@ -33,16 +30,6 @@
           <el-table-column label="客户" width="140">
             <template #default="{row}">
               {{ row.customer?.shortName || row.customer?.name || '-' }}
-            </template>
-          </el-table-column>
-          <el-table-column label="发票号" width="200">
-            <template #default="{row}">
-              {{ row.invoiceNos && row.invoiceNos.length > 0 ? row.invoiceNos.join('/') : '-' }}
-            </template>
-          </el-table-column>
-          <el-table-column label="目的港" width="140">
-            <template #default="{row}">
-              {{ row.destinationPort || '-' }}
             </template>
           </el-table-column>
           <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.SettlementRequestStatus)"/>
@@ -100,6 +87,7 @@ import Notifier from "@/framework/util/Notifier.ts";
 import SettlementRequestStatus from "@/application/model/enums/SettlementRequestStatus.ts";
 import DeliverySettlementEdit from "@/application/view/domain/settlement/DeliverySettlementEdit.vue";
 import DeliverySettlementItemList from "@/application/view/domain/settlement/DeliverySettlementItemList.vue";
+import SettlementRequestBizType from "@/application/model/enums/SettlementRequestBizType.ts";
 
 const deliverySettlementGrid = useDataGrid<DeliverySettlementDto>();
 const deliverySettlementGridParams = useDataGridParams<DeliverySettlementQuery>({});
@@ -113,7 +101,7 @@ const queryDeliverySettlement = async (reset: boolean = false) => {
     deliverySettlementGrid.startLoading();
     const queryParams = {
       ...deliverySettlementGridParams.query,
-      type: ['SHIPPING_SETTLEMENT']
+      type: [SettlementRequestBizType.DELIVERY_SETTLEMENT.name]
     };
     const result = await deliverySettlementApi.query(queryParams, deliverySettlementGrid.pagination);
     deliverySettlementGrid.updatePage(result);

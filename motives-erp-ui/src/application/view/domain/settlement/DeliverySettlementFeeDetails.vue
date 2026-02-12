@@ -57,12 +57,6 @@ const loadItems = async () => {
     items.value = [];
     return;
   }
-  try {
-    items.value = await deliverySettlementApi.feeDetails(props.settlementOrderId);
-  } catch (error) {
-    console.error('加载扣补款明细失败:', error);
-    items.value = [];
-  }
 };
 
 const loadBulkOrders = async () => {

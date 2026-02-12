@@ -31,6 +31,9 @@ public class DeliverySettlementItemDto {
     @Schema(description = "已结算数量")
     private BigDecimal settledQuantity;
 
+    @Schema(description = "已结算金额")
+    private BigDecimal settledAmount;
+
     @Schema(description = "出运数量")
     private BigDecimal quantity;
 
@@ -51,4 +54,13 @@ public class DeliverySettlementItemDto {
 
     @Schema(description = "结算单明细备注")
     private String adjustedRemark;
+
+    @Schema(description = "费用类型")
+    private String feeType;
+
+    @Schema(description = "预计金额")
+    private BigDecimal expectedAmount;
+
+    @Schema(description = "费用备注")
+    private String feeRemark;
 }

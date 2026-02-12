@@ -14,9 +14,6 @@ public class DeliverySettlementQuery {
     @Schema(description = "出运单ID")
     private Long deliveryId;
 
-    @Schema(description = "出运单号")
-    private String deliveryNo;
-
     @Schema(description = "结算业务类型")
     private List<SettlementRequestBizType> type;
 

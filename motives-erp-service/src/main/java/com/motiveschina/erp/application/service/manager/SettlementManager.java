@@ -3,6 +3,8 @@ package com.motiveschina.erp.application.service.manager;
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.common.material.MaterialCategory;
+import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
+import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFee;
 import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractEntry;
@@ -54,17 +56,17 @@ public class SettlementManager {
         settlementRequestRepository.save(settlement);
     }
 
-    public void generateDeliverySettlement(ProductionContract contract) {
-        AssertionUtils.must(contract != null && contract.getId() != null, SettlementRequest.SETTLEMENT_ERROR);
+    public void generateDeliverySettlement(DeliveryBooking booking) {
+        AssertionUtils.must(booking != null && booking.getId() != null, SettlementRequest.SETTLEMENT_ERROR);
         //判断是否已经生成过结算需求
         var existed = settlementRequestRepository.queryOne(SettlementRequestFilter.builder()
-            .deliveryId(contract.getId())
+            .deliveryId(booking.getId())
             .build());
         //如果已经生成,幂等跳出
         if (existed.isPresent()) {
             return;
         }
-        var settlement = buildDeliverySettlement(contract);
+        var settlement = buildDeliverySettlement(booking);
         settlementRequestRepository.save(settlement);
     }
 
@@ -170,17 +172,16 @@ public class SettlementManager {
         return settlement;
     }
 
-    private SettlementRequest buildDeliverySettlement(ProductionContract contract) {
+    private SettlementRequest buildDeliverySettlement(DeliveryBooking booking) {
         //结算需求类型匹配
         var type = SettlementRequestBizType.DELIVERY_SETTLEMENT;
         var settlement = new SettlementRequest();
-        settlement.setCustomer(contract.getCustomer());
-        settlement.setDeliveryId(contract.getId());
-        settlement.setProductionContractNo(contract.getNo().toString());
+        settlement.setCustomer(booking.getCustomer());
+        settlement.setDeliveryId(booking.getId());
+        settlement.setProductionContractNo(booking.getNo().toString());
         var fee = settlement.getFee();
-        fee.setContractAmount(contract.getAmount().getTotalAmountWithTax());
-        BigDecimal otherFee = contract.getExtraAmount();
-        fee.setOtherAmount(otherFee);
+        fee.setContractAmount(booking.getTotalAmount());
+        fee.setOtherAmount(BigDecimal.ZERO);
         fee.setTotalAmount(fee.getContractAmount());
         fee.setSettlementAmount(BigDecimal.ZERO);
         fee.setDeductionAmount(BigDecimal.ZERO);
@@ -193,12 +194,12 @@ public class SettlementManager {
         }
         settlement.setOtherFeeSettled(Boolean.FALSE);
         settlement.setType(type);
-        settlement.setCurrency(contract.getPaymentCurrency());
-        settlement.setPaymentMethod(contract.getPaymentMethod());
+//        settlement.setCurrency(booking.getPaymentCurrency());
+//        settlement.setPaymentMethod(booking.getPaymentMethod());
         settlement.setStatus(SettlementRequestStatus.PENDING);
-        if (CollectionUtils.isNotEmpty(contract.getItems())) {
+        if (CollectionUtils.isNotEmpty(booking.getFees())) {
             List<SettlementRequestItem> allSettlementItems = Lists.newArrayList();
-            contract.getItems().forEach(item -> {
+            booking.getFees().forEach(item -> {
                 allSettlementItems.add(buildDeliverySettlementItem(settlement, item));
             });
             settlement.setItems(allSettlementItems);
@@ -224,11 +225,10 @@ public class SettlementManager {
         return settlementItem;
     }
 
-    private SettlementRequestItem buildDeliverySettlementItem(SettlementRequest settlement, ProductionContractItem item) {
+    private SettlementRequestItem buildDeliverySettlementItem(SettlementRequest settlement, DeliveryBookingFee item) {
         SettlementRequestItem settlementItem = new SettlementRequestItem();
-        settlementItem.setBulkOrderId(item.getBulkOrderId());
         settlementItem.setSettlementRequest(settlement);
-        settlementItem.setProductionItemId(item.getId());
+        settlementItem.setDeliveryItemId(item.getId());
         settlementItem.setSettledQuantity(BigDecimal.ZERO);
         return settlementItem;
     }

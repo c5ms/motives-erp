@@ -5,10 +5,9 @@ import type DeliverySettlementDto from "@/application/model/dto/DeliverySettleme
 import type DeliverySettlementItemDto from "@/application/model/dto/DeliverySettlementItemDto";
 import type SettlementRequestOrderDto from "@/application/model/dto/SettlementRequestOrderDto";
 import type SettlementRequestOrderItemsCommand from "@/application/model/command/SettlementRequestOrderItemsCommand";
-import type SettlementRequestOrderFeeDetailDto from "@/application/model/dto/SettlementRequestOrderFeeDetailDto";
-import type SettlementRequestOrderFeeDetailsCommand from "@/application/model/command/SettlementRequestOrderFeeDetailsCommand";
 import type BulkOrderVo from "@/application/model/vo/BulkOrderVo.ts";
 import type ProductionSettlementOtherFeeDto from "@/application/model/dto/ProductionSettlementOtherFeeDto";
+import type BulkShipmentDto from "@/application/model/dto/BulkShipmentDto";
 
 const deliverySettlementApi = {
   query(params: DeliverySettlementQuery, page: PageQuery) {
@@ -25,6 +24,10 @@ const deliverySettlementApi = {
       params.settlementOrderId = settlementOrderId;
     }
     return http.get<DeliverySettlementItemDto[]>("deliverySettlement.items", params);
+  },
+
+  shipments(settlementId: number) {
+    return http.get<BulkShipmentDto[]>("deliverySettlement.shipments", {settlementId});
   },
 
   createOrder(command: {settlementId: number; amount?: number | null; currency?: string; paymentMethod?: string; remark?: string | null}) {
@@ -55,24 +58,8 @@ const deliverySettlementApi = {
     return http.post<void>("deliverySettlement.updateOtherFeeSettled", command);
   },
 
-  feeDetails(settlementOrderId: number) {
-    return http.get<SettlementRequestOrderFeeDetailDto[]>("deliverySettlement.feeDetails", {settlementOrderId});
-  },
-
-  saveOrderFeeDetails(command: SettlementRequestOrderFeeDetailsCommand) {
-    return http.post<void>("deliverySettlement.saveOrderFeeDetails", command);
-  },
-
-  deleteOrderFeeDetails(settlementId: number, settlementOrderId: number, detailIds: number[]) {
-    return http.post<void>(`deliverySettlement.deleteOrderFeeDetails?settlementId=${settlementId}&settlementOrderId=${settlementOrderId}`, detailIds);
-  },
-
   bulkOrders(settlementId: number) {
     return http.get<BulkOrderVo[]>("deliverySettlement.bulkOrders", {settlementId});
-  },
-
-  otherFees(settlementId: number) {
-    return http.get<ProductionSettlementOtherFeeDto[]>("deliverySettlement.otherFees", {settlementId});
   }
 };
 
