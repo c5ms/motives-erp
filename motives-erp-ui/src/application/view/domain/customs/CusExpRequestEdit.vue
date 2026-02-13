@@ -4,14 +4,17 @@
       <app-panel :icon="FileText" :is-loading="detail.isLoading" title="出口报关申请信息">
         <template #title>
           <span v-if="detail.data?.no" class="ml-2">{{ detail.data.no }}</span>
+          <app-dict-render v-if="detail.data?.status" :dictionary="SysDictionary.CusExpRequestStatus" :value="detail.data.status" class="ml-2"/>
         </template>
         <template #buttons>
           <el-button-group>
             <el-button :icon="Back" type="primary" @click="handleBack">返回</el-button>
             <el-button :disabled="!detail.isEditing" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSave">保存</el-button>
-            <el-button :disabled="detail.isEditing" :icon="Edit" :loading="detail.isWriting" type="primary" @click="detail.startEdit()">编辑</el-button>
+            <el-button :disabled="detail.isEditing || !canEdit" :icon="Edit" :loading="detail.isWriting" type="primary" @click="detail.startEdit()">编辑</el-button>
             <el-button :disabled="!detail.isEditing" :icon="Back" :loading="detail.isWriting" type="primary" @click="handleCancelEdit">取消</el-button>
-            <el-button :disabled="detail.isEditing" :icon="Delete" :loading="isDeleting" type="danger" @click="handleDelete">删除</el-button>
+            <el-button :disabled="detail.isEditing || !canSubmit" :icon="Upload" :loading="isSubmitting" type="primary" @click="handleSubmit">提交</el-button>
+            <el-button :disabled="detail.isEditing || !canRevoke" :icon="Undo" :loading="isRevoking" @click="handleRevoke">撤销</el-button>
+            <el-button :disabled="!canDelete" :icon="Delete" :loading="isDeleting" type="danger" @click="handleDelete">删除</el-button>
           </el-button-group>
         </template>
         <div class="px-2 py-2">
@@ -31,7 +34,7 @@
         </div>
       </app-panel>
 
-      <cus-exp-request-bulks v-if="detail.data?.id" :request-id="detail.data.id" :can-edit="!detail.isEditing" @updated="(dto) => detail.merge(dto)"/>
+      <cus-exp-request-bulks v-if="detail.data?.id" :request-id="detail.data.id" :can-edit="canEdit" @updated="(dto) => detail.merge(dto)"/>
 
       <app-panel :icon="List" title="货物明细">
         <template #buttons>
@@ -172,16 +175,19 @@
 
 <script lang="ts" setup>
 import {computed, onMounted, ref, useTemplateRef} from "vue";
-import {Back, Check, Delete, Edit, FileText, List} from "@icon-park/vue-next";
+import {Back, Check, Delete, Edit, FileText, List, Undo, Upload} from "@icon-park/vue-next";
 import {get} from "@vueuse/core";
 import type {FormInstance} from "element-plus";
 import AppPage from "@/framework/component/AppPage.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
 import cusExpRequestApi from "@/application/api/cusExpRequestApi.ts";
 import type CusExpRequestDto from "@/application/model/dto/CusExpRequestDto.ts";
 import type CusExpRequestGoodDto from "@/application/model/dto/CusExpRequestGoodDto.ts";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import notifier from "@/framework/util/Notifier.ts";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import CusExpRequestService from "@/application/service/CusExpRequestService.ts";
 import CusExpRequestBulks from "@/application/view/domain/customs/CusExpRequestBulks.vue";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 
@@ -191,9 +197,16 @@ const emits = defineEmits<{ (e: "deleted"): void; (e: "back"): void }>();
 const detail = useDataDetail<CusExpRequestDto>();
 const formRef = useTemplateRef<FormInstance>("formRef");
 const isDeleting = ref(false);
+const isSubmitting = ref(false);
+const isRevoking = ref(false);
 const goodsEditing = ref(false);
 const goodsSaving = ref(false);
 const goodsSnapshot = ref<CusExpRequestGoodDto[]>([]);
+
+const canEdit = computed(() => CusExpRequestService.canEdit(detail.data));
+const canDelete = computed(() => CusExpRequestService.canDelete(detail.data));
+const canSubmit = computed(() => CusExpRequestService.canSubmit(detail.data));
+const canRevoke = computed(() => CusExpRequestService.canRevoke(detail.data));
 
 const goodsList = computed(() => {
   const g = detail.data?.goods;
@@ -273,8 +286,38 @@ function handleBack() {
   emits("back");
 }
 
+async function handleSubmit() {
+  if (!props.id || !CusExpRequestService.canSubmit(detail.data)) return;
+  try {
+    await notifier.messageConfirm("确认提交该报关委托？提交后将变为生效状态。");
+    isSubmitting.value = true;
+    const saved = await cusExpRequestApi.submit(props.id);
+    detail.merge(saved);
+    notifier.messageSuccess("已提交");
+  } catch (e) {
+    notifier.messageError((e as Error)?.message ?? "提交失败");
+  } finally {
+    isSubmitting.value = false;
+  }
+}
+
+async function handleRevoke() {
+  if (!props.id || !CusExpRequestService.canRevoke(detail.data)) return;
+  try {
+    await notifier.messageConfirm("确认撤销该报关委托？撤销后变为草稿可继续编辑。");
+    isRevoking.value = true;
+    const saved = await cusExpRequestApi.revoke(props.id);
+    detail.merge(saved);
+    notifier.messageSuccess("已撤销");
+  } catch (e) {
+    notifier.messageError((e as Error)?.message ?? "撤销失败");
+  } finally {
+    isRevoking.value = false;
+  }
+}
+
 async function handleDelete() {
-  if (!props.id) return;
+  if (!props.id || !CusExpRequestService.canDelete(detail.data)) return;
   try {
     await notifier.messageConfirm("确认删除该出口报关申请？删除后不可恢复。");
     isDeleting.value = true;

@@ -42,6 +42,9 @@ public class CusExpRequestDto {
     @Schema(description = "报关单（草稿）ID")
     private Long cusExpDecId;
 
+    @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
+    private String status;
+
     @Schema(description = "货物明细")
     private List<CusExpRequestGoodDto> goods;
 

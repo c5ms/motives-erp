@@ -36,6 +36,14 @@ const cusExpRequestApi = {
   removeBulk(requestId: number, bulkShipmentId: number) {
     return http.post<CusExpRequestDto>(`cusExpRequest.removeBulk?requestId=${requestId}&bulkShipmentId=${bulkShipmentId}`);
   },
+
+  submit(requestId: number) {
+    return http.post<CusExpRequestDto>(`cusExpRequest.submit?requestId=${requestId}`);
+  },
+
+  revoke(requestId: number) {
+    return http.post<CusExpRequestDto>(`cusExpRequest.revoke?requestId=${requestId}`);
+  },
 };
 
 export default cusExpRequestApi;

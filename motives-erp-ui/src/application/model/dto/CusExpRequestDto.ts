@@ -10,6 +10,7 @@ export default interface CusExpRequestDto {
   companyProfileVo?: CompanyProfileVo;
   exchangeRate?: number;
   cusExpDecId?: number;
+  status?: string;
   goods?: CusExpRequestGoodDto[];
   createAt?: string;
   updateAt?: string;

@@ -1,7 +1,9 @@
 package com.motiveschina.erp.domain.customs.export;
 
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.common.company.CompanyProfile;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import com.motiveschina.erp.domain.shared.no.No;
 import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -10,8 +12,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
-
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -46,6 +46,10 @@ public class CusExpRequest extends AbstractDomainRoot {
     @Column(name = "cus_exp_dec_id")
     private Long cusExpDecId;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 20)
+    private CusExpRequestStatus status = CusExpRequestStatus.DRAFT;
+
     @OneToMany(mappedBy = "cusExpRequest", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CusExpRequestGood> goods = new ArrayList<>();
 
@@ -63,5 +67,21 @@ public class CusExpRequest extends AbstractDomainRoot {
             .sorted()
             .toList();
         this.invoiceNos = list != null ? new ArrayList<>(list) : new ArrayList<>();
+    }
+
+    public boolean canDelete() {
+        return this.status == CusExpRequestStatus.DRAFT;
+    }
+
+    /** 提交：草稿 -> 生效 */
+    public void submit() {
+        AssertionUtils.must(this.status == CusExpRequestStatus.DRAFT, "仅草稿可提交");
+        this.status = CusExpRequestStatus.EFFECTIVE;
+    }
+
+    /** 撤销：生效 -> 草稿 */
+    public void revoke() {
+        AssertionUtils.must(this.status == CusExpRequestStatus.EFFECTIVE, "仅生效可撤销");
+        this.status = CusExpRequestStatus.DRAFT;
     }
 }

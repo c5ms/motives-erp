@@ -61,6 +61,7 @@ public class CusExpRequestConverter {
             .companyProfileVo(companyProfileVo)
             .exchangeRate(request.getExchangeRate())
             .cusExpDecId(request.getCusExpDecId())
+            .status(request.getStatus() != null ? request.getStatus().name() : null)
             .goods(goods.stream().map(this::toGoodDto).collect(Collectors.toList()))
             .createAt(request.getCreateAt())
             .updateAt(request.getUpdateAt())

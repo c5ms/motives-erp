@@ -6,7 +6,6 @@
     </template>
     <template #buttons>
       <el-button v-if="canEdit" :icon="Plus" :loading="loading.isLoading" type="primary" @click="showBulkSelector = true">添加走货计划</el-button>
-      <el-button :icon="Refresh" :loading="loading.isLoading" @click="loadBulks">刷新</el-button>
     </template>
     <el-table :data="bulksList" border empty-text="暂无走货计划" row-key="id" show-overflow-tooltip>
       <el-table-column label="走货编号" prop="no" width="140"/>
@@ -43,7 +42,6 @@
     </el-table>
 
     <el-dialog v-model="showBulkSelector" title="选择走货计划" width="880px" :close-on-click-modal="false">
-      <p class="mb-3 text-gray-600">仅展示草稿且未加入任何报关委托的走货计划。</p>
       <el-button :icon="Refresh" :loading="availableLoading" class="mb-2" @click="loadAvailableBulks">刷新</el-button>
       <el-table ref="bulkShipmentTableRef" :data="availableBulks" border empty-text="暂无可添加的走货计划" row-key="id" show-overflow-tooltip @row-click="handleRowClick" @selection-change="(rows: BulkShipmentDto[]) => selectedBulks = rows">
         <el-table-column type="selection" width="55" align="center"/>

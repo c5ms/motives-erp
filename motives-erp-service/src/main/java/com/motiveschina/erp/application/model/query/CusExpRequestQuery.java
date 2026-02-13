@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.query;
 
+import com.motiveschina.erp.domain.customs.export.CusExpRequestStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -12,4 +13,7 @@ public class CusExpRequestQuery {
 
     @Schema(description = "公司抬头ID")
     private Long companyProfileId;
+
+    @Schema(description = "状态")
+    private CusExpRequestStatus status;
 }

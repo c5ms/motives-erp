@@ -15,6 +15,7 @@ public final class CusExpRequestFilter implements DomainFilter<CusExpRequest> {
 
     private String no;
     private Long companyProfileId;
+    private CusExpRequestStatus status;
 
     @Override
     public Specification<CusExpRequest> toSpec() {
@@ -23,6 +24,8 @@ public final class CusExpRequestFilter implements DomainFilter<CusExpRequest> {
                 (root, query, builder) -> builder.like(root.get(CusExpRequest.Fields.no).as(String.class), "%" + no + "%"))
             .and(Objects.nonNull(companyProfileId),
                 (root, query, builder) -> builder.equal(root.get(CusExpRequest.Fields.companyProfile).get("id"), companyProfileId))
+            .and(Objects.nonNull(status),
+                (root, query, builder) -> builder.equal(root.get(CusExpRequest.Fields.status), status))
             .getSpec();
     }
 }

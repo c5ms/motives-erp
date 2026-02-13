@@ -11,6 +11,9 @@
         <app-grid-param label="公司抬头">
           <company-profile-select v-model="requestGridParams.query.companyProfileId" clearable placeholder="全部"/>
         </app-grid-param>
+        <app-grid-param label="状态">
+          <app-dict-select v-model="requestGridParams.query.status" :dictionary="SysDictionary.CusExpRequestStatus" clearable placeholder="全部"/>
+        </app-grid-param>
       </template>
 
       <template #buttons>
@@ -21,6 +24,7 @@
       <template #data>
         <el-table :data="requestGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="申请编号" prop="no" width="130" :formatter="appGridFormatter.link(handleOpenDetail)"/>
+          <el-table-column label="状态" prop="status" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.CusExpRequestStatus)"/>
           <el-table-column label="公司抬头" prop="companyProfileVo.name" width="140"/>
           <el-table-column label="汇率" prop="exchangeRate" width="90" align="right" :formatter="appGridFormatter.number(4)"/>
           <el-table-column label="发票号" prop="invoiceNos" min-width="120" :formatter="appGridFormatter.array('/')"/>
@@ -63,6 +67,8 @@ import useDataEditor from "@/framework/util/useDataEditor.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
+import AppDictSelect from "@/framework/component/AppDictSelect.vue";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";

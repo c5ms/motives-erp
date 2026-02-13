@@ -87,4 +87,18 @@ public class CusExpRequestController {
         var request = cusExpRequestService.removeBulk(requestId, bulkShipmentId);
         return cusExpRequestConverter.toDto(request);
     }
+
+    @Operation(summary = "提交报关委托（草稿→生效）")
+    @PostMapping("cusExpRequest.submit")
+    public CusExpRequestDto submit(@Parameter(description = "报关委托ID") @RequestParam Long requestId) {
+        var request = cusExpRequestService.submit(requestId);
+        return cusExpRequestConverter.toDto(request);
+    }
+
+    @Operation(summary = "撤销报关委托（生效→草稿）")
+    @PostMapping("cusExpRequest.revoke")
+    public CusExpRequestDto revoke(@Parameter(description = "报关委托ID") @RequestParam Long requestId) {
+        var request = cusExpRequestService.revoke(requestId);
+        return cusExpRequestConverter.toDto(request);
+    }
 }

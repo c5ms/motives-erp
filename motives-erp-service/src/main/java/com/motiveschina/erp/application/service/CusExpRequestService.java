@@ -15,7 +15,9 @@ import com.motiveschina.erp.domain.customs.export.CusExpRequestFilter;
 import com.motiveschina.erp.domain.customs.export.CusExpRequestGood;
 import com.motiveschina.erp.domain.customs.export.CusExpRequestGoodRepository;
 import com.motiveschina.erp.domain.customs.export.CusExpRequestRepository;
+import com.motiveschina.erp.domain.customs.export.CusExpRequestStatus;
 import com.motiveschina.erp.domain.shared.no.NoType;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.data.domain.Page;
@@ -44,6 +46,7 @@ public class CusExpRequestService {
         var filter = CusExpRequestFilter.builder()
             .no(query.getNo())
             .companyProfileId(query.getCompanyProfileId())
+            .status(query.getStatus())
             .build();
         return cusExpRequestRepository.findAll(filter.toSpec(), pageable);
     }
@@ -53,6 +56,10 @@ public class CusExpRequestService {
         var request = Optional.ofNullable(dto.getId())
             .map(cusExpRequestRepository::require)
             .orElseGet(CusExpRequest::new);
+
+        if (!request.isNew()) {
+            AssertionUtils.must(request.getStatus() == CusExpRequestStatus.DRAFT, "仅草稿可保存修改");
+        }
 
         if (request.isNew()) {
             request.setNo(ServiceUtils.nextNo(NoType.CUSTOMS_EXPORT_REQUEST));
@@ -117,7 +124,22 @@ public class CusExpRequestService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var request = cusExpRequestRepository.require(id);
+        AssertionUtils.must(request.canDelete(), "仅草稿可删除");
         cusExpRequestRepository.delete(request);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public CusExpRequest submit(Long requestId) {
+        var request = cusExpRequestRepository.require(requestId);
+        request.submit();
+        return cusExpRequestRepository.save(request);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public CusExpRequest revoke(Long requestId) {
+        var request = cusExpRequestRepository.require(requestId);
+        request.revoke();
+        return cusExpRequestRepository.save(request);
     }
 
     @Transactional(rollbackFor = Exception.class)
