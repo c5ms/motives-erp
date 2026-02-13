@@ -31,14 +31,13 @@ public class InventoryManager {
 
     /**
      * 记录库存日志
-     *
      * @param inventory 库存实体
-     * @param way       出库入库方式
+     * @param way 出库入库方式
      * @param operation 操作类型
      * @param changeQty 变化数量（增加为正数，扣除为负数）
      */
-    private void recordInventoryLog(Inventory inventory, InventoryLogWay way, InventoryLogOperation operation, BigDecimal changeQty, InventoryLog tempLog) {
-        var log = InventoryLog.create(inventory, way, operation, changeQty, tempLog);
+    private void recordInventoryLog(Inventory inventory, InventoryLogWay way, InventoryLogOperation operation, BigDecimal changeQty, InventoryLog ctxLog) {
+        var log = InventoryLog.create(inventory, way, operation, changeQty,ctxLog);
         inventoryLogRepository.save(log);
         BigDecimal totalQty = inventoryLogRepository.sumChangeQtyByInventoryId(inventory.getId());
         inventory.calculateQuantity(totalQty);
@@ -58,7 +57,13 @@ public class InventoryManager {
             AssertionUtils.must(!inventory.isLocked(), Inventory.INVENTORY_LOCKED);
             AssertionUtils.must(inventory.getQuantity().getAvailableQty().compareTo(item.getActualConsumeQty()) >= 0, Inventory.INSUFFICIENT_AVAILABLE_QTY);
 
-            recordInventoryLog(inventory, InventoryLogWay.OUT, InventoryLogOperation.FACTORY_MATERIAL_REMAIN, item.getActualConsumeQty(), null);
+
+            InventoryLog ctxLog = new InventoryLog();
+            ctxLog.setProductionMaterialReturnId(materialReturn.getId());
+            ctxLog.setProductionMaterialReturnItemId(item.getId());
+            ctxLog.setProductionScheduleId(materialReturn.getProductionScheduleId());
+
+            recordInventoryLog(inventory, InventoryLogWay.OUT, InventoryLogOperation.FACTORY_MATERIAL_REMAIN, item.getActualConsumeQty().negate(),ctxLog);
         }
     }
 
@@ -70,8 +75,13 @@ public class InventoryManager {
             return;
         }
         for (var item : materialReturn.getItems()) {
+            var logs = inventoryLogRepository.findByWayAndOperationAndProductionMaterialReturnId(
+                InventoryLogWay.OUT, InventoryLogOperation.FACTORY_MATERIAL_REMAIN, materialReturn.getId());
+                inventoryLogRepository.deleteAll(logs);
+            BigDecimal totalQty = inventoryLogRepository.sumChangeQtyByInventoryId(item.getInventoryId());
             var inventory = inventoryRepository.require(item.getInventoryId());
-            recordInventoryLog(inventory, InventoryLogWay.IN, InventoryLogOperation.FACTORY_MATERIAL_REMAIN_CANCEL, item.getActualConsumeQty(), null);
+            inventory.calculateQuantity(totalQty);
+            inventoryRepository.save(inventory);
         }
     }
 
@@ -96,7 +106,7 @@ public class InventoryManager {
     }
 
     /**
-     * 确认工厂收料：按 purchaseId+materialId+supplier+factory 唯一键查询库存，有则更新（记 IN 日志并重算数量），无则创建新库存
+     * 确认工厂收料
      */
     public void confirmProductionMaterialReceipt(ProductionMaterialReceipt productionMaterialReceipt) {
         if (productionMaterialReceipt == null || CollectionUtils.isEmpty(productionMaterialReceipt.getItems())) {
@@ -172,8 +182,8 @@ public class InventoryManager {
             if (remainCount == 0) {
                 inventoryRepository.deleteById(inventoryId);
             } else {
-                var inventory = inventoryRepository.require(inventoryId);
                 BigDecimal totalQty = inventoryLogRepository.sumChangeQtyByInventoryId(inventoryId);
+                var inventory = inventoryRepository.require(inventoryId);
                 inventory.calculateQuantity(totalQty);
                 inventoryRepository.save(inventory);
             }
@@ -183,12 +193,15 @@ public class InventoryManager {
     /**
      * 采购调拨库存
      */
-    public void deductInventoryForTransfer(Long inventoryId, BigDecimal transferQty) {
+    public void deductInventoryForTransfer(MaterialTransfer materialTransfer, Long inventoryId, BigDecimal transferQty) {
         AssertionUtils.must(transferQty.compareTo(BigDecimal.ZERO) > 0, "调拨数量不能小于0");
         var inventory = inventoryRepository.require(inventoryId);
         AssertionUtils.must(!inventory.isLocked(), Inventory.INVENTORY_LOCKED);
         AssertionUtils.must(inventory.getQuantity().getAvailableQty().compareTo(transferQty) >= 0, Inventory.INSUFFICIENT_AVAILABLE_QTY);
-        recordInventoryLog(inventory, InventoryLogWay.OUT, InventoryLogOperation.OUT_PURCHASE_TRANSFER, transferQty, null);
+
+        InventoryLog ctxLog = new InventoryLog();
+        ctxLog.setMaterialTransferId(materialTransfer.getId());
+        recordInventoryLog(inventory, InventoryLogWay.OUT, InventoryLogOperation.OUT_PURCHASE_TRANSFER, transferQty,ctxLog);
     }
 
     /**
@@ -199,7 +212,12 @@ public class InventoryManager {
         AssertionUtils.must(!inventory.isLocked(), Inventory.INVENTORY_LOCKED);
         AssertionUtils.must(materialTransfer.getTransferQty() != null && materialTransfer.getTransferQty().compareTo(BigDecimal.ZERO) > 0, Inventory.INVALID_CONSUME_QTY);
 
-        recordInventoryLog(inventory, InventoryLogWay.IN, InventoryLogOperation.OUT_PURCHASE_TRANSFER_CANCEL, materialTransfer.getTransferQty(), null);
+        var logs = inventoryLogRepository.findByWayAndOperationAndMaterialTransferId(
+            InventoryLogWay.OUT, InventoryLogOperation.OUT_PURCHASE_TRANSFER, materialTransfer.getId());
+        inventoryLogRepository.deleteAll(logs);
+        BigDecimal totalQty = inventoryLogRepository.sumChangeQtyByInventoryId(inventory.getId());
+        inventory.calculateQuantity(totalQty);
+        inventoryRepository.save(inventory);
     }
 
     /**
@@ -235,7 +253,10 @@ public class InventoryManager {
             //确认数量多少
             var inventory = Inventory.create(ctx, unit, location);
 
-            recordInventoryLog(inventory, InventoryLogWay.IN, InventoryLogOperation.IN_PURCHASE_TRANSFER, quantity, null);
+            InventoryLog ctxLog = new InventoryLog();
+            ctxLog.setInventoryTransferOrderId(transferOrder.getId());
+            ctxLog.setInventoryTransferOrderItemId(item.getId());
+            recordInventoryLog(inventory, InventoryLogWay.IN, InventoryLogOperation.IN_PURCHASE_TRANSFER, quantity, ctxLog);
         }
     }
 
