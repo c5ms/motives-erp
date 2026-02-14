@@ -47,8 +47,8 @@
                 </div>
                 <bulk-quotation-selector :customer-id="bulkOrderDetail.data.customerId!" :style-no="bulkOrderDetail.data.styleNo" @confirm="handleQuotationItemConfirm"/>
               </el-form-item>
-              <el-form-item label="物料清单" prop="bulkPlanId">
-                <bulk-bom-link v-if="bulkOrderDetail.data.bom?.id && bulkOrderDetail.data.bom?.no" :id="bulkOrderDetail.data.bom.id" :no="bulkOrderDetail.data.bom.no"/>
+              <el-form-item class="col-span-1" label="对外工厂">
+                <factory-select-v2 v-model="bulkOrderDetail.data.factoryId" clearable placeholder="请选择加工厂"/>
               </el-form-item>
               <el-form-item :rules="[{required: true, message: '订单款号必填'}]" label="订单款号" prop="styleNo">
                 <el-input v-model.trim="bulkOrderDetail.data.styleNo" clearable maxlength="50"/>
@@ -107,9 +107,8 @@
               <el-form-item class="col-span-2" label="订单备注" prop="remark">
                 <el-input v-model.trim="bulkOrderDetail.data.remark" :rows="3" maxlength="500" show-word-limit />
               </el-form-item>
-
-              <el-form-item class="col-span-1" label="对外工厂">
-                <factory-select-v2 v-model="bulkOrderDetail.data.factoryId" clearable placeholder="请选择加工厂"/>
+              <el-form-item label="物料清单" prop="bulkPlanId">
+                <bulk-bom-link v-if="bulkOrderDetail.data.bom?.id && bulkOrderDetail.data.bom?.no" :id="bulkOrderDetail.data.bom.id" :no="bulkOrderDetail.data.bom.no"/>
               </el-form-item>
             </div>
           </el-form>
