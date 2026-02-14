@@ -7,6 +7,8 @@ import com.motiveschina.erp.application.model.vo.MaterialPurchaseVo;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnStatus;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +22,7 @@ public class MaterialPurchaseConverter {
 
     private final MaterialPurchaseRepository materialPurchaseRepository;
     private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
+    private final MaterialPurchaseReturnRepository materialPurchaseReturnRepository;
 
     public Optional<MaterialPurchaseDto> toDto(Long id) {
         if (id == null) {
@@ -65,6 +68,8 @@ public class MaterialPurchaseConverter {
             .scheduleQty(schedule.getScheduleQty())
             .effectiveQty(schedule.getEffectiveQty())
             .receivedQty(schedule.getReceivedQty())
+            .returnedQty(schedule.getId() != null ? materialPurchaseReturnRepository.sumReturnedQty(schedule.getId(), MaterialPurchaseReturnStatus.EFFECTIVE) : null)
+            .isReceived(schedule.isReceived())
             .unitPrice(schedule.getUnitPrice())
             .deliveryDate(schedule.getDeliveryDate())
             .currency(schedule.getCurrency())
@@ -109,6 +114,7 @@ public class MaterialPurchaseConverter {
             .scheduleQty(schedule.getScheduleQty())
             .effectiveQty(schedule.getEffectiveQty())
             .receivedQty(schedule.getReceivedQty())
+            .returnedQty(schedule.getId() != null ? materialPurchaseReturnRepository.sumReturnedQty(schedule.getId(), MaterialPurchaseReturnStatus.EFFECTIVE) : null)
             .deliveryDate(schedule.getDeliveryDate())
             .currency(schedule.getCurrency())
             .unitPrice(schedule.getUnitPrice())

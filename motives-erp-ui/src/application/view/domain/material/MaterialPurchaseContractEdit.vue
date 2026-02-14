@@ -89,8 +89,11 @@
       </app-panel>
 
       <el-tabs type="border-card">
-        <el-tab-pane label="采购项目">
+        <el-tab-pane label="合同明细">
             <purchase-contract-items v-if="contractDetail.data" :contract="contractDetail.data" :contract-id="contractDetail.data.id" :contract-status="contractDetail.data.status" :currency="contractDetail.data.currency" :items="contractDetail.data.items || []" :supplier-name="contractDetail.data.supplier?.shortName" @saved="loadContract"/>
+        </el-tab-pane>
+        <el-tab-pane label="采购项目">
+          <purchase-contract-summaries v-if="contractDetail.data" :currency="contractDetail.data.currency" :summary-list="contractDetail.data.summaries || []"/>
         </el-tab-pane>
         <el-tab-pane label="合同汇总">
           <purchase-contract-entries v-if="contractDetail.data" :can-edit="permissions.edit()" :contract-id="contractDetail.data.id" :currency="contractDetail.data.currency" :entry-list="contractDetail.data.entries || []" :receive-factory-list="contractDetail.data.receiveFactories || []" @saved="loadContract"/>
@@ -128,6 +131,7 @@ import CompanyProfileSelect from "@/application/view/support/select/CompanyProfi
 import utils from "@/framework/util/Utils.ts";
 import type CompanyProfileDto from "@/application/model/dto/CompanyProfileDto.ts";
 import PurchaseContractItems from "@/application/view/domain/material/MaterialPurchaseContractItems.vue";
+import PurchaseContractSummaries from "@/application/view/domain/material/MaterialPurchaseContractSummaries.vue";
 import PurchaseContractFile from "@/application/view/domain/material/MaterialPurchaseContractFile.vue";
 import PurchaseContractEntries from "@/application/view/domain/material/MaterialPurchaseContractEntries.vue";
 import PurchaseContractClause from "@/application/view/domain/material/MaterialPurchaseContractClause.vue";

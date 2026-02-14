@@ -9,7 +9,7 @@ html {
 :root {
   --el-color-primary: var(--color-sky-600);
   --el-disabled-bg-color: var(--color-gray-200);
-  --el-disabled-text-color: var(--color-gray-700);
+  --el-disabled-text-color: var(--color-black);
 }
 
 .el-select__wrapper.is-disabled{

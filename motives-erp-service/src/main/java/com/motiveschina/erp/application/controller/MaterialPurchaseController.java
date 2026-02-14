@@ -41,7 +41,7 @@ public class MaterialPurchaseController {
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseDto saveSchedule(@Parameter(description = "物料需求ID") @RequestParam Long planId,
                                             @Valid @RequestBody MaterialPurchaseDto dto) {
-        var schedule = materialPurchaseService.saveSchedule(planId, dto);
+        var schedule = materialPurchaseService.save(planId, dto);
         return materialPurchaseConverter.toDto(schedule);
     }
 

@@ -1,7 +1,5 @@
 package com.motiveschina.erp.domain.inventory;
 
-import com.motiveschina.erp.domain.material.transfer.MaterialTransfer;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -43,29 +41,31 @@ public class InventoryLog {
     private BigDecimal changeQty;
 
 
-    //物料采购计划
+    //采购计划
     @Column(name = "rel_material_purchase_id")
     private Long materialPurchaseId;
-    // 收料单（通用）
-    @Column(name = "production_material_receiptId")
-    private Long productionMaterialReceiptId;
-    // 收料单item（通用）
-    @Column(name = "production_material_receipt_item_id")
-    private Long productionMaterialReceiptItemId;
+    // 采购收料
+    @Column(name = "material_purchase_receipt_id")
+    private Long materialPurchaseReceiptId;
+    // 采购收料条目
+    @Column(name = "material_purchase_receipt_item_id")
+    private Long materialPurchaseReceiptItemId;
+    // 采购退料
+    @Column(name = "material_purchase_return_id")
+    private Long materialPurchaseReturnId;
+    // 采购退料条目
+    @Column(name = "material_purchase_return_item_id")
+    private Long materialPurchaseReturnItemId;
 
-
-
-    // 生产排产ID
+    // 排产
     @Column(name = "production_schedule_id")
     private Long productionScheduleId;
-    //核料单
+    // 生产核料
     @Column(name = "production_material_return_id")
     private Long  productionMaterialReturnId;
-
-    //核料单item
+    // 生产核料条目
     @Column(name = "production_material_return_item_id")
     private Long  productionMaterialReturnItemId;
-
 
 
     //采购调拨计划ID
@@ -80,10 +80,10 @@ public class InventoryLog {
     private Long inventoryTransferOrderItemId;
 
 
-
     //todo 应该存操作人
 
-    public static InventoryLog create(Inventory inventory,InventoryLogWay way, InventoryLogOperation operation, BigDecimal changeQty,InventoryLog ctxLog) {
+
+    public static InventoryLog create(Inventory inventory, InventoryLogWay way, InventoryLogOperation operation, BigDecimal changeQty, InventoryLog ctxLog) {
         var log = new InventoryLog();
         log.inventory = inventory;
         log.way = way;
@@ -96,15 +96,27 @@ public class InventoryLog {
         log.logTime = LocalDateTime.now();
         if (ctxLog != null) {
             log.materialPurchaseId = ctxLog.materialPurchaseId;
-            log.productionMaterialReceiptId = ctxLog.productionMaterialReceiptId;
-            log.productionMaterialReceiptItemId = ctxLog.productionMaterialReceiptItemId;
+            log.materialPurchaseReceiptId = ctxLog.materialPurchaseReceiptId;
+            log.materialPurchaseReceiptItemId = ctxLog.materialPurchaseReceiptItemId;
             log.productionScheduleId = ctxLog.productionScheduleId;
             log.productionMaterialReturnId = ctxLog.productionMaterialReturnId;
             log.productionMaterialReturnItemId = ctxLog.productionMaterialReturnItemId;
             log.materialTransferId = ctxLog.materialTransferId;
             log.inventoryTransferOrderId = ctxLog.inventoryTransferOrderId;
             log.inventoryTransferOrderItemId = ctxLog.inventoryTransferOrderItemId;
+            log.materialPurchaseReturnId = ctxLog.materialPurchaseReturnId;
+            log.materialPurchaseReturnItemId = ctxLog.materialPurchaseReturnItemId;
         }
+        return log;
+    }
+
+    public static InventoryLog createReturnLog(Inventory inventory, InventoryLogOperation operation, BigDecimal changeQty,
+        Long materialPurchaseReturnId, Long materialPurchaseReturnItemId, Long materialPurchaseId, Long productionMaterialReceiptItemId) {
+        var log = create(inventory, InventoryLogWay.OUT, operation, changeQty, null);
+        log.materialPurchaseReturnId = materialPurchaseReturnId;
+        log.materialPurchaseReturnItemId = materialPurchaseReturnItemId;
+        log.materialPurchaseId = materialPurchaseId;
+        log.materialPurchaseReceiptItemId = productionMaterialReceiptItemId;
         return log;
     }
 }

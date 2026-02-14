@@ -4,6 +4,7 @@ import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractEntryDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractItemDto;
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractSummaryDto;
 import com.motiveschina.erp.application.model.dto.PurchaseContractReceiveFactoryDto;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;
@@ -23,6 +24,7 @@ public class MaterialPurchaseContractConverter {
     private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
     private final MaterialPurchaseContractItemConverter materialPurchaseContractItemConverter;
     private final MaterialPurchaseContractEntryConverter materialPurchaseContractEntryConverter;
+    private final MaterialPurchaseContractSummaryConverter materialPurchaseContractSummaryConverter;
     private final MaterialPurchaseContractReceiveFactoryConverter materialPurchaseContractReceiveFactoryConverter;
 
     public Optional<MaterialPurchaseContractDto> toDto(Long id) {
@@ -94,12 +96,17 @@ public class MaterialPurchaseContractConverter {
                 ? contract.getEntries().stream().map(materialPurchaseContractEntryConverter::toDto).toList()
                 : Collections.emptyList();
 
+            List<MaterialPurchaseContractSummaryDto> summaries = contract.getSummaries() != null
+                ? contract.getSummaries().stream().map(materialPurchaseContractSummaryConverter::toDto).toList()
+                : Collections.emptyList();
+
             List<PurchaseContractReceiveFactoryDto> receiveFactories = contract.getReceiveFactories() != null
                 ? contract.getReceiveFactories().stream().map(materialPurchaseContractReceiveFactoryConverter::toDto).toList()
                 : Collections.emptyList();
 
             builder.items(items)
                 .entries(entries)
+                .summaries(summaries)
                 .receiveFactories(receiveFactories);
         }
 

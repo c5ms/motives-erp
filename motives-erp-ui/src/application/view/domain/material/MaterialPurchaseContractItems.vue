@@ -113,13 +113,12 @@
       </template>
     </el-dialog>
 
-    <el-dialog v-model="showFeesWindow.visible"
-               :title="`附加费用管理 - ${showFeesWindow.item?.material?.name || ''}`">
-      <purchase-contract-item-fees
-        v-if="showFeesWindow.item?.id && contract"
-        :contract="contract"
-        :contract-item-id="showFeesWindow.item.id"
-        @saved="handleFeesWindowSaved"/>
+    <el-dialog v-model="showFeesWindow.visible" :title="`附加费用管理 - ${showFeesWindow.item?.material?.supplierArticle || ''}`">
+      <purchase-contract-item-fees v-if="showFeesWindow.item?.id && contract"
+                                   class="h-64"
+                                   :contract="contract"
+                                   :contract-item-id="showFeesWindow.item.id"
+                                   @saved="handleFeesWindowSaved"/>
     </el-dialog>
   </app-panel>
 </template>
@@ -145,7 +144,6 @@ import PurchaseContractItemStatLine from "./MaterialPurchaseContractItemStatLine
 import PurchaseContractItemFees from "./MaterialPurchaseContractItemFees.vue";
 import type {MaterialPurchaseContractDto} from "@/application/model/dto/MaterialPurchaseContractDto.ts";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
-import CustomerCell from "@/application/view/support/cell/CustomerCell.vue";
 import BulkOrderCell from "@/application/view/support/cell/BulkOrderCell.vue";
 import MaterialPreparationCell from "@/application/view/support/cell/MaterialPreparationCell.vue";
 import MaterialCell from "@/application/view/support/cell/MaterialCell.vue";

@@ -1,7 +1,9 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.converter.InventoryConverter;
+import com.motiveschina.erp.application.converter.InventoryLogConverter;
 import com.motiveschina.erp.application.model.dto.InventoryDto;
+import com.motiveschina.erp.application.model.dto.InventoryLogDto;
 import com.motiveschina.erp.application.model.query.InventoryQuery;
 import com.motiveschina.erp.application.service.InventoryService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -14,7 +16,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.data.web.SortDefault;
+import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -26,6 +30,21 @@ public class InventoryController {
 
     private final InventoryService inventoryService;
     private final InventoryConverter inventoryConverter;
+    private final InventoryLogConverter inventoryLogConverter;
+
+    @Operation(summary = "根据ID获取库存详情")
+    @GetMapping("inventory.getById")
+    public InventoryDto getById(@Parameter(description = "库存ID") @RequestParam Long id) {
+        var inventory = inventoryService.getById(id);
+        return inventoryConverter.toDto(inventory);
+    }
+
+    @Operation(summary = "查询库存日志列表")
+    @GetMapping("inventory.listLogs")
+    public List<InventoryLogDto> listLogs(@Parameter(description = "库存ID") @RequestParam Long inventoryId) {
+        var logs = inventoryService.listLogs(inventoryId);
+        return inventoryLogConverter.toDtos(logs);
+    }
 
     @Operation(summary = "物料库存分页查询")
     @GetMapping("inventory.queryMaterial")

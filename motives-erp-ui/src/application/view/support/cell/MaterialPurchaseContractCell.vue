@@ -5,10 +5,6 @@
       <app-dict-render :dictionary="SysDictionary.MaterialPurchaseContractStatus" :value="props.contract?.status"/>
       <el-button :icon="Edit" link @click="handleEditContract"/>
     </div>
-<!--    <div v-if="props.contract?.totalAmountWithTax" class="text-xs text-orange-500">
-      <span>总额：</span>
-      <span>{{ formatMoney(props.contract.totalAmountWithTax) }}</span>
-    </div>-->
   </div>
 </template>
 
@@ -28,11 +24,6 @@ const props = defineProps<{
   contract?: MaterialPurchaseContractVo;
   border?: boolean;
 }>();
-
-const formatMoney = (amount?: number) => {
-  if (amount == null) return '-';
-  return utils.formatter.money(amount);
-};
 
 const handleEditContract = () => {
   router.push({name: SystemPages.purchase_contract_mgr, query: {id: props.contract?.id}})

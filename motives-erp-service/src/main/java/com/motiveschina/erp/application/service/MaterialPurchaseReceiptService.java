@@ -1,0 +1,171 @@
+package com.motiveschina.erp.application.service;
+
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptDto;
+import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto;
+import com.motiveschina.erp.application.model.query.MaterialPurchaseReceiptQuery;
+import com.motiveschina.erp.application.service.manager.InventoryManager;
+import com.motiveschina.erp.application.service.manager.MaterialManager;
+import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.domain.common.partner.Customer;
+import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptFilter;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
+import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.shared.no.NoType;
+import com.motiveschina.erp.framework.core.BusinessException;
+import com.motiveschina.erp.framework.core.Specifications;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
+import lombok.RequiredArgsConstructor;
+import org.apache.commons.collections4.CollectionUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+public class MaterialPurchaseReceiptService {
+
+    private final MaterialPurchaseRepository materialPurchaseRepository;
+    private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
+    private final MaterialPurchaseReceiptRepository materialPurchaseReceiptRepository;
+    private final MaterialPurchaseReturnRepository materialPurchaseReturnRepository;
+
+    private final InventoryManager inventoryManager;
+    private final MaterialManager materialManager;
+
+    @Transactional(readOnly = true)
+    public Page<MaterialPurchaseReceipt> query(MaterialPurchaseReceiptQuery query, Pageable pageable) {
+        var filter = MaterialPurchaseReceiptFilter.builder()
+            .no(query.getNo())
+            .keyword(query.getKeyword())
+            .receiveDateStart(query.getReceiveDateStart())
+            .receiveDateEnd(query.getReceiveDateEnd())
+            .status(query.getStatus())
+            .build();
+        return materialPurchaseReceiptRepository.query(filter, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<MaterialPurchaseReceipt> search(String keyword,  Pageable pageable) {
+        Specifications<MaterialPurchaseReceipt> spec = Specifications.query(MaterialPurchaseReceipt.class)
+            .and((root, query, criteriaBuilder) -> criteriaBuilder.or(
+                criteriaBuilder.equal(root.get(MaterialPurchaseReceipt.Fields.no), keyword)
+            ));
+        return materialPurchaseReceiptRepository.findAll(spec.getSpec(), pageable);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public MaterialPurchaseReceipt save(MaterialPurchaseReceiptDto dto) {
+        var receipt = Optional.ofNullable(dto.getId())
+            .map(materialPurchaseReceiptRepository::require)
+            .orElseGet(() -> MaterialPurchaseReceipt.create(dto.getReceiveDate()));
+
+        if (receipt.isNew()) {
+            AssertionUtils.must(dto.getContractNo() != null && !dto.getContractNo().isBlank(), "创建收料单时必须指定合同编号");
+            receipt.setNo(ServiceUtils.nextNo(NoType.PRODUCTION_MATERIAL_RECEIPT));
+
+            var no = No.parse(dto.getContractNo().trim());
+            var contract = materialPurchaseContractRepository.findByNo(no).orElseThrow(() -> BusinessException.of("采购合同不存在: " + dto.getContractNo()));
+            AssertionUtils.must(contract.getStatus().isAllowReceive(), "合同未生效，不可收料");
+            receipt.setContractId(contract.getId());
+            receipt.setSupplier(contract.getSupplier());
+            receipt.setMaterialCategory(contract.getMaterialCategory());
+        }
+
+        receipt.setReceiveDate(dto.getReceiveDate());
+        receipt.setReceiver(dto.getReceiver());
+        receipt.setRemark(dto.getRemark());
+
+        return materialPurchaseReceiptRepository.save(receipt);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void delete(Long id) {
+        var receipt = materialPurchaseReceiptRepository.require(id);
+        AssertionUtils.must(receipt.canDelete(), "只有草稿或撤销状态的收料单可以删除");
+        materialPurchaseReceiptRepository.delete(receipt);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public MaterialPurchaseReceipt submit(Long id) {
+        var receipt = materialPurchaseReceiptRepository.require(id);
+        receipt.submit();
+        inventoryManager.confirmMaterialPurchaseReceipt(receipt);
+        materialManager.receive(receipt);
+        return materialPurchaseReceiptRepository.save(receipt);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public MaterialPurchaseReceipt revoke(Long id) {
+        var receipt = materialPurchaseReceiptRepository.require(id);
+        AssertionUtils.must(!materialPurchaseReturnRepository.existsByReceiptId(receipt.getId()), "该收料单已存在退料单，不允许撤销");
+        receipt.revoke();
+        materialPurchaseReceiptRepository.save(receipt);
+
+        inventoryManager.cancelMaterialPurchaseReceipt(receipt);
+        materialManager.receive(receipt);
+
+        return receipt;
+    }
+
+    @Transactional(readOnly = true)
+    public List<MaterialPurchase> listAvailablePurchase(Long receiptId) {
+        var receipt = materialPurchaseReceiptRepository.require(receiptId);
+        var contractId = receipt.getContractId();
+        return materialPurchaseRepository.findByContractId(contractId);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public MaterialPurchaseReceipt addItemsFromPurchases(Long receiptId, List<Long> purchaseIds) {
+        var receipt = materialPurchaseReceiptRepository.require(receiptId);
+        var purchases = materialPurchaseRepository.findAllById(purchaseIds);
+        receipt.addItems(purchases);
+        return materialPurchaseReceiptRepository.save(receipt);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public MaterialPurchaseReceipt removeItem(Long receiptId, Long itemId) {
+        var receipt = materialPurchaseReceiptRepository.require(receiptId);
+        receipt.removeItem(itemId);
+        return materialPurchaseReceiptRepository.save(receipt);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public MaterialPurchaseReceipt updateItems(Long receiptId, List<MaterialPurchaseReceiptItemDto> itemDtos) {
+        var receipt = materialPurchaseReceiptRepository.require(receiptId);
+        if (!CollectionUtils.isEmpty(itemDtos)) {
+            for (var itemDto : itemDtos) {
+                if (itemDto.getId() == null) {
+                    continue;
+                }
+                receipt.getItems().stream()
+                    .filter(item -> Objects.equals(item.getId(), itemDto.getId()))
+                    .findFirst()
+                    .ifPresent(item -> {
+                        if (itemDto.getReceiveQty() != null) {
+                            item.setReceiveQty(itemDto.getReceiveQty());
+                        }
+                        if (itemDto.getRemark() != null) {
+                            item.setRemark(itemDto.getRemark());
+                        }
+                        if (itemDto.getIsFinal() != null) {
+                            item.setFinal(itemDto.getIsFinal());
+                        }
+                    });
+            }
+        }
+        return materialPurchaseReceiptRepository.save(receipt);
+    }
+}

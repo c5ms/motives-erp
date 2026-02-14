@@ -150,7 +150,6 @@
                 <th style="width: 5%;">颜色</th>
                 <th style="width: 5%;">规格</th>
                 <th style="width: 6%;">成份</th>
-                <th style="width: 5%;">幅宽</th>
                 <th style="width: 5%;">克重</th>
                 <th style="width: 4%;">单位</th>
                 <th style="width: 5%;">数量</th>
@@ -166,10 +165,10 @@
                 <tr th:each="detail : ${aggregatedDetails}">
                     <td th:text="${detail.material != null ? (detail.material.invoiceName != null and !#strings.isEmpty(detail.material.invoiceName) ? detail.material.invoiceName : detail.material.code) : '-'}">-</td>
                     <td th:text="${detail.material != null and detail.material.supplierArticle != null ? detail.material.supplierArticle : '-'}">-</td>
-                    <td th:text="${detail.materialColor != null and !#strings.isEmpty(detail.materialColor) ? detail.materialColor : '-'}">-</td>
-                    <td th:text="${detail.materialSize != null and !#strings.isEmpty(detail.materialSize) ? detail.materialSize : '-'}">-</td>
+                    <td th:text="${detail.material != null and detail.material.color != null ? detail.material.color : '-'}">-</td>
+                    <td th:text="${detail.material != null and detail.material.specification != null ? detail.material.specification : '-'}">-</td>
                     <td th:text="${detail.material != null and detail.material.composition != null ? detail.material.composition : '-'}">-</td>
-                    <td th:text="${detail.material != null and detail.material.width != null ? detail.material.width : '-'}">-</td>
+                    <td th:text="${detail.material != null and detail.material.specification != null ? detail.material.specification : '-'}">-</td>
                     <td th:text="${detail.material != null and detail.material.weight != null ? #numbers.formatDecimal(detail.material.weight, 2, 2) : '-'}">-</td>
                     <td th:text="${detail.material != null and detail.material.purchaseUnit != null ? model.translateDict(model.dictMaterialUnit, detail.material.purchaseUnit) : '-'}">-</td>
                     <td class="amount" th:text="${detail.quantity != null ? #numbers.formatDecimal(detail.quantity, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</td>

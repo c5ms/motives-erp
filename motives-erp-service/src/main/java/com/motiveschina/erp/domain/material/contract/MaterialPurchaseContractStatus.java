@@ -1,18 +1,26 @@
 package com.motiveschina.erp.domain.material.contract;
 
 import com.motiveschina.erp.framework.core.DomainEnum;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 
+@Getter
+@AllArgsConstructor
 public enum MaterialPurchaseContractStatus implements DomainEnum {
-    DRAFT,
+    DRAFT(false),
     /**
      * 审批中
      */
-    REVIEW,
+    REVIEW(false),
     /**
      * 审批拒绝
      */
-    REFUSE,
-    EFFECTIVE,
-    REVOKED;
+    REFUSE(false),
+
+    EFFECTIVE(true),
+
+    REVOKED(false);
+
+    private final boolean allowReceive;
 }
 

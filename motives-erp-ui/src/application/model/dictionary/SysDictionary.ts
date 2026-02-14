@@ -47,7 +47,8 @@ import MaterialDevOrderStatus from "@/application/model/enums/MaterialDevOrderSt
 import SettlementMethod from "@/application/model/enums/SettlementMethod.ts";
 import InvoiceType from "@/application/model/enums/InvoiceType.ts";
 import MaterialRequestPurpose from "@/application/model/enums/MaterialRequestPurpose.ts";
-import ProductionMaterialReceiptStatus from "@/application/model/enums/ProductionMaterialReceiptStatus.ts";
+import MaterialPurchaseReceiptStatus from "@/application/model/enums/MaterialPurchaseReceiptStatus.ts";
+import MaterialPurchaseReturnStatus from "@/application/model/enums/MaterialPurchaseReturnStatus.ts";
 import MaterialRegisterOrderStatus from "@/application/model/enums/MaterialRegisterOrderStatus.ts";
 import MaterialNature from "@/application/model/enums/MaterialNature.ts";
 import MaterialPriceStatus from "@/application/model/enums/MaterialPriceStatus.ts";
@@ -59,6 +60,9 @@ import InventoryTransferOrderBusinessType from "@/application/model/enums/Invent
 import InventoryTransferOrderType from "@/application/model/enums/InventoryTransferOrderType.ts";
 import InventoryLocationType from "@/application/model/enums/InventoryLocationType.ts";
 import ProductionMaterialReturnStatus from "@/application/model/enums/ProductionMaterialReturnStatus.ts";
+import WarehouseType from "@/application/model/enums/WarehouseType.ts";
+import InventoryLogWay from "@/application/model/enums/InventoryLogWay.ts";
+import InventoryLogOperation from "@/application/model/enums/InventoryLogOperation.ts";
 
 export default {
   BizDictStatus: Dictionary.fromObject(BizDictStatus),
@@ -110,7 +114,8 @@ export default {
   MaterialDevOrderStatus: Dictionary.fromObject(MaterialDevOrderStatus),
   SettlementMethod: Dictionary.fromObject(SettlementMethod),
   InvoiceType: Dictionary.fromObject(InvoiceType),
-  ProductionMaterialReceiptStatus: Dictionary.fromObject(ProductionMaterialReceiptStatus),
+  MaterialPurchaseReceiptStatus: Dictionary.fromObject(MaterialPurchaseReceiptStatus),
+  MaterialPurchaseReturnStatus: Dictionary.fromObject(MaterialPurchaseReturnStatus),
   MaterialRegisterOrderStatus: Dictionary.fromObject(MaterialRegisterOrderStatus),
   MaterialPriceStatus: Dictionary.fromObject(MaterialPriceStatus),
   BulkBudgetStatus: Dictionary.fromObject(BulkBudgetStatus),
@@ -121,5 +126,8 @@ export default {
   InventoryTransferOrderType: Dictionary.fromObject(InventoryTransferOrderType),
   InventoryLocationType: Dictionary.fromObject(InventoryLocationType),
   ProductionMaterialReturnStatus: Dictionary.fromObject(ProductionMaterialReturnStatus),
+  WarehouseType: Dictionary.fromObject(WarehouseType),
+  InventoryLogWay: Dictionary.fromObject(InventoryLogWay),
+  InventoryLogOperation: Dictionary.fromObject(InventoryLogOperation),
 };
 

@@ -5,7 +5,7 @@
       <el-button v-if="isAnyEditing" :icon="Check" :loading="loading.isLoading" type="success" @click="saveAll()">保存</el-button>
       <el-button v-if="isAnyEditing" :icon="Back" :loading="loading.isLoading" type="primary" @click="cancelEdit()">取消</el-button>
     </template>
-    <el-table :data="editableItems" :row-class-name="getRowClass" border empty-text="暂无附加费用" row-key="item.id" show-overflow-tooltip @row-dblclick="handleRowDblClick">
+    <el-table  :data="editableItems" :row-class-name="getRowClass" border empty-text="暂无附加费用" row-key="item.id" show-overflow-tooltip @row-dblclick="handleRowDblClick">
       <el-table-column v-slot="{row}" align="center" label="操作" width="60">
         <app-array-editor-state :item="row"/>
       </el-table-column>

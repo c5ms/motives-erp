@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.inventory;
 
-import com.motiveschina.erp.domain.production.material.ProductionMaterialReceiptItem;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import lombok.AccessLevel;
@@ -49,7 +49,7 @@ public class InventoryCtx {
     private Long preparationId;
 
 
-    public static InventoryCtx productionMaterialReceiptCtx(ProductionMaterialReceiptItem receiptItem, String styleNo) {
+    public static InventoryCtx materialPurchaseReceiptCtx(MaterialPurchaseReceiptItem receiptItem, String styleNo) {
         var ctx = new InventoryCtx();
         ctx.setSource(InventorySource.PURCHASE);
         ctx.setType(InventoryType.BULK_MATERIAL);

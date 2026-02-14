@@ -19,6 +19,9 @@ public class FactoryVo {
     @Schema(description = "工厂名称")
     private String name;
 
+    @Schema(description = "工厂编码")
+    private String code;
+
     @Schema(description = "工厂简称")
     private String shortName;
 }

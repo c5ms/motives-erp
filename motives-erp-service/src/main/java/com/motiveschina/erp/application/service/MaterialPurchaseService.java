@@ -35,7 +35,7 @@ public class MaterialPurchaseService {
     private final MaterialPurchaseRepository materialPurchaseRepository;
 
     @Transactional(readOnly = true)
-    public Page<com.motiveschina.erp.domain.material.purchase.MaterialPurchase> query(MaterialPurchaseQuery query, Pageable pageable) {
+    public Page<MaterialPurchase> query(MaterialPurchaseQuery query, Pageable pageable) {
         var filter = MaterialPurchaseFilter.builder()
             .supplierId(query.getSupplierId())
             .bulkOrderId(query.getBulkOrderId())
@@ -48,7 +48,7 @@ public class MaterialPurchaseService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialPurchase saveSchedule(Long planId, MaterialPurchaseDto dto) {
+    public MaterialPurchase save(Long planId, MaterialPurchaseDto dto) {
         var plan = materialRequestRepository.require(planId);
         AssertionUtils.must(plan.isEffective(), "物料采购计划已作废，不允许创建或修改采购计划");
 
@@ -65,12 +65,8 @@ public class MaterialPurchaseService {
             .orElseGet(() -> MaterialPurchase.create(plan, dto.getDeliveryDate()))
             .setMaterial(material, materialPrice)
             .setRemark(dto.getRemark())
-            .setScheduleQty(dto.getScheduleQty());
-
-        if (null != dto.getReceiveFactoryId()) {
-            var factory = factoryRepository.require(dto.getReceiveFactoryId());
-            schedule.setReceiveFactory(factory);
-        }
+            .setScheduleQty(dto.getScheduleQty())
+            .setReceiveFactory(Optional.ofNullable(dto.getReceiveFactoryId()).map(factoryRepository::require).orElse(null));
 
         materialManager.createSchedule(schedule);
         return schedule;
@@ -84,7 +80,7 @@ public class MaterialPurchaseService {
     }
 
     @Transactional(readOnly = true)
-    public List<com.motiveschina.erp.domain.material.purchase.MaterialPurchase> listByPlanId(Long planId) {
+    public List<MaterialPurchase> listByPlanId(Long planId) {
         return materialPurchaseRepository.findByRequestId(planId);
     }
 

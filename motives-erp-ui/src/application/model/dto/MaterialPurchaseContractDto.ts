@@ -7,6 +7,7 @@ import type {MaterialPurchaseContractItemDto} from "./MaterialPurchaseContractIt
 import type {MaterialPurchaseContractEntryDto} from "./MaterialPurchaseContractEntryDto.ts";
 import type {MaterialPurchaseContractItemFeeDto} from "./MaterialPurchaseContractItemFeeDto.ts";
 import type {MaterialPurchaseContractReceiveFactoryDto} from "./MaterialPurchaseContractReceiveFactoryDto.ts";
+import type {MaterialPurchaseContractSummaryDto} from "./MaterialPurchaseContractSummaryDto.ts";
 
 export interface MaterialPurchaseContractDto {
   id?: number;
@@ -41,6 +42,7 @@ export interface MaterialPurchaseContractDto {
   extraAmount?: number;
   items?: MaterialPurchaseContractItemDto[];
   entries?: MaterialPurchaseContractEntryDto[];
+  summaries?: MaterialPurchaseContractSummaryDto[];
   receiveFactories?: MaterialPurchaseContractReceiveFactoryDto[];
   createAt?: string;
   updateAt?: string;

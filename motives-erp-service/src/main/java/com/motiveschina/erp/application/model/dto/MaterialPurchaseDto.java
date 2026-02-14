@@ -61,6 +61,12 @@ public class MaterialPurchaseDto {
     @Schema(description = "收料数量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal receivedQty;
 
+    @Schema(description = "退料数量", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal returnedQty;
+
+    @Schema(description = "收料完成", accessMode = Schema.AccessMode.READ_ONLY)
+    private Boolean isReceived;
+
     @Schema(description = "采购单价")
     private BigDecimal unitPrice;
 

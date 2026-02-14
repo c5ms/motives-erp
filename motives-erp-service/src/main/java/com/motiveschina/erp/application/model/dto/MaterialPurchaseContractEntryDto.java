@@ -38,10 +38,7 @@ public class MaterialPurchaseContractEntryDto {
     private SupplierVo supplier;
 
     @Schema(description = "物料颜色")
-    private String materialColor;
-
-    @Schema(description = "物料尺码")
-    private String materialSize;
+    private String color;
 
     @Schema(description = "采购数量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal quantity;

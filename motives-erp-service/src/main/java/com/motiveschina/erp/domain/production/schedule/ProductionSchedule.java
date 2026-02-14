@@ -276,6 +276,10 @@ public class ProductionSchedule {
         this.isDelivered = true;
     }
 
+    public void markUnDelivered() {
+        this.isDelivered = false;
+    }
+
     private void tidy() {
         if (this.unitPrice == null || this.quantity == null || this.quantity == 0) {
             this.totalAmount = BigDecimal.ZERO;

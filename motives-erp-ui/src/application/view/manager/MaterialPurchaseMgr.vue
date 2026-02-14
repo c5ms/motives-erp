@@ -38,12 +38,12 @@
                   row-key="id"
                   @current-change="(selection:MaterialPurchaseDto)=>current=selection">
           <el-table-column label="ID" prop="id" align="center" width="60"/>
-          <el-table-column label="合同" v-slot="{row}" min-width="200">
+          <el-table-column label="合同" v-slot="{row}" min-width="130">
             <div class="rich-cell-box h-17">
               <purchase-contract-cell v-if="row.contract" :contract="row.contract"/>
               <div v-else class="flex items-center space-x-2">
                 <span class="text-gray-500">未做合同</span>
-                <el-button :icon="FileText" link size="small" type="primary" @click="handleCreateContract(row)">做合同</el-button>
+                <el-button :icon="FileText" link  type="primary" @click="handleCreateContract(row)">做合同</el-button>
               </div>
               <div class="text-xs text-orange-500">
                 <span>单价：</span>
@@ -72,12 +72,19 @@
           <el-table-column label="收料情况" v-slot="{row}" width="280">
             <div class="rich-cell-box">
               <div class="flex items-center space-x-1 justify-between">
-                <progress-line :total="row.scheduleQty || 0" :value="getReceivedQtyInPurchaseUnit(row)" warning-if-overflow/>
+                <div>
+                  <app-tag v-if="row.isReceived" type="success">已完成</app-tag>
+                  <app-tag v-if="!row.isReceived" type="primary">未完成</app-tag>
+                </div>
+                <div class="grow">
+                  <progress-line :total="row.scheduleQty || 0" :value="getReceivedQtyInPurchaseUnit(row)" warning-if-overflow/>
+                </div>
               </div>
               <div class=" text-xs grid grid-cols-2">
                 <div class="flex items-center space-x-1">
                   <span class="text-gray-500">交期：{{ row.deliveryDate }}</span>
                 </div>
+
                 <div class="flex items-center space-x-1">
                   <template v-if="row.material?.conversionRate && row.material.conversionRate > 1">
                     <span class="text-gray-500">数量：</span>
@@ -162,6 +169,7 @@ import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import {useRouter} from "vue-router";
 import {SystemDefaults, SystemPages} from "@/application/common/const.ts";
 import {putQuickActions} from "@/framework/util/QuickActions.ts";
+import AppTag from "@/framework/component/AppTag.vue";
 
 const scheduleGrid = useDataGrid<MaterialPurchaseDto>();
 const scheduleGridParams = useDataGridParams<MaterialPurchaseQuery>({});
@@ -214,8 +222,7 @@ const handleEdit = async (row: MaterialPurchaseDto) => {
     return;
   }
   try {
-    const plan = await materialRequestApi.getById(row.requestId);
-    currentPlan.value = plan;
+    currentPlan.value = await materialRequestApi.getById(row.requestId);
     scheduleEditor.edit({...row});
   } catch (e) {
     Notifier.messageError((e as Error).message || '加载物料需求失败');

@@ -15,6 +15,10 @@ const materialPurchaseContractApi = {
     return http.get<MaterialPurchaseContractDto>(`MaterialPurchaseContract.getById?id=${id}`)
   },
 
+  search(keyword: string) {
+    return http.get<PageResult<MaterialPurchaseContractDto>>('MaterialPurchaseContract.search', { keyword: keyword || '' })
+  },
+
   save(dto: MaterialPurchaseContractDto) {
     return http.post<MaterialPurchaseContractDto>('MaterialPurchaseContract.save', dto)
   },

@@ -3,6 +3,8 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.model.query.InventoryQuery;
 import com.motiveschina.erp.domain.inventory.Inventory;
 import com.motiveschina.erp.domain.inventory.InventoryFilter;
+import com.motiveschina.erp.domain.inventory.InventoryLog;
+import com.motiveschina.erp.domain.inventory.InventoryLogRepository;
 import com.motiveschina.erp.domain.inventory.InventoryRepository;
 import com.motiveschina.erp.domain.inventory.InventoryUnitType;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +21,17 @@ import java.util.List;
 public class InventoryService {
 
     private final InventoryRepository inventoryRepository;
+    private final InventoryLogRepository inventoryLogRepository;
+
+    @Transactional(readOnly = true)
+    public Inventory getById(Long id) {
+        return inventoryRepository.require(id);
+    }
+
+    @Transactional(readOnly = true)
+    public List<InventoryLog> listLogs(Long inventoryId) {
+        return inventoryLogRepository.findByInventory_IdOrderByIdAsc(inventoryId);
+    }
 
     @Transactional(readOnly = true)
     public Page<Inventory> queryMaterial(InventoryQuery query, Pageable pageable) {

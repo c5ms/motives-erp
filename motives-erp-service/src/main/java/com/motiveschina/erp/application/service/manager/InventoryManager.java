@@ -3,11 +3,12 @@ package com.motiveschina.erp.application.service.manager;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.inventory.*;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturn;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnItem;
 import com.motiveschina.erp.domain.material.transfer.MaterialTransfer;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialReceipt;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialReceiptItem;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnItem;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,13 +32,14 @@ public class InventoryManager {
 
     /**
      * 记录库存日志
+     *
      * @param inventory 库存实体
-     * @param way 出库入库方式
+     * @param way       出库入库方式
      * @param operation 操作类型
      * @param changeQty 变化数量（增加为正数，扣除为负数）
      */
     private void recordInventoryLog(Inventory inventory, InventoryLogWay way, InventoryLogOperation operation, BigDecimal changeQty, InventoryLog ctxLog) {
-        var log = InventoryLog.create(inventory, way, operation, changeQty,ctxLog);
+        var log = InventoryLog.create(inventory, way, operation, changeQty, ctxLog);
         inventoryLogRepository.save(log);
         BigDecimal totalQty = inventoryLogRepository.sumChangeQtyByInventoryId(inventory.getId());
         inventory.calculateQuantity(totalQty);
@@ -63,7 +65,7 @@ public class InventoryManager {
             ctxLog.setProductionMaterialReturnItemId(item.getId());
             ctxLog.setProductionScheduleId(materialReturn.getProductionScheduleId());
 
-            recordInventoryLog(inventory, InventoryLogWay.OUT, InventoryLogOperation.FACTORY_MATERIAL_REMAIN, item.getActualConsumeQty().negate(),ctxLog);
+            recordInventoryLog(inventory, InventoryLogWay.OUT, InventoryLogOperation.FACTORY_MATERIAL_REMAIN, item.getActualConsumeQty(), ctxLog);
         }
     }
 
@@ -77,7 +79,7 @@ public class InventoryManager {
         for (var item : materialReturn.getItems()) {
             var logs = inventoryLogRepository.findByWayAndOperationAndProductionMaterialReturnId(
                 InventoryLogWay.OUT, InventoryLogOperation.FACTORY_MATERIAL_REMAIN, materialReturn.getId());
-                inventoryLogRepository.deleteAll(logs);
+            inventoryLogRepository.deleteAll(logs);
             BigDecimal totalQty = inventoryLogRepository.sumChangeQtyByInventoryId(item.getInventoryId());
             var inventory = inventoryRepository.require(item.getInventoryId());
             inventory.calculateQuantity(totalQty);
@@ -108,14 +110,12 @@ public class InventoryManager {
     /**
      * 确认工厂收料
      */
-    public void confirmProductionMaterialReceipt(ProductionMaterialReceipt productionMaterialReceipt) {
-        if (productionMaterialReceipt == null || CollectionUtils.isEmpty(productionMaterialReceipt.getItems())) {
+    public void confirmMaterialPurchaseReceipt(MaterialPurchaseReceipt receipt) {
+        if (receipt == null || CollectionUtils.isEmpty(receipt.getItems())) {
             return;
         }
 
-        Long factoryId = productionMaterialReceipt.getFactory() != null ? productionMaterialReceipt.getFactory().getId() : null;
-
-        for (ProductionMaterialReceiptItem item : productionMaterialReceipt.getItems()) {
+        for (MaterialPurchaseReceiptItem item : receipt.getItems()) {
             var schedule = materialPurchaseRepository.require(item.getPurchaseId());
 
             var unitPrice = schedule.getUnitPrice() != null ? schedule.getUnitPrice() : BigDecimal.ZERO;
@@ -127,6 +127,7 @@ public class InventoryManager {
 
             Long materialId = item.getMaterial() != null ? item.getMaterial().getId() : null;
             Long supplierId = item.getSupplier() != null ? item.getSupplier().getId() : null;
+            Long factoryId = schedule.getReceiveFactory() != null ? schedule.getReceiveFactory().getId() : null;
 
             List<Inventory> byPurchaseId = inventoryRepository.findByPurchaseIdAndSourceAndType(
                 item.getPurchaseId(), InventorySource.PURCHASE, InventoryType.BULK_MATERIAL);
@@ -137,21 +138,21 @@ public class InventoryManager {
                 .findFirst();
 
             InventoryLog ctxLog = new InventoryLog();
-            ctxLog.setProductionMaterialReceiptId(productionMaterialReceipt.getId());
-            ctxLog.setProductionMaterialReceiptItemId(item.getId());
+            ctxLog.setMaterialPurchaseReceiptId(receipt.getId());
+            ctxLog.setMaterialPurchaseReceiptItemId(item.getId());
             ctxLog.setMaterialPurchaseId(item.getPurchaseId());
 
 
             if (sameUnique.isPresent()) {
-                recordInventoryLog(sameUnique.get(), InventoryLogWay.IN, InventoryLogOperation.FACTORY_MATERIAL_RECEIPT, receiveQty, ctxLog);
+                recordInventoryLog(sameUnique.get(), InventoryLogWay.IN, InventoryLogOperation.MATERIAL_PURCHASE_RECEIPT, receiveQty, ctxLog);
             } else {
                 var burkOrder = bulkOrderRepository.require(item.getBulkOrderId());
-                InventoryCtx ctx = InventoryCtx.productionMaterialReceiptCtx(item, burkOrder.getStyleNo());
+                InventoryCtx ctx = InventoryCtx.materialPurchaseReceiptCtx(item, burkOrder.getStyleNo());
                 var unit = InventoryUnit.material(item.getMaterial(), unitPrice);
-                var location = InventoryLocation.factory(productionMaterialReceipt.getFactory());
+                var location = InventoryLocation.factory(schedule.getReceiveFactory());
                 var inventory = Inventory.create(ctx, unit, location);
                 inventoryRepository.save(inventory);
-                recordInventoryLog(inventory, InventoryLogWay.IN, InventoryLogOperation.FACTORY_MATERIAL_RECEIPT, receiveQty, ctxLog);
+                recordInventoryLog(inventory, InventoryLogWay.IN, InventoryLogOperation.MATERIAL_PURCHASE_RECEIPT, receiveQty, ctxLog);
             }
         }
 
@@ -160,12 +161,12 @@ public class InventoryManager {
     /**
      * 取消收料
      */
-    public void cancelProductionMaterialReceipt(ProductionMaterialReceipt productionMaterialReceipt) {
-        if (productionMaterialReceipt == null) {
+    public void cancelMaterialPurchaseReceipt(MaterialPurchaseReceipt receipt) {
+        if (receipt == null) {
             return;
         }
-        var logs = inventoryLogRepository.findByWayAndOperationAndProductionMaterialReceiptId(
-            InventoryLogWay.IN, InventoryLogOperation.FACTORY_MATERIAL_RECEIPT, productionMaterialReceipt.getId());
+        var logs = inventoryLogRepository.findByWayAndOperationAndMaterialPurchaseReceiptId(
+            InventoryLogWay.IN, InventoryLogOperation.MATERIAL_PURCHASE_RECEIPT, receipt.getId());
 
         AssertionUtils.mustNot(CollectionUtils.isEmpty(logs), "未查询到对应的收料记录，不能取消收料");
 
@@ -178,7 +179,7 @@ public class InventoryManager {
         for (InventoryLog log : logs) {
             Long inventoryId = log.getInventory().getId();
             inventoryLogRepository.delete(log);
-            long remainCount = inventoryLogRepository.countByInventoryIdAndWayAndOperation(inventoryId, InventoryLogWay.IN, InventoryLogOperation.FACTORY_MATERIAL_RECEIPT);
+            long remainCount = inventoryLogRepository.countByInventoryIdAndWayAndOperation(inventoryId, InventoryLogWay.IN, InventoryLogOperation.MATERIAL_PURCHASE_RECEIPT);
             if (remainCount == 0) {
                 inventoryRepository.deleteById(inventoryId);
             } else {
@@ -187,6 +188,48 @@ public class InventoryManager {
                 inventory.calculateQuantity(totalQty);
                 inventoryRepository.save(inventory);
             }
+        }
+    }
+
+    public void confirmMaterialPurchaseReturn(MaterialPurchaseReturn materialPurchaseReturn) {
+        if (materialPurchaseReturn == null || CollectionUtils.isEmpty(materialPurchaseReturn.getItems())) {
+            return;
+        }
+        for (MaterialPurchaseReturnItem item : materialPurchaseReturn.getItems()) {
+            var returnQty = item.getReturnQty() != null ? item.getReturnQty() : BigDecimal.ZERO;
+            if (returnQty.compareTo(BigDecimal.ZERO) <= 0) {
+                continue;
+            }
+            var inLogs = inventoryLogRepository.findByWayAndOperationAndMaterialPurchaseReceiptItemId(
+                InventoryLogWay.IN, InventoryLogOperation.MATERIAL_PURCHASE_RECEIPT, item.getReceiptItemId());
+            AssertionUtils.mustNot(CollectionUtils.isEmpty(inLogs), "未找到收料单条目对应的库存记录");
+            var inLog = inLogs.get(0);
+            var inventory = inventoryRepository.require(inLog.getInventory().getId());
+            AssertionUtils.must(!inventory.isLocked(), Inventory.INVENTORY_LOCKED);
+            AssertionUtils.must(inventory.getQuantity().getAvailableQty().compareTo(returnQty) >= 0, Inventory.INSUFFICIENT_AVAILABLE_QTY);
+            var log = InventoryLog.createReturnLog(inventory, InventoryLogOperation.MATERIAL_PURCHASE_RETURN, returnQty,
+                materialPurchaseReturn.getId(), item.getId(), item.getPurchaseId(), item.getReceiptItemId());
+            inventoryLogRepository.save(log);
+            BigDecimal totalQty = inventoryLogRepository.sumChangeQtyByInventoryId(inventory.getId());
+            inventory.calculateQuantity(totalQty);
+            inventoryRepository.save(inventory);
+        }
+    }
+
+    public void cancelMaterialPurchaseReturn(MaterialPurchaseReturn materialPurchaseReturn) {
+        if (materialPurchaseReturn == null) {
+            return;
+        }
+        var logs = inventoryLogRepository.findByWayAndOperationAndMaterialPurchaseReturnId(
+            InventoryLogWay.OUT, InventoryLogOperation.MATERIAL_PURCHASE_RETURN, materialPurchaseReturn.getId());
+        AssertionUtils.mustNot(CollectionUtils.isEmpty(logs), "未查询到对应的退料记录");
+        for (InventoryLog log : logs) {
+            Long inventoryId = log.getInventory().getId();
+            inventoryLogRepository.delete(log);
+            var inventory = inventoryRepository.require(inventoryId);
+            BigDecimal totalQty = inventoryLogRepository.sumChangeQtyByInventoryId(inventoryId);
+            inventory.calculateQuantity(totalQty);
+            inventoryRepository.save(inventory);
         }
     }
 
@@ -201,7 +244,7 @@ public class InventoryManager {
 
         InventoryLog ctxLog = new InventoryLog();
         ctxLog.setMaterialTransferId(materialTransfer.getId());
-        recordInventoryLog(inventory, InventoryLogWay.OUT, InventoryLogOperation.OUT_PURCHASE_TRANSFER, transferQty,ctxLog);
+        recordInventoryLog(inventory, InventoryLogWay.OUT, InventoryLogOperation.OUT_PURCHASE_TRANSFER, transferQty, ctxLog);
     }
 
     /**

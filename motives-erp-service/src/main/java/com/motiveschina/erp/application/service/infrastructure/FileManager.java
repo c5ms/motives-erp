@@ -85,6 +85,7 @@ public class FileManager {
     public void removeFile(SysFile sysFile) throws IOException {
         fileStore.remove(Paths.get(sysFile.getStorePath()));
         sysFileRepository.delete(sysFile);
+        sysFileRepository.flush();
     }
 
     /**

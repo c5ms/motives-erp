@@ -5,6 +5,9 @@
       <span>{{ props.factory?.shortName }}</span>
     </div>
     <div class="text-xs text-gray-500">
+      <span>{{ props.factory?.code }}</span>
+    </div>
+    <div class="text-xs text-gray-500">
       <span>{{ props.factory?.name }}</span>
     </div>
   </div>
