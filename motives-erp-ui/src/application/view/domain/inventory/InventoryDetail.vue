@@ -74,7 +74,7 @@
               <app-dict-render :dictionary="SysDictionary.InventoryLogOperation" :value="row.operation"/>
             </template>
           </el-table-column>
-          <el-table-column label="变更数量" prop="changeQty" width="120" align="right">
+          <el-table-column label="变更数量" prop="changeQty" align="right">
             <template #default="{row}">
               <span :class="(row.changeQty ?? 0) >= 0 ? 'text-green-600' : 'text-red-600'">
                 {{ formatNumber(row.changeQty) }}
