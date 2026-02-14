@@ -19,8 +19,13 @@ public interface InventoryLogRepository extends DomainRepository<InventoryLog, L
 
     long countByInventoryIdAndWayAndOperation(Long inventoryId, InventoryLogWay way, InventoryLogOperation operation);
 
+    long countByInventoryId(Long inventoryId);
+
     @Query("SELECT COALESCE(SUM(l.changeQty), 0) FROM InventoryLog l WHERE l.inventory.id = :inventoryId")
     BigDecimal sumChangeQtyByInventoryId(@Param("inventoryId") Long inventoryId);
+
+    @Query("SELECT COALESCE(SUM(l.changeQty), 0) FROM InventoryLog l WHERE l.inventory.id = :inventoryId")
+    BigDecimal sumChangeQtyByInventory(@Param("inventoryId") Long inventoryId);
 
 
     List<InventoryLog> findByWayAndOperationAndProductionMaterialReturnId(InventoryLogWay way, InventoryLogOperation operation, Long materialReturnId);
@@ -28,4 +33,7 @@ public interface InventoryLogRepository extends DomainRepository<InventoryLog, L
     List<InventoryLog> findByWayAndOperationAndMaterialTransferId(InventoryLogWay way, InventoryLogOperation operation, Long materialTransferId);
 
     List<InventoryLog> findByInventory_IdOrderByIdAsc(Long inventoryId);
+
+    @Query("SELECT COUNT(l) > 0 FROM InventoryLog l WHERE l.inventory.id = :inventoryId AND l.way = :way AND l.id > :afterLogId")
+    boolean hashNewLogAfter(Long inventoryId, Long afterLogId, InventoryLogWay way);
 }
