@@ -1,11 +1,13 @@
 package com.motiveschina.erp.domain.inventory;
 
 import com.motiveschina.erp.framework.core.DomainRepository;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 public interface InventoryLogRepository extends DomainRepository<InventoryLog, Long> {
 
@@ -36,4 +38,6 @@ public interface InventoryLogRepository extends DomainRepository<InventoryLog, L
 
     @Query("SELECT COUNT(l) > 0 FROM InventoryLog l WHERE l.inventory.id = :inventoryId AND l.way = :way AND l.id > :afterLogId")
     boolean hashNewLogAfter(Long inventoryId, Long afterLogId, InventoryLogWay way);
+
+    Optional<InventoryLog> findTopByInventory_IdAndWayOrderByIdDesc(Long inventoryId, InventoryLogWay way);
 }

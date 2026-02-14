@@ -10,8 +10,6 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Objects;
 
 /**
  * 物料库存实体类
@@ -127,7 +125,7 @@ public class Inventory {
 
     }
 
-    public void calculateQuantity(BigDecimal totalQty) {
+    public void updateQuantity(BigDecimal totalQty) {
             this.quantity = InventoryQty.qty(totalQty != null ? totalQty : BigDecimal.ZERO);
             this.totalValue = this.unit.totalPriceOf(this.quantity);
             this.empty = quantity.isEmpty();
@@ -136,6 +134,10 @@ public class Inventory {
             } else {
                 this.status = InventoryStatus.NORMAL;
             }
+    }
+
+    public void updateStockOutTime(java.time.LocalDateTime time) {
+        this.stockOutTime = time;
     }
 
 }

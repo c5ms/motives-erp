@@ -14,6 +14,14 @@
           <el-descriptions-item label="来源">
             <app-dict-render :dictionary="SysDictionary.InventorySource" :value="detail.data.source"/>
           </el-descriptions-item>
+          <el-descriptions-item label="锁定">
+            <app-tag v-if="detail.data.locked" type="warning">已锁定</app-tag>
+            <app-tag v-else>未锁定</app-tag>
+          </el-descriptions-item>
+          <el-descriptions-item label="共享">
+            <app-tag v-if="detail.data.shared" type="success">共享</app-tag>
+            <app-tag v-else>不共享</app-tag>
+          </el-descriptions-item>
           <el-descriptions-item label="物料" :span="2">
             <material-cell v-if="detail.data.material" :material="detail.data.material" :columns="2" show-main border/>
             <span v-else>-</span>
@@ -49,14 +57,7 @@
           <el-descriptions-item label="出库时间">
             {{ detail.data.stockOutTime ? utils.formatter.date(detail.data.stockOutTime, SystemFormats.datetime) : '-' }}
           </el-descriptions-item>
-          <el-descriptions-item label="锁定">
-            <app-tag v-if="detail.data.locked" type="warning">已锁定</app-tag>
-            <app-tag v-else>未锁定</app-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="共享">
-            <app-tag v-if="detail.data.shared" type="success">共享</app-tag>
-            <app-tag v-else>不共享</app-tag>
-          </el-descriptions-item>
+
         </el-descriptions>
       </app-panel>
 

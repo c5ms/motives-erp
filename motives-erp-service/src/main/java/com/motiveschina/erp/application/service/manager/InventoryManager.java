@@ -52,18 +52,23 @@ public class InventoryManager {
     private void tidyInventory(Inventory inventory) {
         var inventoryId = inventory.getId();
 
+        // 统计库存最新数量状态
         var totalQty = inventoryLogRepository.sumChangeQtyByInventory(inventoryId);
-        inventory.calculateQuantity(totalQty);
-        inventoryRepository.save(inventory);
+        inventory.updateQuantity(totalQty);
 
-        if (totalQty.compareTo(BigDecimal.ZERO) <= 0) {
-            boolean hasNoLog = inventoryLogRepository.countByInventoryId(inventoryId) <= 0;
-            if (hasNoLog) {
-                inventoryRepository.delete(inventory);
-            }
+        // 当 库存为空 且 没有日志 则 可以删除
+        boolean willDelete = inventory.isEmpty() && inventoryLogRepository.countByInventoryId(inventoryId) <= 0;
+        if (willDelete) {
+            inventoryRepository.delete(inventory);
+            return;
         }
 
-        inventoryRepository.flush();
+        // 否则 更新库存最后出库时间
+        var lastOutLog = inventoryLogRepository.findTopByInventory_IdAndWayOrderByIdDesc(inventoryId, InventoryLogWay.OUT);
+        inventory.updateStockOutTime(lastOutLog.map(InventoryLog::getLogTime).orElse(null));
+        inventoryRepository.save(inventory);
+        inventoryRepository.saveAndFlush(inventory);
+
     }
 
     /**
