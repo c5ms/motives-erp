@@ -29,7 +29,7 @@ public class BulkOrderConverter {
     private final BulkBomRepository bulkBomRepository;
     private final BulkBudgetRepository bulkBudgetRepository;
     private final CustomerConverter customerConverter;
-    private final TechnicManualConverter technicManualConverter;
+    private final BulkTechnicConverter bulkTechnicConverter;
     private final FactoryConverter factoryConverter;
 
     public Optional<BulkOrderDto> toDto(Long id) {
@@ -78,7 +78,7 @@ public class BulkOrderConverter {
             .budgetId(bulkOrder.getBudgetId())
             .budget(toBulkBudgetVo(bulkOrder.getBudgetId()))
             .technicId(bulkOrder.getTechnicId())
-            .technic(toTechnicManualVo(bulkOrder.getTechnicId()))
+            .technic(toBulkTechnicVo(bulkOrder.getTechnicId()))
             .productName(bulkOrder.getProductName())
             .currency(bulkOrder.getCurrency())
             .unit(bulkOrder.getUnit())
@@ -250,11 +250,11 @@ public class BulkOrderConverter {
             .orElse(null);
     }
 
-    private TechnicManualVo toTechnicManualVo(Long technicManualId) {
-        if (technicManualId == null) {
+    private BulkTechnicVo toBulkTechnicVo(Long bulkTechnicId) {
+        if (bulkTechnicId == null) {
             return null;
         }
-        return technicManualConverter.toVo(technicManualId).orElse(null);
+        return bulkTechnicConverter.toVo(bulkTechnicId).orElse(null);
     }
 }
 

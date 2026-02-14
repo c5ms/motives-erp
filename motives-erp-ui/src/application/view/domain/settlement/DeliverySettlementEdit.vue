@@ -16,17 +16,8 @@
               <div class="text-sm font-semibold text-gray-700">结算需求信息</div>
             </div>
             <div class="grid grid-cols-4">
-              <el-form-item label="出运单号">
-                <span>{{ deliverySettlementDetail?.deliveryNo || '-' }}</span>
-              </el-form-item>
               <el-form-item label="货运单号">
                 <span>{{ deliverySettlementDetail?.deliveryOrderNo || '-' }}</span>
-              </el-form-item>
-              <el-form-item label="发票号">
-                <span>{{ deliverySettlementDetail?.invoiceNos && deliverySettlementDetail.invoiceNos.length > 0 ? deliverySettlementDetail.invoiceNos.join('/') : '-' }}</span>
-              </el-form-item>
-              <el-form-item label="目的港">
-                <span>{{ deliverySettlementDetail?.destinationPort || '-' }}</span>
               </el-form-item>
               <el-form-item label="客户">
                 <span>{{ deliverySettlementDetail?.customer?.shortName || deliverySettlementDetail?.customer?.name || '-' }}</span>
@@ -98,7 +89,7 @@
       <el-tabs v-model="activeTab" type="border-card" @tab-change="handleTabChange">
         <el-tab-pane name="MATERIAL">
           <template #label>
-            <span>出运费明细</span>
+            <span>费用明细</span>
           </template>
           <delivery-settlement-items
             v-if="deliverySettlementDetail"
@@ -106,29 +97,15 @@
             :settlement="deliverySettlementDetail"
             :settlement-order-id="orderId"
             @saved="loadDeliverySettlement"
-            @fee-details-saved="updateSettlementSummary"
-          />
-        </el-tab-pane>
-        <el-tab-pane name="FEE_DETAIL">
-          <template #label>
-            <span>扣补款明细</span>
-          </template>
-          <delivery-settlement-fee-details
-            v-if="deliverySettlementDetail && activeTab === 'FEE_DETAIL'"
-            ref="feeDetailsRef"
-            :settlement="deliverySettlementDetail"
-            :settlement-order-id="orderId"
-            @saved="loadDeliverySettlement"
           />
         </el-tab-pane>
         <el-tab-pane name="OTHER_FEE">
           <template #label>
-            <span>其他费用明细</span>
+            <span>出运明细</span>
           </template>
-          <delivery-settlement-other-fee-items
-            v-if="deliverySettlementDetail && activeTab === 'OTHER_FEE'"
-            ref="otherFeeItemsRef"
-            :fees="otherFees"
+          <delivery-shipment-items
+            v-if="deliverySettlementDetail"
+            ref="shipmentItemsRef"
             :settlement="deliverySettlementDetail"
           />
         </el-tab-pane>
@@ -154,10 +131,9 @@ import utils from "@/framework/util/Utils.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
 import SettlementRequestOrderStatus from "@/application/model/enums/SettlementRequestOrderStatus.ts";
 import SettlementRequestStatus from "@/application/model/enums/SettlementRequestStatus.ts";
-import type ProductionSettlementOtherFeeDto from "@/application/model/dto/ProductionSettlementOtherFeeDto";
 import DeliverySettlementItems from "@/application/view/domain/settlement/DeliverySettlementItems.vue";
-import DeliverySettlementFeeDetails from "@/application/view/domain/settlement/DeliverySettlementFeeDetails.vue";
-import DeliverySettlementOtherFeeItems from "@/application/view/domain/settlement/DeliverySettlementOtherFeeItems.vue";
+import DeliveryShipmentItems from "@/application/view/domain/settlement/DeliveryShipmentItems.vue";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
 
 const props = defineProps<{
   id: number;
@@ -172,10 +148,8 @@ const orderNo = useRouteQuery<string | undefined>('orderNo', undefined, {mode: '
 const highlightOrderId = ref<number | undefined>();
 const router = useRouter();
 const submitLoading = useLoading();
-const feeDetailsRef = ref<{ loadItems: () => Promise<void> } | null>(null);
 const otherFeeSettledLoading = useLoading();
-const otherFeeItemsRef = ref<{ loadItems: () => Promise<void> } | null>(null);
-const otherFees = ref<ProductionSettlementOtherFeeDto[]>([]);
+const shipmentItemsRef = ref<{ loadItems: () => Promise<void> } | null>(null);
 
 const currentOrder = computed(() => {
   if (!orderId.value || !deliverySettlementDetail.value?.orders) {
@@ -200,19 +174,7 @@ const isOtherFeeSettled = computed({
 });
 
 const handleTabChange = (tabName: string) => {
-  if (tabName === 'FEE_DETAIL' && deliverySettlementDetail.value && orderId.value) {
-    nextTick(() => {
-      if (feeDetailsRef.value) {
-        feeDetailsRef.value.loadItems();
-      }
-    });
-  } else if (tabName === 'OTHER_FEE' && deliverySettlementDetail.value) {
-    nextTick(() => {
-      if (otherFeeItemsRef.value) {
-        otherFeeItemsRef.value.loadItems();
-      }
-    });
-  }
+  // 目前切换标签不触发出运明细重新加载，只在进入页面或刷新结算信息时加载一次
 };
 
 const handleOtherFeeSettledClick = async (event: Event) => {
@@ -286,15 +248,14 @@ const loadDeliverySettlement = async () => {
     deliverySettlementDetail.value = deliverySettlement || null;
     if (deliverySettlement?.id) {
       settlementItems.value = await deliverySettlementApi.items(deliverySettlement.id, orderId.value);
-      try {
-        otherFees.value = await deliverySettlementApi.otherFees(deliverySettlement.id);
-      } catch (error) {
-        console.error('加载其他费用明细失败:', error);
-        otherFees.value = [];
-      }
     } else {
       settlementItems.value = [];
-      otherFees.value = [];
+    }
+
+    // 出运明细：进入页面或刷新结算信息时加载一次
+    await nextTick();
+    if (shipmentItemsRef.value && deliverySettlementDetail.value) {
+      shipmentItemsRef.value.loadItems();
     }
 
     if (orderId.value) {

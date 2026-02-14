@@ -38,7 +38,6 @@
         <el-button :icon="Refresh" :loading="orderGrid.isLoading" type="primary" @click="loadUnboundOrdersForSelector">刷新</el-button>
       </div>
       <el-table ref="bulkOrderTable" :data="orderGrid.rows" border
-
                 empty-text="暂无可绑定的订单"
                 row-key="id"
                 show-overflow-tooltip
@@ -53,11 +52,11 @@
         </el-table-column>
         <el-table-column label="款号" prop="styleNo" width="100"/>
         <el-table-column label="品名" prop="productName" width="100"/>
-        <el-table-column :formatter="appGridFormatter.array()" label="颜色" prop="colors" width="150"/>
-        <!--        <el-table-column label="尺码" prop="sizes" width="130" :formatter="appGridFormatter.array()"/>-->
-        <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkOrderStatus)" label="状态" prop="status" width="80"/>
-        <el-table-column :formatter="appGridFormatter.date(SystemFormats.date)" label="交期" prop="deliveryDate" width="100"/>
+        <el-table-column label="颜色" prop="color"/>
         <el-table-column :formatter="appGridFormatter.number()" align="right" label="件数" prop="totalQuantity" width="60"/>
+        <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkOrderStatus)" label="状态" prop="status" width="80"/>
+        <el-table-column label="来单日期" prop="orderDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
+        <el-table-column label="交货日期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
         <el-table-column v-slot="{row}" align="right" label="单价" prop="unitPrice" width="100">
           <span v-if="row.unitPrice">{{ Utils.formatter.money(row.unitPrice, {currency: row.currency}) }}</span>
         </el-table-column>
@@ -94,6 +93,9 @@ import type {TableInstance} from 'element-plus';
 import {get} from "@vueuse/core";
 import BulkPlanService from "@/application/service/BulkBomService.ts";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
+import BulkBudgetLink from "@/application/view/support/link/BulkBudgetLink.vue";
+import BulkBomLink from "@/application/view/support/link/BulkBomLink.vue";
+import BulkTechnicLink from "@/application/view/support/link/BulkTechnicLink.vue";
 
 const props = defineProps<{
   plan: BulkBomDto

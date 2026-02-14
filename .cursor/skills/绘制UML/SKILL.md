@@ -1,5 +1,5 @@
 ---
-name: drawing-uml
+name: 绘制UML
 description: 基于 motives-erp-service/doc 现有 UML 约定，指导如何用 PlantUML 绘制类图、时序图与流程图。在用户要画 UML、维护 doc 下 .puml、或根据领域代码更新/新增领域模型图时使用。
 ---
 

@@ -48,6 +48,13 @@ public class DeliveryBooking extends AbstractDomainRoot {
     @JoinColumn(name = "forwarder_id")
     private Forwarder forwarder;
 
+    @Column(name = "currency", length = 20)
+    private String currency;
+
+    //todo 预算费用的总计
+    @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalAmount;
+
     @Column(name = "remark", length = 1000)
     private String remark;
 

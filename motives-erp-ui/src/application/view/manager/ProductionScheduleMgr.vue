@@ -28,23 +28,34 @@
             {{ row.bulkOrder?.customerOrderNo }}{{ row.bulkOrder?.customerOrderItemNo ? '-' + row.bulkOrder.customerOrderItemNo : '' }}
           </el-table-column>
           <el-table-column label="款号" prop="bulkOrder.styleNo" width="100"/>
-          <el-table-column label="合同状态" prop="contractStatus" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.ProductionScheduleContractStatus)"/>
+          <el-table-column label="成衣颜色" prop="bulkOrder.color" width="100" :formatter="appGridFormatter.onEmpty('-')"/>
+          <el-table-column label="合同状态" prop="contractStatus" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.IsCompleted)"/>
           <el-table-column label="合同编号" prop="contractNo" v-slot="{row}" width="140">
-            <production-contract-link v-if="row.contractId" :contract-id="row.contractId" :contract-no="row.contractNo">
-              {{ row.contractNo || '-' }}
-            </production-contract-link>
-            <span v-else class="text-gray-400">-</span>
+            <production-contract-link v-if="row.contractId" :contract-id="row.contractId" :contract-no="row.contractNo">{{ row.contractNo || '-' }}</production-contract-link>
           </el-table-column>
           <el-table-column label="工厂交期" prop="deliveryDate" align="center" width="100" :formatter="appGridFormatter.date(SystemFormats.date)"/>
           <el-table-column label="加工数量" prop="quantity" align="right" width="100" :formatter="appGridFormatter.number(0)"/>
-          <el-table-column label="核料状态" prop="materialRemainderStatus" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.ProductionScheduleMaterialRemainderStatus)"/>
-          <el-table-column label="生产进度" v-slot="{row}" min-width="180">
+          <el-table-column label="走货数量" prop="deliveredQty" align="right" width="100" :formatter="appGridFormatter.number(0)"/>
+          <el-table-column label="核料状态" prop="stockStatus" align="center" width="130" :formatter="appGridFormatter.dict(SysDictionary.IsCompleted)" v-slot="{row}">
+            <div class="flex justify-center items-center space-x-2">
+              <app-dict-render :dictionary="SysDictionary.IsCompleted" :value="row.stockStatus"/>
+              <el-button :disabled="row.stockStatus !== 'PENDING'" :icon="Play" type="primary" @click="handleCreateMaterialReturn(row)">发起核料</el-button>
+            </div>
+          </el-table-column>
+          <el-table-column label="生产情况" v-slot="{row}" min-width="180">
             <div class="flex justify-center items-center space-x-1">
               <app-tag v-if="row.isCompleted" type="success">已完成</app-tag>
               <app-tag v-if="!row.isCompleted" type="primary">未完成</app-tag>
               <progress-line :total="row.quantity || 0" :value="row.produced || 0" warning-if-overflow/>
               <el-button v-if="!row.isCompleted && canOperateProgress(row)" :icon="CheckOne" type="success" @click="handleCompleteProduction(row)">完成</el-button>
               <el-button v-if="row.isCompleted && canOperateProgress(row)" :icon="Play" type="primary" @click="handlePendingProduction(row)">继续</el-button>
+            </div>
+          </el-table-column>
+          <el-table-column label="走货情况" v-slot="{row}" min-width="180">
+            <div class="flex justify-center items-center space-x-1">
+              <app-tag v-if="row.isDelivered" type="success">已完成</app-tag>
+              <app-tag v-if="!row.isDelivered" type="info">未完成</app-tag>
+              <progress-line :total="row.quantity || 0" :value="row.deliveredQty || 0" warning-if-overflow/>
             </div>
           </el-table-column>
           <el-table-column label="操作" width="130" align="center" fixed="right" v-slot="{row}">
@@ -63,6 +74,8 @@
 <script lang="ts" setup>
 import {Calendar, CheckOne, FileText, Play, Search, Undo} from "@icon-park/vue-next";
 import productionScheduleApi from '@/application/api/productionScheduleApi.ts';
+import productionMaterialReturnApi from '@/application/api/productionMaterialReturnApi.ts';
+import {useRouter} from "vue-router";
 import type ProductionScheduleDto from '@/application/model/dto/ProductionScheduleDto.ts';
 import type {ProductionScheduleQuery} from '@/application/model/query/ProductionScheduleQuery';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
@@ -71,9 +84,8 @@ import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppGridParam from "@/framework/component/AppGridParam.vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";
-import FactorySelect from "@/application/view/support/select/FactorySelect.vue";
 import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
-import {SystemFormats} from "@/application/common/const.ts";
+import {SystemFormats, SystemPages} from "@/application/common/const.ts";
 import AppIcon from "@/framework/component/AppIcon.vue";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import ProductionContractLink from "@/application/view/support/link/ProductionContractLink.vue";
@@ -84,7 +96,9 @@ import ProgressLine from "@/application/view/common/ProgressLine.vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import AppTag from "@/framework/component/AppTag.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
 
+const router = useRouter();
 const scheduleGrid = useDataGrid<ProductionScheduleDto>();
 const trackingEditor = useDataEditor<ProductionScheduleDto>();
 const scheduleGridParams = useDataGridParams<ProductionScheduleQuery>({})
@@ -109,7 +123,7 @@ const handleTrackingChanged = () => {
 };
 
 const canOperateProgress = (row: ProductionScheduleDto) => {
-  return row?.materialRemainderStatus === 'PENDING'
+  return row?.stockStatus === 'PENDING'
 }
 
 const handleCompleteProduction = async (row: ProductionScheduleDto) => {
@@ -128,6 +142,19 @@ const handleCompleteProduction = async (row: ProductionScheduleDto) => {
     scheduleGrid.finishLoading();
   }
 };
+
+const handleCreateMaterialReturn = async (row: ProductionScheduleDto) => {
+  try {
+    scheduleGrid.startLoading();
+    const returnDoc = await productionMaterialReturnApi.create({productionScheduleId: row.id!});
+    await querySchedule();
+    Notifier.messageSuccess('核料单已创建');
+    await router.push({name: SystemPages.production_material_return_mgr, query: {id: returnDoc.id}});
+  } finally {
+    scheduleGrid.finishLoading();
+  }
+};
+
 
 const handlePendingProduction = async (row: ProductionScheduleDto) => {
   if (!canOperateProgress(row)) {

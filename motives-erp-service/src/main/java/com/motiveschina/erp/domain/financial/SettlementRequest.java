@@ -192,24 +192,24 @@ public class SettlementRequest extends AbstractDomainRoot {
             return;
         }
         if (this.type == SettlementRequestBizType.FABRIC_SETTLEMENT || this.type == SettlementRequestBizType.ACCESSORY_SETTLEMENT) {
-            updateSettledQuantityByItemId(
+            updateSettledQuantityAndAmountByItemId(
                 SettlementRequestOrderItem::getPurchaseItemId,
                 SettlementRequestItem::getPurchaseItemId
             );
         } else if (this.type == SettlementRequestBizType.PRODUCTION_SETTLEMENT) {
-            updateSettledQuantityByItemId(
+            updateSettledQuantityAndAmountByItemId(
                 SettlementRequestOrderItem::getProductionItemId,
                 SettlementRequestItem::getProductionItemId
             );
         } else if (this.type == SettlementRequestBizType.DELIVERY_SETTLEMENT) {
-            updateSettledQuantityByItemId(
+            updateSettledQuantityAndAmountByItemId(
                 SettlementRequestOrderItem::getDeliveryItemId,
                 SettlementRequestItem::getDeliveryItemId
             );
         }
     }
 
-    private void updateSettledQuantityByItemId(
+    private void updateSettledQuantityAndAmountByItemId(
         Function<SettlementRequestOrderItem, Long> orderItemIdExtractor,
         Function<SettlementRequestItem, Long> settlementItemIdExtractor
     ) {
@@ -221,13 +221,23 @@ public class SettlementRequest extends AbstractDomainRoot {
                 orderItemIdExtractor,
                 Collectors.reducing(BigDecimal.ZERO, SettlementRequestOrderItem::getQuantity, BigDecimal::add)
             ));
+        Map<Long, BigDecimal> amountMap = this.orders.stream()
+            .filter(order -> order != null && CollectionUtils.isNotEmpty(order.getItems()))
+            .flatMap(order -> order.getItems().stream())
+            .filter(item -> orderItemIdExtractor.apply(item) != null)
+            .collect(Collectors.groupingBy(
+                orderItemIdExtractor,
+                Collectors.reducing(BigDecimal.ZERO, SettlementRequestOrderItem::getTotalAmount, BigDecimal::add)
+            ));
 
         for (var settlementItem : this.items) {
             //取对应的字段
             Long itemId = settlementItemIdExtractor.apply(settlementItem);
             if (itemId != null) {
                 BigDecimal totalQuantity = quantityMap.getOrDefault(itemId, BigDecimal.ZERO);
+                BigDecimal totalAmount = amountMap.getOrDefault(itemId, BigDecimal.ZERO);
                 settlementItem.setSettledQuantity(totalQuantity);
+                settlementItem.setSettledAmount(totalAmount);
             }
         }
     }

@@ -113,19 +113,26 @@
             <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory" border/>
           </el-table-column>
           <el-table-column label="备注" prop="remark" show-overflow-tooltip class-name="rich-cell"/>
-          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="80">
-            <el-button :disabled="!MaterialPurchaseService.canDelete(row)" :icon="Delete" type="danger" @click="handleDelete(row)"/>
+          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
+            <el-button-group>
+              <el-button :disabled="!MaterialPurchaseService.canEdit(row)" :icon="Edit" type="primary" @click="handleEdit(row)"/>
+              <el-button :disabled="!MaterialPurchaseService.canDelete(row)" :icon="Delete" type="danger" @click="handleDelete(row)"/>
+            </el-button-group>
           </el-table-column>
         </el-table>
       </template>
     </app-grid-view>
+
+    <material-purchase-editor v-if="currentPlan" :editor="scheduleEditor" :plan="currentPlan" @saved="handleEditSaved"/>
   </app-page>
 </template>
 
 <script lang="ts" setup>
-import {Delete, FileText, Search, ShoppingCart, Undo} from "@icon-park/vue-next";
+import {Delete, Edit, FileText, Search, ShoppingCart, Undo} from "@icon-park/vue-next";
 import materialPurchaseApi from '@/application/api/materialPurchaseApi.ts';
+import materialRequestApi from '@/application/api/materialRequestApi.ts';
 import type MaterialPurchaseDto from '@/application/model/dto/MaterialPurchaseDto.ts';
+import type MaterialRequestDto from '@/application/model/dto/MaterialRequestDto.ts';
 import type {MaterialPurchaseQuery} from '@/application/model/query/MaterialPurchaseQuery.ts';
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -145,6 +152,8 @@ import SupplierCell from "@/application/view/support/cell/SupplierCell.vue";
 import CustomerCell from "@/application/view/support/cell/CustomerCell.vue";
 import Notifier from "@/framework/util/Notifier.ts";
 import {ref} from "vue";
+import useDataEditor from "@/framework/util/useDataEditor.ts";
+import MaterialPurchaseEditor from "@/application/view/domain/material/MaterialPurchaseEditor.vue";
 import MaterialPurchaseService from "@/application/service/MaterialPurchaseService.ts";
 import MaterialPreparationCell from "@/application/view/support/cell/MaterialPreparationCell.vue";
 import FactoryCell from "@/application/view/support/cell/FactoryCell.vue";
@@ -158,6 +167,8 @@ const scheduleGrid = useDataGrid<MaterialPurchaseDto>();
 const scheduleGridParams = useDataGridParams<MaterialPurchaseQuery>({});
 const current = ref<MaterialPurchaseDto>();
 const router = useRouter();
+const scheduleEditor = useDataEditor<MaterialPurchaseDto>();
+const currentPlan = ref<MaterialRequestDto | null>(null);
 
 const formatMoney = (amount?: number, currency?: string) => {
   if (amount == null) return '-';
@@ -195,6 +206,26 @@ const handleDelete = async (row: MaterialPurchaseDto) => {
   } finally {
     scheduleGrid.finishLoading();
   }
+};
+
+const handleEdit = async (row: MaterialPurchaseDto) => {
+  if (!row.requestId) {
+    Notifier.messageWarning('该采购计划无关联物料需求，无法编辑');
+    return;
+  }
+  try {
+    const plan = await materialRequestApi.getById(row.requestId);
+    currentPlan.value = plan;
+    scheduleEditor.edit({...row});
+  } catch (e) {
+    Notifier.messageError((e as Error).message || '加载物料需求失败');
+  }
+};
+
+const handleEditSaved = () => {
+  currentPlan.value = null;
+  scheduleEditor.close();
+  querySchedule();
 };
 
 const handleCreateContract = (schedule: MaterialPurchaseDto) => {

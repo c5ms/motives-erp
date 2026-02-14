@@ -3,12 +3,12 @@
     <div class="p-2 size-full h-[70vh]">
       <app-grid-view :grid="factoryGrid" pagination query-form-label-width="5em" show-query-form @query="queryFactory">
         <template #form>
-          <app-grid-param label="加工厂名称">
+          <app-grid-param label="名称">
             <el-input v-model="factoryGridParams.query.name" clearable>
               <template #prepend>包含</template>
             </el-input>
           </app-grid-param>
-          <app-grid-param label="加工厂简称">
+          <app-grid-param label="简称">
             <el-input v-model="factoryGridParams.query.shortName" clearable>
               <template #prepend>包含</template>
             </el-input>

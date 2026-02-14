@@ -76,9 +76,9 @@ public class MaterialTransferService {
             transfer.setReceiveFactory(factory);
         }
 
-        inventoryManager.deductInventoryForTransfer(inventory.getId(), dto.getTransferQty());
-
         materialManager.createTransfer(transfer);
+
+        inventoryManager.deductInventoryForTransfer(transfer, inventory.getId(), dto.getTransferQty());
         return transfer;
     }
 

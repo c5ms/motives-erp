@@ -64,9 +64,9 @@
           <el-table-column label="包装方式" prop="packing" width="90" :formatter="appGridFormatter.onEmpty('-')"/>
           <el-table-column label="备注" prop="remark" min-width="100" show-overflow-tooltip :formatter="appGridFormatter.onEmpty('-')"/>
           <el-table-column label="状态" prop="status" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentStatus)"/>
-          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="160">
+          <el-table-column label="走货完成" prop="isFinal" align="center" width="90" :formatter="appGridFormatter.onTrue('是', 'success')"/>
+          <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="120">
             <el-button-group>
-              <el-button :icon="Edit" type="primary" @click="handleEdit(row)">编辑</el-button>
               <el-button v-if="canDelete(row)" :icon="Delete" type="danger" @click="handleDelete(row)">删除</el-button>
             </el-button-group>
           </el-table-column>
@@ -115,9 +115,13 @@
                 <el-table-column label="已出运" prop="deliveredQty" width="75" align="right" :formatter="appGridFormatter.number(0)"/>
                 <el-table-column label="工厂交期" prop="deliveryDate" width="100" align="center" :formatter="appGridFormatter.date(SystemFormats.date)"/>
               </el-table>
+              <el-divider content-position="left">请在上表中选择一行排产，再填写下方走货信息。</el-divider>
             </app-panel>
             <el-descriptions v-else :column="2" border>
               <el-descriptions-item label="走货编号">{{ shipmentEditor.data?.no ?? '-' }}</el-descriptions-item>
+              <el-descriptions-item label="走货完成">
+                <app-tag v-if="shipmentEditor.data?.isFinal" type="success">是</app-tag>
+              </el-descriptions-item>
               <el-descriptions-item label="状态">
                 <app-dict-render v-if="shipmentEditor.data?.status" :dictionary="SysDictionary.BulkShipmentStatus" :value="shipmentEditor.data.status"/>
                 <span v-else>-</span>
@@ -144,8 +148,8 @@
               <el-descriptions-item label="总价">{{ shipmentEditor.data?.totalAmount != null ? utils.formatter.number(shipmentEditor.data.totalAmount, {digits: 2}) : '-' }}</el-descriptions-item>
             </el-descriptions>
 
-            <el-divider content-position="left">请在上表中选择一行排产，再填写下方走货信息。</el-divider>
-            <el-form ref="shipmentFormRef" :model="shipmentEditor.data" label-width="8em" @submit.prevent>
+
+            <el-form ref="shipmentFormRef" :model="shipmentEditor.data" label-width="8em" @submit.prevent class="mt-2">
               <div class="grid grid-cols-2 gap-x-4">
                 <el-form-item label="发票号" prop="invoiceNo">
                   <el-input v-model.trim="shipmentEditor.data.invoiceNo" clearable maxlength="50" placeholder="走货发票号"/>
@@ -164,6 +168,9 @@
                 </el-form-item>
                 <el-form-item label="走货数量" prop="quantity">
                   <el-input type="number" v-model="shipmentEditor.data.quantity" :min="0" :precision="0" controls-position="right" style="width:100%"/>
+                </el-form-item>
+                <el-form-item label="走货完成" prop="isFinal">
+                  <el-checkbox v-model="shipmentEditor.data.isFinal">是（该产线最后一次走货）</el-checkbox>
                 </el-form-item>
                 <el-form-item label="单件毛重" prop="grossWeight">
                   <el-input type="number" v-model="shipmentEditor.data.grossWeight" :min="0" :precision="3" controls-position="right" style="width:100%"/>
@@ -199,7 +206,7 @@
 </template>
 
 <script lang="ts" setup>
-import {computed, ref, useTemplateRef, watch} from "vue";
+import { ref, useTemplateRef, watch} from "vue";
 import type {FormInstance} from "element-plus";
 import {Add, Delete, Edit, Refresh, Save, Search, Undo} from "@icon-park/vue-next";
 import useDataEditor from "@/framework/util/useDataEditor.ts";
@@ -228,6 +235,7 @@ import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import BulkShipmentStatus from "@/application/model/enums/BulkShipmentStatus.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import {useRouter} from "vue-router";
+import AppTag from "@/framework/component/AppTag.vue";
 
 const router = useRouter();
 const shipmentFormRef = useTemplateRef<FormInstance>("shipmentFormRef");
@@ -288,6 +296,7 @@ const queryShipment = async (reset: boolean = false) => {
 function handleCreate() {
   shipmentEditor.edit({
     status: BulkShipmentStatus.DRAFT.name,
+    isFinal: false,
     customerId: undefined,
     bulkOrderId: undefined,
     productionScheduleId: undefined,

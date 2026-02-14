@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
+import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFeeRepository;
 import com.motiveschina.erp.domain.financial.*;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
 import com.motiveschina.erp.domain.production.contract.ProductionContractItemFee;
@@ -18,6 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 @Component
@@ -34,6 +36,7 @@ public class DeliverySettlementRequestConverter {
     private final BulkOrderRepository bulkOrderRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
     private final DeliveryBookingRepository deliveryBookingRepository;
+    private final DeliveryBookingFeeRepository deliveryBookingFeeRepository;
 
     public Optional<DeliverySettlementDto> toDto(Long id) {
         if (id == null) {
@@ -69,11 +72,8 @@ public class DeliverySettlementRequestConverter {
         if (settlement.getDeliveryId() != null) {
             deliveryBookingRepository.findById(settlement.getDeliveryId()).ifPresent(deliveryBooking -> {
                 builder.deliveryOrderNo(deliveryBooking.getNo() != null ? deliveryBooking.getNo().toString() : null);
-                builder.invoiceNos(Collections.emptyList());
-                builder.destinationPort(null);
             });
             bulkShipmentRepository.findById(settlement.getDeliveryId()).ifPresent(shipment -> {
-                builder.deliveryNo(shipment.getNo() != null ? shipment.getNo().toString() : null);
                 if (shipment.getBulkOrder() != null && shipment.getBulkOrder().getFactory() != null && shipment.getBulkOrder().getFactory().getId() != null) {
                     builder.factory(factoryConverter.toVo(shipment.getBulkOrder().getFactory().getId()).orElse(null));
                 }
@@ -120,15 +120,28 @@ public class DeliverySettlementRequestConverter {
                     quantity = shipment.getQuantity() != null ? BigDecimal.valueOf(shipment.getQuantity()) : null;
                     price = shipment.getBulkOrder() != null && shipment.getBulkOrder().getUnitPrice() != null ? shipment.getBulkOrder().getUnitPrice() : null;
                 }
-
+                AtomicReference<String> feeType = new AtomicReference<>();
+                AtomicReference<BigDecimal> expectedAmount = new AtomicReference<>();
+                AtomicReference<String> feeRemark = new AtomicReference<>();
+                if (item.getDeliveryItemId() != null) {
+                              deliveryBookingFeeRepository.findById(item.getDeliveryItemId()).ifPresent(deliveryBookingFee -> {
+                                  feeType.set(deliveryBookingFee.getFeeType());
+                                  expectedAmount.set(deliveryBookingFee.getExpectedAmount());
+                                  feeRemark.set(deliveryBookingFee.getRemark());
+                            });
+                }
                 var builder = DeliverySettlementItemDto.builder()
                     .id(item.getId())
                     .settlementId(settlement.getId())
                     .bulkOrderId(item.getBulkOrderId())
                     .deliveryItemId(item.getDeliveryItemId())
                     .settledQuantity(item.getSettledQuantity())
+                    .settledAmount(item.getSettledAmount())
                     .quantity(quantity)
                     .price(price)
+                    .feeType(feeType.get())
+                    .expectedAmount(expectedAmount.get())
+                    .feeRemark(feeRemark.get())
                     .bulkOrder(item.getBulkOrderId() != null ? bulkOrderConverter.toVo(item.getBulkOrderId()).orElse(null) : null);
 
                 if (settlementOrderId != null && item.getDeliveryItemId() != null) {
@@ -170,23 +183,6 @@ public class DeliverySettlementRequestConverter {
             .remark(order.getRemark())
             .createAt(order.getCreateAt())
             .updateAt(order.getUpdateAt())
-            .build();
-    }
-
-    public SettlementRequestOrderFeeDetailDto toFeeDetailDto(SettlementRequestOrderFeeDetail detail) {
-        if (detail == null) {
-            return null;
-        }
-        return SettlementRequestOrderFeeDetailDto.builder()
-            .id(detail.getId())
-            .version(detail.getVersion())
-            .settlementOrderId(detail.getSettlementOrderId())
-            .settlementOrderItemId(detail.getSettlementRequestOrderItem() != null ? detail.getSettlementRequestOrderItem().getId() : null)
-            .bulkOrderId(detail.getBulkOrderId())
-            .name(detail.getName())
-            .type(detail.getType())
-            .fee(detail.getFee())
-            .remark(detail.getRemark())
             .build();
     }
 

@@ -3,8 +3,7 @@ package com.motiveschina.erp.application.model.dto;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.domain.production.schedule.ProductionScheduleContractStatus;
-import com.motiveschina.erp.domain.production.schedule.ProductionScheduleMaterialRemainStatus;
+import com.motiveschina.erp.domain.shared.model.IsCompleted;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -91,11 +90,14 @@ public class ProductionScheduleDto {
     private String contractNo;
 
     @Schema(description = "合同状态")
-    private ProductionScheduleContractStatus contractStatus;
+    private IsCompleted contractStatus;
 
     @Schema(description = "核料状态")
-    private ProductionScheduleMaterialRemainStatus materialRemainderStatus;
+    private IsCompleted stockStatus;
 
     @Schema(description = "是否完成")
     private Boolean isCompleted;
+
+    @Schema(description = "出运完成")
+    private Boolean isDelivered;
 }

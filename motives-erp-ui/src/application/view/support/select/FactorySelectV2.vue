@@ -106,7 +106,7 @@ const select = (factory: FactoryDto | null) => {
   }
   modelValue.value = factory.id
   selected.value = factory
-  display.value = factory.shortName && factory.name ? `${factory.shortName}(${factory.name})` : (factory.shortName || factory.name || '')
+  display.value = factory.shortName || factory.name
   emits('select', factory)
 }
 

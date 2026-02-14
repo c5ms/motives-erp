@@ -56,4 +56,10 @@ public class SettlementRequestItem extends AbstractDomainRoot {
     @Column(name = "settled_quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal settledQuantity = BigDecimal.ZERO;
 
+    /**
+     * 已结算金额
+     */
+    @Column(name = "settled_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal settledAmount = BigDecimal.ZERO;
+
 }

@@ -30,7 +30,6 @@ import java.time.LocalDate;
 @FieldNameConstants
 public class MaterialPurchase extends AbstractDomainRoot {
 
-    public static final ErrorCode MATERIAL_SCHEDULE_ERROR = SimpleErrorCode.of("MATERIAL_SCHEDULE_ERROR", "此物料对应计划不存在");
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "request_id")
@@ -88,9 +87,11 @@ public class MaterialPurchase extends AbstractDomainRoot {
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount = BigDecimal.ZERO;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "material_category")
     private MaterialCategory materialCategory;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "material_source")
     private MaterialSource materialSource;
 

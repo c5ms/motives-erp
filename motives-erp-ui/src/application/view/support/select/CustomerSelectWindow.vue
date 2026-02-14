@@ -3,12 +3,12 @@
     <div class="p-2 size-full h-[70vh]">
       <app-grid-view :grid="customerGrid" pagination query-form-label-width="5em" show-query-form @query="queryCustomer">
         <template #form>
-          <app-grid-param label="客户名称">
+          <app-grid-param label="名称">
             <el-input v-model="customerGridParams.query.name" clearable>
               <template #prepend>包含</template>
             </el-input>
           </app-grid-param>
-          <app-grid-param label="客户简称">
+          <app-grid-param label="简称">
             <el-input v-model="customerGridParams.query.shortName" clearable>
               <template #prepend>包含</template>
             </el-input>

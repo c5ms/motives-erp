@@ -18,9 +18,14 @@ import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.material.transfer.MaterialTransfer;
 import com.motiveschina.erp.domain.material.transfer.MaterialTransferRepository;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialReceipt;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialReceiptItem;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialReceiptRepository;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialReceiptStatus;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -36,11 +41,12 @@ import java.util.stream.Collectors;
 public class MaterialManager {
 
     private final BulkBomRepository bulkBomRepository;
+    private final MaterialRepository materialRepository;
     private final BulkMaterialRepository bulkMaterialRepository;
     private final MaterialRequestRepository materialRequestRepository;
     private final MaterialPurchaseRepository materialPurchaseRepository;
     private final MaterialTransferRepository materialTransferRepository;
-    private final MaterialRepository materialRepository;
+    private final ProductionMaterialReceiptRepository productionMaterialReceiptRepository;
 
     public void requestFor(MaterialPrepOrder preparation) {
         var customer = preparation.getCustomer();
@@ -309,6 +315,22 @@ public class MaterialManager {
 
         var actuallyMaterial = new ActuallyMaterial(material, materialConsumption);
         return Optional.of(actuallyMaterial);
+    }
+
+    public void receive(ProductionMaterialReceipt receipt) {
+        if (CollectionUtils.isEmpty(receipt.getItems())) {
+            return;
+        }
+        var purchaseIds = receipt.getItems().stream()
+            .map(ProductionMaterialReceiptItem::getPurchaseId)
+            .distinct()
+            .toList();
+        var schedules = materialPurchaseRepository.findAllById(purchaseIds);
+        for (var schedule : schedules) {
+            var totalReceivedQty = productionMaterialReceiptRepository.sumReceivedQty(schedule.getId(), ProductionMaterialReceiptStatus.EFFECTIVE);
+            schedule.updateReceivedQty(totalReceivedQty);
+            materialPurchaseRepository.save(schedule);
+        }
     }
 
     private MaterialRequestItem createRequestItem(MaterialPrepOrderItem item) {

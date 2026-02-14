@@ -1,5 +1,5 @@
 ---
-name: write-service-manager
+name: 开发应用层
 description: 根据当前项目应用层代码分析，指导如何开发 Service 与 Manager。
 ---
 
@@ -87,4 +87,5 @@ application/service/
 - 不写当前不需要的方法。
 - 链式调用可换行，其余尽量一行。
 - 复杂入参用 Command；分页条件用 Query + Filter。
+- Filter 模式只用来处理前端条件查询，业务场景使用独立些repo方法和jpql的模式。
 - 优先使用 Apache Commons 等已有工具，避免手写集合/字符串判断。

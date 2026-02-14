@@ -9,6 +9,7 @@ import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.domain.production.request.ProductionRequestRepository;
 import com.motiveschina.erp.domain.production.schedule.*;
+import com.motiveschina.erp.domain.shared.model.IsCompleted;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -43,13 +44,13 @@ public class ProductionScheduleService {
 
     @Transactional(rollbackFor = Exception.class)
     public ProductionSchedule saveSchedule(Long planId, ProductionScheduleDto dto) {
-        var plan = productionRequestRepository.require(planId);
+        var request = productionRequestRepository.require(planId);
         var factory = factoryRepository.require(dto.getFactoryId());
 
         var isNew = dto.getId() == null;
         if (!isNew) {
             var existing = productionScheduleRepository.require(dto.getId());
-            AssertionUtils.must(existing.getMaterialRemainderStatus() == ProductionScheduleMaterialRemainStatus.PENDING, "该排产已进入核料流程，不允许修改");
+            AssertionUtils.must(existing.getStockStatus() == IsCompleted.PENDING, "该排产已进入核料流程，不允许修改");
         }
         if (isNew) {
             var existingSchedules = productionScheduleRepository.findByPlanIdAndFactoryId(planId, factory.getId());
@@ -58,9 +59,9 @@ public class ProductionScheduleService {
 
         var schedule = Optional.ofNullable(dto.getId())
             .flatMap(productionScheduleRepository::findById)
-            .orElseGet(() -> ProductionSchedule.create(plan, factory));
+            .orElseGet(() -> ProductionSchedule.create(request, factory));
 
-        schedule.withRequest(plan)
+        schedule.withRequest(request)
             .withFactory(factory)
             .withDeliveryDate(dto.getDeliveryDate())
             .withActualCuttingDate(dto.getActualCuttingDate())
@@ -78,9 +79,9 @@ public class ProductionScheduleService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteSchedule(Long id) {
         var schedule = productionScheduleRepository.require(id);
-        AssertionUtils.must(schedule.getMaterialRemainderStatus() == ProductionScheduleMaterialRemainStatus.PENDING, "该排产已进入核料流程，不允许删除");
+        AssertionUtils.must(schedule.getStockStatus() == IsCompleted.PENDING, "该排产已进入核料流程，不允许删除");
         List<ProductionReport> reports = productionReportRepository.findByScheduleId(id);
-        AssertionUtils.must(schedule.getContractStatus() == ProductionScheduleContractStatus.PENDING && reports.isEmpty(), "已签合同或存在日报的排产记录不能删除");
+        AssertionUtils.must(schedule.getContractStatus() == IsCompleted.PENDING && reports.isEmpty(), "已签合同或存在日报的排产记录不能删除");
         productionManager.deleteSchedule(schedule);
     }
 
@@ -113,7 +114,7 @@ public class ProductionScheduleService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionSchedule completeProduction(Long id) {
         var schedule = productionScheduleRepository.require(id);
-        AssertionUtils.must(schedule.getMaterialRemainderStatus() == ProductionScheduleMaterialRemainStatus.PENDING, "排产已进入核料流程，不允许操作生产进度");
+        AssertionUtils.must(schedule.getStockStatus() == IsCompleted.PENDING, "排产已进入核料流程，不允许操作生产进度");
         schedule.completeProduction();
         return productionScheduleRepository.save(schedule);
     }
@@ -121,7 +122,7 @@ public class ProductionScheduleService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionSchedule pendingProduction(Long id) {
         var schedule = productionScheduleRepository.require(id);
-        AssertionUtils.must(schedule.getMaterialRemainderStatus() == ProductionScheduleMaterialRemainStatus.PENDING, "排产已进入核料流程，不允许操作生产进度");
+        AssertionUtils.must(schedule.getStockStatus() == IsCompleted.PENDING, "排产已进入核料流程，不允许操作生产进度");
         schedule.pendingProduction();
         return productionScheduleRepository.save(schedule);
     }

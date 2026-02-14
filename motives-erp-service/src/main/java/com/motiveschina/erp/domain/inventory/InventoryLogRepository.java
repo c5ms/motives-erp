@@ -1,10 +1,27 @@
 package com.motiveschina.erp.domain.inventory;
 
 import com.motiveschina.erp.framework.core.DomainRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 public interface InventoryLogRepository extends DomainRepository<InventoryLog, Long> {
 
     List<InventoryLog> findByInventoryIdAndWay(Long id, InventoryLogWay inventoryLogWay);
+
+    List<InventoryLog> findByInventoryId(Long inventoryId);
+
+    List<InventoryLog> findByWayAndOperationAndProductionMaterialReceiptId(InventoryLogWay way, InventoryLogOperation operation, Long productionMaterialReceiptId);
+
+    long countByInventoryIdAndWayAndOperation(Long inventoryId, InventoryLogWay way, InventoryLogOperation operation);
+
+    @Query("SELECT COALESCE(SUM(l.changeQty), 0) FROM InventoryLog l WHERE l.inventory.id = :inventoryId")
+    BigDecimal sumChangeQtyByInventoryId(@Param("inventoryId") Long inventoryId);
+
+
+    List<InventoryLog> findByWayAndOperationAndProductionMaterialReturnId(InventoryLogWay way, InventoryLogOperation operation, Long materialReturnId);
+
+    List<InventoryLog> findByWayAndOperationAndMaterialTransferId(InventoryLogWay way, InventoryLogOperation operation, Long materialTransferId);
 }

@@ -121,6 +121,9 @@ public class BulkShipmentDto {
     @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkShipmentStatus status;
 
+    @Schema(description = "走货完成（该产线最后一次走货）")
+    private Boolean isFinal;
+
     @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime createAt;
 

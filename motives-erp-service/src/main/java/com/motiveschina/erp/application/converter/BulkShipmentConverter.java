@@ -67,6 +67,7 @@ public class BulkShipmentConverter {
             .packing(shipment.getPacking())
             .remark(shipment.getRemark())
             .status(shipment.getStatus())
+            .isFinal(shipment.isFinal())
             .createAt(shipment.getCreateAt())
             .updateAt(shipment.getUpdateAt())
             .build();

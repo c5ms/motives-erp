@@ -95,6 +95,7 @@ import Notifier from "@/framework/util/Notifier.ts";
 import SettlementRequestStatus from "@/application/model/enums/SettlementRequestStatus.ts";
 import ProductionSettlementEdit from "@/application/view/domain/settlement/ProductionSettlementEdit.vue";
 import ProductionSettlementItemList from "@/application/view/domain/settlement/ProductionSettlementItemList.vue";
+import SettlementRequestBizType from "@/application/model/enums/SettlementRequestBizType.ts";
 
 const productionSettlementGrid = useDataGrid<ProductionSettlementDto>();
 const productionSettlementGridParams = useDataGridParams<ProductionSettlementQuery>({});
@@ -108,7 +109,7 @@ const queryProductionSettlement = async (reset: boolean = false) => {
     productionSettlementGrid.startLoading();
     const queryParams = {
       ...productionSettlementGridParams.query,
-      type: ['PRODUCTION_SETTLEMENT']
+      type: [SettlementRequestBizType.PRODUCTION_SETTLEMENT.name]
     };
     const result = await productionSettlementApi.query(queryParams, productionSettlementGrid.pagination);
     productionSettlementGrid.updatePage(result);

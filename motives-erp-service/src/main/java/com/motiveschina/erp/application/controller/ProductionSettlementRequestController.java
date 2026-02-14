@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.controller;
 
+import com.google.common.collect.Lists;
 import com.motiveschina.erp.application.converter.ProductionSettlementRequestConverter;
 import com.motiveschina.erp.application.model.command.OtherFeeSettledCommand;
 import com.motiveschina.erp.application.model.command.SettlementRequestOrderCommand;
@@ -9,6 +10,7 @@ import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.ProductionSettlementQuery;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.service.ProductionSettlementRequestService;
+import com.motiveschina.erp.domain.financial.SettlementRequestBizType;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -43,6 +45,7 @@ public class ProductionSettlementRequestController {
     @GetMapping("productionSettlement.query")
     public PageResult<ProductionSettlementDto> query(@ParameterObject ProductionSettlementQuery query,
                                                      @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+        query.setType(Lists.newArrayList(SettlementRequestBizType.PRODUCTION_SETTLEMENT));
         var result = productionSettlementRequestService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements())
             .map(productionSettlementRequestConverter::toDto);

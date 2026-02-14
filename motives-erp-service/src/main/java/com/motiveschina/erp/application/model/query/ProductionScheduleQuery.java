@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.query;
 
-import com.motiveschina.erp.domain.production.schedule.ProductionScheduleContractStatus;
+import com.motiveschina.erp.domain.shared.model.IsCompleted;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -15,7 +15,7 @@ public class ProductionScheduleQuery {
     private Long bulkOrderId;
 
     @Schema(description = "合同状态")
-    private ProductionScheduleContractStatus contractStatus;
+    private IsCompleted contractStatus;
 
     @Schema(description = "合同ID")
     private Long contractId;
