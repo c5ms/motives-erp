@@ -1,8 +1,13 @@
 package com.motiveschina.erp.domain.customs.export;
 
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.common.company.CompanyProfile;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
+import com.motiveschina.erp.domain.shared.no.No;
+import com.motiveschina.erp.domain.shared.no.NoJpaConverter;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.core.jpa.StringListConverter;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -11,6 +16,7 @@ import lombok.experimental.FieldNameConstants;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 // 出口报关申请
 @Entity
@@ -20,8 +26,14 @@ import java.util.List;
 @FieldNameConstants
 public class CusExpRequest extends AbstractDomainRoot {
 
-    @Column(name = "invoice_no", length = 100)
-    private String invoiceNo;
+    @Convert(converter = NoJpaConverter.class)
+    @Column(name = "no", unique = true, length = 50)
+    private No no;
+
+    // 相关发票
+    @Convert(converter = StringListConverter.class)
+    @Column(name = "invoice_nos", columnDefinition = "JSON")
+    private List<String> invoiceNos = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "company_profile_id")
@@ -34,6 +46,42 @@ public class CusExpRequest extends AbstractDomainRoot {
     @Column(name = "cus_exp_dec_id")
     private Long cusExpDecId;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 20)
+    private CusExpRequestStatus status = CusExpRequestStatus.DRAFT;
+
     @OneToMany(mappedBy = "cusExpRequest", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CusExpRequestGood> goods = new ArrayList<>();
+
+    /** 根据走货计划汇总更新发票号（走货计划来自关联的 CusExpRequestGood.bulkShipmentId） */
+    public void updateInvoiceNosFromBulks(Stream<BulkShipment> bulkShipments) {
+        if (bulkShipments == null) {
+            this.invoiceNos = new ArrayList<>();
+            return;
+        }
+        List<String> list = bulkShipments
+            .map(BulkShipment::getInvoiceNo)
+            .filter(java.util.Objects::nonNull)
+            .filter(s -> !s.isBlank())
+            .distinct()
+            .sorted()
+            .toList();
+        this.invoiceNos = list != null ? new ArrayList<>(list) : new ArrayList<>();
+    }
+
+    public boolean canDelete() {
+        return this.status == CusExpRequestStatus.DRAFT;
+    }
+
+    /** 提交：草稿 -> 生效 */
+    public void submit() {
+        AssertionUtils.must(this.status == CusExpRequestStatus.DRAFT, "仅草稿可提交");
+        this.status = CusExpRequestStatus.EFFECTIVE;
+    }
+
+    /** 撤销：生效 -> 草稿 */
+    public void revoke() {
+        AssertionUtils.must(this.status == CusExpRequestStatus.EFFECTIVE, "仅生效可撤销");
+        this.status = CusExpRequestStatus.DRAFT;
+    }
 }

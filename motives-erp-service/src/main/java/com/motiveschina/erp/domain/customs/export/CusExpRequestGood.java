@@ -1,7 +1,7 @@
 package com.motiveschina.erp.domain.customs.export;
 
 import com.motiveschina.erp.domain.common.partner.Customer;
-import com.motiveschina.erp.domain.common.partner.Supplier;
+import com.motiveschina.erp.domain.common.partner.Factory;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
@@ -20,8 +20,11 @@ import java.math.BigDecimal;
 public class CusExpRequestGood extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "export_request_id")
+    @JoinColumn(name = "cus_exp_request_id")
     private CusExpRequest cusExpRequest;
+
+    @Column(name = "bulk_shipment_id")
+    private Long bulkShipmentId;
 
     @Column(name = "element_seq")
     private Integer elementSeq;
@@ -30,136 +33,96 @@ public class CusExpRequestGood extends AbstractDomainRoot {
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
+    // 报关公司名称
     @Column(name = "customs_company", length = 200)
     private String customsCompany;
 
-    @Column(name = "person_in_charge", length = 100)
-    private String personInCharge;
-
+    // 国内货源地
     @Column(name = "domestic_source", length = 200)
     private String domesticSource;
 
+    // 仓库编号
     @Column(name = "warehouse_no", length = 100)
     private String warehouseNo;
 
+    // 工厂信息
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "supplier_id")
-    private Supplier supplier;
+    @JoinColumn(name = "factory_id")
+    private Factory factory;
 
-    @Column(name = "product_name", length = 500)
-    private String productName;
-
-    @Column(name = "product_code", length = 100)
-    private String productCode;
-
-    @Column(name = "po_no", length = 100)
-    private String poNo;
-
+    // 卷号或箱号
     @Column(name = "roll_or_box_no", length = 200)
     private String rollOrBoxNo;
 
+    // 报关数量
     @Column(name = "customs_quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal customsQuantity;
 
+    // 包装方式
     @Column(name = "packing_method", length = 200)
     private String packingMethod;
 
+    // 箱数
     @Column(name = "box_count")
     private Integer boxCount;
 
-    @Column(name = "net_weight_kg", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal netWeightKg;
+    // 净重(KG)
+    @Column(name = "net_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal netWeight;
 
-    @Column(name = "gross_weight_kg", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal grossWeightKg;
+    // 毛重(KG)
+    @Column(name = "gross_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal grossWeight;
 
+    // 总体积
     @Column(name = "total_volume", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalVolume;
 
-    @Column(name = "composition", length = 500)
-    private String composition;
-
-    @Column(name = "color", length = 200)
-    private String color;
-
-    @Column(name = "material_width", length = 200)
-    private String materialWidth;
-
-    @Column(name = "product_spec", length = 500)
-    private String productSpec;
-
-    @Column(name = "gram_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal gramWeight;
-
+    // 计量单位
     @Column(name = "unit", length = 50)
     private String unit;
 
-    @Column(name = "hs_code", length = 50)
+    // HS编码
+    @Column(name = "hs_code", length = 100)
     private String hsCode;
 
+    // 报关产品名称
     @Column(name = "customs_product_name", length = 500)
     private String customsProductName;
 
+    // 英文产品名称
     @Column(name = "english_product_name", length = 500)
     private String englishProductName;
 
-    @Column(name = "brand", length = 200)
-    private String brand;
-
-    @Column(name = "nonwoven_liner_manufacturer", length = 200)
-    private String nonwovenLinerManufacturer;
-
-    @Column(name = "woven_or_nonwoven", length = 100)
-    private String wovenOrNonwoven;
-
-    @Column(name = "filament_or_staple", length = 100)
-    private String filamentOrStaple;
-
-    @Column(name = "bleached_or_unbleached", length = 100)
-    private String bleachedOrUnbleached;
-
-    @Column(name = "processing_method", length = 200)
-    private String processingMethod;
-
+    // 采购方式
     @Column(name = "purchase_method", length = 100)
     private String purchaseMethod;
 
+    // 付款方式
     @Column(name = "payment_method", length = 100)
     private String paymentMethod;
 
-    @Column(name = "purchase_unit_price_with_tax", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal purchaseUnitPriceWithTax;
-
-    @Column(name = "unit_price_excluding_tax", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal unitPriceExcludingTax;
-
-    @Column(name = "tax_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal taxRate;
-
+    // 出口单价
     @Column(name = "export_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal exportUnitPrice;
 
+    // 出口总金额
     @Column(name = "export_total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal exportTotalAmount;
 
+    // 出口退税率
     @Column(name = "export_rebate_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal exportRebateRate;
 
-    @Column(name = "poids", length = 100)
-    private String poids;
-
-    @Column(name = "sea_shipment_detail_id")
-    private Long seaShipmentDetailId;
-
-    @Column(name = "hywl_id")
-    private Long hywlId;
-
+    // 英文计量单位
     @Column(name = "english_unit", length = 50)
     private String englishUnit;
 
+    // 出口美元单价
     @Column(name = "export_usd_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal exportUsdUnitPrice;
 
+    // 出口美元金额
     @Column(name = "export_usd_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal exportUsdAmount;
 

@@ -1,0 +1,226 @@
+package com.motiveschina.erp.application.service;
+
+import com.motiveschina.erp.application.model.dto.CusExpRequestDto;
+import com.motiveschina.erp.application.model.dto.CusExpRequestGoodDto;
+import com.motiveschina.erp.application.model.query.CusExpRequestQuery;
+import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.domain.common.company.CompanyProfileRepository;
+import com.motiveschina.erp.domain.common.partner.CustomerRepository;
+import com.motiveschina.erp.domain.common.partner.FactoryRepository;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
+import com.motiveschina.erp.domain.customs.export.CusExpRequest;
+import com.motiveschina.erp.domain.customs.export.CusExpRequestFilter;
+import com.motiveschina.erp.domain.customs.export.CusExpRequestGood;
+import com.motiveschina.erp.domain.customs.export.CusExpRequestGoodRepository;
+import com.motiveschina.erp.domain.customs.export.CusExpRequestRepository;
+import com.motiveschina.erp.domain.customs.export.CusExpRequestStatus;
+import com.motiveschina.erp.domain.shared.no.NoType;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
+import lombok.RequiredArgsConstructor;
+import org.apache.commons.collections4.CollectionUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.*;
+
+import static java.util.stream.Collectors.toMap;
+
+@Service
+@RequiredArgsConstructor
+public class CusExpRequestService {
+
+    private final CusExpRequestRepository cusExpRequestRepository;
+    private final CusExpRequestGoodRepository cusExpRequestGoodRepository;
+    private final BulkShipmentRepository bulkShipmentRepository;
+    private final CompanyProfileRepository companyProfileRepository;
+    private final CustomerRepository customerRepository;
+    private final FactoryRepository factoryRepository;
+
+    @Transactional(readOnly = true)
+    public Page<CusExpRequest> query(CusExpRequestQuery query, Pageable pageable) {
+        var filter = CusExpRequestFilter.builder()
+            .no(query.getNo())
+            .companyProfileId(query.getCompanyProfileId())
+            .status(query.getStatus())
+            .build();
+        return cusExpRequestRepository.findAll(filter.toSpec(), pageable);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public CusExpRequest save(CusExpRequestDto dto) {
+        var request = Optional.ofNullable(dto.getId())
+            .map(cusExpRequestRepository::require)
+            .orElseGet(CusExpRequest::new);
+
+        if (!request.isNew()) {
+            AssertionUtils.must(request.getStatus() == CusExpRequestStatus.DRAFT, "仅草稿可保存修改");
+        }
+
+        if (request.isNew()) {
+            request.setNo(ServiceUtils.nextNo(NoType.CUSTOMS_EXPORT_REQUEST));
+            if (dto.getCompanyProfileId() != null) {
+                request.setCompanyProfile(companyProfileRepository.require(dto.getCompanyProfileId()));
+            }
+        } else {
+            if (dto.getCompanyProfileId() != null) {
+                request.setCompanyProfile(companyProfileRepository.require(dto.getCompanyProfileId()));
+            } else {
+                request.setCompanyProfile(null);
+            }
+        }
+
+        request.setExchangeRate(dto.getExchangeRate());
+        request.setCusExpDecId(dto.getCusExpDecId());
+        if (dto.getInvoiceNos() != null) {
+            request.setInvoiceNos(new ArrayList<>(dto.getInvoiceNos()));
+        } else {
+            request.setInvoiceNos(new ArrayList<>());
+        }
+
+        request.getGoods().clear();
+        if (CollectionUtils.isNotEmpty(dto.getGoods())) {
+            int seq = 0;
+            for (CusExpRequestGoodDto gd : dto.getGoods()) {
+                var good = new CusExpRequestGood();
+                good.setCusExpRequest(request);
+                good.setElementSeq(seq++);
+                good.setBulkShipmentId(gd.getBulkShipmentId());
+                good.setCustomer(gd.getCustomerId() != null ? customerRepository.require(gd.getCustomerId()) : null);
+                good.setCustomsCompany(gd.getCustomsCompany());
+                good.setDomesticSource(gd.getDomesticSource());
+                good.setWarehouseNo(gd.getWarehouseNo());
+                good.setFactory(gd.getFactoryId() != null ? factoryRepository.require(gd.getFactoryId()) : null);
+                good.setRollOrBoxNo(gd.getRollOrBoxNo());
+                good.setCustomsQuantity(gd.getCustomsQuantity());
+                good.setPackingMethod(gd.getPackingMethod());
+                good.setBoxCount(gd.getBoxCount());
+                good.setNetWeight(gd.getNetWeight());
+                good.setGrossWeight(gd.getGrossWeight());
+                good.setTotalVolume(gd.getTotalVolume());
+                good.setUnit(gd.getUnit());
+                good.setHsCode(gd.getHsCode());
+                good.setCustomsProductName(gd.getCustomsProductName());
+                good.setEnglishProductName(gd.getEnglishProductName());
+                good.setPurchaseMethod(gd.getPurchaseMethod());
+                good.setPaymentMethod(gd.getPaymentMethod());
+                good.setExportUnitPrice(gd.getExportUnitPrice());
+                good.setExportTotalAmount(gd.getExportTotalAmount());
+                good.setExportRebateRate(gd.getExportRebateRate());
+                good.setEnglishUnit(gd.getEnglishUnit());
+                good.setExportUsdUnitPrice(gd.getExportUsdUnitPrice());
+                good.setExportUsdAmount(gd.getExportUsdAmount());
+                good.setRemark(gd.getRemark());
+                request.getGoods().add(good);
+            }
+        }
+        return cusExpRequestRepository.save(request);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void delete(Long id) {
+        var request = cusExpRequestRepository.require(id);
+        AssertionUtils.must(request.canDelete(), "仅草稿可删除");
+        cusExpRequestRepository.delete(request);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public CusExpRequest submit(Long requestId) {
+        var request = cusExpRequestRepository.require(requestId);
+        request.submit();
+        return cusExpRequestRepository.save(request);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public CusExpRequest revoke(Long requestId) {
+        var request = cusExpRequestRepository.require(requestId);
+        request.revoke();
+        return cusExpRequestRepository.save(request);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public CusExpRequest addBulks(Long requestId, List<Long> bulkShipmentIds) {
+        var request = cusExpRequestRepository.require(requestId);
+        var existingGoods = cusExpRequestGoodRepository.findByCusExpRequestId(requestId);
+        int nextSeq = existingGoods.stream()
+            .mapToInt(g -> g.getElementSeq() != null ? g.getElementSeq() : 0)
+            .max()
+            .orElse(-1) + 1;
+        for (Long bulkId : bulkShipmentIds) {
+            var ship = bulkShipmentRepository.require(bulkId);
+            var order = ship.getBulkOrder();
+            var good = new CusExpRequestGood();
+            good.setCusExpRequest(request);
+            good.setBulkShipmentId(bulkId);
+            good.setElementSeq(nextSeq++);
+            good.setCustomer(ship.getCustomer());
+            good.setFactory(ship.getFactory());
+            good.setCustomsQuantity(ship.getQuantity() != null ? BigDecimal.valueOf(ship.getQuantity()) : null);
+            good.setNetWeight(ship.getTotalNetWeight());
+            good.setGrossWeight(ship.getTotalGrossWeight());
+            good.setTotalVolume(ship.getTotalVolume());
+            good.setBoxCount(ship.getCartonQuantity());
+            good.setPackingMethod(ship.getPacking());
+            good.setPaymentMethod(ship.getPaymentMethod());
+            good.setExportTotalAmount(ship.getTotalAmount());
+            good.setUnit(order != null ? order.getUnit() : null);
+            good.setCustomsProductName(order != null ? order.getProductName() : null);
+            good.setExportUnitPrice(order != null ? order.getUnitPrice() : null);
+            request.getGoods().add(good);
+        }
+        updateRequestInvoiceNos(request);
+        return cusExpRequestRepository.save(request);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public CusExpRequest removeBulk(Long requestId, Long bulkShipmentId) {
+        var request = cusExpRequestRepository.require(requestId);
+        request.getGoods().removeIf(g -> bulkShipmentId.equals(g.getBulkShipmentId()));
+        updateRequestInvoiceNos(request);
+        return cusExpRequestRepository.save(request);
+    }
+
+    /** 根据当前关联的走货计划汇总更新报关委托的发票号 */
+    private void updateRequestInvoiceNos(CusExpRequest request) {
+        var bulkIds = request.getGoods().stream()
+            .map(CusExpRequestGood::getBulkShipmentId)
+            .filter(Objects::nonNull)
+            .distinct()
+            .toList();
+        if (bulkIds.isEmpty()) {
+            request.updateInvoiceNosFromBulks(null);
+            return;
+        }
+        var bulks = bulkShipmentRepository.findAllById(bulkIds);
+        request.updateInvoiceNosFromBulks(bulks.stream());
+    }
+
+    @Transactional(readOnly = true)
+    public List<BulkShipment> listBulks(Long requestId) {
+        var goodsWithBulk = cusExpRequestGoodRepository.findByCusExpRequestIdAndBulkShipmentIdNotNull(requestId);
+        var orderedIds = goodsWithBulk.stream()
+            .map(CusExpRequestGood::getBulkShipmentId)
+            .filter(Objects::nonNull)
+            .toList();
+        if (orderedIds.isEmpty()) return List.of();
+        var byId = bulkShipmentRepository.findAllById(orderedIds).stream().collect(toMap(BulkShipment::getId, b -> b));
+        return orderedIds.stream().distinct().map(byId::get).filter(Objects::nonNull).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<BulkShipment> listAvailableBulkShipments(Long requestId) {
+        var alreadyIds = cusExpRequestGoodRepository.findByCusExpRequestIdAndBulkShipmentIdNotNull(requestId).stream()
+            .map(CusExpRequestGood::getBulkShipmentId)
+            .filter(Objects::nonNull)
+            .distinct()
+            .toList();
+        var allDraft = bulkShipmentRepository.findByStatus(BulkShipmentStatus.REQUESTED);
+        if (alreadyIds.isEmpty()) return allDraft;
+        var excludeSet = new HashSet<>(alreadyIds);
+        return allDraft.stream().filter(b -> !excludeSet.contains(b.getId())).toList();
+    }
+}

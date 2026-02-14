@@ -66,6 +66,9 @@ export const SystemPages = {
   delivery_request_mgr:        'delivery.request.manager',
   delivery_plan_mgr:           'delivery.plan.manager',
 
+  // 关务
+  cus_exp_request_mgr:         'cus.exp.request.manager',
+
   // 物料库存
   material_inventory_mgr:       'material.inventory',
   garment_inventory_mgr:        'garment.inventory',

@@ -1,0 +1,335 @@
+<template>
+  <app-page :is-loading="detail.isLoading" use-scroll>
+    <div v-if="detail.isReady" class="space-y-1">
+      <app-panel :icon="FileText" :is-loading="detail.isLoading" title="出口报关申请信息">
+        <template #title>
+          <span v-if="detail.data?.no" class="ml-2">{{ detail.data.no }}</span>
+          <app-dict-render v-if="detail.data?.status" :dictionary="SysDictionary.CusExpRequestStatus" :value="detail.data.status" class="ml-2"/>
+        </template>
+        <template #buttons>
+          <el-button-group>
+            <el-button :icon="Back" type="primary" @click="handleBack">返回</el-button>
+            <el-button :disabled="!detail.isEditing" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSave">保存</el-button>
+            <el-button :disabled="detail.isEditing || !canEdit" :icon="Edit" :loading="detail.isWriting" type="primary" @click="detail.startEdit()">编辑</el-button>
+            <el-button :disabled="!detail.isEditing" :icon="Back" :loading="detail.isWriting" type="primary" @click="handleCancelEdit">取消</el-button>
+            <el-button :disabled="detail.isEditing || !canSubmit" :icon="Upload" :loading="isSubmitting" type="primary" @click="handleSubmit">提交</el-button>
+            <el-button :disabled="detail.isEditing || !canRevoke" :icon="Undo" :loading="isRevoking" @click="handleRevoke">撤销</el-button>
+            <el-button :disabled="!canDelete" :icon="Delete" :loading="isDeleting" type="danger" @click="handleDelete">删除</el-button>
+          </el-button-group>
+        </template>
+        <div class="px-2 py-2">
+          <el-form ref="formRef" :model="detail.data" :disabled="!detail.isEditing" label-width="8em" class="grid grid-cols-4 gap-x-4 gap-y-2 pr-24">
+            <el-form-item label="申请编号"><span>{{ detail.data?.no }}</span></el-form-item>
+            <el-form-item label="公司抬头"><span>{{ detail.data?.companyProfileVo?.name }}</span></el-form-item>
+            <el-form-item label="汇率" prop="exchangeRate">
+              <el-input-number v-model="detail.data!.exchangeRate" :controls="false" :min="0" :precision="6" class="w-full"/>
+            </el-form-item>
+            <el-form-item label="报关单ID" prop="cusExpDecId">
+              <el-input v-model.number="detail.data!.cusExpDecId" :controls="false" type="number" placeholder="报关单（草稿）ID"/>
+            </el-form-item>
+            <el-form-item class="col-span-4" label="发票号">
+              <div>{{ invoiceNosDisplay }}</div>
+            </el-form-item>
+          </el-form>
+        </div>
+      </app-panel>
+
+      <cus-exp-request-bulks v-if="detail.data?.id" :request-id="detail.data.id" :can-edit="canEdit" @updated="(dto) => detail.merge(dto)"/>
+
+      <app-panel :icon="List" title="货物明细">
+        <template #buttons>
+          <el-button v-if="goodsEditing" :icon="Check" :loading="goodsSaving" type="success" size="small" @click="handleSaveGoods">保存</el-button>
+          <el-button v-if="!goodsEditing" :icon="Edit" type="primary" size="small" @click="handleStartEditGoods">编辑</el-button>
+          <el-button v-if="goodsEditing" :icon="Back" type="primary" size="small" @click="handleCancelEditGoods">取消</el-button>
+        </template>
+        <div class="relative overflow-x-auto">
+          <el-table :data="goodsList" border size="small" :row-key="getGoodRowKey" show-overflow-tooltip>
+            <el-table-column type="index" width="44" label="#"/>
+            <el-table-column label="客户" width="90">
+              <template #default="{ row }">{{ row.customerVo?.shortName ?? "-" }}</template>
+            </el-table-column>
+            <el-table-column label="工厂" width="90">
+              <template #default="{ row }">{{ row.factoryVo?.shortName ?? "-" }}</template>
+            </el-table-column>
+            <el-table-column label="报关品名" min-width="140">
+              <template #default="{ row }">
+                <rich-cell-editor v-model="row.customsProductName" :is-editing="goodsEditing" type="text"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="英文品名" min-width="120">
+              <template #default="{ row }">
+                <rich-cell-editor v-model="row.englishProductName" :is-editing="goodsEditing" type="text"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="报关数量" width="90" align="right">
+              <template #default="{ row }">
+                <rich-cell-editor v-model="row.customsQuantity" :is-editing="goodsEditing" :precision="4" type="number"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="单位" width="60">
+              <template #default="{ row }">
+                <rich-cell-editor v-model="row.unit" :is-editing="goodsEditing" type="text"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="净重(kg)" width="88" align="right">
+              <template #default="{ row }">
+                <rich-cell-editor v-model="row.netWeight" :is-editing="goodsEditing" :precision="3" type="number"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="毛重(kg)" width="88" align="right">
+              <template #default="{ row }">
+                <rich-cell-editor v-model="row.grossWeight" :is-editing="goodsEditing" :precision="3" type="number"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="总体积" width="88" align="right">
+              <template #default="{ row }">
+                <rich-cell-editor v-model="row.totalVolume" :is-editing="goodsEditing" :precision="4" type="number"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="箱数" width="68" align="right">
+              <template #default="{ row }">
+                <rich-cell-editor v-model="row.boxCount" :is-editing="goodsEditing" :precision="0" type="number"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="包装方式" min-width="100">
+              <template #default="{ row }">
+                <rich-cell-editor v-model="row.packingMethod" :is-editing="goodsEditing" type="text"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="HS编码" width="100">
+              <template #default="{ row }">
+                <rich-cell-editor v-model="row.hsCode" :is-editing="goodsEditing" type="text"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="报关公司" min-width="100">
+              <template #default="{ row }">
+                <rich-cell-editor v-model="row.customsCompany" :is-editing="goodsEditing" type="text"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="国内货源地" min-width="100">
+              <template #default="{ row }">
+                <rich-cell-editor v-model="row.domesticSource" :is-editing="goodsEditing" type="text"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="仓库编号" width="90">
+              <template #default="{ row }">
+                <rich-cell-editor v-model="row.warehouseNo" :is-editing="goodsEditing" type="text"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="卷号/箱号" min-width="90">
+              <template #default="{ row }">
+                <rich-cell-editor v-model="row.rollOrBoxNo" :is-editing="goodsEditing" type="text"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="付款方式" width="90">
+              <template #default="{ row }">
+                <rich-cell-editor v-model="row.paymentMethod" :is-editing="goodsEditing" type="text"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="出口单价" width="95" align="right">
+              <template #default="{ row }">
+                <rich-cell-editor v-model="row.exportUnitPrice" :is-editing="goodsEditing" :precision="2" type="number"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="出口总金额" width="100" align="right">
+              <template #default="{ row }">
+                <rich-cell-editor v-model="row.exportTotalAmount" :is-editing="goodsEditing" :precision="2" type="number"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="退税率" width="78" align="right">
+              <template #default="{ row }">
+                <rich-cell-editor v-model="row.exportRebateRate" :is-editing="goodsEditing" :precision="2" type="number"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="英文单位" width="78">
+              <template #default="{ row }">
+                <rich-cell-editor v-model="row.englishUnit" :is-editing="goodsEditing" type="text"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="美元单价" width="88" align="right">
+              <template #default="{ row }">
+                <rich-cell-editor v-model="row.exportUsdUnitPrice" :is-editing="goodsEditing" :precision="2" type="number"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="美元金额" width="88" align="right">
+              <template #default="{ row }">
+                <rich-cell-editor v-model="row.exportUsdAmount" :is-editing="goodsEditing" :precision="2" type="number"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="采购方式" width="88">
+              <template #default="{ row }">
+                <rich-cell-editor v-model="row.purchaseMethod" :is-editing="goodsEditing" type="text"/>
+              </template>
+            </el-table-column>
+            <el-table-column label="备注" min-width="100">
+              <template #default="{ row }">
+                <rich-cell-editor v-model="row.remark" :is-editing="goodsEditing" type="textarea" :rows="1"/>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+      </app-panel>
+    </div>
+  </app-page>
+</template>
+
+<script lang="ts" setup>
+import {computed, onMounted, ref, useTemplateRef} from "vue";
+import {Back, Check, Delete, Edit, FileText, List, Undo, Upload} from "@icon-park/vue-next";
+import {get} from "@vueuse/core";
+import type {FormInstance} from "element-plus";
+import AppPage from "@/framework/component/AppPage.vue";
+import AppPanel from "@/framework/component/AppPanel.vue";
+import AppDictRender from "@/framework/component/AppDictRender.vue";
+import cusExpRequestApi from "@/application/api/cusExpRequestApi.ts";
+import type CusExpRequestDto from "@/application/model/dto/CusExpRequestDto.ts";
+import type CusExpRequestGoodDto from "@/application/model/dto/CusExpRequestGoodDto.ts";
+import useDataDetail from "@/framework/util/useDataDetail.ts";
+import notifier from "@/framework/util/Notifier.ts";
+import SysDictionary from "@/application/model/dictionary/SysDictionary.ts";
+import CusExpRequestService from "@/application/service/CusExpRequestService.ts";
+import CusExpRequestBulks from "@/application/view/domain/customs/CusExpRequestBulks.vue";
+import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
+
+const props = defineProps<{ id: number }>();
+const emits = defineEmits<{ (e: "deleted"): void; (e: "back"): void }>();
+
+const detail = useDataDetail<CusExpRequestDto>();
+const formRef = useTemplateRef<FormInstance>("formRef");
+const isDeleting = ref(false);
+const isSubmitting = ref(false);
+const isRevoking = ref(false);
+const goodsEditing = ref(false);
+const goodsSaving = ref(false);
+const goodsSnapshot = ref<CusExpRequestGoodDto[]>([]);
+
+const canEdit = computed(() => CusExpRequestService.canEdit(detail.data));
+const canDelete = computed(() => CusExpRequestService.canDelete(detail.data));
+const canSubmit = computed(() => CusExpRequestService.canSubmit(detail.data));
+const canRevoke = computed(() => CusExpRequestService.canRevoke(detail.data));
+
+const goodsList = computed(() => {
+  const g = detail.data?.goods;
+  return Array.isArray(g) ? g : [];
+});
+
+function getGoodRowKey(row: CusExpRequestGoodDto) {
+  if (row.id != null) return row.id;
+  if (row.bulkShipmentId != null) return `bulk-${row.bulkShipmentId}`;
+  return `new-${(row as { _key?: number })._key ?? Math.random()}`;
+}
+
+function handleStartEditGoods() {
+  goodsSnapshot.value = JSON.parse(JSON.stringify(detail.data?.goods ?? []));
+  goodsEditing.value = true;
+}
+
+function handleCancelEditGoods() {
+  if (detail.data) {
+    detail.data.goods = JSON.parse(JSON.stringify(goodsSnapshot.value));
+  }
+  goodsEditing.value = false;
+}
+
+async function handleSaveGoods() {
+  if (!detail.data) return;
+  try {
+    goodsSaving.value = true;
+    const dto = { ...detail.data };
+    const saved = await cusExpRequestApi.save(dto as CusExpRequestDto);
+    detail.merge(saved);
+    goodsEditing.value = false;
+    notifier.messageSuccess("货物明细已保存");
+  } catch (e) {
+    notifier.messageError((e as Error)?.message ?? "保存失败");
+  } finally {
+    goodsSaving.value = false;
+  }
+}
+
+const invoiceNosDisplay = computed(() => {
+  const nos = detail.data?.invoiceNos;
+  return Array.isArray(nos) ? nos.join(" / ") : "";
+});
+
+async function load() {
+  if (!props.id) return;
+  try {
+    detail.startLoading();
+    const data = await cusExpRequestApi.getById(props.id);
+    detail.load(data);
+  } finally {
+    detail.finishLoading();
+  }
+}
+
+function handleCancelEdit() {
+  detail.cancelEdit();
+  get(formRef)?.clearValidate();
+}
+
+async function handleSave() {
+  try {
+    detail.startWriting();
+    const dto = { ...detail.data };
+    const saved = await cusExpRequestApi.save(dto as CusExpRequestDto);
+    detail.merge(saved);
+    detail.endEdit();
+    get(formRef)?.clearValidate();
+    notifier.messageSuccess("已保存");
+  } finally {
+    detail.finishWriting();
+  }
+}
+
+function handleBack() {
+  emits("back");
+}
+
+async function handleSubmit() {
+  if (!props.id || !CusExpRequestService.canSubmit(detail.data)) return;
+  try {
+    await notifier.messageConfirm("确认提交该报关委托？提交后将变为生效状态。");
+    isSubmitting.value = true;
+    const saved = await cusExpRequestApi.submit(props.id);
+    detail.merge(saved);
+    notifier.messageSuccess("已提交");
+  } catch (e) {
+    notifier.messageError((e as Error)?.message ?? "提交失败");
+  } finally {
+    isSubmitting.value = false;
+  }
+}
+
+async function handleRevoke() {
+  if (!props.id || !CusExpRequestService.canRevoke(detail.data)) return;
+  try {
+    await notifier.messageConfirm("确认撤销该报关委托？撤销后变为草稿可继续编辑。");
+    isRevoking.value = true;
+    const saved = await cusExpRequestApi.revoke(props.id);
+    detail.merge(saved);
+    notifier.messageSuccess("已撤销");
+  } catch (e) {
+    notifier.messageError((e as Error)?.message ?? "撤销失败");
+  } finally {
+    isRevoking.value = false;
+  }
+}
+
+async function handleDelete() {
+  if (!props.id || !CusExpRequestService.canDelete(detail.data)) return;
+  try {
+    await notifier.messageConfirm("确认删除该出口报关申请？删除后不可恢复。");
+    isDeleting.value = true;
+    await cusExpRequestApi.delete(props.id);
+    notifier.messageSuccess("已删除");
+    emits("deleted");
+  } catch (e) {
+    notifier.messageError((e as Error)?.message || "删除失败");
+  } finally {
+    isDeleting.value = false;
+  }
+}
+
+onMounted(load);
+</script>

@@ -13,10 +13,12 @@ public enum NoType {
     BULK_QUOTATION("BJD", "大货报价单"),
     BULK_BOM("BOM", "物料清单"),
     BULK_BUDGET("YS", "大货预算"),
-    BULK_SHIPMENT("ZHJH", "大货出运"),
-    DELIVERY_REQUEST("CYWT", "出运申请"),
+    BULK_SHIPMENT("ZHJH", "大货计划"),
+    DELIVERY_REQUEST("CYWT", "出运委托"),
     DELIVERY_ORDER("HYD", "货运单"),
     DELIVERY_BOOKING("DC", "订舱"),
+    CUSTOMS_EXPORT_REQUEST("BGWT", "报关委托"),
+
 
     MATERIAL_PURCHASE_CONTRACT("CGHT", "采购合同"),
     MATERIAL_PREPARATION("BL", "备料单"),
