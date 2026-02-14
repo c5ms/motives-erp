@@ -6,6 +6,7 @@ import com.motiveschina.erp.application.model.query.MaterialPurchaseReceiptQuery
 import com.motiveschina.erp.application.service.manager.InventoryManager;
 import com.motiveschina.erp.application.service.manager.MaterialManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
+import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
@@ -34,6 +35,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class MaterialPurchaseReceiptService {
 
+    private final FactoryRepository factoryRepository;
     private final MaterialPurchaseRepository materialPurchaseRepository;
     private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
     private final MaterialPurchaseReceiptRepository materialPurchaseReceiptRepository;
@@ -162,6 +164,9 @@ public class MaterialPurchaseReceiptService {
                         }
                         if (itemDto.getIsFinal() != null) {
                             item.setFinal(itemDto.getIsFinal());
+                        }
+                        if (itemDto.getReceiveFactoryId() != null) {
+                            item.setReceiveFactory(factoryRepository.require(itemDto.getReceiveFactoryId()));
                         }
                     });
             }

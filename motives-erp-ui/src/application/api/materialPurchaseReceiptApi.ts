@@ -1,6 +1,6 @@
 import http from "@/application/common/http.ts";
 import type {PageQuery, PageResult} from "@/framework/util/useApiClient.ts";
-import type {MaterialPurchaseReceiptQuery} from "@/application/model/query/MaterialPurchaseReceiptQuery";
+import type MaterialPurchaseReceiptQuery from "@/application/model/query/MaterialPurchaseReceiptQuery";
 import type MaterialPurchaseReceiptDto from "@/application/model/dto/MaterialPurchaseReceiptDto.ts";
 import type MaterialPurchaseDto from "@/application/model/dto/MaterialPurchaseDto.ts";
 import type MaterialPurchaseReceiptItemDto from "@/application/model/dto/MaterialPurchaseReceiptItemDto.ts";
@@ -15,7 +15,7 @@ const materialPurchaseReceiptApi = {
   },
 
   search(keyword: string) {
-    return http.get<PageResult<MaterialPurchaseReceiptDto>>('materialPurchaseReceipt.search', { keyword})
+    return http.get<PageResult<MaterialPurchaseReceiptDto>>('materialPurchaseReceipt.search', {keyword})
   },
 
   save(dto: MaterialPurchaseReceiptDto) {

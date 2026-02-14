@@ -109,6 +109,7 @@ public class InventoryManager {
 
     /**
      * 确认采购收料
+     *
      * @param receipt 收料单
      */
     public void confirmMaterialPurchaseReceipt(MaterialPurchaseReceipt receipt) {
@@ -169,23 +170,23 @@ public class InventoryManager {
         var logs = inventoryLogRepository.findByWayAndOperationAndMaterialPurchaseReceiptId(
             InventoryLogWay.IN, InventoryLogOperation.MATERIAL_PURCHASE_RECEIPT, receipt.getId());
 
-        AssertionUtils.mustNot(CollectionUtils.isEmpty(logs), "未查询到对应的收料记录，不能取消收料");
+        AssertionUtils.must(CollectionUtils.isNotEmpty(logs), "未查询到对应的收料记录，不能取消收料");
 
         for (InventoryLog log : logs) {
             var inventory = inventoryRepository.require(log.getInventory().getId());
             inventory.validateCanCancel();
+
             var outLogs = inventoryLogRepository.findByInventoryIdAndWay(inventory.getId(), InventoryLogWay.OUT);
             AssertionUtils.must(CollectionUtils.isEmpty(outLogs), "库存已出库，不能取消收料");
-        }
-        for (InventoryLog log : logs) {
+
             Long inventoryId = log.getInventory().getId();
+            // todo 库存撤销某个日志的时候，我们需要检查日志时间线上在这之后有没有出库产生，如果有，则部允许撤销。
             inventoryLogRepository.delete(log);
             long remainCount = inventoryLogRepository.countByInventoryIdAndWayAndOperation(inventoryId, InventoryLogWay.IN, InventoryLogOperation.MATERIAL_PURCHASE_RECEIPT);
             if (remainCount == 0) {
                 inventoryRepository.deleteById(inventoryId);
             } else {
                 BigDecimal totalQty = inventoryLogRepository.sumChangeQtyByInventoryId(inventoryId);
-                var inventory = inventoryRepository.require(inventoryId);
                 inventory.calculateQuantity(totalQty);
                 inventoryRepository.save(inventory);
             }

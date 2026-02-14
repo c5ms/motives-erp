@@ -21,7 +21,7 @@
         <supplier-cell v-if="row.item.supplier" :supplier="row.item.supplier" border/>
       </el-table-column>
       <el-table-column v-slot="{row}" label="收料工厂" min-width="150">
-        <factory-cell v-if="row.item.receiveFactory" :factory="row.item.receiveFactory" border/>
+        <factory-cell :factory="row.item.receiveFactory" :selectable="row.isEditing && permissions.edit()" border @select="(f) => handleReceiveFactorySelect(row, f)"/>
       </el-table-column>
       <el-table-column label="收料情况" v-slot="{row}" width="450">
         <div class="rich-cell-box">
@@ -35,12 +35,12 @@
             </div>
             <div class="flex items-center  space-x-1">
               <span class="text-gray-500">共收</span>
-              <span class=" text-orange-600"> {{ utils.formatter.number( row.item.purchase?.receivedQty, {digits: 2}) }}{{ BizDictionary.MaterialUnit.findLabel(row.item.material.purchaseUnit) }}</span>
+              <span class=" text-orange-600"> {{ utils.formatter.number(row.item.purchase?.receivedQty, {digits: 2}) }}{{ BizDictionary.MaterialUnit.findLabel(row.item.material.purchaseUnit) }}</span>
             </div>
 
             <div class="flex items-center  space-x-1">
               <span class="text-gray-500">共退</span>
-              <span class=" text-orange-600"> {{ utils.formatter.number( row.item.purchase?.returnedQty, {digits: 2}) }}{{ BizDictionary.MaterialUnit.findLabel(row.item.material.purchaseUnit) }}</span>
+              <span class=" text-orange-600"> {{ utils.formatter.number(row.item.purchase?.returnedQty, {digits: 2}) }}{{ BizDictionary.MaterialUnit.findLabel(row.item.material.purchaseUnit) }}</span>
             </div>
             <div class="flex items-center space-x-1">
               <span class="text-gray-500">本次</span>
@@ -125,6 +125,7 @@ import type MaterialPurchaseReceiptDto from "@/application/model/dto/MaterialPur
 import {EditableItem, useArrayEditor} from "@/framework/util/useArrayEditor.ts";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import type MaterialPurchaseReceiptItemDto from "@/application/model/dto/MaterialPurchaseReceiptItemDto.ts";
+import type FactoryDto from "@/application/model/dto/FactoryDto.ts";
 import materialPurchaseReceiptApi from "@/application/api/materialPurchaseReceiptApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
@@ -132,7 +133,6 @@ import useDataGrid from "@/framework/util/useDataGrid.ts";
 import type MaterialPurchaseDto from "@/application/model/dto/MaterialPurchaseDto.ts";
 import {get} from "@vueuse/core";
 import utils from "@/framework/util/Utils.ts";
-import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 import MaterialPurchaseReceiptStatus from "@/application/model/enums/MaterialPurchaseReceiptStatus.ts";
 import BizDictionary from "@/application/model/dictionary/BizDictionary.ts";
@@ -228,6 +228,17 @@ const handleRowDblClick = (row: EditableItem<MaterialPurchaseReceiptItemDto>) =>
   if (permissions.edit() && !row.isEditing) {
     startEdit(row)
   }
+}
+
+const handleReceiveFactorySelect = (row: EditableItem<MaterialPurchaseReceiptItemDto>, factory: FactoryDto | null) => {
+  if (!factory?.id) {
+    row.item.receiveFactoryId = undefined
+    row.item.receiveFactory = undefined
+  } else {
+    row.item.receiveFactoryId = factory.id
+    row.item.receiveFactory = {id: factory.id, shortName: factory.shortName, name: factory.name, code: factory.code}
+  }
+  markChanged(row)
 }
 
 const handleSaveItems = async () => {
