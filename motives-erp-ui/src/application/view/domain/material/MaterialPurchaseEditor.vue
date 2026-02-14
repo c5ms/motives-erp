@@ -40,16 +40,16 @@
           <template #suffix>
             {{ bizDictionary.MaterialUnit.findLabel(editor.data?.material?.purchaseUnit!) }}
           </template>
+          <template #append>
+           <div class="space-x-1">
+             <span>x</span>
+             <span>{{ editor.data.material?.conversionRate }}</span>
+             <span>=</span>
+             <span>{{ XEUtils.round((editor.data.scheduleQty || 0) * (editor.data.material?.conversionRate || 1)) }}</span>
+             <span>{{ bizDictionary.MaterialUnit.findLabel(editor.data?.material?.baseUnit!) }}</span>
+           </div>
+          </template>
         </el-input>
-        <div class="space-x-1">
-          <span>{{ editor.data.scheduleQty || 0 }}</span>
-          <span>{{ bizDictionary.MaterialUnit.findLabel(editor.data?.material?.purchaseUnit!) }}</span>
-          <span>x</span>
-          <span>{{ editor.data.material?.conversionRate }}</span>
-          <span>=</span>
-          <span>{{ XEUtils.round((editor.data.scheduleQty || 0) * (editor.data.material?.conversionRate || 1)) }}</span>
-          <span>{{ bizDictionary.MaterialUnit.findLabel(editor.data?.material?.baseUnit!) }}</span>
-        </div>
       </el-form-item>
       <el-form-item label="收料工厂">
         <el-select v-model="editor.data.receiveFactoryId"
