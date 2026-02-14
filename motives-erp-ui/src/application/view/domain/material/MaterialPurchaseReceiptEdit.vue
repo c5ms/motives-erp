@@ -1,47 +1,47 @@
 <template>
-  <app-page :is-loading="receiptDetail.isLoading" >
+  <app-page :is-loading="receiptDetail.isLoading" use-scroll>
     <div class="space-y-1" v-if="receiptDetail.isReady">
       <app-panel title="采购收料单信息" :icon="FileText" :is-loading="receiptDetail.isLoading">
         <template #title>
-          <span v-if="receiptDetail.data!.no" class="ml-2">{{ receiptDetail.data!.no }}</span>
-          <app-dict-render class="ml-2" :dictionary="SysDictionary.MaterialPurchaseReceiptStatus" :value="receiptDetail.data!.status"/>
+          <div class="space-x-1 flex">
+            <span>收料单</span>
+            <span>{{ receiptDetail.data!.no }}</span>
+            <app-dict-render class="ml-2" :dictionary="SysDictionary.MaterialPurchaseReceiptStatus" :value="receiptDetail.data!.status"/>
+          </div>
         </template>
         <template #buttons>
           <el-button-group>
             <el-button type="primary" :icon="Check" @click="handleSaveReceipt()" v-if="receiptDetail.isEditing" :loading="receiptDetail.isWriting">保存</el-button>
             <el-button type="primary" :icon="Edit" @click="receiptDetail.startEdit()" v-if="permissions.canStartEdit()" :loading="receiptDetail.isWriting">修改</el-button>
-            <el-button type="primary" :icon="Back" @click="receiptDetail.cancelEdit()" v-if="receiptDetail.isEditing" :loading="receiptDetail.isWriting">取消</el-button>
+            <el-button type="primary" :icon="Back" @click="handleCancelEdit()" v-if="receiptDetail.isEditing" :loading="receiptDetail.isWriting">取消</el-button>
             <el-button type="success" :icon="Check" @click="handleSubmit()" v-if="permissions.submit()" :loading="receiptDetail.isWriting">提交</el-button>
             <el-button type="warning" :icon="Close" @click="handleRevoke()" v-if="permissions.revoke()" :loading="receiptDetail.isWriting">撤销</el-button>
             <el-button type="danger" :icon="Delete" @click="handleDelete()" v-if="permissions.delete()" :loading="receiptDetail.isWriting">删除</el-button>
           </el-button-group>
         </template>
         <div v-if="receiptDetail.isReady">
-          <el-form ref="receiptForm" :model="receiptDetail.data" label-width="6em" class="pr-8">
+          <el-form ref="receiptForm" :model="receiptDetail.data" :disabled="formDisabled" label-width="7em" class="pr-24">
             <div class="grid grid-cols-4">
               <el-form-item label="收料单编号" prop="no">
-                <span>{{ receiptDetail.data.no || '-' }}</span>
+                {{ receiptDetail.data.no || '-' }}
               </el-form-item>
               <el-form-item label="合同编号" prop="contractNo">
-                <span>{{ receiptDetail.data.contract?.no || receiptDetail.data.contractNo || '-' }}</span>
+                {{ receiptDetail.data.contract?.no || receiptDetail.data.contractNo || '-' }}
               </el-form-item>
               <el-form-item label="供应商" prop="supplierId">
-                <span >{{ receiptDetail.data.supplier?.shortName }}</span>
+                {{ receiptDetail.data.supplier?.shortName || '-' }}
               </el-form-item>
               <el-form-item label="物料类型" prop="materialCategory">
-                <app-dict-render  :dictionary="SysDictionary.MaterialCategory" :value="receiptDetail.data.materialCategory"/>
+                <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="receiptDetail.data.materialCategory"/>
               </el-form-item>
               <el-form-item label="收料日期" prop="receiveDate" :rules="[{required:true,message:'收料日期必填'}]">
-                <el-date-picker v-if="receiptDetail.isEditing" v-model="receiptDetail.data.receiveDate" type="date" value-format="YYYY-MM-DD" />
-                <span v-else>{{ receiptDetail.data.receiveDate || '-' }}</span>
+                <el-date-picker v-model="receiptDetail.data.receiveDate" type="date" value-format="YYYY-MM-DD" clearable format="YYYY-MM-DD" placeholder="选择日期"/>
               </el-form-item>
               <el-form-item label="收料人" prop="receiver">
-                <el-input v-if="receiptDetail.isEditing" v-model.trim="receiptDetail.data.receiver" maxlength="100" clearable/>
-                <span v-else>{{ receiptDetail.data.receiver || '-' }}</span>
+                <el-input v-model.trim="receiptDetail.data.receiver" maxlength="100" clearable/>
               </el-form-item>
               <el-form-item label="备注" prop="remark" class="col-span-4">
-                <el-input v-if="receiptDetail.isEditing" v-model.trim="receiptDetail.data.remark" type="textarea" :rows="3" maxlength="500" clearable/>
-                <span v-else>{{ receiptDetail.data.remark || '-' }}</span>
+                <el-input v-model.trim="receiptDetail.data.remark" type="textarea" :rows="3" maxlength="500" clearable show-word-limit/>
               </el-form-item>
             </div>
           </el-form>
@@ -53,7 +53,7 @@
 </template>
 
 <script setup lang="ts">
-import {useTemplateRef} from "vue";
+import {computed, useTemplateRef} from "vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import type MaterialPurchaseReceiptDto from "@/application/model/dto/MaterialPurchaseReceiptDto.ts";
 import materialPurchaseReceiptApi from '@/application/api/materialPurchaseReceiptApi.ts';
@@ -76,6 +76,13 @@ const emits = defineEmits(['saved', 'deleted'])
 
 const receiptDetail = useDataDetail<MaterialPurchaseReceiptDto>()
 const receiptForm = useTemplateRef<FormInstance>('receiptForm')
+
+const formDisabled = computed(() => !receiptDetail.isEditing)
+
+const handleCancelEdit = () => {
+  receiptDetail.cancelEdit();
+  get(receiptForm)?.clearValidate();
+}
 
 const permissions = {
   canStartEdit() {
@@ -108,10 +115,11 @@ const handleSaveReceipt = async () => {
     receiptDetail.startWriting();
     const savedReceipt = await materialPurchaseReceiptApi.save(receiptDetail.data);
     receiptDetail.merge(savedReceipt);
-    receiptDetail.endEdit()
+    receiptDetail.endEdit();
+    get(receiptForm)?.clearValidate();
     notifier.messageSuccess("收料单信息已保存");
     emits('saved');
-  }  finally {
+  } finally {
     receiptDetail.finishWriting();
   }
 }

@@ -1,69 +1,69 @@
 <template>
-  <app-page :is-loading="returnDetail.isLoading">
+  <app-page :is-loading="returnDetail.isLoading" use-scroll>
     <div class="space-y-1" v-if="returnDetail.isReady">
       <app-panel title="采购退料单信息" :icon="FileText" :is-loading="returnDetail.isLoading">
         <template #title>
-          <span v-if="returnDetail.data!.no" class="ml-2">{{ returnDetail.data!.no }}</span>
-          <app-dict-render class="ml-2" :dictionary="SysDictionary.MaterialPurchaseReturnStatus" :value="returnDetail.data!.status"/>
-          <template v-if="returnDetail.data!.receipt">
-            <span class="ml-4 text-gray-500">关联收料单</span>
-            <el-link class="ml-2" type="primary" @click="navigateToReceipt(returnDetail.data!.receipt!.id!)">
-              {{ returnDetail.data!.receipt!.no }} ({{ returnDetail.data!.receipt!.receiveDate }})
-            </el-link>
-            <app-dict-render class="ml-1" :dictionary="SysDictionary.MaterialPurchaseReceiptStatus" :value="returnDetail.data!.receipt!.status"/>
-          </template>
+          <div class="space-x-1 flex">
+            <span>退料单</span>
+            <span>{{ returnDetail.data!.no }}</span>
+            <app-dict-render class="ml-2" :dictionary="SysDictionary.MaterialPurchaseReturnStatus" :value="returnDetail.data!.status"/>
+            <template v-if="returnDetail.data!.receipt">
+              <span class="ml-4 text-gray-500">关联收料单</span>
+              <el-link class="ml-2" type="primary" @click="navigateToReceipt(returnDetail.data!.receipt!.id!)">
+                {{ returnDetail.data!.receipt!.no }} ({{ returnDetail.data!.receipt!.receiveDate }})
+              </el-link>
+              <app-dict-render class="ml-1" :dictionary="SysDictionary.MaterialPurchaseReceiptStatus" :value="returnDetail.data!.receipt!.status"/>
+            </template>
+          </div>
         </template>
         <template #buttons>
           <el-button-group>
             <el-button type="primary" :icon="Check" @click="handleSaveReturn()" v-if="returnDetail.isEditing" :loading="returnDetail.isWriting">保存</el-button>
             <el-button type="primary" :icon="Edit" @click="returnDetail.startEdit()" v-if="permissions.canStartEdit()" :loading="returnDetail.isWriting">修改</el-button>
-            <el-button type="primary" :icon="Back" @click="returnDetail.cancelEdit()" v-if="returnDetail.isEditing" :loading="returnDetail.isWriting">取消</el-button>
+            <el-button type="primary" :icon="Back" @click="handleCancelEdit()" v-if="returnDetail.isEditing" :loading="returnDetail.isWriting">取消</el-button>
             <el-button type="success" :icon="Check" @click="handleSubmit()" v-if="permissions.submit()" :loading="returnDetail.isWriting">提交</el-button>
             <el-button type="warning" :icon="Close" @click="handleRevoke()" v-if="permissions.revoke()" :loading="returnDetail.isWriting">撤销</el-button>
             <el-button type="danger" :icon="Delete" @click="handleDelete()" v-if="permissions.delete()" :loading="returnDetail.isWriting">删除</el-button>
           </el-button-group>
         </template>
         <div v-if="returnDetail.isReady">
-          <el-form ref="returnForm" :model="returnDetail.data" label-width="6em" class="pr-8">
+          <el-form ref="returnForm" :model="returnDetail.data" :disabled="formDisabled" label-width="7em" class="pr-24">
             <div v-if="returnDetail.data.receipt" class="mb-4 p-4 bg-gray-50 rounded">
               <div class="grid grid-cols-4">
-              <div class="col-span-4 text-sm font-medium text-gray-600 mb-2">关联收料单</div>
-              <el-form-item label="收料单编号" prop="receipt.no">
-                <el-link v-if="returnDetail.data.receipt.id" type="primary" @click="navigateToReceipt(returnDetail.data.receipt!.id!)">{{ returnDetail.data.receipt.no }}</el-link>
-                <span v-else>{{ returnDetail.data.receipt.no }}</span>
-              </el-form-item>
-              <el-form-item label="合同编号" prop="receipt.contractNo">
-                <span>{{ returnDetail.data.receipt.contractNo }}</span>
-              </el-form-item>
-              <el-form-item label="收料日期" prop="receipt.receiveDate">
-                <span>{{ returnDetail.data.receipt.receiveDate }}</span>
-              </el-form-item>
-              <el-form-item label="状态" prop="receipt.status">
-                <app-dict-render :dictionary="SysDictionary.MaterialPurchaseReceiptStatus" :value="returnDetail.data.receipt.status"/>
-              </el-form-item>
+                <div class="col-span-4 text-sm font-medium text-gray-600 mb-2">关联收料单</div>
+                <el-form-item label="收料单编号" prop="receipt.no">
+                  <el-link v-if="returnDetail.data.receipt.id" type="primary" @click="navigateToReceipt(returnDetail.data.receipt!.id!)">{{ returnDetail.data.receipt.no }}</el-link>
+                  <span v-else>{{ returnDetail.data.receipt.no }}</span>
+                </el-form-item>
+                <el-form-item label="合同编号" prop="receipt.contractNo">
+                  {{ returnDetail.data.receipt.contractNo }}
+                </el-form-item>
+                <el-form-item label="收料日期" prop="receipt.receiveDate">
+                  {{ returnDetail.data.receipt.receiveDate }}
+                </el-form-item>
+                <el-form-item label="状态" prop="receipt.status">
+                  <app-dict-render :dictionary="SysDictionary.MaterialPurchaseReceiptStatus" :value="returnDetail.data.receipt.status"/>
+                </el-form-item>
               </div>
             </div>
             <div class="grid grid-cols-4">
               <el-form-item label="退料单编号" prop="no">
-                <span>{{ returnDetail.data.no || '-' }}</span>
+                {{ returnDetail.data.no || '-' }}
               </el-form-item>
               <el-form-item label="供应商" prop="supplierId">
-                <span>{{ returnDetail.data.supplier?.shortName || '-' }}</span>
+                {{ returnDetail.data.supplier?.shortName || '-' }}
               </el-form-item>
               <el-form-item label="物料类型" prop="materialCategory">
                 <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="returnDetail.data.materialCategory"/>
               </el-form-item>
               <el-form-item label="退料日期" prop="returnDate" :rules="[{required:true,message:'退料日期必填'}]">
-                <el-date-picker v-if="returnDetail.isEditing" v-model="returnDetail.data.returnDate" type="date" value-format="YYYY-MM-DD" style="width:100%"/>
-                <span v-else>{{ returnDetail.data.returnDate || '-' }}</span>
+                <el-date-picker v-model="returnDetail.data.returnDate" type="date" value-format="YYYY-MM-DD" clearable format="YYYY-MM-DD" placeholder="选择日期" style="width:100%"/>
               </el-form-item>
               <el-form-item label="退料原因" prop="reason" class="col-span-4" :rules="[{required:true,message:'退料原因必填'}]">
-                <el-input v-if="returnDetail.isEditing" v-model.trim="returnDetail.data.reason" type="textarea" :rows="3" maxlength="500" clearable/>
-                <span v-else>{{ returnDetail.data.reason || '-' }}</span>
+                <el-input v-model.trim="returnDetail.data.reason" type="textarea" :rows="3" maxlength="500" clearable show-word-limit/>
               </el-form-item>
               <el-form-item label="备注" prop="remark" class="col-span-4">
-                <el-input v-if="returnDetail.isEditing" v-model.trim="returnDetail.data.remark" type="textarea" :rows="2" maxlength="500" clearable/>
-                <span v-else>{{ returnDetail.data.remark || '-' }}</span>
+                <el-input v-model.trim="returnDetail.data.remark" type="textarea" :rows="2" maxlength="500" clearable show-word-limit/>
               </el-form-item>
             </div>
           </el-form>
@@ -76,7 +76,7 @@
 
 <script setup lang="ts">
 import {useRouter} from "vue-router";
-import {useTemplateRef} from "vue";
+import {computed, useTemplateRef} from "vue";
 import AppPage from "@/framework/component/AppPage.vue";
 import type MaterialPurchaseReturnDto from "@/application/model/dto/MaterialPurchaseReturnDto.ts";
 import materialPurchaseReturnApi from '@/application/api/materialPurchaseReturnApi.ts';
@@ -100,6 +100,13 @@ const emits = defineEmits(['saved', 'deleted']);
 const router = useRouter();
 const returnDetail = useDataDetail<MaterialPurchaseReturnDto>();
 const returnForm = useTemplateRef<FormInstance>('returnForm');
+
+const formDisabled = computed(() => !returnDetail.isEditing)
+
+const handleCancelEdit = () => {
+  returnDetail.cancelEdit();
+  get(returnForm)?.clearValidate();
+}
 
 const navigateToReceipt = (receiptId: number) => {
   router.push({path: '/MaterialPurchaseReceiptMgr', query: {id: String(receiptId)}});
@@ -137,6 +144,7 @@ const handleSaveReturn = async () => {
     const saved = await materialPurchaseReturnApi.save(returnDetail.data!);
     returnDetail.merge(saved);
     returnDetail.endEdit();
+    get(returnForm)?.clearValidate();
     notifier.messageSuccess('退料单信息已保存');
     emits('saved');
   } finally {
