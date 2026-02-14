@@ -1,9 +1,6 @@
 package com.motiveschina.erp.application.service.manager;
 
-import com.motiveschina.erp.domain.bulk.bom.BulkBom;
-import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
-import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
-import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
+import com.motiveschina.erp.domain.bulk.bom.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
 import com.motiveschina.erp.domain.common.material.Material;
@@ -216,7 +213,7 @@ public class MaterialManager {
             var hasUnCompleted = materialRequestRepository.existsByBulkMaterialIdAndIsCompleted(request.getBulkMaterialId(), false);
             if (!hasUnCompleted) {
                 var bomMaterial = bulkMaterialRepository.require(request.getBulkMaterialId());
-                bomMaterial.completePurchase();
+                bomMaterial.setProgress( BulkMaterialProgress.COMPLETED);
                 bulkMaterialRepository.save(bomMaterial);
             }
         }
@@ -234,9 +231,9 @@ public class MaterialManager {
             var purchaseCount = materialPurchaseRepository.countByBulkMaterialId(bomMaterial.getId());
             var transferCount = materialTransferRepository.countByBulkMaterialId(bomMaterial.getId());
             if (purchaseCount > 0 || transferCount > 0) {
-                bomMaterial.toOngoing();
+                bomMaterial.setProgress(BulkMaterialProgress.ONGOING);
             } else {
-                bomMaterial.toPending();
+                bomMaterial.setProgress(BulkMaterialProgress.PENDING);
             }
             bulkMaterialRepository.save(bomMaterial);
         }
@@ -387,7 +384,7 @@ public class MaterialManager {
 
     public void receive(MaterialPurchaseReceipt receipt) {
         for (MaterialPurchaseReceiptItem item : receipt.getItems()) {
-            refreshPurchaseReceivedQty(item.getPurchaseId());
+            tidyMaterialPurchase(item.getPurchaseId());
         }
     }
 
@@ -401,11 +398,11 @@ public class MaterialManager {
             .distinct()
             .toList();
         for (Long purchaseId : purchaseIds) {
-            refreshPurchaseReceivedQty(purchaseId);
+            tidyMaterialPurchase(purchaseId);
         }
     }
 
-    private void refreshPurchaseReceivedQty(Long purchaseId) {
+    private void tidyMaterialPurchase(Long purchaseId) {
         var purchase = materialPurchaseRepository.require(purchaseId);
         var totalReceivedQty = materialPurchaseReceiptRepository.sumReceivedQty(purchase.getId(), MaterialPurchaseReceiptStatus.EFFECTIVE);
         var totalReturnedQty = materialPurchaseReturnRepository.sumReturnedQty(purchase.getId(), MaterialPurchaseReturnStatus.EFFECTIVE);

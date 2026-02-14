@@ -243,16 +243,4 @@ public class BulkMaterial extends AbstractDomainRoot {
         }
     }
 
-    public void completePurchase() {
-        this.progress = BulkMaterialProgress.COMPLETED;
-    }
-
-    public void toOngoing() {
-        this.progress = BulkMaterialProgress.ONGOING;
-    }
-
-    public void toPending() {
-        this.progress = BulkMaterialProgress.PENDING;
-    }
-
 }

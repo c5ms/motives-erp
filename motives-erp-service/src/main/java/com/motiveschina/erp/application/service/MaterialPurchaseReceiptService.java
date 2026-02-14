@@ -6,13 +6,11 @@ import com.motiveschina.erp.application.model.query.MaterialPurchaseReceiptQuery
 import com.motiveschina.erp.application.service.manager.InventoryManager;
 import com.motiveschina.erp.application.service.manager.MaterialManager;
 import com.motiveschina.erp.application.service.support.ServiceUtils;
-import com.motiveschina.erp.domain.common.partner.Customer;
 import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptFilter;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
@@ -28,7 +26,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -101,7 +98,9 @@ public class MaterialPurchaseReceiptService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialPurchaseReceipt submit(Long id) {
         var receipt = materialPurchaseReceiptRepository.require(id);
-        receipt.submit();
+        AssertionUtils.must(receipt.getStatus() == MaterialPurchaseReceiptStatus.DRAFT || receipt.getStatus() == MaterialPurchaseReceiptStatus.CANCELED, "收料单状态无效");
+        AssertionUtils.must(receipt.isCompleted(), "收料单信息不完整");
+        receipt.setStatus( MaterialPurchaseReceiptStatus.EFFECTIVE);
         inventoryManager.confirmMaterialPurchaseReceipt(receipt);
         materialManager.receive(receipt);
         return materialPurchaseReceiptRepository.save(receipt);
@@ -111,7 +110,8 @@ public class MaterialPurchaseReceiptService {
     public MaterialPurchaseReceipt revoke(Long id) {
         var receipt = materialPurchaseReceiptRepository.require(id);
         AssertionUtils.must(!materialPurchaseReturnRepository.existsByReceiptId(receipt.getId()), "该收料单已存在退料单，不允许撤销");
-        receipt.revoke();
+        AssertionUtils.must(receipt.getStatus() == MaterialPurchaseReceiptStatus.EFFECTIVE, "收料单状态无效");
+        receipt.setStatus(MaterialPurchaseReceiptStatus.CANCELED);
         materialPurchaseReceiptRepository.save(receipt);
 
         inventoryManager.cancelMaterialPurchaseReceipt(receipt);
