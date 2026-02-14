@@ -131,7 +131,7 @@ public class ProductionMaterialReturnService {
         returnDoc.setStatus(ProductionMaterialReturnStatus.COMPLETED);
         productionMaterialReturnRepository.save(returnDoc);
 
-        inventoryManager.initiateProductionStockReturn(returnDoc);
+        inventoryManager.confirmProductionMaterialReturn(returnDoc);
 
         var schedule = productionScheduleRepository.require(returnDoc.getProductionScheduleId());
         schedule.withStockStatus(IsCompleted.COMPLETED);
@@ -146,7 +146,7 @@ public class ProductionMaterialReturnService {
         returnDoc.setStatus(ProductionMaterialReturnStatus.CANCELED);
         productionMaterialReturnRepository.save(returnDoc);
 
-        inventoryManager.cancelProductionStockReturn(returnDoc);
+        inventoryManager.cancelProductionMaterialReturn(returnDoc);
 
         var schedule = productionScheduleRepository.require(returnDoc.getProductionScheduleId());
         schedule.withStockStatus(IsCompleted.ONGOING);

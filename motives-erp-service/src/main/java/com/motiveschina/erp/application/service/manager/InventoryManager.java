@@ -49,7 +49,7 @@ public class InventoryManager {
     /**
      * 工厂核料
      */
-    public void initiateProductionStockReturn(ProductionMaterialReturn materialReturn) {
+    public void confirmProductionMaterialReturn(ProductionMaterialReturn materialReturn) {
         if (Objects.isNull(materialReturn) || CollectionUtils.isEmpty(materialReturn.getItems())) {
             return;
         }
@@ -72,7 +72,7 @@ public class InventoryManager {
     /**
      * 工厂核料退回
      */
-    public void cancelProductionStockReturn(ProductionMaterialReturn materialReturn) {
+    public void cancelProductionMaterialReturn(ProductionMaterialReturn materialReturn) {
         if (Objects.isNull(materialReturn) || CollectionUtils.isEmpty(materialReturn.getItems())) {
             return;
         }
@@ -108,7 +108,8 @@ public class InventoryManager {
     }
 
     /**
-     * 确认工厂收料
+     * 确认采购收料
+     * @param receipt 收料单
      */
     public void confirmMaterialPurchaseReceipt(MaterialPurchaseReceipt receipt) {
         if (receipt == null || CollectionUtils.isEmpty(receipt.getItems())) {
@@ -116,9 +117,9 @@ public class InventoryManager {
         }
 
         for (MaterialPurchaseReceiptItem item : receipt.getItems()) {
-            var schedule = materialPurchaseRepository.require(item.getPurchaseId());
+            var purchase = materialPurchaseRepository.require(item.getPurchaseId());
 
-            var unitPrice = schedule.getUnitPrice() != null ? schedule.getUnitPrice() : BigDecimal.ZERO;
+            var unitPrice = purchase.getUnitPrice() != null ? purchase.getUnitPrice() : BigDecimal.ZERO;
             var receiveQty = item.getReceiveQty() != null ? item.getReceiveQty() : BigDecimal.ZERO;
 
             if (receiveQty.compareTo(BigDecimal.ZERO) <= 0) {
@@ -127,7 +128,7 @@ public class InventoryManager {
 
             Long materialId = item.getMaterial() != null ? item.getMaterial().getId() : null;
             Long supplierId = item.getSupplier() != null ? item.getSupplier().getId() : null;
-            Long factoryId = schedule.getReceiveFactory() != null ? schedule.getReceiveFactory().getId() : null;
+            Long factoryId = item.getReceiveFactory() != null ? item.getReceiveFactory().getId() : null;
 
             List<Inventory> byPurchaseId = inventoryRepository.findByPurchaseIdAndSourceAndType(
                 item.getPurchaseId(), InventorySource.PURCHASE, InventoryType.BULK_MATERIAL);
@@ -149,7 +150,7 @@ public class InventoryManager {
                 var burkOrder = bulkOrderRepository.require(item.getBulkOrderId());
                 InventoryCtx ctx = InventoryCtx.materialPurchaseReceiptCtx(item, burkOrder.getStyleNo());
                 var unit = InventoryUnit.material(item.getMaterial(), unitPrice);
-                var location = InventoryLocation.factory(schedule.getReceiveFactory());
+                var location = InventoryLocation.factory(item.getReceiveFactory());
                 var inventory = Inventory.create(ctx, unit, location);
                 inventoryRepository.save(inventory);
                 recordInventoryLog(inventory, InventoryLogWay.IN, InventoryLogOperation.MATERIAL_PURCHASE_RECEIPT, receiveQty, ctxLog);
@@ -159,7 +160,7 @@ public class InventoryManager {
     }
 
     /**
-     * 取消收料
+     * 取消采购收料
      */
     public void cancelMaterialPurchaseReceipt(MaterialPurchaseReceipt receipt) {
         if (receipt == null) {
