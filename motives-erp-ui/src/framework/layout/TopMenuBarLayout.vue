@@ -12,7 +12,7 @@
              @mouseleave="handleGroupLeave(groupIndex)">
           <div class="top-menu-bar-item">
             <app-icon v-if="group.icon" :icon="group.icon" class="mr-1"/>
-            <span>{{ formatGroupLabel(group.label) }}</span>
+            <span>{{ group.label }}</span>
           </div>
           <div
             v-if="hoveredGroupIndex === groupIndex && group.children"
@@ -29,6 +29,7 @@
                 'is-active': route.name === menu.name
               }"
               @click="handleMenuClick(menu)"
+              @click.ctrl.stop="handleOpenMenuInNewTab(menu)"
             >
               <app-icon :icon="Dot" class="mr-2"/>
               <span class="flex-1">{{ menu.label }}</span>
@@ -165,18 +166,6 @@ const handleOpenMenuInNewTab = (menu: Menu) => {
   }
 };
 
-const formatGroupLabel = (label: string | undefined): string => {
-  if (!label) return '';
-  // 如果标签以"管理"结尾，去掉最后两个字
-  if (label.endsWith('管理')) {
-    return label.slice(0, -2);
-  }
-
-  if (label.endsWith('管理')) {
-    return label.slice(0, -2);
-  }
-  return label;
-};
 </script>
 
 <style>
