@@ -8,6 +8,11 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
 import com.motiveschina.erp.domain.common.material.Material;
 import com.motiveschina.erp.domain.common.material.MaterialRepository;
+import com.motiveschina.erp.domain.common.partner.Factory;
+import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContract;
+import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractEntry;
+import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractReceiveFactory;
+import com.motiveschina.erp.domain.material.contract.MaterialPurchaseContractSummary;
 import com.motiveschina.erp.domain.material.prepare.MaterialPrepOrder;
 import com.motiveschina.erp.domain.material.prepare.MaterialPrepOrderItem;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchase;
@@ -18,21 +23,21 @@ import com.motiveschina.erp.domain.material.request.MaterialRequestPurpose;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.material.transfer.MaterialTransfer;
 import com.motiveschina.erp.domain.material.transfer.MaterialTransferRepository;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialReceipt;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialReceiptItem;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialReceiptRepository;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialReceiptStatus;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturn;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnItem;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReturnStatus;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -46,7 +51,8 @@ public class MaterialManager {
     private final MaterialRequestRepository materialRequestRepository;
     private final MaterialPurchaseRepository materialPurchaseRepository;
     private final MaterialTransferRepository materialTransferRepository;
-    private final ProductionMaterialReceiptRepository productionMaterialReceiptRepository;
+    private final MaterialPurchaseReceiptRepository materialPurchaseReceiptRepository;
+    private final MaterialPurchaseReturnRepository materialPurchaseReturnRepository;
 
     public void requestFor(MaterialPrepOrder preparation) {
         var customer = preparation.getCustomer();
@@ -266,6 +272,68 @@ public class MaterialManager {
         this.pendingPurchase(request);
     }
 
+    public void summary(MaterialPurchaseContract contract) {
+        var purchases = materialPurchaseRepository.findByContractId(contract.getId());
+
+        var entries = purchases.stream()
+            .map(purchase -> MaterialPurchaseContractEntry.from(contract, purchase))
+            .collect(Collectors.groupingBy(MaterialPurchaseContractEntry::key))
+            .values()
+            .stream()
+            .map(entryList -> entryList.stream().reduce(MaterialPurchaseContractEntry::merge).orElse(null))
+            .filter(Objects::nonNull)
+            .collect(Collectors.toList());
+        contract.setEntries(entries);
+
+        var summaries = purchases.stream()
+            .map(purchase -> MaterialPurchaseContractSummary.from(contract, purchase))
+            .collect(Collectors.groupingBy(MaterialPurchaseContractSummary::key))
+            .values()
+            .stream()
+            .map(summaryList -> summaryList.stream().reduce(MaterialPurchaseContractSummary::merge).orElse(null))
+            .filter(Objects::nonNull)
+            .collect(Collectors.toList());
+        contract.setSummaries(summaries);
+
+        var factoryIds = purchases.stream()
+            .map(MaterialPurchase::getReceiveFactory)
+            .filter(Objects::nonNull)
+            .map(Factory::getId)
+            .filter(Objects::nonNull)
+            .collect(Collectors.toSet());
+
+        var existingReceiveFactories = contract.getReceiveFactories() != null
+            ? contract.getReceiveFactories().stream()
+            .collect(Collectors.toMap(
+                factory -> factory.getFactory().getId(),
+                factory -> factory,
+                (existing, replacement) -> existing
+            ))
+            : new java.util.HashMap<Long, MaterialPurchaseContractReceiveFactory>();
+
+        var finalReceiveFactories = new ArrayList<MaterialPurchaseContractReceiveFactory>();
+
+        for (var factoryId : factoryIds) {
+            var existingFactory = existingReceiveFactories.get(factoryId);
+            if (existingFactory != null) {
+                finalReceiveFactories.add(existingFactory);
+            } else {
+                var schedule = purchases.stream()
+                    .filter(s -> s.getReceiveFactory() != null && Objects.equals(s.getReceiveFactory().getId(), factoryId))
+                    .findFirst()
+                    .orElse(null);
+                if (schedule != null) {
+                    var newFactory = MaterialPurchaseContractReceiveFactory.from(contract, schedule);
+                    if (newFactory != null) {
+                        finalReceiveFactories.add(newFactory);
+                    }
+                }
+            }
+        }
+
+        contract.setReceiveFactories(finalReceiveFactories);
+    }
+
     private Optional<MaterialRequestItem> createRequestItem(BulkMaterial bulkMaterial, BulkOrderItem bulkOrderItem) {
         if (!bulkMaterial.canGenerateMaterialRequest()) {
             return Optional.empty();
@@ -317,20 +385,35 @@ public class MaterialManager {
         return Optional.of(actuallyMaterial);
     }
 
-    public void receive(ProductionMaterialReceipt receipt) {
-        if (CollectionUtils.isEmpty(receipt.getItems())) {
+    public void receive(MaterialPurchaseReceipt receipt) {
+        for (MaterialPurchaseReceiptItem item : receipt.getItems()) {
+            refreshPurchaseReceivedQty(item.getPurchaseId());
+        }
+    }
+
+    public void returnMaterial(MaterialPurchaseReturn materialPurchaseReturn) {
+        if (materialPurchaseReturn == null || materialPurchaseReturn.getItems() == null) {
             return;
         }
-        var purchaseIds = receipt.getItems().stream()
-            .map(ProductionMaterialReceiptItem::getPurchaseId)
+        var purchaseIds = materialPurchaseReturn.getItems().stream()
+            .map(MaterialPurchaseReturnItem::getPurchaseId)
+            .filter(Objects::nonNull)
             .distinct()
             .toList();
-        var schedules = materialPurchaseRepository.findAllById(purchaseIds);
-        for (var schedule : schedules) {
-            var totalReceivedQty = productionMaterialReceiptRepository.sumReceivedQty(schedule.getId(), ProductionMaterialReceiptStatus.EFFECTIVE);
-            schedule.updateReceivedQty(totalReceivedQty);
-            materialPurchaseRepository.save(schedule);
+        for (Long purchaseId : purchaseIds) {
+            refreshPurchaseReceivedQty(purchaseId);
         }
+    }
+
+    private void refreshPurchaseReceivedQty(Long purchaseId) {
+        var purchase = materialPurchaseRepository.require(purchaseId);
+        var totalReceivedQty = materialPurchaseReceiptRepository.sumReceivedQty(purchase.getId(), MaterialPurchaseReceiptStatus.EFFECTIVE);
+        var totalReturnedQty = materialPurchaseReturnRepository.sumReturnedQty(purchase.getId(), MaterialPurchaseReturnStatus.EFFECTIVE);
+        purchase.setReturnedQty(totalReturnedQty);
+        purchase.setReceivedQty(totalReceivedQty);
+        var hasFinalReceipt = materialPurchaseReceiptRepository.existsByPurchaseIdAndStatusAndIsFinal(purchase.getId(), MaterialPurchaseReceiptStatus.EFFECTIVE);
+        purchase.setReceived(hasFinalReceipt);
+        materialPurchaseRepository.save(purchase);
     }
 
     private MaterialRequestItem createRequestItem(MaterialPrepOrderItem item) {
@@ -346,9 +429,6 @@ public class MaterialManager {
             .create(material, demandQty);
     }
 
-    /**
-     * 从数据库按条数统计该 BOM 下物料需求条数与已完成条数，更新到 BulkBom 的 demandQty、completedQty。
-     */
     private void refreshBulkBomPurchaseProgress(Long bulkBomId) {
         List<MaterialRequest> requests = materialRequestRepository.findByBulkBomId(bulkBomId);
         long demandCount = requests.size();

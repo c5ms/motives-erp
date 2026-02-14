@@ -127,6 +127,10 @@ public class MaterialPurchaseContractDto {
     private List<MaterialPurchaseContractEntryDto> entries;
 
     @Valid
+    @Schema(description = "按物料汇总列表", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<MaterialPurchaseContractSummaryDto> summaries;
+
+    @Valid
     @Schema(description = "收料工厂列表", accessMode = Schema.AccessMode.READ_ONLY)
     private List<PurchaseContractReceiveFactoryDto> receiveFactories;
 

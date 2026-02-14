@@ -3,8 +3,28 @@
     <div v-if="bulkOrderDetail.isReady" class="space-y-1">
       <app-panel :icon="FileText" :is-loading="bulkOrderDetail.isLoading" title="订单信息">
         <template #title>
-          <span>订单</span>
-          <span v-if="bulkOrderDetail.data!.no" class="ml-2">{{ bulkOrderDetail.data!.no }}</span>
+          <div class="space-x-1 flex">
+            <span>订单</span>
+            <span>{{ bulkOrderDetail.data!.no }}</span>
+            <div class="flex gap-3 justify-center">
+              <div class="flex items-center space-x-1">
+                <span class="text-gray-500 text-sm">单据</span>
+                <app-dict-render :dictionary="SysDictionary.BulkOrderStatus" :value="bulkOrderDetail.data!.status"/>
+              </div>
+              <div class="flex items-center space-x-1">
+                <span class="text-gray-500 text-sm">报价</span>
+                <app-dict-render :dictionary="SysDictionary.IsCompleted" :value="bulkOrderDetail.data!.quotationStatus"/>
+              </div>
+              <div class="flex items-center space-x-1">
+                <span class="text-gray-500 text-sm">预算</span>
+                <app-dict-render :dictionary="SysDictionary.IsCompleted" :value="bulkOrderDetail.data!.budgetStatus"/>
+              </div>
+              <div class="flex items-center space-x-1">
+                <span class="text-gray-500 text-sm">生产</span>
+                <app-dict-render :dictionary="SysDictionary.IsCompleted" :value="bulkOrderDetail.data!.scheduleStatus"/>
+              </div>
+            </div>
+          </div>
         </template>
         <template #buttons>
           <el-button-group>
@@ -21,20 +41,14 @@
               <el-form-item :rules="[{required: true, message: '客户名称必填'}]" label="客户" prop="customerId">
                 {{ bulkOrderDetail.data.customer?.shortName }}
               </el-form-item>
-              <el-form-item label="报价" prop="quotationItemId">
-                <div class="flex gap-2 items-center">
-                  <div v-if="bulkOrderDetail.data.quotation">
-                    {{ utils.formatter.money(bulkOrderDetail.data.quotation?.unitPrice || 0, {currency: bulkOrderDetail.data.quotation?.currency}) }}
-                  </div>
-                  <div v-else>
-                    未选择
-                  </div>
-                  <bulk-quotation-selector :customer-id="bulkOrderDetail.data.customerId!" :style-no="bulkOrderDetail.data.styleNo" @confirm="handleQuotationItemConfirm"/>
+              <el-form-item label="报价单" prop="quotationItemId">
+                <div class="bg-gray-200 px-1 grow mr-2 rounded" v-if="bulkOrderDetail.data.quotation">
+                  {{ bulkOrderDetail.data.quotation.no }} {{ utils.formatter.money(bulkOrderDetail.data.quotation?.unitPrice || 0, {currency: bulkOrderDetail.data.quotation?.currency}) }}
                 </div>
+                <bulk-quotation-selector :customer-id="bulkOrderDetail.data.customerId!" :style-no="bulkOrderDetail.data.styleNo" @confirm="handleQuotationItemConfirm"/>
               </el-form-item>
               <el-form-item label="物料清单" prop="bulkPlanId">
                 <bulk-bom-link v-if="bulkOrderDetail.data.bom?.id && bulkOrderDetail.data.bom?.no" :id="bulkOrderDetail.data.bom.id" :no="bulkOrderDetail.data.bom.no"/>
-                <span v-else>-</span>
               </el-form-item>
               <el-form-item :rules="[{required: true, message: '订单款号必填'}]" label="订单款号" prop="styleNo">
                 <el-input v-model.trim="bulkOrderDetail.data.styleNo" clearable maxlength="50"/>
@@ -61,13 +75,13 @@
                 <el-date-picker v-model="bulkOrderDetail.data.deliveryDate" clearable format="YYYY-MM-DD" placeholder="选择日期" type="date" value-format="YYYY-MM-DD"/>
               </el-form-item>
               <el-form-item :rules="[{required: true, message: '成衣单价必填'}]" label="成衣单价" prop="unitPrice">
-                <el-input  type="number" v-model="bulkOrderDetail.data.unitPrice" :controls="false" :min="0" :precision="2" :step="1" align="left" placeholder="单价"/>
+                <el-input type="number" v-model="bulkOrderDetail.data.unitPrice" :controls="false" :min="0" :precision="2" :step="1" align="left" placeholder="单价"/>
               </el-form-item>
               <el-form-item :rules="[{required: true, message: '结算币种必填'}]" label="结算币种" prop="currency">
                 <app-dict-select v-model="bulkOrderDetail.data.currency" :dictionary="bizDictionary.Currency" clearable placeholder="全部"/>
               </el-form-item>
               <el-form-item label="支付方式" prop="paymentMethod">
-                <app-dict-select v-model="bulkOrderDetail.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" clearable placeholder="全部" show-detail/>
+                <app-dict-select v-model="bulkOrderDetail.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" clearable placeholder="全部" />
               </el-form-item>
               <el-form-item label="价格条款" prop="incoterms">
                 <app-dict-select v-model="bulkOrderDetail.data.incoterms" :dictionary="bizDictionary.Incoterms" clearable placeholder="请选择"/>
@@ -75,10 +89,9 @@
               <el-form-item label="主面料" prop="mainFabric">
                 <el-input v-model.trim="bulkOrderDetail.data.mainFabric" clearable maxlength="200"/>
               </el-form-item>
-              <el-form-item class="col-span-1" :rules="[{required: true, message: '成衣颜色必填'}]" label="成衣颜色" prop="color">
+              <el-form-item  :rules="[{required: true, message: '成衣颜色必填'}]" label="成衣颜色" prop="color">
                 <el-input v-model.trim="bulkOrderDetail.data.color" clearable maxlength="100" placeholder="请输入颜色"/>
               </el-form-item>
-
               <el-form-item class="col-span-2" label="交货地址" prop="deliveryAddress">
                 <el-input v-model.trim="bulkOrderDetail.data.deliveryAddress" clearable maxlength="500"/>
               </el-form-item>
@@ -86,37 +99,15 @@
                 <el-input v-model.trim="bulkOrderDetail.data.mainComposition" clearable maxlength="200"/>
               </el-form-item>
               <el-form-item class="col-span-1" label="成衣尺码" prop="sizes">
-                <el-input :model-value="bulkOrderDetail.data.sizes?.join(', ') ?? ''"/>
+                <el-input disabled :value="bulkOrderDetail.data.sizes?.join(', ') ?? ''"/>
               </el-form-item>
               <el-form-item class="col-span-2" label="款式描述" prop="styleDescription">
-                <el-input v-model.trim="bulkOrderDetail.data.styleDescription" :rows="3" maxlength="500" show-word-limit type="textarea"/>
+                <el-input v-model.trim="bulkOrderDetail.data.styleDescription" :rows="3" maxlength="500" show-word-limit />
               </el-form-item>
               <el-form-item class="col-span-2" label="订单备注" prop="remark">
-                <el-input v-model.trim="bulkOrderDetail.data.remark" :rows="3" maxlength="500" show-word-limit type="textarea"/>
+                <el-input v-model.trim="bulkOrderDetail.data.remark" :rows="3" maxlength="500" show-word-limit />
               </el-form-item>
-              <el-form-item class="col-span-2" label="订单状态">
-                <div class="flex gap-3 items-center flex-wrap">
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-gray-500 text-sm">单据</span>
-                    <app-dict-render :dictionary="SysDictionary.BulkOrderStatus" :value="bulkOrderDetail.data!.status"/>
-                  </div>
-                  <span class="text-gray-300">|</span>
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-gray-500 text-sm">报价</span>
-                    <app-dict-render :dictionary="SysDictionary.IsCompleted" :value="bulkOrderDetail.data!.quotationStatus"/>
-                  </div>
-                  <span class="text-gray-300">|</span>
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-gray-500 text-sm">预算</span>
-                    <app-dict-render :dictionary="SysDictionary.IsCompleted" :value="bulkOrderDetail.data!.budgetStatus"/>
-                  </div>
-                  <span class="text-gray-300">|</span>
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-gray-500 text-sm">生产</span>
-                    <app-dict-render :dictionary="SysDictionary.IsCompleted" :value="bulkOrderDetail.data!.scheduleStatus"/>
-                  </div>
-                </div>
-              </el-form-item>
+
               <el-form-item class="col-span-1" label="对外工厂">
                 <factory-select-v2 v-model="bulkOrderDetail.data.factoryId" clearable placeholder="请选择加工厂"/>
               </el-form-item>
@@ -148,13 +139,11 @@ import type {FormInstance} from "element-plus";
 import {get} from "@vueuse/core";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import bizDictionary from "@/application/model/dictionary/BizDictionary.ts";
-import AppTag from "@/framework/component/AppTag.vue";
 import useDataDetail from "@/framework/util/useDataDetail.ts";
 import utils from "@/framework/util/Utils.ts";
 import type BulkQuotationItemDto from "@/application/model/dto/BulkQuotationItemDto.ts";
 import BulkBomLink from "@/application/view/support/link/BulkBomLink.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";
-import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 
 const props = defineProps<{
   id: number;
@@ -169,7 +158,7 @@ const formDisabled = computed(() => !bulkOrderDetail.isEditing)
 
 const quotationDisplayText = computed(() => {
   const q = bulkOrderDetail.data?.quotation
-  return q ? utils.formatter.money(q.unitPrice ?? 0, { currency: q.currency }) : '未选择'
+  return q ? utils.formatter.money(q.unitPrice ?? 0, {currency: q.currency}) : '未选择'
 })
 
 function statusDisplayText(value: string | undefined, dict: { findLabel: (v: string) => string | null }) {

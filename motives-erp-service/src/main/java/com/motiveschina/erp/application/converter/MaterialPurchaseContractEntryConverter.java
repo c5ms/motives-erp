@@ -37,18 +37,16 @@ public class MaterialPurchaseContractEntryConverter {
 
         var materialVo = entry.getMaterial() != null ? materialConverter.toVo(entry.getMaterial()) : null;
         var materialColor = materialVo != null ? materialVo.getColor() : null;
-        var materialSpec = materialVo != null ? materialVo.getSpecification() : null;
 
         return MaterialPurchaseContractEntryDto.builder()
             .id(entry.getId())
             .version(entry.getVersion())
-            .purchaseContractId(entry.getMaterialPurchaseContract() != null ? entry.getMaterialPurchaseContract().getId() : null)
+            .purchaseContractId(entry.getContract() != null ? entry.getContract().getId() : null)
             .materialId(entry.getMaterial() != null ? entry.getMaterial().getId() : null)
             .material(materialVo)
             .supplierId(entry.getSupplier() != null ? entry.getSupplier().getId() : null)
             .supplier(entry.getSupplier() != null ? supplierConverter.toVo(entry.getSupplier().getId()).orElse(null) : null)
-            .materialColor(materialColor)
-            .materialSize(materialSpec)
+            .color(materialColor)
             .quantity(entry.getQuantity())
             .unitPrice(entry.getUnitPrice())
             .totalAmountWithTax(entry.getAmount() != null ? entry.getAmount().getTotalAmountWithTax() : null)

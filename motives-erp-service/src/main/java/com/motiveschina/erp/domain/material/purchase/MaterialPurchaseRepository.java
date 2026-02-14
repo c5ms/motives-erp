@@ -23,12 +23,4 @@ public interface MaterialPurchaseRepository extends DomainRepository<MaterialPur
 
     List<MaterialPurchase> findByContractId(Long contractId);
 
-    @Query("SELECT mp FROM MaterialPurchase mp WHERE mp.status = :status " +
-        "AND (:receiveFactoryId IS NULL OR mp.receiveFactory.id = :receiveFactoryId) " +
-        "AND (:supplierId IS NULL OR mp.supplier.id = :supplierId) " +
-        "AND (:materialCategory IS NULL OR mp.materialCategory = :materialCategory)")
-    List<MaterialPurchase> findAvailableForReceipt(@Param("receiveFactoryId") Long receiveFactoryId,
-                                                  @Param("supplierId") Long supplierId,
-                                                  @Param("materialCategory") MaterialCategory materialCategory,
-                                                  @Param("status") MaterialPurchaseStatus status);
 }

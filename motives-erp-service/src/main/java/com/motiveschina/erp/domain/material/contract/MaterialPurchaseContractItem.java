@@ -27,7 +27,7 @@ public class MaterialPurchaseContractItem extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "purchase_contract_id")
-    private MaterialPurchaseContract materialPurchaseContract;
+    private MaterialPurchaseContract contract;
 
     @Column(name = "purchase_id")
     private Long purchaseId;
@@ -40,6 +40,12 @@ public class MaterialPurchaseContractItem extends AbstractDomainRoot {
 
     @Column(name = "preparation_id")
     private Long preparationId;
+
+    @Column(name = "quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal quantity = BigDecimal.ZERO;
+
+    @Column(name = "unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal unitPrice;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
@@ -72,7 +78,7 @@ public class MaterialPurchaseContractItem extends AbstractDomainRoot {
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         var totalAmountWithTax = this.purchaseAmount.add(this.extraAmount);
-        this.amount = MaterialPurchaseContractAmount.create(totalAmountWithTax, this.getMaterialPurchaseContract().getTaxRate());
+        this.amount = MaterialPurchaseContractAmount.create(totalAmountWithTax, this.getContract().getTaxRate());
     }
 
 }

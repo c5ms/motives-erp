@@ -35,9 +35,6 @@ public class PurchaseManager {
 
     public void generateContractFileIfPossible(MaterialPurchaseContract contract) throws Exception {
         if (contract.isCompleted()) {
-            if (contract.getContractFile() != null) {
-                fileManager.removeFile(contract.getContractFile());
-            }
             var sysFile = materialPurchaseContractGenerator.generateContract(contract);
             contract.setContractFile(sysFile);
         }

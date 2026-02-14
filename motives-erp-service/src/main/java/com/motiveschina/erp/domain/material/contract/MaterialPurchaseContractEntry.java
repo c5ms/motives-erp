@@ -24,8 +24,8 @@ import java.util.Arrays;
 public class MaterialPurchaseContractEntry extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "purchase_contract_id")
-    private MaterialPurchaseContract materialPurchaseContract;
+    @JoinColumn(name = "material_purchase_contract_id")
+    private MaterialPurchaseContract contract;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_id")
@@ -59,7 +59,7 @@ public class MaterialPurchaseContractEntry extends AbstractDomainRoot {
 
     public static MaterialPurchaseContractEntry from(MaterialPurchaseContract contract, MaterialPurchase purchase) {
         var entry = new MaterialPurchaseContractEntry();
-        entry.setMaterialPurchaseContract(contract);
+        entry.setContract(contract);
         entry.setMaterial(purchase.getMaterial());
         entry.setSupplier(purchase.getSupplier());
         entry.setUnitPrice(purchase.getUnitPrice());
@@ -80,7 +80,6 @@ public class MaterialPurchaseContractEntry extends AbstractDomainRoot {
             String.valueOf(this.bulkOrderId),
             String.valueOf(this.preparationId),
             String.valueOf(this.material != null ? this.material.getId() : ""),
-            String.valueOf(this.supplier != null ? this.supplier.getId() : ""),
             String.valueOf(this.receiveFactory != null ? this.receiveFactory.getId() : ""),
             this.unitPrice != null ? this.unitPrice.toString() : ""
         ));
@@ -96,7 +95,7 @@ public class MaterialPurchaseContractEntry extends AbstractDomainRoot {
                 ? other.amount.getTotalAmountWithTax()
                 : BigDecimal.ZERO)
             .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-        var taxRate = this.materialPurchaseContract != null ? this.materialPurchaseContract.getTaxRate() : BigDecimal.ZERO;
+        var taxRate = this.contract != null ? this.contract.getTaxRate() : BigDecimal.ZERO;
         this.amount = MaterialPurchaseContractAmount.create(totalAmountWithTax, taxRate);
         if (this.receiveFactory == null && other.receiveFactory != null) {
             this.receiveFactory = other.receiveFactory;

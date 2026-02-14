@@ -105,9 +105,9 @@ public class DefaultMaterialPurchaseContractGenerator implements MaterialPurchas
                 : java.util.Collections.emptyList();
 
             var contractAmount = contract.getAmount();
-            this.totalAmountWithoutTax = contractAmount != null && contractAmount.getTotalAmount() != null ? contractAmount.getTotalAmount() : BigDecimal.ZERO;
-            this.taxAmount = contractAmount != null && contractAmount.getTaxAmount() != null ? contractAmount.getTaxAmount() : BigDecimal.ZERO;
-            this.totalAmountWithTax = contractAmount != null && contractAmount.getTotalAmountWithTax() != null ? contractAmount.getTotalAmountWithTax() : BigDecimal.ZERO;
+            this.totalAmountWithoutTax = contractAmount.getTotalAmount() != null ? contractAmount.getTotalAmount() : BigDecimal.ZERO;
+            this.taxAmount = contractAmount.getTaxAmount() != null ? contractAmount.getTaxAmount() : BigDecimal.ZERO;
+            this.totalAmountWithTax = contractAmount.getTotalAmountWithTax() != null ? contractAmount.getTotalAmountWithTax() : BigDecimal.ZERO;
         }
 
         public String getDictMaterialUnit() {

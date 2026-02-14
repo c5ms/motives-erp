@@ -23,7 +23,7 @@ export default {
   link(handler: (row: any) => unknown) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue) {
-        return <span>-</span>
+        return <el-link underline="always" onClick={() => handler(row)}> <span class="text-gray-400">未知</span> </el-link>
       }
       return (
         <el-link underline="always" onClick={() => handler(row)}>{cellValue}</el-link>

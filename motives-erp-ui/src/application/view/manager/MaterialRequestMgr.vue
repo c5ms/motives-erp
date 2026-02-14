@@ -53,10 +53,10 @@
           <el-table-column label="供应商" v-slot="{row}" min-width="200">
             <supplier-cell :supplier="row.supplier" border />
           </el-table-column>
-          <el-table-column label="物料" v-slot="{row}" min-width="300">
+          <el-table-column label="需求物料" v-slot="{row}" min-width="300">
             <material-cell :columns="2" :material="row.material" show-main border/>
           </el-table-column>
-          <el-table-column label="采购情况" v-slot="{row}" width="300">
+          <el-table-column label="规划情况" v-slot="{row}" width="300">
             <div class="space-y-2 rich-cell-box">
               <div class="flex items-center space-x-1 justify-between">
                 <div>
@@ -87,8 +87,8 @@
               </div>
             </div>
           </el-table-column>
-          <el-table-column label="操作" v-slot="{row}" align="center" width="180" class-name="rich-cell">
-            <el-button-group>
+          <el-table-column label="操作" v-slot="{row}" align="center" width="90" >
+            <el-button-group direction="vertical">
               <el-button :disabled="row.isCompleted" :icon="ShoppingCart" type="primary" @click="handlePurchase(row)">采购</el-button>
               <el-button :disabled="row.isCompleted" :icon="Switch" type="warning" @click="handleTransfer(row)">调拨</el-button>
             </el-button-group>

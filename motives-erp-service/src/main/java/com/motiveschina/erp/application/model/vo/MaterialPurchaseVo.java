@@ -42,6 +42,9 @@ public class MaterialPurchaseVo {
     @Schema(description = "收货数量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal receivedQty;
 
+    @Schema(description = "退料数量", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal returnedQty;
+
     @Schema(description = "采购单价")
     private BigDecimal unitPrice;
 

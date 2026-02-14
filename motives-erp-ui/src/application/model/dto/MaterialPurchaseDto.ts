@@ -32,4 +32,6 @@ export default interface MaterialPurchaseDto {
   receiveFactory?: FactoryVo;
   effectiveQty?: number;
   receivedQty?: number;
+  returnedQty?: number;
+  isReceived?: boolean;
 }

@@ -11,9 +11,11 @@ public interface InventoryLogRepository extends DomainRepository<InventoryLog, L
 
     List<InventoryLog> findByInventoryIdAndWay(Long id, InventoryLogWay inventoryLogWay);
 
-    List<InventoryLog> findByInventoryId(Long inventoryId);
+    List<InventoryLog> findByWayAndOperationAndMaterialPurchaseReceiptId(InventoryLogWay way, InventoryLogOperation operation, Long productionMaterialReceiptId);
 
-    List<InventoryLog> findByWayAndOperationAndProductionMaterialReceiptId(InventoryLogWay way, InventoryLogOperation operation, Long productionMaterialReceiptId);
+    List<InventoryLog> findByWayAndOperationAndMaterialPurchaseReceiptItemId(InventoryLogWay way, InventoryLogOperation operation, Long productionMaterialReceiptItemId);
+
+    List<InventoryLog> findByWayAndOperationAndMaterialPurchaseReturnId(InventoryLogWay way, InventoryLogOperation operation, Long materialPurchaseReturnId);
 
     long countByInventoryIdAndWayAndOperation(Long inventoryId, InventoryLogWay way, InventoryLogOperation operation);
 
@@ -24,4 +26,6 @@ public interface InventoryLogRepository extends DomainRepository<InventoryLog, L
     List<InventoryLog> findByWayAndOperationAndProductionMaterialReturnId(InventoryLogWay way, InventoryLogOperation operation, Long materialReturnId);
 
     List<InventoryLog> findByWayAndOperationAndMaterialTransferId(InventoryLogWay way, InventoryLogOperation operation, Long materialTransferId);
+
+    List<InventoryLog> findByInventory_IdOrderByIdAsc(Long inventoryId);
 }

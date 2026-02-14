@@ -85,7 +85,7 @@ public class MaterialTransferService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteTransfer(Long id) {
         var transfer = materialTransferRepository.require(id);
-        AssertionUtils.must(transfer.getInventoryTransferOrderId()!=null , "请先从调拨单移除调拨计划,在进行删除");
+        AssertionUtils.must(transfer.getInventoryTransferOrderId()==null , "请先从调拨单移除调拨计划,在进行删除");
         //库存退回
         inventoryManager.cancelInventoryForTransfer(transfer);
         //删除计划

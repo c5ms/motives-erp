@@ -81,11 +81,11 @@ public class MaterialRequest extends AbstractDomainRoot {
     private boolean isCompleted = false;
 
     public static MaterialRequest create(Material material) {
-        var plan = new MaterialRequest();
-        plan.material = material;
-        plan.supplier = material.getSupplier();
-        plan.tidy();
-        return plan;
+        var request = new MaterialRequest();
+        request.material = material;
+        request.supplier = material.getSupplier();
+        request.tidy();
+        return request;
     }
 
     public MaterialRequest forBulkOrder(Long bulkOrderId, Long bulkBomId, Long bulkMaterialId) {

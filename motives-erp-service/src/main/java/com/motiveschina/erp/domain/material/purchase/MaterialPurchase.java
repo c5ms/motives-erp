@@ -26,7 +26,7 @@ import java.time.LocalDate;
 @Entity
 @Table(name = "material_purchase")
 @Getter
-@Setter(AccessLevel.PROTECTED)
+@Setter
 @FieldNameConstants
 public class MaterialPurchase extends AbstractDomainRoot {
 
@@ -84,6 +84,9 @@ public class MaterialPurchase extends AbstractDomainRoot {
     @Column(name = "received_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal receivedQty = BigDecimal.ZERO;
 
+    @Column(name = "returned_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal returnedQty = BigDecimal.ZERO;
+
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount = BigDecimal.ZERO;
 
@@ -116,6 +119,9 @@ public class MaterialPurchase extends AbstractDomainRoot {
     @JoinColumn(name = "receive_factory_id")
     private Factory receiveFactory;
 
+    @Column(name = "is_received", columnDefinition = "boolean default false")
+    private boolean isReceived = false;
+
     public static MaterialPurchase create(MaterialRequest plan, LocalDate deliveryDate) {
         var purchase = new MaterialPurchase();
         purchase.request = plan;
@@ -144,11 +150,6 @@ public class MaterialPurchase extends AbstractDomainRoot {
     public MaterialPurchase setScheduleQty(BigDecimal quantity) {
         this.scheduleQty = quantity != null ? quantity : BigDecimal.ZERO;
         this.tidy();
-        return this;
-    }
-
-    public MaterialPurchase setReceivedQty(BigDecimal receivedQty) {
-        this.receivedQty = receivedQty != null ? receivedQty : BigDecimal.ZERO;
         return this;
     }
 
@@ -188,9 +189,6 @@ public class MaterialPurchase extends AbstractDomainRoot {
         return this;
     }
 
-    public void updateReceivedQty(java.math.BigDecimal receivedQty) {
-        this.receivedQty = receivedQty != null ? receivedQty : BigDecimal.ZERO;
-    }
 
     private void tidy() {
         if (null != this.scheduleQty && null != this.material) {
@@ -205,4 +203,7 @@ public class MaterialPurchase extends AbstractDomainRoot {
 
     }
 
+    public void markPending() {
+        this.isReceived = false;
+    }
 }

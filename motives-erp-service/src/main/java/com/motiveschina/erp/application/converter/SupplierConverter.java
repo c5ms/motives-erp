@@ -87,6 +87,7 @@ public class SupplierConverter {
         return SupplierVo.builder()
             .id(supplier.getId())
             .name(supplier.getName())
+            .code(supplier.getCode())
             .shortName(supplier.getShortName())
             .build();
     }

@@ -63,6 +63,13 @@ public class MaterialPurchaseContractController {
             .map(materialPurchaseContractConverter::toSimpleDto);
     }
 
+    @Operation(summary = "快速搜索")
+    @GetMapping("MaterialPurchaseContract.search")
+    public PageResult<MaterialPurchaseContractDto> search(@ParameterObject String keyword) {
+        var result = materialPurchaseContractService.search(keyword, Pageable.ofSize(20));
+        return PageResult.of(result.getContent(), result.getTotalElements()).map(materialPurchaseContractConverter::toSimpleDto);
+    }
+
     @Operation(summary = "审核")
     @PostMapping("MaterialPurchaseContract.review")
     public MaterialPurchaseContractDto review(@Parameter(description = "ID") @RequestParam Long id) throws Exception {

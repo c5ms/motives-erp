@@ -166,11 +166,14 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
     @Column(name = "purchase_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal purchaseAmount = BigDecimal.ZERO;
 
-    @OneToMany(mappedBy = "materialPurchaseContract", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "contract", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialPurchaseContractItem> items = new ArrayList<>();
 
-    @OneToMany(mappedBy = "materialPurchaseContract", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "contract", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialPurchaseContractEntry> entries = new ArrayList<>();
+
+    @OneToMany(mappedBy = "contract", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<MaterialPurchaseContractSummary> summaries = new ArrayList<>();
 
     @OneToMany(mappedBy = "materialPurchaseContract", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialPurchaseContractReceiveFactory> receiveFactories = new ArrayList<>();
@@ -206,7 +209,6 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
     public boolean canDelete() {
         return this.status == MaterialPurchaseContractStatus.DRAFT || this.status == MaterialPurchaseContractStatus.REVOKED;
     }
-
 
     public void tidy() {
         for (MaterialPurchaseContractItem item : this.items) {
@@ -248,7 +250,7 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
             if (existingPurchaseIds.contains(purchase.getId())) {
                 continue;
             }
-            var contractItem = getPurchaseContractItem(purchase);
+            var contractItem = createItem(purchase);
             newItems.add(contractItem);
         }
 
@@ -257,9 +259,9 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
     }
 
     @NotNull
-    private MaterialPurchaseContractItem getPurchaseContractItem(MaterialPurchase purchase) {
+    private MaterialPurchaseContractItem createItem(MaterialPurchase purchase) {
         var contractItem = new MaterialPurchaseContractItem();
-        contractItem.setMaterialPurchaseContract(this);
+        contractItem.setContract(this);
         contractItem.setPurchaseId(purchase.getId());
         contractItem.setBulkOrderId(purchase.getBulkOrderId());
         contractItem.setSupplier(purchase.getSupplier());
@@ -269,6 +271,8 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
         contractItem.setPurchaseAmount(purchase.getTotalAmount());
         contractItem.setPreparationId(purchase.getPreparationId());
         contractItem.setCustomer(purchase.getCustomer());
+        contractItem.setUnitPrice(purchase.getUnitPrice());
+        contractItem.setQuantity(purchase.getScheduleQty());
         contractItem.tidy();
         return contractItem;
     }
@@ -285,18 +289,6 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
         return removed;
     }
 
-    public void completeSettlement() {
-        this.settlementStatus = MaterialPurchaseContractSettlementStatus.COMPLETED;
-    }
-
-    public void pendingSettlement(long settleCount) {
-        if (settleCount > 0) {
-            this.settlementStatus = MaterialPurchaseContractSettlementStatus.IN_PROGRESS;
-        } else {
-            this.settlementStatus = MaterialPurchaseContractSettlementStatus.PENDING;
-        }
-    }
-
     public Optional<MaterialPurchaseContractItem> getItem(Long purchaseContractItemId) {
         return this.items.stream()
             .filter(i -> i.hasTheSameId(purchaseContractItemId))
@@ -309,10 +301,18 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
         return this;
     }
 
+    public MaterialPurchaseContract setSummaries(List<MaterialPurchaseContractSummary> summaries) {
+        this.summaries.clear();
+        this.summaries.addAll(summaries);
+        return this;
+    }
+
     public MaterialPurchaseContract setReceiveFactories(List<MaterialPurchaseContractReceiveFactory> receiveFactories) {
         this.receiveFactories.clear();
         this.receiveFactories.addAll(receiveFactories);
         return this;
     }
+
+
 }
 

@@ -55,7 +55,9 @@
           </div>
         </el-table-column>
         <el-table-column v-slot="{row}" label="收料工厂" min-width="130">
+          <div class="rich-cell-box">
           <factory-cell v-if="row.receiveFactory" :factory="row.receiveFactory"/>
+          </div>
         </el-table-column>
       </el-table>
     </app-panel>

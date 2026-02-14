@@ -89,6 +89,7 @@ public class FactoryConverter {
         return com.motiveschina.erp.application.model.vo.FactoryVo.builder()
             .id(factory.getId())
             .name(factory.getName())
+            .code(factory.getCode())
             .shortName(factory.getShortName())
             .build();
     }

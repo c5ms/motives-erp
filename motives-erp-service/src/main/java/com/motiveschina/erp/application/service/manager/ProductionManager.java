@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.service.manager;
 
-import com.motiveschina.erp.application.service.support.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
@@ -8,9 +7,7 @@ import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.common.partner.FactoryRepository;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
-import com.motiveschina.erp.domain.inventory.Inventory;
 import com.motiveschina.erp.domain.inventory.InventoryRepository;
-import com.motiveschina.erp.domain.inventory.InventoryStatus;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
@@ -20,12 +17,9 @@ import com.motiveschina.erp.domain.production.request.ProductionRequestRepositor
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.shared.model.IsCompleted;
-import com.motiveschina.erp.domain.shared.no.NoType;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-
-import java.math.BigDecimal;
 
 /**
  * 生产需求管理器
@@ -41,9 +35,7 @@ public class ProductionManager {
     private final ProductionScheduleRepository productionScheduleRepository;
     private final ProductionReportRepository productionReportRepository;
     private final BulkOrderRepository bulkOrderRepository;
-    private final FactoryRepository factoryRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
-    private final InventoryRepository inventoryRepository;
     private final ProductionMaterialReturnRepository productionMaterialReturnRepository;
 
 
@@ -202,9 +194,11 @@ public class ProductionManager {
             var totalDelivered = bulkShipmentRepository.sumQuantityByProductionScheduleIdAndStatus(schedule.getId(), BulkShipmentStatus.COMPLETED);
             schedule.withDeliveredQty(totalDelivered);
 
-            var isFinished=bulkShipmentRepository.existsByProductionScheduleIdAndStatus(schedule.getId(), BulkShipmentStatus.COMPLETED);
-            if (isFinished) {
+            var hasFinished = bulkShipmentRepository.existsByProductionScheduleIdAndStatus(schedule.getId(), BulkShipmentStatus.COMPLETED);
+            if (hasFinished) {
                 schedule.markDelivered();
+            }else{
+                schedule.markUnDelivered();
             }
             productionScheduleRepository.save(schedule);
         }

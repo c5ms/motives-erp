@@ -1,5 +1,5 @@
 <template>
-  <el-drawer v-model="editor.isVisible" :title="editor.data.id ? '编辑采购计划' : '新增采购计划'" append-to-body size="600px" @close="editor.close()">
+  <el-drawer v-model="editor.isVisible" :title="editor.data.id ? '编辑采购计划' : '新增采购计划'" append-to-body size="600px" @close="editor.close()" destroy-on-close>
     <el-form :model="editor.data" class="p-4" label-width="80px">
       <el-form-item label="采购物料" required>
         <material-cell v-model:material="editor.data.material"
